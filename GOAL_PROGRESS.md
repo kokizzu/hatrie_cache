@@ -73862,3 +73862,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   See BENCHMARK.md. No timing receipt or production edit.
 - [ ] Load 13.10/14.01/14.49 exceeded 8. Keep FTS-205 first on
   recovery. No candidate timing until all unchanged controls pass.
+
+## CP4494 — 2026-12-27 21:09 SGT — RPD-207 sub-byte packing
+
+- [x] Ten TestRPD207 checks passed first on 3af4412df (0.44s).
+  TestRPD207Tails covered 329 block and tail combinations plus
+  112 isolated positions. test-fts073-controls caught missing support
+  (8.17s), then passed 161 tests (8.09s).
+- [x] rpd207-parity took 1.12s (builds 0.29/0.52s), rpd207-race
+  6.82s (1.11/1.01s). Both arms passed eight workloads and nine
+  extra checks. One allocation per call throughout. Scratch verified.
+- [ ] Load 10.45/12.07/13.62 exceeded 8. Hold for rpd207-paired
+  under BENCHMARK.md criteria. No production changes.

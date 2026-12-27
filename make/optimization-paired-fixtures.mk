@@ -127,6 +127,8 @@ inspect-rpd204inline-frames inspect-rpd205advance-frames inspect-rpd205shift-fra
 .PHONY: rpd204inline-parity rpd204inline-race rpd204inline-paired
 .PHONY: rpd205shift-parity rpd205shift-race rpd205shift-paired
 .PHONY: fts204-parity fts204-race fts204-paired rpd206-parity rpd206-race rpd206-paired
+.PHONY: rpd207-parity rpd207-race rpd207-paired
+rpd207-parity rpd207-race rpd207-paired \
 fts204-parity fts204-race fts204-paired rpd206-parity rpd206-race rpd206-paired \
 rpd203-parity rpd203-race rpd203-paired rpd204-parity rpd204-race rpd204-paired \
 rpd204inline-parity rpd204inline-race rpd204inline-paired rpd205-parity rpd205-race rpd205-paired \

@@ -18,7 +18,7 @@ review evidence below.
 | [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 90/151; 61 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
-| [Redpanda Ideas](REDPANDA_IDEAS.md) | 206 | CP4477 checks zero-width packing. | Source rows include existing implementations, held candidates and exclusions. |
+| [Redpanda Ideas](REDPANDA_IDEAS.md) | 207 | CP4494 checks sub-byte packing. | Source rows include existing implementations, held candidates and exclusions. |
 | [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 208 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 208/208 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
@@ -486,8 +486,11 @@ stable timing controls.
 ## Redpanda screen disposition
 
 `REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
-for all 206 source rows. Current classifications are:
+for all 207 source rows. Current classifications are:
 
+- RPD-207 groups eight values of width 1–7 in the public writer.
+  Compact packing uses byte offsets per value. RPD-204 stores aligned
+  words and FTS-204 decodes zero width. CP4494 holds for timing.
 - RPD-206 skips the public packing loop only after writing a zero-width
   header. The compact writer already does this. TestRPD204Widths
   covers the public API. No internal production caller was found.
@@ -505,7 +508,7 @@ for all 206 source rows. Current classifications are:
   byte benchmark and sparse suppression baseline for API evidence.
 
 Current row counts: zero implementation-ready candidates, sixty-one existing
-or partial overlaps, fifty-five conditional or parked patterns, and ninety exclusions.
+or partial overlaps, fifty-six conditional or parked patterns, and ninety exclusions.
 
 - Existing or partial overlap: `RPD-001`, `RPD-003`, `RPD-005`, `RPD-006`, `RPD-007`, `RPD-008`, `RPD-009`, `RPD-011`, `RPD-014`, `RPD-015`, `RPD-016`, `RPD-017`, `RPD-018`, `RPD-019`, `RPD-020`, `RPD-024`, `RPD-029`, `RPD-030`, `RPD-031`, `RPD-035`, `RPD-037`, `RPD-043`, `RPD-047`, `RPD-060`, `RPD-067`, `RPD-068`, `RPD-072`, `RPD-075`, `RPD-082`, `RPD-092`–`RPD-094`, `RPD-097`, `RPD-103`, `RPD-114`, `RPD-117`, `RPD-122`–`RPD-125`, `RPD-133`, `RPD-138`, `RPD-140`, `RPD-147`, `RPD-156`, `RPD-158`, `RPD-163`–`RPD-165`, `RPD-168`, `RPD-170`–`RPD-171`, `RPD-175`–`RPD-176`, `RPD-180`–`RPD-181`, `RPD-188`, `RPD-191`–`RPD-193`, `RPD-199`.
 - `RPD-003` maps to the live gRPC replication stream: the sender keeps
@@ -783,7 +786,7 @@ or partial overlaps, fifty-five conditional or parked patterns, and ninety exclu
 - `RPD-045` coalesces L0 health probes from shard to broker scope; Hatrie has no broker/shard health topology. RPD-036's shared quota and RPD-039's waiter wake fan-out are different owners, not prior attempts. Keep parked until a current multi-shard monitor can preserve report freshness and errors under matched request-count/latency controls.
 - `RPD-046` concerns a Cloud Topics upload scheduler burning CPU when backlog is ineligible. Hatrie's rebuild and compaction workers use tickers, and its multipart uploader has no production caller. RPD-012 partition fairness and RPD-032 backlog-prioritized compaction are different mechanisms; T246 changes queue order and costs 1.37x at 1,024 ready items. No matching Hatrie busy-spin owner or failure attempt exists; keep parked.
 - `RPD-047` has a local event-driven analogue: successful journal commands notify live subscriptions immediately, with tests for live, group-commit, and batch appends. The local benchmark is per-record delivery, not the Redpanda p99 comparison; no Kafka Fetch or read-committed consumer caller exists. Preserve overflow errors; a previous rejected change removed that tested behavior. Count this as existing overlap, not a new candidate.
-- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`, `RPD-036`, `RPD-038`–`RPD-039`, `RPD-042`, `RPD-044`–`RPD-046`, `RPD-048`–`RPD-049`, `RPD-054`–`RPD-055`, `RPD-057`–`RPD-059`, `RPD-061`, `RPD-064`, `RPD-066`, `RPD-070`, `RPD-076`, `RPD-084`–`RPD-086`, `RPD-095`, `RPD-096`, `RPD-098`, `RPD-101`, `RPD-102`, `RPD-112`, `RPD-132`, `RPD-141`, `RPD-148`, `RPD-149`, `RPD-150`, `RPD-159`, `RPD-167`, `RPD-186`, `RPD-197`, `RPD-198`, `RPD-202`, `RPD-203`, `RPD-204`, `RPD-205`, `RPD-206`.
+- Conditional or parked: `RPD-002`, `RPD-004`, `RPD-010`, `RPD-012`–`RPD-013`, `RPD-025`–`RPD-028`, `RPD-032`–`RPD-034`, `RPD-036`, `RPD-038`–`RPD-039`, `RPD-042`, `RPD-044`–`RPD-046`, `RPD-048`–`RPD-049`, `RPD-054`–`RPD-055`, `RPD-057`–`RPD-059`, `RPD-061`, `RPD-064`, `RPD-066`, `RPD-070`, `RPD-076`, `RPD-084`–`RPD-086`, `RPD-095`, `RPD-096`, `RPD-098`, `RPD-101`, `RPD-102`, `RPD-112`, `RPD-132`, `RPD-141`, `RPD-148`, `RPD-149`, `RPD-150`, `RPD-159`, `RPD-167`, `RPD-186`, `RPD-197`, `RPD-198`, `RPD-202`, `RPD-203`, `RPD-204`, `RPD-205`, `RPD-206`, `RPD-207`.
 - `RPD-202` recovers the October delta encoder scratch reduction on current RowBinary APIs. CP4414 and CP4415 closed encoder and decoder 001 after unstable wide controls. CP4396 tests the decoder independently under the same ID. C247 selects adaptive codecs and RPD-159 reads streams. Neither covers prediction history. Do not reuse old EncodeInto measurements or the malformed generator.
 - `RPD-197` carries decoded Bloom bytes from validation into construction. RPD-150 retains parser state during spool replay. RPD-155 validates journal headers. Neither removes the second Bloom decode. CP4351 passes the amd64 frame check. CP4353 defers timing until a controlled runtime is available.
 - `RPD-167` targets the header allocation in pebbleRecordSpool.append before flush. RPD-101 reserves a journal envelope, RPD-145 covers wire backfill, and RPD-149 and RPD-150 address the later replay. Preserve short writes, counts and writer release.
@@ -854,7 +857,7 @@ or partial overlaps, fifty-five conditional or parked patterns, and ninety exclu
 
 No Redpanda row is currently an implementation-ready optimization after this
 screen. See the adoption ledger for current eligibility. Redpanda has
-206 screened rows. CP4360 links RPD-198 to the rejected ring and
+207 screened rows. CP4360 links RPD-198 to the rejected ring and
 prefix histories. RPD-199 already uses the local window width.
 RPD-200 changes rounding and RPD-201 loses observations across gaps.
 CH-043 and C217 cover gap generation separately. The SQL resolver

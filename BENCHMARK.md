@@ -54748,3 +54748,36 @@ first. Apply these additional checks to the pending runs before timing.
 The settings carry through to derived experiments without authorizing
 timing for parked variants. FTS-113, FTS-114 and FTS-147 retain their
 existing schedules. No closed receipt is reopened.
+
+### CP4494 — RPD-207 sub-byte packing (2026-12-27)
+
+On 3af4412df, make rpd207-parity compared EncodeBitPackedUint64
+with an overlay that packs eight values into one uint64 at widths
+1–7. The width scan bounds every input. Eight values occupy exactly
+width bytes, so the unchanged tail loop starts at a byte boundary.
+The largest block uses 56 bits. No header, padding or decoder changes.
+
+Each narrow case uses 1,027 values with three left for the tail.
+The sparse41 control reuses the default suppression fixture.
+Five allocation runs per case. Each block is one allocation per call,
+primary on the left and candidate on the right.
+
+| Case | Primary | Block | Allocations |
+|---|---:|---:|:---|
+| one | 1 | 1 | █ / █ |
+| two | 1 | 1 | █ / █ |
+| three | 1 | 1 | █ / █ |
+| four | 1 | 1 | █ / █ |
+| five | 1 | 1 | █ / █ |
+| six | 1 | 1 | █ / █ |
+| seven | 1 | 1 | █ / █ |
+| sparse41 | 1 | 1 | █ / █ |
+
+Use make rpd207-paired with rpd207-001 after host recovery. Require
+postbuild settling, twelve quiet physical core intervals and sibling
+monitoring. Run eight alternating 500 ms pairs per cell per phase.
+Require unchanged resources and control ratios within 5% of unity
+before comparison. Arm and ratio spreads must stay within 5%.
+Require at least 10% improvement in median time and paired ratio on
+each narrow width, at most 5% slowdown on sparse41 and no per-pair
+byte or allocation increase. No internal workload frequency assumed.

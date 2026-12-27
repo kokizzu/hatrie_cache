@@ -279,6 +279,12 @@ FTS204 = replace(RPD205, benchmark="BenchmarkFTS204Decode", candidate="zeroRead"
 RPD206 = replace(RPD204, candidate="zeroWrite", required=FTS204.required,
                  receipt=Path("recovery-artifacts/rpd206-001/controls.jsonl"), test_pattern=FTS204.test_pattern)
 
+RPD207 = replace(RPD204, benchmark="BenchmarkRPD207Packing", candidate="residual",
+                 cells=("one", "two", "three", "four", "five", "six", "seven", "sparse41"),
+                 receipt=Path("recovery-artifacts/rpd207-001/controls.jsonl"),
+                 required=(*RPD204.required, "RPD207Tails"), parity_prefix="RPD207Packing/",
+                 test_pattern="^Test(RPD207|RPD204|BitPackedUint64|DefaultValueSuppression)")
+
 RPD197 = Protocol(
     "BenchmarkRPD197Restore", ("small", "partial", "medium", "large", "empty", "zero", "invalid", "validate"),
     Path("recovery-artifacts/rpd197-001/controls.jsonl"), "Test",
@@ -680,6 +686,7 @@ STRICT_TARGETS = {
     RPD205.benchmark: ("byte", "compactbyte", "word", "compactword", "dword", "full"),
     RPD203.benchmark: ("selectbyte", "encodebyte", "selectword", "encodeword"),
     RPD204.benchmark: ("byte", "word", "dword", "full"),
+    RPD207.benchmark: RPD207.cells[:7],
     "BenchmarkCHU13Scratch": (),
     JRN003.benchmark: (),
     JRN002.benchmark: (),
@@ -2571,6 +2578,35 @@ def shift_decode_overlay(tmp):
     return aligned_decode_overlay(tmp, shift=True)
 
 
+def residual_packing_overlay(tmp):
+    source = packing_source()
+    fixture = source.with_name("rpd207_residual_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "420a1958ac9abd1a30b8338976727129b50c472083385548f84236289da5dd2d":
+        raise ValueError("review residual packing fixture")
+    text = source.read_text()
+    marker = "\tpayload := encoded[countBytes+1:]\n"
+    if text.count(marker) != 1:
+        raise ValueError("unexpected numeric encoder layout")
+    # Eight values occupy exactly width bytes. The old cursor handles the tail.
+    fast = """	if width > 0 && width < 8 {
+		for len(values) >= 8 {
+			block := values[:8]
+			var word uint64
+			for i, v := range block {
+				word |= v << uint(i*width)
+			}
+			for i := range width {
+				payload[i] = byte(word)
+				word >>= 8
+			}
+			payload = payload[width:]
+			values = values[8:]
+		}
+	}
+"""
+    return write_position_overlay(tmp, source, text.replace(marker, marker + fast))
+
+
 def aligned_packing_overlay(tmp, *, inline=False):
     source = packing_source()
     text = source.read_text()
@@ -3586,7 +3622,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
     PREFIX_SCAN.benchmark,
-    RPD203.benchmark, RPD204.benchmark, RPD205.benchmark, FTS204.benchmark,
+    RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD205.benchmark, FTS204.benchmark,
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
@@ -3641,7 +3677,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                        GOWORK="off", GOFLAGS="")
             if spec.benchmark == FTS135.benchmark and spec.iterations:
                 env.update(HATRIE_FTS135_002="1", GOGC="100")
-            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD205.benchmark, FTS204.benchmark):
+            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD205.benchmark, FTS204.benchmark):
                 env["GOGC"] = "100"
             if spec.benchmark == PREFIX_SCAN.benchmark:
                 env.update(SQL_PREFIX_PAIRED="1", SQL_PREFIX_BYTES="0", GOGC="100")
@@ -3691,7 +3727,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, RPD207.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS031.benchmark, FTS031LONG.benchmark, FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
@@ -3927,6 +3963,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd205shift", choices=("parity", "race", "paired"))
     group.add_argument("--rpd203", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd207", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204inline", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts151", choices=("parity", "race", "paired", "paired-002"))
@@ -4157,6 +4194,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd203:
             ok = paired_binaries(RPD203, compact_width_overlay, args.rpd203 != "paired", args.rpd203 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd207:
+            mode = args.rpd207
+            ok = paired_binaries(RPD207, residual_packing_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd204inline:
             mode = args.rpd204inline

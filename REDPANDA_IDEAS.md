@@ -42,7 +42,7 @@ CP4344 adds six connection pool decisions for 196 rows.
 CP4349 adds validated Bloom decoding for 197 rows.
 CP4360 adds four moving average mechanisms. CP4395 adds delta encoder history.
 CP4467 adds two numeric packing mechanisms, CP4470 adds aligned decoding
-and CP4477 adds zero-width encoding for 206 rows total.
+and CP4477 adds zero-width encoding. CP4494 adds sub-byte blocks for 207 rows total.
 Each candidate still requires focused tests, stable controls and
 preservation of existing behavior. Reject regressions.
 
@@ -320,6 +320,7 @@ preservation of existing behavior. Reject regressions.
 | RPD-204 | [Store whole little-endian words before residual bits](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/delta_for.h) | deltafor_encoder.pack specializes by width. Compact encoding already uses direct 8/16/32/64 stores. BenchmarkEncodeBitPackedUint64 drives the public bit loop at width 8. | Hold for CP4467 paired controls. Reuse only the aligned helper branches. Preserve the legacy layout and generic offsets. FTS-012 concerns unpacking and RPD-202 concerns history. |
 | RPD-205 | [Restore whole little-endian words during unpacking](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/delta_for.h) | deltafor_decoder.unpack separates whole words from residual bits. DecodeCompactUint64 delegates packed payloads to DecodeBitPackedUint64. TestRPD205Boundaries checks both APIs and their distinct errors. | Hold for CP4470 timing. RPD-204 writes payloads. FTS-012 concerns batched search fields. Avoid the failed RPD-202 history schedules. |
 | RPD-206 | [Skip packing for a zero-bit row](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/delta_for.h#L509-L513) | deltafor_encoder.pack omits payload work at zero width. compactUint64EncodeBitPackedValues already returns. Public EncodeBitPackedUint64 still visits each value after writing the header. | Hold for isolated BenchmarkRPD204Packing/zero and nonzero controls. No internal production caller found. RPD-204 handles positive widths only. Keep RPD-202 history failures closed. |
+| RPD-207 | [Redpanda combines residual bits before little-endian output](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/delta_for.h#L535-L555) | For widths 1–7, eight uint64 inputs fit in one word and end on a byte boundary. Keep the public EncodeBitPackedUint64 header, tail and all other widths. TestRPD207Tails checks independent wire bytes. | CP4494 holds for BenchmarkRPD207Packing timing. RPD-204 stores whole words and RPD-206 skips zero width. Neither covers sub-byte groups. Leave RPD-202 history failures closed. No internal production caller identified. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -352,8 +353,8 @@ preservation of existing behavior. Reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 206-row screen classifies no implementation-ready candidates,
-sixty-one existing or partial overlaps, fifty-five conditional or parked patterns,
+The current 207-row screen classifies no implementation-ready candidates,
+sixty-one existing or partial overlaps, fifty-six conditional or parked patterns,
 and ninety exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
