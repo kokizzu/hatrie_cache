@@ -9,6 +9,40 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_search_schedule_002(self):
+        for base, overlay in ((gate.FTS114, gate.required_posting_overlay),
+                              (gate.FTS148, gate.ranked_sparse_overlay),
+                              (gate.FTS149, gate.phrase_pair_overlay),
+                              (gate.FTS159, gate.single_token_overlay)):
+            with self.subTest(benchmark=base.benchmark):
+                spec = replace(base, duration="500ms", quiet_core=True, core_intervals=12,
+                               receipt=Path(str(base.receipt).replace("-001/", "-002/")))
+                self.assertNotEqual(base.receipt, spec.receipt)
+                with patch.object(gate, "paired_binaries") as build:
+                    with self.assertRaisesRegex(RuntimeError, "001 closed"):
+                        gate.search_run(base, overlay, "paired")
+                    build.assert_not_called()
+                    gate.search_run(base, overlay, "paired-002")
+                    build.assert_called_once_with(spec, overlay)
+                with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+                      patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
+                    self.check_pair(spec, overlay)
+                    select.assert_called_once_with(12)
+                    monitor.assert_called_once_with((20,), unittest.mock.ANY)
+
+    def test_search_core_late_activity(self):
+        samples = [{0: (100*i, 100*i), 1: (100*i, 100*i)} for i in range(13)]
+        samples[-1][1] = (1200, 1194)
+        with (patch.object(gate.os, "sched_getaffinity", return_value={0}),
+              patch.object(Path, "read_text", return_value="3"),
+              patch.object(gate.time, "sleep") as wait,
+              patch.object(gate, "check_host") as host,
+              patch.object(gate, "read_proc_stat_cpu_times", side_effect=samples)):
+            with self.assertRaisesRegex(RuntimeError, "no physical core"):
+                gate.select_quiet_core(12)
+            self.assertEqual(host.call_count, 12)
+            self.assertEqual(wait.call_args_list, [unittest.mock.call(0.5)] * 12)
+
     def test_bloom_schedule_002(self):
         spec = replace(gate.RPD197, duration="1s", quiet_core=True,
                        receipt=Path("recovery-artifacts/rpd197-002/controls.jsonl"))
@@ -718,7 +752,8 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
+    cached_pairs = (gate.FTS114, gate.FTS148, gate.FTS149, gate.FTS159,
+                    gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
                     gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.TR023G, gate.FTS194, gate.FTS195, gate.RPD202, gate.RPD202D, gate.SUB001)
@@ -739,7 +774,7 @@ class Controls(unittest.TestCase):
     def check_pair(self, protocol, overlay):
         runs = []
         built = []
-        reuse_cache = protocol in self.cached_pairs
+        reuse_cache = protocol.benchmark in {item.benchmark for item in self.cached_pairs}
         with tempfile.TemporaryDirectory() as tmp:
             spec = replace(protocol, receipt=Path(tmp) / "controls.jsonl")
 

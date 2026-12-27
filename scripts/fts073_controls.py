@@ -33,6 +33,7 @@ class Protocol:
     duration: str = "500ms"
     pairs: int = 10
     quiet_core: bool = False
+    core_intervals: int = 3
 
 
 CALL_TARGETS = {"prepared": ("first", "mixed"), "bound": ("outside", "long"),
@@ -1777,7 +1778,9 @@ func (index *TokenPostingsIndex) appendDenseWindowLocked(dst []uint32, ids []uin
 def required_posting_overlay(tmp):
     source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
     raw = source.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != "324ba0eef678dedbf6ce1976e1c32e9086f652a1d2b8855a1aac3d72e00ca462":
+    fixture = source.with_name("fts114_required_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "324ba0eef678dedbf6ce1976e1c32e9086f652a1d2b8855a1aac3d72e00ca462"
+            or hashlib.sha256(fixture).hexdigest() != "d040e69d332322b45fbd81cbeb0d23b5634ce9b0c5a4ea994fa0b10835533c34"):
         raise RuntimeError("review required posting inputs against CP4290")
     lookup = ("\ttermIDs := index.lookupTermIDsLocked(tokens)\n"
               "\tif len(termIDs) != len(tokens) {\n\t\treturn dst\n\t}")
@@ -2443,9 +2446,9 @@ def busy_fraction(cpu, before, after):
     return (total - idle) / total
 
 
-def rank_cores(topology, samples):
-    if len(samples) != 4:
-        raise RuntimeError("require three core observation intervals")
+def rank_cores(topology, samples, intervals=3):
+    if intervals not in (3, 12) or len(samples) != intervals + 1:
+        raise RuntimeError("incomplete core observation window")
     choices = []
     for cpu, threads in topology.items():
         if cpu not in threads:
@@ -2464,18 +2467,18 @@ def rank_cores(topology, samples):
     return cpu, siblings, {"peak": peak, "mean": mean}
 
 
-def select_quiet_core():
+def select_quiet_core(intervals=3):
     topology = {}
     for cpu in sorted(os.sched_getaffinity(0)):
         path = Path(f"/sys/devices/system/cpu/cpu{cpu}/topology/thread_siblings")
         mask = int(path.read_text().strip().replace(",", ""), 16)
         topology[cpu] = tuple(i for i in range(mask.bit_length()) if mask & (1 << i))
     samples = [read_proc_stat_cpu_times()]
-    for _ in range(3):
+    for _ in range(intervals):
         time.sleep(0.5)
         check_host()
         samples.append(read_proc_stat_cpu_times())
-    return rank_cores(topology, samples)
+    return rank_cores(topology, samples, intervals)
 
 
 def sibling_monitor(siblings, check):
@@ -2492,6 +2495,21 @@ def sibling_monitor(siblings, check):
         return dict(host_sample, sibling_busy=peak)
 
     return sample
+
+
+def search_run(base, overlay, mode):
+    if mode == "paired":
+        raise RuntimeError(f"{base.benchmark} schedule 001 closed before CP4400")
+    if mode == "paired-002":
+        directory = base.receipt.parent
+        if not directory.name.endswith("-001"):
+            raise ValueError("expected a schedule 001 base")
+        receipt = directory.with_name(directory.name[:-3] + "002") / base.receipt.name
+        spec = replace(base, duration="500ms", quiet_core=True, core_intervals=12, receipt=receipt)
+        return paired_binaries(spec, overlay)
+    if mode not in ("parity", "race"):
+        raise ValueError("unknown search mode")
+    return paired_binaries(base, overlay, True, mode == "race")
 
 
 def bloom_run(mode):
@@ -2557,6 +2575,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    FTS114.benchmark, FTS148.benchmark, FTS149.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
     FTS122.benchmark, FTS123.benchmark, FTS142.benchmark,
     TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
@@ -2671,8 +2690,9 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     raise RuntimeError("source changed before radius warmup")
             check = check_host
             if spec.quiet_core:
-                cpu, siblings, usage = select_quiet_core()
+                cpu, siblings, usage = select_quiet_core(spec.core_intervals)
                 method = "physical-core-peak"
+                metadata["core_intervals"] = spec.core_intervals
                 metadata.update(siblings=siblings, selection=usage, duration=spec.duration)
                 check = sibling_monitor(siblings, check_host)
             else:
@@ -2808,18 +2828,18 @@ if __name__ == "__main__":
     group.add_argument("--rpd150", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd149", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
-    group.add_argument("--fts114", choices=("parity", "race", "paired"))
+    group.add_argument("--fts114", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts147", choices=("parity", "race", "paired"))
     group.add_argument("--rpd186", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts151", choices=("parity", "race", "paired"))
-    group.add_argument("--fts159", choices=("parity", "race", "paired"))
+    group.add_argument("--fts159", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts179", choices=("parity", "race", "paired"))
     group.add_argument("--fts173", choices=("parity", "race", "paired"))
     group.add_argument("--fts160", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
-    group.add_argument("--fts149", choices=("parity", "race", "paired"))
-    group.add_argument("--fts148", choices=("parity", "race", "paired"))
+    group.add_argument("--fts149", choices=("parity", "race", "paired", "paired-002"))
+    group.add_argument("--fts148", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts122", choices=("parity", "race", "paired"))
     group.add_argument("--fts142", choices=("parity", "race", "paired"))
     group.add_argument("--fts123", choices=("parity", "race", "paired"))
@@ -2987,7 +3007,7 @@ if __name__ == "__main__":
             ok = paired_binaries(FTS160, bucket_endpoint_overlay, args.fts160 != "paired", args.fts160 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts159:
-            ok = paired_binaries(FTS159, single_token_overlay, args.fts159 != "paired", args.fts159 == "race")
+            ok = search_run(FTS159, single_token_overlay, args.fts159)
             raise SystemExit(0 if ok else 1)
         if args.fts151:
             ok = paired_binaries(FTS151, token_classes_overlay, args.fts151 != "paired", args.fts151 == "race")
@@ -2996,16 +3016,16 @@ if __name__ == "__main__":
             ok = paired_binaries(FTS150, ranked_positions_overlay, args.fts150 != "paired", args.fts150 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts149:
-            ok = paired_binaries(FTS149, phrase_pair_overlay, args.fts149 != "paired", args.fts149 == "race")
+            ok = search_run(FTS149, phrase_pair_overlay, args.fts149)
             raise SystemExit(0 if ok else 1)
         if args.fts148:
-            ok = paired_binaries(FTS148, ranked_sparse_overlay, args.fts148 != "paired", args.fts148 == "race")
+            ok = search_run(FTS148, ranked_sparse_overlay, args.fts148)
             raise SystemExit(0 if ok else 1)
         if args.fts147:
             ok = paired_binaries(FTS147, posting_window_overlay, args.fts147 != "paired", args.fts147 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts114:
-            ok = paired_binaries(FTS114, required_posting_overlay, args.fts114 != "paired", args.fts114 == "race")
+            ok = search_run(FTS114, required_posting_overlay, args.fts114)
             raise SystemExit(0 if ok else 1)
         if args.fts113:
             ok = paired_binaries(FTS113, ranked_heap_overlay, args.fts113 != "paired", args.fts113 == "race")

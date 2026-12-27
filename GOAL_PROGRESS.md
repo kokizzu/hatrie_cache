@@ -72594,3 +72594,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Keep FTS-135 schedule 001 closed. Require materially different
   preregistered controls or a controlled runtime. RPD-202 encoder
   is next when host load permits.
+
+## CP4400 — longer physical-core search controls — 2026-12-27 SGT
+
+- [x] At 14:07 test-fts073-controls failed first on four cache
+  expectations and five missing schedule or interval checks (6.77s).
+  All 116 tests passed in 6.29s after implementation. Verified four
+  paired-002 Make commands by dry run. Tests cover a busy sibling in
+  interval twelve, refusal of 001, control ordering and receipt reuse.
+- [x] At 14:07 fts114-parity, fts148-parity and fts149-parity passed.
+  At 14:08 fts159-parity passed. Zero queue time. Both arms passed
+  all 32 cases and 22 extra checks. Scratch absent and audits empty.
+  See BENCHMARK.md for builds and allocation comparisons. Reuse
+  CP4290, CP4334, CP4335 and CP4363 race evidence for unchanged
+  posting paths. The intervening bitmap clone helper is unused here.
+- [ ] Run schedules separately after publication and host recovery.
+  Load 8.39/8.46/8.44 at 14:08 exceeded the limits. No timing
+  receipt claimed or production change. RPD-202 remains first.

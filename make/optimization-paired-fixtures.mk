@@ -60,6 +60,11 @@ fts147-parity fts147-race fts147-paired:
 fts112-parity fts112-race fts112-paired fts113-parity fts113-race fts113-paired fts114-parity fts114-race fts114-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
+# Physical-core comparisons for interrupted search controls
+.PHONY: fts114-paired-002 fts148-paired-002 fts149-paired-002 fts159-paired-002
+fts114-paired-002 fts148-paired-002 fts149-paired-002 fts159-paired-002:
+	python3 -B scripts/fts073_controls.py --$(subst -paired-002,,$@) paired-002
+
 # SQL RowBinary delta encoding and decoding
 .PHONY: rpd202-parity rpd202-race rpd202-paired
 .PHONY: rpd202d-parity rpd202d-race rpd202d-paired

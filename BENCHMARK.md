@@ -51956,3 +51956,54 @@ load check. One usable pair cannot establish stability. Retire this
 schedule without timing the other seven cases or the candidate.
 Require a materially different preregistered method or controlled
 runtime. Keep the CP4320 allocation evidence separate.
+
+## CP4400 — search controls on a screened physical core, 2026-12-27
+
+CP4399 found four interrupted schedules with no violation in the
+host-accepted subset. Those partial samples cannot qualify a candidate.
+Do not pool them with fresh measurements. The 001 timing commands
+are retired even if their receipts are missing.
+
+Run each 002 schedule separately in the exclusive slot only after
+publication on clean synchronized master. Preserve all eight workloads
+in order, the original overlays, exact parity and race requirements.
+The table lists cases requiring at least 10% improvement in both
+median time and median paired ratio. Limit both metrics elsewhere
+to 1.05 times primary and forbid any per-pair byte or allocation growth.
+
+| Target | Required improvements | Original workload | Closed controls |
+| --- | --- | --- | --- |
+| fts114-paired-002 | first, middle | CP4290 | CP4365 |
+| fts148-paired-002 | interleaved, overlap, separate | CP4334 | CP4355 |
+| fts149-paired-002 | run, alternating, dense | CP4335 | CP4359 |
+| fts159-paired-002 | pair, long, broken | CP4363 | CP4364 |
+
+1. Replace the original least-busy logical CPU sample with twelve
+   consecutive 500 ms observation intervals on all hardware threads
+   of each allowed core. CP4353 saw sibling interference after a
+   three-interval screen. Reject missing counters or any thread above
+   5% busy in any interval. Minimize peak, then mean, then CPU number.
+2. Keep every host check and check after each interval. Require all
+   three loads below eight and at most eight runnable. Pin one CPU
+   with GOMAXPROCS=1. After warmup and each pair also require sibling
+   activity at most 5% since the previous sample.
+3. Increase each arm from 200 to 500 ms, eight alternating AB/BA pairs
+   per case per phase. Require max/min at most 1.05 for each arm and
+   paired ratios. Require unchanged primary controls within 5% of
+   unity and identical bytes and allocations in every pair. Complete
+   all controls before timing any candidate.
+4. Stop on a failed gate. Preserve every claimed receipt in the
+   corresponding recovery-artifacts/ftsNNN-002 directory. Never repeat
+   a claimed schedule. No automatic production adoption.
+
+Parity checks on 7e7e48905 with the updated runner, Go 1.26.11
+linux/amd64. Only compilation reuses the configured cache. Times
+in seconds, one block per second. Lower and tied count allocations
+relative to primary across eight cases. No query timing in this step.
+
+| Target | Compiler cache | Primary build | Candidate build | Job | Lower | Tied | Job time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| fts114-parity | Configured | 0.37 | 3.24 | 4.01 | 1 | 7 | ████ |
+| fts148-parity | Configured | 0.38 | 3.32 | 4.08 | 4 | 4 | ████ |
+| fts149-parity | Configured | 0.36 | 3.19 | 3.86 | 0 | 8 | ████ |
+| fts159-parity | Configured | 0.37 | 3.17 | 3.90 | 2 | 6 | ████ |
