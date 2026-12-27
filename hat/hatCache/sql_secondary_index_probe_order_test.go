@@ -330,19 +330,21 @@ func TestSQLSecondaryBitmapUniversal(t *testing.T) {
 	}
 }
 
+var row51UnionCases = []struct {
+	name, fields string
+	step         int
+}{
+	{"first", "a c d", 1},
+	{"last", "d c b", 1},
+	{"repeat", "a a", 1},
+	{"sparse", "c d", 2},
+	{"missing", "e d", 4},
+	{"none", "e e", 0},
+}
+
 func TestSQLSecondaryBitmapUnionCoverage(t *testing.T) {
 	trie := row50CoverageIndex(t)
-	for _, tc := range []struct {
-		name, fields string
-		step         int
-	}{
-		{"first", "a c d", 1},
-		{"last", "d c b", 1},
-		{"repeat", "a a", 1},
-		{"sparse", "c d", 2},
-		{"missing", "e d", 4},
-		{"none", "e e", 0},
-	} {
+	for _, tc := range row51UnionCases {
 		t.Run(tc.name, func(t *testing.T) {
 			fields := strings.Fields(tc.fields)
 			values := make([]interface{}, len(fields))

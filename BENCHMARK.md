@@ -56087,3 +56087,18 @@ fresh parity and race checks, stable primary-only samples, at least
 10% median CPU savings in first or last, no CPU or wall regression over
 5% anywhere and no increased frame, allocated bytes or allocations.
 The AND candidate must be absent throughout.
+
+## CP4534 — 2026-12-28 SGT — SQL union controls 001
+
+Run `make sql-secondary-controls-union-paired` only after FTS-205
+and host recovery. This uses the CP4533 shared clone overlay alone.
+The six OR cases and three AND controls each use 512 calls per batch.
+The driver requires 432 primary samples before the comparison warmup,
+then up to 432 comparison samples under the CP4530 gates. It checks
+first and last for the 10% CPU threshold. The exclusive local receipt
+is `recovery-artifacts/sql-secondary-union-001/attempt.jsonl`.
+
+Synthetic tests rejected a bad final control and a comparison without
+a qualifying win. Both builds passed 21 batches including all nine
+union fixtures. Frames stayed at 536 B and allocations matched CP4533.
+Live timing remains pending. No production changes or CPU speed claim.

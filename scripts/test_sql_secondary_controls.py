@@ -232,6 +232,14 @@ class SecondaryControls(unittest.TestCase):
         self.assertEqual(len(self.calls), 4)
 
     def test_pinned_driver_with_synthetic_samples(self):
+        self.check_driver(False)
+        self.check_driver(True)
+
+    def check_driver(self, union):
+        test = "TestSQLSecondaryUnionBatch" if union else "TestSQLSecondaryBatch"
+        trial = "union" if union else "universal"
+        target = "last" if union else "late"
+        count = 432 if union else 576
         warmups, samples = [], []
 
         def output(cmd, tmp, env, required):
@@ -242,25 +250,47 @@ class SecondaryControls(unittest.TestCase):
                 return ""
             self.assertEqual(env[control.MODE], "measure")
             cell = required[-1].split("/")[1]
-            self.assertEqual(cmd[-1], f"-test.run=^TestSQLSecondaryBatch$/^{cell}$")
+            self.assertEqual(cmd[-1], f"-test.run=^{test}$/^{cell}$")
+            if len(samples) < count:
+                self.assertEqual(cmd[3], "base")
             samples.append(cmd[3])
-            cpu = 85 if cell == "late" and cmd[3] == "trial" else 100
-            return f"ROW50 {cell} 512 {cpu} 100 512 512\n"
+            cpu = 90 if cell == target and cmd[3] == "trial" else 100
+            return f"ROW{51 if union else 50} {cell} 512 {cpu} 100 512 512\n"
 
-        with (patch.object(control, "builds", return_value={"primary": "base", "universal": "trial"}) as builds,
+        with (patch.object(control, "builds", return_value={"primary": "base", trial: "trial"}) as builds,
               patch.object(control, "checked_output", side_effect=output),
               patch.object(control.gate, "primary", return_value="head"),
               patch.object(control.gate, "postbuild_ready_samples", return_value=[]),
               patch.object(control.gate, "select_quiet_core", return_value=(7, (23,), {})) as select,
               patch.object(control.gate, "sibling_monitor", return_value=lambda: {}) as monitor,
               patch.object(control.gate, "check_host", return_value={})):
-            wins = control.run(Path("unused"), "paired", lambda event: None, "head")
-        self.assertEqual(wins, ["late"])
+            wins = control.run(Path("unused"), "union-paired" if union else "paired", lambda event: None, "head")
+        self.assertEqual(wins, [target])
+        self.assertEqual([c.kwargs.get("union", False) for c in builds.call_args_list], [union, union])
         self.assertEqual([call.args[2] for call in builds.call_args_list], [True, False])
-        self.assertEqual(warmups, [("base", 0), ("base", 576), ("trial", 576)])
-        self.assertEqual(samples.count("trial"), 288)
+        self.assertEqual(warmups, [("base", 0), ("base", count), ("trial", count)])
+        self.assertEqual(len(samples), count*2)
+        self.assertEqual(samples.count("trial"), count//2)
         select.assert_called_once_with(12)
         self.assertEqual(monitor.call_args.args[0], (23,))
+
+    def test_union_isolation(self):
+        self.assertNotEqual(control.UNION_RECEIPT, control.RECEIPT)
+        with patch.object(control, "UNION_RECEIPT", Path(__file__)), self.assertRaises(FileExistsError):
+            control.main("union-paired")
+        with self.assertRaises(ValueError):
+            control.parse("ROW50 full 512 100 100 512 512", "full", union=True)
+        calls = []
+
+        def measure(arm, cell):
+            calls.append(arm)
+            return (106 if len(calls) == 432 else 100, 100, 512, 512)
+
+        with self.assertRaisesRegex(ValueError, "partial control ratio"):
+            control.schedule(measure, dict, Mock(), union=True)
+        self.assertEqual(calls, ["primary"]*432)
+        with self.assertRaisesRegex(ValueError, "neither target"):
+            control.schedule(lambda arm, cell: (100, 100, 512, 512), dict, Mock(), union=True)
 
     def test_reject_missing_duplicate_or_malformed_samples(self):
         line = "ROW50 full 512 120 130 1024 512\n"

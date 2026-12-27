@@ -74466,5 +74466,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   sql-secondary-controls-union-race passed in 99.40s (57.50/37.79s).
   Both versions passed 12 batches and seven parity tests. Scratch
   absent. Reuse while inputs match. No production changes.
-- [ ] Implement independent SQL union controls 001 per BENCHMARK.md.
-  Await FTS-205 and host recovery (22.50/19.04/18.00) before timing.
+- [x] Implement independent SQL union controls 001 per BENCHMARK.md (CP4534).
+
+## CP4534 — 2026-12-28 00:59 SGT — SQL union controls 001
+
+- [x] make test-sql-secondary-controls exposed the wrong selector and
+  missing receipt in 1.24s. All 18 tests passed in 1.27s after isolation.
+  Synthetic checks covered a failure on the last primary sample.
+- [x] make sql-secondary-controls-union-verify passed in 38.10s
+  (18.32/17.65s builds). Both frames measured 536 B. Allocation counts
+  matched CP4533. sql-secondary-controls-union-race passed in 97.21s
+  (36.87/54.61s builds). Each build passed 21 batches across nine tests.
+  Temporary paths verified absent. No production changes.
+- [ ] Run union timing after FTS-205 and host recovery. The catalog
+  audit mapped 1038 IDs to 1002 mechanisms with zero eligible.

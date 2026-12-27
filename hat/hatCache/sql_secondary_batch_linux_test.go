@@ -49,6 +49,18 @@ func row50CPU(t *testing.T) int64 {
 }
 
 func TestSQLSecondaryBatch(t *testing.T) {
+	runSecondaryBatch(t, false)
+}
+
+func TestSQLSecondaryUnionBatch(t *testing.T) {
+	runSecondaryBatch(t, true)
+}
+
+func runSecondaryBatch(t *testing.T, union bool) {
+	marker := "ROW50"
+	if union {
+		marker = "ROW51"
+	}
 	mode := os.Getenv("HATRIE_SQL_SECONDARY_BATCH")
 	if mode != "" && mode != "verify" && mode != "measure" {
 		t.Fatal("unknown batch mode")
@@ -102,16 +114,29 @@ func TestSQLSecondaryBatch(t *testing.T) {
 		cpu = row50CPU(t) - cpu
 		runtime.ReadMemStats(&after)
 		check(rows)
-		fmt.Printf("ROW50 %s %d %d %d %d %d\n", name, calls, cpu, wall, after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs)
+		fmt.Printf("%s %s %d %d %d %d %d\n", marker, name, calls, cpu, wall, after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs)
 	}
-	for _, tc := range row50CoverageCases {
-		t.Run(tc.name, func(t *testing.T) {
+	coverage := func(name, op, fields string, step int) {
+		t.Run(name, func(t *testing.T) {
 			var want []int
-			for i := 0; tc.step > 0 && i < 256; i += tc.step {
+			for i := 0; step > 0 && i < 256; i += step {
 				want = append(want, i)
 			}
-			run(t, row50CoverageIndex(t), tc.name, tc.op, tc.fields, want)
+			run(t, row50CoverageIndex(t), name, op, fields, want)
 		})
+	}
+	if union {
+		for _, tc := range row51UnionCases {
+			coverage(tc.name, "OR", tc.fields, tc.step)
+		}
+	}
+	for _, tc := range row50CoverageCases {
+		if !union || tc.name == "full" || tc.name == "mixed" || tc.name == "partial" {
+			coverage(tc.name, tc.op, tc.fields, tc.step)
+		}
+	}
+	if union {
+		return
 	}
 	for _, tc := range row50SwitchCases {
 		t.Run(tc.name, func(t *testing.T) {

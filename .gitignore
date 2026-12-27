@@ -76,6 +76,7 @@ dist/
 /recovery-artifacts/fts205-001/controls.jsonl
 /recovery-artifacts/fts205-001/comparison.jsonl
 /recovery-artifacts/sql-secondary-universal-001/attempt.jsonl
+/recovery-artifacts/sql-secondary-union-001/attempt.jsonl
 
 # These historical runs contain local home-directory paths.
 /recovery-artifacts/mz025-registry-sharding-20261205/baseline-20261205T000845Z.log

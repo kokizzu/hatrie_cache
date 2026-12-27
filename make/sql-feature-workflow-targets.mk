@@ -238,9 +238,9 @@ test-sql-secondary-controls:
 	python3 -B -m unittest discover -s scripts -p 'test_sql_secondary_controls.py'
 
 .PHONY: sql-secondary-controls-verify sql-secondary-controls-race sql-secondary-controls-paired
-.PHONY: sql-secondary-controls-union-verify sql-secondary-controls-union-race
+.PHONY: sql-secondary-controls-union-verify sql-secondary-controls-union-race sql-secondary-controls-union-paired
 sql-secondary-controls-verify sql-secondary-controls-race sql-secondary-controls-paired \
-sql-secondary-controls-union-verify sql-secondary-controls-union-race:
+sql-secondary-controls-union-verify sql-secondary-controls-union-race sql-secondary-controls-union-paired:
 	python3 -B scripts/sql_secondary_controls.py $(subst sql-secondary-controls-,,$@)
 
 format-sql-secondary-indexes:
