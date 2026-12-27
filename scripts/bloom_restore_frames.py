@@ -6,6 +6,7 @@ import re
 import subprocess
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
+                             FTS207, covering_posting_overlay,
                              ranked_capacity_overlay, ranked_combined_overlay, ranked_incremental_overlay,
                              ranked_once_overlay, FTS205FIRST, ranked_first_overlay, FTS205REPAIR, ranked_repair_overlay)
 
@@ -35,32 +36,33 @@ def frame_size(assembly, name, callee=None, *, package=PACKAGE):
     return 8 + int(match[1], 16)
 
 
-def ranked_bytes(output, cell):
-    lines = [line for line in output.splitlines() if "ranked-memory " in line]
-    pattern = rf".*ranked-memory {re.escape(cell)} calls=8 allocated=([1-9]\d*) live=0"
-    match = re.fullmatch(pattern, lines[0]) if len(lines) == 1 else None
+def query_bytes(output, cell, kind):
+    lines = [line for line in output.splitlines() if f"{kind}-memory " in line]
+    pattern = rf".*{re.escape(kind)}-memory {re.escape(cell)} calls=8 allocated=([1-9]\d*) live=0"
+    match = re.fullmatch(pattern, lines[0]) if output.count(f"{kind}-memory ") == 1 else None
     if not match:
-        raise ValueError(f"missing, duplicate, invalid or retained ranked bytes for {cell}: {lines}")
+        raise ValueError(f"missing, duplicate, invalid or retained {kind} bytes for {cell}: {lines}")
     return int(match[1])
 
 
-def compare_ranked_memory(spec, overlay):
+def compare_query_memory(spec, overlay, kind):
     samples = {}
 
     def inspect(arm, binary, env):
-        settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1", RANKED_PROFILE="query")
+        settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1")
+        settings[kind.upper() + "_PROFILE"] = "query"
         for cell in spec.cells:
             output = subprocess.check_output(
-                [binary, "-test.v", "-test.cpu=1", "-test.run=^TestRankedQueryMemory$/^" + cell + "$"],
+                [binary, "-test.v", "-test.cpu=1", f"-test.run=^Test{kind.title()}QueryMemory$/^{cell}$"],
                 cwd=binary.parent, env=settings, text=True, stderr=subprocess.STDOUT)
-            size = ranked_bytes(output, cell)
+            size = query_bytes(output, cell, kind)
             samples[arm, cell] = size
             print(arm, cell, "allocated", size, flush=True)
 
     paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
     worse = [cell for cell in spec.cells if samples[spec.candidate, cell] > samples["primary", cell]]
     if worse:
-        raise RuntimeError(f"ranked allocation growth: {worse}")
+        raise RuntimeError(f"{kind} allocation growth: {worse}")
 
 
 def ranked_frames(assembly, *, typed_repair=False):
@@ -110,12 +112,15 @@ def main():
               "fts205repair": (FTS205REPAIR, ranked_repair_overlay),
               "fts205first": (FTS205FIRST, ranked_first_overlay),
               "fts205both": (FTS205BOTH, ranked_combined_overlay), "fts205once": (FTS205ONCE, ranked_once_overlay)}
-    group.add_argument("--memory", choices=ranked)
+    group.add_argument("--memory", choices=(*ranked, "fts207"))
     group.add_argument("--frames", choices=ranked)
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
     if args.memory:
-        compare_ranked_memory(*ranked[args.memory])
+        if args.memory == "fts207":
+            compare_query_memory(FTS207, covering_posting_overlay, "cover")
+        else:
+            compare_query_memory(*ranked[args.memory], "ranked")
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")

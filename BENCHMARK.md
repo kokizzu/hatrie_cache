@@ -54618,3 +54618,28 @@ before candidate timing. Use eight alternating pinned pairs at 200 ms,
 at least 10% median improvement on overlap, at most 5% slower elsewhere
 and no increase in bytes or allocations. Check the extra scan on
 non-covering queries. No CPU speedup claimed.
+
+### CP4489 — FTS-207 query bytes (2026-12-27)
+
+On 119a7459d, make fts207-memory ran each FTS147Window case in
+a fresh process per arm with one P and full allocation profiling.
+Subtract the MatchAnyInto profile after fixture checks from the profile
+after eight calls using the same destination. Keep the index and
+destination reachable through GC. All 16 profiles had zero live
+query bytes. Each block represents 4,000 saved bytes per call rounded
+down to whole blocks.
+
+| Workload | Primary B/call | Cover B/call | Saved B/call |
+|---|---:|---:|:---|
+| three | 44200 | 44200 | 0  |
+| overlap | 44208 | 136 | 44072 ███████████ |
+| eight | 44200 | 44200 | 0  |
+| pair | 44200 | 44200 | 0  |
+| single | 128 | 128 | 0  |
+| mixed | 44200 | 44200 | 0  |
+| multi | 44304 | 44304 | 0  |
+| sparse | 184 | 184 | 0  |
+
+The shortcut avoids 44,072 B per full-overlap call. The other seven
+cases tie. Allocation profiles do not measure the extra term scan's
+CPU cost. Keep CP4488 timing and stability requirements unchanged.

@@ -73800,3 +73800,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   See BENCHMARK.md. The initial adoption audit lacked this checkpoint.
 - [ ] Load 13.81/14.30/15.53 exceeded 8. Keep FTS-205 first, then
   qualify FTS-207 on stable controls. No production changes.
+
+## CP4489 — 2026-12-27 20:51 SGT — FTS-207 memory
+
+- [x] On 119a7459d, test-rpd197-frames exposed missing profile support
+  (0.24s), then a duplicated observation accepted on one line (0.23s).
+  Counting markers fixed that issue. All 24 tests passed in 0.26s.
+- [x] fts207-memory passed in 10.37s (builds 3.94/3.94s). Full overlap
+  fell from 44,208 to 136 B/call. Seven ties, zero live query bytes.
+  Checked the shared runner with fts205-memory in 6.91s (0.44/4.86s).
+  Both arms passed each suite. Scratch removal verified.
+- [ ] Load 12.74/13.57/15.01 exceeds 8. Keep FTS-205 then FTS-207
+  pending stable controls. No production edits.

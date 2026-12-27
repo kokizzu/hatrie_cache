@@ -9,13 +9,21 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_cover_bytes(self):
+        line = "cover-memory overlap calls=8 allocated=3072 live=0"
+        self.assertEqual(frames.query_bytes(line, "overlap", "cover"), 3072)
+        for bad in ("", line * 2, line.replace("overlap", "pair"), line.replace("cover", "ranked"),
+                    line.replace("live=0", "live=1"), line.replace("calls=8", "calls=7")):
+            with self.assertRaises(ValueError):
+                frames.query_bytes(bad, "overlap", "cover")
+
     def test_ranked_bytes(self):
         line = "    sample.go:10: ranked-memory large calls=8 allocated=1234 live=0\n"
-        self.assertEqual(frames.ranked_bytes(line, "large"), 1234)
+        self.assertEqual(frames.query_bytes(line, "large", "ranked"), 1234)
         for bad in ("", line * 2, line.replace("large", "all"), line.replace("live=0", "live=1"),
                     line.replace("1234", "0"), line.replace("calls=8", "calls=7")):
             with self.assertRaises(ValueError):
-                frames.ranked_bytes(bad, "large")
+                frames.query_bytes(bad, "large", "ranked")
 
     def test_ranked_typed_repair_frame(self):
         callback = frames.RANKED + ".func2"
