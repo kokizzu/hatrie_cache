@@ -514,7 +514,8 @@ RPD167 = replace(RPD149, benchmark="BenchmarkRPD167Capture", candidate="header",
                  required=RPD149.required + ("RPD167HeaderBoundary",), parity_prefix="RPD167Capture/",
                  test_pattern="^Test(RPD167|RPD149(Truncated|ReadError|Fallback)|PebbleStore(FullSaveSwitchesExactGenerations|GenerationSave))")
 
-RPD150 = replace(RPD149, candidate="metadata", receipt=Path("recovery-artifacts/rpd150-001/controls.jsonl"),
+RPD150 = replace(RPD149, candidate="metadata", wait_after_build=True,
+                 receipt=Path("recovery-artifacts/rpd150-001/controls.jsonl"),
                  required=RPD149.required + ("RPD150KeyOwnership",),
                  test_pattern=RPD149.test_pattern.replace("RPD149", "RPD149|RPD150"))
 
@@ -2714,7 +2715,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    "BenchmarkCHU13Scratch",
+    "BenchmarkCHU13Scratch", RPD149.benchmark,
     FTS114.benchmark, FTS148.benchmark, FTS149.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
     FTS122.benchmark, FTS123.benchmark, FTS142.benchmark,

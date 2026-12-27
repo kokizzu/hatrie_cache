@@ -849,7 +849,7 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (phrase.PACKED, gate.FTS114, gate.FTS148, gate.FTS149, gate.FTS159,
+    cached_pairs = (phrase.PACKED, gate.RPD149, gate.RPD150, gate.FTS114, gate.FTS148, gate.FTS149, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS031, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
@@ -945,7 +945,7 @@ class Controls(unittest.TestCase):
                   patch.object(gate.subprocess, "run", side_effect=build),
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
                 needs_settle = protocol in (gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D,
-                                            gate.TR023G, phrase.PACKED) or (
+                                            gate.RPD150, gate.TR023G, phrase.PACKED) or (
                     protocol.benchmark == gate.FTS194.benchmark and bool(protocol.iterations))
                 if needs_settle:
                     settle.side_effect = RuntimeError("host did not settle")

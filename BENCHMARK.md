@@ -52729,3 +52729,33 @@ Each block represents five percentage points of spread.
 Thirteen runnable excluded pair six. Ratio spread was already 113.81%.
 Close chu13packed-001. Require different preregistered controls or
 a controlled runtime. No candidate timing or production change.
+
+## CP4425 — Pebble metadata replay build cost, 2026-12-27
+
+On 2db97e443 the private-cache rpd150-paired setup stopped after
+parity at load 14.98/9.93/8.30. No receipt or timed pair. Compare
+the same two compilation stages with rpd150-parity using the
+configured Go build cache. Each block represents two seconds.
+
+| Build cache | Primary s | Metadata s | Combined s | Compilation |
+| --- | ---: | ---: | ---: | --- |
+| private | 38.51 | 15.23 | 53.74 | ███████████████████████████ |
+| configured | 4.62 | 16.46 | 21.08 | ███████████ |
+| configured warm | 3.81 | 3.80 | 7.61 | ████ |
+
+Both configured runs passed eight workloads and ten additional
+checks per build. All read counts and seven allocation rows matched
+CP4318. For batch, both arms read 12,289 times. Counts below use
+testing.AllocsPerRun(5). One allocation of variation on each arm
+precludes claiming exact repeatability. Each block represents about
+five percentage points of allocation reduction.
+
+| Batch run | Primary | Metadata | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| Configured | 16,385 | 8,195 | 8,190 | ██████████ 49.98% |
+| Configured warm | 16,386 | 8,194 | 8,192 | ██████████ 49.99% |
+
+Use the configured cache for compiling BenchmarkRPD149Spool with
+private fallback. Keep scratch and test data private. Apply CP4421
+readiness to RPD-150 before CPU selection. Preserve CP4318 timing,
+resource and fallback-save gates. Keep RPD-149 timing closed.

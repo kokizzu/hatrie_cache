@@ -72955,3 +72955,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and temporary audit empty. Close chu13packed-001.
 - [ ] Require different controls or a controlled runtime before
   timing CH-U13 packed phrase storage. Keep the original acceptance gates.
+
+## CP4425 — RPD-150 build cache and readiness — 2026-12-27 SGT
+
+- [x] At 15:49 on 2db97e443 rpd150-paired exited 2 after 55.23s.
+  Both builds passed parity before host load stopped the run.
+  No timing receipt. See BENCHMARK.md for the build comparison.
+- [x] At 15:50 test-fts073-controls failed both spool cache checks
+  (6.80s), then passed 122 tests (6.67s). All 91 and 93 reported
+  scratch paths respectively were absent.
+- [x] At 15:50 rpd150-parity passed in 22.10s and in 8.63s on a
+  warm repeat to check a one-allocation batch discrepancy. All
+  three jobs had zero slot wait. Scratch absent, cleanup audits
+  empty. No change to production or replay fixtures.
+- [ ] Run rpd150-paired after sustained host recovery. Require stable
+  controls and end-to-end fallback measurements before adoption.
