@@ -50236,3 +50236,44 @@ Each comparison includes SQL execution and result verification.
 All eight cases tied. The allocation check provides no evidence about
 elapsed time or allocated bytes. Keep production unchanged until those
 measurements pass.
+
+## CP4333 — FTS-147 dense MatchAny windows — 2026-12-27
+
+Lucene BooleanScorer accumulates disjunction matches in a bounded
+bitset and replays the hits. Test one word at a time in MatchAnyInto
+for three through eight known terms with a single dense container each
+and identical high keys. Count hits before growing dst to preserve
+capacity and backing-array reuse. Keep other shapes on the current path.
+The closed CH-U13 pairwise union and CH025 estimated sparse sort trials
+used different algorithms. FTS-109 materialized a two-bitmap union.
+
+Require characterization against a row oracle, parity and race checks
+before timing. On clean synchronized master pin one CPU. Require loads
+below eight and at most eight runnable. Run eight alternating 200 ms
+pairs per workload per phase after warmup. Cap max/min at 1.05 for
+each arm and paired ratios. All control ratios must be within 5% of
+one with equal bytes and allocations before any comparison. Require
+median time and paired median ratio at least 10% lower for three,
+overlap and eight. Cap both at 1.05 times baseline elsewhere, with
+no extra bytes or allocations on any pair. Stop on first failed gate.
+
+### CP4333 allocation results
+
+Go 1.26.11 linux/amd64, five runs per workload, 16,384 source rows
+plus one extra high-key row for multi. Each block represents one saved
+allocation per MatchAnyInto call with reusable output. The row oracle
+checks output order, destination prefix and backing-array reuse.
+
+| Workload | Primary | Window | Saved | Allocations saved |
+| --- | ---: | ---: | ---: | --- |
+| three | 17 | 1 | 16 | ████████████████ |
+| overlap | 18 | 2 | 16 | ████████████████ |
+| eight | 17 | 1 | 16 | ████████████████ |
+| pair | 17 | 17 | 0 | — |
+| single | 1 | 1 | 0 | — |
+| mixed | 17 | 17 | 0 | — |
+| multi | 19 | 19 | 0 | — |
+| sparse | 3 | 3 | 0 | — |
+
+The three dense workloads save 16 allocations each. All five fallback
+workloads tie. These observations do not establish CPU or B/op results.

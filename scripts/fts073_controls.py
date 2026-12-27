@@ -146,6 +146,15 @@ FTS123 = Protocol(
     FTS122.required + ("FTS123ExactSQL",), package=FTS122.package, parity_prefix="FTS123Alignment/",
     candidate="align", duration="200ms", pairs=8, test_pattern=FTS122.test_pattern.replace("FTS122", "FTS12[23]"))
 
+FTS147 = Protocol(
+    "BenchmarkFTS147Window", ("three", "overlap", "eight", "pair", "single", "mixed", "multi", "sparse"),
+    Path("recovery-artifacts/fts147-001/controls.jsonl"), "Test",
+    ("FTS147Lifecycle", "CH025TokenPostingsIndexPublicAPI", "CH025TokenPostingsIndexConcurrentMixedOperations",
+     "CH025TokenPostingsIndexZeroValueAndDensePosting", "CHU13MatchAnyPairwiseUnionCandidateParity",
+     "CH025MatchAnyDensityCandidateParity"),
+    package="./hat/hatDataStructure", parity_prefix="FTS147Window/", candidate="window", duration="200ms", pairs=8,
+    test_pattern="^Test(FTS147|CH025TokenPostingsIndex|CHU13MatchAnyPairwiseUnionCandidateParity|CH025MatchAnyDensityCandidateParity)")
+
 FTS114 = Protocol(
     "BenchmarkFTS114Required", ("first", "middle", "last", "complete", "shortMiss", "shortHit", "unicode", "tokenless"),
     Path("recovery-artifacts/fts114-001/controls.jsonl"), "Test",
@@ -410,6 +419,7 @@ STRICT_TARGETS = {
     JRN001.benchmark: (),
     SUB001.benchmark: ("large", "fanout"),
     FTS114.benchmark: ("first", "middle"),
+    FTS147.benchmark: ("three", "overlap", "eight"),
     FTS122.benchmark: ("exhausted", "third"),
     FTS123.benchmark: ("late", "third", "pastEnd"),
     FTS142.benchmark: ("shortfall", "broken", "late"),
@@ -1430,6 +1440,60 @@ def write_position_overlay(tmp, source, text):
     return f"-overlay={config}"
 
 
+def posting_window_overlay(tmp):
+    source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
+    raw = source.read_bytes()
+    bitmap = source.with_name("roaring.go").read_bytes()
+    fixture = source.with_name("fts147_window_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "324ba0eef678dedbf6ce1976e1c32e9086f652a1d2b8855a1aac3d72e00ca462"
+            or hashlib.sha256(bitmap).hexdigest() != "c51d06c8fa39df35112f35ab59a17e636a8954131ac1e88a5a1adadd561b6112"
+            or hashlib.sha256(fixture).hexdigest() != "81125a1b58a056a85b890e7b45358d654b24948d7a2d8160afa2d952595f770a"):
+        raise RuntimeError("review MatchAny inputs against CP4333")
+    marker = "\tunion := NewRoaringBitmap()"
+    if raw.decode().count(marker) != 1:
+        raise RuntimeError("unexpected MatchAny union")
+    guard = '''	if len(termIDs) >= 3 && len(termIDs) <= 8 {
+		if rows, ok := index.appendDenseWindowLocked(dst, termIDs); ok {
+			return rows
+		}
+	}
+'''
+    text = raw.decode().replace(marker, guard + marker)
+    text += '''
+func (index *TokenPostingsIndex) appendDenseWindowLocked(dst []uint32, ids []uint32) ([]uint32, bool) {
+	var postings [8]*[roaringBitmapBitmapWords]uint64
+	var key uint16
+	for i, id := range ids {
+		cs := index.postings[id].containers
+		if len(cs) != 1 || cs[0].bits == nil || (i != 0 && cs[0].key != key) {
+			return dst, false
+		}
+		key, postings[i] = cs[0].key, cs[0].bits
+	}
+	window := func(i int) uint64 {
+		word := postings[0][i]
+		for _, p := range postings[1:len(ids)] {
+			word |= p[i]
+		}
+		return word
+	}
+	var count uint64
+	for i := range roaringBitmapBitmapWords {
+		count += uint64(bits.OnesCount64(window(i)))
+	}
+	dst = growTokenPostingRows(dst, count)
+	for i := range roaringBitmapBitmapWords {
+		base := uint32(key)<<16 | uint32(i)<<6
+		for word := window(i); word != 0; word &= word - 1 {
+			dst = append(dst, base|uint32(bits.TrailingZeros64(word)))
+		}
+	}
+	return dst, true
+}
+'''
+    return write_position_overlay(tmp, source, text)
+
+
 def required_posting_overlay(tmp):
     source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
     raw = source.read_bytes()
@@ -1854,7 +1918,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS122.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark,
                                       FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, SUB001.benchmark,
@@ -1968,6 +2032,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd149", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
+    group.add_argument("--fts147", choices=("parity", "race", "paired"))
     group.add_argument("--fts122", choices=("parity", "race", "paired"))
     group.add_argument("--fts142", choices=("parity", "race", "paired"))
     group.add_argument("--fts123", choices=("parity", "race", "paired"))
@@ -2084,6 +2149,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts122:
             ok = paired_binaries(FTS122, position_overlay, args.fts122 != "paired", args.fts122 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts147:
+            ok = paired_binaries(FTS147, posting_window_overlay, args.fts147 != "paired", args.fts147 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts114:
             ok = paired_binaries(FTS114, required_posting_overlay, args.fts114 != "paired", args.fts114 == "race")

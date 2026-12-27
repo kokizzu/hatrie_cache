@@ -71586,3 +71586,25 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Verified 174 distinct Redpanda IDs (52 overlaps, 47 parked, 75 excluded)
   and 146 FTS rows. All 941 IDs map through 1,121 edges to 888 mechanisms
   (569 represented, 171 excluded, 148 held). Zero production eligible.
+
+## CP4333 — FTS-147 dense MatchAny windows — 2026-12-27
+
+- [x] At 08:42 SGT the shared test helper on master bc7da5982 passed
+  nine TestFTS147Window checks in 3.21s and TestFTS147Lifecycle in
+  3.52s before the overlay. See BENCHMARK.md for the matched plan.
+- [x] At 08:43 make test-fts073-controls failed on the missing FTS147
+  protocol (5.248s), then passed all 89 tests (5.291s). Checked cleanup.
+- [x] At 08:46 the heavy runner for make fts147-parity passed eight
+  workloads and six extra checks per arm. Queue 198.48s, run 18.53s,
+  builds 14.75s and 3.16s. The three dense cases each saved 16
+  allocations. Five fallback cases tied. See BENCHMARK.md.
+- [x] At 08:47 make fts147-race passed the same checks on both arms
+  in 37.76s with no queue (23.34s and 7.95s builds). Verified both
+  temporary directories removed and empty owned-temp audits.
+- [x] Fifteen FTS audit tests passed and 147 rows mapped. All 942 IDs
+  map through 1,122 edges to 889 mechanisms (569 represented, 171
+  excluded, 149 held). Zero eligible for production.
+- [ ] At 08:47 make fts147-paired stopped before setup in 0.11s at
+  load 12.33/10.92/11.09 with four runnable. No timing receipt or
+  scratch. Prioritize this comparison on a stable host through the
+  exclusive benchmark scheduler. No production change.

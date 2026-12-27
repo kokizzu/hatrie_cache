@@ -88,6 +88,10 @@ inspect-producer-order:
 	bash scripts/test_primary_fixtures.sh producer-order
 
 # Ranked and bitmap postings
+.PHONY: fts147-parity fts147-race fts147-paired
+fts147-parity fts147-race fts147-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 .PHONY: fts112-parity fts112-race fts112-paired fts113-parity fts113-race fts113-paired fts114-parity fts114-race fts114-paired
 fts112-parity fts112-race fts112-paired fts113-parity fts113-race fts113-paired fts114-parity fts114-race fts114-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
