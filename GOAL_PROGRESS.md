@@ -73788,3 +73788,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and OPTIMIZATION_RECOVERY.md.
 - [ ] Keep FTS-205 first after host recovery. Load 17.47/15.91/16.44
   exceeded 8. Move to a different path while waiting.
+
+## CP4488 — 2026-12-27 20:48 SGT — covering Boolean posting
+
+- [x] TestFTS207Coverage passed on 3c6535e0a (3.41s) before the overlay.
+  test-fts073-controls caught missing FTS207 (7.65s), then passed 157
+  tests (8.05s). fts207-parity took 4.86s (builds 0.48/3.65s) and
+  fts207-race took 24.94s (9.02/8.52s). Each arm passed eight cases
+  and eight extra checks. Verified scratch cleanup.
+- [x] FTS-207 held after 18 → 2 allocations on overlap and seven ties.
+  See BENCHMARK.md. The initial adoption audit lacked this checkpoint.
+- [ ] Load 13.81/14.30/15.53 exceeded 8. Keep FTS-205 first, then
+  qualify FTS-207 on stable controls. No production changes.

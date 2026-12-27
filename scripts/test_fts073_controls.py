@@ -998,6 +998,12 @@ class Controls(unittest.TestCase):
                 self.assertEqual(gate.stable([((100, 96, 3), value)]*8, cell, spec), passed, cell)
         self.check_last_resource_mismatch(spec, 136)
 
+    def test_covering_posting(self):
+        spec = gate.FTS207
+        self.assertIn("FTS207Coverage", spec.required)
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/fts207-001/controls.jsonl"))
+        self.check_position_gate(spec, gate.covering_posting_overlay, ("overlap",))
+
     def test_ranked_typed_repair(self):
         spec = gate.FTS205REPAIR
         self.assertEqual(spec, replace(gate.FTS205, candidate="repair",

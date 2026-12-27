@@ -52,7 +52,9 @@ fts149-parity fts149-race fts149-paired:
 fts148-parity fts148-race fts148-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
+.PHONY: fts207-parity fts207-race fts207-paired
 .PHONY: fts147-parity fts147-race fts147-paired
+fts207-parity fts207-race fts207-paired \
 fts147-parity fts147-race fts147-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 

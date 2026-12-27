@@ -54586,3 +54586,35 @@ The public frame grew to 792 B from 736 B on primary. The callback
 remained 248 B. All 16 profiles showed zero live query bytes after
 collection. The marginal savings do not justify prioritizing this
 layout over FTS-205. No production change or CPU measurement.
+
+### CP4488 — FTS-207 covering posting (2026-12-27)
+
+On 3c6535e0a, make fts207-parity compared MatchAnyInto with an
+overlay that checks each resolved posting under the existing read lock.
+Each posting is a subset of the live rows. Equal cardinality therefore
+proves that the posting alone yields the sorted union. No dense bitmap
+or common high key is required. CP4333 obtained the same overlap
+allocation count by combining words. CP4348 failed unchanged controls
+for that different algorithm and remains closed.
+
+Five allocation runs per FTS147Window case with reusable output,
+16,384 rows plus one extra for multi. Each block saves one allocation
+per call. Only overlap contains a universal term.
+
+| Workload | Primary | Cover | Saved |
+|---|---:|---:|:---|
+| three | 17 | 17 | 0  |
+| overlap | 18 | 2 | 16 ████████████████ |
+| eight | 17 | 17 | 0  |
+| pair | 17 | 17 | 0  |
+| single | 1 | 1 | 0  |
+| mixed | 17 | 17 | 0  |
+| multi | 19 | 19 | 0  |
+| sparse | 3 | 3 | 0  |
+
+Hold for make fts207-paired on a quiet host with a separate fts207-001
+receipt. Require stable unchanged arms and paired ratios within 5%
+before candidate timing. Use eight alternating pinned pairs at 200 ms,
+at least 10% median improvement on overlap, at most 5% slower elsewhere
+and no increase in bytes or allocations. Check the extra scan on
+non-covering queries. No CPU speedup claimed.

@@ -363,6 +363,9 @@ FTS147 = Protocol(
      "CH025MatchAnyDensityCandidateParity"),
     package="./hat/hatDataStructure", parity_prefix="FTS147Window/", candidate="window", duration="200ms", pairs=8,
     test_pattern="^Test(FTS147|CH025TokenPostingsIndex|CHU13MatchAnyPairwiseUnionCandidateParity|CH025MatchAnyDensityCandidateParity)")
+FTS207 = replace(FTS147, candidate="cover", receipt=Path("recovery-artifacts/fts207-001/controls.jsonl"),
+                 required=(*FTS147.required, "FTS207Coverage"),
+                 test_pattern=FTS147.test_pattern.replace("FTS147|", "FTS207|FTS147|"))
 
 FTS114 = Protocol(
     "BenchmarkFTS114Required", ("first", "middle", "last", "complete", "shortMiss", "shortHit", "unicode", "tokenless"),
@@ -793,6 +796,8 @@ def stable(pairs, cell=None, spec=BITMAP):
             targets = STRICT_TARGETS[spec.benchmark]
             if spec.benchmark == RPD206.benchmark and spec.candidate == RPD206.candidate:
                 targets = ("zero",)
+            elif spec.benchmark == FTS207.benchmark and spec.candidate == FTS207.candidate:
+                targets = ("overlap",)
             limit = 0.90 if cell in targets else 1.05
             if spec.benchmark == KEY_PRIMARY.benchmark and cell == "ascending":
                 if any(x[1] - y[1] < 30000 or x[2] - y[2] < 200 for x, y in pairs):
@@ -2281,7 +2286,7 @@ def write_position_overlay(tmp, source, text):
     return f"-overlay={config}"
 
 
-def posting_window_overlay(tmp):
+def posting_union_inputs():
     source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
     raw = source.read_bytes()
     bitmap = source.with_name("roaring.go").read_bytes()
@@ -2296,6 +2301,25 @@ def posting_window_overlay(tmp):
     marker = "\tunion := NewRoaringBitmap()"
     if raw.decode().count(marker) != 1:
         raise RuntimeError("unexpected MatchAny union")
+    return source, raw, marker
+
+
+def covering_posting_overlay(tmp):
+    source, raw, marker = posting_union_inputs()
+    fixture = source.with_name("fts207_coverage_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "c7f44330ed4e9f939544f03bdf5a6ccdf1af6a8453c16d9a4037a907601facf9":
+        raise RuntimeError("review MatchAny coverage transitions")
+    guard = '''	for _, termID := range termIDs {
+		if index.termRefRows[termID] == uint64(len(index.rows)) {
+			return appendTokenPostingRows(dst, index.postings[termID])
+		}
+	}
+'''
+    return write_position_overlay(tmp, source, raw.decode().replace(marker, guard + marker))
+
+
+def posting_window_overlay(tmp):
+    source, raw, marker = posting_union_inputs()
     guard = '''	if len(termIDs) >= 3 && len(termIDs) <= 8 {
 		if rows, ok := index.appendDenseWindowLocked(dst, termIDs); ok {
 			return rows
@@ -3817,6 +3841,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd149", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired", "paired-002"))
+    group.add_argument("--fts207", choices=("parity", "race", "paired"))
     group.add_argument("--fts147", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--rpd186", choices=("parity", "race", "paired"))
     for key in ZERO_WIDTH:
@@ -4092,6 +4117,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts148:
             ok = search_run(FTS148, ranked_sparse_overlay, args.fts148)
+            raise SystemExit(0 if ok else 1)
+        if args.fts207:
+            ok = paired_binaries(FTS207, covering_posting_overlay, args.fts207 != "paired", args.fts207 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts147:
             ok = search_run(FTS147, posting_window_overlay, args.fts147)
