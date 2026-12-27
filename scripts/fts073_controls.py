@@ -2,6 +2,7 @@
 
 import argparse
 from dataclasses import dataclass, replace
+from functools import partial
 import hashlib
 import json
 import math
@@ -268,6 +269,15 @@ RPD205 = replace(RPD204, benchmark="BenchmarkRPD205Decode",
 
 RPD205SHIFT = replace(RPD205, candidate="shift",
                       receipt=Path("recovery-artifacts/rpd205shift-001/controls.jsonl"))
+
+FTS204 = replace(RPD205, benchmark="BenchmarkFTS204Decode", candidate="zeroRead",
+                 cells=("zero1024", "compactzero1024", "zero4096", "compactzero4096",
+                        "lastone1024", "compactlastone1024", "lastone4096", "compactlastone4096"),
+                 receipt=Path("recovery-artifacts/fts204-001/controls.jsonl"),
+                 required=("FTS204ZeroWire", *RPD205.required), parity_prefix="FTS204Decode/",
+                 test_pattern="^Test(FTS204|RPD205|RPD204|BitPackedUint64|DefaultValueSuppression)")
+RPD206 = replace(RPD204, candidate="zeroWrite", required=FTS204.required,
+                 receipt=Path("recovery-artifacts/rpd206-001/controls.jsonl"), test_pattern=FTS204.test_pattern)
 
 RPD197 = Protocol(
     "BenchmarkRPD197Restore", ("small", "partial", "medium", "large", "empty", "zero", "invalid", "validate"),
@@ -642,6 +652,7 @@ JOURNAL_SAVINGS = {
 }
 
 STRICT_TARGETS = {
+    FTS204.benchmark: FTS204.cells[:4],
     PREFIX_SCAN.benchmark: ("early", "late", "miss", "repeat", "mixed"),
     RPD205.benchmark: ("byte", "compactbyte", "word", "compactword", "dword", "full"),
     RPD203.benchmark: ("selectbyte", "encodebyte", "selectword", "encodeword"),
@@ -769,7 +780,10 @@ def stable(pairs, cell=None, spec=BITMAP):
         if cell not in spec.cells:
             return False
         if spec.benchmark in STRICT_TARGETS:
-            limit = 0.90 if cell in STRICT_TARGETS[spec.benchmark] else 1.05
+            targets = STRICT_TARGETS[spec.benchmark]
+            if spec.benchmark == RPD206.benchmark and spec.candidate == RPD206.candidate:
+                targets = ("zero",)
+            limit = 0.90 if cell in targets else 1.05
             if spec.benchmark == KEY_PRIMARY.benchmark and cell == "ascending":
                 if any(x[1] - y[1] < 30000 or x[2] - y[2] < 200 for x, y in pairs):
                     return False
@@ -2373,11 +2387,34 @@ def compact_width_overlay(tmp):
     return write_position_overlay(tmp, source, text[:start] + body + text[end:])
 
 
-def aligned_decode_overlay(tmp, *, advance=False, shift=False):
+def decoder_source():
     source = packing_source()
     fixture = source.with_name("rpd205_decode_test.go")
     if hashlib.sha256(fixture.read_bytes()).hexdigest() != "d24f0c9b327658160428d7608dbe94432cfca11ccb7dc98c3f27e9eb825ab02f":
         raise ValueError("review CP4470 decoder fixture")
+    return source
+
+
+def zero_width_overlay(tmp, *, anchor, result):
+    source = decoder_source()
+    fixture = source.with_name("fts204_zero_test.go")
+    if hashlib.sha256(fixture.read_bytes()).hexdigest() != "2493ba6a5b725d7d550243e44e06e5c419ec43b7143f047e45bf2eaf576c3691":
+        raise ValueError("review CP4478 zero-width fixture")
+    text = source.read_text()
+    if text.count(anchor) != 1:
+        raise ValueError("unexpected zero-width insertion point")
+    guard = "\n\tif width == 0 {\n\t\treturn " + result + ", nil\n\t}"
+    return write_position_overlay(tmp, source, text.replace(anchor, anchor + guard))
+
+
+ZERO_WIDTH = {
+    "fts204": (FTS204, partial(zero_width_overlay, anchor="values := make([]uint64, int(count))", result="values")),
+    "rpd206": (RPD206, partial(zero_width_overlay, anchor="encoded[countBytes] = byte(width)", result="encoded")),
+}
+
+
+def aligned_decode_overlay(tmp, *, advance=False, shift=False):
+    source = decoder_source()
     text = source.read_text()
     marker = "\tvalues := make([]uint64, int(count))\n"
     if text.count(marker) != 1:
@@ -3329,7 +3366,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
     PREFIX_SCAN.benchmark,
-    RPD203.benchmark, RPD204.benchmark, RPD205.benchmark,
+    RPD203.benchmark, RPD204.benchmark, RPD205.benchmark, FTS204.benchmark,
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
@@ -3384,7 +3421,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                        GOWORK="off", GOFLAGS="")
             if spec.benchmark == FTS135.benchmark and spec.iterations:
                 env.update(HATRIE_FTS135_002="1", GOGC="100")
-            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD205.benchmark):
+            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD205.benchmark, FTS204.benchmark):
                 env["GOGC"] = "100"
             if spec.benchmark == PREFIX_SCAN.benchmark:
                 env.update(SQL_PREFIX_PAIRED="1", SQL_PREFIX_BYTES="0", GOGC="100")
@@ -3662,6 +3699,8 @@ if __name__ == "__main__":
     group.add_argument("--fts114", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts147", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--rpd186", choices=("parity", "race", "paired"))
+    for key in ZERO_WIDTH:
+        group.add_argument("--" + key, choices=("parity", "race", "paired"))
     group.add_argument("--rpd205", choices=("parity", "race", "paired"))
     group.add_argument("--rpd205shift", choices=("parity", "race", "paired"))
     group.add_argument("--rpd203", choices=("parity", "race", "paired"))
@@ -3879,6 +3918,11 @@ if __name__ == "__main__":
         if args.fts122:
             ok = paired_binaries(FTS122, position_overlay, args.fts122 != "paired", args.fts122 == "race")
             raise SystemExit(0 if ok else 1)
+        for key, (spec, overlay) in ZERO_WIDTH.items():
+            mode = getattr(args, key)
+            if mode:
+                ok = paired_binaries(spec, overlay, mode != "paired", mode == "race")
+                raise SystemExit(0 if ok else 1)
         if args.rpd205shift:
             mode = args.rpd205shift
             ok = paired_binaries(RPD205SHIFT, shift_decode_overlay, mode != "paired", mode == "race")

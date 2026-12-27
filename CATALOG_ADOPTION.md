@@ -999,5 +999,5 @@ that each mapping covers the source's full scope and remains current.
 | numeric-union-width | RPD-203 | held | CP4469 | Isolated width reduction passed selector and encoder parity and race. Require stable timing for both APIs. |
 | numeric-aligned-stores | RPD-204 | held | CP4475 | Inline stores matched the primary frame and passed parity and race. Await stable controls and timing. |
 | numeric-aligned-loads | RPD-205 | held | CP4476 | Fixed shifts matched both primary frames and passed parity and race. Await stable controls and timing. |
-| numeric-zero-pack | RPD-206 | held | CP4478 | Public writer only. Target RPD204Packing/zero separately. No internal production caller found. |
-| numeric-zero-unpack | FTS-204 | held | CP4478 | Both wire formats and fresh output verified at two sizes. Require isolated parity, race, frame and timing checks. |
+| numeric-zero-pack | RPD-206 | held | CP4479 | Public writer parity, race and frame passed. Require stable timing on RPD204Packing/zero. No internal production caller found. |
+| numeric-zero-unpack | FTS-204 | held | CP4479 | Both APIs passed parity, race and frame checks. Require stable controls and timing on both sizes. |

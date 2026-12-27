@@ -73676,3 +73676,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   See BENCHMARK.md for synthetic scope and separate acceptance criteria.
 - [ ] Qualify FTS-204 and RPD-206 independently under CP4478. No
   production changes or timing. Load 16.06/21.34/23.77 exceeded 8.
+
+## CP4479 — 2026-12-27 20:12 SGT — zero-width safeguards
+
+- [x] On f1003c89d test-rpd197-frames and test-fts073-controls
+  detected missing overlays and protocols (0.24s and 8.23s).
+  Passed 20 and 150 tests (0.24s and 7.85s) after implementation.
+- [x] FTS-204 parity, race and frames passed in 1.28s, 6.60s and
+  5.44s (build pairs 0.32/0.62, 0.93/0.99 and 0.27/0.27s).
+  RPD-206 passed in 1.24s, 6.01s and 5.34s (0.32/0.56,
+  0.38/0.96 and 0.27/0.27s). All frames matched. Verified scratch
+  removal after each run. See BENCHMARK.md for the comparison.
+- [ ] Host load blocked timing. Require separate stable unchanged
+  controls before each CP4478 comparison. Neither receipt exists.

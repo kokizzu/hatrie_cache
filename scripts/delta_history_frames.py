@@ -9,7 +9,7 @@ from functools import partial
 from pathlib import Path
 
 from bloom_restore_frames import frame_size
-from fts073_controls import (RPD203, RPD204, RPD204INLINE, RPD205, compact_width_overlay, inline_packing_overlay,
+from fts073_controls import (ZERO_WIDTH, RPD203, RPD204, RPD204INLINE, RPD205, compact_width_overlay, inline_packing_overlay,
                              aligned_packing_overlay, aligned_decode_overlay, RPD205SHIFT, shift_decode_overlay)
 from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202D, delta_decode_overlay,
                              counted_compaction_overlay, delta_history_overlay, membership_overlay, minimum_width_overlay,
@@ -21,6 +21,8 @@ from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202
 PACKAGE = "hatrie_cache/hat/hatSql."
 CODEC = "hatrie_cache/hat/hatCodec."
 NUMERIC = {
+    "fts204": (*ZERO_WIDTH["fts204"], ("DecodeBitPackedUint64", "DecodeCompactUint64"), None),
+    "rpd206": (*ZERO_WIDTH["rpd206"], ("EncodeBitPackedUint64",), None),
     "rpd203": (RPD203, compact_width_overlay, ("SelectCompactUint64Encoding", "EncodeCompactUint64"), None),
     "rpd204": (RPD204, aligned_packing_overlay, ("EncodeBitPackedUint64",), "compactUint64EncodeBitPackedValues"),
     "rpd204inline": (RPD204INLINE, inline_packing_overlay, ("EncodeBitPackedUint64",), None),

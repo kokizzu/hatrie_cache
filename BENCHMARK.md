@@ -54379,3 +54379,25 @@ per cell and fresh 500ms processes. Require at least 10% median time
 saved for every zero target (four decoder cases or one writer case),
 at most 5% regression elsewhere and no increase in bytes or allocations
 in any pair. API results alone cannot estimate application savings.
+
+## CP4479 — independent zero-width trials, 2026-12-27
+
+On f1003c89d make fts204-parity, fts204-race, rpd206-parity and
+rpd206-race passed. Each build verified eight workloads and ten
+additional checks. The decoder returns fresh zeroes after validation
+and allocation. The encoder returns after storing the width byte.
+Neither overlay changes the other function.
+
+Go 1.26.11 linux/amd64, make inspect-fts204-frames and
+inspect-rpd206-frames. Each block is eight bytes of trial stack.
+
+| Trial | Symbol | Primary B | Trial B | Trial frame |
+|---|---|---:|---:|---|
+| FTS-204 | DecodeBitPackedUint64 | 64 | 64 | ████████ |
+| FTS-204 | DecodeCompactUint64 | 32 | 32 | ████ |
+| RPD-206 | EncodeBitPackedUint64 | 120 | 120 | ███████████████ |
+
+Load 15.86/18.34/21.99 exceeded 8. Reserve make fts204-paired
+and make rpd206-paired for stable hosts under CP4478. The writer
+uses the RPD-204 benchmark with a separate zero-only target and
+receipt. No speed or application benefit established.

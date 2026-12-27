@@ -9,6 +9,20 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_zero_width_overlays(self):
+        original = Path("hat/hatCodec/bitpacked_numeric.go").read_text()
+        for key, root, anchor, result in (
+                ("fts204", "DecodeBitPackedUint64", "values := make([]uint64, int(count))", "values"),
+                ("rpd206", "EncodeBitPackedUint64", "encoded[countBytes] = byte(width)", "encoded")):
+            with self.subTest(key=key), tempfile.TemporaryDirectory() as tmp:
+                _, overlay, roots, helper = sql.NUMERIC[key]
+                self.assertIn(root, roots)
+                self.assertIsNone(helper)
+                overlay(tmp)
+                trial = (Path(tmp) / "bitpacked_numeric.go").read_text()
+                guard = "\n\tif width == 0 {\n\t\treturn " + result + ", nil\n\t}"
+                self.assertEqual(trial, original.replace(anchor, anchor + guard))
+
     def test_numeric_alternatives(self):
         original = Path("hat/hatCodec/bitpacked_numeric.go").read_text()
         for name in ("rpd204inline", "rpd205advance", "rpd205shift"):
