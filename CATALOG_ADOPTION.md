@@ -920,3 +920,9 @@ that each mapping covers the source's full scope and remains current.
 | retry-additive-jitter | RPD-178 | excluded | CP4336 | One-sided jitter changes the observed distribution. |
 | retry-fixed-polling | RPD-179 | excluded | CP4336 | Fixed polling loses the observed exponential delay sequence. |
 | ranked-dense-query-positions | FTS-150 | held | CP4337 | Replace BM25 query position hashing with a fixed direct lookup for bounded term slots. Three allocation wins and five ties. |
+| atomic-weighted-admission | RPD-180 | represented | CP4338 | AllowN reserves all requested credits or none. |
+| idle-credit-cap | RPD-181 | represented | CP4338 | Refill clamps credit after idle windows. |
+| refill-clock-discount | RPD-182 | excluded | CP4338 | A 5 ms deduction denies the fifth token after 50 ms at 100/s. |
+| integral-refill-signal | RPD-183 | excluded | CP4338 | Dropping two half credits loses one admission. |
+| refill-waiter-timer | RPD-184 | excluded | CP4338 | Timer-driven waiting changes immediate admission. |
+| excess-waiter-credit | RPD-185 | excluded | CP4338 | Requests above the burst limit must fail. |

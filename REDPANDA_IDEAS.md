@@ -35,7 +35,8 @@ CP4322 adds buffered RowBinary decoding for 159 rows.
 CP4326 adds seven retention decisions for 166 rows.
 CP4327 adds Pebble capture header reservation for 167 rows.
 CP4332 adds seven log reader decisions for 174 rows.
-CP4336 adds five retry decisions for 179 rows total. The inventory remains a
+CP4336 adds five retry decisions for 179 rows.
+CP4338 adds six admission and refill decisions for 185 rows total. The inventory remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -287,6 +288,12 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-177 | [Reject retries that cannot fit the deadline](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/retry_chain_node.cc) | retry requires the requested delay to end strictly before the deadline. A custom Sleep can finish immediately. | Exclude. TestRetryPolicyDelayBeyondDeadline observes a successful retry after a requested hour with one minute left. |
 | RPD-178 | [Add only positive jitter to backoff](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/retry_chain_node.cc) | get_backoff adds a nonnegative random offset below one base interval. Local jitter defaults to a symmetric 20% before clipping. | Exclude. This changes the delay distribution visible to Observer and Sleep. |
 | RPD-179 | [Poll around a fixed base interval](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/retry_chain_node.cc) | get_poll_interval draws jitter from the initial interval each time. RetryPolicy grows its base across failures. | Exclude. Fixed polling changes observed delays even with jitter disabled. RPD-117 concerns compaction debt. |
+| RPD-180 | [Try a weighted reservation without waiting](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/token_bucket.h) | try_throttle refreshes and tries to acquire the requested amount. AllowN already reserves a whole count atomically. | Existing overlap. TestRateLimiterAllowNIsAtomic verifies a rejected batch leaves credit for a single call. |
+| RPD-181 | [Cap idle credit at capacity](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/token_bucket.h) | refresh trims surplus credits without waiters. Allow and AllowN both cap available credit at the window limit. | Existing overlap. TestRateLimiterRefillBoundaries drains exactly ten tokens after three idle seconds at ten per second. |
+| RPD-182 | [Discount clock error from elapsed time](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/token_bucket.h) | refresh subtracts 5 ms before computing the refill. At 100 per second after 50 ms that leaves only 4.5 prospective tokens. | Exclude. The full_tick case spends five tokens immediately. RPD-111 covers delaying the refresh itself. |
+| RPD-183 | [Signal only whole credits per refresh](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/token_bucket.h) | refresh advances the timestamp and signals an integral amount. Even without a clock discount, truncating each half token loses credit. | Exclude. The fraction case spends one token after two 50 ms steps at ten per second despite the intervening refusal. |
+| RPD-184 | [Keep refreshing while a request waits](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/token_bucket.h) | maybe_throttle can wait on a semaphore. handle_refresh rearms the timer while waiters remain. | Exclude. Local admission returns a boolean immediately. RPD-037 concerns the separate compaction scheduler. |
+| RPD-185 | [Allow excess credit for an oversized waiter](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/token_bucket.h) | refresh skips the capacity clamp with outstanding waiters so underestimated work can proceed. | Exclude. AllowN rejects a count above the limit before reading the clock. TestRateLimiterAllowNRefillsAndHandlesBounds checks five against four. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -319,9 +326,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 179-row screen classifies no implementation-ready candidates,
-fifty-four existing or partial overlaps, forty-seven conditional or parked patterns,
-and seventy-eight exclusions. RPD-002's remote upload/backup residual is now parked
+The current 185-row screen classifies no implementation-ready candidates,
+fifty-six existing or partial overlaps, forty-seven conditional or parked patterns,
+and eighty-two exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

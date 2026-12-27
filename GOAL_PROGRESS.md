@@ -71691,3 +71691,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] All 15 FTS audit tests passed and 150 FTS rows mapped.
   Across 950 IDs and 1,130 edges the ledger has 895 mechanisms
   (569 represented, 174 excluded, 152 held). Zero eligible for production.
+
+## CP4338 — Redpanda token bucket admission — 2026-12-27
+
+- [x] At 09:14 SGT the shared test helper ran ./hat/hatRate
+  with RUN=^TestRateLimiter on f86e602e7. Six baseline checks
+  passed in 0.22s and eleven with the new cases in 0.23s. Both
+  owned-temp audits were empty.
+- [x] RPD-180 and RPD-181 already match atomic admission and
+  idle credit bounds. Exclude RPD-182 through RPD-185. With a
+  deterministic clock, a 5 ms deduction loses the fifth token
+  at 50 ms and whole-token truncation discards two half credits.
+  Timer waits and excess credits conflict with immediate refusal.
+  Count the 50 ms refresh threshold once under RPD-111. Preserve
+  the closed low-bit shard calibration and lazy map measurements.
+  No production change or performance claim.
+- [x] At 09:15 nine Redpanda audit tests passed. All 185 Redpanda
+  and 150 FTS rows mapped. The ledger covers 956 IDs, 1,136 edges
+  and 901 mechanisms (571 represented, 178 excluded, 152 held).
+  Zero eligible for production.
