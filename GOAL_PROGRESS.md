@@ -72848,3 +72848,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   26-record receipt. Scratch absent and temporary audit empty.
 - [ ] Decoder 001 closed. Require different controls or a controlled
   runtime. No candidate timing or production edit.
+
+## CP4416 — FTS-031 separate document scan — 2026-12-27 SGT
+
+- [x] On 36667b709 reused CP4413's corrected fixture and primary
+  tests. At 15:20 test-fts073-controls failed on missing FTS031FILL
+  (6.38s), then passed 122 tests (6.43s). At 15:21
+  inspect-fts031fill-frames took 55.85s (3.78s and 46.75s builds).
+  Query and document frame sums fell to 720 and 408 from 728 bytes.
+  The corrected allocation table reproduced exactly.
+- [x] At 15:22 the new timing route check failed on missing
+  membership_run (6.26s), then all 122 passed (6.47s). At 15:23
+  fts031fill-race passed in 50.34s (3.83s and 39.97s builds).
+  Every build verified eight cases and nine extra checks. No slot
+  waits. Scratch absent and temporary audits empty.
+- [ ] Use fts031fill-paired after publication and host qualification.
+  Supersede inline timing. No production changes. See BENCHMARK.md.

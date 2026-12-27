@@ -468,6 +468,18 @@ class Controls(unittest.TestCase):
         self.assertIn("FTS194Ownership", gate.FTS194.required)
 
     def test_direct_value_membership(self):
+        with patch.object(gate, "paired_binaries") as build:
+            with self.assertRaisesRegex(RuntimeError, "CP4416"):
+                gate.membership_run("paired", fill=False)
+            build.assert_not_called()
+            gate.membership_run("paired", fill=True)
+            build.assert_called_once_with(gate.FTS031FILL, gate.fill_membership_overlay, False, False)
+            build.reset_mock()
+            gate.membership_run("race", fill=True)
+            build.assert_called_once_with(gate.FTS031FILL, gate.fill_membership_overlay, True, True)
+        self.assertEqual(gate.FTS031FILL.required, gate.FTS031.required)
+        self.assertNotEqual(gate.FTS031FILL.receipt, gate.FTS031.receipt)
+        self.check_position_gate(gate.FTS031FILL, gate.fill_membership_overlay, ("late", "absent", "repeated"))
         self.assertNotEqual(gate.FTS031.receipt, gate.FTS135.receipt)
         self.assertIn("FTS135Membership", gate.FTS031.required)
         self.assertIn("FTS194Ownership", gate.FTS031.required)

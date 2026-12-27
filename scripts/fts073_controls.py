@@ -138,6 +138,8 @@ FTS031 = replace(FTS135, benchmark="BenchmarkFTS031Membership",
                  parity_prefix="FTS031Membership/", candidate="membership",
                  test_pattern=FTS135.test_pattern.replace("FTS135", "FTS031|FTS135|FTS194"))
 
+FTS031FILL = replace(FTS031, candidate="fill", receipt=Path("recovery-artifacts/fts031fill-001/controls.jsonl"))
+
 TR023G = Protocol(
     "BenchmarkTR023GLookup", ("eight", "one", "two", "three", "large", "miss", "fresh", "short"),
     Path("recovery-artifacts/tr023g-001/controls.jsonl"), "Test",
@@ -1353,19 +1355,38 @@ def token_inputs():
     return source, data[source].decode()
 
 
-def membership_overlay(tmp):
+def membership_inputs():
     source, text = token_inputs()
     fixture = source.with_name("fts031_membership_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "e845ac4ca451bc3d0699df06be7c1bdc70e115a07c5c4951deb296f703a7f2a4":
         raise RuntimeError("review FTS-031 membership inputs")
-    old = "for _, token := range TextTokens(value) {\n\t\tvalueTokens[token]"
+    old = "for _, token := range TextTokens(value) {\n\t\tvalueTokens[token] = struct{}{}\n\t}"
     if text.count(old) != 1:
         raise RuntimeError("unexpected CONTAINS value membership path")
     new = """for token := range strings.FieldsFuncSeq(strings.ToLower(value), func(character rune) bool {
         return !unicode.IsLetter(character) && !unicode.IsNumber(character)
     }) {
-        valueTokens[token]"""
+        valueTokens[token] = struct{}{}
+    }"""
+    return source, text, old, new
+
+
+def membership_overlay(tmp):
+    source, text, old, new = membership_inputs()
     return write_position_overlay(tmp, source, text.replace(old, new))
+
+
+def fill_membership_overlay(tmp):
+    source, text, old, loop = membership_inputs()
+    helper = "\nfunc fillSQLTextTerms(valueTokens map[string]struct{}, value string) {\n    " + loop + "\n}\n"
+    return write_position_overlay(tmp, source, text.replace(old, "fillSQLTextTerms(valueTokens, value)") + helper)
+
+
+def membership_run(mode, *, fill):
+    if mode == "paired" and not fill:
+        raise RuntimeError("inline membership superseded by separate scan in CP4416")
+    spec, overlay = (FTS031FILL, fill_membership_overlay) if fill else (FTS031, membership_overlay)
+    return paired_binaries(spec, overlay, mode != "paired", mode == "race")
 
 
 def token_compaction_overlay(tmp):
@@ -2975,6 +2996,7 @@ if __name__ == "__main__":
     group.add_argument("--fts195left", choices=("parity", "race", "paired"))
     group.add_argument("--tr023g", choices=("parity", "race", "paired"))
     group.add_argument("--fts031", choices=("parity", "race", "paired"))
+    group.add_argument("--fts031fill", choices=("parity", "race", "paired"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
     group.add_argument("--fts194count", choices=("parity", "race", "paired"))
     group.add_argument("--fts135", choices=("parity", "race", "paired"))
@@ -3079,8 +3101,8 @@ if __name__ == "__main__":
         if args.tr023g:
             ok = paired_binaries(TR023G, functional_lookup_overlay, args.tr023g != "paired", args.tr023g == "race")
             raise SystemExit(0 if ok else 1)
-        if args.fts031:
-            ok = paired_binaries(FTS031, membership_overlay, args.fts031 != "paired", args.fts031 == "race")
+        if args.fts031 or args.fts031fill:
+            ok = membership_run(args.fts031fill or args.fts031, fill=bool(args.fts031fill))
             raise SystemExit(0 if ok else 1)
         if args.fts194 or args.fts194count:
             ok = compaction_run(args.fts194count or args.fts194, counted=bool(args.fts194count))

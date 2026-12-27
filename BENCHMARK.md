@@ -52482,3 +52482,34 @@ Both arms stayed within the 5% spread limit. Every individual ratio
 was within 5% of unity, but the spread of ratios failed. Retire
 decoder schedule 001. Seven cells remain unmeasured. Require a
 different preregistered method or controlled runtime before timing.
+
+## CP4416 — FTS-031 separate document scan, 2026-12-27
+
+On 36667b709, move only the CP4409 document loop into fillSQLTextTerms
+in an isolated overlay. The caller still owns the single map. Check
+the query and document calls separately because they occur in sequence.
+On Go 1.26.11 linux/amd64 `make inspect-fts031fill-frames` verifies
+direct calls in the non-race builds. Frame bytes include saved BP.
+Each block represents roughly 32 bytes. Deeper calls are excluded.
+
+| Build | Called function | Caller | Helper | Combined | Frame bytes |
+| --- | --- | ---: | ---: | ---: | --- |
+| primary | TextTokens | 328 | 400 | 728 | ███████████████████████ |
+| fill | TextTokens | 320 | 400 | 720 | ███████████████████████ |
+| fill | fillSQLTextTerms | 320 | 88 | 408 | █████████████ |
+
+Primary uses TextTokens for both calls. The CP4410 inline version
+used 760 combined bytes on the query call. Prefer the separate scan
+for timing. All eight allocation rows match the corrected CP4409
+table and chart exactly, including the CP4413 separators tie.
+
+After race and parity, run `make fts031fill-paired` on synchronized
+clean master in the exclusive slot using recovery-artifacts/fts031fill-001.
+Retire inline timing. Keep CP4409's eight public workloads, one pinned
+CPU, loads below eight, at most eight runnable and eight alternating
+200 ms AB/BA pairs per workload and phase. Require max/min ≤1.05 on
+both arms and ratios. Before comparison pass all unchanged controls
+with identical bytes and allocations and time ratios within 5% of
+unity per pair. Require median time and median ratio ≤0.90 of primary
+on late, absent and repeated and ≤1.05 elsewhere, with no per-pair
+resource growth. Stop on a failed gate. No latency claim.
