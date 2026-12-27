@@ -70,7 +70,7 @@ fts147-parity fts147-race fts147-paired:
 
 .PHONY: fts112-parity fts112-race fts112-paired fts113-parity fts113-race fts113-paired fts114-parity fts114-race fts114-paired
 .PHONY: fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memory
-.PHONY: fts205map-memory
+.PHONY: fts205map-memory fts205grow-memory
 .PHONY: fts205repair-memory fts207-memory fts207fused-memory fts208-memory
 .PHONY: fts112-memory inspect-fts112-frames fts113-memory inspect-fts113-frames
 .PHONY: fts150-memory inspect-fts150-frames
@@ -82,7 +82,7 @@ fts002ids-memory \
 fts150byte-memory \
 fts150links-memory fts150map-memory \
 fts112-memory fts113-memory fts150-memory \
-fts205map-memory \
+fts205map-memory fts205grow-memory \
 fts205repair-memory fts207-memory fts207fused-memory fts208-memory \
 fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memory:
 	python3 -B scripts/bloom_restore_frames.py --memory $(firstword $(subst -, ,$@))
@@ -94,10 +94,10 @@ inspect-fts002ids-frames inspect-fts208-frames inspect-fts207-frames inspect-fts
 
 .PHONY: inspect-fts205once-frames inspect-fts205first-frames
 .PHONY: inspect-fts206-frames
-.PHONY: inspect-fts205map-frames
+.PHONY: inspect-fts205map-frames inspect-fts205grow-frames
 .PHONY: inspect-fts205repair-frames
 inspect-fts206-frames \
-inspect-fts205map-frames \
+inspect-fts205map-frames inspect-fts205grow-frames \
 inspect-fts150byte-frames \
 inspect-fts150links-frames inspect-fts150map-frames \
 inspect-fts112-frames inspect-fts113-frames inspect-fts150-frames \
@@ -115,9 +115,9 @@ inspect-fts205-frames:
 
 .PHONY: fts205-parity fts205-race fts205-paired
 .PHONY: fts206-parity fts206-race fts206-paired
-.PHONY: fts205map-parity fts205map-race
+.PHONY: fts205map-parity fts205map-race fts205grow-parity fts205grow-race
 .PHONY: fts205both-parity fts205both-race fts205both-paired
-fts205map-parity fts205map-race \
+fts205map-parity fts205map-race fts205grow-parity fts205grow-race \
 fts205both-parity fts205both-race fts205both-paired \
 fts206-parity fts206-race fts206-paired \
 fts205-parity fts205-race fts205-paired \

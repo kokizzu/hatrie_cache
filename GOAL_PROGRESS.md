@@ -74308,3 +74308,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] FTS-205 remains first after host recovery. Load 12.79/14.67/15.28
   exceeded eight. CP4521 needs a replacement for the rejected reservation
   before combined timing. Production unchanged.
+
+## CP4524 — 2026-12-27 23:50 SGT — Ranked insertion without reservation
+
+- [x] Reused CP4523 component evidence. Missing grow registration
+  failed first (8.85s). test-fts073-controls and test-rpd197-frames
+  passed 179 and 47 tests in 9.23/0.38s.
+- [x] inspect-fts205grow-frames passed in 9.99s (0.47/3.92s builds).
+  fts205grow-memory took 5.95s (0.56/0.57 and 0.53/0.51s builds).
+  Both allocations and bytes decreased in 16 cases and tied in two.
+  fts205grow-race passed eight cases and 22 checks per arm including
+  all ten position cases in 20.14s (0.65/9.80s). Scratch removed.
+- [ ] Assess this combination after independent FTS-205 and FTS-150
+  map timing. Load 15.84/14.74/15.16 exceeded eight. CP4521 remains
+  blocked separately. No production changes.

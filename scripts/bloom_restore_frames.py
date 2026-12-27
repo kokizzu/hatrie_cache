@@ -11,6 +11,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              RPD159, buffered_row_overlay,
                              FTS207, covering_posting_overlay, FTS207FUSED, fused_cover_overlay,
                              FTS150BYTE, ranked_byte_overlay,
+                             FTS205GROW, ranked_grow_overlay,
                              FTS205MAP, ranked_narrow_heap_overlay,
                              FTS150MAP, ranked_map_overlay,
                              FTS150LINKS, ranked_links_overlay,
@@ -149,6 +150,7 @@ def main():
               "fts150": (FTS150, ranked_positions_overlay),
               "fts112": (FTS112, ranked_posting_overlay),
               "fts113": (FTS113, ranked_heap_overlay),
+              "fts205grow": (FTS205GROW, ranked_grow_overlay),
               "fts205map": (FTS205MAP, ranked_narrow_heap_overlay),
               "fts205repair": (FTS205REPAIR, ranked_repair_overlay),
               "fts205first": (FTS205FIRST, ranked_first_overlay),
@@ -180,9 +182,10 @@ def main():
             kind = {"fts112": "single", "fts150": "positions", "fts150links": "positions",
                     "fts150map": "positions", "fts150byte": "positions"}.get(args.memory, "ranked")
             compare_query_memory(*ranked[args.memory], kind)
-            if args.memory == "fts205map":
-                positions = replace(FTS150MAP, candidate=FTS205MAP.candidate, receipt=FTS205MAP.receipt)
-                compare_query_memory(positions, ranked_narrow_heap_overlay, "positions")
+            if args.memory in ("fts205map", "fts205grow"):
+                spec, overlay = ranked[args.memory]
+                positions = replace(FTS150MAP, candidate=spec.candidate, receipt=spec.receipt)
+                compare_query_memory(positions, overlay, "positions")
         return
     if args.frames in boolean:
         compare_boolean(*boolean[args.frames])

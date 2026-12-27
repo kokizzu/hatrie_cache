@@ -55705,3 +55705,51 @@ path. Keep untimed inspection available. CP4521 remains held until
 a materially different reservation passes the individual checks.
 The typed and narrow trials keep their existing timing targets and
 require both destination tests before measurement. No latency claim.
+
+## CP4524 — Typed ranked insertion with narrow positions — 2026-12-27
+
+On 1ce7fb869, use CP4504 uint32 query positions and CP4480 typed
+insertion with ordinary append growth. Omit the reservation that
+blocked CP4521 in CP4523. Keep heap.Fix and the original result copy.
+The source test compares the entire trial with typed insertion applied
+to the narrow map alone. CP4522 checks caller-local and reusable output.
+
+Go 1.26.11 linux/amd64, `make inspect-fts205grow-frames` measured
+672 versus 736 B in MatchRankedInto and 248 B in both callbacks.
+The trial matches the narrow map frame and removes the callback's
+heap.Push and convTnoptr calls. Rare queries used 20 versus 30
+allocations for either buffer. Missing queries tied at two.
+
+`make fts205grow-memory` uses CP4521's eight-call profiles and
+AllocsPerRun(5). All 36 profiles had zero live query bytes after GC.
+Bytes per call, one block per two percentage points saved rounded to
+nearest with one block minimum for any saving. 113 denotes heap cases
+and 150 denotes query positions.
+
+| Case | Allocs primary → trial | Primary B | Trial B | Saved B | Reduction |
+|---|---:|---:|---:|---:|:---|
+| 113 large | 4140 → 44 | 500544 | 435008 | 65536 | ███████ |
+| 113 all | 8241 → 47 | 959376 | 828272 | 131104 | ███████ |
+| 113 exact | 89 → 24 | 8072 | 7032 | 1040 | ██████ |
+| 113 replace | 136 → 36 | 53888 | 52288 | 1600 | █ |
+| 113 one | 28 → 27 | 44624 | 44608 | 16 | █ |
+| 113 repeated | 44 → 34 | 45656 | 45496 | 160 | █ |
+| 113 custom | 136 → 36 | 53888 | 52288 | 1600 | █ |
+| 113 miss | 2 → 2 | 132 | 132 | 0 | – |
+| 150 wide | 40 → 30 | 9664 | 9216 | 448 | ██ |
+| 150 repeated | 40 → 30 | 12848 | 12544 | 304 | █ |
+| 150 boundary | 39 → 29 | 7232 | 6784 | 448 | ███ |
+| 150 above | 39 → 29 | 7232 | 6784 | 448 | ███ |
+| 150 large | 35 → 25 | 3392 | 2944 | 448 | ███████ |
+| 150 tiny | 15 → 13 | 496 | 464 | 32 | ███ |
+| 150 single | 32 → 22 | 2336 | 2176 | 160 | ███ |
+| 150 missing | 2 → 2 | 132 | 132 | 0 | – |
+| 150 spread | 41 → 31 | 19344 | 18896 | 448 | █ |
+| 150 collision | 41 → 31 | 19344 | 18896 | 448 | █ |
+
+All eight heap totals match CP4484 typed insertion. Removing the
+reservation costs 365,808 B versus CP4521 on all results but still
+saves 131,104 B versus primary. The position spread and collision
+cases each save 448 B, including 160 B beyond CP4505's narrow map.
+Hold for independent FTS-205 and FTS-150 map timing before considering
+a combined comparison across both families. No latency claim.

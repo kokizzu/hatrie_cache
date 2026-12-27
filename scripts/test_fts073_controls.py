@@ -1280,6 +1280,10 @@ class Controls(unittest.TestCase):
         narrow = read(gate.ranked_map_overlay)
         self.assertEqual(read(gate.ranked_narrow_heap_overlay),
                          gate.type_ranked_insertion(gate.reserve_ranked_capacity(narrow)))
+        plain = gate.FTS205GROW
+        self.assertEqual(plain, replace(spec, candidate="grow",
+                                       receipt=Path("recovery-artifacts/fts205grow-001/controls.jsonl")))
+        self.assertEqual(read(gate.ranked_grow_overlay), gate.type_ranked_insertion(narrow))
 
     def test_ranked_combination(self):
         spec = gate.FTS205BOTH

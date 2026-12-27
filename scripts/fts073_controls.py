@@ -472,6 +472,7 @@ FTS205MAP = replace(
              + tuple(FTS150MAP.parity_prefix + cell for cell in FTS150MAP.cells),
     test_pattern=FTS205.test_pattern.replace("FTS205|", "FTS150|FTS148Concurrent|FTS205|"))
 
+FTS205GROW = replace(FTS205MAP, candidate="grow", receipt=Path("recovery-artifacts/fts205grow-001/controls.jsonl"))
 FTS206 = replace(FTS205, candidate="reserve", receipt=Path("recovery-artifacts/fts206-001/controls.jsonl"))
 FTS205REPAIR = replace(FTS205, candidate="repair", receipt=Path("recovery-artifacts/fts205repair-001/controls.jsonl"))
 FTS205BOTH = replace(FTS205, candidate="both", receipt=Path("recovery-artifacts/fts205both-001/controls.jsonl"))
@@ -3322,10 +3323,20 @@ def ranked_map_overlay(tmp):
     return write_position_overlay(tmp, source, text)
 
 
-def ranked_narrow_heap_overlay(tmp):
+def ranked_narrow_heap_source():
     source, text = ranked_narrow_source()
     if source != ranked_insertion_source():
         raise ValueError("ranked overlays require the same source")
+    return source, text
+
+
+def ranked_grow_overlay(tmp):
+    source, text = ranked_narrow_heap_source()
+    return write_position_overlay(tmp, source, type_ranked_insertion(text))
+
+
+def ranked_narrow_heap_overlay(tmp):
+    source, text = ranked_narrow_heap_source()
     return write_position_overlay(tmp, source, type_ranked_insertion(reserve_ranked_capacity(text)))
 
 
@@ -4524,6 +4535,7 @@ if __name__ == "__main__":
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
     group.add_argument("--jrn003", choices=("parity", "race", "paired"))
+    group.add_argument("--fts205grow", choices=("parity", "race"))
     group.add_argument("--fts205map", choices=("parity", "race"))
     group.add_argument("--fts205both", choices=("parity", "race", "paired"))
     group.add_argument("--fts206", choices=("parity", "race", "paired"))
@@ -4824,6 +4836,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts114:
             ok = search_run(FTS114, required_posting_overlay, args.fts114)
+            raise SystemExit(0 if ok else 1)
+        if args.fts205grow:
+            ok = paired_binaries(FTS205GROW, ranked_grow_overlay, True, args.fts205grow == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts205map:
             ok = paired_binaries(FTS205MAP, ranked_narrow_heap_overlay, True, args.fts205map == "race")
