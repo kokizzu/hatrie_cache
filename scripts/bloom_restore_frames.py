@@ -12,23 +12,24 @@ ROOT = "NewBloomFilterFromSnapshot"
 HELPER = {"primary": "ValidateBloomFilterSnapshot", "reuse": "decodeBloomSnapshot"}
 
 
+def frame_size(assembly, name, callee=None):
+    sections = re.split(r"^TEXT ", assembly, flags=re.M)[1:]
+    matches = [s for s in sections if s.startswith(PACKAGE + name + "(SB) ")]
+    if len(matches) != 1:
+        raise ValueError(f"expected one {name} symbol")
+    section = matches[0]
+    if callee and "CALL " + PACKAGE + callee + "(SB)" not in section:
+        raise ValueError(f"missing direct call to {callee}")
+    # Only accept the ordinary amd64 frame setup. Include the saved BP.
+    match = re.search(r"PUSHQ BP\s+[^\n]*MOVQ SP, BP\s+[^\n]*SUBQ \$(0x[0-9a-f]+), SP", section)
+    if not match:
+        raise ValueError(f"unrecognized amd64 prologue for {name}")
+    return 8 + int(match[1], 16)
+
+
 def measure(assembly, arm):
     helper = HELPER[arm]
-    sections = re.split(r"^TEXT ", assembly, flags=re.M)[1:]
-    sizes = []
-    for name in (ROOT, helper):
-        matches = [s for s in sections if s.startswith(PACKAGE + name + "(SB) ")]
-        if len(matches) != 1:
-            raise ValueError(f"expected one {name} symbol")
-        section = matches[0]
-        if name == ROOT and "CALL " + PACKAGE + helper + "(SB)" not in section:
-            raise ValueError(f"missing direct call to {helper}")
-        # Only accept the ordinary amd64 frame setup. Include the saved BP.
-        match = re.search(r"PUSHQ BP\s+[^\n]*MOVQ SP, BP\s+[^\n]*SUBQ \$(0x[0-9a-f]+), SP", section)
-        if not match:
-            raise ValueError(f"unrecognized amd64 prologue for {name}")
-        sizes.append(8 + int(match[1], 16))
-    return tuple(sizes)
+    return frame_size(assembly, ROOT, helper), frame_size(assembly, helper)
 
 
 def fits(primary, reuse):

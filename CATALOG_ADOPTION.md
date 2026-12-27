@@ -987,6 +987,6 @@ that each mapping covers the source's full scope and remains current.
 | private-token-compaction | FTS-194 | held | CP4393 | Compact distinct terms in the private FieldsFunc slice and clear its tail. Require stable paired measurements. |
 | sql-minimum-phrase-width | FTS-195 | held | CP4394 | Bound candidate starts by the number of query tokens, preserving the entire successor scan. Require stable paired SQL evidence. |
 | term-block-ownership | FTS-197 | held | CP4401 | Require churn measurements with individual term deletion and unbounded key lengths. |
-| phrase-ordinal-handoff | FTS-198 | held | CP4401 | Reuse only for identical ordered and sorted unique tokens. Seven synthetic hits need workload evidence. |
+| phrase-ordinal-handoff | FTS-198 | held | CP4402 | Zero exact matches in 20,000 CH-U13 documents. The separate sort buffer enlarged the shared frame. |
 | retained-term-reset | FTS-199 | excluded | CP4401 | Clear already releases all term tables. Avoid new retention. |
 | token-span-probe | FTS-200 | represented | CP4401 | Probe normalized input slices before cloning new resident keys. |

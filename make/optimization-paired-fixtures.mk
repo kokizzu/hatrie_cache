@@ -76,6 +76,11 @@ rpd202-parity rpd202-race rpd202-paired rpd202d-parity rpd202d-race rpd202d-pair
 rpd159-parity rpd159-race rpd159-paired rpd159-imports rpd159-importrace:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
+# Phrase update storage and stack use
+.PHONY: inspect-chu13-scratch
+inspect-chu13-scratch:
+	python3 -B scripts/phrase_upsert_frames.py
+
 # Generic functional index
 .PHONY: tr023g-parity tr023g-race tr023g-paired
 tr023g-parity tr023g-race tr023g-paired:

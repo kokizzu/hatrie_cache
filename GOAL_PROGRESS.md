@@ -72630,3 +72630,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   965 mechanisms. 583 represented, 216 excluded, 166 held, zero eligible.
 - [ ] Require an actual sorted-input workload before pursuing FTS-198.
   RPD-202 remains first for timing. Load 11.72/10.17/9.11 at 14:13.
+
+## CP4402 — CH-U13 corpus and sort storage — 2026-12-27 SGT
+
+- [x] At 14:16 on 0aeebf546 the focused posting, phrase, ranked,
+  FTS149 and FTS198 selection passed 29 cached tests in 0.49s.
+  At 14:17 all 39 tests passed in 3.18s with CHU13Scratch before
+  the overlay. No exact ID reuse opportunity in the CH-U13 fixture.
+- [x] test-rpd197-frames failed on the absent shared frame reader
+  (0.17s), then passed five checks (0.19s). At 14:18 the heavy
+  inspect-chu13-scratch job passed eight cases and eight required
+  checks per arm in 7.67s, zero wait, 0.43s and 3.23s builds.
+  Reject the overlay for a 256-byte larger shared frame. See
+  BENCHMARK.md. No candidate timing or race run after rejection.
+  All 116 controller tests passed in 6.24s. Scratch absent and
+  temporary audits empty.
+- [ ] Keep FTS-198 held for representative input. RPD-202 timing
+  deferred at 9.58/9.43/9.06 load. No receipt claimed.

@@ -4,6 +4,14 @@ import bloom_restore_frames as frames
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_phrase_upsert_frame(self):
+        symbol = "(*TokenPostingsIndex).Upsert"
+        data = self.example().replace(frames.ROOT, symbol)
+        self.assertEqual(frames.frame_size(data, symbol), 144)
+        for bad in (data + data, data.replace("SUBQ $0x88", "ADDQ $0x88"), ""):
+            with self.assertRaises(ValueError):
+                frames.frame_size(bad, symbol)
+
     def example(self, helper="ValidateBloomFilterSnapshot"):
         return ("TEXT hatrie_cache/hat/hatDataStructure.NewBloomFilterFromSnapshot(SB) file.go\n"
                 "  a  PUSHQ BP\n  b  MOVQ SP, BP\n  c  SUBQ $0x88, SP\n"

@@ -52024,3 +52024,43 @@ ID sequences. The other eight rule out the length-only shortcut.
 Keep FTS-149's separate repeated-pair write controls closed. This
 synthetic distribution provides no estimate of real hit rates or
 speed. No production change or timing.
+
+## CP4402 — CH-U13 phrase update storage, 2026-12-27
+
+TestCHU13ScratchCorpus checked all 20,000 rows from the existing
+CH-U13 benchmark, which repeats five sentence forms. The ordered
+and unique token counts matched on 12,000 rows. Zero rows matched
+the sorted distinct sequence. No non-test Go caller constructs this
+phrase index in the repository. Hold FTS-198 until a real workload
+shows enough exact matches to pay for the equality check.
+
+Separately, inspect-chu13-scratch compared the original phrase-only
+sort copy with a local array of 16 string headers and the original
+fallback for longer inputs. Both arms preserve the original word
+sequence. FTS-149 changes later bitmap writes. Its timing protocols
+are independent of this test.
+
+Go 1.26.11 linux/amd64 on 0aeebf546 with the new fixture.
+testing.AllocsPerRun(100) counts allocations per two Upsert calls
+on row 1. Eight uses the existing quick brown and quick red pair.
+Nine includes repetitions. Sixteen and seventeen straddle the limit.
+Long has 128 words. Base and ranked have phrases disabled.
+One block per allocation saved.
+
+| Workload | Primary | Scratch | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| eight | 42 | 40 | 2 | ██ |
+| nine | 44 | 42 | 2 | ██ |
+| sixteen | 22 | 20 | 2 | ██ |
+| seventeen | 24 | 24 | 0 | – |
+| unchanged | 8 | 6 | 2 | ██ |
+| long | 26 | 26 | 0 | – |
+| base | 10 | 10 | 0 | – |
+| ranked | 12 | 12 | 0 | – |
+
+Reject the inline array. Disassembly of both ordinary test binaries
+showed that TokenPostingsIndex.Upsert grew from 376 to 632 bytes
+including the saved base pointer. The extra 256 bytes apply even
+without phrase indexing. This measures the direct frame, not peak
+stack use. No timing or production edit. Do not repeat this design
+without removing the shared frame cost.
