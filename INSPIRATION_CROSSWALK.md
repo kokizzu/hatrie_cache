@@ -489,6 +489,9 @@ stable timing controls.
 `REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
 for all 208 source rows. Current classifications are:
 
+- RPD-197 also applies to HCS1 selection in CP4499. Reuse the size
+  already computed for the chosen format. Keep the Bloom experiment
+  closed and measure separately from RPD-147 and RPD-203.
 - RPD-147 remains represented for peer request sizing. CP4498 tests
   seven-bit group counting on HCS1 suppressed payloads separately.
   RPD-203 targets packed width and FTS-209 targets suppressed reads.

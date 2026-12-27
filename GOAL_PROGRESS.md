@@ -73926,3 +73926,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Verified cleanup. One new adoption path for an existing source.
 - [ ] Host load 12.88/12.52/12.78 exceeded 8. Hold for stable
   controls per BENCHMARK.md. No production changes.
+
+## CP4499 — 2026-12-27 21:33 SGT — RPD-197 selected payload size
+
+- [x] TestRPD197Plan passed on unchanged source (0.58s), including
+  70 boundary cases and four allocation fixtures. Controller and
+  frame tests first failed on missing harness support (8.17s/0.27s).
+  Rechecked after interruption to confirm results. All 165 controller
+  tests and 30 frame tests passed (56.96s/0.26s).
+- [x] inspect-rpd197plan-frames passed (5.78s, builds 0.27/0.56s)
+  and rpd197plan-race passed (6.91s, builds 0.94/1.03s). Both arms
+  passed eight workloads and ten extra checks. Verified scratch removal.
+- [ ] Load 13.27/12.68/12.68 exceeded 8. Hold for stable controls
+  per BENCHMARK.md. Production code unchanged.

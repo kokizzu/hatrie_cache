@@ -65,6 +65,19 @@ class BloomFrameTests(unittest.TestCase):
                 guard = "\n\tif width == 0 {\n\t\treturn " + result + ", nil\n\t}"
                 self.assertEqual(trial, original.replace(anchor, anchor + guard))
 
+    def test_compact_plan_overlay(self):
+        spec, overlay, roots, helper = sql.NUMERIC["rpd197plan"]
+        self.assertEqual((roots, helper), (("EncodeCompactUint64",), "compactUint64Plan"))
+        self.assertIn("RPD197Plan", spec.required)
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay(tmp)
+            trial = (Path(tmp) / "default_value_suppression.go").read_text()
+        original = Path("hat/hatCodec/default_value_suppression.go").read_text()
+        marker = "if payloadSize >"
+        self.assertEqual(trial.split(marker)[1], original.split(marker)[1])
+        self.assertEqual(trial.count("compactUint64DefaultPayloadSize(values)"), 1)
+        self.assertEqual(trial.count("compactUint64BitPackedPayloadSize(values)"), 1)
+
     def test_suppressed_size_frame(self):
         spec, overlay, roots, helper = sql.NUMERIC["rpd147size"]
         self.assertEqual(roots, ("compactUint64DefaultPayloadSize", "SelectCompactUint64Encoding", "EncodeCompactUint64"))

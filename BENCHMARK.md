@@ -54881,3 +54881,30 @@ the trial. Keep both arm and ratio spreads within 5%. Require at least
 10% improvement in median time and paired ratio for selectsparse41
 and encodesparse41, at most 5% slowdown elsewhere and no byte or
 allocation growth in any pair. No latency claim.
+
+### CP4499 — RPD-197 selected HCS1 size reuse (2026-12-27)
+
+On 2200684e8, EncodeCompactUint64 sizes the winning format again.
+The test overlay returns the size from selection to skip a packed
+width scan or repeated suppression scans. Raw sizing is constant.
+Keep public selection, tie order, empty count and wire writes intact.
+No RPD-147 or RPD-203 changes are combined with this trial.
+
+Go 1.26.11 linux/amd64, make inspect-rpd197plan-frames. Each block
+represents eight frame bytes, primary on the left.
+
+| Function | Primary B | Trial B | Frames |
+|---|---:|---:|:---|
+| EncodeCompactUint64 | 104 | 104 | █████████████ / █████████████ |
+| SelectCompactUint64Encoding / compactUint64Plan | 56 | 56 | ███████ / ███████ |
+
+Use make rpd197plan-paired with receipt rpd197plan-001 on CP4469's
+eight BenchmarkRPD203Width workloads. Require load averages below 8,
+at most eight runnable tasks, postbuild settling, twelve quiet 500 ms
+core intervals and a 5% sibling ceiling. Use eight alternating pinned
+500 ms pairs per cell per phase. Require identical control resources
+and control ratios within 5% of unity before trial timing. Limit arm
+and ratio spreads to 5%. Require at least 10% improvement in median
+time and paired ratio for encodebyte, encodeword and encodesparse41,
+at most 5% slowdown elsewhere and no byte or allocation increase in
+any pair. No latency result yet.

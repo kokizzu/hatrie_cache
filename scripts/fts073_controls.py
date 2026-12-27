@@ -260,6 +260,10 @@ RPD203 = replace(RPD204, benchmark="BenchmarkRPD203Width",
                  parity_prefix="RPD203Width/", candidate="union",
                  test_pattern="^Test(RPD203|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
+RPD197PLAN = replace(RPD203, candidate="plan", required=("RPD197Plan", *RPD203.required),
+                     receipt=Path("recovery-artifacts/rpd197plan-001/controls.jsonl"),
+                     test_pattern=RPD203.test_pattern.replace("RPD203|", "RPD197Plan|RPD203|"))
+
 RPD147SIZE = replace(RPD203, candidate="size", required=("RPD147Sizes", *RPD203.required),
                      receipt=Path("recovery-artifacts/rpd147size-001/controls.jsonl"),
                      test_pattern=RPD203.test_pattern.replace("RPD203|", "RPD147Sizes|RPD203|"))
@@ -831,6 +835,8 @@ def stable(pairs, cell=None, spec=BITMAP):
             targets = STRICT_TARGETS[spec.benchmark]
             if spec.benchmark == RPD206.benchmark and spec.candidate == RPD206.candidate:
                 targets = ("zero",)
+            elif spec.benchmark == RPD197PLAN.benchmark and spec.candidate == RPD197PLAN.candidate:
+                targets = ("encodebyte", "encodeword", "encodesparse41")
             elif spec.benchmark == RPD147SIZE.benchmark and spec.candidate == RPD147SIZE.candidate:
                 targets = ("selectsparse41", "encodesparse41")
             elif spec.benchmark == FTS207.benchmark and spec.candidate == FTS207.candidate:
@@ -2513,6 +2519,37 @@ def compact_width_source():
     return source
 
 
+def compact_plan_overlay(tmp):
+    source = compact_width_source()
+    fixture = source.with_name("rpd197_plan_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "f3f1fe7bdf0435b3ddbecbe91660974a1fac53be76e2a7b9cd11ad2eae30826d":
+        raise ValueError("review compact plan boundaries")
+    text = source.read_text()
+    start = text.index("\n", text.index("func SelectCompactUint64Encoding("))
+    choose = text.index("\trawBytes, rawOK :=", start)
+    last = text.index("\t\tbestEncoding = CompactUint64EncodingDefaultSuppressed", choose)
+    end = text.index("\n}", last)
+    # Empty raw blocks have a one-byte count. The encoder rejects oversize
+    # inputs before selection, while the public selector returns raw.
+    plan = """
+	choice, _ := compactUint64Plan(values)
+	return choice
+}
+
+func compactUint64Plan(values []uint64) (CompactUint64Encoding, int) {
+	if len(values) == 0 || uint64(len(values)) > maxCompactUint64Values {
+		size, _ := compactUint64RawPayloadSize(len(values))
+		return CompactUint64EncodingRaw, size
+	}
+""" + text[choose:last] + """		return CompactUint64EncodingDefaultSuppressed, suppressedBytes
+	}
+	return bestEncoding, bestBytes"""
+    encode = text.index("\tchoice := SelectCompactUint64Encoding(values)", end)
+    bound = text.index("\tif payloadSize >", encode)
+    call = "\tchoice, payloadSize := compactUint64Plan(values)\n"
+    return write_position_overlay(tmp, source, text[:start] + plan + text[end:encode] + call + text[bound:])
+
+
 def suppressed_size_overlay(tmp):
     source = compact_width_source()
     fixture = source.with_name("rpd147_size_test.go").read_bytes()
@@ -4055,6 +4092,7 @@ if __name__ == "__main__":
         group.add_argument("--" + key, choices=("parity", "race", "paired"))
     group.add_argument("--rpd205", choices=("parity", "race", "paired"))
     group.add_argument("--rpd205shift", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd197plan", choices=("parity", "race", "paired"))
     group.add_argument("--rpd147size", choices=("parity", "race", "paired"))
     group.add_argument("--rpd203", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204", choices=("parity", "race", "paired"))
@@ -4288,6 +4326,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd205:
             ok = paired_binaries(RPD205, aligned_decode_overlay, args.rpd205 != "paired", args.rpd205 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd197plan:
+            mode = args.rpd197plan
+            ok = paired_binaries(RPD197PLAN, compact_plan_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd147size:
             mode = args.rpd147size

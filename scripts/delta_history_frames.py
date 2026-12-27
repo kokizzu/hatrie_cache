@@ -14,6 +14,7 @@ from fts073_controls import (ZERO_WIDTH, RPD203, RPD204, RPD204INLINE, RPD205, c
                              RPD208, residual_decode_overlay,
                              FTS209, suppressed_overlay,
                              RPD147SIZE, suppressed_size_overlay,
+                             RPD197PLAN, compact_plan_overlay,
                              aligned_packing_overlay, aligned_decode_overlay, RPD205SHIFT, shift_decode_overlay)
 from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202D, delta_decode_overlay,
                              counted_compaction_overlay, delta_history_overlay, membership_overlay, minimum_width_overlay,
@@ -25,6 +26,7 @@ from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202
 PACKAGE = "hatrie_cache/hat/hatSql."
 CODEC = "hatrie_cache/hat/hatCodec."
 NUMERIC = {
+    "rpd197plan": (RPD197PLAN, compact_plan_overlay, ("EncodeCompactUint64",), "compactUint64Plan"),
     "rpd147size": (RPD147SIZE, suppressed_size_overlay,
                    ("compactUint64DefaultPayloadSize", "SelectCompactUint64Encoding", "EncodeCompactUint64"), None),
     "fts209": (FTS209, suppressed_overlay, ("decodeCompactUint64DefaultSuppressed", "DecodeCompactUint64"), None),
@@ -106,6 +108,8 @@ def codec_frames(assembly, roots, helper=None):
 def inspect_codec(spec, overlay, roots, added_helper):
     def inspect(arm, binary, env):
         helper = added_helper if arm == spec.candidate else None
+        if spec == RPD197PLAN and arm == spec.baseline:
+            helper = "SelectCompactUint64Encoding"
         names = roots + ((helper,) if helper else ())
         selector = "^" + re.escape(CODEC) + "(" + "|".join(names) + ")$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
