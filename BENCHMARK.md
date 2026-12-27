@@ -50449,3 +50449,25 @@ thresholds remain as registered above. After host recovery use
 `benchmark-ch038-bitmap-setops-paired-002` through the exclusive benchmark scheduler.
 Schedule 001 remains closed. Both correctness arms passed at 5d71baf4d.
 No new measurement was taken.
+
+### CP4341 — TR-35 MVCC snapshot read allocation check — 2026-12-27
+
+The CP3841 workload inserts 1,000 distinct rows and updates a hot key
+100 times before reading the snapshot. On 1fcd76bf7 both versions
+passed all five snapshot checks, including independent row and borrowed
+column outputs, concurrent reads and historical values. The candidate
+reuses the immutable version slice in valuesAt, preserving the returned
+maps and column slices. It matches the saved CP4212 source byte for byte.
+
+| AllocsPerRun(5) per 1,001-row read | Primary | Candidate | Fewer |
+| --- | ---: | ---: | ---: |
+| test-mvcc-snapshot-overlay | 4,749 | 3,748 | 1,001 |
+| test-mvcc-snapshot-race | 4,749 | 3,748 | 1,001 |
+
+This saves one allocation per visible row. The race run checks ownership
+and concurrency. Neither test measures time or bytes per operation.
+The CP3841 baseline median was 287,234 ns/op and 462,596 B/op. After
+strict host recovery use the exclusive benchmark scheduler with
+`benchmark-mvcc-snapshot-overlay` on clean master. Compare all four
+original workloads, five samples of 1,000 operations per arm. Reject
+slower or unstable results. Keep the stash for recovery only.

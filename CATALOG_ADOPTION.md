@@ -683,7 +683,7 @@ that each mapping covers the source's full scope and remains current.
 | mutation-before-rows | TR-33 | represented | CP4254 | RETURNING mutations can expose prior images in BeforeRows. |
 | transaction-savepoints | TR-34 | represented | CP4254 | Savepoints retain private snapshots. |
 | typed-mvcc | TR-35 | represented | CP4254 | Explicit compaction retains typed-table read versions. |
-| mvcc-snapshot-reuse | TR-35 | held | CP4254 | CP4212 preserved the separate candidate pending matched measurements. |
+| mvcc-snapshot-reuse | TR-35 | held | CP4341 | Saved one allocation per visible snapshot row. Matched timing and bytes pending. |
 | readonly-transaction | TR-36 | represented | CP4254 | SQLTransactionOptions.ReadOnly limits writes. |
 | transaction-timeout | TR-38 | represented | CP4254 | SQLTransactionOptions.Timeout bounds the transaction. |
 | network-cursor | TR-42 | excluded | CP4254 | Generic net.box flow control would add a protocol. |

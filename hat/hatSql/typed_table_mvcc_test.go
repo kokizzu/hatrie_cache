@@ -3,9 +3,65 @@ package hatSql
 import (
 	"errors"
 	"reflect"
+	"strconv"
 	"sync"
 	"testing"
 )
+
+// Match the snapshot shape in BenchmarkTypedTableMVCCSnapshotRows.
+func TestTypedTableMVCCSnapshotReadAllocations(t *testing.T) {
+	table, err := NewTypedTable(TypedTableSchema{
+		Name: "users",
+		MVCC: TypedTableMVCCOptions{Enabled: true},
+		Columns: []TypedTableColumn{
+			{Name: "name", Kind: TypedTableString},
+			{Name: "score", Kind: TypedTableInt64},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	put := func(key string, score int) {
+		if _, err := table.Upsert(key, []TypedTableValue{TypedString("value"), TypedInt64(int64(score))}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i := range 1000 {
+		put("row"+strconv.Itoa(i), i)
+	}
+	for i := range 100 {
+		put("hot", i)
+	}
+	snapshot, err := table.Snapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rows []Row
+	n := testing.AllocsPerRun(5, func() { rows = snapshot.Rows() })
+	t.Logf("snapshot rows allocs=%.0f", n)
+	if len(rows) != 1001 {
+		t.Fatalf("got %d rows", len(rows))
+	}
+	for i, row := range rows {
+		want := int64(i)
+		if i == 1000 {
+			want = 99
+		}
+		if row["name"] != "value" || row["score"] != want {
+			t.Fatalf("row %d = %v", i, row)
+		}
+		row["score"] = nil
+	}
+	put("hot", 100)
+	cols, ok, err := snapshot.BorrowSQLColumnarSource("CACHE", "users", []string{"score"})
+	if err != nil || !ok || cols.Rows != 1001 || cols.Columns["score"][1000] != int64(99) {
+		t.Fatalf("snapshot column changed, rows=%d found=%v err=%v", cols.Rows, ok, err)
+	}
+	cols.Columns["score"][1000] = nil
+	if snapshot.Rows()[1000]["score"] != int64(99) {
+		t.Fatal("borrowed column changed retained values")
+	}
+}
 
 func TestTypedTableMVCCSnapshotsRetainHistoricalRows(t *testing.T) {
 	table, err := NewTypedTable(TypedTableSchema{

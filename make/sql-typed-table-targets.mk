@@ -93,6 +93,19 @@ commit-typed-table-aggregate-key:
 push-typed-table-aggregate-key:
 	bash scripts/deliver-typed-table-aggregate-key.sh push
 
+.PHONY: test-mvcc-snapshot-harness test-mvcc-snapshot-overlay test-mvcc-snapshot-race benchmark-mvcc-snapshot-overlay
+test-mvcc-snapshot-harness:
+	python3 -B -m unittest discover -s scripts -p 'test_mvcc_snapshot_overlay.py'
+
+test-mvcc-snapshot-overlay:
+	python3 -B scripts/mvcc_snapshot_overlay.py parity
+
+test-mvcc-snapshot-race:
+	python3 -B scripts/mvcc_snapshot_overlay.py race
+
+benchmark-mvcc-snapshot-overlay:
+	python3 -B scripts/mvcc_snapshot_overlay.py benchmark
+
 test-sql-typed-table-mvcc:
 	bash scripts/test-sql-typed-table-mvcc.sh
 

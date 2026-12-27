@@ -71750,3 +71750,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] At 09:25 load 17.96/13.25/10.90 exceeded the strict ceiling.
   No schedule 002 receipt or timings. Run the registered comparison
   after host recovery. Leave schedule 001 closed.
+
+## CP4341 — TR-35 immutable snapshot read recovery — 2026-12-27
+
+- [x] At 09:29 SGT on 1fcd76bf7 the shared test helper passed
+  five TestTypedTableMVCC cases in 17.12s. The new fixture checks
+  all 1,001 rows, caller mutation, borrowed columns and a later write.
+  test-mvcc-snapshot-harness failed before the overlay module existed
+  (0.15s) and passed all four tests at 09:30 (0.21s).
+- [x] At 09:30 test-mvcc-snapshot-overlay passed five tests per arm
+  in 21.34s (3.65s and 17.41s builds). The exact CP4212 candidate
+  saved 1,001 allocations per snapshot on the CP3841 workload.
+- [x] At 09:32 test-mvcc-snapshot-race passed both arms in 83.36s
+  (41.42s and 39.57s builds). Neither heavy job queued. Verified
+  scratch removal and zero owned residuals after both jobs. The
+  isolated overlay replaces the manual stash restore for timing.
+  Preserve the recovery stash until final disposition.
+- [ ] At 09:34 benchmark-mvcc-snapshot-overlay waited 129.84s for
+  the exclusive slot and stopped before setup in 0.23s at load
+  6.99/9.41/10.11 with three runnable. No timing or byte result.
+  Check all load averages before queuing again. Recheck the strict
+  host gate inside the runner. Keep the candidate out of production.
