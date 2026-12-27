@@ -58410,3 +58410,43 @@ returns failure for this regression after printing all profiles.
 The CP4279 race result stands. No timing or production adoption.
 A successor should avoid copying the tail into the sizing helper and
 must recheck stack, wire, HTTP, race, heap and CP4278 CPU limits.
+
+## CP4608 — RPD-101 local request snapshots, 2026-12-28
+
+Go 1.26.11 linux/amd64 on 8c1d27a03. Keep CP4607 layout 001 closed.
+Temporary 002 passed the local tail by pointer to rpd101Capacity.
+Temporary 003 also indexed the entries and copied each record before
+dynamic field preparation. Close both on shared writer stack growth.
+004 additionally passes the address of each local request snapshot
+to writeCommandJournalRequestDirectBinaryFields in both callers.
+Never point into the source entries. TestRPD101RecordSnapshot verifies
+that a MarshalJSON callback changing the source sequence, key and
+pairs cannot change the current encoded record.
+
+| Layout | Tail writer B | Entry writer B | Separate sizing B | Tail difference (8 B/block) |
+| --- | ---: | ---: | ---: | --- |
+| Primary | 1024 | 664 | – | 0 |
+| 002 pointer | 1040 | – | 1368 | +16 ██ |
+| 003 indexed copy | 1032 | – | 1360 | +8 █ |
+| 004 snapshot | 824 | 456 | 1152 | −200 █████████████████████████ |
+
+Same direct-call sums as CP4607. The entry path starts at
+writePreparedCommandJournalEntryDirectBinaryPayload and includes the
+shared writer and one return address. The 004 sizing chain is still
+128 B above the primary direct tail writer sum. It runs separately.
+These sums do not establish the peak over all call paths. Verify that
+peak before adoption, including buffer growth and request sizing.
+
+All three comparisons reproduced every wire, allocated and held
+byte count in the CP4607 table for both arms. All 66 profiles released
+all measured bytes. The 004 saving on large was 3706752 allocated
+bytes per response. Run `make -s inspect-rpd101-snapshot` for 004.
+Its 11 workloads and eight extra checks also passed under
+`make -s race-rpd101-snapshot`, including structured entries and append.
+
+After host recovery run `make -s benchmark-rpd101-snapshot-paired`
+on clean synchronized master with the CP4278 thresholds and fresh
+rpd101-004 receipts. Require independent matched scalar and structured
+journal entry encoding and append-reuse checks before adoption, with
+the same unchanged controls, no byte or allocation increase and at
+most 5% median and paired-ratio slowdown. No production or timing claim.

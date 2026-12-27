@@ -14,6 +14,32 @@ import (
 	"testing"
 )
 
+type tailMutation struct {
+	record *CommandJournalRecord
+}
+
+func (m tailMutation) MarshalJSON() ([]byte, error) {
+	m.record.Sequence = 99
+	m.record.Request.Key = "changed"
+	m.record.Request.Pairs = Map{"changed": true}
+	return []byte(`"value"`), nil
+}
+
+func TestRPD101RecordSnapshot(t *testing.T) {
+	tail := rpd101Tail("one")
+	record := &tail.Entries[0]
+	record.Request.Values = Slice{"value"}
+	want, err := marshalCommandJournalTailBinaryBufferedForTest(tail)
+	if err != nil {
+		t.Fatal(err)
+	}
+	record.Request.Values = Slice{tailMutation{record}}
+	got, err := marshalCommandJournalTailBinary(tail)
+	if err != nil || record.Sequence != 99 || !bytes.Equal(got, want) {
+		t.Fatalf("dynamic callback changed the current record encoding, sequence=%d err=%v", record.Sequence, err)
+	}
+}
+
 func TestRPD101Memory(t *testing.T) {
 	name := os.Getenv("RPD101_PROFILE")
 	if name == "" {

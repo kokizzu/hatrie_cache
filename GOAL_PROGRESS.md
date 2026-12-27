@@ -75558,3 +75558,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] make -s test-fts073-controls exposed the missing guard in 21.96s
   then passed 217 checks in 15.42s. The paired target refused 001
   before setup in 0.20s. No receipt or production change.
+
+## CP4608 — 2026-12-28 07:22 SGT — RPD-101 local snapshots
+
+- [x] Temporary inspect-rpd101-pointer and inspect-rpd101-indexed
+  rejected 002 and 003 at +16 and +8 stack bytes. Runs took 67.17s
+  (44.57/17.67s builds) and 69.87s (45.63/18.68s). Baseline callback
+  test passed in 16.25s before 003. Each overlay test failed before
+  implementation then passed with the frame suite.
+- [x] inspect-rpd101-snapshot ran 73.75s (49.90/18.48s builds).
+  All 22 profiles matched the CP4607 table. Both shared paths shrank.
+  race-rpd101-snapshot passed 11+8 checks per build in 131.13s
+  (88.69/36.73s builds). Test scratch verified absent.
+- [x] test-fts073-controls exposed missing retirement checks in
+  30.09s then passed. test-rpd197-frames passed 96 tests in 0.57s.
+- [ ] Check peak call paths and qualify entry and tail costs per
+  BENCHMARK.md. Load 17.09/17.96/16.15 above 8. No timing receipt.

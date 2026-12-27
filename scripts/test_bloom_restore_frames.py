@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -50,6 +51,30 @@ class RetentionTests(unittest.TestCase):
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_tail_snapshot_overlay(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = frames.tail_snapshot_overlay(tmp).removeprefix("-overlay=")
+            files = json.loads(Path(config).read_text())["Replace"]
+            root = Path("hat/hatCache").resolve()
+            source = root / "journal_wire.go"
+            helper = root / "rpd101_tail.go"
+            codec = root / "journal_format.go"
+            self.assertEqual(set(files), {str(source), str(helper), str(codec)})
+            expected = codec.read_text().replace("Fields(writer, entry.Request,", "Fields(writer, &entry.Request,")
+            signature = "writeCommandJournalRequestDirectBinaryFields(writer *binaryFieldWriter, request "
+            expected = expected.replace(signature + "CacheCommandRequest", signature + "*CacheCommandRequest")
+            self.assertEqual(Path(files[str(codec)]).read_text(), expected)
+            call = "\tinitialCapacity = rpd101Capacity(&tail, initialCapacity)\n"
+            body = Path(files[str(source)]).read_text()
+            self.assertEqual(body.count(call), 1)
+            expected = source.read_text().replace("for _, record := range tail.Entries {",
+                                                  "for i := range tail.Entries {\n\t\trecord := tail.Entries[i]")
+            self.assertEqual(body.replace(call, ""), expected.replace("Fields(&writer, record.Request,",
+                                                                     "Fields(&writer, &record.Request,"))
+            expected = (root / "testdata" / helper.name).read_text()
+            self.assertEqual(Path(files[str(helper)]).read_text(),
+                             expected.replace("tail CommandJournalTail", "tail *CommandJournalTail"))
+
     def test_tail_response_profile(self):
         sample = "tail-memory one 3103 3200 3200 0\n--- PASS: TestRPD101Memory (0.02s)\n"
         self.assertEqual(frames.tail_sample(sample, "one"), (3103, 3200, 3200))

@@ -9,6 +9,7 @@ from dataclasses import replace
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
                              RPD102, compact_prefix_overlay,
                              RPD101, tail_reservation_overlay,
+                             RPD101_SNAPSHOT, tail_snapshot_overlay,
                              FTS109, dense_union_overlay, FTS109DISJOINT, disjoint_union_overlay,
                              FTS109UNARY, unary_union_overlay,
                              FTS109MIXED, mixed_union_overlay,
@@ -342,18 +343,22 @@ def tail_sample(output, cell):
     return wire, allocated, held
 
 
-def compare_tail_memory():
-    shared, samples = {}, {}
+def compare_tail_memory(spec=RPD101, overlay=tail_reservation_overlay):
+    shared, entries, samples = {}, {}, {}
+    entry = "writePreparedCommandJournalEntryDirectBinaryPayload"
 
     def inspect(arm, binary, env):
-        selector = "^" + re.escape(TAIL_PACKAGE) + "(" + "|".join(TAIL_SYMBOLS) + ")$"
+        selector = "^" + re.escape(TAIL_PACKAGE) + "(" + "|".join((*TAIL_SYMBOLS, entry)) + ")$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
                                            env=env, text=True)
         root, writer, helper, size = tail_frames(assembly, arm)
         shared[arm] = root + writer + 8
+        if spec == RPD101_SNAPSHOT:
+            entries[arm] = frame_size(assembly, entry, TAIL_SYMBOLS[1], package=TAIL_PACKAGE) + writer + 8
+            print(arm, "entry writer path", entries[arm], flush=True)
         print(arm, "frames", root, writer, helper, size, "writer path", shared[arm],
               "sizing path", root + helper + size + 16 if helper else "-", flush=True)
-        for cell in RPD101.cells:
+        for cell in spec.cells:
             settings = dict(env, GOMAXPROCS="1", GODEBUG="memprofilerate=1", RPD101_PROFILE=cell)
             result = subprocess.run([binary, "-test.v", "-test.run=^TestRPD101Memory$"],
                                     cwd=binary.parent, env=settings, text=True,
@@ -363,15 +368,17 @@ def compare_tail_memory():
             samples[arm, cell] = tail_sample(result.stdout, cell)
             print(arm, cell, *samples[arm, cell], flush=True)
 
-    paired_binaries(RPD101, tail_reservation_overlay, parity_only=True, inspect_binary=inspect)
-    trial = RPD101.candidate
-    for cell in RPD101.cells:
+    paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
+    trial = spec.candidate
+    for cell in spec.cells:
         wire, allocated, held = samples["primary", cell]
         length, total, live = samples[trial, cell]
         if length != wire or total > allocated or live > held:
             raise RuntimeError(f"tail size mismatch or heap growth on {cell}")
     if shared[trial] > shared["primary"]:
         raise RuntimeError("tail writer stack growth")
+    if entries and entries[trial] > entries["primary"]:
+        raise RuntimeError("entry writer stack growth")
 
 
 def compact_path(arm):
@@ -456,7 +463,10 @@ def main():
     group.add_argument("--combined-frames", action="store_true")
     group.add_argument("--compact-frames", action="store_true")
     group.add_argument("--tail-memory", action="store_true")
+    group.add_argument("--tail-snapshot", action="store_true")
     args = parser.parse_args()
+    if args.tail_snapshot:
+        return compare_tail_memory(RPD101_SNAPSHOT, tail_snapshot_overlay)
     if args.tail_memory:
         return compare_tail_memory()
     if args.compact_frames:

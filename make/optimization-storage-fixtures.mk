@@ -73,6 +73,20 @@ jrn002-parity jrn002-race jrn002-paired:
 jrn003-parity jrn003-race jrn003-paired:
 	python3 -B scripts/fts073_controls.py --jrn003 $(patsubst jrn003-%,%,$@)
 
+.PHONY: test-rpd101-snapshot race-rpd101-snapshot benchmark-rpd101-snapshot-paired
+test-rpd101-snapshot:
+	python3 -B scripts/fts073_controls.py --rpd101-snapshot parity
+
+race-rpd101-snapshot:
+	python3 -B scripts/fts073_controls.py --rpd101-snapshot race
+
+benchmark-rpd101-snapshot-paired:
+	python3 -B scripts/fts073_controls.py --rpd101-snapshot paired
+
+.PHONY: inspect-rpd101-snapshot
+inspect-rpd101-snapshot:
+	python3 -B scripts/bloom_restore_frames.py --tail-snapshot
+
 .PHONY: inspect-rpd101-memory
 inspect-rpd101-memory:
 	python3 -B scripts/bloom_restore_frames.py --tail-memory

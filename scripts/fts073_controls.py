@@ -840,6 +840,12 @@ RPD101 = Protocol(
     package="./hat/hatCache", parity_prefix="RPD101Tail/", candidate="reserved", duration="200ms", pairs=8,
     test_pattern="^Test(RPD101|CommandJournalTail(Binary|Structured)|MonitoringJournalTailNegotiatesBinaryAndJSON)")
 
+RPD101_SNAPSHOT = replace(
+    RPD101, candidate="tailSnapshot", receipt=Path("recovery-artifacts/rpd101-004/controls.jsonl"),
+    required=(*RPD101.required, "RPD101RecordSnapshot", "CommandJournalBinaryAppendMatchesStandaloneRecord",
+              "CommandJournalBinaryStructuredFieldsMatchBufferedEncoding"),
+    test_pattern=RPD101.test_pattern[:-1] + "|CommandJournalBinary)")
+
 JRN001 = Protocol(
     "BenchmarkJRN001Scan", ("active", "one", "many", "late", "zstd", "replay", "progress", "recovery"),
     Path("recovery-artifacts/jrn001-001/controls.jsonl"), "Test",
@@ -4334,7 +4340,11 @@ def compact_prefix_overlay(tmp):
     return f"-overlay={config}"
 
 
-def tail_reservation_overlay(tmp):
+def tail_snapshot_overlay(tmp):
+    return tail_reservation_overlay(tmp, snapshot=True)
+
+
+def tail_reservation_overlay(tmp, *, snapshot=False):
     root = Path("hat/hatCache").resolve()
     source = root / "journal_wire.go"
     helper = root / "testdata/rpd101_tail.go"
@@ -4346,12 +4356,33 @@ def tail_reservation_overlay(tmp):
         raise RuntimeError("review tail inputs against CP4278 before timing")
     anchor = "\twriter := newBinaryFieldWriter(commandJournalTailBinaryMagic, initialCapacity)"
     guard = "\tinitialCapacity = rpd101Capacity(tail, initialCapacity)\n"
+    text = raw.decode()
+    replacements = {}
+    if snapshot:
+        codec = root / "journal_format.go"
+        if hashlib.sha256(codec.read_bytes()).hexdigest() != "f0036f3aab1491eec76ac7a070cc6475c9ccd43449ecc772bfdf466b86b4a9d9":
+            raise RuntimeError("review journal writer against CP4608")
+        writer = "writeCommandJournalRequestDirectBinaryFields("
+        signature = writer + "writer *binaryFieldWriter, request "
+        body = codec.read_text().replace(signature + "CacheCommandRequest", signature + "*CacheCommandRequest")
+        body = body.replace(writer + "writer, entry.Request,", writer + "writer, &entry.Request,")
+        modified_codec = Path(tmp) / codec.name
+        modified_codec.write_text(body)
+        replacements[str(codec)] = str(modified_codec)
+        text = text.replace(writer + "&writer, record.Request,", writer + "&writer, &record.Request,")
+        text = text.replace("for _, record := range tail.Entries {",
+                            "for i := range tail.Entries {\n\t\trecord := tail.Entries[i]", 1)
+        guard = guard.replace("(tail,", "(&tail,")
+        original = helper.read_text()
+        helper = Path(tmp) / helper.name
+        helper.write_text(original.replace("tail CommandJournalTail", "tail *CommandJournalTail"))
     if raw.decode().count(anchor) != 1:
         raise RuntimeError("expected one journal tail buffer allocation")
     modified = Path(tmp) / source.name
-    modified.write_text(raw.decode().replace(anchor, guard + anchor, 1))
+    modified.write_text(text.replace(anchor, guard + anchor, 1))
     config = Path(tmp) / "overlay.json"
-    config.write_text(json.dumps({"Replace": {str(source): str(modified), str(target): str(helper)}}))
+    replacements.update({str(source): str(modified), str(target): str(helper)})
+    config.write_text(json.dumps({"Replace": replacements}))
     return f"-overlay={config}"
 
 
@@ -5046,6 +5077,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
         layout = (spec.benchmark, spec.candidate)
         if layout == (RPD101.benchmark, RPD101.candidate):
             raise RuntimeError("CP4607 closed RPD-101 reserved timing for 16 B writer stack growth")
+        if spec.benchmark == RPD101.benchmark and spec.candidate in ("tailPointer", "tailIndexed"):
+            raise RuntimeError("CP4608 closed RPD-101 layouts 002 and 003 for writer stack growth")
         if layout == (RPD102.benchmark, RPD102.candidate):
             raise RuntimeError("CP4606 closed RPD-102 prefix timing for 360 B decoder stack growth")
         if any(layout == (plan.benchmark, plan.candidate) for plan in RETIRED_SQL_PLANS):
@@ -5393,6 +5426,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd101-snapshot", choices=("parity", "race", "paired"))
     group.add_argument("--rpd167", choices=("parity", "race", "paired", "paired-002", "heap"))
     group.add_argument("--rpd150", choices=("parity", "race", "paired", "heap", "keys"))
     group.add_argument("--rpd150spare", choices=("parity", "race"))
@@ -5575,6 +5609,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd132:
             ok = compact_run(args.rpd132)
+            raise SystemExit(0 if ok else 1)
+        if args.rpd101_snapshot:
+            ok = paired_binaries(RPD101_SNAPSHOT, tail_snapshot_overlay, parity_only=args.rpd101_snapshot != "paired",
+                                 race=args.rpd101_snapshot == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")

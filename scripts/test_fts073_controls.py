@@ -1882,6 +1882,17 @@ class Controls(unittest.TestCase):
                     self.assertFalse(gate.stable([(base, good)] * 7 + [(base, bad)], cell, spec))
         self.check_last_resource_mismatch(spec, 187)
 
+    def test_journal_tail_snapshot(self):
+        spec = gate.RPD101_SNAPSHOT
+        self.assertEqual(spec.receipt.parent.name, "rpd101-004")
+        self.assertEqual(spec.cells, gate.RPD101.cells)
+        self.assertIn("RPD101RecordSnapshot", spec.required)
+        self.check_pair(spec, gate.tail_snapshot_overlay)
+        for name in ("tailPointer", "tailIndexed"):
+            with (patch.object(gate, "check_host", side_effect=AssertionError("reached host gate")),
+                  self.assertRaisesRegex(RuntimeError, "CP4608")):
+                gate.paired_binaries(replace(spec, candidate=name), self.fail)
+
     def test_journal_tail_reservation(self):
         spec = gate.RPD101
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (11, 8, "200ms"))
