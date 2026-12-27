@@ -101,6 +101,13 @@ benchmark-bloom-fused-fnv-aa: optimization-bloom-fused-fnv-fixture-syntax
 		--verbose \
 		--evidence recovery-artifacts/bloom-fused-fnv-dual-hash-20261207
 
+.PHONY: test-chu13-pinned
+# MatchAll and MatchAny host checks require the runner's pre-pin CPU count.
+test-chu13-pinned:
+	python3 -B scripts/optimization_go_test_runner.py --mode test --package ./hat/hatDataStructure \
+		--run '^TestCHU13' --cpu 1 --gomaxprocs 1 --pin-one-cpu --verbose \
+		--evidence recovery-artifacts/chu13-pinned
+
 .PHONY: optimization-chu13-matchall-stack-scratch-fixture-syntax test-chu13-matchall-stack-scratch-parity
 optimization-chu13-matchall-stack-scratch-fixture-syntax:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \

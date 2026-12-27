@@ -73313,3 +73313,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   directories removed and all cleanup audits empty.
 - [ ] CP4450 and CP4451 CPU measurements await a quiet host.
   Load 15.28/13.02/10.78 exceeded eight. No production change.
+
+## CP4452 — 2026-12-27 18:06 SGT — phrase replay rejection
+
+- [x] On 6cf93d501, TestCHU13Replay passed first in 3.48s.
+  The temporary chu13replay-frames target verified eight workloads
+  and 11 extra checks per arm in each trial (9.29s, 9.12s, 9.45s).
+  All three increased the caller frame. Removed the experiments
+  without production changes, race checks or timing. See BENCHMARK.md.
+- [x] Broad unpinned TestCHU13 run (0.88s) failed both single-CPU
+  runner checks. Grouped them in make test-chu13-pinned using the
+  project runner. It passed 23 checks in 43.68s on CPU 8 including
+  replay and both affinity checks. TestCHU13Memory requires its
+  separate CP4440 profile setup and skipped. Build scratch and
+  the analyzed 3,728-byte log were removed, all cleanup audits zero.

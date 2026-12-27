@@ -53638,3 +53638,38 @@ per pair before candidate timing. Require median time and median
 ratio ≤0.90 for reversed and missingLast and ≤1.05 elsewhere.
 Reject any pair adding bytes or allocations. Both this and CP4450
 must pass before adoption. No CPU result yet.
+
+## CP4452 — CH-U13 replay guard rejected, 2026-12-27
+
+On 6cf93d501, three isolated prototypes compared stored phrase
+varints with normalized words under the write lock. Each attempted
+to skip resolving IDs and encoding on an exact phrase-only replay.
+The CP4431 tokenizer was not applied. TestCHU13Replay checks actual
+phrase bytes, mixed ID widths including zero, normalization, order,
+multiplicity, recycled IDs, replacement and deletion.
+
+AllocsPerRun(32) per single unchanged Upsert of repeated two-word
+pairs. All three prototypes agreed. One block per allocation saved.
+
+| Pairs | Primary | Guard | Saved |
+|---|---:|---:|---|
+| 1 | 5 | 2 | ███ |
+| 8 | 7 | 3 | ████ |
+| 128 | 11 | 7 | ████ |
+| 1024 | 16 | 11 | █████ |
+
+The existing unchanged two-update case fell from eight allocations
+to four. Seven other update cases tied. The lifecycle still used
+96,666 allocations for insert and 192,000 for the replacement cycle.
+Go objdump frame sizes in bytes, one block per eight extra caller bytes.
+
+| Placement | Upsert | With tokenizer | Caller growth |
+|---|---:|---:|---|
+| Primary | 376 | 512 | – |
+| Direct slice | 384 | 520 | █ |
+| Pointer to slice | 400 | 536 | ███ |
+| Inside resolver | 384 | 520 | █ |
+
+The last variant also grew the direct resolver path from 528 to
+616 bytes including the guard. All three failed the unchanged
+caller frame requirement. Removed all overlays before timing.

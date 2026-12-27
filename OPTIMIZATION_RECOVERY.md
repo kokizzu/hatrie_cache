@@ -1,5 +1,14 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4452 early phrase replay guards rejected
+
+Do not retry decoded dictionary word comparisons before ID resolution
+using a slice, a pointer to the slice, or a resolver returning nil on
+unchanged input. All increased Upsert stack usage by 8–24 bytes.
+The temporary inspection target reported rejection in its output
+despite exiting zero. Retain TestCHU13Replay and keep the independent
+CP4431 indexed tokenizer schedule intact. See BENCHMARK.md.
+
 ## 2026-12-27 — CP4449 token profile initialization
 
 The first primary alias profile stopped after 20.78s. Surfacing test
