@@ -6,6 +6,8 @@ import re
 import subprocess
 
 from bloom_restore_frames import frame_size
+from fts073_controls import (RPD203, RPD204, RPD205, compact_width_overlay,
+                             aligned_packing_overlay, aligned_decode_overlay)
 from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202D, delta_decode_overlay,
                              counted_compaction_overlay, delta_history_overlay, membership_overlay, minimum_width_overlay,
                              FTS031FILL, FTS195LEFT, fill_membership_overlay, paired_binaries,
@@ -14,6 +16,12 @@ from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202
 
 
 PACKAGE = "hatrie_cache/hat/hatSql."
+CODEC = "hatrie_cache/hat/hatCodec."
+NUMERIC = {
+    "rpd203": (RPD203, compact_width_overlay, ("SelectCompactUint64Encoding", "EncodeCompactUint64"), None),
+    "rpd204": (RPD204, aligned_packing_overlay, ("EncodeBitPackedUint64",), "compactUint64EncodeBitPackedValues"),
+    "rpd205": (RPD205, aligned_decode_overlay, ("DecodeBitPackedUint64", "DecodeCompactUint64"), None),
+}
 TEXT = {
     "fts031": (FTS031, membership_overlay, "textContains", "TextTokens"),
     "fts031fill": (FTS031FILL, fill_membership_overlay, "textContains", "TextTokens"),
@@ -49,6 +57,44 @@ def compare_query(spec, overlay, root, helper):
     paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
 
 
+def codec_helper_size(assembly, helper):
+    try:
+        return frame_size(assembly, helper, package=CODEC)
+    except ValueError:
+        # Go 1.26 amd64 can save BP without reserving additional stack.
+        sections = [s for s in re.split(r"^TEXT ", assembly, flags=re.M)[1:]
+                    if s.startswith(CODEC + helper + "(SB) ")]
+        if len(sections) != 1:
+            raise
+        body = sections[0]
+        if (not re.search(r"PUSHQ BP\s+[^\n]*MOVQ SP, BP", body)
+                or not re.search(r"POPQ BP\s+[^\n]*\bRET\b", body)
+                or len(re.findall(r"\bPUSH\w*", body)) != 1
+                or re.search(r", SP\b|\bPOP\w* (?!BP\b)", body)):
+            raise
+        return 8
+
+
+def codec_frames(assembly, roots, helper=None):
+    sizes = tuple(frame_size(assembly, root, helper, package=CODEC) for root in roots)
+    if helper:
+        sizes += (codec_helper_size(assembly, helper),)
+    return sizes
+
+
+def inspect_codec(spec, overlay, roots, added_helper):
+    def inspect(arm, binary, env):
+        helper = added_helper if arm == spec.candidate else None
+        names = roots + ((helper,) if helper else ())
+        selector = "^" + re.escape(CODEC) + "(" + "|".join(names) + ")$"
+        assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
+                                           env=env, text=True)
+        sizes = codec_frames(assembly, roots, helper)
+        print(arm, dict(zip(names, sizes, strict=True)), flush=True)
+
+    paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
+
+
 def compare(spec, overlay, name):
     selector = "^" + re.escape(PACKAGE + name) + "$"
     frames = {}
@@ -68,9 +114,13 @@ if __name__ == "__main__":
     os.umask(0o077)
     print(subprocess.check_output(["go", "version"], text=True).strip(), flush=True)
     parser = argparse.ArgumentParser()
-    parser.add_argument("--text", choices=TEXT)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--text", choices=TEXT)
+    group.add_argument("--codec", choices=NUMERIC)
     args = parser.parse_args()
-    if args.text:
+    if args.codec:
+        inspect_codec(*NUMERIC[args.codec])
+    elif args.text:
         compare_query(*TEXT[args.text])
     else:
         compare(RPD202, delta_history_overlay, "encodeSQLRowBinaryDelta")

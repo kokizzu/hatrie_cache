@@ -73598,3 +73598,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Scratch removal verified. Production code unchanged.
 - [ ] Run sql-prefix-paired after host recovery. All load
   averages exceeded 8 at 24.34/25.75/23.05. No CPU result.
+
+## CP4473 — 2026-12-27 19:50 SGT — numeric stack comparison
+
+- [x] On 54c39def1 test-rpd197-frames passed 16 baseline tests,
+  caught missing codec inspection and the saved-BP-only case,
+  then passed 18 tests (0.32s). See OPTIMIZATION_RECOVERY.md.
+- [x] inspect-rpd203-frames ran 7.72s (builds 0.37s and 0.72s),
+  inspect-rpd204-frames 7.44s (0.40s and 0.39s), and
+  inspect-rpd205-frames 7.43s (0.36s and 0.37s). All six builds
+  passed eight workloads each. All private directories removed.
+  RPD-203 public frames unchanged. No production or timing change.
+- [ ] Check a distinct RPD-204 inline writer and RPD-205 advancing
+  reader against the frame increases in BENCHMARK.md before timing.

@@ -54273,3 +54273,27 @@ the isolated preparation and checked queries with parity.
 Automatic GC remains enabled during timing. A simulated mismatch
 on the last unchanged measurement stopped the schedule before
 comparison. Host load 24.34/25.75/23.05 prevented live timing.
+
+## CP4473 — numeric codec stack frames, 2026-12-27
+
+On 54c39def1 use make inspect-rpd203-frames, inspect-rpd204-frames
+and inspect-rpd205-frames with Go 1.26.11 linux/amd64. Inspect
+ordinary parity binaries. Count the saved BP and explicit stack
+reservation for each named symbol. Each block adds eight bytes.
+
+| Overlay | Symbol | Primary bytes | Trial bytes | Growth |
+|---|---|---:|---:|---|
+| RPD-203 | SelectCompactUint64Encoding | 56 | 56 | 0 |
+| RPD-203 | EncodeCompactUint64 | 104 | 104 | 0 |
+| RPD-204 | EncodeBitPackedUint64 | 120 | 144 | 24 ███ |
+| RPD-205 | DecodeBitPackedUint64 | 64 | 80 | 16 ██ |
+| RPD-205 | DecodeCompactUint64 | 32 | 32 | 0 |
+
+RPD-204 also calls compactUint64EncodeBitPackedValues for aligned
+widths. Its saved BP adds eight bytes while active. The public
+frame increase also affects unaligned fallbacks. RPD-205 grows
+the shared decoder frame, including calls from the compact format.
+These are compiled frame sizes. Peak stack, heap and speed require
+separate evidence. Keep RPD-203 in the timing queue. Prefer testing
+direct inline stores and advancing read slices before spending
+timing slots on the larger frames. Retain CP4467 and CP4470 gates.

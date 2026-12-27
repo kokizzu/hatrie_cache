@@ -7,6 +7,27 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_codec_saved_bp_only(self):
+        helper = "compactUint64EncodeBitPackedValues"
+        source = self.example(helper).replace(frames.PACKAGE, sql.CODEC)
+        leaf = source.replace("SUBQ $0x50, SP", "MOVQ AX, 0x10(SP)\n  d  POPQ BP\n  e  RET")
+        self.assertEqual(sql.codec_frames(leaf, (frames.ROOT,), helper), (144, 8))
+        for bad in (leaf.replace("POPQ BP", "POPQ AX"), leaf.replace("POPQ BP", "LEAQ -8(SP), SP\n  d  POPQ BP"),
+                    leaf.replace("POPQ BP", "PUSHQ AX\n  d  POPQ BP"), leaf + leaf):
+            with self.assertRaises(ValueError):
+                sql.codec_frames(bad, (frames.ROOT,), helper)
+
+    def test_codec_direct_frames(self):
+        root = "EncodeBitPackedUint64"
+        helper = "compactUint64EncodeBitPackedValues"
+        source = self.example(helper).replace(frames.ROOT, root).replace(frames.PACKAGE, sql.CODEC)
+        self.assertEqual(sql.codec_frames(source, (root,), helper), (144, 88))
+        self.assertEqual(sql.codec_frames(source, (root, helper)), (144, 88))
+        for bad in (source.replace("CALL ", "JMP "), source.replace(sql.CODEC, frames.PACKAGE),
+                    source.replace("TEXT " + sql.CODEC + helper, "TEXT other." + helper)):
+            with self.assertRaises(ValueError):
+                sql.codec_frames(bad, (root,), helper)
+
     def test_query_stream_isolated(self):
         spec, overlay, root, helper = sql.TEXT["fts031stream"]
         self.assertEqual((root, helper), ("textContains", "scanSQLTerms"))

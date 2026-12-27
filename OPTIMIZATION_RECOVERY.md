@@ -1,5 +1,16 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4473 numeric stack tradeoffs
+
+The shared writer call grew EncodeBitPackedUint64 by 24 bytes.
+Indexed reads grew DecodeBitPackedUint64 by 16 bytes. Preserve
+both for comparison only. Avoid repeating either as a new trial.
+The first RPD-204 inspection stopped on an unfamiliar helper
+prologue (7.82s). A diagnostic build (8.14s) showed a saved BP
+without additional reservation. The codec reader now checks for
+that specific form, including restoration and the direct call.
+Both failed runs removed their temporary directories.
+
 ## 2026-12-27 — CP4452 early phrase replay guards rejected
 
 Do not retry decoded dictionary word comparisons before ID resolution

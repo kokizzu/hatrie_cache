@@ -82,6 +82,11 @@ rpd202short-screen rpd202short-race rpd202short-paired:
 rpd202-paired-002 rpd202d-paired-002:
 	python3 -B scripts/fts073_controls.py --$(firstword $(subst -, ,$@)) paired-002
 
+# Compact and bit-packed numeric codecs
+.PHONY: inspect-rpd203-frames inspect-rpd204-frames inspect-rpd205-frames
+inspect-rpd203-frames inspect-rpd204-frames inspect-rpd205-frames:
+	python3 -B scripts/delta_history_frames.py --codec $(word 2,$(subst -, ,$@))
+
 .PHONY: rpd203-parity rpd203-race rpd203-paired
 .PHONY: rpd204-parity rpd204-race rpd204-paired
 .PHONY: rpd205-parity rpd205-race rpd205-paired
