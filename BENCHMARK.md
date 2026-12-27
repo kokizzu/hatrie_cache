@@ -52951,3 +52951,27 @@ Rank exactly once on the first complete twelve consecutive 500 ms
 intervals. Stop on failed ranking, any other host failure or a third
 interruption. Keep CP4422 workloads, thresholds, pair order and
 stop rules unchanged. No warmup or measured pair may be retried.
+
+## CP4433 — FTS-195 final-term bound rejected, 2026-12-27
+
+On e28fcaf0d with Go 1.26.11 linux/amd64, extended the CP4411
+remaining-position guard in an isolated overlay. For query width
+q ≥ 3 and q ≥ floor(document length / 2), trim trailing positions
+while at least q remain and the last token differs from the query's
+last token. No successful greedy match can end in that suffix.
+Leave the successor scan and gap rules intact.
+
+Both binaries passed the same eight SQL cases and ten extra checks.
+Measured via go tool objdump on those binaries. Each block is 8 bytes.
+
+| Build | textContainsProximity | TextTokenPositions | Direct sum | Bytes |
+| --- | ---: | ---: | ---: | --- |
+| Primary | 112 | 48 | 160 | ████████████████████ |
+| Final-term bound | 120 | 48 | 168 | █████████████████████ |
+
+Reject the extra eight bytes on the shared matcher. SQL allocations
+varied by one in shortfall, equalMiss and lastStart. The earlier
+baseline run also varied by one, so draw no allocation conclusion.
+Removed the overlay and temporary routes before race or timing.
+Do not repeat this reslicing variant. CP4427 remaining-width 002
+is independent and still pending.

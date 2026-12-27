@@ -73066,3 +73066,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   scratch paths were absent. Both cleanup audits returned zero.
 - [ ] Timing still requires a qualifying host. Loads 9.93/9.10/9.49
   prevented launch. No production edits or benchmark results.
+
+## CP4433 — FTS-195 last-term screen, 2026-12-27
+
+- [x] At 16:25 SGT fts195left-parity passed 8+10 per build (8.03s).
+  New controller test failed as expected (6.83s), then 126 passed
+  (7.75s). At 16:26 inspect-fts195end-frames passed 8+10 per build
+  (27.70s, no queue wait) but increased the caller frame by eight
+  bytes. See BENCHMARK.md. Reverted all four experimental paths.
+- [x] At 16:26 make -s test-fts073-controls passed 125 checks after
+  rollback (6.79s). Both build directories and all 106 reported
+  paths per controller run were absent. Five cleanup audits empty.
+- [ ] Keep CP4427 separate. Host loads 11.71/10.11/9.80 exceed limits.
