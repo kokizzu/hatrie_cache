@@ -921,7 +921,7 @@ that each mapping covers the source's full scope and remains current.
 | retry-delay-admission | RPD-177 | excluded | CP4336 | A custom sleeper can return early enough for another successful attempt. |
 | retry-additive-jitter | RPD-178 | excluded | CP4336 | One-sided jitter changes the observed distribution. |
 | retry-fixed-polling | RPD-179 | excluded | CP4336 | Fixed polling loses the observed exponential delay sequence. |
-| ranked-dense-query-positions | FTS-150 | held | CP4503 | Replace BM25 query position hashing with a fixed direct lookup for bounded term slots. Fixed array rejected for 536 B public frame growth on fallback. Keep this layout closed. |
+| ranked-dense-query-positions | FTS-150 | held | CP4506 | CP4503 fixed array remains rejected. Dynamic byte positions with ID checks saved heap bytes in seven cases without frame growth. Hold for timing. |
 | ranked-narrow-positions | FTS-150 | held | CP4505 | Use uint32 map positions. Seven heap byte wins and smaller public frame. Hold for ten-case timing. |
 | ranked-term-links | FTS-150 | held | CP4505 | Store bounded bucket heads and links in query terms with narrow map fallback. Collision parity and memory passed. Hold for ten-case timing. |
 | atomic-weighted-admission | RPD-180 | represented | CP4338 | AllowN reserves all requested credits or none. |

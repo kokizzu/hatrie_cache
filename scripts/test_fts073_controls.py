@@ -473,6 +473,10 @@ class Controls(unittest.TestCase):
         self.assertIn("FTS151Runes", gate.FTS151.required)
         self.assertIn("CH025TokenPostingsIndexConcurrentMixedOperations", gate.FTS151.required)
 
+    def test_ranked_byte(self):
+        self.check_position_gate(gate.FTS150BYTE, gate.ranked_byte_overlay, ("wide", "repeated", "boundary"), count=10)
+        self.assertEqual(gate.FTS150BYTE.receipt, Path("recovery-artifacts/fts150byte-001/controls.jsonl"))
+
     def test_ranked_links(self):
         for spec, overlay in ((gate.FTS150LINKS, gate.ranked_links_overlay), (gate.FTS150MAP, gate.ranked_map_overlay)):
             self.assertEqual(spec.cells, (*gate.FTS150.cells, "spread", "collision"))

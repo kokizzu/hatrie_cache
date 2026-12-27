@@ -372,6 +372,9 @@ FTS150LINKS = replace(FTS150, candidate="links", required=(*FTS150.required, "FT
                       cells=(*FTS150.cells, "spread", "collision"),
                       receipt=Path("recovery-artifacts/fts150links-001/controls.jsonl"))
 
+FTS150BYTE = replace(FTS150LINKS, candidate="byte", required=(*FTS150LINKS.required, "FTS150Byte"),
+                     receipt=Path("recovery-artifacts/fts150byte-001/controls.jsonl"))
+
 FTS150MAP = replace(FTS150LINKS, candidate="narrow", receipt=Path("recovery-artifacts/fts150map-001/controls.jsonl"))
 
 FTS149 = Protocol(
@@ -3040,6 +3043,42 @@ def ranked_lookup_source():
     return source, text
 
 
+def ranked_byte_overlay(tmp):
+    source, text = ranked_lookup_source()
+    fixture = source.with_name("fts150_byte_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "f2789ec0eaa9c17461378c5f237e03bdec49555fdf24f7c37531962faaa064b3":
+        raise ValueError("review ranked byte positions")
+    text = text.replace("queryPositions := make(map[uint32]int, len(queryTokens))", """var queryPositions struct {
+		slots []byte
+		other map[uint32]uint32
+	}
+	if len(queryTokens) > 8 && len(index.termRefRows) <= 256 {
+		queryPositions.slots = make([]byte, len(index.termRefRows))
+	} else {
+		queryPositions.other = make(map[uint32]uint32, len(queryTokens))
+	}""")
+    text = text.replace("queryPositions[termID] = len(terms)", """if queryPositions.slots != nil {
+			queryPositions.slots[termID] = byte(len(terms))
+		} else {
+			queryPositions.other[termID] = uint32(len(terms))
+		}""")
+    scorer = "tokenPostingsBM25Score"
+    start = text.index("func " + scorer + "(")
+    direct = text[start:text.index("\n}", start)+2].replace(scorer, scorer + "Byte")
+    direct = direct.replace("map[uint32]int", "*struct { slots []byte; other map[uint32]uint32 }")
+    direct = direct.replace("queryIndex, exists := queryPositions[termID]", """var queryIndex uint32
+		var exists bool
+		if queryPositions.slots != nil {
+			queryIndex = uint32(queryPositions.slots[termID])
+			exists = terms[queryIndex].termID == termID
+		} else {
+			queryIndex, exists = queryPositions.other[termID]
+		}""")
+    text = text.replace("score := " + scorer + "(", "score := " + scorer + "Byte(")
+    text = text.replace("terms, queryPositions, averageLength", "terms, &queryPositions, averageLength")
+    return write_position_overlay(tmp, source, text + "\n" + direct + "\n")
+
+
 def ranked_map_overlay(tmp):
     source, text = ranked_lookup_source()
     scorer = "tokenPostingsBM25Score"
@@ -4190,6 +4229,7 @@ if __name__ == "__main__":
     group.add_argument("--fts179", choices=("parity", "race", "paired"))
     group.add_argument("--fts173", choices=("parity", "race", "paired"))
     group.add_argument("--fts160", choices=("parity", "race", "paired"))
+    group.add_argument("--fts150byte", choices=("parity", "race", "paired"))
     group.add_argument("--fts150links", choices=("parity", "race", "paired"))
     group.add_argument("--fts150map", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
@@ -4467,6 +4507,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts151:
             ok = search_run(FTS151, token_classes_overlay, args.fts151)
+            raise SystemExit(0 if ok else 1)
+        if args.fts150byte:
+            mode = args.fts150byte
+            ok = paired_binaries(FTS150BYTE, ranked_byte_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts150links or args.fts150map:
             mode = args.fts150links or args.fts150map

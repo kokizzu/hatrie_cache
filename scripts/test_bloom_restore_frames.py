@@ -9,6 +9,18 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_positions_byte(self):
+        with patch("sys.argv", ["frames", "--memory", "fts150byte"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+            run.assert_called_once_with(frames.FTS150BYTE, frames.ranked_byte_overlay, "positions")
+        self.assertIn("FTS150Byte", frames.FTS150BYTE.required)
+        self.assertEqual(frames.FTS150BYTE.cells, frames.FTS150LINKS.cells)
+        with tempfile.TemporaryDirectory() as tmp:
+            frames.ranked_byte_overlay(tmp)
+            trial = (Path(tmp) / "chu48_ranked_token_postings_index.go").read_text()
+            self.assertIn("terms[queryIndex].termID == termID", trial)
+            self.assertNotIn("head, next", trial)
+
     def test_positions_map_only(self):
         with patch("sys.argv", ["frames", "--memory", "fts150map"]), patch.object(frames, "compare_query_memory") as run:
             frames.main()

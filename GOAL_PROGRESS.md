@@ -74026,3 +74026,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Ten cases and seven checks per arm. Verified scratch removal.
 - [ ] Load 12.34/13.40/13.89 exceeded 8. Await paired timing under
   CP4505. No production change or latency conclusion.
+
+## CP4506 — 2026-12-27 22:03 SGT — direct byte query positions
+
+- [x] TestFTS150Byte passed on unchanged primary in 3.39s. Checked
+  reversed term IDs, absent terms aliasing position zero, full byte
+  range and fallback. Missing registration failed first (0.32/9.60s).
+  test-rpd197-frames passed 37 in 0.29s and test-fts073-controls
+  passed 168 in 8.64s.
+- [x] inspect-fts150byte-frames passed in 9.12s (builds 0.56/3.72s),
+  fts150byte-memory in 2.42s (0.44/0.44s) and fts150byte-race in
+  23.89s (8.83/8.67s). Ten workloads and eight extra checks per
+  arm. Verified scratch removal. Seven heap reductions, three ties.
+- [ ] Load 13.28/12.83/13.50 exceeded 8. Hold for independent
+  CP4506 paired timing. Keep the CP4503 fixed array closed.

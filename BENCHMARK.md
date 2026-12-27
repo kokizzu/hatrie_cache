@@ -55094,3 +55094,45 @@ thresholds including the 10% time and ratio targets on wide, repeated
 and boundary. Reject over 5% slowdown in either new case on either
 metric, or any increase in bytes or allocations in any pair. No timing
 receipt exists. The fixed table remains closed.
+
+## CP4506 — FTS-150 byte positions with ID checks, 2026-12-27
+
+On 5a1fdc415 resolve more than eight unique query tokens using one
+byte per allocated term slot when the vocabulary fits 256 slots.
+At most 256 terms resolve, so zero-based positions fit. Check the
+stored term ID on every lookup because an absent slot also reads
+zero. Empty resolutions return before scoring. Use CP4504's uint32
+map otherwise. This avoids CP4503's fixed array and CP4505's chains.
+
+Go 1.26.11 linux/amd64, make fts150byte-memory. Use CP4505's ten
+queries and eight-call profiles. All primary totals matched CP4505.
+The links column reuses CP4505. All 20 new profiles showed zero
+live query bytes after GC. One block per 64 B saved by byte positions
+relative to primary, rounded to nearest.
+
+| Query | Primary B | Links B | Byte index B | Saved B | Reduction |
+|---|---:|---:|---:|---:|:---|
+| wide | 9664 | 9048 | 9176 | 488 | ████████ |
+| repeated | 12848 | 12520 | 12584 | 264 | ████ |
+| boundary | 7232 | 6616 | 6872 | 360 | ██████ |
+| above | 7232 | 6944 | 6944 | 288 | █████ |
+| large | 3392 | 3104 | 3104 | 288 | █████ |
+| tiny | 496 | 496 | 496 | 0 | – |
+| single | 2336 | 2336 | 2336 | 0 | – |
+| missing | 132 | 132 | 132 | 0 | – |
+| spread | 19344 | 18728 | 18984 | 360 | ██████ |
+| collision | 19344 | 18728 | 18984 | 360 | ██████ |
+
+make inspect-fts150byte-frames measured 728 B for MatchRankedInto
+versus 736 B on primary and 248 B for both callbacks. The byte
+index saves two allocations on wide, repeated, boundary, spread
+and collision. Five other counts tie. Versus links it spends one
+more allocation and 256 more bytes on collision. It checks 16 IDs
+per full document in both spread and collision versus 16 and 136
+for links. These counts do not establish latency.
+
+Use make fts150byte-paired and independent fts150byte-001 receipts
+under CP4337 and CP4505 gates. Require all ten unchanged controls
+first, at least 10% improvement in median time and paired ratio for
+wide, repeated and boundary, at most 5% slowdown elsewhere and no
+byte or allocation growth in any pair. No production change.
