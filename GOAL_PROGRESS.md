@@ -74480,3 +74480,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Temporary paths verified absent. No production changes.
 - [ ] Run union timing after FTS-205 and host recovery. The catalog
   audit mapped 1038 IDs to 1002 mechanisms with zero eligible.
+
+## CP4535 — 2026-12-28 01:05 SGT — SQL OR single nonempty posting
+
+- [x] make test-sql-secondary-indexes passed new primary cases in
+  17.13s. test-sql-secondary-controls failed first on the missing
+  overlay in 1.17s. All 19 tests then passed in 20.25s.
+- [x] make sql-secondary-controls-single-verify passed in 41.66s
+  (19.61/18.75s builds). Unchanged 208/536 B frames. Left, middle and
+  right saved 7, 8 and 9 allocations. Three controls tied. See BENCHMARK.md.
+- [x] make sql-secondary-controls-single-race passed at 01:06 in
+  83.78s (38.69/38.77s builds). Both builds passed 21 batches across
+  ten tests in ordinary and race runs. Verified scratch absent.
+  Catalog audit passed after adding the missing CP4535 checkpoint.
+  1038 IDs, 1249 edges, 1003 mechanisms, 198 held, zero eligible.
+- [ ] Implement independent SQL single posting controls 001 per
+  BENCHMARK.md. Defer live timing until FTS-205 and host recovery.

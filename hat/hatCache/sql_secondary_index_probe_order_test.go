@@ -330,10 +330,12 @@ func TestSQLSecondaryBitmapUniversal(t *testing.T) {
 	}
 }
 
-var row51UnionCases = []struct {
+type row51Case struct {
 	name, fields string
 	step         int
-}{
+}
+
+var row51UnionCases = []row51Case{
 	{"first", "a c d", 1},
 	{"last", "d c b", 1},
 	{"repeat", "a a", 1},
@@ -342,9 +344,9 @@ var row51UnionCases = []struct {
 	{"none", "e e", 0},
 }
 
-func TestSQLSecondaryBitmapUnionCoverage(t *testing.T) {
-	trie := row50CoverageIndex(t)
-	for _, tc := range row51UnionCases {
+func checkRow51Cases(t *testing.T, trie *HatTrie, label string, cases []row51Case) {
+	t.Helper()
+	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			fields := strings.Fields(tc.fields)
 			values := make([]interface{}, len(fields))
@@ -358,28 +360,30 @@ func TestSQLSecondaryBitmapUnionCoverage(t *testing.T) {
 				}
 				return rows
 			}
-			got := resolve()
 			want := 0
-			if tc.step != 0 {
+			if tc.step > 0 {
 				want = 256 / tc.step
 			}
-			if len(got) != want || cap(got) != want {
-				t.Fatalf("len/cap %d/%d, want %d", len(got), cap(got), want)
-			}
-			for i, row := range got {
-				if row["id"] != float64(i*tc.step) {
-					t.Fatalf("unexpected row %d: %v", i, row)
+			for range 2 {
+				rows := resolve()
+				if len(rows) != want || cap(rows) != want {
+					t.Fatalf("len/cap %d/%d, want %d", len(rows), cap(rows), want)
+				}
+				for i, row := range rows {
+					if row["id"] != float64(i*tc.step) {
+						t.Fatalf("unexpected row %d: %v", i, row)
+					}
+					row["id"] = -1
 				}
 			}
-			if want > 0 {
-				got[0]["id"] = -1
-				if resolve()[0]["id"] != float64(0) {
-					t.Fatal("mutated index through returned row")
-				}
-			}
-			t.Logf("union %s allocs=%.0f", tc.name, testing.AllocsPerRun(5, func() { resolve() }))
+			t.Logf("%s %s allocs=%.0f", label, tc.name, testing.AllocsPerRun(5, func() { resolve() }))
 		})
 	}
+}
+
+func TestSQLSecondaryBitmapUnionCoverage(t *testing.T) {
+	trie := row50CoverageIndex(t)
+	checkRow51Cases(t, trie, "union", row51UnionCases)
 	fields, values := []string{"a", "missing"}, []interface{}{true, true}
 	resolve := func() ([]SQLRow, bool, error) {
 		return trie.ResolveSQLSecondaryIndexedSource("CACHE", "coverage", "OR", fields, values)
@@ -402,6 +406,18 @@ func TestSQLSecondaryBitmapUnionCoverage(t *testing.T) {
 			t.Fatalf("empty source %s: %v %v %v", raw, rows, ok, err)
 		}
 	}
+}
+
+func TestSQLSecondarySinglePosting(t *testing.T) {
+	trie := row50CoverageIndex(t)
+	checkRow51Cases(t, trie, "single", []row51Case{
+		{"left", "d e", 4},
+		{"middle", "e c e", 2},
+		{"right", "e e a", 1},
+		{"lateSecond", "d e c", 2},
+		{"equal", "c c", 2},
+		{"empty", "e e", 0},
+	})
 }
 
 func row50TestPostings(cardinalities []int, shared []uint32) []hatDataStructure.RoaringBitmap {

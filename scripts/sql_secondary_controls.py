@@ -120,24 +120,50 @@ def covering_union(text):
 	""" + fallback + "\n\t}\n" + text[end:]
 
 
-def builds(tmp, env, race, record, *, union=False):
+def single_posting(text):
+    anchor = "merged := hatDataStructure.NewRoaringBitmap()"
+    return replace_once(text, anchor, """only := -1
+	for i := range postings {
+		if postings[i].Count() == 0 {
+			continue
+		}
+		if only >= 0 {
+			only = -1
+			break
+		}
+		only = i
+	}
+	if only >= 0 {
+		return postings[only].Values()
+	}
+	""" + anchor)
+
+
+def builds(tmp, env, race, record, *, union=False, single=False):
     binaries = {}
     frames = {}
+    helper_frames = {}
     allocations = {}
     owner = Path("hat/hatCache/sql_query.go").resolve()
     prefix = "hatrie_cache/hat/hatCache."
     name = "(*HatTrie).ResolveSQLSecondaryIndexedSource"
     parity = (*PARITY, "TestSQLSecondaryBitmapUnionCoverage", UNION_BATCH) if union else PARITY
+    if single:
+        parity = (*parity, "TestSQLSecondarySinglePosting")
     required = [*parity, *("TestSQLSecondaryBatch/" + cell for cell in CELLS)]
     if union:
         required.extend(UNION_BATCH + "/" + cell for cell in UNION_CELLS)
     pattern = "-test.run=^(" + "|".join(parity) + ")$"
     candidate = "union" if union else "universal"
+    if single:
+        candidate = "single"
     for arm in ("primary", candidate):
         binary = tmp / (arm + (".race" if race else ".test"))
         flags = ["-race"] if race else []
         if arm == candidate:
             transform = covering_union if union else universal_postings
+            if single:
+                transform = single_posting
             flags.append(overlay_files(tmp, {owner: transform(owner.read_text())}))
         start = time.monotonic()
         try:
@@ -155,9 +181,11 @@ def builds(tmp, env, race, record, *, union=False):
         if "ROW50 " in output or "ROW51 " in output:
             raise ValueError("unexpected timing during parity")
         if union:
-            rows = re.findall(r"union (\w+) allocs=(\d+)", output)
+            label = "single" if single else "union"
+            cases = {"left", "middle", "right", "lateSecond", "equal", "empty"} if single else set(UNION_CELLS[:6])
+            rows = re.findall(label + r" (\w+) allocs=(\d+)", output)
             allocations[arm] = {cell: int(value) for cell, value in rows}
-            if len(rows) != 6 or set(allocations[arm]) != {"first", "last", "repeat", "sparse", "missing", "none"}:
+            if len(rows) != len(cases) or set(allocations[arm]) != cases:
                 raise ValueError("missing SQL union cases")
             if not race:
                 print(arm, allocations[arm], flush=True)
@@ -165,6 +193,12 @@ def builds(tmp, env, race, record, *, union=False):
             assembly = subprocess.check_output(["go", "tool", "objdump", "-s", "^" + re.escape(prefix+name) + "$",
                                                 binary], text=True, env=env)
             frames[arm] = frame_size(assembly, name, package=prefix)
+            if single:
+                helper = "sqlSecondaryBitmapOrdinals"
+                code = subprocess.check_output(["go", "tool", "objdump", "-s", "^" + re.escape(prefix+helper) + "$",
+                                                binary], text=True, env=env)
+                helper_frames[arm] = frame_size(code, helper, package=prefix)
+                print(arm, "ordinal frame", helper_frames[arm], flush=True)
         with binary.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         record(dict(verified=binary.name, sha256=digest, frame=frames.get(arm)))
@@ -173,6 +207,8 @@ def builds(tmp, env, race, record, *, union=False):
         binaries[arm] = binary
     if not race and frames[candidate] > frames["primary"]:
         raise ValueError("resolver frame growth")
+    if single and not race and helper_frames[candidate] > helper_frames["primary"]:
+        raise ValueError("ordinal frame growth")
     if union and not race and any(n > allocations["primary"][k] for k, n in allocations[candidate].items()):
         raise ValueError("union allocation growth")
     return binaries
@@ -182,6 +218,9 @@ def run(tmp, mode, record, head=None):
     env = dict(os.environ, TMPDIR=str(tmp), GOTMPDIR=str(tmp), GOFLAGS="", GOWORK="off",
                GOMAXPROCS="1", GOGC="100")
     env.pop(MODE, None)
+    if mode in ("single-verify", "single-race"):
+        builds(tmp, env, mode == "single-race", record, union=True, single=True)
+        return
     union = mode.startswith("union-")
     mode = mode.removeprefix("union-")
     test = UNION_BATCH if union else "TestSQLSecondaryBatch"
@@ -305,5 +344,6 @@ def main(mode):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("verify", "race", "paired", "union-verify", "union-race", "union-paired"))
+    parser.add_argument("mode", choices=("verify", "race", "paired", "union-verify", "union-race", "union-paired",
+                                         "single-verify", "single-race"))
     main(parser.parse_args().mode)

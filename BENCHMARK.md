@@ -56102,3 +56102,37 @@ Synthetic tests rejected a bad final control and a comparison without
 a qualifying win. Both builds passed 21 batches including all nine
 union fixtures. Frames stayed at 536 B and allocations matched CP4533.
 Live timing remains pending. No production changes or CPU speed claim.
+
+## CP4535 — 2026-12-28 SGT — SQL OR with one nonempty posting
+
+FTS-112 adapts Lucene's single scoring clause rewrite. Here the SQL
+resolver still validates every field, refreshes every index and applies
+the original value conversion. Only the OR branch of
+`sqlSecondaryBitmapOrdinals` changes in a test overlay. A sole nonempty
+Roaring posting already supplies a fresh sorted, unique Values slice.
+Zero or multiple nonempty postings take the original merge. CP4502 used
+ranked text terms. CP4533 required full coverage and rejected a separate
+clone return for frame growth. Neither overlay is part of this trial.
+
+`make sql-secondary-controls-single-verify` compared ordinary builds
+on the same 256-row source with one P and AllocsPerRun(5). Both retained
+208 B ordinal and 536 B resolver frames. The test checks exact source
+order, length, capacity, non-nil empty results and every row again after
+mutating all returned IDs.
+
+| True fields queried | Baseline allocations | Trial allocations |
+| --- | ---: | ---: |
+| d e | 139 | 132 |
+| e c e | 268 | 260 |
+| e e a | 525 | 516 |
+| d e c | 269 | 269 |
+| c c | 269 | 269 |
+| e e | 1 | 1 |
+
+Hold for independent SQL single posting controls 001 after FTS-205
+and host recovery. Reuse CP4530 fixed work and stability gates with
+these six OR cases plus full, mixed and partial AND controls. Require
+fresh parity and race, stable primary-only controls, at least 10% median
+CPU savings in left or middle (partial coverage), no CPU or wall
+regression over 5% and no frame, byte or allocation growth in any case.
+Use a separate receipt. No measured speedup or production change.

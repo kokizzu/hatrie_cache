@@ -1027,3 +1027,4 @@ that each mapping covers the source's full scope and remains current.
 | ranked-single-term-reservation | FTS-206 | excluded | CP4527 | Exact termRefRows before union still grew the public frame 8 B. Timing closed. |
 | sql-universal-intersection | FTS-208 | held | CP4530 | Remove full AND postings after SQL snapshot resolution. Five probe reductions, three ties, unchanged allocations and frame. Hold for resolver controls. |
 | sql-covering-union | FTS-207 | held | CP4533 | After SQL OR resolution, clone all rows at the common return site on full coverage. Saved 12–13 allocations. Reject separate return for 48 B frame growth. Await timing. |
+| sql-single-posting | FTS-112 | held | CP4535 | One nonempty OR posting already yields sorted unique ordinals. Saved 7–9 allocations across three cases with three ties. Await timing. |

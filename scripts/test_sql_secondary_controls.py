@@ -110,6 +110,14 @@ class RankedDependency(unittest.TestCase):
 
 
 class SecondaryControls(unittest.TestCase):
+    def test_single_posting_only_changes_union(self):
+        original = Path("hat/hatCache/sql_query.go").read_text()
+        trial = control.single_posting(original)
+        prefix, suffix = original.split("merged := hatDataStructure.NewRoaringBitmap()")
+        self.assertTrue(trial.startswith(prefix))
+        self.assertTrue(trial.endswith("merged := hatDataStructure.NewRoaringBitmap()" + suffix))
+        self.assertIn("return postings[only].Values()", trial)
+
     def test_union_after_all_lookups(self):
         original = Path("hat/hatCache/sql_query.go").read_text()
         trial = control.covering_union(original)
