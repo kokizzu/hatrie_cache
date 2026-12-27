@@ -17,6 +17,43 @@ func TestRankedQueryMemory(t *testing.T) {
 	}
 }
 
+// Profile only MatchRankedInto stacks while keeping caller storage live.
+func TestReuseQueryMemory(t *testing.T) {
+	if os.Getenv("REUSE_PROFILE") != "query" {
+		t.Skip("requires isolated query profiling")
+	}
+	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("requires full allocation profiling and one P")
+	}
+	name := runtime.FuncForPC(reflect.ValueOf((*TokenPostingsIndex).MatchRankedInto).Pointer()).Name()
+	for _, tc := range fts113Queries {
+		t.Run(tc.name, func(t *testing.T) {
+			idx := fts112Index()
+			opts := TokenPostingsRankOptions{Limit: tc.limit, K1: tc.k1}
+			prefix := TokenPostingsRankedRow{Row: 37, Score: -1}
+			want, err := chu48RankedExhaustiveReference(idx, []TokenPostingsRankedRow{prefix}, tc.query, opts)
+			if err != nil {
+				t.Fatal(err)
+			}
+			dst := make([]TokenPostingsRankedRow, 1, len(want))
+			dst[0] = prefix
+			if before, _ := chU13UpdateBytes(t, name); before != 0 {
+				t.Fatal("query already profiled", before)
+			}
+			for range 8 {
+				got, err := idx.MatchRankedInto(dst, tc.query, opts)
+				if err != nil || !sameCHU48RankedRows(got, want) || &got[0] != &dst[0] || cap(got) != cap(dst) {
+					t.Fatal("reused destination differs from reference", err)
+				}
+			}
+			allocated, live := chU13UpdateBytes(t, name)
+			runtime.KeepAlive(idx)
+			runtime.KeepAlive(dst)
+			t.Logf("reuse-memory %s calls=8 allocated=%d live=%d", tc.name, allocated, live)
+		})
+	}
+}
+
 func TestSingleQueryMemory(t *testing.T) {
 	for _, tc := range fts112Queries {
 		profileRankedQuery(t, "single", tc.name, tc.query, TokenPostingsRankOptions{Limit: tc.limit})

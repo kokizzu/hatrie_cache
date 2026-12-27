@@ -74900,3 +74900,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   All 26 comparisons matched CP4521 heap data. Scratch absent.
 - [ ] Keep combination timing behind individual qualification per
   BENCHMARK.md. Load 17.31/17.65/18.25 exceeded eight.
+
+## CP4561 — 2026-12-28 03:31 SGT — Ranked destination reuse
+
+- [x] test-fts073-controls failed on missing FTS205INITSUFFIX in
+  10.50s, then passed 195 tests in 11.30s. test-rpd197-frames
+  passed 63 in 0.52s.
+- [x] inspect-fts205initsuffix-frames passed in 14.45s (4.21/4.66s
+  builds). fts205initsuffix-race passed in 27.87s (9.65/10.39s
+  builds). Each arm passed eight cases and nine additional checks.
+- [x] fts205-reuse, fts206init-reuse, fts194suffix-reuse and
+  fts205initsuffix-reuse took 6.81/6.67/6.69/2.85s respectively.
+  fts205initsuffix-memory took 2.92s. Seven combined savings and
+  one tie under both destination policies. See BENCHMARK.md.
+  All run directories removed.
+- [ ] Time only after FTS205, CP4559 and CP4539 qualify separately.
+  Host load 14.55/15.84/17.27 exceeded eight. No production edit.

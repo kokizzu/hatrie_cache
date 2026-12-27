@@ -76,6 +76,11 @@ fts147-parity fts147-race fts147-paired:
 .PHONY: inspect-fts206init-frames fts206init-memory
 .PHONY: inspect-fts205init-frames fts205init-memory inspect-fts205initmap-frames fts205initmap-memory
 .PHONY: fts194suffix-memory inspect-fts194suffix-frames fts194suffix-parity fts194suffix-race fts194suffix-paired
+.PHONY: fts205-reuse fts206init-reuse fts194suffix-reuse fts205initsuffix-reuse
+fts205-reuse fts206init-reuse fts194suffix-reuse fts205initsuffix-reuse:
+	python3 -B scripts/bloom_restore_frames.py --reuse $(firstword $(subst -, ,$@))
+
+.PHONY: fts205initsuffix-memory inspect-fts205initsuffix-frames fts205initsuffix-parity fts205initsuffix-race
 .PHONY: fts205suffix-memory inspect-fts205suffix-frames fts205suffix-parity fts205suffix-race
 .PHONY: fts205repair-memory fts207-memory fts207fused-memory fts208-memory
 .PHONY: fts207rank-memory inspect-fts207rank-frames
@@ -100,7 +105,7 @@ fts205map-memory fts205grow-memory \
 fts206single-memory fts206init-memory \
 fts205init-memory fts205initmap-memory \
 fts194suffix-memory \
-fts205suffix-memory \
+fts205suffix-memory fts205initsuffix-memory \
 fts205repair-memory fts207-memory fts207fused-memory fts208-memory \
 fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memory:
 	python3 -B scripts/bloom_restore_frames.py --memory $(firstword $(subst -, ,$@))
@@ -122,7 +127,7 @@ inspect-fts206grow-frames \
 inspect-fts206init-frames \
 inspect-fts205init-frames inspect-fts205initmap-frames \
 inspect-fts194suffix-frames \
-inspect-fts205suffix-frames \
+inspect-fts205suffix-frames inspect-fts205initsuffix-frames \
 inspect-fts205map-frames inspect-fts205grow-frames \
 inspect-fts150byte-frames \
 inspect-fts150links-frames inspect-fts150map-frames \
@@ -158,7 +163,7 @@ fts206init-parity fts206init-race fts206init-paired \
 fts205init-parity fts205init-race fts205initmap-parity fts205initmap-race \
 fts206single-parity fts206single-race \
 fts194suffix-parity fts194suffix-race fts194suffix-paired \
-fts205suffix-parity fts205suffix-race \
+fts205suffix-parity fts205suffix-race fts205initsuffix-parity fts205initsuffix-race \
 fts205-parity fts205-race fts205-paired \
 fts112-parity fts112-race fts112-paired fts113-parity fts113-race fts113-paired fts114-parity fts114-race fts114-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)

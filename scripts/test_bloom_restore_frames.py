@@ -276,6 +276,16 @@ class BloomFrameTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 frames.query_bytes(bad, "large", "ranked")
 
+    def test_ranked_reuse_dispatch(self):
+        for key in ("fts205", "fts206init", "fts194suffix", "fts205initsuffix"):
+            with patch("sys.argv", ["frames", "--reuse", key]), patch.object(frames, "compare_query_memory") as run:
+                frames.main()
+                run.assert_called_once()
+                self.assertEqual(run.call_args.args[0], getattr(frames, key.upper()))
+                self.assertEqual(run.call_args.args[2], "reuse")
+        with self.assertRaises(ValueError):
+            frames.query_bytes("reuse-memory all calls=8 allocated=16 live=1", "all", "reuse")
+
     def test_ranked_init_frames(self):
         helper = "(*rankedTokenPostingsHeap).initCapacity"
         source = self.example(helper).replace(frames.ROOT, frames.RANKED)

@@ -34,6 +34,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS206INIT, ranked_init_overlay,
                              FTS205INIT, ranked_typed_init_overlay, FTS205INITMAP, ranked_typed_init_map_overlay,
                              FTS194SUFFIX, ranked_suffix_overlay,
+                             FTS205INITSUFFIX, ranked_init_suffix_overlay,
                              FTS205SUFFIX, ranked_typed_suffix_overlay,
                              ranked_once_overlay, FTS205FIRST, ranked_first_overlay, FTS205REPAIR, ranked_repair_overlay)
 
@@ -227,7 +228,7 @@ def init_frames(assembly):
 
 def inspect_ranked(arm, binary, env):
     selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func2)?$"
-    typed_init = arm in (FTS205INIT.candidate, FTS205INITMAP.candidate)
+    typed_init = arm in (FTS205INIT.candidate, FTS205INITMAP.candidate, FTS205INITSUFFIX.candidate)
     if typed_init or arm == FTS206INIT.candidate:
         selector += "|^" + re.escape(PACKAGE + INIT_HEAP) + r"$|^container/heap\.Init$"
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
@@ -275,6 +276,7 @@ def main():
               "fts205init": (FTS205INIT, ranked_typed_init_overlay),
               "fts205initmap": (FTS205INITMAP, ranked_typed_init_map_overlay),
               "fts194suffix": (FTS194SUFFIX, ranked_suffix_overlay),
+              "fts205initsuffix": (FTS205INITSUFFIX, ranked_init_suffix_overlay),
               "fts205suffix": (FTS205SUFFIX, ranked_typed_suffix_overlay),
               "fts150byte": (FTS150BYTE, ranked_byte_overlay),
               "fts150map": (FTS150MAP, ranked_map_overlay),
@@ -296,10 +298,14 @@ def main():
                "fts208": (FTS208, universal_required_overlay, intersection),
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
+    group.add_argument("--reuse", choices=("fts205", "fts206init", "fts194suffix", "fts205initsuffix"))
     group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width", "fts109", "fts109mixed", "fts109disjoint", "fts109unary", "fts110multi", "fts111"))
     group.add_argument("--frames", choices=(*ranked, *boolean, "fts109", "fts109disjoint", "fts109unary"))
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
+    if args.reuse:
+        compare_query_memory(*ranked[args.reuse], "reuse")
+        return
     if args.memory:
         if args.memory == "fts109unary":
             compare_query_memory(FTS109UNARY, unary_union_overlay, "unary")
@@ -350,7 +356,7 @@ def main():
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
-        if key in ("fts206init", "fts205init", "fts205initmap"):
+        if key in ("fts206init", "fts205init", "fts205initmap", "fts205initsuffix"):
             def inspect_init(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)
 

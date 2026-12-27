@@ -1352,6 +1352,18 @@ class Controls(unittest.TestCase):
         self.assertEqual(read_overlay(gate.ranked_combined_overlay),
                          reserved.split(boundary)[0] + boundary + typed.split(boundary)[1])
 
+    def test_ranked_init_suffix(self):
+        spec = gate.FTS205INITSUFFIX
+        self.assertEqual(spec.required, gate.FTS205SUFFIX.required)
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_init_suffix_overlay(tmp)
+            source, suffix = gate.ranked_suffix_source()
+            trial = (Path(tmp) / source.name).read_text()
+        self.assertEqual(trial, gate.type_ranked_insertion(gate.initialize_ranked_capacity(suffix)))
+        with patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing")):
+            with self.assertRaisesRegex(RuntimeError, "CP4561"):
+                gate.paired_binaries(spec, gate.ranked_init_suffix_overlay)
+
     def test_ranked_initializer_combinations(self):
         def read(build):
             with tempfile.TemporaryDirectory() as tmp:

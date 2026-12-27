@@ -56936,3 +56936,39 @@ Keep CP4485 and CP4523 closed. Both new combinations are untimed.
 Require FTS-205 and fts206init to qualify individually first, plus
 FTS-150 map for the three-component version. Then require fresh
 controls and comparison with the passing components.
+
+## CP4561 — Ranked queries with caller-owned results
+
+Each value is allocated bytes per call over eight calls in a fresh
+single-P process with full sampling. The first five columns reuse
+a one-row prefix with exactly enough spare capacity. Each call checks
+the original backing array, capacity, prefix and score bits against
+the exhaustive reference. All four reuse baselines agreed. The last
+two columns use MatchRanked with a fresh result. All 80 profiles
+reported zero live query bytes after collection.
+
+| Case | Reuse primary | FTS205 insertion | FTS206 init | FTS194 suffix | Combined reuse | Fresh primary | Combined fresh |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| large | 435008 | 369472 | 241232 | 369384 | 110072 | 500544 | 175608 |
+| all | 820112 | 689008 | 454304 | 680760 | 183848 | 959376 | 323112 |
+| exact | 6920 | 5880 | 3992 | 5680 | 1712 | 8072 | 2864 |
+| replace | 52096 | 50496 | 49808 | 50216 | 46328 | 53888 | 48120 |
+| one | 44608 | 44592 | 44608 | 44568 | 44552 | 44624 | 44568 |
+| repeated | 45496 | 45336 | 45160 | 45248 | 44752 | 45656 | 44912 |
+| custom | 52096 | 50496 | 52096 | 52096 | 50496 | 53888 | 52288 |
+| miss | 132 | 132 | 132 | 132 | 132 | 132 | 132 |
+
+Cases saving bytes with reuse, one block per case. All others tied.
+
+```text
+Insertion   ███████ 7/8
+Initializer █████ 5/8
+Suffix      ██████ 6/8
+Combined    ███████ 7/8
+```
+
+The combination saved the same absolute bytes with either destination
+in every case. The public and callback frames stayed at 736 and 248 B.
+The initializer uses 40 B and calls heap.Init (56 B) before scoring.
+No callback boxing or heap.Push remained. No CPU result yet. Require
+individual qualification and fresh controls before timing the combination.
