@@ -49984,7 +49984,7 @@ at 5%. Each unchanged pair must match bytes and allocations and stay
 within 5% on time. Require at least 10% improvement in median time and
 median paired ratio for early, late, absent and eight. Allow at most
 5% slowdown elsewhere and no increase in bytes or allocations in any
-pair. Stop at first failure. Timing and bytes remain unmeasured.
+pair. Stop at first failure. CP4399 closed schedule 001 during controls.
 
 ## CP4322 — RPD-159 buffered RowBinary decoding — 2026-12-27
 
@@ -51893,3 +51893,66 @@ and 42.48 seconds with private builds. Each configuration ran once.
 The difference came primarily from building the primary executable.
 These setup observations do not qualify search latency or bytes.
 Keep the original paired schedules, host limits and acceptance rules.
+
+## CP4399 — unchanged search and storage controls, 2026-12-27
+
+All 16 tracked controls.jsonl files at 39a0da5f4, grouped by workload.
+Count a pair only after its host check. Resources tallies unequal
+bytes or allocations. Time counts ratios outside 0.95–1.05.
+Peak spread is the largest of A, B and B/A max/min minus one.
+Stop applies to the whole schedule. FTS-151 passed numeric before
+rejecting identifiers. Zero valid pairs provide no stability evidence.
+
+| Schedule | Case | Pairs | Resources | Time | Peak spread | Stop |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| fts114-001 | first | 5 | 0 | 0 | 3.90% | Runnable |
+| fts134-001 | hit | 7 | 2 | 0 | 6.09% | Runnable |
+| fts146-001 | late | 6 | 1 | 1 | 45.72% | Runnable |
+| fts147-001 | three | 6 | 0 | 4 | 38.21% | Runnable |
+| fts148-001 | interleaved | 2 | 0 | 0 | 0.97% | Runnable |
+| fts149-001 | run | 6 | 0 | 0 | 3.29% | Runnable |
+| fts151-001 | numeric | 8 | 0 | 0 | 2.45% | Rejected |
+| fts151-001 | identifiers | 8 | 0 | 4 | 60.54% | Rejected |
+| fts153-001 | middle | 8 | 3 | 0 | 5.05% | Rejected |
+| fts159-001 | pair | 4 | 0 | 0 | 3.61% | Runnable |
+| fts160-001 | empty | 8 | 0 | 1 | 31.15% | Rejected |
+| fts173-001 | dense | 8 | 0 | 3 | 62.59% | Rejected |
+| fts179-001 | dense | 8 | 0 | 2 | 27.61% | Rejected |
+| rpd186-001 | one | 8 | 0 | 1 | 24.15% | Rejected |
+| rpd197-001 | small | 6 | 0 | 1 | 33.86% | Runnable |
+| rpd197-002 | small | 0 | 0 | 0 | — | Sibling |
+| sub001-001 | large | 0 | 0 | 0 | — | Runnable |
+
+Stops by cause, one block per schedule
+
+| Cause | Count | Schedules |
+| --- | ---: | --- |
+| Runnable count above eight | 9 | █████████ |
+| Sibling activity | 1 | █ |
+| Completed unstable workload | 6 | ██████ |
+
+Four of the nine runnable stops already exceeded a timing or resource
+limit on host-accepted pairs. More samples cannot reduce max/min.
+FTS-114, FTS-148, FTS-149 and FTS-159 had partial samples within
+bounds. Prioritize those four for a controlled runtime. SUB001 had
+no valid pair. All original schedules remain closed.
+
+### FTS-135 SQL CONTAINS controls
+
+The [new schedule 001 receipt](recovery-artifacts/fts135-001/controls.jsonl)
+is additional to the 16 above. SHA-256
+`99292775371939da42f102e86ce0988ac06e629799e85a215434bfc53d1831e7`.
+Go 1.26.11 linux/amd64, 39a0da5f4, CPU 8, early workload, both arms
+unchanged primary. One block is one percentage point of absolute
+deviation from unity. Allocations are per operation for both arms.
+
+| Pair | A ns/op | B ns/op | B/A | A B/op | B B/op | Allocations | Host | Deviation |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| 1 | 433264 | 425640 | 0.9824 | 454887 | 454886 | 1182 | Passed | ██ |
+| 2 | 454357 | 521360 | 1.1475 | 454887 | 454888 | 1182 | Excluded | ███████████████ |
+
+Pair one missed exact byte equality. Pair two failed the post-pair
+load check. One usable pair cannot establish stability. Retire this
+schedule without timing the other seven cases or the candidate.
+Require a materially different preregistered method or controlled
+runtime. Keep the CP4320 allocation evidence separate.

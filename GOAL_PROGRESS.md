@@ -71346,9 +71346,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   All 15 audit cases and 135 FTS mappings passed. The ledger maps
   914 IDs through 1,094 edges to 861 mechanisms (563 represented,
   155 excluded, 143 held). Zero production eligible.
-- [ ] Defer fts135-paired until host recovery. Load averages were
+- [x] Initially deferred fts135-paired until host recovery. Loads were
   12.25/14.93/16.23 with 11 runnable. Require unchanged controls
-  before candidate timing. No production file changed.
+  before candidate timing. CP4399 closed schedule 001 during controls.
 
 ## CP4321 — Tantivy analysis boundaries, FTS-136 through FTS-141 — 2026-12-27
 
@@ -72577,3 +72577,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   directories were removed and each temporary audit was empty.
 - [ ] Load 7.68/8.41/9.10 kept timing closed at 13:56. No receipts
   claimed. FTS-135 remains first after host recovery.
+
+## CP4399 — prior control failures and FTS-135 — 2026-12-27 SGT
+
+- [x] Reviewed all 16 tracked control receipts at 39a0da5f4. Nine
+  runnable stops, one sibling stop and six unstable workloads. Four
+  runnable stops already violated the acceptance criteria. See
+  BENCHMARK.md for host-accepted pair counts and spread by workload.
+- [x] At 14:03 exclusive fts135-paired started at 5.77/6.53/7.93
+  with seven runnable after a three-minute readiness check. Zero
+  queue time, 25.18s elapsed. Builds took 3.50s and 17.75s. Both
+  arms verified eight workloads and six extra checks. The first
+  unchanged pair differed by one B/op. Make exited 2 after pair
+  two at 8.44/7.04/8.06, six runnable. Verified receipt and absence
+  of comparison and scratch. Temporary audit empty. No production edit.
+- [ ] Keep FTS-135 schedule 001 closed. Require materially different
+  preregistered controls or a controlled runtime. RPD-202 encoder
+  is next when host load permits.
