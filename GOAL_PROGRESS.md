@@ -73039,3 +73039,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   thirteen checks passed (0.20s). The chu13packed-paired entry
   exited 2 as expected in 0.14s before building or timing.
   Scratch absent and cleanup audits empty. No production edits.
+
+## CP4431 — CH-U13 reserved sort space — 2026-12-27 SGT
+
+- [x] On 6cf672d0a test-rpd197-frames failed for missing TAIL
+  (0.22s) then passed fourteen checks (0.22s). At 16:16
+  inspect-chu13-tail rejected append (8.05s, combined +16 bytes).
+  The indexed-write test failed (0.20s) then passed (0.25s).
+- [x] At 16:17 indexed inspection passed (8.15s, combined −40 bytes)
+  and chu13tail-race passed (14.65s). Both builds verified eight
+  cases and nine extra checks. No slot wait. Identical allocation
+  counts across both trials. See BENCHMARK.md.
+- [x] At 16:18 test-fts073-controls failed on inherited duration
+  (7.74s), then passed 124 checks (6.78s). All 103 and 106 reported
+  paths were absent. Fourteen frame checks passed again (0.20s).
+  Verified three Make routes. Scratch absent and cleanup audits empty.
+- [ ] Run chu13tail-paired on a qualifying host. No production change.

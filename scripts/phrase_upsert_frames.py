@@ -28,6 +28,9 @@ PACKED = replace(SPEC, candidate="packed", pairs=8, duration="200ms", wait_after
 
 STAGED = replace(PACKED, candidate="staged",
                  receipt=Path("recovery-artifacts/chu13staged-001/controls.jsonl"))
+TAIL = replace(PACKED, candidate="tail", quiet_core=True, core_intervals=12, duration="fixed",
+               iterations=(131072, 131072, 131072, 131072, 524288, 16384, 524288, 524288),
+               receipt=Path("recovery-artifacts/chu13tail-001/controls.jsonl"))
 
 
 def inputs():
@@ -40,7 +43,7 @@ def inputs():
     return source, raw
 
 
-def phrase_source():
+def phrase_source(replacement="orderedTokens, tokens = tokenPostingsPhraseTokens(text)"):
     source, raw = inputs()
     fixture = source.with_name("chu13_packed_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "30502bec0068f8473f23523cb72cd3c83b6d38968c21f8091c0bbc0cc4e856d1":
@@ -49,8 +52,46 @@ def phrase_source():
            "\t\ttokens = tokenPostingsUniqueTokens(append([]string(nil), orderedTokens...))")
     if raw.count(old.encode()) != 1:
         raise RuntimeError("missing phrase-only tokenizer")
-    text = raw.decode().replace(old, "orderedTokens, tokens = tokenPostingsPhraseTokens(text)")
+    text = raw.decode().replace(old, replacement)
     return source, text
+
+
+def tail_overlay(tmp):
+    source, text = phrase_source("""orderedTokens = tokenPostingsPhraseWords(text)
+		tokens = tokenPostingsUniqueTokens(append(orderedTokens[len(orderedTokens):], orderedTokens...))""")
+    return write_position_overlay(tmp, source, text + """
+func tokenPostingsPhraseWords(text string) []string {
+	n := 0
+	inside := false
+	for _, r := range text {
+		word := isTokenPostingsRune(r)
+		if word && !inside {
+			n++
+		}
+		inside = word
+	}
+	if n > int(^uint(0)>>1)/2 {
+		return tokenPostingsOrderedTokens(text)
+	}
+	tokens := make([]string, n, 2*n)
+	start, i := -1, 0
+	for offset, r := range text {
+		if isTokenPostingsRune(r) {
+			if start < 0 {
+				start = offset
+			}
+		} else if start >= 0 {
+			tokens[i] = strings.ToLower(text[start:offset])
+			i++
+			start = -1
+		}
+	}
+	if start >= 0 {
+		tokens[i] = strings.ToLower(text[start:])
+	}
+	return tokens
+}
+""")
 
 
 def staged_overlay(tmp):
@@ -130,6 +171,8 @@ def tokenizer(arm):
         return "tokenPostingsOrderedTokens"
     if arm in (PACKED.candidate, STAGED.candidate):
         return "tokenPostingsPhraseTokens"
+    if arm == TAIL.candidate:
+        return "tokenPostingsPhraseWords"
     raise ValueError(f"unknown phrase build: {arm}")
 
 
@@ -148,12 +191,17 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--packed", choices=("frames", "race", "paired"))
     group.add_argument("--staged", choices=("frames", "race"))
+    group.add_argument("--tail", choices=("frames", "race", "paired"))
     args = parser.parse_args()
     spec, build = (PACKED, packed_overlay) if args.packed else (SPEC, overlay)
     if args.staged:
         spec, build = STAGED, staged_overlay
-    mode = args.staged or args.packed
+    if args.tail:
+        spec, build = TAIL, tail_overlay
+    mode = args.tail or args.staged or args.packed
     if mode == "paired":
+        if spec == TAIL:
+            raise SystemExit(0 if paired_binaries(spec, build) else 1)
         raise SystemExit("packed timing closed by CP4424 and CP4430")
     if mode == "race":
         ok = paired_binaries(spec, build, parity_only=True, race=True)

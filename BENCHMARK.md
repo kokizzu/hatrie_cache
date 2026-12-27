@@ -52886,3 +52886,54 @@ eight bytes of growth. The sums exclude deeper calls.
 Reject this implementation under CP4429's combined-frame check.
 Even with a quieter host the extra 88 bytes remain. Keep the
 CP4424 measurements. No repeat timing or second-scan latency claim.
+
+## CP4431 — CH-U13 ordered words with reserved sort space, 2026-12-27
+
+On 6cf672d0a the phrase-only tokenizer counts transitions into words
+using the original predicate. It returns one slice with room for
+twice the count. Upsert copies into its unused tail and sorts only
+that copy. The count guard avoids overflowing the doubled capacity.
+The first trial used append for extraction and grew the direct frame
+sum by 16 bytes. Reject that trial. Writing into known positions
+removed the growth. Neither trial uses CP4429's local word array.
+
+Go 1.26.11 linux/amd64, make inspect-chu13-tail. The direct sums
+include saved BP and exclude deeper calls. One block per eight
+bytes of absolute change from primary.
+
+| Build | Upsert | Tokenizer | Combined | Change |
+| --- | ---: | ---: | ---: | --- |
+| Primary | 376 | 136 | 512 | – |
+| Append | 376 | 152 | 528 | +16 ██ |
+| Indexed | 376 | 96 | 472 | −40 █████ |
+
+Both trials produced these counts per two updates over 100 runs.
+Each block represents one allocation saved.
+
+| Case | Primary | Candidate | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| eight | 42 | 40 | 2 | ██ |
+| nine | 44 | 40 | 4 | ████ |
+| sixteen | 22 | 18 | 4 | ████ |
+| seventeen | 24 | 18 | 6 | ██████ |
+| unchanged | 8 | 6 | 2 | ██ |
+| long | 26 | 16 | 10 | ██████████ |
+| base | 10 | 10 | 0 | – |
+| ranked | 12 | 12 | 0 | – |
+
+After parity and race, run make chu13tail-paired exclusively on
+clean synchronized master. Store results under recovery-artifacts/chu13tail-001.
+Use 131,072 two-update iterations for eight through seventeen,
+16,384 for long and 524,288 for unchanged, base and ranked.
+Use the same counts in warmup and both phases. Require CP4421
+readiness, twelve 500 ms physical-core samples, one pinned CPU,
+GOMAXPROCS=1, all loads below eight, at most eight runnable and
+at most 5% sibling activity.
+
+Run eight alternating AB/BA pairs per workload per phase. Require
+max/min ≤1.05 for both arms and paired ratios. Every unchanged pair
+must match bytes and allocations exactly and agree within 5% on time.
+Pass all controls before comparison. Require at least two allocations
+saved on every phrase pair, no byte or allocation growth anywhere,
+and median time and median ratio ≤1.05 of primary throughout.
+Stop on failure. The second scan still needs timing. CP4424 stays closed.

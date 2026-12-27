@@ -21,6 +21,23 @@ class Controls(unittest.TestCase):
         self.check_pair(spec, phrase.packed_overlay)
         self.check_last_resource_mismatch(spec, 136)
 
+    def test_tail_phrase_gate(self):
+        spec = phrase.TAIL
+        self.assertEqual(spec, replace(phrase.PACKED, candidate="tail", quiet_core=True, core_intervals=12,
+                                       iterations=(131072, 131072, 131072, 131072, 524288, 16384, 524288, 524288),
+                                       duration="fixed", receipt=Path("recovery-artifacts/chu13tail-001/controls.jsonl")))
+        with (patch("sys.argv", ["phrase_upsert_frames.py", "--tail", "paired"]),
+              patch.object(phrase.os, "umask"), patch.object(phrase, "paired_binaries") as build):
+            with self.assertRaises(SystemExit) as result:
+                phrase.main()
+            self.assertEqual(result.exception.code, 0)
+            build.assert_called_once_with(spec, phrase.tail_overlay)
+        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+              patch.object(gate, "sibling_monitor", return_value=lambda: {})):
+            self.check_pair(spec, phrase.tail_overlay)
+            select.assert_called_once_with(12)
+        self.check_last_resource_mismatch(spec, 136)
+
     def test_subscription_fixed_work(self):
         with patch.object(gate, "paired_binaries") as build:
             with self.assertRaisesRegex(RuntimeError, "CP4374"):
@@ -938,6 +955,8 @@ class Controls(unittest.TestCase):
                 self.assertIn("-test.benchtime=" + (f"{count}x" if count else spec.duration), args)
                 runs.append((args[3].stem, cell))
                 ns = 90 if args[3].stem == spec.candidate else 100
+                if protocol == phrase.TAIL and args[3].stem == "primary":
+                    return f"{spec.benchmark}/{cell} {count} {ns} ns/op 64 B/op 4 allocs/op"
                 if count:
                     return f"{spec.benchmark}/{cell} {count} {ns} ns/op 64 B/op 2 allocs/op"
                 if protocol == phrase.PACKED and args[3].stem == "primary":
@@ -973,7 +992,7 @@ class Controls(unittest.TestCase):
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
                 needs_settle = protocol.benchmark == gate.RPD167.benchmark or protocol in (
                     gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D,
-                    gate.RPD150, gate.TR023G, phrase.PACKED) or (
+                    gate.RPD150, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
                     protocol.benchmark in (gate.FTS031.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark)
                     and bool(protocol.iterations))
                 if needs_settle:

@@ -107,6 +107,13 @@ inspect-chu13-staged:
 chu13staged-race:
 	python3 -B scripts/phrase_upsert_frames.py --staged race
 
+.PHONY: inspect-chu13-tail chu13tail-race chu13tail-paired
+inspect-chu13-tail:
+	python3 -B scripts/phrase_upsert_frames.py --tail frames
+
+chu13tail-race chu13tail-paired:
+	python3 -B scripts/phrase_upsert_frames.py --tail $(subst chu13tail-,,$@)
+
 # Generic functional index
 .PHONY: tr023g-parity tr023g-race tr023g-paired
 tr023g-parity tr023g-race tr023g-paired:

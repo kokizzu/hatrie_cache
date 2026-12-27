@@ -47,6 +47,19 @@ class BloomFrameTests(unittest.TestCase):
         self.assertNotIn(phrase.STAGED.receipt, (phrase.SPEC.receipt, phrase.PACKED.receipt))
         self.assertEqual(phrase.STAGED.candidate, "staged")
 
+    def test_phrase_tail_storage(self):
+        self.assertEqual(phrase.TAIL.cells, phrase.PACKED.cells)
+        self.assertEqual(phrase.TAIL.required, phrase.PACKED.required)
+        self.assertNotIn(phrase.TAIL.receipt, (phrase.PACKED.receipt, phrase.STAGED.receipt))
+        self.assertEqual(phrase.tokenizer(phrase.TAIL.candidate), "tokenPostingsPhraseWords")
+        with patch.object(phrase, "write_position_overlay") as write:
+            phrase.tail_overlay(None)
+        source = write.call_args.args[2]
+        helper = source.split("func tokenPostingsPhraseWords(", 1)[1]
+        self.assertIn("make([]string, n, 2*n)", helper)
+        self.assertNotIn("append(", helper)
+        self.assertIn("append(orderedTokens[len(orderedTokens):], orderedTokens...)", source)
+
     def test_phrase_frame_decision(self):
         self.assertFalse(phrase.phrase_fits((376, 136), (376, 320)))
         self.assertFalse(phrase.phrase_fits((376, 136), (400, 88)))
