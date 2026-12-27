@@ -1033,11 +1033,7 @@ class Controls(unittest.TestCase):
         self.assertEqual(spec.cells, ("byte", "compactbyte", "word", "compactword", "dword", "full", "seven", "sparse41"))
         self.assertEqual(spec.receipt, Path("recovery-artifacts/rpd205-001/controls.jsonl"))
         self.assertIn("RPD205Boundaries", spec.required)
-        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
-              patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
-            self.check_position_gate(spec, gate.aligned_decode_overlay, spec.cells[:6], "500ms")
-            select.assert_called_once_with(12)
-            monitor.assert_called_once_with((20,), unittest.mock.ANY)
+        self.check_position_gate(spec, gate.aligned_decode_overlay, spec.cells[:6], "500ms", retired="CP4473")
 
     def test_compact_plan(self):
         spec = gate.RPD197PLAN
@@ -1107,11 +1103,7 @@ class Controls(unittest.TestCase):
         self.assertEqual(spec.receipt, Path("recovery-artifacts/rpd204-001/controls.jsonl"))
         self.assertIn("BitPackedUint64RejectsCorruptionAndTrailingBytes", spec.required)
         self.assertIn("RPD204Widths", spec.required)
-        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
-              patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
-            self.check_position_gate(spec, gate.aligned_packing_overlay, spec.cells[:4], "500ms")
-            select.assert_called_once_with(12)
-            monitor.assert_called_once_with((20,), unittest.mock.ANY)
+        self.check_position_gate(spec, gate.aligned_packing_overlay, spec.cells[:4], "500ms", retired="CP4473")
 
     pending_search = (gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS110MULTI, gate.FTS110CONTAINERS, gate.FTS205, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
                       gate.FTS208, gate.FTS002IDS, gate.FTS208REFS)
@@ -1856,7 +1848,7 @@ class Controls(unittest.TestCase):
                   patch.object(gate.subprocess, "run", side_effect=build),
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
                 needs_settle = protocol.benchmark == gate.RPD167.benchmark or protocol in self.pending_search or protocol in (
-                    gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD197PLAN, gate.RPD147SIZE, gate.FTS207COUNT, gate.FTS167WIDTH, gate.RPD204, gate.RPD204INLINE, gate.RPD205, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD207BOOL, gate.RPD207CARRY, gate.RPD147HEADER, gate.RPD208, gate.RPD208WIDE, gate.FTS209,
+                    gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD197PLAN, gate.RPD147SIZE, gate.FTS207COUNT, gate.FTS167WIDTH, gate.RPD204INLINE, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD207BOOL, gate.RPD207CARRY, gate.RPD147HEADER, gate.RPD208, gate.RPD208WIDE, gate.FTS209,
                     gate.KEY_PRIMARY, gate.KEY_EXACT, prefix.SCAN,
                     gate.RPD150, gate.MERGE_SAVE, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
                     protocol.benchmark in (gate.FTS031.benchmark, gate.FTS031LONG.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark,
@@ -2279,6 +2271,8 @@ class Controls(unittest.TestCase):
 
     def test_retired_frames_stop_before_setup(self):
         for spec, overlay, checkpoint in ((gate.FTS150, gate.ranked_positions_overlay, "CP4503"),
+                                          (gate.RPD204, gate.aligned_packing_overlay, "CP4473"),
+                                          (gate.RPD205, gate.aligned_decode_overlay, "CP4473"),
                                           (gate.FTS206, gate.ranked_capacity_overlay, "CP4523"),
                                           (gate.FTS205FIRST, gate.ranked_first_overlay, "CP4486"),
                                           (gate.FTS205ONCE, gate.ranked_once_overlay, "CP4486"),
@@ -2299,6 +2293,8 @@ class Controls(unittest.TestCase):
 
     def test_retired_frames_keep_untimed_inspection(self):
         for spec, overlay in ((gate.FTS150, gate.ranked_positions_overlay),
+                              (gate.RPD204, gate.aligned_packing_overlay),
+                              (gate.RPD205, gate.aligned_decode_overlay),
                               (gate.FTS206, gate.ranked_capacity_overlay),
                               (gate.FTS205FIRST, gate.ranked_first_overlay),
                               (gate.FTS205ONCE, gate.ranked_once_overlay),

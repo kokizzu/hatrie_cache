@@ -56784,3 +56784,14 @@ first. Use eight alternating 200 ms pairs per case per phase.
 Require ≥10% lower median time and paired ratio on each of the
 first four cases, ≤5% regression on the rest and no increase in
 bytes or allocations on any pair. No CPU claim or production edit.
+
+## CP4556 — Retire superseded aligned codec schedules, 2026-12-28
+
+The CP4473 shared writer added 24 caller bytes and eight helper
+bytes. Indexed decoding added 16 caller bytes. CP4475 inline
+stores and CP4476 fixed shifts matched primary frames and passed
+parity and race checks. Close timing for the two larger layouts
+before host checks, builds or receipt creation, even if the receipt
+is renamed. Keep untimed diagnostics. Only rpd204inline-paired
+and rpd205shift-paired remain queued for these aligned operations,
+under CP4467 and CP4470 respectively. No CPU result.

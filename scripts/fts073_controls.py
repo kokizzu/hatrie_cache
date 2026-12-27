@@ -4608,6 +4608,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         layout = (spec.benchmark, spec.candidate)
+        for retired, replacement in ((RPD204, "rpd204inline-paired"), (RPD205, "rpd205shift-paired")):
+            if layout == (retired.benchmark, retired.candidate):
+                raise RuntimeError(f"{spec.candidate} timing closed after CP4473 frame growth. "
+                                   f"Use make {replacement} after host recovery.")
         if layout == (FTS109MIXED.benchmark, FTS109MIXED.candidate):
             raise RuntimeError("mixed union timing closed by CP4548 after inconsistent fallback allocations")
         if layout == (FTS205SUFFIX.benchmark, FTS205SUFFIX.candidate):

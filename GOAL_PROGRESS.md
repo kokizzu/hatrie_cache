@@ -73536,8 +73536,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   rpd204-race passed in 7.21s (builds 1.23s and 1.28s).
   Both arms verified eight workloads and eight extra checks.
   Scratch removal verified. Production code unchanged.
-- [ ] Run rpd204-paired after host recovery. Load exceeded
-  the limit at 24.30/20.84/16.80. See CP4467 for acceptance.
+- [x] Superseded rpd204-paired at CP4556 after CP4473 frame growth.
+  CP4475 retains CP4467 acceptance for the inline replacement.
 
 ## CP4469 — 2026-12-27 19:29 SGT — independent compact width trial
 
@@ -73569,8 +73569,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   90 excluded). All 1,029 IDs across six catalogs map through
   1,211 edges to 973 mechanisms (584 represented, 218 excluded,
   171 held and zero eligible).
-- [ ] Run rpd205-paired under CP4470 after host recovery.
-  Load 25.12/22.97/19.33 exceeded the threshold of 8.
+- [x] Superseded rpd205-paired at CP4556 after CP4473 frame growth.
+  CP4476 retains CP4470 acceptance for the fixed-shift replacement.
 
 ## CP4471 — 2026-12-27 19:40 SGT — isolated prefix scan controls
 
@@ -74831,3 +74831,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   absent. No production edits.
 - [ ] Measure fts109unary-001 per BENCHMARK.md after FTS-205 and
   host recovery. Load 28.71/21.21/19.44 exceeded eight.
+
+## CP4556 — 2026-12-28 03:08 SGT — Superseded codec timing
+
+- [x] make test-fts073-controls reproduced six failures in 11.01s
+  on bb418d8ae. The first fix caught two stale host-settling
+  expectations in 12.32s. Kept settling coverage for the active
+  alternatives. All 191 tests passed in 18.49s.
+- [x] make rpd204-paired and make rpd205-paired stopped as intended
+  in 0.19s and 0.20s with CP4473 and the replacement commands.
+  No receipts or test scratch remained. Parity and frame inspection
+  remain available. See CP4475 and CP4476 for pending timing.
