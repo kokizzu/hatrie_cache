@@ -1,4 +1,4 @@
 #!/bin/sh
 set -eu
 
-go test ./hat/hatCache -run '^(TestSQLBitmapSecondaryIndexIntersectionAndUnion|TestSQLSecondaryBitmapProbeOrderCandidateParity|TestSQLBitmapSecondaryIndexThreeAndFourPredicateIntersections|TestSQLSecondaryBitmapProbeOrderSensitivity|TestSQLSecondaryBitmapProbeSwitch)$'
+go test ./hat/hatCache -run '^(TestSQLBitmapSecondaryIndexIntersectionAndUnion|TestSQLSecondaryBitmapProbeOrderCandidateParity|TestSQLBitmapSecondaryIndexThreeAndFourPredicateIntersections|TestSQLSecondaryBitmapProbeOrderSensitivity|TestSQLSecondaryBitmapProbeSwitch|TestSQLSecondaryBitmapUniversal)$'

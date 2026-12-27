@@ -225,6 +225,14 @@ inspect-sql-secondary-probes:
 inspect-sql-secondary-hint:
 	python3 -B scripts/sql_row50_probe_screen.py --hint
 
+.PHONY: inspect-sql-secondary-universal
+inspect-sql-secondary-universal:
+	python3 -B scripts/sql_row50_probe_screen.py --universal
+
+.PHONY: test-sql-secondary-universal-race
+test-sql-secondary-universal-race:
+	python3 -B scripts/sql_row50_probe_screen.py --universal-race
+
 format-sql-secondary-indexes:
 	sh ./scripts/format-sql-secondary-indexes.sh
 

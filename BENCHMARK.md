@@ -55940,3 +55940,57 @@ between late rejections. All matches every row. The 16-posting late
 case saved 91.875% of checks, but alternating rejection added one
 check. These counts do not establish latency. Keep CP4193 closed and
 require a different layout and fresh stable controls before timing.
+
+## CP4530 — 2026-12-28 SGT — FTS-208 on SQL row 50
+
+On e8d93906b the SQL resolver refreshes every bitmap against the same
+source under sqlIndexMu. Each posting contains distinct ordinals from
+that snapshot. A posting with exactly as many entries as snapshot rows
+cannot reject any candidate. The overlay compacts only private AND
+posting headers after the last lookup, preserving partial posting order
+and keeping one seed if every posting covers the snapshot. It changes
+neither lookup and error order nor the helper shared with OR. This is
+separate from CP4513 token search, CP4528 sorting and CP4529 prediction.
+
+Go 1.26.11 linux/amd64, make inspect-sql-secondary-universal. Each
+ordinary resolver frame measured 536 B. AllocsPerRun(5) counts include
+cloning caller-owned rows. Separate counter binaries measured Contains
+calls during one public resolution with 256 rows. One block represents
+32 calls avoided. OR never invokes the AND membership loop.
+
+| Case | Primary checks | Trial checks | Allocations per call in both | Saved checks |
+|---|---:|---:|---:|---|
+| full | 256 | 0 | 516 | ████████ |
+| early | 256 | 0 | 260 | ████████ |
+| late | 256 | 0 | 260 | ████████ |
+| mixed | 192 | 64 | 132 | ████ |
+| partial | 64 | 64 | 132 | – |
+| repeat | 384 | 128 | 260 | ████████ |
+| empty | 0 | 0 | 1 | – |
+| union | 0 | 0 | 526 | – |
+
+Full uses two universal predicates. Early and late place two universal
+predicates before or after the even-row filter. Mixed adds a multiple
+of four filter. Partial uses both selective filters alone. Repeat
+duplicates both the universal and even predicates. Empty selects an
+absent field value and union exercises OR. The partial-only case still
+pays for scanning headers. No CPU, latency or byte claim.
+
+### SQL secondary universal controls 001
+
+Keep CP4193 closed. After FTS-205 use a clean synchronized master and
+CP4493 host and sibling checks. Compare separately compiled primary
+and overlay binaries, one pinned P, fixed batches of 512 public calls
+per sample after warmup, instead of the old one-second helper windows.
+Use all eight cases above plus alternating, phase, resume and all-match
+overlap from CP4529 through the resolver, retaining SQL result and plan
+parity. Build fixtures and prime indexes outside measurements. Collect
+process CPU, wall time, bytes and allocations. Use 12 alternating ABBA
+and BAAB blocks per case. Both arms must call primary in the entire
+first phase. Require every CPU and wall arm and paired ratio spread
+≤5%, individual control ratios within 5% of unity, identical control
+bytes and allocations and no skipped checks. Stop on failure. Only
+then compare the overlay identically. Require ≥10% median CPU savings
+in early or late, ≤5% CPU and wall regression in every case, no growth
+in bytes, allocations or frame, and fresh parity and race checks.
+Preserve the attempt and retire its schedule on any failed gate.

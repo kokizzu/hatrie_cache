@@ -1025,3 +1025,4 @@ that each mapping covers the source's full scope and remains current.
 | ranked-covering-posting | FTS-207 CH-U48 | held | CP4525 | Borrow a full posting for ranked multi-term candidates. Saved 20 allocations per covering call. Await timing. |
 | ranked-unit-frequency | FTS-031 CH-U48 | held | CP4526 | Unique ranked tokens imply unit frequency. Separate duplicate check saved one allocation in eight cases. Backfill grew the helper frame. Await timing. |
 | ranked-single-term-reservation | FTS-206 | excluded | CP4527 | Exact termRefRows before union still grew the public frame 8 B. Timing closed. |
+| sql-universal-intersection | FTS-208 | held | CP4530 | Remove full AND postings after SQL snapshot resolution. Five probe reductions, three ties, unchanged allocations and frame. Hold for resolver controls. |

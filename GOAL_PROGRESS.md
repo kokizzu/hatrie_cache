@@ -74404,3 +74404,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Scratch removal verified. Production unchanged.
 - [ ] Keep SQL timing closed pending a different design and fresh
   controls. FTS-205 awaits host recovery (26.03/20.83/18.30).
+
+## CP4530 — 2026-12-28 00:32 SGT — SQL universal AND postings
+
+- [x] make test-sql-secondary-indexes passed on primary in 18.05s.
+  The new inspection failed first on missing overlay registration
+  (6.12s, build 5.21s). Preserve missing-index fallback, caller-owned
+  output, exact order, source refresh, null, absent and empty rows.
+- [x] make inspect-sql-secondary-universal took 103.83s. Primary and
+  trial builds took 4.41/55.65s and counters took 23.35/19.47s.
+  Both frames were 536 B. Eight allocation ties, five reductions in
+  exact AND membership calls and three ties. Reuse these measurements
+  while source and fixtures match. No production edit.
+- [x] make test-sql-secondary-universal-race passed all six focused
+  tests per arm in 81.50s (39.61/39.25s builds). Scratch absent.
+- [ ] Implement SQL secondary universal controls 001 from BENCHMARK.md
+  and qualify after FTS-205. Load 18.28/21.51/19.94 exceeded eight.
+  Keep the previous probe-order schedule and rejected layouts closed.

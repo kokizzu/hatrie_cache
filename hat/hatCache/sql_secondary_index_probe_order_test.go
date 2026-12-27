@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"reflect"
 	"sort"
+	"strings"
 	"testing"
 
 	"hatrie_cache/hat/hatDataStructure"
@@ -241,6 +242,85 @@ func TestSQLSecondaryBitmapProbeSwitch(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestSQLSecondaryBitmapUniversal(t *testing.T) {
+	trie := newTestTrie(t)
+	var data strings.Builder
+	data.WriteByte('[')
+	for i := range 256 {
+		if i > 0 {
+			data.WriteByte(',')
+		}
+		fmt.Fprintf(&data, `{"id":%d,"a":true,"b":true,"c":%t,"d":%t}`, i, i%2 == 0, i%4 == 0)
+	}
+	data.WriteByte(']')
+	trie.UpsertString("coverage", data.String())
+	for _, field := range []string{"a", "b", "c", "d", "e"} {
+		if err := trie.CreateSQLJSONBitmapIndex("coverage", field); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tc := range []struct {
+		name, op, fields string
+		step             int
+	}{
+		{"full", "AND", "a b", 1},
+		{"early", "AND", "a b c", 2},
+		{"late", "AND", "c a b", 2},
+		{"mixed", "AND", "a c b d", 4},
+		{"partial", "AND", "c d", 4},
+		{"repeat", "AND", "a a c c", 2},
+		{"empty", "AND", "a e", 0},
+		{"union", "OR", "a c", 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fields := strings.Fields(tc.fields)
+			values := make([]interface{}, len(fields))
+			for i := range values {
+				values[i] = true
+			}
+			resolve := func() []SQLRow {
+				rows, ok, err := trie.ResolveSQLSecondaryIndexedSource("CACHE", "coverage", tc.op, fields, values)
+				if !ok || err != nil {
+					t.Fatalf("resolution failed: %v, %v", ok, err)
+				}
+				return rows
+			}
+			rows := resolve()
+			if tc.step == 0 {
+				if len(rows) != 0 {
+					t.Fatal("missing value returned rows")
+				}
+			} else {
+				if len(rows) != 256/tc.step {
+					t.Fatalf("got %d rows", len(rows))
+				}
+				for i, row := range rows {
+					if row["id"] != float64(i*tc.step) {
+						t.Fatalf("unexpected row %d: %v", i, row)
+					}
+				}
+				rows[0]["id"] = -1
+				if resolve()[0]["id"] != float64(0) {
+					t.Fatal("caller mutated indexed rows")
+				}
+			}
+			t.Logf("coverage %s allocs=%.0f", tc.name, testing.AllocsPerRun(5, func() { resolve() }))
+		})
+	}
+	fields, values := []string{"a", "missing"}, []interface{}{true, true}
+	if _, ok, err := trie.ResolveSQLSecondaryIndexedSource("CACHE", "coverage", "AND", fields, values); ok || err != nil {
+		t.Fatalf("missing index lost fallback: %v, %v", ok, err)
+	}
+	fields[1] = "b"
+	for _, raw := range []string{`[{"a":true,"b":true},{"a":null,"b":true},{"b":true}]`, `[]`} {
+		trie.UpsertString("coverage", raw)
+		rows, ok, err := trie.ResolveSQLSecondaryIndexedSource("CACHE", "coverage", "AND", fields, values)
+		if !ok || err != nil || (raw == "[]" && len(rows) != 0) || (raw != "[]" && (len(rows) != 1 || rows[0]["a"] != true)) {
+			t.Fatalf("refresh got %v, %v, %v", rows, ok, err)
+		}
 	}
 }
 
