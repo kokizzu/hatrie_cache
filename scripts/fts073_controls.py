@@ -533,10 +533,10 @@ FTS110 = Protocol(
     "BenchmarkFTS110Count", FTS110_CASES + ("mixed", "reverse", "nested", "plain", "filter",
                                             "null", "diagnostic", "leftError"),
     Path("recovery-artifacts/fts110-001/controls.jsonl"), "Test",
-    ("FTS110Count", "FTS110CountErrors", "SQLBitmapAggregateAndSetFunctions",
+    ("FTS110CopiedOperands", "FTS110Count", "FTS110CountErrors", "SQLBitmapAggregateAndSetFunctions",
      "SQLBitmapFunctionsRejectInvalidValues"),
     parity_prefix="FTS110Public/", candidate="fused", duration="200ms", pairs=8,
-    test_pattern="^Test(FTS110Public|FTS110Count|FTS110CountErrors|SQLBitmapAggregateAndSetFunctions|SQLBitmapFunctionsRejectInvalidValues)$")
+    test_pattern="^Test(FTS110CopiedOperands|FTS110Public|FTS110Count|FTS110CountErrors|SQLBitmapAggregateAndSetFunctions|SQLBitmapFunctionsRejectInvalidValues)$")
 
 FTS110CONTAINERS = replace(
     FTS110, candidate="containers", receipt=Path("recovery-artifacts/fts110containers-001/controls.jsonl"),
@@ -3963,8 +3963,9 @@ def bitmap_count_overlay(tmp, *, containers=False):
     raw = source.read_bytes()
     if (target.exists()
             or hashlib.sha256(raw).hexdigest() != "79aedf9750a68790bdec4df0d4e884ac3494f5a9e6155ac60d5a09703f8929e1"
-            or hashlib.sha256(helper.read_bytes()).hexdigest() != "2e552d8307337797b46ea066fb3a1c0350efa1ed8c534dbced52f9ec7384aaca"):
-        raise RuntimeError("review count inputs against CP4276 before timing")
+            or hashlib.sha256(helper.read_bytes()).hexdigest() != "e1671f816f94c272f415a6a10f17f31ddfdbe9cf9a8cd2a68e0fc3377378ca56"
+            or hashlib.sha256((root / "fts110_copy_test.go").read_bytes()).hexdigest() != "a932918f7888ae11f2f1840bb0b4e7904445354ece0fa0aad0acdd94fa205853"):
+        raise RuntimeError("review count inputs against CP4545 before timing")
     if containers:
         extra = root / "testdata/fts110_containers.go"
         fixture = root / "fts110_containers_test.go"
@@ -3976,7 +3977,7 @@ def bitmap_count_overlay(tmp, *, containers=False):
         original = helper.read_text()
         prefix = original[original.index("func fts110Count"):original.index("\tif left.bitmap.ContainerCount()")]
         formulas = original[original.index("\t\t\tsum :="):original.index("\n\t\t}\n\t}\n\treturn int64(sqlCombine")]
-        fallback = original[original.index("\treturn int64(sqlCombine"):]
+        fallback = original[original.rindex("\treturn int64(sqlCombine"):]
         helper = Path(tmp) / target.name
         helper.write_text(extra.read_text() + "\n" + prefix + """	if left.bitmap.ContainerCount() <= 1 || right.bitmap.ContainerCount() <= 1 {
 		common := fts110Common(left, right)

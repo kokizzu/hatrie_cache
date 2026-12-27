@@ -147,7 +147,7 @@ that each mapping covers the source's full scope and remains current.
 | ranked-postings | CH-U48 FTS-001 FTS-019 FTS-097 FTS-098 FTS-100 | represented | CP4267 | CP3237 ranking already shares corpus statistics and bounded query weights without explanation trees. |
 | block-max-pruning | FTS-001 | held | CP3237 | Exact WAND parity passed. Both unchanged controls failed before timing. |
 | minimum-posting-seed | FTS-002 FTS-058 CH-25 | represented | CP3237 | MatchAllInto starts with the smallest bitmap. No scorer object is built. |
-| intersection-cardinality | FTS-003 FTS-110 CH-38 | held | CP4277 | SQL count fusion passed public and race checks. Timing and bytes remain open. No token search speed claim. |
+| intersection-cardinality | FTS-003 FTS-110 CH-38 | held | CP4277 | SQL count fusion passed public and race checks. Timing and bytes remain open. No token search speed claim. CP4545 rejects unchecked counts on value copies. Require guarded builds. |
 | range-docset-seek | FTS-004 | excluded | CP3237 | TokenPostingsIndex has no range docset query. |
 | roaring-lower-bound | FTS-005 TR-58 | represented | CP3237 | Sparse membership uses the existing lower bound. |
 | intersection-seek-scratch | FTS-005 | held | CP3237 | Keep the failed eight-pair schedule closed. Revised scratch needs stable controls. |
@@ -1030,5 +1030,5 @@ that each mapping covers the source's full scope and remains current.
 | sql-single-posting | FTS-112 | held | CP4535 | One nonempty OR posting already yields sorted unique ordinals. Saved 7–9 allocations across three cases with three ties. Await timing. |
 | bool-byte-groups | RPD-207 | held | CP4537 | Fixed bit positions for full bytes in EncodeBoolBitmap. Reject separate loop for 8 B growth. Existing loop preserved frame and allocation count. Await timing. |
 | ranked-typed-insertion-suffix | FTS-205 FTS-194 | held | CP4540 | Combined insertion and suffix sorting saved 270456 B on all results. No frame growth. Await both individual timings. |
-| bitmap-container-count | FTS-110 FTS-003 | held | CP4541 | Count matching low values with an array merge or dense word probes when at most one operand spans containers. All 21 evaluator cases saved allocations against primary. Await timing. |
-| bitmap-bounded-multi-count | FTS-110 FTS-003 | held | CP4542 | Sum matches across two to four high keys per side. All 15 evaluator checks saved allocations versus primary. Await timing and bytes. |
+| bitmap-container-count | FTS-110 FTS-003 | held | CP4541 | Count matching low values with an array merge or dense word probes when at most one operand spans containers. All 21 evaluator cases saved allocations against primary. Await timing. CP4545 rejects unchecked counts on value copies. Require guarded builds. |
+| bitmap-bounded-multi-count | FTS-110 FTS-003 | held | CP4542 | Sum matches across two to four high keys per side. All 15 evaluator checks saved allocations versus primary. Await timing. CP4545 rejects unchecked counts on value copies. Require guarded builds. |

@@ -56441,3 +56441,39 @@ still materialize the result and save only 32 bytes each. This is
 a stack-attributed allocation screen. It excludes setup, query parsing
 and the eight cases without prebuilt expressions. Keep the full
 47-case CP4543 timing and per-pair resource gates before adoption.
+
+## CP4545 — 2026-12-28 SGT — reject unchecked FTS-110 counts
+
+Do not retry the unguarded CP4276, CP4541 or CP4542 formulas.
+On fa6309628, TestFTS110CopiedOperands copied an SQLBitmap by value
+and then added a member through the original. A value copy can
+share storage while keeping the old count. Growing the outer slice
+can even separate container cardinalities while dense words stay
+shared. Checking only the container metadata would miss that case.
+
+Through ExecuteSQLQuery, the original multiCount overlay failed
+12 of 18 comparisons in both operand orders. Primary passed all 18.
+Each triplet below is AND, OR, XOR.
+
+| Shared storage | Primary | Rejected trial | Guarded trial |
+| --- | --- | --- | --- |
+| Sparse | 4, 4, 0 | 4, 3, -1 | 4, 4, 0 |
+| Dense | 8193, 8193, 0 | 8193, 8192, -1 | 8193, 8193, 0 |
+| Dense words after growth | 8193, 8193, 0 | 8193, 8192, -1 | 8193, 8193, 0 |
+
+All three test overlays now verify high-key and sparse member order,
+count dense bits directly and compare the total with Count. On a
+mismatch they call the original materializing operation on the
+already evaluated operands. The validation adds a scan, including
+on fallback inputs. Keep the existing CPU and resource limits and
+use only guarded builds for the three still-unrun timing schedules.
+A heap reduction alone cannot establish a speedup.
+
+The guarded fts110multi-memory run reproduced 77 of the 78 CP4544
+measurements, including all 39 trial values and zero batch retention.
+The only chart update is below, using the same 16 KiB block scale.
+All other CP4544 rows remain unchanged.
+
+| Shape | AND | OR | XOR | Total saved |
+| --- | ---: | ---: | ---: | --- |
+| disjoint | 262176 → 0 | 306256 → 8 | 306256 → 8 | 874672 ██████████████████████████████████████████████████████ |

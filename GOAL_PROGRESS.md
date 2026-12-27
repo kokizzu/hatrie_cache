@@ -74635,3 +74635,29 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   BENCHMARK.md CP4544 for the measurements and fallback limits.
 - [ ] Keep CP4543 schedule 002 pending FTS-205 and host recovery.
   Load 24.47/20.48/18.47 exceeded eight. No production changes.
+
+## CP4545 — 2026-12-28 02:06 SGT — copied SQL bitmap correctness
+
+- [x] Reject unchecked FTS-110 counts. On fa6309628 the new public
+  SQL copy test passed on primary but failed 12/18 comparisons on
+  multiCount (56.64s, builds 29.68/26.37s). OR undercounted and
+  XOR returned -1. See BENCHMARK.md for reproduction and correction.
+- [x] Require TestFTS110CopiedOperands on all three guarded builds.
+  All 188 test-fts073-controls tests passed in 13.11s. Build times
+  below are primary/trial seconds. All parity and race targets passed.
+
+| Make target | Seconds | Builds | Cases + checks per arm |
+| --- | ---: | --- | --- |
+| test-fts110-count | 33.64 | 4.68/28.26 | 32 + 5 |
+| race-fts110-count | 70.16 | 5.54/58.81 | 32 + 5 |
+| fts110containers-parity | 37.24 | 4.80/31.77 | 32 + 6 |
+| fts110containers-race | 76.99 | 6.45/64.60 | 32 + 6 |
+| fts110multi-parity | 31.66 | 5.07/25.90 | 47 + 8 |
+| fts110multi-race | 128.54 | 63.10/59.03 | 47 + 8 |
+| fts110multi-memory | 40.00 | 6.07/6.35 | 39 + 8 |
+
+- [x] Memory waited 65.77s for a shared slot. All 39 trial byte
+  results reproduced after validation. Confirmed scratch absent.
+- [ ] Only time guarded builds after FTS-205 and host recovery.
+  No timing receipts existed for the three schedules. Load
+  23.26/22.34/20.03 exceeded eight. Production remains unchanged.

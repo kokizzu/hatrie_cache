@@ -16,6 +16,9 @@ func fts110Count(child sqlExpr, group []sqlExecRow, row sqlExecRow) (any, error)
 	if ln || rn {
 		return nil, nil
 	}
+	if !fts110Consistent(left) || !fts110Consistent(right) {
+		return int64(sqlCombineBitmaps(child.name, left, right).Count()), nil
+	}
 	if left.bitmap.ContainerCount() == 1 && right.bitmap.ContainerCount() == 1 {
 		var common int64
 		matched := false
@@ -46,4 +49,34 @@ func fts110Count(child sqlExpr, group []sqlExecRow, row sqlExecRow) (any, error)
 		}
 	}
 	return int64(sqlCombineBitmaps(child.name, left, right).Count()), nil
+}
+
+// A value copy may share container storage even after its outer slice
+// grows independently. Check the payload itself before using Count.
+func fts110Consistent(value SQLBitmap) bool {
+	previous := -1
+	valid := true
+	var total uint64
+	value.bitmap.VisitContainers(func(key uint16, _ uint32, values []uint16, words []uint64) bool {
+		if int(key) <= previous {
+			valid = false
+			return false
+		}
+		previous = int(key)
+		if words != nil {
+			for _, word := range words {
+				total += uint64(bits.OnesCount64(word))
+			}
+		} else {
+			for i := 1; i < len(values); i++ {
+				if values[i-1] >= values[i] {
+					valid = false
+					return false
+				}
+			}
+			total += uint64(len(values))
+		}
+		return true
+	})
+	return valid && total == value.Count()
 }
