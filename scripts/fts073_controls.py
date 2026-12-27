@@ -368,6 +368,11 @@ FTS150 = Protocol(
     package="./hat/hatDataStructure", parity_prefix="FTS150Positions/", candidate="table", duration="200ms", pairs=8,
     test_pattern="^Test(FTS150|FTS148Concurrent|FTS113Nonfinite|FTS112Lifecycle|CHU48RankedTokenPostingsIndex)")
 
+FTS150LINKS = replace(FTS150, candidate="links", required=(*FTS150.required, "FTS150Links"),
+                      receipt=Path("recovery-artifacts/fts150links-001/controls.jsonl"))
+
+FTS150MAP = replace(FTS150LINKS, candidate="narrow", receipt=Path("recovery-artifacts/fts150map-001/controls.jsonl"))
+
 FTS149 = Protocol(
     "BenchmarkFTS149Pairs", ("run", "alternating", "dense", "short", "distinct", "period3", "unicode", "single"),
     Path("recovery-artifacts/fts149-001/controls.jsonl"), "Test",
@@ -3016,14 +3021,77 @@ def token_classes_overlay(tmp):
     return write_position_overlay(tmp, source, text.replace(anchor, table + anchor + lookup))
 
 
-def ranked_positions_overlay(tmp):
+def ranked_positions_source():
     source = Path("hat/hatDataStructure/chu48_ranked_token_postings_index.go").resolve()
     raw = source.read_bytes()
     fixture = source.with_name("fts150_positions_test.go").read_bytes()
     if (hashlib.sha256(raw).hexdigest() != "9bdc65d04fae1cd83c49e21dad3d8f1658a006863e130a6d576e21a9374dc360"
             or hashlib.sha256(fixture).hexdigest() != "a9c340886d12e05a4899d07425770c64daacfbad8e5f42028363a048318ebfd1"):
         raise RuntimeError("review ranked positions inputs against CP4337")
-    text = raw.decode()
+    return source, raw.decode()
+
+
+def ranked_lookup_source():
+    source, text = ranked_positions_source()
+    fixture = source.with_name("fts150_links_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "5add04df422b23cc58c39bbaadb96ed6b5ecd83fdc1afefaa64a0a6dd8d91c93":
+        raise ValueError("review ranked collision cases")
+    return source, text
+
+
+def ranked_map_overlay(tmp):
+    source, text = ranked_lookup_source()
+    scorer = "tokenPostingsBM25Score"
+    start = text.index("func " + scorer + "(")
+    narrow = text[start:text.index("\n}", start)+2].replace(scorer, scorer + "Narrow")
+    text = text.replace("make(map[uint32]int,", "make(map[uint32]uint32,")
+    text = text.replace("queryPositions[termID] = len(terms)", "queryPositions[termID] = uint32(len(terms))")
+    text = text.replace("score := " + scorer + "(", "score := " + scorer + "Narrow(")
+    return write_position_overlay(tmp, source, text + "\n" + narrow.replace("map[uint32]int", "map[uint32]uint32") + "\n")
+
+
+def ranked_links_overlay(tmp):
+    source, text = ranked_lookup_source()
+    text = text.replace("type tokenPostingsRankTerm struct {\n", "type tokenPostingsRankTerm struct {\n\thead, next uint16\n")
+    # Each distinct resolved term has a unique uint32 ID, so even the
+    # largest possible zero-based position fits in a uint32.
+    text = text.replace("queryPositions := make(map[uint32]int, len(queryTokens))", """var queryPositions map[uint32]uint32
+	if len(queryTokens) <= 8 || len(index.termRefRows) > 256 {
+		queryPositions = make(map[uint32]uint32, len(queryTokens))
+	}""")
+    assign = "queryPositions[termID] = len(terms)"
+    text = text.replace(assign, "if queryPositions != nil { queryPositions[termID] = uint32(len(terms)) }")
+    anchor = "candidates := NewRoaringBitmap()"
+    text = text.replace(anchor, """if queryPositions == nil {
+		for i := range terms {
+			bucket := terms[i].termID % uint32(len(terms))
+			terms[i].next = terms[bucket].head
+			terms[bucket].head = uint16(i+1)
+		}
+	}
+	""" + anchor)
+    scorer = "tokenPostingsBM25Score"
+    start = text.index("func " + scorer + "(")
+    linked = text[start:text.index("\n}", start)+2].replace(scorer, scorer + "Linked")
+    linked = linked.replace("map[uint32]int", "map[uint32]uint32")
+    linked = linked.replace("queryIndex, exists := queryPositions[termID]", """var queryIndex uint32
+		var exists bool
+		if queryPositions != nil {
+			queryIndex, exists = queryPositions[termID]
+		} else {
+			for pos := terms[termID % uint32(len(terms))].head; pos != 0; pos = terms[pos-1].next {
+				if terms[pos-1].termID == termID {
+					queryIndex, exists = uint32(pos)-1, true
+					break
+				}
+			}
+		}""")
+    text = text.replace("score := " + scorer + "(", "score := " + scorer + "Linked(")
+    return write_position_overlay(tmp, source, text + "\n" + linked + "\n")
+
+
+def ranked_positions_overlay(tmp):
+    source, text = ranked_positions_source()
     scorer = "tokenPostingsBM25Score"
     start = text.index("func " + scorer + "(")
     # Leave the original function available to the exhaustive oracle.
@@ -4121,6 +4189,8 @@ if __name__ == "__main__":
     group.add_argument("--fts179", choices=("parity", "race", "paired"))
     group.add_argument("--fts173", choices=("parity", "race", "paired"))
     group.add_argument("--fts160", choices=("parity", "race", "paired"))
+    group.add_argument("--fts150links", choices=("parity", "race", "paired"))
+    group.add_argument("--fts150map", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts148", choices=("parity", "race", "paired", "paired-002"))
@@ -4396,6 +4466,11 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts151:
             ok = search_run(FTS151, token_classes_overlay, args.fts151)
+            raise SystemExit(0 if ok else 1)
+        if args.fts150links or args.fts150map:
+            mode = args.fts150links or args.fts150map
+            spec, overlay = (FTS150LINKS, ranked_links_overlay) if args.fts150links else (FTS150MAP, ranked_map_overlay)
+            ok = paired_binaries(spec, overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts150:
             ok = paired_binaries(FTS150, ranked_positions_overlay, args.fts150 != "paired", args.fts150 == "race")

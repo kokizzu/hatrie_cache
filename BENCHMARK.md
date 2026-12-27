@@ -55023,3 +55023,44 @@ CP4502. Across the three runs the direct dense case ranged from
 1220 to 1222 B/query and Unicode from 2228 to 2230 B/query. The
 observed 16 B variation per eight calls has no established cause.
 Keep the original paired gates unchanged.
+
+## CP4504 — FTS-150 query term links and narrow map, 2026-12-27
+
+On 5ddf656a0 compare two overlays against primary independently.
+The map stores zero-based uint32 positions. A resolved term has a
+distinct uint32 ID, so its position fits. For more than eight unique
+query tokens and at most 256 term slots, the linked variant replaces
+the map with one-based uint16 bucket heads and next indices in the
+term struct's four spare bytes on amd64. Use term ID modulo resolved
+count and check exact IDs along each chain. Empty resolutions return
+before division. Keep scoring order and the original reference scorer.
+
+Go 1.26.11 linux/amd64, make fts150map-memory and fts150links-memory
+under CP4503's eight-call protocol. Both primary totals agreed in
+every cell. No live query bytes after GC. One block per 64 B saved
+per query rounded to nearest, map first and links second.
+
+| Query | Primary B | Map B | Links B | Savings |
+|---|---:|---:|---:|:---|
+| wide | 9664 | 9376 | 9048 | █████ / ██████████ |
+| repeated | 12848 | 12704 | 12520 | ██ / █████ |
+| boundary | 7232 | 6944 | 6616 | █████ / ██████████ |
+| above | 7232 | 6944 | 6944 | █████ / █████ |
+| large | 3392 | 3104 | 3104 | █████ / █████ |
+| tiny | 496 | 496 | 496 | – / – |
+| single | 2336 | 2336 | 2336 | – / – |
+| missing | 132 | 132 | 132 | – / – |
+
+make inspect-fts150map-frames and inspect-fts150links-frames showed
+672 and 704 B respectively for MatchRankedInto versus 736 B on
+primary. Callback frames remained 248 B. Map allocation counts tied
+primary. Links saved three allocations each on wide, repeated and
+boundary, tying the other five. Two earlier linked layouts increased
+the public frame and were rejected. See OPTIMIZATION_RECOVERY.md.
+
+After host recovery run make fts150map-paired and fts150links-paired
+separately under CP4337's exact eight workloads, host, control,
+spread and resource gates using fts150map-001 and fts150links-001.
+Require at least 10% improvement on wide, repeated and boundary in
+both median time and paired ratio and at most 5% slowdown elsewhere.
+Check collision-heavy timing before any linked adoption. No CPU claim.

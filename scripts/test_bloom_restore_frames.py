@@ -9,6 +9,24 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_positions_map_only(self):
+        with patch("sys.argv", ["frames", "--memory", "fts150map"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+            run.assert_called_once_with(frames.FTS150MAP, frames.ranked_map_overlay, "positions")
+        with tempfile.TemporaryDirectory() as tmp:
+            frames.ranked_map_overlay(tmp)
+            trial = (Path(tmp) / "chu48_ranked_token_postings_index.go").read_text()
+            self.assertNotIn("head, next", trial)
+            self.assertIn("queryPositions := make(map[uint32]uint32", trial)
+
+    def test_ranked_links(self):
+        with patch("sys.argv", ["frames", "--memory", "fts150links"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+            run.assert_called_once_with(frames.FTS150LINKS, frames.ranked_links_overlay, "positions")
+        self.assertIn("FTS150Links", frames.FTS150LINKS.required)
+        self.assertEqual(frames.FTS150LINKS.cells, frames.FTS150.cells)
+        self.assertNotEqual(frames.FTS150LINKS.receipt, frames.FTS150.receipt)
+
     def test_positions_dispatch(self):
         with patch("sys.argv", ["frames", "--memory", "fts150"]), patch.object(frames, "compare_query_memory") as run:
             frames.main()

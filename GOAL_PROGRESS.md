@@ -73996,3 +73996,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   public frame growth even on fallback. No production change.
 - [ ] Revisit only with a different layout and no fallback frame
   growth. Host load 14.77/15.16/14.37 also precluded timing.
+
+## CP4504 — 2026-12-27 21:55 SGT — FTS-150 alternative layouts
+
+- [x] TestFTS150Links passed before edits (3.62s). Checked 255–257
+  slots, colliding terms, missing tokens, 8/9 unique tokens and two
+  limits. Missing dispatch failed first (0.30s for each variant and
+  8.62s for the controller). test-rpd197-frames passed 36 in 0.29s
+  and test-fts073-controls passed 167 in 9.70s.
+- [x] Links frames 9.14s (builds 0.48/3.79s), profiles 2.17s
+  (0.43/0.44s), race 23.33s (8.54/8.91s). Map frames 8.77s
+  (0.44/3.73s), profiles 2.18s (0.42/0.43s), race 15.66s
+  (0.65/9.02s). Eight workloads and seven extra checks per build.
+  Verified scratch removal. Both layouts reduced the public frame.
+- [ ] Load 14.99/14.72/14.34 exceeded 8. Hold both for paired
+  timing. Keep the CP4503 fixed table closed. No production edit.

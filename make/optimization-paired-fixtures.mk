@@ -41,6 +41,8 @@ fts151-parity fts151-race fts151-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 .PHONY: fts150-parity fts150-race fts150-paired
+.PHONY: fts150links-parity fts150links-race fts150links-paired fts150map-parity fts150map-race fts150map-paired
+fts150links-parity fts150links-race fts150links-paired fts150map-parity fts150map-race fts150map-paired \
 fts150-parity fts150-race fts150-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
@@ -65,6 +67,9 @@ fts147-parity fts147-race fts147-paired:
 .PHONY: fts205repair-memory fts207-memory fts207fused-memory fts208-memory
 .PHONY: fts112-memory inspect-fts112-frames fts113-memory inspect-fts113-frames
 .PHONY: fts150-memory inspect-fts150-frames
+.PHONY: fts150links-memory inspect-fts150links-frames
+.PHONY: fts150map-memory inspect-fts150map-frames
+fts150links-memory fts150map-memory \
 fts112-memory fts113-memory fts150-memory \
 fts205repair-memory fts207-memory fts207fused-memory fts208-memory \
 fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memory:
@@ -72,6 +77,7 @@ fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memo
 
 .PHONY: inspect-fts205once-frames inspect-fts205first-frames
 .PHONY: inspect-fts205repair-frames
+inspect-fts150links-frames inspect-fts150map-frames \
 inspect-fts112-frames inspect-fts113-frames inspect-fts150-frames \
 inspect-fts205repair-frames \
 inspect-fts205once-frames inspect-fts205first-frames:

@@ -1,5 +1,14 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4504 ranked links with int fallback
+
+With Go 1.26.11 linux/amd64 the conditional int map grew the public
+frame from 736 to 768 B (8.94s, builds 0.48/3.91s). Constructing
+a zero-hint map and dropping it on the linked path grew it to 776 B
+(8.83s, builds 0.49/3.67s). Both passed parity. Do not time either.
+The uint32 fallback measured 704 B. Keep its timing independent of
+the map-only variant.
+
 ## 2026-12-27 — CP4503 FTS-150 fixed query positions
 
 Do not rerun CP4337 unchanged. The 256-entry uint16 array raises

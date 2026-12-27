@@ -921,7 +921,9 @@ that each mapping covers the source's full scope and remains current.
 | retry-delay-admission | RPD-177 | excluded | CP4336 | A custom sleeper can return early enough for another successful attempt. |
 | retry-additive-jitter | RPD-178 | excluded | CP4336 | One-sided jitter changes the observed distribution. |
 | retry-fixed-polling | RPD-179 | excluded | CP4336 | Fixed polling loses the observed exponential delay sequence. |
-| ranked-dense-query-positions | FTS-150 | held | CP4503 | Replace BM25 query position hashing with a fixed direct lookup for bounded term slots. Fixed array rejected for 536 B public frame growth on fallback. Hold for a different layout. |
+| ranked-dense-query-positions | FTS-150 | held | CP4503 | Replace BM25 query position hashing with a fixed direct lookup for bounded term slots. Fixed array rejected for 536 B public frame growth on fallback. Keep this layout closed. |
+| ranked-narrow-positions | FTS-150 | held | CP4504 | Use uint32 map positions. Five heap byte wins and smaller public frame. Hold for timing. |
+| ranked-term-links | FTS-150 | held | CP4504 | Store bounded bucket heads and links in query terms with narrow map fallback. Verify timing including collisions. |
 | atomic-weighted-admission | RPD-180 | represented | CP4338 | AllowN reserves all requested credits or none. |
 | idle-credit-cap | RPD-181 | represented | CP4338 | Refill clamps credit after idle windows. |
 | refill-clock-discount | RPD-182 | excluded | CP4338 | A 5 ms deduction denies the fifth token after 50 ms at 100/s. |

@@ -473,6 +473,11 @@ class Controls(unittest.TestCase):
         self.assertIn("FTS151Runes", gate.FTS151.required)
         self.assertIn("CH025TokenPostingsIndexConcurrentMixedOperations", gate.FTS151.required)
 
+    def test_ranked_links(self):
+        self.check_position_gate(gate.FTS150LINKS, gate.ranked_links_overlay, ("wide", "repeated", "boundary"))
+        self.assertIn("FTS150Links", gate.FTS150LINKS.required)
+        self.assertEqual(gate.FTS150MAP.cells, gate.FTS150LINKS.cells)
+
     def test_ranked_positions(self):
         self.check_position_gate(gate.FTS150, gate.ranked_positions_overlay, ("wide", "repeated", "boundary"))
         self.assertIn("FTS150LastSlot", gate.FTS150.required)
