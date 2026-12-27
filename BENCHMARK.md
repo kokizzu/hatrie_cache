@@ -53163,3 +53163,35 @@ of 32,312 bytes and 224 allocations. Require median time and median
 ratio at most 1.05 times baseline on every case. Stop on failure.
 Both schedules must pass before preferring spare. Preserve CP4318's
 separate fixed-key speed requirements and full fallback checks.
+
+## CP4440 — CH-U13 indexed phrase update memory, 2026-12-27
+
+On cea803d70, Go 1.26.11 linux/amd64, make chu13tail-memory ran
+the CP4431 primary and indexed builds in one fresh process per case
+and build with GOMAXPROCS=1 and GODEBUG=memprofilerate=1. Count
+allocation stacks containing the CP4402 two-update closure over 32
+calls (64 updates), excluding setup and query checks. Include freed
+sites. Measure live bytes after three collections with the index
+reachable, verify membership and phrase results, then drop the index
+and closure and collect three more times.
+
+All values are bytes per 32 calls. Live bytes matched between builds
+in every case. Reduction compares total allocated bytes with primary.
+Each block represents five percentage points rounded.
+
+| Case | Primary | Indexed | Live in each | Reduction | Allocated bytes saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| eight | 49496 | 49496 | 1880 | 0.00% | – |
+| nine | 68608 | 53248 | 512 | 22.39% | ████ |
+| sixteen | 55552 | 47360 | 208 | 14.75% | ███ |
+| seventeen | 91904 | 52992 | 152 | 42.34% | ████████ |
+| unchanged | 12288 | 7168 | 0 | 41.67% | ████████ |
+| long | 474624 | 359936 | 256 | 24.16% | █████ |
+| base | 13312 | 13312 | 112 | 0.00% | – |
+| ranked | 13792 | 13792 | 336 | 0.00% | – |
+
+All sixteen samples had zero live update bytes after release. Eight
+tokens saved two allocations per pair without reducing allocated
+bytes. Base and ranked were unchanged. These profiles exclude memory
+outside the closure and do not measure peak RSS or latency. Keep the
+CP4431 paired timing and per-pair resource gates.

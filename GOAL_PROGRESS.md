@@ -73160,3 +73160,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   paths and 118 controller paths absent. Five cleanup audits empty.
 - [ ] Run both schedules in BENCHMARK.md when host load qualifies.
   Load 10.86/10.39/10.13 prevented timing. No production edit.
+
+## CP4440 — CH-U13 update memory, 2026-12-27
+
+- [x] At 16:57 SGT test-rpd197-frames failed on the missing profile
+  parser (0.24s), then all 15 passed at 16:58 (0.22s).
+- [x] At 16:58 chu13tail-memory passed in 8.35s with no queue wait
+  (builds 3.26s and 3.36s). Eight workloads and ten extra checks
+  per build. Sixteen profiles, five allocation-byte reductions and
+  three ties. No live-byte increase. CP4435 corpus counts reproduced.
+  Scratch absent and three cleanup audits empty. See BENCHMARK.md.
+- [ ] CPU timing still requires CP4431 host readiness. Load
+  8.73/9.18/9.69 exceeded limits. No production edit.

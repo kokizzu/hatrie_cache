@@ -190,13 +190,51 @@ def phrase_fits(primary, candidate):
     return candidate[0] <= primary[0] and sum(candidate) <= sum(primary)
 
 
+def memory_sample(output, cell):
+    lines = [line for line in output.splitlines() if "CHU13-memory " in line]
+    match = re.fullmatch(rf".*CHU13-memory {re.escape(cell)} allocated=(\d+) held=(\d+) released=0",
+                         lines[0]) if len(lines) == 1 else None
+    if not match:
+        raise ValueError("missing, duplicate or retained update sample")
+    allocated, held = map(int, match.groups())
+    if not allocated or held > allocated:
+        raise ValueError("invalid update bytes")
+    return allocated, held
+
+
+def memory_fits(cell, primary, tail):
+    if cell in ("base", "ranked"):
+        return primary == tail
+    return tail[0] <= primary[0] and tail[1] <= primary[1]
+
+
+def compare_memory():
+    samples = {}
+
+    def inspect(arm, binary, env):
+        settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1", CHU13_PROFILE="updates")
+        for cell in TAIL.cells:
+            output = subprocess.check_output(
+                [binary, "-test.v", "-test.cpu=1", "-test.run=^TestCHU13Memory$/^" + cell + "$"],
+                cwd=binary.parent, env=settings, text=True, stderr=subprocess.STDOUT)
+            sample = memory_sample(output, cell)
+            print(arm, cell, "allocated/held", *sample, flush=True)
+            samples[arm, cell] = sample
+
+    paired_binaries(TAIL, tail_overlay, parity_only=True, inspect_binary=inspect)
+    failed = [cell for cell in TAIL.cells
+              if not memory_fits(cell, samples["primary", cell], samples[TAIL.candidate, cell])]
+    if failed:
+        raise RuntimeError(f"update memory gate failed: {failed}")
+
+
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--packed", choices=("frames", "race", "paired"))
     group.add_argument("--staged", choices=("frames", "race"))
-    group.add_argument("--tail", choices=("frames", "race", "paired"))
+    group.add_argument("--tail", choices=("frames", "race", "paired", "memory"))
     args = parser.parse_args()
     spec, build = (PACKED, packed_overlay) if args.packed else (SPEC, overlay)
     if args.staged:
@@ -204,6 +242,9 @@ def main():
     if args.tail:
         spec, build = TAIL, tail_overlay
     mode = args.tail or args.staged or args.packed
+    if mode == "memory":
+        compare_memory()
+        return
     if mode == "paired":
         if spec == TAIL:
             raise SystemExit(0 if paired_binaries(spec, build) else 1)

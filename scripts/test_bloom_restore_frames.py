@@ -61,6 +61,18 @@ class BloomFrameTests(unittest.TestCase):
         self.assertNotIn("append(", helper)
         self.assertIn("append(orderedTokens[len(orderedTokens):], orderedTokens...)", source)
 
+    def test_phrase_memory(self):
+        line = "CHU13-memory nine allocated=64000 held=200 released=0"
+        self.assertEqual(phrase.memory_sample(line, "nine"), (64000, 200))
+        for bad in ("", line + "\n" + line, line.replace("nine", "eight"),
+                    line.replace("64000", "100"), line.replace("released=0", "released=64")):
+            with self.assertRaises(ValueError):
+                phrase.memory_sample(bad, "nine")
+        self.assertTrue(phrase.memory_fits("eight", (64000, 200), (64000, 200)))
+        self.assertFalse(phrase.memory_fits("nine", (64000, 200), (64001, 200)))
+        self.assertFalse(phrase.memory_fits("nine", (64000, 200), (60000, 201)))
+        self.assertFalse(phrase.memory_fits("base", (64000, 200), (60000, 200)))
+
     def test_phrase_frame_decision(self):
         self.assertFalse(phrase.phrase_fits((376, 136), (376, 320)))
         self.assertFalse(phrase.phrase_fits((376, 136), (400, 88)))
