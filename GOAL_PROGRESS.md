@@ -75601,3 +75601,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   verified absent. BENCHMARK.md records all counters and thresholds.
 - [ ] Load 19.51/20.47/18.47 above 8. Keep entry and tail paired
   timings open. No receipt, production change or speedup claim.
+
+## CP4611 — 2026-12-28 07:41 SGT — RPD-066 public replay costs
+
+- [x] test-fts073-controls failed on the missing parser in 15.02s,
+  then passed 221 checks in 15.34s. Reused CP4262 race coverage for
+  unchanged replay logic and public fixtures.
+- [x] inspect-rpd066-costs via heavy passed in 54.56s (26.53/26.40s
+  builds). Both arms passed nine workloads and two extra checks.
+  BENCHMARK.md records 180 samples as medians and ranges. Verified
+  scratch removal and no timing receipt.
+- [ ] Load 21.95/19.34/18.46 exceeds 8. Keep CP4261 paired timing
+  open. No production change.

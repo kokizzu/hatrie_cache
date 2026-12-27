@@ -2114,6 +2114,20 @@ class Controls(unittest.TestCase):
                 self.assertTrue(all(name.endswith("/primary") for name in calls))
                 self.assertFalse(path.with_name("comparison.jsonl").exists())
 
+    def test_replay_cost_samples(self):
+        rows = [f"replay-cost one {i} {128+i} 5" for i in range(10)]
+        passed = "--- PASS: TestRPD066Costs (0.01s)"
+        def parse(lines):
+            return gate.replay_costs("\n".join(lines), "one")
+        self.assertEqual(parse(rows + [passed]), [(128+i, 5) for i in range(10)])
+        for invalid in (rows, rows[:-1] + [passed], rows + [rows[0], passed],
+                        [rows[1], *rows[1:], passed], [rows[0].replace("one", "limit"), *rows[1:], passed]):
+            with self.assertRaises(ValueError):
+                parse(invalid)
+        self.assertTrue(gate.replay_resources("missingSpace", [(2100000, 5)]*10, [(84000, 5)]*10))
+        self.assertFalse(gate.replay_resources("missingSpace", [(2100000, 5)]*10, [(84001, 5)]*10))
+        self.assertFalse(gate.replay_resources("one", [(84, 5)]*10, [(84, 6)]*10))
+
     def test_replay_gate(self):
         spec = gate.RPD066
         self.assertEqual(spec.cells, ("missingPrefix", "missingSpace", "atTail", "one", "limit",

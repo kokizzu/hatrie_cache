@@ -58521,3 +58521,31 @@ in both median duration and median paired ratio on each entry case.
 Reject any increase in bytes or allocations per pair. Keep CP4278's
 10% improvement requirement on the five target tail cases. The
 counter comparison establishes no latency or throughput result.
+
+## CP4611 — RPD-066 public replay heap costs — 2026-12-28
+
+`make -s inspect-rpd066-costs` compares 7ba6522c2 with the lazy replay
+overlay. Each arm and case runs in a fresh single-P process with GOGC
+and GOMEMLIMIT off. After two warmups, ten MemStats deltas cover
+subscribe, drain and close or the expected limit error. Reject GC
+during a sample. Both builds passed nine public cases and two extra
+checks. Medians below include allocator rounding. Parentheses show
+min–max where samples differ. Each block represents about 224 KB saved.
+
+| Case | Primary B | Allocs | Lazy B | Allocs | Median bytes saved |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| missingPrefix | 237264 | 41 | 7888 | 40 | █229376 |
+| missingSpace | 2252496 | 41 | 7888 | 40 | ██████████2244608 |
+| atTail | 237264 | 41 | 7888 (7888–7936) | 40 (40–41) | █229376 |
+| one | 237264 | 41 | 237264 | 41 | 0 |
+| limit | 7928 | 39 | 7928 | 39 | 0 |
+| exact | 8336 | 41 | 8336 (8336–8360) | 41 (41–42) | 0 |
+| after | 8112 | 41 | 8112 | 41 | 0 |
+| full | 293408 (293408–293456) | 511 (511–512) | 293408 (293408–293456) | 511 (511–512) | 0 |
+| mixed | 293408 (293408–293456) | 511 (511–512) | 293408 | 511 | 0 |
+
+All three misses saved one median allocation and exceeded the CP4261
+minimums of 201600, 2016000 and 201600 bytes respectively. All six
+other medians tied on both measures. Keep the overlay test-only until
+`make -s benchmark-rpd066-public-paired` passes unchanged controls,
+timing and resource thresholds on a qualifying host.

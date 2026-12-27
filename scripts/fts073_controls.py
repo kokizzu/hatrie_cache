@@ -1175,12 +1175,8 @@ def stable(pairs, cell=None, spec=BITMAP):
             return (median(b) <= 1.05 * median(a) and median(ratios) <= 1.05
                     and saved >= count * 48 * 0.9 and fewer >= int(count > 0))
         if spec.benchmark == RPD066.benchmark:
-            # CP4261 requires 90% of the measured slot capacity back in median B/op.
-            slots = {"missingPrefix": 1000, "missingSpace": 10000, "atTail": 1000}.get(cell, 0)
-            saved = median(row[1] for row in left) - median(row[1] for row in right)
             return (median(b) <= 1.05 * median(a) and median(ratios) <= 1.05
-                    and saved >= slots * 224 * 9 / 10
-                    and median(row[2] for row in right) <= median(row[2] for row in left))
+                    and replay_resources(cell, [row[1:] for row in left], [row[1:] for row in right]))
         targets = {FTS081.benchmark: ("long", "short"), RPD061.benchmark: ("plain", "escaped"),
                    FTS082.benchmark: ("events",)}.get(spec.benchmark)
         if spec.benchmark == "BenchmarkFTS087Call":
@@ -4720,6 +4716,44 @@ def segment_overlay(tmp):
     return f"-overlay={overlay}"
 
 
+def replay_resources(cell, left, right):
+    # CP4261 requires 90% of the reserved slot bytes back on misses.
+    slots = {"missingPrefix": 1000, "missingSpace": 10000, "atTail": 1000}.get(cell, 0)
+    saved = median(row[0] for row in left) - median(row[0] for row in right)
+    return (saved >= slots * 224 * 9 / 10
+            and median(row[1] for row in right) <= median(row[1] for row in left))
+
+
+def replay_costs(output, cell):
+    rows = re.findall(r"replay-cost (\w+) (\d+) (\d+) (\d+)$", output, re.MULTILINE)
+    if (output.count("--- PASS: TestRPD066Costs ") != 1 or len(rows) != 10
+            or any(name != cell or int(index) != i for i, (name, index, _, _) in enumerate(rows))):
+        raise ValueError(f"invalid replay costs for {cell}")
+    return [(int(size), int(count)) for _, _, size, count in rows]
+
+
+def compare_replay_costs():
+    samples = {}
+
+    def inspect(arm, binary, env):
+        for cell in RPD066.cells:
+            settings = dict(env, GOMAXPROCS="1", GOGC="off", GOMEMLIMIT="off", RPD066_COST=cell)
+            result = subprocess.run([binary, "-test.v", "-test.run=^TestRPD066Costs$"],
+                                    cwd=binary.parent, env=settings, text=True,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if result.returncode:
+                raise RuntimeError(f"{arm} {cell} profile failed: {result.stdout[-1000:]}")
+            rows = replay_costs(result.stdout, cell)
+            samples[arm, cell] = rows
+            print(arm, cell, *(f"{size}/{count}" for size, count in rows), flush=True)
+
+    paired_binaries(RPD066, replay_overlay, parity_only=True, inspect_binary=inspect)
+    failed = [cell for cell in RPD066.cells
+              if not replay_resources(cell, samples[RPD066.baseline, cell], samples[RPD066.candidate, cell])]
+    if failed:
+        raise RuntimeError(f"replay heap gate failed: {failed}")
+
+
 def replay_overlay(tmp):
     source = Path("hat/hatCache/journal_segments.go").resolve()
     text = source.read_text()
@@ -5050,7 +5084,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    RPD101.benchmark, RPD101_ENTRY.benchmark,
+    RPD101.benchmark, RPD101_ENTRY.benchmark, RPD066.benchmark,
     SQL_COMPOSITE.benchmark,
     SQL_POSTING.benchmark, SQL_POSITION.benchmark, SQL_UNION.benchmark,
     FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
@@ -5574,6 +5608,7 @@ if __name__ == "__main__":
     group.add_argument("--call-parity", action="store_true")
     group.add_argument("--call-race", action="store_true")
     group.add_argument("--rpd066", action="store_true")
+    group.add_argument("--rpd066-costs", action="store_true")
     group.add_argument("--rpd066-parity", action="store_true")
     group.add_argument("--rpd066-race", action="store_true")
     group.add_argument("--fts082", action="store_true")
@@ -5988,6 +6023,9 @@ if __name__ == "__main__":
             spec = CALL_VARIANTS[args.call or "prepared"]
             ok = paired_binaries(spec, call_overlay, not args.call, args.call_race)
             raise SystemExit(0 if ok else 1)
+        if args.rpd066_costs:
+            compare_replay_costs()
+            raise SystemExit(0)
         if args.rpd066 or args.rpd066_parity or args.rpd066_race:
             ok = paired_binaries(RPD066, replay_overlay, not args.rpd066, args.rpd066_race)
             raise SystemExit(0 if ok else 1)

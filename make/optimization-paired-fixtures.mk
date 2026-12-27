@@ -580,6 +580,10 @@ test-rpd066-replay:
 race-rpd066-replay:
 	bash scripts/test_primary_fixtures.sh rpd066-race
 
+.PHONY: inspect-rpd066-costs
+inspect-rpd066-costs:
+	python3 -B scripts/fts073_controls.py --rpd066-costs
+
 .PHONY: test-rpd066-public race-rpd066-public benchmark-rpd066-public-paired
 test-rpd066-public:
 	python3 -B scripts/fts073_controls.py --rpd066-parity
