@@ -72922,7 +72922,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   again (41.71s suite time). test-rpd197-frames passed nine checks
   (1.44s). Reported temporary paths absent and cleanup audits empty.
 - [x] Ran tr023g-paired on quiet synchronized master. See CP4423.
-- [ ] Run chu13packed-paired independently under the same host limits.
+- [x] Ran chu13packed-paired independently under the same host limits. See CP4424.
 
 ## CP4422 — FTS-194 fixed counts — 2026-12-27 SGT
 
@@ -72945,3 +72945,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and temporary audit empty. Close tr023g-001.
 - [ ] Require different controls or a controlled runtime before
   timing TR-23 generic lookup. Keep the original acceptance gates.
+
+## CP4424 — CH-U13 packed phrase storage controls — 2026-12-27 SGT
+
+- [x] At 15:44 on 29b26ba67 chu13packed-paired exited 2 after 16.91s.
+  No wait. Builds took 0.40s and 0.40s. Both passed parity.
+  Thirteen runnable excluded pair six. Ratio spread was already 113.81%.
+  See BENCHMARK.md and the 19-record receipt. Scratch absent
+  and temporary audit empty. Close chu13packed-001.
+- [ ] Require different controls or a controlled runtime before
+  timing CH-U13 packed phrase storage. Keep the original acceptance gates.

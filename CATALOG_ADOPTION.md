@@ -989,6 +989,6 @@ that each mapping covers the source's full scope and remains current.
 | sql-minimum-phrase-width | FTS-195 | held | CP4420 | Remaining-position guard preserves the full successor scan and primary frame size. Supersede CP4394 sliced timing. Require stable paired SQL evidence. CP4420 closed fts195left-001. Ratio spread reached 6.41%, above 5%. Seven pairs differed in bytes. |
 | term-block-ownership | FTS-197 | held | CP4408 | CP4407 retained deleted text. Bounded adjacent pairs grew the shared resolver frame by 48 bytes. Require distinct ownership with bounded retention and no frame growth. |
 | phrase-ordinal-handoff | FTS-198 | held | CP4402 | Zero exact matches in 20,000 CH-U13 documents. The separate sort buffer enlarged the shared frame. |
-| phrase-token-storage | CH-U13 | held | CP4403 | Size two disjoint token slices together. Require paired evidence covering the extra scan and unchanged shared frame. |
+| phrase-token-storage | CH-U13 | held | CP4424 | CP4403 sizes two disjoint token slices together. Host and timing instability closed packed 001. Require different controls covering the extra scan and unchanged shared frame. |
 | retained-term-reset | FTS-199 | excluded | CP4401 | Clear already releases all term tables. Avoid new retention. |
 | token-span-probe | FTS-200 | represented | CP4401 | Probe normalized input slices before cloning new resident keys. |

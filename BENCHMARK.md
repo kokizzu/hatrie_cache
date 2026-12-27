@@ -52700,3 +52700,32 @@ Each block represents one rounded percentage point of spread.
 Ratio spread reached 16.45%, above 5%. Seven workloads remain unmeasured.
 Close tr023g-001. Require different preregistered controls or
 a controlled runtime. No candidate timing or production change.
+
+## CP4424 — CH-U13 packed phrase storage controls closed, 2026-12-27
+
+On 29b26ba67 the [receipt](recovery-artifacts/chu13packed-001/controls.jsonl)
+records unchanged primary on CPU 8, Go 1.26.11 linux/amd64.
+The first workload was `eight`. All arms used 42 allocations.
+The host check stopped the run before two more planned pairs.
+
+| Pair | A ns/op | B ns/op | B/A | A B/op | B B/op | Runnable |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 4449 | 4330 | 0.9733 | 1504 | 1504 | 4 |
+| 2 | 5910 | 4068 | 0.6883 | 1504 | 1504 | 6 |
+| 3 | 4168 | 4258 | 1.0216 | 1504 | 1504 | 6 |
+| 4 | 4010 | 5542 | 1.3820 | 1504 | 1504 | 7 |
+| 5 | 6281 | 4060 | 0.6464 | 1504 | 1504 | 5 |
+| 6 | 4077 | 4064 | 0.9968 | 1504 | 1504 | Excluded |
+
+Medians and max/min minus one from 5 host-accepted pairs.
+Each block represents five percentage points of spread.
+
+| Arm | Median ns/op or ratio | Spread | Spread chart |
+| --- | ---: | ---: | --- |
+| A | 4449.0 | 56.63% | ███████████ |
+| B | 4258.0 | 36.50% | ███████ |
+| B/A | 0.9733 | 113.81% | ███████████████████████ |
+
+Thirteen runnable excluded pair six. Ratio spread was already 113.81%.
+Close chu13packed-001. Require different preregistered controls or
+a controlled runtime. No candidate timing or production change.
