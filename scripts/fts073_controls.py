@@ -1412,8 +1412,46 @@ def delta_history_inputs():
     return source, raw.decode().split("func DecodeSQLRowBinaryDelta(", 1)
 
 
+def delta_width_samples(output):
+    rows = re.findall(r"width32 (\w+) (\d+) (\d+)$", output, re.MULTILINE)
+    names = [f"w{width}{suffix}" for width in (4, 5, 32, 33, 128) for suffix in ("", "Double")]
+    if [row[0] for row in rows] != [name for name in names for _ in range(5)]:
+        raise ValueError("incomplete width samples")
+    return {name: tuple(median(int(row[i]) for row in rows if row[0] == name) for i in (1, 2))
+            for name in names}
+
+
+def delta_width_ok(name, saved_bytes, saved_allocs):
+    size, count = {"w128": (1152, 2), "w128Double": (128, 1)}.get(name, (0, 0))
+    return saved_bytes >= 32 * size and saved_allocs >= 32 * count
+
+
+def delta_widths(base, overlay):
+    fixture = Path("hat/hatSql/rpd202_width_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "bb8f8f7d6b43cfcc7690ad89c812e370aedfe2545c8a4998677de8357eacc551":
+        raise RuntimeError("review width samples")
+    samples = {}
+
+    def inspect(arm, binary, env):
+        settings = dict(env, GOMAXPROCS="1", RPD202_WIDTH=base.candidate)
+        output = subprocess.check_output([binary, "-test.v", "-test.cpu=1", "-test.run=^TestRPD202Width$"],
+                                         cwd=binary.parent, env=settings, text=True)
+        samples[arm] = delta_width_samples(output)
+
+    paired_binaries(base, overlay, parity_only=True, inspect_binary=inspect)
+    passed = True
+    for name, (size, count) in samples["primary"].items():
+        other, allocations = samples[base.candidate][name]
+        ok = delta_width_ok(name, size-other, count-allocations)
+        print("width32", name, size, other, count, allocations, ok)
+        passed &= ok
+    return passed
+
+
 def delta_run(mode, *, decode):
     base, overlay = (RPD202D, delta_decode_overlay) if decode else (RPD202, delta_history_overlay)
+    if mode == "widths":
+        return delta_widths(base, overlay)
     if mode == "paired":
         raise RuntimeError("delta schedule 001 closed by CP4414 and CP4415")
     if mode == "paired-002":
@@ -3382,8 +3420,8 @@ if __name__ == "__main__":
     group.add_argument("--fts127", choices=("parity", "race", "paired"))
     group.add_argument("--fts143", choices=("parity", "race", "paired"))
     group.add_argument("--fts128", choices=("parity", "race", "paired"))
-    group.add_argument("--rpd202", choices=("parity", "race", "paired", "paired-002"))
-    group.add_argument("--rpd202d", choices=("parity", "race", "paired", "paired-002"))
+    group.add_argument("--rpd202", choices=("parity", "race", "widths", "paired", "paired-002"))
+    group.add_argument("--rpd202d", choices=("parity", "race", "widths", "paired", "paired-002"))
     group.add_argument("--rpd159", choices=("parity", "race", "paired", "imports", "importrace"))
     group.add_argument("--fts195", choices=("parity", "race", "paired"))
     group.add_argument("--fts195left", choices=("parity", "race", "paired", "paired-002"))

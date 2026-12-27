@@ -539,6 +539,18 @@ class Controls(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 gate.import_passes("\n".join(bad), required)
 
+    def test_delta_widths(self):
+        lines = [f"width32 w{width}{suffix} {value} 96"
+                 for width in (4, 5, 32, 33, 128) for suffix in ("", "Double")
+                 for value in (9, 2, 5, 4, 3)]
+        self.assertEqual(gate.delta_width_samples("\n".join(lines))["w4"], (4, 96))
+        for bad in (lines[:-1], lines + lines[:1], lines[1:] + lines[:1]):
+            self.assertRaises(ValueError, gate.delta_width_samples, "\n".join(bad))
+        for name, size, count in (("w4", 0, 0), ("w128", 1152, 2), ("w128Double", 128, 1)):
+            self.assertTrue(gate.delta_width_ok(name, size*32, count*32))
+            self.assertFalse(gate.delta_width_ok(name, size*32-1, count*32))
+            self.assertFalse(gate.delta_width_ok(name, size*32, count*32-1))
+
     def test_fixed_delta_history(self):
         for decode, base, overlay, name in (
                 (False, gate.RPD202, gate.delta_history_overlay, "rpd202"),

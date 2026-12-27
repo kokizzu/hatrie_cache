@@ -73360,3 +73360,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed 136 tests (7.58s). Temporary paths and cleanup audits empty.
 - [ ] Run unchanged controls when load permits (13.24/12.76/12.06
   exceeded eight). No receipt, timing or production change.
+
+## CP4455 — 2026-12-27 18:25 SGT — RowBinary history widths
+
+- [x] On f75751095, focused TestRPD202Width passed 11 checks
+  first (17.14s). The controller test caught the missing sample
+  parser, then test-fts073-controls passed 137 tests (7.53s).
+  rpd202-widths (23.24s) and rpd202d-widths (23.09s) each passed
+  eight workloads and five extra checks per arm plus ten width
+  cases. Both directions saved 1,152 bytes and two allocations
+  per eight-row HSD1 call at 128 columns, 128 bytes and one
+  allocation for HSD2. See BENCHMARK.md. Scratch checks empty.
+- [ ] Await stable controls for both CP4434 schedules. Load
+  10.39/11.88/11.97 exceeded eight. No production changes.

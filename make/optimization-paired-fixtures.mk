@@ -76,7 +76,8 @@ rpd202-paired-002 rpd202d-paired-002:
 
 .PHONY: rpd202-parity rpd202-race rpd202-paired
 .PHONY: rpd202d-parity rpd202d-race rpd202d-paired
-rpd202-parity rpd202-race rpd202-paired rpd202d-parity rpd202d-race rpd202d-paired:
+.PHONY: rpd202-widths rpd202d-widths
+rpd202-parity rpd202-race rpd202-paired rpd202d-parity rpd202d-race rpd202d-paired rpd202-widths rpd202d-widths:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # SQL RowBinary stream decoding

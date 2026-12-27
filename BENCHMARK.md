@@ -53725,3 +53725,44 @@ of medians and median paired ratio must be at most 0.90 for mixed
 and full and 1.05 for retained. Stop at the first failed case.
 Reserve rpd150merge-001 for this schedule. CP4453's allocation
 table measures a separate workload and cannot qualify this path.
+
+### CP4455 — RPD-202 history by schema width (2026-12-27)
+
+On f75751095, make rpd202-widths and make rpd202d-widths compared
+each isolated overlay with its own primary build. Eight nullable
+rows per call exercise skipped samples and wraparound. The encoder
+compares every byte with an independent oracle. The decoder checks
+every key and typed value against the input rows. Each process used
+one P, one warmup and five 32-call samples per case with no GC
+during sampling. Values below are median process allocation deltas
+divided by 32. Each block represents about 48 bytes saved per call.
+
+| Direction | Columns and wire | Bytes primary → overlay | Allocations primary → overlay | Bytes saved |
+|---|---|---:|---:|:---|
+| Encode | 4 HSD1 | 480 → 480 | 4 → 4 | 0 – |
+| Encode | 4 HSD2 | 480 → 480 | 4 → 4 | 0 – |
+| Encode | 5 HSD1 | 704 → 656 | 6 → 5 | 48 █ |
+| Encode | 5 HSD2 | 704 → 704 | 6 → 6 | 0 – |
+| Encode | 32 HSD1 | 4008 → 3752 | 8 → 7 | 256 █████ |
+| Encode | 32 HSD2 | 5416 → 5416 | 9 → 9 | 0 – |
+| Encode | 33 HSD1 | 4344 → 4008 | 9 → 7 | 336 ███████ |
+| Encode | 33 HSD2 | 4344 → 4296 | 9 → 8 | 48 █ |
+| Encode | 128 HSD1 | 16680 → 15528 | 10 → 8 | 1152 ████████████████████████ |
+| Encode | 128 HSD2 | 20776 → 20648 | 11 → 10 | 128 ███ |
+| Decode | 4 HSD1 | 2776 → 2776 | 20 → 20 | 0 – |
+| Decode | 4 HSD2 | 2776 → 2776 | 20 → 20 | 0 – |
+| Decode | 5 HSD1 | 2872 → 2824 | 22 → 21 | 48 █ |
+| Decode | 5 HSD2 | 2872 → 2872 | 22 → 22 | 0 – |
+| Decode | 32 HSD1 | 21656 → 21400 | 52 → 51 | 256 █████ |
+| Decode | 32 HSD2 | 21656 → 21656 | 52 → 52 | 0 – |
+| Decode | 33 HSD1 | 21776 → 21440 | 54 → 52 | 336 ███████ |
+| Decode | 33 HSD2 | 21776 → 21728 | 54 → 53 | 48 █ |
+| Decode | 128 HSD1 | 85696 → 84544 | 90 → 88 | 1152 ████████████████████████ |
+| Decode | 128 HSD2 | 85696 → 85568 | 90 → 89 | 128 ███ |
+
+Both directions saved 48 bytes at five columns for HSD1. HSD2
+first saved bytes at 33 among the widths tested. Both met the
+128-column resource floors and no tested median grew. These
+eight-row samples do not qualify the one-row wide cases or CPU
+time. Keep both CP4434 fixed-work schedules and their per-pair
+requirements unchanged.
