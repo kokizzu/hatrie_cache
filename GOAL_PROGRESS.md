@@ -74528,3 +74528,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   per arm. Verified scratch absent. No production change.
 - [ ] Qualify rpd207bool-001 per BENCHMARK.md after FTS-205 and host
   recovery. Load 14.71/15.48/16.24 exceeded eight.
+
+## CP4538 — 2026-12-28 01:21 SGT — FTS-206 empty heap growth
+
+- [x] make test-fts073-controls failed first on the absent layout in
+  10.51s. inspect-fts206grow-frames passed parity on both arms in
+  9.59s (0.46/3.81s builds). Reject 736 to 768 B public frame growth
+  despite five allocation wins. Keep untimed diagnostics only.
+- [x] Both original and renamed receipts reached the mock host check
+  before the guard (9.32s). Afterward all 184 test-fts073-controls
+  tests passed in 9.21s and 48 test-rpd197-frames tests in 0.54s.
+  Verified scratch absent. No production change or timing.
+- [ ] CP4521 needs a distinct reservation passing its own gates.
+  Keep CP4523, CP4527 and CP4538 closed. CP4524 is independent.

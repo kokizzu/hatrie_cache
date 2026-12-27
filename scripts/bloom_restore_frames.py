@@ -25,6 +25,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS208REFS, pruned_refs_overlay,
                              ranked_capacity_overlay, ranked_combined_overlay, ranked_incremental_overlay,
                              FTS206SINGLE, ranked_single_capacity_overlay,
+                             FTS206GROW, ranked_empty_growth_overlay,
                              ranked_once_overlay, FTS205FIRST, ranked_first_overlay, FTS205REPAIR, ranked_repair_overlay)
 
 
@@ -148,6 +149,7 @@ def main():
     group.add_argument("--ranked", action="store_true")
     ranked = {"fts205": (FTS205, ranked_incremental_overlay), "fts206": (FTS206, ranked_capacity_overlay),
               "fts206single": (FTS206SINGLE, ranked_single_capacity_overlay),
+              "fts206grow": (FTS206GROW, ranked_empty_growth_overlay),
               "fts150byte": (FTS150BYTE, ranked_byte_overlay),
               "fts150map": (FTS150MAP, ranked_map_overlay),
               "fts150links": (FTS150LINKS, ranked_links_overlay),

@@ -1314,6 +1314,21 @@ class Controls(unittest.TestCase):
         self.assertEqual(read_overlay(gate.ranked_combined_overlay),
                          reserved.split(boundary)[0] + boundary + typed.split(boundary)[1])
 
+    def test_ranked_empty_heap_growth(self):
+        spec = gate.FTS206GROW
+        self.assertEqual(spec, replace(gate.FTS205, candidate="growEmpty",
+                                      receipt=Path("recovery-artifacts/fts206grow-001/controls.jsonl")))
+        source = gate.ranked_insertion_source()
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_empty_growth_overlay(tmp)
+            trial = (Path(tmp) / source.name).read_text()
+        anchor = "heap.Init(&top)"
+        before, after = source.read_text().split(anchor)
+        self.assertTrue(trial.startswith(before.replace('"sort"', '"slices"\n\t"sort"') + anchor))
+        self.assertTrue(trial.endswith(after))
+        self.assertIn("if k1 == DefaultTokenPostingsRankK1 {", trial)
+        self.assertIn("top = slices.Grow(top, int(min(uint64(limit), candidates.Count())))", trial)
+
     def test_ranked_single_term_reservation(self):
         spec = gate.FTS206SINGLE
         self.assertEqual(spec, replace(gate.FTS205, candidate="singleReserve",
@@ -2194,6 +2209,7 @@ class Controls(unittest.TestCase):
                                           (gate.FTS205ONCE, gate.ranked_once_overlay, "CP4486"),
                                           (gate.FTS205REPAIR, gate.ranked_repair_overlay, "CP4487"),
                                           (gate.FTS206SINGLE, gate.ranked_single_capacity_overlay, "CP4527"),
+                                          (gate.FTS206GROW, gate.ranked_empty_growth_overlay, "CP4538"),
                                           (gate.FTS205BOTH, gate.ranked_combined_overlay, "CP4485"),
                                           (gate.RPD159, gate.buffered_row_overlay, "CP4508")):
             for path in (spec.receipt, Path("renamed/controls.jsonl")):
@@ -2213,6 +2229,7 @@ class Controls(unittest.TestCase):
                               (gate.FTS205ONCE, gate.ranked_once_overlay),
                               (gate.FTS205REPAIR, gate.ranked_repair_overlay),
                               (gate.FTS206SINGLE, gate.ranked_single_capacity_overlay),
+                              (gate.FTS206GROW, gate.ranked_empty_growth_overlay),
                               (gate.FTS205BOTH, gate.ranked_combined_overlay),
                               (gate.RPD159, gate.buffered_row_overlay)):
             with (self.subTest(layout=spec.candidate),

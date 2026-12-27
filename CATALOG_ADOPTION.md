@@ -1004,7 +1004,7 @@ that each mapping covers the source's full scope and remains current.
 | numeric-zero-pack | RPD-206 | held | CP4479 | Public writer parity, race and frame passed. Require stable timing on RPD204Packing/zero. No internal production caller found. |
 | numeric-zero-unpack | FTS-204 | held | CP4479 | Both APIs passed parity, race and frame checks. Require stable controls and timing on both sizes. |
 | ranked-typed-insertion | FTS-205 | held | CP4480 | Initial pushes retained exact order while saving one allocation per inserted hit. Require stable timing and resource checks. |
-| ranked-bounded-capacity | FTS-206 | excluded | CP4523 | Standalone reservation saved heap but increased the public frame by 8 B. Retire 001 and CP4485 combined timing. |
+| ranked-bounded-capacity | FTS-206 | excluded | CP4523 | Standalone reservation saved heap but increased the public frame by 8 B. Retire 001 and CP4485 combined timing. CP4538 post-init slices.Grow reproduced allocation savings but grew the frame 32 B. Reject both layouts. |
 | boolean-covering-posting | FTS-207 | held | CP4512 | Both covering layouts match primary frames. Time separate scan first when controls pass. |
 | boolean-required-universal | FTS-208 | held | CP4513 | Count partial postings during seed selection. Baseline frames and three heap reductions. Await 004 timing. CP4515 combined savings overlap. |
 | numeric-residual-block | RPD-207 | held | CP4495 | Eight sub-byte values per word. CP4494 parity and race passed. Both encoder frames measured 120 B. Require stable timing and resource checks. |

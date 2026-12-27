@@ -72,6 +72,7 @@ fts147-parity fts147-race fts147-paired:
 .PHONY: fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memory
 .PHONY: fts205map-memory fts205grow-memory
 .PHONY: fts206single-memory inspect-fts206single-frames fts206single-parity fts206single-race
+.PHONY: inspect-fts206grow-frames
 .PHONY: fts205repair-memory fts207-memory fts207fused-memory fts208-memory
 .PHONY: fts207rank-memory inspect-fts207rank-frames
 .PHONY: fts031rank-memory inspect-fts031rank-frames
@@ -104,6 +105,7 @@ inspect-fts002ids-frames inspect-fts208-frames inspect-fts207-frames inspect-fts
 .PHONY: inspect-fts205repair-frames
 inspect-fts206-frames \
 inspect-fts206single-frames \
+inspect-fts206grow-frames \
 inspect-fts205map-frames inspect-fts205grow-frames \
 inspect-fts150byte-frames \
 inspect-fts150links-frames inspect-fts150map-frames \

@@ -56183,3 +56183,35 @@ time and median paired ratio on fifth (4096 values, every fifth true)
 and mixed (4103 deterministic values). Allow at most 5% regression on
 dense, zero, byte, tail and empty, with no byte or allocation growth.
 No timing, production change or speed claim.
+
+## CP4538 — 2026-12-28 SGT — FTS-206 empty heap growth rejected
+
+On 6cb134eaf with Go 1.26.11 linux/amd64,
+`make inspect-fts206grow-frames` tested the CP4521 reservation
+prerequisite independently. Grow the initialized empty heap with
+`slices.Grow` for default K1 only. Bound the unsigned union count by
+the normalized limit before converting to int. Preserve the original
+heap.Push, replacement, sort and destination paths. CP4523 used make
+before initialization. CP4527 used the single-term count before union.
+
+Both builds passed the eight CP4289 heap workloads and eight additional
+checks. AllocsPerRun(5) reproduced CP4483. Each block is one allocation
+saved per query.
+
+| Query | Primary | Grow | Saved |
+| --- | ---: | ---: | --- |
+| large | 4140 | 4125 | ███████████████ |
+| all | 8241 | 8224 | █████████████████ |
+| exact | 89 | 82 | ███████ |
+| replace | 136 | 129 | ███████ |
+| one | 28 | 28 | 0 |
+| repeated | 44 | 40 | ████ |
+| custom | 136 | 136 | 0 |
+| miss | 2 | 2 | 0 |
+
+Rare queries with either caller-local or reusable output fell from 30
+to 26 allocations. Missing queries tied at two. The callback stayed
+at 248 B but MatchRankedInto grew from 736 to 768 B. Reject this
+layout for the 32 B increase. No timing, race or byte profiles after
+the frame failure. CP4521 remains blocked. CP4524 omits reservation
+and still requires separate typed insertion and narrow map timing.

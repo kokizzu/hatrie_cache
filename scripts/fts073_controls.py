@@ -483,6 +483,7 @@ FTS205MAP = replace(
 FTS205GROW = replace(FTS205MAP, candidate="grow", receipt=Path("recovery-artifacts/fts205grow-001/controls.jsonl"))
 FTS206 = replace(FTS205, candidate="reserve", receipt=Path("recovery-artifacts/fts206-001/controls.jsonl"))
 FTS206SINGLE = replace(FTS205, candidate="singleReserve", receipt=Path("recovery-artifacts/fts206single-001/controls.jsonl"))
+FTS206GROW = replace(FTS205, candidate="growEmpty", receipt=Path("recovery-artifacts/fts206grow-001/controls.jsonl"))
 FTS205REPAIR = replace(FTS205, candidate="repair", receipt=Path("recovery-artifacts/fts205repair-001/controls.jsonl"))
 FTS205BOTH = replace(FTS205, candidate="both", receipt=Path("recovery-artifacts/fts205both-001/controls.jsonl"))
 FTS205ONCE = replace(FTS205, candidate="once", receipt=Path("recovery-artifacts/fts205once-001/controls.jsonl"))
@@ -3593,6 +3594,20 @@ def type_ranked_insertion(text):
     return text.replace(push, branch)
 
 
+def ranked_empty_growth_overlay(tmp):
+    source = ranked_insertion_source()
+    text = source.read_text().replace('"sort"', '"slices"\n\t"sort"')
+    anchor = "heap.Init(&top)"
+    if text.count(anchor) != 1:
+        raise ValueError("review ranked heap initialization")
+    # Bound the unsigned count before converting to int on 32-bit builds.
+    grow = """
+	if k1 == DefaultTokenPostingsRankK1 {
+		top = slices.Grow(top, int(min(uint64(limit), candidates.Count())))
+	}"""
+    return write_position_overlay(tmp, source, text.replace(anchor, anchor + grow))
+
+
 def ranked_single_capacity_overlay(tmp):
     source = ranked_insertion_source()
     text = source.read_text()
@@ -4314,7 +4329,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
         # A missing or renamed receipt cannot reopen a rejected layout.
         layout = (spec.benchmark, spec.candidate)
         for retired, checkpoint in ((FTS205FIRST, "CP4486"), (FTS205ONCE, "CP4486"),
-                                    (FTS205REPAIR, "CP4487"), (FTS206SINGLE, "CP4527")):
+                                    (FTS205REPAIR, "CP4487"), (FTS206SINGLE, "CP4527"),
+                                    (FTS206GROW, "CP4538")):
             if layout == (retired.benchmark, retired.candidate):
                 raise RuntimeError(f"{spec.candidate} timing closed by {checkpoint} after frame growth")
         if layout == (FTS206.benchmark, FTS206.candidate):
