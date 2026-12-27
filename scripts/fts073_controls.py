@@ -1717,6 +1717,10 @@ def compact_heap(commands, tmp, env):
 def capture_header_run(mode):
     if mode == "paired":
         raise RuntimeError("RPD-167 timing closed by CP4327 after two constructor heap mismatches")
+    if mode == "paired-002":
+        spec = replace(RPD167, duration="500ms",
+                       receipt=Path("recovery-artifacts/rpd167-002/controls.jsonl"))
+        return paired_binaries(spec, capture_header_overlay)
     return paired_binaries(RPD167, capture_header_overlay, True, mode == "race", heap=mode == "heap")
 
 
@@ -1922,7 +1926,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
-    group.add_argument("--rpd167", choices=("parity", "race", "paired", "heap"))
+    group.add_argument("--rpd167", choices=("parity", "race", "paired", "paired-002", "heap"))
     group.add_argument("--rpd150", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd149", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))

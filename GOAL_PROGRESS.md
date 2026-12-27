@@ -71520,6 +71520,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Primary build 16.79s, controls 29.01s, overlay build 14.83s and
   comparisons 4.10s. All 32 profiles matched exactly including zero
   released bytes. Verified scratch removal and empty owned-temp audits.
-- [ ] Run RPD-167 race checks. Require a new preregistered timing
-  schedule and stable host before measuring. Load 17.18/14.23/14.15
-  exceeds 8. No production change or timing receipt.
+- [x] CP4330 passed RPD-167 race checks and registered schedule 002.
+
+## CP4330 — RPD-167 race checks and schedule 002 — 2026-12-27
+
+- [x] At 08:21 SGT the heavy runner for make rpd167-race passed
+  eight workloads and ten extra checks per arm on Go 1.26.11 at
+  8718d146d. Queue 0.00s, run 144.48s, builds 73.12s and 65.95s.
+  Verified removal of the private build cache and test directory.
+- [x] At 08:22 make test-fts073-controls failed on the missing
+  schedule dispatch (5.208s), then passed 87 tests in 5.282s.
+  Verified cleanup after both runs. BENCHMARK.md records the 500 ms
+  plan and unchanged acceptance limits. CP4327 remains closed.
+- [ ] Run make rpd167-paired-002 through the exclusive benchmark
+  scheduler once all load averages fall below eight. At 08:22 the
+  entry point stopped in 0.11s before setup at 11.42/13.12/13.66
+  with seven runnable. No receipts or scratch remain. Qualify full
+  fallback costs separately if timing passes. No production change.

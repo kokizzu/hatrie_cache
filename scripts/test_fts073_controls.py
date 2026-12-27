@@ -9,6 +9,22 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_capture_schedule_002(self):
+        spec = replace(gate.RPD167, duration="500ms",
+                       receipt=Path("recovery-artifacts/rpd167-002/controls.jsonl"))
+        with patch.object(gate, "paired_binaries") as build:
+            gate.capture_header_run("paired-002")
+            build.assert_called_once_with(spec, gate.capture_header_overlay)
+        self.check_pair(spec, gate.capture_header_overlay)
+        with patch.object(gate, "check_host", side_effect=RuntimeError("host gate closed")), \
+                patch.object(gate.subprocess, "run") as compile_go, \
+                patch.object(gate.tempfile, "TemporaryDirectory") as scratch, \
+                patch.object(Path, "exists", return_value=False):
+            with self.assertRaisesRegex(RuntimeError, "host gate closed"):
+                gate.capture_header_run("paired-002")
+            scratch.assert_not_called()
+            compile_go.assert_not_called()
+
     def test_closed_capture_timing(self):
         with patch.object(gate, "paired_binaries") as build:
             with self.assertRaisesRegex(RuntimeError, "CP4327"):

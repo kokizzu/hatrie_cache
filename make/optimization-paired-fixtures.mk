@@ -30,6 +30,10 @@ rpd167-fixed-profile:
 rpd167-parity rpd167-race rpd167-heap rpd167-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
+.PHONY: rpd167-paired-002
+rpd167-paired-002:
+	python3 -B scripts/fts073_controls.py --rpd167 paired-002
+
 .PHONY: rpd149-parity rpd149-race rpd149-heap rpd149-paired
 .PHONY: rpd150-parity rpd150-race rpd150-heap rpd150-paired
 rpd149-parity rpd149-race rpd149-heap rpd149-paired rpd150-parity rpd150-race rpd150-heap rpd150-paired:

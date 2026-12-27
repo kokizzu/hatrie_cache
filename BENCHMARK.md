@@ -50171,3 +50171,28 @@ accounted for 384 bytes at both live barriers. The CP4327 release
 difference did not recur. Its cause remains unproven. Keep that
 schedule closed. Require race checks and a new controlled timing
 schedule before considering production use.
+
+## CP4330 — RPD-167 capture schedule 002 — 2026-12-27
+
+CP4329 passed the fixed-path constructor profile. On master 8718d146d
+both arms passed make rpd167-race for eight cases and ten additional
+checks apiece. Preserve the CP4327 rejection and its original target.
+
+Preregistered at 08:22 SGT. Use make rpd167-paired-002 on clean
+synchronized master with the pinned overlay and identical CP4327 file
+seek, append and flush workloads. The changed fixture applies only to
+the constructor profile. Check exact encoded bytes before timing.
+Increase each observation from 200 to 500 ms to sample more flushes.
+Use a single pinned CPU, one Go processor and eight alternating pairs
+per case after warmup. Require load averages below eight and at most
+eight runnable before setup, before and after warmup and after pairs.
+
+Run all unchanged controls before any header comparison. In both phases
+cap each arm's max/min and the paired ratio max/min at 1.05. Require
+each control ratio in [0.95, 1.05] and identical bytes and allocations.
+Require both the ratio of medians and median paired ratio at most 0.90
+for small, batch and medium and 1.05 for empty, one, zero, boundary
+and large. Reject any pair adding bytes or allocations. Stop at the
+first failed gate. Keep controls.jsonl and comparison.jsonl under
+recovery-artifacts/rpd167-002 without overwriting. Full fallback save
+costs still require separate qualification before production adoption.
