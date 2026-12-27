@@ -250,6 +250,19 @@ class BloomFrameTests(unittest.TestCase):
         self.assertTrue(trial.startswith(prefix))
         self.assertTrue(trial.endswith(suffix))
 
+    def test_direct_count_frame(self):
+        spec, overlay, roots, helper = sql.NUMERIC["rpd147header"]
+        self.assertEqual((roots, helper), (("EncodeBitPackedUint64",), None))
+        self.assertIn("RPD207CarryEdges", spec.required)
+        original = Path("hat/hatCodec/bitpacked_numeric.go").read_text()
+        expected = original.replace(
+            "var scratch [binary.MaxVarintLen64]byte\n\tcountBytes := binary.PutUvarint(scratch[:], count)",
+            "countBytes := (bits.Len64(count) + 6) / 7", 1).replace(
+            "copy(encoded, scratch[:countBytes])", "binary.PutUvarint(encoded, count)", 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay(tmp)
+            self.assertEqual((Path(tmp) / "bitpacked_numeric.go").read_text(), expected)
+
     def test_carry_encoder_frame(self):
         spec, overlay, roots, helper = sql.NUMERIC["rpd207carry"]
         self.assertEqual((roots, helper), (("EncodeBitPackedUint64",), None))

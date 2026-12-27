@@ -74212,3 +74212,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed in 0.32/8.64s. Verified scratch cleanup.
 - [ ] Measure rpd207carry-paired 004 after host recovery and controls.
   Load 14.07/15.38/15.25 exceeded eight. No production changes.
+
+## CP4518 · 2026-12-27 23:15 SGT · Direct packed count
+
+- [x] Baseline passed 15 focused tests. Both new harness tests failed
+  before registration. test-rpd197-frames and test-fts073-controls
+  then passed 45 and 175 tests in 0.40 and 9.89s.
+- [x] inspect-rpd147header-frames (6.17s, builds 0.29/0.57s) and
+  rpd147header-race (6.79s, builds 0.38/1.04s) passed 12 workloads
+  and 10 checks per arm including CP4517 byte and prefix boundaries.
+  One allocation each. Encoder frame fell from 120 to 72 B with
+  the original packing loop. Scratch removal verified.
+- [ ] Time rpd147header-paired 001 after host recovery and unchanged
+  controls. Load 16.02/15.56/15.32 exceeded eight. Production unchanged.

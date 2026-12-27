@@ -55485,3 +55485,33 @@ of widths 9, 17, 33 and 63 and the sparse41 fixture. At most 5%
 slowdown by both measures on three 11-bit values and 1,027 values
 of widths 8, 64, 0, 7, 16 and 32. No per-pair allocation or byte
 growth. Stop on first failure. No internal caller frequency assumed.
+
+## CP4518 · RPD-147 direct packed count · 2026-12-27
+
+Keep the payload loop unchanged. For nonempty input, size the count
+in seven-bit groups and write its varint directly into the output.
+This isolates the header change in CP4517 from its carry loop.
+Go 1.26.11 linux/amd64, `make inspect-rpd147header-frames`.
+Each block shows eight encoder frame bytes including saved BP in the total.
+Carry rows reuse CP4517 measurements.
+
+| Layout | Bytes | Frame |
+|---|---:|:---|
+| Primary | 120 | ███████████████ |
+| Carry with scratch 003 | 136 | █████████████████ |
+| Direct count only | 72 | █████████ |
+| Combined 004 | 80 | ██████████ |
+
+Direct count alone saved 48 B. Adding carry cost 8 B relative to that
+layout. Leave 003 closed. All 12 workloads still used one allocation
+per call in both builds. These frame sizes do not establish latency.
+
+Preregister `make rpd147header-paired` 001 on clean synchronized
+master with CP4494 host, postbuild, physical core and sibling checks.
+Use the same 12 CP4517 cases and eight alternating pinned 500 ms
+pairs per case per phase. Require all unchanged controls first with
+equal resources and ratios within 5% of unity. Limit arm and ratio
+spreads to 5% throughout. Target the three 11-bit values where header
+work is least diluted. Require at least 10% improvement there and at
+most 5% slowdown elsewhere in both median time and median paired ratio.
+No per-pair byte or allocation growth. Stop on first failure.

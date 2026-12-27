@@ -498,6 +498,7 @@ for all 208 source rows. Current classifications are:
   closed and measure separately from RPD-147 and RPD-203.
 - RPD-147 remains represented for peer request sizing. CP4498 tests
   seven-bit group counting on HCS1 suppressed payloads separately.
+  CP4518 isolates the packed count header from CP4517 carry packing.
   RPD-203 targets packed width and FTS-209 targets suppressed reads.
 - RPD-208 extracts sub-byte groups in the shared packed reader.
   RPD-205 reads aligned words and FTS-204 handles zero width.

@@ -306,6 +306,9 @@ RPD207CARRY = replace(RPD207, benchmark="BenchmarkRPD207Carry", candidate="carry
                       receipt=Path("recovery-artifacts/rpd207carry-004/controls.jsonl"),
                       required=(*RPD207.required, "RPD207CarryEdges"), parity_prefix="RPD207Carry/")
 
+RPD147HEADER = replace(RPD207CARRY, candidate="directCount",
+                       receipt=Path("recovery-artifacts/rpd147header-001/controls.jsonl"))
+
 RPD208 = replace(RPD205, benchmark="BenchmarkRPD208Decode", candidate="unpack", cells=RPD207.cells,
                  receipt=Path("recovery-artifacts/rpd208-001/controls.jsonl"),
                  required=(*RPD205.required, "RPD208Tails"), parity_prefix="RPD208Decode/",
@@ -867,6 +870,8 @@ def stable(pairs, cell=None, spec=BITMAP):
                 targets = ("encodebyte", "encodeword", "encodesparse41")
             elif spec.benchmark == RPD147SIZE.benchmark and spec.candidate in (RPD147SIZE.candidate, FTS207COUNT.candidate):
                 targets = ("selectsparse41", "encodesparse41")
+            elif spec.benchmark == RPD147HEADER.benchmark and spec.candidate == RPD147HEADER.candidate:
+                targets = ("short",)
             elif spec.benchmark == RPD159WIDTH.benchmark and spec.candidate == RPD159WIDTH.candidate:
                 targets = ("fixed", "mixed")
             elif spec.benchmark == FTS002IDS.benchmark and spec.candidate == FTS002IDS.candidate:
@@ -2810,7 +2815,7 @@ def check_residual_cases(source):
         raise ValueError("review residual packing fixture")
 
 
-def carry_packing_overlay(tmp):
+def direct_count_source():
     source = packing_source()
     check_residual_cases(source)
     fixture = source.with_name("rpd207_carry_test.go").read_bytes()
@@ -2821,6 +2826,16 @@ def carry_packing_overlay(tmp):
     text = text.replace("var scratch [binary.MaxVarintLen64]byte\n\tcountBytes := binary.PutUvarint(scratch[:], count)",
                         "countBytes := (bits.Len64(count) + 6) / 7", 1)
     text = text.replace("copy(encoded, scratch[:countBytes])", "binary.PutUvarint(encoded, count)", 1)
+    return source, text
+
+
+def direct_count_overlay(tmp):
+    source, text = direct_count_source()
+    return write_position_overlay(tmp, source, text)
+
+
+def carry_packing_overlay(tmp):
+    source, text = direct_count_source()
     marker = "\tpayload := encoded[countBytes+1:]\n"
     if text.count(marker) != 1:
         raise ValueError("unexpected numeric encoder layout")
@@ -4345,6 +4360,7 @@ if __name__ == "__main__":
     group.add_argument("--fts209", choices=("parity", "race", "paired"))
     group.add_argument("--rpd208", choices=("parity", "race", "paired"))
     group.add_argument("--rpd207", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd147header", choices=("parity", "race", "paired"))
     group.add_argument("--rpd207carry", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204inline", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
@@ -4602,6 +4618,10 @@ if __name__ == "__main__":
         if args.rpd208:
             mode = args.rpd208
             ok = paired_binaries(RPD208, residual_decode_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd147header:
+            mode = args.rpd147header
+            ok = paired_binaries(RPD147HEADER, direct_count_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd207carry:
             mode = args.rpd207carry
