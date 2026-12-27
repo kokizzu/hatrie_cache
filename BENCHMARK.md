@@ -58205,3 +58205,34 @@ Keep BenchmarkSQLSplitPosting for future comparisons. It extends
 the seven CP4584 inputs with 10000 rows at eight and nine distinct
 terms and 512 rows at 128 terms, including duplicates. Race parity
 covered all ten inputs even though profiling stopped early.
+
+## CP4602 — SQL distinct posting retention controls, 2026-12-28
+
+Before running, fixed eight alternating AB/BA pairs and required zero
+range across all retained samples. Both labels use the same primary
+binary at 459c401e6, Go 1.26.11 linux/amd64, SHA256 before and after
+`2d7e0db20379eeed6f631dc8299917c6fd7b6d351b25803cf6aca4aa8dc18a52`.
+Run `make -s calibrate-sql-posting-retention`. Each process runs
+TestSQLPostingTailMemory on distinct with GOMAXPROCS=1 and
+memprofilerate=1. All 16 passed with zero residual bytes after release.
+
+| Pair | Order | A allocated B | A held B | B allocated B | B held B | Held B minus A (bytes) |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | AB | 3369816 | 1369264 | 3369816 | 1369264 | 0 |
+| 2 | BA | 3369832 | 1369280 | 3369832 | 1369280 | 0 |
+| 3 | AB | 3369832 | 1369280 | 3369832 | 1369280 | 0 |
+| 4 | BA | 3369832 | 1369280 | 3369832 | 1369280 | 0 |
+| 5 | AB | 3369832 | 1369280 | 3369832 | 1369280 | 0 |
+| 6 | BA | 3369832 | 1369280 | 3369816 | 1369264 | -16 |
+| 7 | AB | 3369816 | 1369264 | 3369832 | 1369280 | 16 |
+| 8 | BA | 3369832 | 1369280 | 3369832 | 1369280 | 0 |
+
+Held bytes per process, one block per observation
+
+    1369264  ████          4
+    1369280  ████████████ 12
+
+The 16 B range fails the stability gate. Both signs of the CP4601
+difference occurred without changing code. Its cause remains unknown.
+Keep trial 004 closed and retain the strict heap gate. Any future
+comparison at this resolution needs a different measurement method.

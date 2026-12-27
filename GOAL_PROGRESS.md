@@ -75493,3 +75493,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Removed both trials and their timing setup. Kept the Go fixtures.
   All 28 focused refresh, posting and position checks passed in
   3.53s after rollback. Scratch clear.
+
+## CP4602 — 2026-12-28 06:47 SGT — SQL retention calibration
+
+- [x] Two new checks failed before implementation. All 90 passed
+  with make -s test-rpd197-frames (0.55s red, 0.54s green).
+- [x] calibrate-sql-posting-retention via heavy took 12.49s including
+  4.27s build. Same binary, 16 distinct profiles, zero release residual.
+  Held range 16 B failed the preregistered zero-range requirement.
+  BENCHMARK.md records all pairs. Temporary directory verified absent.
+  No trial rerun, CPU timing, production change or adoption.

@@ -9,6 +9,25 @@ import phrase_upsert_frames as phrase
 import sql_posting_tail as posting
 
 
+class RetentionTests(unittest.TestCase):
+    def test_profile_requires_pass_and_release(self):
+        good = "posting-memory distinct 100 32 0\n--- PASS: TestExample (0.01s)\n"
+        self.assertEqual(posting.parse_profile(good, "TestExample", "distinct"), (100, 32))
+        for bad in (good.replace("32 0", "32 1"), good * 2, good.replace("PASS", "SKIP"),
+                    good.replace("distinct", "repeat"), good.replace("Example", "Other")):
+            with self.assertRaises(RuntimeError):
+                posting.parse_profile(bad, "TestExample", "distinct")
+
+    def test_same_binary_pairs(self):
+        for held, expected in (([32] * 16, 0), ([32, 48] * 8, 16), ([32] * 14 + [48] * 2, 16)):
+            samples = iter((100, value) for value in held)
+            rows, spread = posting.retention_pairs(lambda: next(samples))
+            self.assertEqual(spread, expected)
+            self.assertEqual([order for order, a, b in rows], ["AB", "BA"] * 4)
+            self.assertEqual([b[1] - a[1] for order, a, b in rows],
+                             [16, -16] * 4 if held[1] == 48 else [0] * 8)
+
+
 class BloomFrameTests(unittest.TestCase):
     def test_consumed_union_word(self):
         with patch.object(posting, "write_position_overlay") as write:

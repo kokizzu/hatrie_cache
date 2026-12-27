@@ -290,6 +290,55 @@ def race(build=overlay, required="TestSQLTextPostingTailRefresh"):
                 print(arm, "seconds", round(time.monotonic() - start, 2), flush=True)
 
 
+def parse_profile(output, test, shape):
+    rows = re.findall(r"posting-memory (\w+) (\d+) (\d+) (\d+)$", output, re.MULTILINE)
+    if (len(rows) != 1 or rows[0][0] != shape or rows[0][3] != "0"
+            or output.count(f"--- PASS: {test} ") != 1):
+        raise RuntimeError(f"{shape} invalid profile: {output}")
+    return tuple(map(int, rows[0][1:3]))
+
+
+def profile_sample(binary, tmp, env, test, shape):
+    result = subprocess.run(
+        [binary, "-test.v", f"-test.run=^{test}$"], cwd=tmp,
+        env=dict(env, SQL_POSTING_MEMORY=shape, GOMAXPROCS="1", GODEBUG="memprofilerate=1"),
+        text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if result.returncode:
+        raise RuntimeError(result.stdout)
+    return parse_profile(result.stdout, test, shape)
+
+
+def retention_pairs(sample):
+    rows = []
+    held = []
+    for order in ("AB", "BA") * 4:
+        pair = {arm: sample() for arm in order}
+        rows.append((order, pair["A"], pair["B"]))
+        held.extend(value[1] for value in pair.values())
+    return rows, max(held) - min(held)
+
+
+def calibrate_retention():
+    with tempfile.TemporaryDirectory(prefix="sql-posting-tail-") as tmp:
+        try:
+            binary = Path(tmp) / "refresh.test"
+            env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOWORK="off", GOFLAGS="")
+            start = time.monotonic()
+            subprocess.run(["go", "test", "-mod=readonly", "-c", "-o", binary, "./hat/hatCache"],
+                           check=True, env=env)
+            digest = hashlib.sha256(binary.read_bytes()).hexdigest()
+            print("build", round(time.monotonic() - start, 2), digest, flush=True)
+            rows, spread = retention_pairs(partial(profile_sample, binary, tmp, env,
+                                                    "TestSQLPostingTailMemory", "distinct"))
+            if hashlib.sha256(binary.read_bytes()).hexdigest() != digest:
+                raise RuntimeError("calibration binary changed")
+            for order, a, b in rows:
+                print(order, *a, *b, b[1] - a[1])
+            print("held range", spread, "stable", spread == 0)
+        finally:
+            print("cleanup_preview", tmp, flush=True)
+
+
 def memory(build=overlay, test="TestSQLPostingTailMemory",
            cases=("prefix", "repeat", "mixed", "empty", "distinct", "fold")):
     baseline = {}
@@ -303,14 +352,7 @@ def memory(build=overlay, test="TestSQLPostingTailMemory",
                            check=True, env=env)
             print(arm, "build seconds", round(time.monotonic() - start, 2), flush=True)
             for shape in cases:
-                result = subprocess.run(
-                    [binary, "-test.v", f"-test.run=^{test}$"], cwd=tmp,
-                    env=dict(env, SQL_POSTING_MEMORY=shape, GOMAXPROCS="1", GODEBUG="memprofilerate=1"),
-                    text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-                rows = re.findall(r"posting-memory (\w+) (\d+) (\d+) 0$", result.stdout, re.MULTILINE)
-                if result.returncode or len(rows) != 1 or rows[0][0] != shape:
-                    raise RuntimeError(f"{arm} {shape} invalid profile: {result.stdout}")
-                sample = tuple(map(int, rows[0][1:]))
+                sample = profile_sample(binary, tmp, env, test, shape)
                 print(arm, shape, *sample, flush=True)
                 if arm == "primary":
                     baseline[shape] = sample
@@ -325,6 +367,7 @@ def main():
     group.add_argument("--composite", choices=("frames", "memory", "race", "paired"))
     group.add_argument("--parts", choices=("frames", "memory", "race", "paired"))
     group.add_argument("--memory", action="store_true")
+    group.add_argument("--calibrate-retention", action="store_true")
     plans = ("parity", "paired", "frames")
     group.add_argument("--position-row", choices=("memory", "race", *plans))
     group.add_argument("--row", choices=("memory", "race", *plans))
@@ -333,6 +376,8 @@ def main():
     group.add_argument("--position", choices=("memory", "race", *plans))
     group.add_argument("--plan", choices=plans)
     args = parser.parse_args()
+    if args.calibrate_retention:
+        return calibrate_retention()
     if args.parts:
         return composite(args.parts, SQL_PARTS, parts_overlay)
     if args.composite:
