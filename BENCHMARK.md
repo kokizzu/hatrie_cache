@@ -50471,3 +50471,21 @@ strict host recovery use the exclusive benchmark scheduler with
 `benchmark-mvcc-snapshot-overlay` on clean master. Compare all four
 original workloads, five samples of 1,000 operations per arm. Reject
 slower or unstable results. Keep the stash for recovery only.
+
+### CP4342 — RPD-186 replication batch bucket lookup — 2026-12-27
+
+The generic hybrid histogram search failed all seven A/A cells on
+2026-11-22. Leave that schedule retired. The new test-only index is
+specific to positive integer batch sizes and the 13 inclusive bounds
+in ObserveTargetBatchItems. Using the bit length of items minus one
+keeps exact powers of two inside their bucket. Handle the two wider
+tail intervals explicitly. Above 16,384 only count and sum advance.
+
+TestMetricsBatchBucketParity compares every observation through
+16,385 plus MaxInt with the public snapshot. TestMetricsFractionalLatency
+also rules out truncating latency to whole milliseconds. These are
+correctness checks. BenchmarkObserveTargetBatchItems covers only 32.
+Before adoption require stable same-source controls and matched
+end-to-end observation including locking and target lookup for sizes
+1, 32, 1024, 1025, 4097, 16385 and mixed traffic. Preserve all snapshot
+fields, zero steady-state allocations and existing latency behavior.

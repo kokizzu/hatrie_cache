@@ -1,9 +1,67 @@
 package hatReplication
 
 import (
+	"math"
+	"math/bits"
+	"slices"
 	"testing"
 	"time"
 )
+
+// rpd186Bucket adapts logarithmic indexing to inclusive batch limits.
+// The last two finite buckets span two powers of two apiece.
+func rpd186Bucket(items int) int {
+	if items <= 0 || items > 16384 {
+		return -1
+	}
+	if items > 4096 {
+		return 12
+	}
+	if items > 1024 {
+		return 11
+	}
+	return bits.Len(uint(items - 1))
+}
+
+func TestMetricsBatchBucketParity(t *testing.T) {
+	var metrics Metrics
+	metrics.ObserveTargetBatchItems("peer", -1)
+	metrics.ObserveTargetBatchItems("peer", 0)
+	if len(metrics.Snapshot().TargetBatchItems) != 0 {
+		t.Fatal("nonpositive observations created a histogram")
+	}
+	bounds := []float64{1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 4096, 16384}
+	want := make([]uint64, len(bounds))
+	var count uint64
+	var sum float64
+	check := func(items int) {
+		t.Helper()
+		metrics.ObserveTargetBatchItems("peer", items)
+		count++
+		sum += float64(items)
+		if slot := rpd186Bucket(items); slot >= 0 {
+			want[slot]++
+		}
+		got := metrics.Snapshot().TargetBatchItems["peer"]
+		if got.Count != count || got.Sum != sum || !slices.Equal(got.Bounds, bounds) || !slices.Equal(got.Buckets, want) {
+			t.Fatalf("after %d items got %+v, want count=%d sum=%g buckets=%v", items, got, count, sum, want)
+		}
+	}
+	for items := 1; items <= 16385; items++ {
+		check(items)
+	}
+	check(math.MaxInt)
+}
+
+func TestMetricsFractionalLatency(t *testing.T) {
+	var metrics Metrics
+	metrics.ObserveTargetLatency("peer", time.Millisecond)
+	metrics.ObserveTargetLatency("peer", 1500*time.Microsecond)
+	got := metrics.Snapshot().TargetLatencyMillis["peer"]
+	if got.Count != 2 || got.Sum != 2.5 || got.Buckets[0] != 1 || got.Buckets[1] != 1 {
+		t.Fatalf("fractional milliseconds or independent counts lost: %+v", got)
+	}
+}
 
 func TestMetricsRecordsIndependentHistogramsAndTransitions(t *testing.T) {
 	var metrics Metrics

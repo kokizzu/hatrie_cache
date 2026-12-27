@@ -36,7 +36,8 @@ CP4326 adds seven retention decisions for 166 rows.
 CP4327 adds Pebble capture header reservation for 167 rows.
 CP4332 adds seven log reader decisions for 174 rows.
 CP4336 adds five retry decisions for 179 rows.
-CP4338 adds six admission and refill decisions for 185 rows total. The inventory remains a
+CP4338 adds six admission and refill decisions for 185 rows.
+CP4342 adds five replication histogram decisions for 190 rows total. The inventory remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -294,6 +295,11 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-183 | [Signal only whole credits per refresh](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/token_bucket.h) | refresh advances the timestamp and signals an integral amount. Even without a clock discount, truncating each half token loses credit. | Exclude. The fraction case spends one token after two 50 ms steps at ten per second despite the intervening refusal. |
 | RPD-184 | [Keep refreshing while a request waits](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/token_bucket.h) | maybe_throttle can wait on a semaphore. handle_refresh rearms the timer while waiters remain. | Exclude. Local admission returns a boolean immediately. RPD-037 concerns the separate compaction scheduler. |
 | RPD-185 | [Allow excess credit for an oversized waiter](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/token_bucket.h) | refresh skips the capacity clamp with outstanding waiters so underestimated work can proceed. | Exclude. AllowN rejects a count above the limit before reading the clock. TestRateLimiterAllowNRefillsAndHandlesBounds checks five against four. |
+| RPD-186 | [Index logarithmic buckets by leading zero count](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/log_hist.h) | Adapt record to inclusive batch sizes with bits.Len(items-1) through 1024 and explicit 4096 and 16384 tails. TestMetricsBatchBucketParity checks every positive size through 16385 and MaxInt. | Hold for a matched ObserveTargetBatchItems comparison. Keep the seven-cell generic histogram search control closed. |
+| RPD-187 | [Clamp large samples into the final bucket](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/log_hist.h) | record clamps the index. At 16385 local replication records count and sum without incrementing any finite bucket. | Exclude. Clamping would report an oversized batch as at most 16384. |
+| RPD-188 | [Accumulate disjoint counts at export](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/log_hist.cc) | seastar_histogram_logform builds cumulative counts during reporting. writePrometheusTargetHistogram already accumulates the independent counters from Histogram.Snapshot. | Existing overlap. TestMetricsFractionalLatency checks one sample per bucket before export. |
+| RPD-189 | [Accumulate elapsed intervals in integer duration units](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/log_hist.h) | latency_log_hist converts elapsed time to its configured duration. Applying integral milliseconds to ObserveTargetLatency would place 1.5 ms in the first bucket. | Exclude that conversion. TestMetricsFractionalLatency requires a 2.5 ms sum from 1 and 1.5 ms. |
+| RPD-190 | [Derive sample count from the final cumulative total](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/log_hist.cc) | seastar_histogram_logform derives sample_count from all internal counters. Local finite buckets omit overflow. | Exclude. Summing the finite buckets misses two observations in TestMetricsBatchBucketParity. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -326,9 +332,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 185-row screen classifies no implementation-ready candidates,
-fifty-six existing or partial overlaps, forty-seven conditional or parked patterns,
-and eighty-two exclusions. RPD-002's remote upload/backup residual is now parked
+The current 190-row screen classifies no implementation-ready candidates,
+fifty-seven existing or partial overlaps, forty-eight conditional or parked patterns,
+and eighty-five exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

@@ -71771,3 +71771,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   6.99/9.41/10.11 with three runnable. No timing or byte result.
   Check all load averages before queuing again. Recheck the strict
   host gate inside the runner. Keep the candidate out of production.
+
+## CP4342 — Redpanda replication histogram screen — 2026-12-27
+
+- [x] At 09:37 SGT on fcd3f2062 the shared test helper ran
+  ./hat/hatReplication with RUN=^TestMetrics. Three baseline tests
+  passed in 0.97s and five with the new checks in 1.06s. Both
+  owned-temp audits were empty.
+- [x] RPD-188 matches existing cumulative export. Exclude RPD-187,
+  RPD-189 and RPD-190 for overflow and fractional latency changes.
+  Preserve the closed 2026-11-22 generic search control.
+- [ ] RPD-186 direct integer lookup passed exhaustive finite bucket
+  parity. Before production use compare the full replication path
+  under a distinct matched protocol. See BENCHMARK.md. No timing
+  or production change. At 09:38 load 5.91/7.92/9.37 with nine
+  runnable exceeded the gate.
+- [x] At 09:38 nine Redpanda audit cases passed. The ledger maps
+  all 190 Redpanda and 151 FTS rows. Across 962 IDs and 1,142 edges
+  there are 907 mechanisms (572 represented, 181 excluded, 154 held).
+  Zero eligible for production.
