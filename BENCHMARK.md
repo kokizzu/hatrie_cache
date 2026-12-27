@@ -57915,10 +57915,8 @@ All twelve profiles returned zero live refresh bytes after release.
 | distinct | 3369816 | 2409816 | 1369264 | 28.49% ██████ |
 | fold | 2100128 | 2098080 | 66208 | 0.10% – |
 
-After FTS-205 and host recovery run make sql-row-paired exclusively
-on synchronized master. Use CP4583 seven workloads, CPU and wall
-thresholds and CP4584 controls with sql-row-002 receipts. No timing
-or production edit. Keep ordinary position construction and union.
+CP4600 closed sql-row-002 before timing on posting growth stack cost.
+No production edit. Keep ordinary position construction and union.
 
 ## CP4591 — SQL position row splitting, 2026-12-28
 
@@ -58140,3 +58138,25 @@ Reject encodedBuilder 002 for this path regression. Cancel the
 whole-stack adoption check and CPU comparison. Do not retry either
 encoded layout unchanged. The independent CP4597 raw-value trial
 retains its timing plan. No production edit.
+
+## CP4600 — SQL posting and result growth, 2026-12-28
+
+On cc6992659 extend CP4599 direct call checks to the append sites in
+make inspect-sql-row-frames, inspect-sql-position-row-frames and
+inspect-sql-consume-frames. The first frame is the token refresh,
+position builder or union resolver respectively. The final two are
+runtime.growslice and runtime.mallocgc. Totals include 8 B per internal
+return address. Each block represents 8 B of absolute change.
+
+| Path | Primary frames B | Trial frames B | Primary B | Trial B | Delta B |
+|---|---|---|---:|---:|---|
+| Token postings | (296, 104, 40) | (272, 160, 104, 40) | 456 | 600 | 144 ██████████████████ |
+| Position postings | (144, 104, 40) | (136, 104, 40) | 304 | 296 | -8 █ |
+| Union results | (408, 104, 40) | (408, 104, 40) | 568 | 568 | 0 – |
+
+CP4590 measured the tokenizer call. In primary that call returns
+before posting append. In rowHelper the streaming helper remains on
+stack during append. Reject 002 for 144 B growth on this path despite
+the smaller tokenizer sum. Do not retry unchanged. CP4591 and CP4592
+retain their independent timing plans. These are path measurements,
+not whole-program peaks. No CPU timing or production change.

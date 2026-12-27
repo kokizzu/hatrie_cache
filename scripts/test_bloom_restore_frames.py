@@ -19,6 +19,24 @@ class BloomFrameTests(unittest.TestCase):
         self.assertIn("matched[block] &= matched[block] - 1", trial)
         self.assertNotIn("for block, word := range matched", trial)
 
+    def test_sql_text_posting_growth(self):
+        pkg = posting.PACKAGE
+        pair = self.example("addSQLTextRow").replace(frames.PACKAGE, pkg)
+        pair = pair.replace(pkg + frames.ROOT, pkg + posting.REFRESH)
+        runtime = self.example("mallocgc").replace(frames.PACKAGE, "runtime.")
+        runtime = runtime.replace("runtime." + frames.ROOT, "runtime.growslice")
+        tail = "  d  CALL runtime.growslice(SB)\n" + runtime
+        path = (posting.REFRESH, "addSQLTextRow")
+        self.assertEqual(posting.posting_growth(pair + tail, path), (144, 88, 144, 88))
+        self.assertEqual(posting.growth_bytes((144, 88, 144, 88)), 488)
+        for caller in (posting.UNION, posting.REFRESH, posting.POSITIONS):
+            direct = pair.split("  d  CALL")[0].replace(posting.REFRESH, caller) + tail
+            self.assertEqual(posting.posting_growth(direct, (caller,)), (144, 144, 88))
+            with self.assertRaises(ValueError):
+                posting.posting_growth(direct, path)
+        with self.assertRaises(ValueError):
+            posting.posting_growth(pair + tail, (posting.REFRESH,))
+
     def test_composite_posting_growth_path(self):
         pkg = posting.PACKAGE
         refresh = pkg + "refreshSQLJSONCompositeIndexSourceRows"
@@ -29,12 +47,13 @@ class BloomFrameTests(unittest.TestCase):
         runtime = runtime.replace("runtime." + frames.ROOT, "runtime.growslice")
         tail = "  d  CALL runtime.growslice(SB)\n" + runtime
         direct = pair.split("  d  CALL")[0] + tail
-        self.assertEqual(posting.growth_frames(direct, False), (144, 144, 88))
-        self.assertEqual(posting.growth_frames(pair + tail, True), (144, 88, 144, 88))
+        path = (refresh.removeprefix(pkg), builder.removeprefix(pkg))
+        self.assertEqual(posting.posting_growth(direct, path[:1]), (144, 144, 88))
+        self.assertEqual(posting.posting_growth(pair + tail, path), (144, 88, 144, 88))
         for bad in (pair.replace(builder, "other") + tail, pair + tail.replace("CALL", "JMP"),
                     pair + tail + runtime, pair + tail.replace("CALL runtime.mallocgc", "CALL other")):
             with self.assertRaises(ValueError):
-                posting.growth_frames(bad, True)
+                posting.posting_growth(bad, path)
 
     def test_composite_encoded_scratch(self):
         with patch.object(posting, "write_position_overlay") as write:

@@ -5026,9 +5026,10 @@ def screened_cpu(spec, metadata):
     return cpu, "physical-core-peak"
 
 
-def check_composite_timing(spec):
-    if (spec.benchmark, spec.candidate) == (SQL_PARTS.benchmark, SQL_PARTS.candidate):
-        raise RuntimeError("CP4599 closed encodedBuilder timing for posting growth stack regression")
+def check_sql_growth_timing(spec):
+    for plan, checkpoint in ((SQL_PARTS, "CP4599"), (SQL_ROW, "CP4600")):
+        if (spec.benchmark, spec.candidate) == (plan.benchmark, plan.candidate):
+            raise RuntimeError(f"{checkpoint} closed {plan.candidate} timing for posting growth stack regression")
 
 
 def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *, inspect_binary=None):
@@ -5041,7 +5042,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     metadata = {}
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
-        check_composite_timing(spec)
+        check_sql_growth_timing(spec)
         layout = (spec.benchmark, spec.candidate)
         if any(layout == (plan.benchmark, plan.candidate) for plan in RETIRED_SQL_PLANS):
             raise RuntimeError("CP4589 closed SQL index schedule 001 layouts for ready-path frame growth")

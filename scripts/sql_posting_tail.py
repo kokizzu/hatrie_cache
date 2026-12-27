@@ -11,12 +11,31 @@ import time
 
 from fts073_controls import (SQL_COMPOSITE, SQL_CONSUME, SQL_PARTS, SQL_POSITION, SQL_POSITION_ROW,
                              SQL_POSTING, SQL_ROW, SQL_UNION,
-                             check_composite_timing, paired_binaries, write_position_overlay)
+                             check_sql_growth_timing, paired_binaries, write_position_overlay)
 
 PACKAGE = "hatrie_cache/hat/hatCache."
 UNION = "(*HatTrie).resolveSQLTextProximityUnionSource"
 REFRESH = "refreshSQLJSONTextIndexSourceRows"
 POSITIONS = "ensureSQLJSONTextPositions"
+GROWTH_RUNTIME = ("runtime.growslice", "runtime.mallocgc")
+
+
+def posting_growth(assembly, callers):
+    """Return only frames linked by direct calls through the posting allocator."""
+    from bloom_restore_frames import frame_size
+    path = [PACKAGE + name for name in callers] + list(GROWTH_RUNTIME)
+    return tuple(frame_size(assembly, name, callee, package="")
+                 for name, callee in zip(path, [*path[1:], None], strict=True))
+
+
+def growth_bytes(frames):
+    return sum(frames) + 8 * (len(frames) - 1)
+
+
+def report_growth(arm, assembly, callers):
+    growth = posting_growth(assembly, callers)
+    print(arm, "posting growth", growth, "reserved", sum(growth),
+          "including internal return addresses", growth_bytes(growth), flush=True)
 
 
 def index_frames(assembly):
@@ -28,11 +47,12 @@ def index_frames(assembly):
 
 
 def inspect_index(arm, binary, env):
-    names = (UNION, REFRESH, POSITIONS)
-    selector = "^(" + "|".join(re.escape(PACKAGE + name) for name in names) + ")$"
+    names = (PACKAGE + UNION, PACKAGE + REFRESH, PACKAGE + POSITIONS, *GROWTH_RUNTIME)
+    selector = "^(" + "|".join(map(re.escape, names)) + ")$"
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
                                        env=env, text=True)
     root, refresh, positions = index_frames(assembly)
+    report_growth(arm, assembly, (UNION,))
     print(f"{arm} union={root} refresh={refresh} positions={positions} "
           f"refresh_path={root+refresh} position_path={root+positions}", flush=True)
 
@@ -51,12 +71,16 @@ def row_frames(assembly, arm, *, positions=False):
 def inspect_row(arm, binary, env, *, positions=False):
     names = (PACKAGE + UNION, PACKAGE + REFRESH, PACKAGE + POSITIONS,
              PACKAGE + "splitSQLPositionRow", "hatrie_cache/hat/hatSql.TextTokenPositions",
-             PACKAGE + "addSQLTextRow", "hatrie_cache/hat/hatSql.TextTokens")
+             PACKAGE + "addSQLTextRow", "hatrie_cache/hat/hatSql.TextTokens", *GROWTH_RUNTIME)
     selector = "^(" + "|".join(map(re.escape, names)) + ")$"
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
                                        env=env, text=True)
     root, refresh, ensure = index_frames(assembly)
     caller, helper = row_frames(assembly, arm, positions=positions)
+    path = (POSITIONS if positions else REFRESH,)
+    if arm == SQL_ROW.candidate:
+        path += ("addSQLTextRow",)
+    report_growth(arm, assembly, path)
     print(f"{arm} union={root} refresh={refresh} positions={ensure} helper={helper} "
           f"ready={root+caller} cold={root+caller+helper}", flush=True)
 
@@ -116,17 +140,6 @@ nextRow:
     return write_position_overlay(tmp, source, text[:start] + helper + text[start:begin] + call + text[finish:])
 
 
-def growth_frames(assembly, fused):
-    """Require a direct path from composite refresh through posting growth to allocation."""
-    from bloom_restore_frames import frame_size
-    path = [PACKAGE + "refreshSQLJSONCompositeIndexSourceRows"]
-    if fused:
-        path.append(PACKAGE + "buildSQLCompositePostings")
-    path.extend(("runtime.growslice", "runtime.mallocgc"))
-    return tuple(frame_size(assembly, name, callee, package="")
-                 for name, callee in zip(path, [*path[1:], None], strict=True))
-
-
 def inspect_composite(arm, binary, env):
     from bloom_restore_frames import frame_size
     key = "sqlJSONCompositeIndexValueKey"
@@ -134,14 +147,12 @@ def inspect_composite(arm, binary, env):
     lookup = "(*HatTrie).ResolveSQLCompositeIndexedSource"
     builder = "buildSQLCompositePostings"
     names = [PACKAGE + name for name in (key, refresh, lookup, builder)]
-    names.extend(("runtime.growslice", "runtime.mallocgc"))
+    names.extend(GROWTH_RUNTIME)
     selector = "^(" + "|".join(map(re.escape, names)) + ")$"
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
     size = frame_size(assembly, key, "sqlIndexValueKey", package=PACKAGE)
     fused = arm == "encodedBuilder"
-    growth = growth_frames(assembly, fused)
-    print(arm, "posting growth", growth, "reserved", sum(growth),
-          "including internal return addresses", sum(growth) + 8 * (len(growth) - 1), flush=True)
+    report_growth(arm, assembly, (refresh, builder) if fused else (refresh,))
     ready = frame_size(assembly, refresh, builder if fused else key, package=PACKAGE)
     extra = frame_size(assembly, builder, "sqlIndexValueKey", package=PACKAGE) if fused else size
     print(arm, "key", size, "ready", ready, "refresh path", ready + extra,
@@ -153,7 +164,7 @@ def composite(mode, spec, build):
         return memory(build, "TestSQLCompositeScratchMemory",
                       tuple(cell for cell in spec.cells if cell != "reuse"))
     if mode == "paired":
-        check_composite_timing(spec)
+        check_sql_growth_timing(spec)
         from sql_secondary_controls import require_fts205
         require_fts205()
         raise SystemExit(0 if paired_binaries(spec, build, parity_only=False) else 1)
@@ -357,6 +368,7 @@ def main():
         if mode == "frames":
             return paired_binaries(spec, build, parity_only=True, inspect_binary=inspect_index)
         if mode == "paired":
+            check_sql_growth_timing(spec)
             from sql_secondary_controls import require_fts205
             require_fts205()
         raise SystemExit(0 if paired_binaries(spec, build, parity_only=mode == "parity") else 1)

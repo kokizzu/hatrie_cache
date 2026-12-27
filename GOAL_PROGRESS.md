@@ -75320,7 +75320,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Missing schedule parser failed in 13.35s. test-fts073-controls
   passed 213 cases in 13.67s and test-rpd197-frames passed 83 in
   0.60s. Verified dispatch, receipt exclusions and empty scratch audits.
-- [ ] Time sql-row-paired 002 after FTS-205 and host recovery.
+- [x] CP4600 canceled sql-row-paired 002 for 144 B posting stack growth.
   Load 13.81/13.75/13.67 exceeded eight. Keep CP4589 layouts closed.
 
 ## CP4591 — 2026-12-28 05:53 SGT — SQL position row helper
@@ -75461,3 +75461,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] test-fts073-controls reproduced obsolete queue entry in 15.30s.
   Guarded CLI and shared runner. Passed 217 in 14.39s and
   test-rpd197-frames passed 87 in 0.51s. Scratch audits clear.
+
+## CP4600 — 2026-12-28 06:35 SGT — SQL posting growth checks
+
+- [x] test-rpd197-frames failed before adding the path reader (0.56s),
+  then passed in 0.53s. Extended CP4599 checks beyond tokenizer calls.
+  See BENCHMARK.md for measured allocation paths.
+- [x] inspect-sql-row-frames passed 7+5 checks per arm in 30.93s
+  (4.16s/20.24s builds). Close 002 on 456 to 600 B growth.
+  inspect-sql-position-row-frames passed 7+4 per arm in 32.12s
+  (4.55s/20.65s), saving 8 B. inspect-sql-consume-frames passed
+  9+4 per arm in 31.11s (3.98s/20.54s), tying at 568 B.
+- [x] test-fts073-controls reached the obsolete queue in 15.28s.
+  After guarding both timing entries, 217 tests passed in 14.84s
+  and 88 frame tests passed in 0.59s. All three scratch paths absent.
+  CP4591 and CP4592 still await FTS-205 and quiet host controls.
