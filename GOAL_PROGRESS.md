@@ -74768,3 +74768,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   extra checks. Scratch absent. No production change.
 - [ ] Keep fts109disjoint-001 behind FTS-205. Load 20.30/18.86/18.72
   exceeded eight. Only the returned-value trial remains under review.
+
+## CP4552 — 2026-12-28 02:50 SGT — Zero-value bitmap union parity
+
+- [x] Reproduced an unhashable slice panic only in trial builds.
+  Require TestFTS109ZeroBuckets in all three protocols. Keep map
+  reads after the nil-buckets check. No production edits.
+- [x] make fts109disjoint-parity failed then passed (14.16/7.89s),
+  test-fts109-union (24.09/30.89s) and fts109mixed-parity
+  (5.94/11.03s) did likewise. inspect-fts109-union passed in
+  26.24s. test-fts073-controls passed 190 tests in 12.30s.
+- [x] fts109disjoint-race, race-fts109-union and fts109mixed-race
+  passed in 31.93/57.50/18.60s (builds 11.21+13.47, 41.23+10.38
+  and 0.66+11.79s). Scratch removed. inspect-fts109disjoint-frames
+  (8.59s) and fts109disjoint-memory (6.82s) reproduced CP4551
+  frames and CP4550 heap results. See BENCHMARK.md.
+- [ ] Dense and disjoint CPU checks await FTS-205 and host recovery
+  (19.74/19.41/18.92 above eight). CP4548 remains closed.

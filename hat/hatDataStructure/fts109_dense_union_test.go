@@ -9,7 +9,7 @@ import (
 // Test-only. A dense source can survive deletion below the promotion
 // threshold. Rebuilding those rows may produce an observable sparse result.
 func fts109Union[K comparable](index *BitmapIndex[K], keys ...K) RoaringBitmap {
-	if index != nil && len(keys) == 2 {
+	if index != nil && index.buckets != nil && len(keys) == 2 {
 		a, b := index.buckets[keys[0]], index.buckets[keys[1]]
 		if len(a.containers) == 1 && len(b.containers) == 1 {
 			x, y := a.containers[0], b.containers[0]

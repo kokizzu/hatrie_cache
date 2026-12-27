@@ -16,6 +16,19 @@ var fts109DisjointCases = []fts109MixedCase{
 	{"touching", 64000, 8192, 65536, 2, false},
 }
 
+func TestFTS109ZeroBuckets(t *testing.T) {
+	// A zero index returns before hashing either key. An interface key
+	// can contain a slice, which would panic even on a nil map lookup.
+	var zero BitmapIndex[any]
+	for _, idx := range []*BitmapIndex[any]{nil, &zero} {
+		for _, keys := range [][2]any{{[]int{1}, "b"}, {"a", []int{2}}} {
+			if got := idx.Union(keys[:]...); !reflect.DeepEqual(got, NewRoaringBitmap()) {
+				t.Fatal("expected an empty union without hashing keys")
+			}
+		}
+	}
+}
+
 func TestFTS109Disjoint(t *testing.T) {
 	for _, tc := range fts109DisjointCases {
 		t.Run(tc.name, func(t *testing.T) {

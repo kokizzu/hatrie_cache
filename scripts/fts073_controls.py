@@ -559,10 +559,10 @@ FTS109 = Protocol(
     "BenchmarkFTS109Public", FTS109_TARGETS + ("afterDelete", "sparse", "differentHigh", "crossing",
                                                "single", "missing", "repeated", "three"),
     Path("recovery-artifacts/fts109-001/controls.jsonl"), "Test",
-    ("TR026BitmapIndexUnionIntersectionAndVisit", "TR026BitmapIndexNilAndEmptyInputs"),
+    ("TR026BitmapIndexUnionIntersectionAndVisit", "TR026BitmapIndexNilAndEmptyInputs", "FTS109ZeroBuckets"),
     package="./hat/hatDataStructure", parity_prefix="FTS109Public/", candidate="wordOR",
     duration="200ms", pairs=8,
-    test_pattern="^Test(FTS109Public|TR026BitmapIndexUnionIntersectionAndVisit|TR026BitmapIndexNilAndEmptyInputs)$")
+    test_pattern="^Test(FTS109Public|TR026BitmapIndexUnionIntersectionAndVisit|TR026BitmapIndexNilAndEmptyInputs|FTS109ZeroBuckets)$")
 
 FTS109MIXED = replace(
     FTS109, benchmark="BenchmarkFTS109Mixed", candidate="mixedOR",
@@ -4023,16 +4023,17 @@ def disjoint_union_overlay(tmp):
         source: "ad6e72bb995c6565c0906c2a4661a372bd590b1f1c0bcc690c679e8c91de44a0",
         source.with_name("roaring.go"): "c51d06c8fa39df35112f35ab59a17e636a8954131ac1e88a5a1adadd561b6112",
         source.with_name("fts109_mixed_test.go"): "5273b2199090cc72741d6614d8e388bf8c2d0a7282bd14533a246781d3bc711d",
-        source.with_name("fts109_disjoint_test.go"): "6108faac837c2e859260cdb621ada429630d9d3fb6a237cc12f74370d0471450",
+        source.with_name("fts109_disjoint_test.go"): "e28fc74f9aecc5ece07665b00fb0bee23a9e537f2b64ab26d3a12e41ca3ec1fa",
     }
     if any(hashlib.sha256(path.read_bytes()).hexdigest() != digest for path, digest in inputs.items()):
-        raise RuntimeError("review disjoint union inputs against CP4551")
+        raise RuntimeError("review disjoint union inputs against CP4552")
     anchor = ("func (index *BitmapIndex[K]) Union(keys ...K) RoaringBitmap {\n"
-              "\tresult := NewRoaringBitmap()\n")
+              "\tresult := NewRoaringBitmap()\n"
+              "\tif index == nil || index.buckets == nil {\n\t\treturn result\n\t}\n")
     text = source.read_text()
     if text.count(anchor) != 1:
         raise RuntimeError("missing unique BitmapIndex.Union anchor")
-    body = """	if index != nil && len(keys) == 2 {
+    body = """	if len(keys) == 2 {
 		if copied := index.copyDisjointRanges(keys); copied.containers != nil {
 			return copied
 		}
@@ -4084,12 +4085,12 @@ def mixed_union_overlay(tmp):
     fixture = source.with_name("fts109_mixed_test.go").read_bytes()
     if (hashlib.sha256(raw).hexdigest() != "ad6e72bb995c6565c0906c2a4661a372bd590b1f1c0bcc690c679e8c91de44a0"
             or hashlib.sha256(fixture).hexdigest() != "5273b2199090cc72741d6614d8e388bf8c2d0a7282bd14533a246781d3bc711d"):
-        raise RuntimeError("review mixed union inputs against CP4549")
+        raise RuntimeError("review mixed union inputs against CP4552")
     anchor = "func (index *BitmapIndex[K]) Union(keys ...K) RoaringBitmap {\n"
     text = raw.decode()
     if text.count(anchor) != 1:
         raise RuntimeError("missing unique BitmapIndex.Union anchor")
-    body = """	if index != nil && len(keys) == 2 {
+    body = """	if index != nil && index.buckets != nil && len(keys) == 2 {
 		a, b := index.buckets[keys[0]], index.buckets[keys[1]]
 		if len(a.containers) == 1 && len(b.containers) == 1 {
 			if a.containers[0].bits == nil {
@@ -4119,8 +4120,8 @@ def dense_union_overlay(tmp):
     raw = source.read_bytes()
     fixture = (root / "fts109_dense_union_test.go").read_bytes()
     if (hashlib.sha256(raw).hexdigest() != "ad6e72bb995c6565c0906c2a4661a372bd590b1f1c0bcc690c679e8c91de44a0"
-            or hashlib.sha256(fixture).hexdigest() != "cedbb123184a64a70577366cd42444060406ec0bbe864ff79294971ede8a6112"):
-        raise RuntimeError("review dense union inputs against CP4274 before timing")
+            or hashlib.sha256(fixture).hexdigest() != "e5c96aaa358bcb99b39c1d21cb768f2d6ee8e7877b352e7a786b64522f02ee0c"):
+        raise RuntimeError("review dense union inputs against CP4552 before timing")
     body = fixture.decode().split(" RoaringBitmap {\n", 1)[1].split("\treturn index.Union(keys...)", 1)[0]
     anchor = "func (index *BitmapIndex[K]) Union(keys ...K) RoaringBitmap {\n"
     modified = Path(tmp) / source.name

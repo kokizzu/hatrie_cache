@@ -56677,3 +56677,22 @@ calls and cannot establish peak stack use or CPU performance.
 The returned bitmap uses nil containers to request fallback.
 All eight CP4550 allocation and byte pairs reproduced exactly.
 Use only this variant for the still-unrun CP4550 schedule 001.
+
+## CP4552 — FTS-109 zero-value parity, 2026-12-28
+
+Reject the pre-guard lookups from CP4274, CP4548 and CP4551.
+A zero-value BitmapIndex[any] returns an empty Union before hashing
+keys. Looking up a slice held in an interface panics even on a nil
+map. TestFTS109ZeroBuckets checks both positions on a nil receiver
+and a zero index. All three protocols now require this test.
+
+| Trial | Primary | Original trial | Guarded trial | Workloads + checks per build |
+| --- | --- | --- | --- | ---: |
+| Dense | pass | panic | pass | 12 + 3 |
+| Mixed | pass | panic | pass | 8 + 4 |
+| Disjoint | pass | panic | pass | 8 + 5 |
+
+Keep mixed timing closed per CP4548. Use the guarded variants only
+for the pending dense and disjoint schedules. No timing samples
+were taken. Disjoint Union still uses 112 bytes in both builds,
+with 200 bytes for the helper versus 216 for traversal.
