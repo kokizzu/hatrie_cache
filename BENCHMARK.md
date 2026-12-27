@@ -53887,3 +53887,38 @@ timing. Require both median time and median paired ratio at least
 10% lower for three, overlap and eight. Cap both ratios at 1.05
 elsewhere and reject any paired increase in bytes or allocations.
 Stop on the first failed case. CPU and bytes remain unqualified.
+
+### CP4460 — FTS-151 fixed MatchAll counts (2026-12-27)
+
+CP4354 rejected unchanged identifiers after numeric passed. Keep
+001 closed and rerun the entire control set under fts151-002.
+Use make fts151-paired-002 with one pinned P, bounded postbuild
+checks, twelve 500 ms physical-core intervals and sibling monitoring.
+The old 200 ms calibration varied the work. At the observed
+2,379–2,428 ns per numeric call, 524,288 calls would cover about
+1.25 seconds. Fix counts per case for both arms and both phases.
+
+On 9a3ed8d4c, make fts151-parity verified the classifier across
+all rune values plus single-token boundaries, phrase matching and
+ranking. Five allocation runs per MatchAll workload reproduced
+CP4339. Each block represents one allocation on either build.
+
+| Case | Planned calls per sample | Allocations per call on both | Count |
+|---|---:|---:|:---|
+| numeric | 524288 | 4 | ████ |
+| identifiers | 524288 | 5 | █████ |
+| punctuation | 524288 | 5 | █████ |
+| short | 8388608 | 3 | ███ |
+| letters | 524288 | 5 | █████ |
+| latin | 131072 | 31 | ███████████████████████████████ |
+| unicode | 131072 | 7 | ███████ |
+| broken | 262144 | 7 | ███████ |
+
+Retain CP4339's host limits and eight alternating pairs per phase.
+Cap max/min at 1.05 for both arms and paired ratios. Every unchanged
+pair must agree on resources and stay within 5% on time. Only then
+compare the classifier. Require at least 10% lower median time and
+median paired ratio on numeric, identifiers and punctuation, at
+most 5% higher elsewhere and no resource growth on any pair. Stop
+on the first failed case. Static cost remains 256 bytes plus table
+initialization. Time and bytes per operation remain unqualified.

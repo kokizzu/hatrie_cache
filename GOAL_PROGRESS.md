@@ -73427,3 +73427,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   checks empty. See BENCHMARK.md for counts and unchanged gates.
 - [ ] Await host recovery before fts147-paired-002. Load
   12.49/12.59/12.49 exceeded eight. No timing or production change.
+
+## CP4460 — 2026-12-27 18:48 SGT — FTS-151 classifier controls
+
+- [x] On 9a3ed8d4c, 20 baseline checks passed (0.34s). Added
+  single-token boundaries, phrase normalization and ranked score
+  order to the required checks for this overlay. fts151-parity
+  (4.42s) and fts151-race (14.77s) passed eight workloads and
+  eight additional checks per arm. Allocation counts matched.
+- [x] test-fts073-controls reproduced missing fixed counts (7.03s)
+  and passed 141 tests after the change (7.12s). Verified rejection
+  of schedule 001, bad counts and late control mismatch. Confirmed
+  make -n fts151-paired-002 selected the new mode. Scratch empty.
+- [ ] Run fts151-paired-002 only after host recovery. Load
+  11.23/12.02/12.29 exceeded eight. No receipt or production edit.

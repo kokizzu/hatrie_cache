@@ -63,26 +63,39 @@ class Controls(unittest.TestCase):
             select.assert_called_once_with(12)
 
     def test_dense_window_schedule(self):
-        base = gate.FTS147
+        spec = self.check_fixed_search(gate.FTS147, gate.posting_window_overlay, "fts147-002",
+                                       (4096, 4096, 4096, 4096, 65536, 4096, 4096, 1048576))
+        self.assertIn("FTS147Capacity", spec.required)
+
+    def test_token_class_schedule(self):
+        spec = self.check_fixed_search(gate.FTS151, gate.token_classes_overlay, "fts151-002",
+                                       (524288, 524288, 524288, 8388608, 524288, 131072, 131072, 262144))
+        for name in ("FTS159Boundaries", "CHU13PhrasePostingsIndexMatchesContiguousNormalizedTokens",
+                     "CHU48RankedTokenPostingsIndexScoreOrder"):
+            self.assertIn(name, spec.required)
+            self.assertRegex("Test" + name, spec.test_pattern)
+        self.assertEqual(gate.FTS159.required.count("FTS159Boundaries"), 1)
+
+    def check_fixed_search(self, base, overlay, directory, counts):
         with patch.object(gate, "paired_binaries") as build:
             with self.assertRaisesRegex(RuntimeError, "001 closed"):
-                gate.search_run(base, gate.posting_window_overlay, "paired")
+                gate.search_run(base, overlay, "paired")
             build.assert_not_called()
-            gate.search_run(base, gate.posting_window_overlay, "paired-002")
+            gate.search_run(base, overlay, "paired-002")
             spec = build.call_args.args[0]
-            build.assert_called_once_with(spec, gate.posting_window_overlay)
-        self.assertEqual(spec.receipt.parent.name, "fts147-002")
-        self.assertEqual(spec.iterations, (4096, 4096, 4096, 4096, 65536, 4096, 4096, 1048576))
-        self.assertIn("FTS147Capacity", spec.required)
+            build.assert_called_once_with(spec, overlay)
+        self.assertEqual(spec.receipt.parent.name, directory)
+        self.assertEqual(spec.iterations, counts)
         for cell, count in zip(spec.cells, spec.iterations, strict=True):
             with self.assertRaises(ValueError):
                 gate.parse(f"{spec.benchmark}/{cell} {count-1} 100 ns/op 64 B/op 2 allocs/op", cell, spec)
         with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
               patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
-            self.check_pair(spec, gate.posting_window_overlay)
+            self.check_pair(spec, overlay)
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
         self.check_last_resource_mismatch(spec, 136)
+        return spec
 
     def test_search_schedule_002(self):
         for base, overlay in ((gate.FTS114, gate.required_posting_overlay),
@@ -1146,7 +1159,7 @@ class Controls(unittest.TestCase):
                 self.check_pair(spec, gate.call_overlay)
 
     cached_pairs = (phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD167, gate.MERGE_SAVE,
-                    gate.FTS114, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS159,
+                    gate.FTS114, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS151, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS031, gate.FTS031LONG, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
@@ -1251,7 +1264,8 @@ class Controls(unittest.TestCase):
                     gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.KEY_PRIMARY, gate.KEY_EXACT,
                     gate.RPD150, gate.MERGE_SAVE, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
                     protocol.benchmark in (gate.FTS031.benchmark, gate.FTS031LONG.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark,
-                                           gate.RPD202.benchmark, gate.RPD202D.benchmark, gate.FTS147.benchmark)
+                                           gate.RPD202.benchmark, gate.RPD202D.benchmark, gate.FTS147.benchmark,
+                                           gate.FTS151.benchmark)
                     and bool(protocol.iterations))
                 if needs_settle:
                     settle.side_effect = RuntimeError("host did not settle")

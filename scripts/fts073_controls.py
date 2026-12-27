@@ -3021,6 +3021,13 @@ def subscription_run(mode):
 def search_run(base, overlay, mode):
     if mode == "paired":
         raise RuntimeError(f"{base.benchmark} schedule 001 closed before CP4400")
+    classes = base == FTS151
+    if classes:
+        callers = ("FTS159Boundaries", "CHU13PhrasePostingsIndexMatchesContiguousNormalizedTokens",
+                   "CHU48RankedTokenPostingsIndexScoreOrder")
+        base = replace(base, required=base.required + callers,
+                       test_pattern=base.test_pattern.replace("FTS151", "FTS151|FTS159Boundaries|"
+                                                             "CHU13PhrasePostingsIndex|CHU48RankedTokenPostingsIndex"))
     if mode == "paired-002":
         directory = base.receipt.parent
         if not directory.name.endswith("-001"):
@@ -3031,6 +3038,10 @@ def search_run(base, overlay, mode):
             counts = {"single": 65536, "sparse": 1048576}
             spec = replace(spec, duration="fixed", wait_after_build=True,
                            iterations=tuple(counts.get(cell, 4096) for cell in base.cells))
+        elif classes:
+            counts = {"short": 8388608, "latin": 131072, "unicode": 131072, "broken": 262144}
+            spec = replace(spec, duration="fixed", wait_after_build=True,
+                           iterations=tuple(counts.get(cell, 524288) for cell in base.cells))
         return paired_binaries(spec, overlay)
     if mode not in ("parity", "race"):
         raise ValueError("unknown search mode")
@@ -3137,7 +3148,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
-    FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS159.benchmark,
+    FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
     FTS122.benchmark, FTS123.benchmark, FTS142.benchmark,
     TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
@@ -3419,7 +3430,7 @@ if __name__ == "__main__":
     group.add_argument("--fts147", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--rpd186", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
-    group.add_argument("--fts151", choices=("parity", "race", "paired"))
+    group.add_argument("--fts151", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts159", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts179", choices=("parity", "race", "paired"))
     group.add_argument("--fts173", choices=("parity", "race", "paired"))
@@ -3640,7 +3651,7 @@ if __name__ == "__main__":
             ok = search_run(FTS159, single_token_overlay, args.fts159)
             raise SystemExit(0 if ok else 1)
         if args.fts151:
-            ok = paired_binaries(FTS151, token_classes_overlay, args.fts151 != "paired", args.fts151 == "race")
+            ok = search_run(FTS151, token_classes_overlay, args.fts151)
             raise SystemExit(0 if ok else 1)
         if args.fts150:
             ok = paired_binaries(FTS150, ranked_positions_overlay, args.fts150 != "paired", args.fts150 == "race")
