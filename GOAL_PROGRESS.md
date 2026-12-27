@@ -75371,3 +75371,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   receipts only. Dependency scratch and temp audits empty.
 - [ ] FTS-205 still needs quiet host controls. No live receipt.
   Load 17.10/15.10/13.95 exceeded eight. No timing or production edit.
+
+## CP4594 — 2026-12-28 06:05 SGT — SQL document frequency reservation
+
+- [x] First overlay test failed then passed (0.50s/0.53s).
+  Seven workloads plus four checks passed per arm in 28.97s
+  (4.09s/18.33s builds). Reject 56 B ready frame growth.
+- [x] Separate tokenKeys pass failed its overlay test then passed
+  (0.63s/0.62s). Same parity in 31.54s (4.11s/20.01s builds).
+  Reject 24 B growth. See BENCHMARK.md. No production changes.
+- [x] Reversed only this experiment. Clean diff before recording,
+  test-rpd197-frames passed 85 tests in 0.57s. Scratch audits empty.
+  Keep both layouts closed. FTS-205 timing still awaits quiet load.

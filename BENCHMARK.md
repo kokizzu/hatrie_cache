@@ -57984,3 +57984,24 @@ sql-union-002 receipts. Require stable unchanged arms before timing,
 at least 10% improvement on overlap and sparse for both CPU and wall
 time, and the existing guards on all seven other workloads.
 No production change or CPU result.
+
+## CP4594 — Reject SQL position reservations, 2026-12-28
+
+On 28bc45d1f, use the ordinary SQL JSON term postings as a lower
+bound on position count. Each document contributes at least one
+occurrence. Reserve 256 slots only for terms in at least 256 rows.
+Unlike CP4591 both trials keep TextTokenPositions unchanged.
+
+The temporary inspect-sql-reserve-frames target used CP4586 parity
+fixtures and CP4589 direct frame inspection on Go 1.26.11 linux/amd64.
+Both primary builds agreed. Each block represents 8 B of growth.
+
+| Layout | Union B | Position builder B | Direct sum B | Growth B |
+|---|---:|---:|---:|---|
+| Primary | 408 | 144 | 552 | 0 – |
+| Check nil list on first append | 408 | 200 | 608 | 56 ███████ |
+| Preallocate by scanning tokenKeys before rows | 408 | 168 | 576 | 24 ███ |
+
+Both layouts increase reserved stack even when positionsReady returns
+immediately. Reject both before heap profiling or CPU timing. Removed
+the trial overlays and dispatch. Do not repeat either unchanged.
