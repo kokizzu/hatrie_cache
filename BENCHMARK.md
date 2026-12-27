@@ -50762,3 +50762,22 @@ only after publication on clean synchronized master.
 - Stop at the first failed gate. Keep every measured pair and any
   incomplete receipt under recovery-artifacts/rpd197-002. No retries
   once controls or comparison have a receipt. No production edits.
+
+### CP4353 — RPD-197 schedule 002 closed at the sibling check — 2026-12-27
+
+On 5719337c2 the [control receipt](recovery-artifacts/rpd197-002/controls.jsonl)
+records CPU 9 with sibling 25. Selection measures both threads over
+three intervals. Warmup and pair checks measure sibling activity only.
+Each block represents approximately one percentage point.
+
+| Stage | Busy | Activity |
+| --- | ---: | --- |
+| Selection peak | 2.04% | ██ |
+| Warmup | 4.62% | █████ |
+| First pair | 11.95% | ████████████ |
+
+The small case on unchanged primary measured 83.06 and 90.22 ns/op
+(B/A 1.0862), both 40 B/op and three allocations. The host passed
+its aggregate check but sibling activity exceeded 5%. This pair is
+ineligible. The result cannot establish causality or candidate latency.
+No comparison ran. Do not retry either consumed schedule.

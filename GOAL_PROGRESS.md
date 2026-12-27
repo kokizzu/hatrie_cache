@@ -71924,5 +71924,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   At 10:35 SGT all 99 passed in 5.68s with approximate equality only
   for that diagnostic. Verified all 44 reported paths absent and
   empty owned audits. The Make dry run selected --rpd197 paired-002.
-- [ ] Run the CP4352 plan after publication and host checks. Preserve
-  CP4350 and distinguish unclaimed deferrals from consumed schedules.
+- [x] Ran CP4352 after publication. CP4353 closes schedule 002.
+
+## CP4353 — Bloom sibling activity stop — 2026-12-27
+
+- [x] At 10:38 SGT on 5719337c2 the exclusive scheduler waited
+  0.00s and ran rpd197-paired-002 for 31.09s. Builds took 14.42s
+  and 3.13s. Both passed eight workloads plus three extra checks.
+  CPU 25 reached 11.95% busy after the first unchanged pair on CPU 9.
+  Make exited 2. Verified scratch removal, empty owned audit and
+  absent comparison. Keep the incomplete receipt and production code.
+- [ ] Defer further Bloom timing until a controlled runtime can keep
+  the physical core quiet. Both 001 and 002 remain closed.
