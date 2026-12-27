@@ -72923,3 +72923,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   (1.44s). Reported temporary paths absent and cleanup audits empty.
 - [ ] Run tr023g-paired on quiet synchronized master.
 - [ ] Run chu13packed-paired independently under the same host limits.
+
+## CP4422 — FTS-194 fixed counts — 2026-12-27 SGT
+
+- [x] On 4c182ac2c the new test-fts073-controls check failed because
+  counted schedule 001 could still run (6.80s). At 15:41 all 122
+  passed (6.58s) including the new fixed-count and physical-core
+  checks. All 88 and 91 reported scratch paths respectively were
+  absent and both cleanup audits empty. Make dry run verified the
+  new paired-002 route and existing race and parity routes.
+- [ ] Run fts194count-paired-002 after publication on a qualifying
+  host. Reuse CP4410 parity and race for the unchanged overlay.
+  See BENCHMARK.md. No candidate timing or production change yet.

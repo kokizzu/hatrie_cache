@@ -1415,10 +1415,20 @@ def counted_compaction_overlay(tmp):
 
 
 def compaction_run(mode, *, counted):
-    if mode == "paired" and not counted:
+    if mode in ("paired", "paired-002") and not counted:
         raise RuntimeError("append compaction superseded by counted writes in CP4410")
+    if mode == "paired":
+        raise RuntimeError("counted compaction schedule 001 closed by CP4418")
+    if mode == "paired-002":
+        spec = replace(FTS194COUNT, quiet_core=True, core_intervals=12,
+                       duration="fixed", wait_after_build=True,
+                       iterations=(4194304, 1048576, 32768, 16384, 1048576, 4194304, 1024, 4096),
+                       receipt=Path("recovery-artifacts/fts194count-002/controls.jsonl"))
+        return paired_binaries(spec, counted_compaction_overlay)
+    if mode not in ("parity", "race"):
+        raise ValueError("unknown compaction mode")
     spec, overlay = (FTS194COUNT, counted_compaction_overlay) if counted else (FTS194, token_compaction_overlay)
-    return paired_binaries(spec, overlay, mode != "paired", mode == "race")
+    return paired_binaries(spec, overlay, True, mode == "race")
 
 
 def contains_overlay(tmp):
@@ -3000,7 +3010,7 @@ if __name__ == "__main__":
     group.add_argument("--fts031", choices=("parity", "race", "paired"))
     group.add_argument("--fts031fill", choices=("parity", "race", "paired"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
-    group.add_argument("--fts194count", choices=("parity", "race", "paired"))
+    group.add_argument("--fts194count", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts135", choices=("parity", "race", "paired"))
     group.add_argument("--fts134", choices=("parity", "race", "paired"))
     group.add_argument("--fts146", choices=("parity", "race", "paired"))

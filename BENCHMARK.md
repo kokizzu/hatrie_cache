@@ -52638,3 +52638,34 @@ allow up to six ten-second waits for two consecutive qualifying host
 samples. Check the revision again before CPU selection. Preserve
 CP4397 and CP4403 workloads, all host, resource and latency gates,
 and the stop on the first failed case. No timed pairs may be retried.
+
+## CP4422 — FTS-194 counted writes with fixed work, 2026-12-27
+
+CP4418 measured 7.05% ratio spread for one token with identical
+resources. Adaptive iteration counts and sibling activity are possible
+sources of variation. Test a fixed workload on a screened physical
+core. Keep schedule 001 closed and its samples separate.
+
+Run `make fts194count-paired-002` exclusively on clean synchronized
+master with CP4410 counted writes, ownership checks and race gate.
+Use the same count for warmup and every arm in both phases. Record
+counts in recovery-artifacts/fts194count-002 and reject a mismatch.
+
+| Workload | Operations per arm |
+| --- | ---: |
+| one, empty | 4,194,304 |
+| short, unicode | 1,048,576 |
+| duplicates | 32,768 |
+| distinct | 16,384 |
+| sqlLate | 1,024 |
+| sqlSingle | 4,096 |
+
+Use CP4421 readiness, twelve 500 ms physical-core samples, one pinned
+CPU, GOMAXPROCS=1 and at most 5% sibling activity. Require all loads
+below eight and at most eight runnable. Run eight alternating AB/BA
+pairs per workload per phase. Require max/min ≤1.05 for both arms
+and paired ratios. Every unchanged pair must match bytes and allocations
+exactly and stay within 5% of unity. Pass all eight controls before
+comparison. Require median time and median paired ratio ≤0.90 of
+primary for one and short and ≤1.05 elsewhere. Reject any per-pair
+byte or allocation growth. Stop on failure.

@@ -462,8 +462,25 @@ class Controls(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "CP4410"):
                 gate.compaction_run("paired", counted=False)
             build.assert_not_called()
-            gate.compaction_run("paired", counted=True)
-            build.assert_called_once_with(gate.FTS194COUNT, gate.counted_compaction_overlay, False, False)
+            with self.assertRaisesRegex(RuntimeError, "CP4418"):
+                gate.compaction_run("paired", counted=True)
+            with self.assertRaisesRegex(RuntimeError, "CP4410"):
+                gate.compaction_run("paired-002", counted=False)
+            build.assert_not_called()
+            gate.compaction_run("paired-002", counted=True)
+            spec, overlay = build.call_args.args
+        self.assertEqual(spec, replace(gate.FTS194COUNT, quiet_core=True, core_intervals=12,
+                                       duration="fixed", wait_after_build=True,
+                                       iterations=(4194304, 1048576, 32768, 16384, 1048576, 4194304, 1024, 4096),
+                                       receipt=Path("recovery-artifacts/fts194count-002/controls.jsonl")))
+        self.assertIs(overlay, gate.counted_compaction_overlay)
+        for cell, count in zip(spec.cells, spec.iterations, strict=True):
+            with self.assertRaises(ValueError):
+                gate.parse(f"{spec.benchmark}/{cell} {count+1} 100 ns/op 32 B/op 2 allocs/op", cell, spec)
+        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+              patch.object(gate, "sibling_monitor", return_value=lambda: {})):
+            self.check_pair(spec, overlay)
+            select.assert_called_once_with(12)
         self.assertNotEqual(gate.FTS194.receipt, gate.FTS135.receipt)
         self.assertIn("FTS194Ownership", gate.FTS194.required)
 
@@ -928,7 +945,8 @@ class Controls(unittest.TestCase):
                   patch.object(gate.subprocess, "run", side_effect=build),
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
                 needs_settle = protocol in (gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D,
-                                            gate.TR023G, phrase.PACKED)
+                                            gate.TR023G, phrase.PACKED) or (
+                    protocol.benchmark == gate.FTS194.benchmark and bool(protocol.iterations))
                 if needs_settle:
                     settle.side_effect = RuntimeError("host did not settle")
                     with self.assertRaisesRegex(RuntimeError, "did not settle"):
