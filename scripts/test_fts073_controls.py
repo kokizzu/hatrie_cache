@@ -161,7 +161,7 @@ class Controls(unittest.TestCase):
     def test_strict_schedule_stops_after_first_failed_workload(self):
         for spec in (gate.FTS109, gate.FTS110, gate.FTS111, gate.FTS112, gate.FTS113,
                      gate.FTS114, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS150, gate.FTS151, gate.FTS159, gate.FTS160, gate.FTS173, gate.FTS179, gate.RPD186, gate.RPD197, gate.FTS122, gate.FTS123, gate.FTS142, gate.FTS127, gate.FTS128, gate.FTS143, gate.FTS129, gate.FTS153, gate.FTS133, gate.FTS134, gate.FTS146, gate.FTS135, gate.RPD159, gate.RPD101, gate.RPD102, gate.RPD132, gate.RPD149, gate.RPD150, gate.RPD167, gate.SUB001,
-                     gate.JRN001, gate.JRN002, gate.JRN003):
+                     gate.FTS194, gate.JRN001, gate.JRN002, gate.JRN003):
             for comparison in (False, True):
                 with self.subTest(name=spec.benchmark, comparison=comparison), \
                         tempfile.TemporaryDirectory() as tmp, patch.object(gate.os, "fsync"):
@@ -362,6 +362,11 @@ class Controls(unittest.TestCase):
 
     def test_buffered_rowbinary(self):
         self.check_position_gate(gate.RPD159, gate.buffered_row_overlay, ("fixed", "strings", "mixed"))
+
+    def test_token_compaction(self):
+        self.check_position_gate(gate.FTS194, gate.token_compaction_overlay, ("one", "short"))
+        self.assertNotEqual(gate.FTS194.receipt, gate.FTS135.receipt)
+        self.assertIn("FTS194Ownership", gate.FTS194.required)
 
     def test_contains_terms(self):
         self.check_position_gate(gate.FTS135, gate.contains_overlay, ("early", "late", "absent", "eight"))
@@ -685,7 +690,7 @@ class Controls(unittest.TestCase):
 
     cached_pairs = (gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
-                    gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.SUB001)
+                    gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.FTS194, gate.SUB001)
 
     def test_build_cache_fallback(self):
         protocols = self.cached_pairs + (gate.BITMAP, gate.TR31)
@@ -802,7 +807,7 @@ class Controls(unittest.TestCase):
                                                 "BenchmarkRPD102Pull", "BenchmarkFTS112Ranked",
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkFTS179Radius", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS153SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS146SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",
-                                                "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
+                                                "BenchmarkFTS194Tokens", "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
                                                 "BenchmarkJRN002Payload", "BenchmarkJRN003Size") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))
             controls = (2*pairs + 1) * len(spec.cells)

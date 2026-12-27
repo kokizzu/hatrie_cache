@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 193 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 194 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -208,6 +208,7 @@ are not Hatrie measurements.
 | FTS-191 | [Transform negative double bits and flip the key sign bit for unsigned byte sorting](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/NumericUtils.java) | RowBinary writes little-endian IEEE bits. Replacing them changes the wire format. | Excluded. Preserve RowBinary values and extrema. |
 | FTS-192 | [Canonicalize NaNs with doubleToLongBits before encoding points](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/NumericUtils.java) | Distinct signed NaN payloads survive SQL round trips. Canonicalization loses data. | Excluded. Preserve RowBinary values and extrema. |
 | FTS-193 | [Step between negative and positive zero for exclusive bounds](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/document/DoublePoint.java) | SQL stats keep the first zero on ties. Stepping between signs would split equal values. | Excluded. Preserve RowBinary values and extrema. |
+| FTS-194 | [Lucene BytesRefHash.compact reuses the ID array and resets spare slots](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/BytesRefHash.java) | Reuse the private TextTokens field slice for first occurrences and clear spare capacity. Preserve order, nil and ownership. | Hold for paired evidence. FTS-031 already removes duplicates. FTS-125 concerns shared positions. CP4393 tests storage reuse separately. |
 
 ## Screen result
 
@@ -490,6 +491,7 @@ CP4376 adds prepared radius predicates for 179 rows.
 CP4379 adds seven Lucene vector decisions for 186 rows.
 CP4384 adds four Lucene address decisions for 190 rows.
 CP4386 adds three Lucene double point decisions for 193 rows.
+CP4393 adds private tokenizer storage reuse for 194 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

@@ -51648,3 +51648,44 @@ on every query, but its verification took longer than CP4309's 56.91s.
 The overlay build alone took 71.69s. Host load reached 29.44 during
 that run. These observations cannot isolate the effect of the cache
 or establish SQL latency. Retain the original paired gates.
+
+## CP4393 — FTS-194 private token compaction, 2026-12-27
+
+[Lucene BytesRefHash.compact](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/BytesRefHash.java)
+reuses its ID array and resets unused slots. In TextTokens the
+FieldsFunc result is private. Append the first occurrence of each term
+to its front, cap the result at the original field count and clear
+the unused tail. Writes never pass the current read index. Retain
+lowercasing, splitting, the seen map and the nil result for no fields.
+FTS-031 covers deduplication itself. The FTS-125 ownership objection
+applies to shared positions. No equivalent private-slice rejection was
+found. Keep FTS-135 and previous single-term scans separate.
+
+Go 1.26.11 linux/amd64, 605b25eec with the fixture. Each arm of
+`make fts194-parity` uses testing.AllocsPerRun(5). The first six
+workloads check every slot through capacity. The last two reuse the
+FTS-135 256-word queries with a late match and a single-term miss.
+Both verify 64 text rows and one NULL. One block is about five
+percentage points of allocation savings.
+
+| Case | Primary | Compact | Saved | Reduction | Chart |
+| --- | ---: | ---: | ---: | ---: | --- |
+| one | 2 | 1 | 1 | 50.00% | ██████████ |
+| short | 2 | 1 | 1 | 50.00% | ██████████ |
+| duplicates | 8 | 7 | 1 | 12.50% | ███ |
+| distinct | 8 | 7 | 1 | 12.50% | ███ |
+| unicode | 3 | 2 | 1 | 33.33% | ███████ |
+| empty | 1 | 1 | 0 | 0.00% |  |
+| sqlLate | 1758 | 1630 | 128 | 7.28% | █ |
+| sqlSingle | 1758 | 1630 | 128 | 7.28% | █ |
+
+Require parity and race checks first. On clean synchronized master
+run fts194-paired in the exclusive benchmark slot. Pin one CPU,
+require all loads below eight and at most eight runnable, and use
+eight alternating 200 ms pairs per case per phase. Stop on the
+first failed case. Require max/min at most 1.05 for each arm and
+paired ratios. All unchanged pairs must agree within 5% on time
+and match bytes and allocations exactly before comparison. Require
+at least 10% lower median time and median ratio on one and short.
+Cap both at 1.05 times baseline elsewhere. No additional bytes or
+allocations in any pair. Keep schedule fts194-001 separate.

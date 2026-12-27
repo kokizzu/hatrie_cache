@@ -983,3 +983,4 @@ that each mapping covers the source's full scope and remains current.
 | float-sortable-key | FTS-191 | excluded | CP4386 | RowBinary writes little-endian IEEE bits. Replacing them changes the wire format. |
 | float-canonical-nan | FTS-192 | excluded | CP4386 | Distinct signed NaN payloads survive SQL round trips. Canonicalization loses data. |
 | float-zero-step | FTS-193 | excluded | CP4386 | SQL stats keep the first zero on ties. Stepping between signs would split equal values. |
+| private-token-compaction | FTS-194 | held | CP4393 | Compact distinct terms in the private FieldsFunc slice and clear its tail. Require stable paired measurements. |

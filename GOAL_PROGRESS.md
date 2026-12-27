@@ -72472,3 +72472,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   At 13:15 load 18.05/14.70/10.35 and 15 runnable exceeded the gate.
   Keep the other five comparisons open. Reuse prior race results
   while their inputs remain unchanged.
+
+## CP4393 — FTS-194 private token compaction — 2026-12-27 SGT
+
+- [x] On 605b25eec the focused FTS135, SQLContainsPhrase and FTS194
+  selection passed 17 baseline tests in 1.92s at 13:18. The new
+  characterization passed 27 tests in 16.55s and again in 16.74s
+  after binding failures to the subtest. Checked 1,000 inputs for
+  first-occurrence order, nil, full capacity and independent calls.
+- [x] test-fts073-controls failed the new case before registration
+  (6.99s). All 110 passed in 6.28s at 13:20. FTS-031, FTS-125 and
+  FTS-135 remain distinct. See BENCHMARK.md for overlap and criteria.
+- [x] At 13:20 fts194-parity passed in 23.60s (builds 3.85s and
+  18.90s). Both public queries saved 128 allocations. At 13:22
+  fts194-race passed in 89.67s (42.29s and 40.93s builds). Both jobs
+  waited zero seconds. Each arm passed eight workloads and eight
+  extra checks. Verified scratch removal and clear owned-temp audits.
+- [ ] Defer fts194-paired and FTS-135 at 12.85/13.27/11.22 load.
+  No timing receipt or production change. Require stable unchanged
+  controls before timing the candidate.

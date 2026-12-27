@@ -66,6 +66,10 @@ rpd159-parity rpd159-race rpd159-paired rpd159-imports rpd159-importrace:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # SQL token membership
+.PHONY: fts194-parity fts194-race fts194-paired
+fts194-parity fts194-race fts194-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 .PHONY: fts135-parity fts135-race fts135-paired
 fts135-parity fts135-race fts135-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
