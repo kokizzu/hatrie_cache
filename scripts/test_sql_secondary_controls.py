@@ -148,7 +148,7 @@ class SecondaryControls(unittest.TestCase):
     def test_design(self):
         self.run_trial()
         cells = "full early late mixed partial repeat empty union alternate phase resume all".split()
-        self.assertEqual(list(control.CELLS), cells)
+        self.assertEqual(list(control.UNIVERSAL.cells), cells)
         self.assertEqual(len(self.calls), 1152)
         self.assertTrue(all(arm == "primary" for arm, _ in self.calls[:576]))
         self.assertEqual([cell for _, cell in self.calls[:576]], [c for c in cells for _ in range(48)])
@@ -212,7 +212,7 @@ class SecondaryControls(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             receipt = root / "trial" / "attempt.jsonl"
-            with (patch.object(control, "RECEIPT", receipt),
+            with (patch.dict(control.PLANS, {"": replace(control.UNIVERSAL, receipt=receipt)}),
                   patch.object(control, "require_fts205", side_effect=[RuntimeError("first"),
                                FileNotFoundError(), {"head": "head", "status": "rejected"}]),
                   patch.object(control.gate, "primary", return_value="head"),
@@ -240,20 +240,21 @@ class SecondaryControls(unittest.TestCase):
         self.assertEqual(len(self.calls), 4)
 
     def test_pinned_driver_with_synthetic_samples(self):
-        self.check_driver(False)
-        self.check_driver(True)
+        self.check_driver("paired", "universal", "TestSQLSecondaryBatch", "ROW50", "late", 576)
+        self.check_driver("union-paired", "union", "TestSQLSecondaryUnionBatch", "ROW51", "last", 432)
+        self.check_driver("single-paired", "single", "TestSQLSecondarySingleBatch", "SINGLE51", "middle", 432)
 
-    def check_driver(self, union):
-        test = "TestSQLSecondaryUnionBatch" if union else "TestSQLSecondaryBatch"
-        trial = "union" if union else "universal"
-        target = "last" if union else "late"
-        count = 432 if union else 576
+    def check_driver(self, mode, trial, test, marker, target, count):
         warmups, samples = [], []
 
         def output(cmd, tmp, env, required):
             self.assertEqual(cmd[:3], ["taskset", "-c", "7"])
             self.assertEqual(env["GOMAXPROCS"], "1")
             if env[control.MODE] == "verify":
+                self.assertEqual(cmd[-1], f"-test.run=^{test}$")
+                if trial == "single":
+                    expected = "left middle right lateSecond equal empty full mixed partial".split()
+                    self.assertEqual(required, [test + "/" + cell for cell in expected])
                 warmups.append((cmd[3], len(samples)))
                 return ""
             self.assertEqual(env[control.MODE], "measure")
@@ -263,7 +264,7 @@ class SecondaryControls(unittest.TestCase):
                 self.assertEqual(cmd[3], "base")
             samples.append(cmd[3])
             cpu = 90 if cell == target and cmd[3] == "trial" else 100
-            return f"ROW{51 if union else 50} {cell} 512 {cpu} 100 512 512\n"
+            return f"{marker} {cell} 512 {cpu} 100 512 512\n"
 
         with (patch.object(control, "builds", return_value={"primary": "base", trial: "trial"}) as builds,
               patch.object(control, "checked_output", side_effect=output),
@@ -272,9 +273,9 @@ class SecondaryControls(unittest.TestCase):
               patch.object(control.gate, "select_quiet_core", return_value=(7, (23,), {})) as select,
               patch.object(control.gate, "sibling_monitor", return_value=lambda: {}) as monitor,
               patch.object(control.gate, "check_host", return_value={})):
-            wins = control.run(Path("unused"), "union-paired" if union else "paired", lambda event: None, "head")
+            wins = control.run(Path("unused"), mode, lambda event: None, "head")
         self.assertEqual(wins, [target])
-        self.assertEqual([c.kwargs.get("union", False) for c in builds.call_args_list], [union, union])
+        self.assertEqual([c.kwargs["plan"].candidate for c in builds.call_args_list], [trial, trial])
         self.assertEqual([call.args[2] for call in builds.call_args_list], [True, False])
         self.assertEqual(warmups, [("base", 0), ("base", count), ("trial", count)])
         self.assertEqual(len(samples), count*2)
@@ -283,11 +284,20 @@ class SecondaryControls(unittest.TestCase):
         self.assertEqual(monitor.call_args.args[0], (23,))
 
     def test_union_isolation(self):
-        self.assertNotEqual(control.UNION_RECEIPT, control.RECEIPT)
-        with patch.object(control, "UNION_RECEIPT", Path(__file__)), self.assertRaises(FileExistsError):
-            control.main("union-paired")
+        for name, plan in (("union", control.UNION), ("single", control.SINGLE)):
+            receipt = Path(f"recovery-artifacts/sql-secondary-{name}-001/attempt.jsonl")
+            self.assertEqual(plan.receipt, receipt)
+            with patch.object(Path, "exists", return_value=True), self.assertRaises(FileExistsError) as err:
+                control.main(name + "-paired")
+            self.assertEqual(err.exception.args, (receipt,))
+            with self.assertRaises(ValueError):
+                control.parse("ROW50 full 512 100 100 512 512", "full", plan=plan)
+            self.check_late_failure(plan)
         with self.assertRaises(ValueError):
-            control.parse("ROW50 full 512 100 100 512 512", "full", union=True)
+            control.parse("ROW51 full 512 100 100 512 512", "full", plan=control.SINGLE)
+        self.assertEqual(control.SINGLE.targets, ("left", "middle"))
+
+    def check_late_failure(self, plan):
         calls = []
 
         def measure(arm, cell):
@@ -295,10 +305,10 @@ class SecondaryControls(unittest.TestCase):
             return (106 if len(calls) == 432 else 100, 100, 512, 512)
 
         with self.assertRaisesRegex(ValueError, "partial control ratio"):
-            control.schedule(measure, dict, Mock(), union=True)
+            control.schedule(measure, dict, Mock(), plan=plan)
         self.assertEqual(calls, ["primary"]*432)
         with self.assertRaisesRegex(ValueError, "neither target"):
-            control.schedule(lambda arm, cell: (100, 100, 512, 512), dict, Mock(), union=True)
+            control.schedule(lambda arm, cell: (100, 100, 512, 512), dict, Mock(), plan=plan)
 
     def test_reject_missing_duplicate_or_malformed_samples(self):
         line = "ROW50 full 512 120 130 1024 512\n"

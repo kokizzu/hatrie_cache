@@ -49,18 +49,18 @@ func row50CPU(t *testing.T) int64 {
 }
 
 func TestSQLSecondaryBatch(t *testing.T) {
-	runSecondaryBatch(t, false)
+	runSecondaryBatch(t, "ROW50", nil)
 }
 
 func TestSQLSecondaryUnionBatch(t *testing.T) {
-	runSecondaryBatch(t, true)
+	runSecondaryBatch(t, "ROW51", row51UnionCases)
 }
 
-func runSecondaryBatch(t *testing.T, union bool) {
-	marker := "ROW50"
-	if union {
-		marker = "ROW51"
-	}
+func TestSQLSecondarySingleBatch(t *testing.T) {
+	runSecondaryBatch(t, "SINGLE51", row51SingleCases)
+}
+
+func runSecondaryBatch(t *testing.T, marker string, orCases []row51Case) {
 	mode := os.Getenv("HATRIE_SQL_SECONDARY_BATCH")
 	if mode != "" && mode != "verify" && mode != "measure" {
 		t.Fatal("unknown batch mode")
@@ -125,17 +125,15 @@ func runSecondaryBatch(t *testing.T, union bool) {
 			run(t, row50CoverageIndex(t), name, op, fields, want)
 		})
 	}
-	if union {
-		for _, tc := range row51UnionCases {
-			coverage(tc.name, "OR", tc.fields, tc.step)
-		}
+	for _, tc := range orCases {
+		coverage(tc.name, "OR", tc.fields, tc.step)
 	}
 	for _, tc := range row50CoverageCases {
-		if !union || tc.name == "full" || tc.name == "mixed" || tc.name == "partial" {
+		if orCases == nil || tc.name == "full" || tc.name == "mixed" || tc.name == "partial" {
 			coverage(tc.name, tc.op, tc.fields, tc.step)
 		}
 	}
-	if union {
+	if orCases != nil {
 		return
 	}
 	for _, tc := range row50SwitchCases {

@@ -408,16 +408,17 @@ func TestSQLSecondaryBitmapUnionCoverage(t *testing.T) {
 	}
 }
 
+var row51SingleCases = []row51Case{
+	{"left", "d e", 4},
+	{"middle", "e c e", 2},
+	{"right", "e e a", 1},
+	{"lateSecond", "d e c", 2},
+	{"equal", "c c", 2},
+	{"empty", "e e", 0},
+}
+
 func TestSQLSecondarySinglePosting(t *testing.T) {
-	trie := row50CoverageIndex(t)
-	checkRow51Cases(t, trie, "single", []row51Case{
-		{"left", "d e", 4},
-		{"middle", "e c e", 2},
-		{"right", "e e a", 1},
-		{"lateSecond", "d e c", 2},
-		{"equal", "c c", 2},
-		{"empty", "e e", 0},
-	})
+	checkRow51Cases(t, row50CoverageIndex(t), "single", row51SingleCases)
 }
 
 func row50TestPostings(cardinalities []int, shared []uint32) []hatDataStructure.RoaringBitmap {

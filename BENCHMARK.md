@@ -56136,3 +56136,20 @@ fresh parity and race, stable primary-only controls, at least 10% median
 CPU savings in left or middle (partial coverage), no CPU or wall
 regression over 5% and no frame, byte or allocation growth in any case.
 Use a separate receipt. No measured speedup or production change.
+
+## CP4536 — 2026-12-28 SGT — SQL single posting controls 001
+
+After FTS-205 and host recovery, use
+`make sql-secondary-controls-single-paired`. The CP4535 cases share
+the same field lists and expected IDs between parity and fixed work.
+Each of nine cases runs 512 resolver calls per sample. The controller
+requires all 432 unchanged-source samples before comparison warmup
+and allows up to 432 comparison samples under the CP4535 thresholds.
+Only left and middle count toward the 10% CPU gate. The right case
+covers all rows and cannot qualify the partial-coverage shortcut.
+
+The driver uses a separate test selector, SINGLE51 marker and exclusive
+`recovery-artifacts/sql-secondary-single-001/attempt.jsonl` receipt.
+Synthetic runs rejected foreign samples, a failing final control,
+a reused receipt and missing target wins. Ordinary builds reproduced
+the CP4535 allocation counts and stack frames. No live timing ran.

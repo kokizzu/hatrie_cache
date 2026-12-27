@@ -239,8 +239,8 @@ test-sql-secondary-controls:
 
 .PHONY: sql-secondary-controls-verify sql-secondary-controls-race sql-secondary-controls-paired
 .PHONY: sql-secondary-controls-union-verify sql-secondary-controls-union-race sql-secondary-controls-union-paired
-.PHONY: sql-secondary-controls-single-verify sql-secondary-controls-single-race
-sql-secondary-controls-single-verify sql-secondary-controls-single-race \
+.PHONY: sql-secondary-controls-single-verify sql-secondary-controls-single-race sql-secondary-controls-single-paired
+sql-secondary-controls-single-verify sql-secondary-controls-single-race sql-secondary-controls-single-paired \
 sql-secondary-controls-verify sql-secondary-controls-race sql-secondary-controls-paired \
 sql-secondary-controls-union-verify sql-secondary-controls-union-race sql-secondary-controls-union-paired:
 	python3 -B scripts/sql_secondary_controls.py $(subst sql-secondary-controls-,,$@)

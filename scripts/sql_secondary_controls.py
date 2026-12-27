@@ -1,6 +1,7 @@
 """CP4530: fixed-work SQL secondary resolver controls, then comparison."""
 
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
 import os
@@ -16,37 +17,50 @@ from bloom_restore_frames import frame_size
 from sql_row50_probe_screen import overlay_files, replace_once, universal_postings
 
 
-CELLS = ("full", "early", "late", "mixed", "partial", "repeat", "empty", "union",
-         "alternate", "phase", "resume", "all")
-RECEIPT = Path("recovery-artifacts/sql-secondary-universal-001/attempt.jsonl")
+@dataclass(frozen=True)
+class Plan:
+    candidate: str
+    batch: str
+    marker: str
+    targets: tuple[str, str]
+    cells: tuple[str, ...]
+    receipt: Path
 
 
-UNION_CELLS = ("first", "last", "repeat", "sparse", "missing", "none", "full", "mixed", "partial")
-UNION_RECEIPT = Path("recovery-artifacts/sql-secondary-union-001/attempt.jsonl")
-UNION_BATCH = "TestSQLSecondaryUnionBatch"
+UNIVERSAL = Plan("universal", "TestSQLSecondaryBatch", "ROW50 ", ("early", "late"),
+                 ("full", "early", "late", "mixed", "partial", "repeat", "empty", "union",
+                  "alternate", "phase", "resume", "all"),
+                 Path("recovery-artifacts/sql-secondary-universal-001/attempt.jsonl"))
+AND_CONTROLS = ("full", "mixed", "partial")
+UNION = Plan("union", "TestSQLSecondaryUnionBatch", "ROW51 ", ("first", "last"),
+             ("first", "last", "repeat", "sparse", "missing", "none", *AND_CONTROLS),
+             Path("recovery-artifacts/sql-secondary-union-001/attempt.jsonl"))
+SINGLE = Plan("single", "TestSQLSecondarySingleBatch", "SINGLE51 ", ("left", "middle"),
+              ("left", "middle", "right", "lateSecond", "equal", "empty", *AND_CONTROLS),
+              Path("recovery-artifacts/sql-secondary-single-001/attempt.jsonl"))
+PLANS = {"": UNIVERSAL, "union": UNION, "single": SINGLE}
+MARKERS = tuple(plan.marker for plan in PLANS.values())
 
 
-def parse(output, cell, *, union=False):
-    marker = "ROW51 " if union else "ROW50 "
-    lines = [line for line in output.splitlines() if line.startswith(("ROW50 ", "ROW51 "))]
+def parse(output, cell, *, plan=UNIVERSAL):
+    lines = [line for line in output.splitlines() if line.startswith(MARKERS)]
     if len(lines) != 1 or "--- SKIP:" in output:
         raise ValueError("missing or duplicate SQL sample")
-    match = re.fullmatch(marker + re.escape(cell) + r" 512" + r" ([1-9][0-9]*)"*4, lines[0])
+    match = re.fullmatch(plan.marker + re.escape(cell) + r" 512" + r" ([1-9][0-9]*)"*4, lines[0])
     if not match:
         raise ValueError("unexpected SQL batch")
     return tuple(map(int, match.groups()))
 
 
-def schedule(measure, check, record, warm=None, *, union=False):
-    targets = ("first", "last") if union else ("early", "late")
-    candidate = "union" if union else "universal"
+def schedule(measure, check, record, warm=None, *, plan=UNIVERSAL):
+    targets, candidate = plan.targets, plan.candidate
     wins = []
     for phase in ("controls", "comparison"):
         controls = phase == "controls"
         if not controls and warm is not None:
             warm("primary")
             warm(candidate)
-        for cell in UNION_CELLS if union else CELLS:
+        for cell in plan.cells:
             pairs = []
             for block in range(12):
                 order = "ABBA" if block % 2 == 0 else "BAAB"
@@ -139,7 +153,10 @@ def single_posting(text):
 	""" + anchor)
 
 
-def builds(tmp, env, race, record, *, union=False, single=False):
+def builds(tmp, env, race, record, *, plan):
+    candidate = plan.candidate
+    single = candidate == "single"
+    union = candidate in ("single", "union")
     binaries = {}
     frames = {}
     helper_frames = {}
@@ -147,16 +164,14 @@ def builds(tmp, env, race, record, *, union=False, single=False):
     owner = Path("hat/hatCache/sql_query.go").resolve()
     prefix = "hatrie_cache/hat/hatCache."
     name = "(*HatTrie).ResolveSQLSecondaryIndexedSource"
-    parity = (*PARITY, "TestSQLSecondaryBitmapUnionCoverage", UNION_BATCH) if union else PARITY
+    parity = (*PARITY, "TestSQLSecondaryBitmapUnionCoverage", UNION.batch) if union else PARITY
     if single:
-        parity = (*parity, "TestSQLSecondarySinglePosting")
-    required = [*parity, *("TestSQLSecondaryBatch/" + cell for cell in CELLS)]
-    if union:
-        required.extend(UNION_BATCH + "/" + cell for cell in UNION_CELLS)
+        parity = (*parity, "TestSQLSecondarySinglePosting", SINGLE.batch)
+    required = list(parity)
+    for trial in PLANS.values():
+        if trial.batch in parity:
+            required.extend(trial.batch + "/" + cell for cell in trial.cells)
     pattern = "-test.run=^(" + "|".join(parity) + ")$"
-    candidate = "union" if union else "universal"
-    if single:
-        candidate = "single"
     for arm in ("primary", candidate):
         binary = tmp / (arm + (".race" if race else ".test"))
         flags = ["-race"] if race else []
@@ -178,12 +193,11 @@ def builds(tmp, env, race, record, *, union=False, single=False):
             record(dict(build=binary.name, seconds=elapsed))
         output = checked_output([binary, "-test.v", pattern], tmp, dict(env, HATRIE_SQL_SECONDARY_BATCH="verify"),
                                 required)
-        if "ROW50 " in output or "ROW51 " in output:
+        if any(marker in output for marker in MARKERS):
             raise ValueError("unexpected timing during parity")
         if union:
-            label = "single" if single else "union"
-            cases = {"left", "middle", "right", "lateSecond", "equal", "empty"} if single else set(UNION_CELLS[:6])
-            rows = re.findall(label + r" (\w+) allocs=(\d+)", output)
+            cases = set(plan.cells) - set(AND_CONTROLS)
+            rows = re.findall(candidate + r" (\w+) allocs=(\d+)", output)
             allocations[arm] = {cell: int(value) for cell, value in rows}
             if len(rows) != len(cases) or set(allocations[arm]) != cases:
                 raise ValueError("missing SQL union cases")
@@ -201,7 +215,8 @@ def builds(tmp, env, race, record, *, union=False, single=False):
                 print(arm, "ordinal frame", helper_frames[arm], flush=True)
         with binary.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        record(dict(verified=binary.name, sha256=digest, frame=frames.get(arm)))
+        record(dict(verified=binary.name, sha256=digest, frame=frames.get(arm),
+                    ordinal_frame=helper_frames.get(arm), allocations=allocations.get(arm)))
         print(binary.name, f"verified {len(required)-len(parity)} batches and {len(parity)} tests, frame",
               frames.get(arm), flush=True)
         binaries[arm] = binary
@@ -218,18 +233,14 @@ def run(tmp, mode, record, head=None):
     env = dict(os.environ, TMPDIR=str(tmp), GOTMPDIR=str(tmp), GOFLAGS="", GOWORK="off",
                GOMAXPROCS="1", GOGC="100")
     env.pop(MODE, None)
-    if mode in ("single-verify", "single-race"):
-        builds(tmp, env, mode == "single-race", record, union=True, single=True)
-        return
-    union = mode.startswith("union-")
-    mode = mode.removeprefix("union-")
-    test = UNION_BATCH if union else "TestSQLSecondaryBatch"
-    cells = UNION_CELLS if union else CELLS
+    prefix, _, mode = mode.rpartition("-")
+    plan = PLANS[prefix]
+    test, cells = plan.batch, plan.cells
     if mode in ("race", "paired"):
-        builds(tmp, env, True, record, union=union)
+        builds(tmp, env, True, record, plan=plan)
     if mode == "race":
         return
-    binaries = builds(tmp, env, False, record, union=union)
+    binaries = builds(tmp, env, False, record, plan=plan)
     if mode == "verify":
         return
     record(dict(postbuild=gate.postbuild_ready_samples()))
@@ -246,7 +257,7 @@ def run(tmp, mode, record, head=None):
 
     def measure(arm, cell):
         output = invoke(arm, "^" + test + "$/^" + cell + "$", "measure", [test, test + "/" + cell])
-        return parse(output, cell, union=union)
+        return parse(output, cell, plan=plan)
 
     def warm(arm):
         invoke(arm, "^" + test + "$", "verify", [test + "/" + c for c in cells])
@@ -254,7 +265,7 @@ def run(tmp, mode, record, head=None):
 
     gate.check_host()
     warm("primary")
-    wins = schedule(measure, monitor, record, warm, union=union)
+    wins = schedule(measure, monitor, record, warm, plan=plan)
     if gate.primary() != head:
         raise RuntimeError("source changed during measurement")
     return wins
@@ -307,8 +318,9 @@ def main(mode):
     os.umask(0o077)
     head = None
     log = None
-    if mode in ("paired", "union-paired"):
-        receipt = UNION_RECEIPT if mode == "union-paired" else RECEIPT
+    prefix, _, action = mode.rpartition("-")
+    if action == "paired":
+        receipt = PLANS[prefix].receipt
         if receipt.exists():
             raise FileExistsError(receipt)
         ranked = require_fts205()
@@ -345,5 +357,5 @@ def main(mode):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=("verify", "race", "paired", "union-verify", "union-race", "union-paired",
-                                         "single-verify", "single-race"))
+                                         "single-verify", "single-race", "single-paired"))
     main(parser.parse_args().mode)

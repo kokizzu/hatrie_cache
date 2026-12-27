@@ -74494,5 +74494,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   ten tests in ordinary and race runs. Verified scratch absent.
   Catalog audit passed after adding the missing CP4535 checkpoint.
   1038 IDs, 1249 edges, 1003 mechanisms, 198 held, zero eligible.
-- [ ] Implement independent SQL single posting controls 001 per
-  BENCHMARK.md. Defer live timing until FTS-205 and host recovery.
+- [x] Implement independent SQL single posting controls 001 (CP4536).
+
+## CP4536 — 2026-12-28 01:11 SGT — SQL single posting controls 001
+
+- [x] make test-sql-secondary-controls failed first on two missing
+  plan checks in 1.19s. All 19 tests passed in 1.46s with separate
+  selectors, targets, markers and one-shot receipts.
+- [x] make sql-secondary-controls-single-verify passed in 41.11s
+  (18.94/18.70s builds). Reproduced CP4535 allocations and unchanged
+  208/536 B frames. sql-secondary-controls-single-race passed in
+  96.20s (45.11/43.81s builds). Both builds passed 30 batches across
+  11 tests in both modes. Verified scratch absent. No production edits.
+- [ ] Run single posting controls 001 after host recovery and FTS-205.
+  No live timing or receipt. Catalog audit found zero eligible among
+  1003 mechanisms across 1038 IDs.
