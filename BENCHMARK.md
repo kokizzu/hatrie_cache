@@ -55241,3 +55241,48 @@ for UUIDs or other 16-byte fields.
 
 Keep the CP4509 workloads, controls and acceptance thresholds for
 `make rpd159width-paired` with a fresh 002 receipt. No timings yet.
+
+## CP4511 — 2026-12-27 — MatchAllInto private term IDs
+
+On e69a3489f, keep the FTS-002 minimum posting seed. The overlay
+removes its ID from the query-local lookup result by shifting later IDs
+down one slot. Resolve remaining postings by ID under the same read
+lock, preserving probe order. This eliminates the second bitmap slice.
+CH-U13's stack scratch and long-window controls remain closed.
+Indirect indexing could cost CPU for each probe, so bytes alone
+cannot establish a win.
+
+`make fts002ids-memory` used CP4492's eight calls per isolated
+single-P process and five allocation runs per case with reusable
+output. All 18 profiles had zero live query bytes. Each block
+represents 32 B saved per call. The first eight workloads reproduced
+the original totals after adding the ninth case.
+
+| Query | Allocations per call | Primary B | IDs B | Saved B |
+|---|---:|---:|---:|:---|
+| all | 2 → 1 | 352 | 128 | 224 ███████ |
+| onePartial | 4 → 3 | 688 | 432 | 256 ████████ |
+| twoPartial | 2 → 1 | 256 | 128 | 128 ████ |
+| ordinary | 1 → 1 | 128 | 128 | 0 – |
+| disjoint | 1 → 1 | 128 | 128 | 0 – |
+| single | 2 → 2 | 136 | 136 | 0 – |
+| missing | 1 → 1 | 128 | 128 | 0 – |
+| pair | 2 → 2 | 136 | 136 | 0 – |
+| partialOnly | 2 → 1 | 352 | 128 | 224 ███████ |
+
+The first eight results match CP4492. To distinguish the mechanisms,
+partialOnly uses eight terms with 7,680 hits each among 8,192 rows
+and 4,096 shared hits. No posting covers every row. The FTS-208
+pruning overlay and primary each used two allocations on this extra
+parity case in `make fts208-parity`. FTS-208 retains its original
+eight timing cases. Do not add the overlapping savings together.
+
+Preregister `make fts002ids-paired` schedule 001 on clean synchronized
+master with CP4493 host, core and sibling checks. Require all nine
+unchanged-source controls before trial timing. Use eight alternating
+200 ms pairs per case per phase. Require control ratios within 5% of
+unity, equal control resources, and arm and ratio spreads within 5%.
+Require at least 10% improvement on partialOnly in both median time
+and median paired ratio, at most 5% slowdown elsewhere on both measures,
+and no byte or allocation growth in any pair. Stop on first failure.
+No production change or throughput claim.

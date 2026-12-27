@@ -425,6 +425,11 @@ FTS208 = replace(FTS114, benchmark="BenchmarkFTS208Required", candidate="prune",
                  required=(*FTS114.required, "FTS208Transitions"),
                  test_pattern="^Test(FTS208|FTS114|CH025TokenPostingsIndex)")
 
+FTS002IDS = replace(FTS208, candidate="ids", receipt=Path("recovery-artifacts/fts002ids-001/controls.jsonl"),
+                    cells=(*FTS208.cells, "partialOnly"),
+                    required=(*FTS208.required, "FTS002SeedPositions"),
+                    test_pattern=FTS208.test_pattern.replace("FTS208|", "FTS002SeedPositions|FTS208|"))
+
 FTS113 = Protocol(
     "BenchmarkFTS113Heap", ("large", "all", "exact", "replace", "one", "repeated", "custom", "miss"),
     Path("recovery-artifacts/fts113-001/controls.jsonl"), "Test",
@@ -855,6 +860,8 @@ def stable(pairs, cell=None, spec=BITMAP):
                 targets = ("selectsparse41", "encodesparse41")
             elif spec.benchmark == RPD159WIDTH.benchmark and spec.candidate == RPD159WIDTH.candidate:
                 targets = ("fixed", "mixed")
+            elif spec.benchmark == FTS002IDS.benchmark and spec.candidate == FTS002IDS.candidate:
+                targets = ("partialOnly",)
             elif spec.benchmark == FTS207.benchmark and spec.candidate == FTS207.candidate:
                 targets = ("overlap",)
             limit = 0.90 if cell in targets else 1.05
@@ -2477,13 +2484,35 @@ func (index *TokenPostingsIndex) appendDenseWindowLocked(dst []uint32, ids []uin
     return write_position_overlay(tmp, source, text)
 
 
-def universal_required_overlay(tmp):
+def required_posting_source():
     source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
     raw = source.read_bytes()
     fixture = source.with_name("fts208_required_test.go").read_bytes()
     if (hashlib.sha256(raw).hexdigest() != "324ba0eef678dedbf6ce1976e1c32e9086f652a1d2b8855a1aac3d72e00ca462"
-            or hashlib.sha256(fixture).hexdigest() != "ec9b3e3d886c560d7cd70bfba2616f64f513bce31a9f0d4c102a2e7ceec6c9cb"):
+            or hashlib.sha256(fixture).hexdigest() != "379095506651512b0fb61499996a289ef0f0d39f0fbf8ac2f558ee2302847fce"):
         raise RuntimeError("review universal required posting inputs")
+    return source, raw
+
+
+def required_ids_overlay(tmp):
+    source, raw = required_posting_source()
+    fixture = source.with_name("fts002_ids_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "22373a37873803539081061827f973fb26e485c9e9d1bc491279f391f9d876d5":
+        raise RuntimeError("review private posting ID cases")
+    text = raw.decode()
+    start = text.index("\tothers := make([]RoaringBitmap")
+    end = text.index("\tdst = growTokenPostingRows", start)
+    text = text[:start] + """	// The lookup result belongs to this query. Preserve probe order.
+	copy(termIDs[candidateIndex:], termIDs[candidateIndex+1:])
+	others := termIDs[:len(termIDs)-1]
+""" + text[end:]
+    text = text.replace("for _, posting := range others {\n\t\t\tif !posting.Contains(row)",
+                        "for _, termID := range others {\n\t\t\tif !index.postings[termID].Contains(row)", 1)
+    return write_position_overlay(tmp, source, text)
+
+
+def universal_required_overlay(tmp):
+    source, raw = required_posting_source()
     marker = "\tcandidateIndex := 0"
     if raw.decode().count(marker) != 1:
         raise RuntimeError("unexpected MatchAllInto seed selection")
@@ -4234,6 +4263,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts208", choices=("parity", "race", "paired"))
+    group.add_argument("--fts002ids", choices=("parity", "race", "paired"))
     group.add_argument("--fts207", choices=("parity", "race", "paired"))
     group.add_argument("--fts147", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--rpd186", choices=("parity", "race", "paired"))
@@ -4555,6 +4585,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts148:
             ok = search_run(FTS148, ranked_sparse_overlay, args.fts148)
+            raise SystemExit(0 if ok else 1)
+        if args.fts002ids:
+            mode = args.fts002ids
+            ok = paired_binaries(FTS002IDS, required_ids_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts208:
             ok = paired_binaries(FTS208, universal_required_overlay, args.fts208 != "paired", args.fts208 == "race")

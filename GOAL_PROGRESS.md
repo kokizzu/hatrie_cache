@@ -74105,3 +74105,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Verified temporary cleanup. No production edits.
 - [ ] Time only 002 after host recovery and stable unchanged controls.
   Load 16.40/16.15/15.21 exceeded eight.
+
+## CP4511 — 2026-12-27 22:36 SGT — FTS-002 private IDs
+
+- [x] Primary passed 11 seed position, transition and capacity tests
+  in 3.80s. Missing controller and profiler registrations failed first
+  (0.27/0.32s). test-fts073-controls and test-rpd197-frames passed
+  (8.94/0.41s). fts002ids-memory and fts002ids-race passed in
+  6.41/23.26s. All eight heap results overlapped CP4492.
+- [x] Added partialOnly to distinguish the mechanisms. Primary passed
+  first in 4.02s. The updated controller passed 170 tests in 8.99s.
+  fts002ids-memory passed nine cases and six extra checks per build
+  in 6.67s (0.52/3.79s). fts208-parity passed in 4.68s (0.42/3.78s).
+  Only private ID reuse saved 224 B and one allocation on partialOnly.
+  Expanded fts002ids-race passed in 24.02s (9.00/9.42s). Scratch clean.
+- [ ] Measure fts002ids-paired under CP4493 after host recovery.
+  Load 16.00/15.20/14.95 exceeded eight. Keep FTS-205 first.

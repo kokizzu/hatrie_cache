@@ -16,6 +16,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS112, ranked_posting_overlay,
                              FTS113, ranked_heap_overlay,
                              FTS208, universal_required_overlay,
+                             FTS002IDS, required_ids_overlay,
                              ranked_capacity_overlay, ranked_combined_overlay, ranked_incremental_overlay,
                              ranked_once_overlay, FTS205FIRST, ranked_first_overlay, FTS205REPAIR, ranked_repair_overlay)
 
@@ -130,7 +131,7 @@ def main():
               "fts205repair": (FTS205REPAIR, ranked_repair_overlay),
               "fts205first": (FTS205FIRST, ranked_first_overlay),
               "fts205both": (FTS205BOTH, ranked_combined_overlay), "fts205once": (FTS205ONCE, ranked_once_overlay)}
-    group.add_argument("--memory", choices=(*ranked, "fts207", "fts207fused", "fts208", "rpd159", "rpd159width"))
+    group.add_argument("--memory", choices=(*ranked, "fts207", "fts207fused", "fts208", "fts002ids", "rpd159", "rpd159width"))
     group.add_argument("--frames", choices=ranked)
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
@@ -139,6 +140,8 @@ def main():
             compare_query_memory(RPD159WIDTH, row_width_overlay, "rowbinary")
         elif args.memory == "rpd159":
             compare_query_memory(RPD159, buffered_row_overlay, "rowbinary")
+        elif args.memory == "fts002ids":
+            compare_query_memory(FTS002IDS, required_ids_overlay, "required")
         elif args.memory == "fts208":
             compare_query_memory(FTS208, universal_required_overlay, "required")
         elif args.memory == "fts207fused":

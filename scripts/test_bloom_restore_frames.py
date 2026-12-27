@@ -107,6 +107,9 @@ class BloomFrameTests(unittest.TestCase):
                                         inspect_binary=frames.inspect_ranked)
 
     def test_required_memory_dispatch(self):
+        with patch("sys.argv", ["frames", "--memory", "fts002ids"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+            run.assert_called_once_with(frames.FTS002IDS, frames.required_ids_overlay, "required")
         with patch("sys.argv", ["frames", "--memory", "fts208"]), patch.object(frames, "compare_query_memory") as run:
             frames.main()
             run.assert_called_once_with(frames.FTS208, frames.universal_required_overlay, "required")

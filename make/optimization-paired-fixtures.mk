@@ -57,8 +57,10 @@ fts148-parity fts148-race fts148-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 .PHONY: fts208-parity fts208-race fts208-paired
+.PHONY: fts002ids-parity fts002ids-race fts002ids-paired fts002ids-memory
 .PHONY: fts207-parity fts207-race fts207-paired
 .PHONY: fts147-parity fts147-race fts147-paired
+fts002ids-parity fts002ids-race fts002ids-paired \
 fts208-parity fts208-race fts208-paired \
 fts207-parity fts207-race fts207-paired \
 fts147-parity fts147-race fts147-paired:
@@ -72,6 +74,7 @@ fts147-parity fts147-race fts147-paired:
 .PHONY: fts150links-memory inspect-fts150links-frames
 .PHONY: fts150map-memory inspect-fts150map-frames
 .PHONY: fts150byte-memory inspect-fts150byte-frames
+fts002ids-memory \
 fts150byte-memory \
 fts150links-memory fts150map-memory \
 fts112-memory fts113-memory fts150-memory \

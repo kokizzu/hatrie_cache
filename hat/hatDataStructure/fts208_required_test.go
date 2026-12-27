@@ -2,6 +2,7 @@ package hatDataStructure
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -13,7 +14,7 @@ type fts208Case struct {
 
 func fts208Fixture() (*TokenPostingsIndex, []fts208Case) {
 	idx := NewTokenPostingsIndex()
-	var all, even, both []uint32
+	var all, even, both, partial []uint32
 	for i := range 8192 {
 		id := uint32(i)
 		if i == 8191 {
@@ -21,6 +22,9 @@ func fts208Fixture() (*TokenPostingsIndex, []fts208Case) {
 		}
 		text := "a b c d e f g h"
 		all = append(all, id)
+		if i < 4096 {
+			partial = append(partial, id)
+		}
 		if i%2 == 0 {
 			text += " even"
 			even = append(even, id)
@@ -44,13 +48,32 @@ func fts208Fixture() (*TokenPostingsIndex, []fts208Case) {
 		{"single", "EVEN even", even, len(even)},
 		{"missing", "a b missing", nil, 0},
 		{"pair", "a H h", all, len(all)},
+		{"partialOnly", "a b c d e f g h", partial, 7680},
 	}
+}
+
+func (tc fts208Case) index(original *TokenPostingsIndex) *TokenPostingsIndex {
+	if tc.name != "partialOnly" {
+		return original
+	}
+	// Keep the original eight fixtures unchanged. In the second half
+	// each of the eight terms is absent from exactly 512 rows.
+	idx := NewTokenPostingsIndex()
+	for i := range 8192 {
+		text := tc.query
+		if i >= 4096 {
+			text = strings.Replace(text, string(rune('a'+i%8)), "", 1)
+		}
+		idx.Upsert(uint32(i), text)
+	}
+	return idx
 }
 
 func TestFTS208Required(t *testing.T) {
 	idx, cases := fts208Fixture()
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			idx := tc.index(idx)
 			got := idx.MatchAll(tc.query)
 			if !slices.Equal(got, tc.want) || cap(got) != tc.capacity || (got == nil) != (tc.capacity == 0) {
 				t.Fatalf("unexpected fresh rows or capacity %d/%d", len(got), cap(got))
@@ -91,6 +114,7 @@ func BenchmarkFTS208Required(b *testing.B) {
 	idx, cases := fts208Fixture()
 	for _, tc := range cases {
 		b.Run(tc.name, func(b *testing.B) {
+			idx := tc.index(idx)
 			dst := make([]uint32, 1, tc.capacity+1)
 			b.ReportAllocs()
 			for b.Loop() {

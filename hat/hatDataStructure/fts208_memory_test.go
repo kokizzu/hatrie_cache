@@ -21,6 +21,7 @@ func TestRequiredQueryMemory(t *testing.T) {
 	idx, cases := fts208Fixture()
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			idx := tc.index(idx)
 			dst := make([]uint32, 1, tc.capacity+1)
 			dst[0] = 42
 			if before, _ := chU13UpdateBytes(t, name); before != 0 {
