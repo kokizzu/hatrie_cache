@@ -72885,3 +72885,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and temporary audit empty. Close fts194count-001.
 - [ ] Require different controls or a controlled runtime before
   timing FTS-194 counted writes. Keep the original acceptance gates.
+
+## CP4419 — FTS-195 postbuild readiness — 2026-12-27 SGT
+
+- [x] At 15:31 fts195left-paired on 396862343 exited 2 after
+  22.99s with no wait. Both builds passed eight workloads and ten
+  extra checks each. Load reached 8.20 before timing. No receipt
+  or scratch remained. See BENCHMARK.md for the setup costs.
+- [x] At 15:32 test-fts073-controls failed one test after extending
+  readiness coverage (6.72s), then passed 122 tests (6.74s).
+  All 84 reported scratch paths in the passing run were absent.
+  Temporary audits empty. No production code changed.
+- [ ] Run fts195left-paired on quiet synchronized master with
+  bounded postbuild readiness. Keep sliced timing closed.

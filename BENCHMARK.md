@@ -52572,3 +52572,20 @@ Each block represents one rounded percentage point of spread.
 Ratio spread reached 7.05%, above 5%. Seven workloads remain unmeasured.
 Close fts194count-001. Require different preregistered controls or
 a controlled runtime. No candidate timing or production change.
+
+## CP4419 — FTS-195 setup before timing, 2026-12-27
+
+On 396862343 the exclusive fts195left-paired job passed parity
+on both builds. Load exceeded the limit before a control pair
+was recorded. Setup only. Each block represents one second.
+
+| Primary build s | Overlay build s | Total s | Load 1/5/15 | Runnable | Job time |
+| ---: | ---: | ---: | --- | ---: | --- |
+| 3.65 | 18.21 | 22.99 | 8.20/6.54/6.93 | 7 | ███████████████████████ |
+
+For the remaining-position variant only, reuse CP4412 readiness
+before CPU selection. Retain both verified binaries for at most
+six ten-second waits. Require two consecutive passing host samples
+and an unchanged source revision before warmup. Record samples
+in receipt metadata. Never retry a timed pair. Keep CP4411's
+workloads, exact byte and allocation checks and timing limits.

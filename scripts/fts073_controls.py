@@ -2821,7 +2821,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 return True
             if primary() != metadata["head"]:
                 raise RuntimeError("source changed during paired build")
-            if spec.benchmark in (FTS179.benchmark, RPD202.benchmark, RPD202D.benchmark):
+            if (spec.benchmark in (FTS179.benchmark, RPD202.benchmark, RPD202D.benchmark)
+                    or (spec.benchmark, spec.candidate) == (FTS195LEFT.benchmark, FTS195LEFT.candidate)):
                 metadata["postbuild"] = postbuild_ready_samples()
                 if primary() != metadata["head"]:
                     raise RuntimeError("source changed before benchmark warmup")
