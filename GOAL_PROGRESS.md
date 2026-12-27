@@ -71537,3 +71537,29 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   entry point stopped in 0.11s before setup at 11.42/13.12/13.66
   with seven runnable. No receipts or scratch remain. Qualify full
   fallback costs separately if timing passes. No production change.
+
+## CP4331 — FTS-146 SQL regex literal suffix — 2026-12-27
+
+- [x] Screened Lucene AutomatonTermsEnum.accept against master 6442df884.
+  FTS-134, FTS-129 and CH-051 have separate applicability. No previous
+  rejection of direct literal end-anchor matching found. See BENCHMARK.md.
+- [x] At 08:26 SGT the shared test helper passed 10 baseline checks
+  for ^TestFTS146 in 16.61s. make test-fts073-controls failed on missing
+  FTS146 in 5.279s, then on the helper expecting ten pairs instead of
+  eight in 5.369s. Registered the eight-pair case and its early stop
+  tests. All 88 passed in 39.651s at 08:28.
+- [x] At 08:29 the heavy runner for make fts146-parity passed eight
+  workloads and eight additional checks per arm in 70.24s (builds
+  39.14s and 30.47s, no queue). All allocation counts tied. Verified
+  private scratch removal. No production changes.
+- [x] At 08:31 the heavy runner for make fts146-race passed the same
+  checks on both arms in 118.47s (72.86s and 40.54s builds, no queue).
+  Verified scratch removal and empty owned-temp audits.
+- [x] All 15 FTS audit tests passed and 146 rows mapped. The adoption
+  validator first flagged the missing CP4331 entry. After recording it,
+  934 IDs mapped through 1,114 edges to 881 mechanisms (566 represented,
+  167 excluded, 148 held). Zero eligible for production.
+- [ ] At 08:32 make fts146-paired stopped before setup in 0.15s at
+  load 11.53/13.69/13.62 with five runnable. No receipt or scratch.
+  Measure time and bytes via the exclusive benchmark scheduler after
+  host recovery. Preserve the original matcher pending evidence.

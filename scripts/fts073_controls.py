@@ -108,6 +108,13 @@ FTS134 = Protocol(
     parity_prefix="FTS134SQL/", candidate="literal", duration="200ms", pairs=8,
     test_pattern="^Test(FTS134|CH051Regex|SQLRegex)")
 
+FTS146 = replace(FTS134, benchmark="BenchmarkFTS146SQL",
+                 cells=("late", "absent", "repeated", "short", "unicode", "fold", "alternate", "plain"),
+                 receipt=Path("recovery-artifacts/fts146-001/controls.jsonl"),
+                 required=FTS134.required + ("FTS146SuffixParity",),
+                 parity_prefix="FTS146SQL/", candidate="suffix",
+                 test_pattern="^Test(FTS146|FTS134LiteralParity|CH051Regex|SQLRegex)")
+
 FTS133 = Protocol(
     "BenchmarkFTS133SQL", ("whole", "zero", "last", "single", "optional", "padded", "missing", "empty"),
     Path("recovery-artifacts/fts133-001/controls.jsonl"), "Test",
@@ -412,6 +419,7 @@ STRICT_TARGETS = {
     RPD159.benchmark: ("fixed", "strings", "mixed"),
     FTS135.benchmark: ("early", "late", "absent", "eight"),
     FTS134.benchmark: ("hit", "miss", "unicode"),
+    FTS146.benchmark: ("late", "absent", "repeated"),
     FTS133.benchmark: ("whole", "zero", "last"),
     FTS129.benchmark: ("suffix", "bookends"),
     FTS113.benchmark: ("large", "all"),
@@ -1101,6 +1109,35 @@ def contains_overlay(tmp):
 	}
 '''
     return write_position_overlay(tmp, source, text.replace(marker, guard + marker))
+
+
+def suffix_regex_overlay(tmp):
+    source = Path("hat/hatSql/regex.go").resolve()
+    raw = source.read_bytes()
+    runner = source.with_name("fts134_literal_test.go").read_bytes()
+    fixture = source.with_name("fts146_suffix_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "baaa6d66a0e67a6b18e272b18ea2ad86b8495da5c98d7fb694c9bc60c69f093a"
+            or hashlib.sha256(runner).hexdigest() != "1c3bf877dee9b9caa11e975582761277c0ce9f45d013e33bce55249f3e5c0349"
+            or hashlib.sha256(fixture).hexdigest() != "6d0096384fa6ca685b2bf5d8cae65f278824293251062e02ba91be8003f9b302"):
+        raise RuntimeError("review suffix inputs against CP4331")
+    text = raw.decode().replace("import (", 'import (\n\t"strings"', 1)
+    marker = "compiled.MatchString(text)"
+    if text.count(marker) != 2:
+        raise RuntimeError("unexpected suffix call sites")
+    text = text.replace(marker, "matchSQLSuffix(compiled, pattern, text)")
+    text += r'''
+func matchSQLSuffix(compiled *regexp.Regexp, pattern, text string) bool {
+	if len(pattern) > 1 && pattern[len(pattern)-1] == '$' {
+		literal := pattern[:len(pattern)-1]
+		// Go regexp treats invalid input bytes as the replacement character.
+		if !strings.ContainsAny(literal, `\.+*?()|[]{}^$`) && !strings.ContainsRune(literal, '�') {
+			return strings.HasSuffix(text, literal)
+		}
+	}
+	return compiled.MatchString(text)
+}
+'''
+    return write_position_overlay(tmp, source, text)
 
 
 def literal_regex_overlay(tmp):
@@ -1819,7 +1856,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                 verify_checks(checks, spec)
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark,
-                                      FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, RPD159.benchmark,
+                                      FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
@@ -1940,6 +1977,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd159", choices=("parity", "race", "paired", "imports", "importrace"))
     group.add_argument("--fts135", choices=("parity", "race", "paired"))
     group.add_argument("--fts134", choices=("parity", "race", "paired"))
+    group.add_argument("--fts146", choices=("parity", "race", "paired"))
     group.add_argument("--fts133", choices=("parity", "race", "paired"))
     group.add_argument("--fts129", choices=("parity", "race", "paired"))
     group.add_argument("--sub001", choices=("parity", "race", "paired"))
@@ -2016,6 +2054,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts135:
             ok = paired_binaries(FTS135, contains_overlay, args.fts135 != "paired", args.fts135 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts146:
+            ok = paired_binaries(FTS146, suffix_regex_overlay, args.fts146 != "paired", args.fts146 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts134:
             ok = paired_binaries(FTS134, literal_regex_overlay, args.fts134 != "paired", args.fts134 == "race")

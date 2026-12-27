@@ -103,6 +103,10 @@ fts135-parity fts135-race fts135-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # SQL regular expression predicates
+.PHONY: fts146-parity fts146-race fts146-paired
+fts146-parity fts146-race fts146-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 .PHONY: fts134-parity fts134-race fts134-paired
 fts134-parity fts134-race fts134-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)

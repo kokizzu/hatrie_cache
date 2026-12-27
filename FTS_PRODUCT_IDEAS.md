@@ -1,10 +1,10 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 145 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 146 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
-added to the core 768 row total. This map alone gives no unique eligible count.
+added to the core 787 row total. This map alone gives no unique eligible count.
 See CATALOG_ADOPTION.md for the six-catalog audit. Source
 benchmarks describe their own products and workloads; their speedup figures
 are not Hatrie measurements.
@@ -160,6 +160,7 @@ are not Hatrie measurements.
 | FTS-143 | [Lucene requires adjacent intervals for phrase blocks](https://raw.githubusercontent.com/apache/lucene/main/lucene/queries/src/java/org/apache/lucene/queries/intervals/BlockIntervalsSource.java) | SQL CONTAINS_PHRASE can stream exact runs of 3–32 tokens using a bounded prefix table to recover overlaps. | Hold for time and bytes. FTS-127 handles pairs. FTS-128 materializes words. The closed CH-U13 bigram trial targeted indexed postings. |
 | FTS-144 | [Lucene computes gaps across the ordered interval](https://raw.githubusercontent.com/apache/lucene/main/lucene/queries/src/java/org/apache/lucene/queries/intervals/OrderedIntervalsSource.java) | At gap one, a x b y c matches a b c while a x y b c fails. Both spans have width five and two skipped words. | Exclude both total-gap and equivalent whole-width replacements. FTS-128 preserves greedy per-step limits. TestFTS143GapRules distinguishes the results. |
 | FTS-145 | [Lucene finds unordered intervals](https://raw.githubusercontent.com/apache/lucene/main/lucene/queries/src/java/org/apache/lucene/queries/intervals/UnorderedIntervalsSource.java) | CONTAINS_PROXIMITY rejects c b a for a b c even at gap two. Ignoring order admits a new row. | Exclude unordered substitution. FTS-135 removes matched terms for CONTAINS only. That approach loses order here. |
+| FTS-146 | [Lucene checks a common suffix before automaton execution](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/index/AutomatonTermsEnum.java) | For REGEXP, NOT REGEXP and REGEXP_LIKE a plain literal followed by a dollar anchor is an exact suffix condition. Preserve the compiled matcher for syntax, escapes and replacement characters. | Hold for matched time and bytes. FTS-134 uses unanchored substrings and FTS-129 handles LIKE. No matching rejection found. |
 
 ## Screen result
 
@@ -423,6 +424,7 @@ CP4320 adds bounded CONTAINS membership for 135 rows.
 CP4321 adds six Tantivy analysis decisions for 141 rows.
 CP4324 adds repeated-term lookup for 142 rows.
 CP4325 adds three Lucene interval decisions for 145 rows.
+CP4331 adds a Lucene suffix check for 146 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

@@ -50196,3 +50196,43 @@ and large. Reject any pair adding bytes or allocations. Stop at the
 first failed gate. Keep controls.jsonl and comparison.jsonl under
 recovery-artifacts/rpd167-002 without overwriting. Full fallback save
 costs still require separate qualification before production adoption.
+
+## CP4331 — FTS-146 literal end anchors — 2026-12-27
+
+Lucene AutomatonTermsEnum.accept rejects a missing common suffix before
+running the automaton. SQL regex search is unanchored by default. Test
+direct suffix equality only for a nonempty literal followed by a final
+dollar anchor, with no flags, syntax, escapes or replacement character.
+Preserve compilation and error order, inversion, NULL and the general
+matcher. FTS-134 addresses complete unanchored literals. FTS-129 handles
+LIKE. Neither covers end-anchored regex search. No equivalent failed
+trial found in the benchmark or checkpoint history.
+
+Run primary characterization first, then both arms normally and under
+race. Use the same 65-row SQL projection with a NULL midpoint as FTS-134.
+Use eight alternating 200 ms pairs per case on a pinned CPU after warmup,
+clean synchronized master, all loads below eight and at most eight
+runnable. Require max/min at most 1.05 for both arms and ratios. All
+same-source pairs must agree on bytes and allocations and stay within
+5% on time before comparison. Require median time and median paired
+ratio at least 10% lower on late, absent and repeated. Cap both at 1.05
+times baseline elsewhere. No extra bytes or allocations in any pair.
+Stop on first failure. Keep schedule fts146-001 separate.
+
+Allocation check on Go 1.26.11 linux/amd64 with five runs per query.
+Each comparison includes SQL execution and result verification.
+
+| Case | Primary allocs | Suffix allocs | Difference |
+| --- | ---: | ---: | ---: |
+| late | 305 | 305 | 0 |
+| absent | 305 | 305 | 0 |
+| repeated | 305 | 305 | 0 |
+| short | 305 | 305 | 0 |
+| unicode | 302 | 302 | 0 |
+| fold | 300 | 300 | 0 |
+| alternate | 306 | 306 | 0 |
+| plain | 304 | 304 | 0 |
+
+All eight cases tied. The allocation check provides no evidence about
+elapsed time or allocated bytes. Keep production unchanged until those
+measurements pass.

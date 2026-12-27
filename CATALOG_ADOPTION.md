@@ -905,3 +905,4 @@ that each mapping covers the source's full scope and remains current.
 | journal-combined-cutoff | RPD-165 | represented | CP4326 | retention_offset takes the greater size or time offset. Hatrie combines count and bytes by removing until both pass, subject to pins. |
 | journal-pressure-roll | RPD-166 | excluded | CP4326 | Reclaim categorization reports force_roll for an active segment within reach. Hatrie keeps active bytes outside pruneSegmentsLocked and rotates separately. |
 | pebble-capture-header-reservation | RPD-167 | held | CP4327 | Encode the fixed spool header directly into available writer space while keeping split writes and the original release point. Timing closed on constructor heap pairs 2 and 7. |
+| sql-regex-literal-end-anchor | FTS-146 | held | CP4331 | Compare a plain literal at the end of TEXT after normal compilation. Keep syntax and replacement characters on the original matcher. Require paired SQL measurements. |
