@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 159 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 164 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -174,6 +174,11 @@ are not Hatrie measurements.
 | FTS-157 | [Tantivy Normalize boosts by the best term](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/more_like_this/more_like_this.rs) | create_query divides each boosted weight by the highest score. | Excluded. A lone term would have the same boost after repetition. The public score increases. |
 | FTS-158 | [Tantivy Skip terms absent from the corpus](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/src/query/more_like_this/more_like_this.rs) | create_score_term skips zero document frequency before scoring. | Represented. MatchRankedInto already skips unknown term IDs and returns identical rows and scores. |
 | FTS-159 | [Lucene Analyzer.normalize checks for a second token](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/analysis/Analyzer.java) | Reject a second word at its first rune in tokenPostingsSingleToken and delay lowercasing until exactly one span remains. | CP4364 held after host contention interrupted controls. FTS-049 changes lowercase execution and FTS-151 changes rune classification. Keep both paths unchanged. |
+| FTS-160 | [Share adjacent range endpoints](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/bucket/histogram/DateHistogramAggregator.java) | Reuse the last bucket end as the next start in BucketTimeSeries. | Held. Time-series UTC elision failed its CPU gate. This keeps every UTC conversion and changes initialization only. |
+| FTS-161 | [Skip repeated rounded values within a document](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/bucket/histogram/DateHistogramAggregator.java) | Collapsing equal timestamps in an observation stream would lose samples. | Excluded. Two points at the same instant contribute independently to a count of three and sum of nine. |
+| FTS-162 | [Apply hard bounds to rounded keys](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/bucket/histogram/DateHistogramAggregator.java) | Filtering bucket starts alone can admit an out-of-range observation into a clipped last bucket. | Excluded. The exact end carries infinity and must be ignored. One nanosecond earlier the same value must fail. |
+| FTS-163 | [Guard conversion of fixed endpoints to double](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/bucket/histogram/DateHistogramAggregator.java) | Retain exact integer duration arithmetic when floating-point timestamps cannot distinguish adjacent boundaries. | Represented. Nanosecond UTC ranges in 2026 require distinct boundaries. The current path uses time.Time and time.Duration throughout. |
+| FTS-164 | [Build empty buckets only when requested](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/bucket/histogram/DateHistogramAggregator.java) | Suppressing empty intervals would shrink the public result. | Excluded. Two internal gaps must remain even with no observations in either. RPD-201 concerns rolling means across gaps. |
 
 ## Screen result
 
@@ -447,6 +452,7 @@ CP4345 adds hierarchical facet tokenization for 152 rows.
 CP4356 adds bounded interior matching for 153 rows.
 CP4361 adds five Tantivy MoreLikeThis decisions for 158 rows.
 CP4363 adds single-token validation for 159 rows.
+CP4366 adds five Elasticsearch date histogram decisions for 164 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

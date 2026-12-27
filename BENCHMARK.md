@@ -51103,3 +51103,38 @@ first 4 +0.7% #
 first 5 -0.4%
 first 6 -1.4% #
 ```
+
+### CP4366 — FTS-160 shared time-series endpoints — 2026-12-27
+
+Elasticsearch DateHistogramAggregator builds adjacent ranges from
+shared rounding points. In BucketTimeSeries carry the preceding
+end forward. This reduces initialization from two time.Add calls
+per bucket to one. Keep the per-point UTC conversion, validation,
+sum order and gap emission unchanged. UTC elision failed its large
+workload gate on 2026-11-20. FTS-054 targets skip indexes instead.
+
+AllocsPerRun(5) on f42ff6b60 with result verification. One block
+per observed allocation for either arm. These counts include the
+fixture checks and do not establish a timing gain.
+
+| Grid | Primary | Shared | Both |
+| --- | ---: | ---: | --- |
+| empty | 1 | 1 | █ |
+| sparse | 2 | 2 | ██ |
+| partial | 1 | 1 | █ |
+| one | 1 | 1 | █ |
+| small | 1 | 1 | █ |
+| dense | 1 | 1 | █ |
+| hot | 1 | 1 | █ |
+| balanced | 1 | 1 | █ |
+
+Run fts160-paired on clean synchronized master after parity and race.
+Use schedule 001 with a pinned CPU, loads below eight and at most
+eight runnable. Require eight alternating 200 ms pairs per grid per
+phase after warmup. Cap max/min at 1.05 for both arms and paired
+ratios. Require every unchanged ratio within 5% of unity and equal
+bytes and allocations. Only then compare the candidate. Require
+median time and median paired ratio at most 0.90 times baseline on
+empty, sparse and partial grids, at most 1.05 elsewhere and no added
+bytes or allocations per pair. Stop at first failure. Include SQL
+caller verification before adoption.

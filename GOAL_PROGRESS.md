@@ -72098,3 +72098,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and absent comparison. No production change.
 - [ ] Require a controlled runtime or materially different method
   before revisiting FTS-114. Keep schedule 001 closed.
+
+## CP4366 — FTS-160 through FTS-164 date histograms — 2026-12-27
+
+- [x] On f42ff6b60 the focused hatDataStructure helper passed two
+  existing tests at 11:28 SGT in 0.28s and twelve with the fixture
+  at 11:29 in 0.74s. test-fts073-controls failed on missing FTS160
+  in 10.01s and passed all 103 tests in 35.07s at 11:30. Verified
+  46 and 47 reported scratch directories absent.
+- [x] At 11:31 fts160-parity passed eight grids and three extra
+  checks per arm in 18.16s (14.62s and 3.19s builds). At 11:32
+  fts160-race passed both in 35.62s (23.51s and 7.60s builds).
+  Neither job queued. Verified both scratch paths removed and
+  empty owned audits after every run. See BENCHMARK.md.
+- [x] FTS-161, FTS-162 and FTS-164 violate observation counts,
+  exact clipping or gap emission. FTS-163 already preserves exact
+  boundaries. Do not repeat the rejected UTC conversion change.
+- [ ] Measure FTS-160 with fts160-paired after publication and
+  stable host checks. Production remains unchanged.

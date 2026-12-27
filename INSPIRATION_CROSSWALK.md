@@ -19,7 +19,7 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 201 | CP4360 checks moving averages. | Source rows include existing implementations, held candidates and exclusions. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 159 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 159/159 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 164 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 164/164 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -36,11 +36,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 159 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 164 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the 821-row primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 159 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 164 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-159)
+## FTS primary-catalog deduplication (FTS-001 through FTS-164)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -402,6 +402,11 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-157 | CH-U48 owns ranked OR. | TT-024 covers positional search. | CH-25 supplies term IDs. | No matching ranked rewrite. | No similarity query. | TestFTS154RankedTermSelection exercises MatchRanked. A lone term would have the same boost after repetition. The public score increases. | Excluded. FTS-097 uses k3. Preserve the exact score order guarded by CP4267. |
 | FTS-158 | CH-U48 owns ranked OR. | TT-024 covers positional search. | CH-25 supplies term IDs. | No matching ranked rewrite. | No similarity query. | TestFTS154RankedTermSelection exercises MatchRanked. MatchRankedInto already skips unknown term IDs and returns identical rows and scores. | Represented. FTS-114 stops a required conjunction. This optional disjunction continues. |
 | FTS-159 | CH-U13 retains ordered tokens. | TT-024 records positions. | CH-25 owns single-token postings. | No single-token gate. | No matching analyzer. | TestFTS159Boundaries checks 1,331 inputs. BenchmarkFTS159Single exercises RowsForTokenInto. VisitToken shares validation. | CP4364 held after host contention interrupted controls. FTS-151 classifier controls failed. FTS-159 instead delays normalization and rejects invalid input early. |
+| FTS-160 | No matching date collector. | CH-043 fills SQL gaps. | No fixed time grid. | C217 fills SQL gaps. | RPD-201 covers rolling windows. | QueryTimeSeries calls BucketTimeSeries. BenchmarkFTS160Boundaries covers eight grids. Reuse the last bucket end as the next start in BucketTimeSeries. | Held. Time-series UTC elision failed its CPU gate. This keeps every UTC conversion and changes initialization only. |
+| FTS-161 | No matching date collector. | CH-043 fills SQL gaps. | No fixed time grid. | C217 fills SQL gaps. | RPD-201 covers rolling windows. | QueryTimeSeries calls BucketTimeSeries. TestFTS160Edges covers clipped nanosecond buckets. Collapsing equal timestamps in an observation stream would lose samples. | Excluded. Two points at the same instant contribute independently to a count of three and sum of nine. |
+| FTS-162 | No matching date collector. | CH-043 fills SQL gaps. | No fixed time grid. | C217 fills SQL gaps. | RPD-201 covers rolling windows. | QueryTimeSeries calls BucketTimeSeries. TestFTS160Edges covers clipped nanosecond buckets. Filtering bucket starts alone can admit an out-of-range observation into a clipped last bucket. | Excluded. The exact end carries infinity and must be ignored. One nanosecond earlier the same value must fail. |
+| FTS-163 | No matching date collector. | CH-043 fills SQL gaps. | No fixed time grid. | C217 fills SQL gaps. | RPD-201 covers rolling windows. | QueryTimeSeries calls BucketTimeSeries. TestFTS160Edges covers clipped nanosecond buckets. Retain exact integer duration arithmetic when floating-point timestamps cannot distinguish adjacent boundaries. | Represented. Nanosecond UTC ranges in 2026 require distinct boundaries. The current path uses time.Time and time.Duration throughout. |
+| FTS-164 | No matching date collector. | CH-043 fills SQL gaps. | No fixed time grid. | C217 fills SQL gaps. | RPD-201 covers rolling windows. | QueryTimeSeries calls BucketTimeSeries. TestFTS160Edges covers clipped nanosecond buckets. Suppressing empty intervals would shrink the public result. | Excluded. Two internal gaps must remain even with no observations in either. RPD-201 concerns rolling means across gaps. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -429,7 +434,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 159 rows and maps 159/159 to the five
+The supplementary FTS inventory now has 164 rows and maps 164/164 to the five
 primary catalogs. The primary gross total is 821. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.

@@ -16,6 +16,11 @@ benchmark-call-prepared benchmark-call-bound benchmark-call-combined:
 
 include make/optimization-storage-fixtures.mk
 
+# Time-series aggregation
+.PHONY: fts160-parity fts160-race fts160-paired
+fts160-parity fts160-race fts160-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 # Ranked and bitmap postings
 .PHONY: fts159-parity fts159-race fts159-paired
 fts159-parity fts159-race fts159-paired:
