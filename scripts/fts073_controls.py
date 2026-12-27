@@ -146,6 +146,13 @@ FTS123 = Protocol(
     FTS122.required + ("FTS123ExactSQL",), package=FTS122.package, parity_prefix="FTS123Alignment/",
     candidate="align", duration="200ms", pairs=8, test_pattern=FTS122.test_pattern.replace("FTS122", "FTS12[23]"))
 
+RPD197 = Protocol(
+    "BenchmarkRPD197Restore", ("small", "partial", "medium", "large", "empty", "zero", "invalid", "validate"),
+    Path("recovery-artifacts/rpd197-001/controls.jsonl"), "Test",
+    ("RPD197Errors", "BloomFilterPublicCoreRoundTrip", "BloomFilterHeaderLayoutIsCompact"),
+    package="./hat/hatDataStructure", parity_prefix="RPD197Restore/", candidate="reuse", duration="200ms", pairs=8,
+    test_pattern="^Test(RPD197|BloomFilter)")
+
 RPD186 = Protocol(
     "BenchmarkRPD186Batch", ("one", "normal", "kilo", "gap", "tail", "overflow", "mixed", "snapshot"),
     Path("recovery-artifacts/rpd186-001/controls.jsonl"), "Test",
@@ -461,6 +468,7 @@ STRICT_TARGETS = {
     FTS114.benchmark: ("first", "middle"),
     FTS147.benchmark: ("three", "overlap", "eight"),
     RPD186.benchmark: ("kilo", "tail", "mixed"),
+    RPD197.benchmark: ("partial", "medium", "large"),
     FTS151.benchmark: ("numeric", "identifiers", "punctuation"),
     FTS150.benchmark: ("wide", "repeated", "boundary"),
     FTS149.benchmark: ("run", "alternating", "dense"),
@@ -1564,6 +1572,34 @@ def required_posting_overlay(tmp):
     return f"-overlay={config}"
 
 
+def bloom_restore_overlay(tmp):
+    source = Path("hat/hatDataStructure/bloom_filter.go").resolve()
+    fixture = source.with_name("rpd197_restore_test.go")
+    if hashlib.sha256(source.read_bytes()).hexdigest() != "d2ce75b34769802b362bfdc42b399a05087f439f73cd12f20df0087f526b01bd":
+        raise ValueError("review changed Bloom restore source")
+    if hashlib.sha256(fixture.read_bytes()).hexdigest() != "62c7d1e9ef0dabbceb638c593092863155a4d21eebfecff6d7076161d8e575ba":
+        raise ValueError("review changed Bloom restore fixture")
+    text = source.read_text()
+    start = text.index("\n", text.index("func ValidateBloomFilterSnapshot("))
+    end = text.index("\n\treturn nil\n}", start)
+    # Keep validation order, including the empty and noncanonical input cases.
+    body = text[start:end].replace("return nil", "return nil, nil")
+    body = body.replace("return errors.New", "return nil, errors.New").replace("return err\n", "return nil, err\n")
+    text = (text[:start] + """
+	_, err := decodeBloomSnapshot(snapshot)
+	return err
+}
+
+func decodeBloomSnapshot(snapshot BloomFilterSnapshot) ([]byte, error) {""" +
+            body + "\n\treturn data, nil" + text[end + len("\n\treturn nil"):])
+    start = text.index("\tif err := ValidateBloomFilterSnapshot(snapshot)")
+    end = text.index("\n\tif err != nil", start)
+    text = text[:start] + "\traw, err := decodeBloomSnapshot(snapshot)" + text[end:]
+    # Validation already rejects nonzero data with zero insertions.
+    text = text.replace("(snapshot.Insertions == 0 && BloomFilterRawSetBits(raw) == 0)", "snapshot.Insertions == 0")
+    return write_position_overlay(tmp, source, text)
+
+
 def batch_observation_overlay(tmp):
     source = Path("hat/hatReplication/metrics.go").resolve()
     raw = source.read_bytes()
@@ -2168,7 +2204,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark,
                                       FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
-                                      RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, SUB001.benchmark,
+                                      RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
@@ -2281,6 +2317,7 @@ if __name__ == "__main__":
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--fts147", choices=("parity", "race", "paired"))
     group.add_argument("--rpd186", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd197", choices=("parity", "race", "paired"))
     group.add_argument("--fts151", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired"))
@@ -2401,6 +2438,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts122:
             ok = paired_binaries(FTS122, position_overlay, args.fts122 != "paired", args.fts122 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd197:
+            ok = paired_binaries(RPD197, bloom_restore_overlay, args.rpd197 != "paired", args.rpd197 == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd186:
             ok = paired_binaries(RPD186, batch_observation_overlay, args.rpd186 != "paired", args.rpd186 == "race")

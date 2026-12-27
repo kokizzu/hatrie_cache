@@ -50644,3 +50644,40 @@ three 5 -20.6% #####################
 three 6 -23.4% #######################
 three 7 -8.4% ########
 ```
+
+### CP4349 — RPD-197 Bloom snapshot restore — 2026-12-27
+
+The constructor validates a Base64 bitset and decodes it again.
+The overlay shares a private decoder between validation and restore.
+On zero insertions validation already rejected set bits, so retain lazy
+storage without recounting. Preserve independent words, the exact
+validation order and the original Base64 error type. The earlier
+canonical Base64 rollback added a preliminary scan to direct buffer
+decoding. This experiment adds no such scan. Check stack frames before
+adoption given the separate Count-Min restore regression.
+
+On eab27bc27 plus the fixture, rpd197-parity and rpd197-race passed
+both builds. AllocsPerRun(5) per operation below. Each bar marks one
+saved allocation. The validate case calls only the public validator.
+
+| Case | Primary | Reuse | Saved | Saved allocations |
+| --- | ---: | ---: | ---: | --- |
+| small | 3 | 2 | 1 | █ |
+| partial | 3 | 2 | 1 | █ |
+| medium | 3 | 2 | 1 | █ |
+| large | 3 | 2 | 1 | █ |
+| empty | 0 | 0 | 0 | — |
+| zero | 2 | 1 | 1 | █ |
+| invalid | 1 | 1 | 0 | — |
+| validate | 1 | 1 | 0 | — |
+
+Run rpd197-paired through the exclusive scheduler on clean synchronized
+master. Schedule rpd197-001 uses a pinned CPU and eight alternating
+200 ms pairs per case after warmup, first unchanged controls then
+comparison. Require loads below eight, at most eight runnable, max/min
+at most 1.05 for each arm and paired ratios, and all unchanged ratios
+within 5% with identical bytes and allocations. Require median time
+and median paired ratio at least 10% lower on partial (65 bits),
+medium (8,192) and large (262,144). Cap both at 1.05 times primary
+elsewhere and allow no extra bytes or allocations on any pair.
+Stop on first failure. No production change pending qualification.

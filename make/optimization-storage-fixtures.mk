@@ -1,0 +1,82 @@
+# Pebble generation capture and replay
+.PHONY: test-rpd167-profile rpd167-profile
+test-rpd167-profile:
+	python3 -B -m unittest discover -s scripts -p 'test_rpd167_profile.py' -v
+
+rpd167-profile:
+	python3 -B scripts/rpd167_profile.py
+
+.PHONY: rpd167-fixed-profile
+rpd167-fixed-profile:
+	python3 -B scripts/rpd167_profile.py --fixed
+
+.PHONY: rpd167-parity rpd167-race rpd167-heap rpd167-paired
+rpd167-parity rpd167-race rpd167-heap rpd167-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
+.PHONY: rpd167-paired-002
+rpd167-paired-002:
+	python3 -B scripts/fts073_controls.py --rpd167 paired-002
+
+.PHONY: rpd149-parity rpd149-race rpd149-heap rpd149-paired
+.PHONY: rpd150-parity rpd150-race rpd150-heap rpd150-paired
+rpd149-parity rpd149-race rpd149-heap rpd149-paired rpd150-parity rpd150-race rpd150-heap rpd150-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
+# Replication metrics
+.PHONY: rpd186-parity rpd186-race rpd186-paired
+rpd186-parity rpd186-race rpd186-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
+# Compact peer payload decoding
+.PHONY: rpd132-parity rpd132-race rpd132-heap rpd132-paired
+rpd132-parity rpd132-race rpd132-heap rpd132-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
+# Journal tail encoding
+.PHONY: test-rpd102-pull race-rpd102-pull benchmark-rpd102-pull-paired
+test-rpd102-pull:
+	python3 -B scripts/fts073_controls.py --rpd102 parity
+
+race-rpd102-pull:
+	python3 -B scripts/fts073_controls.py --rpd102 race
+
+benchmark-rpd102-pull-paired:
+	python3 -B scripts/fts073_controls.py --rpd102 paired
+
+# Segmented journal scans
+.PHONY: jrn001-parity jrn001-race jrn001-paired
+jrn001-parity jrn001-race jrn001-paired:
+	python3 -B scripts/fts073_controls.py --jrn001 $(patsubst jrn001-%,%,$@)
+
+.PHONY: jrn002-parity jrn002-race jrn002-paired
+jrn002-parity jrn002-race jrn002-paired:
+	python3 -B scripts/fts073_controls.py --jrn002 $(patsubst jrn002-%,%,$@)
+
+.PHONY: jrn003-parity jrn003-race jrn003-paired
+jrn003-parity jrn003-race jrn003-paired:
+	python3 -B scripts/fts073_controls.py --jrn003 $(patsubst jrn003-%,%,$@)
+
+.PHONY: inspect-rpd101-tail
+inspect-rpd101-tail:
+	bash scripts/test_primary_fixtures.sh rpd101
+
+.PHONY: test-rpd101-tail race-rpd101-tail benchmark-rpd101-tail-paired
+test-rpd101-tail:
+	python3 -B scripts/fts073_controls.py --rpd101 parity
+
+race-rpd101-tail:
+	python3 -B scripts/fts073_controls.py --rpd101 race
+
+benchmark-rpd101-tail-paired:
+	python3 -B scripts/fts073_controls.py --rpd101 paired
+
+# Journal producer retry semantics
+.PHONY: inspect-producer-order
+inspect-producer-order:
+	bash scripts/test_primary_fixtures.sh producer-order
+
+# Portable filter snapshot restoration
+.PHONY: rpd197-parity rpd197-race rpd197-paired
+rpd197-parity rpd197-race rpd197-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)

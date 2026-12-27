@@ -71878,3 +71878,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Make exited 2. BENCHMARK.md records all observed control pairs.
   No candidate timing or production change. Reopen only with a
   materially different preregistered method.
+
+## CP4349 — RPD-197 validated Bloom restore — 2026-12-27
+
+- [x] On eab27bc27 at 10:18 SGT three existing Bloom tests passed
+  in 0.34s. At 10:20 ten new characterization checks passed in 3.14s.
+  test-fts073-controls failed before protocol registration (5.54s,
+  then 5.55s with schedule checks) and passed all 95 cases in 6.62s
+  at 10:21. The storage fixture include preserves all moved recipes.
+- [x] At 10:22 rpd197-parity passed eight cases plus three checks
+  per arm in 18.02s (14.64s and 3.04s builds). At 10:23 rpd197-race
+  passed both arms in 34.65s (22.68s and 7.55s builds). Neither queued.
+  Verified scratch removal and empty owned audits. Five cases saved
+  one allocation each and three tied. See BENCHMARK.md for the plan.
+- [ ] Qualify time and bytes under rpd197-001 on clean master. Check
+  stack costs before promotion. Keep production unchanged.
