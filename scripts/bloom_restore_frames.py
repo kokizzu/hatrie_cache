@@ -32,6 +32,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS206SINGLE, ranked_single_capacity_overlay,
                              FTS206GROW, ranked_empty_growth_overlay,
                              FTS206INIT, ranked_init_overlay,
+                             FTS205INIT, ranked_typed_init_overlay, FTS205INITMAP, ranked_typed_init_map_overlay,
                              FTS194SUFFIX, ranked_suffix_overlay,
                              FTS205SUFFIX, ranked_typed_suffix_overlay,
                              ranked_once_overlay, FTS205FIRST, ranked_first_overlay, FTS205REPAIR, ranked_repair_overlay)
@@ -226,12 +227,15 @@ def init_frames(assembly):
 
 def inspect_ranked(arm, binary, env):
     selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func2)?$"
-    if arm == FTS206INIT.candidate:
+    typed_init = arm in (FTS205INIT.candidate, FTS205INITMAP.candidate)
+    if typed_init or arm == FTS206INIT.candidate:
         selector += "|^" + re.escape(PACKAGE + INIT_HEAP) + r"$|^container/heap\.Init$"
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
     root, callback, boxes, pushes = ranked_frames(assembly, typed_repair=arm == FTS205REPAIR.candidate)
     print(f"{arm} MatchRankedInto={root} callback={callback} convTnoptr={boxes} Push={pushes}", flush=True)
-    if arm == FTS206INIT.candidate:
+    if typed_init and (boxes or pushes):
+        raise RuntimeError("typed initializer still boxes or pushes through heap.Push")
+    if typed_init or arm == FTS206INIT.candidate:
         helper, init = init_frames(assembly)
         print(f"{arm} helper={helper} heap.Init={init}", flush=True)
         if helper + init > callback:
@@ -268,6 +272,8 @@ def main():
               "fts206single": (FTS206SINGLE, ranked_single_capacity_overlay),
               "fts206grow": (FTS206GROW, ranked_empty_growth_overlay),
               "fts206init": (FTS206INIT, ranked_init_overlay),
+              "fts205init": (FTS205INIT, ranked_typed_init_overlay),
+              "fts205initmap": (FTS205INITMAP, ranked_typed_init_map_overlay),
               "fts194suffix": (FTS194SUFFIX, ranked_suffix_overlay),
               "fts205suffix": (FTS205SUFFIX, ranked_typed_suffix_overlay),
               "fts150byte": (FTS150BYTE, ranked_byte_overlay),
@@ -325,7 +331,7 @@ def main():
                     "fts150": "positions", "fts150links": "positions",
                     "fts150map": "positions", "fts150byte": "positions"}.get(args.memory, "ranked")
             compare_query_memory(*ranked[args.memory], kind)
-            if args.memory in ("fts205map", "fts205grow"):
+            if args.memory in ("fts205map", "fts205grow", "fts205initmap"):
                 spec, overlay = ranked[args.memory]
                 positions = replace(FTS150MAP, candidate=spec.candidate, receipt=spec.receipt)
                 compare_query_memory(positions, overlay, "positions")
@@ -344,12 +350,12 @@ def main():
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
-        if key == "fts206init":
+        if key in ("fts206init", "fts205init", "fts205initmap"):
             def inspect_init(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)
 
             paired_binaries(*ranked[key], parity_only=True, inspect_binary=inspect_init)
-            if not fits(frames["primary"], frames[FTS206INIT.candidate]):
+            if not fits(frames["primary"], frames[ranked[key][0].candidate]):
                 raise RuntimeError("ranked initializer frame growth")
         elif key == "fts031rank":
             def inspect_frequency(arm, binary, env):

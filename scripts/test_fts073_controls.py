@@ -1352,6 +1352,27 @@ class Controls(unittest.TestCase):
         self.assertEqual(read_overlay(gate.ranked_combined_overlay),
                          reserved.split(boundary)[0] + boundary + typed.split(boundary)[1])
 
+    def test_ranked_initializer_combinations(self):
+        def read(build):
+            with tempfile.TemporaryDirectory() as tmp:
+                build(tmp)
+                return (Path(tmp) / gate.ranked_insertion_source().name).read_text()
+
+        base = gate.ranked_insertion_source().read_text()
+        initialized = read(gate.ranked_init_overlay)
+        for spec, build, original in (
+            (gate.FTS205INIT, gate.ranked_typed_init_overlay, base),
+            (gate.FTS205INITMAP, gate.ranked_typed_init_map_overlay, read(gate.ranked_map_overlay)),
+        ):
+            with self.subTest(layout=spec.candidate):
+                expected = original.replace("heap.Init(&top)", "top.initCapacity(k1, limit, candidates.Count())")
+                self.assertEqual(read(build), gate.type_ranked_insertion(expected + initialized[initialized.index("\n//go:noinline"):]))
+                with patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing")):
+                    with self.assertRaisesRegex(RuntimeError, "CP4560"):
+                        gate.paired_binaries(spec, build)
+        self.assertEqual(gate.FTS205INITMAP.required, gate.FTS205MAP.required)
+        self.assertEqual(gate.FTS205INIT.required, gate.FTS205.required)
+
     def test_ranked_heap_initializer(self):
         spec = gate.FTS206INIT
         self.check_position_gate(spec, gate.ranked_init_overlay, ("large", "all"))

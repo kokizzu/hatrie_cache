@@ -498,6 +498,8 @@ FTS206 = replace(FTS205, candidate="reserve", receipt=Path("recovery-artifacts/f
 FTS206SINGLE = replace(FTS205, candidate="singleReserve", receipt=Path("recovery-artifacts/fts206single-001/controls.jsonl"))
 FTS206GROW = replace(FTS205, candidate="growEmpty", receipt=Path("recovery-artifacts/fts206grow-001/controls.jsonl"))
 FTS206INIT = replace(FTS205, candidate="initCapacity", receipt=Path("recovery-artifacts/fts206init-001/controls.jsonl"))
+FTS205INIT = replace(FTS205, candidate="typedInit", receipt=Path("recovery-artifacts/fts205init-001/controls.jsonl"))
+FTS205INITMAP = replace(FTS205MAP, candidate="typedInitMap", receipt=Path("recovery-artifacts/fts205initmap-001/controls.jsonl"))
 FTS205REPAIR = replace(FTS205, candidate="repair", receipt=Path("recovery-artifacts/fts205repair-001/controls.jsonl"))
 FTS205BOTH = replace(FTS205, candidate="both", receipt=Path("recovery-artifacts/fts205both-001/controls.jsonl"))
 FTS205ONCE = replace(FTS205, candidate="once", receipt=Path("recovery-artifacts/fts205once-001/controls.jsonl"))
@@ -3741,9 +3743,7 @@ def ranked_single_capacity_overlay(tmp):
     return write_position_overlay(tmp, source, text)
 
 
-def ranked_init_overlay(tmp):
-    source = ranked_insertion_source()
-    text = source.read_text()
+def initialize_ranked_capacity(text):
     anchor = "heap.Init(&top)"
     if text.count(anchor) != 1:
         raise ValueError("expected one ranked initializer")
@@ -3757,7 +3757,22 @@ func (top *rankedTokenPostingsHeap) initCapacity(k1 float64, limit int, count ui
 }
 """
     dispatch = "top.initCapacity(k1, limit, candidates.Count())"
-    return write_position_overlay(tmp, source, text.replace(anchor, dispatch) + helper)
+    return text.replace(anchor, dispatch) + helper
+
+
+def ranked_init_overlay(tmp):
+    source = ranked_insertion_source()
+    return write_position_overlay(tmp, source, initialize_ranked_capacity(source.read_text()))
+
+
+def ranked_typed_init_overlay(tmp):
+    source = ranked_insertion_source()
+    return write_position_overlay(tmp, source, type_ranked_insertion(initialize_ranked_capacity(source.read_text())))
+
+
+def ranked_typed_init_map_overlay(tmp):
+    source, text = ranked_narrow_heap_source()
+    return write_position_overlay(tmp, source, type_ranked_insertion(initialize_ranked_capacity(text)))
 
 
 def ranked_capacity_overlay(tmp):
@@ -4656,6 +4671,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         layout = (spec.benchmark, spec.candidate)
+        if any(layout == (trial.benchmark, trial.candidate) for trial in (FTS205INIT, FTS205INITMAP)):
+            raise RuntimeError("CP4560 requires independent component timings first")
         for retired, replacement in ((RPD204, "rpd204inline-paired"), (RPD205, "rpd205shift-paired")):
             if layout == (retired.benchmark, retired.candidate):
                 raise RuntimeError(f"{spec.candidate} timing closed after CP4473 frame growth. "
@@ -5055,6 +5072,8 @@ if __name__ == "__main__":
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
     group.add_argument("--jrn003", choices=("parity", "race", "paired"))
     group.add_argument("--fts205grow", choices=("parity", "race"))
+    group.add_argument("--fts205init", choices=("parity", "race"))
+    group.add_argument("--fts205initmap", choices=("parity", "race"))
     group.add_argument("--fts205map", choices=("parity", "race"))
     group.add_argument("--fts205both", choices=("parity", "race", "paired"))
     group.add_argument("--fts206", choices=("parity", "race", "paired"))
@@ -5374,6 +5393,11 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts114:
             ok = search_run(FTS114, required_posting_overlay, args.fts114)
+            raise SystemExit(0 if ok else 1)
+        if args.fts205init or args.fts205initmap:
+            spec, overlay = ((FTS205INIT, ranked_typed_init_overlay) if args.fts205init else
+                             (FTS205INITMAP, ranked_typed_init_map_overlay))
+            ok = paired_binaries(spec, overlay, True, (args.fts205init or args.fts205initmap) == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts205grow:
             ok = paired_binaries(FTS205GROW, ranked_grow_overlay, True, args.fts205grow == "race")

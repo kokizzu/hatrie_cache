@@ -74884,3 +74884,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed per build. Scratch removed. No production edits.
 - [ ] Measure fts206init-001 per BENCHMARK.md after FTS-205 and
   host recovery. Load 20.02/18.93/18.77 exceeded eight.
+
+## CP4560 — 2026-12-28 03:25 SGT — Ranked component combinations
+
+- [x] make test-fts073-controls red 11.08s then 194 tests passed
+  in 12.50s. test-rpd197-frames passed 62 in 0.54s.
+- [x] inspect-fts205init-frames passed in 12.46s (0.42/5.59s builds).
+  fts205init-memory took 3.71s and fts205init-race 20.79s
+  (0.88/11.54s builds). Both arms passed eight cases and eight
+  additional checks. Caller and callback stayed at 736/248 bytes.
+- [x] inspect-fts205initmap-frames passed in 12.31s (0.58/4.89s
+  builds). fts205initmap-memory took 7.36s across both families.
+  fts205initmap-race passed in 22.83s (1.14/10.77s builds), eight
+  cases plus 22 checks per arm. Caller and callback 672/248 bytes.
+  All 26 comparisons matched CP4521 heap data. Scratch absent.
+- [ ] Keep combination timing behind individual qualification per
+  BENCHMARK.md. Load 17.31/17.65/18.25 exceeded eight.

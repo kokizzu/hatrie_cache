@@ -56901,3 +56901,38 @@ alternating 200 ms pairs per case per phase, CP4275 stability limits,
 slowdown elsewhere and no per-pair allocation or byte increase.
 No CPU result or production change. CP4521 still requires separate
 component qualification and a revised combined layout.
+
+## CP4560 — Typed insertion with separate heap initialization, 2026-12-28
+
+On f9bf04a1b combine CP4559 with CP4480, then include the CP4505
+map. Neither variant changes heap repair, scoring or result copying.
+The controller checks the generated Go against the component edits.
+Use `make inspect-fts205init-frames` and `make inspect-fts205initmap-frames`.
+Each block represents eight bytes saved versus primary.
+
+| Build | MatchRankedInto B | Callback B | Initializer + heap.Init B | Public saving B |
+| --- | ---: | ---: | ---: | --- |
+| Primary | 736 | 248 | direct heap.Init | 0 |
+| Typed + initializer | 736 | 248 | 40 + 56 | 0 |
+| Typed + initializer + narrow map | 672 | 248 | 40 + 56 | 64 ████████ |
+
+Both callbacks retained heap.Fix and removed the boxing and heap.Push
+sites. Both public frames fell eight bytes relative to their earlier
+CP4485 and CP4521 counterparts. The initializer returns before scoring.
+These are static frame sizes, with no peak stack or CPU claim.
+
+`make fts205init-memory` and `make fts205initmap-memory` exactly
+reproduced the CP4521 table above for all measured bytes and
+allocation counts on both arms. The first build covers the eight
+113 rows and the map build covers all 18. All 52 isolated profiles
+had zero retained query bytes. Each block below represents one case.
+
+| Trial | Lower bytes and allocations | Tied | Regressions |
+| --- | --- | ---: | ---: |
+| Typed + initializer | 7 ███████ | 1 | 0 |
+| With narrow map | 16 ████████████████ | 2 | 0 |
+
+Keep CP4485 and CP4523 closed. Both new combinations are untimed.
+Require FTS-205 and fts206init to qualify individually first, plus
+FTS-150 map for the three-component version. Then require fresh
+controls and comparison with the passing components.
