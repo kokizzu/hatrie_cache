@@ -53603,3 +53603,38 @@ resources and ≤5% paired control differences before candidate timing.
 Require median time and median ratio ≤0.90 for late, absent and
 repeated, ≤1.05 elsewhere, with no pair increasing bytes or allocations.
 Also verify long-query CPU cost before adoption. No CPU result yet.
+
+## CP4451 — FTS-031 long SQL queries, 2026-12-27
+
+On 4330b8190, `make -s fts031long-parity` exercised the CP4450
+overlay through ExecuteSQLQuery. Each projection checks 64 document
+rows and one NULL. The first four cases query 1,024 distinct words
+against a single word, empty text, reversed terms, or reversed terms
+with the last query term replaced by a duplicate. Next come repeated
+case-equivalent Unicode terms with and without a missing term, an
+8,192-byte word and two terms separated by 8,192 punctuation bytes.
+
+AllocsPerRun(5) per projection. Each block represents five percentage
+points saved, rounded. The runs column gives the fixed projection
+count per arm for future timing.
+
+| Case | Runs | Primary | Sized | Saved |
+|---|---:|---:|---:|---|
+| single | 32 | 1246 | 1054 | 15.4% ███ |
+| emptyDoc | 32 | 1118 | 1054 | 5.7% █ |
+| reversed | 16 | 3231 | 1054 | 67.4% █████████████ |
+| missingLast | 16 | 3231 | 1054 | 67.4% █████████████ |
+| duplicates | 128 | 1058 | 866 | 18.1% ████ |
+| missingUnique | 128 | 1058 | 866 | 18.1% ████ |
+| oneLongTerm | 256 | 542 | 350 | 35.4% ███████ |
+| padding | 256 | 606 | 414 | 31.7% ██████ |
+
+Run `fts031long-paired` on clean synchronized master, independently
+of CP4450, with receipt directory recovery-artifacts/fts031long-001.
+Keep CP4441 host, core and sibling limits and eight alternating pairs
+per phase. Require max/min ≤1.05 for each arm and paired ratios.
+All unchanged controls must match resources and agree within 5%
+per pair before candidate timing. Require median time and median
+ratio ≤0.90 for reversed and missingLast and ≤1.05 elsewhere.
+Reject any pair adding bytes or allocations. Both this and CP4450
+must pass before adoption. No CPU result yet.

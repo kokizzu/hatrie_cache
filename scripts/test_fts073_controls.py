@@ -617,6 +617,20 @@ class Controls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gate.stream_samples("\n".join(bad))
 
+    def test_long_query_membership(self):
+        spec = gate.FTS031LONG
+        self.assertNotEqual(spec.receipt, gate.FTS031SIZED.receipt)
+        self.assertEqual(spec.iterations, (32, 32, 16, 16, 128, 128, 256, 256))
+        for cell in spec.cells:
+            limit = 90 if cell in ("reversed", "missingLast") else 105
+            for value, expected in (((limit, 96, 3), True), ((limit+1, 96, 3), False),
+                                    ((limit, 97, 3), False), ((limit, 96, 4), False)):
+                self.assertEqual(gate.stable([((100, 96, 3), value)]*8, cell, spec), expected)
+        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+              patch.object(gate, "sibling_monitor", return_value=lambda: {})):
+            self.check_pair(spec, gate.long_query_overlay)
+            select.assert_called_once_with(12)
+
     def test_sized_query_membership(self):
         spec = gate.FTS031SIZED
         self.assertIn("FTS031SizedQuery", spec.required)
@@ -1036,7 +1050,7 @@ class Controls(unittest.TestCase):
                     gate.FTS114, gate.FTS148, gate.FTS149, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
-                    gate.FTS031, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
+                    gate.FTS031, gate.FTS031LONG, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
                     gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.TR023G, gate.FTS194, gate.FTS195, gate.RPD202, gate.RPD202D, gate.SUB001)
 
     def test_build_cache_fallback(self):
@@ -1135,7 +1149,7 @@ class Controls(unittest.TestCase):
                 needs_settle = protocol.benchmark == gate.RPD167.benchmark or protocol in (
                     gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.KEY_PRIMARY, gate.KEY_EXACT,
                     gate.RPD150, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
-                    protocol.benchmark in (gate.FTS031.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark,
+                    protocol.benchmark in (gate.FTS031.benchmark, gate.FTS031LONG.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark,
                                            gate.RPD202.benchmark, gate.RPD202D.benchmark)
                     and bool(protocol.iterations))
                 if needs_settle:
@@ -1174,7 +1188,7 @@ class Controls(unittest.TestCase):
                 self.assertNotIn("build_cache", metadata)
             for arm in built:
                 self.assertGreaterEqual(metadata[arm + "_compile_seconds"], 0)
-            pairs = 8 if protocol.benchmark in ("BenchmarkFTS031Membership", "BenchmarkCHU13Scratch", "BenchmarkFTS109Public", "BenchmarkFTS110Count",
+            pairs = 8 if protocol.benchmark in ("BenchmarkFTS031Membership", "BenchmarkFTSBigQuery", "BenchmarkCHU13Scratch", "BenchmarkFTS109Public", "BenchmarkFTS110Count",
                                                 "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool", "BenchmarkRPD167Capture",
                                                 "BenchmarkRPD102Pull", "BenchmarkRPD202History", "BenchmarkRPD202Decode", "BenchmarkFTS112Ranked",
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkFTS179Radius", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",

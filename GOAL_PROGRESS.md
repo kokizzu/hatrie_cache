@@ -73299,3 +73299,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   directories and 124 controller paths absent, cleanup audits zero.
 - [ ] CPU comparison under BENCHMARK.md CP4450 awaits host recovery
   from load 10.13/9.21/9.06. Production unchanged.
+
+## CP4451 — 2026-12-27 17:59 SGT — long SQL membership
+
+- [x] On 4330b8190, agent-tools test PKG=./hat/hatSql
+  RUN=TestFTSBigQuery passed nine tests in 18.78s before wiring
+  the comparison. test-fts073-controls failed on missing FTS031LONG
+  then passed 134 tests in 7.04s. All 127 scratch paths absent.
+- [x] Heavy targets fts031long-parity (25.24s, builds 4.51s and
+  18.95s) and fts031long-race (101.62s, builds 42.20s and 48.31s)
+  passed eight workloads and 11 extra checks per arm. All eight
+  public allocation counts fell. See BENCHMARK.md. Both build
+  directories removed and all cleanup audits empty.
+- [ ] CP4450 and CP4451 CPU measurements await a quiet host.
+  Load 15.28/13.02/10.78 exceeded eight. No production change.

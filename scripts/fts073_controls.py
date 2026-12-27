@@ -150,6 +150,12 @@ FTS031STREAM = replace(FTS031, candidate="stream", required=FTS031.required + ("
 
 FTS031SIZED = replace(FTS031STREAM, candidate="sized", required=FTS031STREAM.required + ("FTS031SizedQuery",),
                      receipt=Path("recovery-artifacts/fts031sized-001/controls.jsonl"))
+FTS031LONG = replace(FTS031SIZED, benchmark="BenchmarkFTSBigQuery",
+                     cells=("single", "emptyDoc", "reversed", "missingLast", "duplicates",
+                            "missingUnique", "oneLongTerm", "padding"),
+                     parity_prefix="FTSBigQuery/", iterations=(32, 32, 16, 16, 128, 128, 256, 256),
+                     test_pattern=FTS031SIZED.test_pattern.replace("FTS031", "FTS031|FTSBigQuery"),
+                     receipt=Path("recovery-artifacts/fts031long-001/controls.jsonl"))
 
 TR023G = Protocol(
     "BenchmarkTR023GLookup", ("eight", "one", "two", "three", "large", "miss", "fresh", "short"),
@@ -620,6 +626,7 @@ STRICT_TARGETS = {
     TR023G.benchmark: ("eight",),
     FTS194.benchmark: ("one", "short"),
     FTS031.benchmark: ("late", "absent", "repeated"),
+    FTS031LONG.benchmark: ("reversed", "missingLast"),
     FTS135.benchmark: ("early", "late", "absent", "eight"),
     FTS134.benchmark: ("hit", "miss", "unicode"),
     FTS146.benchmark: ("late", "absent", "repeated"),
@@ -1486,6 +1493,13 @@ def stream_resources(sized=False):
             failed.append(cell)
     if failed:
         raise RuntimeError(f"stream resource growth: {failed}")
+
+
+def long_query_overlay(tmp):
+    fixture = Path("hat/hatSql/fts031_long_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "58bb7e468248ad1bc5c1e1e7475a54a9098809d966704e8d10df98afa882fc5b":
+        raise RuntimeError("review long SQL membership fixture")
+    return sized_query_overlay(tmp)
 
 
 def sized_query_overlay(tmp):
@@ -3005,7 +3019,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     FTS122.benchmark, FTS123.benchmark, FTS142.benchmark,
     TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
     FTS127.benchmark, FTS128.benchmark, FTS129.benchmark, FTS133.benchmark,
-    FTS031.benchmark, FTS134.benchmark, FTS135.benchmark, FTS143.benchmark, FTS146.benchmark,
+    FTS031.benchmark, FTS031LONG.benchmark, FTS134.benchmark, FTS135.benchmark, FTS143.benchmark, FTS146.benchmark,
     FTS153.benchmark, FTS160.benchmark, FTS173.benchmark, FTS179.benchmark,
     SUB001.benchmark, BITMAP.benchmark, TR31.benchmark, IP_JSON.benchmark, ENTRIES.benchmark,
 ))
@@ -3099,7 +3113,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 verify_checks(checks, spec)
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
-                                      FTS031.benchmark, FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
+                                      FTS031.benchmark, FTS031LONG.benchmark, FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
                                       "BenchmarkCHU13Scratch", TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
@@ -3304,6 +3318,7 @@ if __name__ == "__main__":
     group.add_argument("--fts031", choices=("parity", "race", "paired"))
     group.add_argument("--fts031stream", choices=("race", "paired", "bytes"))
     group.add_argument("--fts031sized", choices=("race", "bytes", "paired"))
+    group.add_argument("--fts031long", choices=("parity", "race", "paired"))
     group.add_argument("--fts031fill", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
     group.add_argument("--fts194count", choices=("parity", "race", "paired", "paired-002", "memory"))
@@ -3416,6 +3431,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.tr023g:
             ok = paired_binaries(TR023G, functional_lookup_overlay, args.tr023g != "paired", args.tr023g == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts031long:
+            ok = paired_binaries(FTS031LONG, long_query_overlay,
+                                 parity_only=args.fts031long != "paired", race=args.fts031long == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts031sized:
             if args.fts031sized == "bytes":

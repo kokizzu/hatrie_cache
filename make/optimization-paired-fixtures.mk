@@ -133,7 +133,9 @@ $(SQL_TEXT_FRAME_TARGETS):
 .PHONY: fts031-parity fts031-race fts031-paired
 .PHONY: fts031stream-race fts031stream-paired fts031stream-bytes
 .PHONY: fts031sized-race fts031sized-bytes fts031sized-paired
-fts031stream-race fts031stream-paired fts031stream-bytes fts031sized-race fts031sized-bytes fts031sized-paired:
+.PHONY: fts031long-parity fts031long-race fts031long-paired
+fts031stream-race fts031stream-paired fts031stream-bytes fts031sized-race fts031sized-bytes fts031sized-paired \
+fts031long-parity fts031long-race fts031long-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 .PHONY: fts031fill-parity fts031fill-race fts031fill-paired fts031fill-paired-002
 fts031fill-paired-002:
