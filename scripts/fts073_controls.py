@@ -128,8 +128,8 @@ RPD159 = Protocol(
     parity_prefix="RPD159Stream/", candidate="buffered", duration="200ms", pairs=8,
     test_pattern="^Test(RPD159|SQLRowBinaryStream)")
 
-RPD159WIDTH = replace(RPD159, candidate="width", required=(*RPD159.required, "RPD159Width"),
-                      receipt=Path("recovery-artifacts/rpd159width-001/controls.jsonl"))
+RPD159WIDTH = replace(RPD159, candidate="width", required=(*RPD159.required, "RPD159Width", "RPD159Direct"),
+                      receipt=Path("recovery-artifacts/rpd159width-002/controls.jsonl"))
 
 FTS135 = Protocol(
     "BenchmarkFTS135SQL", ("early", "late", "absent", "eight", "nine", "single32", "single256", "unicode"),
@@ -1648,7 +1648,16 @@ def row_width_overlay(tmp):
     fixture = source.with_name("rpd159_width_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "d485de9ff3d3d2ccde92942c418a00c1679a6bddfc918b7f4526f59d82ebdc6f":
         raise RuntimeError("review RowBinary width cases")
-    text = text.replace("var fixed [32]byte", "fixed := make([]byte, size)").replace("fixed[:size]", "fixed")
+    direct = source.with_name("rpd159_direct_test.go").read_bytes()
+    if hashlib.sha256(direct).hexdigest() != "594af3f8cea9ec46001bfc287307fd509ad2599ea363249e043e83768900b963":
+        raise RuntimeError("review direct RowBinary read cases")
+    scratch = """capacity := size
+		// A 16-byte bufio.Reader can pass these slices directly to the source.
+		if size >= 16 {
+			capacity = 32
+		}
+		fixed := make([]byte, size, capacity)"""
+    text = text.replace("var fixed [32]byte", scratch).replace("fixed[:size]", "fixed")
     return write_position_overlay(tmp, source, text)
 
 

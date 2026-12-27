@@ -74088,3 +74088,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Five reductions, three ties. Verified scratch removal.
 - [ ] Hold rpd159width-paired for a quiet host and stable controls.
   Load 17.22/16.47/15.04 exceeded eight. No production change.
+
+## CP4510 — 2026-12-27 22:30 SGT — RPD-159 direct reads
+
+- [x] Retire CP4509 schedule 001. TestRPD159Direct passed on primary
+  and exposed UUID slice capacity 16 versus 32 in rpd159width-parity
+  (40.15s). Keep capacity 32 for widths at least 16 in overlay 002.
+- [x] inspect-rpd159width-frames passed in 29.08s (3.86/20.21s).
+  Both combined frames are 568 B. rpd159width-race passed in 111.85s
+  (61.48/45.65s), eight workloads and seven extra checks per build.
+  test-rpd197-frames passed in 0.29s. test-fts073-controls passed
+  169 tests in 54.36s during the race build.
+- [x] rpd159width-memory reproduced all 16 totals in 12.06s
+  (4.24/4.75s). rpd159width-imports and rpd159width-importrace passed
+  44 checks per arm in 26.72s (2.32/24.13s) and 49.59s (3.57/45.78s).
+  Verified temporary cleanup. No production edits.
+- [ ] Time only 002 after host recovery and stable unchanged controls.
+  Load 16.40/16.15/15.21 exceeded eight.

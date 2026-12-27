@@ -28,7 +28,8 @@ class BloomFrameTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             overlay(tmp)
             trial = (Path(tmp) / "row_binary_stream.go").read_text()
-            self.assertIn("fixed := make([]byte, size)", trial)
+            self.assertIn("fixed := make([]byte, size, capacity)", trial)
+            self.assertIn("if size >= 16 {", trial)
             self.assertNotIn("consumeBufferedValue", trial)
 
     def test_stream_frames(self):

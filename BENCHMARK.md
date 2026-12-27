@@ -55223,3 +55223,21 @@ median paired ratio on fixed and mixed. Strings bypass fixed scratch
 and join the other controls with at most 5% slowdown by both measures.
 No byte or allocation growth in any pair. Stop on first failure.
 No timing result or production change.
+
+## CP4510 — 2026-12-27 — Preserve direct RowBinary reads
+
+Retire rpd159width-001 before timing. A public stream reader over a
+16-byte bufio.Reader can forward the UUID destination directly to
+the source after a bool drains the buffer. TestRPD159Direct observed
+length/capacity 16/32 on primary and 16/16 on the first overlay.
+
+The rpd159width-002 overlay keeps capacity 32 for fields of 16 or
+32 bytes. Only narrower fields use smaller backing storage. Both
+builds now pass the direct read check. The row and value frames
+match primary at 416 and 152 B. The revised profile reproduced
+all 16 allocation totals in the CP4509 table and chart above.
+The fixed workload uses two Int64 values. No savings are claimed
+for UUIDs or other 16-byte fields.
+
+Keep the CP4509 workloads, controls and acceptance thresholds for
+`make rpd159width-paired` with a fresh 002 receipt. No timings yet.

@@ -1,5 +1,14 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4510 reject exact-width UUID scratch
+
+The 001 candidate changed the capacity visible to a caller's underlying
+reader on a direct 16-byte read. The new public regression failed only
+on the trial (40.15s including builds of 19.59/20.18s). Never promote
+or time 001. Preserve the original capacity on direct reads in 002.
+The revised value frame loses the previous 8 B saving and matches
+primary. No production rollback was needed.
+
 ## 2026-12-27 — CP4509 incomplete RowBinary profile
 
 The first primary mixed process exited 1 after the 3.83s build
