@@ -50948,3 +50948,35 @@ middle 6 +0.3%
 middle 7 -0.1%
 middle 8 -1.5% ##
 ```
+
+### CP4359 — FTS-149 repeated phrase updates — 2026-12-27
+
+The [schedule 001 receipt](recovery-artifacts/fts149-001/controls.jsonl)
+records unchanged controls on 1780062bf, CPU 9, Go 1.26.11.
+All seven observed ratios were within 2% of unity. After pair seven,
+13 runnable tasks exceeded the limit of eight. Only the first six
+pairs passed the subsequent host check. No workload completed all
+eight pairs. Retire this schedule without timing the candidate.
+Keep CP4335 parity and allocation evidence separate.
+
+| Workload | Pair | A ns/op | B ns/op | B/A | Both B/op | Both allocs/op |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| run | 1 | 19228 | 19190 | 0.9980 | 15008 | 28 |
+| run | 2 | 18915 | 18967 | 1.0027 | 15008 | 28 |
+| run | 3 | 19028 | 19142 | 1.0060 | 15008 | 28 |
+| run | 4 | 19537 | 19231 | 0.9843 | 15008 | 28 |
+| run | 5 | 18972 | 19060 | 1.0046 | 15008 | 28 |
+| run | 6 | 18980 | 19025 | 1.0024 | 15008 | 28 |
+| run | 7 | 19148 | 18932 | 0.9887 | 15008 | 28 |
+
+Control time difference, B relative to A (one mark per percentage point of absolute difference)
+
+```text
+run 1 -0.2%
+run 2 +0.3%
+run 3 +0.6% #
+run 4 -1.6% ##
+run 5 +0.5%
+run 6 +0.2%
+run 7 -1.1% #
+```

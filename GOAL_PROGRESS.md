@@ -71643,10 +71643,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] At 09:01 make fts149-race passed both arms in 35.83s
   (23.25s and 8.11s builds). Neither job queued. Verified both
   scratch paths removed and empty owned-temp audits.
-- [ ] At 09:02 make fts149-paired stopped before setup in 0.12s
+- [x] At 09:02 make fts149-paired stopped before setup in 0.12s
   at load 11.52/10.79/10.77 with five runnable. No receipt or
-  scratch. Measure time and bytes through the exclusive scheduler
-  after host recovery. No production change.
+  scratch. CP4359 closed schedule 001 after host recovery.
 - [x] At 09:02 all 15 FTS audit cases passed and all 149 rows
   mapped. Adoption validation initially lacked the CP4335 heading.
   With the checkpoint recorded, 944 IDs mapped through 1,124 edges
@@ -71999,3 +71998,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   See BENCHMARK.md. Verified scratch removal, empty owned audit
   and absent comparison. Keep production unchanged. Require a
   distinct method or controlled runtime before reconsideration.
+
+## CP4359 — FTS-149 partial controls — 2026-12-27
+
+- [x] At 11:04 SGT on 1780062bf the exclusive fts149-paired job
+  waited 0s and ran for 23.77s. Builds took 14.62s and 3.13s.
+  Both arms verified eight workloads and six additional checks.
+  Make exited 2 at 13 runnable after the seventh run pair.
+  Verified scratch removal, empty owned audit and absent comparison.
+  See BENCHMARK.md for all 14 observations. Keep production unchanged.
+- [ ] Reconsider FTS-149 only with a controlled runtime or a distinct
+  preregistered method. Do not append to or replay schedule 001.
