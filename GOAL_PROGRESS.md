@@ -75383,3 +75383,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Reversed only this experiment. Clean diff before recording,
   test-rpd197-frames passed 85 tests in 0.57s. Scratch audits empty.
   Keep both layouts closed. FTS-205 timing still awaits quiet load.
+
+## CP4595 — 2026-12-28 06:10 SGT — Composite key encoding
+
+- [x] Focused hatCache composite and partial index tests passed
+  seven baseline checks in 2.44s. Added eight key cases including
+  embedded NUL, invalid values and custom marshaler order. Passed
+  16 with one optional profiler skipped in 17.08s before the trial.
+- [x] test-rpd197-frames passed 85 in 0.53s. Temporary frame target
+  verified eight cases and four integration checks per build in 31.18s
+  (5.51s/18.27s builds). Reject 32 B stack growth on both paths.
+- [x] Removed overlay, profiler and dispatch. Retained TestSQLCompositePair.
+  All 16 focused tests passed in 17.44s. Formatting and scratch checks
+  clean. No production change. See BENCHMARK.md for the failed attempt.

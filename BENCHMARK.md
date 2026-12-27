@@ -58005,3 +58005,27 @@ Both primary builds agreed. Each block represents 8 B of growth.
 Both layouts increase reserved stack even when positionsReady returns
 immediately. Reject both before heap profiling or CPU timing. Removed
 the trial overlays and dispatch. Do not repeat either unchanged.
+
+## CP4595 — Two-component JSON index keys, 2026-12-28
+
+FTS-055 uses a combined searchable value. The SQL JSON composite
+index already encodes several fields into one key. Test a narrower
+change to that encoder on 6e308ef9d. For exactly two fields, call
+sqlIndexValueKey left to right, stop on failure and concatenate
+with the same NUL separator instead of filling a slice for strings.Join.
+Leave all other arities unchanged. This does not resolve CP4158's
+separate map-entry indexing question.
+
+Temporary inspect-sql-composite-frames compared Go 1.26.11 linux/amd64
+builds. Verify both direct callers and the encoder's scalar call.
+Include saved BP and sum only the caller and encoder. Each block is
+8 B of additional reserved stack.
+
+| Path | Primary B | Trial B | Growth B |
+|---|---:|---:|---|
+| Encoder | 104 | 136 | 32 ████ |
+| Refresh + encoder | 304 | 336 | 32 ████ |
+| Lookup + encoder | 1056 | 1088 | 32 ████ |
+
+Reject the inline two-value branch before timing and heap profiling.
+The larger frame also applies to other arities. Do not retry unchanged.
