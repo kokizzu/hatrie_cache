@@ -2224,7 +2224,7 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (phrase.EDGES, phrase.MISS, phrase.QUERY, gate.SEGMENTS, gate.FTS104, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
+    cached_pairs = (phrase.EDGES, phrase.MISS, phrase.QUERY, gate.RPD061, gate.SEGMENTS, gate.FTS104, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
                     gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS147PLAN, gate.FTS147GROUPPLAN, gate.FTS148, gate.FTS148PLAN, gate.FTS149, gate.FTS151, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.RPD101_SNAPSHOT, gate.RPD101_ENTRY, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
@@ -2409,6 +2409,15 @@ class Controls(unittest.TestCase):
             self.assertEqual(cell, "escaped")
         with self.assertRaises(KeyError):
             gate.audit_arm("plain/unknown", {"primary": "A"})
+
+    def test_audit_costs(self):
+        rows = [f"audit-cost writerless {i} 0 0" for i in range(10)]
+        output = "\n".join(rows + ["--- PASS: TestRPD061Costs (0.01s)"])
+        self.assertEqual(gate.cost_samples(output, "writerless", "audit", "TestRPD061Costs"), [(0, 0)]*10)
+        for cell in gate.RPD061.cells:
+            self.assertTrue(gate.no_heap_growth(cell, [(64, 2)]*10, [(64, 2)]*10))
+            self.assertFalse(gate.no_heap_growth(cell, [(64, 2)]*10, [(65, 1)]*10))
+            self.assertFalse(gate.no_heap_growth(cell, [(64, 2)]*10, [(32, 3)]*10))
 
     def test_audit_writer_contract(self):
         spec = gate.RPD061

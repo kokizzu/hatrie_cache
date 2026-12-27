@@ -1179,8 +1179,7 @@ def stable(pairs, cell=None, spec=BITMAP):
         if targets:
             limit = 0.90 if cell in targets else 1.05
             return (median(b) <= limit * median(a) and median(ratios) <= limit
-                    and all(median(row[i] for row in right) <= median(row[i] for row in left)
-                            for i in (1, 2)))
+                    and no_heap_growth(cell, [row[1:] for row in left], [row[1:] for row in right]))
         if spec.benchmark in (CH031_PATH.benchmark, JSON_EXPORT.benchmark):
             small = cell.rsplit("/", 1)[-1] in ("one", "empty")
             limit = 1.03 if small else 0.90
@@ -4719,6 +4718,10 @@ def replay_resources(cell, left, right):
             and median(row[1] for row in right) <= median(row[1] for row in left))
 
 
+def no_heap_growth(_cell, left, right):
+    return all(median(row[i] for row in right) <= median(row[i] for row in left) for i in (0, 1))
+
+
 def segment_resources(cell, left, right):
     count = max(0, int(cell))
     saved = median(row[0] for row in left) - median(row[0] for row in right)
@@ -5094,7 +5097,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    RPD101.benchmark, RPD101_ENTRY.benchmark, RPD066.benchmark, SEGMENTS.benchmark,
+    RPD101.benchmark, RPD101_ENTRY.benchmark, RPD066.benchmark, RPD061.benchmark, SEGMENTS.benchmark,
     SQL_COMPOSITE.benchmark,
     SQL_POSTING.benchmark, SQL_POSITION.benchmark, SQL_UNION.benchmark,
     FTS104.benchmark, FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
@@ -5624,6 +5627,7 @@ if __name__ == "__main__":
     group.add_argument("--fts082", action="store_true")
     group.add_argument("--fts082-parity", action="store_true")
     group.add_argument("--fts082-race", action="store_true")
+    group.add_argument("--rpd061-costs", action="store_true")
     group.add_argument("--rpd061-parity", action="store_true")
     group.add_argument("--rpd061", action="store_true")
     group.add_argument("--fts081-parity", action="store_true")
@@ -6048,6 +6052,9 @@ if __name__ == "__main__":
         if args.fts082 or args.fts082_parity or args.fts082_race:
             ok = paired_binaries(FTS082, trigram_overlay, not args.fts082, args.fts082_race)
             raise SystemExit(0 if ok else 1)
+        if args.rpd061_costs:
+            compare_costs(RPD061, audit_overlay, "RPD061_COST", "audit", "TestRPD061Costs", no_heap_growth)
+            raise SystemExit(0)
         if args.rpd061 or args.rpd061_parity:
             raise SystemExit(0 if audit_run(args.rpd061_parity) else 1)
         if args.fts081_parity:

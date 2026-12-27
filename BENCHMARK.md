@@ -58602,3 +58602,28 @@ bytes per descriptor. Allocator rounding is included. Both empty
 cases tied. This measures metadata listing only. Keep both replay
 scans and all validation. Require the original CP4266 paired time
 and resource gates before adoption.
+
+## CP4614 — RPD-061 public audit Log heap costs — 2026-12-28
+
+`make -s inspect-rpd061-costs` compares 9aa21e264 with the CP4258
+writer-only encoder overlay. Each event and build runs in a fresh
+single-P process with GOGC and GOMEMLIMIT off. Use the fixed timestamp
+and discard writer where configured. Fill the 128-event ring and make
+two more calls before measuring ten individual Log calls via MemStats.
+Reject collections during a call. All ten samples matched each cell
+median. One block represents ten percentage points of bytes saved.
+
+| Event | Primary B | Allocs | Encoder B | Allocs | Saved B | Reduction |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| plain | 336 | 3 | 192 | 1 | 144 | ████ 42.9% |
+| escaped | 512 | 3 | 192 | 1 | 320 | ██████ 62.5% |
+| details | 560 | 4 | 288 | 2 | 272 | █████ 48.6% |
+| large | 164032 | 3 | 192 | 1 | 163840 | ██████████ 99.9% |
+| redacted | 432 | 3 | 192 | 1 | 240 | ██████ 55.6% |
+| sink | 336 | 3 | 336 | 3 | 0 | tie |
+| writerless | 0 | 0 | 0 | 0 | 0 | tie |
+
+All five writer-only cases saved two allocations. The 64 KiB message
+saved 163840 bytes per call with warm buffers. This does not measure
+cold encoding, retained memory or I/O latency. Both controls tied.
+Keep CP4258 paired timing and resource requirements before adoption.

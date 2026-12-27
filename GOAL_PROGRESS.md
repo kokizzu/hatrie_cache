@@ -75639,3 +75639,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Both scratch roots verified absent. No production change.
 - [ ] CP4266 schedule 001 remains unused. Load 19.32/19.77/19.12
   exceeds 8. Keep timing open under RP099, separate from RPD-099.
+
+## CP4614 — 2026-12-28 07:54 SGT — RPD-061 audit writer costs
+
+- [x] test-fts073-controls failed on the missing resource check in
+  15.24s, then passed 224 tests in 15.95s. The cost screen shares
+  the existing paired median thresholds.
+- [x] inspect-rpd061-costs via heavy passed in 2.67s (1.08/1.01s
+  builds). BENCHMARK.md summarizes 140 samples. race-rpd061-audit
+  passed in 30.92s including both CP4258 controls added since CP4257.
+  Both builds passed seven workloads and delivery checks. Verified
+  both scratch directories absent.
+- [ ] Load 20.29/19.89/19.30 exceeds 8. Keep CP4258 timing open.
+  No timing receipt or production edit.

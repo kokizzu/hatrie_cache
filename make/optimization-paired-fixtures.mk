@@ -627,6 +627,10 @@ test-rpd061-audit:
 race-rpd061-audit:
 	bash scripts/test_primary_fixtures.sh rpd061-race
 
+.PHONY: inspect-rpd061-costs
+inspect-rpd061-costs:
+	python3 -B scripts/fts073_controls.py --rpd061-costs
+
 .PHONY: test-rpd061-paired benchmark-rpd061-paired
 test-rpd061-paired:
 	python3 -B scripts/fts073_controls.py --rpd061-parity

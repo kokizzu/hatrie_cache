@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"errors"
 	"io"
+	"os"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -144,6 +146,48 @@ func TestRPD061Writer(t *testing.T) {
 			t.Logf("allocs/op=%g", testing.AllocsPerRun(100, log))
 		})
 	}
+}
+
+func TestRPD061Costs(t *testing.T) {
+	name := os.Getenv("RPD061_COST")
+	if name == "" {
+		t.Skip("run make inspect-rpd061-costs")
+	}
+	if runtime.GOMAXPROCS(0) != 1 || os.Getenv("GOGC") != "off" || os.Getenv("GOMEMLIMIT") != "off" {
+		t.Fatal("need one P with automatic GC disabled")
+	}
+	for _, tc := range rpd061Cases() {
+		if tc.name != name {
+			continue
+		}
+		logger := tc.logger(t, io.Discard, func(AuditEvent) error { return nil })
+		event := tc.event
+		event.Time = "fixed"
+		run := func() {
+			if err := logger.Log(event); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for range MaxRecentAuditEvents + 2 {
+			run()
+		}
+		var samples [10][2]uint64
+		var before, after runtime.MemStats
+		for i := range samples {
+			runtime.ReadMemStats(&before)
+			run()
+			runtime.ReadMemStats(&after)
+			if before.NumGC != after.NumGC {
+				t.Fatal("collection during Log")
+			}
+			samples[i] = [2]uint64{after.TotalAlloc - before.TotalAlloc, after.Mallocs - before.Mallocs}
+		}
+		for i, sample := range samples {
+			t.Logf("audit-cost %s %d %d %d", name, i, sample[0], sample[1])
+		}
+		return
+	}
+	t.Fatalf("unknown event %q", name)
 }
 
 func BenchmarkRPD061Writer(b *testing.B) {
