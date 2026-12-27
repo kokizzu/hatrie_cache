@@ -896,8 +896,20 @@ SQL_POSITION_ROW = replace(SQL_POSITION, candidate="splitPositionRow",
                            receipt=Path("recovery-artifacts/sql-position-row-003/controls.jsonl"))
 SQL_CONSUME = replace(SQL_UNION, candidate="consumeWords",
                       receipt=Path("recovery-artifacts/sql-union-002/controls.jsonl"))
+SQL_COMPOSITE = replace(
+    SQL_POSTING, benchmark="BenchmarkSQLCompositeScratch", candidate="refreshScratch",
+    cells=("triple", "wide", "pair", "invalid", "empty", "reuse"),
+    receipt=Path("recovery-artifacts/sql-composite-scratch-001/controls.jsonl"),
+    test="Test", parity_prefix="SQLCompositeScratchPlan/",
+    required=("SQLCompositePair", "SQLCompositePairRefresh/2", "SQLCompositePairRefresh/3",
+              "SQLCompositePairRefresh/16", "HatTrieSQLCompositeJSONIndexPlansAndReportsStatistics",
+              "HatTrieSQLCompositeJSONIndexRejectsInvalidDefinitions",
+              "HatTrieCompositeJSONIndexProbesMultiColumnInnerAndLeftJoin",
+              "SQLJSONPartialIndexRestrictsAndRefreshes"),
+    test_pattern="^Test(SQLCompositePair|SQLCompositeScratchPlan|HatTrieSQLCompositeJSONIndex|"
+                 "HatTrieCompositeJSONIndex|SQLGeneratedSQLiteCompositeIndex|SQLJSONPartialIndex)")
 RETIRED_SQL_PLANS = (SQL_POSTING, SQL_POSITION, SQL_UNION)
-SQL_INDEX_PLANS = (*RETIRED_SQL_PLANS, SQL_ROW, SQL_POSITION_ROW, SQL_CONSUME)
+SQL_INDEX_PLANS = (*RETIRED_SQL_PLANS, SQL_ROW, SQL_POSITION_ROW, SQL_CONSUME, SQL_COMPOSITE)
 
 STRICT_TARGETS = {
     FTS204.benchmark: FTS204.cells[:4],
@@ -4969,6 +4981,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    SQL_COMPOSITE.benchmark,
     SQL_POSTING.benchmark, SQL_POSITION.benchmark, SQL_UNION.benchmark,
     FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
     FTS110.benchmark, FTS111.benchmark,

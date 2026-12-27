@@ -71,6 +71,22 @@ class Controls(unittest.TestCase):
         prerequisite.assert_called_once_with()
         run.assert_called_once_with(spec, sql_posting_tail.position_row_overlay, parity_only=False)
 
+    def test_sql_composite_plan(self):
+        spec = gate.SQL_COMPOSITE
+        self.assertEqual(spec.receipt.parent.name, "sql-composite-scratch-001")
+        self.assertEqual(spec.candidate, "refreshScratch")
+        self.assertEqual(spec.benchmark, "BenchmarkSQLCompositeScratch")
+        self.check_sql_plan(spec, ("triple", "wide", "pair", "invalid", "empty", "reuse"))
+        with (patch("sys.argv", ["plan", "--composite", "paired"]),
+              patch.object(sql_posting_tail.os, "umask"),
+              patch.object(sql_secondary_controls, "require_fts205") as prerequisite,
+              patch.object(sql_posting_tail, "paired_binaries", return_value=True) as run,
+              self.assertRaises(SystemExit) as done):
+            sql_posting_tail.main()
+        self.assertEqual(done.exception.code, 0)
+        prerequisite.assert_called_once_with()
+        run.assert_called_once_with(spec, sql_posting_tail.composite_overlay, parity_only=False)
+
     def test_sql_consume_plan(self):
         spec = gate.SQL_CONSUME
         self.assertEqual(spec.receipt.parent.name, "sql-union-002")

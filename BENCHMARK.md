@@ -58029,3 +58029,37 @@ Include saved BP and sum only the caller and encoder. Each block is
 
 Reject the inline two-value branch before timing and heap profiling.
 The larger frame also applies to other arities. Do not retry unchanged.
+
+## CP4596 — Reuse composite field values within one refresh, 2026-12-28
+
+Adapt RPD-150's operation-local scratch reuse to the FTS-055 combined
+key path. Keep CP4595 closed. On 621313535 allocate one values slice
+per nonempty rebuild and assign every slot for every row, including
+missing fields. Keep the complete field snapshot before calling the
+existing encoder. No pool, shared state, or change to key encoding.
+
+make inspect-sql-composite-frames on Go 1.26.11 linux/amd64 found
+identical direct frame sums of 304 B for refresh plus encoder and
+1056 B for lookup plus encoder. The encoder itself used 104 B.
+
+make test-sql-composite-memory used the CP4583 profile method on the
+refresh stack. Each shape has 10000 rows of boolean fields with one
+true row in ten, except empty. Pair, triple and wide have 2, 3 and
+16 fields. Invalid omits the last of 16. All ten final profiles
+returned zero live bytes after release.
+
+| Input | Primary bytes | Trial bytes | Held bytes each | Allocation savings (~5% per block) |
+|---|---:|---:|---:|---|
+| pair | 408320 | 408320 | 98736 | 0.00% – |
+| triple | 1448320 | 968368 | 98736 | 33.14% ███████ |
+| wide | 6088320 | 3528576 | 98832 | 42.04% ████████ |
+| invalid | 5120048 | 2560304 | 48 | 49.99% ██████████ |
+| empty | 48 | 48 | 48 | 0.00% – |
+
+After FTS-205 and host recovery run make sql-composite-paired exclusively
+on synchronized master. Use CP4584 controls with sql-composite-scratch-001
+receipts. Require eight stable unchanged pairs per case before timing.
+Require at least 10% median CPU and wall savings on triple and wide,
+at most 5% regression elsewhere and no increase in bytes or allocations.
+Reuse holds the wide generation fixed and checks posting identity.
+No production adoption or timing result.

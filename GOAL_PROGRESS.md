@@ -75396,3 +75396,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Removed overlay, profiler and dispatch. Retained TestSQLCompositePair.
   All 16 focused tests passed in 17.44s. Formatting and scratch checks
   clean. No production change. See BENCHMARK.md for the failed attempt.
+
+## CP4596 — 2026-12-28 06:17 SGT — Composite refresh scratch
+
+- [x] Added refresh generation, sparse row and posting order coverage.
+  All 20 focused checks passed on primary in 16.53s. Initial paired
+  frames 26.83s (4.14s/17.18s builds), race 80.15s (38.13s/37.03s)
+  verified eight encoder cases plus seven checks per arm. Heap 39.03s
+  (19.20s/17.48s) saved 479952 B on triple and 2559744 B on wide.
+- [x] Missing schedule test failed in 16.40s. test-fts073-controls
+  passed 216 in 15.98s, test-rpd197-frames passed 85 in 0.54s.
+  Verified dry run and receipt exclusions.
+- [x] Rechecked after sharing inputs with the new timing fixtures.
+  inspect-sql-composite-frames 44.48s (18.86s/19.05s builds) and
+  test-sql-composite-race 80.48s (37.81s/36.50s) passed six workloads
+  plus eight checks per arm. test-sql-composite-memory 10.97s
+  (4.17s/4.32s) reproduced every total. Scratch clear. See BENCHMARK.md.
+- [ ] Run sql-composite-paired after FTS-205 and host recovery.
+  Load 12.47/13.98/14.06 exceeded eight. No production change.

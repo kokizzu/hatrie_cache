@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import time
 
-from fts073_controls import (SQL_CONSUME, SQL_POSITION, SQL_POSITION_ROW, SQL_POSTING, SQL_ROW, SQL_UNION,
+from fts073_controls import (SQL_COMPOSITE, SQL_CONSUME, SQL_POSITION, SQL_POSITION_ROW, SQL_POSTING, SQL_ROW, SQL_UNION,
                              paired_binaries, write_position_overlay)
 
 PACKAGE = "hatrie_cache/hat/hatCache."
@@ -60,12 +60,52 @@ def inspect_row(arm, binary, env, *, positions=False):
           f"ready={root+caller} cold={root+caller+helper}", flush=True)
 
 
-def query_source():
+def query_source(*, unicode_import=True):
     source = Path("hat/hatCache/sql_query.go").resolve()
     raw = source.read_bytes()
     if hashlib.sha256(raw).hexdigest() != "40ce9f4f54d7faf306527d14b12075e83b12ec7b5c721afbd0287520dddf9951":
         raise ValueError("review the changed SQL index source")
-    return source, raw.decode().replace('\t"unsafe"', '\t"unicode"\n\t"unsafe"')
+    text = raw.decode()
+    if unicode_import:
+        text = text.replace('\t"unsafe"', '\t"unicode"\n\t"unsafe"')
+    return source, text
+
+
+def composite_overlay(tmp):
+    source, text = query_source(unicode_import=False)
+    start = text.index("func refreshSQLJSONCompositeIndexSourceRows(")
+    before = text.index("\tfor _, row := range rows {", start)
+    after = text.index("\t\tfor fieldIndex, field := range index.fields {", before)
+    loop = """	var values []interface{}
+	if len(rows) != 0 {
+		values = make([]interface{}, len(index.fields))
+	}
+	for _, row := range rows {
+"""
+    return write_position_overlay(tmp, source, text[:before] + loop + text[after:])
+
+
+def inspect_composite(arm, binary, env):
+    from bloom_restore_frames import frame_size
+    key = "sqlJSONCompositeIndexValueKey"
+    refresh = "refreshSQLJSONCompositeIndexSourceRows"
+    lookup = "(*HatTrie).ResolveSQLCompositeIndexedSource"
+    selector = "^(" + "|".join(re.escape(PACKAGE + name) for name in (key, refresh, lookup)) + ")$"
+    assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
+    size = frame_size(assembly, key, "sqlIndexValueKey", package=PACKAGE)
+    print(arm, "key", size, "refresh path", size + frame_size(assembly, refresh, key, package=PACKAGE),
+          "lookup path", size + frame_size(assembly, lookup, key, package=PACKAGE), flush=True)
+
+
+def composite(mode):
+    if mode == "memory":
+        return memory(composite_overlay, "TestSQLCompositeScratchMemory", ("pair", "triple", "wide", "invalid", "empty"))
+    if mode == "paired":
+        from sql_secondary_controls import require_fts205
+        require_fts205()
+        raise SystemExit(0 if paired_binaries(SQL_COMPOSITE, composite_overlay, parity_only=False) else 1)
+    return paired_binaries(SQL_COMPOSITE, composite_overlay, parity_only=True, race=mode == "race",
+                           inspect_binary=inspect_composite if mode == "frames" else None)
 
 
 def row_overlay(tmp):
@@ -218,6 +258,7 @@ def memory(build=overlay, test="TestSQLPostingTailMemory",
 def main():
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--composite", choices=("frames", "memory", "race", "paired"))
     group.add_argument("--memory", action="store_true")
     plans = ("parity", "paired", "frames")
     group.add_argument("--position-row", choices=("memory", "race", *plans))
@@ -227,6 +268,8 @@ def main():
     group.add_argument("--position", choices=("memory", "race", *plans))
     group.add_argument("--plan", choices=plans)
     args = parser.parse_args()
+    if args.composite:
+        return composite(args.composite)
     if args.position_row == "frames":
         return paired_binaries(SQL_POSITION_ROW, position_row_overlay, parity_only=True,
                                inspect_binary=partial(inspect_row, positions=True))

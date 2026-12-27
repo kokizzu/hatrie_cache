@@ -2,6 +2,7 @@ package hatCache
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -128,4 +129,55 @@ func benchmarkSQLIndexPlan(b *testing.B, shapes []string, plan func(testing.TB, 
 			check()
 		})
 	}
+}
+
+var compositeScratchShapes = []string{"triple", "wide", "pair", "invalid", "empty", "reuse"}
+
+func compositeScratchPlan(t testing.TB, shape string) (func(), func()) {
+	fields, rows := compositeScratchFixture(t, shape)
+	index := sqlJSONCompositeIndex{fields: fields}
+	source := sqlJSONSource{tracked: true, generation: 1}
+	refresh := func() {
+		if shape != "reuse" {
+			source.generation++
+		}
+		if err := refreshSQLJSONCompositeIndexSourceRows(&index, source, rows); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := make(map[string][]SQLRow)
+	if shape != "invalid" {
+		for i, row := range rows {
+			part := "b:0"
+			if i%10 == 0 {
+				part = "b:1"
+			}
+			key := part + strings.Repeat("\x00"+part, len(fields)-1)
+			want[key] = append(want[key], row)
+		}
+	}
+	refresh()
+	key := "b:1" + strings.Repeat("\x00b:1", len(fields)-1)
+	var first *SQLRow
+	if shape == "reuse" {
+		first = &index.rows[key][0]
+	}
+	check := func() {
+		if !source.current(index.sqlJSONIndexState) || !reflect.DeepEqual(index.rows, want) {
+			t.Fatal("unexpected composite postings")
+		}
+		if first != nil && first != &index.rows[key][0] {
+			t.Fatal("ready index was rebuilt")
+		}
+	}
+	check()
+	return refresh, check
+}
+
+func TestSQLCompositeScratchPlan(t *testing.T) {
+	checkSQLIndexPlan(t, compositeScratchShapes, compositeScratchPlan)
+}
+
+func BenchmarkSQLCompositeScratch(b *testing.B) {
+	benchmarkSQLIndexPlan(b, compositeScratchShapes, compositeScratchPlan)
 }

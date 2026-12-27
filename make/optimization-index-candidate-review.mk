@@ -1,3 +1,13 @@
+.PHONY: sql-composite-paired
+sql-composite-paired:
+	python3 -B scripts/sql_posting_tail.py --composite paired
+
+.PHONY: inspect-sql-composite-frames test-sql-composite-memory test-sql-composite-race
+inspect-sql-composite-frames:
+	python3 -B scripts/sql_posting_tail.py --composite frames
+test-sql-composite-memory test-sql-composite-race:
+	python3 -B scripts/sql_posting_tail.py --composite $(subst test-sql-composite-,,$@)
+
 .PHONY: sql-consume-paired
 sql-consume-paired:
 	python3 -B scripts/sql_posting_tail.py --consume paired

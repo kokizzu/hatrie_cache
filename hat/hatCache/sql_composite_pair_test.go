@@ -2,6 +2,8 @@ package hatCache
 
 import (
 	"math"
+	"os"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -55,4 +57,101 @@ func TestSQLCompositePair(t *testing.T) {
 			t.Fatal("expected left-to-right encoding exactly once")
 		}
 	})
+}
+
+func TestSQLCompositePairRefresh(t *testing.T) {
+	for _, width := range []int{2, 3, 16} {
+		t.Run(strconv.Itoa(width), func(t *testing.T) {
+			fields := make([]string, width)
+			values := make([]any, width)
+			row := SQLRow{"id": 1}
+			last := SQLRow{"id": 4}
+			for i := range fields {
+				fields[i] = "key" + strconv.Itoa(i)
+				values[i] = "v" + strconv.Itoa(i)
+				row[fields[i]], last[fields[i]] = values[i], values[i]
+			}
+			index := sqlJSONCompositeIndex{fields: fields}
+			key, ok := sqlJSONCompositeIndexValueKey(values)
+			if !ok {
+				t.Fatal("invalid fixture")
+			}
+			rows := []SQLRow{row, nil, {fields[0]: values[0]}, last}
+			for generation, batch := range [][]SQLRow{rows, nil, rows} {
+				source := sqlJSONSource{tracked: true, generation: uint64(generation + 1)}
+				if err := refreshSQLJSONCompositeIndexSourceRows(&index, source, batch); err != nil {
+					t.Fatal(err)
+				}
+				if err := refreshSQLJSONCompositeIndexSourceRows(&index, source, nil); err != nil {
+					t.Fatal(err)
+				}
+				if batch == nil {
+					if index.rows == nil || len(index.rows) != 0 {
+						t.Fatal("empty refresh retained old postings")
+					}
+					continue
+				}
+				got := index.rows[key]
+				if len(index.rows) != 1 || len(got) != 2 || got[0]["id"] != 1 || got[1]["id"] != 4 {
+					t.Fatal("missing fields must not reuse previous values or change posting order")
+				}
+			}
+		})
+	}
+}
+
+func TestSQLCompositeScratchMemory(t *testing.T) {
+	shape := os.Getenv("SQL_POSTING_MEMORY")
+	if shape == "" {
+		t.Skip("requires allocation profiling")
+	}
+	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("need full profiling and a single P")
+	}
+	fields, rows := compositeScratchFixture(t, shape)
+	index := sqlJSONCompositeIndex{fields: fields}
+	if err := refreshSQLJSONCompositeIndexRows(&index, "fixture", rows); err != nil {
+		t.Fatal(err)
+	}
+	count := 0
+	for _, posting := range index.rows {
+		count += len(posting)
+	}
+	if shape == "invalid" && count != 0 || shape != "invalid" && count != len(rows) {
+		t.Fatal("unexpected posting count", count)
+	}
+	allocated, held := postingRefreshBytes(t, refreshSQLJSONCompositeIndexSourceRows)
+	runtime.KeepAlive(index)
+	index = sqlJSONCompositeIndex{}
+	total, released := postingRefreshBytes(t, refreshSQLJSONCompositeIndexSourceRows)
+	if total != allocated || held <= 0 || held > allocated || released != 0 {
+		t.Fatalf("invalid profile %d %d %d %d", allocated, held, total, released)
+	}
+	t.Logf("posting-memory %s %d %d %d", shape, allocated, held, released)
+}
+
+func compositeScratchFixture(t testing.TB, shape string) ([]string, []SQLRow) {
+	width := map[string]int{"pair": 2, "triple": 3, "wide": 16, "invalid": 16, "empty": 16, "reuse": 16}[shape]
+	if width == 0 {
+		t.Fatal(shape)
+	}
+	fields := make([]string, width)
+	for i := range fields {
+		fields[i] = strconv.Itoa(i)
+	}
+	var rows []SQLRow
+	if shape != "empty" {
+		rows = make([]SQLRow, 10000)
+	}
+	for i := range rows {
+		row := make(SQLRow, width)
+		for _, field := range fields {
+			row[field] = i%10 == 0
+		}
+		if shape == "invalid" {
+			delete(row, fields[width-1])
+		}
+		rows[i] = row
+	}
+	return fields, rows
 }
