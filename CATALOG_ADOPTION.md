@@ -817,7 +817,7 @@ that each mapping covers the source's full scope and remains current.
 | mixed-bitmap-pair-union | FTS-109 | excluded | CP4548 | Dense copy plus sparse inserts saved 14 allocations on four targets but otherKey rose from 18 to 19 in suite and tied in isolation. Timing closed. |
 | disjoint-bitmap-ranges | FTS-109 | held | CP4550 | Deep-copy ordered container ranges with separate high keys. Five heap reductions and three ties. Await CPU and paired resource checks. |
 | unary-bitmap-clone | FTS-109 | held | CP4555 | Clone a single canonical bucket. Unguarded cloning failed retained dense parity. Guarded heap checks passed, CPU timing pending. |
-| journal-tail-wire-reservation | RPD-101 | held | CP4279 | Wire, HTTP and race parity passed. Await time and bytes for the sizing pass. |
+| journal-tail-wire-reservation | RPD-101 | excluded | CP4607 | Reservation 001 reduced allocated bytes on six inputs but grew the shared writer stack by 16 B. Close this layout. |
 | bitmap-pair-direct-membership | FTS-111 CH-38 | held | CP4546 | Unchecked direct lookup missed nine copied-operand results. Verify misses against stored members and preserve materialization on disagreement. Await schedule 002. |
 | compact-tail-prefix | RPD-102 | excluded | CP4606 | Eight local records add 360 B to the decoder stack even on empty pulls. Retire prefix 001 after CP4286 parity. |
 | ranked-single-posting | FTS-112 CH-U48 | held | CP4502 | Skip the temporary union after resolving one ranked term. Five query byte reductions, three ties and unchanged frames. Await timing. |

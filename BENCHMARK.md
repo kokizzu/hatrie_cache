@@ -58370,3 +58370,43 @@ Retire prefix 001 for stack regression. The CP4285 speculative
 allocation savings and CP4286 race results stand. No full-pull heap
 or timing claim. A successor must avoid the larger decoder frame
 and independently satisfy the original parity and performance gates.
+
+## CP4607 — RPD-101 scalar buffer reservation 001, 2026-12-28
+
+Supersedes the CP4279 timing instruction for reserved 001.
+On 97aee9577, Go 1.26.11 linux/amd64, `make -s inspect-rpd101-memory`
+verified all eleven CP4278 inputs and five extra checks in both
+builds. Run one encode per fresh single-P process with full allocation
+sampling. Compare bytes against the independent buffered encoder.
+Count allocations on the marshalCommandJournalTailBinary stack after
+three collections with the response live and again after clearing it.
+All 22 profiles had zero residual bytes and unchanged cumulative totals
+after release. Each row is one sample per build, excluding HTTP and
+fixture construction. Savings refer to allocated bytes.
+
+| Input | Wire B | Primary B | Reserved B | Primary held B | Reserved held B | Saved (~5%/block) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| empty | 10 | 80 | 80 | 80 | 80 | 0.0% – |
+| one | 3103 | 3312 | 3200 | 3200 | 3200 | 3.4% █ |
+| compact | 249895 | 327680 | 327680 | 327680 | 327680 | 0.0% – |
+| varint127 | 37783 | 159616 | 40960 | 49152 | 40960 | 74.3% ███████████████ |
+| varint128 | 38295 | 159616 | 40960 | 49152 | 40960 | 74.3% ███████████████ |
+| large | 791959 | 4501376 | 794624 | 958464 | 794624 | 82.3% ████████████████ |
+| overLimit | 1054103 | 5693952 | 5693952 | 1204224 | 1204224 | 0.0% – |
+| early | 5783 | 9472 | 9472 | 9472 | 9472 | 0.0% – |
+| late | 70807 | 315264 | 73728 | 90112 | 73728 | 76.6% ███████████████ |
+| dynamic | 71090 | 315288 | 315288 | 90112 | 90112 | 0.0% – |
+| optional | 71070 | 315264 | 73728 | 90112 | 73728 | 76.6% ███████████████ |
+
+The common call to writeCommandJournalRequestDirectBinaryFields
+uses 752 + 264 + 8 = 1024 stack bytes on primary and 768 + 264 + 8 =
+1040 with reservation. The separate rpd101Capacity call through
+commandJournalRequestBinarySize uses 768 + 496 + 88 + 16 = 1368 B.
+These direct-call sums include internal return addresses. The sizing
+pass returns before writing, so the sums are separate.
+
+Reject 001 on the 16 B shared path increase. The inspection target
+returns failure for this regression after printing all profiles.
+The CP4279 race result stands. No timing or production adoption.
+A successor should avoid copying the tail into the sizing helper and
+must recheck stack, wire, HTTP, race, heap and CP4278 CPU limits.

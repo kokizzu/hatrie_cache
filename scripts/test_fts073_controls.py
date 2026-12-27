@@ -1885,7 +1885,10 @@ class Controls(unittest.TestCase):
     def test_journal_tail_reservation(self):
         spec = gate.RPD101
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (11, 8, "200ms"))
-        self.check_pair(spec, gate.tail_reservation_overlay)
+        for plan in (spec, replace(spec, receipt=Path("renamed/controls.jsonl"))):
+            with (patch.object(gate, "check_host", side_effect=AssertionError("reached host gate")),
+                  self.assertRaisesRegex(RuntimeError, "CP4607")):
+                gate.paired_binaries(plan, gate.tail_reservation_overlay)
         a = (100, 96, 3)
         for cell in spec.cells:
             limit = 90 if cell in ("large", "varint127", "varint128", "late", "optional") else 105

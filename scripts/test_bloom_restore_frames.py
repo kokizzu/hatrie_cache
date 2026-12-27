@@ -50,6 +50,25 @@ class RetentionTests(unittest.TestCase):
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_tail_response_profile(self):
+        sample = "tail-memory one 3103 3200 3200 0\n--- PASS: TestRPD101Memory (0.02s)\n"
+        self.assertEqual(frames.tail_sample(sample, "one"), (3103, 3200, 3200))
+        for bad in (sample * 2, sample.replace("one", "empty"), sample.replace("PASS", "SKIP"),
+                    sample.replace(" 0\n", " 16\n"), sample.replace("3103", "3300"),
+                    sample.replace("3200 3200", "3200 3216")):
+            with self.assertRaises(ValueError):
+                frames.tail_sample(bad, "one")
+
+    def test_tail_shared_writer(self):
+        root = "marshalCommandJournalTailBinary"
+        writer = "writeCommandJournalRequestDirectBinaryFields"
+        pair = self.example(writer).replace(frames.PACKAGE, posting.PACKAGE).replace(frames.ROOT, root)
+        self.assertEqual(frames.tail_frames(pair, "primary"), (144, 88, 0, 0))
+        with self.assertRaises(ValueError):
+            frames.tail_frames(pair, "reserved")
+        with self.assertRaises(ValueError):
+            frames.tail_frames(pair.replace("CALL ", "JMP "), "primary")
+
     def test_compact_pull_direct_calls(self):
         for arm, decoder in (("primary", "decodeCommandJournalTailCompactBinaryData"),
                              ("prefix", "rpd102Prefix")):

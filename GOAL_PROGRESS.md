@@ -75546,3 +75546,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   in 14.76s then passed 217 tests in 15.76s. The normal paired target
   refused 001 in 0.21s before setup. No receipt or production edits.
   Supersedes the CP4286 host wait for this specific layout.
+
+## CP4607 — 2026-12-28 07:11 SGT — RPD-101 reservation 001 closed
+
+- [x] make -s test-rpd197-frames failed the two new checks in 0.48s
+  then passed 95 tests in 0.54s and 0.51s after syntax cleanup.
+  inspect-rpd101-memory via heavy took 67.15s including 44.85/16.81s
+  builds. Both arms passed 11+5 checks. All 22 profiles reconciled.
+  Reject 16 B writer stack growth despite six allocation savings.
+  See BENCHMARK.md. Verified scratch removal.
+- [x] make -s test-fts073-controls exposed the missing guard in 21.96s
+  then passed 217 checks in 15.42s. The paired target refused 001
+  before setup in 0.20s. No receipt or production change.

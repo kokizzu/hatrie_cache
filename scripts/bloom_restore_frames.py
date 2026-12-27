@@ -8,6 +8,7 @@ from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
                              RPD102, compact_prefix_overlay,
+                             RPD101, tail_reservation_overlay,
                              FTS109, dense_union_overlay, FTS109DISJOINT, disjoint_union_overlay,
                              FTS109UNARY, unary_union_overlay,
                              FTS109MIXED, mixed_union_overlay,
@@ -314,6 +315,65 @@ def fits(primary, reuse):
     return all(b <= a for a, b in zip(primary, reuse, strict=True))
 
 
+TAIL_PACKAGE = "hatrie_cache/hat/hatCache."
+TAIL_SYMBOLS = ("marshalCommandJournalTailBinary", "writeCommandJournalRequestDirectBinaryFields",
+                "rpd101Capacity", "commandJournalRequestBinarySize")
+
+
+def tail_frames(assembly, arm):
+    root, writer, helper, size = TAIL_SYMBOLS
+    shared = (frame_size(assembly, root, writer, package=TAIL_PACKAGE),
+              frame_size(assembly, writer, package=TAIL_PACKAGE))
+    if arm == "primary":
+        return (*shared, 0, 0)
+    frame_size(assembly, root, helper, package=TAIL_PACKAGE)
+    return (*shared, frame_size(assembly, helper, size, package=TAIL_PACKAGE),
+            frame_size(assembly, size, package=TAIL_PACKAGE))
+
+
+def tail_sample(output, cell):
+    rows = re.findall(r"tail-memory (\w+) (\d+) (\d+) (\d+) (\d+)$", output, re.MULTILINE)
+    if (output.count("--- PASS: TestRPD101Memory ") != 1 or len(rows) != 1
+            or rows[0][0] != cell or rows[0][-1] != "0"):
+        raise ValueError(f"incomplete tail profile for {cell}")
+    wire, allocated, held = map(int, rows[0][1:4])
+    if not 0 < wire <= held <= allocated:
+        raise ValueError(f"inconsistent tail bytes for {cell}")
+    return wire, allocated, held
+
+
+def compare_tail_memory():
+    shared, samples = {}, {}
+
+    def inspect(arm, binary, env):
+        selector = "^" + re.escape(TAIL_PACKAGE) + "(" + "|".join(TAIL_SYMBOLS) + ")$"
+        assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
+                                           env=env, text=True)
+        root, writer, helper, size = tail_frames(assembly, arm)
+        shared[arm] = root + writer + 8
+        print(arm, "frames", root, writer, helper, size, "writer path", shared[arm],
+              "sizing path", root + helper + size + 16 if helper else "-", flush=True)
+        for cell in RPD101.cells:
+            settings = dict(env, GOMAXPROCS="1", GODEBUG="memprofilerate=1", RPD101_PROFILE=cell)
+            result = subprocess.run([binary, "-test.v", "-test.run=^TestRPD101Memory$"],
+                                    cwd=binary.parent, env=settings, text=True,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if result.returncode:
+                raise RuntimeError(f"{arm} {cell} profile failed: {result.stdout[-1000:]}")
+            samples[arm, cell] = tail_sample(result.stdout, cell)
+            print(arm, cell, *samples[arm, cell], flush=True)
+
+    paired_binaries(RPD101, tail_reservation_overlay, parity_only=True, inspect_binary=inspect)
+    trial = RPD101.candidate
+    for cell in RPD101.cells:
+        wire, allocated, held = samples["primary", cell]
+        length, total, live = samples[trial, cell]
+        if length != wire or total > allocated or live > held:
+            raise RuntimeError(f"tail size mismatch or heap growth on {cell}")
+    if shared[trial] > shared["primary"]:
+        raise RuntimeError("tail writer stack growth")
+
+
 def compact_path(arm):
     decoder = {"primary": "decodeCommandJournalTailCompactBinaryData", "prefix": "rpd102Prefix"}[arm]
     return ("decodeCommandJournalTailBinaryPullResponse", decoder, "readCompactCommandJournalSetRequest")
@@ -395,7 +455,10 @@ def main():
     group.add_argument("--frames", choices=(*ranked, *boolean, "fts109", "fts109disjoint", "fts109unary"))
     group.add_argument("--combined-frames", action="store_true")
     group.add_argument("--compact-frames", action="store_true")
+    group.add_argument("--tail-memory", action="store_true")
     args = parser.parse_args()
+    if args.tail_memory:
+        return compare_tail_memory()
     if args.compact_frames:
         return paired_binaries(RPD102, compact_prefix_overlay, parity_only=True, inspect_binary=inspect_compact)
     if args.group_extra:

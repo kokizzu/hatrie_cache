@@ -5,11 +5,41 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
 )
+
+func TestRPD101Memory(t *testing.T) {
+	name := os.Getenv("RPD101_PROFILE")
+	if name == "" {
+		t.Skip("run make inspect-rpd101-memory")
+	}
+	if !slices.Contains(rpd101Cases, name) || runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("need a known tail, full allocation sampling and one P")
+	}
+	tail := rpd101Tail(name)
+	want, err := marshalCommandJournalTailBinaryBufferedForTest(tail)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := marshalCommandJournalTailBinary(tail)
+	if err != nil || !bytes.Equal(got, want) {
+		t.Fatalf("wire mismatch or error %v", err)
+	}
+	allocated, held := postingRefreshBytes(t, marshalCommandJournalTailBinary)
+	runtime.KeepAlive(got)
+	got = nil
+	total, residual := postingRefreshBytes(t, marshalCommandJournalTailBinary)
+	if total != allocated || held < int64(len(want)) || held > allocated || residual != 0 {
+		t.Fatalf("invalid profile allocated=%d held=%d total=%d residual=%d", allocated, held, total, residual)
+	}
+	t.Logf("tail-memory %s %d %d %d %d", name, len(want), allocated, held, residual)
+}
 
 func TestRPD101HTTP(t *testing.T) {
 	trie := newTestTrie(t)

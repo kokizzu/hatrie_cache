@@ -73,6 +73,10 @@ jrn002-parity jrn002-race jrn002-paired:
 jrn003-parity jrn003-race jrn003-paired:
 	python3 -B scripts/fts073_controls.py --jrn003 $(patsubst jrn003-%,%,$@)
 
+.PHONY: inspect-rpd101-memory
+inspect-rpd101-memory:
+	python3 -B scripts/bloom_restore_frames.py --tail-memory
+
 .PHONY: inspect-rpd101-tail
 inspect-rpd101-tail:
 	bash scripts/test_primary_fixtures.sh rpd101
