@@ -28,7 +28,7 @@ func TestSQLPostingTailMemory(t *testing.T) {
 	if !reflect.DeepEqual(index.tokens, want) || !reflect.DeepEqual(index.tokenKeys, sortedSQLTextTokenKeys(want)) {
 		t.Fatal("refresh differs from TextTokens")
 	}
-	allocated, held := postingRefreshBytes(t, refreshSQLJSONTextIndexSourceRows)
+	allocated, held := postingRefreshProfile(t, refreshSQLJSONTextIndexSourceRows, os.Getenv("SQL_POSTING_SITES") == "1")
 	runtime.KeepAlive(index)
 	index = sqlJSONTextIndex{}
 	total, released := postingRefreshBytes(t, refreshSQLJSONTextIndexSourceRows)
@@ -89,6 +89,10 @@ func postingFixture(t testing.TB, shape string) ([]SQLRow, map[string][]int) {
 }
 
 func postingRefreshBytes(t *testing.T, build any) (allocated, live int64) {
+	return postingRefreshProfile(t, build, false)
+}
+
+func postingRefreshProfile(t *testing.T, build any, sites bool) (allocated, live int64) {
 	for range 3 {
 		runtime.GC()
 	}
@@ -101,9 +105,20 @@ func postingRefreshBytes(t *testing.T, build any) (allocated, live int64) {
 	name := runtime.FuncForPC(reflect.ValueOf(build).Pointer()).Name()
 	for _, rec := range profile[:n] {
 		frames := runtime.CallersFrames(rec.Stack())
+		var leaf runtime.Frame
 		for {
 			frame, more := frames.Next()
+			if leaf.Function == "" {
+				leaf = frame
+			}
 			if frame.Function == name {
+				if sites && rec.AllocObjects > 0 {
+					if rec.AllocBytes%rec.AllocObjects != 0 {
+						t.Fatal("nonuniform allocation record")
+					}
+					t.Logf("posting-site %s:%d:%d:%d %d %d", leaf.Function, leaf.Line, frame.Line,
+						rec.AllocBytes/rec.AllocObjects, rec.AllocBytes, rec.InUseBytes())
+				}
 				allocated += rec.AllocBytes
 				live += rec.InUseBytes()
 				break

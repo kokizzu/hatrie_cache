@@ -58236,3 +58236,40 @@ The 16 B range fails the stability gate. Both signs of the CP4601
 difference occurred without changing code. Its cause remains unknown.
 Keep trial 004 closed and retain the strict heap gate. Any future
 comparison at this resolution needs a different measurement method.
+
+## CP4603 — SQL posting allocation sites, 2026-12-28
+
+Run `make -s attribute-sql-posting-retention` on the CP4602 workload
+with Go 1.26.11 linux/amd64. Same primary source at 352e115ac with
+test instrumentation. Binary SHA256 before and after
+`0f41bd36fcae43e8fcd4fb8c440f9eac4179b9cce56531304d4526885536d953`.
+Group the live-index profile by leaf function and line, refresh line
+and bytes per object, including records with zero live bytes.
+Require exact agreement with allocated and retained totals, posting
+and sorted key parity, and zero residual after release.
+
+All 16 processes passed those checks. Only one of 36 buckets varied.
+Its allocated and live bytes were equal in every process. Other buckets
+together allocated 3289816 B and held 1289264 B in every process.
+
+| Pair | Order | A varying site B | B varying site B | B minus A (bytes) |
+| ---: | --- | ---: | ---: | ---: |
+| 1 | AB | 80000 | 80016 | 16 |
+| 2 | BA | 80000 | 80000 | 0 |
+| 3 | AB | 80016 | 80000 | -16 |
+| 4 | BA | 80016 | 80016 | 0 |
+| 5 | AB | 80000 | 80016 | 16 |
+| 6 | BA | 80016 | 80000 | -16 |
+| 7 | AB | 80000 | 80000 | 0 |
+| 8 | BA | 80000 | 80016 | 16 |
+
+    80000 B  █████████  9 processes
+    80016 B  ███████  7 processes
+
+The variable record is runtime.mallocgc at malloc.go:1141, which calls
+mallocgcTiny, under the posting append at hat/hatCache/sql_query.go:3568.
+The profile counted 5000 or 5001 blocks of 16 B. This isolates the
+control variation to tiny allocation accounting at that append. It
+cannot establish which site changed in the old uninstrumented trial.
+The zero-range gate still fails. Keep 004 closed, count all bytes and
+require stable controls before comparing any new candidate.

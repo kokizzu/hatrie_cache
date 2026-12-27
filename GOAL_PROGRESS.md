@@ -75503,3 +75503,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Held range 16 B failed the preregistered zero-range requirement.
   BENCHMARK.md records all pairs. Temporary directory verified absent.
   No trial rerun, CPU timing, production change or adoption.
+
+## CP4603 — 2026-12-28 06:50 SGT — SQL posting allocation sites
+
+- [x] make -s test-rpd197-frames failed on the new attribution check
+  (0.75s), then passed all 91 (0.69s). Go formatting clean.
+- [x] attribute-sql-posting-retention via heavy took 26.64s including
+  18.84s build. All 16 profiles reconciled. Only the tiny allocator
+  under the posting append varied by 16 B. See BENCHMARK.md.
+  Verified cleanup. No production changes, timings or adoption.

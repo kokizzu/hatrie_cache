@@ -298,14 +298,32 @@ def parse_profile(output, test, shape):
     return tuple(map(int, rows[0][1:3]))
 
 
-def profile_sample(binary, tmp, env, test, shape):
+def profile_sites(output, totals):
+    sites = {}
+    for line in output.splitlines():
+        if "posting-site " not in line:
+            continue
+        key, allocated, held = line.split("posting-site ", 1)[1].split()
+        if not 0 <= int(held) <= int(allocated):
+            raise RuntimeError("invalid site bytes")
+        a, h = sites.get(key, (0, 0))
+        sites[key] = a + int(allocated), h + int(held)
+    if not sites or tuple(map(sum, zip(*sites.values()))) != totals:
+        raise RuntimeError("site totals differ from refresh profile")
+    return sites
+
+
+def profile_sample(binary, tmp, env, test, shape, profiles=None):
     result = subprocess.run(
         [binary, "-test.v", f"-test.run=^{test}$"], cwd=tmp,
         env=dict(env, SQL_POSTING_MEMORY=shape, GOMAXPROCS="1", GODEBUG="memprofilerate=1"),
         text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if result.returncode:
         raise RuntimeError(result.stdout)
-    return parse_profile(result.stdout, test, shape)
+    totals = parse_profile(result.stdout, test, shape)
+    if profiles is not None:
+        profiles.append(profile_sites(result.stdout, totals))
+    return totals
 
 
 def retention_pairs(sample):
@@ -318,7 +336,7 @@ def retention_pairs(sample):
     return rows, max(held) - min(held)
 
 
-def calibrate_retention():
+def calibrate_retention(attribute=False):
     with tempfile.TemporaryDirectory(prefix="sql-posting-tail-") as tmp:
         try:
             binary = Path(tmp) / "refresh.test"
@@ -328,13 +346,22 @@ def calibrate_retention():
                            check=True, env=env)
             digest = hashlib.sha256(binary.read_bytes()).hexdigest()
             print("build", round(time.monotonic() - start, 2), digest, flush=True)
+            profiles = [] if attribute else None
+            env["SQL_POSTING_SITES"] = "1" if attribute else "0"
             rows, spread = retention_pairs(partial(profile_sample, binary, tmp, env,
-                                                    "TestSQLPostingTailMemory", "distinct"))
+                                                    "TestSQLPostingTailMemory", "distinct", profiles))
             if hashlib.sha256(binary.read_bytes()).hexdigest() != digest:
                 raise RuntimeError("calibration binary changed")
             for order, a, b in rows:
                 print(order, *a, *b, b[1] - a[1])
             print("held range", spread, "stable", spread == 0)
+            if attribute:
+                keys = sorted(set().union(*profiles))
+                print("sites", len(keys), "in process order")
+                for key in keys:
+                    values = [profile.get(key, (0, 0)) for profile in profiles]
+                    if len(set(values)) > 1:
+                        print("varying", key, *(f"{a}/{h}" for a, h in values))
         finally:
             print("cleanup_preview", tmp, flush=True)
 
@@ -368,6 +395,7 @@ def main():
     group.add_argument("--parts", choices=("frames", "memory", "race", "paired"))
     group.add_argument("--memory", action="store_true")
     group.add_argument("--calibrate-retention", action="store_true")
+    group.add_argument("--attribute-retention", action="store_true")
     plans = ("parity", "paired", "frames")
     group.add_argument("--position-row", choices=("memory", "race", *plans))
     group.add_argument("--row", choices=("memory", "race", *plans))
@@ -376,8 +404,8 @@ def main():
     group.add_argument("--position", choices=("memory", "race", *plans))
     group.add_argument("--plan", choices=plans)
     args = parser.parse_args()
-    if args.calibrate_retention:
-        return calibrate_retention()
+    if args.calibrate_retention or args.attribute_retention:
+        return calibrate_retention(args.attribute_retention)
     if args.parts:
         return composite(args.parts, SQL_PARTS, parts_overlay)
     if args.composite:

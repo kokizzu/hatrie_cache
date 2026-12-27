@@ -10,6 +10,15 @@ import sql_posting_tail as posting
 
 
 class RetentionTests(unittest.TestCase):
+    def test_profile_sites_reconcile(self):
+        row = "posting-site append:1:2:16 32 16\n"
+        output = row * 2 + "posting-site map:3:4:48 48 0\n"
+        self.assertEqual(posting.profile_sites(output, (112, 32)),
+                         {"append:1:2:16": (64, 32), "map:3:4:48": (48, 0)})
+        for bad in ("", row, output + row, output.replace("32 16", "16 32")):
+            with self.assertRaises(RuntimeError):
+                posting.profile_sites(bad, (112, 32))
+
     def test_profile_requires_pass_and_release(self):
         good = "posting-memory distinct 100 32 0\n--- PASS: TestExample (0.01s)\n"
         self.assertEqual(posting.parse_profile(good, "TestExample", "distinct"), (100, 32))
