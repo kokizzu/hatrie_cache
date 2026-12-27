@@ -1259,6 +1259,20 @@ class Controls(unittest.TestCase):
         self.assertNotIn("heap.Push(&top, candidate)", trial)
         self.assertIn("heap.Fix(&top, 0)", trial)
 
+    def test_ranked_narrow_heap(self):
+        spec = gate.FTS205MAP
+        self.assertEqual(spec.cells, gate.FTS205.cells)
+        self.assertTrue(set(gate.FTS205.required + gate.FTS150MAP.required) <= set(spec.required))
+        for cell in gate.FTS150MAP.cells:
+            self.assertIn(gate.FTS150MAP.parity_prefix + cell, spec.required)
+        def read(build):
+            with tempfile.TemporaryDirectory() as tmp:
+                build(tmp)
+                return (Path(tmp) / gate.ranked_insertion_source().name).read_text()
+        narrow = read(gate.ranked_map_overlay)
+        self.assertEqual(read(gate.ranked_narrow_heap_overlay),
+                         gate.type_ranked_insertion(gate.reserve_ranked_capacity(narrow)))
+
     def test_ranked_combination(self):
         spec = gate.FTS205BOTH
         self.assertEqual(spec, replace(gate.FTS205, candidate="both",

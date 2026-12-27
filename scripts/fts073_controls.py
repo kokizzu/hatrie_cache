@@ -461,6 +461,12 @@ FTS113 = Protocol(
 FTS205 = replace(FTS113, candidate="typed", receipt=Path("recovery-artifacts/fts205-001/controls.jsonl"),
                  quiet_core=True, core_intervals=12, wait_after_build=True)
 
+FTS205MAP = replace(
+    FTS205, candidate="narrowHeap", receipt=Path("recovery-artifacts/fts205map-001/controls.jsonl"),
+    required=tuple(dict.fromkeys(FTS205.required + FTS150MAP.required))
+             + tuple(FTS150MAP.parity_prefix + cell for cell in FTS150MAP.cells),
+    test_pattern=FTS205.test_pattern.replace("FTS205|", "FTS150|FTS148Concurrent|FTS205|"))
+
 FTS206 = replace(FTS205, candidate="reserve", receipt=Path("recovery-artifacts/fts206-001/controls.jsonl"))
 FTS205REPAIR = replace(FTS205, candidate="repair", receipt=Path("recovery-artifacts/fts205repair-001/controls.jsonl"))
 FTS205BOTH = replace(FTS205, candidate="both", receipt=Path("recovery-artifacts/fts205both-001/controls.jsonl"))
@@ -3295,7 +3301,7 @@ def ranked_byte_overlay(tmp):
     return write_position_overlay(tmp, source, text + "\n" + direct + "\n")
 
 
-def ranked_map_overlay(tmp):
+def ranked_narrow_source():
     source, text = ranked_lookup_source()
     scorer = "tokenPostingsBM25Score"
     start = text.index("func " + scorer + "(")
@@ -3303,7 +3309,19 @@ def ranked_map_overlay(tmp):
     text = text.replace("make(map[uint32]int,", "make(map[uint32]uint32,")
     text = text.replace("queryPositions[termID] = len(terms)", "queryPositions[termID] = uint32(len(terms))")
     text = text.replace("score := " + scorer + "(", "score := " + scorer + "Narrow(")
-    return write_position_overlay(tmp, source, text + "\n" + narrow.replace("map[uint32]int", "map[uint32]uint32") + "\n")
+    return source, text + "\n" + narrow.replace("map[uint32]int", "map[uint32]uint32") + "\n"
+
+
+def ranked_map_overlay(tmp):
+    source, text = ranked_narrow_source()
+    return write_position_overlay(tmp, source, text)
+
+
+def ranked_narrow_heap_overlay(tmp):
+    source, text = ranked_narrow_source()
+    if source != ranked_insertion_source():
+        raise ValueError("ranked overlays require the same source")
+    return write_position_overlay(tmp, source, type_ranked_insertion(reserve_ranked_capacity(text)))
 
 
 def ranked_links_overlay(tmp):
@@ -4497,6 +4515,7 @@ if __name__ == "__main__":
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
     group.add_argument("--jrn003", choices=("parity", "race", "paired"))
+    group.add_argument("--fts205map", choices=("parity", "race"))
     group.add_argument("--fts205both", choices=("parity", "race", "paired"))
     group.add_argument("--fts206", choices=("parity", "race", "paired"))
     group.add_argument("--fts205", choices=("parity", "race", "paired"))
@@ -4796,6 +4815,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts114:
             ok = search_run(FTS114, required_posting_overlay, args.fts114)
+            raise SystemExit(0 if ok else 1)
+        if args.fts205map:
+            ok = paired_binaries(FTS205MAP, ranked_narrow_heap_overlay, True, args.fts205map == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts205both:
             mode = args.fts205both

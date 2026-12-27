@@ -55600,3 +55600,52 @@ within 5% throughout. Require at least 10% improvement in median time
 and median paired ratio on selectbyte, selectword and selectfull.
 Allow at most 5% slowdown by both measures on selectsparse41 and all
 four encodes. No per-pair byte or allocation growth. Stop on failure.
+
+## CP4521 — Ranked heap with narrow query positions — 2026-12-27
+
+On 4d3a78f26, Go 1.26.11 linux/amd64, moving the CP4485 capacity
+reservation immediately after heap.Init still gave 744 B in
+MatchRankedInto and 248 B in the scoring callback versus 736/248 B.
+Reject that order before profiling or timing. CP4486 and CP4487 stay
+parked. Keep output copying, scoring order and heap.Fix intact.
+
+Instead combine CP4504's uint32 map with CP4485 typed insertion
+and bounded capacity for default K1. `make inspect-fts205map-frames`
+showed 680/248 B versus 736/248 B on primary. The public frame is
+still 8 B above the isolated map's 672 B. The callback contains zero
+convTnoptr and heap.Push sites versus one each. No peak stack claim.
+
+`make fts205map-memory` uses CP4484 and CP4505 isolated eight-call
+profiles at one P. All 36 showed zero live query bytes after GC.
+Allocations use AllocsPerRun(5). Bytes are per call. One block per
+five percentage points saved, rounded with a minimum of one for a
+positive saving. 113 denotes heap workloads and 150 query positions.
+
+| Case | Allocs primary → combined | Primary B | Combined B | Saved B | Reduction |
+|---|---:|---:|---:|---:|:---|
+| 113 large | 4140 → 29 | 500544 | 241232 | 259312 | ██████████ |
+| 113 all | 8241 → 30 | 959376 | 462464 | 496912 | ██████████ |
+| 113 exact | 89 → 17 | 8072 | 4104 | 3968 | ██████████ |
+| 113 replace | 136 → 29 | 53888 | 50000 | 3888 | █ |
+| 113 one | 28 → 27 | 44624 | 44608 | 16 | █ |
+| 113 repeated | 44 → 30 | 45656 | 45160 | 496 | █ |
+| 113 custom | 136 → 36 | 53888 | 52288 | 1600 | █ |
+| 113 miss | 2 → 2 | 132 | 132 | 0 | – |
+| 150 wide | 40 → 26 | 9664 | 8880 | 784 | ██ |
+| 150 repeated | 40 → 26 | 12848 | 12208 | 640 | █ |
+| 150 boundary | 39 → 25 | 7232 | 6448 | 784 | ██ |
+| 150 above | 39 → 25 | 7232 | 6448 | 784 | ██ |
+| 150 large | 35 → 21 | 3392 | 2608 | 784 | █████ |
+| 150 tiny | 15 → 12 | 496 | 448 | 48 | ██ |
+| 150 single | 32 → 18 | 2336 | 1840 | 496 | ████ |
+| 150 missing | 2 → 2 | 132 | 132 | 0 | – |
+| 150 spread | 41 → 27 | 19344 | 18560 | 784 | █ |
+| 150 collision | 41 → 27 | 19344 | 18560 | 784 | █ |
+
+The eight heap cases reproduce CP4485 bytes exactly. The map restores
+frame headroom without additional heap savings there. The other ten
+include spread and collision, both saving 784 B versus primary.
+Hold for independent FTS-205, FTS-206 and FTS-150 map timing first.
+The combined fixture exposes parity, race, frame and heap checks only.
+Require fresh unchanged controls on both workload families before
+any combined timing. No latency claim.

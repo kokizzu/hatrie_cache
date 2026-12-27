@@ -74259,3 +74259,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   177 and 47 tests in 35.68/0.53s. Scratch removal verified.
 - [ ] Measure fts167width-paired 003 after host recovery and stable
   controls. Load 17.65/17.57/16.73 exceeded eight. Production unchanged.
+
+## CP4521 — 2026-12-27 23:34 SGT — Ranked heap and query positions
+
+- [x] Primary FTS205InsertionOrder, FTS113Nonfinite and FTS113Heap
+  passed 11 tests in 0.49s after 1.20s wait. Missing registrations
+  failed first. Reject and remove post-init reservation for +8 B
+  public frame in 8.82s (0.49/3.65s builds).
+- [x] inspect-fts205map-frames passed in 9.29s (0.43/3.85s).
+  fts205map-memory took 5.43s (0.53/0.54 and 0.45/0.52s builds).
+  Allocation counts and bytes fell in 16 cases and tied in two.
+  fts205map-race passed in 17.48s (0.67/8.81s), eight workloads
+  plus 20 checks per arm including all ten query position cases.
+  test-fts073-controls and test-rpd197-frames passed 178/47 tests
+  in 8.77/0.35s. Verified temporary directory removal.
+- [ ] Assess combined timing after the independent schedules.
+  Load 15.90/15.06/15.75 exceeded eight. Keep FTS-205 first.
+  Production unchanged.
