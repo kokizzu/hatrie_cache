@@ -906,3 +906,10 @@ that each mapping covers the source's full scope and remains current.
 | journal-pressure-roll | RPD-166 | excluded | CP4326 | Reclaim categorization reports force_roll for an active segment within reach. Hatrie keeps active bytes outside pruneSegmentsLocked and rotates separately. |
 | pebble-capture-header-reservation | RPD-167 | held | CP4327 | Encode the fixed spool header directly into available writer space while keeping split writes and the original release point. Timing closed on constructor heap pairs 2 and 7. |
 | sql-regex-literal-end-anchor | FTS-146 | held | CP4331 | Compare a plain literal at the end of TEXT after normal compilation. Keep syntax and replacement characters on the original matcher. Require paired SQL measurements. |
+| journal-overlap-rejection | RPD-168 | represented | CP4332 | accept_batch_start rejects overlapping offsets. A duplicate sequence 1 after 1 fails local tail validation before either request mutates the trie. |
+| journal-synthetic-gap | RPD-169 | excluded | CP4332 | do_load_slice can synthesize batches when fill_gaps is enabled. A 1,3 journal page fails before applying sequence 1. |
+| journal-filtered-segment-advance | RPD-170 | represented | CP4332 | do_load_slice continues when all batches were filtered out. KeyPrefix replay traverses nonmatching archives 1 and 3, returns 2 and 4 and hands off to live sequence 5. |
+| journal-stalled-pull | RPD-171 | represented | CP4332 | do_load_slice checks _last_base to avoid spinning. Local pull rejects HasMore with zero entries and leaves the local tail empty. |
+| journal-range-reader-reset | RPD-172 | excluded | CP4332 | reset_config reuses the current segment reader. A warmed Tail must still detect later damage before its cursor. |
+| journal-cached-batch-handoff | RPD-173 | excluded | CP4332 | consume_batch_end can yield to the cache at the next offset. Hatrie has no validated batch cache and checks archives beyond a full page. |
+| journal-first-batch-allowance | RPD-174 | excluded | CP4332 | accept_batch_start can admit a first batch over budget and stop before the next. Tail(0, 2) returns a 70 KiB value and a second record in one page. |

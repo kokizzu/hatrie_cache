@@ -33,7 +33,8 @@ CP4318 adds replay metadata reuse for 150 rows.
 CP4319 adds eight journal parser decisions for 158 rows.
 CP4322 adds buffered RowBinary decoding for 159 rows.
 CP4326 adds seven retention decisions for 166 rows.
-CP4327 adds Pebble capture header reservation for 167 rows total. It remains a
+CP4327 adds Pebble capture header reservation for 167 rows.
+CP4332 adds seven log reader decisions for 174 rows total. The inventory remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -273,6 +274,13 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-165 | [Combine independent retention cutoffs](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/disk_log_impl.cc) | retention_offset takes the greater size or time offset. Hatrie combines count and bytes by removing until both pass, subject to pins. | Represented for count and bytes. countWins and bytesWin exercise both directions. Preserve the RP012 stat-error checks. |
 | RPD-166 | [Report a partially collectible active segment for forced rotation](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/disk_log_impl.cc) | Reclaim categorization reports force_roll for an active segment within reach. Hatrie keeps active bytes outside pruneSegmentsLocked and rotates separately. | Exclude pressure-driven rotation. Every boundary case preserves the active file. RPD-073 already records how changed boundaries affect retained history. |
 | RPD-167 | [Reserve a contiguous span in the current fragment](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/bytes/iobuf.cc) | Adapt iobuf::reserve to the fixed eight-byte Pebble capture header. Use the current writer tail only when it fits, and retain split writes otherwise. | Hold. CP4327 closed timing after two constructor heap mismatches despite fewer append allocations. CP4329 passed 16 fixed-path controls and eight heap pairs. CP4330 passed race checks. Schedule 002 awaits a stable host, then full fallback qualification. RPD-145 concerns a variable wire length, RPD-150 reads metadata and CP4317 rejected keeping a writer buffer alive during replay. No change to ownership or release points here. |
+| RPD-168 | [Reject a batch behind the next expected offset](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/log_reader.cc) | accept_batch_start rejects overlapping offsets. A duplicate sequence 1 after 1 fails local tail validation before either request mutates the trie. | Represented. RPD-131 checks cached coverage, not duplicate records. |
+| RPD-169 | [Bridge offset holes with ghost batches](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/log_reader.cc) | do_load_slice can synthesize batches when fill_gaps is enabled. A 1,3 journal page fails before applying sequence 1. | Exclude. A missing mutation cannot be reconstructed from its sequence number. Preserve checkpoint recovery. |
+| RPD-170 | [Advance past an empty filtered slice](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/log_reader.cc) | do_load_slice continues when all batches were filtered out. KeyPrefix replay traverses nonmatching archives 1 and 3, returns 2 and 4 and hands off to live sequence 5. | Represented. TT-040 selects keys and RPD-066 sizes buffers. Neither changes segment exhaustion. |
+| RPD-171 | [Stop on an unchanged start offset](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/log_reader.cc) | do_load_slice checks _last_base to avoid spinning. Local pull rejects HasMore with zero entries and leaves the local tail empty. | Represented by progress validation. Preserve the explicit error instead of silently returning EOF. |
+| RPD-172 | [Keep the stream open across range resets](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/log_reader.cc) | reset_config reuses the current segment reader. A warmed Tail must still detect later damage before its cursor. | Exclude resuming at the old stream position. M232 and RPD-118 require revalidation. RPD-084 covers idle expiry. |
+| RPD-173 | [Stop disk parsing before the next cached batch](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/log_reader.cc) | consume_batch_end can yield to the cache at the next offset. Hatrie has no validated batch cache and checks archives beyond a full page. | Exclude. RPD-154 stops at a consumer boundary. A cached copy also needs invalidation for changes outside the writer. |
+| RPD-174 | [Allow an oversized first batch under a soft byte limit](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/storage/log_reader.cc) | accept_batch_start can admit a first batch over budget and stop before the next. Tail(0, 2) returns a 70 KiB value and a second record in one page. | Exclude substituting a 64 KiB soft budget. The local limit counts entries. RPD-082 limits incoming requests. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -305,9 +313,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 167-row screen classifies no implementation-ready candidates,
-forty-nine existing or partial overlaps, forty-seven conditional or parked patterns,
-and seventy-one exclusions. RPD-002's remote upload/backup residual is now parked
+The current 174-row screen classifies no implementation-ready candidates,
+fifty-two existing or partial overlaps, forty-seven conditional or parked patterns,
+and seventy-five exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

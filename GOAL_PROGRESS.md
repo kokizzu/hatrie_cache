@@ -71563,3 +71563,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   load 11.53/13.69/13.62 with five runnable. No receipt or scratch.
   Measure time and bytes via the exclusive benchmark scheduler after
   host recovery. Preserve the original matcher pending evidence.
+
+## CP4332 — Redpanda log reader boundaries — 2026-12-27
+
+- [x] Screened RPD-168 through RPD-174 from Redpanda storage/log_reader.cc
+  on dev, SHA256 efb3fe5b5ba4eb061ef958de457eb9d0c8a376210995ce272e9abce53370d571.
+  Compared accept_batch_start, consume_batch_end, do_load_slice and
+  reset_config with master 97923f2f4. Three mechanisms already have
+  local equivalents. Four would change validation, recovery or paging.
+- [x] At 08:36 SGT the shared test helper passed 12 checks in 14.31s
+  for hatCache TestRPD168JournalReader and five existing replay, tail,
+  truncation and pull tests. Filtered replay crossed two nonmatching
+  archives and reached live delivery. Duplicate, missing and empty
+  nonterminal pages failed without mutation. At 08:37 the added
+  countAfterLargeRecord case and parent passed in 13.95s. Both
+  helpers started without a queue. Verified scratch and source cleanup.
+- [x] Retain the CP4300 and CP4319 rejection of skipped validation.
+  Keep RPD-066 buffer sizing separate. No compatible new candidate
+  reached timing, so no benchmark or production change.
+- [x] At 08:38 all nine audit self-tests passed. Restored the required
+  row-count declaration after the Redpanda validator caught its omission.
+  Verified 174 distinct Redpanda IDs (52 overlaps, 47 parked, 75 excluded)
+  and 146 FTS rows. All 941 IDs map through 1,121 edges to 888 mechanisms
+  (569 represented, 171 excluded, 148 held). Zero production eligible.
