@@ -71210,9 +71210,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   owned-temp audit empty. All 15 audit cases and 134 FTS mappings
   passed. The ledger maps 903 IDs through 1,083 edges to 851 mechanisms
   (561 represented, 150 excluded, 140 held). Zero production eligible.
-- [ ] Defer fts134-paired until host recovery. Load averages were
+- [x] Initially deferred fts134-paired until host recovery. Loads were
   12.31/14.60/13.66 with 10 runnable. No paired run started.
-  Require unchanged controls before measuring the candidate.
+  CP4390 subsequently closed the unchanged controls.
 
 ## CP4316 — RPD-149 Pebble generation replay — 2026-12-27
 
@@ -72420,7 +72420,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   seven extra checks per arm in 21.82s. Both had zero wait. See
   BENCHMARK.md for build times. Verified both scratch paths absent,
   owned audits empty and neither timing receipt claimed.
-- [ ] Run FTS-134 controls under the original host limits. No production
+- [x] Ran FTS-134 controls under the original host limits in CP4390. No production
   or overlay changes. Recheck race coverage if either matcher changes.
 
 ## CP4389 — FTS-146 controls incomplete — 2026-12-27 SGT
@@ -72433,3 +72433,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   receipt. Scratch removed and owned audit clear.
 - [ ] Reconsider FTS-146 only with materially different preregistered
   controls or a controlled runtime. Schedule 001 remains closed.
+
+## CP4390 — FTS-134 SQL literal controls — 2026-12-27 SGT
+
+- [x] At 13:03 on b3adddbb7 the exclusive fts134-paired job waited
+  0s and ran 13.96s. Primary and literal builds took 3.96s and 3.43s.
+  Both passed eight workloads and seven extra checks. Make exited 2
+  after the eighth hit pair at 6.77/6.91/7.21 with 10 runnable on
+  32 CPUs. Seven host-accepted pairs had 5.89% ratio spread and two
+  byte mismatches. See BENCHMARK.md. No comparison receipt or
+  production change. Scratch absent and owned-temp audit empty.
+- [ ] Require materially different preregistered controls or a controlled
+  runtime before reconsidering FTS-134. Keep schedule 001 closed.

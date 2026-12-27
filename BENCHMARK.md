@@ -49764,7 +49764,7 @@ BenchmarkFTS134SQL checks 64 values and a NULL through REGEXP_LIKE.
 
 Go 1.26.11 linux/amd64. Allocations per public query from
 testing.AllocsPerRun(5) in `make fts134-parity`. No difference
-on any workload. Time and bytes remain unmeasured.
+on any workload. See CP4390 for the partial unchanged controls.
 
 | Workload | Primary | Literal |
 | --- | ---: | ---: |
@@ -51543,3 +51543,37 @@ All three spreads exceed 5%. Pair six also violates byte equality.
 Close schedule 001 and retain the original matcher. No suffix timing
 or speedup estimate. The [controls receipt](recovery-artifacts/fts146-001/controls.jsonl)
 has SHA-256 `f2465cb8dd3fd5c0df46421f118f5a430bfaeb171fede2e605339a27271ef83e`.
+
+## CP4390 — FTS-134 literal regex controls, 2026-12-27
+
+On b3adddbb7 with Go 1.26.11 linux/amd64, CPU 8, both arms ran the
+unchanged binary on `hit`. The eighth alternating 200 ms pair ended
+with 10 runnable processes, above the limit of eight. Only pairs 1–7
+enter the summary. Every arm used 304 allocations per query.
+
+| Pair | A ns/op | B ns/op | B/A | A B/op | B B/op | Runnable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 52563 | 55078 | 1.0478 | 64101 | 64102 | 6 |
+| 2 | 51815 | 53206 | 1.0268 | 64101 | 64101 | 8 |
+| 3 | 52647 | 53421 | 1.0147 | 64101 | 64101 | 6 |
+| 4 | 52151 | 53090 | 1.0180 | 64101 | 64101 | 5 |
+| 5 | 52822 | 53819 | 1.0189 | 64101 | 64102 | 6 |
+| 6 | 52201 | 52177 | 0.9995 | 64101 | 64101 | 8 |
+| 7 | 52466 | 51917 | 0.9895 | 64101 | 64101 | 4 |
+| 8 | 53133 | 52757 | 0.9929 | 64101 | 64101 | Excluded |
+
+Medians use ns/op for A and B and a dimensionless ratio for B/A.
+Spread is 100 × (max/min − 1). Each block represents approximately
+one percentage point.
+
+| Series | Median | Spread | Spread chart |
+| --- | ---: | ---: | --- |
+| A | 52466.0 | 1.94% | ██ |
+| B | 53206.0 | 6.09% | ██████ |
+| B/A | 1.0180 | 5.89% | ██████ |
+
+Arm B and the paired ratio exceeded 5%. Pairs one and five also
+failed exact byte equality. Close schedule 001. The seven other
+workloads had no timed pairs and the literal shortcut was never timed.
+The [controls receipt](recovery-artifacts/fts134-001/controls.jsonl)
+has SHA-256 `605a89379a2e159782c0fffbb4f695603f9bc89c0bca375adf9696f52553b066`.
