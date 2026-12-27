@@ -1001,6 +1001,8 @@ class Controls(unittest.TestCase):
     def test_ranked_incremental_insertion(self):
         spec = gate.FTS205
         self.assertEqual(spec, replace(gate.FTS113, candidate="typed",
+                                      required=(*gate.FTS113.required, "FTS205InsertionOrder"),
+                                      test_pattern="^Test(FTS205|FTS113|FTS112|CHU48RankedTokenPostingsIndex)",
                                       receipt=Path("recovery-artifacts/fts205-001/controls.jsonl")))
         self.check_position_gate(spec, gate.ranked_incremental_overlay, ("large", "all"))
 

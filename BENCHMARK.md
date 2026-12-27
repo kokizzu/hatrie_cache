@@ -54430,3 +54430,15 @@ guards against the historical unordered-score failure.
 Run make fts205-paired with CP4289 controls and thresholds using
 fts205-001 separately from fts113-001. Load 17.12/16.70/20.25
 exceeded 8. No timings, byte savings or production change claimed.
+
+## CP4481 — FTS-205 incremental insertion order, 2026-12-27
+
+On 20a6f2303 require TestFTS205InsertionOrder in both builds.
+All 243 assignments of three document shapes to five IDs span two
+adjacent bitmap containers and the maximum row ID. Three K1 settings,
+six limits and two destination states yield 8,748 comparisons per
+build with the frozen exhaustive reference. Compare exact score bits,
+IDs, error, nil state and destination reuse. Require multiple NaNs
+mixed with other hits, positive infinity and filtered hits in the
+matrix. Both builds passed parity and race. All eight allocation
+pairs reproduced the CP4480 table. Timing criteria remain unchanged.

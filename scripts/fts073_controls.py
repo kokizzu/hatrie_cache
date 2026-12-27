@@ -380,7 +380,9 @@ FTS113 = Protocol(
     package="./hat/hatDataStructure", parity_prefix="FTS113Heap/", candidate="bulk", duration="200ms", pairs=8,
     test_pattern="^Test(FTS113|FTS112|CHU48RankedTokenPostingsIndex)")
 
-FTS205 = replace(FTS113, candidate="typed", receipt=Path("recovery-artifacts/fts205-001/controls.jsonl"))
+FTS205 = replace(FTS113, candidate="typed", receipt=Path("recovery-artifacts/fts205-001/controls.jsonl"),
+                 required=(*FTS113.required, "FTS205InsertionOrder"),
+                 test_pattern="^Test(FTS205|FTS113|FTS112|CHU48RankedTokenPostingsIndex)")
 
 FTS112 = Protocol(
     "BenchmarkFTS112Ranked", ("dense", "repeated", "partial", "sparse", "unicode", "multi", "miss", "empty"),

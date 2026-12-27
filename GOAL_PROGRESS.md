@@ -73702,3 +73702,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   concurrent queries and nonfinite scores. Verified scratch removal.
 - [ ] Run fts205-paired after host recovery with CP4289 thresholds.
   Hold production adoption until stable controls and timing pass.
+
+## CP4481 — 2026-12-27 20:21 SGT — ranked insertion order coverage
+
+- [x] On 20a6f2303 the existing nonfinite test passed (0.37s).
+  TestFTS205InsertionOrder passed on primary (3.63s). The controller
+  test caught the missing requirement (7.69s), then all 151 passed
+  (7.83s). Both builds now require the broader matrix.
+- [x] fts205-parity passed in 5.04s (builds 0.51s and 3.96s).
+  fts205-race passed in 23.33s (8.78s and 8.52s). Each build passed
+  eight workloads and six required checks. Verified scratch removal.
+- [ ] Timing remains open under CP4289. Load 13.75/15.35/18.97
+  exceeded 8. No production change.
