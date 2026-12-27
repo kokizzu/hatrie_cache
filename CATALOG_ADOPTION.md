@@ -950,4 +950,4 @@ that each mapping covers the source's full scope and remains current.
 | ranked-query-term-heap | FTS-156 | excluded | CP4361 | A bound of 25 or 26 loses rows in a 32-term disjunction. |
 | ranked-peak-term-boost | FTS-157 | excluded | CP4361 | A lone term would have the same boost after repetition. The public score increases. |
 | ranked-absent-term-skip | FTS-158 | represented | CP4361 | MatchRankedInto already skips unknown term IDs and returns identical rows and scores. |
-| single-token-deferred-normalization | FTS-159 | held | CP4363 | Reject at the second word before allocating lowercase text. Two allocation wins and six ties. Timing and bytes pending. |
+| single-token-deferred-normalization | FTS-159 | held | CP4364 | Reject at the second word before allocating lowercase text. Two allocation wins and six ties. Schedule 001 stopped during controls. |

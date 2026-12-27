@@ -1,0 +1,16 @@
+{"time": 1798341803.7906199, "metadata": {"initial": {"load1": 6.47, "load5": 5.8, "load15": 6.02, "runnable": 6, "cpus": 32}, "head": "c42aaba89ae41c03b4d76faa9e472ba2d8fb6ca0", "benchmark": "BenchmarkFTS159Single", "go": "go version go1.26.11 linux/amd64", "primary_compile_seconds": 14.64556751982309, "primary_sha256": "2597c62c8ec62915fedb7e3713fe7ecee8c70a39de301675ef9f80d439a23abd", "deferred_compile_seconds": 3.239937669131905, "deferred_sha256": "0f9abce8938a204a55883d44a955939c4014615894319305ab7c5e7517ec1a38", "cpu": 8, "method": "least-busy-sample", "prewarm": {"load1": 6.87, "load5": 5.93, "load15": 6.05, "runnable": 5, "cpus": 32}, "phase": "controls"}, "postwarm": {"load1": 6.64, "load5": 5.89, "load15": 6.04, "runnable": 6, "cpus": 32}}
+{"time": 1798341804.0289636, "cell": "pair", "pair": 1, "arm": "A", "measurement": [54.83, 8, 1]}
+{"time": 1798341804.2704062, "cell": "pair", "pair": 1, "arm": "B", "measurement": [55.74, 8, 1]}
+{"time": 1798341804.2718704, "cell": "pair", "pair": 1, "host": {"load1": 6.64, "load5": 5.89, "load15": 6.04, "runnable": 5, "cpus": 32}}
+{"time": 1798341804.516857, "cell": "pair", "pair": 2, "arm": "B", "measurement": [56.15, 8, 1]}
+{"time": 1798341804.76297, "cell": "pair", "pair": 2, "arm": "A", "measurement": [56.49, 8, 1]}
+{"time": 1798341804.7645, "cell": "pair", "pair": 2, "host": {"load1": 6.64, "load5": 5.89, "load15": 6.04, "runnable": 7, "cpus": 32}}
+{"time": 1798341805.0052807, "cell": "pair", "pair": 3, "arm": "A", "measurement": [54.52, 8, 1]}
+{"time": 1798341805.2482789, "cell": "pair", "pair": 3, "arm": "B", "measurement": [55.93, 8, 1]}
+{"time": 1798341805.2497785, "cell": "pair", "pair": 3, "host": {"load1": 6.64, "load5": 5.89, "load15": 6.04, "runnable": 5, "cpus": 32}}
+{"time": 1798341805.48937, "cell": "pair", "pair": 4, "arm": "B", "measurement": [55.74, 8, 1]}
+{"time": 1798341805.7305198, "cell": "pair", "pair": 4, "arm": "A", "measurement": [55.78, 8, 1]}
+{"time": 1798341805.7315345, "cell": "pair", "pair": 4, "host": {"load1": 6.64, "load5": 5.89, "load15": 6.04, "runnable": 4, "cpus": 32}}
+{"time": 1798341805.9767406, "cell": "pair", "pair": 5, "arm": "A", "measurement": [55.98, 8, 1]}
+{"time": 1798341806.2185102, "cell": "pair", "pair": 5, "arm": "B", "measurement": [56.47, 8, 1]}
+{"time": 1798341806.2201142, "status": "incomplete", "reason": "host gate closed: HostSample(load1=6.64, load5=5.89, load15=6.04, runnable=11, cpus=32)"}

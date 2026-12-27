@@ -51046,3 +51046,30 @@ and allocations. Only then require median time and median paired
 ratio at most 0.90 times baseline on pair, long and broken, at most
 1.05 elsewhere and no extra bytes or allocations per pair. Stop at
 the first failed gate. Check valid traffic separately before adoption.
+
+### CP4364 — FTS-159 partial controls — 2026-12-27
+
+The [schedule 001 receipt](recovery-artifacts/fts159-001/controls.jsonl)
+records unchanged primary runs on c42aaba89, CPU 8, Go 1.26.11.
+All five observed ratios were within 3% of unity. Only four pairs
+passed their subsequent host check. Eleven runnable tasks after
+pair five exceeded eight. No workload completed all eight pairs.
+Retire this schedule. No candidate timing or byte comparison.
+
+| Workload | Pair | A ns/op | B ns/op | B/A | Both B/op | Both allocs/op |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| pair | 1 | 54.83 | 55.74 | 1.0166 | 8 | 1 |
+| pair | 2 | 56.49 | 56.15 | 0.9940 | 8 | 1 |
+| pair | 3 | 54.52 | 55.93 | 1.0259 | 8 | 1 |
+| pair | 4 | 55.78 | 55.74 | 0.9993 | 8 | 1 |
+| pair | 5 | 55.98 | 56.47 | 1.0088 | 8 | 1 |
+
+Control time difference, B relative to A (one mark per percentage point of absolute difference)
+
+```text
+pair 1 +1.7% ##
+pair 2 -0.6% #
+pair 3 +2.6% ###
+pair 4 -0.1%
+pair 5 +0.9% #
+```

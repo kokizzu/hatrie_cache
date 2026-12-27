@@ -72074,5 +72074,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   fts159-race passed both in 35.88s (22.78s and 7.83s builds).
   Neither job queued. Verified both scratch paths absent and
   empty owned audits after each test. See BENCHMARK.md.
-- [ ] Run fts159-paired only after host and publication checks.
+- [x] CP4364 ran fts159-paired after host and publication checks.
   Two allocation wins on invalid input. Production remains unchanged.
+
+## CP4364 — FTS-159 partial controls — 2026-12-27
+
+- [x] At 11:23 SGT on c42aaba89 the exclusive fts159-paired job
+  waited 0s and ran for 22.94s. Builds took 14.65s and 3.24s.
+  Both arms passed eight workloads and six additional checks.
+  Make exited 2 at 11 runnable after the fifth unchanged pair.
+  See BENCHMARK.md. Verified scratch removal, empty owned audit
+  and absent comparison. No production change.
+- [ ] Reconsider only with a controlled runtime or materially
+  different preregistered method. Keep schedule 001 closed.
