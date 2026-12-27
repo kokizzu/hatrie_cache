@@ -51211,3 +51211,26 @@ count. Test execution still uses a private directory and cache path.
 These are individual build observations. The first configured transfer
 build took 2.65 s longer than the private transfer build. No subscription
 latency samples were collected. All CP4298 acceptance limits still apply.
+
+## CP4372 — FTS-173 HyperLogLog merge validation — 2026-12-27
+
+Base 91afdfa4f, Go 1.26.11 linux/amd64. The overlay checks eight ranks
+per word before mutation. Masking high bits before adding 127 minus
+the rank limit prevents inter-byte carries. Reject any original or
+resulting high bit. For valid ranks adding 127 sets one high bit per
+nonzero rank. Precision and length checks guarantee complete words.
+The maxima loop, summary arithmetic and error order remain unchanged.
+
+After fts173-parity and fts173-race, run fts173-paired once on clean
+synchronized master with all load averages below eight and at most
+eight runnable. Pin one CPU. Use eight alternating 200 ms pairs per
+workload in each phase. Require unchanged arms first, identical allocation
+metrics and every ratio within 5% of one. In both phases the maximum
+divided by minimum for each arm and the ratios must be at most 1.05.
+
+Merge identical populated states at p14 (dense, sparse with stride 127)
+and p18 (large). Require at least 10% lower median time and median paired
+ratio on each. Allow at most 5% slowdown by both measures for p4 tiny,
+p14 adoption into a configured empty receiver, two empty states and
+invalid first or last source rank. Require no increase in B/op or
+allocs/op in any pair. Stop on first failed workload.

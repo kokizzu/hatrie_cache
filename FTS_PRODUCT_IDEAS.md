@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 172 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 173 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -187,6 +187,7 @@ are not Hatrie measurements.
 | FTS-170 | [Promote sparse coupons to dense registers](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/HyperLogLogPlusPlus.java) | Direct sparse substitution changes the visible register layout on first insertion. | Excluded. TestFTS169FirstObservation checks 1024 exposed bytes at precision ten. |
 | FTS-171 | [Select the register with the high bits](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/AbstractHyperLogLog.java) | At precision four the test word selects register three locally and eight with high bits. | Excluded. TestFTS169RegisterSelection protects snapshot compatibility. |
 | FTS-172 | [Merge equal-precision states by register maxima](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/HyperLogLogPlusPlus.java) | HyperLogLog.Merge already combines register maxima and saturates observations. | Represented. TestHyperLogLogMergeRejectsPrecisionMismatchWithoutMutation guards unequal precision. |
+| FTS-173 | [Process bounded register ranges in bulk](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/HyperLogLogPlusPlus.java) | Adapt mergeRange batching to validate eight ranks and count nonzeros per word before HyperLogLog.Merge mutates state. | CP4372 held for controls. FTS-172 covers maxima. The failed snapshot decode trial is independent. |
 
 ## Screen result
 
@@ -463,6 +464,7 @@ CP4363 adds single-token validation for 159 rows.
 CP4366 adds five Elasticsearch date histogram decisions for 164 rows.
 CP4367 adds four Elasticsearch metric aggregation decisions for 168 rows.
 CP4370 adds four Elasticsearch HyperLogLog decisions for 172 rows.
+CP4372 adds bulk validation for 173 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

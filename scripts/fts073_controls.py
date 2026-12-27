@@ -178,6 +178,13 @@ FTS151 = Protocol(
     package="./hat/hatDataStructure", parity_prefix="FTS151Classes/", candidate="classes", duration="200ms", pairs=8,
     test_pattern="^Test(FTS151|CH025TokenPostingsIndex(Search|Normalization|Deduplicates|Concurrent))")
 
+FTS173 = Protocol(
+    "BenchmarkFTS173Merge", ("dense", "sparse", "large", "tiny", "adopt", "empty", "first", "last"),
+    Path("recovery-artifacts/fts173-001/controls.jsonl"), "Test",
+    ("FTS173Ranks", "HyperLogLogMergeCombinesPartitionStates", "HyperLogLogMergeRejectsInvalidStateWithoutMutation"),
+    package="./hat/hatDataStructure", parity_prefix="FTS173Merge/", candidate="lanes", duration="200ms", pairs=8,
+    test_pattern="^Test(FTS173|FTS169|HyperLogLog)")
+
 FTS160 = Protocol(
     "BenchmarkFTS160Boundaries", ("empty", "sparse", "partial", "one", "small", "dense", "hot", "balanced"),
     Path("recovery-artifacts/fts160-001/controls.jsonl"), "Test",
@@ -495,6 +502,7 @@ STRICT_TARGETS = {
     RPD197.benchmark: ("partial", "medium", "large"),
     FTS151.benchmark: ("numeric", "identifiers", "punctuation"),
     FTS159.benchmark: ("pair", "long", "broken"),
+    FTS173.benchmark: ("dense", "sparse", "large"),
     FTS160.benchmark: ("empty", "sparse", "partial"),
     FTS150.benchmark: ("wide", "repeated", "boundary"),
     FTS149.benchmark: ("run", "alternating", "dense"),
@@ -1709,6 +1717,32 @@ func snapshotBatches(source map[string]*batchHistogram) map[string]HistogramSnap
     return write_position_overlay(tmp, source, text)
 
 
+def register_validation_overlay(tmp):
+    source = Path("hat/hatDataStructure/hyperloglog.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("fts173_merge_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "a2c8df81120e2a86bfbe9766be12b1c372477733e7c1ced7f2df20ddc2492ead"
+            or hashlib.sha256(fixture).hexdigest() != "a56ecf52f1968be805dc1285370ac3cbc313e7979d015be6af7315ce6db0362e"):
+        raise RuntimeError("review register validation against CP4372")
+    text = raw.decode().replace('"encoding/base64"', '"encoding/base64"\n\t"encoding/binary"')
+    start = text.index("for _, rank := range hll.registers", text.index("func (hll HyperLogLog) validMergeState"))
+    end = text.index("return nonZero <=", start)
+    # A validated precision gives a power-of-two length of at least 16.
+    loop = r"""const high = 0x8080808080808080
+	const low = 0x7f7f7f7f7f7f7f7f
+	bias := uint64(127-maxRank) * 0x0101010101010101
+	for data := hll.registers; len(data) >= 8; data = data[8:] {
+		word := binary.LittleEndian.Uint64(data)
+		// Masking before addition prevents carries between byte lanes.
+		if (word|((word&low)+bias))&high != 0 {
+			return false
+		}
+		nonZero += uint64(mathbits.OnesCount64((word + low) & high))
+	}
+	"""
+    return write_position_overlay(tmp, source, text[:start] + loop + text[end:])
+
+
 def bucket_endpoint_overlay(tmp):
     source = Path("hat/hatDataStructure/time_series.go").resolve()
     raw = source.read_bytes()
@@ -2326,7 +2360,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
     return True
 
 
-CONFIGURED_CACHE_BENCHMARKS = frozenset((FTS153.benchmark, FTS160.benchmark, SUB001.benchmark))
+CONFIGURED_CACHE_BENCHMARKS = frozenset((FTS153.benchmark, FTS160.benchmark, FTS173.benchmark, SUB001.benchmark))
 
 
 def build_cache(spec, private):
@@ -2527,6 +2561,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts151", choices=("parity", "race", "paired"))
     group.add_argument("--fts159", choices=("parity", "race", "paired"))
+    group.add_argument("--fts173", choices=("parity", "race", "paired"))
     group.add_argument("--fts160", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired"))
@@ -2657,6 +2692,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd186:
             ok = paired_binaries(RPD186, batch_observation_overlay, args.rpd186 != "paired", args.rpd186 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts173:
+            ok = paired_binaries(FTS173, register_validation_overlay, args.fts173 != "paired", args.fts173 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts160:
             ok = paired_binaries(FTS160, bucket_endpoint_overlay, args.fts160 != "paired", args.fts160 == "race")

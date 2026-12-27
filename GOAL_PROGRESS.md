@@ -72186,3 +72186,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Scratch removal verified and owned audits empty. Production unchanged.
 - [ ] Run the unconsumed CP4298 controls when all host limits pass.
   Retain the prior race evidence for the unchanged subscription code.
+
+## CP4372 — Bulk register validation — 2026-12-27 SGT
+
+- [x] On 91afdfa4f at 11:53 the cached baseline passed 34 tests in
+  0.12s. At 11:54 the expanded suite passed 44 in 3.93s, covering all
+  byte values at each p4 offset and every precision from 4 to 20.
+  The harness first had 54 errors in 3.73s with FTS173 absent from
+  the shared protocol list. All 104 passed in 5.51s after integration.
+- [x] At 11:55 fts173-parity passed in 5.56s (0.44s and 3.33s builds).
+  At 11:56 fts173-race passed in 52.85s (7.65s and 7.80s builds).
+  Both jobs waited 0s and verified eight workloads and three extra
+  checks per build. Scratch removed and owned audit empty.
+- [ ] Run fts173-paired after publication under BENCHMARK.md limits.
+  This applies Elasticsearch bulk register processing to validation
+  only. Keep the earlier snapshot decode failure closed. No production edit.

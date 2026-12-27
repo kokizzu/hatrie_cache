@@ -16,6 +16,11 @@ benchmark-call-prepared benchmark-call-bound benchmark-call-combined:
 
 include make/optimization-storage-fixtures.mk
 
+# HyperLogLog register validation
+.PHONY: fts173-parity fts173-race fts173-paired
+fts173-parity fts173-race fts173-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 # Time-series aggregation
 .PHONY: fts160-parity fts160-race fts160-paired
 fts160-parity fts160-race fts160-paired:
