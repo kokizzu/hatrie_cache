@@ -74180,3 +74180,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   (9.18/8.86s). Verified cleanup after each run.
 - [ ] Qualify combined timing after individual checks and host recovery.
   Load 13.67/14.62/15.44 exceeded eight. Keep FTS-205 first.
+
+## CP4516 — 2026-12-27 23:01 SGT — Retired benchmark entry points
+
+- [x] On 0d37fbb82 four test cases reached host setup with absent
+  or renamed receipts for CP4503 and CP4508 (8.90s). Reject those
+  benchmark and candidate pairs before host checks and compilation.
+  test-fts073-controls passed 172 tests in 8.54s and 173 in 8.75s
+  after adding explicit coverage for untimed inspection.
+- [x] make fts150-paired and make rpd159-paired stopped as expected
+  with exit 2 citing CP4503 and CP4508 (0.18/0.16s). No controls,
+  builds or timing receipts. Verified scratch cleanup. The revised
+  FTS-150 and RPD-159 candidates passed simulated schedule checks.
+- [ ] FTS-205 remains first after host recovery. Load 12.05/13.46/14.75
+  exceeded eight. No new performance measurements or production edits.

@@ -3988,6 +3988,12 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
         raise ValueError("race builds cannot be timed")
     metadata = {}
     if not parity_only:
+        # A missing or renamed receipt cannot reopen a rejected layout.
+        layout = (spec.benchmark, spec.candidate)
+        if layout == (FTS150.benchmark, FTS150.candidate):
+            raise RuntimeError("FTS-150 fixed table timing closed by CP4503 after frame growth")
+        if layout == (RPD159.benchmark, RPD159.candidate):
+            raise RuntimeError("RPD-159 buffered timing closed by CP4508 after frame growth")
         for path in (spec.receipt, spec.receipt.with_name("comparison.jsonl")):
             if path.exists():
                 raise FileExistsError(path)

@@ -55436,3 +55436,12 @@ on all, onePartial, pair, partialOnly and mixedCoverage in both
 median time and median paired ratio. At most 5% slowdown elsewhere
 by both measures. No allocation or byte growth in any pair. Stop
 on first failure. No production edit or speed claim.
+
+## CP4516 — 2026-12-27 — Enforce two prior frame rejections
+
+The paired runner now rejects the FTS-150 fixed table (CP4503) and
+RPD-159 buffered decoder (CP4508) before host checks, even with no
+receipt. The original Make targets report the relevant checkpoint.
+Untimed inspection remains available. FTS-150 map, links and byte
+positions and RPD-159 width 002 retain their separate timing plans.
+No closed schedule was rerun.

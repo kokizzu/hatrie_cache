@@ -485,7 +485,8 @@ class Controls(unittest.TestCase):
         self.assertEqual(gate.FTS150MAP.cells, gate.FTS150LINKS.cells)
 
     def test_ranked_positions(self):
-        self.check_position_gate(gate.FTS150, gate.ranked_positions_overlay, ("wide", "repeated", "boundary"))
+        self.check_position_gate(gate.FTS150, gate.ranked_positions_overlay, ("wide", "repeated", "boundary"),
+                                 retired="CP4503")
         self.assertIn("FTS150LastSlot", gate.FTS150.required)
         self.assertIn("FTS148Concurrent", gate.FTS150.required)
 
@@ -706,7 +707,8 @@ class Controls(unittest.TestCase):
         self.assertNotEqual(gate.RPD159WIDTH.receipt, gate.RPD159.receipt)
 
     def test_buffered_rowbinary(self):
-        self.check_position_gate(gate.RPD159, gate.buffered_row_overlay, ("fixed", "strings", "mixed"))
+        self.check_position_gate(gate.RPD159, gate.buffered_row_overlay, ("fixed", "strings", "mixed"),
+                                 retired="CP4508")
 
     def test_functional_posting_lookup(self):
         self.check_position_gate(gate.TR023G, gate.functional_lookup_overlay, ("eight",))
@@ -1059,9 +1061,12 @@ class Controls(unittest.TestCase):
     pending_search = (gate.FTS205, gate.FTS206, gate.FTS207, gate.FTS208, gate.FTS002IDS, gate.FTS208REFS, gate.FTS205BOTH,
                       gate.FTS205FIRST, gate.FTS205ONCE, gate.FTS205REPAIR)
 
-    def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8):
+    def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (count, 8, duration))
-        if spec in self.pending_search:
+        if retired:
+            with self.assertRaisesRegex(RuntimeError, retired):
+                self.check_pair(spec, overlay)
+        elif spec in self.pending_search:
             sample = Mock(return_value={"sibling_busy": 0.0})
             with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
                   patch.object(gate, "sibling_monitor", return_value=sample) as monitor):
@@ -2051,6 +2056,28 @@ class Controls(unittest.TestCase):
                     self.check_compile_only_cache(spec, spec.cells[0], "json_schedule" if spec.candidate else "schedule")
                     select.assert_called_once_with(12)
                     monitor.assert_called_once_with((20,), unittest.mock.ANY)
+
+    def test_retired_frames_stop_before_setup(self):
+        for spec, overlay, checkpoint in ((gate.FTS150, gate.ranked_positions_overlay, "CP4503"),
+                                          (gate.RPD159, gate.buffered_row_overlay, "CP4508")):
+            for path in (spec.receipt, Path("renamed/controls.jsonl")):
+                with (self.subTest(checkpoint=checkpoint, path=path),
+                      patch.object(Path, "exists", return_value=False),
+                      patch.object(gate, "check_host", side_effect=RuntimeError("unexpected host check")) as host,
+                      patch.object(gate.subprocess, "run") as build):
+                    with self.assertRaisesRegex(RuntimeError, checkpoint):
+                        gate.paired_binaries(replace(spec, receipt=path), overlay)
+                    host.assert_not_called()
+                    build.assert_not_called()
+
+    def test_retired_frames_keep_untimed_inspection(self):
+        for spec, overlay in ((gate.FTS150, gate.ranked_positions_overlay),
+                              (gate.RPD159, gate.buffered_row_overlay)):
+            with (self.subTest(layout=spec.candidate),
+                  patch.object(gate, "check_host", side_effect=AssertionError("timing setup")),
+                  patch.object(gate.tempfile, "TemporaryDirectory", side_effect=RuntimeError("parity setup"))):
+                with self.assertRaisesRegex(RuntimeError, "parity setup"):
+                    gate.paired_binaries(spec, overlay, parity_only=True, inspect_binary=self.fail)
 
     def test_closed_schedules_without_local_receipts(self):
         with (patch.object(Path, "exists", return_value=False),
