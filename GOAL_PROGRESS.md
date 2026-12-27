@@ -71902,5 +71902,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   after pair seven at 5.97/6.79/7.15 with 11 runnable (Make exit 2).
   Verified scratch removal, empty owned audit and no comparison file.
 - [ ] Require a materially different preregistered method or controlled
-  runtime for timing and bytes. Check stack costs before promotion.
+  runtime for timing and bytes. CP4351 covers restore stack frames.
   Keep production unchanged and do not replay rpd197-001.
+
+## CP4351 — Bloom restore frame check — 2026-12-27
+
+- [x] On de6020f97 test-rpd197-frames failed on the missing module
+  at 10:29 SGT (0.16s). At 10:30 all four checks passed (0.17s)
+  and all 95 shared controls tests passed (5.65s).
+- [x] At 10:30 inspect-rpd197-frames ran in 18.18s without queueing.
+  Builds took 14.05s and 3.01s. Both passed parity. The amd64
+  constructor and direct helper measured 168 + 72 bytes on primary
+  and 152 + 72 on reuse. Verified scratch removal, 43 shared fixture
+  paths absent and empty owned audits. The timing receipt is unchanged.

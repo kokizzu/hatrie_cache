@@ -50712,3 +50712,23 @@ small 5 -0.5%
 small 6 +29.1% #############################
 small 7 -0.7% #
 ```
+
+### CP4351 — RPD-197 restore stack frames — 2026-12-27
+
+On de6020f97 with Go 1.26.11 linux/amd64, `inspect-rpd197-frames`
+used the CP4349 parity binaries and verified the direct call from
+NewBloomFilterFromSnapshot to ValidateBloomFilterSnapshot on primary
+and decodeBloomSnapshot on reuse. Both arms passed eight cases and
+three extra checks. Require neither frame to grow. Each block below
+represents eight bytes including the saved base pointer in each frame.
+
+| Frame | Primary bytes | Reuse bytes | Primary / reuse |
+| --- | ---: | ---: | --- |
+| Constructor | 168 | 152 | █████████████████████ / ███████████████████ |
+| Direct helper | 72 | 72 | █████████ / █████████ |
+| Sum | 240 | 224 | ██████████████████████████████ / ████████████████████████████ |
+
+The constructor frame shrank by 16 bytes. The helper stayed flat.
+This sum excludes return addresses, deeper calls and caller frames.
+It measures neither peak stack usage nor elapsed time. CP4350 remains
+closed. No candidate timing or production edit.

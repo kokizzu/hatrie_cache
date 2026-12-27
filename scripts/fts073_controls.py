@@ -2150,7 +2150,9 @@ def spool_heap(commands, tmp, env, spec=RPD149):
     return True
 
 
-def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
+def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *, inspect_binary=None):
+    if inspect_binary is not None and (not parity_only or race or heap):
+        raise ValueError("binary inspection requires ordinary parity builds")
     if heap and (spec not in (RPD132, RPD149, RPD150, RPD167) or not parity_only or race):
         raise ValueError("heap checks require isolated non-race builds")
     if race and not parity_only:
@@ -2217,6 +2219,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                 with binary.open("rb") as stream:
                     metadata[arm + "_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
                 commands[arm] = binary
+                if inspect_binary is not None:
+                    inspect_binary(arm, binary, env)
                 print(f"{arm}: verified {len(spec.cells)} workloads and {len(spec.required)} extra checks")
             if heap:
                 if spec in (RPD149, RPD150, RPD167):
