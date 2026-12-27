@@ -652,13 +652,16 @@ class Controls(unittest.TestCase):
                 with (self.subTest(path=path),
                       patch.object(gate.subprocess, "check_output", return_value=path),
                       patch.object(gate.os, "access", return_value=False)):
-                    self.assertEqual(gate.build_cache(gate.FTS153, "private"), "private")
+                    for protocol in (gate.FTS153, gate.FTS160):
+                        self.assertEqual(gate.build_cache(protocol, "private"), "private")
             with patch.object(gate.subprocess, "check_output", side_effect=OSError):
-                self.assertEqual(gate.build_cache(gate.FTS153, "private"), "private")
+                for protocol in (gate.FTS153, gate.FTS160):
+                    self.assertEqual(gate.build_cache(protocol, "private"), "private")
 
     def check_pair(self, protocol, overlay):
         runs = []
         built = []
+        reuse_cache = protocol in (gate.FTS153, gate.FTS160)
         with tempfile.TemporaryDirectory() as tmp:
             spec = replace(protocol, receipt=Path(tmp) / "controls.jsonl")
 
@@ -667,7 +670,7 @@ class Controls(unittest.TestCase):
                 env = kwargs["env"]
                 self.assertEqual(env["TMPDIR"], str(binary.parent))
                 self.assertEqual(env["GOTMPDIR"], env["TMPDIR"])
-                expected = tmp if protocol == gate.FTS153 else env["TMPDIR"] + "/cache"
+                expected = tmp if reuse_cache else env["TMPDIR"] + "/cache"
                 self.assertEqual(env["GOCACHE"], expected)
                 self.assertNotIn("-p=2", args)
                 self.assertEqual(kwargs["env"].get("GOMAXPROCS"), gate.os.environ.get("GOMAXPROCS"))
@@ -678,7 +681,7 @@ class Controls(unittest.TestCase):
 
             def output(args, **kwargs):
                 if args == ["go", "env", "GOCACHE"]:
-                    self.assertEqual(protocol, gate.FTS153)
+                    self.assertTrue(reuse_cache)
                     return tmp
                 if args == ["go", "version"]:
                     return "test"
@@ -728,8 +731,10 @@ class Controls(unittest.TestCase):
                     run()
             self.assertEqual(built, ["primary", spec.candidate])
             metadata = json.loads(spec.receipt.read_text().splitlines()[0])["metadata"]
-            if protocol == gate.FTS153:
+            if reuse_cache:
                 self.assertEqual(metadata["build_cache"], "configured")
+            else:
+                self.assertNotIn("build_cache", metadata)
             for arm in built:
                 self.assertGreaterEqual(metadata[arm + "_compile_seconds"], 0)
             pairs = 8 if protocol.benchmark in ("BenchmarkFTS109Public", "BenchmarkFTS110Count",

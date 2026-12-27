@@ -51138,3 +51138,24 @@ median time and median paired ratio at most 0.90 times baseline on
 empty, sparse and partial grids, at most 1.05 elsewhere and no added
 bytes or allocations per pair. Stop at first failure. Include SQL
 caller verification before adoption.
+
+### CP4368 — FTS-160 compilation cost — 2026-12-27
+
+Compare the same primary and shared-endpoint builds on a19295f60.
+The private run used fts160-paired and stopped before timing. The
+two configured runs used fts160-parity. Compare only compilation
+with identical Go inputs and flags. Each block represents about
+one second of combined build time. One observation per state.
+
+| Go cache | Primary s | Shared s | Combined s | Build time |
+| --- | ---: | ---: | ---: | --- |
+| Private | 14.74 | 3.16 | 17.90 | ██████████████████ |
+| Configured first | 0.42 | 3.25 | 3.67 | ████ |
+| Configured warm | 0.36 | 0.40 | 0.76 | █ |
+
+All three runs verified eight grids and three additional checks
+per arm. Both parity runs matched all 16 CP4366 allocation readings.
+Only compilation uses the configured cache when available. Runtime
+scratch, binaries and overlays stay private. Host load varied.
+These measurements do not establish a BucketTimeSeries speedup.
+Keep the CP4366 timing and SQL caller requirements unchanged.

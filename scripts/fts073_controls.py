@@ -2326,8 +2326,11 @@ def spool_heap(commands, tmp, env, spec=RPD149):
     return True
 
 
+CONFIGURED_CACHE_BENCHMARKS = frozenset((FTS153.benchmark, FTS160.benchmark))
+
+
 def build_cache(spec, private):
-    if spec.benchmark != FTS153.benchmark:
+    if spec.benchmark not in CONFIGURED_CACHE_BENCHMARKS:
         return private
     try:
         path = Path(subprocess.check_output(["go", "env", "GOCACHE"], text=True).strip())
@@ -2358,7 +2361,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                        GOWORK="off", GOFLAGS="")
             cache = build_cache(spec, env["GOCACHE"])
             compile_env = dict(env, GOCACHE=cache)
-            if spec.benchmark == FTS153.benchmark:
+            if spec.benchmark in CONFIGURED_CACHE_BENCHMARKS:
                 metadata["build_cache"] = "private" if cache == env["GOCACHE"] else "configured"
                 print(f"build cache: {metadata['build_cache']}", flush=True)
             commands = {}

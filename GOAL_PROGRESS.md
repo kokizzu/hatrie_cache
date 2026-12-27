@@ -72130,3 +72130,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Neither the rejected UTC elision nor the rolling ring was retried.
   No production change. Load 9.76 at 11:34 deferred FTS-160 before
   startup. Both receipts were absent.
+
+## CP4368 — FTS-160 setup — 2026-12-27
+
+- [x] At 11:37 SGT on a19295f60 fts160-paired waited 0s, ran
+  18.53s and stopped before timing at load 9.32/7.50/6.74.
+  Neither receipt was created. Compilation took 17.90s.
+- [x] At 11:38 test-fts073-controls reproduced the private-cache
+  selection in 5.41s and passed 103 tests in 5.52s after extending
+  the CP4357 compile-only cache policy. Verified 46 and 47 reported
+  temporary directories removed. Both fts160-parity runs waited
+  0s and passed in 3.98s and 1.03s. See BENCHMARK.md. Verified
+  scratch removal and empty owned audits after every run. CP4366
+  race evidence still applies to the unchanged candidate and flags.
