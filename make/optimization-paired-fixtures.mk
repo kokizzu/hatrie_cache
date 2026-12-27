@@ -57,6 +57,10 @@ fts147-parity fts147-race fts147-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 .PHONY: fts112-parity fts112-race fts112-paired fts113-parity fts113-race fts113-paired fts114-parity fts114-race fts114-paired
+.PHONY: fts205-memory fts206-memory
+fts205-memory fts206-memory:
+	python3 -B scripts/bloom_restore_frames.py --memory $(firstword $(subst -, ,$@))
+
 .PHONY: inspect-fts205-frames
 inspect-fts205-frames:
 	python3 -B scripts/bloom_restore_frames.py --ranked

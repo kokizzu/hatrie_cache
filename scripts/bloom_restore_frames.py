@@ -5,7 +5,8 @@ import os
 import re
 import subprocess
 
-from fts073_controls import FTS205, RPD197, bloom_restore_overlay, paired_binaries, ranked_incremental_overlay
+from fts073_controls import (FTS205, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
+                             ranked_capacity_overlay, ranked_incremental_overlay)
 
 
 PACKAGE = "hatrie_cache/hat/hatDataStructure."
@@ -31,6 +32,34 @@ def frame_size(assembly, name, callee=None, *, package=PACKAGE):
     if not match:
         raise ValueError(f"unrecognized amd64 prologue for {name}")
     return 8 + int(match[1], 16)
+
+
+def ranked_bytes(output, cell):
+    lines = [line for line in output.splitlines() if "ranked-memory " in line]
+    pattern = rf".*ranked-memory {re.escape(cell)} calls=8 allocated=([1-9]\d*) live=0"
+    match = re.fullmatch(pattern, lines[0]) if len(lines) == 1 else None
+    if not match:
+        raise ValueError(f"missing, duplicate, invalid or retained ranked bytes for {cell}: {lines}")
+    return int(match[1])
+
+
+def compare_ranked_memory(spec, overlay):
+    samples = {}
+
+    def inspect(arm, binary, env):
+        settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1", RANKED_PROFILE="query")
+        for cell in spec.cells:
+            output = subprocess.check_output(
+                [binary, "-test.v", "-test.cpu=1", "-test.run=^TestRankedQueryMemory$/^" + cell + "$"],
+                cwd=binary.parent, env=settings, text=True, stderr=subprocess.STDOUT)
+            size = ranked_bytes(output, cell)
+            samples[arm, cell] = size
+            print(arm, cell, "allocated", size, flush=True)
+
+    paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
+    worse = [cell for cell in spec.cells if samples[spec.candidate, cell] > samples["primary", cell]]
+    if worse:
+        raise RuntimeError(f"ranked allocation growth: {worse}")
 
 
 def ranked_frames(assembly):
@@ -72,8 +101,17 @@ def main():
 
     print(subprocess.check_output(["go", "version"], text=True).strip())
     parser = argparse.ArgumentParser()
-    parser.add_argument("--ranked", action="store_true")
-    if parser.parse_args().ranked:
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--ranked", action="store_true")
+    group.add_argument("--memory", choices=("fts205", "fts206"))
+    args = parser.parse_args()
+    if args.memory:
+        if args.memory == "fts205":
+            compare_ranked_memory(FTS205, ranked_incremental_overlay)
+        else:
+            compare_ranked_memory(FTS206, ranked_capacity_overlay)
+        return
+    if args.ranked:
         paired_binaries(FTS205, ranked_incremental_overlay, parity_only=True, inspect_binary=inspect_ranked)
         return
     paired_binaries(RPD197, bloom_restore_overlay, parity_only=True, inspect_binary=inspect)

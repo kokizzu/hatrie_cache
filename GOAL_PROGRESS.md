@@ -73737,3 +73737,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   cleanup after each run. See BENCHMARK.md for allocation counts.
 - [ ] Defer fts206-paired behind FTS-205 after host recovery.
   Preserve CP4289 criteria and separate trials. No production change.
+
+## CP4484 — 2026-12-27 20:29 SGT — ranked query memory
+
+- [x] On cd4488e2b test-rpd197-frames caught the missing profile
+  parser (0.24s) then passed 22 tests (0.25s). fts205-memory ran
+  8.90s (builds 3.72s and 3.63s) and fts206-memory ran 6.07s
+  (0.43s and 3.78s). Both primary and candidate builds passed eight
+  workloads and six extra checks. Verified scratch removal.
+- [x] BENCHMARK.md compares all 32 profiles. FTS-206 saved more
+  bytes on large despite fewer allocations removed than FTS-205.
+- [ ] Evaluate whether combined savings survive exact parity and
+  resource checks independently. Load 15.29/15.05/17.29 blocked
+  timing. Keep individual CP4289 schedules unchanged.

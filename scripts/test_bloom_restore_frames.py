@@ -9,6 +9,14 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_ranked_bytes(self):
+        line = "    sample.go:10: ranked-memory large calls=8 allocated=1234 live=0\n"
+        self.assertEqual(frames.ranked_bytes(line, "large"), 1234)
+        for bad in ("", line * 2, line.replace("large", "all"), line.replace("live=0", "live=1"),
+                    line.replace("1234", "0"), line.replace("calls=8", "calls=7")):
+            with self.assertRaises(ValueError):
+                frames.ranked_bytes(bad, "large")
+
     def test_ranked_callback_calls_are_local(self):
         root = "(*TokenPostingsIndex).MatchRankedInto"
         source = self.example(root + ".func2").replace(frames.ROOT, root)

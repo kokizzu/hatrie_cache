@@ -54483,3 +54483,33 @@ insertion in CP4480. Prioritize FTS-205. These isolated counts cannot
 establish combined savings or byte costs. Use make fts206-paired with
 separate fts206-001 receipts under CP4289 controls and thresholds.
 Load 15.36/15.48/17.92 exceeded 8. No CPU measurements.
+
+## CP4484 — ranked query allocation bytes, 2026-12-27
+
+On cd4488e2b with Go 1.26.11 linux/amd64 run make fts205-memory
+and make fts206-memory. Each workload uses a fresh process, one P,
+memprofilerate=1 and eight MatchRanked calls on the CP4289 corpus.
+Sum allocation records containing MatchRankedInto and divide by eight.
+Keep the index reachable while discarding results and forcing three
+collections. All 32 profiles showed zero live bytes in those stacks.
+Both primary runs agreed on every total.
+
+Bytes per query. Each block represents five percentage points saved,
+rounded to the nearest block, typed first and reserved second.
+
+| Case | Primary | Typed | Reserved | Typed saved | Reserved saved | Reduction |
+|---|---:|---:|---:|---:|---:|---|
+| large | 500544 | 435008 | 306768 | 65536 | 193776 | ███ / ████████ |
+| all | 959376 | 828272 | 593568 | 131104 | 365808 | ███ / ████████ |
+| exact | 8072 | 7032 | 5144 | 1040 | 2928 | ███ / ███████ |
+| replace | 53888 | 52288 | 51600 | 1600 | 2288 | █ / █ |
+| one | 44624 | 44608 | 44624 | 16 | 0 | – / – |
+| repeated | 45656 | 45496 | 45320 | 160 | 336 | – / – |
+| custom | 53888 | 52288 | 53888 | 1600 | 0 | █ / – |
+| miss | 132 | 132 | 132 | 0 | 0 | – / – |
+
+CP4480 typed insertion removes many small allocations. CP4483
+reservation avoids fewer but larger backing arrays. On large and
+all, reservation saves more bytes. Profiled bytes do not measure
+peak memory, elapsed time or the effect of combining the changes.
+Keep separate CP4289 timing and resource requirements.
