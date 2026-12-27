@@ -73620,5 +73620,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and inspect-rpd205advance-frames 8.26s (0.44s and 0.95s).
   Eight workloads per arm passed plus eight writer and nine reader
   checks per arm. Verified scratch removal. No production edits.
-- [ ] Run inline writer race checks and retain CP4467 gates for timing.
+- [x] Run inline writer race checks and retain CP4467 gates for timing.
   Host averages 27.60/25.82/24.14 exceeded 8. Reader still grew.
+
+## CP4475 — 2026-12-27 19:59 SGT — inline writer race qualification
+
+- [x] On d264d595f test-fts073-controls detected the absent inline
+  protocol (10.19s), then passed 148 tests (43.09s). The simulated
+  pairs verify thresholds only. test-rpd197-frames passed 19 (0.41s).
+- [x] rpd204inline-parity passed in 1.45s (builds 0.52s and 0.48s).
+  rpd204inline-race passed in 6.90s (0.57s and 1.56s). Verified
+  cleanup after each run. No production change.
+- [ ] Run rpd204inline-paired when all host averages fall below 8
+  and at most eight tasks are runnable. Require stable controls
+  first. See BENCHMARK.md for the unchanged CP4467 acceptance gates.

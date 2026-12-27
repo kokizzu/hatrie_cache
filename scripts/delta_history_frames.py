@@ -9,7 +9,7 @@ from functools import partial
 from pathlib import Path
 
 from bloom_restore_frames import frame_size
-from fts073_controls import (RPD203, RPD204, RPD205, compact_width_overlay,
+from fts073_controls import (RPD203, RPD204, RPD204INLINE, RPD205, compact_width_overlay, inline_packing_overlay,
                              aligned_packing_overlay, aligned_decode_overlay)
 from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202D, delta_decode_overlay,
                              counted_compaction_overlay, delta_history_overlay, membership_overlay, minimum_width_overlay,
@@ -23,14 +23,12 @@ CODEC = "hatrie_cache/hat/hatCodec."
 NUMERIC = {
     "rpd203": (RPD203, compact_width_overlay, ("SelectCompactUint64Encoding", "EncodeCompactUint64"), None),
     "rpd204": (RPD204, aligned_packing_overlay, ("EncodeBitPackedUint64",), "compactUint64EncodeBitPackedValues"),
+    "rpd204inline": (RPD204INLINE, inline_packing_overlay, ("EncodeBitPackedUint64",), None),
     "rpd205": (RPD205, aligned_decode_overlay, ("DecodeBitPackedUint64", "DecodeCompactUint64"), None),
+    "rpd205advance": (
+        replace(RPD205, candidate="advance", receipt=Path("recovery-artifacts/rpd205advance-001/controls.jsonl")),
+        partial(aligned_decode_overlay, advance=True), ("DecodeBitPackedUint64", "DecodeCompactUint64"), None),
 }
-for key, variant, options in (("rpd204", "inline", {"inline": True}),
-                              ("rpd205", "advance", {"advance": True})):
-    base, overlay, roots, _ = NUMERIC[key]
-    receipt = Path(f"recovery-artifacts/{key}{variant}-001/controls.jsonl")
-    NUMERIC[key + variant] = (replace(base, receipt=receipt, candidate=variant),
-                              partial(overlay, **options), roots, None)
 
 TEXT = {
     "fts031": (FTS031, membership_overlay, "textContains", "TextTokens"),

@@ -91,7 +91,9 @@ inspect-rpd203-frames inspect-rpd204-frames inspect-rpd205-frames inspect-rpd204
 .PHONY: rpd203-parity rpd203-race rpd203-paired
 .PHONY: rpd204-parity rpd204-race rpd204-paired
 .PHONY: rpd205-parity rpd205-race rpd205-paired
-rpd203-parity rpd203-race rpd203-paired rpd204-parity rpd204-race rpd204-paired rpd205-parity rpd205-race rpd205-paired:
+.PHONY: rpd204inline-parity rpd204inline-race rpd204inline-paired
+rpd203-parity rpd203-race rpd203-paired rpd204-parity rpd204-race rpd204-paired \
+rpd204inline-parity rpd204inline-race rpd204inline-paired rpd205-parity rpd205-race rpd205-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 .PHONY: rpd202-parity rpd202-race rpd202-paired

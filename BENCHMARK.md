@@ -54313,3 +54313,14 @@ Each block represents eight bytes above the primary frame.
 Direct stores remove the shared writer call. Advancing the payload
 after each multi-byte read halves the prior decoder frame increase.
 Only the writer matched primary throughout. Speed remains unmeasured.
+
+## CP4475 — RPD-204 inline writer qualification, 2026-12-27
+
+Based on d264d595f, make rpd204inline-parity and make
+rpd204inline-race each passed eight workloads and eight required
+checks on both builds. This uses CP4474 direct stores for 8, 16,
+32 and 64 bits and the original loop elsewhere. Keep CP4467 inputs,
+controls and thresholds unchanged. Use make rpd204inline-paired
+with its own rpd204inline-001 receipts after host recovery.
+Load 35.36/29.62/25.95 exceeded 8 before scheduling. No timing
+samples or production changes.

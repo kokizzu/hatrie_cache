@@ -248,6 +248,9 @@ RPD204 = Protocol(
     quiet_core=True, core_intervals=12, wait_after_build=True,
     test_pattern="^Test(RPD204|BitPackedUint64|DefaultValueSuppression)")
 
+RPD204INLINE = replace(RPD204, candidate="inline",
+                       receipt=Path("recovery-artifacts/rpd204inline-001/controls.jsonl"))
+
 RPD203 = replace(RPD204, benchmark="BenchmarkRPD203Width",
                  cells=("selectbyte", "encodebyte", "selectword", "encodeword",
                         "selectfull", "encodefull", "selectsparse41", "encodesparse41"),
@@ -2448,6 +2451,10 @@ def aligned_packing_overlay(tmp, *, inline=False):
     return write_position_overlay(tmp, source, text.replace(marker, marker + fast))
 
 
+def inline_packing_overlay(tmp):
+    return aligned_packing_overlay(tmp, inline=True)
+
+
 def bloom_restore_overlay(tmp):
     source = Path("hat/hatDataStructure/bloom_filter.go").resolve()
     fixture = source.with_name("rpd197_restore_test.go")
@@ -3645,6 +3652,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd205", choices=("parity", "race", "paired"))
     group.add_argument("--rpd203", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd204inline", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts151", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts159", choices=("parity", "race", "paired", "paired-002"))
@@ -3862,6 +3870,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd203:
             ok = paired_binaries(RPD203, compact_width_overlay, args.rpd203 != "paired", args.rpd203 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd204inline:
+            mode = args.rpd204inline
+            ok = paired_binaries(RPD204INLINE, inline_packing_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd204:
             ok = paired_binaries(RPD204, aligned_packing_overlay, args.rpd204 != "paired", args.rpd204 == "race")
