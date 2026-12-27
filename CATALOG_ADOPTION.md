@@ -970,3 +970,10 @@ that each mapping covers the source's full scope and remains current.
 | geo-cosine-key | FTS-177 | excluded | CP4375 | The one-minus-cosine term rounds to zero at 1e-9 degrees. GeoDistanceMeters returns a positive distance. |
 | geo-inverse-docset | FTS-178 | excluded | CP4375 | GeoIndex has mutable string IDs and no dense live document ordinals. Direct inversion needs an additional mapping. |
 | geo-prepared-center | FTS-179 | held | CP4376 | Share center radians and cosine across exact radius checks. Timing requires stable controls. |
+| vector-unit-score | FTS-180 | excluded | CP4379 | Opposite vectors return -1 locally. A nonnegative score changes that public result. |
+| vector-unit-dot | FTS-181 | excluded | CP4379 | Normalizing (3,4) into float32 gives a first coordinate of 0.6000000238418579. The public float64 score is 0.6. |
+| vector-squared-distance | FTS-182 | excluded | CP4379 | For query (1,0), (0,1) is closer than (10,0) by distance but ranks below it by cosine. |
+| vector-max-inner | FTS-183 | excluded | CP4379 | For query (1,0), (30,40) beats (10,0) by inner product but loses by cosine. |
+| vector-exact-filter | FTS-184 | represented | CP4379 | SearchVectorHybrid admits SQL row IDs before scoring. VectorIndex.Search checks the filter before the dot product. |
+| vector-approx-switch | FTS-185 | excluded | CP4379 | Skipping entries can lose exact boundary ties. The public filter also runs once per ID. |
+| vector-hit-queue | FTS-186 | excluded | CP4379 | A caller can reslice a two-hit result to recover all five sorted matches including the third-place tie. |

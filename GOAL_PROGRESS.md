@@ -72268,3 +72268,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   source drift checks. Scratch removed and owned audits empty.
   CP4376 parity and race evidence applies to the unchanged binaries.
 - [ ] Complete CP4377 under the additional pre-warmup checks.
+
+## CP4379 — Lucene vector scoring and retrieval — 2026-12-27 SGT
+
+- [x] On 688da87d7 at 12:18 the focused VectorIndex test passed in
+  0.28s. Both tests passed in 0.77s after adding exact score, filter
+  visitation, tie and backing slice coverage. The SQL hybrid filter
+  test passed in 1.84s. All three owned temporary audits were clear.
+- [x] FTS-180 through FTS-183 exclude direct score substitutions.
+  The signed float64 cosine contract distinguishes unit-interval
+  remapping, float32 normalization, Euclidean and inner-product ranks.
+  These comparisons use source arithmetic and Go tests. No Java timing.
+- [x] FTS-184 maps to existing exact filtering. FTS-185 and FTS-186
+  cannot replace exhaustive ranking and the observable sorted tail.
+  The historical C172 SearchInto note does not describe this checkout.
+  VectorIndex has no SearchInto method here. The earlier typed sorter
+  cf0fc6ee remains closed after its 8-byte stack prefix increase.
+  No production change or timing candidate.

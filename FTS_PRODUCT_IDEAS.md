@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 179 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 186 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -194,6 +194,13 @@ are not Hatrie measurements.
 | FTS-177 | [Compare reduced precision haversine keys](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/SloppyMath.java) | The one-minus-cosine term rounds to zero at 1e-9 degrees. GeoDistanceMeters returns a positive distance. | Excluded. TestGeoIndexSubMillimeterBoundaries distinguishes the exact radius from its predecessor. |
 | FTS-178 | [Clear misses from an all-document bitset for broad queries](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/document/LatLonPointDistanceQuery.java) | GeoIndex has mutable string IDs and no dense live document ordinals. Direct inversion needs an additional mapping. | Excluded. Upsert and Delete maintain grid membership. The sparse scan already skips empty cells. |
 | FTS-179 | [Prepare distance predicate constants once per query](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/geo/GeoEncodingUtils.java) | Adapt query preparation to reuse center radians and cosine in WithinRadius. Preserve the exact distance calculation. | CP4376 held for controls. FTS-177 lost precision with reduced keys. |
+| FTS-180 | [Map cosine to the unit interval](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/index/VectorSimilarityFunction.java) | Opposite vectors return -1 locally. A nonnegative score changes that public result. | Excluded. Keep signed scores including zero. |
+| FTS-181 | [Replace cosine with dot products on unit vectors](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/index/VectorSimilarityFunction.java) | Normalizing (3,4) into float32 gives a first coordinate of 0.6000000238418579. The public float64 score is 0.6. | Excluded. Even without score remapping this loses precision. |
+| FTS-182 | [Rank by squared Euclidean distance](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/index/VectorSimilarityFunction.java) | For query (1,0), (0,1) is closer than (10,0) by distance but ranks below it by cosine. | Excluded. Magnitude affects this ordering. |
+| FTS-183 | [Scale maximum inner products](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/index/VectorSimilarityFunction.java) | For query (1,0), (30,40) beats (10,0) by inner product but loses by cosine. | Excluded. Monotone scaling preserves the wrong order. |
+| FTS-184 | [Score filtered vectors exactly](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/AbstractKnnVectorQuery.java) | SearchVectorHybrid admits SQL row IDs before scoring. VectorIndex.Search checks the filter before the dot product. | Represented. TestSearchSQLVectorHybridFiltersBeforeRanking covers SQL admission. |
+| FTS-185 | [Switch to approximate retrieval above a filter cost threshold](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/AbstractKnnVectorQuery.java) | Skipping entries can lose exact boundary ties. The public filter also runs once per ID. | Excluded. Preserve exhaustive admission and exact results. |
+| FTS-186 | [Bound the exact search hit queue by k](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/AbstractKnnVectorQuery.java) | A caller can reslice a two-hit result to recover all five sorted matches including the third-place tie. | Excluded. A bounded queue discards this observable tail. Keep the typed sorter closed. |
 
 ## Screen result
 
@@ -473,6 +480,7 @@ CP4370 adds four Elasticsearch HyperLogLog decisions for 172 rows.
 CP4372 adds bulk validation for 173 rows.
 CP4375 adds five Lucene geographic query decisions for 178 rows.
 CP4376 adds prepared radius predicates for 179 rows.
+CP4379 adds seven Lucene vector decisions for 186 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,
