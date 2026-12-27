@@ -52937,3 +52937,17 @@ Pass all controls before comparison. Require at least two allocations
 saved on every phrase pair, no byte or allocation growth anywhere,
 and median time and median ratio ≤1.05 of primary throughout.
 Stop on failure. The second scan still needs timing. CP4424 stays closed.
+
+## CP4432 — FTS-194 counted 002 readiness, 2026-12-27
+
+Before any warmup or timing, keep the CP4421 postbuild check and
+allow up to three physical-core sampling windows (18 seconds of
+sleep at most). Only a runnable count above eight with all loads
+below eight and 32 logical CPUs can interrupt a window and start
+a fresh one. Discard its CPU counters and record the interval and
+runnable count in selection.runnable_stops or the exhaustion error.
+
+Rank exactly once on the first complete twelve consecutive 500 ms
+intervals. Stop on failed ranking, any other host failure or a third
+interruption. Keep CP4422 workloads, thresholds, pair order and
+stop rules unchanged. No warmup or measured pair may be retried.

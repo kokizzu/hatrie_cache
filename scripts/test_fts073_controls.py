@@ -491,7 +491,7 @@ class Controls(unittest.TestCase):
             gate.compaction_run("paired-002", counted=True)
             spec, overlay = build.call_args.args
         self.assertEqual(spec, replace(gate.FTS194COUNT, quiet_core=True, core_intervals=12,
-                                       duration="fixed", wait_after_build=True,
+                                       duration="fixed", wait_after_build=True, core_windows=3,
                                        iterations=(4194304, 1048576, 32768, 16384, 1048576, 4194304, 1024, 4096),
                                        receipt=Path("recovery-artifacts/fts194count-002/controls.jsonl")))
         self.assertIs(overlay, gate.counted_compaction_overlay)
@@ -501,9 +501,32 @@ class Controls(unittest.TestCase):
         with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
               patch.object(gate, "sibling_monitor", return_value=lambda: {})):
             self.check_pair(spec, overlay)
-            select.assert_called_once_with(12)
+            select.assert_called_once_with(12, windows=3)
         self.assertNotEqual(gate.FTS194.receipt, gate.FTS135.receipt)
         self.assertIn("FTS194Ownership", gate.FTS194.required)
+
+    def test_counted_core_readiness(self):
+        ready = "1 2 3 8/90 1"
+        busy = "1 2 3 9/90 1"
+        for readings, error in [([ready]*12, None), ([ready]*11+[busy]+[ready]*12, None),
+                                ([busy]*3, "3 windows"), (["8 2 3 9/90 1"], "host gate")]:
+            with (self.subTest(readings=readings),
+                  patch.object(gate.os, "sched_getaffinity", return_value={0}),
+                  patch.object(gate.os, "cpu_count", return_value=32),
+                  patch.object(Path, "read_text", side_effect=["3", *readings]),
+                  patch.object(gate.time, "sleep") as wait,
+                  patch.object(gate, "read_proc_stat_cpu_times", side_effect=range(40)),
+                  patch.object(gate, "rank_cores", return_value=(0, (1,), {})) as rank):
+                if error:
+                    with self.assertRaisesRegex(RuntimeError, error):
+                        gate.select_quiet_core(12, windows=3)
+                    rank.assert_not_called()
+                else:
+                    _, _, usage = gate.select_quiet_core(12, windows=3)
+                    offset = len(readings) - 12
+                    rank.assert_called_once_with({0: (0, 1)}, list(range(offset, offset+13)), 12)
+                    self.assertEqual(usage["runnable_stops"], [[12, 9]] if offset else [])
+                self.assertEqual(wait.call_count, len(readings))
 
     def test_direct_value_membership(self):
         with patch.object(gate, "paired_binaries") as build:

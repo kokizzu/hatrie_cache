@@ -36,6 +36,7 @@ class Protocol:
     core_intervals: int = 3
     iterations: tuple[int, ...] = ()
     wait_after_build: bool = False
+    core_windows: int = 1
 
     def benchtime(self, cell):
         if self.iterations:
@@ -622,8 +623,16 @@ def selector(spec, cell):
     return "/".join(f"^{re.escape(part)}$" for part in [spec.benchmark, *cell.split("/")])
 
 
+class RunnableSpike(RuntimeError):
+    def __init__(self, sample):
+        super().__init__(f"host gate closed: {sample}")
+        self.runnable = sample.runnable
+
+
 def host(text, cpus):
     sample, failures = inspect_host_gate(text, cpus)
+    if failures == ("runnable",) and max(sample.load1, sample.load5, sample.load15) < 8:
+        raise RunnableSpike(sample)
     if failures or max(sample.load1, sample.load5, sample.load15) >= 8:
         raise RuntimeError(f"host gate closed: {sample}")
     return vars(sample)
@@ -1438,7 +1447,7 @@ def compaction_run(mode, *, counted):
         raise RuntimeError("counted compaction schedule 001 closed by CP4418")
     if mode == "paired-002":
         spec = replace(FTS194COUNT, quiet_core=True, core_intervals=12,
-                       duration="fixed", wait_after_build=True,
+                       duration="fixed", wait_after_build=True, core_windows=3,
                        iterations=(4194304, 1048576, 32768, 16384, 1048576, 4194304, 1024, 4096),
                        receipt=Path("recovery-artifacts/fts194count-002/controls.jsonl"))
         return paired_binaries(spec, counted_compaction_overlay)
@@ -2616,18 +2625,31 @@ def rank_cores(topology, samples, intervals=3):
     return cpu, siblings, {"peak": peak, "mean": mean}
 
 
-def select_quiet_core(intervals=3):
+def select_quiet_core(intervals=3, *, windows=1):
     topology = {}
     for cpu in sorted(os.sched_getaffinity(0)):
         path = Path(f"/sys/devices/system/cpu/cpu{cpu}/topology/thread_siblings")
         mask = int(path.read_text().strip().replace(",", ""), 16)
         topology[cpu] = tuple(i for i in range(mask.bit_length()) if mask & (1 << i))
-    samples = [read_proc_stat_cpu_times()]
-    for _ in range(intervals):
-        time.sleep(0.5)
-        check_host()
-        samples.append(read_proc_stat_cpu_times())
-    return rank_cores(topology, samples, intervals)
+    stops = []
+    for _ in range(windows):
+        samples = [read_proc_stat_cpu_times()]
+        for interval in range(1, intervals + 1):
+            time.sleep(0.5)
+            try:
+                check_host()
+            except RunnableSpike as spike:
+                if windows == 1:
+                    raise
+                stops.append([interval, spike.runnable])
+                break
+            samples.append(read_proc_stat_cpu_times())
+        else:
+            cpu, siblings, usage = rank_cores(topology, samples, intervals)
+            if windows > 1:
+                usage["runnable_stops"] = stops
+            return cpu, siblings, usage
+    raise RuntimeError(f"host gate closed after {windows} windows: {stops}")
 
 
 def sibling_monitor(siblings, check):
@@ -2762,7 +2784,8 @@ def build_cache(spec, private):
 
 
 def screened_cpu(spec, metadata):
-    cpu, siblings, usage = select_quiet_core(spec.core_intervals)
+    options = {"windows": spec.core_windows} if spec.core_windows > 1 else {}
+    cpu, siblings, usage = select_quiet_core(spec.core_intervals, **options)
     metadata.update(core_intervals=spec.core_intervals, siblings=siblings,
                     selection=usage, duration=spec.duration)
     if spec.iterations:

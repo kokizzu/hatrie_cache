@@ -73055,3 +73055,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   paths were absent. Fourteen frame checks passed again (0.20s).
   Verified three Make routes. Scratch absent and cleanup audits empty.
 - [ ] Run chu13tail-paired on a qualifying host. No production change.
+
+## CP4432 — FTS-194 counted 002 setup, 2026-12-27
+
+- [x] Bound pre-warmup sampling after runnable spikes. See BENCHMARK.md.
+  At 16:22 SGT make -s test-fts073-controls failed before implementation
+  (five errors, 6.81s) and passed all 125 tests afterward (7.03s).
+  Verified fresh counters after interruption, exhaustion, immediate
+  load rejection and uninterrupted selection. All 103 then 106 reported
+  scratch paths were absent. Both cleanup audits returned zero.
+- [ ] Timing still requires a qualifying host. Loads 9.93/9.10/9.49
+  prevented launch. No production edits or benchmark results.
