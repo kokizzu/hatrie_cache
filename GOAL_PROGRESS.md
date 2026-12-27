@@ -75061,3 +75061,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed 70 in 0.56s. Scratch verified absent.
 - [ ] Run fts147group-paired after FTS-205 and host recovery.
   Load 13.31/12.81/13.22 exceeded eight. Production unchanged.
+
+## CP4572 — 2026-12-28 04:24 SGT — Phrase varint capacity
+
+- [x] TestCHU13Width and TestCHU13Replay passed seven baseline
+  checks in 3.76s. Missing frame support failed first in 0.54s.
+  Direct-call inspection failed at 5.95s on an inlined primary.
+  The literal-space source check failed at 6.34s. Accept objdump
+  whitespace at the pinned append site and test missing evidence.
+- [x] inspect-chu13-width passed parity on eight workloads and
+  twelve extra checks per arm in 10.23s (0.52/3.88s builds).
+  Reject after combined stack growth of 72/24/24 B despite up
+  to two fewer allocations. No race or CPU trial. Scratch absent.
+  See BENCHMARK.md. Production unchanged.

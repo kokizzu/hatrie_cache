@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from bloom_restore_frames import PACKAGE, frame_size
+from bloom_restore_frames import PACKAGE, frame_size, symbol_body
 from fts073_controls import FTS149, Protocol, paired_binaries, write_position_overlay
 
 
@@ -33,6 +33,31 @@ TAIL = replace(PACKED, candidate="tail", quiet_core=True, core_intervals=12, dur
                test_pattern=PACKED.test_pattern.replace("CHU13Packed", "CHU13Packed|CHU13Lifecycle"),
                iterations=(131072, 131072, 131072, 131072, 524288, 16384, 524288, 524288),
                receipt=Path("recovery-artifacts/chu13tail-001/controls.jsonl"))
+
+
+WIDTH = replace(TAIL, candidate="width", receipt=Path("recovery-artifacts/chu13width-001/controls.jsonl"),
+                required=TAIL.required + ("CHU13Width", "CHU13Replay"),
+                test_pattern=TAIL.test_pattern.replace("CHU13Scratch", "CHU13Scratch|CHU13Width|CHU13Replay"))
+
+
+def width_overlay(tmp):
+    source = inputs()[0].with_name("ch_u13_phrase_postings_index.go")
+    raw = source.read_bytes()
+    fixture = source.with_name("chu13_width_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "80207575a8f214114244efa56a2b70cbb6516d7eb2c29fc40b150b4e6d214816"
+            or hashlib.sha256(fixture).hexdigest() != "e9c496c4e860a0f6cb3c7bb8d601ae8bddef9609ce610689a5d2543f126fb6eb"):
+        raise RuntimeError("review CP4572 phrase widths")
+    text = raw.decode().replace('"encoding/binary"', '"encoding/binary"\n\t"math/bits"')
+    old = "encoded := make([]byte, 0, len(sequence))"
+    if text.count(old) != 1:
+        raise ValueError("missing phrase capacity")
+    return write_position_overlay(tmp, source, text.replace(old, """size := len(sequence)
+	if size <= int(^uint(0)>>1)/binary.MaxVarintLen32 {
+		for _, id := range sequence {
+			size += (bits.Len32(id|1) - 1) / 7
+		}
+	}
+	encoded := make([]byte, 0, size)"""))
 
 
 def inputs():
@@ -186,6 +211,22 @@ def phrase_frames(assembly, arm):
     return frame_size(assembly, UPSERT, helper), frame_size(assembly, helper)
 
 
+WIDTH_CALLERS = (UPSERT, "(*TokenPostingsIndex).appendPhraseMatchesLocked",
+                 "(*TokenPostingsIndex).visitPhraseMatchesLocked")
+
+
+def width_frames(assembly, caller=UPSERT, arm="primary"):
+    section = symbol_body(assembly, caller, PACKAGE)
+    if "CALL " + PACKAGE + "encodeTokenPhrase(SB)" in section:
+        return frame_size(assembly, caller), frame_size(assembly, "encodeTokenPhrase")
+    # The pinned primary appends at line 275. The overlay adds seven lines.
+    line = 275 if arm == "primary" else 282
+    sites = set(re.findall(r"ch_u13_phrase_postings_index\.go:(\d+)\s", section))
+    if str(line) not in sites:
+        raise ValueError(f"no phrase encoder call or inline append in {caller}, sites={sorted(sites)}")
+    return frame_size(assembly, caller), 0
+
+
 def phrase_fits(primary, candidate):
     return candidate[0] <= primary[0] and sum(candidate) <= sum(primary)
 
@@ -234,6 +275,7 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--packed", choices=("frames", "race", "paired"))
     group.add_argument("--staged", choices=("frames", "race"))
+    group.add_argument("--width", choices=("frames",))
     group.add_argument("--tail", choices=("frames", "race", "paired", "memory"))
     args = parser.parse_args()
     spec, build = (PACKED, packed_overlay) if args.packed else (SPEC, overlay)
@@ -241,7 +283,9 @@ def main():
         spec, build = STAGED, staged_overlay
     if args.tail:
         spec, build = TAIL, tail_overlay
-    mode = args.tail or args.staged or args.packed
+    if args.width:
+        spec, build = WIDTH, width_overlay
+    mode = args.width or args.tail or args.staged or args.packed
     if mode == "memory":
         compare_memory()
         return
@@ -255,15 +299,24 @@ def main():
     frames = {}
 
     def inspect(arm, binary, env):
-        helper = tokenizer(arm)
-        selector = "^" + re.escape(PACKAGE) + "(" + re.escape(UPSERT) + "|" + helper + ")$"
+        helper = "encodeTokenPhrase" if args.width else tokenizer(arm)
+        callers = WIDTH_CALLERS if args.width else (UPSERT,)
+        selector = "^" + re.escape(PACKAGE) + "(" + "|".join(map(re.escape, (*callers, helper))) + ")$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
+        if args.width:
+            frames[arm] = {name: width_frames(assembly, name, arm) for name in callers}
+            print(arm, frames[arm], flush=True)
+            return
         caller, size = phrase_frames(assembly, arm)
         print(f"{arm} Upsert frame={caller}", flush=True)
         print(f"{arm} {helper} frame={size} combined={caller+size}", flush=True)
         frames[arm] = caller, size
 
     paired_binaries(spec, build, parity_only=True, inspect_binary=inspect)
+    if args.width:
+        fits = all(phrase_fits(frames["primary"][name], frames[spec.candidate][name]) for name in WIDTH_CALLERS)
+        print("frame decision:", "pass" if fits else "reject")
+        return
     print("frame decision:", "pass" if phrase_fits(frames["primary"], frames[spec.candidate]) else "reject")
 
 

@@ -57322,3 +57322,42 @@ growth. Require median time ratio at most 0.90 for three, overlap,
 eight, pair, mixed, sparseFirst, sparseLast, twoSparse, distinctPair,
 seven and sevenLate, and at most 1.05 for single, multi and sparse.
 Stop on failure. No CPU results yet.
+
+## CP4572 — RPD-147 exact phrase capacity rejected, 2026-12-28
+
+On 0d697bb01, inspect-chu13-width compared the current one-byte
+reservation per term with a test overlay counting seven-bit groups
+before allocation. Zero takes one byte. Keep the original capacity
+if the five-byte upper bound could overflow int. This applies to
+new phrases, replacements and reads. CP4452 skipped work on replay
+and CP4431 changed token storage. Neither change was applied.
+
+AllocsPerRun(32), one block per allocation saved. Replay counts
+one public Upsert of repeated wide-ID pairs. Width cases isolate
+the encoder and check exact bytes against binary.AppendUvarint.
+
+| Case | Primary | Exact | Saved |
+|---|---:|---:|---|
+| replay1 | 5 | 4 | █ |
+| replay8 | 7 | 6 | █ |
+| replay128 | 11 | 10 | █ |
+| replay1024 | 16 | 14 | ██ |
+| widthempty | 0 | 0 | – |
+| widthshort | 1 | 1 | – |
+| widthpair | 2 | 1 | █ |
+| widthedges | 3 | 1 | ██ |
+| widthmixed | 3 | 1 | ██ |
+
+All eight ordinary update cases tied. The 20000-row corpus tied
+at 96666 insert allocations and 192000 per replacement cycle.
+Primary inlined the encoder in all three callers. The overlay
+introduced a 104 B call frame at each site.
+
+| Caller | Primary B | Trial caller + encoder B | Growth B |
+|---|---:|---:|---:|
+| Upsert | 376 | 344 + 104 | 72 |
+| appendPhraseMatchesLocked | 264 | 184 + 104 | 24 |
+| visitPhraseMatchesLocked | 216 | 136 + 104 | 24 |
+
+Reject this layout before timing or race testing. Smaller retained
+capacities do not offset the stack regression under the project gate.

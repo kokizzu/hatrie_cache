@@ -680,6 +680,18 @@ class BloomFrameTests(unittest.TestCase):
         self.assertFalse(phrase.memory_fits("nine", (64000, 200), (60000, 201)))
         self.assertFalse(phrase.memory_fits("base", (64000, 200), (60000, 200)))
 
+    def test_phrase_width_frames(self):
+        asm = self.example("encodeTokenPhrase").replace(frames.ROOT, phrase.UPSERT)
+        self.assertEqual(phrase.width_frames(asm), (144, 88))
+        inline = asm.replace("CALL ", "ch_u13_phrase_postings_index.go:275\t")
+        self.assertEqual(phrase.width_frames(inline), (144, 0))
+        with self.assertRaises(ValueError):
+            phrase.width_frames(inline.replace(":275", ":265"))
+        with self.assertRaises(ValueError):
+            phrase.width_frames(asm.replace("CALL ", "JMP "))
+        self.assertIn("CHU13Replay", phrase.WIDTH.required)
+        self.assertIn("CHU13Width", phrase.WIDTH.required)
+
     def test_phrase_frame_decision(self):
         self.assertFalse(phrase.phrase_fits((376, 136), (376, 320)))
         self.assertFalse(phrase.phrase_fits((376, 136), (400, 88)))
