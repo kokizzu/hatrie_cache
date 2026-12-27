@@ -134,7 +134,7 @@ FTS135 = Protocol(
 FTS031 = replace(FTS135, benchmark="BenchmarkFTS031Membership",
                  cells=FTS135.cells[:5] + ("repeated", "repeatedMiss", "separators"),
                  receipt=Path("recovery-artifacts/fts031-001/controls.jsonl"),
-                 required=FTS135.required + ("FTS135SQL", "FTS194Ownership"),
+                 required=FTS135.required + ("FTS135SQL", "FTS194Ownership", "FTS031SeparatorInput"),
                  parity_prefix="FTS031Membership/", candidate="membership",
                  test_pattern=FTS135.test_pattern.replace("FTS135", "FTS031|FTS135|FTS194"))
 
@@ -1356,7 +1356,7 @@ def token_inputs():
 def membership_overlay(tmp):
     source, text = token_inputs()
     fixture = source.with_name("fts031_membership_test.go").read_bytes()
-    if hashlib.sha256(fixture).hexdigest() != "d339c82bb9fffe65cdc4b91edb2638111487883379973401cb7192ca2dad8b71":
+    if hashlib.sha256(fixture).hexdigest() != "e845ac4ca451bc3d0699df06be7c1bdc70e115a07c5c4951deb296f703a7f2a4":
         raise RuntimeError("review FTS-031 membership inputs")
     old = "for _, token := range TextTokens(value) {\n\t\tvalueTokens[token]"
     if text.count(old) != 1:

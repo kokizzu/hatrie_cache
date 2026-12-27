@@ -178,7 +178,7 @@ that each mapping covers the source's full scope and remains current.
 | explicit-text-fields | FTS-028 TT-024 | represented | CP3242 | BuildTextIndex already selects one field. |
 | bulk-text-build | FTS-029 TT-024 | represented | CP3242 | The one-pass build exists. Preserve incremental update visibility. |
 | set-term-deduplication | FTS-031 CH-25 | represented | CP3294 | Set-style terms are already deduplicated. Preserve ranked query frequency. |
-| sql-direct-value-membership | FTS-031 | held | CP4409 | Stream normalized document terms into one SQL membership set. Eight allocation wins. Require stable latency and byte checks. |
+| sql-direct-value-membership | FTS-031 | held | CP4413 | One SQL membership set. Seven allocation wins and one tie after correcting the separators case. Review the 32-byte frame increase with latency and bytes. |
 | terms-histogram-fusion | FTS-032 | excluded | CP3349 | No search collector composes term facets and histograms. |
 | nested-bucket-pruning | FTS-033 | excluded | CP3349 | No nested bucket ordering or per-segment facet thresholds. |
 | aggregation-merge | FTS-034 | held | CP3349 | Worker-local SQL states merge already. Require a merge-specific profile. |

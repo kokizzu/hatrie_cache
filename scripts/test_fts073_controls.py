@@ -471,6 +471,7 @@ class Controls(unittest.TestCase):
         self.assertNotEqual(gate.FTS031.receipt, gate.FTS135.receipt)
         self.assertIn("FTS135Membership", gate.FTS031.required)
         self.assertIn("FTS194Ownership", gate.FTS031.required)
+        self.assertIn("FTS031SeparatorInput", gate.FTS031.required)
         self.check_position_gate(gate.FTS031, gate.membership_overlay, ("late", "absent", "repeated"))
 
     def test_contains_terms(self):

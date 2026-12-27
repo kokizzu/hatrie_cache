@@ -52266,8 +52266,9 @@ On 47ca1056b with the new fixtures, `make fts031-parity` measured
 allocations per public SQL projection using testing.AllocsPerRun(5).
 Each case checks 64 documents and one NULL. First five cases reuse
 CP4320. Repeated and repeatedMiss use 64 copies of K 猫² K k with
-queries k 猫² K and k 猫. Separators includes a malformed byte and
-no tokens. Each block represents two percentage points saved.
+queries k 猫² K and k 猫. CP4413 corrected the separators fixture
+and remeasured all eight rows on 7481e03c7 with that correction.
+Each block represents two percentage points saved.
 
 | Case | Primary | Membership | Saved | Reduction | Chart |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -52278,7 +52279,7 @@ no tokens. Each block represents two percentage points saved.
 | nine | 1374 | 1054 | 320 | 23.29% | ████████████ |
 | repeated | 1054 | 542 | 512 | 48.58% | ████████████████████████ |
 | repeatedMiss | 990 | 478 | 512 | 51.72% | ██████████████████████████ |
-| separators | 542 | 414 | 128 | 23.62% | ████████████ |
+| separators | 478 | 478 | 0 | 0.00% |  |
 
 Require exact parity and race checks before `make fts031-paired` in
 the exclusive benchmark slot on clean synchronized master. Require
@@ -52398,3 +52399,21 @@ Abort on a timeout or source change. Keep compiler settings and every
 CP4395 and CP4396 gate, including the initial, prewarm, postwarm and
 per-pair limits. Never pause or restart a timed phase. Keep encoder
 and decoder receipts separate. No speedup or byte result yet.
+
+## CP4413 — corrected FTS-031 separators input, 2026-12-27
+
+The original CP4409 string contained the valid letter ÿ between
+punctuation characters. It produced one token. The expected miss
+passed for both that document and the intended empty token set.
+The old 542 versus 414 allocations describe only that letter case.
+
+TestFTS031SeparatorInput now requires invalid UTF-8 and a nil token
+slice for the benchmark document containing byte 0xff. Separate
+public SQL projections preserve both a miss and a hit for ÿ.
+Both arms must pass this check before timing.
+
+On Go 1.26.11 linux/amd64, make inspect-fts031-frames reproduced
+the first seven rows of CP4409 exactly. The corrected 64-document
+plus NULL projection tied at 478 allocations per query. The table
+and chart above reflect this run. Combined frames remained 728 and
+760 bytes. Preserve the CP4409 time and byte requirements.

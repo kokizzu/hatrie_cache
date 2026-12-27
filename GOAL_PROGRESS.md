@@ -72751,7 +72751,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   builds). At 14:50 fts031-race passed in 87.43s (39.76s and
   41.12s builds). Each build verified eight workloads and eight
   extra checks. All waits zero. Scratch absent, temporary audits
-  empty. See BENCHMARK.md for eight allocation reductions.
+  empty. CP4413 corrected the separators input. Seven allocation
+  reductions and one tie remain in BENCHMARK.md.
 - [ ] Hold fts031-paired until host recovery. Load 7.09/8.42/8.72.
   Require stable controls before timing the isolated candidate.
   No production change. The first catalog check lacked this
@@ -72809,3 +72810,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   metadata and unchanged comparison rules. Temporary audits empty.
 - [ ] Resume the two unused schedules separately after sustained host
   recovery. Load 9.49/8.02/8.30. No production edit or timing claim.
+
+## CP4413 — FTS-031 malformed input correction — 2026-12-27 SGT
+
+- [x] On 7481e03c7 the original 47 cached checks passed in 0.37s.
+  At 15:10 TestFTS031SeparatorInput failed in 17.48s, reporting
+  one valid ÿ token. Replaced that benchmark byte with 0xff and
+  preserved the valid letter in separate SQL hit and miss checks.
+  All 48 passed in 20.47s. gofmt clean. test-fts073-controls passed
+  122 tests in 6.85s with the new required fixture and input digest.
+- [x] At 15:11 inspect-fts031-frames passed in 27.69s (3.95s and
+  18.66s builds). At 15:12 fts031-race passed in 86.60s (39.78s
+  and 40.16s builds). Both arms verified eight workloads and nine
+  extra checks. Zero waits, scratch absent and temporary audits empty.
+  Corrected CP4409 table and chart. Seven wins, one tie.
+- [ ] Timing remains pending. No production change. CP4410's frame
+  increase is still present. See BENCHMARK.md.

@@ -3,6 +3,7 @@ package hatSql
 import (
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 func fts031Cases() []fts135Case {
@@ -10,7 +11,24 @@ func fts031Cases() []fts135Case {
 	return append(fts135Cases()[:5:5],
 		fts135Case{"repeated", repeated, "k 猫² K", true},
 		fts135Case{"repeatedMiss", repeated, "k 猫", false},
-		fts135Case{"separators", "!!!ÿ___", "missing", false})
+		fts135Case{"separators", "!!!\xff___", "missing", false})
+}
+
+func TestFTS031SeparatorInput(t *testing.T) {
+	// Keep the original valid letter as a contrast to the malformed byte.
+	letter := fts135Case{"letter", "!!!ÿ___", "missing", false}
+	letter.runner(t)()
+	letter.query, letter.want = "ÿ", true
+	letter.runner(t)()
+	for _, tc := range fts031Cases() {
+		if tc.name == "separators" {
+			if utf8.ValidString(tc.value) || TextTokens(tc.value) != nil {
+				t.Fatalf("expected malformed input without terms, got %q with %q", tc.value, TextTokens(tc.value))
+			}
+			return
+		}
+	}
+	t.Fatal("missing separators workload")
 }
 
 func TestFTS031Membership(t *testing.T) {
