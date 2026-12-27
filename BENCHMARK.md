@@ -50360,3 +50360,40 @@ per two replacements from AllocsPerRun(5) on master 4fefc8dfa follow.
 The host load gate stopped fts149-paired before compilation at
 11.52/10.79/10.77 with five runnable. Time and bytes remain unknown.
 Keep the candidate in the test overlay.
+
+### CP4337 — FTS-150 ranked query positions — 2026-12-27
+
+Test a query-local 256-entry uint16 table indexed by term ID when
+len(termRefRows) <= 256. Zero means absent and the stored position is
+one-based. Above that bound retain the existing map. Preserve iteration
+and score arithmetic. FTS-018 concerns aggregation, FTS-148 changes
+candidate traversal and CP4267 rejected score reassociation. No matching
+failed position lookup was found.
+
+Require exact exhaustive parity, destination reuse, lifecycle, boundary,
+nonfinite and race checks before timing. On clean synchronized master
+use fts150-001, one pinned CPU, all loads below eight and at most eight
+runnable. After warmup run eight alternating 200 ms pairs per workload
+per phase. Require max/min <= 1.05 on each arm and paired ratios.
+Require unchanged ratios within 5% and equal allocations and bytes.
+Require at least 10% lower median time and median paired ratio on
+wide, repeated and boundary. Allow at most 5% slower elsewhere on both
+metrics and no added allocations or bytes per pair. Stop on first failure.
+
+Both arms passed parity and race checks. AllocsPerRun(5) per ranked
+query on 11161dd25 with a limit of ten gave the following counts.
+
+| Case | Primary | Table |
+| --- | ---: | ---: |
+| wide | 40 | 37 |
+| repeated | 40 | 37 |
+| boundary | 39 | 36 |
+| above | 39 | 39 |
+| large | 35 | 35 |
+| tiny | 15 | 15 |
+| single | 32 | 32 |
+| missing | 2 | 2 |
+
+The 257-slot and 2,048-slot fallback cases tied. The host gate closed
+before setup at 11.97/9.68/9.85 with five runnable. No timing or byte
+result. Keep the table isolated until the controlled comparison passes.

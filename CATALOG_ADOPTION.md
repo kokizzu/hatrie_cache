@@ -919,3 +919,4 @@ that each mapping covers the source's full scope and remains current.
 | retry-delay-admission | RPD-177 | excluded | CP4336 | A custom sleeper can return early enough for another successful attempt. |
 | retry-additive-jitter | RPD-178 | excluded | CP4336 | One-sided jitter changes the observed distribution. |
 | retry-fixed-polling | RPD-179 | excluded | CP4336 | Fixed polling loses the observed exponential delay sequence. |
+| ranked-dense-query-positions | FTS-150 | held | CP4337 | Replace BM25 query position hashing with a fixed direct lookup for bounded term slots. Three allocation wins and five ties. |

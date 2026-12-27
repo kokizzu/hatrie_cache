@@ -71670,3 +71670,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and 149 FTS rows mapped. Across 949 IDs and 1,129 edges there
   are 894 mechanisms (569 represented, 174 excluded, 151 held).
   Zero eligible for production.
+
+## CP4337 — FTS-150 direct ranked query positions — 2026-12-27
+
+- [x] At 09:09 SGT the shared test helper passed ten TestFTS150
+  baseline checks on 11161dd25 in 3.29s. make test-fts073-controls
+  failed for missing FTS150 in 5.442s and passed 92 tests in 5.485s
+  at 09:10 after adding the protocol.
+- [x] At 09:10 make fts150-parity passed eight workloads and six
+  additional checks per arm in 17.98s (14.38s and 3.08s builds).
+  Exact score bits and order matched. Three targets saved three
+  allocations each. Five controls tied. See BENCHMARK.md.
+- [x] At 09:11 make fts150-race passed both arms in 36.19s
+  (22.76s and 7.67s builds). Neither heavy job queued. Verified
+  private scratch removal and empty owned-temp audits.
+- [ ] At 09:11 make fts150-paired stopped before setup in 0.11s at
+  11.97/9.68/9.85 with five runnable. No receipt or scratch. Measure
+  time and bytes via the exclusive scheduler after host recovery.
+  Production scoring remains unchanged.
+- [x] All 15 FTS audit tests passed and 150 FTS rows mapped.
+  Across 950 IDs and 1,130 edges the ledger has 895 mechanisms
+  (569 represented, 174 excluded, 152 held). Zero eligible for production.
