@@ -21,6 +21,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS150MAP, ranked_map_overlay,
                              FTS150LINKS, ranked_links_overlay,
                              FTS150, ranked_positions_overlay,
+                             FTS148RANGES, RANGE_SHAPES, ranked_ranges_overlay,
                              FTS112COVER, ranked_borrow_overlay,
                              FTS207RANK, ranked_coverage_overlay,
                              FTS031RANK, ranked_frequency_overlay,
@@ -112,13 +113,14 @@ def dense_allocs(output, cell, kind="dense"):
 def compare_query_memory(spec, overlay, kind):
     samples = {}
     allocations = {}
+    cells = spec.cells + RANGE_SHAPES if spec == FTS148RANGES else spec.cells
 
     def inspect(arm, binary, env):
         if spec == FTS109MIXED:
             audit_union_batches(arm, binary, env)
         settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1")
         settings[kind.upper() + "_PROFILE"] = "query"
-        for cell in spec.cells:
+        for cell in cells:
             try:
                 output = subprocess.check_output(
                     [binary, "-test.v", "-test.cpu=1", f"-test.run=^Test{kind.title()}QueryMemory$/^{cell}$"],
@@ -137,7 +139,7 @@ def compare_query_memory(spec, overlay, kind):
             print(arm, cell, "allocated", size, flush=True)
 
     paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
-    worse = [cell for cell in spec.cells if samples[spec.candidate, cell] > samples["primary", cell]]
+    worse = [cell for cell in cells if samples[spec.candidate, cell] > samples["primary", cell]]
     if kind in ("dense", "unary"):
         worse.extend(cell + " allocs" for cell in spec.cells
                      if allocations[spec.candidate, cell] > allocations["primary", cell])
@@ -283,6 +285,7 @@ def main():
               "fts150map": (FTS150MAP, ranked_map_overlay),
               "fts150links": (FTS150LINKS, ranked_links_overlay),
               "fts150": (FTS150, ranked_positions_overlay),
+              "fts148ranges": (FTS148RANGES, ranked_ranges_overlay),
               "fts112cover": (FTS112COVER, ranked_borrow_overlay),
               "fts207rank": (FTS207RANK, ranked_coverage_overlay),
               "fts031rank": (FTS031RANK, ranked_frequency_overlay),
@@ -337,7 +340,8 @@ def main():
             else:
                 compare_query_memory(spec, overlay, "cover")
         else:
-            kind = {"fts112": "single", "fts112cover": "single", "fts207rank": "single", "fts031rank": "single",
+            kind = {"fts148ranges": "ranges",
+                    "fts112": "single", "fts112cover": "single", "fts207rank": "single", "fts031rank": "single",
                     "fts150": "positions", "fts150links": "positions",
                     "fts150map": "positions", "fts150byte": "positions"}.get(args.memory, "ranked")
             compare_query_memory(*ranked[args.memory], kind)
@@ -360,7 +364,7 @@ def main():
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
-        if key in ("fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover"):
+        if key in ("fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover", "fts148ranges"):
             def inspect_frames(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)
 

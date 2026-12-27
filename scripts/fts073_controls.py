@@ -431,6 +431,11 @@ FTS148 = Protocol(
     package="./hat/hatDataStructure", parity_prefix="FTS148Sparse/", candidate="merge", duration="200ms", pairs=8,
     test_pattern="^Test(FTS148|FTS113Nonfinite|FTS112Lifecycle|CHU48RankedTokenPostingsIndex)")
 
+RANGE_SHAPES = ("tiny", "mixed", "many")
+FTS148RANGES = replace(
+    FTS148, candidate="ranges", receipt=Path("recovery-artifacts/fts148ranges-001/controls.jsonl"),
+    required=(*FTS148.required, "FTS148Ranges", *("FTS148Shapes/" + shape for shape in RANGE_SHAPES)))
+
 FTS147 = Protocol(
     "BenchmarkFTS147Window", ("three", "overlap", "eight", "pair", "single", "mixed", "multi", "sparse"),
     Path("recovery-artifacts/fts147-001/controls.jsonl"), "Test",
@@ -3594,7 +3599,7 @@ func (r *recentPhrasePairs) repeated(key uint64) bool {
     return write_position_overlay(tmp, source, text)
 
 
-def ranked_sparse_overlay(tmp):
+def ranked_sparse_source():
     source = Path("hat/hatDataStructure/chu48_ranked_token_postings_index.go").resolve()
     raw = source.read_bytes()
     fixture = source.with_name("fts148_sparse_test.go").read_bytes()
@@ -3603,6 +3608,11 @@ def ranked_sparse_overlay(tmp):
             or hashlib.sha256(fixture).hexdigest() != "eecc93453196dd96658285696d836f562e14ff7e3d2ea1ead676c61d7b7e84f1"
             or hashlib.sha256(bitmap).hexdigest() != "c51d06c8fa39df35112f35ab59a17e636a8954131ac1e88a5a1adadd561b6112"):
         raise RuntimeError("review ranked merge inputs against CP4334")
+    return source, raw
+
+
+def ranked_sparse_overlay(tmp):
+    source, raw = ranked_sparse_source()
     before, anchor, rest = raw.decode().partition("\tcandidates := NewRoaringBitmap()\n")
     union, heap, after = rest.partition("\n\ttop := rankedTokenPostingsHeap{}")
     marker = "visitTokenPostingRows(candidates, "
@@ -3946,9 +3956,37 @@ def ranked_borrow_overlay(tmp):
 """)
 
 
-def ranked_union_overlay(tmp, fast):
+def ranked_ranges_overlay(tmp):
+    ranked_sparse_source()
+    helper = """
+// Only the headers are private. Payloads stay read-only under the ranking lock.
+func (index *TokenPostingsIndex) rankedRanges(terms []tokenPostingsRankTerm) RoaringBitmap {
+	if len(terms) != 2 {
+		return RoaringBitmap{}
+	}
+	a, b := index.postings[terms[0].termID], index.postings[terms[1].termID]
+	left, right := a.containers, b.containers
+	if len(left) == 0 || len(right) == 0 {
+		return RoaringBitmap{}
+	}
+	if left[0].key > right[0].key {
+		left, right = right, left
+	}
+	if left[len(left)-1].key >= right[0].key {
+		return RoaringBitmap{}
+	}
+	headers := make([]roaringBitmapContainer, len(left)+len(right))
+	copy(headers, left)
+	copy(headers[len(left):], right)
+	return RoaringBitmap{containers: headers, count: a.Count()+b.Count()}
+}
+"""
+    return ranked_union_overlay(tmp, "\tcandidates = index.rankedRanges(terms)\n", helper)
+
+
+def ranked_union_overlay(tmp, fast, helper=""):
     source = ranked_coverage_source()
-    text = source.read_text()
+    text = source.read_text() + helper
     start = text.index("\tfor _, term := range terms {", text.index("candidates := NewRoaringBitmap()"))
     end = text.index("\n\ttop := rankedTokenPostingsHeap{}", start)
     fast += "\tif candidates.Count() == 0 {\n"
@@ -4695,6 +4733,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         layout = (spec.benchmark, spec.candidate)
+        if layout == (FTS148RANGES.benchmark, FTS148RANGES.candidate):
+            raise RuntimeError("CP4564 requires separate controls for disjoint ranges")
         if layout == (FTS112COVER.benchmark, FTS112COVER.candidate):
             raise RuntimeError("CP4563 requires independent single and covering posting timings first")
         if layout == (FTS205INITSUFFIX.benchmark, FTS205INITSUFFIX.candidate):
@@ -5068,6 +5108,7 @@ if __name__ == "__main__":
     group.add_argument("--fts150map", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired", "paired-002"))
+    group.add_argument("--fts148ranges", choices=("parity", "race"))
     group.add_argument("--fts148", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts122", choices=("parity", "race", "paired"))
     group.add_argument("--fts142", choices=("parity", "race", "paired"))
@@ -5400,6 +5441,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts149:
             ok = search_run(FTS149, phrase_pair_overlay, args.fts149)
+            raise SystemExit(0 if ok else 1)
+        if args.fts148ranges:
+            ok = paired_binaries(FTS148RANGES, ranked_ranges_overlay, True, args.fts148ranges == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts148:
             ok = search_run(FTS148, ranked_sparse_overlay, args.fts148)

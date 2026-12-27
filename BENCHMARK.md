@@ -57038,3 +57038,40 @@ pair, empty query and miss tied. CPU cost of scanning uncovered terms
 remains unknown. Require separate FTS-112 and CP4525 qualification,
 then fresh controls and comparisons against both passing components
 before adoption. No combined timing schedule opened.
+
+## CP4564 — 2026-12-28 — Ranked disjunction across disjoint container ranges
+
+FTS-148 variant on 8c33f01ef. For two resolved postings with strictly
+separated high-key ranges, copy their container headers in ascending
+order and borrow the payloads under the read lock. Equal boundary keys,
+interleaved ranges and other arities retain the ordinary union. This
+covers multiple sparse and dense containers beyond CP4334's two lists.
+The caller and scoring callback stayed at 736 and 248 B respectively.
+The new helper runs before scoring. Peak stack use remains unmeasured.
+
+`make fts148ranges-memory` compares five-run allocation counts and
+eight calls per isolated single-P full profile. The first eight cases
+reuse the original inputs. Three reversed-order probes add two singletons,
+two dense plus two sparse containers, and 256 singleton containers.
+All 22 profiles had zero retained query bytes. Each block represents
+about ten percentage points of allocated bytes saved.
+
+| Case | Allocations/call | Primary B/call | Trial B/call | Saved B/call | Fraction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| interleaved | 40 → 40 | 45344 | 45344 | 0 | – |
+| overlap | 38 → 38 | 26272 | 26272 | 0 | – |
+| separate | 49 → 25 | 32888 | 1368 | 31520 | ██████████ |
+| repeated | 42 → 42 | 45400 | 45400 | 0 | – |
+| dense | 40 → 40 | 45344 | 45344 | 0 | – |
+| multi | 48 → 48 | 24696 | 24696 | 0 | – |
+| three | 40 → 40 | 45384 | 45384 | 0 | – |
+| single | 38 → 38 | 26272 | 26272 | 0 | – |
+| tiny | 17 → 14 | 600 | 536 | 64 | █ |
+| mixed | 59 → 25 | 89672 | 1464 | 88208 | ██████████ |
+| many | 289 → 25 | 35400 | 14840 | 20560 | ██████ |
+
+All four disjoint cases saved heap. Seven fallback cases tied. The
+additional range checks can cost CPU on fallback. Require a separate
+timing plan covering all eleven inputs, unchanged controls and a
+comparison with the sparse merge where applicable. No timing claimed.
+Keep fts148-001 closed and fts148-paired-002 independent.

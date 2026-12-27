@@ -74942,3 +74942,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   three ties and no frame growth. See BENCHMARK.md. Scratch absent.
 - [ ] Await FTS-112 and CP4525 timings before combined controls.
   Load 15.16/15.39/16.43 exceeded eight. Production unchanged.
+
+## CP4564 — 2026-12-28 03:44 SGT — Disjoint ranked container ranges
+
+- [x] TestFTS148Ranges passed primary in 4.11s. test-fts073-controls
+  failed on missing FTS148RANGES in 11.03s then passed in 11.44s.
+  test-rpd197-frames passed in 0.63s. Initial frame, memory and race
+  runs passed in 10.87/3.03/25.37s. Only one input used the shortcut.
+- [x] Added tiny, mixed and many-container probes and repeated the
+  affected checks. 197 controls and 64 frame tests passed in 12.44/0.50s.
+  inspect-fts148ranges-frames took 6.38s (0.49/0.47s builds),
+  fts148ranges-memory 12.17s (5.59/4.23s), fts148ranges-race
+  25.95s (10.07/9.31s). Both arms passed eight cases and ten extra
+  checks. Four heap reductions, seven ties. See BENCHMARK.md.
+  Verified run directories absent.
+- [ ] Separate timing plan needed for all eleven inputs. Load
+  16.44/15.66/16.18 exceeded eight. No production change.
