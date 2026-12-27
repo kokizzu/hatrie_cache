@@ -4026,36 +4026,40 @@ def disjoint_union_overlay(tmp):
         source.with_name("fts109_disjoint_test.go"): "6108faac837c2e859260cdb621ada429630d9d3fb6a237cc12f74370d0471450",
     }
     if any(hashlib.sha256(path.read_bytes()).hexdigest() != digest for path, digest in inputs.items()):
-        raise RuntimeError("review disjoint union inputs against CP4550")
-    anchor = "func (index *BitmapIndex[K]) Union(keys ...K) RoaringBitmap {\n"
+        raise RuntimeError("review disjoint union inputs against CP4551")
+    anchor = ("func (index *BitmapIndex[K]) Union(keys ...K) RoaringBitmap {\n"
+              "\tresult := NewRoaringBitmap()\n")
     text = source.read_text()
     if text.count(anchor) != 1:
         raise RuntimeError("missing unique BitmapIndex.Union anchor")
     body = """	if index != nil && len(keys) == 2 {
-		a, b := index.buckets[keys[0]].containers, index.buckets[keys[1]].containers
-		if len(a) > 0 && len(b) > 0 {
-			if a[0].key > b[0].key {
-				a, b = b, a
-			}
-			if a[len(a)-1].key < b[0].key {
-				if out, ok := copyDisjointRanges(a, b); ok {
-					return out
-				}
-			}
+		if copied := index.copyDisjointRanges(keys); copied.containers != nil {
+			return copied
 		}
 	}
 """
     helper = """
-func copyDisjointRanges(a, b []roaringBitmapContainer) (RoaringBitmap, bool) {
+func (index *BitmapIndex[K]) copyDisjointRanges(keys []K) (out RoaringBitmap) {
+	a, b := index.buckets[keys[0]].containers, index.buckets[keys[1]].containers
+	if len(a) == 0 || len(b) == 0 {
+		return out
+	}
+	if a[0].key > b[0].key {
+		a, b = b, a
+	}
+	if a[len(a)-1].key >= b[0].key {
+		return out
+	}
 	// A retained dense container can rebuild as sparse after deletion.
 	for _, part := range [][]roaringBitmapContainer{a, b} {
-		for _, c := range part {
+		for i := range part {
+			c := &part[i]
 			if c.bits != nil && c.cardinality <= roaringBitmapArrayMaxSize {
-				return RoaringBitmap{}, false
+				return out
 			}
 		}
 	}
-	out := RoaringBitmap{containers: make([]roaringBitmapContainer, len(a)+len(b))}
+	out.containers = make([]roaringBitmapContainer, len(a)+len(b))
 	copy(out.containers, a)
 	copy(out.containers[len(a):], b)
 	for i := range out.containers {
@@ -4068,7 +4072,7 @@ func copyDisjointRanges(a, b []roaringBitmapContainer) (RoaringBitmap, bool) {
 		}
 		out.count += uint64(c.cardinality)
 	}
-	return out, true
+	return out
 }
 """
     return write_position_overlay(tmp, source, text.replace(anchor, anchor + body) + helper)

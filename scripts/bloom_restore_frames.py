@@ -123,6 +123,42 @@ def compare_query_memory(spec, overlay, kind):
         raise RuntimeError(f"{kind} allocation growth: {worse}")
 
 
+UNION_ROOT = "(*BitmapIndex[go.shape.int]).Union"
+UNION_COPY = "(*BitmapIndex[go.shape.int]).copyDisjointRanges"
+
+
+def union_frames(assembly, trial):
+    root = frame_size(assembly, UNION_ROOT, "visitRoaringBitmapRows")
+    section = symbol_body(assembly, UNION_ROOT, PACKAGE)
+    if section.count("CALL " + PACKAGE + UNION_COPY + "(SB)") != int(trial):
+        raise ValueError("unexpected disjoint copy call count")
+    return root, frame_size(assembly, UNION_COPY) if trial else 0
+
+
+def union_replay_frames(assembly):
+    scan = "RoaringBitmap.VisitContainers"
+    return frame_size(assembly, "visitRoaringBitmapRows", scan), frame_size(assembly, scan)
+
+
+def compare_union_frames():
+    sizes = {}
+
+    def inspect(arm, binary, env):
+        names = UNION_ROOT, UNION_COPY, "visitRoaringBitmapRows", "RoaringBitmap.VisitContainers"
+        selector = "^(" + "|".join(re.escape(PACKAGE + name) for name in names) + ")$"
+        assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
+        root, helper = union_frames(assembly, arm == FTS109DISJOINT.candidate)
+        visit, scan = union_replay_frames(assembly)
+        sizes[arm] = root, visit, scan, helper
+        print(f"{arm} Union={root} copyDisjointRanges={helper} visit={visit} scan={scan}", flush=True)
+
+    paired_binaries(FTS109DISJOINT, disjoint_union_overlay, parity_only=True, inspect_binary=inspect)
+    base = sizes["primary"]
+    trial = sizes[FTS109DISJOINT.candidate]
+    if any(t > b for t, b in zip(trial[:3], base[:3])) or trial[3] > sum(base[1:3]):
+        raise RuntimeError("union static frame budget exceeded")
+
+
 def boolean_frames(assembly, name):
     return frame_size(assembly, name, "visitTokenPostingRows"), frame_size(assembly, name + ".func1")
 
@@ -210,7 +246,7 @@ def main():
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
     group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width", "fts109mixed", "fts109disjoint", "fts110multi", "fts111"))
-    group.add_argument("--frames", choices=(*ranked, *boolean))
+    group.add_argument("--frames", choices=(*ranked, *boolean, "fts109disjoint"))
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
     if args.memory:
@@ -244,6 +280,9 @@ def main():
                 spec, overlay = ranked[args.memory]
                 positions = replace(FTS150MAP, candidate=spec.candidate, receipt=spec.receipt)
                 compare_query_memory(positions, overlay, "positions")
+        return
+    if args.frames == "fts109disjoint":
+        compare_union_frames()
         return
     if args.frames in boolean:
         compare_boolean(*boolean[args.frames])

@@ -101,6 +101,8 @@ fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memo
 	python3 -B scripts/bloom_restore_frames.py --memory $(firstword $(subst -, ,$@))
 
 .PHONY: inspect-fts002ids-frames inspect-fts208-frames inspect-fts207-frames inspect-fts207fused-frames
+.PHONY: inspect-fts109disjoint-frames
+inspect-fts109disjoint-frames \
 inspect-fts208refs-frames \
 inspect-fts002ids-frames inspect-fts208-frames inspect-fts207-frames inspect-fts207fused-frames:
 	python3 -B scripts/bloom_restore_frames.py --frames $(word 2,$(subst -, ,$@))

@@ -56653,3 +56653,27 @@ phase per case and CP4275 stability limits. Require ≥10% lower
 median time and paired ratio on all five split cases, ≤5% regression
 on controls and no increase in bytes or allocations per pair.
 No CPU result or production change.
+
+## CP4551 — Disjoint union static frames, 2026-12-28
+
+Go amd64 frames include saved BP. Each block adds eight bytes to
+Union while the fallback runs. Reject both larger caller shapes.
+
+| Shape | Union bytes | Helper bytes | Extra caller bytes |
+| --- | ---: | ---: | --- |
+| Primary | 112 | — | 0 |
+| CP4550 inline guards | 144 | 208 | 32 ████ |
+| Output pointer | 120 | 192 | 8 █ |
+| Return by value | 112 | 200 | 0 |
+
+`make inspect-fts109disjoint-frames` checks the compiled int
+specialization and direct calls. Both builds spend 80 bytes in
+visitRoaringBitmapRows and 136 in VisitContainers. Require no
+growth in those frames or Union. The copy helper returns before
+fallback, so compare it separately with the 216 bytes of traversal
+it replaces on success. This static comparison excludes deeper
+calls and cannot establish peak stack use or CPU performance.
+
+The returned bitmap uses nil containers to request fallback.
+All eight CP4550 allocation and byte pairs reproduced exactly.
+Use only this variant for the still-unrun CP4550 schedule 001.

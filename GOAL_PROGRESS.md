@@ -74750,3 +74750,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   CP4548 remains closed. Scratch absent.
 - [ ] Measure fts109disjoint-001 per BENCHMARK.md after FTS-205
   and host recovery. Load 22.42/18.79/18.72 exceeded eight.
+
+## CP4551 — 2026-12-28 02:43 SGT — Disjoint union stack checks
+
+- [x] Added failing frame tests before each inspection change.
+  make test-rpd197-frames went red/green in 0.62/0.60s,
+  0.59/0.66s and 0.52/0.48s (56 tests at finish).
+  make test-fts073-controls passed 190 tests in 12.13s.
+- [x] make inspect-fts109disjoint-frames rejected inline guards
+  and pointer output for 32 and 8 extra caller bytes (10.71s,
+  15.77s). Return by value tied primary at 112 bytes (16.04s).
+  Final direct traversal comparison passed in 7.70s (0.60/0.69s
+  builds), helper 200 bytes against 216. See BENCHMARK.md.
+- [x] make fts109disjoint-memory reproduced CP4550 in 2.48s
+  (0.85/0.61s builds). make fts109disjoint-race passed in 19.10s
+  (0.91/11.11s builds). Both arms passed eight workloads and four
+  extra checks. Scratch absent. No production change.
+- [ ] Keep fts109disjoint-001 behind FTS-205. Load 20.30/18.86/18.72
+  exceeded eight. Only the returned-value trial remains under review.

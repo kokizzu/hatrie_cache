@@ -9,6 +9,30 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_union_replay_frames(self):
+        visit = "visitRoaringBitmapRows"
+        scan = "RoaringBitmap.VisitContainers"
+        assembly = self.example(scan).replace(frames.ROOT, visit)
+        self.assertEqual(frames.union_replay_frames(assembly), (144, 88))
+        for bad in (assembly * 2, assembly.replace("CALL", "JMP"), assembly.replace(scan, "wrong")):
+            with self.assertRaises(ValueError):
+                frames.union_replay_frames(bad)
+
+    def test_union_frames(self):
+        root = "(*BitmapIndex[go.shape.int]).Union"
+        helper = "(*BitmapIndex[go.shape.int]).copyDisjointRanges"
+        assembly = self.example(helper).replace(frames.ROOT, root)
+        assembly = assembly.replace("  d  CALL", "  c2  CALL " + frames.PACKAGE + "visitRoaringBitmapRows(SB)\n  d  CALL")
+        self.assertEqual(frames.union_frames(assembly, True), (144, 88))
+        base = assembly.split("  d  CALL")[0]
+        self.assertEqual(frames.union_frames(base, False), (144, 0))
+        for bad in (base, assembly * 2, assembly.replace("shape.int", "shape.string"),
+                    assembly.replace("visitRoaringBitmapRows", "wrong"), assembly.replace("  d  CALL", "  d  JMP")):
+            with self.assertRaises(ValueError):
+                frames.union_frames(bad, True)
+        with self.assertRaises(ValueError):
+            frames.union_frames(assembly, False)
+
     def test_union_allocation_audit(self):
         line = "audit otherKey calls=5 mallocs=90 bytes=220880 gc=0"
         self.assertEqual(frames.union_totals(line), (90, 220880, 0))
