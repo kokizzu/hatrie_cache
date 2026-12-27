@@ -51624,3 +51624,27 @@ counts. Reject this method for exact resource calibration. Go's
 these benchmarks. The CP4389 and CP4390 receipts lack raw totals and
 iteration counts, so the cause of those individual one-byte gaps remains
 unresolved. Keep both timing schedules closed and preserve exact gates.
+
+## CP4392 — SQL search parity with compiler cache reuse, 2026-12-27
+
+On 6174a3b94 with the runner change, Go 1.26.11 linux/amd64, each
+heavy target had zero queue time. The Go compiler used the configured
+cache. Each executable ran with a private cache. Build and wall times
+are seconds. Each row summarizes eight queries. Lower and tied refer
+to allocation counts against primary. Peak is the largest saving in
+allocations per query, with one block per approximately 64 allocations.
+
+| Target | End SGT | Primary build | Overlay build | Wall | Lower | Tied | Peak | Peak saving |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| fts127-parity | 13:12 | 3.72 | 18.59 | 22.78 | 6 | 2 | 320 | █████ |
+| fts128-parity | 13:13 | 3.49 | 71.69 | 75.72 | 8 | 0 | 128 | ██ |
+| fts129-parity | 13:14 | 3.70 | 18.41 | 22.52 | 0 | 8 | 0 |  |
+| fts133-parity | 13:11 | 3.79 | 18.44 | 22.63 | 4 | 4 | 64 | █ |
+| fts135-parity | 13:14 | 3.72 | 19.62 | 24.08 | 5 | 3 | 1344 | █████████████████████ |
+| fts143-parity | 13:15 | 3.76 | 19.76 | 24.18 | 5 | 3 | 385 | ██████ |
+
+FTS-135 saved 1,344 allocations on three queries. FTS-128 saved 128
+on every query, but its verification took longer than CP4309's 56.91s.
+The overlay build alone took 71.69s. Host load reached 29.44 during
+that run. These observations cannot isolate the effect of the cache
+or establish SQL latency. Retain the original paired gates.

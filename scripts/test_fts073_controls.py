@@ -683,8 +683,9 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (gate.FTS134, gate.FTS146, gate.FTS153, gate.FTS160,
-                    gate.FTS173, gate.FTS179, gate.SUB001)
+    cached_pairs = (gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
+                    gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
+                    gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.SUB001)
 
     def test_build_cache_fallback(self):
         protocols = self.cached_pairs + (gate.BITMAP, gate.TR31)

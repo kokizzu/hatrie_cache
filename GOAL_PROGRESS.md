@@ -72456,3 +72456,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Both workloads varied even with no collections during measurement.
   See BENCHMARK.md. Do not retry this fixed-batch approach unchanged.
   Neither candidate was timed or promoted.
+
+## CP4392 — pending SQL search builds — 2026-12-27 SGT
+
+- [x] At 13:10 test-fts073-controls failed the six new compiler-cache
+  expectations in 7.45s. At 13:11 all 109 passed in 52.82s after
+  enabling reuse for FTS-127/128/129/133/135/143. Parity and timing
+  processes retain private caches. No overlay or production change.
+- [x] Six heavy parity jobs completed at 13:11–13:15. Both arms
+  passed all 48 workloads and 40 additional checks per arm. Across
+  workloads 28 saved allocations and 20 tied. See BENCHMARK.md for
+  individual costs and the slower FTS-128 build. Verified all six
+  scratch paths absent, audits clear and no timing receipts created.
+- [ ] Prioritize FTS-135 for unchanged controls after host recovery.
+  At 13:15 load 18.05/14.70/10.35 and 15 runnable exceeded the gate.
+  Keep the other five comparisons open. Reuse prior race results
+  while their inputs remain unchanged.
