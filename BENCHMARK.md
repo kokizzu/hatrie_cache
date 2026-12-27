@@ -54401,3 +54401,32 @@ Load 15.86/18.34/21.99 exceeded 8. Reserve make fts204-paired
 and make rpd206-paired for stable hosts under CP4478. The writer
 uses the RPD-204 benchmark with a separate zero-only target and
 receipt. No speed or application benefit established.
+
+## CP4480 — FTS-205 typed ranked insertion, 2026-12-27
+
+On 4cd80f1af make fts205-parity compares MatchRanked over the
+CP4289 index of 8,194 documents using testing.AllocsPerRun(5).
+Each block represents about 10% of baseline allocations saved.
+
+| Case | Primary allocs | Typed allocs | Saved | Reduction |
+|---|---:|---:|---:|---|
+| large | 4140 | 44 | 4096 | ██████████ |
+| all | 8241 | 47 | 8194 | ██████████ |
+| exact | 89 | 24 | 65 | ███████ |
+| replace | 136 | 36 | 100 | ███████ |
+| one | 28 | 27 | 1 | – |
+| repeated | 44 | 34 | 10 | ██ |
+| custom | 136 | 36 | 100 | ███████ |
+| miss | 2 | 2 | 0 | – |
+
+The overlay changes only initial heap insertion. It compares the
+parent against the candidate in the same direction as Less, shifts
+each losing parent down and places the candidate in the final slot.
+Unlike CP4289 bulk filling, this retains incremental ordering for
+custom K1 and saves 100 allocations in that case. Keep final sorting,
+heap.Fix and candidate traversal unchanged. TestFTS113Nonfinite
+guards against the historical unordered-score failure.
+
+Run make fts205-paired with CP4289 controls and thresholds using
+fts205-001 separately from fts113-001. Load 17.12/16.70/20.25
+exceeded 8. No timings, byte savings or production change claimed.

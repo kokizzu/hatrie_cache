@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 204 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 205 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -219,6 +219,7 @@ are not Hatrie measurements.
 | FTS-202 | [Lucene PriorityQueue prefills the heap with sentinel objects](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/PriorityQueue.java) | Underfilled CH-U48 heaps push every qualifying hit. TestFTS201QueueOrder shows that even negative infinity fails to admit a NaN score. | Reject unconditional sentinel comparison. FTS-113 builds from actual hits and already guards nonfinite order. |
 | FTS-203 | [Lucene PriorityQueue replaces a competitive root with one downward repair](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/PriorityQueue.java) | MatchRankedInto assigns top[0] and calls heap.Fix at index zero only for a better candidate. | Already represented. FTS-121 covers equal scores and FTS-120 changes buffering. Keep WAND controls closed. |
 | FTS-204 | [Lucene fills constant blocks when bitsPerValue is zero](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/packed/BlockPackedReaderIterator.java#L185-L198) | DecodeBitPackedUint64 already allocates zeroed output after validation. Return it directly at zero width, including through DecodeCompactUint64. Other constants require the normal loop. | Hold for dedicated zero cases on both APIs. TestRPD205Boundaries covers correctness but the timed fixture skips zero. CP4473 and CP4474 showed frame growth on other reads. Check both symbols. |
+| FTS-205 | [Lucene upHeap shifts parents down during insertion](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/PriorityQueue.java#L331-L342) | MatchRankedInto boxes each initial hit for heap.Push. Typed insertion preserves the same parent comparisons and order even with custom K1. | CP4480 parity and race passed. FT045 covers rejected hits. FTS-113 bulk insertion failed without a nonfinite guard. Keep replacements and output sorting unchanged. Await timing. |
 
 ## Screen result
 
@@ -505,6 +506,7 @@ CP4393 adds private tokenizer storage reuse for 194 rows.
 CP4394 adds a minimum phrase width bound for 195 rows.
 CP4401 adds five Lucene term dictionary screens for 200 rows.
 CP4466 adds three Lucene priority queue screens for 203 rows. CP4477 adds constant blocks for 204.
+CP4480 adds typed incremental insertion for 205.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

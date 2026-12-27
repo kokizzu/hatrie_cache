@@ -380,6 +380,8 @@ FTS113 = Protocol(
     package="./hat/hatDataStructure", parity_prefix="FTS113Heap/", candidate="bulk", duration="200ms", pairs=8,
     test_pattern="^Test(FTS113|FTS112|CHU48RankedTokenPostingsIndex)")
 
+FTS205 = replace(FTS113, candidate="typed", receipt=Path("recovery-artifacts/fts205-001/controls.jsonl"))
+
 FTS112 = Protocol(
     "BenchmarkFTS112Ranked", ("dense", "repeated", "partial", "sparse", "unicode", "multi", "miss", "empty"),
     Path("recovery-artifacts/fts112-001/controls.jsonl"), "Test",
@@ -2843,6 +2845,31 @@ func (index *TokenPostingsIndex) visitRankedCandidatesLocked(terms []tokenPostin
     return write_position_overlay(tmp, source, text + anchor + union + "\tvisitTokenPostingRows(candidates, visit)\n}\n")
 
 
+def ranked_incremental_overlay(tmp):
+    source = Path("hat/hatDataStructure/chu48_ranked_token_postings_index.go").resolve()
+    fixture = source.with_name("fts113_heap_test.go")
+    if (hashlib.sha256(source.read_bytes()).hexdigest() != "9bdc65d04fae1cd83c49e21dad3d8f1658a006863e130a6d576e21a9374dc360"
+            or hashlib.sha256(fixture.read_bytes()).hexdigest() != "4ca8bee93c3987fbcbd332964498de662ecac6d81a1a908f335804c7a0b6ac26"):
+        raise ValueError("review CP4480 ranked inputs")
+    text = source.read_text()
+    push = "\t\t\theap.Push(&top, candidate)"
+    if text.count(push) != 1:
+        raise ValueError("expected one initial ranked push")
+    # Preserve the original child/parent comparison even for unordered scores.
+    branch = """			i := len(top)
+			top = append(top, candidate)
+			for i > 0 {
+				parent := (i - 1) / 2
+				if !rankedTokenPostingsBetter(top[parent], candidate) {
+					break
+				}
+				top[i] = top[parent]
+				i = parent
+			}
+			top[i] = candidate"""
+    return write_position_overlay(tmp, source, text.replace(push, branch))
+
+
 def ranked_heap_overlay(tmp):
     source = Path("hat/hatDataStructure/chu48_ranked_token_postings_index.go").resolve()
     raw = source.read_bytes()
@@ -3744,6 +3771,7 @@ if __name__ == "__main__":
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
     group.add_argument("--jrn003", choices=("parity", "race", "paired"))
+    group.add_argument("--fts205", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
     group.add_argument("--fts112", choices=("parity", "race", "paired"))
     group.add_argument("--fts111", choices=("parity", "race", "paired"))
@@ -3975,6 +4003,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts114:
             ok = search_run(FTS114, required_posting_overlay, args.fts114)
+            raise SystemExit(0 if ok else 1)
+        if args.fts205:
+            ok = paired_binaries(FTS205, ranked_incremental_overlay, args.fts205 != "paired", args.fts205 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts113:
             ok = paired_binaries(FTS113, ranked_heap_overlay, args.fts113 != "paired", args.fts113 == "race")

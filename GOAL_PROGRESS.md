@@ -73689,3 +73689,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   removal after each run. See BENCHMARK.md for the comparison.
 - [ ] Host load blocked timing. Require separate stable unchanged
   controls before each CP4478 comparison. Neither receipt exists.
+
+## CP4480 — 2026-12-27 20:17 SGT — ranked incremental insertion
+
+- [x] On 4cd80f1af screened Lucene upHeap against CH-U48 and
+  FT045, FTS-113, FTS-201 through FTS-203 and output reuse.
+  test-fts073-controls caught the missing protocol (46.01s) then
+  passed 151 tests (7.86s). Allocation table in BENCHMARK.md.
+- [x] fts205-parity passed in 5.01s (builds 0.54s and 3.95s).
+  fts205-race passed in 24.21s (8.90s and 9.26s). Both arms
+  passed eight workloads and five extra checks including lifecycle,
+  concurrent queries and nonfinite scores. Verified scratch removal.
+- [ ] Run fts205-paired after host recovery with CP4289 thresholds.
+  Hold production adoption until stable controls and timing pass.

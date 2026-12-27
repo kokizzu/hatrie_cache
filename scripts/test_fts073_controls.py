@@ -998,6 +998,12 @@ class Controls(unittest.TestCase):
                 self.assertEqual(gate.stable([((100, 96, 3), value)]*8, cell, spec), passed, cell)
         self.check_last_resource_mismatch(spec, 136)
 
+    def test_ranked_incremental_insertion(self):
+        spec = gate.FTS205
+        self.assertEqual(spec, replace(gate.FTS113, candidate="typed",
+                                      receipt=Path("recovery-artifacts/fts205-001/controls.jsonl")))
+        self.check_position_gate(spec, gate.ranked_incremental_overlay, ("large", "all"))
+
     def test_ranked_heap_initialization(self):
         spec = gate.FTS113
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (8, 8, "200ms"))

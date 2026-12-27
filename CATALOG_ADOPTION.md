@@ -1001,3 +1001,4 @@ that each mapping covers the source's full scope and remains current.
 | numeric-aligned-loads | RPD-205 | held | CP4476 | Fixed shifts matched both primary frames and passed parity and race. Await stable controls and timing. |
 | numeric-zero-pack | RPD-206 | held | CP4479 | Public writer parity, race and frame passed. Require stable timing on RPD204Packing/zero. No internal production caller found. |
 | numeric-zero-unpack | FTS-204 | held | CP4479 | Both APIs passed parity, race and frame checks. Require stable controls and timing on both sizes. |
+| ranked-typed-insertion | FTS-205 | held | CP4480 | Initial pushes retained exact order while saving one allocation per inserted hit. Require stable timing and resource checks. |
