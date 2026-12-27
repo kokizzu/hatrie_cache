@@ -3324,16 +3324,22 @@ def check_contains_warm(outputs):
             raise ValueError(f"variable warmed totals for {cell}")
 
 
-def sql_batches(contains, sites=False, warm=False):
+def sql_batches(contains, sites=False, warm=False, ledger=False, isolate=False):
     """Inspect primary allocations without running either timing schedule."""
     kind = "Contains" if contains else "Regex"
     name = "TestSQLContainsAllocationSites" if sites else f"TestSQL{kind}AllocationBatches"
+    if ledger:
+        name = "TestSQLContainsAllocationLedger"
     with tempfile.TemporaryDirectory(prefix=f"sql-{kind.lower()}-batches-", dir="/tmp") as tmp:
         try:
             env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOWORK="off", GOFLAGS="")
-            env["HATRIE_CONTAINS_SITES" if sites else f"HATRIE_{kind.upper()}_BATCHES"] = "1"
+            if ledger:
+                env["HATRIE_CONTAINS_LEDGER"] = "1"
+                env["HATRIE_CONTAINS_ISOLATE"] = "1" if isolate else "0"
+            else:
+                env["HATRIE_CONTAINS_SITES" if sites else f"HATRIE_{kind.upper()}_BATCHES"] = "1"
             env["HATRIE_CONTAINS_WARM"] = "1" if warm else "0"
-            flags = ["-memprofilerate=1"] if sites else []
+            flags = ["-memprofilerate=1"] if sites or ledger else []
             outputs = []
             for _ in range(2 if warm else 1):
                 started = time.monotonic()
@@ -3347,6 +3353,8 @@ def sql_batches(contains, sites=False, warm=False):
                 print(output, flush=True)
                 if "--- PASS: " + name + " " not in output or warm and "resolver warmup complete" not in output:
                     raise RuntimeError(f"missing {kind} allocation batches")
+                if isolate and "isolated default timer" not in output:
+                    raise RuntimeError("timer isolation unverified")
                 outputs.append(output)
             if warm:
                 check_contains_warm(outputs)
@@ -3529,6 +3537,8 @@ if __name__ == "__main__":
     group.add_argument("--regex-batches", action="store_true")
     group.add_argument("--contains-batches", action="store_true")
     group.add_argument("--contains-sites", action="store_true")
+    group.add_argument("--contains-ledger", action="store_true")
+    group.add_argument("--contains-isolated", action="store_true")
     group.add_argument("--contains-warm", action="store_true")
     group.add_argument("--tr31-parity", action="store_true")
     group.add_argument("--bitmap-json", dest="spec", action="store_const", const=BITMAP)
@@ -3542,8 +3552,11 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
-        if args.regex_batches or args.contains_batches or args.contains_sites or args.contains_warm:
-            sql_batches(not args.regex_batches, args.contains_sites, args.contains_warm)
+        if args.contains_isolated:
+            sql_batches(True, ledger=True, isolate=True)
+            raise SystemExit(0)
+        if args.regex_batches or args.contains_batches or args.contains_sites or args.contains_warm or args.contains_ledger:
+            sql_batches(not args.regex_batches, args.contains_sites, args.contains_warm, args.contains_ledger)
             raise SystemExit(0)
         if args.tr31_parity:
             raise SystemExit(0 if run(TR31, parity_only=True) else 1)

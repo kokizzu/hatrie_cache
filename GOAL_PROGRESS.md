@@ -73464,3 +73464,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   across 16 normal-GC batches. See BENCHMARK.md. Cleanup empty.
 - [ ] FTS-135 needs a distinct measurement method. Do not rerun
   the failed warmup or time a candidate on this evidence.
+
+## CP4463 — 2026-12-27 19:03 SGT — background allocation stacks
+
+- [x] On cc11cf5ac, test-sql-contains-allocation-ledger identified
+  fastime background stores (18.29s). Rechecked the final fixture
+  with its default timer (3.78s) and isolated timer (20.38s).
+  All 16 late batches had 24 query-stack objects of size 24.
+  Isolation removed the five or six extras, but one 64-byte
+  difference remained. See BENCHMARK.md. test-fts073-controls
+  passed 142 tests in 44.61s. All scratch checks empty.
+- [ ] FTS-135 remains held. Check resolver and timer effects
+  together under normal GC. No production clock or timing change.

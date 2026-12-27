@@ -54008,3 +54008,44 @@ sites still varied. Reject this warmup as a solution. Do not
 retry it unchanged or relax the original gate. A future diagnostic
 should distinguish runtime allocation stacks from query-owned
 allocations while preserving full process accounting.
+
+### CP4463 — FTS-135 background timer attribution (2026-12-27)
+
+On cc11cf5ac with Go 1.26.11 linux/amd64, compare make
+test-sql-contains-allocation-ledger and make
+test-sql-contains-allocation-isolated. Each fresh process used one
+P, full allocation profiling and automatic GC paused. Alternate
+empty batches with eight checked late queries, reversing order
+each pair. Preallocate both profile buffers. Measure process
+counters around the batch and again after three collections and
+the closing profile. No samples or bytes were excluded.
+
+Arrows go from the default timer to the isolated test process.
+Raw24 counts 24-byte allocations within the counter bracket.
+Flush24 counts additional ones while flushing the default profile.
+Other24 counts default profile objects outside the query stack.
+The profile and process brackets differ at collection boundaries.
+One block represents one fewer Raw24 object with the timer stopped.
+
+| Batch | Process bytes | Mallocs | Raw24 | Flush24 | Other24 | Difference |
+|---:|---:|---:|---:|---:|---:|:---|
+| 1 | 29902672 → 29902528 | 14070 → 14064 | 30 → 24 | 2 | 8 | ██████ |
+| 2 | 29902648 → 29902528 | 14069 → 14064 | 29 → 24 | 2 | 7 | █████ |
+| 3 | 29902648 → 29902592 | 14069 → 14065 | 29 → 24 | 2 | 6 | █████ |
+| 4 | 29902648 → 29902528 | 14069 → 14064 | 29 → 24 | 2 | 7 | █████ |
+| 5 | 29902648 → 29902528 | 14069 → 14064 | 29 → 24 | 2 | 8 | █████ |
+| 6 | 29902648 → 29902528 | 14069 → 14064 | 29 → 24 | 2 | 7 | █████ |
+| 7 | 29902648 → 29902528 | 14069 → 14064 | 29 → 24 | 2 | 7 | █████ |
+| 8 | 29902648 → 29902528 | 14069 → 14064 | 29 → 24 | 1 | 6 | █████ |
+
+All query stacks accounted for 24 objects of that size per late
+batch. All other observed 24-byte stacks led to fastime v1.1.10
+store via update or refresh in StartTimerD. Its package initializer
+starts a 5 ms ticker. Only the isolated clock-independent SQL test
+stopped and joined this timer, then restarted it in cleanup.
+There, Raw24 matched query counts, Flush24 and Other24 were zero,
+and all empty batches allocated zero bytes. Isolated batch three
+still had 64 extra bytes. Do not subtract overhead from the gate
+or infer the origin of historic samples. Timer isolation alone
+does not qualify timing. Test both sources of variation together
+under normal GC before any CPU comparison.
