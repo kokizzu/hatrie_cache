@@ -72409,3 +72409,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Receipt unchanged. Scratch removed and owned-temp audits clear.
 - [ ] Require materially different preregistered controls or a controlled
   runtime before scalar guard timing. Preserve CP4217 custom formatting.
+
+## CP4388 — SQL regex parity builds — 2026-12-27 SGT
+
+- [x] At 12:57 test-fts073-controls failed both compile-cache
+  assertions in 5.85s. At 12:58 all 109 passed in 6.04s after enabling
+  cache reuse for FTS-134 and FTS-146 builds. Unavailable caches
+  still fall back to private storage.
+- [x] At 12:58 fts146-parity passed eight workloads and eight extra
+  checks per arm in 21.27s. fts134-parity passed eight workloads and
+  seven extra checks per arm in 21.82s. Both had zero wait. See
+  BENCHMARK.md for build times. Verified both scratch paths absent,
+  owned audits empty and neither timing receipt claimed.
+- [ ] Run paired controls under the original host limits. No production
+  or overlay changes. Recheck race coverage if either matcher changes.

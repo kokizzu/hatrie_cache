@@ -51491,3 +51491,22 @@ one rounded percentage point of paired ratio spread.
 
 Schedule 002 is closed. Keep the ignored controls receipt locally.
 Its SHA-256 is `ccc5d23d467891ed60ef1b574742cfd89dbfbec5bfe85527e55e721a974dda21`.
+
+## CP4388 — SQL regex verification cost, 2026-12-27
+
+The earlier private-cache runs in GOAL_PROGRESS.md provide historical
+context for the same parity targets. Host conditions and revisions
+differ. These single observations measure verification cost only.
+Each block represents approximately three seconds of wall time.
+
+| Target | Run | Primary build s | Overlay build s | Wall s | Wall time |
+| --- | --- | ---: | ---: | ---: | --- |
+| fts146-parity | CP4331 | 39.14 | 30.47 | 70.24 | ███████████████████████ |
+| fts146-parity | CP4388 | 3.42 | 17.40 | 21.27 | ███████ |
+| fts134-parity | CP4315 | 40.45 | 19.56 | 60.61 | ████████████████████ |
+| fts134-parity | CP4388 | 3.49 | 17.90 | 21.82 | ███████ |
+
+On e03c2b1b0 with the runner change, Go 1.26.11 linux/amd64 reused
+the configured cache for compilation only. Each binary ran with a
+private cache. All 16 workload allocation counts matched across arms.
+Keep the CP4315 and CP4331 timing and acceptance criteria unchanged.
