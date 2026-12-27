@@ -73849,3 +73849,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   respectively. Five ties and no retained query bytes. See BENCHMARK.md.
 - [ ] Host load 15.19/14.43/14.72 exceeded 8. Keep CP4491 timing
   deferred pending stable controls. No production change.
+
+## CP4493 — 2026-12-27 21:06 SGT — search timing readiness
+
+- [x] On 2381c331d test-fts073-controls exposed the missing physical
+  core checks and a test double masking existing codec assertions
+  (7.87s). Scoped the double to search and enabled existing postbuild
+  and sibling checks. All 160 tests passed (8.54s). Checked removal
+  of 193 scratch directories on the passing run.
+- [x] Simulated both phases including 130 monitor samples per run,
+  postbuild timeout, changed revision and final control mismatch.
+  See BENCHMARK.md. No timing receipt or production edit.
+- [ ] Load 13.10/14.01/14.49 exceeded 8. Keep FTS-205 first on
+  recovery. No candidate timing until all unchanged controls pass.

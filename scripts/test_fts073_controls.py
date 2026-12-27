@@ -977,9 +977,22 @@ class Controls(unittest.TestCase):
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
+    pending_search = (gate.FTS205, gate.FTS206, gate.FTS207, gate.FTS208, gate.FTS205BOTH,
+                      gate.FTS205FIRST, gate.FTS205ONCE, gate.FTS205REPAIR)
+
     def check_position_gate(self, spec, overlay, targets, duration="200ms"):
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (8, 8, duration))
-        self.check_pair(spec, overlay)
+        if spec in self.pending_search:
+            sample = Mock(return_value={"sibling_busy": 0.0})
+            with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+                  patch.object(gate, "sibling_monitor", return_value=sample) as monitor):
+                self.check_pair(spec, overlay)
+            select.assert_called_once_with(12)
+            monitor.assert_called_once()
+            self.assertEqual(monitor.call_args.args[0], (20,))
+            self.assertEqual(sample.call_count, 2 * (1 + spec.pairs * len(spec.cells)))
+        else:
+            self.check_pair(spec, overlay)
         for cell in spec.cells:
             limit = 90 if cell in targets else 105
             for value, passed in (((limit, 96, 3), True), ((limit+1, 96, 3), False),
@@ -997,6 +1010,16 @@ class Controls(unittest.TestCase):
                                   ((limit, 97, 3), False), ((limit, 96, 4), False)):
                 self.assertEqual(gate.stable([((100, 96, 3), value)]*8, cell, spec), passed, cell)
         self.check_last_resource_mismatch(spec, 136)
+
+    def test_pending_search_core_policy(self):
+        for spec in (gate.FTS205, gate.FTS206, gate.FTS207, gate.FTS208):
+            with self.subTest(spec=spec.candidate):
+                self.assertTrue(spec.wait_after_build)
+                self.assertTrue(spec.quiet_core)
+                self.assertEqual((spec.core_intervals, spec.core_windows), (12, 1))
+                self.assertEqual((spec.duration, spec.pairs, len(spec.cells)), ("200ms", 8, 8))
+        for original in (gate.FTS113, gate.FTS147, gate.FTS114):
+            self.assertFalse(original.quiet_core)
 
     def test_universal_required(self):
         spec = gate.FTS208
@@ -1098,6 +1121,7 @@ class Controls(unittest.TestCase):
     def test_ranked_incremental_insertion(self):
         spec = gate.FTS205
         self.assertEqual(spec, replace(gate.FTS113, candidate="typed",
+                                      quiet_core=True, core_intervals=12, wait_after_build=True,
                                       required=(*gate.FTS113.required, "FTS205InsertionOrder"),
                                       test_pattern="^Test(FTS205|FTS113|FTS112|CHU48RankedTokenPostingsIndex)",
                                       receipt=Path("recovery-artifacts/fts205-001/controls.jsonl")))
@@ -1484,7 +1508,7 @@ class Controls(unittest.TestCase):
                   patch.object(gate, "pin_to_least_busy_cpu", return_value=(4, "test")),
                   patch.object(gate.subprocess, "run", side_effect=build),
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
-                needs_settle = protocol.benchmark == gate.RPD167.benchmark or protocol in (
+                needs_settle = protocol.benchmark == gate.RPD167.benchmark or protocol in self.pending_search or protocol in (
                     gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD204, gate.RPD204INLINE, gate.RPD205, gate.RPD205SHIFT, gate.FTS204, gate.RPD206,
                     gate.KEY_PRIMARY, gate.KEY_EXACT, prefix.SCAN,
                     gate.RPD150, gate.MERGE_SAVE, gate.TR023G, phrase.PACKED, phrase.TAIL) or (

@@ -364,6 +364,7 @@ FTS147 = Protocol(
     package="./hat/hatDataStructure", parity_prefix="FTS147Window/", candidate="window", duration="200ms", pairs=8,
     test_pattern="^Test(FTS147|CH025TokenPostingsIndex|CHU13MatchAnyPairwiseUnionCandidateParity|CH025MatchAnyDensityCandidateParity)")
 FTS207 = replace(FTS147, candidate="cover", receipt=Path("recovery-artifacts/fts207-001/controls.jsonl"),
+                 quiet_core=True, core_intervals=12, wait_after_build=True,
                  required=(*FTS147.required, "FTS207Coverage", "FTS207Wide"),
                  test_pattern=FTS147.test_pattern.replace("FTS147|", "FTS207|FTS147|"))
 FTS207FUSED = replace(FTS207, candidate="fused", receipt=Path("recovery-artifacts/fts207fused-001/controls.jsonl"))
@@ -377,6 +378,7 @@ FTS114 = Protocol(
     test_pattern="^Test(FTS114|CH025TokenPostingsIndex)")
 
 FTS208 = replace(FTS114, benchmark="BenchmarkFTS208Required", candidate="prune",
+                 quiet_core=True, core_intervals=12, wait_after_build=True,
                  cells=("all", "onePartial", "twoPartial", "ordinary", "disjoint", "single", "missing", "pair"),
                  receipt=Path("recovery-artifacts/fts208-001/controls.jsonl"), parity_prefix="FTS208Required/",
                  required=(*FTS114.required, "FTS208Transitions"),
@@ -391,6 +393,7 @@ FTS113 = Protocol(
     test_pattern="^Test(FTS113|FTS112|CHU48RankedTokenPostingsIndex)")
 
 FTS205 = replace(FTS113, candidate="typed", receipt=Path("recovery-artifacts/fts205-001/controls.jsonl"),
+                 quiet_core=True, core_intervals=12, wait_after_build=True,
                  required=(*FTS113.required, "FTS205InsertionOrder"),
                  test_pattern="^Test(FTS205|FTS113|FTS112|CHU48RankedTokenPostingsIndex)")
 

@@ -54727,3 +54727,24 @@ The largest saving was 256 B when only one posting could reject a
 row. The two-term universal pair tied on bytes and remains a CPU
 target under CP4491. Keep the same gates for bytes and allocations
 in each timed pair.
+
+### CP4493 — Physical core checks before FTS-205 through FTS-208 timing
+
+On 2381c331d none of the four schedules had a timing receipt. Keep
+their existing targets, workload order, eight alternating 200 ms pairs
+per workload per phase, 5% stability and resource gates. Keep FTS-205
+first. Apply these additional checks to the pending runs before timing.
+
+- After compilation and parity require two consecutive ready samples
+  ten seconds apart within seven checks. Verify the primary revision
+  again. All three load averages must stay below 8 with at most eight
+  runnable tasks.
+- Observe one window of twelve half-second intervals. Pin to a CPU
+  only if every hardware thread on its core stays at or below 5%
+  activity in every interval. Do not fall back to a busy core.
+- Check sibling activity after each phase warmup and each pair.
+  Stop above 5%. Require all unchanged controls before comparison.
+
+The settings carry through to derived experiments without authorizing
+timing for parked variants. FTS-113, FTS-114 and FTS-147 retain their
+existing schedules. No closed receipt is reopened.
