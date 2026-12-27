@@ -16,6 +16,18 @@ func TestSQLTextPrefixStreamScan(t *testing.T) {
 	if measure && runtime.GOMAXPROCS(0) != 1 {
 		t.Fatal("resource checks require one P")
 	}
+	if measure && os.Getenv("SQL_PREFIX_WARM") == "1" {
+		trie := newTestTrie(t)
+		trie.UpsertString("articles", `[{"id":1,"body":"one"},{"id":2,"body":"two"}]`)
+		const query = "FROM CACHE('articles') AS a WHERE CONTAINS_PREFIX(a.body, 'o') SELECT a.id ORDER BY a.id"
+		for range 32768 {
+			result, err := ExecuteSQLQuery(query, trie)
+			if err != nil || len(result.Rows) != 1 || result.Rows[0]["id"] != float64(1) {
+				t.Fatalf("prefix warmup failed: %v", err)
+			}
+		}
+		t.Log("prefix warmup complete")
+	}
 	words := make([]string, 128)
 	for i := range words {
 		words[i] = fmt.Sprintf("word%03d", i)

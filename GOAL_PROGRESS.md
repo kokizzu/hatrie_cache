@@ -73232,5 +73232,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   resolver cache allocations. No candidate ran.
 - [x] `make -s test-tt024-text-prefix` passed in 2.09s. Both
   cleanup audits were empty and the profile directory was gone.
-- [ ] Require stable all-case controls with a different warmup
-  before comparing public scan resources again.
+- [x] CP4446 tested the different warmup. Controls failed, so the
+  public resource comparison remains deferred.
+
+## CP4446 — 2026-12-27 17:29 SGT — warmed scan controls
+
+- [x] On 67c49d46b, `make -s test-sql-prefix-controls` first failed
+  for the missing qualifier, then passed three tests covering
+  drift, independent counter increases and ties.
+- [x] Heavy target `sql-prefix-warm` took 48.09s with zero wait,
+  42.93s to build and 0.55–0.66s per process. All eight primary
+  runs passed query parity. Two of nine cases failed exact counter
+  agreement. The command exited nonzero before the candidate build.
+  Cleanup audit zero and scratch directory absent.
+- [ ] Defer prefix timing until a distinct method resolves the
+  remaining 24-byte variation and qualifies all nine workloads.

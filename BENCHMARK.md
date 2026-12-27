@@ -53393,3 +53393,34 @@ The 48-byte step can occur on primary alone. CP4444 had no stack
 profiles, so its original delta remains unattributed. No subtraction,
 outlier removal, prototype run or timing. A separate steady-state
 control would need to warm these paths before sampling all nine cases.
+
+## CP4446 — warmed public scan controls, 2026-12-27
+
+`make -s sql-prefix-warm` ran one unmodified primary binary in
+eight fresh processes. Each first checked 32,768 ordered prefix
+queries on a separate two-row cache to exercise resolver dispatch.
+The nine CP4444 cases retained their original 16 rows, warmups,
+32 measured scans, one P, result checks and GC exclusion.
+Both counters must agree exactly in all controls before any
+overlay build. Each candidate batch must then meet or improve
+both baseline counters for each workload.
+
+Run 1 totals and runs 1–8 in order. Each dot matches run 1.
+Each triangle adds 24 bytes and one allocation to that batch.
+
+| Workload | Bytes | Allocations | Runs |
+|---|---:|---:|---|
+| early | 8750608 | 13888 | ········ |
+| late | 8750608 | 13888 | ········ |
+| miss | 6853904 | 10784 | ········ |
+| repeat | 13559312 | 13888 | ······▲· |
+| mixed | 9197568 | 14784 | ·····▲·· |
+| duplicate | 906256 | 12480 | ········ |
+| invalid | 1395472 | 7840 | ········ |
+| empty | 1362192 | 6816 | ········ |
+| short | 856064 | 11584 | ········ |
+
+Seven stable cases including empty. Mixed case drifted in run 6
+and repeated words in run 7. No samples were discarded. These
+process counters cannot attribute the 24 bytes to a particular
+stack. Stop before the candidate, with no change to production.

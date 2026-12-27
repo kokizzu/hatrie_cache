@@ -10,6 +10,8 @@ import time
 
 from fts073_controls import token_inputs, write_position_overlay
 
+CASES = "early late miss repeat mixed duplicate invalid empty short".split()
+
 
 def overlay(tmp):
     source, text = token_inputs()
@@ -32,8 +34,12 @@ def sample(tmp, arm, flags):
     if result.returncode:
         print(result.stdout)
         result.check_returncode()
-    rows = re.findall(r"prefix32 (\w+) (\d+) (\d+)$", result.stdout, re.MULTILINE)
-    if [name for name, _, _ in rows] != "early late miss repeat mixed duplicate invalid empty short".split():
+    return parse_samples(result.stdout)
+
+
+def parse_samples(output):
+    rows = re.findall(r"prefix32 (\w+) (\d+) (\d+)$", output, re.MULTILINE)
+    if [name for name, _, _ in rows] != CASES:
         raise RuntimeError("missing or duplicate scan samples")
     return {name: (int(size), int(count)) for name, size, count in rows}
 
@@ -77,10 +83,53 @@ def profile_primary():
         raise SystemExit("unstable primary allocation controls")
 
 
+def qualify(run):
+    controls = [run("primary", i) for i in range(8)]
+    baseline = controls[0]
+    unstable = [name for name in CASES if any(row[name] != baseline[name] for row in controls)]
+    if unstable:
+        raise ValueError(f"unstable primary: {unstable}")
+    candidates = [run("stream", i) for i in range(8)]
+    failed = [name for name in CASES if any(
+        row[name][j] > baseline[name][j] for row in candidates for j in (0, 1))]
+    if failed:
+        raise ValueError(f"resource increase: {failed}")
+
+
+def warm():
+    with tempfile.TemporaryDirectory(prefix="hatrie-prefix-scan-") as tmp:
+        env = dict(os.environ, TMPDIR=tmp, SQL_PREFIX_BYTES="1", SQL_PREFIX_WARM="1",
+                   SQL_PREFIX_PROFILE="0", GOMAXPROCS="1")
+
+        def run(arm, index):
+            binary = Path(tmp) / (arm + ".test")
+            start = time.monotonic()
+            if index == 0:
+                flags = [] if arm == "primary" else [overlay(tmp)]
+                subprocess.run(["go", "test", "-c", *flags, "-o", binary, "./hat/hatCache"],
+                               check=True, env=env)
+                print(arm, "build", round(time.monotonic() - start, 2), flush=True)
+                start = time.monotonic()
+            result = subprocess.run([binary, "-test.v", "-test.cpu=1", "-test.run=^TestSQLText.*Prefix"],
+                                    cwd=tmp, env=env, text=True, stdout=subprocess.PIPE)
+            if result.returncode or result.stdout.count("prefix warmup complete") != 1:
+                raise RuntimeError(result.stdout)
+            rows = parse_samples(result.stdout)
+            print(arm, index + 1, round(time.monotonic() - start, 2), *rows.values(), flush=True)
+            return rows
+
+        qualify(run)
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--profile-primary", action="store_true")
-    if parser.parse_args().profile_primary:
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--profile-primary", action="store_true")
+    group.add_argument("--warm", action="store_true")
+    args = parser.parse_args()
+    if args.warm:
+        return warm()
+    if args.profile_primary:
         return profile_primary()
     with tempfile.TemporaryDirectory(prefix="hatrie-prefix-scan-") as tmp:
         flag = overlay(tmp)

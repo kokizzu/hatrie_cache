@@ -1,5 +1,13 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4446 resolver warmup insufficient
+
+The 32,768-query warmup stabilized the empty-prefix control in eight
+runs. Mixed case and repeated words each varied once by 24 bytes
+and one allocation. Keep this schedule closed. Investigate batch
+allocation stacks on these two inputs before considering another
+comparison. CP4445 only profiled empty. See BENCHMARK.md.
+
 ## 2026-12-27 — CP4445 unchanged SQL scan profiles varied
 
 Eight fresh processes on primary reproduced 48-byte variation in
