@@ -74339,3 +74339,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   call with eight ties. Frames unchanged. Scratch removal verified.
 - [ ] Time schedule 001 after FTS-205 and stable controls. Host load
   19.67/18.35/16.75 exceeded eight. No production change.
+
+## CP4526 — 2026-12-28 00:07 SGT — Implicit unit frequencies
+
+- [x] TestFTS031RankFrequencies and TestFTS112Ranked passed 12 baseline
+  checks in 3.65s. Missing controller registration failed first in 0.26s.
+  test-fts073-controls and test-rpd197-frames passed 181 and 47 tests
+  (8.94/0.42s, final 11.74/0.39s).
+- [x] Rejected backfilling duplicate counts. Initial public frame,
+  memory and race checks passed in 8.78/2.52/23.37s but direct helper
+  inspection failed in 6.49s on 8 B stack growth. Do not retry unchanged.
+- [x] Separate duplicate check passed inspect-fts031rank-frames in
+  11.19s (builds 0.55/4.27s), fts031rank-memory in 2.71s (0.50/0.49s)
+  and fts031rank-race in 17.48s (1.11/9.85s). Ten workloads and nine
+  extra checks per arm. One fewer allocation per call in eight
+  query shapes, two ties. All three frames matched. Scratch absent.
+- [ ] Time the revised overlay after FTS-205 and stable controls. Load
+  18.27/16.52/16.27 exceeded eight. Production unchanged.

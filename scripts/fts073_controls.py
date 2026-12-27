@@ -494,6 +494,11 @@ FTS207RANK = replace(
     test_pattern="^Test(FTS207Rank|FTS194Destination|FTS194LocalBuffer|FTS112|CHU48RankedTokenPostingsIndex)",
     quiet_core=True, core_intervals=12, wait_after_build=True)
 
+FTS031RANK = replace(
+    FTS207RANK, candidate="unitFreq", receipt=Path("recovery-artifacts/fts031rank-001/controls.jsonl"),
+    required=(*FTS207RANK.required, "FTS031RankFrequencies"),
+    test_pattern=FTS207RANK.test_pattern.replace("FTS207Rank", "FTS031Rank|FTS207Rank"))
+
 FTS111_CASES = tuple(shape + op for shape in ("dense", "mixed", "sparse", "empty")
                      for op in ("AND", "OR", "XOR"))
 FTS111 = Protocol(
@@ -911,6 +916,8 @@ def stable(pairs, cell=None, spec=BITMAP):
                 targets = (*STRICT_TARGETS[FTS208.benchmark], "partialOnly", "mixedCoverage")
             elif spec.benchmark == FTS207RANK.benchmark and spec.candidate == FTS207RANK.candidate:
                 targets = ("multi", "lateCover")
+            elif spec.benchmark == FTS031RANK.benchmark and spec.candidate == FTS031RANK.candidate:
+                targets = ("miss",)
             elif spec.benchmark == FTS207.benchmark and spec.candidate == FTS207.candidate:
                 targets = ("overlap",)
             limit = 0.90 if cell in targets else 1.05
@@ -3634,7 +3641,41 @@ def ranked_heap_overlay(tmp):
     return f"-overlay={config}"
 
 
-def ranked_coverage_overlay(tmp):
+def ranked_frequency_overlay(tmp):
+    source = ranked_coverage_source()
+    fixture = source.with_name("fts031_rank_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "7b20d3ba9cdde697e11dc48453110009d87f1204908f65c4bdf80c8b95bd5ef2":
+        raise ValueError("review ranked frequency cases")
+    text = source.read_text()
+    # Keep document indexing and the exhaustive scoring reference independent.
+    compact = text.index("\tfrequencies := make([]uint32, len(tokens))")
+    end = text.index("func tokenPostingsDocumentLength", compact)
+    helper = """func rankedQueryFrequencies(tokens []string) ([]string, []uint32) {
+	sort.Strings(tokens)
+	uniqueOnly := true
+	for i := 1; i < len(tokens); i++ {
+		if tokens[i] == tokens[i-1] {
+			uniqueOnly = false
+			break
+		}
+	}
+	if uniqueOnly {
+		return tokens, nil
+	}
+""" + text[compact:end]
+    text = text.replace(":= tokenPostingsUniqueTokenFrequencies(tokens)", ":= rankedQueryFrequencies(tokens)")
+    text = text.replace("\t\tterm := tokenPostingsRankTerm{", """		frequency := uint32(1)
+		if queryFrequencies != nil {
+			frequency = queryFrequencies[tokenIndex]
+		}
+		term := tokenPostingsRankTerm{""")
+    text = text.replace("tokenPostingsBM25QueryWeight(queryFrequencies[tokenIndex])",
+                        "tokenPostingsBM25QueryWeight(frequency)")
+    start = text.index("func tokenPostingsUniqueTokenFrequencies")
+    return write_position_overlay(tmp, source, text[:start] + helper + text[start:])
+
+
+def ranked_coverage_source():
     source = ranked_insertion_source()
     cases = source.with_name("fts112_ranked_test.go").read_bytes()
     if hashlib.sha256(cases).hexdigest() != "a3bed685c46162e759d2404b4c4c614b46734f07c56d2cdb80f6639fbe534315":
@@ -3642,6 +3683,11 @@ def ranked_coverage_overlay(tmp):
     fixture = source.with_name("fts207_rank_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "efd6e49ef5b100730aa5e4a294fcd1b9b31cef6a3ea24f6d04248a2118970fd8":
         raise ValueError("review ranked coverage cases")
+    return source
+
+
+def ranked_coverage_overlay(tmp):
+    source = ranked_coverage_source()
     text = source.read_text()
     start = text.index("\tfor _, term := range terms {", text.index("candidates := NewRoaringBitmap()"))
     end = text.index("\n\ttop := rankedTokenPostingsHeap{}", start)
@@ -4576,6 +4622,7 @@ if __name__ == "__main__":
     group.add_argument("--fts205", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
     group.add_argument("--fts207rank", choices=("parity", "race", "paired"))
+    group.add_argument("--fts031rank", choices=("parity", "race", "paired"))
     group.add_argument("--fts112", choices=("parity", "race", "paired"))
     group.add_argument("--fts111", choices=("parity", "race", "paired"))
     group.add_argument("--fts110", choices=("parity", "race", "paired"))
@@ -4890,6 +4937,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts113:
             ok = paired_binaries(FTS113, ranked_heap_overlay, args.fts113 != "paired", args.fts113 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts031rank:
+            mode = args.fts031rank
+            ok = paired_binaries(FTS031RANK, ranked_frequency_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts207rank:
             mode = args.fts207rank

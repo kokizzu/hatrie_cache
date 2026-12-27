@@ -55793,3 +55793,42 @@ resources and individual time ratios within 5% of unity. Require arm
 and ratio spreads ≤5% throughout, no per-pair byte or allocation growth,
 and both median time ratio and median paired ratio ≤0.90 for multi and
 lateCover, ≤1.05 elsewhere including uncovered. Stop on first failure.
+
+## CP4526 — 2026-12-28 SGT — FTS-031 ranked query frequencies
+
+On 768e57a92 the ranked API allocates a frequency vector for every
+nonempty token list. Unlike set-style deduplication, repeated query
+terms affect scores. The overlay sorts as before, checks for adjacent
+duplicates and uses an implicit frequency of one only for unique terms.
+Duplicates use the original compaction loop. Indexing and the exhaustive
+reference retain their original helper. CP4417 concerns SQL document
+membership and remains closed.
+
+Rejected the first version that backfilled counts on the first repeat.
+Its helper frame grew from 80 to 88 B despite matching public and callback
+frames. The separate duplicate check restored 80 B, keeping the public
+method at 736 B and scoring callback at 248 B. Both versions gave the
+same allocation results. Go 1.26.11 linux/amd64, CP4525 fixture and
+profiling method, five allocation runs and eight calls per isolated
+profile. Each block represents four saved bytes per call.
+
+| Case | Allocations/call | Primary B/call | Overlay B/call | Saved B/call | Savings |
+|---|---:|---:|---:|---:|---|
+| dense | 43 → 42 | 45600 | 45592 | 8 | ██ |
+| repeated | 87 → 87 | 49272 | 49272 | 0 | – |
+| partial | 29 → 28 | 44712 | 44696 | 16 | ████ |
+| sparse | 31 → 30 | 1624 | 1616 | 8 | ██ |
+| unicode | 43 → 42 | 2632 | 2624 | 8 | ██ |
+| multi | 44 → 43 | 45648 | 45640 | 8 | ██ |
+| miss | 2 → 1 | 132 | 128 | 4 | █ |
+| empty | 1 → 1 | 128 | 128 | 0 | – |
+| lateCover | 44 → 43 | 45648 | 45640 | 8 | ██ |
+| uncovered | 34 → 33 | 1872 | 1864 | 8 | ██ |
+
+Only the separate check may advance to make fts031rank-paired schedule
+001 on clean synchronized master after FTS-205. Apply CP4525 host,
+core, unchanged controls, spread and resource gates to the same ten
+BenchmarkFTS112Ranked cases and eight alternating 200 ms pairs per
+phase. Require median time ratio and median paired ratio ≤0.90 for
+miss (no scoring to mask setup cost) and ≤1.05 for all others,
+including repeated. No timing or production change yet.

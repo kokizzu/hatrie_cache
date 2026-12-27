@@ -1023,3 +1023,4 @@ that each mapping covers the source's full scope and remains current.
 | ranked-destination-sort | FTS-194 | excluded | CP4522 | Appending before sorting the destination suffix added one allocation on a caller-local miss. Keep private heap sort controls closed. |
 | ranked-narrow-growth | FTS-150 FTS-205 | held | CP4524 | Ordinary growth avoids CP4523 reservation. Public frame fell 64 B and 16 of 18 cases saved heap. Await both component timings. |
 | ranked-covering-posting | FTS-207 CH-U48 | held | CP4525 | Borrow a full posting for ranked multi-term candidates. Saved 20 allocations per covering call. Await timing. |
+| ranked-unit-frequency | FTS-031 CH-U48 | held | CP4526 | Unique ranked tokens imply unit frequency. Separate duplicate check saved one allocation in eight cases. Backfill grew the helper frame. Await timing. |
