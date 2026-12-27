@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 import bloom_restore_frames as frames
 import delta_history_frames as sql
@@ -51,6 +52,25 @@ class BloomFrameTests(unittest.TestCase):
         self.assertFalse(phrase.phrase_fits((376, 136), (400, 88)))
         self.assertTrue(phrase.phrase_fits((376, 136), (368, 144)))
         self.assertFalse(phrase.phrase_fits((376, 0), (632, 0)))
+
+    def test_phrase_direct_tokenizer(self):
+        for arm, helper in (("primary", "tokenPostingsOrderedTokens"),
+                            ("scratch", "tokenPostingsOrderedTokens"),
+                            ("packed", "tokenPostingsPhraseTokens"),
+                            ("staged", "tokenPostingsPhraseTokens")):
+            self.assertEqual(phrase.tokenizer(arm), helper)
+            asm = self.example(helper).replace(frames.ROOT, "(*TokenPostingsIndex).Upsert")
+            self.assertEqual(phrase.phrase_frames(asm, arm), (144, 88))
+            for bad in (asm.replace("CALL ", "JMP "), asm.replace(helper, "other"), asm + asm):
+                with self.assertRaises(ValueError):
+                    phrase.phrase_frames(bad, arm)
+
+    def test_packed_timing_closed_before_build(self):
+        with (patch("sys.argv", ["phrase_upsert_frames.py", "--packed", "paired"]),
+              patch.object(phrase.os, "umask"), patch.object(phrase, "paired_binaries") as build):
+            with self.assertRaisesRegex(SystemExit, "CP4424"):
+                phrase.main()
+            build.assert_not_called()
 
     def test_phrase_upsert_frame(self):
         symbol = "(*TokenPostingsIndex).Upsert"

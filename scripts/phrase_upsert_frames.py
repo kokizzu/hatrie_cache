@@ -122,6 +122,22 @@ def overlay(tmp):
     return write_position_overlay(tmp, source, raw.decode().replace(old, new))
 
 
+UPSERT = "(*TokenPostingsIndex).Upsert"
+
+
+def tokenizer(arm):
+    if arm in ("primary", SPEC.candidate):
+        return "tokenPostingsOrderedTokens"
+    if arm in (PACKED.candidate, STAGED.candidate):
+        return "tokenPostingsPhraseTokens"
+    raise ValueError(f"unknown phrase build: {arm}")
+
+
+def phrase_frames(assembly, arm):
+    helper = tokenizer(arm)
+    return frame_size(assembly, UPSERT, helper), frame_size(assembly, helper)
+
+
 def phrase_fits(primary, candidate):
     return candidate[0] <= primary[0] and sum(candidate) <= sum(primary)
 
@@ -137,23 +153,20 @@ def main():
     if args.staged:
         spec, build = STAGED, staged_overlay
     mode = args.staged or args.packed
-    if mode in ("race", "paired"):
-        race = mode == "race"
-        ok = paired_binaries(spec, build, parity_only=race, race=race)
+    if mode == "paired":
+        raise SystemExit("packed timing closed by CP4424 and CP4430")
+    if mode == "race":
+        ok = paired_binaries(spec, build, parity_only=True, race=True)
         raise SystemExit(0 if ok else 1)
     frames = {}
-    symbol = "(*TokenPostingsIndex).Upsert"
 
     def inspect(arm, binary, env):
-        helper = "tokenPostingsOrderedTokens" if arm == "primary" else "tokenPostingsPhraseTokens"
-        selector = "^" + re.escape(PACKAGE) + "(" + re.escape(symbol) + "|" + helper + ")$"
+        helper = tokenizer(arm)
+        selector = "^" + re.escape(PACKAGE) + "(" + re.escape(UPSERT) + "|" + helper + ")$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
-        caller = frame_size(assembly, symbol, helper if args.staged else None)
+        caller, size = phrase_frames(assembly, arm)
         print(f"{arm} Upsert frame={caller}", flush=True)
-        size = 0
-        if args.staged:
-            size = frame_size(assembly, helper)
-            print(f"{arm} {helper} frame={size} combined={caller+size}", flush=True)
+        print(f"{arm} {helper} frame={size} combined={caller+size}", flush=True)
         frames[arm] = caller, size
 
     paired_binaries(spec, build, parity_only=True, inspect_binary=inspect)

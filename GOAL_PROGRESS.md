@@ -73026,3 +73026,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   reproduced counts and rejected the candidate in 5.11s.
   Zero waits. Scratch absent and temporary audits empty.
   See BENCHMARK.md. No timing or production change.
+
+## CP4430 — CH-U13 packed frame rejection — 2026-12-27 SGT
+
+- [x] At 16:12 on 0f7aa8e80 test-rpd197-frames failed on missing
+  tokenizer selection (0.19s), then passed twelve checks (0.18s).
+  inspect-chu13-packed ran in 5.02s with no wait (0.42s and 0.41s
+  builds). Both passed eight workloads and nine additional checks.
+  All CP4403 allocation counts reproduced. The direct frame sum
+  grew by 88 bytes. Reject packed storage. See BENCHMARK.md.
+- [x] At 16:13 the mocked closure test failed (0.22s) then all
+  thirteen checks passed (0.20s). The chu13packed-paired entry
+  exited 2 as expected in 0.14s before building or timing.
+  Scratch absent and cleanup audits empty. No production edits.

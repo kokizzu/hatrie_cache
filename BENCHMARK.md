@@ -52867,3 +52867,22 @@ stack usage.
 Reject the additional 184 bytes on phrase updates. The prior caller-only
 check missed this cost. Do not time this variant or repeat it without
 addressing the helper frame. CP4424's packed controls remain closed.
+
+## CP4430 — CH-U13 packed tokenizer frame, 2026-12-27
+
+On 0f7aa8e80, make inspect-chu13-packed now verifies the direct
+tokenizer call and measures both frames. The original CP4403 check
+only covered Upsert. All eight allocation pairs matched the CP4403
+table and chart. The unchanged overlay retains its prior race result.
+
+Go 1.26.11 linux/amd64. Bytes include saved BP. Each block represents
+eight bytes of growth. The sums exclude deeper calls.
+
+| Build | Upsert | Tokenizer | Combined | Growth |
+| --- | ---: | ---: | ---: | --- |
+| Primary | 376 | 136 | 512 | – |
+| Packed | 376 | 224 | 600 | ███████████ |
+
+Reject this implementation under CP4429's combined-frame check.
+Even with a quieter host the extra 88 bytes remain. Keep the
+CP4424 measurements. No repeat timing or second-scan latency claim.
