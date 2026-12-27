@@ -56716,3 +56716,34 @@ row replay. Its 128-byte frame returns before the 80 + 136 bytes
 of traversal. This measures selected frames only. Require CP4275
 controls and resource checks on this helper before adoption.
 No CPU measurements or production changes.
+
+## CP4554 — Public dense union heap profile, 2026-12-28
+
+`make fts109-memory` on 3911c1a8a compared primary with the CP4553
+helper using the same 12 public CP4275 inputs. Each cell ran in a
+fresh single-P process with full heap profiling. Divide attributed
+bytes by eight calls. No batch bytes remained live. AllocsPerRun
+used 32 calls after warmup with the public benchmark result sink.
+Each block represents 4096 bytes saved per call, rounded up.
+
+| Input | Allocations | Bytes per call | Saved bytes |
+| --- | ---: | ---: | --- |
+| overlap | 16 → 2 | 44072 → 8240 | 35832 █████████ |
+| disjoint | 16 → 2 | 44072 → 8240 | 35832 █████████ |
+| maxRow | 16 → 2 | 44072 → 8240 | 35832 █████████ |
+| sameRows | 16 → 2 | 44072 → 8240 | 35832 █████████ |
+| afterDelete | 14 → 14 | 25000 → 25000 | 0 |
+| sparse | 16 → 16 | 44072 → 44072 | 0 |
+| differentHigh | 32 → 32 | 88192 → 88192 | 0 |
+| crossing | 28 → 28 | 54784 → 54784 | 0 |
+| single | 16 → 16 | 44072 → 44072 | 0 |
+| missing | 16 → 16 | 44072 → 44072 | 0 |
+| repeated | 16 → 2 | 44072 → 8240 | 35832 █████████ |
+| three | 16 → 16 | 44072 → 44072 | 0 |
+
+The four targets and the repeated-key control each saved 35832
+bytes (81.3%) and 14 allocations. The remaining seven controls
+tied. The disjoint input here uses one high key, distinct from
+the CP4550 split-range trial. Keep repeated in the control group.
+Reject growth in either metric in any case. CP4275 paired timing
+and per-pair resource checks remain required.

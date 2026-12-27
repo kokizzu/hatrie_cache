@@ -74802,3 +74802,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Both dense builds passed 12 cases and three checks. Scratch absent.
 - [ ] Only the helper remains pending for dense timing after FTS-205
   and host recovery (20.11/19.15/18.83 above eight).
+
+## CP4554 — 2026-12-28 02:58 SGT — Dense union heap evidence
+
+- [x] make test-rpd197-frames failed on missing dense memory
+  dispatch (0.60s), then passed 58 tests (0.57s) and 59 with
+  a synthetic fallback allocation regression (0.65s).
+- [x] make fts109-memory completed in 30.57s (24.37/4.73s builds).
+  Both builds passed 12 workloads and three additional checks.
+  Five cases dropped from 44072 to 8240 bytes and 16 to two
+  allocations per call. Seven tied. See BENCHMARK.md. Scratch
+  removed and verified. No production edits.
+- [ ] Keep CP4275 timing pending after FTS-205 and host recovery.
+  Load 18.39/18.68/18.70 exceeded eight.

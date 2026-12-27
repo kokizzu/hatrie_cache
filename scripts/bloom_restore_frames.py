@@ -94,8 +94,18 @@ def audit_union_batches(arm, binary, env):
                 print(arm, mode, gc, i, "mallocs", mallocs, "bytes", size, "gc", cycles, flush=True)
 
 
+def dense_allocs(output, cell):
+    lines = [line for line in output.splitlines() if "dense-allocs " in line]
+    pattern = rf".*dense-allocs {re.escape(cell)} calls=32 allocs=([1-9]\d*)"
+    match = re.fullmatch(pattern, lines[0]) if output.count("dense-allocs ") == 1 else None
+    if not match:
+        raise ValueError(f"invalid allocation sample for {cell}: {lines}")
+    return int(match[1])
+
+
 def compare_query_memory(spec, overlay, kind):
     samples = {}
+    allocations = {}
 
     def inspect(arm, binary, env):
         if spec == FTS109MIXED:
@@ -110,6 +120,9 @@ def compare_query_memory(spec, overlay, kind):
             except subprocess.CalledProcessError as error:
                 raise RuntimeError(f"{arm} {cell} profile failed: {(error.output or '')[-2000:]}") from error
             size = query_bytes(output, cell, kind)
+            if kind == "dense":
+                allocations[arm, cell] = dense_allocs(output, cell)
+                print(arm, cell, "allocs", allocations[arm, cell], flush=True)
             if kind == "union" and cell == "otherKey":
                 for line in output.splitlines():
                     if "isolated otherKey" in line or "union-site " in line:
@@ -119,6 +132,9 @@ def compare_query_memory(spec, overlay, kind):
 
     paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
     worse = [cell for cell in spec.cells if samples[spec.candidate, cell] > samples["primary", cell]]
+    if kind == "dense":
+        worse.extend(cell + " allocs" for cell in spec.cells
+                     if allocations[spec.candidate, cell] > allocations["primary", cell])
     if worse:
         raise RuntimeError(f"{kind} allocation growth: {worse}")
 
@@ -245,12 +261,14 @@ def main():
                "fts208": (FTS208, universal_required_overlay, intersection),
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
-    group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width", "fts109mixed", "fts109disjoint", "fts110multi", "fts111"))
+    group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width", "fts109", "fts109mixed", "fts109disjoint", "fts110multi", "fts111"))
     group.add_argument("--frames", choices=(*ranked, *boolean, "fts109", "fts109disjoint"))
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
     if args.memory:
-        if args.memory == "fts109disjoint":
+        if args.memory == "fts109":
+            compare_query_memory(FTS109, dense_union_overlay, "dense")
+        elif args.memory == "fts109disjoint":
             compare_query_memory(FTS109DISJOINT, disjoint_union_overlay, "disjoint")
         elif args.memory == "fts109mixed":
             compare_query_memory(FTS109MIXED, mixed_union_overlay, "union")

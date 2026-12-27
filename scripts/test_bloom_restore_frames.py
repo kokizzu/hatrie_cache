@@ -9,6 +9,35 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_dense_fallback_allocation_growth(self):
+        spec = frames.replace(frames.FTS109, cells=("overlap", "single"))
+
+        def inspect(*args, **kwargs):
+            for arm in ("primary", spec.candidate):
+                kwargs["inspect_binary"](arm, Path(arm + ".test"), {})
+
+        def sample(cell, size, count):
+            return (f"dense-memory {cell} calls=8 allocated={size} live=0\n"
+                    f"dense-allocs {cell} calls=32 allocs={count}")
+
+        results = [sample("overlap", 800, 10), sample("single", 400, 5),
+                   sample("overlap", 80, 1), sample("single", 400, 6)]
+        with patch.object(frames, "paired_binaries", side_effect=inspect), \
+                patch.object(frames.subprocess, "check_output", side_effect=results):
+            with self.assertRaisesRegex(RuntimeError, "single allocs"):
+                frames.compare_query_memory(spec, frames.dense_union_overlay, "dense")
+
+    def test_dense_union_memory(self):
+        with patch("sys.argv", ["frames", "--memory", "fts109"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+        run.assert_called_once_with(frames.FTS109, frames.dense_union_overlay, "dense")
+        line = "dense-allocs overlap calls=32 allocs=2"
+        self.assertEqual(frames.dense_allocs(line, "overlap"), 2)
+        for bad in ("", line + "\n" + line, line.replace("32", "31"),
+                    line.replace("overlap", "missing"), line.replace("=2", "=0")):
+            with self.assertRaises(ValueError):
+                frames.dense_allocs(bad, "overlap")
+
     def test_dense_union_frames(self):
         with patch("sys.argv", ["frames", "--frames", "fts109"]), patch.object(frames, "compare_union_frames") as run:
             frames.main()

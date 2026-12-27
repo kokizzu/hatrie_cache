@@ -83,8 +83,8 @@ fts147-parity fts147-race fts147-paired:
 .PHONY: fts150links-memory inspect-fts150links-frames
 .PHONY: fts150map-memory inspect-fts150map-frames
 .PHONY: fts150byte-memory inspect-fts150byte-frames
-.PHONY: fts109mixed-memory fts109disjoint-memory fts110multi-memory fts111-memory
-fts109mixed-memory fts109disjoint-memory fts110multi-memory fts111-memory \
+.PHONY: fts109-memory fts109mixed-memory fts109disjoint-memory fts110multi-memory fts111-memory
+fts109-memory fts109mixed-memory fts109disjoint-memory fts110multi-memory fts111-memory \
 fts208refs-memory \
 fts002ids-memory \
 fts150byte-memory \
