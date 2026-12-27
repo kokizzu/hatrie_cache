@@ -51268,3 +51268,17 @@ B relative to A, one mark per rounded percentage point of absolute difference
 7 -22.8% #######################
 8 +0.46%
 ```
+
+### CP4374 — SUB001 incomplete controls — 2026-12-27
+
+On f19e42d72 the [receipt](recovery-artifacts/sub001-001/controls.jsonl)
+records one unchanged large pair on CPU 8. The host check stopped the
+run at 12 runnable tasks (limit 8). B/A was 1.0528 and B used one
+more byte per operation. Both violate CP4298 control requirements.
+One pair cannot establish spread or a median gain. No transfer timing
+ran. Keep schedule 001 closed.
+
+| Large control | ns/op | B/op | allocs/op | Time (10 µs per block) |
+| --- | ---: | ---: | ---: | --- |
+| A | 450934 | 711808 | 4125 | █████████████████████████████████████████████ |
+| B | 474750 | 711809 | 4125 | ███████████████████████████████████████████████ |

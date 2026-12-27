@@ -70840,7 +70840,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   compilation). Scratch removed and temporary audits clear.
   BENCHMARK.md records six allocation reductions and two ties.
   No production edit or speed claim.
-- [ ] Run sub001-paired after publication and host recovery. At 03:57
+- [x] CP4374 ran sub001-paired after publication and host recovery. At 03:57
   load 12.04/13.77/12.83 exceeded eight. Require the unchanged controls
   and all CP4298 thresholds before considering adoption.
 
@@ -72184,7 +72184,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed all 103 in 6.64s. At 11:50 sub001-parity passed twice in
   24.29s and 7.82s. See BENCHMARK.md for per-arm build costs.
   Scratch removal verified and owned audits empty. Production unchanged.
-- [ ] Run the unconsumed CP4298 controls when all host limits pass.
+- [x] CP4374 started CP4298 controls after all initial host limits passed.
   Retain the prior race evidence for the unchanged subscription code.
 
 ## CP4372 — Bulk register validation — 2026-12-27 SGT
@@ -72212,3 +72212,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   records the measurements. Production unchanged.
 - [ ] Require a controlled runtime or materially different method
   for FTS-173. Keep schedule 001 closed.
+
+## CP4374 — SUB001 host stop during controls — 2026-12-27 SGT
+
+- [x] At 12:00 on f19e42d72 sub001-paired waited 0s and ran 11.12s.
+  Builds took 3.57s and 3.68s. Both passed eight workloads and six
+  extra checks. Make exited 2 after one unchanged large pair as
+  runnable tasks rose to 12. BENCHMARK.md records both samples and
+  the resource mismatch. Scratch removed, owned audit clear and
+  comparison absent. No production change.
+- [ ] Require a controlled runtime or materially different method
+  before reconsidering SUB001. Keep the incomplete 001 receipt.
