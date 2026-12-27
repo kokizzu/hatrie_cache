@@ -57210,3 +57210,40 @@ the sparse append site. No retained query bytes in either check.
 Keep CP4566 closed. Require an independent timing plan covering
 sparse-only hits, mixed term order and fallback before promotion.
 No CPU result or production edit.
+
+## CP4569 — 2026-12-28 — Ranked sparse cursor timing plan 001
+
+Extend CP4568 on c908ac4bb. The new fixture has 8192 dense hits
+and three additional hits at rows 1, 63 and 65535. Row 64 matches
+both terms. Verify all 8195 rows against the exhaustive reference
+and check the timed limit of ten. The twoSparse fallback adds a
+second sparse term. `make fts147cursor-extra-memory` uses five-run
+allocation counts and eight fully sampled calls per fresh single-P
+process. All six profiles had zero retained query bytes. One block
+denotes roughly ten percentage points saved.
+
+| Case | Allocations/call | Primary B/call | Trial B/call | Saved B/call | Fraction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| sparseFirst | 40 → 24 | 45344 | 1272 | 44072 | ██████████ |
+| sparseLast | 40 → 24 | 45344 | 1272 | 44072 | ██████████ |
+| twoSparse | 40 → 40 | 45384 | 45384 | 0 | – |
+
+After FTS-205 and host recovery run `make fts147cursor-paired` on
+clean synchronized master. BenchmarkFTS147CursorPlan uses the eight
+CP4568 cases followed by the three above. Keep CP4566 and the
+eight-case timing path closed. Require both builds to pass all
+eleven parity cases, nine additional checks and race verification.
+
+Use CP4565's host, settling, physical-core and sibling gates. One P,
+one pinned CPU, warm each participating arm per case, then eight
+alternating AB/BA pairs of 200 ms arms. Complete all unchanged primary
+controls before candidate warmup. Require every control pair within
+5% and identical B/op and allocations/op. In each phase each arm and
+paired ratios must have max/min at most 1.05. Stop on the first failed
+case. Keep receipts in recovery-artifacts/fts147cursor-001 and never
+replay a consumed schedule.
+
+Require median time and median paired ratio at most 90% of baseline
+for three, overlap, eight, pair, mixed, sparseFirst and sparseLast.
+Cap both at 105% for single, multi, sparse and twoSparse. Reject any
+pair with higher B/op or allocations/op. No CPU result claimed.

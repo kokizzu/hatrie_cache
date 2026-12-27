@@ -52,6 +52,10 @@ fts150-parity fts150-race fts150-paired:
 fts149-parity fts149-race fts149-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
+.PHONY: fts147cursor-paired fts147cursor-extra-memory
+fts147cursor-extra-memory:
+	python3 -B scripts/bloom_restore_frames.py --cursor-extra
+
 .PHONY: fts147cursor-splits fts147cursor-parity fts147cursor-race fts147cursor-memory inspect-fts147cursor-frames
 fts147cursor-splits:
 	python3 -B scripts/bloom_restore_frames.py --cursor-splits
@@ -64,7 +68,7 @@ fts147rank-splits:
 .PHONY: fts148ranges-parity fts148ranges-race fts148ranges-paired inspect-fts148ranges-frames fts148ranges-memory
 .PHONY: fts148-parity fts148-race fts148-paired
 fts148-parity fts148-race fts148-paired fts148ranges-parity fts148ranges-race fts148ranges-paired \
-fts147rank-parity fts147rank-race fts147cursor-parity fts147cursor-race:
+fts147rank-parity fts147rank-race fts147cursor-parity fts147cursor-race fts147cursor-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 .PHONY: fts208-parity fts208-race fts208-paired

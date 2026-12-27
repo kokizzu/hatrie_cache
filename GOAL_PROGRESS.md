@@ -75015,3 +75015,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   ties. Mixed bytes fell at every split. Scratch verified absent.
 - [ ] Require separate timing controls per BENCHMARK.md. Load
   12.32/12.79/14.05 exceeded eight. CP4566 remains closed.
+
+## CP4569 — 2026-12-28 04:06 SGT — Sparse cursor timing registration
+
+- [x] test-fts073-controls failed on missing FTS147PLAN in 10.08s.
+  TestFTS147CursorPlan passed baseline in 5.47s. test-rpd197-frames
+  passed 68 tests in 0.60s. All 201 controls passed in 11.11s,
+  including missing parity and a final control resource mismatch.
+- [x] fts147cursor-parity passed in 7.17s (0.61/4.50s builds).
+  fts147cursor-race passed in 37.51s (10.24/9.53s builds).
+  Each arm passed eleven cases and nine extra checks. Additional
+  fts147cursor-extra-memory profiles took 4.11s (0.59/0.65s builds).
+  Both term orders saved 44072 B per call. Two sparse postings tied.
+  Dry run verified paired dispatch. Scratch verified absent.
+- [ ] Run CP4569 per BENCHMARK.md after FTS-205 and host recovery.
+  Load 14.12/13.08/13.79 exceeded eight. No timing or production edit.

@@ -459,6 +459,11 @@ FTS147CURSOR = replace(
     required=(*FTS147RANK.required, "FTS147Cursor", "FTS147CursorConcurrent"),
     test_pattern=FTS147RANK.test_pattern.replace("FTS147Rank|", "FTS147Rank|FTS147Cursor|"))
 
+CURSOR_CASES = ("sparseFirst", "sparseLast", "twoSparse")
+FTS147PLAN = replace(
+    FTS147CURSOR, benchmark="BenchmarkFTS147CursorPlan", cells=(*FTS147.cells, *CURSOR_CASES),
+    parity_prefix="FTS147CursorPlan/", quiet_core=True, core_intervals=12, wait_after_build=True)
+
 FTS207 = replace(FTS147, candidate="cover", receipt=Path("recovery-artifacts/fts207-001/controls.jsonl"),
                  quiet_core=True, core_intervals=12, wait_after_build=True,
                  required=(*FTS147.required, "FTS207Coverage", "FTS207Wide"),
@@ -884,6 +889,7 @@ STRICT_TARGETS = {
     FTS150.benchmark: ("wide", "repeated", "boundary"),
     FTS149.benchmark: ("run", "alternating", "dense"),
     FTS148.benchmark: ("interleaved", "overlap", "separate"),
+    FTS147PLAN.benchmark: ("three", "overlap", "eight", "pair", "mixed", "sparseFirst", "sparseLast"),
     FTS148PLAN.benchmark: ("separate", "tiny", "mixed", "many"),
     FTS122.benchmark: ("exhausted", "third"),
     FTS123.benchmark: ("late", "third", "pastEnd"),
@@ -3683,6 +3689,9 @@ def ranked_cursor_overlay(tmp):
     fixture = source.with_name("fts147_cursor_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "01cabefac3c07b16b2fb54cb8f23129c550d82dc9b32d3f21f19ffac4aacd60a":
         raise ValueError("review CP4568 cursor fixture")
+    plan = source.with_name("fts147_cursor_plan_test.go").read_bytes()
+    if hashlib.sha256(plan).hexdigest() != "5f8c3f8ecfc5d14ffcd71d33a582adfffce0f265ed45cd56cf8255d66bd68a58":
+        raise ValueError("review CP4569 cursor workloads")
     helper = """
 func (index *TokenPostingsIndex) visitRankedWords(terms []tokenPostingsRankTerm, visit func(uint32) bool) bool {
 	if len(terms) < 2 || len(terms) > 8 {
@@ -4812,7 +4821,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark,
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS147RANK.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
-    FTS112.benchmark, FTS113.benchmark, FTS150.benchmark, FTS148PLAN.benchmark,
+    FTS112.benchmark, FTS113.benchmark, FTS150.benchmark, FTS148PLAN.benchmark, FTS147PLAN.benchmark,
     FTS122.benchmark, FTS123.benchmark, FTS142.benchmark,
     TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
     FTS127.benchmark, FTS128.benchmark, FTS129.benchmark, FTS133.benchmark,
@@ -4966,7 +4975,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     for line in checks.splitlines():
                         if "varintBytes=" in line:
                             print(arm, line.strip())
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, FTS147.benchmark, FTS147RANK.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, FTS147.benchmark, FTS147RANK.benchmark, FTS147PLAN.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS031.benchmark, FTS031LONG.benchmark, FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
@@ -5234,7 +5243,7 @@ if __name__ == "__main__":
     group.add_argument("--fts150map", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired", "paired-002"))
-    group.add_argument("--fts147cursor", choices=("parity", "race"))
+    group.add_argument("--fts147cursor", choices=("parity", "race", "paired"))
     group.add_argument("--fts147rank", choices=("parity", "race"))
     group.add_argument("--fts148ranges", choices=("parity", "race", "paired"))
     group.add_argument("--fts148", choices=("parity", "race", "paired", "paired-002"))
@@ -5571,7 +5580,8 @@ if __name__ == "__main__":
             ok = search_run(FTS149, phrase_pair_overlay, args.fts149)
             raise SystemExit(0 if ok else 1)
         if args.fts147cursor:
-            ok = paired_binaries(FTS147CURSOR, ranked_cursor_overlay, True, args.fts147cursor == "race")
+            mode = args.fts147cursor
+            ok = paired_binaries(FTS147PLAN, ranked_cursor_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts147rank:
             ok = paired_binaries(FTS147RANK, ranked_words_overlay, True, args.fts147rank == "race")
