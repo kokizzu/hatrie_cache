@@ -72826,3 +72826,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Corrected CP4409 table and chart. Seven wins, one tie.
 - [ ] Timing remains pending. No production change. CP4410's frame
   increase is still present. See BENCHMARK.md.
+
+## CP4414 — RPD-202 encoder controls — 2026-12-27 SGT
+
+- [x] At 15:15 on 9927f264b rpd202-paired exited 2 after 36.93s.
+  Zero wait, 3.52s and 17.72s builds, both passed eight workloads
+  and five extra checks. Both CP4412 post-build samples passed.
+  Ten runnable stopped wide after pair six. Five host-accepted pairs
+  showed 79.68% ratio spread. Exact scratch absent, temporary audit
+  empty. See BENCHMARK.md and the 19-record receipt. Close encoder 001.
+- [ ] No encoder timing until different controls qualify. Decoder
+  timing remains independent. No production change.

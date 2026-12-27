@@ -52417,3 +52417,35 @@ the first seven rows of CP4409 exactly. The corrected 64-document
 plus NULL projection tied at 478 allocations per query. The table
 and chart above reflect this run. Combined frames remained 728 and
 760 bytes. Preserve the CP4409 time and byte requirements.
+
+## CP4414 — RPD-202 encoder controls closed, 2026-12-27
+
+On 9927f264b the CP4412 readiness checks passed ten seconds apart.
+The [encoder receipt](recovery-artifacts/rpd202-001/controls.jsonl)
+records the same primary binary on CPU 4 for both wide arms, Go
+1.26.11 linux/amd64. All samples used nine allocations. Pair six
+failed the post-pair host check with ten runnable. Exclude it.
+
+| Pair | A ns/op | B ns/op | B/A | A B/op | B B/op | Runnable |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 9605 | 8928 | 0.9295 | 9640 | 9640 | 6 |
+| 2 | 8934 | 14054 | 1.5731 | 9640 | 9640 | 6 |
+| 3 | 9026 | 9067 | 1.0045 | 9640 | 9640 | 5 |
+| 4 | 9116 | 9196 | 1.0088 | 9640 | 9640 | 6 |
+| 5 | 10209 | 8938 | 0.8755 | 9640 | 9640 | 7 |
+| 6 | 10571 | 9481 | 0.8969 | 9640 | 9640 | Excluded |
+
+Five accepted pairs out of eight required. Median time in ns/op
+or unitless B/A. Spread is 100 × (max/min − 1), rounded to one
+percentage point per block.
+
+| Series | Median | Spread | Spread chart |
+| --- | ---: | ---: | --- |
+| A | 9116.0 | 14.27% | ██████████████ |
+| B | 9067.0 | 57.41% | █████████████████████████████████████████████████████████ |
+| B/A | 1.0045 | 79.68% | ████████████████████████████████████████████████████████████████████████████████ |
+
+Pairs 1, 2 and 5 already violated the 5% ratio limit. All three
+spreads exceeded 5%. Retire encoder schedule 001. Require a controlled
+runtime or a materially different preregistered method. No candidate
+comparison ran. The decoder has an independent schedule.
