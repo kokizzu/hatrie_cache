@@ -1,3 +1,7 @@
+.PHONY: test-sql-text-posting-tail-memory
+test-sql-text-posting-tail-memory:
+	python3 -B scripts/sql_posting_tail.py --memory
+
 .PHONY: test-sql-text-posting-tail-race
 test-sql-text-posting-tail-race:
 	python3 -B scripts/sql_posting_tail.py

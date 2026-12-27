@@ -1,7 +1,9 @@
 """Compare the SQL posting-tail trial with the unchanged refresh path."""
+import argparse
 import hashlib
 import os
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import time
@@ -43,5 +45,39 @@ def race():
                 print(arm, "seconds", round(time.monotonic() - start, 2), flush=True)
 
 
+def memory():
+    cases = ("prefix", "repeat", "mixed", "empty", "distinct", "fold")
+    baseline = {}
+    with tempfile.TemporaryDirectory(prefix="sql-posting-tail-") as tmp:
+        binary = Path(tmp) / "refresh.test"
+        env = dict(os.environ, TMPDIR=tmp)
+        for arm in ("primary", "trial"):
+            flags = [] if arm == "primary" else [overlay(tmp)]
+            start = time.monotonic()
+            subprocess.run(["go", "test", "-c", *flags, "-o", binary, "./hat/hatCache"],
+                           check=True, env=env)
+            print(arm, "build seconds", round(time.monotonic() - start, 2), flush=True)
+            for shape in cases:
+                result = subprocess.run(
+                    [binary, "-test.v", "-test.run=^TestSQLPostingTailMemory$"], cwd=tmp,
+                    env=dict(env, SQL_POSTING_MEMORY=shape, GOMAXPROCS="1", GODEBUG="memprofilerate=1"),
+                    text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                rows = re.findall(r"posting-memory (\w+) (\d+) (\d+) 0$", result.stdout, re.MULTILINE)
+                if result.returncode or len(rows) != 1 or rows[0][0] != shape:
+                    raise RuntimeError(f"{arm} {shape} invalid profile: {result.stdout}")
+                sample = tuple(map(int, rows[0][1:]))
+                print(arm, shape, *sample, flush=True)
+                if arm == "primary":
+                    baseline[shape] = sample
+                elif any(value > limit for value, limit in zip(sample, baseline[shape])):
+                    raise RuntimeError(f"{shape} exceeded primary allocated or retained bytes")
+            print(arm, "total seconds", round(time.monotonic() - start, 2), flush=True)
+
+
 if __name__ == "__main__":
-    race()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--memory", action="store_true")
+    if parser.parse_args().memory:
+        memory()
+    else:
+        race()

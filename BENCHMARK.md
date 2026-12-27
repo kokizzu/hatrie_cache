@@ -57695,3 +57695,38 @@ Each rebuild clears stale positions. A second call with the same source
 identity must preserve the entire index including populated positions.
 This covers eight rebuilds and eight reuse checks per build. Race runs
 do not qualify CPU or retained memory.
+
+## CP4583 — SQL text refresh heap, 2026-12-28
+
+make -s test-sql-text-posting-tail-memory uses the CP4582 overlay.
+Go 1.26.11 linux/amd64, one fresh single-P process per arm and input,
+one rebuild per process. Sample every allocation on the refresh stack.
+Check posting contents and sorted keys against TextTokens. Collect three
+times with the index live and again after clearing it. All twelve profiles
+returned zero live refresh bytes after release. Input rows and reference
+construction are outside the measured stack.
+
+| Input | Primary bytes | Trial bytes | Held bytes each | Allocation savings (~5% per block) |
+|---|---:|---:|---:|---|
+| prefix | 2037440 | 1077440 | 297440 | 47.12% █████████ |
+| repeat | 47195680 | 715680 | 197040 | 98.48% ████████████████████ |
+| mixed | 3313328 | 1393328 | 295392 | 57.95% ████████████ |
+| empty | 48 | 48 | 48 | 0.00% – |
+| distinct | 3369816 | 2409816 | 1369264 | 28.49% ██████ |
+| fold | 2100128 | 2098080 | 66208 | 0.10% – |
+
+First four inputs follow CP4581. Distinct adds 10000 unique terms
+and a repeated common term. Fold uses 32 rows of 64 KiB each with
+one uppercase and one lowercase occurrence of the same letter.
+The folded text still backs a retained key. The trial reduces temporary
+allocation on five inputs and ties on separators. No retained savings.
+
+For schedule 001 after FTS-205 and host recovery, use CP4576 readiness,
+pinning, monitoring, warmup, 200 ms arms and eight alternating pairs
+per phase. Use these six fixtures in the real refresh function with
+changing generations plus a current-generation prefix reuse control.
+Require matching output and all primary/primary controls before trial
+warmup. Require identical control resources, control ratios within 5%,
+max/min ≤1.05 per arm and ratio series, no byte or allocation growth
+and both CPU and wall median ratios ≤0.90 on prefix and repeat, ≤1.05
+elsewhere. Stop on first failure. No timing performed here.

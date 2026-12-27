@@ -75221,3 +75221,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   returned zero and the private overlay directory was removed.
 - [ ] Measure retained memory on the refresh path. CPU timing waits
   for FTS-205 and host recovery. Load 22.13/16.70/14.69 exceeded eight.
+
+## CP4583 — 2026-12-28 05:14 SGT — SQL posting-tail memory
+
+- [x] test-sql-text-posting-tail-memory took 38.52s on Go 1.26.11.
+  Primary 19.08s including 17.21s build, trial 19.09s including 17.42s
+  build. Six pairs matched postings, sorted keys and retained bytes.
+  Five allocated fewer bytes, one tied. No residual refresh bytes.
+  Scratch removed, cleanup audit zero. See BENCHMARK.md.
+- [ ] Implement the paired CPU checks before timing. FTS-205 and
+  host recovery must precede timing. Load 11.73/14.28/14.11 exceeded
+  eight. Production unchanged.

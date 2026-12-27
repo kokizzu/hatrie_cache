@@ -3,6 +3,7 @@ package hatCache
 import (
 	"os"
 	"reflect"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -10,6 +11,90 @@ import (
 
 	"hatrie_cache/hat/hatSql"
 )
+
+func TestSQLPostingTailMemory(t *testing.T) {
+	shape := os.Getenv("SQL_POSTING_MEMORY")
+	if shape == "" {
+		t.Skip("run make test-sql-text-posting-tail-memory")
+	}
+	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("need complete allocation sampling and a single P")
+	}
+	rows := make([]SQLRow, 10000)
+	if shape == "fold" {
+		rows = rows[:32]
+	}
+	want := make(map[string][]int)
+	for i := range rows {
+		var body string
+		switch shape {
+		case "prefix":
+			body = "ordinary database record"
+			if i%100 == 0 {
+				body = "cacheable target record"
+			}
+		case "repeat":
+			body = strings.Repeat("a b a ", 16)
+		case "mixed":
+			body = "Go 世界 Go Ⅲ ⅲ\xffGO"
+		case "empty":
+			body = "..."
+		case "distinct":
+			body = "item" + strconv.Itoa(i) + " Common Common"
+		case "fold":
+			body = "A" + strings.Repeat(" ", 65534) + "a"
+		default:
+			t.Fatal("unknown posting workload")
+		}
+		rows[i] = SQLRow{"body": body}
+		for _, term := range hatSql.TextTokens(body) {
+			want[term] = append(want[term], i)
+		}
+	}
+	var index sqlJSONTextIndex
+	if err := refreshSQLJSONTextIndexSourceRows(&index, "body", sqlJSONSource{raw: "fixture"}, rows); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(index.tokens, want) || !reflect.DeepEqual(index.tokenKeys, sortedSQLTextTokenKeys(want)) {
+		t.Fatal("refresh differs from TextTokens")
+	}
+	allocated, held := postingRefreshBytes(t)
+	runtime.KeepAlive(index)
+	index = sqlJSONTextIndex{}
+	total, released := postingRefreshBytes(t)
+	if total != allocated || held <= 0 || held > allocated || released != 0 {
+		t.Fatalf("invalid profile allocated=%d held=%d total=%d remaining=%d", allocated, held, total, released)
+	}
+	t.Logf("posting-memory %s %d %d %d", shape, allocated, held, released)
+}
+
+func postingRefreshBytes(t *testing.T) (allocated, live int64) {
+	for range 3 {
+		runtime.GC()
+	}
+	n, _ := runtime.MemProfile(nil, true)
+	profile := make([]runtime.MemProfileRecord, n+256)
+	n, ok := runtime.MemProfile(profile, true)
+	if !ok {
+		t.Fatal("incomplete refresh profile")
+	}
+	name := runtime.FuncForPC(reflect.ValueOf(refreshSQLJSONTextIndexSourceRows).Pointer()).Name()
+	for _, rec := range profile[:n] {
+		frames := runtime.CallersFrames(rec.Stack())
+		for {
+			frame, more := frames.Next()
+			if frame.Function == name {
+				allocated += rec.AllocBytes
+				live += rec.InUseBytes()
+				break
+			}
+			if !more {
+				break
+			}
+		}
+	}
+	return allocated, live
+}
 
 func TestSQLTextPostingTailRefresh(t *testing.T) {
 	const field = "description"
