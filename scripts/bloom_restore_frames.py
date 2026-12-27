@@ -7,6 +7,7 @@ import subprocess
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
                              FTS207, covering_posting_overlay, FTS207FUSED, fused_cover_overlay,
+                             FTS150, ranked_positions_overlay,
                              FTS112, ranked_posting_overlay,
                              FTS113, ranked_heap_overlay,
                              FTS208, universal_required_overlay,
@@ -112,6 +113,7 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--ranked", action="store_true")
     ranked = {"fts205": (FTS205, ranked_incremental_overlay), "fts206": (FTS206, ranked_capacity_overlay),
+              "fts150": (FTS150, ranked_positions_overlay),
               "fts112": (FTS112, ranked_posting_overlay),
               "fts113": (FTS113, ranked_heap_overlay),
               "fts205repair": (FTS205REPAIR, ranked_repair_overlay),
@@ -129,7 +131,8 @@ def main():
         elif args.memory == "fts207":
             compare_query_memory(FTS207, covering_posting_overlay, "cover")
         else:
-            compare_query_memory(*ranked[args.memory], "single" if args.memory == "fts112" else "ranked")
+            kind = {"fts112": "single", "fts150": "positions"}.get(args.memory, "ranked")
+            compare_query_memory(*ranked[args.memory], kind)
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")

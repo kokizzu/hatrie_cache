@@ -23,7 +23,21 @@ func TestSingleQueryMemory(t *testing.T) {
 	}
 }
 
+func TestPositionsQueryMemory(t *testing.T) {
+	for i, tc := range fts150Cases {
+		profileRankedFixture(t, "positions", tc.name, TokenPostingsRankOptions{Limit: 10}, func(t *testing.T) (*TokenPostingsIndex, string) {
+			return fts150Fixture(t, i)
+		})
+	}
+}
+
 func profileRankedQuery(t *testing.T, kind, cell, query string, opts TokenPostingsRankOptions) {
+	profileRankedFixture(t, kind, cell, opts, func(*testing.T) (*TokenPostingsIndex, string) {
+		return fts112Index(), query
+	})
+}
+
+func profileRankedFixture(t *testing.T, kind, cell string, opts TokenPostingsRankOptions, fixture func(*testing.T) (*TokenPostingsIndex, string)) {
 	if os.Getenv(strings.ToUpper(kind)+"_PROFILE") != "query" {
 		t.Skip("requires isolated query profiling")
 	}
@@ -32,7 +46,7 @@ func profileRankedQuery(t *testing.T, kind, cell, query string, opts TokenPostin
 	}
 	name := runtime.FuncForPC(reflect.ValueOf((*TokenPostingsIndex).MatchRankedInto).Pointer()).Name()
 	t.Run(cell, func(t *testing.T) {
-		idx := fts112Index()
+		idx, query := fixture(t)
 		for range 8 {
 			if _, err := idx.MatchRanked(query, opts); err != nil {
 				t.Fatal(err)

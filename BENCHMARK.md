@@ -54989,3 +54989,37 @@ the bitmap even with repeated terms or two missing terms. Multi, miss
 and empty retained their original costs. This isolates the posting
 change from heap insertion. Keep CP4287 paired gates for latency and
 resources. No CPU result yet.
+
+## CP4503 — FTS-150 fixed query positions, 2026-12-27
+
+On 5305d0717 with Go 1.26.11 linux/amd64, make fts150-memory used
+CP4337 fixtures and limit ten. Apply CP4502's isolated eight-call
+method to each vocabulary and query. Two runs matched all 16 totals
+with no live query bytes after GC. Each block represents 64 heap
+bytes saved per query, rounded to the nearest block.
+
+| Query | Primary B/query | Table B/query | Saved B/query | Heap savings |
+|---|---:|---:|---:|:---|
+| wide | 9664 | 9048 | 616 | ██████████ |
+| repeated | 12848 | 12520 | 328 | █████ |
+| boundary | 7232 | 6616 | 616 | ██████████ |
+| above | 7232 | 7232 | 0 | – |
+| large | 3392 | 3392 | 0 | – |
+| tiny | 496 | 496 | 0 | – |
+| single | 2336 | 2336 | 0 | – |
+| missing | 132 | 132 | 0 | – |
+
+make inspect-fts150-frames reproduced the CP4337 allocation counts.
+MatchRankedInto grew from 736 to 1272 B and the callback from 248
+to 256 B. The fixed frame also applies at 257 and 2048 slots where
+the map fallback saves no heap bytes. These frame sizes measure
+individual functions, not peak stack use. Reject this layout before
+timing. Require a different layout without fallback frame growth,
+new parity and resource checks before reconsidering paired timing.
+
+After sharing the fixture helper, two fts112-memory cross-checks
+reproduced all primary totals and all five savings directions from
+CP4502. Across the three runs the direct dense case ranged from
+1220 to 1222 B/query and Unicode from 2228 to 2230 B/query. The
+observed 16 B variation per eight calls has no established cause.
+Keep the original paired gates unchanged.

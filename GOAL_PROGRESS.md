@@ -73979,3 +73979,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   CP4501 exactly. Verified scratch removal after each run.
 - [ ] Load 17.22/16.11/14.41 exceeded 8. Hold for CP4287 timing and
   paired resource checks. No production changes.
+
+## CP4503 — 2026-12-27 21:48 SGT — FTS-150 table costs
+
+- [x] TestFTS150 passed ten checks on primary in 0.48s. Missing
+  dispatch failed in 0.38s. test-rpd197-frames passed 34 in 0.26s.
+  inspect-fts150-frames took 12.18s (builds 3.89/3.71s). Reused
+  CP4337 race results for unchanged production and overlay.
+- [x] fts150-memory took 2.83s (0.43/0.43s). Shared profiler
+  cross-check fts112-memory took 4.97s (0.41/3.43s) and 2.00s
+  (0.41/0.42s) to investigate 16 B variation. Repeated
+  fts150-memory in 2.19s (0.50/0.41s). All 16 totals matched the
+  first run. Both FTS-150 arms passed eight cases and six checks.
+  Verified cleanup after each run.
+- [x] Retire the CP4337 fixed array before timing due to 536 B
+  public frame growth even on fallback. No production change.
+- [ ] Revisit only with a different layout and no fallback frame
+  growth. Host load 14.77/15.16/14.37 also precluded timing.

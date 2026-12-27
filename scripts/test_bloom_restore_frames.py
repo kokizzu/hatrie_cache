@@ -9,6 +9,17 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_positions_dispatch(self):
+        with patch("sys.argv", ["frames", "--memory", "fts150"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+            run.assert_called_once_with(frames.FTS150, frames.ranked_positions_overlay, "positions")
+        with patch("sys.argv", ["frames", "--frames", "fts150"]), patch.object(frames, "paired_binaries") as run:
+            frames.main()
+            run.assert_called_once_with(frames.FTS150, frames.ranked_positions_overlay, parity_only=True,
+                                        inspect_binary=frames.inspect_ranked)
+        with self.assertRaises(ValueError):
+            frames.query_bytes("single-memory repeated calls=8 allocated=1024 live=0", "repeated", "positions")
+
     def test_single_posting_dispatch(self):
         with patch("sys.argv", ["frames", "--memory", "fts112"]), patch.object(frames, "compare_query_memory") as run:
             frames.main()

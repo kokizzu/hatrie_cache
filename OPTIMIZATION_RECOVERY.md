@@ -1,5 +1,13 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4503 FTS-150 fixed query positions
+
+Do not rerun CP4337 unchanged. The 256-entry uint16 array raises
+the public frame from 736 to 1272 B and the callback from 248 to
+256 B. Five cases have no heap savings, including both map fallbacks.
+Keep production unchanged. Require a different storage layout with
+no fallback frame growth before timing. See CP4503 in BENCHMARK.md.
+
 ## 2026-12-27 — CP4501 ranked bulk initialization
 
 The guarded FTS-113 overlay grows the scoring callback from 248 to
