@@ -4013,8 +4013,8 @@ def mixed_union_overlay(tmp):
     raw = source.read_bytes()
     fixture = source.with_name("fts109_mixed_test.go").read_bytes()
     if (hashlib.sha256(raw).hexdigest() != "ad6e72bb995c6565c0906c2a4661a372bd590b1f1c0bcc690c679e8c91de44a0"
-            or hashlib.sha256(fixture).hexdigest() != "995c59fc03a0b573ddfedc779e720f47291ca3a44570a1cf1ce05f2071d9dc9e"):
-        raise RuntimeError("review mixed union inputs against CP4548")
+            or hashlib.sha256(fixture).hexdigest() != "5273b2199090cc72741d6614d8e388bf8c2d0a7282bd14533a246781d3bc711d"):
+        raise RuntimeError("review mixed union inputs against CP4549")
     anchor = "func (index *BitmapIndex[K]) Union(keys ...K) RoaringBitmap {\n"
     text = raw.decode()
     if text.count(anchor) != 1:

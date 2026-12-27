@@ -69,10 +69,36 @@ def query_bytes(output, cell, kind):
     return int(match[1])
 
 
+def union_totals(output):
+    rows = [line for line in output.splitlines() if "audit otherKey " in line]
+    pattern = r".*audit otherKey calls=5 mallocs=([1-9]\d*) bytes=([1-9]\d*) gc=(\d+)"
+    match = re.fullmatch(pattern, rows[0]) if len(rows) == 1 else None
+    if not match:
+        raise ValueError("missing, duplicate or malformed union allocation batch")
+    return tuple(map(int, match.groups()))
+
+
+def audit_union_batches(arm, binary, env):
+    for mode, pattern in (("suite", FTS109MIXED.test_pattern), ("alone", "^TestFTS109Mixed$/^otherKey$"),
+                          ("inherited", FTS109MIXED.test_pattern)):
+        for gc in ("100", "off"):
+            settings = dict(env, GOGC=gc, FTS109_AUDIT="raw")
+            if mode != "inherited":
+                settings["GOMAXPROCS"] = "1"
+            for i in range(3):
+                output = subprocess.check_output(
+                    [binary, "-test.v", "-test.cpu=1", "-test.run=" + pattern],
+                    cwd=binary.parent, env=settings, text=True, stderr=subprocess.STDOUT)
+                mallocs, size, cycles = union_totals(output)
+                print(arm, mode, gc, i, "mallocs", mallocs, "bytes", size, "gc", cycles, flush=True)
+
+
 def compare_query_memory(spec, overlay, kind):
     samples = {}
 
     def inspect(arm, binary, env):
+        if spec == FTS109MIXED:
+            audit_union_batches(arm, binary, env)
         settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1")
         settings[kind.upper() + "_PROFILE"] = "query"
         for cell in spec.cells:
@@ -85,7 +111,7 @@ def compare_query_memory(spec, overlay, kind):
             size = query_bytes(output, cell, kind)
             if kind == "union" and cell == "otherKey":
                 for line in output.splitlines():
-                    if "isolated otherKey" in line:
+                    if "isolated otherKey" in line or "union-site " in line:
                         print(arm, line.strip(), flush=True)
             samples[arm, cell] = size
             print(arm, cell, "allocated", size, flush=True)

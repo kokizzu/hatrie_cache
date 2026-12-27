@@ -61,6 +61,9 @@ func TestFTS109Mixed(t *testing.T) {
 					t.Fatal("union changed an input")
 				}
 			}
+			if tc.name == "otherKey" && fts109AuditBatch(t, idx, keys) {
+				return
+			}
 			n := testing.AllocsPerRun(5, func() { fts109Result = idx.Union(keys...) })
 			t.Logf("mixed-union %s allocs=%.0f", tc.name, n)
 		})

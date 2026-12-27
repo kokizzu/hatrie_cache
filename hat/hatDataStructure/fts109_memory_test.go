@@ -4,8 +4,30 @@ import (
 	"os"
 	"reflect"
 	"runtime"
+	"strings"
 	"testing"
 )
+
+// Mirror AllocsPerRun's warmup and five calls, preserving raw totals
+// and GC counts before integer division. Run only under -test.cpu=1.
+func fts109AuditBatch(t *testing.T, idx *BitmapIndex[int], keys []int) bool {
+	if os.Getenv("FTS109_AUDIT") != "raw" {
+		return false
+	}
+	if runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("requires one P")
+	}
+	var before, after runtime.MemStats
+	fts109Result = idx.Union(keys...)
+	runtime.ReadMemStats(&before)
+	for range 5 {
+		fts109Result = idx.Union(keys...)
+	}
+	runtime.ReadMemStats(&after)
+	t.Logf("audit otherKey calls=5 mallocs=%d bytes=%d gc=%d",
+		after.Mallocs-before.Mallocs, after.TotalAlloc-before.TotalAlloc, after.NumGC-before.NumGC)
+	return true
+}
 
 //go:noinline
 func fts109UnionBatch(idx *BitmapIndex[int], keys []int, want uint64) bool {
@@ -15,6 +37,44 @@ func fts109UnionBatch(idx *BitmapIndex[int], keys []int, want uint64) bool {
 		}
 	}
 	return true
+}
+
+func fts109AllocationSites(t *testing.T, name string, total int64) {
+	n, _ := runtime.MemProfile(nil, true)
+	records := make([]runtime.MemProfileRecord, n+256)
+	n, ok := runtime.MemProfile(records, true)
+	if !ok {
+		t.Fatal("incomplete union profile")
+	}
+	type sample struct{ objects, bytes int64 }
+	sites := make(map[string]sample)
+	for _, record := range records[:n] {
+		frames := runtime.CallersFrames(record.Stack())
+		site := ""
+		for {
+			frame, more := frames.Next()
+			if site == "" && strings.HasSuffix(frame.File, "/roaring.go") {
+				site = frame.Function
+			}
+			if frame.Function == name {
+				s := sites[site]
+				s.objects += record.AllocObjects
+				s.bytes += record.AllocBytes
+				sites[site] = s
+				total -= record.AllocBytes
+				break
+			}
+			if !more {
+				break
+			}
+		}
+	}
+	if total != 0 {
+		t.Fatalf("unaccounted union bytes: %d", total)
+	}
+	for site, s := range sites {
+		t.Logf("union-site %s objects=%d bytes=%d", site, s.objects, s.bytes)
+	}
 }
 
 func TestUnionQueryMemory(t *testing.T) {
@@ -43,6 +103,7 @@ func TestUnionQueryMemory(t *testing.T) {
 			// Check the fallback in a fresh process, outside the traced batch.
 			// A collection between samples releases previous tiny allocations.
 			if tc.name == "otherKey" {
+				fts109AllocationSites(t, name, allocated)
 				for range 3 {
 					runtime.GC()
 					n := testing.AllocsPerRun(32, func() { fts109Result = idx.Union(keys...) })

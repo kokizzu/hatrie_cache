@@ -56576,3 +56576,39 @@ Reject both variants under the no-growth rule. The paired target
 stops before core selection and timing. Reopen only with a materially
 different implementation or a validated explanation of the discrepancy.
 Keep the independent dense-pair schedule unchanged.
+
+## CP4549 — 2026-12-28 SGT — mixed union fallback allocation audit
+
+Keep CP4548 closed. On e3469e195 with Go 1.26.11 linux/amd64,
+`make fts109mixed-memory` ran otherKey in fresh processes with
+one warmup and five measured calls. Read process-wide Mallocs,
+TotalAlloc and NumGC before integer division. Use three processes
+per arm per combination of GOGC=100 or off and these modes:
+
+- Full parity suite with GOMAXPROCS=1 at startup.
+- Just otherKey with GOMAXPROCS=1 at startup.
+- Full parity suite inheriting startup settings.
+
+All use -test.cpu=1. All 36 final batches recorded 90 allocations.
+35 recorded 220880 bytes and no collection. One trial batch with
+inherited startup settings and GOGC=100 recorded 220896 bytes
+and one collection. The ordinary suite now also reports 18 on
+both builds. Instrumentation changed the fixture. Neither rounding
+nor a collection during this audit explains the earlier 19.
+
+The separate full heap profile attributed all 353408 bytes per
+eight calls to the same three sites in each build. Each pair is
+primary / trial. Blocks show 16 KiB rounded up per arm.
+
+| First Roaring frame | Profiled objects | Bytes | Size |
+| --- | ---: | ---: | --- |
+| convertToBitmap | 8 / 8 | 65536 / 65536 | ████ |
+| add | 112 / 112 | 286720 / 286720 | ██████████████████ |
+| insertRoaringContainer | 16 / 16 | 1152 / 1152 | █ |
+
+The profile counts heap objects by stack. Runtime Mallocs also
+accounts for tiny allocations separately in runtime/mstats.go.
+Do not equate the two counters. No retained batch bytes. The
+different-key fallback spends most of its heap growing sparse
+arrays before conversion. Investigate independent output storage
+for disjoint high keys separately from the rejected mixed path.

@@ -9,6 +9,14 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_union_allocation_audit(self):
+        line = "audit otherKey calls=5 mallocs=90 bytes=220880 gc=0"
+        self.assertEqual(frames.union_totals(line), (90, 220880, 0))
+        for bad in ("", line + "\n" + line, line.replace("calls=5", "calls=4"),
+                    line.replace("otherKey", "subset"), line.replace("90", "0")):
+            with self.assertRaises(ValueError):
+                frames.union_totals(bad)
+
     def test_mixed_union_memory(self):
         with patch("sys.argv", ["frames", "--memory", "fts109mixed"]), patch.object(frames, "compare_query_memory") as run:
             frames.main()

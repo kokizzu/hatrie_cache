@@ -74718,3 +74718,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   trial from that list. Final 189 runner and 52 profiler tests
   passed in 11.33s and 0.74s. fts109mixed-paired stopped at CP4548
   as intended. Verified scratch absent. No production change.
+
+## CP4549 — 2026-12-28 02:32 SGT — otherKey allocation attribution
+
+- [x] test-rpd197-frames failed on missing raw batch parsing in
+  0.58s then passed 53 tests in 0.59s and 0.58s after attribution.
+  test-fts073-controls passed 189 in 10.87s. Timing remains closed.
+- [x] fts109mixed-memory used 13.22s (5.35/5.77s builds) for
+  initial controls, 4.37s (0.70/0.69s) adding inherited startup,
+  then 14.53s (5.90/5.64s) with stack attribution. All 36 final
+  five-call batches had 90 allocations. One had 16 extra bytes
+  and a GC. Both arms attributed 353408 bytes over eight calls
+  to identical sites. CP4548 discrepancy remains unresolved.
+- [x] fts109mixed-race passed eight cases and three extra checks
+  per arm in 30.82s (12.35/12.29s builds). Scratch absent.
+  No production changes. See BENCHMARK.md for the measured split.
