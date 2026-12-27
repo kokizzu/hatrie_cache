@@ -72740,3 +72740,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Reject the 48-byte shared frame increase. See BENCHMARK.md.
   No production edit or timing. RPD-202 remains pending at load
   11.95/9.90/9.12.
+
+## CP4409 — FTS-031 SQL document membership — 2026-12-27 SGT
+
+- [x] On 47ca1056b the primary passed 38 focused tests in 2.28s,
+  then 47 in 17.38s with the new fixture before the overlay.
+  gofmt clean. At 14:48 test-fts073-controls failed on missing
+  FTS031 (6.27s), then passed all 121 checks (6.28s).
+- [x] At 14:49 fts031-parity passed in 22.34s (3.58s and 17.83s
+  builds). At 14:50 fts031-race passed in 87.43s (39.76s and
+  41.12s builds). Each build verified eight workloads and eight
+  extra checks. All waits zero. Scratch absent, temporary audits
+  empty. See BENCHMARK.md for eight allocation reductions.
+- [ ] Hold fts031-paired until host recovery. Load 7.09/8.42/8.72.
+  Require stable controls before timing the isolated candidate.
+  No production change. The first catalog check lacked this
+  checkpoint and required revalidation after adding it.

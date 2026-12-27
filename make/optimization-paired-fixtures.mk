@@ -106,6 +106,10 @@ tr023g-parity tr023g-race tr023g-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # SQL token membership
+.PHONY: fts031-parity fts031-race fts031-paired
+fts031-parity fts031-race fts031-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 .PHONY: fts194-parity fts194-race fts194-paired
 fts194-parity fts194-race fts194-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)

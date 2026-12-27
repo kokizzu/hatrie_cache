@@ -460,6 +460,12 @@ class Controls(unittest.TestCase):
         self.assertNotEqual(gate.FTS194.receipt, gate.FTS135.receipt)
         self.assertIn("FTS194Ownership", gate.FTS194.required)
 
+    def test_direct_value_membership(self):
+        self.assertNotEqual(gate.FTS031.receipt, gate.FTS135.receipt)
+        self.assertIn("FTS135Membership", gate.FTS031.required)
+        self.assertIn("FTS194Ownership", gate.FTS031.required)
+        self.check_position_gate(gate.FTS031, gate.membership_overlay, ("late", "absent", "repeated"))
+
     def test_contains_terms(self):
         self.check_position_gate(gate.FTS135, gate.contains_overlay, ("early", "late", "absent", "eight"))
 
@@ -788,7 +794,7 @@ class Controls(unittest.TestCase):
     cached_pairs = (phrase.PACKED, gate.FTS114, gate.FTS148, gate.FTS149, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
-                    gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
+                    gate.FTS031, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
                     gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.TR023G, gate.FTS194, gate.FTS195, gate.RPD202, gate.RPD202D, gate.SUB001)
 
     def test_build_cache_fallback(self):
@@ -908,7 +914,7 @@ class Controls(unittest.TestCase):
                 self.assertNotIn("build_cache", metadata)
             for arm in built:
                 self.assertGreaterEqual(metadata[arm + "_compile_seconds"], 0)
-            pairs = 8 if protocol.benchmark in ("BenchmarkCHU13Scratch", "BenchmarkFTS109Public", "BenchmarkFTS110Count",
+            pairs = 8 if protocol.benchmark in ("BenchmarkFTS031Membership", "BenchmarkCHU13Scratch", "BenchmarkFTS109Public", "BenchmarkFTS110Count",
                                                 "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool", "BenchmarkRPD167Capture",
                                                 "BenchmarkRPD102Pull", "BenchmarkRPD202History", "BenchmarkRPD202Decode", "BenchmarkFTS112Ranked",
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkFTS179Radius", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",

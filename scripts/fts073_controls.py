@@ -129,6 +129,13 @@ FTS135 = Protocol(
     parity_prefix="FTS135SQL/", candidate="remaining", duration="200ms", pairs=8,
     test_pattern="^Test(FTS135|SQLContainsPhrase|FTS127Pairs|FTS128)")
 
+FTS031 = replace(FTS135, benchmark="BenchmarkFTS031Membership",
+                 cells=FTS135.cells[:5] + ("repeated", "repeatedMiss", "separators"),
+                 receipt=Path("recovery-artifacts/fts031-001/controls.jsonl"),
+                 required=FTS135.required + ("FTS135SQL", "FTS194Ownership"),
+                 parity_prefix="FTS031Membership/", candidate="membership",
+                 test_pattern=FTS135.test_pattern.replace("FTS135", "FTS031|FTS135|FTS194"))
+
 TR023G = Protocol(
     "BenchmarkTR023GLookup", ("eight", "one", "two", "three", "large", "miss", "fresh", "short"),
     Path("recovery-artifacts/tr023g-001/controls.jsonl"), "Test",
@@ -579,6 +586,7 @@ STRICT_TARGETS = {
     FTS195.benchmark: ("shortfall", "equalMiss", "gapMiss"),
     TR023G.benchmark: ("eight",),
     FTS194.benchmark: ("one", "short"),
+    FTS031.benchmark: ("late", "absent", "repeated"),
     FTS135.benchmark: ("early", "late", "absent", "eight"),
     FTS134.benchmark: ("hit", "miss", "unicode"),
     FTS146.benchmark: ("late", "absent", "repeated"),
@@ -1327,7 +1335,7 @@ func consumeBufferedValue(reader *bufio.Reader, size int) {
     return write_position_overlay(tmp, source, text)
 
 
-def token_compaction_overlay(tmp):
+def token_inputs():
     source = Path("hat/hatSql/text.go").resolve()
     inputs = {
         source: "b2d11704507dad1931047fd3689f1b778d9a62ea643bc65a50b9d0e4ede290e6",
@@ -1338,10 +1346,29 @@ def token_compaction_overlay(tmp):
     for path, expected in inputs.items():
         if hashlib.sha256(data[path]).hexdigest() != expected:
             raise RuntimeError(f"review token compaction input: {path.name}")
+    return source, data[source].decode()
+
+
+def membership_overlay(tmp):
+    source, text = token_inputs()
+    fixture = source.with_name("fts031_membership_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "d339c82bb9fffe65cdc4b91edb2638111487883379973401cb7192ca2dad8b71":
+        raise RuntimeError("review FTS-031 membership inputs")
+    old = "for _, token := range TextTokens(value) {\n\t\tvalueTokens[token]"
+    if text.count(old) != 1:
+        raise RuntimeError("unexpected CONTAINS value membership path")
+    new = """for token := range strings.FieldsFuncSeq(strings.ToLower(value), func(character rune) bool {
+        return !unicode.IsLetter(character) && !unicode.IsNumber(character)
+    }) {
+        valueTokens[token]"""
+    return write_position_overlay(tmp, source, text.replace(old, new))
+
+
+def token_compaction_overlay(tmp):
+    source, text = token_inputs()
     # The write cursor never passes the read cursor. Preserve the old capacity
     # and zero the spare slots a caller can observe by reslicing.
-    text = data[source].decode().replace("tokens := make([]string, 0, len(parts))",
-                                         "tokens := parts[:0:len(parts)]")
+    text = text.replace("tokens := make([]string, 0, len(parts))", "tokens := parts[:0:len(parts)]")
     text = text.replace("\treturn tokens\n", "\tclear(parts[len(tokens):])\n\treturn tokens\n")
     return write_position_overlay(tmp, source, text)
 
@@ -2613,7 +2640,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     FTS122.benchmark, FTS123.benchmark, FTS142.benchmark,
     TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
     FTS127.benchmark, FTS128.benchmark, FTS129.benchmark, FTS133.benchmark,
-    FTS134.benchmark, FTS135.benchmark, FTS143.benchmark, FTS146.benchmark,
+    FTS031.benchmark, FTS134.benchmark, FTS135.benchmark, FTS143.benchmark, FTS146.benchmark,
     FTS153.benchmark, FTS160.benchmark, FTS173.benchmark, FTS179.benchmark,
     SUB001.benchmark, BITMAP.benchmark, TR31.benchmark, IP_JSON.benchmark, ENTRIES.benchmark,
 ))
@@ -2700,7 +2727,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 verify_checks(checks, spec)
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
-                                      FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
+                                      FTS031.benchmark, FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
                                       "BenchmarkCHU13Scratch", TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
@@ -2899,6 +2926,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd159", choices=("parity", "race", "paired", "imports", "importrace"))
     group.add_argument("--fts195", choices=("parity", "race", "paired"))
     group.add_argument("--tr023g", choices=("parity", "race", "paired"))
+    group.add_argument("--fts031", choices=("parity", "race", "paired"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
     group.add_argument("--fts135", choices=("parity", "race", "paired"))
     group.add_argument("--fts134", choices=("parity", "race", "paired"))
@@ -3001,6 +3029,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.tr023g:
             ok = paired_binaries(TR023G, functional_lookup_overlay, args.tr023g != "paired", args.tr023g == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts031:
+            ok = paired_binaries(FTS031, membership_overlay, args.fts031 != "paired", args.fts031 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts194:
             ok = paired_binaries(FTS194, token_compaction_overlay, args.fts194 != "paired", args.fts194 == "race")

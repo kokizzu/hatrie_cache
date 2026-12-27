@@ -52250,3 +52250,44 @@ resolveTermIDsLocked including saved BP. Primary used 152 bytes and
 pairs used 200 bytes, an increase of 48 bytes on the shared path.
 All eight CH-U13 allocation cases tied. Reject this tradeoff before
 timing. Keep CP4407's per-insert block and this pair layout closed.
+
+## CP4409 — FTS-031 direct SQL document membership, 2026-12-27
+
+The set semantics in FTS_PRODUCT_IDEAS.md FTS-031 already apply to
+postings. A separate SQL cost appears in textContains. TextTokens
+builds a document set and ordered slice, then the caller builds a
+second set. The isolated overlay streams lowercased document fields
+into that last map with the same Unicode separator predicate. It
+keeps query normalization, public TextTokens, indexes and phrases
+unchanged. No remaining-query map (CP1315), small-query slice
+(CP4320), single-term shortcut or private slice reuse (CP4393).
+
+On 47ca1056b with the new fixtures, `make fts031-parity` measured
+allocations per public SQL projection using testing.AllocsPerRun(5).
+Each case checks 64 documents and one NULL. First five cases reuse
+CP4320. Repeated and repeatedMiss use 64 copies of K 猫² K k with
+queries k 猫² K and k 猫. Separators includes a malformed byte and
+no tokens. Each block represents two percentage points saved.
+
+| Case | Primary | Membership | Saved | Reduction | Chart |
+| --- | ---: | ---: | ---: | ---: | --- |
+| early | 1182 | 863 | 319 | 26.99% | █████████████ |
+| late | 1758 | 1246 | 512 | 29.12% | ███████████████ |
+| absent | 1758 | 1246 | 512 | 29.12% | ███████████████ |
+| eight | 1758 | 1246 | 512 | 29.12% | ███████████████ |
+| nine | 1374 | 1054 | 320 | 23.29% | ████████████ |
+| repeated | 1054 | 542 | 512 | 48.58% | ████████████████████████ |
+| repeatedMiss | 990 | 478 | 512 | 51.72% | ██████████████████████████ |
+| separators | 542 | 414 | 128 | 23.62% | ████████████ |
+
+Require exact parity and race checks before `make fts031-paired` in
+the exclusive benchmark slot on clean synchronized master. Require
+all loads below eight and at most eight runnable. Pin one CPU with
+GOMAXPROCS=1. Run eight alternating AB/BA pairs of 200 ms per case
+in each phase. Require max/min ≤1.05 for each arm and the ratios.
+Each unchanged pair must match bytes and allocations exactly with
+time ratio within 5% of unity. Pass all controls before comparison.
+Require median time and median paired ratio ≤0.90 of primary on
+late, absent and repeated and ≤1.05 elsewhere. Forbid any per-pair
+growth in bytes or allocations. Stop on a failed case or host check.
+No latency claim.
