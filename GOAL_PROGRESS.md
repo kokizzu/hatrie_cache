@@ -72921,7 +72921,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   all existing readiness choices onto Protocol, the 122 tests passed
   again (41.71s suite time). test-rpd197-frames passed nine checks
   (1.44s). Reported temporary paths absent and cleanup audits empty.
-- [ ] Run tr023g-paired on quiet synchronized master.
+- [x] Ran tr023g-paired on quiet synchronized master. See CP4423.
 - [ ] Run chu13packed-paired independently under the same host limits.
 
 ## CP4422 — FTS-194 fixed counts — 2026-12-27 SGT
@@ -72935,3 +72935,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run fts194count-paired-002 after publication on a qualifying
   host. Reuse CP4410 parity and race for the unchanged overlay.
   See BENCHMARK.md. No candidate timing or production change yet.
+
+## CP4423 — TR-23 generic lookup controls — 2026-12-27 SGT
+
+- [x] At 15:42 on c5ff8da5d tr023g-paired exited 2 after 17.42s.
+  No wait. Builds took 0.43s and 0.41s. Both passed parity.
+  Ratio spread reached 16.45%, above 5%. Seven workloads remain unmeasured.
+  See BENCHMARK.md and the 26-record receipt. Scratch absent
+  and temporary audit empty. Close tr023g-001.
+- [ ] Require different controls or a controlled runtime before
+  timing TR-23 generic lookup. Keep the original acceptance gates.

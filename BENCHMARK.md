@@ -52669,3 +52669,34 @@ exactly and stay within 5% of unity. Pass all eight controls before
 comparison. Require median time and median paired ratio ≤0.90 of
 primary for one and short and ≤1.05 elsewhere. Reject any per-pair
 byte or allocation growth. Stop on failure.
+
+## CP4423 — TR-23 generic lookup controls closed, 2026-12-27
+
+On c5ff8da5d the [receipt](recovery-artifacts/tr023g-001/controls.jsonl)
+records unchanged primary on CPU 11, Go 1.26.11 linux/amd64.
+The first workload was `eight`. Every arm used zero allocations.
+Pairs 5, 6 and 7 also exceeded the 5% distance from unity.
+
+| Pair | A ns/op | B ns/op | B/A | A B/op | B B/op | Runnable |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 85.73 | 85.59 | 0.9984 | 0 | 0 | 7 |
+| 2 | 88.06 | 85.14 | 0.9668 | 0 | 0 | 4 |
+| 3 | 84.93 | 86.02 | 1.0128 | 0 | 0 | 4 |
+| 4 | 87.16 | 88.77 | 1.0185 | 0 | 0 | 6 |
+| 5 | 90.69 | 84.69 | 0.9338 | 0 | 0 | 6 |
+| 6 | 86.38 | 93.36 | 1.0808 | 0 | 0 | 5 |
+| 7 | 91.24 | 84.68 | 0.9281 | 0 | 0 | 7 |
+| 8 | 87.24 | 86.42 | 0.9906 | 0 | 0 | 5 |
+
+Medians and max/min minus one from 8 host-accepted pairs.
+Each block represents one rounded percentage point of spread.
+
+| Arm | Median ns/op or ratio | Spread | Spread chart |
+| --- | ---: | ---: | --- |
+| A | 87.2 | 7.43% | ███████ |
+| B | 85.8 | 10.25% | ██████████ |
+| B/A | 0.9945 | 16.45% | ████████████████ |
+
+Ratio spread reached 16.45%, above 5%. Seven workloads remain unmeasured.
+Close tr023g-001. Require different preregistered controls or
+a controlled runtime. No candidate timing or production change.
