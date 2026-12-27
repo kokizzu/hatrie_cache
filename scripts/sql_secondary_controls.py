@@ -171,15 +171,47 @@ def run(tmp, mode, record, head=None):
     return wins
 
 
+def ranked_phase(path, phase):
+    rows = path.read_text(encoding="utf-8").splitlines()
+    if not rows:
+        raise RuntimeError("FTS-205 still in progress")
+    meta = json.loads(rows[0]).get("metadata", {})
+    if meta.get("phase") != phase or meta.get("benchmark") != gate.FTS205.benchmark:
+        raise ValueError("unexpected FTS-205 receipt")
+    identity = tuple(meta.get(key, "") for key in ("head", "primary_sha256", "typed_sha256"))
+    if not re.fullmatch("[0-9a-f]{40}", identity[0]) or any(
+            not re.fullmatch("[0-9a-f]{64}", value) for value in identity[1:]):
+        raise ValueError("missing FTS-205 source or binary identity")
+    result = json.loads(rows[-1])
+    status = result.get("status")
+    if status == "finished":
+        if result.get("stable") != dict.fromkeys(gate.FTS205.cells, True):
+            raise ValueError("incomplete FTS-205 results")
+    elif status == "rejected":
+        stable = result.get("stable", {})
+        cells = gate.FTS205.cells
+        if (not stable or list(stable) != list(cells[:len(stable)]) or
+                list(stable.values()) != [True]*(len(stable)-1) + [False] or
+                result.get("unmeasured") != list(cells[len(stable):])):
+            raise ValueError("invalid FTS-205 rejection")
+    elif status != "incomplete" or "reason" not in result:
+        raise RuntimeError("FTS-205 still in progress")
+    return identity, status
+
+
 def require_fts205():
     path = gate.FTS205.receipt
     if not path.is_file():
         raise RuntimeError("FTS-205 must run first")
-    result = json.loads(path.read_text().splitlines()[-1])
-    if result.get("status") == "finished" and all(result["stable"].values()):
-        result = json.loads(path.with_name("comparison.jsonl").read_text().splitlines()[-1])
-    if result.get("status") not in ("incomplete", "rejected", "finished"):
-        raise RuntimeError("FTS-205 still in progress")
+    identity, status = ranked_phase(path, "controls")
+    comparison = path.with_name("comparison.jsonl")
+    if status == "finished":
+        other, status = ranked_phase(comparison, "comparison")
+        if other != identity:
+            raise ValueError("FTS-205 comparison used different binaries or revision")
+    elif comparison.exists():
+        raise ValueError("comparison exists without passing FTS-205 controls")
+    return dict(head=identity[0], status=status)
 
 
 def main(mode):
@@ -189,7 +221,7 @@ def main(mode):
     if mode == "paired":
         if RECEIPT.exists():
             raise FileExistsError(RECEIPT)
-        require_fts205()
+        ranked = require_fts205()
         head = gate.primary()
         RECEIPT.parent.mkdir(parents=True, exist_ok=True)
         log = RECEIPT.open("x", encoding="utf-8")
@@ -201,7 +233,8 @@ def main(mode):
 
     try:
         if log is not None:
-            record(dict(head=head, initial=gate.check_host()))
+            record(dict(head=head, fts205=ranked))
+            record(dict(initial=gate.check_host()))
         record(dict(head=head, go=subprocess.check_output(["go", "version"], text=True).strip()))
         with tempfile.TemporaryDirectory(prefix="sql-secondary-controls-", dir="/tmp") as folder:
             try:

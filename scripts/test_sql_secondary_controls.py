@@ -1,10 +1,112 @@
 import json
+from dataclasses import replace
 from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
 import sql_secondary_controls as control
+
+
+class RankedDependency(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="sql-ranked-dependency-")
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.path = self.root / "controls.jsonl"
+        self.comparison = self.root / "comparison.jsonl"
+        self.spec = replace(control.gate.FTS205, receipt=self.path)
+        self.metadata = dict(head="1"*40, benchmark=self.spec.benchmark,
+                             primary_sha256="a"*64, typed_sha256="b"*64)
+        self.enterContext(patch.object(control.gate, "FTS205", self.spec))
+
+    def tearDown(self):
+        print("cleanup_preview=" + str(self.root))
+        self.doCleanups()
+        self.assertFalse(self.root.exists())
+
+    def schedule(self, measure, check=dict):
+        return control.gate.json_schedule(self.path, measure, check, self.metadata, self.spec)
+
+    def test_warmup_failure_is_terminal_but_not_a_win(self):
+        def measure(key):
+            if key.endswith("/typed"):
+                raise RuntimeError("comparison warmup failed")
+            return (100, 32, 1)
+
+        with self.assertRaisesRegex(RuntimeError, "warmup failed"):
+            self.schedule(measure)
+        result = json.loads(self.comparison.read_text().splitlines()[-1])
+        self.assertEqual(result["status"], "incomplete")
+        self.assertEqual(result["stage"], "warmup")
+        self.assertNotIn("stable", result)
+        control.require_fts205()
+        with self.assertRaises(FileExistsError):
+            self.schedule(self.fail)
+
+    def test_postwarm_host_failure_is_terminal(self):
+        count = 0
+
+        def check():
+            nonlocal count
+            count += 1
+            if count == 2 + self.spec.pairs * len(self.spec.cells):
+                raise RuntimeError("sibling busy")
+            return {}
+
+        with self.assertRaisesRegex(RuntimeError, "sibling busy"):
+            self.schedule(lambda key: (100, 32, 1), check)
+        self.assertEqual(control.require_fts205()["status"], "incomplete")
+
+    def test_interrupted_pair_preserves_existing_records(self):
+        trials = 0
+
+        def measure(key):
+            nonlocal trials
+            if key.endswith("/typed"):
+                trials += 1
+                if trials == len(self.spec.cells) + 1:
+                    with self.assertRaisesRegex(RuntimeError, "in progress"):
+                        control.require_fts205()
+                    raise RuntimeError("stopped during pair")
+            return (100, 32, 1)
+
+        with self.assertRaisesRegex(RuntimeError, "during pair"):
+            self.schedule(measure)
+        records = [json.loads(line) for line in self.comparison.read_text().splitlines()]
+        self.assertEqual(len(records), 3)
+        self.assertEqual(records[1]["arm"], "A")
+        self.assertEqual(records[2]["reason"], "stopped during pair")
+        self.assertEqual(control.require_fts205()["status"], "incomplete")
+
+    def test_running_or_mismatched_comparison_stays_blocked(self):
+        def measure(key):
+            if key.endswith("/typed") and not self.comparison.exists():
+                with self.assertRaises(FileNotFoundError):
+                    control.require_fts205()
+            return (85 if key.endswith("/typed") else 100, 32, 1)
+
+        self.assertTrue(self.schedule(measure))
+        control.require_fts205()
+        lines = self.comparison.read_text().splitlines()
+        header = json.loads(lines[0])
+        for field, value in (("head", "2"*40), ("typed_sha256", "c"*64),
+                             ("primary_sha256", "d"*64), ("phase", "controls")):
+            changed = dict(header, metadata={**header["metadata"], field: value})
+            self.comparison.write_text("\n".join([json.dumps(changed), *lines[1:]]) + "\n")
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                control.require_fts205()
+
+    def test_rejected_controls_need_no_comparison(self):
+        samples = [(100, 32, 1)] * len(self.spec.cells) + [(100, 32, 1), (110, 32, 1)] * self.spec.pairs
+        self.assertFalse(self.schedule(Mock(side_effect=samples)))
+        self.assertFalse(self.comparison.exists())
+        control.require_fts205()
+
+    def test_no_header_is_not_a_terminal_receipt(self):
+        self.path.write_text('{"status":"rejected"}\n')
+        with self.assertRaises(ValueError):
+            control.require_fts205()
 
 
 class SecondaryControls(unittest.TestCase):
@@ -87,19 +189,17 @@ class SecondaryControls(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             receipt = root / "trial" / "attempt.jsonl"
-            first = root / "controls.jsonl"
             with (patch.object(control, "RECEIPT", receipt),
-                  patch.object(control.gate, "FTS205", Mock(receipt=first)),
+                  patch.object(control, "require_fts205", side_effect=[RuntimeError("first"),
+                               FileNotFoundError(), {"head": "head", "status": "rejected"}]),
                   patch.object(control.gate, "primary", return_value="head"),
                   patch.object(control.gate, "check_host", side_effect=RuntimeError("busy")),
                   patch.object(control, "run") as run):
                 with self.assertRaisesRegex(RuntimeError, "first"):
                     control.main("paired")
                 self.assertFalse(receipt.exists())
-                first.write_text('{"status":"finished","stable":{"large":true}}\n')
                 with self.assertRaises(FileNotFoundError):
                     control.main("paired")
-                (root / "comparison.jsonl").write_text('{"status":"rejected"}\n')
                 with self.assertRaisesRegex(RuntimeError, "busy"):
                     control.main("paired")
                 records = receipt.read_text().splitlines()

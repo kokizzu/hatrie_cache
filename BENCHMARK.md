@@ -56027,3 +56027,22 @@ batch sizes without rounding. Each block contributes two adjacent
 pairs. Check the sibling after each warmup phase and each pair.
 Require both the ratio of medians and median paired ratio to pass
 the CP4530 thresholds. No live control or candidate timing ran here.
+
+## CP4532 — 2026-12-28 SGT — FTS-205 comparison warmup stops
+
+After passing controls, failure in comparison warmup or its host check
+previously left no comparison record. The runner refused to repeat the
+controls and the SQL resolver runner could not distinguish the failed
+comparison from one still warming up. Preserve the original exception
+and write an exclusive incomplete comparison receipt on this path.
+Keep any existing pair measurements untouched.
+
+For FTS-205 only, the two generated files controls.jsonl and
+comparison.jsonl under recovery-artifacts/fts205-001 stay local.
+Preserve these as one-shot evidence and publish reviewed measurements
+separately. The SQL prerequisite checks the phase, benchmark, source
+revision and both binary hashes. Passing controls alone never release
+the SQL run. A recorded stop ends the priority wait without qualifying
+FTS-205. A missing or unfinished comparison after passing controls
+still blocks SQL. The independent SQL host and control gates remain
+mandatory. No live schedule was opened or replayed.

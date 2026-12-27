@@ -1078,8 +1078,19 @@ def json_schedule(path, measure, check, metadata, spec):
 
     if not schedule(path, baseline, check, dict(metadata, phase="controls"), spec):
         return False
-    return schedule(comparison, baseline, check, dict(metadata, phase="comparison"),
-                    spec, visitor=visitor)
+    comparison_metadata = dict(metadata, phase="comparison")
+    try:
+        return schedule(comparison, baseline, check, comparison_metadata, spec, visitor=visitor)
+    except BaseException as error:
+        # Once FTS-205 controls are consumed they cannot be replayed. A
+        # comparison warmup can fail before schedule opens its own log.
+        if spec == FTS205 and not comparison.exists():
+            with comparison.open("x", encoding="utf-8") as log:
+                print(json.dumps(dict(time=time.time(), metadata=comparison_metadata)), file=log)
+                print(json.dumps(dict(time=time.time(), status="incomplete", stage="warmup",
+                                      reason=type(error).__name__)), file=log, flush=True)
+                os.fsync(log.fileno())
+        raise
 
 
 def primary():

@@ -74438,3 +74438,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   host. Neither was available (15.52/16.80/18.17 against eight).
   Reuse fixture checks until inputs change. Fresh parity and race
   are part of the live attempt. Keep CP4193 closed.
+
+## CP4532 — 2026-12-28 00:45 SGT — FTS-205 to SQL handoff
+
+- [x] On cf8bcc174, four synthetic tests reproduced missing warmup
+  and postwarm failures plus acceptance of headerless and mismatched
+  receipts (1.00s). Record incomplete comparison warmup only when
+  no comparison log exists. Reject inconsistent phase and build IDs.
+- [x] make test-sql-secondary-controls passed 16 tests in 1.19s
+  including a partial pair and both missing and active comparisons.
+  make test-fts073-controls passed 182 tests in 9.83s. Verified
+  temporary paths absent and both exact local ignore rules. Reuse
+  CP4531 fixture and race results because Go inputs did not change.
+- [ ] Live FTS-205 still awaits host recovery (15.26/15.56/17.30).
+  No live receipt exists. SQL controls 001 remain queued afterward.
