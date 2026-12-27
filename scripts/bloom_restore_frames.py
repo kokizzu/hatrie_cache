@@ -7,7 +7,7 @@ import subprocess
 from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
-                             FTS109DISJOINT, disjoint_union_overlay,
+                             FTS109, dense_union_overlay, FTS109DISJOINT, disjoint_union_overlay,
                              FTS109MIXED, mixed_union_overlay,
                              FTS110MULTI, FTS110_CASES, FTS110_MULTI_CASES, multi_count_overlay,
                              FTS111, FTS111_CASES, FTS111_MISSES, bitmap_membership_overlay,
@@ -127,12 +127,12 @@ UNION_ROOT = "(*BitmapIndex[go.shape.int]).Union"
 UNION_COPY = "(*BitmapIndex[go.shape.int]).copyDisjointRanges"
 
 
-def union_frames(assembly, trial):
+def union_frames(assembly, trial, helper=UNION_COPY):
     root = frame_size(assembly, UNION_ROOT, "visitRoaringBitmapRows")
     section = symbol_body(assembly, UNION_ROOT, PACKAGE)
-    if section.count("CALL " + PACKAGE + UNION_COPY + "(SB)") != int(trial):
-        raise ValueError("unexpected disjoint copy call count")
-    return root, frame_size(assembly, UNION_COPY) if trial else 0
+    if section.count("CALL " + PACKAGE + helper + "(SB)") != int(trial):
+        raise ValueError("unexpected union helper call count")
+    return root, frame_size(assembly, helper) if trial else 0
 
 
 def union_replay_frames(assembly):
@@ -140,21 +140,21 @@ def union_replay_frames(assembly):
     return frame_size(assembly, "visitRoaringBitmapRows", scan), frame_size(assembly, scan)
 
 
-def compare_union_frames():
+def compare_union_frames(spec, overlay, symbol):
     sizes = {}
 
     def inspect(arm, binary, env):
-        names = UNION_ROOT, UNION_COPY, "visitRoaringBitmapRows", "RoaringBitmap.VisitContainers"
+        names = UNION_ROOT, symbol, "visitRoaringBitmapRows", "RoaringBitmap.VisitContainers"
         selector = "^(" + "|".join(re.escape(PACKAGE + name) for name in names) + ")$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
-        root, helper = union_frames(assembly, arm == FTS109DISJOINT.candidate)
+        root, helper = union_frames(assembly, arm == spec.candidate, symbol)
         visit, scan = union_replay_frames(assembly)
         sizes[arm] = root, visit, scan, helper
-        print(f"{arm} Union={root} copyDisjointRanges={helper} visit={visit} scan={scan}", flush=True)
+        print(f"{arm} Union={root} helper={helper} visit={visit} scan={scan}", flush=True)
 
-    paired_binaries(FTS109DISJOINT, disjoint_union_overlay, parity_only=True, inspect_binary=inspect)
+    paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
     base = sizes["primary"]
-    trial = sizes[FTS109DISJOINT.candidate]
+    trial = sizes[spec.candidate]
     if any(t > b for t, b in zip(trial[:3], base[:3])) or trial[3] > sum(base[1:3]):
         raise RuntimeError("union static frame budget exceeded")
 
@@ -246,7 +246,7 @@ def main():
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
     group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width", "fts109mixed", "fts109disjoint", "fts110multi", "fts111"))
-    group.add_argument("--frames", choices=(*ranked, *boolean, "fts109disjoint"))
+    group.add_argument("--frames", choices=(*ranked, *boolean, "fts109", "fts109disjoint"))
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
     if args.memory:
@@ -281,8 +281,11 @@ def main():
                 positions = replace(FTS150MAP, candidate=spec.candidate, receipt=spec.receipt)
                 compare_query_memory(positions, overlay, "positions")
         return
+    if args.frames == "fts109":
+        compare_union_frames(FTS109, dense_union_overlay, "(*BitmapIndex[go.shape.int]).unionDensePair")
+        return
     if args.frames == "fts109disjoint":
-        compare_union_frames()
+        compare_union_frames(FTS109DISJOINT, disjoint_union_overlay, UNION_COPY)
         return
     if args.frames in boolean:
         compare_boolean(*boolean[args.frames])

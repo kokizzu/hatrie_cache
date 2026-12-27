@@ -74785,3 +74785,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   frames and CP4550 heap results. See BENCHMARK.md.
 - [ ] Dense and disjoint CPU checks await FTS-205 and host recovery
   (19.74/19.41/18.92 above eight). CP4548 remains closed.
+
+## CP4553 — 2026-12-28 02:55 SGT — Dense union frame rejection
+
+- [x] make test-rpd197-frames initially failed on missing dispatch
+  (0.48s), then an incorrect inline test argument (0.46s).
+  Required a named dense helper before changing the trial (red
+  0.48s, green 57 tests in 0.61s). test-fts073-controls passed
+  190 tests in 19.52s.
+- [x] make inspect-fts109-frames rejected the inline trial after
+  30.65s (23.56/4.87s builds). Union grew 112 to 296 bytes.
+  The helper passed in 31.10s (22.81/6.06s builds) with a
+  112-byte caller and 128-byte helper. See BENCHMARK.md.
+  inspect-fts109disjoint-frames reproduced CP4551 in 9.95s.
+  race-fts109-union passed in 56.09s (37.33/12.80s builds).
+  Both dense builds passed 12 cases and three checks. Scratch absent.
+- [ ] Only the helper remains pending for dense timing after FTS-205
+  and host recovery (20.11/19.15/18.83 above eight).

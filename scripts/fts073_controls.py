@@ -4114,21 +4114,31 @@ def mixed_union_overlay(tmp):
 
 
 def dense_union_overlay(tmp):
-    """Inline only the reviewed fast path. Leave the original fallback intact."""
+    """Keep dense pair scratch out of the row replay caller."""
     root = Path("hat/hatDataStructure").resolve()
     source = root / "tr026_bitmap_index.go"
     raw = source.read_bytes()
     fixture = (root / "fts109_dense_union_test.go").read_bytes()
     if (hashlib.sha256(raw).hexdigest() != "ad6e72bb995c6565c0906c2a4661a372bd590b1f1c0bcc690c679e8c91de44a0"
             or hashlib.sha256(fixture).hexdigest() != "e5c96aaa358bcb99b39c1d21cb768f2d6ee8e7877b352e7a786b64522f02ee0c"):
-        raise RuntimeError("review dense union inputs against CP4552 before timing")
+        raise RuntimeError("review dense union inputs against CP4553 before timing")
     body = fixture.decode().split(" RoaringBitmap {\n", 1)[1].split("\treturn index.Union(keys...)", 1)[0]
-    anchor = "func (index *BitmapIndex[K]) Union(keys ...K) RoaringBitmap {\n"
-    modified = Path(tmp) / source.name
-    modified.write_text(raw.decode().replace(anchor, anchor + body, 1))
-    config = Path(tmp) / "overlay.json"
-    config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
-    return f"-overlay={config}"
+    body = body.replace("x, y := a.containers[0], b.containers[0]", "x, y := &a.containers[0], &b.containers[0]")
+    helper = ("\nfunc (index *BitmapIndex[K]) unionDensePair(keys []K) RoaringBitmap {\n"
+              + body + "\treturn RoaringBitmap{}\n}\n")
+    anchor = ("func (index *BitmapIndex[K]) Union(keys ...K) RoaringBitmap {\n"
+              "\tresult := NewRoaringBitmap()\n"
+              "\tif index == nil || index.buckets == nil {\n\t\treturn result\n\t}\n")
+    dispatch = """	if len(keys) == 2 {
+		if merged := index.unionDensePair(keys); merged.containers != nil {
+			return merged
+		}
+	}
+"""
+    text = raw.decode()
+    if text.count(anchor) != 1:
+        raise RuntimeError("missing unique BitmapIndex.Union anchor")
+    return write_position_overlay(tmp, source, text.replace(anchor, anchor + dispatch) + helper)
 
 
 def dense_range_overlay(tmp):

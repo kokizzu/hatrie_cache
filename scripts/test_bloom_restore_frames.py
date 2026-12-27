@@ -9,6 +9,17 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_dense_union_frames(self):
+        with patch("sys.argv", ["frames", "--frames", "fts109"]), patch.object(frames, "compare_union_frames") as run:
+            frames.main()
+        dense = "(*BitmapIndex[go.shape.int]).unionDensePair"
+        run.assert_called_once_with(frames.FTS109, frames.dense_union_overlay, dense)
+        assembly = self.example(dense).replace(frames.ROOT, frames.UNION_ROOT)
+        assembly = assembly.replace("  d  CALL", "  c2  CALL " + frames.PACKAGE + "visitRoaringBitmapRows(SB)\n  d  CALL")
+        self.assertEqual(frames.union_frames(assembly, True, dense), (144, 88))
+        with self.assertRaises(ValueError):
+            frames.union_frames(assembly, True, frames.UNION_COPY)
+
     def test_union_replay_frames(self):
         visit = "visitRoaringBitmapRows"
         scan = "RoaringBitmap.VisitContainers"

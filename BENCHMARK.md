@@ -56696,3 +56696,23 @@ Keep mixed timing closed per CP4548. Use the guarded variants only
 for the pending dense and disjoint schedules. No timing samples
 were taken. Disjoint Union still uses 112 bytes in both builds,
 with 200 bytes for the helper versus 216 for traversal.
+
+## CP4553 — FTS-109 dense caller budget, 2026-12-28
+
+`make inspect-fts109-frames` applies the CP4551 static amd64
+frame limits to the int specialization in both public builds.
+Each block represents eight extra bytes in Union during fallback.
+
+| Shape | Union bytes | Helper bytes | Extra caller bytes |
+| --- | ---: | ---: | --- |
+| Primary | 112 | — | 0 |
+| CP4552 inline dense loop | 296 | — | 184 ███████████████████████ |
+| Dense pair helper | 112 | 128 | 0 |
+
+Reject the inline trial despite passing parity. The revised overlay
+reads the two containers by pointer inside unionDensePair and
+returns the owned result by value. A nil container slice requests
+row replay. Its 128-byte frame returns before the 80 + 136 bytes
+of traversal. This measures selected frames only. Require CP4275
+controls and resource checks on this helper before adoption.
+No CPU measurements or production changes.
