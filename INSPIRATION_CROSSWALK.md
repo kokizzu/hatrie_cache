@@ -489,6 +489,8 @@ stable timing controls.
 `REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
 for all 208 source rows. Current classifications are:
 
+- CP4520 applies FTS-167 to counting zeros during the HCS1 maximum
+  scan and RPD-147 to the common prefix. Keep CP4500 separate.
 - FTS-207 transfers the full-coverage stop to HCS1 in CP4500.
   After eight zeros the suffix cannot reverse eligibility. The size
   pass still reads every value. This is independent of CP4488 and

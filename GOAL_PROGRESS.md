@@ -74242,3 +74242,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   12 workloads and 10 checks per arm. Verified scratch cleanup.
 - [ ] Run rpd208wide-paired 003 after host recovery and control checks.
   Load 17.42/17.83/16.51 exceeded eight. Production unchanged.
+
+## CP4520 — 2026-12-27 23:28 SGT — HCS1 selector
+
+- [x] Primary threshold and width tests passed in 0.25s. New
+  TestFTS167Width passed in 0.56s including 192 interleaved cases
+  at seven, eight and nine zeros. Reject eager varint sizing on dense
+  inputs. Missing registrations and layout expectations failed first.
+- [x] inspect-fts167width-frames 001/002/003 took 5.89/6.81/6.16s
+  (builds 0.31/0.60, 0.33/0.66, 0.33/0.58s). Reject 001 and 002
+  for 16 and 8 B of selector growth. 003 matched both public frames.
+  Added RPD197Plan for prefix boundaries and allocations after a
+  0.23s primary check. Expanded frame and fts167width-race passed
+  eight cases and 12 checks per arm in 6.12/7.57s (builds 0.27/0.31
+  and 1.07/1.44s). test-fts073-controls and test-rpd197-frames passed
+  177 and 47 tests in 35.68/0.53s. Scratch removal verified.
+- [ ] Measure fts167width-paired 003 after host recovery and stable
+  controls. Load 17.65/17.57/16.73 exceeded eight. Production unchanged.

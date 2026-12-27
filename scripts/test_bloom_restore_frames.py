@@ -202,6 +202,18 @@ class BloomFrameTests(unittest.TestCase):
         self.assertEqual(trial.count("compactUint64DefaultPayloadSize(values)"), 1)
         self.assertEqual(trial.count("compactUint64BitPackedPayloadSize(values)"), 1)
 
+    def test_width_count_frame(self):
+        spec, overlay, roots, helper = sql.NUMERIC["fts167width"]
+        self.assertEqual((roots, helper), sql.NUMERIC["rpd203"][2:])
+        self.assertIn("FTS167Width", spec.required)
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay(tmp)
+            trial = (Path(tmp) / "default_value_suppression.go").read_text()
+        original = Path("hat/hatCodec/default_value_suppression.go").read_text()
+        self.assertIn("if zeros >= minCompactDefaultValues {", trial)
+        self.assertIn("packedBytes := 1 +", trial)
+        self.assertTrue(trial.endswith(original[original.index("// EncodeCompactUint64 "):]))
+
     def test_suppressed_count_frame(self):
         spec, overlay, roots, helper = sql.NUMERIC["fts207count"]
         self.assertEqual((roots, helper), sql.NUMERIC["rpd147size"][2:])

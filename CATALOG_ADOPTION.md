@@ -1018,3 +1018,4 @@ that each mapping covers the source's full scope and remains current.
 | numeric-wide-carry | RPD-207 RPD-147 | held | CP4517 | Carry split values between words and write count directly. Encoder frame fell 40 B. Hold for 004 timing. |
 | numeric-direct-count | RPD-147 | held | CP4518 | Direct packed count alone saved 48 B of encoder frame. Overlaps CP4517. Await 001 timing. |
 | numeric-wide-unpack | RPD-208 | held | CP4519 | Read intersecting bytes for wider fields. Close 001 and 002 for stack growth. 003 matched frames and allocations. Await timing. |
+| compact-width-count | FTS-167 RPD-147 | held | CP4520 | Count zeros during maximum scan and omit common size prefix. Reject eager sizing and 001/002 stack growth. Hold 003 for timing. |

@@ -271,6 +271,10 @@ FTS207COUNT = replace(RPD203, candidate="threshold", required=("FTS207Count", *R
                       receipt=Path("recovery-artifacts/fts207count-001/controls.jsonl"),
                       test_pattern=RPD203.test_pattern.replace("RPD203|", "FTS207Count|RPD203|"))
 
+FTS167WIDTH = replace(RPD203, candidate="widthCount", required=("FTS167Width", "RPD197Plan", *FTS207COUNT.required),
+                      receipt=Path("recovery-artifacts/fts167width-003/controls.jsonl"),
+                      test_pattern=FTS207COUNT.test_pattern.replace("FTS207Count|", "FTS167Width|RPD197Plan|FTS207Count|"))
+
 RPD147SIZE = replace(RPD203, candidate="size", required=("RPD147Sizes", *RPD203.required),
                      receipt=Path("recovery-artifacts/rpd147size-001/controls.jsonl"),
                      test_pattern=RPD203.test_pattern.replace("RPD203|", "RPD147Sizes|RPD203|"))
@@ -872,6 +876,8 @@ def stable(pairs, cell=None, spec=BITMAP):
             targets = STRICT_TARGETS[spec.benchmark]
             if spec.benchmark == RPD206.benchmark and spec.candidate == RPD206.candidate:
                 targets = ("zero",)
+            elif spec.benchmark == FTS167WIDTH.benchmark and spec.candidate == FTS167WIDTH.candidate:
+                targets = ("selectbyte", "selectword", "selectfull")
             elif spec.benchmark == RPD197PLAN.benchmark and spec.candidate == RPD197PLAN.candidate:
                 targets = ("encodebyte", "encodeword", "encodesparse41")
             elif spec.benchmark == RPD147SIZE.benchmark and spec.candidate in (RPD147SIZE.candidate, FTS207COUNT.candidate):
@@ -2648,6 +2654,47 @@ func compactUint64Plan(values []uint64) (CompactUint64Encoding, int) {
     return write_position_overlay(tmp, source, text[:start] + plan + text[end:encode] + call + text[bound:])
 
 
+def width_count_overlay(tmp):
+    source = compact_width_source()
+    fixture = source.with_name("fts167_width_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "43d6fbf0b143dd5a9b815b77af29a1a500676079cf06451fa96d7410b940b3de":
+        raise ValueError("review width and count cases")
+    text = source.read_text()
+    start = text.index("\trawBytes, rawOK :=")
+    end = text.index("\n}", start)
+    if "maxCompactUint64Values  = uint64(1 << 27)" not in text:
+        raise ValueError("review compact size bounds")
+    scan = """	maximum := uint64(0)
+	zeros := 0
+	for _, value := range values {
+		if value > maximum {
+			maximum = value
+		}
+		if value == 0 {
+			zeros++
+		}
+	}
+	// All formats share the count prefix. The checked count is at most
+	// 2^27, so even a full-width payload plus its width fits in int32.
+	count := uint64(len(values))
+	bestBytes := count * 8
+	bestEncoding := CompactUint64EncodingRaw
+	packedBytes := 1 + (count*uint64(bits.Len64(maximum))+7)/8
+	if packedBytes < bestBytes {
+		bestBytes = packedBytes
+		bestEncoding = CompactUint64EncodingBitPacked
+	}
+	if zeros >= minCompactDefaultValues {
+		size, ok := compactUint64DefaultPayloadSize(values)
+		prefix := (bits.Len64(count) + 6) / 7
+		if ok && uint64(size-prefix) < bestBytes {
+			return CompactUint64EncodingDefaultSuppressed
+		}
+	}
+	return bestEncoding"""
+    return write_position_overlay(tmp, source, text[:start] + scan + text[end:])
+
+
 def suppressed_count_overlay(tmp):
     source = compact_width_source()
     fixture = source.with_name("fts207_count_test.go").read_bytes()
@@ -4155,6 +4202,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
+                if spec == FTS167WIDTH and parity_only and not race:
+                    for line in checks.splitlines():
+                        if "varintBytes=" in line:
+                            print(arm, line.strip())
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS031.benchmark, FTS031LONG.benchmark, FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
@@ -4392,6 +4443,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd205", choices=("parity", "race", "paired"))
     group.add_argument("--rpd205shift", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197plan", choices=("parity", "race", "paired"))
+    group.add_argument("--fts167width", choices=("parity", "race", "paired"))
     group.add_argument("--fts207count", choices=("parity", "race", "paired"))
     group.add_argument("--rpd147size", choices=("parity", "race", "paired"))
     group.add_argument("--rpd203", choices=("parity", "race", "paired"))
@@ -4639,6 +4691,10 @@ if __name__ == "__main__":
         if args.rpd197plan:
             mode = args.rpd197plan
             ok = paired_binaries(RPD197PLAN, compact_plan_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts167width:
+            mode = args.fts167width
+            ok = paired_binaries(FTS167WIDTH, width_count_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts207count:
             mode = args.fts207count

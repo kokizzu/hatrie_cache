@@ -55551,3 +55551,52 @@ of widths 9, 17, 33 and 63 and the sparse41 fixture. Allow at most
 of widths 8, 64, 0, 7, 16 and 32. No per-pair byte or allocation growth.
 Stop on first failure. Time only the raw API using independently packed
 inputs prepared outside the loop.
+
+## CP4520 — FTS-167 HCS1 width and zero count — 2026-12-27
+
+Transfer the count alongside another reduction from FTS-167. Screen
+unconditional varint sizing first. TestFTS167Width counts bytes written
+to scratch if every nonzero were sized, excluding the count prefix.
+These are fixture work counts, not heap bytes or a latency measurement.
+
+| Fixture | Eligible for suppression | Nonzero values | Varint bytes |
+|---|---|---:|---:|
+| byte | false | 1020 | 1532 |
+| word | false | 1023 | 2811 |
+| full | false | 1023 | 9715 |
+| sparse41 | true | 128 | 768 |
+
+Reject speculative sizing. It adds over a thousand varint operations
+per dense block where primary sizes no nonzeros. Instead count zeros
+while finding the maximum. Below eight zeros skip the eligibility scan.
+Sparse blocks still call the original suppression sizing helper.
+Keep CP4500 early stopping and CP4499 selected size reuse separate.
+
+Go 1.26.11 linux/amd64, `make inspect-fts167width-frames` against
+eb11b551a. Each block represents eight selector frame bytes.
+
+| Layout | Selector B | Encoder B | Selector |
+|---|---:|---:|:---|
+| Primary | 56 | 104 | ███████ |
+| 001 width and slice | 72 | 104 | █████████ |
+| 002 width and count | 64 | 104 | ████████ |
+| 003 shared prefix omitted | 56 | 104 | ███████ |
+
+Close 001 and 002 for selector stack growth. In 003 compare raw and
+packed sizes without their common count prefix. At the checked limit
+of 2^27 values even 64-bit packing needs at most 2^30 + 1 bytes before
+the prefix. Use uint64 for the bit product. Subtract the seven-bit
+group count from the eligible suppressed size only. Strict comparisons
+retain raw then packed tie precedence. This overlaps CP4518 in prefix
+arithmetic only. Five runs per fixture kept zero selector allocations
+and one encoder allocation. No CPU claim.
+
+Preregister `make fts167width-paired` 003 on clean synchronized master
+with CP4494 host, settling, physical core and sibling checks. Use the
+eight BenchmarkRPD203Width cases with eight alternating pinned 500 ms
+pairs per case per phase. Require all unchanged controls first, equal
+control resources, ratios within 5% of unity and arm and ratio spreads
+within 5% throughout. Require at least 10% improvement in median time
+and median paired ratio on selectbyte, selectword and selectfull.
+Allow at most 5% slowdown by both measures on selectsparse41 and all
+four encodes. No per-pair byte or allocation growth. Stop on failure.

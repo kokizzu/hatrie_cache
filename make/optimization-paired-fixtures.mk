@@ -146,11 +146,13 @@ rpd202-paired-002 rpd202d-paired-002:
 .PHONY: inspect-rpd208-frames inspect-fts209-frames
 .PHONY: inspect-rpd147size-frames
 .PHONY: inspect-rpd197plan-frames
+.PHONY: inspect-fts167width-frames
 .PHONY: inspect-fts207count-frames
 .PHONY: inspect-rpd147header-frames
 .PHONY: inspect-rpd207carry-frames
 inspect-rpd147header-frames \
 inspect-rpd207carry-frames \
+inspect-fts167width-frames \
 inspect-fts207count-frames \
 inspect-rpd197plan-frames \
 inspect-rpd147size-frames \
@@ -173,11 +175,13 @@ inspect-rpd204inline-frames inspect-rpd205advance-frames inspect-rpd205shift-fra
 .PHONY: fts209-parity fts209-race fts209-paired
 .PHONY: rpd147size-parity rpd147size-race rpd147size-paired
 .PHONY: rpd197plan-parity rpd197plan-race rpd197plan-paired
+.PHONY: fts167width-parity fts167width-race fts167width-paired
 .PHONY: fts207count-parity fts207count-race fts207count-paired
 .PHONY: rpd147header-parity rpd147header-race rpd147header-paired
 .PHONY: rpd207carry-parity rpd207carry-race rpd207carry-paired
 rpd147header-parity rpd147header-race rpd147header-paired \
 rpd207carry-parity rpd207carry-race rpd207carry-paired \
+fts167width-parity fts167width-race fts167width-paired \
 fts207count-parity fts207count-race fts207count-paired \
 rpd197plan-parity rpd197plan-race rpd197plan-paired \
 rpd147size-parity rpd147size-race rpd147size-paired \
