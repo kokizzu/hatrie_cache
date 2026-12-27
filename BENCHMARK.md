@@ -53702,3 +53702,26 @@ no speed estimate for mixed saves. Require a separate paired timing
 plan with unchanged controls, retained, mixed and fully superseded
 values and end-to-end fallback before adoption. Keep the existing
 metadata schedules separate.
+
+### CP4454 — RPD-150 bounded merge timing plan (2026-12-27)
+
+Use make rpd150merge-paired on a quiet host. Compare primary with
+CP4453 alone. Each sample performs eight Pebble saves of eight
+131,073-byte values. Mutate the first key on both optimistic
+attempts to force fallback without shrinking any value. During
+spooling overwrite zero keys (retained), four interleaved keys
+(mixed) or all eight (full). Include those writes and the complete
+save in timing. Reload and compare all records outside timing.
+Parity separately checks each of two successive generations.
+
+Use one P on a pinned core screened for 12 intervals with sibling
+monitoring, postbuild and prewarm host checks. Require all three
+unchanged-source controls before comparing candidates. Use eight
+alternating AB/BA pairs per case in each phase. Require max/min
+at most 1.05 on each arm and paired ratios. Every control pair
+must match bytes and allocation counts and be within 5% in time.
+Reject any paired resource increase in comparison. Both the ratio
+of medians and median paired ratio must be at most 0.90 for mixed
+and full and 1.05 for retained. Stop at the first failed case.
+Reserve rpd150merge-001 for this schedule. CP4453's allocation
+table measures a separate workload and cannot qualify this path.

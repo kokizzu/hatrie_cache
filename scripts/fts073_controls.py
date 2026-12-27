@@ -538,6 +538,12 @@ RPD150 = replace(RPD149, candidate="metadata", wait_after_build=True,
                                              "RPD150VariableKeys/ascending", "RPD150VariableKeys/descending",
                                              "RPD150VariableKeys/crossing", *FALLBACK_SAVES),
                  test_pattern=RPD149.test_pattern.replace("RPD149", "RPD149|RPD150"))
+MERGE_SAVE = replace(RPD150, candidate="bounded", benchmark="BenchmarkRPD150MergeFallback",
+                     receipt=Path("recovery-artifacts/rpd150merge-001/controls.jsonl"),
+                     cells=("retained", "mixed", "full"), parity_prefix="RPD150MergeFallback/",
+                     required=RPD150.required + ("RPD150MergeTruncation", "RPD150MergeSave")
+                     + tuple(RPD150.parity_prefix + cell for cell in RPD150.cells),
+                     duration="fixed", iterations=(8, 8, 8), quiet_core=True, core_intervals=12)
 RPD150SPARE = replace(RPD150, candidate="spare",
                       receipt=Path("recovery-artifacts/rpd150spare-001/controls.jsonl"))
 KEY_PRIMARY = replace(RPD150SPARE, benchmark="BenchmarkRPD150VariableKeys",
@@ -641,6 +647,7 @@ STRICT_TARGETS = {
     FTS111.benchmark: FTS111_CASES[:6],
     RPD101.benchmark: ("large", "varint127", "varint128", "late", "optional"),
     RPD149.benchmark: ("small", "batch", "medium"),
+    MERGE_SAVE.benchmark: ("mixed", "full"),
     KEY_PRIMARY.benchmark: (),
     RPD167.benchmark: ("small", "batch", "medium"),
     RPD132.benchmark: ("small", "batch", "noise"),
@@ -1172,6 +1179,9 @@ def merge_overlay(tmp):
     source = Path("hat/hatCache/pebble_generation.go").resolve()
     raw = source.read_bytes()
     fixture = source.with_name("rpd150_merge_test.go").read_bytes()
+    fallback = source.with_name("rpd150_fallback_test.go").read_bytes()
+    if hashlib.sha256(fallback).hexdigest() != "c0dfea408e8aa44812fe48fde1982d4ee908d41c8cd09913588947117ffffce2":
+        raise RuntimeError("review generation fallback fixture")
     if (hashlib.sha256(raw).hexdigest() != "c2845067a75711625b971c842f0ea32da36ed59cb9f41637a2c71aae7f7775cd"
             or hashlib.sha256(fixture).hexdigest() != "590f7db6917cd43382493ed6dea44c0adb9a862dd9833647f7534319ed13f697"):
         raise RuntimeError("review generation merge inputs")
@@ -1210,8 +1220,6 @@ func (spool *pebbleRecordSpool) nextForMerge(pending []string) (string, []byte, 
 
 
 def merge_check(race):
-    spec = replace(RPD150, candidate="bounded", receipt=Path("recovery-artifacts/rpd150merge-001/controls.jsonl"),
-                   required=RPD150.required + ("RPD150MergeTruncation", "RPD150MergeSave"))
     samples = {}
 
     def inspect(arm, binary, env):
@@ -1224,7 +1232,7 @@ def merge_check(race):
         samples[arm] = {int(size): (int(total), int(count)) for size, total, count in rows}
         print(arm, samples[arm], flush=True)
 
-    paired_binaries(spec, merge_overlay, parity_only=True, race=race, inspect_binary=None if race else inspect)
+    paired_binaries(MERGE_SAVE, merge_overlay, parity_only=True, race=race, inspect_binary=None if race else inspect)
     if not race:
         for size, (total, count) in samples["primary"].items():
             other, allocations = samples["bounded"][size]
@@ -3077,7 +3085,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark,
+    "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS148.benchmark, FTS149.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
     FTS122.benchmark, FTS123.benchmark, FTS142.benchmark,
@@ -3352,7 +3360,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd167", choices=("parity", "race", "paired", "paired-002", "heap"))
     group.add_argument("--rpd150", choices=("parity", "race", "paired", "heap", "keys"))
     group.add_argument("--rpd150spare", choices=("parity", "race"))
-    group.add_argument("--rpd150merge", choices=("bytes", "race"))
+    group.add_argument("--rpd150merge", choices=("bytes", "race", "paired"))
     group.add_argument("--rpd150keys", choices=("parity", "race", "primary", "exact"))
     group.add_argument("--rpd149", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
@@ -3452,6 +3460,8 @@ if __name__ == "__main__":
             ok = paired_binaries(spec, spare_metadata_overlay, mode in ("parity", "race"), mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd150merge:
+            if args.rpd150merge == "paired":
+                raise SystemExit(0 if paired_binaries(MERGE_SAVE, merge_overlay) else 1)
             merge_check(args.rpd150merge == "race")
             raise SystemExit(0)
         if args.rpd150spare:

@@ -11,6 +11,11 @@ import (
 // Match the three replay targets, including key lengths on both sides
 // of the metadata overlay's scratch limit in each generation.
 func rpd150Fallback(tb testing.TB, count, size int) (save, verify func()) {
+	return rpd150FallbackWithChanges(tb, count, size, -1)
+}
+
+// Negative overwrite keeps the original alternating delete/insert workload.
+func rpd150FallbackWithChanges(tb testing.TB, count, size, overwrite int) (save, verify func()) {
 	dir := tb.TempDir()
 	store, err := OpenPebbleStore(filepath.Join(dir, "cache"))
 	if err != nil {
@@ -40,6 +45,22 @@ func rpd150Fallback(tb testing.TB, count, size int) (save, verify func()) {
 			return
 		}
 		attempts++
+		if overwrite >= 0 {
+			// Force fallback without shrinking any value. On the final
+			// capture overwrite a spread of keys, leaving the others intact.
+			for i, key := range keys {
+				if attempts <= pebbleGenerationOptimisticAttempts {
+					if i != 0 {
+						continue
+					}
+				} else if (i*3)%count >= overwrite {
+					continue
+				}
+				values[i] = fmt.Sprintf("%08d", (generation*10+attempts)*count+i) + values[i][8:]
+				trie.UpsertString(key, values[i])
+			}
+			return
+		}
 		// Invalidate each optimistic capture. During the final spool
 		// capture also replace one key, alternating on successive saves.
 		values[0] = fmt.Sprintf("%d/%d", generation, attempts)
@@ -89,6 +110,36 @@ func rpd150Fallback(tb testing.TB, count, size int) (save, verify func()) {
 		}
 	}
 	return save, verify
+}
+
+var rpd150MergeCases = []struct {
+	name      string
+	overwrite int
+}{{"retained", 0}, {"mixed", 4}, {"full", 8}}
+
+func TestRPD150MergeFallback(t *testing.T) {
+	for _, tc := range rpd150MergeCases {
+		t.Run(tc.name, func(t *testing.T) {
+			save, verify := rpd150FallbackWithChanges(t, 8, 131073, tc.overwrite)
+			for range 2 {
+				save()
+				verify()
+			}
+		})
+	}
+}
+
+func BenchmarkRPD150MergeFallback(b *testing.B) {
+	for _, tc := range rpd150MergeCases {
+		b.Run(tc.name, func(b *testing.B) {
+			save, verify := rpd150FallbackWithChanges(b, 8, 131073, tc.overwrite)
+			b.ReportAllocs()
+			for b.Loop() {
+				save()
+			}
+			verify()
+		})
+	}
 }
 
 func TestRPD150FallbackSave(t *testing.T) {

@@ -426,6 +426,23 @@ class Controls(unittest.TestCase):
         self.assertNotEqual(gate.FTS146.receipt, gate.FTS134.receipt)
         self.assertIn("FTS146SuffixParity", gate.FTS146.required)
 
+    def test_merge_save_schedule(self):
+        spec = gate.MERGE_SAVE
+        self.assertEqual(spec.cells, ("retained", "mixed", "full"))
+        self.assertEqual(spec.iterations, (8, 8, 8))
+        self.assertNotEqual(spec.receipt, gate.RPD150.receipt)
+        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+              patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
+            self.check_pair(spec, gate.merge_overlay)
+            select.assert_called_once_with(12)
+            monitor.assert_called_once_with((20,), unittest.mock.ANY)
+        self.check_last_resource_mismatch(spec, 51)
+        for cell in spec.cells:
+            limit = 105 if cell == "retained" else 90
+            for ns, size, count, ok in ((limit, 96, 3, True), (limit+1, 96, 3, False),
+                                        (limit, 97, 3, False), (limit, 96, 4, False)):
+                self.assertEqual(gate.stable([((100, 96, 3), (ns, size, count))]*8, cell, spec), ok)
+
     def test_merge_resource_gate(self):
         def profile(total, count):
             return "".join(f"merge4 {size} {total if size > 65536 else 100} {count}\n"
@@ -1072,7 +1089,7 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD167,
+    cached_pairs = (phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD167, gate.MERGE_SAVE,
                     gate.FTS114, gate.FTS148, gate.FTS149, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
@@ -1174,7 +1191,7 @@ class Controls(unittest.TestCase):
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
                 needs_settle = protocol.benchmark == gate.RPD167.benchmark or protocol in (
                     gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.KEY_PRIMARY, gate.KEY_EXACT,
-                    gate.RPD150, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
+                    gate.RPD150, gate.MERGE_SAVE, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
                     protocol.benchmark in (gate.FTS031.benchmark, gate.FTS031LONG.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark,
                                            gate.RPD202.benchmark, gate.RPD202D.benchmark)
                     and bool(protocol.iterations))
@@ -1220,7 +1237,8 @@ class Controls(unittest.TestCase):
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkFTS179Radius", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS153SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS146SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",
                                                 "BenchmarkTR023GLookup", "BenchmarkFTS194Tokens", "BenchmarkFTS195SQL", "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
-                                                "BenchmarkJRN002Payload", "BenchmarkJRN003Size", "BenchmarkRPD150VariableKeys") else 10
+                                                "BenchmarkJRN002Payload", "BenchmarkJRN003Size", "BenchmarkRPD150VariableKeys",
+                                                "BenchmarkRPD150MergeFallback") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))
             controls = (2*pairs + 1) * len(spec.cells)
             self.assertTrue(all(arm == spec.baseline for arm, _ in runs[:controls]))

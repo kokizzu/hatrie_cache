@@ -73343,3 +73343,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Keep the overlay out of production pending a distinct CPU
   protocol covering extra reads and mixed saves. Host load above
   eight prevented timing. No production code changed.
+
+## CP4454 — 2026-12-27 18:21 SGT — live replacement parity
+
+- [x] On fda70735e, focused TestRPD150(MergeFallback|FallbackSave)
+  passed eight tests first (15.21s). Two generations per case
+  reloaded exactly after retaining, overwriting half or overwriting
+  all eight large values on fallback. rpd150merge-bytes (21.43s)
+  and rpd150merge-race (74.36s) passed three workloads and 27 extra
+  checks per arm. All six CP4453 allocation rows reproduced.
+- [x] Registered rpd150merge-paired separately in BENCHMARK.md.
+  Controller tests first exposed the missing schedule, then a live
+  CPU probe in the simulation and a ten-pair test default. Isolated
+  the probe in tests and checked eight pairs, including rejection
+  on the final control resource mismatch. test-fts073-controls
+  passed 136 tests (7.58s). Temporary paths and cleanup audits empty.
+- [ ] Run unchanged controls when load permits (13.24/12.76/12.06
+  exceeded eight). No receipt, timing or production change.
