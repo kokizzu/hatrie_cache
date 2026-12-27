@@ -75412,5 +75412,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   test-sql-composite-race 80.48s (37.81s/36.50s) passed six workloads
   plus eight checks per arm. test-sql-composite-memory 10.97s
   (4.17s/4.32s) reproduced every total. Scratch clear. See BENCHMARK.md.
-- [ ] Run sql-composite-paired after FTS-205 and host recovery.
+- [ ] Run sql-composite-paired 002 (CP4597) after FTS-205 and host recovery.
   Load 12.47/13.98/14.06 exceeded eight. No production change.
+
+## CP4597 — 2026-12-28 06:22 SGT — Composite row identity and mixed keys
+
+- [x] TestSQLCompositePostingIdentity reproduced three false positives
+  in the old value-only checker (18.56s). Added identity checks and
+  mixed-key coverage. All 12 focused checks passed in 16.83s.
+- [x] inspect-sql-composite-frames 29.09s (5.44s/17.60s builds)
+  and test-sql-composite-race 79.88s (37.42s/36.01s) verified seven
+  workloads and nine extra checks per build. Frame sums unchanged.
+  test-sql-composite-memory 11.02s (4.00s/4.10s) saved 479952 B on
+  mixed with unchanged retention. See BENCHMARK.md.
+- [x] test-fts073-controls rejected the old schedule in 13.65s,
+  then passed 216 in 13.61s. No 001 receipts existed. Updated the
+  two exact exclusions and verified dry run and empty scratch audits.
+  CP4596 timing remains pending on 002. Load 13.73/13.82/13.93
+  exceeded eight.

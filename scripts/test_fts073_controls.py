@@ -73,10 +73,11 @@ class Controls(unittest.TestCase):
 
     def test_sql_composite_plan(self):
         spec = gate.SQL_COMPOSITE
-        self.assertEqual(spec.receipt.parent.name, "sql-composite-scratch-001")
+        self.assertEqual(spec.receipt.parent.name, "sql-composite-scratch-002")
+        self.assertIn("SQLCompositePostingIdentity", spec.required)
         self.assertEqual(spec.candidate, "refreshScratch")
         self.assertEqual(spec.benchmark, "BenchmarkSQLCompositeScratch")
-        self.check_sql_plan(spec, ("triple", "wide", "pair", "invalid", "empty", "reuse"))
+        self.check_sql_plan(spec, ("triple", "wide", "pair", "invalid", "empty", "reuse", "mixed"))
         with (patch("sys.argv", ["plan", "--composite", "paired"]),
               patch.object(sql_posting_tail.os, "umask"),
               patch.object(sql_secondary_controls, "require_fts205") as prerequisite,

@@ -58057,9 +58057,29 @@ returned zero live bytes after release.
 | empty | 48 | 48 | 48 | 0.00% – |
 
 After FTS-205 and host recovery run make sql-composite-paired exclusively
-on synchronized master. Use CP4584 controls with sql-composite-scratch-001
+on synchronized master. Use CP4584 controls with sql-composite-scratch-002
 receipts. Require eight stable unchanged pairs per case before timing.
 Require at least 10% median CPU and wall savings on triple and wide,
 at most 5% regression elsewhere and no increase in bytes or allocations.
 Reuse holds the wide generation fixed and checks posting identity.
 No production adoption or timing result.
+
+## CP4597 — Composite scratch on mixed JSON values, 2026-12-28
+
+Supersede unrun schedule 001 with 002. The six CP4596 workloads
+remain. Add a seventh control with numeric tenants, strings including
+an embedded NUL and boolean flags. Every fifth row lacks the middle
+field. Verify 8000 postings across six keys in source order. Require
+the original row maps in every workload. Value equality alone accepted
+reversed, duplicated and copied equal rows in all three negative tests.
+
+make test-sql-composite-memory on 4b2839332 repeated the five CP4596
+allocation and retention totals exactly and added this 10000-row case.
+All twelve profiles released their live bytes.
+
+| Input | Primary bytes | Trial bytes | Held bytes each | Allocation savings (~5% per block) |
+|---|---:|---:|---:|---|
+| mixed | 1315312 | 835360 | 74224 | 36.49% ███████ |
+
+Keep the CP4596 targets and limits. Mixed must pass the same unchanged
+controls and regression limits as pair. No CPU measurement or production edit.

@@ -898,15 +898,15 @@ SQL_CONSUME = replace(SQL_UNION, candidate="consumeWords",
                       receipt=Path("recovery-artifacts/sql-union-002/controls.jsonl"))
 SQL_COMPOSITE = replace(
     SQL_POSTING, benchmark="BenchmarkSQLCompositeScratch", candidate="refreshScratch",
-    cells=("triple", "wide", "pair", "invalid", "empty", "reuse"),
-    receipt=Path("recovery-artifacts/sql-composite-scratch-001/controls.jsonl"),
+    cells=("triple", "wide", "pair", "invalid", "empty", "reuse", "mixed"),
+    receipt=Path("recovery-artifacts/sql-composite-scratch-002/controls.jsonl"),
     test="Test", parity_prefix="SQLCompositeScratchPlan/",
-    required=("SQLCompositePair", "SQLCompositePairRefresh/2", "SQLCompositePairRefresh/3",
+    required=("SQLCompositePostingIdentity", "SQLCompositePair", "SQLCompositePairRefresh/2", "SQLCompositePairRefresh/3",
               "SQLCompositePairRefresh/16", "HatTrieSQLCompositeJSONIndexPlansAndReportsStatistics",
               "HatTrieSQLCompositeJSONIndexRejectsInvalidDefinitions",
               "HatTrieCompositeJSONIndexProbesMultiColumnInnerAndLeftJoin",
               "SQLJSONPartialIndexRestrictsAndRefreshes"),
-    test_pattern="^Test(SQLCompositePair|SQLCompositeScratchPlan|HatTrieSQLCompositeJSONIndex|"
+    test_pattern="^Test(SQLCompositePair|SQLCompositePostingIdentity|SQLCompositeScratchPlan|HatTrieSQLCompositeJSONIndex|"
                  "HatTrieCompositeJSONIndex|SQLGeneratedSQLiteCompositeIndex|SQLJSONPartialIndex)")
 RETIRED_SQL_PLANS = (SQL_POSTING, SQL_POSITION, SQL_UNION)
 SQL_INDEX_PLANS = (*RETIRED_SQL_PLANS, SQL_ROW, SQL_POSITION_ROW, SQL_CONSUME, SQL_COMPOSITE)

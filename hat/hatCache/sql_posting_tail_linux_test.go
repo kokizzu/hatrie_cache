@@ -131,7 +131,41 @@ func benchmarkSQLIndexPlan(b *testing.B, shapes []string, plan func(testing.TB, 
 	}
 }
 
-var compositeScratchShapes = []string{"triple", "wide", "pair", "invalid", "empty", "reuse"}
+var compositeScratchShapes = []string{"triple", "wide", "pair", "invalid", "empty", "reuse", "mixed"}
+
+func compositePostingsEqual(got, want map[string][]SQLRow) bool {
+	if !reflect.DeepEqual(got, want) {
+		return false
+	}
+	for key, expected := range want {
+		rows := got[key]
+		for i, row := range expected {
+			if reflect.ValueOf(rows[i]).Pointer() != reflect.ValueOf(row).Pointer() {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func TestSQLCompositePostingIdentity(t *testing.T) {
+	a, b := SQLRow{"v": true}, SQLRow{"v": true}
+	want := map[string][]SQLRow{"k": {a, b}}
+	for name, rows := range map[string][]SQLRow{
+		"reversed":  {b, a},
+		"duplicate": {a, a},
+		"copy":      {a, {"v": true}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if compositePostingsEqual(map[string][]SQLRow{"k": rows}, want) {
+				t.Fatal("accepted incorrect row identity")
+			}
+		})
+	}
+	if !compositePostingsEqual(map[string][]SQLRow{"k": {a, b}}, want) {
+		t.Fatal("rejected original rows")
+	}
+}
 
 func compositeScratchPlan(t testing.TB, shape string) (func(), func()) {
 	fields, rows := compositeScratchFixture(t, shape)
@@ -146,7 +180,18 @@ func compositeScratchPlan(t testing.TB, shape string) (func(), func()) {
 		}
 	}
 	want := make(map[string][]SQLRow)
-	if shape != "invalid" {
+	if shape == "mixed" {
+		keys := [...]string{
+			"0\x00s:e\x00u\x00b:1", "1\x00s:us\x00b:0", "2\x00s:e\x00u\x00b:1",
+			"0\x00s:us\x00b:0", "1\x00s:e\x00u\x00b:1", "2\x00s:us\x00b:0",
+		}
+		for i, row := range rows {
+			if i%5 != 4 {
+				key := keys[i%len(keys)]
+				want[key] = append(want[key], row)
+			}
+		}
+	} else if shape != "invalid" {
 		for i, row := range rows {
 			part := "b:0"
 			if i%10 == 0 {
@@ -163,7 +208,7 @@ func compositeScratchPlan(t testing.TB, shape string) (func(), func()) {
 		first = &index.rows[key][0]
 	}
 	check := func() {
-		if !source.current(index.sqlJSONIndexState) || !reflect.DeepEqual(index.rows, want) {
+		if !source.current(index.sqlJSONIndexState) || !compositePostingsEqual(index.rows, want) {
 			t.Fatal("unexpected composite postings")
 		}
 		if first != nil && first != &index.rows[key][0] {

@@ -99,7 +99,8 @@ def inspect_composite(arm, binary, env):
 
 def composite(mode):
     if mode == "memory":
-        return memory(composite_overlay, "TestSQLCompositeScratchMemory", ("pair", "triple", "wide", "invalid", "empty"))
+        return memory(composite_overlay, "TestSQLCompositeScratchMemory",
+                      tuple(cell for cell in SQL_COMPOSITE.cells if cell != "reuse"))
     if mode == "paired":
         from sql_secondary_controls import require_fts205
         require_fts205()

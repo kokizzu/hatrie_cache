@@ -117,7 +117,14 @@ func TestSQLCompositeScratchMemory(t *testing.T) {
 	for _, posting := range index.rows {
 		count += len(posting)
 	}
-	if shape == "invalid" && count != 0 || shape != "invalid" && count != len(rows) {
+	want := len(rows)
+	switch shape {
+	case "invalid":
+		want = 0
+	case "mixed":
+		want = 8000
+	}
+	if count != want {
 		t.Fatal("unexpected posting count", count)
 	}
 	allocated, held := postingRefreshBytes(t, refreshSQLJSONCompositeIndexSourceRows)
@@ -131,6 +138,17 @@ func TestSQLCompositeScratchMemory(t *testing.T) {
 }
 
 func compositeScratchFixture(t testing.TB, shape string) ([]string, []SQLRow) {
+	if shape == "mixed" {
+		rows := make([]SQLRow, 10000)
+		for i := range rows {
+			row := SQLRow{"tenant": float64(i % 3), "active": i%2 == 0}
+			if i%5 != 4 {
+				row["region"] = [...]string{"e\x00u", "us"}[i%2]
+			}
+			rows[i] = row
+		}
+		return []string{"tenant", "region", "active"}, rows
+	}
 	width := map[string]int{"pair": 2, "triple": 3, "wide": 16, "invalid": 16, "empty": 16, "reuse": 16}[shape]
 	if width == 0 {
 		t.Fatal(shape)
