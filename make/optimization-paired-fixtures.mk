@@ -161,9 +161,9 @@ fts194-parity fts194-race fts194-paired:
 fts194count-parity fts194count-race fts194count-paired fts194count-paired-002 fts194count-memory:
 	python3 -B scripts/fts073_controls.py --fts194count $(patsubst fts194count-%,%,$@)
 
-.PHONY: test-sql-contains-allocation-isolated
-test-sql-contains-allocation-isolated:
-	python3 -B scripts/fts073_controls.py --contains-isolated
+.PHONY: test-sql-contains-allocation-isolated test-sql-contains-allocation-combined
+test-sql-contains-allocation-isolated test-sql-contains-allocation-combined:
+	python3 -B scripts/fts073_controls.py --contains-$(patsubst test-sql-contains-allocation-%,%,$@)
 
 .PHONY: test-sql-contains-allocation-ledger
 test-sql-contains-allocation-ledger:

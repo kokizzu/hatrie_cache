@@ -42,6 +42,24 @@ func fts135SmallSites(records []runtime.MemProfileRecord) map[string]int64 {
 	return sites
 }
 
+// Only for dedicated processes running clock-independent projections.
+func fts135IsolateTimer(t *testing.T) {
+	if !fastime.IsDaemonRunning() {
+		t.Fatal("expected default timer")
+	}
+	fastime.Stop()
+	t.Cleanup(func() {
+		fastime.StartTimerD(context.Background(), 5*time.Millisecond)
+		if !fastime.IsDaemonRunning() {
+			t.Error("timer did not restart")
+		}
+	})
+	if fastime.IsDaemonRunning() {
+		t.Fatal("timer did not stop")
+	}
+	t.Log("isolated default timer")
+}
+
 func TestSQLContainsAllocationLedger(t *testing.T) {
 	if os.Getenv("HATRIE_CONTAINS_LEDGER") != "1" {
 		t.Skip("use make test-sql-contains-allocation-ledger")
@@ -51,22 +69,7 @@ func TestSQLContainsAllocationLedger(t *testing.T) {
 	}
 	isolate := os.Getenv("HATRIE_CONTAINS_ISOLATE") == "1"
 	if isolate {
-		// Only the dedicated process running this clock-independent
-		// projection can stop the package's default background timer.
-		if !fastime.IsDaemonRunning() {
-			t.Fatal("expected default timer")
-		}
-		fastime.Stop()
-		t.Cleanup(func() {
-			fastime.StartTimerD(context.Background(), 5*time.Millisecond)
-			if !fastime.IsDaemonRunning() {
-				t.Error("timer did not restart")
-			}
-		})
-		if fastime.IsDaemonRunning() {
-			t.Fatal("timer did not stop")
-		}
-		t.Log("isolated default timer")
+		fts135IsolateTimer(t)
 	}
 	tc := fts135Cases()[1]
 	if tc.name != "late" {

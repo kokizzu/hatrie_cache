@@ -37,6 +37,9 @@ func TestSQLContainsAllocationBatches(t *testing.T) {
 		t.Fatal("allocation diagnostic requires one Go scheduler thread")
 	}
 	cases := fts135Cases()
+	if os.Getenv("HATRIE_CONTAINS_ISOLATE") == "1" {
+		fts135IsolateTimer(t)
+	}
 	if os.Getenv("HATRIE_CONTAINS_WARM") == "1" {
 		tc := cases[len(cases)-1]
 		if tc.name != "unicode" {

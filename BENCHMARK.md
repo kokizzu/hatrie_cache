@@ -54049,3 +54049,41 @@ still had 64 extra bytes. Do not subtract overhead from the gate
 or infer the origin of historic samples. Timer isolation alone
 does not qualify timing. Test both sources of variation together
 under normal GC before any CPU comparison.
+
+### CP4464 — FTS-135 combined resource controls (2026-12-27)
+
+On 806836d5d, make test-sql-contains-allocation-combined used
+CP4462's two fresh primary processes, each with the CP4463 timer
+isolation and restart check. Keep the same resolver type, 16,384
+checked Unicode warmup queries, alternating GC modes and all row
+checks. Compare all 16 normal-GC batches per case, eight per
+process. Require raw equality without subtracting any allocations.
+The last column compares distinct byte and malloc count pairs
+from CP4462 and this run. Each block represents one distinct pair.
+
+| Case | Queries | Bytes per batch | Mallocs | Collections | Warm only → combined |
+|---|---:|---:|---:|---:|:---|
+| early | 64 | 29111808 | 75648 | 9–10 | 2 → 1 ██ → █ |
+| late | 8 | 29902528 | 14064 | 8–10 | 2 → 1 ██ → █ |
+| absent | 8 | 29902528 | 14064 | 10 | 2 → 1 ██ → █ |
+| eight | 8 | 30001600 | 14064 | 9–10 | 3 → 1 ███ → █ |
+| nine | 64 | 31905280 | 87936 | 10–11 | 2 → 1 ██ → █ |
+| single32 | 64 | 28979712 | 75648 | 9–10 | 2 → 1 ██ → █ |
+| single256 | 8 | 29886016 | 14064 | 9–10 | 3 → 1 ███ → █ |
+| unicode | 64 | 5094912 | 42880 | 1 | 1 → 1 █ → █ |
+
+All 128 normal-GC batches matched their case exactly. The 128
+paused batches also checked outputs and absence of collections.
+This result covers the clock-independent projection in isolated
+test processes. It does not establish timing or support stopping
+timers in production, clock-dependent queries or shared processes.
+
+For FTS-135 schedule 002 use this combined preparation in every
+fresh benchmark process before its measured loop. Leave automatic
+GC enabled during timing. Fix calls at 2,048 for early, nine and
+single32, 256 for late, absent, eight and single256, and 8,192 for
+unicode. Use CP4459's bounded postbuild and screened physical-core
+checks, CP4320's eight alternating pairs, exact resource controls
+and unchanged 5% stability limits. Require all unchanged controls
+before candidate timing. Retain CP4320's four 10% improvement
+targets, 5% fallback limits and no resource growth in any pair.

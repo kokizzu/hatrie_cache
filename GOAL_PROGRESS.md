@@ -73474,5 +73474,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Isolation removed the five or six extras, but one 64-byte
   difference remained. See BENCHMARK.md. test-fts073-controls
   passed 142 tests in 44.61s. All scratch checks empty.
-- [ ] FTS-135 remains held. Check resolver and timer effects
-  together under normal GC. No production clock or timing change.
+- [x] Checked resolver and timer effects together under normal
+  GC in CP4464. No production clock or timing change.
+
+## CP4464 — 2026-12-27 19:05 SGT — stable FTS-135 allocation totals
+
+- [x] On 806836d5d, test-sql-contains-allocation-combined passed
+  (33.31s, processes 24.98s and 8.05s). All 16 normal-GC batches
+  per workload matched exactly across the two processes. Verified
+  all 256 batches and timer cleanup. Rechecked shared isolation
+  via test-sql-contains-allocation-isolated (3.57s). All 142
+  test-fts073-controls checks passed (7.63s). Scratch empty.
+- [ ] Implement CP4464's independent timing schedule. Keep 001
+  closed. The allocation diagnostic supplies no timing evidence.

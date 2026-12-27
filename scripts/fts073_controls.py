@@ -3333,9 +3333,9 @@ def sql_batches(contains, sites=False, warm=False, ledger=False, isolate=False):
     with tempfile.TemporaryDirectory(prefix=f"sql-{kind.lower()}-batches-", dir="/tmp") as tmp:
         try:
             env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOWORK="off", GOFLAGS="")
+            env["HATRIE_CONTAINS_ISOLATE"] = "1" if isolate else "0"
             if ledger:
                 env["HATRIE_CONTAINS_LEDGER"] = "1"
-                env["HATRIE_CONTAINS_ISOLATE"] = "1" if isolate else "0"
             else:
                 env["HATRIE_CONTAINS_SITES" if sites else f"HATRIE_{kind.upper()}_BATCHES"] = "1"
             env["HATRIE_CONTAINS_WARM"] = "1" if warm else "0"
@@ -3539,6 +3539,7 @@ if __name__ == "__main__":
     group.add_argument("--contains-sites", action="store_true")
     group.add_argument("--contains-ledger", action="store_true")
     group.add_argument("--contains-isolated", action="store_true")
+    group.add_argument("--contains-combined", action="store_true")
     group.add_argument("--contains-warm", action="store_true")
     group.add_argument("--tr31-parity", action="store_true")
     group.add_argument("--bitmap-json", dest="spec", action="store_const", const=BITMAP)
@@ -3552,8 +3553,8 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
-        if args.contains_isolated:
-            sql_batches(True, ledger=True, isolate=True)
+        if args.contains_isolated or args.contains_combined:
+            sql_batches(True, ledger=args.contains_isolated, warm=args.contains_combined, isolate=True)
             raise SystemExit(0)
         if args.regex_batches or args.contains_batches or args.contains_sites or args.contains_warm or args.contains_ledger:
             sql_batches(not args.regex_batches, args.contains_sites, args.contains_warm, args.contains_ledger)
