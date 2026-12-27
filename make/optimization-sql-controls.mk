@@ -23,6 +23,10 @@ benchmark-sql-csv-import-paired:
 benchmark-sql-csv-export-paired:
 	python3 -B scripts/fts073_controls.py --csv-export
 
+.PHONY: benchmark-entries-json-002 benchmark-ip-json-002 benchmark-bitmap-json-003 benchmark-tr31-scalar-002
+benchmark-entries-json-002 benchmark-ip-json-002 benchmark-bitmap-json-003 benchmark-tr31-scalar-002:
+	python3 -B scripts/fts073_controls.py --$(patsubst benchmark-%,%,$@)
+
 .PHONY: benchmark-monitoring-entries-json-paired
 benchmark-monitoring-entries-json-paired:
 	python3 -B scripts/fts073_controls.py --entries-json

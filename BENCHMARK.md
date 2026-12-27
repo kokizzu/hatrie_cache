@@ -52148,3 +52148,36 @@ from go tool objdump. One block represents eight bytes saved.
 Both passed the no-growth check and reproduced the allocation counts
 in CP4395 and CP4396. These figures exclude callees and do not measure
 peak goroutine stack use or latency. Keep both timing gates independent.
+
+## CP4406 — single-binary controls on screened cores, 2026-12-27
+
+Changing just the receipt path on 15021a659 selected the default
+comparison limits for IP, monitoring entries, bitmap and CSV export.
+Synthetic pairs exposed false passes for v4mixed, v6max, full and
+CSV text and false rejections for empty bitmap and CSV header.
+Select limits by benchmark identity. Keep existing CSV timing unchanged.
+No previous candidate measurement is inferred from these test cases.
+
+Run each target separately in the exclusive slot on clean synchronized
+master. Do not reuse the interrupted samples below. Keep all original
+cases, parity and allocation checks. Use the configured compile cache
+when available. Preserve private runtime scratch.
+
+| Make target | Closed run | Cells | Comparison after all controls |
+| --- | --- | ---: | --- |
+| benchmark-entries-json-002 | CP4380 | 7 | direct, full ratio ≤0.90 |
+| benchmark-ip-json-002 | CP4381 | 8 | append, v4mixed and v6tie ≤0.90, exactly one allocation per sample |
+| benchmark-bitmap-json-003 | CP4383 | 6 | visitor, dense and mixed ≤0.95 |
+| benchmark-tr31-scalar-002 | CP4387 | 6 | controls only |
+
+Apply CP4400's twelve 500 ms physical core intervals, 5% sibling limit,
+single pinned CPU and GOMAXPROCS=1. Require loads below eight and
+at most eight runnable. Check again before warmup and monitor siblings
+after warmup and every pair. Double each arm to one second. Run ten
+alternating AB/BA pairs per cell per phase. Require max/min ≤1.05
+for A, B and B/A. Every unchanged pair must match both resource counts
+and stay within 5% of unity. Stop on a failed gate or failed cell.
+For comparisons require median paired ratios as listed and ≤1.03
+elsewhere, no median byte growth and at least one fewer median
+allocation except empty bitmap where a tie is allowed. Keep each
+receipt under its new schedule name. No timing result yet.

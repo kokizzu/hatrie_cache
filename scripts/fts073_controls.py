@@ -418,6 +418,13 @@ ENTRIES = Protocol("BenchmarkEntriesJSON",
                    package="./hat/hatMonitoring", allocation_env="HATRIE_ENTRIES_JSON_ALLOC",
                    test_pattern="^Test(ClientFetchesHealthAndEntries|EntriesJSON)",
                    parity_prefix="EntriesJSONWire/", candidate="direct")
+SCREENED = {
+    key: replace(base, duration="1s", quiet_core=True, core_intervals=12,
+                 receipt=Path("recovery-artifacts") / key / base.receipt.name)
+    for key, base in (("entries-json-002", ENTRIES), ("ip-json-002", IP_JSON),
+                      ("bitmap-json-003", BITMAP), ("tr31-scalar-002", TR31))
+}
+
 CSV_EXPORT = Protocol("BenchmarkCSVExport",
                       ("header", "one", "text", "mixed", "sparse"),
                       Path("recovery-artifacts/csv-export-001/controls.jsonl"),
@@ -648,7 +655,7 @@ def stable(pairs, cell=None, spec=BITMAP):
     ratios = [y / x for x, y in zip(a, b)]
     if any(max(series) / min(series) > 1.05 for series in (a, b, ratios)):
         return False
-    if cell is None and spec.benchmark in STRICT_TARGETS:
+    if cell is None and (spec.benchmark in STRICT_TARGETS or spec.quiet_core):
         return all(0.95 <= y[0] / x[0] <= 1.05 and x[1:] == y[1:] for x, y in pairs)
     if cell is not None:
         if cell not in spec.cells:
@@ -724,21 +731,21 @@ def stable(pairs, cell=None, spec=BITMAP):
             if large:
                 return new_bytes < old_bytes and new_count < old_count
             return new_bytes <= old_bytes and new_count <= old_count
-        if spec == IP_JSON:
+        if spec.benchmark == IP_JSON.benchmark:
             if any(row[2] != 1 for row in right):
                 return False
             limit = 0.90 if cell in ("v4mixed", "v6tie") else 1.03
-        elif spec == ENTRIES:
+        elif spec.benchmark == ENTRIES.benchmark:
             limit = 0.90 if cell == "full" else 1.03
-        elif spec == CSV_EXPORT:
+        elif spec.benchmark == CSV_EXPORT.benchmark:
             limit = 0.90 if cell in ("text", "mixed") else 1.03
         else:
             limit = 0.95 if cell in ("dense", "mixed") else 1.03
         allocations = median(row[2] for row in left)
-        if spec == CSV_EXPORT:
+        if spec.benchmark == CSV_EXPORT.benchmark:
             budget = allocations if cell in ("header", "one") else 0.8 * allocations
         else:
-            budget = allocations if spec == BITMAP and cell == "empty" else allocations - 1
+            budget = allocations if spec.benchmark == BITMAP.benchmark and cell == "empty" else allocations - 1
         return (median(ratios) <= limit
                 and median(row[1] for row in right) <= median(row[1] for row in left)
                 and median(row[2] for row in right) <= budget)
@@ -775,7 +782,7 @@ def schedule(path, measure, check, metadata, spec=FTS073, visitor=None):
                     record(cell=cell, pair=pair, host=check())
                     pairs.append((values["A"], values["B"]))
                 results[cell] = stable(pairs, cell if visitor is not None else None, spec)
-                if spec.benchmark in STRICT_TARGETS and not results[cell]:
+                if (spec.benchmark in STRICT_TARGETS or spec.quiet_core) and not results[cell]:
                     remaining = spec.cells[len(results):]
                     record(status="rejected", stable=results, unmeasured=remaining)
                     print(f"{spec.benchmark}/{cell} rejected after {len(pairs)} pairs, "
@@ -2608,7 +2615,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     FTS127.benchmark, FTS128.benchmark, FTS129.benchmark, FTS133.benchmark,
     FTS134.benchmark, FTS135.benchmark, FTS143.benchmark, FTS146.benchmark,
     FTS153.benchmark, FTS160.benchmark, FTS173.benchmark, FTS179.benchmark,
-    SUB001.benchmark, BITMAP.benchmark, TR31.benchmark,
+    SUB001.benchmark, BITMAP.benchmark, TR31.benchmark, IP_JSON.benchmark, ENTRIES.benchmark,
 ))
 
 
@@ -2622,6 +2629,15 @@ def build_cache(spec, private):
     except (OSError, subprocess.CalledProcessError):
         pass
     return private
+
+
+def screened_cpu(spec, metadata):
+    cpu, siblings, usage = select_quiet_core(spec.core_intervals)
+    metadata.update(core_intervals=spec.core_intervals, siblings=siblings,
+                    selection=usage, duration=spec.duration)
+    if spec.iterations:
+        metadata["iterations"] = dict(zip(spec.cells, spec.iterations, strict=True))
+    return cpu, "physical-core-peak"
 
 
 def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *, inspect_binary=None):
@@ -2716,13 +2732,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     raise RuntimeError("source changed before radius warmup")
             check = check_host
             if spec.quiet_core:
-                cpu, siblings, usage = select_quiet_core(spec.core_intervals)
-                method = "physical-core-peak"
-                metadata["core_intervals"] = spec.core_intervals
-                metadata.update(siblings=siblings, selection=usage, duration=spec.duration)
-                if spec.iterations:
-                    metadata["iterations"] = dict(zip(spec.cells, spec.iterations, strict=True))
-                check = sibling_monitor(siblings, check_host)
+                cpu, method = screened_cpu(spec, metadata)
+                check = sibling_monitor(metadata["siblings"], check_host)
             else:
                 cpu, method = pin_to_least_busy_cpu()
             if cpu is None:
@@ -2796,7 +2807,11 @@ def run(spec=FTS073, *, parity_only=False):
                     print(f"compilation elapsed {elapsed:.2f}s, cache: {mode}", flush=True)
             if not parity_only and primary() != head:
                 raise RuntimeError("source changed during build")
-            cpu, method = pin_to_least_busy_cpu()
+            selection = {}
+            if spec.quiet_core and not parity_only:
+                cpu, method = screened_cpu(spec, selection)
+            else:
+                cpu, method = pin_to_least_busy_cpu()
             if cpu is None:
                 raise RuntimeError("no CPU available for pinning")
             env["GOMAXPROCS"] = "1"
@@ -2827,9 +2842,14 @@ def run(spec=FTS073, *, parity_only=False):
                 go=subprocess.check_output(["go", "version"], text=True).strip())
             if spec.benchmark in CONFIGURED_CACHE_BENCHMARKS:
                 metadata.update(build_cache=mode, compile_seconds=elapsed)
-            if spec.candidate:
-                return json_schedule(spec.receipt, measure, check_host, metadata, spec)
-            return schedule(spec.receipt, measure, check_host, metadata, spec)
+            check = check_host
+            if spec.quiet_core:
+                if primary() != head:
+                    raise RuntimeError("source changed during parity")
+                metadata.update(selection, prewarm=check_host())
+                check = sibling_monitor(metadata["siblings"], check_host)
+            scheduler = json_schedule if spec.candidate else schedule
+            return scheduler(spec.receipt, measure, check, metadata, spec)
         finally:
             print(f"cleanup_preview={tmp}")
 
@@ -2910,6 +2930,8 @@ if __name__ == "__main__":
     group.add_argument("--rpd061", action="store_true")
     group.add_argument("--fts081-parity", action="store_true")
     group.add_argument("--fts081", dest="spec", action="store_const", const=FTS081)
+    for key, protocol in SCREENED.items():
+        group.add_argument("--" + key, dest="spec", action="store_const", const=protocol)
     group.add_argument("--tr31", dest="spec", action="store_const", const=TR31)
     group.add_argument("--regex-batches", action="store_true")
     group.add_argument("--tr31-parity", action="store_true")

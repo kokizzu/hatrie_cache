@@ -72697,3 +72697,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Both scratch directories absent and temporary audits empty.
 - [ ] Paired controls remain pending at 7.12/7.76/8.37 load. No timing
   receipt or production change.
+
+## CP4406 — preserve comparison limits across schedules — 2026-12-27 SGT
+
+- [x] On 15021a659 test-fts073-controls reproduced four wrong receipt
+  decisions and four missing schedule errors (6.31s). The first change
+  exposed one stale mock after adding the compile-cache lookup (7.05s).
+  Verified the lookup and skipped-allocation rejection, then passed
+  120 tests (6.50s). Two additional CSV cases failed as expected
+  (6.25s). At 14:37 all 120 passed in 39.93s after the CSV fix.
+  Reused the running process through the observation timeout.
+  Temporary audits empty. No Go changes.
+- [x] make -n resolved the four CP4406 commands to separate schedules.
+  Benchmark identity now selects comparison limits even when a new
+  receipt is used. Old timing commands remain closed.
+- [ ] Run entries-json-002, ip-json-002, bitmap-json-003 and
+  tr31-scalar-002 independently after host recovery. Load reached
+  13.01/9.16/8.69. No live timing or production changes.

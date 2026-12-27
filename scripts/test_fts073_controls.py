@@ -1253,6 +1253,37 @@ class Controls(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     gate.json_schedule(path, sample, dict, {}, spec)
 
+    def test_receipt_change_preserves_workload_limits(self):
+        for base, cell, ns, allocs, expected in (
+                (gate.IP_JSON, "v4mixed", 91, 1, False),
+                (gate.IP_JSON, "v6max", 90, 2, False),
+                (gate.ENTRIES, "full", 91, 2, False),
+                (gate.CSV_EXPORT, "text", 91, 2, False),
+                (gate.CSV_EXPORT, "header", 100, 3, True),
+                (gate.BITMAP, "empty", 100, 3, True)):
+            with self.subTest(cell=cell):
+                pairs = [((100, 64, 3), (ns, 64, allocs))] * 10
+                changed = replace(base, receipt=Path("alternate/controls.jsonl"))
+                self.assertEqual(gate.stable(pairs, cell, base), expected)
+                self.assertEqual(gate.stable(pairs, cell, changed), expected)
+
+    def test_screened_single_binary(self):
+        for key, base in (("entries-json-002", gate.ENTRIES), ("ip-json-002", gate.IP_JSON),
+                          ("bitmap-json-003", gate.BITMAP), ("tr31-scalar-002", gate.TR31)):
+            with self.subTest(key=key):
+                spec = gate.SCREENED[key]
+                self.assertEqual(spec, replace(base, duration="1s", quiet_core=True, core_intervals=12,
+                                              receipt=Path("recovery-artifacts") / key / base.receipt.name))
+                good = ((100, 64, 3), (100, 64, 3))
+                self.assertTrue(gate.stable([good]*10, spec=spec))
+                for bad in ((100, 65, 3), (100, 64, 4)):
+                    self.assertFalse(gate.stable([good]*9 + [(good[0], bad)], spec=spec))
+                with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+                      patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
+                    self.check_compile_only_cache(spec, spec.cells[0], "json_schedule" if spec.candidate else "schedule")
+                    select.assert_called_once_with(12)
+                    monitor.assert_called_once_with((20,), unittest.mock.ANY)
+
     def test_closed_schedules_without_local_receipts(self):
         with (patch.object(Path, "exists", return_value=False),
               patch.object(gate, "check_host", side_effect=AssertionError("unexpected setup")) as check,
@@ -1276,12 +1307,13 @@ class Controls(unittest.TestCase):
               patch.object(gate, "primary", return_value="fixture"),
               patch.object(gate, "pin_to_least_busy_cpu", return_value=(0, "fixture")),
               patch.object(gate.subprocess, "run") as build,
-              patch.object(gate.subprocess, "check_output", return_value="\n".join(lines)) as checks):
+              patch.object(gate.subprocess, "check_output", side_effect=[tmp, "\n".join(lines)]) as checks):
             with self.assertRaisesRegex(RuntimeError, "EntriesJSONAllocations"):
                 gate.run(replace(spec, receipt=Path(tmp) / "controls.jsonl"))
             self.assertFalse(Path(checks.call_args.kwargs["cwd"]).exists())
         self.assertEqual(build.call_args.args[0][-1], "./hat/hatMonitoring")
-        checks.assert_called_once()
+        self.assertEqual(checks.call_count, 2)
+        self.assertEqual(checks.call_args_list[0].args[0], ["go", "env", "GOCACHE"])
         self.assertIn("-test.run=^Test(ClientFetchesHealthAndEntries|EntriesJSON)", checks.call_args.args[0])
         self.assertEqual(checks.call_args.kwargs["env"]["HATRIE_ENTRIES_JSON_ALLOC"], "1")
 
@@ -1421,9 +1453,14 @@ class Controls(unittest.TestCase):
                     self.assertEqual(env[spec.allocation_env], "1")
                     names = list(spec.required) + [spec.parity_prefix + cell for cell in spec.cells]
                     return "\n".join(f"--- PASS: {spec.test}{name} (0s)" for name in names)
+                self.assertIn("-test.benchtime=" + spec.duration, args)
                 return f"{spec.benchmark}/{cell} 42 123 ns/op 70 B/op 3 allocs/op"
 
             def schedule(path, measure, check, metadata, protocol):
+                if spec.quiet_core:
+                    self.assertEqual(metadata["core_intervals"], 12)
+                    self.assertEqual(metadata["duration"], "1s")
+                    self.assertEqual(metadata["siblings"], (20,))
                 self.assertEqual(metadata["build_cache"], "configured")
                 self.assertGreaterEqual(metadata["compile_seconds"], 0)
                 self.assertEqual(measure(cell), (123, 70, 3))
