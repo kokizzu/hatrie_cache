@@ -74972,3 +74972,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   absent. Dry run confirmed the paired target dispatch.
 - [ ] After FTS-205 and host recovery use the CP4565 plan in
   BENCHMARK.md. Load 14.81/14.72/15.66 exceeded eight. No receipt.
+
+## CP4566 — 2026-12-28 03:53 SGT — Ranked word traversal rejected
+
+- [x] TestFTS147Rank baseline passed ten checks in 4.64s. Missing
+  protocol and callback mode failed controls and frames in 10.75/0.50s.
+  test-fts073-controls and test-rpd197-frames then passed in 11.43/0.59s.
+- [x] inspect-fts147rank-frames took 11.28s (0.58/4.50s builds).
+  Discarded the nested fallback. Revised frame check passed in 10.58s
+  (0.56/4.24s builds). Controls passed in 12.49s. fts147rank-race
+  passed in 28.92s (9.72/9.49s builds). Both arms verified eight
+  workloads and seven additional checks.
+- [x] fts147rank-memory failed in 4.14s (0.50/0.51s builds).
+  Four byte reductions, three ties, one regression on mixed input.
+  See BENCHMARK.md. Keep timing closed. All 199 controls passed
+  in 12.58s after verifying the rejection guard. Scratch absent.
+  Production unchanged.

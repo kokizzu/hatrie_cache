@@ -21,6 +21,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS150MAP, ranked_map_overlay,
                              FTS150LINKS, ranked_links_overlay,
                              FTS150, ranked_positions_overlay,
+                             FTS147RANK, ranked_words_overlay,
                              FTS148RANGES, RANGE_SHAPES, ranked_ranges_overlay,
                              FTS112COVER, ranked_borrow_overlay,
                              FTS207RANK, ranked_coverage_overlay,
@@ -208,10 +209,10 @@ def compare_boolean(spec, overlay, name):
     print("frame decision:", "pass" if fits(sizes["primary"], sizes[spec.candidate]) else "reject")
 
 
-def ranked_frames(assembly, *, typed_repair=False):
-    callback = RANKED + ".func2"
+def ranked_frames(assembly, *, typed_repair=False, words=False):
+    callback = RANKED + (".func1" if words else ".func2")
     section = symbol_body(assembly, callback, PACKAGE)
-    if typed_repair and section.count("CALL " + PACKAGE + "tokenPostingsBM25Score(SB)") != 1:
+    if (typed_repair or words) and section.count("CALL " + PACKAGE + "tokenPostingsBM25Score(SB)") != 1:
         raise ValueError("expected the ranked scoring callback")
     if section.count("CALL container/heap.Fix(SB)") != (0 if typed_repair else 1):
         raise ValueError("expected the ranked replacement callback")
@@ -231,11 +232,18 @@ def init_frames(assembly):
 
 def inspect_ranked(arm, binary, env):
     selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func2)?$"
+    words = arm == FTS147RANK.candidate
+    if words:
+        helper = "(*TokenPostingsIndex).visitRankedWords"
+        selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func1)?$|^" + re.escape(PACKAGE + helper) + "$"
     typed_init = arm in (FTS205INIT.candidate, FTS205INITMAP.candidate, FTS205INITSUFFIX.candidate)
     if typed_init or arm == FTS206INIT.candidate:
         selector += "|^" + re.escape(PACKAGE + INIT_HEAP) + r"$|^container/heap\.Init$"
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
-    root, callback, boxes, pushes = ranked_frames(assembly, typed_repair=arm == FTS205REPAIR.candidate)
+    root, callback, boxes, pushes = ranked_frames(assembly, typed_repair=arm == FTS205REPAIR.candidate, words=words)
+    if words:
+        frame_size(assembly, RANKED, helper)
+        print(f"{arm} traversal={frame_size(assembly, helper)}", flush=True)
     print(f"{arm} MatchRankedInto={root} callback={callback} convTnoptr={boxes} Push={pushes}", flush=True)
     if typed_init and (boxes or pushes):
         raise RuntimeError("typed initializer still boxes or pushes through heap.Push")
@@ -285,6 +293,7 @@ def main():
               "fts150map": (FTS150MAP, ranked_map_overlay),
               "fts150links": (FTS150LINKS, ranked_links_overlay),
               "fts150": (FTS150, ranked_positions_overlay),
+              "fts147rank": (FTS147RANK, ranked_words_overlay),
               "fts148ranges": (FTS148RANGES, ranked_ranges_overlay),
               "fts112cover": (FTS112COVER, ranked_borrow_overlay),
               "fts207rank": (FTS207RANK, ranked_coverage_overlay),
@@ -340,7 +349,7 @@ def main():
             else:
                 compare_query_memory(spec, overlay, "cover")
         else:
-            kind = {"fts148ranges": "ranges",
+            kind = {"fts147rank": "words", "fts148ranges": "ranges",
                     "fts112": "single", "fts112cover": "single", "fts207rank": "single", "fts031rank": "single",
                     "fts150": "positions", "fts150links": "positions",
                     "fts150map": "positions", "fts150byte": "positions"}.get(args.memory, "ranked")
@@ -364,7 +373,7 @@ def main():
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
-        if key in ("fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover", "fts148ranges"):
+        if key in ("fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover", "fts148ranges", "fts147rank"):
             def inspect_frames(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)
 

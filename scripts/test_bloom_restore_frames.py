@@ -306,6 +306,14 @@ class BloomFrameTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 frames.init_frames(bad)
 
+    def test_ranked_word_callback(self):
+        source = self.example(frames.RANKED + ".func1").replace(frames.ROOT, frames.RANKED)
+        fix = "  f  CALL container/heap.Fix(SB)\n"
+        score = f"  g  CALL {frames.PACKAGE}tokenPostingsBM25Score(SB)\n"
+        self.assertEqual(frames.ranked_frames(source + score + fix, words=True), (144, 88, 0, 0))
+        with self.assertRaises(ValueError):
+            frames.ranked_frames(source + fix, words=True)
+
     def test_ranked_typed_repair_frame(self):
         callback = frames.RANKED + ".func2"
         source = self.example(callback).replace(frames.ROOT, frames.RANKED)

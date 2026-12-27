@@ -57105,3 +57105,40 @@ the FTS-148 sparse merge schedules separate.
 
 Only simulated scheduling and untimed parity/race checks have run.
 There is no CPU measurement or production change.
+
+## CP4566 — 2026-12-28 — Reject ranked dense word traversal
+
+On 8eaffe25d the FTS-147 trial visits the OR of two to eight aligned
+dense postings in ascending row order under the ranking read lock.
+Each word feeds the original BM25 callback once per matching bit.
+All inputs are checked before visiting. Mixed, sparse, single and
+multi-container queries retain the original union.
+
+The first layout kept a 200 B helper active on fallback, outweighing
+the public frame reduction from 736 to 688 B. Discard that layout.
+Moving fallback to the caller restored its 736 B frame, retained
+the 248 B scoring callback and reduced the dense helper to 104 B.
+The helper returns before fallback traversal.
+
+`make fts147rank-memory` used five-run allocation counts and eight
+fully sampled calls per isolated single-P profile. All 16 profiles
+reported zero retained query bytes. One block represents roughly
+ten percentage points saved.
+
+| Case | Allocations/call | Primary B/call | Trial B/call | Saved B/call | Fraction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| three | 40 → 24 | 45384 | 1312 | 44072 | ██████████ |
+| overlap | 41 → 25 | 45416 | 1344 | 44072 | ██████████ |
+| eight | 40 → 24 | 45514 | 1440 | 44074 | ██████████ |
+| pair | 40 → 24 | 45344 | 1272 | 44072 | ██████████ |
+| single | 40 → 40 | 45344 | 45344 | 0 | – |
+| mixed | 40 → 40 | 45384 | 45386 | -2 | growth |
+| multi | 42 → 42 | 45488 | 45488 | 0 | – |
+| sparse | 17 → 17 | 648 | 648 | 0 | – |
+
+Reject the second layout too. The mixed fallback recorded 363088
+versus 363072 bytes over eight calls despite unchanged allocation
+counts. The cause of the 16 B difference is unresolved. Do not repeat
+the same profile to select a passing sample. Require an independent
+allocation attribution method or a different design before revisiting.
+No timing, production edit or speedup claim.

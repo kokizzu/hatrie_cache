@@ -448,6 +448,12 @@ FTS147 = Protocol(
      "CH025MatchAnyDensityCandidateParity"),
     package="./hat/hatDataStructure", parity_prefix="FTS147Window/", candidate="window", duration="200ms", pairs=8,
     test_pattern="^Test(FTS147|CH025TokenPostingsIndex|CHU13MatchAnyPairwiseUnionCandidateParity|CH025MatchAnyDensityCandidateParity)")
+FTS147RANK = replace(
+    FTS148, benchmark="BenchmarkFTS147Ranked", cells=FTS147.cells, candidate="rankWords",
+    receipt=Path("recovery-artifacts/fts147rank-001/controls.jsonl"), parity_prefix="FTS147Ranked/",
+    required=(*FTS148.required, "FTS147RankTransitions"),
+    test_pattern=FTS148.test_pattern.replace("FTS148|", "FTS147Rank|FTS148|"))
+
 FTS207 = replace(FTS147, candidate="cover", receipt=Path("recovery-artifacts/fts207-001/controls.jsonl"),
                  quiet_core=True, core_intervals=12, wait_after_build=True,
                  required=(*FTS147.required, "FTS207Coverage", "FTS207Wide"),
@@ -3616,6 +3622,52 @@ def ranked_sparse_source():
     return source, raw
 
 
+def ranked_words_overlay(tmp):
+    posting_union_inputs()
+    source, raw = ranked_sparse_source()
+    fixture = source.with_name("fts147_ranked_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "0b627a761a185477a6f088509f90fc7647893eabb876668e54d817327d716da2":
+        raise ValueError("review CP4566 ranked word inputs")
+    text = raw.decode().replace('"math"', '"math"\n\t"math/bits"')
+    start = text.index("\tcandidates := NewRoaringBitmap()")
+    end = text.index("\ttop := rankedTokenPostingsHeap{}", start)
+    union = "".join("\t" + line for line in text[start:end].rstrip().splitlines(True))
+    scoring, result = text[end:].split("\n\t})\n\n\tresults :=", 1)
+    scoring = scoring.replace("visitTokenPostingRows(candidates, ", "scoreRow := ", 1)
+    text = (text[:start] + scoring + "\n\t}\n\tif !index.visitRankedWords(terms, scoreRow) {\n"
+            + union + "\n\t\tvisitTokenPostingRows(candidates, scoreRow)\n\t}\n\n\tresults :=" + result)
+    helper = """
+func (index *TokenPostingsIndex) visitRankedWords(terms []tokenPostingsRankTerm, visit func(uint32) bool) bool {
+	if len(terms) >= 2 && len(terms) <= 8 {
+		var postings [8]*[roaringBitmapBitmapWords]uint64
+		var key uint16
+		for i, term := range terms {
+			cs := index.postings[term.termID].containers
+			if len(cs) != 1 || cs[0].bits == nil || (i != 0 && cs[0].key != key) {
+				return false
+			}
+			key, postings[i] = cs[0].key, cs[0].bits
+		}
+		for i := range roaringBitmapBitmapWords {
+			word := postings[0][i]
+			for _, posting := range postings[1:len(terms)] {
+				word |= posting[i]
+			}
+			base := uint32(key)<<16 | uint32(i)<<6
+			for ; word != 0; word &= word - 1 {
+				if !visit(base | uint32(bits.TrailingZeros64(word))) {
+					return true
+				}
+			}
+		}
+		return true
+	}
+	return false
+}
+"""
+    return write_position_overlay(tmp, source, text + helper)
+
+
 def ranked_sparse_overlay(tmp):
     source, raw = ranked_sparse_source()
     before, anchor, rest = raw.decode().partition("\tcandidates := NewRoaringBitmap()\n")
@@ -4697,7 +4749,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     PREFIX_SCAN.benchmark, RPD159.benchmark,
     RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark,
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
-    FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
+    FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS147RANK.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark, FTS148PLAN.benchmark,
     FTS122.benchmark, FTS123.benchmark, FTS142.benchmark,
     TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
@@ -4741,6 +4793,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         layout = (spec.benchmark, spec.candidate)
+        if layout == (FTS147RANK.benchmark, FTS147RANK.candidate):
+            raise RuntimeError("CP4566 closed ranked word timing after mixed fallback byte growth")
         if layout == (FTS148RANGES.benchmark, FTS148RANGES.candidate):
             raise RuntimeError("CP4564 requires separate controls for disjoint ranges")
         if layout == (FTS112COVER.benchmark, FTS112COVER.candidate):
@@ -4848,7 +4902,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     for line in checks.splitlines():
                         if "varintBytes=" in line:
                             print(arm, line.strip())
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, FTS147.benchmark, FTS147RANK.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS031.benchmark, FTS031LONG.benchmark, FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
@@ -5116,6 +5170,7 @@ if __name__ == "__main__":
     group.add_argument("--fts150map", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired", "paired-002"))
+    group.add_argument("--fts147rank", choices=("parity", "race"))
     group.add_argument("--fts148ranges", choices=("parity", "race", "paired"))
     group.add_argument("--fts148", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts122", choices=("parity", "race", "paired"))
@@ -5449,6 +5504,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts149:
             ok = search_run(FTS149, phrase_pair_overlay, args.fts149)
+            raise SystemExit(0 if ok else 1)
+        if args.fts147rank:
+            ok = paired_binaries(FTS147RANK, ranked_words_overlay, True, args.fts147rank == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts148ranges:
             mode = args.fts148ranges
