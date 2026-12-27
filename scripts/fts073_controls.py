@@ -890,7 +890,10 @@ SQL_UNION = replace(
     required=("TextPhraseUnionWords", "TextPhraseIndexMatchesAndRefreshes",
               "TextPhraseResolverPreservesSourceOrder", "TextPhraseIndexUnionDeduplicatesAndPreservesSourceOrder"),
     test_pattern="^TestSQL(PhraseUnionPlan|TextPhrase)")
-SQL_INDEX_PLANS = (SQL_POSTING, SQL_POSITION, SQL_UNION)
+SQL_ROW = replace(SQL_POSTING, candidate="rowHelper",
+                  receipt=Path("recovery-artifacts/sql-row-002/controls.jsonl"))
+RETIRED_SQL_PLANS = (SQL_POSTING, SQL_POSITION, SQL_UNION)
+SQL_INDEX_PLANS = (*RETIRED_SQL_PLANS, SQL_ROW)
 
 STRICT_TARGETS = {
     FTS204.benchmark: FTS204.cells[:4],
@@ -5014,7 +5017,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         layout = (spec.benchmark, spec.candidate)
-        if any(layout == (plan.benchmark, plan.candidate) for plan in SQL_INDEX_PLANS):
+        if any(layout == (plan.benchmark, plan.candidate) for plan in RETIRED_SQL_PLANS):
             raise RuntimeError("CP4589 closed SQL index schedule 001 layouts for ready-path frame growth")
         if spec.candidate == "deferIDs" or (spec.candidate == "firstID" and spec.benchmark != "BenchmarkCHU13MissPlan"):
             raise RuntimeError("CP4575 closed in-loop allocation and requires independent phrase miss controls")

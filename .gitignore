@@ -92,6 +92,8 @@ dist/
 /recovery-artifacts/sql-secondary-single-001/attempt.jsonl
 /recovery-artifacts/sql-posting-tail-001/controls.jsonl
 /recovery-artifacts/sql-posting-tail-001/comparison.jsonl
+/recovery-artifacts/sql-row-002/controls.jsonl
+/recovery-artifacts/sql-row-002/comparison.jsonl
 /recovery-artifacts/sql-position-001/controls.jsonl
 /recovery-artifacts/sql-position-001/comparison.jsonl
 /recovery-artifacts/sql-union-001/controls.jsonl

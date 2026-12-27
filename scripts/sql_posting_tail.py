@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import time
 
-from fts073_controls import SQL_POSITION, SQL_POSTING, SQL_UNION, paired_binaries, write_position_overlay
+from fts073_controls import SQL_POSITION, SQL_POSTING, SQL_ROW, SQL_UNION, paired_binaries, write_position_overlay
 
 PACKAGE = "hatrie_cache/hat/hatCache."
 UNION = "(*HatTrie).resolveSQLTextProximityUnionSource"
@@ -34,17 +34,60 @@ def inspect_index(arm, binary, env):
           f"refresh_path={root+refresh} position_path={root+positions}", flush=True)
 
 
-def overlay(tmp):
+def row_frames(assembly, arm):
+    from bloom_restore_frames import frame_size
+    helper = "hatrie_cache/hat/hatSql.TextTokens" if arm == "primary" else PACKAGE + "addSQLTextRow"
+    return (frame_size(assembly, PACKAGE + REFRESH, helper, package=""),
+            frame_size(assembly, helper, package=""))
+
+
+def inspect_row(arm, binary, env):
+    names = (PACKAGE + UNION, PACKAGE + REFRESH, PACKAGE + POSITIONS,
+             PACKAGE + "addSQLTextRow", "hatrie_cache/hat/hatSql.TextTokens")
+    selector = "^(" + "|".join(map(re.escape, names)) + ")$"
+    assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
+                                       env=env, text=True)
+    root, ready, positions = index_frames(assembly)
+    refresh, helper = row_frames(assembly, arm)
+    print(f"{arm} union={root} refresh={refresh} positions={positions} helper={helper} "
+          f"ready={root+ready} cold={root+refresh+helper}", flush=True)
+
+
+def query_source():
     source = Path("hat/hatCache/sql_query.go").resolve()
     raw = source.read_bytes()
     if hashlib.sha256(raw).hexdigest() != "40ce9f4f54d7faf306527d14b12075e83b12ec7b5c721afbd0287520dddf9951":
         raise ValueError("review the changed SQL index source")
+    return source, raw.decode().replace('\t"unsafe"', '\t"unicode"\n\t"unsafe"')
+
+
+def row_overlay(tmp):
+    source, text = query_source()
+    start = text.index("\t\tfor _, token := range hatSql.TextTokens(text) {", text.index("func " + REFRESH))
+    end = text.index("\n\t\t}", start) + len("\n\t\t}")
+    text = text[:start] + "\t\taddSQLTextRow(tokens, text, rowIndex)" + text[end:]
+    text += """
+func addSQLTextRow(tokens map[string][]int, text string, row int) {
+	for word := range strings.FieldsFuncSeq(strings.ToLower(text), func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+	}) {
+		ids := tokens[word]
+		if len(ids) == 0 || ids[len(ids)-1] != row {
+			tokens[word] = append(ids, row)
+		}
+	}
+}
+"""
+    return write_position_overlay(tmp, source, text)
+
+
+def overlay(tmp):
+    source, text = query_source()
     fixture = source.with_name("sql_text_posting_tail_test.go").read_text()
     loop = fixture.split("func sqlPostingTailTrial(", 1)[1].split("\n\treturn tokens\n", 1)[0]
     loop = loop[loop.index("\ttokens := make("):]
     if loop.count('row["body"]') != 1 or "strings.FieldsFuncSeq" not in loop:
         raise ValueError("review the posting-tail fixture")
-    text = raw.decode().replace('\t"unsafe"', '\t"unicode"\n\t"unsafe"')
     start = text.index("\ttokens := make(", text.index("func refreshSQLJSONTextIndexSourceRows("))
     end = text.index("\tindex.sqlJSONIndexState =", start)
     return write_position_overlay(tmp, source, text[:start] + loop.replace('row["body"]', 'row[field]') + "\n" + text[end:])
@@ -143,14 +186,23 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--memory", action="store_true")
     plans = ("parity", "paired", "frames")
+    group.add_argument("--row", choices=("memory", "race", *plans))
     group.add_argument("--union", choices=("memory", "race", *plans))
     group.add_argument("--position", choices=("memory", "race", *plans))
     group.add_argument("--plan", choices=plans)
     args = parser.parse_args()
-    mode = args.plan or args.position or args.union
+    if args.row == "frames":
+        return paired_binaries(SQL_ROW, row_overlay, parity_only=True, inspect_binary=inspect_row)
+    if args.row == "race":
+        return race(row_overlay)
+    if args.row == "memory":
+        return memory(row_overlay)
+    mode = args.plan or args.position or args.union or args.row
     if mode in plans:
         os.umask(0o077)
-        if args.union:
+        if args.row:
+            spec, build = SQL_ROW, row_overlay
+        elif args.union:
             spec, build = SQL_UNION, union_overlay
         elif args.position:
             spec, build = SQL_POSITION, position_overlay

@@ -10,6 +10,20 @@ import sql_posting_tail as posting
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_sql_rebuild_calls_row_helper(self):
+        data = self.example("addSQLTextRow").replace(frames.PACKAGE, posting.PACKAGE)
+        data = data.replace(frames.ROOT, posting.REFRESH)
+        self.assertEqual(posting.row_frames(data, "rowHelper"), (144, 88))
+        with self.assertRaises(ValueError):
+            posting.row_frames(data.replace("CALL ", "JMP "), "rowHelper")
+        with self.assertRaises(ValueError):
+            posting.row_frames(data, "primary")
+        with patch.object(posting, "write_position_overlay") as write:
+            posting.row_overlay(None)
+        text = write.call_args.args[2]
+        self.assertIn("addSQLTextRow(tokens, text, rowIndex)", text)
+        self.assertEqual(text.count("func addSQLTextRow("), 1)
+
     def test_sql_growing_frames_cannot_be_timed(self):
         for spec in (posting.SQL_POSTING, posting.SQL_POSITION, posting.SQL_UNION):
             with (self.subTest(spec=spec.candidate),

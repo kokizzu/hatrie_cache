@@ -75306,3 +75306,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and 212 test-fts073-controls checks (12.39s).
 - [x] Retire unionWords (+8 B), positionStream (+16 B) and postingTail
   (+64 B) for ready-path stack growth. No timing or production edits.
+
+## CP4590 — 2026-12-28 05:47 SGT — Separate per-row token work
+
+- [x] test-rpd197-frames failed on missing parser in 0.51s, then
+  passed 83 tests in 0.54s. inspect-sql-row-frames took 28.12s
+  (3.91s and 18.12s builds). Both passed seven workloads and five
+  checks. Ready sum fell 24 B and rebuild sum 264 B through the helper.
+- [x] test-sql-row-race passed 16 tests per arm in 70.43s (34.90s
+  and 35.21s), skipping the unrelated allocation report. Heap checks
+  via test-sql-row-memory took 12.83s (3.86s and 4.90s builds).
+  Five byte reductions, one tie, unchanged retention. See BENCHMARK.md.
+- [x] Missing schedule parser failed in 13.35s. test-fts073-controls
+  passed 213 cases in 13.67s and test-rpd197-frames passed 83 in
+  0.60s. Verified dispatch, receipt exclusions and empty scratch audits.
+- [ ] Time sql-row-paired 002 after FTS-205 and host recovery.
+  Load 13.81/13.75/13.67 exceeded eight. Keep CP4589 layouts closed.

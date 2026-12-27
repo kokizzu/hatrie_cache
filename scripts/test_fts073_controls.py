@@ -26,6 +26,20 @@ class Controls(unittest.TestCase):
     def test_sql_posting_tail_plan(self):
         self.check_sql_plan(gate.SQL_POSTING)
 
+    def test_sql_row_helper_plan(self):
+        spec = gate.SQL_ROW
+        self.assertEqual(spec.receipt.parent.name, "sql-row-002")
+        self.assertEqual(spec.candidate, "rowHelper")
+        self.check_sql_plan(spec)
+        with (patch("sys.argv", ["plan", "--row", "paired"]),
+              patch.object(sql_posting_tail.os, "umask"),
+              patch.object(sql_secondary_controls, "require_fts205") as prerequisite,
+              patch.object(gate, "check_host", side_effect=RuntimeError("ready check")) as host,
+              self.assertRaisesRegex(RuntimeError, "ready check")):
+            sql_posting_tail.main()
+        prerequisite.assert_called_once_with()
+        host.assert_called_once_with()
+
     def test_sql_position_plan(self):
         spec = gate.SQL_POSITION
         self.assertEqual(spec.receipt.parent.name, "sql-position-001")

@@ -57885,3 +57885,37 @@ Close CP4584, CP4586 and CP4588 schedule 001 layouts before timing.
 Do not retry them unchanged. Preserve the earlier allocation results.
 For a new design isolate cold token work from the ready path and
 check the nested cold calls as well as both ready paths.
+
+## CP4590 — Isolated SQL text row helper, 2026-12-28
+
+Keep CP4589 schedule 001 closed. In a new overlay the refresh function
+keeps the original outer row scan but calls addSQLTextRow only on
+string rows during rebuilds. The helper lowercases and streams terms
+and uses the last posting to suppress repeats in that row.
+
+make inspect-sql-row-frames verified direct calls on Go 1.26.11
+linux/amd64. Sum union and refresh for ready calls. For a rebuild add
+the direct TextTokens or addSQLTextRow frame. These sums exclude
+deeper calls and do not measure peak stack.
+
+| Build | Union B | Refresh B | Helper B | Ready sum B | Rebuild sum B |
+|---|---:|---:|---:|---:|---:|
+| Primary | 408 | 296 | 400 | 704 | 1104 |
+| Row helper | 408 | 272 | 160 | 680 | 840 |
+
+make test-sql-row-memory repeated CP4583 fixtures with the new helper.
+All twelve profiles returned zero live refresh bytes after release.
+
+| Input | Primary bytes | Trial bytes | Held bytes each | Allocation savings (~5% per block) |
+|---|---:|---:|---:|---|
+| prefix | 2037440 | 1077440 | 297440 | 47.12% █████████ |
+| repeat | 47195680 | 715680 | 197040 | 98.48% ████████████████████ |
+| mixed | 3313328 | 1393328 | 295392 | 57.95% ████████████ |
+| empty | 48 | 48 | 48 | 0.00% – |
+| distinct | 3369816 | 2409816 | 1369264 | 28.49% ██████ |
+| fold | 2100128 | 2098080 | 66208 | 0.10% – |
+
+After FTS-205 and host recovery run make sql-row-paired exclusively
+on synchronized master. Use CP4583 seven workloads, CPU and wall
+thresholds and CP4584 controls with sql-row-002 receipts. No timing
+or production edit. Keep ordinary position construction and union.
