@@ -21,6 +21,27 @@ class Controls(unittest.TestCase):
         self.check_pair(spec, phrase.packed_overlay)
         self.check_last_resource_mismatch(spec, 136)
 
+    def test_subscription_fixed_work(self):
+        with patch.object(gate, "paired_binaries") as build:
+            with self.assertRaisesRegex(RuntimeError, "CP4374"):
+                gate.subscription_run("paired")
+            build.assert_not_called()
+            gate.subscription_run("paired-002")
+            spec, overlay = build.call_args.args
+        self.assertEqual(spec, replace(gate.SUB001, quiet_core=True, core_intervals=12,
+                                       duration="fixed", iterations=(1024, 1024, 131072, 16384,
+                                                                     16384, 16384, 16384, 2097152),
+                                       receipt=Path("recovery-artifacts/sub001-002/controls.jsonl")))
+        self.assertIs(overlay, gate.subscription_overlay)
+        for cell, count in zip(spec.cells, spec.iterations, strict=True):
+            for n in (count - 1, count + 1):
+                with self.assertRaises(ValueError):
+                    gate.parse(f"{spec.benchmark}/{cell} {n} 100 ns/op 64 B/op 2 allocs/op", cell, spec)
+        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+              patch.object(gate, "sibling_monitor", return_value=lambda: {})):
+            self.check_pair(spec, overlay)
+            select.assert_called_once_with(12)
+
     def test_search_schedule_002(self):
         for base, overlay in ((gate.FTS114, gate.required_posting_overlay),
                               (gate.FTS148, gate.ranked_sparse_overlay),
@@ -820,11 +841,14 @@ class Controls(unittest.TestCase):
                     return spec.benchmark
                 self.assertEqual(args[:3], ["taskset", "-c", "4"])
                 self.assertEqual(kwargs["env"]["GOMAXPROCS"], "1")
-                self.assertIn("-test.benchtime=" + spec.duration, args)
                 self.assertIn("-test.cpu=1", args)
                 cell, = [c for c in spec.cells if "-test.bench=" + gate.selector(spec, c) in args]
+                count = spec.iterations[spec.cells.index(cell)] if spec.iterations else None
+                self.assertIn("-test.benchtime=" + (f"{count}x" if count else spec.duration), args)
                 runs.append((args[3].stem, cell))
                 ns = 90 if args[3].stem == spec.candidate else 100
+                if count:
+                    return f"{spec.benchmark}/{cell} {count} {ns} ns/op 64 B/op 2 allocs/op"
                 if protocol == phrase.PACKED and args[3].stem == "primary":
                     return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 64 B/op 4 allocs/op"
                 if protocol == gate.JRN003 and args[3].stem == "primary":

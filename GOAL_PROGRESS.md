@@ -72666,3 +72666,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   workloads and nine additional checks. All waits zero, scratch absent.
 - [ ] Hold for CPU and byte checks at 7.31/8.43/8.77 load and ten
   runnable. See BENCHMARK.md. No production changes or timing receipt.
+
+## CP4404 — SUB001 fixed-work protocol — 2026-12-27 SGT
+
+- [x] On 24fa3de90 the staged refresh already owns a private clone.
+  The transfer overlay keeps the reader copy and ordinary publish
+  clone. No Go code changed. Schedule 001 is closed by CP4374.
+- [x] At 14:29 test-fts073-controls failed first on missing iteration
+  support (59 errors in 5.14s), then passed all 118 checks in 6.38s.
+  Covered rejected counts, retired command, core selection and both
+  synthetic phases. make -n sub001-paired-002 selected the new mode.
+- [x] At 14:29 sub001-parity passed eight workloads and six additional
+  checks per arm in 21.79s (3.63s and 17.74s builds, zero wait).
+  All allocation counts matched the CP4298 table and chart. Reuse
+  the prior race result for the unchanged Go inputs. Scratch absent
+  and temporary audits empty.
+- [ ] Run sub001-paired-002 after publication and host recovery.
+  Load 9.94/8.85/8.78 with 22 runnable prevented timing. No receipt,
+  production change or speedup claim.

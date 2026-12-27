@@ -34,6 +34,12 @@ class Protocol:
     pairs: int = 10
     quiet_core: bool = False
     core_intervals: int = 3
+    iterations: tuple[int, ...] = ()
+
+    def benchtime(self, cell):
+        if self.iterations:
+            return f"{self.iterations[self.cells.index(cell)]}x"
+        return self.duration
 
 
 CALL_TARGETS = {"prepared": ("first", "mixed"), "bound": ("outside", "long"),
@@ -625,6 +631,8 @@ def parse(output, cell, spec=FTS073):
     match = re.fullmatch(pattern, lines[0]) if len(lines) == 1 else None
     if not match:
         raise ValueError(f"unexpected benchmark output for {cell}")
+    if spec.iterations and lines[0].split()[1] + "x" != spec.benchtime(cell):
+        raise ValueError(f"unexpected iteration count for {cell}")
     ns = float(match[1])
     if not math.isfinite(ns) or ns <= 0:
         raise ValueError("invalid duration")
@@ -2501,6 +2509,19 @@ def sibling_monitor(siblings, check):
     return sample
 
 
+def subscription_run(mode):
+    if mode == "paired":
+        raise RuntimeError("SUB001 schedule 001 closed by CP4374")
+    if mode == "paired-002":
+        spec = replace(SUB001, quiet_core=True, core_intervals=12, duration="fixed",
+                       iterations=(1024, 1024, 131072, 16384, 16384, 16384, 16384, 2097152),
+                       receipt=Path("recovery-artifacts/sub001-002/controls.jsonl"))
+        return paired_binaries(spec, subscription_overlay)
+    if mode not in ("parity", "race"):
+        raise ValueError("unknown subscription mode")
+    return paired_binaries(SUB001, subscription_overlay, True, mode == "race")
+
+
 def search_run(base, overlay, mode):
     if mode == "paired":
         raise RuntimeError(f"{base.benchmark} schedule 001 closed before CP4400")
@@ -2699,6 +2720,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 method = "physical-core-peak"
                 metadata["core_intervals"] = spec.core_intervals
                 metadata.update(siblings=siblings, selection=usage, duration=spec.duration)
+                if spec.iterations:
+                    metadata["iterations"] = dict(zip(spec.cells, spec.iterations, strict=True))
                 check = sibling_monitor(siblings, check_host)
             else:
                 cpu, method = pin_to_least_busy_cpu()
@@ -2711,7 +2734,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 binary, cell = audit_arm(name, commands)
                 args = ["taskset", "-c", str(cpu), binary, "-test.run=^$",
                         f"-test.bench={selector(spec, cell)}", "-test.cpu=1", "-test.benchmem",
-                        f"-test.benchtime={spec.duration}", "-test.count=1"]
+                        f"-test.benchtime={spec.benchtime(cell)}", "-test.count=1"]
                 return parse(subprocess.check_output(args, cwd=tmp, env=env, text=True), cell, spec)
 
             return json_schedule(spec.receipt, measure, check, metadata, spec)
@@ -2863,7 +2886,7 @@ if __name__ == "__main__":
     group.add_argument("--fts133", choices=("parity", "race", "paired"))
     group.add_argument("--fts129", choices=("parity", "race", "paired"))
     group.add_argument("--fts153", choices=("parity", "race", "paired"))
-    group.add_argument("--sub001", choices=("parity", "race", "paired"))
+    group.add_argument("--sub001", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
     group.add_argument("--jrn003", choices=("parity", "race", "paired"))
@@ -2937,7 +2960,7 @@ if __name__ == "__main__":
             ok = paired_binaries(JRN001, journal_scan_overlay, args.jrn001 != "paired", args.jrn001 == "race")
             raise SystemExit(0 if ok else 1)
         if args.sub001:
-            ok = paired_binaries(SUB001, subscription_overlay, args.sub001 != "paired", args.sub001 == "race")
+            ok = subscription_run(args.sub001)
             raise SystemExit(0 if ok else 1)
         if args.rpd202d:
             ok = paired_binaries(RPD202D, delta_decode_overlay, args.rpd202d != "paired", args.rpd202d == "race")

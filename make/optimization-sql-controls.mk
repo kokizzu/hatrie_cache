@@ -55,6 +55,6 @@ benchmark-fts073-controls:
 	python3 -B scripts/fts073_controls.py
 
 # Subscription refresh and delivery
-.PHONY: sub001-parity sub001-race sub001-paired
-sub001-parity sub001-race sub001-paired:
+.PHONY: sub001-parity sub001-race sub001-paired sub001-paired-002
+sub001-parity sub001-race sub001-paired sub001-paired-002:
 	python3 -B scripts/fts073_controls.py --sub001 $(patsubst sub001-%,%,$@)

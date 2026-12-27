@@ -52101,3 +52101,33 @@ controls first. Require two or more allocations saved per phrase pair
 of updates in every sample, no allocation or byte growth on any case,
 and median time and median ratio at most 1.05 times primary throughout.
 Stop at the first failed gate. No timing or byte result yet.
+
+## CP4404 — SUB001 fixed refresh counts, 2026-12-27
+
+CP4374 closed the 200 ms schedule with unequal B/op and a 1.0528
+ratio in its only pair. Keep that evidence separate. Variable run
+lengths can change the mix of alternating values and amortization of
+the first coalesced update. This is a hypothesis, not a diagnosis.
+
+Run `make sub001-paired-002` in the exclusive benchmark slot on
+clean synchronized master. Keep the CP4298 fixtures and race gate.
+Use these even counts for warmup and every arm in both phases.
+Reject a different reported count and record the plan in each receipt.
+
+| Workload | Refreshes per arm |
+| --- | ---: |
+| large, fanout | 1,024 |
+| one | 131,072 |
+| bitmap, coalesced, durable, unchanged | 16,384 |
+| unrelated | 2,097,152 |
+
+Use CP4400 physical core selection across twelve 500 ms intervals
+with the 5% sibling limit. Require all loads below eight and at most
+eight runnable. Pin one CPU with GOMAXPROCS=1. Run eight alternating
+AB/BA pairs per case. Require max/min ≤1.05 for each arm and paired
+ratios in both phases. Every unchanged pair must match B/op and
+allocs/op exactly and stay within 5% of unity. Pass all eight controls
+before transfer timing. Require median time and median paired ratio
+≤0.90 of baseline for large and fanout and ≤1.05 elsewhere, with no
+byte or allocation growth in any pair. Stop on a failed gate. Preserve
+receipts under recovery-artifacts/sub001-002 without overwriting.
