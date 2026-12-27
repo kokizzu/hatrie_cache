@@ -814,7 +814,7 @@ that each mapping covers the source's full scope and remains current.
 | journal-tail-wire-reservation | RPD-101 | held | CP4279 | Wire, HTTP and race parity passed. Await time and bytes for the sizing pass. |
 | bitmap-pair-direct-membership | FTS-111 CH-38 | held | CP4284 | Public and race checks passed for direct membership. Matched resource and latency controls remain open. |
 | compact-tail-prefix | RPD-102 | held | CP4286 | Full pull parity and race checks passed. Require matched latency, byte and allocation measurements. |
-| ranked-single-posting | FTS-112 CH-U48 | held | CP4287 | Skip the temporary union after resolving one ranked term. Five allocation wins, three ties. Await timing and bytes. |
+| ranked-single-posting | FTS-112 CH-U48 | held | CP4502 | Skip the temporary union after resolving one ranked term. Five query byte reductions, three ties and unchanged frames. Await timing. |
 | connection-arrival-rate | RPD-104 | excluded | CP4288 | New burst admission policy per core. |
 | connection-address-cap | RPD-105 | excluded | CP4288 | No per-address listener limit or override contract. |
 | tcp-liveness | RPD-106 | excluded | CP4288 | Socket probes change session failure timing. |

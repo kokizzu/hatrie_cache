@@ -12,27 +12,36 @@ import (
 // Select one subtest per fresh process. The allocation stack filter excludes
 // fixture setup and the profile reader. Only the index stays live across GC.
 func TestRankedQueryMemory(t *testing.T) {
-	if os.Getenv("RANKED_PROFILE") != "query" {
+	for _, tc := range fts113Queries {
+		profileRankedQuery(t, "ranked", tc.name, tc.query, TokenPostingsRankOptions{Limit: tc.limit, K1: tc.k1})
+	}
+}
+
+func TestSingleQueryMemory(t *testing.T) {
+	for _, tc := range fts112Queries {
+		profileRankedQuery(t, "single", tc.name, tc.query, TokenPostingsRankOptions{Limit: tc.limit})
+	}
+}
+
+func profileRankedQuery(t *testing.T, kind, cell, query string, opts TokenPostingsRankOptions) {
+	if os.Getenv(strings.ToUpper(kind)+"_PROFILE") != "query" {
 		t.Skip("requires isolated query profiling")
 	}
 	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
 		t.Fatal("requires full allocation profiling and one P")
 	}
 	name := runtime.FuncForPC(reflect.ValueOf((*TokenPostingsIndex).MatchRankedInto).Pointer()).Name()
-	for _, tc := range fts113Queries {
-		t.Run(tc.name, func(t *testing.T) {
-			idx := fts112Index()
-			opts := TokenPostingsRankOptions{Limit: tc.limit, K1: tc.k1}
-			for range 8 {
-				if _, err := idx.MatchRanked(tc.query, opts); err != nil {
-					t.Fatal(err)
-				}
+	t.Run(cell, func(t *testing.T) {
+		idx := fts112Index()
+		for range 8 {
+			if _, err := idx.MatchRanked(query, opts); err != nil {
+				t.Fatal(err)
 			}
-			allocated, live := chU13UpdateBytes(t, name)
-			runtime.KeepAlive(idx)
-			t.Logf("ranked-memory %s calls=8 allocated=%d live=%d", tc.name, allocated, live)
-		})
-	}
+		}
+		allocated, live := chU13UpdateBytes(t, name)
+		runtime.KeepAlive(idx)
+		t.Logf("%s-memory %s calls=8 allocated=%d live=%d", kind, cell, allocated, live)
+	})
 }
 
 // Vary the order of initial hits independently of insertion order. A long

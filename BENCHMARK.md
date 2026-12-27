@@ -54961,3 +54961,31 @@ kept the 248 B callback and removed both sites. It tied bulk on seven
 profiles and saved another 1,600 B on custom K1. Keep FTS-205 first.
 These are individual frames and allocation profiles. CP4289 paired
 CPU and resource criteria remain untested.
+
+## CP4502 — FTS-112 single posting query bytes, 2026-12-27
+
+On 6c861602a, make fts112-memory used CP4287 queries on 8,194 rows
+with Go 1.26.11 linux/amd64. Run each case in a fresh process with
+one P and memprofilerate=1. Divide the MatchRankedInto stack totals
+from eight calls by eight. All 16 profiles had zero live query bytes
+after three collections with the index kept alive. Each block is ten
+percentage points of primary bytes saved, rounded to the nearest block.
+
+| Query | Primary B/query | Direct B/query | Saved B/query | Reduction |
+|---|---:|---:|---:|:---|
+| dense | 45600 | 1220 | 44380 | 97.3% ██████████ |
+| repeated | 49272 | 4896 | 44376 | 90.1% █████████ |
+| partial | 44712 | 336 | 44376 | 99.2% ██████████ |
+| sparse | 1624 | 1220 | 404 | 24.9% ██ |
+| unicode | 2632 | 2230 | 402 | 15.3% ██ |
+| multi | 45648 | 45648 | 0 | 0.0% – |
+| miss | 132 | 132 | 0 | 0.0% – |
+| empty | 128 | 128 | 0 | 0.0% – |
+
+make inspect-fts112-frames reproduced the CP4287 allocation counts
+and measured the same 736 B MatchRankedInto and 248 B scoring callback
+frames in both binaries. The single resolved posting avoids rebuilding
+the bitmap even with repeated terms or two missing terms. Multi, miss
+and empty retained their original costs. This isolates the posting
+change from heap insertion. Keep CP4287 paired gates for latency and
+resources. No CPU result yet.

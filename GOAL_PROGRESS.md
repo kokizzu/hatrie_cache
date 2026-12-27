@@ -73965,3 +73965,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Bulk callback grew by 8 B. CP4484 typed insertion matched or
   beat bulk on all query bytes. Keep bulk test-only and lower priority.
   Load 18.94/15.66/13.90 exceeded 8. CP4289 timing remains open.
+
+## CP4502 — 2026-12-27 21:45 SGT — FTS-112 query profiles
+
+- [x] TestFTS112Ranked passed all nine checks before edits to the
+  profiler (0.41s). Missing dispatch failed first (0.27s), then
+  test-rpd197-frames passed all 33 tests (0.28s).
+- [x] inspect-fts112-frames passed in 12.41s (builds 3.79/3.86s)
+  and fts112-memory in 2.12s (0.52/0.47s). Eight cases and four
+  additional checks per arm. Reused CP4287 race evidence because
+  production and overlay are unchanged. Checked the shared profiler
+  with fts113-memory in 5.72s (0.46/3.58s). All 16 totals matched
+  CP4501 exactly. Verified scratch removal after each run.
+- [ ] Load 17.22/16.11/14.41 exceeded 8. Hold for CP4287 timing and
+  paired resource checks. No production changes.
