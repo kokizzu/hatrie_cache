@@ -55897,3 +55897,46 @@ CP4193 closed. Reconsider only a different design addressing both
 stack use and probe sensitivity, with both directions as controls.
 Require fresh preregistered stable unchanged-source controls before
 any timing. No historical traversal or CH-060 measurements were used.
+
+## CP4529 — 2026-12-28 SGT — SQL row 50 late rejection hint
+
+Reject this layout. On 8b99da86e with Go 1.26.11 linux/amd64,
+make inspect-sql-secondary-hint measured 208 B in the current
+sqlSecondaryBitmapOrdinals and 216 B in the trial using ordinary
+uninstrumented binaries. Both passed the five focused SQL tests.
+The extra 8 B fails the frame check. No candidate timing ran.
+
+The test overlay remembers the first posting that rejects an ordinal
+after at least one successful membership check, for three through
+sixteen postings. It probes that posting first until it accepts an
+ordinal. That ordinal and every later ordinal use the original loop.
+Thus one failed prediction can cost one redundant check per query.
+No bitmap headers are copied or reordered.
+
+A separate instrumented build counted Contains calls. CP4528 supplies
+the first eight primary counts, rechecked with inspect-sql-secondary-probes.
+For the four new patterns the baseline counts come from row50ProbeWork
+on the unrotated fixture. All four rotations have exact result checks.
+Each block represents ten percentage points saved, rounded.
+
+| Case | Primary checks | Hint checks | Saved | Reduction |
+|---|---:|---:|---:|---|
+| width3/reject1 | 259 | 259 | 0 | – |
+| width3/reject2 | 512 | 260 | 252 | █████ |
+| width4/reject1 | 262 | 262 | 0 | – |
+| width4/reject3 | 768 | 264 | 504 | ███████ |
+| width8/reject1 | 274 | 274 | 0 | – |
+| width8/reject7 | 1792 | 280 | 1512 | ████████ |
+| width16/reject1 | 298 | 298 | 0 | – |
+| width16/reject15 | 3840 | 312 | 3528 | █████████ |
+| alternate | 16 | 17 | -1 | increase |
+| phase | 16 | 11 | 5 | ███ |
+| resume | 24 | 23 | 1 | – |
+| all | 24 | 24 | 0 | – |
+
+The alternate case switches between last and first rejection. Phase
+switches once after four late rejections. Resume includes matches
+between late rejections. All matches every row. The 16-posting late
+case saved 91.875% of checks, but alternating rejection added one
+check. These counts do not establish latency. Keep CP4193 closed and
+require a different layout and fresh stable controls before timing.

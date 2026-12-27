@@ -200,6 +200,50 @@ func TestSQLSecondaryBitmapProbeOrderSensitivity(t *testing.T) {
 	}
 }
 
+func TestSQLSecondaryBitmapProbeSwitch(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		// Each digit names a rejecting posting. Zero means all match.
+		pattern string
+	}{
+		{"alternate", "31313131"},
+		{"phase", "33331111"},
+		{"resume", "33033303"},
+		{"all", "00000000"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			postings := make([]hatDataStructure.RoaringBitmap, 4)
+			want := []uint32{}
+			for i, digit := range tc.pattern {
+				row := uint32(i) * 65537
+				reject := int(digit - '0')
+				if reject == 0 {
+					want = append(want, row)
+				}
+				postings[0].Add(row)
+				for j := 1; j < len(postings); j++ {
+					if j != reject {
+						postings[j].Add(row)
+					}
+				}
+			}
+			for j := 1; j < len(postings); j++ {
+				for i := range 10 {
+					postings[j].Add(uint32(100+j)<<16 | uint32(i))
+				}
+			}
+			for offset := range postings {
+				order := append([]hatDataStructure.RoaringBitmap(nil), postings[offset:]...)
+				order = append(order, postings[:offset]...)
+				got := sqlSecondaryBitmapOrdinals("AND", order)
+				if !reflect.DeepEqual(got, want) {
+					t.Fatalf("rotation %d got %v, want %v", offset, got, want)
+				}
+			}
+		})
+	}
+}
+
 func row50TestPostings(cardinalities []int, shared []uint32) []hatDataStructure.RoaringBitmap {
 	postings := make([]hatDataStructure.RoaringBitmap, len(cardinalities))
 	for postingIndex, cardinality := range cardinalities {

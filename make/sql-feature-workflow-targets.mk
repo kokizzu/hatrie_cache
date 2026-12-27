@@ -221,6 +221,10 @@ test-sql-secondary-indexes:
 inspect-sql-secondary-probes:
 	python3 -B scripts/sql_row50_probe_screen.py
 
+.PHONY: inspect-sql-secondary-hint
+inspect-sql-secondary-hint:
+	python3 -B scripts/sql_row50_probe_screen.py --hint
+
 format-sql-secondary-indexes:
 	sh ./scripts/format-sql-secondary-indexes.sh
 

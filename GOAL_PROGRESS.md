@@ -74388,3 +74388,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   changes or timing. Keep CP4193 closed.
 - [ ] Qualify AND only with a different design and fresh stable
   controls. FTS-205 remains first for timing after host recovery.
+
+## CP4529 — 2026-12-28 00:24 SGT — Reject SQL AND rejection hint
+
+- [x] make test-sql-secondary-indexes passed in 17.70s on primary
+  with four switching patterns and four base rotations each.
+  inspect-sql-secondary-hint failed before implementation on the
+  missing overlay (5.07s, ordinary build 4.41s).
+- [x] The completed diagnostic ran in 62.46s (ordinary, trial and
+  counted builds 21.84/20.05/19.63s). Both ordinary builds passed
+  all five tests. All 12 counts matched predictions. Reject the 8 B
+  helper frame increase and retain the alternating 16 → 17 case.
+- [x] Rechecked inspect-sql-secondary-probes after sharing the overlay
+  writer. All eight counts reproduced in 31.21s (5.61/24.51s builds).
+  Scratch removal verified. Production unchanged.
+- [ ] Keep SQL timing closed pending a different design and fresh
+  controls. FTS-205 awaits host recovery (26.03/20.83/18.30).
