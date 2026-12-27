@@ -71840,3 +71840,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   969 IDs and 1,149 edges resolve to 914 mechanisms (575 represented,
   185 excluded, 154 held, zero eligible).
   Owned test temporary paths were empty after each run.
+
+## CP4346 — TR-35 paired workload disposition — 2026-12-27
+
+- [x] At 09:54 SGT on clean afb67607c the exclusive scheduler waited
+  9.02s and ran benchmark-mvcc-snapshot-overlay in 12.30s. Builds took
+  3.37s and 3.48s. All five host checks passed. Both arms completed
+  20 samples. Verified exact scratch removal and zero owned leftovers.
+- [x] Reject the sequential comparison for instability. BENCHMARK.md
+  records all four workloads. Snapshot median fell from 277,612 to
+  215,162 ns/op, but unrelated write times shifted by 25% and 43%.
+  No production edit. Keep the recovery stash. The CP3841 timing
+  request is resolved. Reopen only with different interleaved controls.

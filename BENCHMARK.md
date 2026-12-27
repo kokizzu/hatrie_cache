@@ -50522,3 +50522,41 @@ The mixed stream cycles through 1, 32, 1024, 1025, 4097, 16385,
 | overflow | 0 | 0 |
 | mixed | 0 | 0 |
 | snapshot | 4 | 4 |
+
+### CP4346 — TR-35 snapshot read comparison — 2026-12-27
+
+On clean afb67607c the exclusive scheduler ran
+`benchmark-mvcc-snapshot-overlay` on the Ryzen 9 5950X (linux/amd64).
+Both arms passed all host checks. Each workload ran five samples of
+1,000 operations on primary, then five on the exact CP4212 overlay.
+
+| Workload | Primary ns / bytes / allocs per op | Overlay ns / bytes / allocs per op | Median time change |
+| --- | ---: | ---: | ---: |
+| PlainWrite | 454.5 / 793 / 4 | 341.9 / 793 / 4 | -24.8% |
+| MVCCWrite | 633.2 / 937 / 6 | 363.6 / 937 / 6 | -42.6% |
+| PlainRows | 243997 / 462148 / 4745 | 246683 / 462148 / 4745 | 1.1% |
+| MVCCSnapshotRows | 277612 / 462595 / 4749 | 215162 / 366499 / 3748 | -22.5% |
+
+Median time relative to primary (25 marks = 100%, shorter is faster)
+
+```text
+PlainWrite         ################### 75.2%
+MVCCWrite          ############## 57.4%
+PlainRows          ######################### 101.1%
+MVCCSnapshotRows   ################### 77.5%
+```
+
+| Workload | Primary ns/op in run order | Overlay ns/op in run order |
+| --- | --- | --- |
+| PlainWrite | 485.2, 433.5, 470.7, 410.6, 454.5 | 476.8, 408.4, 341.9, 302.5, 223.1 |
+| MVCCWrite | 633.2, 743.8, 487.7, 586.8, 842.7 | 505.7, 352.1, 316.8, 363.6, 383.0 |
+| PlainRows | 263223, 245217, 243997, 243197, 240471 | 246936, 246683, 255787, 243464, 239185 |
+| MVCCSnapshotRows | 320737, 330619, 277612, 269222, 263612 | 213451, 211547, 215876, 215162, 218560 |
+
+Reject this timing comparison under CP4341. Every snapshot sample
+improved and the overlay saved 96,096 bytes and 1,001 allocations per
+snapshot at the median. Yet the two write workloads never call valuesAt
+and both moved substantially. Even primary snapshot time ranged from
+263,612 to 330,619 ns/op. The load gate alone did not ensure stability.
+Retain the baseline. Do not repeat this sequential schedule. Require
+interleaved unchanged controls before any new comparison.
