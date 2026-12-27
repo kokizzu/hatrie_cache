@@ -10,42 +10,61 @@ import (
 	"testing"
 )
 
+var rpd150Shapes = []string{"ascending", "descending", "crossing"}
+
+func rpd150ReplayKeys(t testing.TB, shape string) (func(), []string) {
+	spool := rpd149Spool(t)
+	keys := make([]string, 256)
+	for i := range keys {
+		size := i + 1
+		switch shape {
+		case "descending":
+			size = len(keys) - i
+		case "crossing":
+			size = 255 + i%3
+		}
+		keys[i] = strings.Repeat(string([]byte{byte(i)}), size)
+		if err := spool.append(keys[i], []byte{byte(i)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	held := make([]string, len(keys))
+	run := func() {
+		if err := spool.rewind(); err != nil {
+			t.Fatal(err)
+		}
+		for i := range keys {
+			key, data, ok, err := spool.next()
+			if err != nil || !ok || len(data) != 1 || data[0] != byte(i) {
+				t.Fatalf("record %d: ok=%t err=%v", i, ok, err)
+			}
+			held[i] = key
+		}
+		for i := range keys {
+			if held[i] != keys[i] {
+				t.Fatalf("record %d changed after replay", i)
+			}
+		}
+	}
+	return run, held
+}
+
+func BenchmarkRPD150VariableKeys(b *testing.B) {
+	for _, shape := range rpd150Shapes {
+		b.Run(shape, func(b *testing.B) {
+			run, _ := rpd150ReplayKeys(b, shape)
+			b.ReportAllocs()
+			for b.Loop() {
+				run()
+			}
+		})
+	}
+}
+
 func TestRPD150VariableKeys(t *testing.T) {
-	for _, shape := range []string{"ascending", "descending", "crossing"} {
+	for _, shape := range rpd150Shapes {
 		t.Run(shape, func(t *testing.T) {
-			spool := rpd149Spool(t)
-			keys := make([]string, 256)
-			for i := range keys {
-				size := i + 1
-				switch shape {
-				case "descending":
-					size = len(keys) - i
-				case "crossing":
-					size = 255 + i%3
-				}
-				keys[i] = strings.Repeat(string([]byte{byte(i)}), size)
-				if err := spool.append(keys[i], []byte{byte(i)}); err != nil {
-					t.Fatal(err)
-				}
-			}
-			held := make([]string, len(keys))
-			run := func() {
-				if err := spool.rewind(); err != nil {
-					t.Fatal(err)
-				}
-				for i := range keys {
-					key, data, ok, err := spool.next()
-					if err != nil || !ok || len(data) != 1 || data[0] != byte(i) {
-						t.Fatalf("record %d: ok=%t err=%v", i, ok, err)
-					}
-					held[i] = key
-				}
-				for i := range keys {
-					if held[i] != keys[i] {
-						t.Fatalf("record %d changed after replay", i)
-					}
-				}
-			}
+			run, held := rpd150ReplayKeys(t, shape)
 			if os.Getenv("RPD150_PROFILE") == "keys" {
 				rpd150KeyProfile(t, shape, run, held)
 				return

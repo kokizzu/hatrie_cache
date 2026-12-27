@@ -53128,3 +53128,38 @@ exact scratch throughout. Treat sub-100-byte differences in live
 profiles as inconclusive. These are stack-attributed heap observations,
 not peak process memory, elapsed time or full fallback save costs.
 Keep the CP4318 and CP4437 timing decisions separate.
+
+## CP4439 — RPD-150 variable-key timing plan, 2026-12-27
+
+Use the same replay closure for memory, correctness and timing.
+On 42f983b3b with the extracted fixture, all twelve CP4438 profiles
+matched its table exactly. Each timed operation rewinds the file,
+starts fresh replay storage, reads 256 values and verifies retained
+keys. Build the spool outside the loop. Use ascending, descending
+and crossing in that order, including the 255/256/257-byte boundary.
+
+After parity and race, run these independent schedules exclusively
+on clean synchronized master. Record baseline and candidate names
+and binary hashes. Keep the receipts separate under recovery-artifacts.
+
+| Make target | A | B | Receipt directory |
+| --- | --- | --- | --- |
+| rpd150keys-primary | primary | spare | rpd150keys-001 |
+| rpd150keys-exact | metadata (exact) | spare | rpd150exact-001 |
+
+Each schedule requires CP4421 readiness, twelve 500 ms core samples,
+a pinned CPU, GOMAXPROCS=1, all loads below eight, at most eight
+runnable and sibling activity at most 5%. Use 2,048 replays per arm
+including warmup and eight alternating AB/BA pairs per case per phase.
+Both control arms run the named baseline. Require identical bytes
+and allocations and time within 5% per control pair on all three
+cases before comparing that baseline with spare.
+
+Cap each arm and paired ratio max/min at 1.05 in both phases.
+Reject any pair adding bytes or allocations. Require at least
+30,000 bytes and 200 allocations saved on every ascending pair
+versus each baseline, below CP4437–4438's smaller observed margins
+of 32,312 bytes and 224 allocations. Require median time and median
+ratio at most 1.05 times baseline on every case. Stop on failure.
+Both schedules must pass before preferring spare. Preserve CP4318's
+separate fixed-key speed requirements and full fallback checks.

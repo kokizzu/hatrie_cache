@@ -37,6 +37,7 @@ class Protocol:
     iterations: tuple[int, ...] = ()
     wait_after_build: bool = False
     core_windows: int = 1
+    baseline: str = "primary"
 
     def benchtime(self, cell):
         if self.iterations:
@@ -526,6 +527,14 @@ RPD150 = replace(RPD149, candidate="metadata", wait_after_build=True,
                  test_pattern=RPD149.test_pattern.replace("RPD149", "RPD149|RPD150"))
 RPD150SPARE = replace(RPD150, candidate="spare",
                       receipt=Path("recovery-artifacts/rpd150spare-001/controls.jsonl"))
+KEY_PRIMARY = replace(RPD150SPARE, benchmark="BenchmarkRPD150VariableKeys",
+                      cells=("ascending", "descending", "crossing"), parity_prefix="RPD150VariableKeys/",
+                      required=tuple(n for n in RPD150.required if not n.startswith("RPD150VariableKeys/"))
+                      + tuple(RPD150.parity_prefix + cell for cell in RPD150.cells),
+                      duration="fixed", iterations=(2048,) * 3, quiet_core=True, core_intervals=12,
+                      receipt=Path("recovery-artifacts/rpd150keys-001/controls.jsonl"))
+KEY_EXACT = replace(KEY_PRIMARY, baseline="metadata",
+                    receipt=Path("recovery-artifacts/rpd150exact-001/controls.jsonl"))
 
 RPD132 = Protocol(
     "BenchmarkRPD132Read", ("small", "batch", "large", "noise", "empty", "plain", "exact", "corrupt"),
@@ -618,6 +627,7 @@ STRICT_TARGETS = {
     FTS111.benchmark: FTS111_CASES[:6],
     RPD101.benchmark: ("large", "varint127", "varint128", "late", "optional"),
     RPD149.benchmark: ("small", "batch", "medium"),
+    KEY_PRIMARY.benchmark: (),
     RPD167.benchmark: ("small", "batch", "medium"),
     RPD132.benchmark: ("small", "batch", "noise"),
 }
@@ -695,6 +705,9 @@ def stable(pairs, cell=None, spec=BITMAP):
             return False
         if spec.benchmark in STRICT_TARGETS:
             limit = 0.90 if cell in STRICT_TARGETS[spec.benchmark] else 1.05
+            if spec.benchmark == KEY_PRIMARY.benchmark and cell == "ascending":
+                if any(x[1] - y[1] < 30000 or x[2] - y[2] < 200 for x, y in pairs):
+                    return False
             if spec.benchmark == "BenchmarkCHU13Scratch" and cell not in ("base", "ranked"):
                 if any(x[2] - y[2] < 2 for x, y in pairs):
                     return False
@@ -837,7 +850,7 @@ def json_schedule(path, measure, check, metadata, spec):
     def baseline(cell):
         if spec.benchmark == CSV_IMPORT.benchmark:
             return measure(cell)
-        return measure(cell + "/primary")
+        return measure(cell + "/" + spec.baseline)
 
     def visitor(cell):
         if spec.benchmark == CSV_IMPORT.benchmark:
@@ -1150,7 +1163,7 @@ def metadata_overlay(tmp, *, spare=False):
     files = {
         "pebble_generation.go": "c2845067a75711625b971c842f0ea32da36ed59cb9f41637a2c71aae7f7775cd",
         "rpd149_spool_test.go": "69cd062f1da3e9c7a53e32bc353bcecfa47005011149e0d8f37407f84142bce5",
-        "rpd150_keys_test.go": "813bb77b98c826f32057ddc6c2fbf4a1be37b0e70ae99404e03221b9ea57ebd9",
+        "rpd150_keys_test.go": "005e4dcb8a6db40964d4bb8433bc7a9a2619d936b51d12fa9a5f9217d4ed5099",
     }
     replacements = {}
     local = "var header [8]byte\n\tvar scratch []byte\n\t"
@@ -2836,7 +2849,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark,
+    "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark,
     FTS114.benchmark, FTS148.benchmark, FTS149.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
     FTS122.benchmark, FTS123.benchmark, FTS142.benchmark,
@@ -2899,10 +2912,16 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
             arms = (spec.candidate,)
             if parity_only and spec.benchmark == "BenchmarkFTS087Call":
                 arms = tuple(CALL_VARIANTS)
-            for arm in ("primary", *arms):
+            if spec.benchmark == KEY_PRIMARY.benchmark:
+                metadata.update(baseline=spec.baseline, candidate=spec.candidate)
+            for arm in (spec.baseline, *arms):
                 binary = Path(tmp) / (arm + ".test")
                 flags = []
-                if arm != "primary":
+                if arm == spec.baseline and arm != "primary":
+                    if spec.benchmark != KEY_PRIMARY.benchmark or arm != "metadata":
+                        raise ValueError("unsupported comparison baseline")
+                    flags.append(metadata_overlay(tmp))
+                elif arm != "primary":
                     flags.append(overlay(tmp, arm) if spec.benchmark == "BenchmarkFTS087Call" else overlay(tmp))
                 if race:
                     flags.append("-race")
@@ -3105,6 +3124,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd167", choices=("parity", "race", "paired", "paired-002", "heap"))
     group.add_argument("--rpd150", choices=("parity", "race", "paired", "heap", "keys"))
     group.add_argument("--rpd150spare", choices=("parity", "race"))
+    group.add_argument("--rpd150keys", choices=("parity", "race", "primary", "exact"))
     group.add_argument("--rpd149", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired", "paired-002"))
@@ -3193,6 +3213,11 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd167:
             ok = capture_header_run(args.rpd167)
+            raise SystemExit(0 if ok else 1)
+        if args.rpd150keys:
+            mode = args.rpd150keys
+            spec = KEY_EXACT if mode == "exact" else KEY_PRIMARY
+            ok = paired_binaries(spec, spare_metadata_overlay, mode in ("parity", "race"), mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd150spare:
             ok = paired_binaries(RPD150SPARE, spare_metadata_overlay, True, args.rpd150spare == "race")

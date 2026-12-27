@@ -73145,3 +73145,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   absent and three cleanup audits empty.
 - [ ] Variable-key timing and end-to-end fallback cost remain open.
   Host loads 12.07/10.33/10.02 exceeded limits. No production edit.
+
+## CP4439 — RPD-150 variable-key benchmark, 2026-12-27
+
+- [x] At 16:52 SGT test-fts073-controls failed at import on missing
+  schedule definitions (0.28s). At 16:53 all 129 passed (6.96s).
+  Checked four Make routes and verified both baseline selections.
+- [x] At 16:54 rpd150-keys reproduced all twelve CP4438 memory
+  profiles with the shared fixture (57.16s, builds 16.47/16.14/
+  3.61/16.58s). rpd150keys-race passed three cases and 22 extra
+  checks per build (74.61s, builds 33.91/33.56s). At 16:55
+  rpd150-race passed eight cases and 17 extra checks per build
+  (44.38s, builds 3.87/33.58s). No queue waits. All four build
+  paths and 118 controller paths absent. Five cleanup audits empty.
+- [ ] Run both schedules in BENCHMARK.md when host load qualifies.
+  Load 10.86/10.39/10.13 prevented timing. No production edit.

@@ -22,6 +22,10 @@ rpd167-paired-002:
 rpd150-keys:
 	python3 -B scripts/fts073_controls.py --rpd150 keys
 
+.PHONY: rpd150keys-parity rpd150keys-race rpd150keys-primary rpd150keys-exact
+rpd150keys-parity rpd150keys-race rpd150keys-primary rpd150keys-exact:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 .PHONY: rpd149-parity rpd149-race rpd149-heap rpd149-paired
 .PHONY: rpd150-parity rpd150-race rpd150-heap rpd150-paired rpd150spare-parity rpd150spare-race
 rpd149-parity rpd149-race rpd149-heap rpd149-paired rpd150-parity rpd150-race rpd150-heap rpd150-paired rpd150spare-parity rpd150spare-race:

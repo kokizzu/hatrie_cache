@@ -436,6 +436,22 @@ class Controls(unittest.TestCase):
         for cell in ("small", "batch", "medium"):
             self.assertIn("RPD150FallbackSave/" + cell, gate.RPD150.required)
 
+    def test_replay_key_schedule(self):
+        self.assertNotEqual(gate.KEY_PRIMARY.receipt, gate.KEY_EXACT.receipt)
+        for spec, baseline in ((gate.KEY_PRIMARY, "primary"), (gate.KEY_EXACT, "metadata")):
+            self.assertEqual(spec.baseline, baseline)
+            self.assertEqual(spec.cells, ("ascending", "descending", "crossing"))
+            self.assertEqual(spec.iterations, (2048,) * 3)
+            self.assertEqual(spec.pairs, 8)
+            with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+                  patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
+                self.check_pair(spec, gate.spare_metadata_overlay)
+                select.assert_called_once_with(12)
+                monitor.assert_called_once_with((20,), unittest.mock.ANY)
+            for saved, count, expected in ((30000, 200, True), (29999, 200, False), (30000, 199, False)):
+                pairs = [((100, 70000, 800), (90, 70000-saved, 800-count))] * 8
+                self.assertEqual(gate.stable(pairs, "ascending", spec), expected)
+
     def test_replay_key_profile(self):
         line = "RPD150-profile ascending allocated=90000 held=36000 released=0"
         self.assertEqual(gate.replay_key_sample(line, "ascending"), (90000, 36000, 0))
@@ -993,7 +1009,7 @@ class Controls(unittest.TestCase):
     def check_pair(self, protocol, overlay):
         runs = []
         built = []
-        reuse_cache = protocol.benchmark in {item.benchmark for item in self.cached_pairs}
+        reuse_cache = protocol.benchmark in {item.benchmark for item in self.cached_pairs} | {"BenchmarkRPD150VariableKeys"}
         with tempfile.TemporaryDirectory() as tmp:
             spec = replace(protocol, receipt=Path(tmp) / "controls.jsonl")
 
@@ -1007,7 +1023,7 @@ class Controls(unittest.TestCase):
                 self.assertNotIn("-p=2", args)
                 self.assertEqual(kwargs["env"].get("GOMAXPROCS"), gate.os.environ.get("GOMAXPROCS"))
                 self.assertEqual(any(str(arg).startswith("-overlay=") for arg in args),
-                                 binary.stem == spec.candidate)
+                                 binary.stem != "primary")
                 built.append(binary.stem)
                 binary.write_text(binary.stem)
 
@@ -1033,6 +1049,8 @@ class Controls(unittest.TestCase):
                 self.assertIn("-test.benchtime=" + (f"{count}x" if count else spec.duration), args)
                 runs.append((args[3].stem, cell))
                 ns = 90 if args[3].stem == spec.candidate else 100
+                if protocol.benchmark == gate.KEY_PRIMARY.benchmark and args[3].stem == spec.baseline:
+                    return f"{spec.benchmark}/{cell} {count} {ns} ns/op 40000 B/op 210 allocs/op"
                 if protocol == phrase.TAIL and args[3].stem == "primary":
                     return f"{spec.benchmark}/{cell} {count} {ns} ns/op 64 B/op 4 allocs/op"
                 if protocol.benchmark in (gate.RPD202.benchmark, gate.RPD202D.benchmark) and args[3].stem == "primary":
@@ -1069,7 +1087,7 @@ class Controls(unittest.TestCase):
                   patch.object(gate.subprocess, "run", side_effect=build),
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
                 needs_settle = protocol.benchmark == gate.RPD167.benchmark or protocol in (
-                    gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D,
+                    gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.KEY_PRIMARY, gate.KEY_EXACT,
                     gate.RPD150, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
                     protocol.benchmark in (gate.FTS031.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark,
                                            gate.RPD202.benchmark, gate.RPD202D.benchmark)
@@ -1093,8 +1111,10 @@ class Controls(unittest.TestCase):
                 self.assertTrue(run())
                 with self.assertRaises(FileExistsError):
                     run()
-            self.assertEqual(built, ["primary", spec.candidate])
+            self.assertEqual(built, [spec.baseline, spec.candidate])
             metadata = json.loads(spec.receipt.read_text().splitlines()[0])["metadata"]
+            if protocol in (gate.KEY_PRIMARY, gate.KEY_EXACT):
+                self.assertEqual(metadata["baseline"], spec.baseline)
             if needs_settle:
                 settle.assert_called_once()
                 self.assertEqual(metadata["postbuild"], [{}, {}])
@@ -1114,14 +1134,14 @@ class Controls(unittest.TestCase):
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkFTS179Radius", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS153SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS146SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",
                                                 "BenchmarkTR023GLookup", "BenchmarkFTS194Tokens", "BenchmarkFTS195SQL", "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
-                                                "BenchmarkJRN002Payload", "BenchmarkJRN003Size") else 10
+                                                "BenchmarkJRN002Payload", "BenchmarkJRN003Size", "BenchmarkRPD150VariableKeys") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))
             controls = (2*pairs + 1) * len(spec.cells)
-            self.assertTrue(all(arm == "primary" for arm, _ in runs[:controls]))
+            self.assertTrue(all(arm == spec.baseline for arm, _ in runs[:controls]))
             measured = runs[controls + 2 * len(spec.cells):]
             for cell in spec.cells:
                 self.assertEqual([arm for arm, name in measured if name == cell],
-                                 ["primary", spec.candidate, spec.candidate, "primary"] * (pairs // 2))
+                                 [spec.baseline, spec.candidate, spec.candidate, spec.baseline] * (pairs // 2))
 
     def test_audit_binary_selection(self):
         for arm in ("primary", "encoder"):
