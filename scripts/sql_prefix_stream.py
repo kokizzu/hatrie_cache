@@ -145,10 +145,47 @@ def qualify(run):
         raise ValueError(f"resource increase: {failed}")
 
 
-def warm():
+def case_profiles(output):
+    parse_samples(output)
+    previous, cases = {}, {}
+    for name, batch in zip(CASES, output.split("prefix32 ")[1:], strict=True):
+        current = {}
+        for size, count, path in re.findall(r"scanstack (\d+) (\d+) (.+)$", batch, re.MULTILINE):
+            a, b = current.get(path, (0, 0))
+            current[path] = a + int(size), b + int(count)
+        cases[name] = stack_delta(current, previous)
+        if not cases[name]:
+            raise ValueError(f"missing allocation stacks for {name}")
+        previous = current
+    return cases
+
+
+def counters(raw, stacks, name):
+    return (*raw[name], *map(sum, zip(*stacks[name].values())))
+
+
+def qualify_profiles(run):
+    controls = [run("primary", i) for i in range(8)]
+    baseline = controls[0][1]
+    unstable = [name for name in CASES if any(p[name] != baseline[name] for _, p in controls)]
+    if unstable:
+        raise ValueError(f"unstable primary stacks: {unstable}")
+    failed = set()
+    for i, control in enumerate(controls):
+        candidate = run("stream", i)
+        for name in CASES:
+            before = counters(*control, name)
+            after = counters(*candidate, name)
+            if any(b > a for a, b in zip(before, after, strict=True)):
+                failed.add(name)
+    if failed:
+        raise ValueError(f"resource increase: {sorted(failed)}")
+
+
+def warm(profile=False):
     with tempfile.TemporaryDirectory(prefix="hatrie-prefix-scan-") as tmp:
         env = dict(os.environ, TMPDIR=tmp, SQL_PREFIX_BYTES="1", SQL_PREFIX_WARM="1",
-                   SQL_PREFIX_PROFILE="0", GOMAXPROCS="1")
+                   SQL_PREFIX_PROFILE="1" if profile else "0", GOMAXPROCS="1")
 
         def run(arm, index):
             binary = Path(tmp) / (arm + ".test")
@@ -159,15 +196,24 @@ def warm():
                                check=True, env=env)
                 print(arm, "build", round(time.monotonic() - start, 2), flush=True)
                 start = time.monotonic()
+            runtime = dict(env, GODEBUG="memprofilerate=1") if profile else env
             result = subprocess.run([binary, "-test.v", "-test.cpu=1", "-test.run=^TestSQLText.*Prefix"],
-                                    cwd=tmp, env=env, text=True, stdout=subprocess.PIPE)
+                                    cwd=tmp, env=runtime, text=True, stdout=subprocess.PIPE)
             if result.returncode or result.stdout.count("prefix warmup complete") != 1:
                 raise RuntimeError(result.stdout)
             rows = parse_samples(result.stdout)
+            if profile:
+                stacks = case_profiles(result.stdout)
+                print(arm, index + 1, round(time.monotonic() - start, 2),
+                      *(counters(rows, stacks, name) for name in CASES), flush=True)
+                return rows, stacks
             print(arm, index + 1, round(time.monotonic() - start, 2), *rows.values(), flush=True)
             return rows
 
-        qualify(run)
+        if profile:
+            qualify_profiles(run)
+        else:
+            qualify(run)
 
 
 def main():
@@ -176,7 +222,10 @@ def main():
     group.add_argument("--profile-primary", action="store_true")
     group.add_argument("--warm", action="store_true")
     group.add_argument("--stack-series", action="store_true")
+    group.add_argument("--warm-profile", action="store_true")
     args = parser.parse_args()
+    if args.warm_profile:
+        return warm(profile=True)
     if args.stack_series:
         return stack_series()
     if args.warm:

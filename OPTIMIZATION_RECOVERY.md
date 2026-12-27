@@ -1,5 +1,13 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4448 streaming prefix rejected after attribution
+
+Fresh primary stacks agreed across all nine cases. On empty pair 2
+the prototype exceeded process totals by 24 bytes and one allocation
+despite identical scan totals. Keep CP4443 deferred and this schedule
+closed. Do not retry with another warmup or discard the failing pair.
+Require a distinct candidate or new evidence identifying that allocation.
+
 ## 2026-12-27 — CP4446 resolver warmup insufficient
 
 The 32,768-query warmup stabilized the empty-prefix control in eight

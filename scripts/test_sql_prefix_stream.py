@@ -4,6 +4,36 @@ import sql_prefix_stream as scan
 
 
 class PrefixControls(unittest.TestCase):
+    def test_profile_cases(self):
+        output = "".join(f"prefix32 {name} 120 5\nscanstack {96*i} {4*i} query\n"
+                         for i, name in enumerate(scan.CASES, 1))
+        self.assertEqual(scan.case_profiles(output), dict.fromkeys(scan.CASES, {"query": (96, 4)}))
+        with self.assertRaisesRegex(RuntimeError, "missing or duplicate"):
+            scan.case_profiles(output.split("prefix32 short")[0])
+        with self.assertRaises(ValueError):
+            scan.case_profiles(output.replace("scanstack 96 4 query", ""))
+
+    def test_profile_gate(self):
+        def runner(arm, i):
+            self.calls.append(arm)
+            stacks = dict.fromkeys(scan.CASES, {"query": (96, 4)})
+            raw = dict.fromkeys(scan.CASES, (120, 5))
+            if i == 7:
+                if arm == "primary" and self.drift:
+                    stacks["late"] = {"different": (96, 4)}
+                if arm == "stream":
+                    raw["short"] = (144, 6)
+            return raw, stacks
+
+        self.calls, self.drift = [], True
+        with self.assertRaisesRegex(ValueError, "unstable.*late"):
+            scan.qualify_profiles(runner)
+        self.assertEqual(self.calls, ["primary"] * 8)
+        self.calls, self.drift = [], False
+        with self.assertRaisesRegex(ValueError, "increase.*short"):
+            scan.qualify_profiles(runner)
+        self.assertEqual(self.calls, ["primary"] * 8 + ["stream"] * 8)
+
     def test_stack_deltas(self):
         self.assertEqual(scan.stack_delta({"same": (24, 1), "new": (48, 2)}, {"same": (24, 1)}),
                          {"new": (48, 2)})

@@ -53463,3 +53463,36 @@ outside the captured stacks or retrospectively explain CP4446.
 These within-process results do not establish stability across
 fresh processes or qualify the other seven cases. No timing or
 candidate comparison. Keep the original failed schedules closed.
+
+## CP4448 — fresh-process SQL prefix comparison, 2026-12-27
+
+`make -s sql-prefix-warm-profile` ran all nine CP4444 workloads in
+each of eight fresh primary processes. Each used one P, allocation
+sampling at rate one and CP4446's checked 32,768-query warmup.
+CP4447 cumulative stack subtraction separated consecutive workloads.
+Every measured primary stack matched in bytes and objects across
+all eight processes. Only then did the runner build the CP4443
+overlay and run eight fresh processes under identical settings.
+
+Each entry covers 32 public queries with ordered result checks.
+Arrows compare primary with stream. Process columns show observed
+ranges. Each dot means all four counters met the corresponding
+primary run. A triangle means at least one increase.
+
+| Case | Stack bytes | Stack objects | Process bytes | Process mallocs | Pairs 1–8 |
+|---|---:|---:|---:|---:|---|
+| early | 8750608 → 1686032 | 12705 → 8353 | 8750680–8750704 → 1686080 | 13891–13892 → 9538 | ········ |
+| late | 8750608 → 1686032 | 12705 → 8353 | 8750680–8750704 → 1686080–1686104 | 13891–13892 → 9538–9539 | ········ |
+| miss | 6853904 → 1362192 | 9601 → 5633 | 6853952–6853976 → 1362216–1362240 | 10786–10787 → 6817–6818 | ········ |
+| repeat | 13559312 → 1825296 | 12705 → 8353 | 13559384–13559408 → 1825344 | 13891–13892 → 9538 | ········ |
+| mixed | 9197568 → 2132992 | 13376 → 9024 | 9197640–9197688 → 2133040–2133064 | 14787–14789 → 10434–10435 | ········ |
+| duplicate | 906256 → 840720 | 11009 → 8961 | 906328 → 840768 | 12483 → 10434 | ········ |
+| invalid | 1395472 → 1362704 | 6657 → 5633 | 1395520 → 1362728–1362752 | 7842 → 6817–6818 | ········ |
+| empty | 1362192 → 1362192 | 5633 → 5633 | 1362216 → 1362216–1362240 | 6817 → 6817–6818 | ·▲······ |
+| short | 856064 → 823296 | 10112 → 8064 | 856112 → 823344 | 11586 → 9538 | ········ |
+
+Both scan counters fell in 64 comparisons and tied in eight.
+Empty pair 2 increased process totals by 24 bytes and one malloc.
+That fails the per-run rule even though the measured stack totals
+tied. Reject this schedule before timing. The profile cannot
+identify the extra allocation. No production change.

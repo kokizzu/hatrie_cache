@@ -73257,5 +73257,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   for 16 batches with varying process totals and stable scan stacks.
 - [x] `make -s test-tt024-text-prefix` passed in 2.26s. Both audits
   returned zero and the private build directory was gone.
-- [ ] Establish fresh-process all-case controls before a candidate
-  comparison. Keep process totals visible alongside stack data.
+- [x] CP4448 qualified scan stacks across fresh primary processes
+  and completed the comparison. Raw process totals ruled out adoption.
+
+## CP4448 — 2026-12-27 17:41 SGT — close streaming prefix comparison
+
+- [x] On ad8b2bb61, `make -s test-sql-prefix-controls` passed six
+  tests after adding missing profile checks and matching the existing
+  missing-sample exception. Heavy target `sql-prefix-warm-profile`
+  took 250.72s, zero wait. Builds 4.56s and 39.89s, primary runs
+  13.10–14.26s, stream runs 11.64–12.57s including profiled warmups.
+  These durations are operational costs only.
+- [x] All public parity checks passed. One of 72 paired resource
+  checks failed, so the target exited nonzero. See BENCHMARK.md.
+  Cleanup audit empty and build directory gone. No speed claim.

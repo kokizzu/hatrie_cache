@@ -1,3 +1,7 @@
+.PHONY: sql-prefix-warm-profile
+sql-prefix-warm-profile: test-sql-prefix-controls
+	python3 -B scripts/sql_prefix_stream.py --warm-profile
+
 .PHONY: test-sql-prefix-controls sql-prefix-warm sql-prefix-stack-series
 sql-prefix-stack-series: test-sql-prefix-controls
 	python3 -B scripts/sql_prefix_stream.py --stack-series
