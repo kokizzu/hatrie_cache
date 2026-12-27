@@ -543,6 +543,10 @@ race-fts109-union:
 benchmark-fts109-union-paired:
 	python3 -B scripts/fts073_controls.py --fts109 paired
 
+.PHONY: inspect-fts104-costs
+inspect-fts104-costs:
+	python3 -B scripts/fts073_controls.py --fts104 costs
+
 .PHONY: inspect-fts104-range
 inspect-fts104-range:
 	bash scripts/test_primary_fixtures.sh fts104

@@ -75613,3 +75613,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   scratch removal and no timing receipt.
 - [ ] Load 21.95/19.34/18.46 exceeds 8. Keep CP4261 paired timing
   open. No production change.
+
+## CP4612 — 2026-12-28 07:46 SGT — FTS-104 public Add costs
+
+- [x] test-fts073-controls caught the missing parser (24.50s), then
+  a stale private-cache expectation (15.56s). Added FTS-104 to the
+  configured cache and fallback checks. All 222 passed in 16.45s.
+- [x] inspect-fts104-costs via heavy passed in 11.30s (5.06/5.60s
+  builds), twelve workloads and four extra checks per arm. All 240
+  samples are summarized in BENCHMARK.md. Reused CP4271 race coverage
+  for the unchanged implementation. The shared runner also passed
+  inspect-rpd066-costs in 11.25s. Verified both scratch paths absent.
+- [ ] Load 22.27/20.37/19.09 exceeds 8. Keep CP4271 timing pending.
+  Neither schedule consumed a timing receipt. No production changes.

@@ -1,7 +1,9 @@
 package hatDataStructure
 
 import (
+	"os"
 	"reflect"
+	"runtime"
 	"slices"
 	"testing"
 )
@@ -66,6 +68,46 @@ func TestFTS104Workload(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestFTS104Costs(t *testing.T) {
+	name := os.Getenv("FTS104_COST")
+	if name == "" {
+		t.Skip("run make inspect-fts104-costs")
+	}
+	if runtime.GOMAXPROCS(0) != 1 || os.Getenv("GOGC") != "off" || os.Getenv("GOMEMLIMIT") != "off" {
+		t.Fatal("need one P with automatic GC disabled")
+	}
+	for _, tc := range fts104Workloads {
+		if tc.name != name {
+			continue
+		}
+		rows := fts104Input(tc.name, tc.first, tc.size)
+		run := func() {
+			var bitmap RoaringBitmap
+			if n := bitmap.Add(rows[0], rows[1:]...); n != tc.size {
+				t.Fatal(n)
+			}
+		}
+		run()
+		run()
+		var samples [10][2]uint64
+		var before, after runtime.MemStats
+		for i := range samples {
+			runtime.ReadMemStats(&before)
+			run()
+			runtime.ReadMemStats(&after)
+			if before.NumGC != after.NumGC {
+				t.Fatal("collection during Add")
+			}
+			samples[i] = [2]uint64{after.TotalAlloc - before.TotalAlloc, after.Mallocs - before.Mallocs}
+		}
+		for i, sample := range samples {
+			t.Logf("range-cost %s %d %d %d", name, i, sample[0], sample[1])
+		}
+		return
+	}
+	t.Fatalf("unknown workload %q", name)
 }
 
 func BenchmarkFTS104Range(b *testing.B) {

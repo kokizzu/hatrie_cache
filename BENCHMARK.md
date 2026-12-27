@@ -58549,3 +58549,32 @@ minimums of 201600, 2016000 and 201600 bytes respectively. All six
 other medians tied on both measures. Keep the overlay test-only until
 `make -s benchmark-rpd066-public-paired` passes unchanged controls,
 timing and resource thresholds on a qualifying host.
+
+## CP4612 — FTS-104 public Add heap costs — 2026-12-28
+
+`make -s inspect-fts104-costs` compares 2ded69943 and the CP4270
+direct range overlay on Go 1.26.11 linux/amd64. Each case runs in a
+fresh process per build with one P, GOGC and GOMEMLIMIT off. After
+two warmups, ten MemStats deltas cover Add on a new receiver with
+the CP4271 prebuilt input. A GC during Add fails the check. All ten
+samples agreed in every cell. Each block represents 5120 bytes.
+
+| Workload | Primary B | Allocs | Direct B | Allocs | Bytes saved |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| scalar | 64 | 2 | 64 | 2 |  0 |
+| sparse | 25008 | 14 | 25008 | 14 |  0 |
+| promotion | 44080 | 16 | 8240 | 2 | ███████ 35840 |
+| dense | 44080 | 16 | 8240 | 2 | ███████ 35840 |
+| full | 44080 | 16 | 8240 | 2 | ███████ 35840 |
+| late4096 | 25008 | 14 | 25008 | 14 |  0 |
+| late4097 | 44080 | 16 | 44080 | 16 |  0 |
+| late8192 | 44080 | 16 | 44080 | 16 |  0 |
+| late65536 | 44080 | 16 | 44080 | 16 |  0 |
+| early | 44080 | 16 | 44080 | 16 |  0 |
+| cross | 44176 | 18 | 44176 | 18 |  0 |
+| unaligned | 44080 | 16 | 8240 | 2 | ███████ 35840 |
+
+All four consecutive dense targets saved 81.3% of bytes and 14
+allocations. The eight controls tied. Late disorder can still incur
+an extra scan. Require CP4271 unchanged controls and paired time and
+heap thresholds before adopting this path. No timing samples taken.

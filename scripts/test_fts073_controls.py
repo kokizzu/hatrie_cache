@@ -2037,6 +2037,20 @@ class Controls(unittest.TestCase):
             self.assertTrue(all(name.endswith("/primary") for name in calls))
             self.assertFalse(path.with_name("comparison.jsonl").exists())
 
+    def test_dense_range_costs(self):
+        rows = [f"range-cost dense {i} 8192 2" for i in range(10)]
+        passed = "--- PASS: TestFTS104Costs (0.01s)"
+        output = "\n".join(rows + [passed])
+        self.assertEqual(gate.cost_samples(output, "dense", "range", "TestFTS104Costs"), [(8192, 2)]*10)
+        for bad in ("full", "dense2"):
+            with self.assertRaises(ValueError):
+                gate.cost_samples(output, bad, "range", "TestFTS104Costs")
+        with self.assertRaises(ValueError):
+            gate.cost_samples(output, "dense", "range", "TestRPD066Costs")
+        self.assertTrue(gate.range_resources("dense", [(8193, 16)]*10, [(8192, 2)]*10))
+        self.assertFalse(gate.range_resources("dense", [(8192, 16)]*10, [(8192, 2)]*10))
+        self.assertFalse(gate.range_resources("early", [(8192, 16)]*10, [(8193, 16)]*10))
+
     def test_dense_range_contract(self):
         spec = gate.FTS104
         self.check_pair(spec, gate.dense_range_overlay)
@@ -2118,7 +2132,7 @@ class Controls(unittest.TestCase):
         rows = [f"replay-cost one {i} {128+i} 5" for i in range(10)]
         passed = "--- PASS: TestRPD066Costs (0.01s)"
         def parse(lines):
-            return gate.replay_costs("\n".join(lines), "one")
+            return gate.cost_samples("\n".join(lines), "one", "replay", "TestRPD066Costs")
         self.assertEqual(parse(rows + [passed]), [(128+i, 5) for i in range(10)])
         for invalid in (rows, rows[:-1] + [passed], rows + [rows[0], passed],
                         [rows[1], *rows[1:], passed], [rows[0].replace("one", "limit"), *rows[1:], passed]):
@@ -2200,7 +2214,7 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (phrase.EDGES, phrase.MISS, phrase.QUERY, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
+    cached_pairs = (phrase.EDGES, phrase.MISS, phrase.QUERY, gate.FTS104, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
                     gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS147PLAN, gate.FTS147GROUPPLAN, gate.FTS148, gate.FTS148PLAN, gate.FTS149, gate.FTS151, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.RPD101_SNAPSHOT, gate.RPD101_ENTRY, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,

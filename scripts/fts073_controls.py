@@ -1164,10 +1164,8 @@ def stable(pairs, cell=None, spec=BITMAP):
         if spec.benchmark == FTS104.benchmark:
             dense = cell in FTS104_TARGETS
             limit = 0.90 if dense else 1.05
-            saved = median(row[1] for row in left) - median(row[1] for row in right)
-            fewer = median(row[2] for row in left) - median(row[2] for row in right)
             return (median(b) <= limit * median(a) and median(ratios) <= limit
-                    and saved >= (1 if dense else 0) and fewer >= (14 if dense else 0))
+                    and range_resources(cell, [row[1:] for row in left], [row[1:] for row in right]))
         if spec.benchmark == SEGMENTS.benchmark:
             count = max(0, int(cell))
             saved = median(row[1] for row in left) - median(row[1] for row in right)
@@ -4724,34 +4722,42 @@ def replay_resources(cell, left, right):
             and median(row[1] for row in right) <= median(row[1] for row in left))
 
 
-def replay_costs(output, cell):
-    rows = re.findall(r"replay-cost (\w+) (\d+) (\d+) (\d+)$", output, re.MULTILINE)
-    if (output.count("--- PASS: TestRPD066Costs ") != 1 or len(rows) != 10
+def range_resources(cell, left, right):
+    dense = cell in FTS104_TARGETS
+    saved = median(row[0] for row in left) - median(row[0] for row in right)
+    fewer = median(row[1] for row in left) - median(row[1] for row in right)
+    return saved >= (1 if dense else 0) and fewer >= (14 if dense else 0)
+
+
+def cost_samples(output, cell, label, test):
+    rows = re.findall(rf"{label}-cost (\w+) (\d+) (\d+) (\d+)$", output, re.MULTILINE)
+    if (output.count(f"--- PASS: {test} ") != 1 or len(rows) != 10
             or any(name != cell or int(index) != i for i, (name, index, _, _) in enumerate(rows))):
-        raise ValueError(f"invalid replay costs for {cell}")
+        raise ValueError(f"invalid {label} costs for {cell}")
     return [(int(size), int(count)) for _, _, size, count in rows]
 
 
-def compare_replay_costs():
+def compare_costs(spec, overlay, variable, label, test, resources):
     samples = {}
 
     def inspect(arm, binary, env):
-        for cell in RPD066.cells:
-            settings = dict(env, GOMAXPROCS="1", GOGC="off", GOMEMLIMIT="off", RPD066_COST=cell)
-            result = subprocess.run([binary, "-test.v", "-test.run=^TestRPD066Costs$"],
+        for cell in spec.cells:
+            settings = dict(env, GOMAXPROCS="1", GOGC="off", GOMEMLIMIT="off")
+            settings[variable] = cell
+            result = subprocess.run([binary, "-test.v", f"-test.run=^{test}$"],
                                     cwd=binary.parent, env=settings, text=True,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if result.returncode:
                 raise RuntimeError(f"{arm} {cell} profile failed: {result.stdout[-1000:]}")
-            rows = replay_costs(result.stdout, cell)
+            rows = cost_samples(result.stdout, cell, label, test)
             samples[arm, cell] = rows
             print(arm, cell, *(f"{size}/{count}" for size, count in rows), flush=True)
 
-    paired_binaries(RPD066, replay_overlay, parity_only=True, inspect_binary=inspect)
-    failed = [cell for cell in RPD066.cells
-              if not replay_resources(cell, samples[RPD066.baseline, cell], samples[RPD066.candidate, cell])]
+    paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
+    failed = [cell for cell in spec.cells
+              if not resources(cell, samples[spec.baseline, cell], samples[spec.candidate, cell])]
     if failed:
-        raise RuntimeError(f"replay heap gate failed: {failed}")
+        raise RuntimeError(f"{label} heap gate failed: {failed}")
 
 
 def replay_overlay(tmp):
@@ -5087,7 +5093,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     RPD101.benchmark, RPD101_ENTRY.benchmark, RPD066.benchmark,
     SQL_COMPOSITE.benchmark,
     SQL_POSTING.benchmark, SQL_POSITION.benchmark, SQL_UNION.benchmark,
-    FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
+    FTS104.benchmark, FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
     FTS110.benchmark, FTS111.benchmark,
     RPD207BOOL.benchmark,
     PREFIX_SCAN.benchmark, RPD159.benchmark,
@@ -5602,7 +5608,7 @@ if __name__ == "__main__":
     group.add_argument("--fts109disjoint", choices=("parity", "race", "paired"))
     group.add_argument("--fts109mixed", choices=("parity", "race", "paired"))
     group.add_argument("--fts109", choices=("parity", "race", "paired"))
-    group.add_argument("--fts104", choices=("parity", "race", "paired"))
+    group.add_argument("--fts104", choices=("parity", "race", "paired", "costs"))
     group.add_argument("--segments", choices=("parity", "race", "paired"))
     group.add_argument("--call", choices=CALL_VARIANTS)
     group.add_argument("--call-parity", action="store_true")
@@ -6013,6 +6019,9 @@ if __name__ == "__main__":
         if args.fts109:
             ok = paired_binaries(FTS109, dense_union_overlay, args.fts109 != "paired", args.fts109 == "race")
             raise SystemExit(0 if ok else 1)
+        if args.fts104 == "costs":
+            compare_costs(FTS104, dense_range_overlay, "FTS104_COST", "range", "TestFTS104Costs", range_resources)
+            raise SystemExit(0)
         if args.fts104:
             ok = paired_binaries(FTS104, dense_range_overlay, args.fts104 != "paired", args.fts104 == "race")
             raise SystemExit(0 if ok else 1)
@@ -6024,7 +6033,7 @@ if __name__ == "__main__":
             ok = paired_binaries(spec, call_overlay, not args.call, args.call_race)
             raise SystemExit(0 if ok else 1)
         if args.rpd066_costs:
-            compare_replay_costs()
+            compare_costs(RPD066, replay_overlay, "RPD066_COST", "replay", "TestRPD066Costs", replay_resources)
             raise SystemExit(0)
         if args.rpd066 or args.rpd066_parity or args.rpd066_race:
             ok = paired_binaries(RPD066, replay_overlay, not args.rpd066, args.rpd066_race)
