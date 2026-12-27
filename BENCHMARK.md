@@ -51819,3 +51819,46 @@ rules to these decoder workloads, including eight alternating 200 ms
 pairs, 5% stability and time bounds, no resource growth, and per-pair
 savings of at least 1,152 bytes and two allocations for wide and
 128 bytes and one allocation for wideDouble. No timing or byte claim.
+
+## CP4397 — TR-23 generic functional index lookup, 2026-12-27
+
+Recovery commit 78d5d9b78, FUNCTIONAL_INDEX_LOOKUP_FASTPATH.md,
+reported 12.4% faster eight-hit reads on a flat ID slice. Its full
+package check was incomplete. Current compact postings store the
+first two IDs separately. Neither the old timing nor the SQL T223
+build results establish a win here. The ID scratch optimization
+avoids materializing IDs but does not resolve them to values.
+
+On 71a7f914a the isolated overlay removes four entry-presence checks
+in FunctionalIndex.LookupInto. Readers hold RLock while resolving
+IDs. Upsert, key moves, Delete and Clear maintain both private maps
+under one write lock. Keep the posting miss branch. The differential
+test uses an ordered slice over 4,096 operations and checks every
+key, including a miss, after each operation. Concurrent readers also
+check that a worker's own live value never disappears.
+
+Go 1.26.11 linux/amd64, make tr023g-parity, 1,024 rows. Large has
+128 hits. Fresh and short have eight hits with nil and seven-slot
+destinations. Other hits use exact capacity. Each block is one
+allocation per lookup from testing.AllocsPerRun(100). A dash is zero.
+
+| Case | Primary | Direct | Primary / direct |
+| --- | ---: | ---: | --- |
+| eight | 0 | 0 | – / – |
+| one | 0 | 0 | – / – |
+| two | 0 | 0 | – / – |
+| three | 0 | 0 | – / – |
+| large | 0 | 0 | – / – |
+| miss | 0 | 0 | – / – |
+| fresh | 1 | 1 | █ / █ |
+| short | 1 | 1 | █ / █ |
+
+After parity and race, run make tr023g-paired exclusively on a pinned
+CPU with clean synchronized master, loads below eight and at most
+eight runnable. Use eight alternating 200 ms pairs per workload per
+phase. Stop on the first failed case. Require each arm and paired
+ratios to stay within 1.05 max/min. Require every unchanged pair
+within 5% with identical resources before candidate timing. Require
+median time and median paired ratio at most 0.90 of baseline for
+eight and 1.05 elsewhere. No pair may grow bytes or allocations.
+Timing and bytes remain unverified.

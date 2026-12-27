@@ -71,6 +71,11 @@ rpd202-parity rpd202-race rpd202-paired rpd202d-parity rpd202d-race rpd202d-pair
 rpd159-parity rpd159-race rpd159-paired rpd159-imports rpd159-importrace:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
+# Generic functional index
+.PHONY: tr023g-parity tr023g-race tr023g-paired
+tr023g-parity tr023g-race tr023g-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 # SQL token membership
 .PHONY: fts194-parity fts194-race fts194-paired
 fts194-parity fts194-race fts194-paired:

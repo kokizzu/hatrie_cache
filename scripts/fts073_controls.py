@@ -122,6 +122,15 @@ FTS135 = Protocol(
     parity_prefix="FTS135SQL/", candidate="remaining", duration="200ms", pairs=8,
     test_pattern="^Test(FTS135|SQLContainsPhrase|FTS127Pairs|FTS128)")
 
+TR023G = Protocol(
+    "BenchmarkTR023GLookup", ("eight", "one", "two", "three", "large", "miss", "fresh", "short"),
+    Path("recovery-artifacts/tr023g-001/controls.jsonl"), "Test",
+    ("TR023GLifecycle", "FunctionalIndexLookupUpdateDeleteAndDuplicateKeys",
+     "FunctionalIndexLookupIntoReusesScratchAndClear", "FunctionalIndexRejectsMissingExtractorAndNilReceiver",
+     "FunctionalIndexConcurrentMixedOperations"), package="./hat/hatDataStructure",
+    parity_prefix="TR023GLookup/", candidate="direct", duration="200ms", pairs=8,
+    test_pattern="^Test(TR023G|FunctionalIndex)")
+
 FTS194 = Protocol(
     "BenchmarkFTS194Tokens", ("one", "short", "duplicates", "distinct", "unicode", "empty", "sqlLate", "sqlSingle"),
     Path("recovery-artifacts/fts194-001/controls.jsonl"), "Test",
@@ -553,6 +562,7 @@ STRICT_TARGETS = {
     RPD202D.benchmark: (),
     RPD159.benchmark: ("fixed", "strings", "mixed"),
     FTS195.benchmark: ("shortfall", "equalMiss", "gapMiss"),
+    TR023G.benchmark: ("eight",),
     FTS194.benchmark: ("one", "short"),
     FTS135.benchmark: ("early", "late", "absent", "eight"),
     FTS134.benchmark: ("hit", "miss", "unicode"),
@@ -1195,6 +1205,28 @@ def buffered_row_imports(race):
                     print(f"{arm}: elapsed {time.monotonic() - started:.2f}s", flush=True)
         finally:
             print(f"cleanup_preview={tmp}")
+
+
+def functional_lookup_overlay(tmp):
+    source = Path("hat/hatDataStructure/functional_index.go").resolve()
+    inputs = {
+        source: "9ffe4ee0eb95a08ae93554ca57be1eee9d00a4e1eeed2b831f6fa0357152e90f",
+        source.with_name("compact_posting.go"): "f3854dc7ff4d0feec418514899034e78078b237380f56ba2f302299ed323c2f7",
+        source.with_name("tr023g_lookup_test.go"): "b4c7fe8547f16496878fd9ffcfcf9419fc70d5f3abb0c435f8b05784ac35aeeb",
+    }
+    raw = {path: path.read_bytes() for path in inputs}
+    if any(hashlib.sha256(raw[path]).hexdigest() != digest for path, digest in inputs.items()):
+        raise RuntimeError("review functional posting invariants against CP4397")
+    text = raw[source].decode()
+    # Readers hold RLock throughout. All reachable postings have live entries.
+    for depth, key in ((2, "posting.first"), (1, "posting.first"), (1, "posting.rest.first"), (2, "id")):
+        indent = "\t" * depth
+        old = (f"{indent}if entry, ok := index.entries[{key}]; ok {{\n"
+               f"{indent}\tdst = append(dst, entry.value)\n{indent}}}")
+        if text.count(old) != 1:
+            raise RuntimeError(f"unexpected lookup guard for {key}")
+        text = text.replace(old, f"{indent}dst = append(dst, index.entries[{key}].value)")
+    return write_position_overlay(tmp, source, text)
 
 
 def delta_history_inputs():
@@ -2525,7 +2557,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
+    TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
     FTS127.benchmark, FTS128.benchmark, FTS129.benchmark, FTS133.benchmark,
     FTS134.benchmark, FTS135.benchmark, FTS143.benchmark, FTS146.benchmark,
     FTS153.benchmark, FTS160.benchmark, FTS173.benchmark, FTS179.benchmark,
@@ -2607,7 +2639,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
-                                      FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
+                                      TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
@@ -2796,6 +2828,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd202d", choices=("parity", "race", "paired"))
     group.add_argument("--rpd159", choices=("parity", "race", "paired", "imports", "importrace"))
     group.add_argument("--fts195", choices=("parity", "race", "paired"))
+    group.add_argument("--tr023g", choices=("parity", "race", "paired"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
     group.add_argument("--fts135", choices=("parity", "race", "paired"))
     group.add_argument("--fts134", choices=("parity", "race", "paired"))
@@ -2893,6 +2926,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts195:
             ok = paired_binaries(FTS195, minimum_width_overlay, args.fts195 != "paired", args.fts195 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.tr023g:
+            ok = paired_binaries(TR023G, functional_lookup_overlay, args.tr023g != "paired", args.tr023g == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts194:
             ok = paired_binaries(FTS194, token_compaction_overlay, args.fts194 != "paired", args.fts194 == "race")

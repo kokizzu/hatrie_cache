@@ -118,6 +118,20 @@ func TestFunctionalIndexConcurrentMixedOperations(t *testing.T) {
 				if worker%2 == 0 {
 					scratch := make([]uint64, 0, 8)
 					_ = index.LookupIDsInto(int(id)%8, scratch)
+					// This worker owns id and never deletes it. Other workers
+					// can change the posting between the two reads.
+					found := false
+					for _, value := range index.LookupInto(int(id)%8, nil) {
+						if value <= 0 || value%8 != int(id)%8 {
+							t.Errorf("unexpected value %d for key %d", value, id%8)
+							return
+						}
+						found = found || value == int(id)
+					}
+					if !found {
+						t.Errorf("missing value %d", id)
+						return
+					}
 				} else if i%2 == 0 && !index.Delete(id) {
 					t.Errorf("Delete(%d) = false", id)
 					return

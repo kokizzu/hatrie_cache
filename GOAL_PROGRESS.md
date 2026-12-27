@@ -72546,3 +72546,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   scratch. Catalog audit confirmed 1,018 IDs and zero eligible.
 - [ ] Hold decoder timing separately. Load 16.44/12.01/10.25 at
   13:46 exceeded the limit. No receipt or production change.
+
+## CP4397 — generic functional posting reads — 2026-12-27 SGT
+
+- [x] At 13:49 the FunctionalIndex and TR023G selection passed four
+  existing tests (0.27s cached), then 14 with the independent model
+  (3.20s). test-fts073-controls failed only for missing TR023G in
+  6.19s and passed 114 tests in 30.98s at 13:50 after registration.
+- [x] Initial tr023g-parity and tr023g-race passed in 3.91s and
+  20.30s. The mixed test read only IDs. Extended it to verify values
+  during writes. All 14 primary tests passed in 3.31s at 13:51.
+  At 13:52 parity passed in 3.79s (0.40s and 3.09s builds) and race
+  in 20.28s (7.78s and 7.85s builds). Both arms verified eight
+  workloads and five extra checks. Allocations tied throughout.
+  Zero slot waits, all owned scratch absent.
+- [ ] Timing deferred at 6.24/8.63/9.30 load. No production edits or
+  receipt. See CP4397 in BENCHMARK.md for the independent CPU gate.
