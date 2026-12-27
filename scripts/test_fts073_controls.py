@@ -599,6 +599,21 @@ class Controls(unittest.TestCase):
                     self.assertEqual(usage["runnable_stops"], [[12, 9]] if offset else [])
                 self.assertEqual(wait.call_count, len(readings))
 
+    def test_stream_query_membership(self):
+        spec = gate.FTS031STREAM
+        self.assertEqual(spec.iterations, (1024,) * 8)
+        self.assertIn("FTS031WideQuery", spec.required)
+        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+              patch.object(gate, "sibling_monitor", return_value=lambda: {})):
+            self.check_pair(spec, gate.query_stream_overlay)
+            select.assert_called_once_with(12)
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.query_stream_overlay(tmp)
+            text = (Path(tmp) / "text.go").read_text()
+            self.assertIn("if len(query) <= 32", text)
+            self.assertIn("delete(terms, token)", text)
+            self.assertEqual(text.count("valueTokens := make(map[string]struct{})"), 1)
+
     def test_direct_value_membership(self):
         with patch.object(gate, "paired_binaries") as build:
             with self.assertRaisesRegex(RuntimeError, "CP4416"):

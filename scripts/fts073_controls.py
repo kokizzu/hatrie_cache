@@ -143,6 +143,10 @@ FTS031 = replace(FTS135, benchmark="BenchmarkFTS031Membership",
                  test_pattern=FTS135.test_pattern.replace("FTS135", "FTS031|FTS135|FTS194"))
 
 FTS031FILL = replace(FTS031, candidate="fill", receipt=Path("recovery-artifacts/fts031fill-001/controls.jsonl"))
+FTS031STREAM = replace(FTS031, candidate="stream", required=FTS031.required + ("FTS031WideQuery",),
+                      quiet_core=True, core_intervals=12, duration="fixed", wait_after_build=True,
+                      iterations=(1024,) * len(FTS031.cells),
+                      receipt=Path("recovery-artifacts/fts031stream-001/controls.jsonl"))
 
 TR023G = Protocol(
     "BenchmarkTR023GLookup", ("eight", "one", "two", "three", "large", "miss", "fresh", "short"),
@@ -1443,6 +1447,42 @@ def membership_inputs():
 def membership_overlay(tmp):
     source, text, old, new = membership_inputs()
     return write_position_overlay(tmp, source, text.replace(old, new))
+
+
+def query_stream_overlay(tmp):
+    source, text, _, _ = membership_inputs()
+    fixture = source.with_name("fts031_wide_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "3866d14053e79dd141a7af050c65b83d4908ebfbaa52268eaf81e1b86d2f6bbb":
+        raise RuntimeError("review FTS-031 wide inputs against CP4441")
+    marker = "func textContains(value, query string) bool {"
+    allocation = "valueTokens := make(map[string]struct{})"
+    if text.count(allocation) != 1:
+        raise RuntimeError("unexpected SQL document set")
+    text = text.replace("\t" + allocation + "\n", "")
+    guard = """
+	valueTokens := make(map[string]struct{})
+	if len(query) <= 32 {
+		return scanSQLTerms(valueTokens, query, true) && scanSQLTerms(valueTokens, value, false)
+	}"""
+    helper = """
+func scanSQLTerms(terms map[string]struct{}, input string, build bool) bool {
+	for token := range strings.FieldsFuncSeq(strings.ToLower(input), func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+	}) {
+		if build {
+			terms[token] = struct{}{}
+		} else {
+			delete(terms, token)
+			if len(terms) == 0 {
+				return true
+			}
+		}
+	}
+	return build && len(terms) != 0
+}
+
+"""
+    return write_position_overlay(tmp, source, text.replace(marker, marker + guard) + helper)
 
 
 def fill_membership_overlay(tmp):
@@ -3152,6 +3192,7 @@ if __name__ == "__main__":
     group.add_argument("--fts195left", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--tr023g", choices=("parity", "race", "paired"))
     group.add_argument("--fts031", choices=("parity", "race", "paired"))
+    group.add_argument("--fts031stream", choices=("race", "paired"))
     group.add_argument("--fts031fill", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
     group.add_argument("--fts194count", choices=("parity", "race", "paired", "paired-002"))
@@ -3264,6 +3305,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.tr023g:
             ok = paired_binaries(TR023G, functional_lookup_overlay, args.tr023g != "paired", args.tr023g == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts031stream:
+            race = args.fts031stream == "race"
+            ok = paired_binaries(FTS031STREAM, query_stream_overlay, parity_only=race, race=race)
             raise SystemExit(0 if ok else 1)
         if args.fts031 or args.fts031fill:
             ok = membership_run(args.fts031fill or args.fts031, fill=bool(args.fts031fill))

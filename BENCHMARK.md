@@ -53195,3 +53195,63 @@ tokens saved two allocations per pair without reducing allocated
 bytes. Base and ranked were unchanged. These profiles exclude memory
 outside the closure and do not measure peak RSS or latency. Keep the
 CP4431 paired timing and per-pair resource gates.
+
+## CP4441 — FTS-031 streaming SQL membership, 2026-12-27
+
+On 65fc75c09, Go 1.26.11 linux/amd64, stream both normalized inputs
+for queries up to 32 bytes, at most 16 distinct one-byte words with
+separators. Use the caller's existing map for missing terms. Delete
+each match and stop when none remain. Reject empty queries. Longer
+queries retain the original document set. This avoids CP1315's
+materialized parts, CP4320's slice search and CP4416's full document
+set for short queries. Keep public TextTokens and phrases unchanged.
+
+Allocations per CP4409 public SQL projection via AllocsPerRun(5).
+Wide cases use one document token and the indicated query term count.
+Each block represents 128 allocations saved by shared versus primary,
+rounded. Direct helper tests also cover 31/32/33 bytes, reordered
+terms and duplicates hiding a missing term.
+
+| Case | Primary | Unbounded flags | Two maps | Shared | Saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| early | 1182 | 286 | 286 | 286 | ███████ |
+| late | 1758 | 286 | 286 | 286 | ████████████ |
+| absent | 1758 | 286 | 287 | 286 | ████████████ |
+| eight | 1758 | 478 | 1758 | 1758 | – |
+| nine | 1374 | 478 | 1374 | 1374 | – |
+| repeated | 1054 | 414 | 414 | 414 | █████ |
+| repeatedMiss | 990 | 350 | 350 | 350 | █████ |
+| separators | 478 | 350 | 350 | 350 | █ |
+| wide16 | 734 | 606 | 734 | 734 | – |
+| wide64 | 798 | 862 | 798 | 798 | – |
+| wide65 | 862 | 862 | 862 | 862 | – |
+| wide256 | 926 | 1118 | 926 | 926 | – |
+| wide1024 | 1246 | 1566 | 1246 | 1246 | – |
+
+Reject unbounded flags for growth at 64, 256 and 1024 terms. An
+earlier eight-case trial missed this and saw 287 allocations on
+absent. Reject the bounded two-map version for fallback frame growth.
+Do not retry either unchanged. Direct caller plus helper frame bytes
+include saved BP and exclude deeper calls.
+
+| Version | Caller | Scan sum | Fallback sum |
+| --- | ---: | ---: | ---: |
+| Primary | 328 | – | 728 |
+| Unbounded flags | 288 | 416 | – |
+| Two maps | 576 | 704 | 976 |
+| Shared | 328 | 432 | 728 |
+
+After inspect-fts031stream-frames and fts031stream-race, run
+fts031stream-paired exclusively on clean synchronized master. Record
+under recovery-artifacts/fts031stream-001. Use CP4421 readiness,
+twelve 500 ms physical-core samples, all loads below eight, at most
+eight runnable, one pinned CPU, GOMAXPROCS=1 and sibling activity
+at most 5%. Keep CP4427 fill separate and CP4417 closed.
+
+Use 1,024 projections per arm including warmup, eight alternating
+AB/BA pairs per phase for the original eight workloads. Require
+max/min ≤1.05 for each arm and paired ratios. All controls must
+match resources exactly and agree within 5% per pair before timing
+the candidate. Require median time and median ratio ≤0.90 of primary
+for late, absent and repeated, ≤1.05 elsewhere. Reject any pair
+adding bytes or allocations. Stop on failure.

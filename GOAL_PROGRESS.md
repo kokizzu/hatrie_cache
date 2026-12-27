@@ -73172,3 +73172,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Scratch absent and three cleanup audits empty. See BENCHMARK.md.
 - [ ] CPU timing still requires CP4431 host readiness. Load
   8.73/9.18/9.69 exceeded limits. No production edit.
+
+## CP4441 — FTS-031 streaming both inputs, 2026-12-27
+
+- [x] At 17:02 SGT test-rpd197-frames caught the missing case
+  (0.22s), then 16 passed (0.19s). First unbounded inspection
+  passed 8+9 in 26.30s. Added wide queries and rejected allocation
+  growth at 17:03 (41.04s). At 17:05 rejected the two-map fallback
+  (42.27s). Shared map passed 8+10 in 28.61s with six allocation
+  reductions and seven ties. See BENCHMARK.md for failures and plan.
+- [x] At 17:06 verified 16 frame and 130 controller checks (0.23s
+  and 6.91s). At 17:08 fts031stream-race passed 8+10 per binary
+  (106.17s, builds 42.43s and 56.59s). No queue waits. All five
+  build roots and 121 controller paths absent. Nine cleanup audits empty.
+- [ ] Run fts031stream-paired separately from fill after host recovery.
+  Load 11.97/11.31/10.45 prevented timing. No production edits.

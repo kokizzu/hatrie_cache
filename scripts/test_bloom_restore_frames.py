@@ -7,6 +7,14 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_query_stream_isolated(self):
+        spec, overlay, root, helper = sql.TEXT["fts031stream"]
+        self.assertEqual((root, helper), ("textContains", "scanSQLTerms"))
+        self.assertEqual(spec.cells, sql.FTS031.cells)
+        self.assertEqual(spec.required, sql.FTS031.required + ("FTS031WideQuery",))
+        self.assertNotIn(spec.receipt, (sql.FTS031.receipt, sql.FTS031FILL.receipt))
+        self.assertIsNot(overlay, sql.fill_membership_overlay)
+
     def test_counted_compaction_isolated(self):
         spec, overlay, root, helper = sql.TEXT["fts194count"]
         self.assertEqual((root, helper), ("textContains", "TextTokens"))

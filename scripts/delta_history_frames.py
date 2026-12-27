@@ -9,13 +9,14 @@ from bloom_restore_frames import frame_size
 from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202D, delta_decode_overlay,
                              counted_compaction_overlay, delta_history_overlay, membership_overlay, minimum_width_overlay,
                              FTS031FILL, FTS195LEFT, fill_membership_overlay, paired_binaries,
-                             remaining_width_overlay, token_compaction_overlay)
+                             FTS031STREAM, query_stream_overlay, remaining_width_overlay, token_compaction_overlay)
 
 
 PACKAGE = "hatrie_cache/hat/hatSql."
 TEXT = {
     "fts031": (FTS031, membership_overlay, "textContains", "TextTokens"),
     "fts031fill": (FTS031FILL, fill_membership_overlay, "textContains", "TextTokens"),
+    "fts031stream": (FTS031STREAM, query_stream_overlay, "textContains", "scanSQLTerms"),
     "fts194": (FTS194, token_compaction_overlay, "textContains", "TextTokens"),
     "fts194count": (FTS194COUNT, counted_compaction_overlay, "textContains", "TextTokens"),
     "fts195": (FTS195, minimum_width_overlay, "textContainsProximity", "TextTokenPositions"),
@@ -29,13 +30,16 @@ def query_frames(assembly, root, helper):
 
 
 def compare_query(spec, overlay, root, helper):
-    selector = "^" + re.escape(PACKAGE) + "(" + root + "|" + helper + "|fillSQLTextTerms)$"
-
     def inspect(arm, binary, env):
+        called = "TextTokens" if spec == FTS031STREAM and arm == "primary" else helper
+        selector = "^" + re.escape(PACKAGE) + "(" + root + "|" + called + "|fillSQLTextTerms|TextTokens)$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
                                            env=env, text=True)
-        caller, callee = query_frames(assembly, root, helper)
-        print(f"{arm} {root}={caller} {helper}={callee} combined={caller+callee}", flush=True)
+        caller, callee = query_frames(assembly, root, called)
+        print(f"{arm} {root}={caller} {called}={callee} combined={caller+callee}", flush=True)
+        if spec == FTS031STREAM and arm == spec.candidate:
+            caller, fallback = query_frames(assembly, root, "TextTokens")
+            print(f"{arm} fallback TextTokens={fallback} combined={caller+fallback}", flush=True)
         if spec == FTS031FILL and arm == spec.candidate:
             caller, scan = query_frames(assembly, root, "fillSQLTextTerms")
             print(f"{arm} {root}={caller} fillSQLTextTerms={scan} combined={caller+scan}", flush=True)
