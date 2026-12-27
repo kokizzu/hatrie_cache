@@ -53100,3 +53100,31 @@ normal and race builds. The original eight workloads use 11-byte keys
 and cannot measure the new growth branch. Keep CP4318 timing separate.
 Require variable-key byte, retention and paired time evidence against
 both primary and exact scratch before choosing this variant.
+
+## CP4438 — RPD-150 variable-key replay memory, 2026-12-27
+
+On 62aca13be with Go 1.26.11 linux/amd64, make rpd150-keys ran
+each CP4436 shape in a fresh single-processor process with
+GODEBUG=memprofilerate=1. Each process replayed 256 records once.
+Count allocation sites whose stack includes the replay closure,
+including freed objects. Exclude construction of the spool and the
+output slice. Sample after three collections with the returned keys
+held, clear the slice and collect three more times. The two primary
+builds agreed on every sample. All twelve processes reported zero
+live replay bytes after release.
+
+Cells show allocated / held bytes. Reductions compare spare allocated
+bytes to primary. One block represents five percentage points rounded.
+
+| Key order | Primary | Exact | Spare | Reduction | Allocated bytes saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| ascending | 73392 / 34736 | 69600 / 34720 | 37288 / 34720 | 49.19% | ██████████ |
+| descending | 73392 / 34736 | 35184 / 34672 | 35184 / 34672 | 52.06% | ██████████ |
+| crossing | 140608 / 68256 | 93504 / 68256 | 93248 / 68256 | 33.68% | ███████ |
+
+Spare saved 32,312 allocated bytes over exact scratch for ascending
+keys, tied on descending and saved 256 on crossing. Held bytes matched
+exact scratch throughout. Treat sub-100-byte differences in live
+profiles as inconclusive. These are stack-attributed heap observations,
+not peak process memory, elapsed time or full fallback save costs.
+Keep the CP4318 and CP4437 timing decisions separate.

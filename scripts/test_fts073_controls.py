@@ -436,6 +436,15 @@ class Controls(unittest.TestCase):
         for cell in ("small", "batch", "medium"):
             self.assertIn("RPD150FallbackSave/" + cell, gate.RPD150.required)
 
+    def test_replay_key_profile(self):
+        line = "RPD150-profile ascending allocated=90000 held=36000 released=0"
+        self.assertEqual(gate.replay_key_sample(line, "ascending"), (90000, 36000, 0))
+        for invalid in ("", line + "\n" + line, line.replace("ascending", "descending"),
+                        line.replace("90000", "35000"), line.replace("36000", "0"),
+                        line.replace("released=0", "released=128")):
+            with self.assertRaises(ValueError):
+                gate.replay_key_sample(invalid, "ascending")
+
     def test_replay_spare_capacity(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "pebble_generation.go"

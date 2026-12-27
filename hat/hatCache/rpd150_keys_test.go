@@ -3,6 +3,9 @@ package hatCache
 import (
 	"bytes"
 	"io"
+	"os"
+	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -43,9 +46,58 @@ func TestRPD150VariableKeys(t *testing.T) {
 					}
 				}
 			}
+			if os.Getenv("RPD150_PROFILE") == "keys" {
+				rpd150KeyProfile(t, shape, run, held)
+				return
+			}
 			t.Logf("RPD149 variable-%s allocs=%.0f", shape, testing.AllocsPerRun(5, run))
 		})
 	}
+}
+
+// Profile one cold replay per process. Include the caller's local header
+// and everything below the replay closure, excluding fixture construction.
+func rpd150KeyProfile(t *testing.T, shape string, run func(), held []string) {
+	t.Helper()
+	if runtime.MemProfileRate != 1 {
+		t.Fatal("key profiling requires memprofilerate=1")
+	}
+	name := runtime.FuncForPC(reflect.ValueOf(run).Pointer()).Name()
+	sample := func() (allocated, live int64) {
+		for range 3 {
+			runtime.GC()
+		}
+		n, _ := runtime.MemProfile(nil, true)
+		records := make([]runtime.MemProfileRecord, n+256)
+		n, ok := runtime.MemProfile(records, true)
+		if !ok {
+			t.Fatal("incomplete key profile")
+		}
+		for _, record := range records[:n] {
+			frames := runtime.CallersFrames(record.Stack())
+			for {
+				frame, more := frames.Next()
+				if frame.Function == name {
+					allocated += record.AllocBytes
+					live += record.InUseBytes()
+					break
+				}
+				if !more {
+					break
+				}
+			}
+		}
+		return allocated, live
+	}
+	run()
+	allocated, live := sample()
+	runtime.KeepAlive(held)
+	clear(held)
+	total, released := sample()
+	if total != allocated || live == 0 || released != 0 {
+		t.Fatalf("unexpected key bytes: allocated=%d total=%d held=%d released=%d", allocated, total, live, released)
+	}
+	t.Logf("RPD150-profile %s allocated=%d held=%d released=%d", shape, allocated, live, released)
 }
 
 func TestRPD150PartialReplay(t *testing.T) {

@@ -73132,3 +73132,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   cleanup audits empty. See BENCHMARK.md for all eleven counts.
 - [ ] Check variable-key bytes, retention and timing separately.
   Loads 10.50/10.09/10.01 exceeded limits. No production edit.
+
+## CP4438 — RPD-150 variable-key memory check, 2026-12-27
+
+- [x] At 16:47 SGT test-fts073-controls caught the missing profile
+  parser (6.81s). All 128 passed at 16:48 (6.80s). Each run left
+  zero of 112 reported temporary paths.
+- [x] At 16:49 rpd150-keys passed in 75.51s with zero wait. Builds
+  took 16.53s, 22.76s, 9.17s and 16.06s. Each passed eight workloads
+  and 17 extra checks. Twelve fresh profiles passed, including two
+  matching primary sets. See BENCHMARK.md. Both temporary directories
+  absent and three cleanup audits empty.
+- [ ] Variable-key timing and end-to-end fallback cost remain open.
+  Host loads 12.07/10.33/10.02 exceeded limits. No production edit.

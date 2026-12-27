@@ -1150,7 +1150,7 @@ def metadata_overlay(tmp, *, spare=False):
     files = {
         "pebble_generation.go": "c2845067a75711625b971c842f0ea32da36ed59cb9f41637a2c71aae7f7775cd",
         "rpd149_spool_test.go": "69cd062f1da3e9c7a53e32bc353bcecfa47005011149e0d8f37407f84142bce5",
-        "rpd150_keys_test.go": "ac7f23a4f8d6580357fe741f399755a80f4685350676bb1070586cb7e7366eed",
+        "rpd150_keys_test.go": "813bb77b98c826f32057ddc6c2fbf4a1be37b0e70ae99404e03221b9ea57ebd9",
     }
     replacements = {}
     local = "var header [8]byte\n\tvar scratch []byte\n\t"
@@ -2777,6 +2777,42 @@ def spool_sample(output):
     return values
 
 
+def replay_key_sample(output, shape):
+    lines = [line for line in output.splitlines() if "RPD150-profile " in line]
+    match = re.fullmatch(rf".*RPD150-profile {re.escape(shape)} allocated=(\d+) held=(\d+) released=(\d+)",
+                         lines[0]) if len(lines) == 1 else None
+    if not match:
+        raise ValueError("missing or duplicate key profile")
+    allocated, held, released = map(int, match.groups())
+    if not 0 < held <= allocated or released:
+        raise ValueError("invalid replay allocation or retention")
+    return allocated, held, released
+
+
+def replay_key_profiles():
+    results = {}
+
+    def inspect(arm, binary, env):
+        settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1", RPD150_PROFILE="keys")
+        for shape in ("ascending", "descending", "crossing"):
+            output = subprocess.check_output(
+                [binary, "-test.v", "-test.cpu=1", "-test.run=^TestRPD150VariableKeys$/^" + shape + "$"],
+                env=settings, cwd=binary.parent, text=True)
+            sample = replay_key_sample(output, shape)
+            print(arm, shape, "allocated/held/released", *sample, flush=True)
+            if results.setdefault((arm, shape), sample) != sample:
+                raise RuntimeError("unchanged replay profile drift")
+
+    for spec, overlay in ((RPD150, metadata_overlay), (RPD150SPARE, spare_metadata_overlay)):
+        paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
+    for shape in ("ascending", "descending", "crossing"):
+        primary, exact, spare = (results[arm, shape] for arm in ("primary", "metadata", "spare"))
+        if any(not c <= b <= a for a, b, c in zip(primary, exact, spare, strict=True)):
+            raise RuntimeError(f"replay memory regression on {shape}")
+    if results["spare", "ascending"][0] >= results["metadata", "ascending"][0]:
+        raise RuntimeError("no byte savings on growing keys")
+
+
 def spool_heap(commands, tmp, env, spec=RPD149):
     settings = dict(env, RPD149_HEAP="concurrent", GOMAXPROCS="4", GODEBUG="memprofilerate=1")
     pairs = []
@@ -3067,7 +3103,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd102", choices=("parity", "race", "paired"))
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
     group.add_argument("--rpd167", choices=("parity", "race", "paired", "paired-002", "heap"))
-    group.add_argument("--rpd150", choices=("parity", "race", "paired", "heap"))
+    group.add_argument("--rpd150", choices=("parity", "race", "paired", "heap", "keys"))
     group.add_argument("--rpd150spare", choices=("parity", "race"))
     group.add_argument("--rpd149", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
@@ -3162,6 +3198,9 @@ if __name__ == "__main__":
             ok = paired_binaries(RPD150SPARE, spare_metadata_overlay, True, args.rpd150spare == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd150:
+            if args.rpd150 == "keys":
+                replay_key_profiles()
+                raise SystemExit(0)
             ok = paired_binaries(RPD150, metadata_overlay, args.rpd150 != "paired", args.rpd150 == "race",
                                  heap=args.rpd150 == "heap")
             raise SystemExit(0 if ok else 1)
