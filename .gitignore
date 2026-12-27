@@ -75,6 +75,8 @@ dist/
 /recovery-artifacts/fts104-001/comparison.jsonl
 /recovery-artifacts/fts205-001/controls.jsonl
 /recovery-artifacts/fts205-001/comparison.jsonl
+/recovery-artifacts/rpd207bool-001/controls.jsonl
+/recovery-artifacts/rpd207bool-001/comparison.jsonl
 /recovery-artifacts/sql-secondary-universal-001/attempt.jsonl
 /recovery-artifacts/sql-secondary-union-001/attempt.jsonl
 /recovery-artifacts/sql-secondary-single-001/attempt.jsonl

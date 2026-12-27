@@ -172,6 +172,8 @@ rpd202-paired-002 rpd202d-paired-002:
 .PHONY: inspect-fts207count-frames
 .PHONY: inspect-rpd147header-frames
 .PHONY: inspect-rpd207carry-frames
+.PHONY: inspect-rpd207bool-frames
+inspect-rpd207bool-frames \
 inspect-rpd147header-frames \
 inspect-rpd207carry-frames \
 inspect-fts167width-frames \
@@ -201,6 +203,8 @@ inspect-rpd204inline-frames inspect-rpd205advance-frames inspect-rpd205shift-fra
 .PHONY: fts207count-parity fts207count-race fts207count-paired
 .PHONY: rpd147header-parity rpd147header-race rpd147header-paired
 .PHONY: rpd207carry-parity rpd207carry-race rpd207carry-paired
+.PHONY: rpd207bool-parity rpd207bool-race rpd207bool-paired
+rpd207bool-parity rpd207bool-race rpd207bool-paired \
 rpd147header-parity rpd147header-race rpd147header-paired \
 rpd207carry-parity rpd207carry-race rpd207carry-paired \
 fts167width-parity fts167width-race fts167width-paired \

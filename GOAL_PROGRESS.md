@@ -74509,3 +74509,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run single posting controls 001 after host recovery and FTS-205.
   No live timing or receipt. Catalog audit found zero eligible among
   1003 mechanisms across 1038 IDs.
+
+## CP4537 — 2026-12-28 01:16 SGT — RPD-207 boolean groups
+
+- [x] make test-codec-bitmap passed before and after new tests in
+  0.37/0.76s. test-rpd197-frames caught the missing overlay in 0.59s.
+  The separate loop passed 48 tests in 0.51s but failed the frame
+  screen in 6.35s (0.35/0.65s builds). Reject 8 B growth.
+- [x] The revised loop test failed first in 0.55s then passed in
+  0.51s. inspect-rpd207bool-frames passed in 6.13s. rpd207bool-race
+  failed in 1.42s on the primary allocation assertion. Restrict that
+  assertion to ordinary binaries. Keep both arms under race detection.
+- [x] After the fixture correction, test-fts073-controls passed 183
+  tests in 9.27s and test-rpd197-frames passed 48 in 0.48s.
+  inspect-rpd207bool-frames passed in 6.16s (0.63/0.59s builds).
+  Both frames 152 B and one allocation per call. rpd207bool-race
+  passed in 6.52s (1.02/1.07s). Seven workloads and six other checks
+  per arm. Verified scratch absent. No production change.
+- [ ] Qualify rpd207bool-001 per BENCHMARK.md after FTS-205 and host
+  recovery. Load 14.71/15.48/16.24 exceeded eight.

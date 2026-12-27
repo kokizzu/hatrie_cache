@@ -304,6 +304,14 @@ RPD207 = replace(RPD204, benchmark="BenchmarkRPD207Packing", candidate="residual
                  required=(*RPD204.required, "RPD207Tails"), parity_prefix="RPD207Packing/",
                  test_pattern="^Test(RPD207|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
+RPD207BOOL = replace(RPD204, benchmark="BenchmarkRPD207Bool", candidate="groups",
+                     cells=("fifth", "mixed", "dense", "zero", "byte", "tail", "empty"),
+                     receipt=Path("recovery-artifacts/rpd207bool-001/controls.jsonl"),
+                     required=("BoolBitmapGroupEdges", "BoolBitmapRoundTrip", "BoolBitmapReusesDestination",
+                               "BoolBitmapRejectsMalformedFrames", "BoolBitmapRejectsHugeCountsBeforeAllocation",
+                               "BoolBitmapKnownFrameSize"),
+                     parity_prefix="BoolBitmapGroups/", test_pattern="^TestBoolBitmap")
+
 RPD207CARRY = replace(RPD207, benchmark="BenchmarkRPD207Carry", candidate="carry",
                       cells=("nine", "seventeen", "thirtyThree", "sixtyThree", "sparse41", "short",
                              "byte", "full", "zero", "seven", "word", "dword"),
@@ -770,6 +778,7 @@ STRICT_TARGETS = {
     RPD203.benchmark: ("selectbyte", "encodebyte", "selectword", "encodeword"),
     RPD204.benchmark: ("byte", "word", "dword", "full"),
     RPD207.benchmark: RPD207.cells[:7],
+    RPD207BOOL.benchmark: ("fifth", "mixed"),
     RPD207CARRY.benchmark: RPD207CARRY.cells[:5],
     RPD208WIDE.benchmark: RPD208WIDE.cells[:5],
     RPD208.benchmark: RPD208.cells[:7],
@@ -2990,6 +2999,30 @@ def carry_packing_overlay(tmp):
     return write_position_overlay(tmp, source, text.replace(marker, marker + fast))
 
 
+def bool_packing_overlay(tmp):
+    source = Path("hat/hatCodec/bool_bitmap.go").resolve()
+    for path, expected in (
+        (source, "d459979f81863d7ddab6fcef76348b6c3823a81709f2ede0253d40dc28c365bf"),
+        (source.with_name("rpd207_bool_test.go"), "92ef93a51f9ca0213ff5df50e8950a57f5dc350e0dc806be03c585a557a4fb50"),
+        (source.with_name("bool_bitmap_benchmark_test.go"), "70ce3709858de1d54cb63f288823dd43d997e414154f078afaa1405d0e8d90e6"),
+    ):
+        if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"review bool packing input {path.name}")
+    marker = "\t\tend := start + 8"
+    # A complete byte has fixed bit positions. Leave the original padded tail intact.
+    groups = """		if len(values)-start >= 8 {
+			block := values[start : start+8]
+			var packed byte
+"""
+    for bit in range(8):
+        groups += f"\t\t\tif block[{bit}] {{ packed |= {1 << bit} }}\n"
+    groups += """			frame[payloadOffset+byteIndex] = packed
+			continue
+		}
+"""
+    return write_position_overlay(tmp, source, source.read_text().replace(marker, groups + marker))
+
+
 def residual_packing_overlay(tmp):
     source = packing_source()
     check_residual_cases(source)
@@ -4232,6 +4265,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    RPD207BOOL.benchmark,
     PREFIX_SCAN.benchmark, RPD159.benchmark,
     RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD205.benchmark, FTS204.benchmark,
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
@@ -4302,7 +4336,9 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                        GOWORK="off", GOFLAGS="")
             if spec.benchmark == FTS135.benchmark and spec.iterations:
                 env.update(HATRIE_FTS135_002="1", GOGC="100")
-            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD205.benchmark, FTS204.benchmark):
+            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207BOOL.benchmark,
+                                  RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark,
+                                  FTS209.benchmark, RPD205.benchmark, FTS204.benchmark):
                 env["GOGC"] = "100"
             if spec.benchmark == PREFIX_SCAN.benchmark:
                 env.update(SQL_PREFIX_PAIRED="1", SQL_PREFIX_BYTES="0", GOGC="100")
@@ -4352,6 +4388,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
+                if spec.benchmark == RPD207BOOL.benchmark and not race:
+                    verify_bool_allocations(checks)
                 if spec == FTS167WIDTH and parity_only and not race:
                     for line in checks.splitlines():
                         if "varintBytes=" in line:
@@ -4556,6 +4594,12 @@ def run(spec=FTS073, *, parity_only=False):
             print(f"cleanup_preview={tmp}")
 
 
+def verify_bool_allocations(output):
+    counts = re.findall(r"bool (\w+) allocs=(\S+)", output)
+    if sorted(counts) != sorted((cell, "1") for cell in RPD207BOOL.cells):
+        raise ValueError("expected one bool frame allocation per workload")
+
+
 def verify_checks(output, spec=FTS073):
     required = list(spec.required)
     cases = spec.cells
@@ -4602,6 +4646,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd208wide", choices=("parity", "race", "paired"))
     group.add_argument("--rpd208", choices=("parity", "race", "paired"))
     group.add_argument("--rpd207", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd207bool", choices=("parity", "race", "paired"))
     group.add_argument("--rpd147header", choices=("parity", "race", "paired"))
     group.add_argument("--rpd207carry", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204inline", choices=("parity", "race", "paired"))
@@ -4881,6 +4926,10 @@ if __name__ == "__main__":
         if args.rpd207carry:
             mode = args.rpd207carry
             ok = paired_binaries(RPD207CARRY, carry_packing_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd207bool:
+            mode = args.rpd207bool
+            ok = paired_binaries(RPD207BOOL, bool_packing_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd207:
             mode = args.rpd207

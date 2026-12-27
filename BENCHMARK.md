@@ -56153,3 +56153,33 @@ The driver uses a separate test selector, SINGLE51 marker and exclusive
 Synthetic runs rejected foreign samples, a failing final control,
 a reused receipt and missing target wins. Ordinary builds reproduced
 the CP4535 allocation counts and stack frames. No live timing ran.
+
+## CP4537 — 2026-12-28 SGT — RPD-207 boolean byte groups
+
+The public ClickHouse-inspired EncodeBoolBitmap packs eight booleans
+per byte. BOOL_BITMAP_CODEC.md compares it with a different wire layout.
+Use the existing bitmap encoder as the baseline here. No internal
+production caller was found. Adapt the grouping idea from RPD-207's
+Redpanda delta_for.h residual packing to fixed bit positions. CP4495
+and CP4517 concern numeric values and carry across words. Neither
+changes boolean frames. Keep the original count, capacity and tail loop.
+
+Reject the separate complete-byte loop. Both arms passed parity but
+the amd64 encoder frame grew from 152 to 160 B. Reusing the existing
+byte loop held both at 152 B on Go 1.26.11. For each arm verify all
+256 masks through length 23, count transitions at 128 and 16384,
+unchanged input, exact bytes, capacity, round trip and malformed
+frame handling. All seven ordinary workloads allocated one frame each.
+The unchanged race build counted two allocations for large frames.
+Check allocations on ordinary binaries and exact correctness in both.
+
+After FTS-205 and host recovery, use `make rpd207bool-paired` once
+with rpd207bool-001. Require seven stable primary-only controls
+before comparison. Use eight alternating pairs per case, 500 ms
+per sample, one P, GOGC=100 and the quiet-core checks. Require arm
+and ratio spreads within 5%, every control ratio within 5% and equal
+control resources. Require at least 10% improvement in both median
+time and median paired ratio on fifth (4096 values, every fifth true)
+and mixed (4103 deterministic values). Allow at most 5% regression on
+dense, zero, byte, tail and empty, with no byte or allocation growth.
+No timing, production change or speed claim.

@@ -11,6 +11,7 @@ from pathlib import Path
 from bloom_restore_frames import frame_size
 from fts073_controls import (ZERO_WIDTH, RPD203, RPD204, RPD204INLINE, RPD205, compact_width_overlay, inline_packing_overlay,
                              RPD207, residual_packing_overlay,
+                             RPD207BOOL, bool_packing_overlay,
                              RPD147HEADER, direct_count_overlay,
                              RPD207CARRY, carry_packing_overlay,
                              RPD208WIDE, wide_decode_overlay,
@@ -43,6 +44,7 @@ NUMERIC = {
     "rpd208wide": (RPD208WIDE, wide_decode_overlay, ("DecodeBitPackedUint64", "DecodeCompactUint64"), None),
     "rpd208": (RPD208, residual_decode_overlay, ("DecodeBitPackedUint64", "DecodeCompactUint64"), None),
     "rpd207": (RPD207, residual_packing_overlay, ("EncodeBitPackedUint64",), None),
+    "rpd207bool": (RPD207BOOL, bool_packing_overlay, ("EncodeBoolBitmap",), None),
     "rpd147header": (RPD147HEADER, direct_count_overlay, ("EncodeBitPackedUint64",), None),
     "rpd207carry": (RPD207CARRY, carry_packing_overlay, ("EncodeBitPackedUint64",), None),
     "fts204": (*ZERO_WIDTH["fts204"], ("DecodeBitPackedUint64", "DecodeCompactUint64"), None),

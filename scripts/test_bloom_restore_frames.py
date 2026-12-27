@@ -305,6 +305,22 @@ class BloomFrameTests(unittest.TestCase):
         self.assertIn("PutUint64(encoded[offset:], word)", trial[start:end])
         self.assertEqual(spec.receipt.parent.name, "rpd207carry-004")
 
+    def test_bool_packing_frame(self):
+        spec, overlay, roots, helper = sql.NUMERIC["rpd207bool"]
+        self.assertEqual((roots, helper), (("EncodeBoolBitmap",), None))
+        self.assertIn("BoolBitmapGroupEdges", spec.required)
+        self.assertEqual(spec.cells, ("fifth", "mixed", "dense", "zero", "byte", "tail", "empty"))
+        original = Path("hat/hatCodec/bool_bitmap.go").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay(tmp)
+            trial = (Path(tmp) / "bool_bitmap.go").read_text()
+        marker = "\t\tend := start + 8"
+        prefix, suffix = original.split(marker)
+        self.assertTrue(trial.startswith(prefix))
+        self.assertTrue(trial.endswith(marker + suffix))
+        self.assertIn("if len(values)-start >= 8", trial)
+        self.assertEqual(trial.count("if block["), 8)
+
     def test_residual_encoder_frame(self):
         spec, overlay, roots, helper = sql.NUMERIC["rpd207"]
         self.assertEqual((roots, helper), (("EncodeBitPackedUint64",), None))
