@@ -425,7 +425,7 @@ FTS208 = replace(FTS114, benchmark="BenchmarkFTS208Required", candidate="prune",
                  required=(*FTS114.required, "FTS208Transitions", "FTS208Counts"),
                  test_pattern="^Test(FTS208|FTS114|CH025TokenPostingsIndex)")
 
-FTS002IDS = replace(FTS208, candidate="ids", receipt=Path("recovery-artifacts/fts002ids-001/controls.jsonl"),
+FTS002IDS = replace(FTS208, candidate="refs", receipt=Path("recovery-artifacts/fts002ids-002/controls.jsonl"),
                     required=(*FTS208.required, "FTS002SeedPositions"),
                     test_pattern=FTS208.test_pattern.replace("FTS208|", "FTS002SeedPositions|FTS208|"))
 
@@ -2499,14 +2499,10 @@ def required_ids_overlay(tmp):
     if hashlib.sha256(fixture).hexdigest() != "22373a37873803539081061827f973fb26e485c9e9d1bc491279f391f9d876d5":
         raise RuntimeError("review private posting ID cases")
     text = raw.decode()
-    start = text.index("\tothers := make([]RoaringBitmap")
-    end = text.index("\tdst = growTokenPostingRows", start)
-    text = text[:start] + """	// The lookup result belongs to this query. Preserve probe order.
-	copy(termIDs[candidateIndex:], termIDs[candidateIndex+1:])
-	others := termIDs[:len(termIDs)-1]
-""" + text[end:]
-    text = text.replace("for _, posting := range others {\n\t\t\tif !posting.Contains(row)",
-                        "for _, termID := range others {\n\t\t\tif !index.postings[termID].Contains(row)", 1)
+    # MatchAllInto holds the read lock until the synchronous visit finishes.
+    text = text.replace("others := make([]RoaringBitmap", "others := make([]*RoaringBitmap", 1)
+    text = text.replace("others = append(others, index.postings[termID])",
+                        "others = append(others, &index.postings[termID])", 1)
     return write_position_overlay(tmp, source, text)
 
 

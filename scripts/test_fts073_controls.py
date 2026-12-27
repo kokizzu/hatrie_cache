@@ -1101,9 +1101,10 @@ class Controls(unittest.TestCase):
         for original in (gate.FTS113, gate.FTS147, gate.FTS114):
             self.assertFalse(original.quiet_core)
 
-    def test_private_required_ids(self):
+    def test_required_posting_pointers(self):
         spec = gate.FTS002IDS
         self.assertIn("FTS002SeedPositions", spec.required)
+        self.assertEqual(spec.receipt.parent.name, "fts002ids-002")
         self.assertNotEqual(spec.receipt, gate.FTS208.receipt)
         self.assertEqual(spec.cells, gate.FTS208.cells)
         self.check_position_gate(spec, gate.required_ids_overlay, ("partialOnly",), count=9)
@@ -1112,7 +1113,9 @@ class Controls(unittest.TestCase):
             path, = json.loads(Path(overlay).read_text())["Replace"].values()
             source = Path(path).read_text()
             self.assertNotIn("others := make([]RoaringBitmap", source)
-            self.assertIn("index.postings[termID].Contains(row)", source)
+            self.assertIn("others := make([]*RoaringBitmap, 0, len(termIDs)-1)", source)
+            self.assertIn("others = append(others, &index.postings[termID])", source)
+            self.assertIn("if !posting.Contains(row)", source)
 
     def test_universal_required(self):
         spec = gate.FTS208

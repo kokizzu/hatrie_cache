@@ -74151,3 +74151,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   scratch removal after each run.
 - [ ] Qualify 004 via fts208-paired after host recovery. FTS-205
   remains first. Load 14.40/16.79/16.21 exceeded eight.
+
+## CP4514 — 2026-12-27 22:52 SGT — FTS-002 posting pointers
+
+- [x] Primary passed 13 checks in 0.38s. test-fts073-controls failed
+  first on the old receipt (57.82s), then passed 170 tests in 8.37s.
+- [x] inspect-fts002ids-frames passed in 9.13s (0.52/3.65s builds).
+  The public frame shrank 16 B and the callback stayed at 104 B.
+  fts002ids-memory passed in 3.28s (0.49/0.46s), four reductions
+  and five ties. fts002ids-race passed in 14.57s (0.58/8.44s).
+  All three runs checked nine workloads and seven additional checks
+  per build. Verified temporary cleanup.
+- [ ] Time only pointer layout 002 after stable controls. Keep 001
+  closed. Load 15.94/16.34/16.17 exceeded eight. FTS-205 remains first.

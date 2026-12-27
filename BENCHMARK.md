@@ -55349,3 +55349,45 @@ improvement on all, onePartial and pair by both median time and
 median paired ratio. Allow at most 5% slowdown elsewhere on both
 measures. No bytes or allocation growth in any pair. Stop on first
 failure. No production change or speed claim.
+
+## CP4514 — 2026-12-27 — FTS-002 posting pointers
+
+On 99867dae3 with Go 1.26.11 linux/amd64, keep the minimum seed and
+store pointers to the other postings in query order. MatchAllInto
+holds the read lock for the entire synchronous visit. No pointers
+escape to the caller. CP4512 retired the separate per-row ID lookup
+for callback growth. Here inspect-fts002ids-frames measured 480 to
+464 B for MatchAllInto and 104 B for both callbacks.
+
+`make fts002ids-memory` repeated CP4511's nine workloads with five
+allocation runs and eight calls per isolated single-P profile.
+All 18 profiles reported zero live query bytes after collection.
+Each block represents 32 B saved per call.
+
+| Query | Allocations per call | Primary B | Pointers B | Saved B |
+|---|---:|---:|---:|:---|
+| all | 2 → 2 | 352 | 192 | 160 █████ |
+| onePartial | 4 → 4 | 688 | 496 | 192 ██████ |
+| twoPartial | 2 → 1 | 256 | 128 | 128 ████ |
+| ordinary | 1 → 1 | 128 | 128 | 0 – |
+| disjoint | 1 → 1 | 128 | 128 | 0 – |
+| single | 2 → 2 | 136 | 136 | 0 – |
+| missing | 1 → 1 | 128 | 128 | 0 – |
+| pair | 2 → 2 | 136 | 136 | 0 – |
+| partialOnly | 2 → 2 | 352 | 192 | 160 █████ |
+
+On partialOnly, pointers save 160 B and keep two allocations.
+The retired ID layout saved 224 B and one allocation. CP4513
+universal pruning ties primary there. These are independent
+comparisons against primary. Pointer indirection still needs timing.
+
+Preregister `make fts002ids-paired` schedule 002 with the unchanged
+CP4511 workload order and CP4493 host and physical core checks.
+On clean synchronized master, require all nine unchanged controls
+before trial timing. Eight alternating 200 ms pairs per workload
+per phase. Require equal control resources, ratios within 5% of
+unity for controls and arm and ratio spreads within 5% throughout.
+Require at least 10% improvement on partialOnly by median time and
+median paired ratio and at most 5% slowdown on other cases by both
+measures. No byte or allocation growth in any pair. Stop on first
+failure. No production change or timing claim.

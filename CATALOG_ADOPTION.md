@@ -1014,4 +1014,4 @@ that each mapping covers the source's full scope and remains current.
 | compact-selected-size | RPD-197 | held | CP4499 | Reuse the selected HCS1 payload size during encoding. Parity, frames and race passed. Hold for timing. |
 | compact-zero-threshold | FTS-207 | held | CP4500 | End the HCS1 eligibility scan after eight zeros. Exact bytes, frames and race passed. Hold for timing. |
 | rowbinary-field-scratch | RPD-147 RPD-159 | held | CP4510 | Preserve direct source capacity. Narrower fields retain five heap reductions with unchanged frames. Hold for 002 paired checks. |
-| required-private-ids | FTS-002 | held | CP4512 | Private ID reuse grew the callback 8 B. Require a revised layout. |
+| required-private-ids | FTS-002 | held | CP4514 | Retire per-row ID lookup for callback growth. Posting pointers preserve the callback and save 160 B on partialOnly. Await 002 timing. |
