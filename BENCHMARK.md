@@ -50830,3 +50830,26 @@ identifiers 6 -22.1% ######################
 identifiers 7 -24.0% ########################
 identifiers 8 +22.0% ######################
 ```
+
+### CP4355 — FTS-148 ranked sparse merge controls stopped — 2026-12-27
+
+The [schedule 001 receipt](recovery-artifacts/fts148-001/controls.jsonl)
+records three unchanged pairs at f608757a3 on CPU 8. All three time
+ratios fall within 1% of unity. The host passed only after pairs one
+and two. Nine runnable tasks after pair three exceeded the limit of
+eight. This leaves no complete control workload and no candidate timing.
+Retire schedule 001. CP4334 allocation results remain separate.
+
+| Workload | Pair | A ns/op | B ns/op | B/A | Both B/op | Both allocs/op |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| interleaved | 1 | 499827 | 504214 | 1.0088 | 45344 | 40 |
+| interleaved | 2 | 501376 | 500915 | 0.9991 | 45344 | 40 |
+| interleaved | 3 | 501914 | 502999 | 1.0022 | 45344 | 40 |
+
+Control time difference, B relative to A (one mark per percentage point of absolute difference)
+
+```text
+interleaved 1 +0.9% #
+interleaved 2 -0.1%
+interleaved 3 +0.2%
+```

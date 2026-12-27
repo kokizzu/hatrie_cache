@@ -71948,3 +71948,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   exited 2. Verified no comparison file, scratch or owned leftovers.
   Keep schedule 001 closed. Require a distinct method or controlled
   runtime before revisiting. No production change.
+
+## CP4355 — FTS-148 host stop during controls — 2026-12-27
+
+- [x] At 10:43 SGT on f608757a3 the exclusive scheduler ran
+  fts148-paired in 21.80s with no queue. Builds took 14.43s and
+  3.13s. Both passed eight cases and six additional checks.
+- [x] Host gate closed at 6.64/6.20/6.46 with nine runnable after
+  the third interleaved control pair. Make exited 2. Verified exact
+  scratch removal, empty owned audit and absent comparison. Keep
+  the incomplete receipt and production code. Require a controlled
+  runtime or distinct preregistration before any further timing.

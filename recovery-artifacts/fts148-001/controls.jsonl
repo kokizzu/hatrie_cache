@@ -1,0 +1,10 @@
+{"time": 1798339392.6777437, "metadata": {"initial": {"load1": 6.3, "load5": 6.1, "load15": 6.44, "runnable": 5, "cpus": 32}, "head": "f608757a3ea84d8cb51ff6638cea5d23dca23adb", "benchmark": "BenchmarkFTS148Sparse", "go": "go version go1.26.11 linux/amd64", "primary_compile_seconds": 14.430951396003366, "primary_sha256": "ea85c53540cc6b3467fdcd3a9f730d2d713f41a96dc2f7cfc636093875d4dddd", "merge_compile_seconds": 3.1266524691600353, "merge_sha256": "7139ae24c591fddd7a4c54b74d337a5b05b3606bc04e14b902d2479065dbebbe", "cpu": 8, "method": "least-busy-sample", "prewarm": {"load1": 6.69, "load5": 6.2, "load15": 6.46, "runnable": 5, "cpus": 32}, "phase": "controls"}, "postwarm": {"load1": 6.64, "load5": 6.2, "load15": 6.46, "runnable": 4, "cpus": 32}}
+{"time": 1798339392.9288938, "cell": "interleaved", "pair": 1, "arm": "A", "measurement": [499827.0, 45344, 40]}
+{"time": 1798339393.1830106, "cell": "interleaved", "pair": 1, "arm": "B", "measurement": [504214.0, 45344, 40]}
+{"time": 1798339393.1846354, "cell": "interleaved", "pair": 1, "host": {"load1": 6.64, "load5": 6.2, "load15": 6.46, "runnable": 5, "cpus": 32}}
+{"time": 1798339393.4350965, "cell": "interleaved", "pair": 2, "arm": "B", "measurement": [500915.0, 45344, 40]}
+{"time": 1798339393.687444, "cell": "interleaved", "pair": 2, "arm": "A", "measurement": [501376.0, 45344, 40]}
+{"time": 1798339393.6890664, "cell": "interleaved", "pair": 2, "host": {"load1": 6.64, "load5": 6.2, "load15": 6.46, "runnable": 4, "cpus": 32}}
+{"time": 1798339393.9431355, "cell": "interleaved", "pair": 3, "arm": "A", "measurement": [501914.0, 45344, 40]}
+{"time": 1798339394.1974356, "cell": "interleaved", "pair": 3, "arm": "B", "measurement": [502999.0, 45344, 40]}
+{"time": 1798339394.1990805, "status": "incomplete", "reason": "host gate closed: HostSample(load1=6.64, load5=6.2, load15=6.46, runnable=9, cpus=32)"}
