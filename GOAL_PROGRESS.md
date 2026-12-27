@@ -71809,3 +71809,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   the host limit. No timing queued or receipt created. Run
   rpd186-paired through the exclusive scheduler after host recovery.
   No production change. The generic histogram control stays closed.
+
+## CP4344 — Redpanda object pool screen — 2026-12-27
+
+- [x] At 09:45 SGT on 4d519a109 the shared test helper with
+  RUN=^TestConnectionPool passed four replication and 22 peer
+  checks in 0.48s and 0.52s. At 09:46 five replication checks
+  passed in 1.11s with the added case. Owned-temp audits were empty.
+- [x] RPD-191 through RPD-193 overlap with idle probing, cancellation
+  and scoped return. Exclude RPD-194 through RPD-196. After releasing
+  2 then 1, a pre-canceled Acquire leaves both idle and the next
+  two calls receive 2 then 1 with no extra dial. Preserve on-demand
+  connection creation. No waiter fairness inference. CP1968 remains
+  closed. No production or benchmark changes.
+- [x] At 09:46 nine Redpanda audit cases passed. All 196 Redpanda
+  and 151 FTS rows mapped. Across 968 IDs and 1,148 edges the ledger
+  has 913 mechanisms (575 represented, 184 excluded, 154 held).
+  Zero eligible for production.

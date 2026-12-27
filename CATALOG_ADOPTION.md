@@ -932,3 +932,9 @@ that each mapping covers the source's full scope and remains current.
 | histogram-export-prefix | RPD-188 | represented | CP4342 | Prometheus target rendering accumulates independent counts. |
 | integer-latency-units | RPD-189 | excluded | CP4342 | Whole milliseconds lose fractional samples at inclusive bounds. |
 | finite-bucket-sample-count | RPD-190 | excluded | CP4342 | Summing finite counts omits observations above the largest bound. |
+| pool-idle-fast-path | RPD-191 | represented | CP4344 | Both pools probe idle channels before blocking. |
+| pool-waiter-withdrawal | RPD-192 | represented | CP4344 | Acquisition can exit on cancellation without a retained waiter. |
+| pool-scoped-return | RPD-193 | represented | CP4344 | Peer Do defers release and discards failed connections. |
+| pool-idle-stack | RPD-194 | excluded | CP4344 | Stack order changes which idle connection is returned. |
+| pool-ready-before-cancel | RPD-195 | excluded | CP4344 | Replication checks caller cancellation before idle reuse. |
+| pool-external-seeding | RPD-196 | excluded | CP4344 | External provisioning changes dial timing and error ownership. |

@@ -37,7 +37,8 @@ CP4327 adds Pebble capture header reservation for 167 rows.
 CP4332 adds seven log reader decisions for 174 rows.
 CP4336 adds five retry decisions for 179 rows.
 CP4338 adds six admission and refill decisions for 185 rows.
-CP4342 adds five replication histogram decisions for 190 rows total. The inventory remains a
+CP4342 adds five replication histogram decisions for 190 rows.
+CP4344 adds six connection pool decisions for 196 rows total. The inventory remains a
 seed, far short of the hundreds-item Redpanda inventory requested by the larger goal. A pattern is not implementation approval:
 preserve existing contracts and behavior, add
 focused tests first, measure against stable controls, and reject regressions.
@@ -300,6 +301,12 @@ focused tests first, measure against stable controls, and reject regressions.
 | RPD-188 | [Accumulate disjoint counts at export](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/log_hist.cc) | seastar_histogram_logform builds cumulative counts during reporting. writePrometheusTargetHistogram already accumulates the independent counters from Histogram.Snapshot. | Existing overlap. TestMetricsFractionalLatency checks one sample per bucket before export. |
 | RPD-189 | [Accumulate elapsed intervals in integer duration units](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/log_hist.h) | latency_log_hist converts elapsed time to its configured duration. Applying integral milliseconds to ObserveTargetLatency would place 1.5 ms in the first bucket. | Exclude that conversion. TestMetricsFractionalLatency requires a 2.5 ms sum from 1 and 1.5 ms. |
 | RPD-190 | [Derive sample count from the final cumulative total](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/log_hist.cc) | seastar_histogram_logform derives sample_count from all internal counters. Local finite buckets omit overflow. | Exclude. Summing the finite buckets misses two observations in TestMetricsBatchBucketParity. |
+| RPD-191 | [Try idle storage before allocating waiter state](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/object_pool.h) | allocate_object returns an available object without creating wait_item. Both connection pools call tryIdle before entering the blocking select. | Existing fast path. TestConnectionPoolReusesIdleConnections observes reuse even with spare dial capacity. |
+| RPD-192 | [Remove canceled waiters from pending acquisitions](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/object_pool.h) | The abort subscription erases its specific waiter. The local channel select ends a pending acquisition on context cancellation. | Existing overlap. TestConnectionPoolCancellationAndCloseWakeWaiters covers cancellation and shutdown. T-U47 separately composes handler contexts. |
+| RPD-193 | [Tie return of a borrowed object to scope exit](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/object_pool.h) | scoped_object releases its object at destruction. hatPeer.ConnectionPool.Do defers release around the callback. | Partial overlap. Preserve discard on handler failure as checked by TestConnectionPoolDiscardsConnectionAfterHandlerError. |
+| RPD-194 | [Reuse the last idle object first](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/object_pool.h) | The stack pops the newest return. Releasing connections 2 then 1 into the replication pool yields 2 then 1 on acquisition. | Exclude. TestConnectionPoolCanceledAcquirePreservesIdleOrder observes the connection identity. This says nothing about concurrent waiter fairness. |
+| RPD-195 | [Take an idle object before subscribing to abort](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/object_pool.h) | allocate_object can return before checking for abort. The replication pool checks ctx.Err before tryIdle. | Exclude for replication. A canceled caller leaves both objects idle. Peer acquisition has a separate control flow. |
+| RPD-196 | [Seed the pool externally instead of creating objects on demand](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/object_pool.h) | object_pool requires initial releases. Replication acquires capacity and calls Dial on a miss. | Exclude. The new test confirms zero construction dials and two on demand. External seeding changes ownership and dial errors. Keep T237 health checks closed. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -332,9 +339,9 @@ focused tests first, measure against stable controls, and reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 190-row screen classifies no implementation-ready candidates,
-fifty-seven existing or partial overlaps, forty-eight conditional or parked patterns,
-and eighty-five exclusions. RPD-002's remote upload/backup residual is now parked
+The current 196-row screen classifies no implementation-ready candidates,
+sixty existing or partial overlaps, forty-eight conditional or parked patterns,
+and eighty-eight exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global

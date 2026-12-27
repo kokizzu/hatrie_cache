@@ -71,6 +71,50 @@ func TestConnectionPoolReusesIdleConnections(t *testing.T) {
 	}
 }
 
+func TestConnectionPoolCanceledAcquirePreservesIdleOrder(t *testing.T) {
+	dials := 0
+	pool, err := NewConnectionPool(ConnectionPoolOptions[int]{
+		MaxOpen: 2,
+		MaxIdle: 2,
+		Dial: func(context.Context) (int, error) {
+			dials++
+			return dials, nil
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	if dials != 0 {
+		t.Fatal("construction dialed a connection")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	acquire := func(want int) int {
+		t.Helper()
+		got, err := pool.Acquire(ctx)
+		if err != nil || got != want {
+			t.Fatalf("Acquire = %d, %v, want connection %d", got, err, want)
+		}
+		return got
+	}
+	first, second := acquire(1), acquire(2)
+	pool.Release(second)
+	pool.Release(first)
+	canceled, stop := context.WithCancel(ctx)
+	stop()
+	if got, err := pool.Acquire(canceled); got != 0 || !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled Acquire = %d, %v", got, err)
+	}
+	assertConnectionPoolStats(t, pool.Stats(), ConnectionPoolStats{MaxOpen: 2, MaxIdle: 2, Open: 2, Idle: 2})
+	a, b := acquire(second), acquire(first)
+	pool.Release(a)
+	pool.Release(b)
+	if dials != 2 {
+		t.Fatalf("got %d dials, want 2", dials)
+	}
+}
+
 func TestConnectionPoolCancellationAndCloseWakeWaiters(t *testing.T) {
 	pool, err := NewConnectionPool(ConnectionPoolOptions[int]{
 		MaxOpen: 1,
