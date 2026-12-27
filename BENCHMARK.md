@@ -50732,3 +50732,33 @@ The constructor frame shrank by 16 bytes. The helper stayed flat.
 This sum excludes return addresses, deeper calls and caller frames.
 It measures neither peak stack usage nor elapsed time. CP4350 remains
 closed. No candidate timing or production edit.
+
+### CP4352 — RPD-197 physical core controls, schedule 002 — 2026-12-27
+
+CP4350 observed a 29.1% difference on the same binary. Its cause is
+unknown. Schedule 002 tests longer samples and screens for contention
+on the other hardware threads of the selected core. The 001 receipt
+stays closed. Use the exclusive scheduler with `rpd197-paired-002`
+only after publication on clean synchronized master.
+
+- Keep the CP4349 source and fixture digests, all eight cases in order,
+  both parity builds, the race evidence and the CP4351 frame check.
+- Sample Linux CPU counters over three consecutive 500 ms intervals.
+  For each allowed CPU include all its hardware siblings, even outside
+  the allowed set. Discard cores with incomplete counters or any thread
+  above 5% busy in any interval. Minimize peak, then average activity,
+  then CPU number. Pin one logical CPU with GOMAXPROCS=1.
+- Require all three host load averages below eight and at most eight
+  runnable tasks at existing gates and after each selection interval.
+  Check peak sibling activity since the last sample after warmup and
+  each pair. Stop on missing counters or activity above 5%.
+- Use eight alternating AB/BA pairs of one-second samples per case
+  and phase. Both controls use primary. Require max/min at most 1.05
+  for each arm and paired ratios, every control ratio within 5% of
+  unity and equal bytes and allocations per pair. No comparison until
+  all controls pass. Require median time and median paired ratio at
+  most 0.90 times primary for partial, medium and large, at most 1.05
+  elsewhere, with no added bytes or allocations on any pair.
+- Stop at the first failed gate. Keep every measured pair and any
+  incomplete receipt under recovery-artifacts/rpd197-002. No retries
+  once controls or comparison have a receipt. No production edits.

@@ -81,6 +81,10 @@ inspect-producer-order:
 rpd197-parity rpd197-race rpd197-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
+.PHONY: rpd197-paired-002
+rpd197-paired-002:
+	python3 -B scripts/fts073_controls.py --rpd197 paired-002
+
 .PHONY: test-rpd197-frames inspect-rpd197-frames
 test-rpd197-frames:
 	python3 -B -m unittest discover -s scripts -p 'test_bloom_restore_frames.py'

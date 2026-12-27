@@ -9,6 +9,62 @@ import fts073_controls as gate
 
 
 class Controls(unittest.TestCase):
+    def test_bloom_schedule_002(self):
+        spec = replace(gate.RPD197, duration="1s", quiet_core=True,
+                       receipt=Path("recovery-artifacts/rpd197-002/controls.jsonl"))
+        with patch.object(gate, "paired_binaries") as build:
+            with self.assertRaisesRegex(RuntimeError, "CP4350"):
+                gate.bloom_run("paired")
+            build.assert_not_called()
+            gate.bloom_run("paired-002")
+            build.assert_called_once_with(spec, gate.bloom_restore_overlay)
+        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+              patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
+            self.check_pair(spec, gate.bloom_restore_overlay)
+            select.assert_called_once()
+            monitor.assert_called_once()
+
+    def test_core_selection_includes_disallowed_sibling(self):
+        # CPU 0 itself is idle but its sibling 16 is busy in interval two.
+        topology = {0: (0, 16), 1: (1, 17)}
+        samples = [{cpu: (i * 100, i * 100 - (12 if cpu == 16 and i >= 2 else 0))
+                    for cpu in (0, 1, 16, 17)} for i in range(4)]
+        cpu, siblings, _ = gate.rank_cores(topology, samples)
+        self.assertEqual((cpu, siblings), (1, (17,)))
+        del samples[2][17]
+        with self.assertRaises(RuntimeError):
+            gate.rank_cores(topology, samples)
+        with self.assertRaises(RuntimeError):
+            gate.rank_cores(topology, samples[:2])
+
+    def test_physical_core_mask_and_host_gates(self):
+        samples = [{0: (i * 100, i * 95), 32: (i * 100, i * 100)} for i in range(4)]
+        with (patch.object(gate.os, "sched_getaffinity", return_value={0}),
+              patch.object(Path, "read_text", return_value="00000001,00000001\n"),
+              patch.object(gate.time, "sleep") as wait,
+              patch.object(gate, "check_host") as host,
+              patch.object(gate, "read_proc_stat_cpu_times", side_effect=samples)):
+            cpu, siblings, stats = gate.select_quiet_core()
+            self.assertEqual((cpu, siblings, stats["peak"]), (0, (32,), 0.05))
+            self.assertAlmostEqual(stats["mean"], 0.025)
+            self.assertEqual(host.call_count, 3)
+            self.assertEqual(wait.call_count, 3)
+        with patch.object(gate, "read_proc_stat_cpu_times", return_value={}):
+            with self.assertRaisesRegex(ValueError, "missing CPU"):
+                gate.sibling_monitor((32,), lambda: {})()
+
+    def test_sibling_interval_gate(self):
+        with patch.object(gate, "read_proc_stat_cpu_times",
+                          side_effect=[{3: (0, 0)}, {3: (100, 95)}, {3: (200, 189)}]):
+            check = gate.sibling_monitor((3,), lambda: {"runnable": 4})
+            sample = check()
+            self.assertEqual(sample["runnable"], 4)
+            self.assertEqual(sample["sibling_busy"], 0.05)
+            with self.assertRaisesRegex(RuntimeError, "sibling"):
+                check()
+        with self.assertRaisesRegex(RuntimeError, "host"):
+            gate.sibling_monitor((), Mock(side_effect=RuntimeError("host")))()
+
     def test_capture_schedule_002(self):
         spec = replace(gate.RPD167, duration="500ms",
                        receipt=Path("recovery-artifacts/rpd167-002/controls.jsonl"))

@@ -71915,3 +71915,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   constructor and direct helper measured 168 + 72 bytes on primary
   and 152 + 72 on reuse. Verified scratch removal, 43 shared fixture
   paths absent and empty owned audits. The timing receipt is unchanged.
+
+## CP4352 — Bloom physical core control plan — 2026-12-27
+
+- [x] On b4a0be6e4 the three new tests failed before implementation
+  (5.59s). All 98 passed in 5.66s. A new multiword CPU mask test
+  failed on exact equality of the floating-point mean (54.51s suite).
+  At 10:35 SGT all 99 passed in 5.68s with approximate equality only
+  for that diagnostic. Verified all 44 reported paths absent and
+  empty owned audits. The Make dry run selected --rpd197 paired-002.
+- [ ] Run the CP4352 plan after publication and host checks. Preserve
+  CP4350 and distinguish unclaimed deferrals from consumed schedules.

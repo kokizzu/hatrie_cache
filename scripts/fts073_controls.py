@@ -14,6 +14,7 @@ import tempfile
 import time
 
 from ch038_bitmap_setops_paired_benchmark import pin_to_least_busy_cpu
+from optimization_go_test_runner import read_proc_stat_cpu_times
 from t_u50_benchmark_gate import inspect_host_gate
 
 
@@ -31,6 +32,7 @@ class Protocol:
     candidate: str = ""
     duration: str = "500ms"
     pairs: int = 10
+    quiet_core: bool = False
 
 
 CALL_TARGETS = {"prepared": ("first", "mixed"), "bound": ("outside", "long"),
@@ -2098,6 +2100,77 @@ def compact_heap(commands, tmp, env):
     return passed
 
 
+def busy_fraction(cpu, before, after):
+    if cpu not in before or cpu not in after:
+        raise ValueError("missing CPU counters")
+    total = after[cpu][0] - before[cpu][0]
+    idle = after[cpu][1] - before[cpu][1]
+    if total <= 0 or not 0 <= idle <= total:
+        raise ValueError("invalid CPU counters")
+    return (total - idle) / total
+
+
+def rank_cores(topology, samples):
+    if len(samples) != 4:
+        raise RuntimeError("require three core observation intervals")
+    choices = []
+    for cpu, threads in topology.items():
+        if cpu not in threads:
+            continue
+        try:
+            loads = [busy_fraction(thread, a, b) for thread in threads
+                     for a, b in zip(samples, samples[1:])]
+        except ValueError:
+            continue
+        if max(loads) <= 0.05:
+            choices.append((max(loads), sum(loads) / len(loads), cpu))
+    if not choices:
+        raise RuntimeError("no physical core below the activity ceiling")
+    peak, mean, cpu = min(choices)
+    siblings = tuple(thread for thread in topology[cpu] if thread != cpu)
+    return cpu, siblings, {"peak": peak, "mean": mean}
+
+
+def select_quiet_core():
+    topology = {}
+    for cpu in sorted(os.sched_getaffinity(0)):
+        path = Path(f"/sys/devices/system/cpu/cpu{cpu}/topology/thread_siblings")
+        mask = int(path.read_text().strip().replace(",", ""), 16)
+        topology[cpu] = tuple(i for i in range(mask.bit_length()) if mask & (1 << i))
+    samples = [read_proc_stat_cpu_times()]
+    for _ in range(3):
+        time.sleep(0.5)
+        check_host()
+        samples.append(read_proc_stat_cpu_times())
+    return rank_cores(topology, samples)
+
+
+def sibling_monitor(siblings, check):
+    before = read_proc_stat_cpu_times()
+
+    def sample():
+        nonlocal before
+        host_sample = check()
+        after = read_proc_stat_cpu_times()
+        peak = max((busy_fraction(cpu, before, after) for cpu in siblings), default=0)
+        if peak > 0.05:
+            raise RuntimeError(f"sibling activity above 5%: {peak:.6f}")
+        before = after
+        return dict(host_sample, sibling_busy=peak)
+
+    return sample
+
+
+def bloom_run(mode):
+    if mode == "paired":
+        raise RuntimeError("RPD-197 schedule 001 closed by CP4350")
+    if mode == "paired-002":
+        spec = replace(RPD197, duration="1s", quiet_core=True,
+                       receipt=Path("recovery-artifacts/rpd197-002/controls.jsonl"))
+        return paired_binaries(spec, bloom_restore_overlay)
+    return paired_binaries(RPD197, bloom_restore_overlay, True, mode == "race")
+
+
 def capture_header_run(mode):
     if mode == "paired":
         raise RuntimeError("RPD-167 timing closed by CP4327 after two constructor heap mismatches")
@@ -2230,7 +2303,14 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 return True
             if primary() != metadata["head"]:
                 raise RuntimeError("source changed during paired build")
-            cpu, method = pin_to_least_busy_cpu()
+            check = check_host
+            if spec.quiet_core:
+                cpu, siblings, usage = select_quiet_core()
+                method = "physical-core-peak"
+                metadata.update(siblings=siblings, selection=usage, duration=spec.duration)
+                check = sibling_monitor(siblings, check_host)
+            else:
+                cpu, method = pin_to_least_busy_cpu()
             if cpu is None:
                 raise RuntimeError("no CPU available for pinning")
             metadata.update(cpu=cpu, method=method, prewarm=check_host())
@@ -2243,7 +2323,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                         f"-test.benchtime={spec.duration}", "-test.count=1"]
                 return parse(subprocess.check_output(args, cwd=tmp, env=env, text=True), cell, spec)
 
-            return json_schedule(spec.receipt, measure, check_host, metadata, spec)
+            return json_schedule(spec.receipt, measure, check, metadata, spec)
         finally:
             print(f"cleanup_preview={tmp}")
 
@@ -2321,7 +2401,7 @@ if __name__ == "__main__":
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--fts147", choices=("parity", "race", "paired"))
     group.add_argument("--rpd186", choices=("parity", "race", "paired"))
-    group.add_argument("--rpd197", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts151", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired"))
@@ -2444,7 +2524,7 @@ if __name__ == "__main__":
             ok = paired_binaries(FTS122, position_overlay, args.fts122 != "paired", args.fts122 == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd197:
-            ok = paired_binaries(RPD197, bloom_restore_overlay, args.rpd197 != "paired", args.rpd197 == "race")
+            ok = bloom_run(args.rpd197)
             raise SystemExit(0 if ok else 1)
         if args.rpd186:
             ok = paired_binaries(RPD186, batch_observation_overlay, args.rpd186 != "paired", args.rpd186 == "race")
