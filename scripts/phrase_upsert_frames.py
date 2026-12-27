@@ -65,16 +65,19 @@ READ_TOKENS = replace(MISS, candidate="readTokens", receipt=Path("recovery-artif
                       test_pattern=MISS.test_pattern.replace("CHU13Miss", "CHU13Miss|CHU13ReadTokens"))
 
 
+EDGE_EXTRA = tuple(api + case for api in ("append", "visit", "fresh")
+                   for case in ("cut63", "cut64", "cut65", "corpus", "normalized"))
 EDGES = replace(READ_TOKENS, candidate="edges", receipt=Path("recovery-artifacts/chu13edges-001/controls.jsonl"),
+                benchmark="BenchmarkCHU13EdgePlan", cells=(*MISS.cells, *EDGE_EXTRA), parity_prefix="CHU13EdgePlan/",
                 required=READ_TOKENS.required + ("CHU13Edges", "CHU13ReadCorpus"),
-                test_pattern=READ_TOKENS.test_pattern.replace("CHU13Miss", "CHU13Miss|CHU13Edges|CHU13ReadCorpus"))
+                test_pattern=READ_TOKENS.test_pattern.replace("CHU13Miss", "CHU13Miss|CHU13Edge|CHU13ReadCorpus"))
 
 
 def edge_overlay(tmp):
     source, text = read_token_inputs()
     fixture = source.with_name("chu13_edges_test.go").read_bytes()
-    if hashlib.sha256(fixture).hexdigest() != "5400c095520dbdc4c094dda3c47e4be59947c7e9a81ace901d931fc289d64294":
-        raise RuntimeError("review CP4578 boundary cases")
+    if hashlib.sha256(fixture).hexdigest() != "938f18e1537400640514cee4c35f06d5452ef1a593b9323c9e6381dca7976bb2":
+        raise RuntimeError("review CP4579 boundary cases")
     text = text.replace('"strings"', '"strings"\n\t"math/bits"')
     text = text.replace("tokens := tokenPostingsOrderedTokens(query)", """var tokens []string
 	if len(query) <= 64 {
@@ -454,7 +457,7 @@ def main():
     group.add_argument("--width", choices=("frames",))
     group.add_argument("--miss", choices=("frames", "race", "memory", "paired"))
     group.add_argument("--read-tokens", choices=("frames", "race", "memory", "paired"))
-    group.add_argument("--edges", choices=("frames", "race", "memory"))
+    group.add_argument("--edges", choices=("frames", "race", "memory", "extra-memory", "paired"))
     group.add_argument("--query", choices=("frames", "race", "memory", "paired"))
     group.add_argument("--tail", choices=("frames", "race", "paired", "memory"))
     args = parser.parse_args()
@@ -474,8 +477,12 @@ def main():
     if args.edges:
         spec, build = EDGES, edge_overlay
     mode = args.edges or args.read_tokens or args.miss or args.query or args.width or args.tail or args.staged or args.packed
+    if args.edges in ("memory", "extra-memory"):
+        extra = args.edges == "extra-memory"
+        compare_query_memory(replace(spec, cells=EDGE_EXTRA if extra else MISS.cells), build, "edge" if extra else "miss")
+        return
     if mode == "memory":
-        if args.miss or args.read_tokens or args.edges:
+        if args.miss or args.read_tokens:
             compare_query_memory(spec, build, "miss")
             return
         if args.query:
@@ -484,7 +491,7 @@ def main():
         compare_memory()
         return
     if mode == "paired":
-        if spec in (TAIL, QUERY, MISS, READ_TOKENS):
+        if spec in (TAIL, QUERY, MISS, READ_TOKENS, EDGES):
             raise SystemExit(0 if paired_binaries(spec, build) else 1)
         raise SystemExit("packed timing closed by CP4424 and CP4430")
     if mode == "race":

@@ -334,11 +334,11 @@ inspect-chu13-staged:
 chu13staged-race:
 	python3 -B scripts/phrase_upsert_frames.py --staged race
 
-.PHONY: inspect-chu13-edges chu13edges-race chu13edges-memory
+.PHONY: inspect-chu13-edges chu13edges-race chu13edges-memory chu13edges-extra-memory chu13edges-paired
 inspect-chu13-edges:
 	python3 -B scripts/phrase_upsert_frames.py --edges frames
 
-chu13edges-race chu13edges-memory:
+chu13edges-race chu13edges-memory chu13edges-extra-memory chu13edges-paired:
 	python3 -B scripts/phrase_upsert_frames.py --edges $(subst chu13edges-,,$@)
 
 .PHONY: inspect-chu13-tokens chu13tokens-race chu13tokens-memory chu13tokens-paired

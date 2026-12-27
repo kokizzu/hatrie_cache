@@ -57577,3 +57577,36 @@ direct calls to the fallback. TestCHU13ReadCorpus checked all 8000
 ordered results on the 20000-row fixture for two query spellings.
 Require independent profiles and timing at 63, 64 and 65 bytes
 and on the corpus before adoption. No CPU claim.
+
+## CP4579 — CH-U13 boundary mask cutoff and corpus, 2026-12-28
+
+On 98e9f2851, chu13edges-extra-memory ran 15 new cases per build.
+The first three match the same 32 one-letter words with different
+trailing separators. Corpus queries check every one of 8000 ordered
+rows from 20000 documents. The normalized spelling adds uppercase,
+an em dash and malformed UTF-8. Each fresh single-P profile measured
+eight calls and zero retained query bytes. Values are B/call from
+primary to trial. Reused MatchPhraseInto and full VisitPhrase agreed
+independently. Fresh uses MatchPhrase. Blocks represent 16 B saved.
+
+| Case | Reuse or visit | Fresh | Saved | Reduction |
+|---|---:|---:|---:|---|
+| cut63 | 1024 → 640 | 1028 → 644 | 384 | ████████████████████████ |
+| cut64 | 1024 → 640 | 1028 → 644 | 384 | ████████████████████████ |
+| cut65 | 1024 → 1024 | 1028 → 1028 | 0 | – |
+| corpus | 128 → 48 | 49280 → 49200 | 80 | █████ |
+| normalized | 152 → 72 | 49304 → 49224 | 80 | █████ |
+
+On the plain corpus query the same 80 B reduction saves 62.5%
+with reuse but only 0.16% with fresh results. The fresh destination
+adds 49152 B in both arms. Do not extrapolate the relative savings.
+
+After FTS-205 and host recovery run chu13edges-paired 001 once.
+Apply the CP4576 host, synchronization, warmup, spread, control
+and resource gates to the 22 original and 15 additional workloads.
+Require 34 additional checks per build. Complete all unchanged
+controls before candidate warmup. Require both the ratio of medians
+and median paired ratio at most 0.90 on appendnine, visitnine and
+all six cut63/cut64 reads. Require at most 1.05 on the remaining
+29 cases, including corpus output and the 65-byte fallback.
+Stop on the first failed workload. No CPU claim.

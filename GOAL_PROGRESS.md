@@ -75160,6 +75160,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   chu13edges-memory 3.84s (0.51/0.61s) and chu13edges-race
   34.14s (9.75/9.54s). Both arms passed 22 workloads and 34
   extra checks. Twelve reductions and ten ties. Scratch absent.
-- [ ] Extend measurements to the 64-byte cutoff and saved corpus
+- [x] CP4579 extended measurements to the 64-byte cutoff and saved corpus
   before registering independent controls. Load 13.28/13.81/13.97
   exceeded eight. Production unchanged.
+
+## CP4579 — 2026-12-28 04:55 SGT — Phrase cutoff and corpus profiles
+
+- [x] Baseline TestCHU13Edge and TestCHU13ReadCorpus selection passed
+  40 tests in 4.98s. Missing memory dispatch and timing rules failed
+  first in 0.59/12.24s. test-fts073-controls passed 207 tests in
+  10.66s and test-rpd197-frames passed 78 in 0.51s.
+- [x] chu13edges-extra-memory took 10.70s (0.59/4.48s builds).
+  Twelve reductions and three ties. Reused CP4578's 22 profiles.
+  The expanded plan passed inspect-chu13-edges in 7.53s (0.45/0.47s)
+  and chu13edges-race in 36.48s (9.64/9.33s). Both builds passed
+  37 workloads and 34 additional checks. Scratch verified absent.
+- [ ] Run chu13edges-paired 001 after FTS-205 and host recovery.
+  Load 14.16/13.55/13.74 exceeded eight. Dry-run dispatch only.
+  See BENCHMARK.md. Production unchanged.

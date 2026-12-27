@@ -680,6 +680,16 @@ class BloomFrameTests(unittest.TestCase):
         self.assertFalse(phrase.memory_fits("nine", (64000, 200), (60000, 201)))
         self.assertFalse(phrase.memory_fits("base", (64000, 200), (60000, 200)))
 
+    def test_edge_profiles(self):
+        with (patch("sys.argv", ["frames", "--edges", "extra-memory"]),
+              patch.object(phrase.os, "umask"), patch.object(phrase, "compare_query_memory") as run):
+            phrase.main()
+        spec, overlay, kind = run.call_args.args
+        self.assertEqual((overlay, kind), (phrase.edge_overlay, "edge"))
+        self.assertEqual(spec.cells, tuple(api + case for api in ("append", "visit", "fresh")
+                                           for case in ("cut63", "cut64", "cut65", "corpus", "normalized")))
+        self.assertEqual(spec.parity_prefix, "CHU13EdgePlan/")
+
     def test_phrase_edge_frames(self):
         spec = phrase.EDGES
         self.assertIn("CHU13ReadCorpus", spec.required)
