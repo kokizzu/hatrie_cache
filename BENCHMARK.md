@@ -51159,3 +51159,36 @@ Only compilation uses the configured cache when available. Runtime
 scratch, binaries and overlays stay private. Host load varied.
 These measurements do not establish a BucketTimeSeries speedup.
 Keep the CP4366 timing and SQL caller requirements unchanged.
+
+### CP4369 — FTS-160 empty grid controls — 2026-12-27
+
+The [schedule 001 receipt](recovery-artifacts/fts160-001/controls.jsonl)
+records identical primary runs on 5ed5e778f, CPU 9, Go 1.26.11.
+The host checks passed. Pair five differed by 25.5%. Max/min
+was 1.0511 for A and 1.3115 for B, both above 1.05. Keep all pairs.
+Seven grids remained unmeasured. Retire this schedule without a
+candidate comparison. The cached builds took 0.76s combined.
+
+| Workload | Pair | A ns/op | B ns/op | B/A | Both B/op | Both allocs/op |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| empty | 1 | 72147 | 71857 | 0.9960 | 294912 | 1 |
+| empty | 2 | 69178 | 70084 | 1.0131 | 294912 | 1 |
+| empty | 3 | 68637 | 69866 | 1.0179 | 294912 | 1 |
+| empty | 4 | 71515 | 70885 | 0.9912 | 294912 | 1 |
+| empty | 5 | 71898 | 90223 | 1.2549 | 294912 | 1 |
+| empty | 6 | 72067 | 70563 | 0.9791 | 294912 | 1 |
+| empty | 7 | 70733 | 68792 | 0.9726 | 294912 | 1 |
+| empty | 8 | 71009 | 70632 | 0.9947 | 294912 | 1 |
+
+Control time difference, B relative to A (one mark per percentage point of absolute difference)
+
+```text
+empty 1 -0.4%
+empty 2 +1.3% #
+empty 3 +1.8% ##
+empty 4 -0.9% #
+empty 5 +25.5% #########################
+empty 6 -2.1% ##
+empty 7 -2.7% ###
+empty 8 -0.5% #
+```

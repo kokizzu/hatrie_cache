@@ -951,7 +951,7 @@ that each mapping covers the source's full scope and remains current.
 | ranked-peak-term-boost | FTS-157 | excluded | CP4361 | A lone term would have the same boost after repetition. The public score increases. |
 | ranked-absent-term-skip | FTS-158 | represented | CP4361 | MatchRankedInto already skips unknown term IDs and returns identical rows and scores. |
 | single-token-deferred-normalization | FTS-159 | held | CP4364 | Reject at the second word before allocating lowercase text. Two allocation wins and six ties. Schedule 001 stopped during controls. |
-| time-series-shared-endpoints | FTS-160 | held | CP4366 | Reuse the last bucket end as the next start in BucketTimeSeries. |
+| time-series-shared-endpoints | FTS-160 | held | CP4369 | Schedule 001 failed empty-grid controls. Reuse the last bucket end as the next start in BucketTimeSeries. |
 | time-series-rounded-dedup | FTS-161 | excluded | CP4366 | Collapsing equal timestamps in an observation stream would lose samples. |
 | time-series-rounded-bounds | FTS-162 | excluded | CP4366 | Filtering bucket starts alone can admit an out-of-range observation into a clipped last bucket. |
 | time-series-exact-endpoints | FTS-163 | represented | CP4366 | Retain exact integer duration arithmetic when floating-point timestamps cannot distinguish adjacent boundaries. |

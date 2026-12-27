@@ -72114,8 +72114,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] FTS-161, FTS-162 and FTS-164 violate observation counts,
   exact clipping or gap emission. FTS-163 already preserves exact
   boundaries. Do not repeat the rejected UTC conversion change.
-- [ ] Measure FTS-160 with fts160-paired after publication and
-  stable host checks. Production remains unchanged.
+- [x] CP4369 ran fts160-paired after publication and host checks.
 
 ## CP4367 — Elasticsearch numeric metrics — 2026-12-27
 
@@ -72143,3 +72142,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   0s and passed in 3.98s and 1.03s. See BENCHMARK.md. Verified
   scratch removal and empty owned audits after every run. CP4366
   race evidence still applies to the unchanged candidate and flags.
+
+## CP4369 — FTS-160 controls rejected — 2026-12-27
+
+- [x] At 11:41 SGT on 5ed5e778f the exclusive fts160-paired job
+  waited 0s and ran for 7.27s. Builds took 0.39s and 0.37s.
+  Both arms passed eight grids and three extra checks. Make
+  exited 2 after eight unchanged pairs. Pair five differed by
+  25.5%. See BENCHMARK.md. Verified scratch removal, empty
+  owned audit and absent comparison. Production remains unchanged.
+- [ ] Require a controlled runtime or materially different method
+  before revisiting FTS-160. Keep schedule 001 closed.
