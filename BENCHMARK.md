@@ -53064,3 +53064,39 @@ each incomplete length for each crossing size. Both builds passed
 804 cases under normal and race checks, including exact EOF errors,
 empty outputs on failure and unchanged seed contents. CP4318 timing,
 bytes and end-to-end fallback costs remain open.
+
+## CP4437 — RPD-150 bounded spare key capacity, 2026-12-27
+
+On 6efaf5c9b, Go 1.26.11 linux/amd64, make rpd150spare-parity
+repeated the CP4436 primary allocation counts on all eleven cases.
+The exact column comes from CP4436. The spare overlay changes only
+scratch growth for keys of 16 through 256 bytes. Grow from nil to
+avoid copying old contents. Expose at most 256 bytes of capacity
+and read exactly the declared key length. Keep the tiny allocation
+path and bypass scratch for larger keys. The capacity Go supplies
+beyond the request depends on the runtime.
+
+Allocations per replay via testing.AllocsPerRun(5). Reductions are
+relative to primary, one block per five percentage points rounded.
+
+| Case | Primary | Exact | Spare | Reduction | Allocation savings |
+| --- | ---: | ---: | ---: | ---: | --- |
+| small | 2049 | 1026 | 1026 | 49.93% | ██████████ |
+| batch | 16386 | 8194 | 8194 | 49.99% | ██████████ |
+| medium | 1025 | 514 | 514 | 49.85% | ██████████ |
+| empty | 1 | 1 | 1 | 0.00% | – |
+| one | 5 | 4 | 4 | 20.00% | ████ |
+| zero | 49 | 18 | 18 | 63.27% | █████████████ |
+| boundary | 17 | 10 | 10 | 41.18% | ████████ |
+| large | 17 | 10 | 10 | 41.18% | ████████ |
+| variable-ascending | 1023 | 768 | 544 | 46.82% | █████████ |
+| variable-descending | 1023 | 513 | 513 | 49.85% | ██████████ |
+| variable-crossing | 1024 | 600 | 599 | 41.50% | ████████ |
+
+The largest incremental saving was 224 allocations over 256 ascending
+keys. Crossing saved one more allocation and nine cases tied. All
+804 truncations, ownership and repeated fallback checks passed under
+normal and race builds. The original eight workloads use 11-byte keys
+and cannot measure the new growth branch. Keep CP4318 timing separate.
+Require variable-key byte, retention and paired time evidence against
+both primary and exact scratch before choosing this variant.

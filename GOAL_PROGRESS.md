@@ -73119,3 +73119,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   See BENCHMARK.md for the key-order effect.
 - [ ] Keep CP4318 timing pending. Host load 10.30/10.02/9.98
   exceeded eight. No production change.
+
+## CP4437 — RPD-150 bounded spare capacity, 2026-12-27
+
+- [x] At 16:43 SGT test-fts073-controls passed 127 checks (6.65s)
+  after the missing overlay failed test-first (7.65s). Verified
+  112 scratch paths absent after each run.
+- [x] rpd150spare-parity passed at 16:43 (19.94s, builds 3.56s
+  and 15.00s). rpd150spare-race passed at 16:44 (42.46s, builds
+  3.67s and 32.19s). No queue waits. Eight workloads and 17 extra
+  checks per build. Both temporary directories absent and four
+  cleanup audits empty. See BENCHMARK.md for all eleven counts.
+- [ ] Check variable-key bytes, retention and timing separately.
+  Loads 10.50/10.09/10.01 exceeded limits. No production edit.

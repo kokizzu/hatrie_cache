@@ -524,6 +524,8 @@ RPD150 = replace(RPD149, candidate="metadata", wait_after_build=True,
                                              "RPD150VariableKeys/ascending", "RPD150VariableKeys/descending",
                                              "RPD150VariableKeys/crossing", *FALLBACK_SAVES),
                  test_pattern=RPD149.test_pattern.replace("RPD149", "RPD149|RPD150"))
+RPD150SPARE = replace(RPD150, candidate="spare",
+                      receipt=Path("recovery-artifacts/rpd150spare-001/controls.jsonl"))
 
 RPD132 = Protocol(
     "BenchmarkRPD132Read", ("small", "batch", "large", "noise", "empty", "plain", "exact", "corrupt"),
@@ -1139,7 +1141,11 @@ def capture_header_overlay(tmp):
     return write_position_overlay(tmp, source, text.replace(marker, guard))
 
 
-def metadata_overlay(tmp):
+def spare_metadata_overlay(tmp):
+    return metadata_overlay(tmp, spare=True)
+
+
+def metadata_overlay(tmp, *, spare=False):
     root = Path("hat/hatCache").resolve()
     files = {
         "pebble_generation.go": "c2845067a75711625b971c842f0ea32da36ed59cb9f41637a2c71aae7f7775cd",
@@ -1168,6 +1174,15 @@ def metadata_overlay(tmp):
 		}
 		keyBytes = (*scratch)[:size]
 	}""")
+            if spare:
+                # Start from nil so growth never copies the preceding key.
+                text = text.replace('"sort"', '"slices"\n\t"sort"', 1)
+                text = text.replace("*scratch = make([]byte, size)", """if size < 16 {
+				*scratch = make([]byte, size)
+			} else {
+				grown := slices.Grow([]byte(nil), int(size))
+				*scratch = grown[:0:min(cap(grown), 256)]
+			}""")
             text = text.replace("replacementIndex := 0", local + "replacementIndex := 0")
         elif name == "rpd150_keys_test.go":
             # Each allocation sample starts cold. Keep the seed and the
@@ -3053,6 +3068,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd101", choices=("parity", "race", "paired"))
     group.add_argument("--rpd167", choices=("parity", "race", "paired", "paired-002", "heap"))
     group.add_argument("--rpd150", choices=("parity", "race", "paired", "heap"))
+    group.add_argument("--rpd150spare", choices=("parity", "race"))
     group.add_argument("--rpd149", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired", "paired-002"))
@@ -3141,6 +3157,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd167:
             ok = capture_header_run(args.rpd167)
+            raise SystemExit(0 if ok else 1)
+        if args.rpd150spare:
+            ok = paired_binaries(RPD150SPARE, spare_metadata_overlay, True, args.rpd150spare == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd150:
             ok = paired_binaries(RPD150, metadata_overlay, args.rpd150 != "paired", args.rpd150 == "race",

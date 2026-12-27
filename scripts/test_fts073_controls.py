@@ -436,6 +436,22 @@ class Controls(unittest.TestCase):
         for cell in ("small", "batch", "medium"):
             self.assertIn("RPD150FallbackSave/" + cell, gate.RPD150.required)
 
+    def test_replay_spare_capacity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "pebble_generation.go"
+            gate.metadata_overlay(tmp)
+            exact = source.read_text()
+            gate.spare_metadata_overlay(tmp)
+            spare = source.read_text()
+        self.assertNotIn("slices.Grow", exact)
+        self.assertIn("if size > 256 {", spare)
+        self.assertIn("if size < 16 {", spare)
+        self.assertIn("slices.Grow([]byte(nil), int(size))", spare)
+        self.assertIn("grown[:0:min(cap(grown), 256)]", spare)
+        self.assertIn("keyBytes = (*scratch)[:size]", spare)
+        self.assertEqual(gate.RPD150SPARE.required, gate.RPD150.required)
+        self.assertNotEqual(gate.RPD150SPARE.receipt, gate.RPD150.receipt)
+
     def test_pebble_spool(self):
         self.check_position_gate(gate.RPD149, gate.spool_overlay, ("small", "batch", "medium"))
 
