@@ -53846,3 +53846,44 @@ Require both wide cases to save at least 2,176 bytes and three
 allocations per pair. Reject resource growth on any case and cap
 both median time ratio and median paired ratio at 1.05. Keep the
 original decoder comparison independent. No speed claim.
+
+### CP4459 — FTS-147 dense MatchAny fixed work (2026-12-27)
+
+CP4348 retired the adaptive 200 ms schedule after five of seven
+unchanged ratios exceeded tolerance. Keep that receipt closed.
+Use make fts147-paired-002 on synchronized master with its own
+fts147-002 receipt. At 262–345 µs per call in the old three-term
+controls, 4,096 calls would span about 1.1–1.4 seconds. Fix the
+work per sample in advance for both arms, including warmup.
+Use larger counts for the single-posting and sparse workloads.
+
+On 8235b4f40, make fts147-parity reproduced CP4333 with five
+allocation runs per workload. One block is one allocation saved
+per call. The operation counts are for the future CPU comparison.
+
+| Case | Planned calls | Allocations primary → window | Saved |
+|---|---:|---:|:---|
+| three | 4096 | 17 → 1 | ████████████████ |
+| overlap | 4096 | 18 → 2 | ████████████████ |
+| eight | 4096 | 17 → 1 | ████████████████ |
+| pair | 4096 | 17 → 17 | – |
+| single | 65536 | 1 → 1 | – |
+| mixed | 4096 | 17 → 17 | – |
+| multi | 4096 | 19 → 19 | – |
+| sparse | 1048576 | 3 → 3 | – |
+
+The row oracle now covers two through nine known terms at 4,096
+hits before promotion, 4,097 after promotion, then 4,096, 2,049
+and 2,048 after deletion. At each step check the container type,
+row order, prefix, backing storage and capacity with one slot
+short, exactly enough space and one slot spare.
+
+Require bounded postbuild checks, twelve 500 ms physical-core
+intervals, sibling monitoring and the original host limits.
+Keep CP4333's eight alternating pairs per phase and 1.05 maximum
+spread factor for both arms and paired ratios. Every unchanged pair
+must agree on resources and stay within 5% on time before candidate
+timing. Require both median time and median paired ratio at least
+10% lower for three, overlap and eight. Cap both ratios at 1.05
+elsewhere and reject any paired increase in bytes or allocations.
+Stop on the first failed case. CPU and bytes remain unqualified.

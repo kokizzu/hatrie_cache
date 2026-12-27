@@ -308,7 +308,7 @@ FTS148 = Protocol(
 FTS147 = Protocol(
     "BenchmarkFTS147Window", ("three", "overlap", "eight", "pair", "single", "mixed", "multi", "sparse"),
     Path("recovery-artifacts/fts147-001/controls.jsonl"), "Test",
-    ("FTS147Lifecycle", "CH025TokenPostingsIndexPublicAPI", "CH025TokenPostingsIndexConcurrentMixedOperations",
+    ("FTS147Lifecycle", "FTS147Capacity", "CH025TokenPostingsIndexPublicAPI", "CH025TokenPostingsIndexConcurrentMixedOperations",
      "CH025TokenPostingsIndexZeroValueAndDensePosting", "CHU13MatchAnyPairwiseUnionCandidateParity",
      "CH025MatchAnyDensityCandidateParity"),
     package="./hat/hatDataStructure", parity_prefix="FTS147Window/", candidate="window", duration="200ms", pairs=8,
@@ -2218,6 +2218,9 @@ def posting_window_overlay(tmp):
     raw = source.read_bytes()
     bitmap = source.with_name("roaring.go").read_bytes()
     fixture = source.with_name("fts147_window_test.go").read_bytes()
+    capacity = source.with_name("fts147_capacity_test.go").read_bytes()
+    if hashlib.sha256(capacity).hexdigest() != "e2702626b0bb0220ac8b10c6e9b5c4ff1b96ae00a31d262173c27a5471a6ab91":
+        raise RuntimeError("review MatchAny capacity cases")
     if (hashlib.sha256(raw).hexdigest() != "324ba0eef678dedbf6ce1976e1c32e9086f652a1d2b8855a1aac3d72e00ca462"
             or hashlib.sha256(bitmap).hexdigest() != "c51d06c8fa39df35112f35ab59a17e636a8954131ac1e88a5a1adadd561b6112"
             or hashlib.sha256(fixture).hexdigest() != "81125a1b58a056a85b890e7b45358d654b24948d7a2d8160afa2d952595f770a"):
@@ -3024,6 +3027,10 @@ def search_run(base, overlay, mode):
             raise ValueError("expected a schedule 001 base")
         receipt = directory.with_name(directory.name[:-3] + "002") / base.receipt.name
         spec = replace(base, duration="500ms", quiet_core=True, core_intervals=12, receipt=receipt)
+        if base == FTS147:
+            counts = {"single": 65536, "sparse": 1048576}
+            spec = replace(spec, duration="fixed", wait_after_build=True,
+                           iterations=tuple(counts.get(cell, 4096) for cell in base.cells))
         return paired_binaries(spec, overlay)
     if mode not in ("parity", "race"):
         raise ValueError("unknown search mode")
@@ -3130,7 +3137,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
-    FTS114.benchmark, FTS148.benchmark, FTS149.benchmark, FTS159.benchmark,
+    FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
     FTS122.benchmark, FTS123.benchmark, FTS142.benchmark,
     TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
@@ -3409,7 +3416,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd149", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired", "paired-002"))
-    group.add_argument("--fts147", choices=("parity", "race", "paired"))
+    group.add_argument("--fts147", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--rpd186", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts151", choices=("parity", "race", "paired"))
@@ -3645,7 +3652,7 @@ if __name__ == "__main__":
             ok = search_run(FTS148, ranked_sparse_overlay, args.fts148)
             raise SystemExit(0 if ok else 1)
         if args.fts147:
-            ok = paired_binaries(FTS147, posting_window_overlay, args.fts147 != "paired", args.fts147 == "race")
+            ok = search_run(FTS147, posting_window_overlay, args.fts147)
             raise SystemExit(0 if ok else 1)
         if args.fts114:
             ok = search_run(FTS114, required_posting_overlay, args.fts114)

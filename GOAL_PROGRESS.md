@@ -73412,3 +73412,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   rpd202single-screen (27.56s), reproducing CP4456. Scratch empty.
 - [ ] Await stable controls for rpd202short-paired. Host load
   13.54/13.79/12.79 exceeded eight. No receipt or production edit.
+
+## CP4459 — 2026-12-27 18:44 SGT — FTS-147 dense MatchAny
+
+- [x] On 8235b4f40, TestFTS147Capacity passed first (3.39s).
+  Expanded it to verify both promotion and shrink thresholds
+  (3.42s, 120 combinations). fts147-parity (4.69s) and fts147-race
+  (24.27s) verified eight workloads and seven checks per arm.
+  Three dense cases saved 16 allocations each. Five fallbacks tied.
+- [x] test-fts073-controls exposed missing fixed counts (7.16s),
+  then passed 140 tests (39.06s). Verified schedule 001 is closed,
+  wrong counts fail, and a final control mismatch stops comparison.
+  make -n fts147-paired-002 selected the intended mode. All scratch
+  checks empty. See BENCHMARK.md for counts and unchanged gates.
+- [ ] Await host recovery before fts147-paired-002. Load
+  12.49/12.59/12.49 exceeded eight. No timing or production change.

@@ -62,6 +62,28 @@ class Controls(unittest.TestCase):
             self.check_pair(spec, overlay)
             select.assert_called_once_with(12)
 
+    def test_dense_window_schedule(self):
+        base = gate.FTS147
+        with patch.object(gate, "paired_binaries") as build:
+            with self.assertRaisesRegex(RuntimeError, "001 closed"):
+                gate.search_run(base, gate.posting_window_overlay, "paired")
+            build.assert_not_called()
+            gate.search_run(base, gate.posting_window_overlay, "paired-002")
+            spec = build.call_args.args[0]
+            build.assert_called_once_with(spec, gate.posting_window_overlay)
+        self.assertEqual(spec.receipt.parent.name, "fts147-002")
+        self.assertEqual(spec.iterations, (4096, 4096, 4096, 4096, 65536, 4096, 4096, 1048576))
+        self.assertIn("FTS147Capacity", spec.required)
+        for cell, count in zip(spec.cells, spec.iterations, strict=True):
+            with self.assertRaises(ValueError):
+                gate.parse(f"{spec.benchmark}/{cell} {count-1} 100 ns/op 64 B/op 2 allocs/op", cell, spec)
+        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+              patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
+            self.check_pair(spec, gate.posting_window_overlay)
+            select.assert_called_once_with(12)
+            monitor.assert_called_once_with((20,), unittest.mock.ANY)
+        self.check_last_resource_mismatch(spec, 136)
+
     def test_search_schedule_002(self):
         for base, overlay in ((gate.FTS114, gate.required_posting_overlay),
                               (gate.FTS148, gate.ranked_sparse_overlay),
@@ -1124,7 +1146,7 @@ class Controls(unittest.TestCase):
                 self.check_pair(spec, gate.call_overlay)
 
     cached_pairs = (phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD167, gate.MERGE_SAVE,
-                    gate.FTS114, gate.FTS148, gate.FTS149, gate.FTS159,
+                    gate.FTS114, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS031, gate.FTS031LONG, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
@@ -1229,7 +1251,7 @@ class Controls(unittest.TestCase):
                     gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.KEY_PRIMARY, gate.KEY_EXACT,
                     gate.RPD150, gate.MERGE_SAVE, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
                     protocol.benchmark in (gate.FTS031.benchmark, gate.FTS031LONG.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark,
-                                           gate.RPD202.benchmark, gate.RPD202D.benchmark)
+                                           gate.RPD202.benchmark, gate.RPD202D.benchmark, gate.FTS147.benchmark)
                     and bool(protocol.iterations))
                 if needs_settle:
                     settle.side_effect = RuntimeError("host did not settle")
