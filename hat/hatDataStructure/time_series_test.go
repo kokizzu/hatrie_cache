@@ -1,12 +1,46 @@
 package hatDataStructure_test
 
 import (
+	"math"
 	"slices"
 	"testing"
 	"time"
 
 	"hatrie_cache/hat/hatDataStructure"
 )
+
+func TestTimeSeriesBucketsSumOrder(t *testing.T) {
+	start := time.Unix(0, 0).UTC()
+	end := start.Add(2 * time.Second)
+	// Timestamp order would cancel the large terms first. Input order
+	// rounds away both ones. Compensating for that loss would also give 2.
+	points := []hatDataStructure.TimeSeriesPoint{
+		{Time: start, Value: 1 << 53},
+		{Time: start.Add(2), Value: 1},
+		{Time: start.Add(3), Value: 1},
+		{Time: start.Add(1), Value: -(1 << 53)},
+	}
+	for _, want := range []float64{0, 2} {
+		got, err := hatDataStructure.BucketTimeSeries(points, start, end, time.Second)
+		if err != nil || len(got) != 2 {
+			t.Fatalf("buckets %v, error %v", got, err)
+		}
+		if got[0].Count != 4 || got[0].Sum != want || got[0].Average != want/4 {
+			t.Fatalf("got %+v, want sum %v", got[0], want)
+		}
+		if got[1].Count != 0 || got[1].Sum != 0 || got[1].Average != 0 {
+			t.Fatalf("empty bucket: %+v", got[1])
+		}
+		points[1], points[3] = points[3], points[1]
+	}
+	for _, invalid := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		points[3].Value = invalid
+		got, err := hatDataStructure.BucketTimeSeries(points, start, end, time.Second)
+		if got != nil || err == nil || err.Error() != "hatriecache: time-series values must be finite" {
+			t.Fatalf("input %v: got %v, %v", invalid, got, err)
+		}
+	}
+}
 
 func TestRollingAverageEvictionOrder(t *testing.T) {
 	start := time.Date(2026, 1, 1, 0, 0, 0, 0, time.FixedZone("east", 8*3600))

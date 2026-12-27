@@ -72116,3 +72116,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   boundaries. Do not repeat the rejected UTC conversion change.
 - [ ] Measure FTS-160 with fts160-paired after publication and
   stable host checks. Production remains unchanged.
+
+## CP4367 — Elasticsearch numeric metrics — 2026-12-27
+
+- [x] At 11:35 SGT on e2ca1354c the focused hatDataStructure test
+  helper reused 12 passing tests in 0.12s. All 13 passed in 0.80s
+  after adding TestTimeSeriesBucketsSumOrder. Both owned audits
+  were empty. The same four observations sum to zero or two
+  depending on order. Preserve the existing arithmetic and the
+  distinction between in-range errors and empty buckets.
+- [x] FTS-165, FTS-166 and FTS-168 conflict with returned results
+  or errors. FTS-167 already accumulates count and sum together.
+  Neither the rejected UTC elision nor the rolling ring was retried.
+  No production change. Load 9.76 at 11:34 deferred FTS-160 before
+  startup. Both receipts were absent.

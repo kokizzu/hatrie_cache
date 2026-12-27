@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 164 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 168 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -179,6 +179,10 @@ are not Hatrie measurements.
 | FTS-162 | [Apply hard bounds to rounded keys](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/bucket/histogram/DateHistogramAggregator.java) | Filtering bucket starts alone can admit an out-of-range observation into a clipped last bucket. | Excluded. The exact end carries infinity and must be ignored. One nanosecond earlier the same value must fail. |
 | FTS-163 | [Guard conversion of fixed endpoints to double](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/bucket/histogram/DateHistogramAggregator.java) | Retain exact integer duration arithmetic when floating-point timestamps cannot distinguish adjacent boundaries. | Represented. Nanosecond UTC ranges in 2026 require distinct boundaries. The current path uses time.Time and time.Duration throughout. |
 | FTS-164 | [Build empty buckets only when requested](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/bucket/histogram/DateHistogramAggregator.java) | Suppressing empty intervals would shrink the public result. | Excluded. Two internal gaps must remain even with no observations in either. RPD-201 concerns rolling means across gaps. |
+| FTS-165 | [Carry a rounding correction between additions](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/SumAggregator.java) | Compensating the sum of 2^53, 1, 1 and -2^53 gives two. BucketTimeSeries returns zero in input order. | Excluded. RPD-200 protects rolling eviction order, a different accumulator. |
+| FTS-166 | [Propagate nonfinite inputs into the sum](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/SumAggregator.java) | NaN and either infinity in range must return a finite-value error and no partial buckets. | Excluded. FTS-162 concerns clipping before validation. |
+| FTS-167 | [Accumulate counts alongside sums and divide at readout](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/AvgAggregator.java) | BucketTimeSeries already counts and sums in one input pass, then divides once per occupied bucket. | Represented. FTS-032 fuses terms and histogram collectors, not mean calculation. |
+| FTS-168 | [Use NaN for an absent average metric](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/AvgAggregator.java) | An empty interval requires a zero average. A populated bucket can also have mean zero and is distinguished by count. | Excluded. FTS-164 concerns whether to emit the empty interval. |
 
 ## Screen result
 
@@ -453,6 +457,7 @@ CP4356 adds bounded interior matching for 153 rows.
 CP4361 adds five Tantivy MoreLikeThis decisions for 158 rows.
 CP4363 adds single-token validation for 159 rows.
 CP4366 adds five Elasticsearch date histogram decisions for 164 rows.
+CP4367 adds four Elasticsearch metric aggregation decisions for 168 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,
