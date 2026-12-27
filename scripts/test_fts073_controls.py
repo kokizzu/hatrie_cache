@@ -318,6 +318,8 @@ class Controls(unittest.TestCase):
         self.check_position_gate(gate.RPD132, gate.compact_reader_overlay, ("small", "batch", "noise"))
 
     def test_capture_header(self):
+        for cell in ("small", "batch", "medium"):
+            self.assertIn("RPD150FallbackSave/" + cell, gate.RPD167.required)
         self.check_position_gate(gate.RPD167, gate.capture_header_overlay, ("small", "batch", "medium"))
         self.assertNotIn(gate.RPD167.receipt, (gate.RPD149.receipt, gate.RPD150.receipt))
 
@@ -873,7 +875,8 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (phrase.PACKED, gate.RPD149, gate.RPD150, gate.FTS114, gate.FTS148, gate.FTS149, gate.FTS159,
+    cached_pairs = (phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD167,
+                    gate.FTS114, gate.FTS148, gate.FTS149, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS031, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
@@ -968,8 +971,9 @@ class Controls(unittest.TestCase):
                   patch.object(gate, "pin_to_least_busy_cpu", return_value=(4, "test")),
                   patch.object(gate.subprocess, "run", side_effect=build),
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
-                needs_settle = protocol in (gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D,
-                                            gate.RPD150, gate.TR023G, phrase.PACKED) or (
+                needs_settle = protocol.benchmark == gate.RPD167.benchmark or protocol in (
+                    gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D,
+                    gate.RPD150, gate.TR023G, phrase.PACKED) or (
                     protocol.benchmark in (gate.FTS031.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark)
                     and bool(protocol.iterations))
                 if needs_settle:

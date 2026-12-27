@@ -52815,3 +52815,19 @@ Pass all eight controls before timing that candidate. Require both
 median time and median paired ratio ≤0.90 of primary on required
 wins and ≤1.05 elsewhere. Forbid per-pair byte or allocation growth.
 Stop the affected schedule on failure. Do not pool the schedules.
+
+## CP4428 — RPD-167 writer-only fallback checks, 2026-12-27
+
+On 6f467c3ba run CP4426's small, batch and medium fallback saves
+with the primary reader in both builds. Only the second build uses
+CP4327's header reservation. Both passed two successive generations
+per case, including replacements and 255, 256 and 257 byte keys,
+under parity and race. All eight primary/header allocation pairs
+from rpd167-parity matched CP4327's table and chart exactly. Batch
+capture still saves 4,096 allocations. This excludes full save costs.
+
+Reuse the configured compilation cache with private fallback and
+CP4421 postbuild readiness before CPU selection. Preserve CP4330
+schedule 002, the CP4329 fixed-path heap requirement and the original
+CP4327 rejection. Require stable capture controls before comparison,
+then separate full-save measurements before adoption.

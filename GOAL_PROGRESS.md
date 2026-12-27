@@ -72996,3 +72996,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Temporary audits empty. No production or overlay edits.
 - [ ] Run fts031fill-paired-002 when the host qualifies.
 - [ ] Run fts195left-paired-002 independently under CP4427.
+
+## CP4428 — RPD-167 writer-only fallback checks — 2026-12-27 SGT
+
+- [x] On 6f467c3ba at 16:03 test-fts073-controls failed on missing
+  fallback coverage and private-only compilation (6.80s). At 16:04
+  all 123 tests passed (6.96s). All 98 and 103 reported scratch
+  paths respectively were absent.
+- [x] At 16:04 rpd167-parity passed in 23.02s (3.93s and 17.82s
+  builds). At 16:05 rpd167-race passed in 44.34s (3.98s and 34.00s
+  builds). Both arms verified eight workloads and thirteen additional
+  checks each. Zero slot wait. Scratch absent and cleanup audits empty.
+  All eight CP4327 allocation pairs reproduced. See BENCHMARK.md.
+- [ ] Run rpd167-paired-002 on a qualifying host. Keep the original
+  schedule closed. Full fallback timing remains separate.

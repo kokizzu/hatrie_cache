@@ -509,15 +509,17 @@ RPD149 = Protocol(
     package="./hat/hatCache", parity_prefix="RPD149Spool/", candidate="window", duration="200ms", pairs=8,
     test_pattern="^Test(RPD149|PebbleStore(FullSaveSwitchesExactGenerations|GenerationSave))")
 
-RPD167 = replace(RPD149, benchmark="BenchmarkRPD167Capture", candidate="header",
+FALLBACK_SAVES = ("RPD150FallbackSave/small", "RPD150FallbackSave/batch", "RPD150FallbackSave/medium")
+
+RPD167 = replace(RPD149, benchmark="BenchmarkRPD167Capture", candidate="header", wait_after_build=True,
                  receipt=Path("recovery-artifacts/rpd167-001/controls.jsonl"),
-                 required=RPD149.required + ("RPD167HeaderBoundary",), parity_prefix="RPD167Capture/",
-                 test_pattern="^Test(RPD167|RPD149(Truncated|ReadError|Fallback)|PebbleStore(FullSaveSwitchesExactGenerations|GenerationSave))")
+                 required=RPD149.required + ("RPD167HeaderBoundary", *FALLBACK_SAVES), parity_prefix="RPD167Capture/",
+                 test_pattern="^Test(RPD167|RPD150FallbackSave|RPD149(Truncated|ReadError|Fallback)"
+                              "|PebbleStore(FullSaveSwitchesExactGenerations|GenerationSave))")
 
 RPD150 = replace(RPD149, candidate="metadata", wait_after_build=True,
                  receipt=Path("recovery-artifacts/rpd150-001/controls.jsonl"),
-                 required=RPD149.required + ("RPD150KeyOwnership", "RPD150FallbackSave/small",
-                                             "RPD150FallbackSave/batch", "RPD150FallbackSave/medium"),
+                 required=RPD149.required + ("RPD150KeyOwnership", *FALLBACK_SAVES),
                  test_pattern=RPD149.test_pattern.replace("RPD149", "RPD149|RPD150"))
 
 RPD132 = Protocol(
@@ -2735,7 +2737,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    "BenchmarkCHU13Scratch", RPD149.benchmark,
+    "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark,
     FTS114.benchmark, FTS148.benchmark, FTS149.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
     FTS122.benchmark, FTS123.benchmark, FTS142.benchmark,
