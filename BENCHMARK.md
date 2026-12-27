@@ -54346,3 +54346,36 @@ Both builds passed make rpd205shift-parity and make rpd205shift-race.
 Use make rpd205shift-paired under the unchanged CP4470 protocol with
 separate rpd205shift-001 receipts. Load 23.55/27.14/25.79 exceeded 8.
 No CPU measurements or production adoption.
+
+## CP4478 — zero-width API workloads and acceptance plan, 2026-12-27
+
+On 3f45c259b the existing 4096-value suppression fixture sets every
+32nd value, so it cannot establish all-zero frequency. No internal
+non-test caller of either public encoder or DecodeCompactUint64 was
+found. Use synthetic blocks at the existing 1024 and 4096 sizes.
+TestFTS204Decode verifies the following sizes by comparing both
+public encoders with independent packed bytes and the HCS1 wrapper.
+
+| Values | Last value | Width | Packed bytes | Compact bytes |
+|---:|---:|---:|---:|---:|
+| 1024 | 0 | 0 | 3 | 8 |
+| 4096 | 0 | 0 | 3 | 8 |
+| 1024 | 1 | 1 | 131 | 136 |
+| 4096 | 1 | 1 | 515 | 520 |
+
+All earlier values are zero. With one final one the suppression
+and packed sizes tie, so the encoder retains the packed format.
+BenchmarkFTS204Decode times decoding only. Preserve CP4476 fixtures.
+Trial FTS-204 separately by returning the fresh output at width
+zero after all validation. Keep TestFTS204ZeroWire, RPD205 boundaries,
+both-arm parity, race and frame checks before timing. For RPD-206
+use BenchmarkRPD204Packing unchanged, with only zero targeted and
+the other seven cells as controls. Skip only the public writer loop
+after count and width are written. Do not combine overlays.
+
+For each trial retain CP4467 host, GC, core, settling and unchanged
+control requirements with separate receipts, eight alternating pairs
+per cell and fresh 500ms processes. Require at least 10% median time
+saved for every zero target (four decoder cases or one writer case),
+at most 5% regression elsewhere and no increase in bytes or allocations
+in any pair. API results alone cannot estimate application savings.

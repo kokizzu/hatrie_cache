@@ -73660,7 +73660,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Reconciled 206 Redpanda and 204 FTS rows. Including CH-014b,
   1,031 IDs map through 1,214 edges to 976 mechanisms. 584 represented,
   218 excluded, 174 held, zero eligible.
-- [ ] Check representative zero runs and isolate the two APIs before
+- [x] Check representative zero runs and isolate the two APIs before
   any trial. The RPD-204 zero case covers writing. RPD-205 timing
   skips zero. Add packed and compact decoder cases separately without
   changing CP4476 inputs. Preserve count, errors and fresh output.
+
+## CP4478 — 2026-12-27 20:09 SGT — zero-width API fixtures
+
+- [x] On 3f45c259b agent-tools test PKG=./hat/hatCodec passed ten
+  baseline tests (0.22s). TestFTS204 initially lacked fts204Cases
+  (0.11s), then passed ten tests (0.55s). All 133 package tests
+  passed (0.27s). No new Go build directories or owned scratch.
+- [x] Both public encoders produced the expected bytes. Both decoders
+  preserved independent outputs, extended counts and error identities.
+  See BENCHMARK.md for synthetic scope and separate acceptance criteria.
+- [ ] Qualify FTS-204 and RPD-206 independently under CP4478. No
+  production changes or timing. Load 16.06/21.34/23.77 exceeded 8.
