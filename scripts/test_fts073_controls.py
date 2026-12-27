@@ -161,7 +161,7 @@ class Controls(unittest.TestCase):
     def test_strict_schedule_stops_after_first_failed_workload(self):
         for spec in (gate.FTS109, gate.FTS110, gate.FTS111, gate.FTS112, gate.FTS113,
                      gate.FTS114, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS150, gate.FTS151, gate.FTS159, gate.FTS160, gate.FTS173, gate.FTS179, gate.RPD186, gate.RPD197, gate.FTS122, gate.FTS123, gate.FTS142, gate.FTS127, gate.FTS128, gate.FTS143, gate.FTS129, gate.FTS153, gate.FTS133, gate.FTS134, gate.FTS146, gate.FTS135, gate.RPD159, gate.RPD101, gate.RPD102, gate.RPD132, gate.RPD149, gate.RPD150, gate.RPD167, gate.SUB001,
-                     gate.FTS194, gate.FTS195, gate.RPD202, gate.JRN001, gate.JRN002, gate.JRN003):
+                     gate.FTS194, gate.FTS195, gate.RPD202, gate.RPD202D, gate.JRN001, gate.JRN002, gate.JRN003):
             for comparison in (False, True):
                 with self.subTest(name=spec.benchmark, comparison=comparison), \
                         tempfile.TemporaryDirectory() as tmp, patch.object(gate.os, "fsync"):
@@ -174,7 +174,7 @@ class Controls(unittest.TestCase):
                         if not comparison:
                             return (100, 97 if len(calls) == len(spec.cells) + 32 else 96, 3)
                         if arm == "primary":
-                            if spec == gate.RPD202:
+                            if spec in (gate.RPD202, gate.RPD202D):
                                 return 100, 1248, 5
                             return 100, 96, 3
                         return (106 if cell == spec.cells[1] else 90, 96, 3)
@@ -363,8 +363,14 @@ class Controls(unittest.TestCase):
                 gate.import_passes("\n".join(bad), required)
 
     def test_delta_encoder_history(self):
-        spec = gate.RPD202
-        self.check_pair(spec, gate.delta_history_overlay)
+        self.check_delta_history(gate.RPD202, gate.delta_history_overlay)
+
+    def test_delta_decoder_history(self):
+        self.assertNotEqual(gate.RPD202D.receipt, gate.RPD202.receipt)
+        self.check_delta_history(gate.RPD202D, gate.delta_decode_overlay)
+
+    def check_delta_history(self, spec, overlay):
+        self.check_pair(spec, overlay)
         self.assertEqual((spec.pairs, spec.duration), (8, "200ms"))
         for cell in spec.cells:
             minimum = {"wide": (1152, 2), "wideDouble": (128, 1)}.get(cell, (0, 0))
@@ -710,7 +716,7 @@ class Controls(unittest.TestCase):
 
     cached_pairs = (gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
-                    gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.FTS194, gate.FTS195, gate.RPD202, gate.SUB001)
+                    gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.FTS194, gate.FTS195, gate.RPD202, gate.RPD202D, gate.SUB001)
 
     def test_build_cache_fallback(self):
         protocols = self.cached_pairs + (gate.BITMAP, gate.TR31)
@@ -773,7 +779,7 @@ class Controls(unittest.TestCase):
                     return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 1088 B/op 34 allocs/op"
                 if protocol == gate.JRN001 and args[3].stem == "primary":
                     return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 576 B/op 3 allocs/op"
-                if protocol == gate.RPD202 and args[3].stem == "primary":
+                if protocol in (gate.RPD202, gate.RPD202D) and args[3].stem == "primary":
                     return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 1216 B/op 4 allocs/op"
                 if protocol == gate.RPD102 and args[3].stem == "primary":
                     return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 480064 B/op 3 allocs/op"
@@ -826,7 +832,7 @@ class Controls(unittest.TestCase):
                 self.assertGreaterEqual(metadata[arm + "_compile_seconds"], 0)
             pairs = 8 if protocol.benchmark in ("BenchmarkFTS109Public", "BenchmarkFTS110Count",
                                                 "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool", "BenchmarkRPD167Capture",
-                                                "BenchmarkRPD102Pull", "BenchmarkRPD202History", "BenchmarkFTS112Ranked",
+                                                "BenchmarkRPD102Pull", "BenchmarkRPD202History", "BenchmarkRPD202Decode", "BenchmarkFTS112Ranked",
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkFTS179Radius", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS153SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS146SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",
                                                 "BenchmarkFTS194Tokens", "BenchmarkFTS195SQL", "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",

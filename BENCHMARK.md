@@ -51782,3 +51782,40 @@ at least 1,152 bytes and two allocations saved per wide pair and
 128 bytes and one allocation per wideDouble pair. No resource growth
 in any pair. Cap median time and median ratio at 1.05 times baseline
 on every case. Timing and bytes remain unqualified.
+
+## CP4396 — RPD-202 RowBinary decoder history, 2026-12-27
+
+The same predecessor-state idea as CP4395 applies independently to
+DecodeSQLRowBinaryDelta. Keep one catalog ID. The October encoder
+measurements and failed scratch generator supply no decoder evidence.
+The decoder reads seen flags, but the first non-null delta adds zero
+from a fresh HSD2 history. Nulls leave it untouched. HSD1 never reads
+the previous delta. The isolated decoder overlay drops the flags and
+reserves that history only for HSD2. The encoder stays unchanged.
+
+Go 1.26.11 linux/amd64, f5a884174 with the decoder fixture.
+make rpd202d-parity uses the eight CP4395 shapes with nullable uint64
+columns, repeats, wraparound and leading and interior nulls. Encode
+once outside measurement. Each iteration decodes and verifies every
+key and typed value. Literal wires also check exact errors and nil
+results for a truncated final delta and a trailing byte.
+Allocations per decode and verification use testing.AllocsPerRun(20).
+One block represents one allocation saved.
+
+| Case | Primary | Decode | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| wide | 18 | 16 | 2 | ██ |
+| wideDouble | 18 | 17 | 1 | █ |
+| one | 3 | 3 | 0 |  |
+| oneDouble | 3 | 3 | 0 |  |
+| batch | 836 | 835 | 1 | █ |
+| batchDouble | 836 | 836 | 0 |  |
+| nullable | 2966 | 2964 | 2 | ██ |
+| nullableDouble | 2966 | 2965 | 1 | █ |
+
+After parity and race, make rpd202d-paired uses its own rpd202d-001
+receipt. Apply the full CP4395 host, unchanged control and comparison
+rules to these decoder workloads, including eight alternating 200 ms
+pairs, 5% stability and time bounds, no resource growth, and per-pair
+savings of at least 1,152 bytes and two allocations for wide and
+128 bytes and one allocation for wideDouble. No timing or byte claim.

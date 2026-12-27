@@ -98,7 +98,13 @@ RPD202 = Protocol(
     ("RPD202Wire", "SQLRowBinaryDeltaRoundTrip", "SQLRowBinaryDeltaRejectsMalformedInput",
      "SQLRowBinaryDeltaReducesMonotonicNumericWireSize", "SQLRowBinaryEnumDeltaRejectsOverflowBeforeNarrowing"),
     parity_prefix="RPD202History/", candidate="history", duration="200ms", pairs=8,
-    test_pattern="^Test(RPD202|SQLRowBinaryDelta|SQLRowBinaryEnumDelta)")
+    test_pattern="^Test(RPD202(History|Wire)|SQLRowBinaryDelta|SQLRowBinaryEnumDelta)")
+
+RPD202D = replace(RPD202, benchmark="BenchmarkRPD202Decode",
+                  receipt=Path("recovery-artifacts/rpd202d-001/controls.jsonl"),
+                  required=("RPD202DecodeWire", *RPD202.required[1:]),
+                  test_pattern="^Test(RPD202Decode|SQLRowBinaryDelta|SQLRowBinaryEnumDelta)",
+                  parity_prefix="RPD202Decode/", candidate="decode")
 
 RPD159 = Protocol(
     "BenchmarkRPD159Stream", ("fixed", "strings", "mixed", "tiny", "large", "bytes", "empty", "single"),
@@ -544,6 +550,7 @@ STRICT_TARGETS = {
     FTS128.benchmark: ("triple", "absent", "bounded"),
     FTS143.benchmark: ("early", "late", "absent"),
     RPD202.benchmark: (),  # Allocation and byte savings on wide schemas.
+    RPD202D.benchmark: (),
     RPD159.benchmark: ("fixed", "strings", "mixed"),
     FTS195.benchmark: ("shortfall", "equalMiss", "gapMiss"),
     FTS194.benchmark: ("one", "short"),
@@ -632,7 +639,7 @@ def stable(pairs, cell=None, spec=BITMAP):
                 min_bytes, min_allocs = JOURNAL_SAVINGS[spec.benchmark]
                 if any(x[1] - y[1] < min_bytes or x[2] - y[2] < min_allocs for x, y in pairs):
                     return False
-            if spec.benchmark == RPD202.benchmark and cell in ("wide", "wideDouble"):
+            if spec.benchmark in (RPD202.benchmark, RPD202D.benchmark) and cell in ("wide", "wideDouble"):
                 min_bytes, min_allocs = (1152, 2) if cell == "wide" else (128, 1)
                 if any(x[1] - y[1] < min_bytes or x[2] - y[2] < min_allocs for x, y in pairs):
                     return False
@@ -1190,14 +1197,35 @@ def buffered_row_imports(race):
             print(f"cleanup_preview={tmp}")
 
 
-def delta_history_overlay(tmp):
+def delta_history_inputs():
     source = Path("hat/hatSql/row_binary_delta_codec.go").resolve()
     raw = source.read_bytes()
     fixture = source.with_name("rpd202_history_test.go").read_bytes()
     if (hashlib.sha256(raw).hexdigest() != "35a024e7b2416facb2e60d214fd835474d85c8169000e453f91e9920864521de"
             or hashlib.sha256(fixture).hexdigest() != "ecc83dd49a16efbbb4ab40e8e032d2489c3b88d3597ec79ed38b4fef4c19446b"):
         raise RuntimeError("review delta history inputs against CP4395")
-    encoder, decoder = raw.decode().split("func DecodeSQLRowBinaryDelta(", 1)
+    return source, raw.decode().split("func DecodeSQLRowBinaryDelta(", 1)
+
+
+def delta_decode_overlay(tmp):
+    source, (encoder, decoder) = delta_history_inputs()
+    fixture = source.with_name("rpd202_decode_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "4fd5be4d8d0f42258885959899b047eeab2f898d82621255055eecaa1c8b47c2":
+        raise RuntimeError("review delta decoder fixture against CP4396")
+    # HSD2's zero initial delta works even after leading nulls. HSD1 never reads it.
+    decoder = decoder.replace("\tpreviousDelta := make([]uint64, len(columns))\n\tseen := make([]bool, len(columns))",
+                              "\tvar previousDelta []uint64\n\tif doubleDelta {\n"
+                              "\t\tpreviousDelta = make([]uint64, len(columns))\n\t}")
+    decoder = decoder.replace("\t\t\t\tseen[columnIndex] = true\n", "")
+    decoder = decoder.replace("\t\t\t\tpreviousDelta[columnIndex] = valueDelta\n", "")
+    decoder = decoder.replace("if doubleDelta && seen[columnIndex] {", "if doubleDelta {")
+    decoder = decoder.replace("valueDelta += previousDelta[columnIndex]",
+                              "valueDelta += previousDelta[columnIndex]\n\t\t\t\t\tpreviousDelta[columnIndex] = valueDelta")
+    return write_position_overlay(tmp, source, encoder + "func DecodeSQLRowBinaryDelta(" + decoder)
+
+
+def delta_history_overlay(tmp):
+    source, (encoder, decoder) = delta_history_inputs()
     encoder = encoder.replace("\tpreviousDelta := make([]uint64, len(columns))\n\tseen := make([]bool, len(columns))",
                               "\tvar previousDelta []uint64\n\tif doubleDelta {\n"
                               "\t\tpreviousDelta = make([]uint64, len(columns))\n\t}")
@@ -2497,7 +2525,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    FTS194.benchmark, FTS195.benchmark, RPD202.benchmark,
+    FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
     FTS127.benchmark, FTS128.benchmark, FTS129.benchmark, FTS133.benchmark,
     FTS134.benchmark, FTS135.benchmark, FTS143.benchmark, FTS146.benchmark,
     FTS153.benchmark, FTS160.benchmark, FTS173.benchmark, FTS179.benchmark,
@@ -2579,7 +2607,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
-                                      FTS194.benchmark, FTS195.benchmark, RPD202.benchmark,
+                                      FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
@@ -2765,6 +2793,7 @@ if __name__ == "__main__":
     group.add_argument("--fts143", choices=("parity", "race", "paired"))
     group.add_argument("--fts128", choices=("parity", "race", "paired"))
     group.add_argument("--rpd202", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd202d", choices=("parity", "race", "paired"))
     group.add_argument("--rpd159", choices=("parity", "race", "paired", "imports", "importrace"))
     group.add_argument("--fts195", choices=("parity", "race", "paired"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
@@ -2849,6 +2878,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.sub001:
             ok = paired_binaries(SUB001, subscription_overlay, args.sub001 != "paired", args.sub001 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd202d:
+            ok = paired_binaries(RPD202D, delta_decode_overlay, args.rpd202d != "paired", args.rpd202d == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd202:
             ok = paired_binaries(RPD202, delta_history_overlay, args.rpd202 != "paired", args.rpd202 == "race")

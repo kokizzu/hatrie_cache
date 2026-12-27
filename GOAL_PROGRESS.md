@@ -72527,3 +72527,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Five allocation counts fell, three tied.
 - [ ] Hold production pending unchanged controls and paired comparisons.
   Load 7.06/8.43/9.51 exceeded limits at 13:36. No receipt claimed.
+
+## CP4396 — RPD-202 decoder history — 2026-12-27 SGT
+
+- [x] At 13:42 on f5a884174, SQLRowBinaryDelta, SQLRowBinaryEnumDelta
+  and RPD202 passed 18 cached checks in 0.41s then 28 in 17.70s with
+  the decoder fixture before the overlay. The control suite initially
+  failed at import without RPD202D (0.27s), then only on the missing
+  overlay (6.15s). All 113 passed in 6.18s.
+- [x] First rpd202d-parity passed in 22.89s but printed encoder counts
+  too. Separated test selectors and reran test-fts073-controls (113
+  passed, 7.04s). At 13:44 decoder parity passed in 7.70s with 3.66s
+  and 3.58s builds. BENCHMARK.md records five decreases and three ties.
+- [x] At 13:46 rpd202d-race passed in 89.42s (42.66s and 41.96s builds).
+  Rechecked rpd202-parity after selector changes in 23.37s (3.55s and
+  19.41s builds). Encoder counts matched CP4395. Each arm verified
+  eight workloads and five extra checks. No slot waits or leftover
+  scratch. Catalog audit confirmed 1,018 IDs and zero eligible.
+- [ ] Hold decoder timing separately. Load 16.44/12.01/10.25 at
+  13:46 exceeded the limit. No receipt or production change.

@@ -60,9 +60,10 @@ fts147-parity fts147-race fts147-paired:
 fts112-parity fts112-race fts112-paired fts113-parity fts113-race fts113-paired fts114-parity fts114-race fts114-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
-# SQL RowBinary delta encoding
+# SQL RowBinary delta encoding and decoding
 .PHONY: rpd202-parity rpd202-race rpd202-paired
-rpd202-parity rpd202-race rpd202-paired:
+.PHONY: rpd202d-parity rpd202d-race rpd202d-paired
+rpd202-parity rpd202-race rpd202-paired rpd202d-parity rpd202d-race rpd202d-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # SQL RowBinary stream decoding
