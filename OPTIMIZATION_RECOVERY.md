@@ -1,5 +1,14 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4486 ranked heap reservation placement
+
+Computing the bounded capacity then constructing the heap once still
+grew the public frame by eight bytes. Reserving inside the scoring
+callback on the first accepted hit also grew the callback by 16 bytes.
+Neither improved CP4485 allocated bytes. Park both layouts and avoid
+repeating these placement changes. FTS-205 alone still matches both
+primary frames and remains the first timing candidate.
+
 ## 2026-12-27 — CP4485 combined ranked storage
 
 The combined FTS-205 and FTS-206 trial passed parity and race but

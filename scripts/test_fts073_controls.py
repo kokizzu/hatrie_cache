@@ -998,6 +998,34 @@ class Controls(unittest.TestCase):
                 self.assertEqual(gate.stable([((100, 96, 3), value)]*8, cell, spec), passed, cell)
         self.check_last_resource_mismatch(spec, 136)
 
+    def test_ranked_first_hit(self):
+        spec = gate.FTS205FIRST
+        self.assertEqual(spec, replace(gate.FTS205, candidate="first",
+                                      receipt=Path("recovery-artifacts/fts205first-001/controls.jsonl")))
+        self.check_position_gate(spec, gate.ranked_first_overlay, ("large", "all"))
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_first_overlay(tmp)
+            trial = (Path(tmp) / gate.ranked_insertion_source().name).read_text()
+        self.assertLess(trial.index("if score <= 0"), trial.index("if i == 0 && k1 == DefaultTokenPostingsRankK1"))
+        self.assertIn("min(uint64(limit), candidates.Count())", trial)
+        self.assertNotIn("heap.Push(&top, candidate)", trial)
+
+    def test_ranked_single_initialization(self):
+        spec = gate.FTS205ONCE
+        self.assertEqual(spec, replace(gate.FTS205, candidate="once",
+                                      receipt=Path("recovery-artifacts/fts205once-001/controls.jsonl")))
+        self.check_position_gate(spec, gate.ranked_once_overlay, ("large", "all"))
+        source = gate.ranked_insertion_source()
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_once_overlay(tmp)
+            trial = (Path(tmp) / source.name).read_text()
+        self.assertNotIn("top := rankedTokenPostingsHeap{}", trial)
+        self.assertEqual(trial.count("make(rankedTokenPostingsHeap,"), 1)
+        self.assertIn("if k1 == DefaultTokenPostingsRankK1", trial)
+        self.assertIn("min(uint64(limit), candidates.Count())", trial)
+        self.assertNotIn("heap.Push(&top, candidate)", trial)
+        self.assertIn("heap.Fix(&top, 0)", trial)
+
     def test_ranked_combination(self):
         spec = gate.FTS205BOTH
         self.assertEqual(spec, replace(gate.FTS205, candidate="both",

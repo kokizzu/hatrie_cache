@@ -73759,6 +73759,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   (builds 0.43s and 3.57s). fts205both-memory took 2.50s
   (0.48s and 0.42s) and fts205both-race 23.54s (8.56s and 8.98s).
   Each build passed eight workloads and six checks. Scratch removed.
-- [ ] See BENCHMARK.md and OPTIMIZATION_RECOVERY.md. Test a different
+- [x] See BENCHMARK.md and OPTIMIZATION_RECOVERY.md. Test a different
   reservation layout before timing. Load 13.86/15.10/16.90 exceeded 8.
   No production edits or new catalog identity.
+
+## CP4486 — 2026-12-27 20:37 SGT — ranked reservation placement
+
+- [x] On 4a97c17c4 test-fts073-controls caught both absent variants
+  (8.15s and 8.93s), then passed 154 and 155 tests (7.74s and
+  8.17s). test-rpd197-frames passed 22 tests (0.34s).
+- [x] inspect-fts205once-frames and inspect-fts205first-frames each
+  took 8.89s (builds 0.46/3.73s and 0.48/3.88s). Memory targets
+  took 2.84s and 2.69s (0.52/0.53s and 0.43/0.50s). Each arm
+  passed eight workloads and six checks. Scratch removal verified.
+  Both layouts parked before race or timing. See OPTIMIZATION_RECOVERY.md.
+- [ ] Keep FTS-205 timing first. Load 17.43/15.53/16.58 exceeded 8.

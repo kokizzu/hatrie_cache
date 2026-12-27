@@ -386,6 +386,8 @@ FTS205 = replace(FTS113, candidate="typed", receipt=Path("recovery-artifacts/fts
 
 FTS206 = replace(FTS205, candidate="reserve", receipt=Path("recovery-artifacts/fts206-001/controls.jsonl"))
 FTS205BOTH = replace(FTS205, candidate="both", receipt=Path("recovery-artifacts/fts205both-001/controls.jsonl"))
+FTS205ONCE = replace(FTS205, candidate="once", receipt=Path("recovery-artifacts/fts205once-001/controls.jsonl"))
+FTS205FIRST = replace(FTS205, candidate="first", receipt=Path("recovery-artifacts/fts205first-001/controls.jsonl"))
 
 FTS112 = Protocol(
     "BenchmarkFTS112Ranked", ("dense", "repeated", "partial", "sparse", "unicode", "multi", "miss", "empty"),
@@ -2898,6 +2900,33 @@ def ranked_capacity_overlay(tmp):
 def ranked_incremental_overlay(tmp):
     source = ranked_insertion_source()
     return write_position_overlay(tmp, source, type_ranked_insertion(source.read_text()))
+
+
+def ranked_first_overlay(tmp):
+    source = ranked_insertion_source()
+    text = type_ranked_insertion(source.read_text())
+    marker = "\t\t\ti := len(top)"
+    if text.count(marker) != 1:
+        raise ValueError("expected one typed insertion")
+    reserve = """
+			if i == 0 && k1 == DefaultTokenPostingsRankK1 {
+				top = make(rankedTokenPostingsHeap, 0, min(uint64(limit), candidates.Count()))
+			}"""
+    return write_position_overlay(tmp, source, text.replace(marker, marker + reserve))
+
+
+def ranked_once_overlay(tmp):
+    source = ranked_insertion_source()
+    text = type_ranked_insertion(source.read_text())
+    marker = "\ttop := rankedTokenPostingsHeap{}"
+    if text.count(marker) != 1:
+        raise ValueError("expected one ranked heap")
+    init = """	var capacity uint64
+	if k1 == DefaultTokenPostingsRankK1 {
+		capacity = min(uint64(limit), candidates.Count())
+	}
+	top := make(rankedTokenPostingsHeap, 0, capacity)"""
+    return write_position_overlay(tmp, source, text.replace(marker, init))
 
 
 def ranked_combined_overlay(tmp):

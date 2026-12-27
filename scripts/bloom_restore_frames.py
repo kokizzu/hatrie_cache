@@ -5,8 +5,9 @@ import os
 import re
 import subprocess
 
-from fts073_controls import (FTS205, FTS205BOTH, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
-                             ranked_capacity_overlay, ranked_combined_overlay, ranked_incremental_overlay)
+from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
+                             ranked_capacity_overlay, ranked_combined_overlay, ranked_incremental_overlay,
+                             ranked_once_overlay, FTS205FIRST, ranked_first_overlay)
 
 
 PACKAGE = "hatrie_cache/hat/hatDataStructure."
@@ -103,22 +104,19 @@ def main():
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--ranked", action="store_true")
-    group.add_argument("--memory", choices=("fts205", "fts206", "fts205both"))
+    ranked = {"fts205": (FTS205, ranked_incremental_overlay), "fts206": (FTS206, ranked_capacity_overlay),
+              "fts205first": (FTS205FIRST, ranked_first_overlay),
+              "fts205both": (FTS205BOTH, ranked_combined_overlay), "fts205once": (FTS205ONCE, ranked_once_overlay)}
+    group.add_argument("--memory", choices=ranked)
+    group.add_argument("--frames", choices=ranked)
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
-    if args.combined_frames:
-        paired_binaries(FTS205BOTH, ranked_combined_overlay, parity_only=True, inspect_binary=inspect_ranked)
-        return
     if args.memory:
-        if args.memory == "fts205":
-            compare_ranked_memory(FTS205, ranked_incremental_overlay)
-        elif args.memory == "fts205both":
-            compare_ranked_memory(FTS205BOTH, ranked_combined_overlay)
-        else:
-            compare_ranked_memory(FTS206, ranked_capacity_overlay)
+        compare_ranked_memory(*ranked[args.memory])
         return
-    if args.ranked:
-        paired_binaries(FTS205, ranked_incremental_overlay, parity_only=True, inspect_binary=inspect_ranked)
+    if args.ranked or args.combined_frames or args.frames:
+        key = args.frames or ("fts205both" if args.combined_frames else "fts205")
+        paired_binaries(*ranked[key], parity_only=True, inspect_binary=inspect_ranked)
         return
     paired_binaries(RPD197, bloom_restore_overlay, parity_only=True, inspect_binary=inspect)
     print("frame decision:", "pass" if fits(frames["primary"], frames["reuse"]) else "reject")

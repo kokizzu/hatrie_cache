@@ -54540,3 +54540,23 @@ frame grew from 736 to 744 B while the callback stayed at 248 B.
 The typed-only trial retained both baseline sizes. Hold the combined
 trial for a different reservation layout. No CPU measurements.
 Keep the individual CP4289 schedules and receipts separate.
+
+## CP4486 — ranked reservation placement, 2026-12-27
+
+On 4a97c17c4 with Go 1.26.11 linux/amd64 run make
+inspect-fts205once-frames, inspect-fts205first-frames,
+fts205once-memory and fts205first-memory. Compare CP4482 and CP4485.
+Each block represents eight bytes of frame growth over primary.
+
+| Layout | MatchRankedInto B | Callback B | Public growth | Callback growth |
+|---|---:|---:|---:|---:|
+| Primary | 736 | 248 | 0 | 0 |
+| Typed only | 736 | 248 | 0 | 0 |
+| CP4485 combined | 744 | 248 | 8 █ | 0 |
+| Single initialization | 744 | 248 | 8 █ | 0 |
+| First accepted hit | 744 | 264 | 8 █ | 16 ██ |
+
+Both alternatives reproduced every CP4485 allocation count and
+byte total, including the custom K1 fallback. All 32 profiles had
+zero live query bytes after collection. Neither layout removed the
+extra public stack space. No latency or peak stack measurements.
