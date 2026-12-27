@@ -1,3 +1,7 @@
+.PHONY: sql-position-parity sql-position-paired
+sql-position-parity sql-position-paired:
+	python3 -B scripts/sql_posting_tail.py --position $(subst sql-position-,,$@)
+
 .PHONY: test-sql-position-memory test-sql-position-race
 test-sql-position-memory test-sql-position-race:
 	python3 -B scripts/sql_posting_tail.py --position $(subst test-sql-position-,,$@)

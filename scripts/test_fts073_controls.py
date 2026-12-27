@@ -24,11 +24,29 @@ class Controls(unittest.TestCase):
         run.assert_not_called()
 
     def test_sql_posting_tail_plan(self):
-        spec = gate.SQL_POSTING
+        self.check_sql_plan(gate.SQL_POSTING)
+
+    def test_sql_position_plan(self):
+        spec = gate.SQL_POSITION
+        self.assertEqual(spec.receipt.parent.name, "sql-position-001")
+        self.assertEqual(spec.benchmark, "BenchmarkSQLPosition")
+        self.assertEqual(spec.candidate, "positionStream")
+        self.check_sql_plan(spec)
+        with (patch("sys.argv", ["plan", "--position", "paired"]),
+              patch.object(sql_posting_tail.os, "umask"),
+              patch.object(sql_secondary_controls, "require_fts205") as prerequisite,
+              patch.object(sql_posting_tail, "paired_binaries", return_value=True) as run,
+              self.assertRaises(SystemExit) as done):
+            sql_posting_tail.main()
+        self.assertEqual(done.exception.code, 0)
+        prerequisite.assert_called_once_with()
+        run.assert_called_once_with(spec, sql_posting_tail.position_overlay, parity_only=False)
+
+    def check_sql_plan(self, spec):
         self.assertEqual(spec.cells, ("prefix", "repeat", "mixed", "empty", "distinct", "fold", "reuse"))
         self.assertEqual((spec.duration, spec.pairs, spec.core_intervals), ("200ms", 8, 12))
         self.assertTrue(spec.quiet_core and spec.wait_after_build)
-        line = "BenchmarkSQLPostingTail/prefix 100 100 ns/op 80.2 cpu-ns/op 32 B/op 1 allocs/op"
+        line = f"{spec.benchmark}/prefix 100 100 ns/op 80.2 cpu-ns/op 32 B/op 1 allocs/op"
         self.assertEqual(gate.parse(line, "prefix", spec), (100, 80.2, 32, 1))
         for bad in ("", "0 cpu-ns/op", "nan cpu-ns/op"):
             with self.assertRaises(ValueError):
@@ -59,7 +77,7 @@ class Controls(unittest.TestCase):
             self.assertTrue(gate.json_schedule(path, measure, dict, {}, spec))
             count = len(spec.cells) * (1 + 2 * spec.pairs)
             self.assertTrue(all(name.endswith("/primary") for name in calls[:count]))
-            self.assertEqual(calls[count:count+2], ["prefix/primary", "prefix/postingTail"])
+            self.assertEqual(calls[count:count+2], ["prefix/primary", "prefix/" + spec.candidate])
             self.assertEqual(len(calls), count + len(spec.cells) * (2 + 2 * spec.pairs))
 
     def test_result_schedule(self):

@@ -877,6 +877,14 @@ SQL_POSTING = Protocol(
     test_pattern="^TestSQL(PostingTailPlan|TextPostingTail(Refresh)?$|JSONTextIndexAcceleratesTokenContains|TextPhraseIndexMatchesAndRefreshes|TextPrefixResolverRefreshesAndNormalizes)",
     duration="200ms", pairs=8, quiet_core=True, core_intervals=12, wait_after_build=True)
 
+SQL_POSITION = replace(
+    SQL_POSTING, benchmark="BenchmarkSQLPosition", candidate="positionStream",
+    receipt=Path("recovery-artifacts/sql-position-001/controls.jsonl"), parity_prefix="PositionPlan/",
+    required=("TextPositionStream", "TextPhraseIndexMatchesAndRefreshes",
+              "TextPhraseResolverPreservesSourceOrder", "TextPhraseIndexUnionDeduplicatesAndPreservesSourceOrder"),
+    test_pattern="^TestSQL(PositionPlan|TextPositionStream|TextPhrase)")
+SQL_INDEX_PLANS = (SQL_POSTING, SQL_POSITION)
+
 STRICT_TARGETS = {
     FTS204.benchmark: FTS204.cells[:4],
     PREFIX_SCAN.benchmark: ("early", "late", "miss", "repeat", "mixed"),
@@ -997,7 +1005,7 @@ def postbuild_ready_samples():
 
 def parse(output, cell, spec=FTS073):
     lines = [line for line in output.splitlines() if line.startswith("Benchmark")]
-    if spec == SQL_POSTING:
+    if spec in SQL_INDEX_PLANS:
         pattern = (rf"{spec.benchmark}/{re.escape(cell)}\s+[1-9]\d*\s+([\d.]+) ns/op"
                    r"\s+([\d.]+) cpu-ns/op\s+(\d+) B/op\s+(\d+) allocs/op\s*")
         match = re.fullmatch(pattern, lines[0]) if len(lines) == 1 else None
@@ -1017,8 +1025,8 @@ def parse(output, cell, spec=FTS073):
     return ns, int(match[2]), int(match[3])
 
 
-def posting_stable(pairs, cell):
-    if not pairs or (cell is not None and cell not in SQL_POSTING.cells):
+def posting_stable(pairs, cell, spec):
+    if not pairs or (cell is not None and cell not in spec.cells):
         return False
     controls = cell is None
     for left, right in pairs:
@@ -1034,7 +1042,7 @@ def posting_stable(pairs, cell):
             return False
         if controls and not all(0.95 <= ratio <= 1.05 for ratio in ratios):
             return False
-        if not controls and len(pairs) == SQL_POSTING.pairs:
+        if not controls and len(pairs) == spec.pairs:
             limit = 0.90 if cell in ("prefix", "repeat") else 1.05
             if median(ratios) > limit or median(b) > limit * median(a):
                 return False
@@ -1044,8 +1052,8 @@ def posting_stable(pairs, cell):
 def stable(pairs, cell=None, spec=BITMAP):
     if len(pairs) != spec.pairs:
         return False
-    if spec == SQL_POSTING:
-        return posting_stable(pairs, cell)
+    if spec in SQL_INDEX_PLANS:
+        return posting_stable(pairs, cell, spec)
     left, right = zip(*pairs)
     a = [row[0] for row in left]
     b = [row[0] for row in right]
@@ -1214,7 +1222,7 @@ def schedule(path, measure, check, metadata, spec=FTS073, visitor=None):
                         record(cell=cell, pair=pair, arm=arm, measurement=values[arm])
                     record(cell=cell, pair=pair, host=check())
                     pairs.append((values["A"], values["B"]))
-                    if spec == SQL_POSTING and not posting_stable(pairs, cell if visitor else None):
+                    if spec in SQL_INDEX_PLANS and not posting_stable(pairs, cell if visitor else None, spec):
                         break
                 results[cell] = stable(pairs, cell if visitor is not None else None, spec)
                 if (spec.benchmark in STRICT_TARGETS or spec.quiet_core) and not results[cell]:
@@ -4946,7 +4954,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    SQL_POSTING.benchmark,
+    SQL_POSTING.benchmark, SQL_POSITION.benchmark,
     FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
     FTS110.benchmark, FTS111.benchmark,
     RPD207BOOL.benchmark,

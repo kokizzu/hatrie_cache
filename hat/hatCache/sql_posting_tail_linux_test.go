@@ -30,10 +30,50 @@ func postingPlan(t testing.TB, shape string) (func(), func()) {
 	}
 }
 
+func positionPlan(t testing.TB, shape string) (func(), func()) {
+	rows, tokens := postingFixture(t, shape)
+	var index sqlJSONTextIndex
+	if err := refreshSQLJSONTextIndexSourceRows(&index, "body", sqlJSONSource{raw: "fixture"}, rows); err != nil {
+		t.Fatal(err)
+	}
+	want := referencePositions(rows, "body")
+	reuse := shape == "reuse"
+	refresh := func() {
+		if !reuse {
+			index.positions = nil
+			index.positionsReady = false
+		}
+		ensureSQLJSONTextPositions(&index, "body")
+	}
+	refresh()
+	var first *sqlJSONTextPosition
+	if reuse {
+		first = &index.positions["record"][0]
+	}
+	check := func() {
+		if !index.positionsReady || !reflect.DeepEqual(index.positions, want) || !reflect.DeepEqual(index.tokens, tokens) {
+			t.Fatal("incorrect position index")
+		}
+		if reuse && first != &index.positions["record"][0] {
+			t.Fatal("rebuilt ready positions")
+		}
+	}
+	check()
+	return refresh, check
+}
+
+func TestSQLPositionPlan(t *testing.T) {
+	checkSQLIndexPlan(t, positionPlan)
+}
+
 func TestSQLPostingTailPlan(t *testing.T) {
+	checkSQLIndexPlan(t, postingPlan)
+}
+
+func checkSQLIndexPlan(t *testing.T, plan func(testing.TB, string) (func(), func())) {
 	for _, shape := range postingShapes {
 		t.Run(shape, func(t *testing.T) {
-			refresh, check := postingPlan(t, shape)
+			refresh, check := plan(t, shape)
 			for range 2 {
 				refresh()
 				check()
@@ -43,9 +83,17 @@ func TestSQLPostingTailPlan(t *testing.T) {
 }
 
 func BenchmarkSQLPostingTail(b *testing.B) {
+	benchmarkSQLIndexPlan(b, postingPlan)
+}
+
+func BenchmarkSQLPosition(b *testing.B) {
+	benchmarkSQLIndexPlan(b, positionPlan)
+}
+
+func benchmarkSQLIndexPlan(b *testing.B, plan func(testing.TB, string) (func(), func())) {
 	for _, shape := range postingShapes {
 		b.Run(shape, func(b *testing.B) {
-			refresh, check := postingPlan(b, shape)
+			refresh, check := plan(b, shape)
 			b.ResetTimer()
 			start := row50CPU(b)
 			for range b.N {

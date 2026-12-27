@@ -57785,3 +57785,18 @@ same six inputs and ready prefix reuse. Build the ordinary text index
 before measurement. Invalidate positions only for cold builds. Require
 exact output before timing and after each batch. Keep the CP4581 loop
 out of both builds. No production change or CPU result.
+
+## CP4586 — Independent SQL position controls, 2026-12-28
+
+make -s sql-position-parity verified six cold builds and one ready
+reuse workload plus four SQL checks per build. Both arms use ordinary
+text postings. Only positionStream substitutes lazy token iteration.
+The plan compares all positions to TextTokenPositions and ordinary
+postings to TextTokens before and after the loop. Reuse also requires
+the first record posting to retain its backing storage.
+
+After FTS-205 and host recovery, run make -s sql-position-paired
+exclusively on synchronized master. Apply CP4583 thresholds and CP4584
+pair ordering and resource gates. Keep controls.jsonl and comparison.jsonl
+in recovery-artifacts/sql-position-001 separate from sql-posting-tail-001.
+Only the dispatch dry run, parity builds and synthetic controls ran.

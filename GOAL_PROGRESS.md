@@ -75255,5 +75255,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Five reductions including 32000000 bytes on repeats, one tie,
   unchanged retention and zero live builder bytes after release.
   All scratch audits empty. See BENCHMARK.md.
-- [ ] Implement separate CP4585 timing controls. Await FTS-205
+- [x] CP4586 implemented separate CP4585 controls. Await FTS-205
   and host recovery before timing. Load 13.79/13.17/13.52 exceeded eight.
+
+## CP4586 — 2026-12-28 05:28 SGT — SQL position controls
+
+- [x] test-fts073-controls failed on missing SQL_POSITION in 11.78s.
+  All 211 passed after implementation in 12.32s. TestSQLPostingTailPlan
+  passed eight checks in 2.55s with the shared runner.
+- [x] sql-position-parity passed seven workloads and four extra checks
+  per arm in 41.69s including 21.61s and 18.69s builds. Temporary
+  inventory empty. Verified narrow exclusions for both result files.
+- [ ] Run sql-position-paired 001 after FTS-205 and host recovery.
+  Load 14.39/13.34/13.45 exceeded eight. No timed run or production
+  change. See BENCHMARK.md.
