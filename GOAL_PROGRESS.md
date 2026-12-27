@@ -73647,3 +73647,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   eight workloads and nine additional checks. Verified cleanup.
 - [ ] Run rpd205shift-paired after host recovery. Require unchanged
   controls before comparison under CP4470. See BENCHMARK.md.
+
+## CP4477 — 2026-12-27 20:06 SGT — zero-width packed blocks
+
+- [x] On 4b2d70c6c screened Redpanda delta_for.h pack and Lucene
+  BlockPackedReaderIterator.refill against bitpacked_numeric.go,
+  default_value_suppression.go, TestRPD204Widths and TestRPD205Boundaries.
+  See RPD-206 and FTS-204 for direct sources. The compact writer
+  already returns at zero width. The packed compact decoder shares
+  the public decoder. Keep the CP4473 and CP4474 larger frames and
+  failed RPD-202 schedules closed. No implementation or timing.
+- [x] Reconciled 206 Redpanda and 204 FTS rows. Including CH-014b,
+  1,031 IDs map through 1,214 edges to 976 mechanisms. 584 represented,
+  218 excluded, 174 held, zero eligible.
+- [ ] Check representative zero runs and isolate the two APIs before
+  any trial. The RPD-204 zero case covers writing. RPD-205 timing
+  skips zero. Add packed and compact decoder cases separately without
+  changing CP4476 inputs. Preserve count, errors and fresh output.
