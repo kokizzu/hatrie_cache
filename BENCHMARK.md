@@ -57956,3 +57956,31 @@ After FTS-205 and host recovery run make sql-position-row-paired
 exclusively on synchronized master. Use CP4586 fixtures, CP4583
 thresholds and CP4584 controls with sql-position-row-003 receipts.
 No CPU result or production edit.
+
+## CP4592 — Consume packed SQL phrase matches in place, 2026-12-28
+
+On 80e7e90b7, clear the lowest bit in the private scratch word after
+each append. This keeps the original result order and capacity without
+carrying a separate word across slice growth. Keep CP4589 layout 001
+closed. Go 1.26.11 linux/amd64, make inspect-sql-consume-frames
+measured 408 B for both union frames, 704 B with refresh and 552 B
+with positions. These direct frame sums exclude deeper calls.
+
+make test-sql-consume-memory used the five CP4587 workloads and
+profile filter. Each lookup saved 17792 B. All ten profiles returned
+to zero live bytes after release.
+
+| Input | Primary bytes | Trial bytes | Held bytes each | Allocation savings (~5% per block) |
+|---|---:|---:|---:|---|
+| overlap | 21656 | 3864 | 512 | 82.16% ████████████████ |
+| sparse | 22808 | 5016 | 1152 | 78.01% ████████████████ |
+| dense | 593176 | 575384 | 147456 | 3.00% █ |
+| boundary | 38168 | 20376 | 8192 | 46.61% █████████ |
+| miss | 20640 | 2848 | 0 | 86.20% █████████████████ |
+
+After FTS-205 and quiet host checks, run make sql-consume-paired
+exclusively on synchronized master under CP4588 controls with fresh
+sql-union-002 receipts. Require stable unchanged arms before timing,
+at least 10% improvement on overlap and sparse for both CPU and wall
+time, and the existing guards on all seven other workloads.
+No production change or CPU result.

@@ -100,6 +100,8 @@ dist/
 /recovery-artifacts/sql-position-row-003/comparison.jsonl
 /recovery-artifacts/sql-union-001/controls.jsonl
 /recovery-artifacts/sql-union-001/comparison.jsonl
+/recovery-artifacts/sql-union-002/controls.jsonl
+/recovery-artifacts/sql-union-002/comparison.jsonl
 
 # These historical runs contain local home-directory paths.
 /recovery-artifacts/mz025-registry-sharding-20261205/baseline-20261205T000845Z.log

@@ -9,7 +9,7 @@ import subprocess
 import tempfile
 import time
 
-from fts073_controls import (SQL_POSITION, SQL_POSITION_ROW, SQL_POSTING, SQL_ROW, SQL_UNION,
+from fts073_controls import (SQL_CONSUME, SQL_POSITION, SQL_POSITION_ROW, SQL_POSTING, SQL_ROW, SQL_UNION,
                              paired_binaries, write_position_overlay)
 
 PACKAGE = "hatrie_cache/hat/hatCache."
@@ -108,7 +108,11 @@ def phrase_source():
     return source, raw.decode()
 
 
-def union_overlay(tmp):
+def consume_overlay(tmp):
+    return union_overlay(tmp, consume=True)
+
+
+def union_overlay(tmp, *, consume=False):
     source, text = phrase_source()
     text = text.replace('\t"sort"', '\t"math/bits"\n\t"sort"')
     text = text.replace("matched := make([]bool, len(index.rows))",
@@ -120,6 +124,14 @@ def union_overlay(tmp):
 		for word != 0 {
 			rows = append(rows, index.rows[block*64+bits.TrailingZeros64(word)])
 			word &= word - 1
+		}
+	}
+"""
+    if consume:
+        emit = """	for block := range matched {
+		for matched[block] != 0 {
+			rows = append(rows, index.rows[block*64+bits.TrailingZeros64(matched[block])])
+			matched[block] &= matched[block] - 1
 		}
 	}
 """
@@ -211,6 +223,7 @@ def main():
     group.add_argument("--position-row", choices=("memory", "race", *plans))
     group.add_argument("--row", choices=("memory", "race", *plans))
     group.add_argument("--union", choices=("memory", "race", *plans))
+    group.add_argument("--consume", choices=("memory", "race", *plans))
     group.add_argument("--position", choices=("memory", "race", *plans))
     group.add_argument("--plan", choices=plans)
     args = parser.parse_args()
@@ -227,13 +240,15 @@ def main():
         return race(row_overlay)
     if args.row == "memory":
         return memory(row_overlay)
-    mode = args.plan or args.position or args.union or args.row or args.position_row
+    mode = args.plan or args.position or args.union or args.row or args.position_row or args.consume
     if mode in plans:
         os.umask(0o077)
         if args.position_row:
             spec, build = SQL_POSITION_ROW, position_row_overlay
         elif args.row:
             spec, build = SQL_ROW, row_overlay
+        elif args.consume:
+            spec, build = SQL_CONSUME, consume_overlay
         elif args.union:
             spec, build = SQL_UNION, union_overlay
         elif args.position:
@@ -246,10 +261,11 @@ def main():
             from sql_secondary_controls import require_fts205
             require_fts205()
         raise SystemExit(0 if paired_binaries(spec, build, parity_only=mode == "parity") else 1)
-    if args.union == "memory":
-        memory(union_overlay, "TestSQLPhraseUnionMemory", ("overlap", "sparse", "dense", "boundary", "miss"))
-    elif args.union == "race":
-        race(union_overlay, "TestSQLTextPhraseUnionWords")
+    union_build = consume_overlay if args.consume else union_overlay
+    if (args.union or args.consume) == "memory":
+        memory(union_build, "TestSQLPhraseUnionMemory", ("overlap", "sparse", "dense", "boundary", "miss"))
+    elif (args.union or args.consume) == "race":
+        race(union_build, "TestSQLTextPhraseUnionWords")
     elif args.position == "memory":
         memory(position_overlay, "TestSQLPositionMemory")
     elif args.position == "race":

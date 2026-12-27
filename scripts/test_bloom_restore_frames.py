@@ -10,6 +10,15 @@ import sql_posting_tail as posting
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_consumed_union_word(self):
+        with patch.object(posting, "write_position_overlay") as write:
+            posting.consume_overlay(None)
+        trial = write.call_args.args[2]
+        self.assertIn("for block := range matched {", trial)
+        self.assertIn("bits.TrailingZeros64(matched[block])", trial)
+        self.assertIn("matched[block] &= matched[block] - 1", trial)
+        self.assertNotIn("for block, word := range matched", trial)
+
     def test_sql_position_row_helper(self):
         data = self.example("splitSQLPositionRow").replace(frames.PACKAGE, posting.PACKAGE)
         data = data.replace(frames.ROOT, posting.POSITIONS)

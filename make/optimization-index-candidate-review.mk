@@ -1,3 +1,13 @@
+.PHONY: sql-consume-paired
+sql-consume-paired:
+	python3 -B scripts/sql_posting_tail.py --consume paired
+
+.PHONY: inspect-sql-consume-frames test-sql-consume-memory test-sql-consume-race
+inspect-sql-consume-frames:
+	python3 -B scripts/sql_posting_tail.py --consume frames
+test-sql-consume-memory test-sql-consume-race:
+	python3 -B scripts/sql_posting_tail.py --consume $(subst test-sql-consume-,,$@)
+
 .PHONY: sql-position-row-paired
 sql-position-row-paired:
 	python3 -B scripts/sql_posting_tail.py --position-row paired

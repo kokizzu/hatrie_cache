@@ -894,8 +894,10 @@ SQL_ROW = replace(SQL_POSTING, candidate="rowHelper",
                   receipt=Path("recovery-artifacts/sql-row-002/controls.jsonl"))
 SQL_POSITION_ROW = replace(SQL_POSITION, candidate="splitPositionRow",
                            receipt=Path("recovery-artifacts/sql-position-row-003/controls.jsonl"))
+SQL_CONSUME = replace(SQL_UNION, candidate="consumeWords",
+                      receipt=Path("recovery-artifacts/sql-union-002/controls.jsonl"))
 RETIRED_SQL_PLANS = (SQL_POSTING, SQL_POSITION, SQL_UNION)
-SQL_INDEX_PLANS = (*RETIRED_SQL_PLANS, SQL_ROW, SQL_POSITION_ROW)
+SQL_INDEX_PLANS = (*RETIRED_SQL_PLANS, SQL_ROW, SQL_POSITION_ROW, SQL_CONSUME)
 
 STRICT_TARGETS = {
     FTS204.benchmark: FTS204.cells[:4],
@@ -1055,7 +1057,7 @@ def posting_stable(pairs, cell, spec):
         if controls and not all(0.95 <= ratio <= 1.05 for ratio in ratios):
             return False
         if not controls and len(pairs) == spec.pairs:
-            targets = ("overlap", "sparse") if spec == SQL_UNION else ("prefix", "repeat")
+            targets = spec.cells[:2]
             limit = 0.90 if cell in targets else 1.05
             if median(ratios) > limit or median(b) > limit * median(a):
                 return False

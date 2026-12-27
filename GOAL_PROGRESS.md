@@ -75340,3 +75340,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed 84 in 0.55s. Scratch audits empty, exact exclusions verified.
 - [ ] Time sql-position-row-paired 003 after FTS-205 and host recovery.
   Load 12.70/13.00/13.31 exceeded eight. Dispatch dry run only.
+
+## CP4592 — 2026-12-28 05:59 SGT — Consume SQL phrase union words
+
+- [x] Missing overlay test failed in 0.58s then passed in 0.53s.
+  inspect-sql-consume-frames passed 9 workloads and 4 checks per
+  build in 27.44s (4.00s/17.46s builds). No frame growth.
+- [x] test-sql-consume-race passed 16 tests per build in 39.59s
+  (3.65s/35.66s), skipping the separate allocation report.
+  test-sql-consume-memory took 25.77s (5.31s/3.97s builds).
+  All five inputs saved 17792 B with equal retention. See BENCHMARK.md.
+- [x] Missing schedule test failed in 13.37s. After registration,
+  test-fts073-controls passed 215 in 14.12s and test-rpd197-frames
+  passed 85 in 0.54s. Rechecked changed dispatch with consumeWords
+  in 14.52s (4.12s/4.27s builds), same parity and frames. Verified
+  empty scratch audits and both exact receipt exclusions.
+- [ ] Run sql-consume-paired 002 after FTS-205 and host recovery.
+  Load 17.07/13.96/13.44 exceeded eight. Dry run only. Keep 001 closed.

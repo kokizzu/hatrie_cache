@@ -71,6 +71,22 @@ class Controls(unittest.TestCase):
         prerequisite.assert_called_once_with()
         run.assert_called_once_with(spec, sql_posting_tail.position_row_overlay, parity_only=False)
 
+    def test_sql_consume_plan(self):
+        spec = gate.SQL_CONSUME
+        self.assertEqual(spec.receipt.parent.name, "sql-union-002")
+        self.assertEqual(spec.candidate, "consumeWords")
+        self.assertEqual(spec.benchmark, gate.SQL_UNION.benchmark)
+        self.check_sql_plan(spec, gate.SQL_UNION.cells)
+        with (patch("sys.argv", ["plan", "--consume", "paired"]),
+              patch.object(sql_posting_tail.os, "umask"),
+              patch.object(sql_secondary_controls, "require_fts205") as prerequisite,
+              patch.object(sql_posting_tail, "paired_binaries", return_value=True) as run,
+              self.assertRaises(SystemExit) as done):
+            sql_posting_tail.main()
+        self.assertEqual(done.exception.code, 0)
+        prerequisite.assert_called_once_with()
+        run.assert_called_once_with(spec, sql_posting_tail.consume_overlay, parity_only=False)
+
     def test_sql_union_plan(self):
         spec = gate.SQL_UNION
         self.assertEqual(spec.receipt.parent.name, "sql-union-001")
