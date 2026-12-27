@@ -51234,3 +51234,37 @@ ratio on each. Allow at most 5% slowdown by both measures for p4 tiny,
 p14 adoption into a configured empty receiver, two empty states and
 invalid first or last source rank. Require no increase in B/op or
 allocs/op in any pair. Stop on first failed workload.
+
+### CP4373 — FTS-173 dense merge controls — 2026-12-27
+
+On e62c9d95c, both arms ran the unchanged binary on CPU 10.
+The [control receipt](recovery-artifacts/fts173-001/controls.jsonl)
+shows spreads of 44.05% for A, 62.59% for B and 45.01% for B/A
+(maximum divided by minimum minus one). All exceed 5%.
+Pairs 2, 3 and 7 also missed the individual ratio limit.
+All samples used zero B/op and zero allocs/op. Seven workloads and
+all candidate timings remain unmeasured. Retire schedule 001.
+
+| Dense pair | A ns/op | B ns/op | B/A |
+| ---: | ---: | ---: | ---: |
+| 1 | 23815 | 24537 | 1.0303 |
+| 2 | 25376 | 23906 | 0.9421 |
+| 3 | 34112 | 38169 | 1.1189 |
+| 4 | 24043 | 24958 | 1.0381 |
+| 5 | 23681 | 23476 | 0.9913 |
+| 6 | 23782 | 23754 | 0.9988 |
+| 7 | 30451 | 23497 | 0.7716 |
+| 8 | 23717 | 23826 | 1.0046 |
+
+B relative to A, one mark per rounded percentage point of absolute difference
+
+```text
+1 +3.0% ###
+2 -5.8% ######
+3 +11.9% ############
+4 +3.8% ####
+5 -0.9% #
+6 -0.1%
+7 -22.8% #######################
+8 +0.46%
+```

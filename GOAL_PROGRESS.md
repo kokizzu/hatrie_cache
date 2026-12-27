@@ -72198,6 +72198,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   At 11:56 fts173-race passed in 52.85s (7.65s and 7.80s builds).
   Both jobs waited 0s and verified eight workloads and three extra
   checks per build. Scratch removed and owned audit empty.
-- [ ] Run fts173-paired after publication under BENCHMARK.md limits.
+- [x] CP4373 ran fts173-paired after publication under BENCHMARK.md limits.
   This applies Elasticsearch bulk register processing to validation
   only. Keep the earlier snapshot decode failure closed. No production edit.
+
+## CP4373 — FTS-173 controls rejected — 2026-12-27 SGT
+
+- [x] At 11:58 on e62c9d95c the exclusive job waited 0s and ran
+  9.47s. Builds took 0.36s and 0.40s. Both passed eight workloads
+  and three extra checks. Make exited 2 after eight dense control
+  pairs with a 45.01% ratio spread against the 5% limit. Scratch
+  removed, owned audit empty and comparison absent. BENCHMARK.md
+  records the measurements. Production unchanged.
+- [ ] Require a controlled runtime or materially different method
+  for FTS-173. Keep schedule 001 closed.

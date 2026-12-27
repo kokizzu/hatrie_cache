@@ -963,4 +963,4 @@ that each mapping covers the source's full scope and remains current.
 | hll-precision-bias | FTS-169 | excluded | CP4370 | At precision four with thirteen rank-three registers and three zeros the public count is 27. Source arithmetic predicts 37. |
 | hll-sparse-coupons | FTS-170 | excluded | CP4370 | Direct sparse substitution changes the visible register layout on first insertion. |
 | hll-high-register-index | FTS-171 | excluded | CP4370 | At precision four the test word selects register three locally and eight with high bits. |
-| hll-register-validation | FTS-173 | held | CP4372 | Validate eight ranks per word before merge. Timing requires stable controls. |
+| hll-register-validation | FTS-173 | held | CP4373 | Validate eight ranks per word before merge. Schedule 001 failed dense controls. |
