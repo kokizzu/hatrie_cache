@@ -72794,3 +72794,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Exact scratch absent and temporary audits empty.
 - [ ] Run fts195left-paired after host recovery. Load 5.82/7.32/8.38
   kept timing closed. No production change or latency measurement.
+
+## CP4412 — RPD-202 host stops and bounded wait — 2026-12-27 SGT
+
+- [x] Verified c42033c70 and unchanged CP4395 and CP4396 inputs.
+  At 15:04 rpd202-paired stopped at 11 runnable after 24.94s.
+  At 15:05 rpd202d-paired stopped at load 12.27/7.93/8.29 after
+  39.19s. Both exited 2 with zero slot wait. Each build passed
+  eight workloads and five additional checks. Both receipt directories
+  and exact scratch paths absent. See BENCHMARK.md for stage times.
+- [x] At 15:06 test-fts073-controls failed both new timeout checks
+  (6.39s). At 15:07 all 122 passed (6.36s) after sharing the CP4378
+  wait. Tests check timeout, source drift, no premature samples,
+  metadata and unchanged comparison rules. Temporary audits empty.
+- [ ] Resume the two unused schedules separately after sustained host
+  recovery. Load 9.49/8.02/8.30. No production edit or timing claim.

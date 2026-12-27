@@ -52377,3 +52377,24 @@ within 5% of unity. Complete all controls before comparison. Require
 median time and median paired ratio ≤0.90 of primary on shortfall,
 equalMiss and gapMiss and ≤1.05 elsewhere. Forbid per-pair growth
 in bytes or allocations. Stop on failure. No latency result yet.
+
+## CP4412 — RPD-202 setup before timing, 2026-12-27
+
+On synchronized c42033c70 both exclusive jobs passed initial host
+checks and parity. The encoder stopped with 11 runnable and the
+decoder exceeded the load limit. Neither reached a recorded control
+pair. These are setup costs only. Each block represents one second.
+
+| Job | Primary build s | Overlay build s | Total s | Load 1/5/15 | Runnable | Job time |
+| --- | ---: | ---: | ---: | --- | ---: | --- |
+| Encoder | 3.54 | 18.69 | 24.94 | 5.24/6.51/7.94 | 11 | █████████████████████████ |
+| Decoder | 9.64 | 28.82 | 39.19 | 12.27/7.93/8.29 | 7 | ███████████████████████████████████████ |
+
+Apply the CP4378 bounded wait to both RPD-202 builds independently.
+Keep the two verified binaries for up to six ten-second waits after
+compilation and parity. Require two consecutive passing samples ten
+seconds apart before CPU selection and recheck synchronized source.
+Abort on a timeout or source change. Keep compiler settings and every
+CP4395 and CP4396 gate, including the initial, prewarm, postwarm and
+per-pair limits. Never pause or restart a timed phase. Keep encoder
+and decoder receipts separate. No speedup or byte result yet.
