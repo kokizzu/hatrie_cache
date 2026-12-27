@@ -51510,3 +51510,36 @@ On e03c2b1b0 with the runner change, Go 1.26.11 linux/amd64 reused
 the configured cache for compilation only. Each binary ran with a
 private cache. All 16 workload allocation counts matched across arms.
 Keep the CP4315 and CP4331 timing and acceptance criteria unchanged.
+
+## CP4389 — FTS-146 end-anchor controls, 2026-12-27
+
+On 765575b0f with Go 1.26.11 linux/amd64, CPU 8, both timed arms
+used the unchanged primary binary. CP4331 requires eight alternating
+200 ms pairs for each workload. The first workload, `late`, stopped
+at pair seven with 12 runnable processes. The remaining seven workloads
+had no timed pairs. Every measurement used 305 allocations per query.
+
+| Pair | A ns/op | B ns/op | B/A | A B/op | B B/op | Runnable |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 63132 | 86412 | 1.3688 | 64118 | 64118 | 6 |
+| 2 | 59571 | 59300 | 0.9955 | 64117 | 64117 | 6 |
+| 3 | 60333 | 61580 | 1.0207 | 64118 | 64118 | 6 |
+| 4 | 60164 | 59773 | 0.9935 | 64118 | 64118 | 5 |
+| 5 | 61660 | 60443 | 0.9803 | 64118 | 64118 | 6 |
+| 6 | 61097 | 60050 | 0.9829 | 64118 | 64117 | 4 |
+| 7 | 63112 | 64505 | 1.0221 | 64118 | 64118 | Excluded |
+
+Only pairs 1–6 passed host checks. Medians are ns/op for A and B and
+dimensionless for B/A. Each block is roughly two percentage points of
+spread, computed as 100 × (max/min − 1).
+
+| Series | Median | Spread | Spread chart |
+| --- | ---: | ---: | --- |
+| A | 60715.0 | 5.98% | ███ |
+| B | 60246.5 | 45.72% | ███████████████████████ |
+| B/A | 0.9945 | 39.63% | ████████████████████ |
+
+All three spreads exceed 5%. Pair six also violates byte equality.
+Close schedule 001 and retain the original matcher. No suffix timing
+or speedup estimate. The [controls receipt](recovery-artifacts/fts146-001/controls.jsonl)
+has SHA-256 `f2465cb8dd3fd5c0df46421f118f5a430bfaeb171fede2e605339a27271ef83e`.

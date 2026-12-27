@@ -71559,10 +71559,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   validator first flagged the missing CP4331 entry. After recording it,
   934 IDs mapped through 1,114 edges to 881 mechanisms (566 represented,
   167 excluded, 148 held). Zero eligible for production.
-- [ ] At 08:32 make fts146-paired stopped before setup in 0.15s at
+- [x] At 08:32 make fts146-paired stopped before setup in 0.15s at
   load 11.53/13.69/13.62 with five runnable. No receipt or scratch.
-  Measure time and bytes via the exclusive benchmark scheduler after
-  host recovery. Preserve the original matcher pending evidence.
+  CP4389 subsequently closed the schedule during unchanged controls.
 
 ## CP4332 — Redpanda log reader boundaries — 2026-12-27
 
@@ -72421,5 +72420,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   seven extra checks per arm in 21.82s. Both had zero wait. See
   BENCHMARK.md for build times. Verified both scratch paths absent,
   owned audits empty and neither timing receipt claimed.
-- [ ] Run paired controls under the original host limits. No production
+- [ ] Run FTS-134 controls under the original host limits. No production
   or overlay changes. Recheck race coverage if either matcher changes.
+
+## CP4389 — FTS-146 controls incomplete — 2026-12-27 SGT
+
+- [x] At 13:00 on 765575b0f the exclusive fts146-paired job waited
+  0s and ran 12.98s. Builds took 3.58s and 3.54s. Both passed eight
+  workloads and eight extra checks. Make exited 2 at 6.57/6.93/7.29
+  with 12 runnable on 32 CPUs. Six host-accepted pairs showed 39.63%
+  ratio spread and a byte mismatch. See BENCHMARK.md. No comparison
+  receipt. Scratch removed and owned audit clear.
+- [ ] Reconsider FTS-146 only with materially different preregistered
+  controls or a controlled runtime. Schedule 001 remains closed.
