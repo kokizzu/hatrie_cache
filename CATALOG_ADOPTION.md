@@ -878,7 +878,7 @@ that each mapping covers the source's full scope and remains current.
 | sql-regex-capture-offsets | FTS-133 | held | CP4314 | Grok reads capture boundaries. SQL evalSQLRegexFunction builds all strings. Require paired time and byte checks for selective extraction. |
 | sql-regex-literal-match | FTS-134 | held | CP4390 | Use a byte search for plain literal boolean matches only. Anchored one-pass expressions can also report a complete prefix. Schedule 001 failed unchanged controls. |
 | pebble-generation-read-window | RPD-149 | held | CP4317 | Reject CP4316 reuse. Four dirty saves held 256 KiB of buffers through ingestion in all eight pairs. Timing closed until ownership changes. |
-| pebble-replay-metadata | RPD-150 | held | CP4318 | Keep header and bounded key scratch local to a replay. No writer alias, read-ahead or change to spool layout. Require independent memory and timing checks. |
+| pebble-replay-metadata | RPD-150 | held | CP4426 | CP4318 verified bounded scratch and heap retention. Two forced fallback generations passed parity and race. Require replay and fallback timing before adoption. |
 | journal-copy-body | RPD-151 | excluded | CP4319 | copy_helper::run writes a new header and the original body. Hatrie rewrites accepted records in the selected format. |
 | journal-partial-result | RPD-152 | excluded | CP4319 | continuous_batch_parser::consume can report a positive byte count despite a later failure. Hatrie distinguishes visitor refusal, parse errors and incomplete records. |
 | journal-zero-padding | RPD-153 | excluded | CP4319 | read_header_impl recognizes zero-filled preallocation. Hatrie dispatches nonmagic input to a JSON line reader. |

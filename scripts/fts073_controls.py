@@ -516,7 +516,8 @@ RPD167 = replace(RPD149, benchmark="BenchmarkRPD167Capture", candidate="header",
 
 RPD150 = replace(RPD149, candidate="metadata", wait_after_build=True,
                  receipt=Path("recovery-artifacts/rpd150-001/controls.jsonl"),
-                 required=RPD149.required + ("RPD150KeyOwnership",),
+                 required=RPD149.required + ("RPD150KeyOwnership", "RPD150FallbackSave/small",
+                                             "RPD150FallbackSave/batch", "RPD150FallbackSave/medium"),
                  test_pattern=RPD149.test_pattern.replace("RPD149", "RPD149|RPD150"))
 
 RPD132 = Protocol(

@@ -72970,3 +72970,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   empty. No change to production or replay fixtures.
 - [ ] Run rpd150-paired after sustained host recovery. Require stable
   controls and end-to-end fallback measurements before adoption.
+
+## CP4426 — RPD-150 repeated fallback saves — 2026-12-27 SGT
+
+- [x] On 4fcff5ff0 at 15:53 test-fts073-controls failed on absent
+  fallback coverage (6.74s). Requiring the new cases made rpd150-parity
+  fail on missing RPD150FallbackSave/small (10.52s).
+- [x] At 15:55 all 122 controller checks passed (42.64s) and
+  rpd150-parity passed in 59.20s (33.46s and 15.91s builds).
+  At 15:56 rpd150-race passed in 74.59s (33.32s and 34.50s builds).
+  Each build passed eight workloads plus thirteen checks. No slot
+  waits. Reported scratch paths absent and temporary audits empty.
+- [ ] Keep RPD-150 held for CP4318 timing and a separate matched
+  fallback comparison. See BENCHMARK.md. No production edits.

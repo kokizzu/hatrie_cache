@@ -52759,3 +52759,30 @@ Use the configured cache for compiling BenchmarkRPD149Spool with
 private fallback. Keep scratch and test data private. Apply CP4421
 readiness to RPD-150 before CPU selection. Preserve CP4318 timing,
 resource and fallback-save gates. Keep RPD-149 timing closed.
+
+## CP4426 — RPD-150 repeated fallback saves, 2026-12-27
+
+The CP4318 replay fixture starts with an existing spool. The new
+BenchmarkRPD150FallbackSave starts with a populated trie and an
+open Pebble store. Each operation calls Save, changing the same
+record on the first page of every capture to exhaust optimistic
+attempts. On the final capture it also swaps a second key between
+two names. Require exactly one capture beyond the retry limit.
+
+| Case | Records | Initial value bytes | Keys at reuse boundary |
+| --- | ---: | ---: | --- |
+| small | 512 | 32 | 255, 256, 257 bytes |
+| batch | 4,096 | 128 | 255, 256, 257 bytes |
+| medium | 256 | 1,024 | 255, 256, 257 bytes |
+
+TestRPD150FallbackSave reloads each of two successive generations
+into a fresh trie. Check count, every key and value, removal of the
+previous name and cleanup of capture and generation files. Both
+primary and metadata passed parity and race. The benchmark keeps the
+same store across saves and verifies the final generation outside
+the timed loop. It includes the mutation hook and capture-count check.
+
+Keep CP4318 replay timing first. Before any fallback comparison,
+preregister a paired schedule using identical even save counts and
+pass unchanged-source controls on all three cases. No timing result
+or production adoption from this correctness check.

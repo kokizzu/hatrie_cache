@@ -409,6 +409,8 @@ class Controls(unittest.TestCase):
         self.check_position_gate(gate.RPD150, gate.metadata_overlay, ("small", "batch", "medium"))
         self.assertNotEqual(gate.RPD149.receipt, gate.RPD150.receipt)
         self.assertIn("RPD150KeyOwnership", gate.RPD150.required)
+        for cell in ("small", "batch", "medium"):
+            self.assertIn("RPD150FallbackSave/" + cell, gate.RPD150.required)
 
     def test_pebble_spool(self):
         self.check_position_gate(gate.RPD149, gate.spool_overlay, ("small", "batch", "medium"))
