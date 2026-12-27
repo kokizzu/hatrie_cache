@@ -1168,6 +1168,70 @@ def capture_header_overlay(tmp):
     return write_position_overlay(tmp, source, text.replace(marker, guard))
 
 
+def merge_overlay(tmp):
+    source = Path("hat/hatCache/pebble_generation.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("rpd150_merge_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "c2845067a75711625b971c842f0ea32da36ed59cb9f41637a2c71aae7f7775cd"
+            or hashlib.sha256(fixture).hexdigest() != "590f7db6917cd43382493ed6dea44c0adb9a862dd9833647f7534319ed13f697"):
+        raise RuntimeError("review generation merge inputs")
+    text = raw.decode()
+    signature = "func (spool *pebbleRecordSpool) next() (string, []byte, bool, error) {"
+    text = text.replace("key, data, ok, err := spool.next()",
+                        "key, data, ok, err := spool.nextForMerge(replacementKeys[replacementIndex:])")
+    text = text.replace(signature, signature + """
+	return spool.nextForMerge(nil)
+}
+
+func (spool *pebbleRecordSpool) nextForMerge(pending []string) (string, []byte, bool, error) {""")
+    text = text.replace("data := make([]byte, binary.BigEndian.Uint32(header[4:]))",
+                        "size := binary.BigEndian.Uint32(header[4:])")
+    text = text.replace("if _, err := io.ReadFull(spool.file, data); err != nil {", """
+	key := string(keyBytes)
+	if size > 64<<10 && len(pending) != 0 && pending[0] == key {
+		// This exact record will be replaced. Consume the complete value
+		// before publishing any replacement, preserving partial read errors.
+		block := make([]byte, 64<<10)
+		for left := size; left != 0; {
+			n := min(left, uint32(len(block)))
+			if _, err := io.ReadFull(spool.file, block[:n]); err != nil {
+				if err == io.EOF && left != size {
+					err = io.ErrUnexpectedEOF
+				}
+				return "", nil, false, err
+			}
+			left -= n
+		}
+		return key, nil, true, nil
+	}
+	data := make([]byte, size)
+	if _, err := io.ReadFull(spool.file, data); err != nil {""")
+    return write_position_overlay(tmp, source, text.replace("return string(keyBytes), data", "return key, data"))
+
+
+def merge_check(race):
+    spec = replace(RPD150, candidate="bounded", receipt=Path("recovery-artifacts/rpd150merge-001/controls.jsonl"),
+                   required=RPD150.required + ("RPD150MergeTruncation", "RPD150MergeSave"))
+    samples = {}
+
+    def inspect(arm, binary, env):
+        settings = dict(env, GOMAXPROCS="1", RPD150_MERGE_BYTES="1")
+        output = subprocess.check_output([binary, "-test.v", "-test.cpu=1", "-test.run=^TestRPD150MergeBytes$"],
+                                         cwd=binary.parent, env=settings, text=True)
+        rows = re.findall(r"merge4 (\d+) (\d+) (\d+)$", output, re.MULTILINE)
+        if [int(row[0]) for row in rows] != [0, 65535, 65536, 65537, 131072, 1048576]:
+            raise ValueError("incomplete merge profile")
+        samples[arm] = {int(size): (int(total), int(count)) for size, total, count in rows}
+        print(arm, samples[arm], flush=True)
+
+    paired_binaries(spec, merge_overlay, parity_only=True, race=race, inspect_binary=None if race else inspect)
+    if not race:
+        for size, (total, count) in samples["primary"].items():
+            other, allocations = samples["bounded"][size]
+            if other > total or allocations > count or (size > 65536 and other >= total):
+                raise RuntimeError(f"failed merge resource check at {size}")
+
+
 def spare_metadata_overlay(tmp):
     return metadata_overlay(tmp, spare=True)
 
@@ -3288,6 +3352,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd167", choices=("parity", "race", "paired", "paired-002", "heap"))
     group.add_argument("--rpd150", choices=("parity", "race", "paired", "heap", "keys"))
     group.add_argument("--rpd150spare", choices=("parity", "race"))
+    group.add_argument("--rpd150merge", choices=("bytes", "race"))
     group.add_argument("--rpd150keys", choices=("parity", "race", "primary", "exact"))
     group.add_argument("--rpd149", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
@@ -3386,6 +3451,9 @@ if __name__ == "__main__":
             spec = KEY_EXACT if mode == "exact" else KEY_PRIMARY
             ok = paired_binaries(spec, spare_metadata_overlay, mode in ("parity", "race"), mode == "race")
             raise SystemExit(0 if ok else 1)
+        if args.rpd150merge:
+            merge_check(args.rpd150merge == "race")
+            raise SystemExit(0)
         if args.rpd150spare:
             ok = paired_binaries(RPD150SPARE, spare_metadata_overlay, True, args.rpd150spare == "race")
             raise SystemExit(0 if ok else 1)

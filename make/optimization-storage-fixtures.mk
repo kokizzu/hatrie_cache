@@ -18,6 +18,10 @@ rpd167-parity rpd167-race rpd167-heap rpd167-paired:
 rpd167-paired-002:
 	python3 -B scripts/fts073_controls.py --rpd167 paired-002
 
+.PHONY: rpd150merge-bytes rpd150merge-race
+rpd150merge-bytes rpd150merge-race:
+	python3 -B scripts/fts073_controls.py --rpd150merge $(subst rpd150merge-,,$@)
+
 .PHONY: rpd150-keys
 rpd150-keys:
 	python3 -B scripts/fts073_controls.py --rpd150 keys

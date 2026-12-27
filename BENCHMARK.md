@@ -53673,3 +53673,32 @@ Go objdump frame sizes in bytes, one block per eight extra caller bytes.
 The last variant also grew the direct resolver path from 528 to
 616 bytes including the guard. All three failed the unchanged
 caller frame requirement. Removed all overlays before timing.
+
+### CP4453 — RPD-150 superseded spool values (2026-12-27)
+
+On 870f0eb7e, make rpd150merge-bytes compared primary with a Go
+overlay that reads a value larger than 64 KiB in 64 KiB chunks
+only when its key matches the first pending replacement. It still
+consumes the entire record and preserves partial-read errors. Other
+values keep their owned buffers. No shared writer scratch (CP4317).
+
+Process totals for four merges after one warmup, one P, no GC,
+eight tombstones per merge with 255–257 byte keys. The chart shows
+the reduction in allocated bytes, one block per five points.
+
+| Value bytes | Primary bytes | Bounded bytes | Mallocs primary → bounded | Reduction |
+|---:|---:|---:|---:|:---|
+| 0 | 17696 | 17696 | 104 → 104 | 0.0%  |
+| 65535 | 2114848 | 2114848 | 136 → 136 | 0.0%  |
+| 65536 | 2114848 | 2114848 | 136 → 136 | 0.0%  |
+| 65537 | 2376992 | 2114848 | 136 → 136 | 11.0% ██ |
+| 131072 | 4212000 | 2114848 | 136 → 136 | 49.8% ██████████ |
+| 1048576 | 33577752 | 2114848 | 145 → 136 | 93.7% ███████████████████ |
+
+The largest sample saved 93.7% of allocated bytes. Process counters
+cannot attribute the nine extra primary allocations. A 1 MiB value
+now needs 16 full reads instead of one. This all-deleted case gives
+no speed estimate for mixed saves. Require a separate paired timing
+plan with unchanged controls, retained, mixed and fully superseded
+values and end-to-end fallback before adoption. Keep the existing
+metadata schedules separate.

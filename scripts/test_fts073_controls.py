@@ -426,6 +426,32 @@ class Controls(unittest.TestCase):
         self.assertNotEqual(gate.FTS146.receipt, gate.FTS134.receipt)
         self.assertIn("FTS146SuffixParity", gate.FTS146.required)
 
+    def test_merge_resource_gate(self):
+        def profile(total, count):
+            return "".join(f"merge4 {size} {total if size > 65536 else 100} {count}\n"
+                           for size in (0, 65535, 65536, 65537, 131072, 1048576))
+
+        def replay(spec, overlay, *, parity_only, race, inspect_binary):
+            self.assertTrue(parity_only)
+            self.assertNotEqual(spec.receipt, gate.RPD150.receipt)
+            self.assertIs(overlay, gate.merge_overlay)
+            if race:
+                self.assertIsNone(inspect_binary)
+            else:
+                for arm in ("primary", "bounded"):
+                    inspect_binary(arm, Path(arm), {})
+            return True
+
+        with patch.object(gate, "paired_binaries", side_effect=replay):
+            gate.merge_check(True)
+            for sample, error in ((profile(99, 10), None), (profile(100, 10), RuntimeError),
+                                  (profile(99, 11), RuntimeError), ("", ValueError)):
+                with patch.object(gate.subprocess, "check_output", side_effect=[profile(100, 10), sample]):
+                    if error:
+                        self.assertRaises(error, gate.merge_check, False)
+                    else:
+                        gate.merge_check(False)
+
     def test_spool_metadata(self):
         self.check_position_gate(gate.RPD150, gate.metadata_overlay, ("small", "batch", "medium"))
         self.assertNotEqual(gate.RPD149.receipt, gate.RPD150.receipt)

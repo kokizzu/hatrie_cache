@@ -73327,3 +73327,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   replay and both affinity checks. TestCHU13Memory requires its
   separate CP4440 profile setup and skipped. Build scratch and
   the analyzed 3,728-byte log were removed, all cleanup audits zero.
+
+## CP4453 — 2026-12-27 18:14 SGT — bounded generation merge
+
+- [x] On 870f0eb7e, focused TestRPD150Merge passed both ordinary
+  tests first (15.13s). Checked 12 truncations including chunk
+  boundaries, exact errors and partial SST cleanup, plus two
+  large fallback saves and reloads. The profile runs separately.
+- [x] rpd150merge-bytes (23.00s) and rpd150merge-race (75.41s)
+  passed eight workloads and 19 additional checks per arm. Four
+  merges of eight superseded 1 MiB values each allocated 33,577,752
+  vs 2,114,848 bytes. See BENCHMARK.md for all six sizes.
+  test-fts073-controls passed 135 tests (7.22s). Verified temporary
+  paths removed and cleanup audits empty.
+- [ ] Keep the overlay out of production pending a distinct CPU
+  protocol covering extra reads and mixed saves. Host load above
+  eight prevented timing. No production code changed.
