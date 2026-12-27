@@ -74194,3 +74194,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   FTS-150 and RPD-159 candidates passed simulated schedule checks.
 - [ ] FTS-205 remains first after host recovery. Load 12.05/13.46/14.75
   exceeded eight. No new performance measurements or production edits.
+
+## CP4517 — 2026-12-27 23:09 SGT — Wide packed integer carry
+
+- [x] Primary TestRPD204Widths and TestRPD207Carry passed in 0.22/0.51s.
+  Missing frame and controller registrations failed first (0.41/9.91s).
+  test-rpd197-frames and test-fts073-controls passed in 0.39/54.09s.
+- [x] inspect-rpd207carry-frames rejected 001, 002 and 003 for stack
+  growth in 7.61/5.89/5.40s (builds 0.35/0.63, 0.29/0.57, 0.24/0.56s).
+  Primary prefix checks passed in 0.58s. 004 matched wire bytes and
+  reduced the frame 120 to 80 B in 5.37s (0.30/0.54s). Race passed
+  in 7.26s (0.94/0.94s). Controller passed in 8.55s.
+- [x] Direct header writes also affect fallback widths. Four extra
+  primary controls passed in 0.49s. Expanded frame and race runs
+  passed 12 workloads and 10 checks per arm in 5.81s (0.31/0.61s)
+  and 7.38s (1.07/1.01s). Final 44 frame and 174 controller tests
+  passed in 0.32/8.64s. Verified scratch cleanup.
+- [ ] Measure rpd207carry-paired 004 after host recovery and controls.
+  Load 14.07/15.38/15.25 exceeded eight. No production changes.

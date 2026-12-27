@@ -1,5 +1,14 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4517 wider packed integer encoder
+
+Keep rpd207carry 001–003 closed. With the original count scratch,
+advancing the payload slice grew the encoder frame from 120 to 128 B.
+Indexing either the payload or the full output grew it to 136 B.
+All passed wire checks. Only 004 removes the scratch copy and uses
+direct count encoding, reducing the frame to 80 B. No production
+rollback was needed. Keep CP4494 sub-byte timing separate.
+
 ## 2026-12-27 — CP4513 FTS-208 layouts
 
 Keep 001 closed. Reject 002 (filter during token resolution with

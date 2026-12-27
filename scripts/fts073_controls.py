@@ -300,6 +300,12 @@ RPD207 = replace(RPD204, benchmark="BenchmarkRPD207Packing", candidate="residual
                  required=(*RPD204.required, "RPD207Tails"), parity_prefix="RPD207Packing/",
                  test_pattern="^Test(RPD207|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
+RPD207CARRY = replace(RPD207, benchmark="BenchmarkRPD207Carry", candidate="carry",
+                      cells=("nine", "seventeen", "thirtyThree", "sixtyThree", "sparse41", "short",
+                             "byte", "full", "zero", "seven", "word", "dword"),
+                      receipt=Path("recovery-artifacts/rpd207carry-004/controls.jsonl"),
+                      required=(*RPD207.required, "RPD207CarryEdges"), parity_prefix="RPD207Carry/")
+
 RPD208 = replace(RPD205, benchmark="BenchmarkRPD208Decode", candidate="unpack", cells=RPD207.cells,
                  receipt=Path("recovery-artifacts/rpd208-001/controls.jsonl"),
                  required=(*RPD205.required, "RPD208Tails"), parity_prefix="RPD208Decode/",
@@ -727,6 +733,7 @@ STRICT_TARGETS = {
     RPD203.benchmark: ("selectbyte", "encodebyte", "selectword", "encodeword"),
     RPD204.benchmark: ("byte", "word", "dword", "full"),
     RPD207.benchmark: RPD207.cells[:7],
+    RPD207CARRY.benchmark: RPD207CARRY.cells[:5],
     RPD208.benchmark: RPD208.cells[:7],
     FTS209.benchmark: ("sparse", "tail", "scattered"),
     "BenchmarkCHU13Scratch": (),
@@ -2803,6 +2810,45 @@ def check_residual_cases(source):
         raise ValueError("review residual packing fixture")
 
 
+def carry_packing_overlay(tmp):
+    source = packing_source()
+    check_residual_cases(source)
+    fixture = source.with_name("rpd207_carry_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "ebcef2edb0265385eb6533cdf4a53b432efcbe540706d2d0747d67030c387f83":
+        raise ValueError("review carry packing fixture")
+    text = source.read_text()
+    # Empty input already returned, so the count needs at least one group.
+    text = text.replace("var scratch [binary.MaxVarintLen64]byte\n\tcountBytes := binary.PutUvarint(scratch[:], count)",
+                        "countBytes := (bits.Len64(count) + 6) / 7", 1)
+    text = text.replace("copy(encoded, scratch[:countBytes])", "binary.PutUvarint(encoded, count)", 1)
+    marker = "\tpayload := encoded[countBytes+1:]\n"
+    if text.count(marker) != 1:
+        raise ValueError("unexpected numeric encoder layout")
+    fast = """	if width > 8 && width < 64 && width != 16 && width != 32 {
+		var word uint64
+		var used uint
+		offset := countBytes + 1
+		for _, value := range values {
+			word |= value << used
+			used += uint(width)
+			if used >= 64 {
+				binary.LittleEndian.PutUint64(encoded[offset:], word)
+				offset += 8
+				used -= 64
+				// Only the current value can extend past the completed word.
+				word = value >> (uint(width) - used)
+			}
+		}
+		for ; offset < len(encoded); offset++ {
+			encoded[offset] = byte(word)
+			word >>= 8
+		}
+		return encoded, nil
+	}
+"""
+    return write_position_overlay(tmp, source, text.replace(marker, marker + fast))
+
+
 def residual_packing_overlay(tmp):
     source = packing_source()
     check_residual_cases(source)
@@ -3944,7 +3990,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
     PREFIX_SCAN.benchmark, RPD159.benchmark,
-    RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD208.benchmark, FTS209.benchmark, RPD205.benchmark, FTS204.benchmark,
+    RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, FTS209.benchmark, RPD205.benchmark, FTS204.benchmark,
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
@@ -4005,7 +4051,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                        GOWORK="off", GOFLAGS="")
             if spec.benchmark == FTS135.benchmark and spec.iterations:
                 env.update(HATRIE_FTS135_002="1", GOGC="100")
-            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD208.benchmark, FTS209.benchmark, RPD205.benchmark, FTS204.benchmark):
+            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, FTS209.benchmark, RPD205.benchmark, FTS204.benchmark):
                 env["GOGC"] = "100"
             if spec.benchmark == PREFIX_SCAN.benchmark:
                 env.update(SQL_PREFIX_PAIRED="1", SQL_PREFIX_BYTES="0", GOGC="100")
@@ -4055,7 +4101,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, RPD207.benchmark, RPD208.benchmark, FTS209.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, FTS209.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS031.benchmark, FTS031LONG.benchmark, FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
@@ -4299,6 +4345,7 @@ if __name__ == "__main__":
     group.add_argument("--fts209", choices=("parity", "race", "paired"))
     group.add_argument("--rpd208", choices=("parity", "race", "paired"))
     group.add_argument("--rpd207", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd207carry", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204inline", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts151", choices=("parity", "race", "paired", "paired-002"))
@@ -4555,6 +4602,10 @@ if __name__ == "__main__":
         if args.rpd208:
             mode = args.rpd208
             ok = paired_binaries(RPD208, residual_decode_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd207carry:
+            mode = args.rpd207carry
+            ok = paired_binaries(RPD207CARRY, carry_packing_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd207:
             mode = args.rpd207

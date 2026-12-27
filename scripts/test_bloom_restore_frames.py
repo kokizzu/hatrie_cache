@@ -250,6 +250,23 @@ class BloomFrameTests(unittest.TestCase):
         self.assertTrue(trial.startswith(prefix))
         self.assertTrue(trial.endswith(suffix))
 
+    def test_carry_encoder_frame(self):
+        spec, overlay, roots, helper = sql.NUMERIC["rpd207carry"]
+        self.assertEqual((roots, helper), (("EncodeBitPackedUint64",), None))
+        self.assertIn("RPD207CarryEdges", spec.required)
+        original = Path("hat/hatCodec/bitpacked_numeric.go").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay(tmp)
+            trial = (Path(tmp) / "bitpacked_numeric.go").read_text()
+        start = trial.index("\tif width > 8 && width < 64")
+        end = trial.index("\tfor index, value := range values {", start)
+        self.assertNotIn("var scratch [binary.MaxVarintLen64]byte", trial[:start])
+        self.assertIn("binary.PutUvarint(encoded, count)", trial[:start])
+        self.assertTrue(original.endswith(trial[end:]))
+        self.assertIn("binary.LittleEndian.PutUint64", trial[start:end])
+        self.assertIn("PutUint64(encoded[offset:], word)", trial[start:end])
+        self.assertEqual(spec.receipt.parent.name, "rpd207carry-004")
+
     def test_residual_encoder_frame(self):
         spec, overlay, roots, helper = sql.NUMERIC["rpd207"]
         self.assertEqual((roots, helper), (("EncodeBitPackedUint64",), None))

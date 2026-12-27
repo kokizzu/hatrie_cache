@@ -55445,3 +55445,43 @@ receipt. The original Make targets report the relevant checkpoint.
 Untimed inspection remains available. FTS-150 map, links and byte
 positions and RPD-159 width 002 retain their separate timing plans.
 No closed schedule was rerun.
+
+## CP4517 — 2026-12-27 — Wide integer packing with carry
+
+On c83608456, extend RPD-207's word packing idea to the public
+EncodeBitPackedUint64 path at widths 9–63 except 16 and 32.
+Unlike CP4494's byte-aligned groups, a value can cross a word.
+The maximum scan bounds each input. With fewer than 64 pending bits
+and at most 63 new bits, each step emits at most one little-endian
+word. Carry only the high bits of the current value. Flush the
+remaining bytes into the checked output length. RPD-147 supplies
+the seven-bit group count for the nonzero length. Write that varint
+directly into the allocated output for every nonempty input.
+
+Go 1.26.11 linux/amd64, inspect-rpd207carry-frames, saved BP included.
+One block represents eight bytes in the encoder frame.
+
+| Layout | Bytes | Frame |
+|---|---:|:---|
+| Primary | 120 | ███████████████ |
+| 001 advance payload | 128 | ████████████████ |
+| 002 index payload | 136 | █████████████████ |
+| 003 index output | 136 | █████████████████ |
+| 004 direct count and indexed output | 80 | ██████████ |
+
+Reject 001–003 before timing. 004 passed 3,575 boundary combinations
+and 30 count-prefix cases against the independent bit cursor. All
+twelve workloads used one allocation per call on both builds across
+five allocation runs. No peak stack or CPU claim.
+
+Preregister `make rpd207carry-paired` schedule 004 under CP4494
+host, postbuild, physical core and sibling checks on synchronized
+clean master. Use eight alternating 500 ms pairs per case per phase.
+All twelve unchanged controls must pass before comparison. Require
+equal control resources and control ratios within 5% of unity.
+Arm and ratio spreads must stay within 5%. Require at least 10%
+improvement in median time and median paired ratio on 1,027 values
+of widths 9, 17, 33 and 63 and the sparse41 fixture. At most 5%
+slowdown by both measures on three 11-bit values and 1,027 values
+of widths 8, 64, 0, 7, 16 and 32. No per-pair allocation or byte
+growth. Stop on first failure. No internal caller frequency assumed.

@@ -503,6 +503,8 @@ for all 208 source rows. Current classifications are:
   RPD-205 reads aligned words and FTS-204 handles zero width.
   CP4496 retains validation and the generic tail. Hold for timing.
 - RPD-207 groups eight values of width 1–7 in the public writer.
+  CP4517 combines RPD-147 count sizing with carry between 64-bit
+  words for widths 9–63 excluding 16 and 32. Hold 004 for timing.
   Compact packing uses byte offsets per value. RPD-204 stores aligned
   words and FTS-204 decodes zero width. CP4494 holds for timing.
 - RPD-206 skips the public packing loop only after writing a zero-width

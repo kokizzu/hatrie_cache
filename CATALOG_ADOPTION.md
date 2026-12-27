@@ -1015,3 +1015,4 @@ that each mapping covers the source's full scope and remains current.
 | compact-zero-threshold | FTS-207 | held | CP4500 | End the HCS1 eligibility scan after eight zeros. Exact bytes, frames and race passed. Hold for timing. |
 | rowbinary-field-scratch | RPD-147 RPD-159 | held | CP4510 | Preserve direct source capacity. Narrower fields retain five heap reductions with unchanged frames. Hold for 002 paired checks. |
 | required-private-ids | FTS-002 | held | CP4514 | Retire per-row ID lookup for callback growth. Posting pointers preserve the callback and save 160 B on partialOnly. Await 002 timing. CP4515 combined savings overlap. |
+| numeric-wide-carry | RPD-207 RPD-147 | held | CP4517 | Carry split values between words and write count directly. Encoder frame fell 40 B. Hold for 004 timing. |
