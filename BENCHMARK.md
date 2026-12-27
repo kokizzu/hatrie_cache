@@ -57679,3 +57679,19 @@ including refresh, reuse, high cardinality, repeated terms and memory
 retention. Require race and exact parity, stable unchanged controls
 and matched timing after host recovery. Allocation counts alone do
 not establish latency or byte savings.
+
+## CP4582 — SQL posting-tail refresh parity, 2026-12-28
+
+make -s test-sql-text-posting-tail-race compares unchanged SQL with a
+Go overlay that substitutes the CP4581 loop in the real refresh function.
+Both builds passed the same 14 top-level tests under the race detector,
+including index consistency, CONTAINS, prefix and phrase lookups.
+Both skipped the separate CP4581 allocation report.
+
+TestSQLTextPostingTailRefresh derives expected postings from TextTokens
+on a non-body field. Each source mode cycles through 2048 distinct terms
+with duplicates, mixed values, an empty rebuild and the original rows.
+Each rebuild clears stale positions. A second call with the same source
+identity must preserve the entire index including populated positions.
+This covers eight rebuilds and eight reuse checks per build. Race runs
+do not qualify CPU or retained memory.

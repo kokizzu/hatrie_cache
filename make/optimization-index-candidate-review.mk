@@ -1,3 +1,7 @@
+.PHONY: test-sql-text-posting-tail-race
+test-sql-text-posting-tail-race:
+	python3 -B scripts/sql_posting_tail.py
+
 .PHONY: test-sql-text-posting-tail
 test-sql-text-posting-tail:
 	bash scripts/sql_text_posting_tail.sh

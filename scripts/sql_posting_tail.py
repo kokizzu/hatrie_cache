@@ -1,0 +1,47 @@
+"""Compare the SQL posting-tail trial with the unchanged refresh path."""
+import hashlib
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import time
+
+from fts073_controls import write_position_overlay
+
+
+def overlay(tmp):
+    source = Path("hat/hatCache/sql_query.go").resolve()
+    raw = source.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "40ce9f4f54d7faf306527d14b12075e83b12ec7b5c721afbd0287520dddf9951":
+        raise ValueError("review the changed SQL index source")
+    fixture = source.with_name("sql_text_posting_tail_test.go").read_text()
+    loop = fixture.split("func sqlPostingTailTrial(", 1)[1].split("\n\treturn tokens\n", 1)[0]
+    loop = loop[loop.index("\ttokens := make("):]
+    if loop.count('row["body"]') != 1 or "strings.FieldsFuncSeq" not in loop:
+        raise ValueError("review the posting-tail fixture")
+    text = raw.decode().replace('\t"unsafe"', '\t"unicode"\n\t"unsafe"')
+    start = text.index("\ttokens := make(", text.index("func refreshSQLJSONTextIndexSourceRows("))
+    end = text.index("\tindex.sqlJSONIndexState =", start)
+    return write_position_overlay(tmp, source, text[:start] + loop.replace('row["body"]', 'row[field]') + "\n" + text[end:])
+
+
+def race():
+    with tempfile.TemporaryDirectory(prefix="sql-posting-tail-") as tmp:
+        for arm, flags in (("primary", []), ("trial", [overlay(tmp)])):
+            start = time.monotonic()
+            try:
+                result = subprocess.run(
+                    ["go", "test", "-race", "-count=1", "-v", *flags, "-run",
+                     "^TestSQL(Text|JSONText|JSONIndexConsistency)", "./hat/hatCache"],
+                    env=dict(os.environ, TMPDIR=tmp, HATRIE_SQL_POSTING_TAIL="0"),
+                    text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                print(result.stdout, flush=True)
+                result.check_returncode()
+                if "--- PASS: TestSQLTextPostingTailRefresh " not in result.stdout:
+                    raise RuntimeError("missing refresh coverage")
+            finally:
+                print(arm, "seconds", round(time.monotonic() - start, 2), flush=True)
+
+
+if __name__ == "__main__":
+    race()

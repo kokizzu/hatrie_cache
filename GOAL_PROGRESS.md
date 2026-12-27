@@ -75211,3 +75211,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Qualify SQL posting tails on the real refresh path after FTS-205
   and host recovery. Load 19.50/15.15/14.01 exceeded eight. No CPU
   timing or production changes.
+
+## CP4582 — 2026-12-28 05:11 SGT — SQL posting-tail refresh parity
+
+- [x] TestSQLTextPostingTail baseline took 15.71s. Both parity tests
+  passed, allocation report disabled. test-sql-text-posting-tail-race
+  took 71.89s including 36.73s primary and 34.81s overlay on Go 1.26.11.
+  Same 14 passes and one opt-in skip per build. Both cleanup checks
+  returned zero and the private overlay directory was removed.
+- [ ] Measure retained memory on the refresh path. CPU timing waits
+  for FTS-205 and host recovery. Load 22.13/16.70/14.69 exceeded eight.

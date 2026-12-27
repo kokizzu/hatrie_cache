@@ -3,10 +3,66 @@ package hatCache
 import (
 	"os"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"unicode"
+
+	"hatrie_cache/hat/hatSql"
 )
+
+func TestSQLTextPostingTailRefresh(t *testing.T) {
+	const field = "description"
+	rows := make([]SQLRow, 2048)
+	for i := range rows {
+		word := "term" + strconv.Itoa(i)
+		rows[i] = SQLRow{field: word + " Common " + word + " COMMON", "body": "wrong"}
+	}
+	next := []SQLRow{
+		nil, {field: nil}, {field: false}, {field: "Straße STRAẞE ⅓\xff⅓"},
+		{field: "İ K k K i 世界 世界"}, {field: strings.Repeat("a b a ", 1024)},
+	}
+	for _, tracked := range []bool{false, true} {
+		var index sqlJSONTextIndex
+		for i, batch := range [][]SQLRow{rows, next, nil, rows} {
+			source := sqlJSONSource{raw: strconv.Itoa(i), generation: uint64(i + 1), tracked: tracked}
+			want := make(map[string][]int)
+			for id, row := range batch {
+				text, _ := row[field].(string)
+				for _, term := range hatSql.TextTokens(text) {
+					want[term] = append(want[term], id)
+				}
+			}
+			if err := refreshSQLJSONTextIndexSourceRows(&index, field, source, batch); err != nil {
+				t.Fatal(err)
+			}
+			expected := sqlJSONTextIndex{
+				sqlJSONIndexState: sqlJSONIndexState{raw: source.raw, generation: source.generation, ready: true},
+				rows:              batch,
+				tokens:            want,
+				tokenKeys:         sortedSQLTextTokenKeys(want),
+			}
+			if !reflect.DeepEqual(index, expected) {
+				t.Fatalf("tracked=%t batch=%d rebuild mismatch", tracked, i)
+			}
+			index.positionsReady = true
+			index.positions = map[string][]sqlJSONTextPosition{"sentinel": nil}
+			expected.positionsReady = true
+			expected.positions = map[string][]sqlJSONTextPosition{"sentinel": nil}
+			if tracked {
+				source.raw = "ignored"
+			} else {
+				source.generation++
+			}
+			if err := refreshSQLJSONTextIndexSourceRows(&index, field, source, []SQLRow{{field: "unused"}}); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(index, expected) {
+				t.Fatalf("tracked=%t batch=%d current source lost cached state", tracked, i)
+			}
+		}
+	}
+}
 
 func TestSQLTextPostingTail(t *testing.T) {
 	rows := []SQLRow{
