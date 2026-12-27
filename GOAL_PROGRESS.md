@@ -74588,3 +74588,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   recorded CP4541 separately. No production changes.
 - [ ] Measure fts110containers-001 after FTS-205 and host recovery.
   Load 13.84/15.24/15.06 exceeded eight. Keep CP4277 separate.
+
+## CP4542 — 2026-12-28 01:47 SGT — bounded multi-container SQL counts
+
+- [x] Started on clean master 4d1c3e9b7, sole upstream branch.
+  The 12 prior stashes and two missing detached worktree registrations
+  are recovery metadata. Left them intact. Only exact generated
+  controls and comparison receipt paths are ignored for this trial.
+- [x] Before adding the overlay, 73 focused FTS110 tests passed
+  in 26.02s. test-fts073-controls failed only on missing FTS110MULTI
+  in 11.62s. After registration all 188 passed in 12.42s.
+- [x] fts110multi-parity passed in 32.73s (5.43/26.62s builds).
+  All 15 allocation comparisons improved versus primary, including
+  the fallback. fts110multi-race passed in 116.82s (56.79/53.72s
+  builds). Both arms passed 32 workloads and six extra checks.
+  Verified task scratch absent. No production edits.
+- [ ] Measure fts110multi-001 after FTS-205 and host recovery.
+  Load 18.76/18.42/16.77 exceeded eight. See BENCHMARK.md CP4542.

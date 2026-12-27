@@ -56341,3 +56341,39 @@ resource limits. Require at least 10% savings in median time and median
 paired ratio on all twelve original dense targets plus the six sparse
 and differentHigh cases. Limit other regressions to 5%. No timing,
 byte savings or production change claimed.
+
+## CP4542 — 2026-12-28 SGT — bounded multi-container SQL counts
+
+The fts110multi-001 overlay extends CP4541 only when both operands
+span two to four containers. Each matching high key contributes once.
+This caps the added nested scan at 16 key comparisons. Larger pairs
+retain materialization. CP4541 still covers a single key on either side.
+Four is an experimental bound, with no claim of an optimal cutoff.
+
+`make fts110multi-parity` compared evalSQLExpr allocations per call
+against primary 4d1c3e9b7 using AllocsPerRun(5) with prebuilt inputs.
+The last column sums the three savings. One block represents four
+allocations saved, rounded up.
+
+| Fixture | AND | OR | XOR | Total saved |
+| --- | ---: | ---: | ---: | --- |
+| four | 23 → 1 | 53 → 1 | 50 → 1 | 123 ███████████████████████████████ |
+| late | 5 → 0 | 9 → 0 | 7 → 0 | 21 ██████ |
+| alias | 37 → 1 | 37 → 1 | 3 → 0 | 75 ███████████████████ |
+| mixed | 7 → 0 | 39 → 1 | 38 → 1 | 82 █████████████████████ |
+| fallback | 9 → 8 | 41 → 40 | 39 → 38 | 3 █ |
+
+Four mixes dense and sparse containers including removals. Late has
+only the maximum uint32 in common. Alias reuses one operand. Mixed
+pairs dense and sparse data. Fallback crosses the four-container
+limit and still saves one intermediate box per call. These numbers
+do not isolate the incremental benefit over CP4541.
+
+After FTS-205 and host recovery, run `make fts110multi-paired` with
+separate receipts. Apply CP4493 core checks and CP4276 stability and
+resource gates. Require all 32 unchanged controls before comparison,
+eight alternating 200 ms pairs per case per phase and at least 10%
+lower median time and median paired ratio on CP4541's 18 targets
+plus crossing AND, OR and XOR. Cap remaining regressions at 5%.
+The five focused fixtures above measure allocations only. Timing
+and bytes remain unverified.

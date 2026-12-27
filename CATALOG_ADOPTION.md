@@ -1031,3 +1031,4 @@ that each mapping covers the source's full scope and remains current.
 | bool-byte-groups | RPD-207 | held | CP4537 | Fixed bit positions for full bytes in EncodeBoolBitmap. Reject separate loop for 8 B growth. Existing loop preserved frame and allocation count. Await timing. |
 | ranked-typed-insertion-suffix | FTS-205 FTS-194 | held | CP4540 | Combined insertion and suffix sorting saved 270456 B on all results. No frame growth. Await both individual timings. |
 | bitmap-container-count | FTS-110 FTS-003 | held | CP4541 | Count matching low values with an array merge or dense word probes when at most one operand spans containers. All 21 evaluator cases saved allocations against primary. Await timing. |
+| bitmap-bounded-multi-count | FTS-110 FTS-003 | held | CP4542 | Sum matches across two to four high keys per side. All 15 evaluator checks saved allocations versus primary. Await timing and bytes. |

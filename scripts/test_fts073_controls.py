@@ -1113,7 +1113,7 @@ class Controls(unittest.TestCase):
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
-    pending_search = (gate.FTS110CONTAINERS, gate.FTS205, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
+    pending_search = (gate.FTS110MULTI, gate.FTS110CONTAINERS, gate.FTS205, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
                       gate.FTS208, gate.FTS002IDS, gate.FTS208REFS)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
@@ -1491,6 +1491,13 @@ class Controls(unittest.TestCase):
                                   ((limit, 97, 3), False), ((limit, 96, 4), False)):
                 self.assertEqual(gate.stable([(a, value)]*8, cell, spec), passed, cell)
         self.check_last_resource_mismatch(spec, 272)
+
+    def test_sql_multi_count(self):
+        spec = gate.FTS110MULTI
+        self.assertNotEqual(spec.receipt, gate.FTS110CONTAINERS.receipt)
+        self.assertEqual(spec.cells, gate.FTS110.cells)
+        self.assertIn("FTS110Multi", spec.required)
+        self.check_position_gate(spec, gate.multi_count_overlay, gate.FTS110_CASES[:21], count=32)
 
     def test_sql_container_count(self):
         spec = gate.FTS110CONTAINERS

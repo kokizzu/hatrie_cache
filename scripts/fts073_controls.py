@@ -543,6 +543,11 @@ FTS110CONTAINERS = replace(
     required=(*FTS110.required, "FTS110Containers"), quiet_core=True, core_intervals=12, wait_after_build=True,
     test_pattern=FTS110.test_pattern.replace("FTS110Public|", "FTS110Containers|FTS110Public|"))
 
+FTS110MULTI = replace(
+    FTS110CONTAINERS, candidate="multiCount", receipt=Path("recovery-artifacts/fts110multi-001/controls.jsonl"),
+    required=(*FTS110CONTAINERS.required, "FTS110Multi"),
+    test_pattern=FTS110CONTAINERS.test_pattern.replace("FTS110Containers|", "FTS110Multi|FTS110Containers|"))
+
 FTS109_TARGETS = ("overlap", "disjoint", "maxRow", "sameRows")
 FTS109 = Protocol(
     "BenchmarkFTS109Public", FTS109_TARGETS + ("afterDelete", "sparse", "differentHigh", "crossing",
@@ -923,6 +928,8 @@ def stable(pairs, cell=None, spec=BITMAP):
             targets = STRICT_TARGETS[spec.benchmark]
             if (spec.benchmark, spec.candidate) == (FTS110CONTAINERS.benchmark, FTS110CONTAINERS.candidate):
                 targets = (*targets, *FTS110_CASES[12:15], *FTS110_CASES[18:21])
+            if (spec.benchmark, spec.candidate) == (FTS110MULTI.benchmark, FTS110MULTI.candidate):
+                targets = FTS110_CASES[:21]
             if spec.benchmark == RPD206.benchmark and spec.candidate == RPD206.candidate:
                 targets = ("zero",)
             elif spec.benchmark == FTS167WIDTH.benchmark and spec.candidate == FTS167WIDTH.candidate:
@@ -3919,6 +3926,29 @@ def container_count_overlay(tmp):
     return bitmap_count_overlay(tmp, containers=True)
 
 
+def multi_count_overlay(tmp):
+    overlay = container_count_overlay(tmp)
+    fixture = Path("hat/hatSql/fts110_multi_test.go")
+    if hashlib.sha256(fixture.read_bytes()).hexdigest() != "e92280fbc2aa0efa4d281376d2fa1bb242afcb7a9722f0ca2c70ec1961371649":
+        raise RuntimeError("review multi-container fixture against CP4542")
+    # Extend the hash-checked CP4541 helper only in the private overlay.
+    # Each high key matches once. Bound the new nested visits at 4 x 4.
+    helper = Path(tmp) / "fts110_count.go"
+    source = helper.read_text()
+    for old, new in (
+            ("At most one side spans multiple containers.", "Both sides may have up to four containers."),
+            ("count = fts110EqualKey", "count += fts110EqualKey"),
+            ("return count == 0", "return count == 0 || right.bitmap.ContainerCount() > 1"),
+            ("right.bitmap.ContainerCount() <= 1 {",
+             "right.bitmap.ContainerCount() <= 1 ||\n"
+             "\t\t(left.bitmap.ContainerCount() <= 4 && right.bitmap.ContainerCount() <= 4) {")):
+        if source.count(old) != 1:
+            raise RuntimeError("review CP4541 overlay before extending it")
+        source = source.replace(old, new)
+    helper.write_text(source)
+    return overlay
+
+
 def bitmap_count_overlay(tmp, *, containers=False):
     root = Path("hat/hatSql").resolve()
     source = root / "bitmap_aggregates.go"
@@ -4475,9 +4505,9 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec == FTS110CONTAINERS and parity_only and not race:
+                if spec in (FTS110CONTAINERS, FTS110MULTI) and parity_only and not race:
                     for line in checks.splitlines():
-                        if "containers " in line and "allocs=" in line:
+                        if ("containers " in line or "multi " in line) and "allocs=" in line:
                             print(arm, line.strip())
                 if spec.benchmark == RPD207BOOL.benchmark and not race:
                     verify_bool_allocations(checks)
@@ -4797,6 +4827,7 @@ if __name__ == "__main__":
     group.add_argument("--fts112", choices=("parity", "race", "paired"))
     group.add_argument("--fts111", choices=("parity", "race", "paired"))
     group.add_argument("--fts110", choices=("parity", "race", "paired"))
+    group.add_argument("--fts110multi", choices=("parity", "race", "paired"))
     group.add_argument("--fts110containers", choices=("parity", "race", "paired"))
     group.add_argument("--fts109", choices=("parity", "race", "paired"))
     group.add_argument("--fts104", choices=("parity", "race", "paired"))
@@ -5137,6 +5168,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts111:
             ok = paired_binaries(FTS111, bitmap_membership_overlay, args.fts111 != "paired", args.fts111 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts110multi:
+            mode = args.fts110multi
+            ok = paired_binaries(FTS110MULTI, multi_count_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts110containers:
             mode = args.fts110containers
