@@ -13,7 +13,7 @@ import time
 
 import fts073_controls as gate
 from bloom_restore_frames import frame_size
-from sql_row50_probe_screen import overlay_files, universal_postings
+from sql_row50_probe_screen import overlay_files, replace_once, universal_postings
 
 
 CELLS = ("full", "early", "late", "mixed", "partial", "repeat", "empty", "union",
@@ -92,23 +92,50 @@ def checked_output(cmd, tmp, env, required):
     return result.stdout
 
 
-def builds(tmp, env, race, record):
+def covering_union(text):
+    call = "ordinals := sqlSecondaryBitmapOrdinals(operation, postings)"
+    # Keep the existing non-nil empty result for a JSON null source.
+    start = text.index(call)
+    end = text.index("\treturn hatSql.CloneRows(rows), true, nil", start)
+    fallback = replace_once(text[start:end], "rows := make(", "rows = make(")
+    fallback = "\n".join("\t" + line for line in fallback.splitlines())
+    return text[:start] + """var rows []SQLRow
+	if operation == "OR" && len(indexes[0].rows) > 0 {
+		for i := range postings {
+			if postings[i].Count() == uint64(len(indexes[0].rows)) {
+				rows = indexes[0].rows
+				break
+			}
+		}
+	}
+	if rows == nil {
+	""" + fallback + "\n\t}\n" + text[end:]
+
+
+def builds(tmp, env, race, record, *, union=False):
     binaries = {}
     frames = {}
+    allocations = {}
     owner = Path("hat/hatCache/sql_query.go").resolve()
     prefix = "hatrie_cache/hat/hatCache."
     name = "(*HatTrie).ResolveSQLSecondaryIndexedSource"
-    required = [*PARITY, *("TestSQLSecondaryBatch/" + cell for cell in CELLS)]
-    pattern = "-test.run=^(" + "|".join(PARITY) + ")$"
-    for arm in ("primary", "universal"):
+    parity = (*PARITY, "TestSQLSecondaryBitmapUnionCoverage") if union else PARITY
+    required = [*parity, *("TestSQLSecondaryBatch/" + cell for cell in CELLS)]
+    pattern = "-test.run=^(" + "|".join(parity) + ")$"
+    candidate = "union" if union else "universal"
+    for arm in ("primary", candidate):
         binary = tmp / (arm + (".race" if race else ".test"))
         flags = ["-race"] if race else []
-        if arm == "universal":
-            flags.append(overlay_files(tmp, {owner: universal_postings(owner.read_text())}))
+        if arm == candidate:
+            transform = covering_union if union else universal_postings
+            flags.append(overlay_files(tmp, {owner: transform(owner.read_text())}))
         start = time.monotonic()
         try:
+            compile_env = env.copy()
+            if union:
+                compile_env.pop("GOMAXPROCS", None)
             subprocess.run(["go", "test", "-mod=readonly", "-c", *flags, "-o", binary, "./hat/hatCache"],
-                           env=env, check=True)
+                           env=compile_env, check=True)
         finally:
             elapsed = round(time.monotonic()-start, 2)
             print(f"{binary.name} build {elapsed}s", flush=True)
@@ -117,6 +144,13 @@ def builds(tmp, env, race, record):
                                 required)
         if "ROW50 " in output:
             raise ValueError("unexpected timing during parity")
+        if union:
+            rows = re.findall(r"union (\w+) allocs=(\d+)", output)
+            allocations[arm] = {cell: int(value) for cell, value in rows}
+            if len(rows) != 6 or set(allocations[arm]) != {"first", "last", "repeat", "sparse", "missing", "none"}:
+                raise ValueError("missing SQL union cases")
+            if not race:
+                print(arm, allocations[arm], flush=True)
         if not race:
             assembly = subprocess.check_output(["go", "tool", "objdump", "-s", "^" + re.escape(prefix+name) + "$",
                                                 binary], text=True, env=env)
@@ -124,10 +158,12 @@ def builds(tmp, env, race, record):
         with binary.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         record(dict(verified=binary.name, sha256=digest, frame=frames.get(arm)))
-        print(binary.name, "verified 12 batches and 6 parity tests, frame", frames.get(arm), flush=True)
+        print(binary.name, f"verified 12 batches and {len(parity)-1} parity tests, frame", frames.get(arm), flush=True)
         binaries[arm] = binary
-    if not race and frames["universal"] > frames["primary"]:
+    if not race and frames[candidate] > frames["primary"]:
         raise ValueError("resolver frame growth")
+    if union and not race and any(n > allocations["primary"][k] for k, n in allocations[candidate].items()):
+        raise ValueError("union allocation growth")
     return binaries
 
 
@@ -135,6 +171,9 @@ def run(tmp, mode, record, head=None):
     env = dict(os.environ, TMPDIR=str(tmp), GOTMPDIR=str(tmp), GOFLAGS="", GOWORK="off",
                GOMAXPROCS="1", GOGC="100")
     env.pop(MODE, None)
+    if mode in ("union-verify", "union-race"):
+        builds(tmp, env, mode == "union-race", record, union=True)
+        return
     if mode in ("race", "paired"):
         builds(tmp, env, True, record)
     if mode == "race":
@@ -254,5 +293,5 @@ def main(mode):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("verify", "race", "paired"))
+    parser.add_argument("mode", choices=("verify", "race", "paired", "union-verify", "union-race"))
     main(parser.parse_args().mode)

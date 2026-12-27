@@ -330,6 +330,78 @@ func TestSQLSecondaryBitmapUniversal(t *testing.T) {
 	}
 }
 
+func TestSQLSecondaryBitmapUnionCoverage(t *testing.T) {
+	trie := row50CoverageIndex(t)
+	for _, tc := range []struct {
+		name, fields string
+		step         int
+	}{
+		{"first", "a c d", 1},
+		{"last", "d c b", 1},
+		{"repeat", "a a", 1},
+		{"sparse", "c d", 2},
+		{"missing", "e d", 4},
+		{"none", "e e", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fields := strings.Fields(tc.fields)
+			values := make([]interface{}, len(fields))
+			for i := range values {
+				values[i] = true
+			}
+			resolve := func() []SQLRow {
+				rows, ok, err := trie.ResolveSQLSecondaryIndexedSource("CACHE", "coverage", "OR", fields, values)
+				if !ok || err != nil || rows == nil {
+					t.Fatalf("resolution: %v %v %v", rows, ok, err)
+				}
+				return rows
+			}
+			got := resolve()
+			want := 0
+			if tc.step != 0 {
+				want = 256 / tc.step
+			}
+			if len(got) != want || cap(got) != want {
+				t.Fatalf("len/cap %d/%d, want %d", len(got), cap(got), want)
+			}
+			for i, row := range got {
+				if row["id"] != float64(i*tc.step) {
+					t.Fatalf("unexpected row %d: %v", i, row)
+				}
+			}
+			if want > 0 {
+				got[0]["id"] = -1
+				if resolve()[0]["id"] != float64(0) {
+					t.Fatal("mutated index through returned row")
+				}
+			}
+			t.Logf("union %s allocs=%.0f", tc.name, testing.AllocsPerRun(5, func() { resolve() }))
+		})
+	}
+	fields, values := []string{"a", "missing"}, []interface{}{true, true}
+	resolve := func() ([]SQLRow, bool, error) {
+		return trie.ResolveSQLSecondaryIndexedSource("CACHE", "coverage", "OR", fields, values)
+	}
+	if rows, ok, err := resolve(); ok || err != nil || rows != nil {
+		t.Fatal("full first posting masked missing index")
+	}
+	fields[1], values[1] = "b", nil
+	if rows, ok, err := resolve(); !ok || err != nil || rows == nil || len(rows) != 0 {
+		t.Fatal("full first posting masked invalid value")
+	}
+	values[1] = true
+	trie.UpsertString("coverage", `[{"a":true},{"a":null},{"b":true},{}]`)
+	if rows, ok, err := resolve(); !ok || err != nil || len(rows) != 2 || rows[0]["a"] != true || rows[1]["b"] != true {
+		t.Fatalf("stale coverage after refresh: %v %v %v", rows, ok, err)
+	}
+	for _, raw := range []string{"[]", "null"} {
+		trie.UpsertString("coverage", raw)
+		if rows, ok, err := resolve(); !ok || err != nil || rows == nil || len(rows) != 0 {
+			t.Fatalf("empty source %s: %v %v %v", raw, rows, ok, err)
+		}
+	}
+}
+
 func row50TestPostings(cardinalities []int, shared []uint32) []hatDataStructure.RoaringBitmap {
 	postings := make([]hatDataStructure.RoaringBitmap, len(cardinalities))
 	for postingIndex, cardinality := range cardinalities {

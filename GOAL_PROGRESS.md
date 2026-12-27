@@ -74452,3 +74452,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   CP4531 fixture and race results because Go inputs did not change.
 - [ ] Live FTS-205 still awaits host recovery (15.26/15.56/17.30).
   No live receipt exists. SQL controls 001 remain queued afterward.
+
+## CP4533 — 2026-12-28 00:51 SGT — SQL OR full posting
+
+- [x] make test-sql-secondary-indexes passed primary in 17.72s. The
+  overlay test caught missing registration in 1.27s. Direct return
+  failed sql-secondary-controls-union-verify in 38.07s (17.92/18.60s
+  builds) for 48 B frame growth. Do not retry that layout.
+- [x] The shared clone assertion failed first in 1.18s. All 17
+  test-sql-secondary-controls tests then passed in 1.15s. Revised
+  sql-secondary-controls-union-verify passed in 29.36s (4.62/22.92s)
+  with unchanged 536 B frames. Three allocation wins and three ties.
+  sql-secondary-controls-union-race passed in 99.40s (57.50/37.79s).
+  Both versions passed 12 batches and seven parity tests. Scratch
+  absent. Reuse while inputs match. No production changes.
+- [ ] Implement independent SQL union controls 001 per BENCHMARK.md.
+  Await FTS-205 and host recovery (22.50/19.04/18.00) before timing.

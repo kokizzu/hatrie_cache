@@ -56046,3 +56046,44 @@ the SQL run. A recorded stop ends the priority wait without qualifying
 FTS-205. A missing or unfinished comparison after passing controls
 still blocks SQL. The independent SQL host and control gates remain
 mandatory. No live schedule was opened or replayed.
+
+## CP4533 — 2026-12-28 SGT — SQL row 51 covering OR posting
+
+On f588fbf13 the SQL bitmap builder inserts each distinct source
+ordinal at most once per posting. After all lookups succeed under
+sqlIndexMu, a posting covering every row of a nonempty source proves
+the exact OR result. The FTS-207 trial selects the first index's rows
+in source order and uses the existing final CloneRows call. The usual
+union handles noncovering queries and empty sources, including JSON
+null where a direct clone would change the non-nil empty result.
+Preserve missing-index fallback, invalid-value handling and refresh.
+
+Reject the direct early CloneRows return. It grew the resolver frame
+from 536 to 584 B. Sharing the existing clone site restored 536 B.
+Both layouts produced the same allocation counts. Go 1.26.11
+linux/amd64, make sql-secondary-controls-union-verify on the 256-row
+CP4530 fixture with one P and AllocsPerRun(5). One block per saved
+allocation per public resolver call.
+
+| OR case | Primary | Trial | Saved | Reduction |
+|---|---:|---:|---:|---|
+| first | 527 | 514 | 13 | █████████████ |
+| last | 527 | 514 | 13 | █████████████ |
+| repeat | 526 | 514 | 12 | ████████████ |
+| sparse | 269 | 269 | 0 | – |
+| missing | 139 | 139 | 0 | – |
+| none | 1 | 1 | 0 | – |
+
+First and last include the even and multiple-of-four filters with
+one universal term. Repeat uses the same universal term twice.
+Sparse omits the universal term. Missing adds an empty posting to
+the multiple-of-four filter. None uses two empty postings.
+
+No speed claim. Keep the historical CH-060 summary separate. Only
+the shared clone layout may advance to SQL union controls 001 after
+FTS-205. Use an independent receipt and the CP4530 fixed-work protocol
+with all six OR cases plus full, mixed and partial AND controls. Require
+fresh parity and race checks, stable primary-only samples, at least
+10% median CPU savings in first or last, no CPU or wall regression over
+5% anywhere and no increased frame, allocated bytes or allocations.
+The AND candidate must be absent throughout.

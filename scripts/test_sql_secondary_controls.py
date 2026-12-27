@@ -110,6 +110,21 @@ class RankedDependency(unittest.TestCase):
 
 
 class SecondaryControls(unittest.TestCase):
+    def test_union_after_all_lookups(self):
+        original = Path("hat/hatCache/sql_query.go").read_text()
+        trial = control.covering_union(original)
+        anchor = "ordinals := sqlSecondaryBitmapOrdinals(operation, postings)"
+        first, _ = original.split(anchor)
+        self.assertTrue(trial.startswith(first))
+        self.assertTrue(trial.endswith(original[original.index("return hatSql.CloneRows(rows), true, nil", len(first)):]))
+        self.assertIn(anchor, trial)
+        self.assertIn("if rows == nil {", trial)
+        self.assertIn('operation == "OR"', trial)
+        self.assertIn("len(indexes[0].rows) > 0", trial)
+        self.assertIn("rows = indexes[0].rows", trial)
+        self.assertNotIn("hatSql.CloneRows(indexes[0].rows)", trial)
+        self.assertIn("postings[i].Count() == uint64(len(indexes[0].rows))", trial)
+
     def run_trial(self, change=None):
         self.calls = []
         self.events = []

@@ -1026,3 +1026,4 @@ that each mapping covers the source's full scope and remains current.
 | ranked-unit-frequency | FTS-031 CH-U48 | held | CP4526 | Unique ranked tokens imply unit frequency. Separate duplicate check saved one allocation in eight cases. Backfill grew the helper frame. Await timing. |
 | ranked-single-term-reservation | FTS-206 | excluded | CP4527 | Exact termRefRows before union still grew the public frame 8 B. Timing closed. |
 | sql-universal-intersection | FTS-208 | held | CP4530 | Remove full AND postings after SQL snapshot resolution. Five probe reductions, three ties, unchanged allocations and frame. Hold for resolver controls. |
+| sql-covering-union | FTS-207 | held | CP4533 | After SQL OR resolution, clone all rows at the common return site on full coverage. Saved 12–13 allocations. Reject separate return for 48 B frame growth. Await timing. |
