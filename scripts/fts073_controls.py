@@ -376,6 +376,12 @@ FTS114 = Protocol(
     package="./hat/hatDataStructure", parity_prefix="FTS114Required/", candidate="required", duration="200ms", pairs=8,
     test_pattern="^Test(FTS114|CH025TokenPostingsIndex)")
 
+FTS208 = replace(FTS114, benchmark="BenchmarkFTS208Required", candidate="prune",
+                 cells=("all", "onePartial", "twoPartial", "ordinary", "disjoint", "single", "missing", "pair"),
+                 receipt=Path("recovery-artifacts/fts208-001/controls.jsonl"), parity_prefix="FTS208Required/",
+                 required=(*FTS114.required, "FTS208Transitions"),
+                 test_pattern="^Test(FTS208|FTS114|CH025TokenPostingsIndex)")
+
 FTS113 = Protocol(
     "BenchmarkFTS113Heap", ("large", "all", "exact", "replace", "one", "repeated", "custom", "miss"),
     Path("recovery-artifacts/fts113-001/controls.jsonl"), "Test",
@@ -677,6 +683,7 @@ STRICT_TARGETS = {
     JRN001.benchmark: (),
     SUB001.benchmark: ("large", "fanout"),
     FTS114.benchmark: ("first", "middle"),
+    FTS208.benchmark: ("all", "onePartial", "pair"),
     FTS147.benchmark: ("three", "overlap", "eight"),
     RPD186.benchmark: ("kilo", "tail", "mixed"),
     RPD197.benchmark: ("partial", "medium", "large"),
@@ -2397,6 +2404,37 @@ func (index *TokenPostingsIndex) appendDenseWindowLocked(dst []uint32, ids []uin
     return write_position_overlay(tmp, source, text)
 
 
+def universal_required_overlay(tmp):
+    source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("fts208_required_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "324ba0eef678dedbf6ce1976e1c32e9086f652a1d2b8855a1aac3d72e00ca462"
+            or hashlib.sha256(fixture).hexdigest() != "ec9b3e3d886c560d7cd70bfba2616f64f513bce31a9f0d4c102a2e7ceec6c9cb"):
+        raise RuntimeError("review universal required posting inputs")
+    marker = "\tcandidateIndex := 0"
+    if raw.decode().count(marker) != 1:
+        raise RuntimeError("unexpected MatchAllInto seed selection")
+    guard = '''	if len(termIDs) > 1 {
+		// A universal term cannot reject a candidate row. If all terms
+		// are universal, retain one posting to enumerate the live rows.
+		n := 0
+		for i, id := range termIDs {
+			if index.termRefRows[id] != uint64(len(index.rows)) {
+				if n != i {
+					termIDs[n] = id
+				}
+				n++
+			}
+		}
+		if n <= 1 {
+			return appendTokenPostingRows(dst, index.postings[termIDs[0]])
+		}
+		termIDs = termIDs[:n]
+	}
+'''
+    return write_position_overlay(tmp, source, raw.decode().replace(marker, guard + marker))
+
+
 def required_posting_overlay(tmp):
     source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
     raw = source.read_bytes()
@@ -3547,7 +3585,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     PREFIX_SCAN.benchmark,
     RPD203.benchmark, RPD204.benchmark, RPD205.benchmark, FTS204.benchmark,
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
-    FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
+    FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
     FTS122.benchmark, FTS123.benchmark, FTS142.benchmark,
     TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
@@ -3650,7 +3688,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS031.benchmark, FTS031LONG.benchmark, FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
@@ -3876,6 +3914,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd149", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired", "paired-002"))
+    group.add_argument("--fts208", choices=("parity", "race", "paired"))
     group.add_argument("--fts207", choices=("parity", "race", "paired"))
     group.add_argument("--fts147", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--rpd186", choices=("parity", "race", "paired"))
@@ -4152,6 +4191,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts148:
             ok = search_run(FTS148, ranked_sparse_overlay, args.fts148)
+            raise SystemExit(0 if ok else 1)
+        if args.fts208:
+            ok = paired_binaries(FTS208, universal_required_overlay, args.fts208 != "paired", args.fts208 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts207:
             ok = paired_binaries(FTS207, covering_posting_overlay, args.fts207 != "paired", args.fts207 == "race")

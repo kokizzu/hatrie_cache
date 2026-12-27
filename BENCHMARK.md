@@ -54669,3 +54669,35 @@ the rejected version relative to the retained experiment.
 No live query bytes after GC. Original capacity ties CP4489 across
 all cases. Keep the simpler CP4488 overlay first for timing. Revisit
 fusion only if the extra scan proves expensive. No production change.
+
+### CP4491 — FTS-208 universal required terms (2026-12-27)
+
+On 5f7344426, make fts208-parity compared MatchAllInto against an
+overlay that compacts its private term IDs after resolving all terms.
+A posting covering every row under the read lock cannot reject a hit.
+Keep the first posting if all are universal. Otherwise the smallest
+remaining posting still sets the original destination capacity, even
+when no rows survive. FTS-114 skips missing terms early and FTS-207
+handles unions. Neither supplies a conjunction measurement.
+
+Five allocation runs per case with reusable output and 8,192 rows
+including the largest uint32. Each block saves one allocation per call.
+
+| Case | Primary | Pruned | Saved |
+|---|---:|---:|:---|
+| all | 2 | 1 | 1 █ |
+| onePartial | 4 | 3 | 1 █ |
+| twoPartial | 2 | 1 | 1 █ |
+| ordinary | 1 | 1 | 0  |
+| disjoint | 1 | 1 | 0  |
+| single | 2 | 2 | 0  |
+| missing | 1 | 1 | 0  |
+| pair | 2 | 2 | 0  |
+
+Use make fts208-paired with its own fts208-001 receipt on a quiet
+host. Require unchanged arms and paired ratios stable within 5%
+with identical counts and bytes before timing the overlay. Use eight
+alternating pinned pairs at 200 ms. Require at least 10% median
+improvement on all, onePartial and pair, at most 5% slowdown elsewhere
+and no byte or allocation increase. Check ordinary and disjoint for
+the extra scan. Leave unstable CH-U13 stack schedules closed.

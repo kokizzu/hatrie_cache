@@ -317,7 +317,7 @@ class Controls(unittest.TestCase):
 
     def test_strict_schedule_stops_after_first_failed_workload(self):
         for spec in (gate.FTS109, gate.FTS110, gate.FTS111, gate.FTS112, gate.FTS113,
-                     gate.FTS114, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS150, gate.FTS151, gate.FTS159, gate.FTS160, gate.FTS173, gate.FTS179, gate.RPD186, gate.RPD197, gate.FTS122, gate.FTS123, gate.FTS142, gate.FTS127, gate.FTS128, gate.FTS143, gate.FTS129, gate.FTS153, gate.FTS133, gate.FTS134, gate.FTS146, gate.FTS135, gate.RPD159, gate.RPD101, gate.RPD102, gate.RPD132, gate.RPD149, gate.RPD150, gate.RPD167, gate.SUB001,
+                     gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS150, gate.FTS151, gate.FTS159, gate.FTS160, gate.FTS173, gate.FTS179, gate.RPD186, gate.RPD197, gate.FTS122, gate.FTS123, gate.FTS142, gate.FTS127, gate.FTS128, gate.FTS143, gate.FTS129, gate.FTS153, gate.FTS133, gate.FTS134, gate.FTS146, gate.FTS135, gate.RPD159, gate.RPD101, gate.RPD102, gate.RPD132, gate.RPD149, gate.RPD150, gate.RPD167, gate.SUB001,
                      gate.TR023G, gate.FTS194, gate.FTS195, gate.RPD202, gate.RPD202D, gate.JRN001, gate.JRN002, gate.JRN003):
             for comparison in (False, True):
                 with self.subTest(name=spec.benchmark, comparison=comparison), \
@@ -998,6 +998,11 @@ class Controls(unittest.TestCase):
                 self.assertEqual(gate.stable([((100, 96, 3), value)]*8, cell, spec), passed, cell)
         self.check_last_resource_mismatch(spec, 136)
 
+    def test_universal_required(self):
+        spec = gate.FTS208
+        self.assertIn("FTS208Transitions", spec.required)
+        self.check_position_gate(spec, gate.universal_required_overlay, ("all", "onePartial", "pair"))
+
     def test_fused_cover(self):
         spec = gate.FTS207FUSED
         self.assertIn("FTS207Wide", spec.required)
@@ -1366,7 +1371,7 @@ class Controls(unittest.TestCase):
                 self.check_pair(spec, gate.call_overlay)
 
     cached_pairs = (phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD167, gate.MERGE_SAVE,
-                    gate.FTS114, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS151, gate.FTS159,
+                    gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS151, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS031, gate.FTS031LONG, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
@@ -1526,7 +1531,7 @@ class Controls(unittest.TestCase):
             pairs = 8 if protocol.benchmark in ("BenchmarkFTS031Membership", "BenchmarkFTSBigQuery", "BenchmarkCHU13Scratch", "BenchmarkFTS109Public", "BenchmarkFTS110Count",
                                                 "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool", "BenchmarkRPD167Capture",
                                                 "BenchmarkRPD102Pull", "BenchmarkRPD202History", "BenchmarkRPD202Decode", "BenchmarkFTS112Ranked",
-                                                "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkFTS179Radius", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",
+                                                "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS208Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkFTS179Radius", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS153SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS146SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",
                                                 "BenchmarkTR023GLookup", "BenchmarkFTS194Tokens", "BenchmarkFTS195SQL", "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
                                                 "BenchmarkJRN002Payload", "BenchmarkJRN003Size", "BenchmarkRPD150VariableKeys",

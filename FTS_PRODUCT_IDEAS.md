@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 207 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 208 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -222,6 +222,7 @@ are not Hatrie measurements.
 | FTS-205 | [Lucene upHeap shifts parents down during insertion](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/PriorityQueue.java#L331-L342) | MatchRankedInto boxes each initial hit for heap.Push. Typed insertion preserves the same parent comparisons and order even with custom K1. | CP4480 parity and race passed. FT045 covers rejected hits. FTS-113 bulk insertion failed without a nonfinite guard. Keep replacements and output sorting unchanged. Await timing. |
 | FTS-206 | [Lucene reserves collector capacity up front](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/TopScoreDocCollectorManager.java#L45-L47) | MatchRankedInto can bound initial capacity by both the normalized limit and candidate bitmap count. Preserve empty length, heap.Push and the custom K1 fallback. | CP4483 saved up to 17 allocations. FTS-202 sentinel admission changes NaN handling. FTS-113 changes heap construction and FTS-205 removes boxing. Keep separate pending timing. |
 | FTS-207 | [Lucene BooleanWeight.optCount short-circuits on full coverage](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/BooleanWeight.java#L237-L255) | Under the MatchAnyInto read lock, a posting containing every active row is the exact union. Append its sorted IDs directly. | CP4488 saves 16 allocations on overlap. FTS-147 combines dense words and failed unchanged controls in CP4348. This shortcut skips union construction regardless of density. Hold for timing. |
+| FTS-208 | [Lucene BooleanWeight.reqCount ignores required clauses matching all documents](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/BooleanWeight.java#L205-L230) | MatchAllInto must resolve every term first. Exclude universal postings from membership checks under the read lock. Keep one to enumerate all rows if no partial term remains. | CP4491 saves one allocation in three cases. FTS-207 returns the union, FTS-114 stops at missing terms and FTS-002 orders intersections. Leave unstable CH-U13 stack controls closed. Hold for timing. |
 
 ## Screen result
 
@@ -509,7 +510,7 @@ CP4394 adds a minimum phrase width bound for 195 rows.
 CP4401 adds five Lucene term dictionary screens for 200 rows.
 CP4466 adds three Lucene priority queue screens for 203 rows. CP4477 adds constant blocks for 204.
 CP4480 adds typed incremental insertion for 205. CP4483 adds bounded reservation for 206.
-CP4488 adds full posting coverage for 207.
+CP4488 adds full posting coverage for 207. CP4491 adds universal required clauses for 208.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

@@ -73826,3 +73826,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and nine checks per arm. Verified cleanup. Same FTS-207 mechanism.
 - [ ] Keep fusion parked pending evidence of scan cost. No new race
   or timing run for this variant. Load 15.36/13.75/14.70 exceeded 8.
+
+## CP4491 — 2026-12-27 20:59 SGT — FTS-208 required terms
+
+- [x] Ten TestFTS208 checks passed on 5f7344426 before the overlay
+  (3.76s). test-fts073-controls detected missing support (7.97s)
+  and passed all 159 tests after implementation (8.22s).
+- [x] fts208-parity took 7.21s (builds 3.16/3.58s), fts208-race
+  23.07s (8.65/9.06s). Each arm passed eight cases and five extra
+  checks. Verified scratch removal. Three cases saved one allocation
+  each and five tied. See BENCHMARK.md for the preregistered gates.
+- [ ] Load 13.51/14.32/14.76 exceeded 8. Hold FTS-208 for stable
+  controls after earlier priorities. Production unchanged.
