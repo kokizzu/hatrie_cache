@@ -70666,9 +70666,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   controls tied. At 03:06 fts113-parity matched all 16 prior readings
   after the shared reporting change in 19.99s (16.00s and 3.50s
   compilation). All three scratch paths and temporary audits were clear.
-- [ ] Qualify time and bytes via fts114-paired when the host permits.
+- [x] CP4365 ran fts114-paired after host recovery.
   At 03:06 load 16.45/12.97/12.15 with ten runnable exceeded the gate.
-  No receipt claimed and no production edit.
+  The earlier attempt created no receipt. Production remains unchanged.
 
 ## CP4291 — FTS-115 to FTS-118 SQL condition cache — 2026-12-27
 
@@ -72087,3 +72087,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and absent comparison. No production change.
 - [ ] Reconsider only with a controlled runtime or materially
   different preregistered method. Keep schedule 001 closed.
+
+## CP4365 — FTS-114 partial controls — 2026-12-27
+
+- [x] At 11:25 SGT on 85bd43c18 the exclusive fts114-paired job
+  waited 0s and ran for 25.29s. Builds took 14.76s and 3.20s.
+  Both arms passed eight workloads and four extra checks. Make
+  exited 2 with nine runnable after six unchanged pairs on first.
+  See BENCHMARK.md. Verified scratch removal, empty owned audit
+  and absent comparison. No production change.
+- [ ] Require a controlled runtime or materially different method
+  before revisiting FTS-114. Keep schedule 001 closed.

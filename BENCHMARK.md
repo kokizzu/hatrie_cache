@@ -51073,3 +51073,33 @@ pair 3 +2.6% ###
 pair 4 -0.1%
 pair 5 +0.9% #
 ```
+
+### CP4365 — FTS-114 required term controls — 2026-12-27
+
+The [schedule 001 receipt](recovery-artifacts/fts114-001/controls.jsonl)
+records unchanged primary runs on 85bd43c18, CPU 11, Go 1.26.11.
+The first missing term workload produced six of eight paired samples.
+Each ratio was within 2.1% of unity. Only five pairs passed the
+subsequent host check. Nine runnable tasks after pair six exceeded
+the limit of eight. Retire this schedule without candidate timing.
+The allocation saving reported in CP4290 remains separate.
+
+| Workload | Pair | A ns/op | B ns/op | B/A | Both B/op | Both allocs/op |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| first | 1 | 6980 | 7102 | 1.0175 | 4864 | 6 |
+| first | 2 | 7060 | 6914 | 0.9793 | 4864 | 6 |
+| first | 3 | 6919 | 7031 | 1.0162 | 4864 | 6 |
+| first | 4 | 7071 | 7118 | 1.0066 | 4864 | 6 |
+| first | 5 | 7116 | 7084 | 0.9955 | 4864 | 6 |
+| first | 6 | 6978 | 6880 | 0.9860 | 4864 | 6 |
+
+Control time difference, B relative to A (one mark per percentage point of absolute difference)
+
+```text
+first 1 +1.7% ##
+first 2 -2.1% ##
+first 3 +1.6% ##
+first 4 +0.7% #
+first 5 -0.4%
+first 6 -1.4% #
+```

@@ -821,7 +821,7 @@ that each mapping covers the source's full scope and remains current.
 | throughput-command-selection | RPD-110 | excluded | CP4288 | Changes quota eligibility by operation. |
 | token-refill-threshold | RPD-111 | excluded | CP4288 | Deferred credit changes Allow and AllowN results. |
 | ranked-bulk-heap | FTS-113 CH-U48 | held | CP4289 | Default K1 bulk initialization passed parity and race. Preserve custom K1 insertion order. Timing and bytes remain open. |
-| required-token-miss | FTS-114 FTS-074 CH-25 | held | CP4290 | Stop MatchAllInto on missing required tokens. Distinct from distributed scheduling. Await timing and bytes. |
+| required-token-miss | FTS-114 FTS-074 CH-25 | held | CP4365 | Stop MatchAllInto on missing required tokens. Distinct from distributed scheduling. Schedule 001 stopped after six control pairs. |
 | predicate-immutable-fill | FTS-115 CH-013 C207 FTS-030 | represented | CP4291 | CP4291 keeps equal fills allocation free and copies changed replacements. Preserve global recency and statistics. M248 stale publication remains closed. No timing claim. |
 | predicate-lead-cost | FTS-116 CH-013 C207 FTS-030 | excluded | CP4291 | Exclude. Bypassing selected fills changes observable cache statistics. C020 cold overhead does not establish a lead cost. |
 | predicate-local-eviction | FTS-117 CH-013 C207 FTS-030 | excluded | CP4291 | Exclude. Different victims change subsequent hit counts. C020 measured reuse without establishing lock contention. |
