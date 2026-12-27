@@ -73209,5 +73209,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   SQL prefix tests. Both owned-temp audits returned zero.
 - [x] Seven scalar allocation reductions and one tie, recorded in
   BENCHMARK.md. The candidate stays in test code.
-- [ ] Qualify public scan parity, bytes and CPU separately. Load
-  10.22/11.03/10.86 exceeded the quiet-host limit. No timing run.
+- [x] CP4444 resolved public scan parity and bytes. The failed
+  resource gate rules out CPU timing on this schedule.
+
+## CP4444 — 2026-12-27 17:22 SGT — public prefix scan
+
+- [x] On 4ec5e71bb, `make -s test-tt024-text-prefix` passed the
+  expanded primary fixture before overlay work (15.03s).
+- [x] Heavy target `sql-prefix-stream-bytes` ran 58.32s, zero wait,
+  primary 2.63s and stream 55.44s including builds. Both arms
+  passed parity. The target correctly exited nonzero for one of
+  nine workloads. See BENCHMARK.md and OPTIMIZATION_RECOVERY.md.
+  Both cleanup audits were empty and the overlay directory was gone.
+  Production remains unchanged.

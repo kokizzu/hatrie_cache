@@ -1,5 +1,14 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4444 public prefix scan stopped before timing
+
+The CP4443 two-stream overlay passed public parity but exceeded
+primary by 48 bytes and one allocation over 32 punctuation-only
+scans. See CP4444 in BENCHMARK.md for all nine cases. Keep this
+schedule closed. Require a distinct method that qualifies unchanged
+public allocation counters first or a changed candidate. Never
+offset a failing case with savings on other inputs.
+
 ## 2026-12-08 — CH-U13 MatchAll parity fixture stopped at compile
 
 The first focused parity run for `CANDIDATE-CHU13-MATCHALL-STACK-SCRATCH-001` passed its syntax gate, then stopped at Go package compilation. Two `index.MatchAllInto` bound method values were passed where the benchmark helper expected an explicit index argument, and `testing.Benchmark`'s `AllocedBytesPerOp()` (`int64`) was assigned to a `uint64` field. No assertions, workload timing, or production changes ran; this is a fixture harness failure, not evidence about the candidate.

@@ -53335,3 +53335,30 @@ The long inputs repeat one word 256 times. The public SQL tests
 exercise primary only. Require a separate public scan comparison
 including distinct words, mixed case, bytes and stable unchanged
 controls before drawing speed conclusions or adopting the matcher.
+
+## CP4444 — SQL prefix public scan resource rejection, 2026-12-27
+
+`make -s sql-prefix-stream-bytes` ran ExecuteSQLQuery on 16 unindexed
+JSON rows including four unrelated records. Both arms passed the
+existing prefix tests and checked ordered IDs on each call. The
+overlay substituted only the CP4443 matcher. After warmup, each
+sample counted process-wide TotalAlloc and Mallocs over 32 scans
+including result checks, with one P and no GC during measurement.
+Each block represents about five percentage points of bytes saved.
+
+| Case | Primary bytes | Stream bytes | Allocations | Savings |
+|---|---:|---:|---:|---|
+| early | 8750608 | 1686096 | 13888 → 9537 | 80.732% ████████████████ |
+| late | 8750608 | 1686032 | 13888 → 9536 | 80.732% ████████████████ |
+| miss | 6853968 | 1362240 | 10785 → 6817 | 80.125% ████████████████ |
+| repeat | 13559408 | 1825344 | 13890 → 9537 | 86.538% █████████████████ |
+| mixed | 9197568 | 2133040 | 14784 → 10433 | 76.809% ███████████████ |
+| duplicate | 906304 | 840768 | 12481 → 10433 | 7.231% █ |
+| invalid | 1395472 | 1362704 | 7840 → 6816 | 2.348%  |
+| empty | 1362192 | 1362240 | 6816 → 6817 | -0.004%  |
+| short | 856112 | 823296 | 11585 → 9536 | 3.833% █ |
+
+The no-increase rule applies separately to each counter in every
+case. The punctuation-only prefix (`!!!`, empty after normalization)
+exceeded both limits. This single process-wide sample cannot attribute
+the extra allocation to the matcher. No CPU comparison or adoption.
