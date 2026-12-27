@@ -58578,3 +58578,27 @@ All four consecutive dense targets saved 81.3% of bytes and 14
 allocations. The eight controls tied. Late disorder can still incur
 an extra scan. Require CP4271 unchanged controls and paired time and
 heap thresholds before adopting this path. No timing samples taken.
+
+## CP4613 — RP099 public ListSegments heap costs — 2026-12-28
+
+`make -s inspect-segment-list-costs` compares f3de55809 with the CP4266
+direct descriptor overlay. Use the original alternating file names and
+fix the journal path at 128 bytes to avoid allocator differences from
+temporary directory names. Each case and build uses a fresh single-P
+process with GOGC and GOMEMLIMIT off. After two warmups, ten MemStats
+deltas cover listing only. Reject GC during a sample. Every sample
+matched its cell median. One block represents one percentage point.
+
+| Files | Primary B | Allocs | Direct B | Allocs | Saved B | Reduction |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| missing | 336 | 3 | 336 | 3 | 0 |  0.0% |
+| 0 | 448 | 6 | 448 | 6 | 0 |  0.0% |
+| 1 | 912 | 13 | 864 | 12 | 48 | █████ 5.3% |
+| 16 | 8464 | 79 | 7568 | 78 | 896 | ███████████ 10.6% |
+| 256 | 127120 | 1043 | 113552 | 1042 | 13568 | ███████████ 10.7% |
+
+Each nonempty listing saved one allocation and exceeded 90% of 48
+bytes per descriptor. Allocator rounding is included. Both empty
+cases tied. This measures metadata listing only. Keep both replay
+scans and all validation. Require the original CP4266 paired time
+and resource gates before adoption.

@@ -1167,11 +1167,8 @@ def stable(pairs, cell=None, spec=BITMAP):
             return (median(b) <= limit * median(a) and median(ratios) <= limit
                     and range_resources(cell, [row[1:] for row in left], [row[1:] for row in right]))
         if spec.benchmark == SEGMENTS.benchmark:
-            count = max(0, int(cell))
-            saved = median(row[1] for row in left) - median(row[1] for row in right)
-            fewer = median(row[2] for row in left) - median(row[2] for row in right)
             return (median(b) <= 1.05 * median(a) and median(ratios) <= 1.05
-                    and saved >= count * 48 * 0.9 and fewer >= int(count > 0))
+                    and segment_resources(cell, [row[1:] for row in left], [row[1:] for row in right]))
         if spec.benchmark == RPD066.benchmark:
             return (median(b) <= 1.05 * median(a) and median(ratios) <= 1.05
                     and replay_resources(cell, [row[1:] for row in left], [row[1:] for row in right]))
@@ -4722,6 +4719,13 @@ def replay_resources(cell, left, right):
             and median(row[1] for row in right) <= median(row[1] for row in left))
 
 
+def segment_resources(cell, left, right):
+    count = max(0, int(cell))
+    saved = median(row[0] for row in left) - median(row[0] for row in right)
+    fewer = median(row[1] for row in left) - median(row[1] for row in right)
+    return saved >= count * 48 * 0.9 and fewer >= int(count > 0)
+
+
 def range_resources(cell, left, right):
     dense = cell in FTS104_TARGETS
     saved = median(row[0] for row in left) - median(row[0] for row in right)
@@ -4730,7 +4734,7 @@ def range_resources(cell, left, right):
 
 
 def cost_samples(output, cell, label, test):
-    rows = re.findall(rf"{label}-cost (\w+) (\d+) (\d+) (\d+)$", output, re.MULTILINE)
+    rows = re.findall(rf"{label}-cost (\S+) (\d+) (\d+) (\d+)$", output, re.MULTILINE)
     if (output.count(f"--- PASS: {test} ") != 1 or len(rows) != 10
             or any(name != cell or int(index) != i for i, (name, index, _, _) in enumerate(rows))):
         raise ValueError(f"invalid {label} costs for {cell}")
@@ -5090,7 +5094,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    RPD101.benchmark, RPD101_ENTRY.benchmark, RPD066.benchmark,
+    RPD101.benchmark, RPD101_ENTRY.benchmark, RPD066.benchmark, SEGMENTS.benchmark,
     SQL_COMPOSITE.benchmark,
     SQL_POSTING.benchmark, SQL_POSITION.benchmark, SQL_UNION.benchmark,
     FTS104.benchmark, FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
@@ -5609,7 +5613,7 @@ if __name__ == "__main__":
     group.add_argument("--fts109mixed", choices=("parity", "race", "paired"))
     group.add_argument("--fts109", choices=("parity", "race", "paired"))
     group.add_argument("--fts104", choices=("parity", "race", "paired", "costs"))
-    group.add_argument("--segments", choices=("parity", "race", "paired"))
+    group.add_argument("--segments", choices=("parity", "race", "paired", "costs"))
     group.add_argument("--call", choices=CALL_VARIANTS)
     group.add_argument("--call-parity", action="store_true")
     group.add_argument("--call-race", action="store_true")
@@ -6025,6 +6029,9 @@ if __name__ == "__main__":
         if args.fts104:
             ok = paired_binaries(FTS104, dense_range_overlay, args.fts104 != "paired", args.fts104 == "race")
             raise SystemExit(0 if ok else 1)
+        if args.segments == "costs":
+            compare_costs(SEGMENTS, segment_overlay, "SEGMENT_COST", "segment", "TestSegmentCosts", segment_resources)
+            raise SystemExit(0)
         if args.segments:
             ok = paired_binaries(SEGMENTS, segment_overlay, args.segments != "paired", args.segments == "race")
             raise SystemExit(0 if ok else 1)

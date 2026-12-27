@@ -2067,6 +2067,16 @@ class Controls(unittest.TestCase):
                 self.assertEqual(gate.stable([((100, 16384, 16), (ns, heap, count))]*10,
                                              cell, spec), want, cell)
 
+    def test_segment_costs(self):
+        output = "\n".join([f"segment-cost -1 {i} 160 3" for i in range(10)]
+                           + ["--- PASS: TestSegmentCosts (0.01s)"])
+        self.assertEqual(gate.cost_samples(output, "-1", "segment", "TestSegmentCosts"), [(160, 3)]*10)
+        with self.assertRaises(ValueError):
+            gate.cost_samples(output, "1", "segment", "TestSegmentCosts")
+        self.assertTrue(gate.segment_resources("1", [(204, 4)]*10, [(160, 3)]*10))
+        self.assertFalse(gate.segment_resources("1", [(203, 4)]*10, [(160, 3)]*10))
+        self.assertFalse(gate.segment_resources("-1", [(160, 3)]*10, [(160, 4)]*10))
+
     def test_segment_list_contract(self):
         self.check_pair(gate.SEGMENTS, gate.segment_overlay)
         for cell in gate.SEGMENTS.cells:
@@ -2214,7 +2224,7 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (phrase.EDGES, phrase.MISS, phrase.QUERY, gate.FTS104, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
+    cached_pairs = (phrase.EDGES, phrase.MISS, phrase.QUERY, gate.SEGMENTS, gate.FTS104, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
                     gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS147PLAN, gate.FTS147GROUPPLAN, gate.FTS148, gate.FTS148PLAN, gate.FTS149, gate.FTS151, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.RPD101_SNAPSHOT, gate.RPD101_ENTRY, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,

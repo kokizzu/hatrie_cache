@@ -567,6 +567,10 @@ inspect-fts093-length:
 	python3 -B scripts/inspect_fts093_length.py
 
 # Portable journal segment descriptor ownership
+.PHONY: inspect-segment-list-costs
+inspect-segment-list-costs:
+	python3 -B scripts/fts073_controls.py --segments costs
+
 .PHONY: test-segment-list race-segment-list benchmark-segment-list-paired
 test-segment-list:
 	python3 -B scripts/fts073_controls.py --segments parity

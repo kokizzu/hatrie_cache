@@ -75626,3 +75626,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   inspect-rpd066-costs in 11.25s. Verified both scratch paths absent.
 - [ ] Load 22.27/20.37/19.09 exceeds 8. Keep CP4271 timing pending.
   Neither schedule consumed a timing receipt. No production changes.
+
+## CP4613 — 2026-12-28 07:50 SGT — RP099 descriptor costs
+
+- [x] test-fts073-controls rejected the missing directory label -1
+  in 25.32s. After allowing signed labels with exact case validation,
+  223 tests passed in 17.46s.
+- [x] inspect-segment-list-costs via heavy passed in 2.87s (builds
+  1.08/1.25s). BENCHMARK.md reports all 100 samples by cell. Rechecked
+  the shared fixture with race-segment-list in 8.34s (1.70/2.08s).
+  Both runs passed five workloads and three extra checks per build.
+  Both scratch roots verified absent. No production change.
+- [ ] CP4266 schedule 001 remains unused. Load 19.32/19.77/19.12
+  exceeds 8. Keep timing open under RP099, separate from RPD-099.
