@@ -53424,3 +53424,42 @@ Seven stable cases including empty. Mixed case drifted in run 6
 and repeated words in run 7. No samples were discarded. These
 process counters cannot attribute the 24 bytes to a particular
 stack. Stop before the candidate, with no change to production.
+
+## CP4447 — allocation stacks on mixed and repeated text, 2026-12-27
+
+`make -s sql-prefix-stack-series` ran one fresh primary process per
+workload with one P, memprofilerate=1 and the CP4446 32,768-query
+warmup. Each process then ran eight consecutive batches of 32
+ordered public scans. Each batch excluded GC during measurement.
+After three collections, subtract the previous cumulative allocation
+profile by stack, retaining stacks containing prefixScanBatch.
+Process Mallocs and profile object counts have different accounting.
+The last column shows one block per 24 process bytes above the
+attributed batch profile.
+
+| Batch | Process bytes | Mallocs | 24-byte allocations | Stack bytes | Objects | Gap |
+|---|---:|---:|---:|---:|---:|---|
+| repeat 1 | 13559408 | 13892 | 196 | 13559312 | 12705 | ████ |
+| repeat 2 | 13559408 | 13892 | 196 | 13559312 | 12705 | ████ |
+| repeat 3 | 13559384 | 13891 | 195 | 13559312 | 12705 | ███ |
+| repeat 4 | 13559384 | 13891 | 195 | 13559312 | 12705 | ███ |
+| repeat 5 | 13559408 | 13892 | 196 | 13559312 | 12705 | ████ |
+| repeat 6 | 13559384 | 13891 | 195 | 13559312 | 12705 | ███ |
+| repeat 7 | 13559384 | 13891 | 195 | 13559312 | 12705 | ███ |
+| repeat 8 | 13559384 | 13891 | 195 | 13559312 | 12705 | ███ |
+| mixed 1 | 9197664 | 14788 | 196 | 9197568 | 13376 | ████ |
+| mixed 2 | 9197664 | 14788 | 196 | 9197568 | 13376 | ████ |
+| mixed 3 | 9197664 | 14788 | 196 | 9197568 | 13376 | ████ |
+| mixed 4 | 9197664 | 14788 | 196 | 9197568 | 13376 | ████ |
+| mixed 5 | 9197664 | 14788 | 196 | 9197568 | 13376 | ████ |
+| mixed 6 | 9197640 | 14787 | 195 | 9197568 | 13376 | ███ |
+| mixed 7 | 9197664 | 14788 | 196 | 9197568 | 13376 | ████ |
+| mixed 8 | 9197664 | 14788 | 196 | 9197568 | 13376 | ████ |
+
+Both workloads reproduced the 24-byte step in process totals and
+one additional size-class allocation. No measured stack changed
+within either series. The profile cannot identify the allocator
+outside the captured stacks or retrospectively explain CP4446.
+These within-process results do not establish stability across
+fresh processes or qualify the other seven cases. No timing or
+candidate comparison. Keep the original failed schedules closed.

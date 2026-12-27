@@ -1,4 +1,7 @@
-.PHONY: test-sql-prefix-controls sql-prefix-warm
+.PHONY: test-sql-prefix-controls sql-prefix-warm sql-prefix-stack-series
+sql-prefix-stack-series: test-sql-prefix-controls
+	python3 -B scripts/sql_prefix_stream.py --stack-series
+
 test-sql-prefix-controls:
 	python3 -B -m unittest discover -s scripts -p 'test_sql_prefix_stream.py'
 

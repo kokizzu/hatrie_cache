@@ -83,6 +83,55 @@ def profile_primary():
         raise SystemExit("unstable primary allocation controls")
 
 
+def stack_delta(current, previous):
+    delta = {}
+    for path in current.keys() | previous.keys():
+        size, count = current.get(path, (0, 0))
+        old_size, old_count = previous.get(path, (0, 0))
+        if size < old_size or count < old_count:
+            raise ValueError("allocation profile lost a stack or counter")
+        if size != old_size or count != old_count:
+            delta[path] = size - old_size, count - old_count
+    return delta
+
+
+def stack_series():
+    with tempfile.TemporaryDirectory(prefix="hatrie-prefix-scan-") as tmp:
+        binary = Path(tmp) / "primary.test"
+        env = dict(os.environ, TMPDIR=tmp, GOMAXPROCS="1", SQL_PREFIX_BYTES="1",
+                   SQL_PREFIX_WARM="1", SQL_PREFIX_PROFILE="series")
+        start = time.monotonic()
+        subprocess.run(["go", "test", "-c", "-o", binary, "./hat/hatCache"], check=True, env=env)
+        print("build seconds", round(time.monotonic() - start, 2), flush=True)
+        env["GODEBUG"] = "memprofilerate=1"
+        for case in ("repeat", "mixed"):
+            start = time.monotonic()
+            output = subprocess.check_output(
+                [binary, "-test.v", "-test.cpu=1", f"-test.run=^TestSQLTextPrefixStreamScan$/^{case}$"],
+                cwd=tmp, env=env, text=True)
+            batches = output.split(f"prefix32 {case} ")[1:]
+            if len(batches) != 8 or output.count("prefix warmup complete") != 1:
+                raise ValueError("incomplete series")
+            previous, profiles = {}, []
+            for i, batch in enumerate(batches, 1):
+                classes = re.findall(r"size24 (\d+)$", batch, re.MULTILINE)
+                current = {}
+                for size, count, path in re.findall(r"scanstack (\d+) (\d+) (.+)$", batch, re.MULTILINE):
+                    a, b = current.get(path, (0, 0))
+                    current[path] = a + int(size), b + int(count)
+                delta = stack_delta(current, previous)
+                if not delta or len(classes) != 1:
+                    raise ValueError("missing batch stacks or 24-byte class")
+                previous = current
+                profiles.append(delta)
+                print(case, i, batch.splitlines()[0], classes[0], *map(sum, zip(*delta.values())))
+            for path in sorted(set().union(*profiles)):
+                samples = [p.get(path, (0, 0)) for p in profiles]
+                if len(set(samples)) > 1:
+                    print(path, samples)
+            print(case, "seconds", round(time.monotonic() - start, 2), flush=True)
+
+
 def qualify(run):
     controls = [run("primary", i) for i in range(8)]
     baseline = controls[0]
@@ -126,7 +175,10 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--profile-primary", action="store_true")
     group.add_argument("--warm", action="store_true")
+    group.add_argument("--stack-series", action="store_true")
     args = parser.parse_args()
+    if args.stack_series:
+        return stack_series()
     if args.warm:
         return warm()
     if args.profile_primary:

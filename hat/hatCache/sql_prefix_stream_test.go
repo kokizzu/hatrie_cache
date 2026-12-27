@@ -79,21 +79,39 @@ func TestSQLTextPrefixStreamScan(t *testing.T) {
 			if !measure {
 				return
 			}
-			runtime.GC()
-			defer debug.SetGCPercent(debug.SetGCPercent(-1))
-			check()
-			var before, after runtime.MemStats
-			runtime.ReadMemStats(&before)
-			prefixScanBatch(check)
-			runtime.ReadMemStats(&after)
-			if before.NumGC != after.NumGC {
-				t.Fatal("GC during scan sample")
+			batches := 1
+			if os.Getenv("SQL_PREFIX_PROFILE") == "series" {
+				batches = 8
 			}
-			t.Logf("prefix32 %s %d %d", tc.name, after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs)
-			if os.Getenv("SQL_PREFIX_PROFILE") == "1" {
-				prefixScanStacks(t)
+			for range batches {
+				prefixScanSample(t, tc.name, check)
 			}
 		})
+	}
+}
+
+func prefixScanSample(t *testing.T, name string, check func()) {
+	runtime.GC()
+	defer debug.SetGCPercent(debug.SetGCPercent(-1))
+	check()
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	prefixScanBatch(check)
+	runtime.ReadMemStats(&after)
+	if before.NumGC != after.NumGC {
+		t.Fatal("GC during scan sample")
+	}
+	t.Logf("prefix32 %s %d %d", name, after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs)
+	mode := os.Getenv("SQL_PREFIX_PROFILE")
+	if mode == "series" {
+		for i, class := range after.BySize {
+			if class.Size == 24 {
+				t.Logf("size24 %d", class.Mallocs-before.BySize[i].Mallocs)
+			}
+		}
+	}
+	if mode == "1" || mode == "series" {
+		prefixScanStacks(t)
 	}
 }
 

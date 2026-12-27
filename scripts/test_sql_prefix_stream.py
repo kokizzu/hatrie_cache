@@ -4,6 +4,13 @@ import sql_prefix_stream as scan
 
 
 class PrefixControls(unittest.TestCase):
+    def test_stack_deltas(self):
+        self.assertEqual(scan.stack_delta({"same": (24, 1), "new": (48, 2)}, {"same": (24, 1)}),
+                         {"new": (48, 2)})
+        for current in [{}, {"same": (16, 1)}, {"same": (24, 0)}]:
+            with self.assertRaises(ValueError):
+                scan.stack_delta(current, {"same": (24, 1)})
+
     def run_gate(self, drift=None, increase=None):
         self.calls = []
 

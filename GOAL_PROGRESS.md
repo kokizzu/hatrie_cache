@@ -73247,3 +73247,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Cleanup audit zero and scratch directory absent.
 - [ ] Defer prefix timing until a distinct method resolves the
   remaining 24-byte variation and qualifies all nine workloads.
+
+## CP4447 — 2026-12-27 17:34 SGT — prefix scan stack attribution
+
+- [x] On ff7720048, `make -s test-sql-prefix-controls` failed for
+  missing stack subtraction then passed four tests. Heavy target
+  `sql-prefix-stack-series` passed in 65.17s with zero wait,
+  38.53s build, 13.09s repeat and 13.15s mixed. See BENCHMARK.md
+  for 16 batches with varying process totals and stable scan stacks.
+- [x] `make -s test-tt024-text-prefix` passed in 2.26s. Both audits
+  returned zero and the private build directory was gone.
+- [ ] Establish fresh-process all-case controls before a candidate
+  comparison. Keep process totals visible alongside stack data.
