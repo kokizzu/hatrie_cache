@@ -57423,3 +57423,39 @@ the median paired ratio at most 0.90 for pair and fit on each API,
 and at most 1.05 for spill, sixteen, seventeen, long and wide.
 Reject any pair with allocation or byte growth. Stop at the first
 failed case and preserve the receipt. No CPU data collected.
+
+## CP4575 — FTS-114 first lookup in CH-U13 phrase reads, 2026-12-28
+
+On dca63b9f1, inspect-chu13-miss applied Lucene's missing required
+term observation to ordered phrase IDs. Primary already stops at
+the first absent term, after allocating the ID slice. CP4365 used
+sorted MatchAllInto inputs. CP4573 changes later varint encoding.
+Neither overlay nor the closed two-token shortcut was used here.
+
+AllocsPerRun(32) agreed independently for MatchPhraseInto with
+reused destination and VisitPhrase stopping at the first match.
+Each block marks one allocation saved in 002 per call. Eight and
+nine begin with a missing word. First and last use 129 tokens.
+
+| Case | Primary | 001 in-loop allocation | 002 first lookup | Saved |
+|---|---:|---:|---:|---|
+| empty | 1 | 1 | 1 | – |
+| singleMiss | 2 | 2 | 2 | – |
+| eight | 1 | 1 | 1 | – |
+| nine | 3 | 2 | 2 | █ |
+| first | 6 | 5 | 5 | █ |
+| second | 6 | 6 | 6 | – |
+| last | 6 | 6 | 6 | – |
+| noPair | 1 | 2 | 1 | – |
+| one | 2 | 3 | 2 | – |
+| two | 3 | 4 | 3 | – |
+| long | 8 | 8 | 8 | – |
+
+Reject 001. Allocating on the first successful loop iteration
+increased allocations on noPair, one and two even though public
+frames fell from 192/152 to 168/128 B. Layout 002 looks up token
+zero separately under the same read lock, allocates only on success
+and continues at token one. It preserves the non-nil empty helper
+result. Both readers still inline the lookup, with frames of
+184/144 B. Require separate byte profiles and stable CPU controls
+for both readers before promotion. No production change.

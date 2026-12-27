@@ -75106,3 +75106,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run chu13query-paired 002 after FTS-205 and host recovery.
   Load 13.34/14.50/14.11 exceeded eight. Only dry-run dispatch
   checked. No timing receipt or production change.
+
+## CP4575 — 2026-12-28 04:38 SGT — First phrase lookup
+
+- [x] TestCHU13Miss passed 12 baseline checks in 5.13s. Missing
+  inspection failed first in 0.53s. test-rpd197-frames passed
+  74 tests in 0.54s including both inline source checks.
+- [x] inspect-chu13-miss 001 took 10.48s (0.54/3.91s builds).
+  Reject six allocation regressions. Version 002 took 11.13s
+  (0.49/4.41s), four reductions and eighteen ties. chu13miss-race
+  passed in 33.99s (9.71/9.58s). Both arms passed eight workloads
+  and 23 extra checks. Scratch verified absent. See BENCHMARK.md.
+- [ ] Profile bytes on both 002 readers before timing registration.
+  Load 17.93/15.81/14.66 exceeded eight. Keep 001 closed.

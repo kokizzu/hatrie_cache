@@ -50,6 +50,41 @@ QUERY = replace(WIDTH, candidate="queryBound", receipt=Path("recovery-artifacts/
                 test_pattern=WIDTH.test_pattern.replace("CHU13Width", "CHU13Width|CHU13QueryBytes|CHU13QueryPlan"))
 
 
+MISS_CASES = ("empty", "singleMiss", "eight", "nine", "first", "second", "last", "noPair", "one", "two", "long")
+MISS = replace(WIDTH, candidate="firstID", receipt=Path("recovery-artifacts/chu13miss-002/controls.jsonl"),
+               required=WIDTH.required + tuple("CHU13Miss/" + c for c in MISS_CASES),
+               test_pattern=WIDTH.test_pattern.replace("CHU13Width", "CHU13Width|CHU13Miss"))
+
+
+def miss_overlay(tmp):
+    source = inputs()[0].with_name("ch_u13_phrase_postings_index.go")
+    raw = source.read_bytes()
+    fixture = source.with_name("chu13_miss_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "80207575a8f214114244efa56a2b70cbb6516d7eb2c29fc40b150b4e6d214816"
+            or hashlib.sha256(fixture).hexdigest() != "359298341da6f88f151fabaace2d555c0397d17e55c1c0d8e436e2152befff5a"):
+        raise RuntimeError("review CP4575 phrase misses")
+    start = raw.decode().index("termIDs := make([]uint32, len(tokens))")
+    end = raw.decode().index("return termIDs, true", start)
+    text = raw.decode()[:start] + """if len(tokens) == 0 {
+		return []uint32{}, true
+	}
+	first, ok := index.termIDs[tokens[0]]
+	if !ok {
+		return nil, false
+	}
+	termIDs := make([]uint32, len(tokens))
+	termIDs[0] = first
+	for i := 1; i < len(tokens); i++ {
+		id, ok := index.termIDs[tokens[i]]
+		if !ok {
+			return nil, false
+		}
+		termIDs[i] = id
+	}
+	""" + raw.decode()[end:]
+    return write_position_overlay(tmp, source, text)
+
+
 def query_overlay(tmp):
     source = inputs()[0].with_name("ch_u13_phrase_postings_index.go")
     raw = source.read_bytes()
@@ -253,6 +288,18 @@ def phrase_frames(assembly, arm):
 WIDTH_CALLERS = (UPSERT, "(*TokenPostingsIndex).appendPhraseMatchesLocked",
                  "(*TokenPostingsIndex).visitPhraseMatchesLocked")
 QUERY_VISITOR = "(*TokenPostingsIndex).visitPhraseCandidatesLocked"
+READERS = ("(*TokenPostingsIndex).MatchPhraseInto", "(*TokenPostingsIndex).VisitPhrase")
+LOOKUP = "(*TokenPostingsIndex).lookupPhraseTermIDsLocked"
+
+
+def lookup_frames(assembly, caller, arm="primary"):
+    section = symbol_body(assembly, caller, PACKAGE)
+    if "CALL " + PACKAGE + LOOKUP + "(SB)" in section:
+        return frame_size(assembly, caller), frame_size(assembly, LOOKUP)
+    line = 125 if arm == "primary" else 126
+    if not re.search(rf"ch_u13_phrase_postings_index\.go:{line}\s", section):
+        raise ValueError(f"missing phrase lookup in {caller}")
+    return frame_size(assembly, caller), 0
 
 
 def query_frames(assembly, caller):
@@ -320,6 +367,7 @@ def main():
     group.add_argument("--packed", choices=("frames", "race", "paired"))
     group.add_argument("--staged", choices=("frames", "race"))
     group.add_argument("--width", choices=("frames",))
+    group.add_argument("--miss", choices=("frames", "race"))
     group.add_argument("--query", choices=("frames", "race", "memory", "paired"))
     group.add_argument("--tail", choices=("frames", "race", "paired", "memory"))
     args = parser.parse_args()
@@ -332,7 +380,9 @@ def main():
         spec, build = WIDTH, width_overlay
     if args.query:
         spec, build = QUERY, query_overlay
-    mode = args.query or args.width or args.tail or args.staged or args.packed
+    if args.miss:
+        spec, build = MISS, miss_overlay
+    mode = args.miss or args.query or args.width or args.tail or args.staged or args.packed
     if mode == "memory":
         if args.query:
             compare_query_memory(spec, build, "phrase")
@@ -349,7 +399,9 @@ def main():
     frames = {}
 
     def inspect(arm, binary, env):
-        if args.query:
+        if args.miss:
+            helper, callers = LOOKUP, READERS
+        elif args.query:
             helper, callers = QUERY_VISITOR, WIDTH_CALLERS[1:]
         elif args.width:
             helper, callers = "encodeTokenPhrase", WIDTH_CALLERS
@@ -357,9 +409,13 @@ def main():
             helper, callers = tokenizer(arm), (UPSERT,)
         selector = "^" + re.escape(PACKAGE) + "(" + "|".join(map(re.escape, (*callers, helper))) + ")$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
-        if args.width or args.query:
-            frames[arm] = {name: query_frames(assembly, name) if args.query else width_frames(assembly, name, arm)
-                           for name in callers}
+        if args.width or args.query or args.miss:
+            if args.width:
+                frames[arm] = {name: width_frames(assembly, name, arm) for name in callers}
+            elif args.miss:
+                frames[arm] = {name: lookup_frames(assembly, name, arm) for name in callers}
+            else:
+                frames[arm] = {name: query_frames(assembly, name) for name in callers}
             print(arm, frames[arm], flush=True)
             return
         caller, size = phrase_frames(assembly, arm)
@@ -368,7 +424,7 @@ def main():
         frames[arm] = caller, size
 
     paired_binaries(spec, build, parity_only=True, inspect_binary=inspect)
-    if args.width or args.query:
+    if args.width or args.query or args.miss:
         fits = all(phrase_fits(pair, frames[spec.candidate][name]) for name, pair in frames["primary"].items())
         print("frame decision:", "pass" if fits else "reject")
         return
