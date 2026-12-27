@@ -72255,3 +72255,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run fts179-paired under the published BENCHMARK.md thresholds.
   This adapts Lucene query preparation without adopting FTS-177
   approximate distance keys. Production remains unchanged.
+
+## CP4378 — FTS-179 setup recovery — 2026-12-27 SGT
+
+- [x] CP4377 remains open. At 12:11 and 12:12 on f149fcfbd the
+  exclusive jobs waited 0s and exited 2 after 20.74s and 19.01s.
+  Both exceeded the load limit before collecting samples. Neither
+  created a receipt. See BENCHMARK.md for stage times.
+- [x] At 12:14 test-fts073-controls reproduced a missing readiness
+  helper and missing invocation in 5.79s. All 106 passed in 5.65s
+  after the change and in 6.09s at 12:15 with additional CPU and
+  source drift checks. Scratch removed and owned audits empty.
+  CP4376 parity and race evidence applies to the unchanged binaries.
+- [ ] Complete CP4377 under the additional pre-warmup checks.

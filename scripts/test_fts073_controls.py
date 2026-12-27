@@ -261,6 +261,35 @@ class Controls(unittest.TestCase):
         self.assertIn("RPD186Concurrent", gate.RPD186.required)
         self.assertIn("MetricsBatchBucketParity", gate.RPD186.required)
 
+    def test_radius_build_settling(self):
+        busy = "9.32 7.49 7.11 5/100"
+        ready = "6.5 7 7 5/100"
+        with (patch.object(gate.os, "cpu_count", return_value=32),
+              patch.object(gate.time, "sleep") as sleep,
+              patch.object(gate.Path, "read_text") as read):
+            read.side_effect = [busy, ready, "7 7 7 9/100", ready, ready]
+            samples = gate.radius_ready_samples()
+            self.assertEqual([s["runnable"] for s in samples], [5, 5, 9, 5, 5])
+            self.assertEqual(sleep.call_count, 4)
+            sleep.assert_called_with(10)
+            sleep.reset_mock()
+            read.side_effect = [busy] * 6 + [ready]
+            with self.assertRaisesRegex(RuntimeError, "settle"):
+                gate.radius_ready_samples()
+            self.assertEqual(sleep.call_count, 6)
+            sleep.reset_mock()
+            read.side_effect = ["invalid"]
+            with self.assertRaises(ValueError):
+                gate.radius_ready_samples()
+            read.side_effect = ["8 7 7 5/100", ready, ready]
+            self.assertEqual(len(gate.radius_ready_samples()), 3)
+            self.assertEqual(sleep.call_count, 2)
+            read.side_effect = [ready]
+            with patch.object(gate.os, "cpu_count", return_value=16):
+                with self.assertRaisesRegex(RuntimeError, "host gate closed"):
+                    gate.radius_ready_samples()
+            self.assertEqual(sleep.call_count, 2)
+
     def test_prepared_radius(self):
         self.check_position_gate(gate.FTS179, gate.radius_overlay, ("dense", "mixed", "dateline"))
         self.assertIn("FTS179Thresholds", gate.FTS179.required)
@@ -729,16 +758,34 @@ class Controls(unittest.TestCase):
                         return gate.audit_run()
                 return gate.paired_binaries(spec, overlay)
 
-            with (patch.object(gate, "primary", return_value="head"),
+            with (patch.object(gate, "primary", return_value="head") as primary,
+                  patch.object(gate, "radius_ready_samples", return_value=[{}, {}]) as settle,
                   patch.object(gate, "check_host", return_value={}), patch.object(gate.os, "fsync"),
                   patch.object(gate, "pin_to_least_busy_cpu", return_value=(4, "test")),
                   patch.object(gate.subprocess, "run", side_effect=build),
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
+                if protocol == gate.FTS179:
+                    primary.side_effect = ["head", "head", "changed"]
+                    with self.assertRaisesRegex(RuntimeError, "source changed before radius warmup"):
+                        run()
+                    self.assertFalse(spec.receipt.exists())
+                    self.assertEqual(runs, [])
+                    primary.side_effect = None
+                    primary.reset_mock()
+                    settle.reset_mock()
+                    built.clear()
                 self.assertTrue(run())
                 with self.assertRaises(FileExistsError):
                     run()
             self.assertEqual(built, ["primary", spec.candidate])
             metadata = json.loads(spec.receipt.read_text().splitlines()[0])["metadata"]
+            if protocol == gate.FTS179:
+                settle.assert_called_once()
+                self.assertEqual(metadata["postbuild"], [{}, {}])
+                self.assertGreaterEqual(primary.call_count, 3)
+            else:
+                settle.assert_not_called()
+                self.assertNotIn("postbuild", metadata)
             if reuse_cache:
                 self.assertEqual(metadata["build_cache"], "configured")
             else:

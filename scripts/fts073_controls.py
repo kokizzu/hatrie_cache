@@ -556,6 +556,24 @@ def check_host():
     return host(Path("/proc/loadavg").read_text(), os.cpu_count())
 
 
+def radius_ready_samples():
+    """Keep the two verified binaries only until the pre-warmup deadline."""
+    samples = []
+    consecutive = 0
+    for attempt in range(7):
+        if attempt:
+            time.sleep(10)
+        sample, failures = inspect_host_gate(Path("/proc/loadavg").read_text(), os.cpu_count())
+        if "cpus" in failures:
+            raise RuntimeError(f"host gate closed: {sample}")
+        samples.append(vars(sample))
+        ready = not failures and max(sample.load1, sample.load5, sample.load15) < 8
+        consecutive = consecutive + 1 if ready else 0
+        if consecutive == 2:
+            return samples
+    raise RuntimeError(f"host did not settle before radius warmup: {samples}")
+
+
 def parse(output, cell, spec=FTS073):
     lines = [line for line in output.splitlines() if line.startswith("Benchmark")]
     pattern = (rf"{spec.benchmark}/{re.escape(cell)}\s+[1-9]\d*\s+([\d.]+) ns/op"
@@ -2497,6 +2515,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 return True
             if primary() != metadata["head"]:
                 raise RuntimeError("source changed during paired build")
+            if spec.benchmark == FTS179.benchmark:
+                metadata["postbuild"] = radius_ready_samples()
+                if primary() != metadata["head"]:
+                    raise RuntimeError("source changed before radius warmup")
             check = check_host
             if spec.quiet_core:
                 cpu, siblings, usage = select_quiet_core()

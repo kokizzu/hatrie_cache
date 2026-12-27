@@ -51305,3 +51305,21 @@ ratio on dense (4096 points, 5 km), mixed (512, 3.5 km) and dateline
 (512, 5 km). Allow at most 5% slowdown on both metrics for polar
 (128, 4 km), world (128, 21000 km), small (8, 6 km), one (zero radius)
 and empty. No pair may increase bytes or allocations.
+
+### CP4378 — FTS-179 setup before warmup — 2026-12-27
+
+Two pre-warmup stops on f149fcfbd left schedule 001 unused.
+Both builds passed all eight workloads and three extra checks each time.
+The table covers setup only, with one block per second of total job time.
+
+| SGT | Primary s | Prepared s | Job s | Final load 1/5/15 | Job time |
+| --- | ---: | ---: | ---: | --- | --- |
+| 12:11 | 8.07 | 9.32 | 20.74 | 8.69/7.16/6.99 | █████████████████████ |
+| 12:12 | 7.83 | 10.01 | 19.01 | 9.32/7.49/7.11 | ███████████████████ |
+
+Keep default compiler parallelism after CP4281. For FTS-179 only,
+retain the verified binaries through up to six ten-second waits before
+CPU selection. Require two consecutive passing samples ten seconds
+apart and recheck clean synchronized source. Abort if the host fails
+to settle. Preserve all CP4376 checks including initial, prewarm,
+postwarm and per-pair gates. No retry after timing starts.
