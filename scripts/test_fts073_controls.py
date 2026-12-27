@@ -80,13 +80,12 @@ class Controls(unittest.TestCase):
         self.check_sql_plan(spec, ("triple", "wide", "pair", "invalid", "empty", "reuse", "mixed"))
         with (patch("sys.argv", ["plan", "--parts", "paired"]),
               patch.object(sql_posting_tail.os, "umask"),
-              patch.object(sql_secondary_controls, "require_fts205") as prerequisite,
-              patch.object(sql_posting_tail, "paired_binaries", return_value=True) as run,
-              self.assertRaises(SystemExit) as done):
+              patch.object(sql_secondary_controls, "require_fts205", side_effect=AssertionError("reached queue")),
+              self.assertRaisesRegex(RuntimeError, "CP4599")):
             sql_posting_tail.main()
-        self.assertEqual(done.exception.code, 0)
-        prerequisite.assert_called_once_with()
-        run.assert_called_once_with(spec, sql_posting_tail.parts_overlay, parity_only=False)
+        with (patch.object(gate, "check_host", side_effect=AssertionError("reached host gate")),
+              self.assertRaisesRegex(RuntimeError, "CP4599")):
+            gate.paired_binaries(spec, self.fail)
 
     def test_sql_composite_plan(self):
         spec = gate.SQL_COMPOSITE

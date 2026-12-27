@@ -19,6 +19,23 @@ class BloomFrameTests(unittest.TestCase):
         self.assertIn("matched[block] &= matched[block] - 1", trial)
         self.assertNotIn("for block, word := range matched", trial)
 
+    def test_composite_posting_growth_path(self):
+        pkg = posting.PACKAGE
+        refresh = pkg + "refreshSQLJSONCompositeIndexSourceRows"
+        builder = pkg + "buildSQLCompositePostings"
+        pair = self.example("buildSQLCompositePostings").replace(frames.PACKAGE, pkg)
+        pair = pair.replace(pkg + frames.ROOT, refresh)
+        runtime = self.example("mallocgc").replace(frames.PACKAGE, "runtime.")
+        runtime = runtime.replace("runtime." + frames.ROOT, "runtime.growslice")
+        tail = "  d  CALL runtime.growslice(SB)\n" + runtime
+        direct = pair.split("  d  CALL")[0] + tail
+        self.assertEqual(posting.growth_frames(direct, False), (144, 144, 88))
+        self.assertEqual(posting.growth_frames(pair + tail, True), (144, 88, 144, 88))
+        for bad in (pair.replace(builder, "other") + tail, pair + tail.replace("CALL", "JMP"),
+                    pair + tail + runtime, pair + tail.replace("CALL runtime.mallocgc", "CALL other")):
+            with self.assertRaises(ValueError):
+                posting.growth_frames(bad, True)
+
     def test_composite_encoded_scratch(self):
         with patch.object(posting, "write_position_overlay") as write:
             posting.parts_overlay(None)

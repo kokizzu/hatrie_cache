@@ -75446,6 +75446,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   in 14.68s. test-fts073-controls passed 217 in 15.34s and
   test-rpd197-frames passed 86 in 0.54s. Final dispatch recheck
   14.11s (4.13s/4.01s) confirmed parity and frames. Scratch clear.
-- [ ] Verify peak stack on rebuild including posting append before
-  adoption. Time sql-parts-paired 002 only after FTS-205 and host
-  recovery. Load 14.52/14.51/14.24 exceeded eight. Dry run only.
+- [x] CP4599 superseded the peak check and canceled sql-parts-paired
+  002 after confirming a posting growth regression. Dry run only.
+
+## CP4599 — 2026-12-28 06:31 SGT — Composite posting allocation stack
+
+- [x] Frame path test failed in 0.64s and passed in 0.55s.
+  inspect-sql-parts-frames took 17.26s (6.81s/4.19s builds),
+  seven workloads plus ten checks per arm. Reject 464 B vs 360 B
+  through the allocator. No whole-program peak claim.
+- [x] inspect-sql-composite-frames took 27.18s (4.02s/17.37s builds),
+  seven workloads plus nine checks per arm. Raw-value trial matched
+  primary at 360 B. Keep its independent CP4597 controls pending.
+- [x] test-fts073-controls reproduced obsolete queue entry in 15.30s.
+  Guarded CLI and shared runner. Passed 217 in 14.39s and
+  test-rpd197-frames passed 87 in 0.51s. Scratch audits clear.

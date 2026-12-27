@@ -58106,7 +58106,7 @@ Reject 001 for 56 B ready growth. Do not retry unchanged. In 002
 the 216 B builder is only called during rebuild. The sums exclude
 deeper calls. During posting append the builder stays on stack,
 so those frames total 296 B versus 200 B before runtime calls.
-Verify peak stack before adoption.
+CP4599 closed this layout on posting growth before adoption.
 
 make test-sql-parts-memory used the CP4597 fixtures and profile
 filter. All twelve profiles released their live bytes.
@@ -58120,7 +58120,23 @@ filter. All twelve profiles released their live bytes.
 | empty | 48 | 48 | 48 | 0.00% – |
 | mixed | 1315296 | 835344 | 74224 | 36.49% ███████ |
 
-After FTS-205 and host recovery run make sql-parts-paired exclusively
-on synchronized master with sql-parts-002 receipts and all CP4597
-controls. Keep triple and wide as the 10% CPU and wall targets.
-Require stable unchanged pairs first. No CPU result or production edit.
+## CP4599 — Composite posting growth stack, 2026-12-28
+
+On 4f4215565, make inspect-sql-parts-frames and make
+inspect-sql-composite-frames checked direct amd64 calls from refresh
+through the optional builder, runtime.growslice and runtime.mallocgc.
+Count saved BP in each frame and 8 B per internal return address.
+Exclude the common caller of refresh and deeper runtime calls.
+The table measures one allocation path. It cannot establish the
+maximum across all runtime branches. Each block is 8 B of growth.
+
+| Version | Refresh B | Builder B | Grow B | Allocator B | Returns B | Total B | Growth B |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Primary | 200 | 0 | 104 | 40 | 16 | 360 | 0 – |
+| Raw values CP4597 | 200 | 0 | 104 | 40 | 16 | 360 | 0 – |
+| Encoded parts CP4598 | 80 | 216 | 104 | 40 | 24 | 464 | 104 █████████████ |
+
+Reject encodedBuilder 002 for this path regression. Cancel the
+whole-stack adoption check and CPU comparison. Do not retry either
+encoded layout unchanged. The independent CP4597 raw-value trial
+retains its timing plan. No production edit.

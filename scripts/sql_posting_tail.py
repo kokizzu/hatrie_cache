@@ -11,7 +11,7 @@ import time
 
 from fts073_controls import (SQL_COMPOSITE, SQL_CONSUME, SQL_PARTS, SQL_POSITION, SQL_POSITION_ROW,
                              SQL_POSTING, SQL_ROW, SQL_UNION,
-                             paired_binaries, write_position_overlay)
+                             check_composite_timing, paired_binaries, write_position_overlay)
 
 PACKAGE = "hatrie_cache/hat/hatCache."
 UNION = "(*HatTrie).resolveSQLTextProximityUnionSource"
@@ -116,16 +116,32 @@ nextRow:
     return write_position_overlay(tmp, source, text[:start] + helper + text[start:begin] + call + text[finish:])
 
 
+def growth_frames(assembly, fused):
+    """Require a direct path from composite refresh through posting growth to allocation."""
+    from bloom_restore_frames import frame_size
+    path = [PACKAGE + "refreshSQLJSONCompositeIndexSourceRows"]
+    if fused:
+        path.append(PACKAGE + "buildSQLCompositePostings")
+    path.extend(("runtime.growslice", "runtime.mallocgc"))
+    return tuple(frame_size(assembly, name, callee, package="")
+                 for name, callee in zip(path, [*path[1:], None], strict=True))
+
+
 def inspect_composite(arm, binary, env):
     from bloom_restore_frames import frame_size
     key = "sqlJSONCompositeIndexValueKey"
     refresh = "refreshSQLJSONCompositeIndexSourceRows"
     lookup = "(*HatTrie).ResolveSQLCompositeIndexedSource"
     builder = "buildSQLCompositePostings"
-    selector = "^(" + "|".join(re.escape(PACKAGE + name) for name in (key, refresh, lookup, builder)) + ")$"
+    names = [PACKAGE + name for name in (key, refresh, lookup, builder)]
+    names.extend(("runtime.growslice", "runtime.mallocgc"))
+    selector = "^(" + "|".join(map(re.escape, names)) + ")$"
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
     size = frame_size(assembly, key, "sqlIndexValueKey", package=PACKAGE)
     fused = arm == "encodedBuilder"
+    growth = growth_frames(assembly, fused)
+    print(arm, "posting growth", growth, "reserved", sum(growth),
+          "including internal return addresses", sum(growth) + 8 * (len(growth) - 1), flush=True)
     ready = frame_size(assembly, refresh, builder if fused else key, package=PACKAGE)
     extra = frame_size(assembly, builder, "sqlIndexValueKey", package=PACKAGE) if fused else size
     print(arm, "key", size, "ready", ready, "refresh path", ready + extra,
@@ -137,6 +153,7 @@ def composite(mode, spec, build):
         return memory(build, "TestSQLCompositeScratchMemory",
                       tuple(cell for cell in spec.cells if cell != "reuse"))
     if mode == "paired":
+        check_composite_timing(spec)
         from sql_secondary_controls import require_fts205
         require_fts205()
         raise SystemExit(0 if paired_binaries(spec, build, parity_only=False) else 1)
