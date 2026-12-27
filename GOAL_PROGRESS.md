@@ -72875,3 +72875,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   13-record receipt and BENCHMARK.md. Close fts031fill-001.
 - [ ] Require different controls or a controlled runtime before
   timing the separate scan. Preserve exact resource requirements.
+
+## CP4418 — FTS-194 counted writes controls — 2026-12-27 SGT
+
+- [x] At 15:29 on 3b2908346 fts194count-paired exited 2 after 28.80s.
+  No wait. Builds took 3.42s and 18.16s. Both passed parity.
+  Ratio spread reached 7.05%, above 5%. Seven workloads remain unmeasured.
+  See BENCHMARK.md and the 26-record receipt. Scratch absent
+  and temporary audit empty. Close fts194count-001.
+- [ ] Require different controls or a controlled runtime before
+  timing FTS-194 counted writes. Keep the original acceptance gates.

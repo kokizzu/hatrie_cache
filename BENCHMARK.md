@@ -52542,3 +52542,33 @@ and three also missed exact byte equality by one byte each.
 Close fts031fill-001. Require a different preregistered method
 or controlled runtime with exact resource checks before timing
 the candidate. No comparison or production change.
+
+## CP4418 — FTS-194 counted writes controls closed, 2026-12-27
+
+On 3b2908346 the [receipt](recovery-artifacts/fts194count-001/controls.jsonl)
+records unchanged primary on CPU 9, Go 1.26.11 linux/amd64.
+The first workload was `one`. All arms used 32 bytes and two allocations.
+
+| Pair | A ns/op | B ns/op | B/A | A B/op | B B/op | Runnable |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 106.3 | 106.6 | 1.0028 | 32 | 32 | 6 |
+| 2 | 108.6 | 108.7 | 1.0009 | 32 | 32 | 7 |
+| 3 | 107.2 | 107.1 | 0.9991 | 32 | 32 | 5 |
+| 4 | 110.6 | 114.1 | 1.0316 | 32 | 32 | 4 |
+| 5 | 109.4 | 110.6 | 1.0110 | 32 | 32 | 7 |
+| 6 | 112.9 | 108.8 | 0.9637 | 32 | 32 | 5 |
+| 7 | 109.1 | 111.9 | 1.0257 | 32 | 32 | 8 |
+| 8 | 115.6 | 115 | 0.9948 | 32 | 32 | 7 |
+
+Medians and max/min minus one from 8 host-accepted pairs.
+Each block represents one rounded percentage point of spread.
+
+| Arm | Median ns/op or ratio | Spread | Spread chart |
+| --- | ---: | ---: | --- |
+| A | 109.3 | 8.75% | █████████ |
+| B | 109.7 | 7.88% | ████████ |
+| B/A | 1.0019 | 7.05% | ███████ |
+
+Ratio spread reached 7.05%, above 5%. Seven workloads remain unmeasured.
+Close fts194count-001. Require different preregistered controls or
+a controlled runtime. No candidate timing or production change.
