@@ -73396,3 +73396,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   make -n rpd202single-paired selected the intended script and mode.
 - [ ] Run rpd202single-paired on a quiet host. Load 13.72/12.50/12.09
   exceeded eight. No timing, receipt or production change.
+
+## CP4458 — 2026-12-27 18:39 SGT — zero and one-row decoder
+
+- [x] TestRPD202Short passed 12 baseline checks on fd6bf5186
+  (17.43s), including 18 literal inputs covering empty results,
+  mixed types, exact errors and nil returns. rpd202short-screen
+  (46.92s) and rpd202short-race (89.20s) verified eight workloads
+  and eight additional checks per arm. Both wide formats saved
+  2,176 bytes and three allocations per call. Frame 544 → 504.
+- [x] test-fts073-controls caught a false pass for a 2,175-byte
+  saving (6.92s). Applied the stricter floor to the short decoder
+  and passed all 139 tests (6.89s). make -n rpd202short-paired
+  selected the decoder. Rechecked shared runner dispatch with
+  rpd202single-screen (27.56s), reproducing CP4456. Scratch empty.
+- [ ] Await stable controls for rpd202short-paired. Host load
+  13.54/13.79/12.79 exceeded eight. No receipt or production edit.

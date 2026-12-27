@@ -578,17 +578,22 @@ class Controls(unittest.TestCase):
                 monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
     def test_delta_single_schedule(self):
-        spec = delta_single.SINGLE
+        self.check_single_schedule(delta_single.SINGLE, delta_single.single_overlay, "rpd202single-001")
+
+    def test_delta_short_schedule(self):
+        self.check_single_schedule(delta_single.SHORT, delta_single.short_overlay, "rpd202short-001")
+
+    def check_single_schedule(self, spec, overlay, receipt):
         for cell in ("wide", "wideDouble"):
             for size, count, ns, ok in ((2175, 3, 100, False), (2176, 2, 100, False),
                                         (2176, 3, 105, True), (2176, 3, 106, False)):
                 pairs = [((100, 3000, 8), (ns, 3000-size, 8-count))]*8
                 self.assertEqual(gate.stable(pairs, cell, spec), ok)
-        self.assertEqual(spec.receipt.parent.name, "rpd202single-001")
+        self.assertEqual(spec.receipt.parent.name, receipt)
         self.assertEqual(spec.iterations, (65536, 65536, 2097152, 2097152, 8192, 8192, 2048, 2048))
         with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
               patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
-            self.check_pair(spec, delta_single.single_overlay)
+            self.check_pair(spec, overlay)
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
         self.check_last_resource_mismatch(spec, 136)
@@ -1185,7 +1190,7 @@ class Controls(unittest.TestCase):
                     return f"{spec.benchmark}/{cell} {count} {ns} ns/op 40000 B/op 210 allocs/op"
                 if protocol == phrase.TAIL and args[3].stem == "primary":
                     return f"{spec.benchmark}/{cell} {count} {ns} ns/op 64 B/op 4 allocs/op"
-                if protocol == delta_single.SINGLE and args[3].stem == "primary":
+                if protocol in (delta_single.SINGLE, delta_single.SHORT) and args[3].stem == "primary":
                     return f"{spec.benchmark}/{cell} {count} {ns} ns/op 2240 B/op 5 allocs/op"
                 if protocol.benchmark in (gate.RPD202.benchmark, gate.RPD202D.benchmark) and args[3].stem == "primary":
                     return f"{spec.benchmark}/{cell} {count or 1000} {ns} ns/op 1216 B/op 4 allocs/op"

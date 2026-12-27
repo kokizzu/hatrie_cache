@@ -74,6 +74,10 @@ inspect-rpd202-frames:
 rpd202single-screen rpd202single-race rpd202single-paired:
 	python3 -B scripts/delta_single.py $(subst rpd202single-,,$@)
 
+.PHONY: rpd202short-screen rpd202short-race rpd202short-paired
+rpd202short-screen rpd202short-race rpd202short-paired:
+	python3 -B scripts/delta_single.py --decode $(subst rpd202short-,,$@)
+
 .PHONY: rpd202-paired-002 rpd202d-paired-002
 rpd202-paired-002 rpd202d-paired-002:
 	python3 -B scripts/fts073_controls.py --$(firstword $(subst -, ,$@)) paired-002

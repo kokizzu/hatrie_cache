@@ -738,7 +738,7 @@ def stable(pairs, cell=None, spec=BITMAP):
                     return False
             if spec.benchmark in (RPD202.benchmark, RPD202D.benchmark) and cell in ("wide", "wideDouble"):
                 min_bytes, min_allocs = (1152, 2) if cell == "wide" else (128, 1)
-                if spec.benchmark == RPD202.benchmark and spec.candidate == "single":
+                if (spec.benchmark, spec.candidate) in ((RPD202.benchmark, "single"), (RPD202D.benchmark, "short")):
                     min_bytes, min_allocs = 2176, 3
                 if any(x[1] - y[1] < min_bytes or x[2] - y[2] < min_allocs for x, y in pairs):
                     return False

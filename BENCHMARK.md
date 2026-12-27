@@ -53814,3 +53814,35 @@ pair in both formats. Tests exercise both sides of the time and
 resource thresholds, enforce the CP4434 iteration counts and verify
 that a resource mismatch on control sample 136 prevents comparison.
 No timing samples were collected.
+
+### CP4458 — RPD-202 short decoder (2026-12-27)
+
+On fd6bf5186, make rpd202short-screen tested an independent
+decoder overlay. It omits both history buffers for a declared
+row count of zero or one. Longer inputs use CP4396's history.
+The first decoded difference is the value itself. Validation
+still runs on each field, and the decoder rejects trailing bytes
+even for zero rows. The encoder stays unchanged.
+
+Single-row decode and typed verification used CP4455's five
+32-call samples after warmup on one P. Both formats gave identical
+medians at each width when measured separately. Entries are per
+call. One block represents about 96 bytes saved.
+
+| Columns | Bytes primary → short | Allocations primary → short | Bytes saved |
+|---:|---:|---:|:---|
+| 4 | 352 → 352 | 4 → 4 | 0 – |
+| 5 | 448 → 352 | 6 → 4 | 96 █ |
+| 32 | 4760 → 4248 | 12 → 10 | 512 █████ |
+| 33 | 4872 → 4248 | 13 → 10 | 624 ███████ |
+| 128 | 18368 → 16192 | 18 → 15 | 2176 ███████████████████████ |
+
+The direct amd64 frame decreased from 544 to 504 bytes, matching
+CP4405's decoder. The extra branch for multi-row input still needs
+CPU measurement. Use make rpd202short-paired with its own
+rpd202short-001 receipt, CP4434 fixed counts, quiet-core checks,
+eight unchanged-source pairs and eight comparison pairs per case.
+Require both wide cases to save at least 2,176 bytes and three
+allocations per pair. Reject resource growth on any case and cap
+both median time ratio and median paired ratio at 1.05. Keep the
+original decoder comparison independent. No speed claim.
