@@ -9,7 +9,10 @@ import (
 )
 
 func TestFTS136Analysis(t *testing.T) {
-	bodies := []string{"CAFÉ_猫²", "cafe\u0301\t猫²", "Go-Lang", "go\xfflang", "GoLang", "GO go lang", "!!!"}
+	bodies := []string{
+		"CAFÉ_猫²", "cafe\u0301\t猫²", "Go-Lang", "go\xfflang", "GoLang", "GO go lang", "!!!",
+		"/World/North_America/Canada", "elsewhere north america canada", "/",
+	}
 	for _, tc := range []struct {
 		body     string
 		distinct []string
@@ -19,6 +22,8 @@ func TestFTS136Analysis(t *testing.T) {
 		{bodies[1], []string{"cafe", "猫²"}, []string{"cafe", "猫²"}},
 		{bodies[5], []string{"go", "lang"}, []string{"go", "go", "lang"}},
 		{bodies[6], nil, nil},
+		{bodies[7], []string{"world", "north", "america", "canada"}, []string{"world", "north", "america", "canada"}},
+		{bodies[9], nil, nil},
 	} {
 		if got := hatSql.TextTokens(tc.body); !reflect.DeepEqual(got, tc.distinct) {
 			t.Fatalf("distinct %q = %q, want %q", tc.body, got, tc.distinct)
@@ -55,6 +60,9 @@ func TestFTS136Analysis(t *testing.T) {
 				{"go lang", []int64{3, 4, 6}},
 				{"golang", []int64{5}},
 				{"go go", []int64{6}},
+				{"north/america/canada", []int64{8, 9}},
+				{"world north", []int64{8}},
+				{"world canada", nil},
 			} {
 				query := "FROM CACHE('docs') AS doc WHERE CONTAINS_PHRASE(doc.body, '" + tc.phrase + "') SELECT doc.id"
 				result, err := hatSql.ExecuteSQLQueryContext(context.Background(), query, adapter, hatSql.SQLQueryOptions{})

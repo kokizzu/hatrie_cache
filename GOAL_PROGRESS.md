@@ -71826,3 +71826,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and 151 FTS rows mapped. Across 968 IDs and 1,148 edges the ledger
   has 913 mechanisms (575 represented, 184 excluded, 154 held).
   Zero eligible for production.
+
+## CP4345 — Tantivy facet paths — 2026-12-27
+
+- [x] TestFTS136Analysis passed four checks on 5423bb69c at 09:50 SGT
+  (0.71s) and with the added path cases at 09:51 (1.26s). Scan, built
+  and restored indexes match north/america/canada in rows 8 and 9.
+  World north matches only 8. World canada matches neither. A slash
+  alone has no tokens. FTS-152 would lose valid suffixes if cumulative
+  ancestors replaced words. Keep FTS-018 separate. No production change.
+- [x] All 15 parser cases passed and 152 FTS rows mapped. The adoption
+  audit initially rejected the missing checkpoint. With CP4345 present,
+  969 IDs and 1,149 edges resolve to 914 mechanisms (575 represented,
+  185 excluded, 154 held, zero eligible).
+  Owned test temporary paths were empty after each run.

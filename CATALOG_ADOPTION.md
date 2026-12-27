@@ -938,3 +938,4 @@ that each mapping covers the source's full scope and remains current.
 | pool-idle-stack | RPD-194 | excluded | CP4344 | Stack order changes which idle connection is returned. |
 | pool-ready-before-cancel | RPD-195 | excluded | CP4344 | Replication checks caller cancellation before idle reuse. |
 | pool-external-seeding | RPD-196 | excluded | CP4344 | External provisioning changes dial timing and error ownership. |
+| facet-ancestor-tokens | FTS-152 | excluded | CP4345 | Ancestor terms cannot replace independent words at consecutive positions for SQL phrase searches. |
