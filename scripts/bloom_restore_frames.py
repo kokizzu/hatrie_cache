@@ -6,6 +6,7 @@ import re
 import subprocess
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
+                             RPD159, buffered_row_overlay,
                              FTS207, covering_posting_overlay, FTS207FUSED, fused_cover_overlay,
                              FTS150BYTE, ranked_byte_overlay,
                              FTS150MAP, ranked_map_overlay,
@@ -125,12 +126,14 @@ def main():
               "fts205repair": (FTS205REPAIR, ranked_repair_overlay),
               "fts205first": (FTS205FIRST, ranked_first_overlay),
               "fts205both": (FTS205BOTH, ranked_combined_overlay), "fts205once": (FTS205ONCE, ranked_once_overlay)}
-    group.add_argument("--memory", choices=(*ranked, "fts207", "fts207fused", "fts208"))
+    group.add_argument("--memory", choices=(*ranked, "fts207", "fts207fused", "fts208", "rpd159"))
     group.add_argument("--frames", choices=ranked)
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
     if args.memory:
-        if args.memory == "fts208":
+        if args.memory == "rpd159":
+            compare_query_memory(RPD159, buffered_row_overlay, "rowbinary")
+        elif args.memory == "fts208":
             compare_query_memory(FTS208, universal_required_overlay, "required")
         elif args.memory == "fts207fused":
             compare_query_memory(FTS207FUSED, fused_cover_overlay, "cover")

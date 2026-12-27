@@ -55136,3 +55136,30 @@ under CP4337 and CP4505 gates. Require all ten unchanged controls
 first, at least 10% improvement in median time and paired ratio for
 wide, repeated and boundary, at most 5% slowdown elsewhere and no
 byte or allocation growth in any pair. No production change.
+
+## CP4507 — RPD-159 RowBinary decode profiles, 2026-12-27
+
+On eb01a0bd1 with Go 1.26.11 linux/amd64 run make rpd159-memory.
+Use a fresh single-P process per CP4322 case and arm. Sample every
+allocation on the stack of eight complete stream opens and iterations.
+Build the wire and check retained rows before the batch. Keep the
+input closure reachable across three collections. No measured batch
+bytes remained live. Divide totals by eight for bytes per stream.
+One block represents one percentage point saved, rounded to nearest.
+
+| Workload | Primary B | Buffered B | Saved B | Reduction |
+|---|---:|---:|---:|:---|
+| fixed | 57368 | 49176 | 8192 | 14.28% ██████████████ |
+| strings | 62280 | 56184 | 6096 | 9.79% ██████████ |
+| mixed | 66584 | 56376 | 10208 | 15.33% ███████████████ |
+| tiny | 62504 | 58408 | 4096 | 6.55% ███████ |
+| large | 1295178 | 1295178 | 0 | 0.00% – |
+| bytes | 57160 | 57160 | 0 | 0.00% – |
+| empty | 52248 | 48152 | 4096 | 7.84% ████████ |
+| single | 5624 | 5544 | 80 | 1.42% █ |
+
+Both runs matched on all 16 allocation byte totals. The large string
+and byte slice paths tied. The buffered path saved the most bytes on
+mixed rows. The warm build cache reduced verification time from
+60.99s to 10.57s including compilation. Keep CP4322 timing and
+per-pair resource requirements unchanged. No decoder latency claim.

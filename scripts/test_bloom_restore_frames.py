@@ -9,6 +9,13 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_rowbinary_memory(self):
+        with patch("sys.argv", ["frames", "--memory", "rpd159"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+            run.assert_called_once_with(frames.RPD159, frames.buffered_row_overlay, "rowbinary")
+        with self.assertRaises(ValueError):
+            frames.query_bytes("rowbinary-memory mixed calls=8 allocated=2048 live=16", "mixed", "rowbinary")
+
     def test_positions_byte(self):
         with patch("sys.argv", ["frames", "--memory", "fts150byte"]), patch.object(frames, "compare_query_memory") as run:
             frames.main()

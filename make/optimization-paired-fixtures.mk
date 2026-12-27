@@ -175,6 +175,10 @@ rpd202-parity rpd202-race rpd202-paired rpd202d-parity rpd202d-race rpd202d-pair
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # SQL RowBinary stream decoding
+.PHONY: rpd159-memory
+rpd159-memory:
+	python3 -B scripts/bloom_restore_frames.py --memory rpd159
+
 .PHONY: rpd159-parity rpd159-race rpd159-paired rpd159-imports rpd159-importrace
 rpd159-parity rpd159-race rpd159-paired rpd159-imports rpd159-importrace:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)

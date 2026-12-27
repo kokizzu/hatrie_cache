@@ -19,7 +19,7 @@ func tokenMemoryBatch(value string, clone bool, held *[32][]string) {
 	}
 }
 
-func tokenMemoryBytes(t *testing.T, released bool) (allocated, live int64) {
+func batchMemoryBytes(t *testing.T, batch any, released bool) (allocated, live int64) {
 	for range 3 {
 		runtime.GC()
 	}
@@ -27,9 +27,9 @@ func tokenMemoryBytes(t *testing.T, released bool) (allocated, live int64) {
 	records := make([]runtime.MemProfileRecord, n+256)
 	n, ok := runtime.MemProfile(records, true)
 	if !ok {
-		t.Fatal("incomplete token profile")
+		t.Fatal("incomplete batch profile")
 	}
-	name := runtime.FuncForPC(reflect.ValueOf(tokenMemoryBatch).Pointer()).Name()
+	name := runtime.FuncForPC(reflect.ValueOf(batch).Pointer()).Name()
 	for _, record := range records[:n] {
 		frames := runtime.CallersFrames(record.Stack())
 		var path []string
@@ -67,7 +67,7 @@ func TestTokenMemory(t *testing.T) {
 			// does not appear as retained input or token storage.
 			runtime.GC()
 			tokenMemoryBatch(value, clone, &held)
-			allocated, live := tokenMemoryBytes(t, false)
+			allocated, live := batchMemoryBytes(t, tokenMemoryBatch, false)
 			for _, got := range held {
 				if len(got) != len(want) || !reflect.DeepEqual(got[:cap(got)], want[:cap(want)]) {
 					t.Fatal("token contents or storage changed")
@@ -75,7 +75,7 @@ func TestTokenMemory(t *testing.T) {
 			}
 			runtime.KeepAlive(&held)
 			clear(held[:])
-			total, remaining := tokenMemoryBytes(t, true)
+			total, remaining := batchMemoryBytes(t, tokenMemoryBatch, true)
 			if allocated != total || remaining != 0 || (len(want) > 0 && live == 0) {
 				t.Fatalf("allocated=%d held=%d total=%d remaining=%d", allocated, live, total, remaining)
 			}

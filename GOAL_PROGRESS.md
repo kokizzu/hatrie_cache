@@ -74040,3 +74040,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   arm. Verified scratch removal. Seven heap reductions, three ties.
 - [ ] Load 13.28/12.83/13.50 exceeded 8. Hold for independent
   CP4506 paired timing. Keep the CP4503 fixed array closed.
+
+## CP4507 — 2026-12-27 22:09 SGT — RPD-159 stream profiles
+
+- [x] Missing dispatch and build cache selection failed first
+  (0.34/8.54s). test-rpd197-frames passed 38 tests in 0.36s and
+  test-fts073-controls passed 168 in 9.13s. Reuse the configured Go
+  build cache when available and keep the private fallback.
+- [x] rpd159-memory passed eight workloads and four checks per arm
+  in 60.99s (builds 37.67/20.46s). Verified the shared stack filter
+  with fts194count-memory in 27.65s (3.90/19.40s), matching the prior
+  allocated and held totals. Repeated the stream check to verify
+  cache reuse and reproducibility in 10.57s (3.79/3.88s). Six byte
+  reductions and two ties. Verified scratch removal after each run.
+  Reused CP4322 race and CP4323 import results for unchanged reader
+  and overlay. Repeat before adopting any production change.
+- [ ] Load 19.22/15.65/14.37 exceeded 8. Await CP4322 paired timing
+  and resource checks. Production code unchanged.
