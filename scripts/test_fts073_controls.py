@@ -1104,8 +1104,8 @@ class Controls(unittest.TestCase):
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
-    pending_search = (gate.FTS205, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK, gate.FTS208, gate.FTS002IDS, gate.FTS208REFS,
-                      gate.FTS205FIRST, gate.FTS205ONCE, gate.FTS205REPAIR)
+    pending_search = (gate.FTS205, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
+                      gate.FTS208, gate.FTS002IDS, gate.FTS208REFS)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (count, 8, duration))
@@ -1222,7 +1222,7 @@ class Controls(unittest.TestCase):
         spec = gate.FTS205REPAIR
         self.assertEqual(spec, replace(gate.FTS205, candidate="repair",
                                       receipt=Path("recovery-artifacts/fts205repair-001/controls.jsonl")))
-        self.check_position_gate(spec, gate.ranked_repair_overlay, ("large", "all"))
+        self.check_position_gate(spec, gate.ranked_repair_overlay, ("large", "all"), retired="CP4487")
         with tempfile.TemporaryDirectory() as tmp:
             gate.ranked_repair_overlay(tmp)
             trial = (Path(tmp) / gate.ranked_insertion_source().name).read_text()
@@ -1236,7 +1236,7 @@ class Controls(unittest.TestCase):
         spec = gate.FTS205FIRST
         self.assertEqual(spec, replace(gate.FTS205, candidate="first",
                                       receipt=Path("recovery-artifacts/fts205first-001/controls.jsonl")))
-        self.check_position_gate(spec, gate.ranked_first_overlay, ("large", "all"))
+        self.check_position_gate(spec, gate.ranked_first_overlay, ("large", "all"), retired="CP4486")
         with tempfile.TemporaryDirectory() as tmp:
             gate.ranked_first_overlay(tmp)
             trial = (Path(tmp) / gate.ranked_insertion_source().name).read_text()
@@ -1248,7 +1248,7 @@ class Controls(unittest.TestCase):
         spec = gate.FTS205ONCE
         self.assertEqual(spec, replace(gate.FTS205, candidate="once",
                                       receipt=Path("recovery-artifacts/fts205once-001/controls.jsonl")))
-        self.check_position_gate(spec, gate.ranked_once_overlay, ("large", "all"))
+        self.check_position_gate(spec, gate.ranked_once_overlay, ("large", "all"), retired="CP4486")
         source = gate.ranked_insertion_source()
         with tempfile.TemporaryDirectory() as tmp:
             gate.ranked_once_overlay(tmp)
@@ -1304,6 +1304,20 @@ class Controls(unittest.TestCase):
         self.assertEqual(reserved.split(boundary)[1], original.split(boundary)[1])
         self.assertEqual(read_overlay(gate.ranked_combined_overlay),
                          reserved.split(boundary)[0] + boundary + typed.split(boundary)[1])
+
+    def test_ranked_single_term_reservation(self):
+        spec = gate.FTS206SINGLE
+        self.assertEqual(spec, replace(gate.FTS205, candidate="singleReserve",
+                                      receipt=Path("recovery-artifacts/fts206single-001/controls.jsonl")))
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_single_capacity_overlay(tmp)
+            source = gate.ranked_insertion_source()
+            trial = (Path(tmp) / source.name).read_text()
+        original = source.read_text()
+        self.assertIn("if len(terms) == 1 && k1 == DefaultTokenPostingsRankK1", trial)
+        count = "min(uint64(limit), index.termRefRows[terms[0].termID])"
+        self.assertLess(trial.index(count), trial.index("candidates := NewRoaringBitmap()"))
+        self.assertTrue(trial.endswith(original[original.index("heap.Init(&top)"):]))
 
     def test_ranked_capacity(self):
         spec = gate.FTS206
@@ -2164,6 +2178,10 @@ class Controls(unittest.TestCase):
     def test_retired_frames_stop_before_setup(self):
         for spec, overlay, checkpoint in ((gate.FTS150, gate.ranked_positions_overlay, "CP4503"),
                                           (gate.FTS206, gate.ranked_capacity_overlay, "CP4523"),
+                                          (gate.FTS205FIRST, gate.ranked_first_overlay, "CP4486"),
+                                          (gate.FTS205ONCE, gate.ranked_once_overlay, "CP4486"),
+                                          (gate.FTS205REPAIR, gate.ranked_repair_overlay, "CP4487"),
+                                          (gate.FTS206SINGLE, gate.ranked_single_capacity_overlay, "CP4527"),
                                           (gate.FTS205BOTH, gate.ranked_combined_overlay, "CP4485"),
                                           (gate.RPD159, gate.buffered_row_overlay, "CP4508")):
             for path in (spec.receipt, Path("renamed/controls.jsonl")):
@@ -2179,6 +2197,10 @@ class Controls(unittest.TestCase):
     def test_retired_frames_keep_untimed_inspection(self):
         for spec, overlay in ((gate.FTS150, gate.ranked_positions_overlay),
                               (gate.FTS206, gate.ranked_capacity_overlay),
+                              (gate.FTS205FIRST, gate.ranked_first_overlay),
+                              (gate.FTS205ONCE, gate.ranked_once_overlay),
+                              (gate.FTS205REPAIR, gate.ranked_repair_overlay),
+                              (gate.FTS206SINGLE, gate.ranked_single_capacity_overlay),
                               (gate.FTS205BOTH, gate.ranked_combined_overlay),
                               (gate.RPD159, gate.buffered_row_overlay)):
             with (self.subTest(layout=spec.candidate),

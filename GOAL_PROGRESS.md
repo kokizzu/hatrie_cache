@@ -74356,3 +74356,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   query shapes, two ties. All three frames matched. Scratch absent.
 - [ ] Time the revised overlay after FTS-205 and stable controls. Load
   18.27/16.52/16.27 exceeded eight. Production unchanged.
+
+## CP4527 — 2026-12-28 00:12 SGT — Reject single-term heap reservation
+
+- [x] Reused CP4523 unchanged source and fixture baseline. New test
+  caught missing registration (9.09s). inspect-fts206single-frames
+  took 11.06s (0.52/4.57s builds). Reject 736 → 744 B public stack
+  growth even though the large query saved 193,776 B per call.
+- [x] Verified diagnostic targets fts206single-memory in 3.26s
+  (0.55/0.56s), fts206single-race in 17.71s (0.74/9.21s) and
+  fts206single-parity in 1.76s (0.49/0.56s). Both builds passed
+  eight workloads and eight additional checks. Scratch removed.
+- [x] Eleven red assertions (8.94s) exposed missing timing guards for
+  four layouts including CP4486 and CP4487. After guarding them,
+  test-fts073-controls and test-rpd197-frames passed 182 and 47 tests
+  in 9.40s and 0.43s. No production changes or candidate timing.
+- [ ] FTS-205 remains first after host recovery. Load 15.70/15.97/16.17
+  exceeded eight. CP4521 still requires a different reservation design.

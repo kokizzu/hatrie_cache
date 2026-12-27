@@ -474,6 +474,7 @@ FTS205MAP = replace(
 
 FTS205GROW = replace(FTS205MAP, candidate="grow", receipt=Path("recovery-artifacts/fts205grow-001/controls.jsonl"))
 FTS206 = replace(FTS205, candidate="reserve", receipt=Path("recovery-artifacts/fts206-001/controls.jsonl"))
+FTS206SINGLE = replace(FTS205, candidate="singleReserve", receipt=Path("recovery-artifacts/fts206single-001/controls.jsonl"))
 FTS205REPAIR = replace(FTS205, candidate="repair", receipt=Path("recovery-artifacts/fts205repair-001/controls.jsonl"))
 FTS205BOTH = replace(FTS205, candidate="both", receipt=Path("recovery-artifacts/fts205both-001/controls.jsonl"))
 FTS205ONCE = replace(FTS205, candidate="once", receipt=Path("recovery-artifacts/fts205once-001/controls.jsonl"))
@@ -3548,6 +3549,22 @@ def type_ranked_insertion(text):
     return text.replace(push, branch)
 
 
+def ranked_single_capacity_overlay(tmp):
+    source = ranked_insertion_source()
+    text = source.read_text()
+    init = "\ttop := rankedTokenPostingsHeap{}\n"
+    union = "\tcandidates := NewRoaringBitmap()\n"
+    if text.count(init) != 1 or text.count(union) != 1:
+        raise ValueError("review ranked single-term reservation")
+    # One resolved term has an exact count under the existing read lock.
+    reserve = """	if len(terms) == 1 && k1 == DefaultTokenPostingsRankK1 {
+		top = make(rankedTokenPostingsHeap, 0, min(uint64(limit), index.termRefRows[terms[0].termID]))
+	}
+"""
+    text = text.replace(init, "").replace(union, init + reserve + union)
+    return write_position_overlay(tmp, source, text)
+
+
 def ranked_capacity_overlay(tmp):
     source = ranked_insertion_source()
     return write_position_overlay(tmp, source, reserve_ranked_capacity(source.read_text()))
@@ -4251,6 +4268,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         layout = (spec.benchmark, spec.candidate)
+        for retired, checkpoint in ((FTS205FIRST, "CP4486"), (FTS205ONCE, "CP4486"),
+                                    (FTS205REPAIR, "CP4487"), (FTS206SINGLE, "CP4527")):
+            if layout == (retired.benchmark, retired.candidate):
+                raise RuntimeError(f"{spec.candidate} timing closed by {checkpoint} after frame growth")
         if layout == (FTS206.benchmark, FTS206.candidate):
             raise RuntimeError("FTS-206 reservation timing closed by CP4523 after frame growth")
         if layout == (FTS205BOTH.benchmark, FTS205BOTH.candidate):
@@ -4619,6 +4640,7 @@ if __name__ == "__main__":
     group.add_argument("--fts205map", choices=("parity", "race"))
     group.add_argument("--fts205both", choices=("parity", "race", "paired"))
     group.add_argument("--fts206", choices=("parity", "race", "paired"))
+    group.add_argument("--fts206single", choices=("parity", "race"))
     group.add_argument("--fts205", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
     group.add_argument("--fts207rank", choices=("parity", "race", "paired"))
@@ -4928,6 +4950,9 @@ if __name__ == "__main__":
         if args.fts205both:
             mode = args.fts205both
             ok = paired_binaries(FTS205BOTH, ranked_combined_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts206single:
+            ok = paired_binaries(FTS206SINGLE, ranked_single_capacity_overlay, True, args.fts206single == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts206:
             ok = paired_binaries(FTS206, ranked_capacity_overlay, args.fts206 != "paired", args.fts206 == "race")

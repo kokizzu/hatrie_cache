@@ -55832,3 +55832,33 @@ BenchmarkFTS112Ranked cases and eight alternating 200 ms pairs per
 phase. Require median time ratio and median paired ratio ≤0.90 for
 miss (no scoring to mask setup cost) and ≤1.05 for all others,
 including repeated. No timing or production change yet.
+
+## CP4527 — 2026-12-28 SGT — FTS-206 single-term reservation rejected
+
+On f7fc570e4, Go 1.26.11 linux/amd64, the test overlay reserves capacity
+before building the union only when one term resolves and K1 normalizes
+to its default. The existing read lock protects the exact termRefRows
+count. Cap it at the requested limit. Keep the bitmap, heap.Push and
+score order intact. CP4523 instead used the completed union count.
+
+make inspect-fts206single-frames measured 744 B for MatchRankedInto
+against 736 B on primary. Both callbacks used 248 B. Reject for 8 B
+public frame growth. The following diagnostic results do not override
+that decision. make fts206single-memory used CP4484 eight-call isolated
+profiles at one P and AllocsPerRun(5). Each block is one saved allocation.
+
+| Case | Allocations/call | Primary B/call | Trial B/call | Saved B/call | Allocations saved |
+|---|---:|---:|---:|---:|---|
+| large | 4140 → 4125 | 500544 | 306768 | 193776 | ███████████████ |
+| all | 8241 → 8241 | 959376 | 959376 | 0 | – |
+| exact | 89 → 82 | 8072 | 5144 | 2928 | ███████ |
+| replace | 136 → 129 | 53888 | 51600 | 2288 | ███████ |
+| one | 28 → 28 | 44624 | 44624 | 0 | – |
+| repeated | 44 → 44 | 45656 | 45656 | 0 | – |
+| custom | 136 → 136 | 53888 | 53888 | 0 | – |
+| miss | 2 → 2 | 132 | 132 | 0 | – |
+
+The shared runner now rejects timing for this layout and the two
+CP4486 placements and CP4487 root repair before host checks or builds.
+Renaming a receipt does not reopen them. Untimed diagnostics remain
+available. No production or latency change claimed.
