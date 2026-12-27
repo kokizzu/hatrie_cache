@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -33,6 +34,10 @@ OPERATIONS = ("BITMAP_OR", "BITMAP_AND", "BITMAP_XOR")
 WORKLOADS = tuple(f"{shape}/{operation}" for shape in SHAPES for operation in OPERATIONS)
 FIXTURE_FILES = ("hat/hatSql/ch038_bitmap_setops_benchmark_test.go",)
 CANDIDATE_SOURCE_FILES = ("hat/hatSql/bitmap_aggregates.go",)
+STREAMING_FRAGMENT = "hat/hatSql/testdata/ch038_streaming.go.txt"
+PRIMARY_SHA = "79aedf9750a68790bdec4df0d4e884ac3494f5a9e6155ac60d5a09703f8929e1"
+CANDIDATE_SHA = "cd8ab7e7899f3c8d6661b594fbbe6a82d39e6fdb298c5dd04c14138388b7c8a8"
+FIXTURE_SHA = "6c2ccf7e9eee380a055ee7eecd326f2996e4df8964b833976fa3d941e08820b4"
 SCHEDULE_002_RECEIPT = (
     "recovery-artifacts/ch038-bitmap-setops-schedule-002-20261223/receipt.json"
 )
@@ -527,6 +532,29 @@ def _run_registered_schedule(
     return 0 if accepted else 1
 
 
+def streaming_source(repo: Path, original: bytes) -> bytes:
+    """Rebuild the reviewed CP4212 source without applying a stash to master."""
+    if hashlib.sha256(original).hexdigest() != PRIMARY_SHA:
+        raise RuntimeError("review changed CH-038 baseline before schedule 002")
+    if hashlib.sha256((repo / FIXTURE_FILES[0]).read_bytes()).hexdigest() != FIXTURE_SHA:
+        raise RuntimeError("review changed CH-038 fixture before schedule 002")
+    start = original.index(b"func sqlCombineBitmaps(")
+    end = original.index(b"func sqlBitmapMember(", start)
+    fragment = (repo / STREAMING_FRAGMENT).read_bytes()
+    prefix = original[:start].replace(b'\t"math"\n', b'\t"math"\n\t"math/bits"\n')
+    candidate = prefix + fragment + b"\n" + original[end:]
+    if hashlib.sha256(candidate).hexdigest() != CANDIDATE_SHA:
+        raise RuntimeError("CH-038 candidate differs from CP4212")
+    return candidate
+
+
+def write_parity_overlay(repo: Path, scratch: Path) -> None:
+    original = repo / CANDIDATE_SOURCE_FILES[0]
+    replacement = scratch / original.name
+    replacement.write_bytes(streaming_source(repo, original.read_bytes()))
+    (scratch / "overlay.json").write_text(json.dumps({"Replace": {str(original): str(replacement)}}))
+
+
 def run_workflow(
     repo: Path,
     private_temp: Path,
@@ -548,12 +576,16 @@ def run_workflow(
     archive_primary(repo, candidate_workspace)
     for workspace in (baseline_workspace, candidate_workspace):
         overlay_files(repo, workspace, FIXTURE_FILES)
-    overlay_files(repo, candidate_workspace, CANDIDATE_SOURCE_FILES)
+    source = CANDIDATE_SOURCE_FILES[0]
+    original = (baseline_workspace / source).read_bytes()
+    if (repo / source).read_bytes() != original:
+        raise RuntimeError("local bitmap edits differ from archived primary")
+    (candidate_workspace / source).write_bytes(streaming_source(repo, original))
     if all(
         (baseline_workspace / path).read_bytes() == (candidate_workspace / path).read_bytes()
         for path in CANDIDATE_SOURCE_FILES
     ):
-        raise RuntimeError("identical bitmap sources, restore the pending candidate before timing")
+        raise RuntimeError("identical bitmap sources, check the CP4212 overlay before timing")
 
     workspaces = {"baseline": baseline_workspace, "candidate": candidate_workspace}
     verify_parity(workspaces, private_temp)

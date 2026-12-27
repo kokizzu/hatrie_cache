@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -23,6 +24,43 @@ from ch038_bitmap_setops_paired_benchmark import (
 
 
 class CH038PairedBenchmarkTests(unittest.TestCase):
+    def test_clean_primary_prepares_exact_cp4212_candidate_before_go(self) -> None:
+        repo = Path(__file__).resolve().parents[1]
+        source = paired.CANDIDATE_SOURCE_FILES[0]
+        with tempfile.TemporaryDirectory(prefix="hatrie-ch038-schedule-test-") as scratch:
+            root = Path(scratch)
+
+            def archive(repo, workspace):
+                paired.overlay_files(repo, workspace, paired.CANDIDATE_SOURCE_FILES + paired.FIXTURE_FILES)
+
+            with (
+                mock.patch.object(paired, "_report_host_gate", return_value=True),
+                mock.patch.object(paired, "archive_primary", side_effect=archive),
+                mock.patch.object(paired, "verify_parity", side_effect=RuntimeError("reached parity")),
+                mock.patch.object(paired, "claim_schedule_receipt") as claim,
+            ):
+                with self.assertRaisesRegex(RuntimeError, "reached parity"):
+                    paired.run_workflow(repo, root, receipt_path=root / "receipt.json")
+                claim.assert_not_called()
+            self.assertEqual((root / "baseline" / source).read_bytes(), (repo / source).read_bytes())
+            self.assertEqual(hashlib.sha256((root / "candidate" / source).read_bytes()).hexdigest(),
+                             "cd8ab7e7899f3c8d6661b594fbbe6a82d39e6fdb298c5dd04c14138388b7c8a8")
+
+    def test_cp4212_rejects_changed_inputs(self) -> None:
+        repo = Path(__file__).resolve().parents[1]
+        original = (repo / paired.CANDIDATE_SOURCE_FILES[0]).read_bytes()
+        with tempfile.TemporaryDirectory(prefix="hatrie-ch038-schedule-test-") as scratch:
+            root = Path(scratch)
+            paired.overlay_files(repo, root, (*paired.FIXTURE_FILES, paired.STREAMING_FRAGMENT))
+            with self.assertRaisesRegex(RuntimeError, "baseline"):
+                paired.streaming_source(root, original + b" ")
+            (root / paired.STREAMING_FRAGMENT).write_bytes(b"")
+            with self.assertRaisesRegex(RuntimeError, "candidate differs"):
+                paired.streaming_source(root, original)
+            (root / paired.FIXTURE_FILES[0]).write_bytes(b"")
+            with self.assertRaisesRegex(RuntimeError, "fixture"):
+                paired.streaming_source(root, original)
+
     def test_identical_overlay_stops_before_go_or_receipt(self) -> None:
         with tempfile.TemporaryDirectory(prefix="hatrie-ch038-schedule-test-") as scratch:
             root = Path(scratch)
@@ -34,6 +72,7 @@ class CH038PairedBenchmarkTests(unittest.TestCase):
 
             archive(root, root)
             with (
+                mock.patch.object(paired, "streaming_source", side_effect=lambda repo, original: original),
                 mock.patch.object(paired, "_report_host_gate", return_value=True),
                 mock.patch.object(paired, "archive_primary", side_effect=archive),
                 mock.patch.object(paired, "verify_parity", side_effect=AssertionError("started Go")),

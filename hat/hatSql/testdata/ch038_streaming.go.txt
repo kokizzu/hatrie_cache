@@ -1,0 +1,64 @@
+func sqlCombineBitmaps(operation string, left, right SQLBitmap) SQLBitmap {
+	switch operation {
+	case "BITMAP_OR":
+		leftValues := left.Values()
+		rightValues := right.Values()
+		result := NewSQLBitmap()
+		result.Add(leftValues...)
+		result.Add(rightValues...)
+		return result
+	case "BITMAP_AND":
+		return sqlIntersectBitmapsStreaming(left, right)
+	case "BITMAP_XOR":
+		return sqlXorBitmapsStreaming(left, right)
+	}
+	return NewSQLBitmap()
+}
+
+func sqlIntersectBitmapsStreaming(left, right SQLBitmap) SQLBitmap {
+	if left.Count() > right.Count() {
+		left, right = right, left
+	}
+	result := NewSQLBitmap()
+	sqlVisitBitmapMembers(left, func(value uint32) {
+		if right.Contains(value) {
+			result.Add(value)
+		}
+	})
+	return result
+}
+
+func sqlXorBitmapsStreaming(left, right SQLBitmap) SQLBitmap {
+	result := NewSQLBitmap()
+	sqlVisitBitmapMembers(left, func(value uint32) {
+		if !right.Contains(value) {
+			result.Add(value)
+		}
+	})
+	sqlVisitBitmapMembers(right, func(value uint32) {
+		if !left.Contains(value) {
+			result.Add(value)
+		}
+	})
+	return result
+}
+
+func sqlVisitBitmapMembers(bitmap SQLBitmap, visit func(uint32)) {
+	bitmap.bitmap.VisitContainers(func(key uint16, _ uint32, values []uint16, bitset []uint64) bool {
+		prefix := uint32(key) << 16
+		if bitset == nil {
+			for _, value := range values {
+				visit(prefix | uint32(value))
+			}
+			return true
+		}
+		for wordIndex, word := range bitset {
+			for word != 0 {
+				bitIndex := bits.TrailingZeros64(word)
+				visit(prefix | uint32(wordIndex*64+bitIndex))
+				word &= word - 1
+			}
+		}
+		return true
+	})
+}

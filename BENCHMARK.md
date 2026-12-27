@@ -50434,3 +50434,18 @@ measured these allocation counts per MatchAll call.
 The host gate closed before setup at 8.05/8.54/9.20 with seven
 runnable. Time and bytes per query remain unmeasured. The table also
 requires 256 bytes of static storage and one initialization pass.
+
+### CP4340 — CH-038 schedule 002 candidate recovery — 2026-12-27
+
+Run `make test-ch038-bitmap-setops-candidate` for both correctness
+arms. The candidate workspace reconstructs the CP4212 selective AND
+and XOR implementation from testdata. OR still uses Values and Add.
+The runner verifies SHA-256 for primary, fixture and reconstructed
+source before starting Go. Leave the checkout on clean master.
+Applying the old stash to the checkout would trip the drift guard.
+
+The 002 workload, one-shot receipt, prewarm, pinning, A/A and candidate
+thresholds remain as registered above. After host recovery use
+`benchmark-ch038-bitmap-setops-paired-002` through the exclusive benchmark scheduler.
+Schedule 001 remains closed. Both correctness arms passed at 5d71baf4d.
+No new measurement was taken.

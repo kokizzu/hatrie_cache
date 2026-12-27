@@ -71730,3 +71730,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] All 15 FTS audit tests passed and 151 FTS rows mapped.
   Across 957 IDs and 1,137 edges the ledger has 902 mechanisms
   (571 represented, 178 excluded, 153 held). Zero eligible for production.
+
+## CP4340 — Restore CH-038 inside the benchmark workspace — 2026-12-27
+
+- [x] At 09:23 SGT on 5d71baf4d the original 18 harness tests passed
+  in 0.20s. The added clean-primary case failed in 0.22s because both
+  arms contained identical sources. The saved CP4212 candidate and
+  current baseline still share the same base blob and fixture.
+- [x] Reconstructed the exact reviewed candidate from a test-only
+  fragment. The live source remains untouched. This supersedes
+  CP4212's manual CH-038 restore step for timing. Preserve recovery
+  evidence until disposition. MVCC remains separate.
+- [x] At 09:25 the heavy runner for test-ch038-bitmap-setops-candidate
+  waited 0.00s and ran 89.76s. Both arms passed three Go tests,
+  nine workload cells and uint32 boundaries. Test execution took
+  0.020s and 0.019s with a shared private build cache. Scratch
+  removal and zero residuals verified. All 20 benchmark harness
+  tests passed in 0.20s including input drift and one-shot guards.
+- [ ] At 09:25 load 17.96/13.25/10.90 exceeded the strict ceiling.
+  No schedule 002 receipt or timings. Run the registered comparison
+  after host recovery. Leave schedule 001 closed.

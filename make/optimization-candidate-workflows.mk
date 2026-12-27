@@ -169,6 +169,10 @@ benchmark-rpd011-remote-part-cache-aa-002:
 
 # CH-038 bitmap set-operation paired correctness/performance gates.
 .PHONY: test-ch038-bitmap-setops-parity test-ch038-bitmap-setops-benchmark-harness benchmark-ch038-bitmap-setops-paired benchmark-ch038-bitmap-setops-paired-002
+.PHONY: test-ch038-bitmap-setops-candidate
+test-ch038-bitmap-setops-candidate:
+	bash scripts/test_ch038_bitmap_setops_parity.sh --candidate
+
 test-ch038-bitmap-setops-parity:
 	bash scripts/test_ch038_bitmap_setops_parity.sh
 
