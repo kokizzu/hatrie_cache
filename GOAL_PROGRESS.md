@@ -71891,5 +71891,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed both arms in 34.65s (22.68s and 7.55s builds). Neither queued.
   Verified scratch removal and empty owned audits. Five cases saved
   one allocation each and three tied. See BENCHMARK.md for the plan.
-- [ ] Qualify time and bytes under rpd197-001 on clean master. Check
-  stack costs before promotion. Keep production unchanged.
+- [x] Attempted rpd197-001 on clean master. CP4350 closes this schedule.
+
+## CP4350 — Bloom snapshot timing deferral — 2026-12-27
+
+- [x] At 10:25 SGT on 30ddda33a the exclusive scheduler ran
+  rpd197-paired in 23.71s with no queue. Builds took 14.52s and
+  3.22s. Both arms passed eight cases plus three checks. The small
+  control reached a 1.2911 ratio on pair six. The host gate stopped
+  after pair seven at 5.97/6.79/7.15 with 11 runnable (Make exit 2).
+  Verified scratch removal, empty owned audit and no comparison file.
+- [ ] Require a materially different preregistered method or controlled
+  runtime for timing and bytes. Check stack costs before promotion.
+  Keep production unchanged and do not replay rpd197-001.

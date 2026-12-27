@@ -50681,3 +50681,34 @@ and median paired ratio at least 10% lower on partial (65 bits),
 medium (8,192) and large (262,144). Cap both at 1.05 times primary
 elsewhere and allow no extra bytes or allocations on any pair.
 Stop on first failure. No production change pending qualification.
+
+### CP4350 — RPD-197 schedule 001 stopped during controls — 2026-12-27
+
+The [control receipt](recovery-artifacts/rpd197-001/controls.jsonl) records
+seven alternating pairs on the same primary binary at 30ddda33a, CPU 8.
+Only six pairs have passing host checks. Pair six already exceeded the
+5% tolerance despite four runnable tasks. Eleven were runnable after
+pair seven. Retire this schedule. Candidate time and bytes remain
+unknown. CP4349 measured allocation counts separately.
+
+| Workload | Pair | A ns/op | B ns/op | B/A | Both B/op | Both allocs/op |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| small | 1 | 80.35 | 81.4 | 1.0131 | 40 | 3 |
+| small | 2 | 80.29 | 81.58 | 1.0161 | 40 | 3 |
+| small | 3 | 80.36 | 79.41 | 0.9882 | 40 | 3 |
+| small | 4 | 81.34 | 79.69 | 0.9797 | 40 | 3 |
+| small | 5 | 81.87 | 81.47 | 0.9951 | 40 | 3 |
+| small | 6 | 82.33 | 106.3 | 1.2911 | 40 | 3 |
+| small | 7 | 80.08 | 79.51 | 0.9929 | 40 | 3 |
+
+Control time difference, B relative to A (one mark per percentage point of absolute difference)
+
+```text
+small 1 +1.3% #
+small 2 +1.6% ##
+small 3 -1.2% #
+small 4 -2.0% ##
+small 5 -0.5%
+small 6 +29.1% #############################
+small 7 -0.7% #
+```

@@ -939,4 +939,4 @@ that each mapping covers the source's full scope and remains current.
 | pool-ready-before-cancel | RPD-195 | excluded | CP4344 | Replication checks caller cancellation before idle reuse. |
 | pool-external-seeding | RPD-196 | excluded | CP4344 | External provisioning changes dial timing and error ownership. |
 | facet-ancestor-tokens | FTS-152 | excluded | CP4345 | Ancestor terms cannot replace independent words at consecutive positions for SQL phrase searches. |
-| bloom-validated-decode-reuse | RPD-197 | held | CP4349 | Reuse validated bytes inside NewBloomFilterFromSnapshot. Five allocation wins and three ties. Require stable paired results. |
+| bloom-validated-decode-reuse | RPD-197 | held | CP4350 | Reuse validated bytes inside NewBloomFilterFromSnapshot. Five allocation wins and three ties. Schedule 001 stopped at unchanged controls. |
