@@ -52007,3 +52007,20 @@ relative to primary across eight cases. No query timing in this step.
 | fts148-parity | Configured | 0.38 | 3.32 | 4.08 | 4 | 4 | ████ |
 | fts149-parity | Configured | 0.36 | 3.19 | 3.86 | 0 | 8 | ████ |
 | fts159-parity | Configured | 0.37 | 3.17 | 3.90 | 2 | 6 | ████ |
+
+## CP4401 — FTS-198 phrase ID reuse rejected on length alone, 2026-12-27
+
+Lucene BytesRefHash.addByPoolOffset references an already interned
+term. TokenPostingsIndex.Upsert resolves the sorted set first and
+looks up the ordered sequence separately. For input b a, the sorted
+set a b has the same length but encodes the reverse phrase. Recycled
+term IDs also need not follow lexical order.
+
+TestFTS198PhraseOrder on ecd6bd037 enumerated all 363 sequences
+of one through five words over a, b and 猫 after seeding and deleting
+a term. All 3,267 two-word public lookups matched the independent
+string check. Fifteen inputs had equal lengths. Only seven had equal
+ID sequences. The other eight rule out the length-only shortcut.
+Keep FTS-149's separate repeated-pair write controls closed. This
+synthetic distribution provides no estimate of real hit rates or
+speed. No production change or timing.

@@ -1,10 +1,10 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 195 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 200 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
-added to the core 817-row total. This map alone gives no unique eligible count.
+added to the core 822-row total. This map alone gives no unique eligible count.
 See CATALOG_ADOPTION.md for the six-catalog audit. Source
 benchmarks describe their own products and workloads; their speedup figures
 are not Hatrie measurements.
@@ -210,6 +210,11 @@ are not Hatrie measurements.
 | FTS-193 | [Step between negative and positive zero for exclusive bounds](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/document/DoublePoint.java) | SQL stats keep the first zero on ties. Stepping between signs would split equal values. | Excluded. Preserve RowBinary values and extrema. |
 | FTS-194 | [Lucene BytesRefHash.compact reuses the ID array and resets spare slots](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/BytesRefHash.java) | Reuse the private TextTokens field slice for first occurrences and clear spare capacity. Preserve order, nil and ownership. | Hold for paired evidence. FTS-031 already removes duplicates. FTS-125 concerns shared positions. CP4393 tests storage reuse separately. |
 | FTS-195 | [Lucene OrderedIntervalsSource sums minimum child extents](https://raw.githubusercontent.com/apache/lucene/main/lucene/queries/src/java/org/apache/lucene/queries/intervals/OrderedIntervalsSource.java) | Every SQL phrase term requires a separate position. Restrict start positions to those with enough tokens left, even when gaps are allowed. | Hold for timing and bytes. This preserves the greedy scan. FTS-144 instead concerns the meaning of the gap limit. |
+| FTS-196 | [Lucene packs a hash fragment beside a term ordinal](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/BytesRefHash.java) | TokenPostingsIndex.termIDs uses a Go map. Lucene rejects collisions using spare bits in an integer slot. Local IDs are recycled and no profile isolates comparison cost. | Group with the FTS-045 fingerprint screen. Hold until probes dominate. Keep full token equality. |
+| FTS-197 | [Lucene stores term bytes together in a block pool](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/BytesRefHash.java) | resolveTermIDsLocked clones new strings. Deletion releases individual terms and reuses IDs. Pooling can retain deleted text for the lifetime of a single survivor. | Hold for a churn and retained-heap comparison. Lucene block length limits cannot apply here. FTS-062 concerns separator capacity. |
+| FTS-198 | [Lucene references previously interned terms by pool offset](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/BytesRefHash.java) | Upsert resolves sorted distinct tokens before lookupOrderedTermIDsLocked. TestFTS198PhraseOrder rules out length-only reuse. Equal sequences occurred in seven of 363 synthetic documents. | Hold for representative hit rates. FTS-149 skips pair writes later. Keep its original controls closed. |
+| FTS-199 | [Lucene shrinks a reusable hash table on clear](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/BytesRefHash.java) | TokenPostingsIndex.Clear drops term maps and posting slices. A smaller retained table would still keep memory across Clear. Delete has a separate free list. | Exclude retained reset storage. FTS-062 concerns live keys. No measured reset bottleneck. |
+| FTS-200 | [Lucene probes a character span without building a term object](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/analysis/CharArrayMap.java) | tokenPostingsOrderedTokens slices the input at rune boundaries before lowercasing. resolveTermIDsLocked probes by string and clones only new stored keys. | Span lookup is represented. Keep normalization and storage ownership. FTS-159 changes second-word rejection and its first schedule is closed. |
 
 ## Screen result
 
@@ -494,6 +499,7 @@ CP4384 adds four Lucene address decisions for 190 rows.
 CP4386 adds three Lucene double point decisions for 193 rows.
 CP4393 adds private tokenizer storage reuse for 194 rows.
 CP4394 adds a minimum phrase width bound for 195 rows.
+CP4401 adds five Lucene term dictionary screens for 200 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

@@ -72611,3 +72611,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run schedules separately after publication and host recovery.
   Load 8.39/8.46/8.44 at 14:08 exceeded the limits. No timing
   receipt claimed or production change. RPD-202 remains first.
+
+## CP4401 — Lucene term dictionaries — 2026-12-27 SGT
+
+- [x] On ecd6bd037 at 14:12 the agent-tools test selection for
+  CH025TokenPostingsIndex, CHU13PhrasePostingsIndex,
+  CHU48RankedTokenPostingsIndex and FTS198 passed 17 cached tests
+  in 0.39s. With the order fixture 18 passed in 3.52s. At 14:13
+  the explicit count assertions passed in 3.44s. All scratch
+  audits were empty. See BENCHMARK.md for the rejected shortcut.
+- [x] FTS-196 through FTS-200 cover packed fingerprints, term pools,
+  ordinal reuse, reset capacity and character spans. Group the first
+  with FTS-045. Correct the stale 817-row note to the crosswalk's
+  822 primary IDs excluding CH-014b. The adoption audit includes it.
+- [x] At 14:14 all 15 parser cases and 200 FTS mappings passed.
+  The first adoption check flagged the missing CP4401 entry. After
+  recording it the audit mapped 1,023 IDs through 1,203 edges to
+  965 mechanisms. 583 represented, 216 excluded, 166 held, zero eligible.
+- [ ] Require an actual sorted-input workload before pursuing FTS-198.
+  RPD-202 remains first for timing. Load 11.72/10.17/9.11 at 14:13.

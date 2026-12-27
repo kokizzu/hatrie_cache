@@ -191,7 +191,7 @@ that each mapping covers the source's full scope and remains current.
 | score-cutoff | FTS-042 | excluded | CP4150 | Dropping low scorers changes exact top-K membership. |
 | keyset-pages | FTS-043 | represented | CP4151 | Direct and partitioned SQL keyset pages already exist. Snapshot binding is optional. |
 | disk-search-compression | FTS-044 | held | CP4151 | No measured disk-backed search consumer of the persisted HTI1 frame. |
-| grouped-hash-probing | FTS-045 | held | CP4151 | Require a high-cardinality probe profile distinct from dictionary grouping. |
+| grouped-hash-probing | FTS-045 FTS-196 | held | CP4401 | Require a high-cardinality probe profile distinct from dictionary grouping. |
 | batched-core-deletion | FTS-046 | represented | CP4152 | INTERNALBATCH supports deletes. No equivalent text index batch mutation contract. |
 | search-lock-contention | FTS-047 | held | CP4152 | Neither a transferable method nor a measured lock bottleneck was identified. |
 | sparse-docvalues-overlay | FTS-048 | excluded | CP4153 | No segment-backed numeric or binary DocValues store. |
@@ -986,3 +986,7 @@ that each mapping covers the source's full scope and remains current.
 | float-zero-step | FTS-193 | excluded | CP4386 | SQL stats keep the first zero on ties. Stepping between signs would split equal values. |
 | private-token-compaction | FTS-194 | held | CP4393 | Compact distinct terms in the private FieldsFunc slice and clear its tail. Require stable paired measurements. |
 | sql-minimum-phrase-width | FTS-195 | held | CP4394 | Bound candidate starts by the number of query tokens, preserving the entire successor scan. Require stable paired SQL evidence. |
+| term-block-ownership | FTS-197 | held | CP4401 | Require churn measurements with individual term deletion and unbounded key lengths. |
+| phrase-ordinal-handoff | FTS-198 | held | CP4401 | Reuse only for identical ordered and sorted unique tokens. Seven synthetic hits need workload evidence. |
+| retained-term-reset | FTS-199 | excluded | CP4401 | Clear already releases all term tables. Avoid new retention. |
+| token-span-probe | FTS-200 | represented | CP4401 | Probe normalized input slices before cloning new resident keys. |

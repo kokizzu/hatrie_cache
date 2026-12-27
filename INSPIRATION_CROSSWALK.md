@@ -19,7 +19,7 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 202 | CP4395 checks delta encoder history. | Source rows include existing implementations, held candidates and exclusions. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 195 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 195/195 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 200 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 200/200 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -36,11 +36,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 195 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 200 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the 822-row primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 195 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 200 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-195)
+## FTS primary-catalog deduplication (FTS-001 through FTS-200)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -438,6 +438,11 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-193 | No double point index. | No point range rewrite. | CH-048 covers numeric comparisons. | No sortable double reader. | No matching point codec. | TestSQLRowBinaryStatsFloatBitsAndZeroTies checks both zero orders and signed NaNs. SQL stats keep the first zero on ties. Stepping between signs would split equal values. | Excluded. Keep FTS-040 separate. Its failed NOT BETWEEN complement admitted NaN. |
 | FTS-194 | No equivalent private word buffer. | TT-024 consumes distinct terms. | CH-25 already deduplicates terms. | No matching tokenizer compaction. | No matching text storage. | TextTokens owns its split result. TestFTS194Ownership checks full capacity and independent calls. FTS-125 cannot overwrite shared positions. FTS-135 changes the membership scan instead. | Hold for timing and bytes. No prior private field-slice rejection found. Keep failed single-token scans closed. |
 | FTS-195 | No matching minimum-width bound. | TT-024 uses indexed positions. | CH-26 addresses positional matching. | No equivalent phrase scan. | No matching interval operator. | textContainsProximity can omit impossible starts. TestFTS195LastStart checks the inclusive boundary and repeated terms. FTS-128 removes position storage and FTS-143 uses a prefix table for short exact phrases. | Hold for paired measurements. No earlier rejection of this bound found. Keep FTS-144 total-gap semantics excluded. |
+| FTS-196 | CH-U48 ranks hits. | No packed term table. | CH-25 owns the term map. | No packed lookup. | No posting dictionary. | TokenPostingsIndex.termIDs uses a Go map. Lucene rejects collisions using spare bits in an integer slot. Local IDs are recycled and no profile isolates comparison cost. | Group with the FTS-045 fingerprint screen. Hold until probes dominate. Keep full token equality. |
+| FTS-197 | CH-U13 consumes IDs. | TT-024 stores positions. | CH-25 owns term lifetime. | No term arena. | No shared token blocks. | resolveTermIDsLocked clones new strings. Deletion releases individual terms and reuses IDs. Pooling can retain deleted text for the lifetime of a single survivor. | Hold for a churn and retained-heap comparison. Lucene block length limits cannot apply here. FTS-062 concerns separator capacity. |
+| FTS-198 | CH-U13 stores phrases. | TT-024 indexes positions. | CH-25 resolves term IDs. | No phrase-ID handoff. | No token ordinals. | Upsert resolves sorted distinct tokens before lookupOrderedTermIDsLocked. TestFTS198PhraseOrder rules out length-only reuse. Equal sequences occurred in seven of 363 synthetic documents. | Hold for representative hit rates. FTS-149 skips pair writes later. Keep its original controls closed. |
+| FTS-199 | No reusable term table. | No term reset policy. | CH-25 already releases tables. | No capacity target. | No matching reset. | TokenPostingsIndex.Clear drops term maps and posting slices. A smaller retained table would still keep memory across Clear. Delete has a separate free list. | Exclude retained reset storage. FTS-062 concerns live keys. No measured reset bottleneck. |
+| FTS-200 | CH-U13 consumes normalized tokens. | TT-024 has separate tokenization. | CH-25 already slices input. | No character-array API. | No text span owner. | tokenPostingsOrderedTokens slices the input at rune boundaries before lowercasing. resolveTermIDsLocked probes by string and clones only new stored keys. | Span lookup is represented. Keep normalization and storage ownership. FTS-159 changes second-word rejection and its first schedule is closed. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -465,7 +470,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 195 rows and maps 195/195 to the five
+The supplementary FTS inventory now has 200 rows and maps 200/200 to the five
 primary catalogs. The primary gross total is 822. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.
