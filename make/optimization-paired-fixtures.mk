@@ -39,6 +39,11 @@ rpd167-paired-002:
 rpd149-parity rpd149-race rpd149-heap rpd149-paired rpd150-parity rpd150-race rpd150-heap rpd150-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
+# Replication metrics
+.PHONY: rpd186-parity rpd186-race rpd186-paired
+rpd186-parity rpd186-race rpd186-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 # Compact peer payload decoding
 .PHONY: rpd132-parity rpd132-race rpd132-heap rpd132-paired
 rpd132-parity rpd132-race rpd132-heap rpd132-paired:

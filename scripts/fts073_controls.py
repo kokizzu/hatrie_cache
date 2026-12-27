@@ -146,6 +146,14 @@ FTS123 = Protocol(
     FTS122.required + ("FTS123ExactSQL",), package=FTS122.package, parity_prefix="FTS123Alignment/",
     candidate="align", duration="200ms", pairs=8, test_pattern=FTS122.test_pattern.replace("FTS122", "FTS12[23]"))
 
+RPD186 = Protocol(
+    "BenchmarkRPD186Batch", ("one", "normal", "kilo", "gap", "tail", "overflow", "mixed", "snapshot"),
+    Path("recovery-artifacts/rpd186-001/controls.jsonl"), "Test",
+    ("RPD186Concurrent", "MetricsBatchBucketParity", "MetricsFractionalLatency",
+     "MetricsRecordsIndependentHistogramsAndTransitions", "MetricsRecordsWireBytesByEncoding", "MetricsRecordsQueueTiming"),
+    package="./hat/hatReplication", parity_prefix="RPD186Batch/", candidate="direct", duration="200ms", pairs=8,
+    test_pattern="^Test(RPD186|Metrics)")
+
 FTS151 = Protocol(
     "BenchmarkFTS151Classes", ("numeric", "identifiers", "punctuation", "short", "letters", "latin", "unicode", "broken"),
     Path("recovery-artifacts/fts151-001/controls.jsonl"), "Test",
@@ -452,6 +460,7 @@ STRICT_TARGETS = {
     SUB001.benchmark: ("large", "fanout"),
     FTS114.benchmark: ("first", "middle"),
     FTS147.benchmark: ("three", "overlap", "eight"),
+    RPD186.benchmark: ("kilo", "tail", "mixed"),
     FTS151.benchmark: ("numeric", "identifiers", "punctuation"),
     FTS150.benchmark: ("wide", "repeated", "boundary"),
     FTS149.benchmark: ("run", "alternating", "dense"),
@@ -1555,6 +1564,63 @@ def required_posting_overlay(tmp):
     return f"-overlay={config}"
 
 
+def batch_observation_overlay(tmp):
+    source = Path("hat/hatReplication/metrics.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("rpd186_batch_test.go").read_bytes()
+    checks = source.with_name("metrics_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "06ff1a60fe36e8546afe0dc549fdd49cc6791a411af09bc80259d2d5bbfcfc03"
+            or hashlib.sha256(fixture).hexdigest() != "252c0e333023824d68427282201c488705fd6b879f919361e0c4f114aa34a0c2"
+            or hashlib.sha256(checks).hexdigest() != "f4479297c7ae52c700d0b7c9ffc7cbb1de69f3a8bc0d1463c19e09e73b4e793e"):
+        raise RuntimeError("review batch metrics inputs against CP4343")
+    text = raw.decode().replace('import (', 'import (\n\t"math/bits"', 1)
+    text = text.replace("targetBatchItems   map[string]*hatMetrics.Histogram",
+                        "targetBatchItems   map[string]*batchHistogram")
+    text = text.replace("snapshotHistogramMap(metrics.targetBatchItems)", "snapshotBatches(metrics.targetBatchItems)")
+    call = "metrics.targetHistogramLocked(&metrics.targetBatchItems, target, targetBatchItemsBuckets).Observe(float64(items))"
+    if text.count(call) != 1:
+        raise RuntimeError("missing batch observation")
+    text = text.replace(call, """if metrics.targetBatchItems == nil {
+		metrics.targetBatchItems = make(map[string]*batchHistogram)
+	}
+	h := metrics.targetBatchItems[target]
+	if h == nil {
+		h = new(batchHistogram)
+		metrics.targetBatchItems[target] = h
+	}
+	h.count++
+	h.sum += float64(items)
+	switch {
+	case items <= 1024:
+		h.buckets[bits.Len(uint(items-1))]++
+	case items <= 4096:
+		h.buckets[11]++
+	case items <= 16384:
+		h.buckets[12]++
+	}""")
+    text += """
+type batchHistogram struct {
+	buckets [13]uint64
+	count uint64
+	sum float64
+}
+
+func snapshotBatches(source map[string]*batchHistogram) map[string]HistogramSnapshot {
+	if len(source) == 0 { return nil }
+	out := make(map[string]HistogramSnapshot, len(source))
+	for target, h := range source {
+		out[target] = HistogramSnapshot{
+			Bounds: append([]float64(nil), targetBatchItemsBuckets...),
+			Buckets: append([]uint64(nil), h.buckets[:]...),
+			Count: h.count, Sum: h.sum,
+		}
+	}
+	return out
+}
+"""
+    return write_position_overlay(tmp, source, text)
+
+
 def token_classes_overlay(tmp):
     source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
     raw = source.read_bytes()
@@ -2086,7 +2152,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                     metadata[arm + "_compile_seconds"] = elapsed
                     print(f"{arm}: compilation elapsed {elapsed:.2f}s", flush=True)
                 args = [binary, "-test.v", "-test.cpu=1"]
-                if race and spec == RPD132:
+                if race and spec in (RPD132, RPD186):
                     args = [binary, "-test.v", "-test.cpu=4", "-test.parallel=8"]
                 if spec.test_pattern:
                     args.append("-test.run=" + spec.test_pattern)
@@ -2102,7 +2168,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                 if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark,
                                       FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
-                                      RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, SUB001.benchmark,
+                                      RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, SUB001.benchmark,
                                       *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
@@ -2214,6 +2280,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--fts147", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd186", choices=("parity", "race", "paired"))
     group.add_argument("--fts151", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired"))
@@ -2334,6 +2401,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts122:
             ok = paired_binaries(FTS122, position_overlay, args.fts122 != "paired", args.fts122 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd186:
+            ok = paired_binaries(RPD186, batch_observation_overlay, args.rpd186 != "paired", args.rpd186 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts151:
             ok = paired_binaries(FTS151, token_classes_overlay, args.fts151 != "paired", args.fts151 == "race")

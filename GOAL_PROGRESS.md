@@ -71790,3 +71790,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   all 190 Redpanda and 151 FTS rows. Across 962 IDs and 1,142 edges
   there are 907 mechanisms (572 represented, 181 excluded, 154 held).
   Zero eligible for production.
+
+## CP4343 — RPD-186 full replication batch observation — 2026-12-27
+
+- [x] At 09:41 SGT on 356dae550 the shared test helper passed
+  ten TestRPD186 baseline checks in 1.02s. test-fts073-controls
+  failed on missing RPD186 in 5.374s then passed all 94 tests in
+  5.448s with the new matched protocol.
+- [x] At 09:42 rpd186-parity passed eight workloads and six extra
+  checks per arm in 15.84s (14.31s and 1.12s builds). Both arms
+  recorded zero steady-state allocations for all seven observation
+  cases and four allocations per snapshot. See BENCHMARK.md.
+- [x] At 09:42 rpd186-race passed both arms in 35.39s (28.73s
+  and 2.09s builds). Concurrent writers and caller mutations
+  preserved independent results. Neither heavy run queued. Verified
+  both scratch directories removed and owned-temp audits empty.
+- [ ] At 09:42 load 12.86/8.59/9.07 with five runnable exceeded
+  the host limit. No timing queued or receipt created. Run
+  rpd186-paired through the exclusive scheduler after host recovery.
+  No production change. The generic histogram control stays closed.

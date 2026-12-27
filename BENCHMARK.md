@@ -50489,3 +50489,36 @@ Before adoption require stable same-source controls and matched
 end-to-end observation including locking and target lookup for sizes
 1, 32, 1024, 1025, 4097, 16385 and mixed traffic. Preserve all snapshot
 fields, zero steady-state allocations and existing latency behavior.
+
+### CP4343 — RPD-186 direct batch observation protocol — 2026-12-27
+
+Compare ObserveTargetBatchItems on a prewarmed target under the real
+mutex with a private fixed counter array and the CP4342 index. Leave
+general histograms alone. Check the original 13 bounds, disjoint counts,
+sum, overflow, nil state, independent snapshots and concurrent writers.
+Use six fixed sizes, a rotating mixed stream and a separate snapshot
+control. Require zero steady-state allocations for observations.
+
+After parity and race, use rpd186-001 on clean synchronized master.
+Require all loads below eight, at most eight runnable and one pinned
+CPU. After warmup use eight alternating 200 ms pairs per workload per
+phase. Cap max/min at 1.05 for each arm and the paired ratios. Require
+all unchanged ratios within 5% with equal bytes and allocations. Require
+at least 10% lower median time and median paired ratio on 1024, 4097
+and mixed. Allow at most 5% slower elsewhere on both metrics with no
+added bytes or allocations per pair. Stop at first failed gate.
+
+Allocation counts from AllocsPerRun(15) on 356dae550 follow.
+The mixed stream cycles through 1, 32, 1024, 1025, 4097, 16385,
+64 and 256 items. Snapshot reads a single warmed target.
+
+| Case | Primary | Direct |
+| --- | ---: | ---: |
+| one | 0 | 0 |
+| normal | 0 | 0 |
+| kilo | 0 | 0 |
+| gap | 0 | 0 |
+| tail | 0 | 0 |
+| overflow | 0 | 0 |
+| mixed | 0 | 0 |
+| snapshot | 4 | 4 |
