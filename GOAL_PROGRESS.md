@@ -73838,3 +73838,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   each and five tied. See BENCHMARK.md for the preregistered gates.
 - [ ] Load 13.51/14.32/14.76 exceeded 8. Hold FTS-208 for stable
   controls after earlier priorities. Production unchanged.
+
+## CP4492 — 2026-12-27 21:02 SGT — FTS-208 memory
+
+- [x] On 3928432ad, test-rpd197-frames detected missing fts208
+  dispatch (0.31s), then passed 25 tests (0.25s). fts208-memory
+  took 9.61s (builds 3.78/3.90s). Both arms passed eight workloads
+  and five extra checks. Verified scratch removal.
+- [x] Saved 224, 256 and 128 B/call on all, onePartial and twoPartial
+  respectively. Five ties and no retained query bytes. See BENCHMARK.md.
+- [ ] Host load 15.19/14.43/14.72 exceeded 8. Keep CP4491 timing
+  deferred pending stable controls. No production change.

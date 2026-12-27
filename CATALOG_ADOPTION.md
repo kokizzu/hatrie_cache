@@ -1004,4 +1004,4 @@ that each mapping covers the source's full scope and remains current.
 | ranked-typed-insertion | FTS-205 | held | CP4480 | Initial pushes retained exact order while saving one allocation per inserted hit. Require stable timing and resource checks. |
 | ranked-bounded-capacity | FTS-206 | held | CP4483 | Reserve empty heap storage without sentinel hits. Five allocation improvements and three ties. Require stable timing and byte checks. |
 | boolean-covering-posting | FTS-207 | held | CP4488 | Skip union on full coverage. One allocation improvement and seven ties. Require stable timing and byte checks. |
-| boolean-required-universal | FTS-208 | held | CP4491 | Remove redundant required terms before intersection. Three allocation improvements and five ties. Require stable timing and byte checks. |
+| boolean-required-universal | FTS-208 | held | CP4492 | Remove redundant required terms before intersection. Three savings of 128–256 B/call and five ties. Require stable timing and per-pair resource checks. |

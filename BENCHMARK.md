@@ -54701,3 +54701,29 @@ alternating pinned pairs at 200 ms. Require at least 10% median
 improvement on all, onePartial and pair, at most 5% slowdown elsewhere
 and no byte or allocation increase. Check ordinary and disjoint for
 the extra scan. Leave unstable CH-U13 stack schedules closed.
+
+### CP4492 — FTS-208 required query memory (2026-12-27)
+
+On 3928432ad, make fts208-memory profiled eight MatchAllInto calls
+per workload and arm in separate processes with one P and full
+allocation profiling. Each case starts with zero MatchAllInto bytes,
+checks exact rows and output reuse on every call, and keeps the
+index and destination live across collection. All 16 profiles showed
+zero live query bytes after collection. Each block represents 32 B
+saved per call.
+
+| Case | Primary B/call | Pruned B/call | Saved B/call |
+|---|---:|---:|:---|
+| all | 352 | 128 | 224 ███████ |
+| onePartial | 688 | 432 | 256 ████████ |
+| twoPartial | 256 | 128 | 128 ████ |
+| ordinary | 128 | 128 | 0  |
+| disjoint | 128 | 128 | 0  |
+| single | 136 | 136 | 0  |
+| missing | 128 | 128 | 0  |
+| pair | 136 | 136 | 0  |
+
+The largest saving was 256 B when only one posting could reject a
+row. The two-term universal pair tied on bytes and remains a CPU
+target under CP4491. Keep the same gates for bytes and allocations
+in each timed pair.

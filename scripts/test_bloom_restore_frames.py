@@ -9,6 +9,11 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_required_memory_dispatch(self):
+        with patch("sys.argv", ["frames", "--memory", "fts208"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+            run.assert_called_once_with(frames.FTS208, frames.universal_required_overlay, "required")
+
     def test_cover_bytes(self):
         line = "cover-memory overlap calls=8 allocated=3072 live=0"
         self.assertEqual(frames.query_bytes(line, "overlap", "cover"), 3072)
