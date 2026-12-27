@@ -276,6 +276,15 @@ class BloomFrameTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 frames.query_bytes(bad, "large", "ranked")
 
+    def test_ranked_short_dispatch(self):
+        for key, overlay in (("fts205", frames.ranked_incremental_overlay),
+                             ("fts206init", frames.ranked_init_overlay),
+                             ("fts194suffix", frames.ranked_suffix_overlay),
+                             ("fts205initsuffix", frames.ranked_init_suffix_overlay)):
+            with patch("sys.argv", ["frames", "--short", key]), patch.object(frames, "compare_query_memory") as run:
+                frames.main()
+                run.assert_called_once_with(getattr(frames, key.upper()), overlay, "short")
+
     def test_ranked_reuse_dispatch(self):
         for key in ("fts205", "fts206init", "fts194suffix", "fts205initsuffix"):
             with patch("sys.argv", ["frames", "--reuse", key]), patch.object(frames, "compare_query_memory") as run:

@@ -17,9 +17,17 @@ func TestRankedQueryMemory(t *testing.T) {
 	}
 }
 
-// Profile only MatchRankedInto stacks while keeping caller storage live.
 func TestReuseQueryMemory(t *testing.T) {
-	if os.Getenv("REUSE_PROFILE") != "query" {
+	profileRankedDestination(t, "reuse")
+}
+
+func TestShortQueryMemory(t *testing.T) {
+	profileRankedDestination(t, "short")
+}
+
+// Profile only MatchRankedInto stacks while keeping caller storage live.
+func profileRankedDestination(t *testing.T, kind string) {
+	if os.Getenv(strings.ToUpper(kind)+"_PROFILE") != "query" {
 		t.Skip("requires isolated query profiling")
 	}
 	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
@@ -35,21 +43,33 @@ func TestReuseQueryMemory(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			dst := make([]TokenPostingsRankedRow, 1, len(want))
-			dst[0] = prefix
+			size := len(want)
+			if kind == "short" && size > 1 {
+				size--
+			}
+			backing := make([]TokenPostingsRankedRow, size+1)
+			backing[0] = prefix
+			backing[size].Score = math.Float64frombits(0x7ff8000000000001)
+			ref := append([]TokenPostingsRankedRow(nil), backing...)
+			want, err = chu48RankedExhaustiveReference(idx, ref[:1:size], tc.query, opts)
+			if err != nil {
+				t.Fatal(err)
+			}
+			dst := backing[:1:size]
 			if before, _ := chU13UpdateBytes(t, name); before != 0 {
 				t.Fatal("query already profiled", before)
 			}
 			for range 8 {
 				got, err := idx.MatchRankedInto(dst, tc.query, opts)
-				if err != nil || !sameCHU48RankedRows(got, want) || &got[0] != &dst[0] || cap(got) != cap(dst) {
-					t.Fatal("reused destination differs from reference", err)
+				if err != nil || !sameCHU48RankedRows(got, want) || cap(got) != cap(want) ||
+					(&got[0] == &dst[0]) != (&want[0] == &ref[0]) || !sameCHU48RankedRows(backing, ref) {
+					t.Fatal("destination differs from reference", err)
 				}
 			}
 			allocated, live := chU13UpdateBytes(t, name)
 			runtime.KeepAlive(idx)
 			runtime.KeepAlive(dst)
-			t.Logf("reuse-memory %s calls=8 allocated=%d live=%d", tc.name, allocated, live)
+			t.Logf("%s-memory %s calls=8 allocated=%d live=%d", kind, tc.name, allocated, live)
 		})
 	}
 }

@@ -298,13 +298,15 @@ def main():
                "fts208": (FTS208, universal_required_overlay, intersection),
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
-    group.add_argument("--reuse", choices=("fts205", "fts206init", "fts194suffix", "fts205initsuffix"))
+    destinations = ("fts205", "fts206init", "fts194suffix", "fts205initsuffix")
+    group.add_argument("--reuse", choices=destinations)
+    group.add_argument("--short", choices=destinations)
     group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width", "fts109", "fts109mixed", "fts109disjoint", "fts109unary", "fts110multi", "fts111"))
     group.add_argument("--frames", choices=(*ranked, *boolean, "fts109", "fts109disjoint", "fts109unary"))
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
-    if args.reuse:
-        compare_query_memory(*ranked[args.reuse], "reuse")
+    if args.reuse or args.short:
+        compare_query_memory(*ranked[args.reuse or args.short], "reuse" if args.reuse else "short")
         return
     if args.memory:
         if args.memory == "fts109unary":

@@ -56972,3 +56972,37 @@ in every case. The public and callback frames stayed at 736 and 248 B.
 The initializer uses 40 B and calls heap.Init (56 B) before scoring.
 No callback boxing or heap.Push remained. No CPU result yet. Require
 individual qualification and fresh controls before timing the combination.
+
+## CP4562 — 2026-12-28 — Ranked result growth at the capacity boundary
+
+Use CP4561's eight calls per process with one fewer spare row than
+needed for each hit. The miss retains only the prefix. Compare result
+bits, capacity, aliasing, original storage and a NaN guard outside
+the permitted slice against the exhaustive reference on every call.
+All four baselines agreed. Values are bytes allocated per call.
+
+| Case | Primary | Insertion | Initializer | Suffix | Combined | Combined saving |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| large | 525120 | 459584 | 331344 | 459496 | 200184 | 324936 |
+| all | 992144 | 861040 | 626336 | 852792 | 355880 | 636264 |
+| exact | 9224 | 8184 | 6296 | 7984 | 4016 | 5208 |
+| replace | 55296 | 53696 | 53008 | 53416 | 49528 | 5768 |
+| one | 44640 | 44624 | 44640 | 44600 | 44584 | 56 |
+| repeated | 45816 | 45656 | 45480 | 45568 | 45072 | 744 |
+| custom | 55296 | 53696 | 55296 | 55296 | 53696 | 1600 |
+| miss | 132 | 132 | 132 | 132 | 132 | 0 |
+
+Cases saving bytes, one block per case. All others tied.
+
+```text
+Insertion   ███████ 7/8
+Initializer █████ 5/8
+Suffix      ██████ 6/8
+Combined    ███████ 7/8
+```
+
+All 32 byte deltas matched CP4561's full-capacity results. Rechecking
+full capacity with the strengthened oracle reproduced all 16 totals
+for primary and combined. All 80 profiles had zero retained query
+bytes. The extra output allocation costs both arms equally. Existing
+component timing prerequisites still apply.

@@ -74916,3 +74916,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   All run directories removed.
 - [ ] Time only after FTS205, CP4559 and CP4539 qualify separately.
   Host load 14.55/15.84/17.27 exceeded eight. No production edit.
+
+## CP4562 — 2026-12-28 03:35 SGT — One row short
+
+- [x] test-rpd197-frames failed on the missing short mode (0.51s),
+  then passed 64 tests (0.47s). Added whole-buffer and guard checks.
+- [x] fts205-short, fts206init-short, fts194suffix-short and
+  fts205initsuffix-short passed in 10.35/6.84/7.25/7.28s.
+  Primary and trial builds took 4.22/4.12, 0.48/4.13, 0.56/4.31
+  and 0.69/4.36s. fts205initsuffix-reuse passed in 3.35s
+  (0.57/0.60s builds). All 32 savings or ties matched CP4561.
+  See BENCHMARK.md. All five run directories verified absent.
+- [ ] Keep timing deferred under CP4561. Load 14.63/14.98/16.62
+  exceeded eight. Production and trial implementations unchanged.
