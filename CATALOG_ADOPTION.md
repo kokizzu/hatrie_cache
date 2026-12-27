@@ -986,7 +986,7 @@ that each mapping covers the source's full scope and remains current.
 | float-canonical-nan | FTS-192 | excluded | CP4386 | Distinct signed NaN payloads survive SQL round trips. Canonicalization loses data. |
 | float-zero-step | FTS-193 | excluded | CP4386 | SQL stats keep the first zero on ties. Stepping between signs would split equal values. |
 | private-token-compaction | FTS-194 | held | CP4418 | Counted writes save 40 frame bytes with CP4393 allocation results. Supersede append timing. Require stable paired measurements. CP4418 closed fts194count-001. Ratio spread reached 7.05%, above 5%. Seven workloads remain unmeasured. |
-| sql-minimum-phrase-width | FTS-195 | held | CP4411 | Remaining-position guard preserves the full successor scan and primary frame size. Supersede CP4394 sliced timing. Require stable paired SQL evidence. |
+| sql-minimum-phrase-width | FTS-195 | held | CP4420 | Remaining-position guard preserves the full successor scan and primary frame size. Supersede CP4394 sliced timing. Require stable paired SQL evidence. CP4420 closed fts195left-001. Ratio spread reached 6.41%, above 5%. Seven pairs differed in bytes. |
 | term-block-ownership | FTS-197 | held | CP4408 | CP4407 retained deleted text. Bounded adjacent pairs grew the shared resolver frame by 48 bytes. Require distinct ownership with bounded retention and no frame growth. |
 | phrase-ordinal-handoff | FTS-198 | held | CP4402 | Zero exact matches in 20,000 CH-U13 documents. The separate sort buffer enlarged the shared frame. |
 | phrase-token-storage | CH-U13 | held | CP4403 | Size two disjoint token slices together. Require paired evidence covering the extra scan and unchanged shared frame. |

@@ -72896,5 +72896,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   readiness coverage (6.72s), then passed 122 tests (6.74s).
   All 84 reported scratch paths in the passing run were absent.
   Temporary audits empty. No production code changed.
-- [ ] Run fts195left-paired on quiet synchronized master with
+- [x] Ran fts195left-paired on quiet synchronized master with
   bounded postbuild readiness. Keep sliced timing closed.
+
+## CP4420 — FTS-195 remaining-position guard controls — 2026-12-27 SGT
+
+- [x] At 15:34 on dccb84868 fts195left-paired exited 2 after 23.60s.
+  No wait. Builds took 3.49s and 3.66s. Both passed parity.
+  Ratio spread reached 6.41%, above 5%. Seven pairs differed in bytes.
+  See BENCHMARK.md and the 26-record receipt. Scratch absent
+  and temporary audit empty. Close fts195left-001.
+- [ ] Require different controls or a controlled runtime before
+  timing FTS-195 remaining-position guard. Keep the original acceptance gates.

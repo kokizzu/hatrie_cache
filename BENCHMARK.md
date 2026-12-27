@@ -52589,3 +52589,35 @@ six ten-second waits. Require two consecutive passing host samples
 and an unchanged source revision before warmup. Record samples
 in receipt metadata. Never retry a timed pair. Keep CP4411's
 workloads, exact byte and allocation checks and timing limits.
+
+## CP4420 — FTS-195 remaining-position guard controls closed, 2026-12-27
+
+On dccb84868 the [receipt](recovery-artifacts/fts195left-001/controls.jsonl)
+records unchanged primary on CPU 8, Go 1.26.11 linux/amd64.
+The first workload was `shortfall`. Pair 7 arm A used 796 allocations.
+All other arms used 795. Both postbuild samples passed. Seven
+workloads remain unmeasured.
+
+| Pair | A ns/op | B ns/op | B/A | A B/op | B B/op | Runnable |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 2748668 | 2674988 | 0.9732 | 1406523 | 1406514 | 5 |
+| 2 | 2705178 | 2756876 | 1.0191 | 1406517 | 1406517 | 6 |
+| 3 | 2706652 | 2657458 | 0.9818 | 1406530 | 1406524 | 5 |
+| 4 | 2648206 | 2648705 | 1.0002 | 1406523 | 1406531 | 4 |
+| 5 | 2653757 | 2659675 | 1.0022 | 1406512 | 1406530 | 4 |
+| 6 | 2679435 | 2682348 | 1.0011 | 1406532 | 1406520 | 6 |
+| 7 | 2687698 | 2672764 | 0.9944 | 1406531 | 1406513 | 5 |
+| 8 | 2645746 | 2739824 | 1.0356 | 1406511 | 1406512 | 4 |
+
+Medians and max/min minus one from 8 host-accepted pairs.
+Each block represents one rounded percentage point of spread.
+
+| Arm | Median ns/op or ratio | Spread | Spread chart |
+| --- | ---: | ---: | --- |
+| A | 2683566.5 | 3.89% | ████ |
+| B | 2673876.0 | 4.08% | ████ |
+| B/A | 1.0006 | 6.41% | ██████ |
+
+Ratio spread reached 6.41%, above 5%. Seven pairs differed in bytes.
+Close fts195left-001. Require different preregistered controls or
+a controlled runtime. No candidate timing or production change.

@@ -1,0 +1,26 @@
+{"time": 1798356850.845122, "metadata": {"initial": {"load1": 6.07, "load5": 6.48, "load15": 6.86, "runnable": 4, "cpus": 32}, "head": "dccb848689ad26cd7fabb8641e8c0e2a4fc4a362", "benchmark": "BenchmarkFTS195SQL", "go": "go version go1.26.11 linux/amd64", "build_cache": "configured", "primary_compile_seconds": 3.4855096640530974, "primary_sha256": "c6f5ccd20dac39a6c253d9674b8574c0136566a6771932d6bc960b5253f54254", "left_compile_seconds": 3.6592262440826744, "left_sha256": "71ee8eac54143e9a2fee1cece8d0605801c7007a6c5bae832f9951c02ed3eb27", "postbuild": [{"load1": 5.99, "load5": 6.46, "load15": 6.85, "runnable": 6, "cpus": 32}, {"load1": 5.68, "load5": 6.38, "load15": 6.82, "runnable": 5, "cpus": 32}], "cpu": 8, "method": "least-busy-sample", "prewarm": {"load1": 5.68, "load5": 6.38, "load15": 6.82, "runnable": 5, "cpus": 32}, "phase": "controls"}, "postwarm": {"load1": 5.55, "load5": 6.34, "load15": 6.81, "runnable": 7, "cpus": 32}}
+{"time": 1798356851.072078, "cell": "shortfall", "pair": 1, "arm": "A", "measurement": [2748668.0, 1406523, 795]}
+{"time": 1798356851.3038723, "cell": "shortfall", "pair": 1, "arm": "B", "measurement": [2674988.0, 1406514, 795]}
+{"time": 1798356851.3055215, "cell": "shortfall", "pair": 1, "host": {"load1": 5.55, "load5": 6.34, "load15": 6.81, "runnable": 5, "cpus": 32}}
+{"time": 1798356851.538252, "cell": "shortfall", "pair": 2, "arm": "B", "measurement": [2756876.0, 1406517, 795]}
+{"time": 1798356851.7653883, "cell": "shortfall", "pair": 2, "arm": "A", "measurement": [2705178.0, 1406517, 795]}
+{"time": 1798356851.7665234, "cell": "shortfall", "pair": 2, "host": {"load1": 5.55, "load5": 6.34, "load15": 6.81, "runnable": 6, "cpus": 32}}
+{"time": 1798356851.983555, "cell": "shortfall", "pair": 3, "arm": "A", "measurement": [2706652.0, 1406530, 795]}
+{"time": 1798356852.2024987, "cell": "shortfall", "pair": 3, "arm": "B", "measurement": [2657458.0, 1406524, 795]}
+{"time": 1798356852.204039, "cell": "shortfall", "pair": 3, "host": {"load1": 5.55, "load5": 6.34, "load15": 6.81, "runnable": 5, "cpus": 32}}
+{"time": 1798356852.4169796, "cell": "shortfall", "pair": 4, "arm": "B", "measurement": [2648705.0, 1406531, 795]}
+{"time": 1798356852.635609, "cell": "shortfall", "pair": 4, "arm": "A", "measurement": [2648206.0, 1406523, 795]}
+{"time": 1798356852.63719, "cell": "shortfall", "pair": 4, "host": {"load1": 5.55, "load5": 6.34, "load15": 6.81, "runnable": 4, "cpus": 32}}
+{"time": 1798356852.8666892, "cell": "shortfall", "pair": 5, "arm": "A", "measurement": [2653757.0, 1406512, 795]}
+{"time": 1798356853.08042, "cell": "shortfall", "pair": 5, "arm": "B", "measurement": [2659675.0, 1406530, 795]}
+{"time": 1798356853.0819268, "cell": "shortfall", "pair": 5, "host": {"load1": 5.55, "load5": 6.34, "load15": 6.81, "runnable": 4, "cpus": 32}}
+{"time": 1798356853.3054159, "cell": "shortfall", "pair": 6, "arm": "B", "measurement": [2682348.0, 1406520, 795]}
+{"time": 1798356853.5177946, "cell": "shortfall", "pair": 6, "arm": "A", "measurement": [2679435.0, 1406532, 795]}
+{"time": 1798356853.519415, "cell": "shortfall", "pair": 6, "host": {"load1": 5.55, "load5": 6.34, "load15": 6.81, "runnable": 6, "cpus": 32}}
+{"time": 1798356853.7353733, "cell": "shortfall", "pair": 7, "arm": "A", "measurement": [2687698.0, 1406531, 796]}
+{"time": 1798356853.9667075, "cell": "shortfall", "pair": 7, "arm": "B", "measurement": [2672764.0, 1406513, 795]}
+{"time": 1798356853.9681108, "cell": "shortfall", "pair": 7, "host": {"load1": 5.55, "load5": 6.34, "load15": 6.81, "runnable": 5, "cpus": 32}}
+{"time": 1798356854.2036428, "cell": "shortfall", "pair": 8, "arm": "B", "measurement": [2739824.0, 1406512, 795]}
+{"time": 1798356854.4321644, "cell": "shortfall", "pair": 8, "arm": "A", "measurement": [2645746.0, 1406511, 795]}
+{"time": 1798356854.4336612, "cell": "shortfall", "pair": 8, "host": {"load1": 5.55, "load5": 6.34, "load15": 6.81, "runnable": 4, "cpus": 32}}
+{"time": 1798356854.4349484, "status": "rejected", "stable": {"shortfall": false}, "unmeasured": ["equalMiss", "gapMiss", "lastStart", "greedy", "bounded", "unicode", "single"]}
