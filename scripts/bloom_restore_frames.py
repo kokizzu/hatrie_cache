@@ -7,6 +7,7 @@ import subprocess
 from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
+                             RPD102, compact_prefix_overlay,
                              FTS109, dense_union_overlay, FTS109DISJOINT, disjoint_union_overlay,
                              FTS109UNARY, unary_union_overlay,
                              FTS109MIXED, mixed_union_overlay,
@@ -313,6 +314,26 @@ def fits(primary, reuse):
     return all(b <= a for a, b in zip(primary, reuse, strict=True))
 
 
+def compact_path(arm):
+    decoder = {"primary": "decodeCommandJournalTailCompactBinaryData", "prefix": "rpd102Prefix"}[arm]
+    return ("decodeCommandJournalTailBinaryPullResponse", decoder, "readCompactCommandJournalSetRequest")
+
+
+def compact_frames(assembly, arm):
+    path = compact_path(arm)
+    return tuple(frame_size(assembly, caller, callee, package="hatrie_cache/hat/hatCache.")
+                 for caller, callee in zip(path, (*path[1:], None), strict=True))
+
+
+def inspect_compact(arm, binary, env):
+    selector = r"^hatrie_cache/hat/hatCache\.(" + "|".join(compact_path(arm)) + ")$"
+    assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
+                                       env=env, text=True)
+    pull, decoder, request = compact_frames(assembly, arm)
+    print(arm, "frames", pull, decoder, request, "through decoder", pull + decoder + 8,
+          "through request", pull + decoder + request + 16, flush=True)
+
+
 def main():
     os.umask(0o077)
     frames = {}
@@ -373,7 +394,10 @@ def main():
     group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width", "fts109", "fts109mixed", "fts109disjoint", "fts109unary", "fts110multi", "fts111"))
     group.add_argument("--frames", choices=(*ranked, *boolean, "fts109", "fts109disjoint", "fts109unary"))
     group.add_argument("--combined-frames", action="store_true")
+    group.add_argument("--compact-frames", action="store_true")
     args = parser.parse_args()
+    if args.compact_frames:
+        return paired_binaries(RPD102, compact_prefix_overlay, parity_only=True, inspect_binary=inspect_compact)
     if args.group_extra:
         spec = replace(FTS147GROUPPLAN, cells=GROUP_CASES, candidate=args.group_extra)
         overlay = ranked_group_overlay if args.group_extra == FTS147GROUP.candidate else ranked_cursor_overlay

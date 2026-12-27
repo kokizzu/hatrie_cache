@@ -1866,7 +1866,10 @@ class Controls(unittest.TestCase):
     def test_journal_compact_prefix(self):
         spec = gate.RPD102
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (11, 8, "200ms"))
-        self.check_pair(spec, gate.compact_prefix_overlay)
+        for plan in (spec, replace(spec, receipt=Path("renamed/controls.jsonl"))):
+            with (patch.object(gate, "check_host", side_effect=AssertionError("reached host gate")),
+                  self.assertRaisesRegex(RuntimeError, "CP4606")):
+                gate.paired_binaries(plan, gate.compact_prefix_overlay)
         for cell in spec.cells:
             early = cell in ("second", "eighth", "ninth")
             size, allocs = (64, 2) if early else (480064, 3)

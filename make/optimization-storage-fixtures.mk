@@ -46,6 +46,10 @@ rpd132-parity rpd132-race rpd132-heap rpd132-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # Journal tail encoding
+.PHONY: inspect-rpd102-frames
+inspect-rpd102-frames:
+	python3 -B scripts/bloom_restore_frames.py --compact-frames
+
 .PHONY: test-rpd102-pull race-rpd102-pull benchmark-rpd102-pull-paired
 test-rpd102-pull:
 	python3 -B scripts/fts073_controls.py --rpd102 parity

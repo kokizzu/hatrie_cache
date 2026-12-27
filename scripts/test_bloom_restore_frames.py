@@ -50,6 +50,20 @@ class RetentionTests(unittest.TestCase):
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_compact_pull_direct_calls(self):
+        for arm, decoder in (("primary", "decodeCommandJournalTailCompactBinaryData"),
+                             ("prefix", "rpd102Prefix")):
+            root = "decodeCommandJournalTailBinaryPullResponse"
+            leaf = "readCompactCommandJournalSetRequest"
+            first = self.example(decoder).split("  d  CALL")[0].replace(frames.ROOT, root)
+            chain = first + f"  d  CALL {frames.PACKAGE}{decoder}(SB)\n"
+            chain += self.example(leaf).replace(frames.ROOT, decoder)
+            chain = chain.replace(frames.PACKAGE, posting.PACKAGE)
+            self.assertEqual(frames.compact_frames(chain, arm), (144, 144, 88))
+            for name in (decoder, leaf):
+                with self.assertRaises(ValueError):
+                    frames.compact_frames(chain.replace("CALL " + posting.PACKAGE + name, "CALL other"), arm)
+
     def test_consumed_union_word(self):
         with patch.object(posting, "write_position_overlay") as write:
             posting.consume_overlay(None)

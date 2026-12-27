@@ -75535,3 +75535,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Removed temporary targets and overlays. Focused helper passed
   15 checks in 3.01s and test-rpd197-frames passed 92 in 0.66s.
   Formatting and scratch checks clean.
+
+## CP4606 — 2026-12-28 07:05 SGT — RPD-102 prefix 001 closed
+
+- [x] make -s test-rpd197-frames failed on the missing direct-call
+  check in 0.53s then passed 93 tests in 0.50s. inspect-rpd102-frames
+  via heavy took 69.59s (47.17/19.40s builds). 11+7 checks per arm.
+  Reject +360 B on compact pulls. Scratch verified absent.
+- [x] make -s test-fts073-controls exposed the missing timing guard
+  in 14.76s then passed 217 tests in 15.76s. The normal paired target
+  refused 001 in 0.21s before setup. No receipt or production edits.
+  Supersedes the CP4286 host wait for this specific layout.

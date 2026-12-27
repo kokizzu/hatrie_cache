@@ -58344,3 +58344,29 @@ one eager map for the entire row. Stop on the 32 B tokenizer stack
 increase before race or heap checks. Close both layouts unchanged.
 Neither reached controlled comparison or CPU timing. Removed both
 overlays and retained the mixed-width parity cases.
+
+## CP4606 — RPD-102 compact pull stack, 2026-12-28
+
+Supersedes the CP4286 timing instruction for prefix 001. On 7e5695b46,
+Go 1.26.11 linux/amd64, `make -s inspect-rpd102-frames` used the
+CP4285 overlay and verified all eleven workloads and seven extra checks
+on both ordinary builds. Require both direct calls in the disassembly.
+Sum the frame reservations including saved BP and 8 B per internal
+return address. The totals cover only this call chain.
+
+| Build | Pull B | Compact B | Request B | Through compact B | Through request B | Change (40 B/block) |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Primary | 280 | 720 | 104 | 1008 | 1120 | 0 |
+| Eight local records | 280 | 1080 | 104 | 1368 | 1480 | +360 █████████ |
+
+decodeCommandJournalTailBinaryPullResponse calls either
+decodeCommandJournalTailCompactBinaryData or rpd102Prefix. Both
+call readCompactCommandJournalSetRequest for a record. Even an empty
+valid envelope enters the compact decoder, reserving the extra 360 B
+before any mismatch can save a heap allocation. The full fallback
+runs after this frame returns and is excluded from the sums.
+
+Retire prefix 001 for stack regression. The CP4285 speculative
+allocation savings and CP4286 race results stand. No full-pull heap
+or timing claim. A successor must avoid the larger decoder frame
+and independently satisfy the original parity and performance gates.

@@ -819,7 +819,7 @@ that each mapping covers the source's full scope and remains current.
 | unary-bitmap-clone | FTS-109 | held | CP4555 | Clone a single canonical bucket. Unguarded cloning failed retained dense parity. Guarded heap checks passed, CPU timing pending. |
 | journal-tail-wire-reservation | RPD-101 | held | CP4279 | Wire, HTTP and race parity passed. Await time and bytes for the sizing pass. |
 | bitmap-pair-direct-membership | FTS-111 CH-38 | held | CP4546 | Unchecked direct lookup missed nine copied-operand results. Verify misses against stored members and preserve materialization on disagreement. Await schedule 002. |
-| compact-tail-prefix | RPD-102 | held | CP4286 | Full pull parity and race checks passed. Require matched latency, byte and allocation measurements. |
+| compact-tail-prefix | RPD-102 | excluded | CP4606 | Eight local records add 360 B to the decoder stack even on empty pulls. Retire prefix 001 after CP4286 parity. |
 | ranked-single-posting | FTS-112 CH-U48 | held | CP4502 | Skip the temporary union after resolving one ranked term. Five query byte reductions, three ties and unchanged frames. Await timing. |
 | connection-arrival-rate | RPD-104 | excluded | CP4288 | New burst admission policy per core. |
 | connection-address-cap | RPD-105 | excluded | CP4288 | No per-address listener limit or override contract. |

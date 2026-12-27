@@ -5044,6 +5044,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
         # A missing or renamed receipt cannot reopen a rejected layout.
         check_sql_growth_timing(spec)
         layout = (spec.benchmark, spec.candidate)
+        if layout == (RPD102.benchmark, RPD102.candidate):
+            raise RuntimeError("CP4606 closed RPD-102 prefix timing for 360 B decoder stack growth")
         if any(layout == (plan.benchmark, plan.candidate) for plan in RETIRED_SQL_PLANS):
             raise RuntimeError("CP4589 closed SQL index schedule 001 layouts for ready-path frame growth")
         if spec.candidate == "deferIDs" or (spec.candidate == "firstID" and spec.benchmark != "BenchmarkCHU13MissPlan"):
