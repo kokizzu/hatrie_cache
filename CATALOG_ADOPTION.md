@@ -926,3 +926,4 @@ that each mapping covers the source's full scope and remains current.
 | integral-refill-signal | RPD-183 | excluded | CP4338 | Dropping two half credits loses one admission. |
 | refill-waiter-timer | RPD-184 | excluded | CP4338 | Timer-driven waiting changes immediate admission. |
 | excess-waiter-credit | RPD-185 | excluded | CP4338 | Requests above the burst limit must fail. |
+| postings-latin-class-table | FTS-151 | held | CP4339 | Combine letter and digit checks in one Latin-1 lookup for postings. All eight query allocation counts tied. |

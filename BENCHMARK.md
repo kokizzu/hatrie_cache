@@ -50397,3 +50397,40 @@ query on 11161dd25 with a limit of ten gave the following counts.
 The 257-slot and 2,048-slot fallback cases tied. The host gate closed
 before setup at 11.97/9.68/9.85 with five runnable. No timing or byte
 result. Keep the table isolated until the controlled comparison passes.
+
+### CP4339 — FTS-151 token character classes — 2026-12-27
+
+Test a 256-entry Latin-1 classifier for CH-25 with the existing Unicode
+predicate as fallback. Leave lowercasing, separators, hashing and SQL
+untouched. FTS-049 concerns lowercase conversion and FTS-137 rejects
+ASCII-only filtering. No prior rejection of the combined class lookup
+was found. Compare every rune, malformed input, token order, single
+token acceptance and MatchAll results before timing.
+
+One operation runs MatchAll against a matching document. After parity
+and race checks use fts151-001 on clean synchronized master, one pinned
+CPU, all loads below eight and at most eight runnable. Run eight
+alternating 200 ms pairs per workload per phase after warmup. Require
+max/min <= 1.05 on each arm and ratios, unchanged ratios within 5%
+and equal bytes and allocations. Require at least 10% lower median
+time and median paired ratio on numeric, identifiers and punctuation.
+Cap both at 1.05 times primary elsewhere with no added bytes or
+allocations per pair. Stop at first failure.
+
+Both arms passed parity and race checks. AllocsPerRun(5) on 2c811ada9
+measured these allocation counts per MatchAll call.
+
+| Case | Primary | Classes |
+| --- | ---: | ---: |
+| numeric | 4 | 4 |
+| identifiers | 5 | 5 |
+| punctuation | 5 | 5 |
+| short | 3 | 3 |
+| letters | 5 | 5 |
+| latin | 31 | 31 |
+| unicode | 7 | 7 |
+| broken | 7 | 7 |
+
+The host gate closed before setup at 8.05/8.54/9.20 with seven
+runnable. Time and bytes per query remain unmeasured. The table also
+requires 256 bytes of static storage and one initialization pass.

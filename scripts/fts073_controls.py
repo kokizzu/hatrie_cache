@@ -146,6 +146,14 @@ FTS123 = Protocol(
     FTS122.required + ("FTS123ExactSQL",), package=FTS122.package, parity_prefix="FTS123Alignment/",
     candidate="align", duration="200ms", pairs=8, test_pattern=FTS122.test_pattern.replace("FTS122", "FTS12[23]"))
 
+FTS151 = Protocol(
+    "BenchmarkFTS151Classes", ("numeric", "identifiers", "punctuation", "short", "letters", "latin", "unicode", "broken"),
+    Path("recovery-artifacts/fts151-001/controls.jsonl"), "Test",
+    ("FTS151Runes", "CH025TokenPostingsIndexSearchAndUpdates", "CH025TokenPostingsIndexNormalizationAndReusableBuffers",
+     "CH025TokenPostingsIndexDeduplicatesRepeatedQueryTokens", "CH025TokenPostingsIndexConcurrentMixedOperations"),
+    package="./hat/hatDataStructure", parity_prefix="FTS151Classes/", candidate="classes", duration="200ms", pairs=8,
+    test_pattern="^Test(FTS151|CH025TokenPostingsIndex(Search|Normalization|Deduplicates|Concurrent))")
+
 FTS150 = Protocol(
     "BenchmarkFTS150Positions", ("wide", "repeated", "boundary", "above", "large", "tiny", "single", "missing"),
     Path("recovery-artifacts/fts150-001/controls.jsonl"), "Test",
@@ -444,6 +452,7 @@ STRICT_TARGETS = {
     SUB001.benchmark: ("large", "fanout"),
     FTS114.benchmark: ("first", "middle"),
     FTS147.benchmark: ("three", "overlap", "eight"),
+    FTS151.benchmark: ("numeric", "identifiers", "punctuation"),
     FTS150.benchmark: ("wide", "repeated", "boundary"),
     FTS149.benchmark: ("run", "alternating", "dense"),
     FTS148.benchmark: ("interleaved", "overlap", "separate"),
@@ -1546,6 +1555,33 @@ def required_posting_overlay(tmp):
     return f"-overlay={config}"
 
 
+def token_classes_overlay(tmp):
+    source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("fts151_classes_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "324ba0eef678dedbf6ce1976e1c32e9086f652a1d2b8855a1aac3d72e00ca462"
+            or hashlib.sha256(fixture).hexdigest() != "c3b4590beba9388f5145b1dd071d162e4ed781f57a032634e319249f184acd18"):
+        raise RuntimeError("review token classifier inputs against CP4339")
+    text = raw.decode()
+    anchor = "func isTokenPostingsRune(runeValue rune) bool {"
+    if text.count(anchor) != 1:
+        raise RuntimeError("missing token classifier")
+    table = """var tokenLatinClasses = func() [256]bool {
+	var classes [256]bool
+	for i := range classes {
+		classes[i] = unicode.IsLetter(rune(i)) || unicode.IsDigit(rune(i))
+	}
+	return classes
+}()
+
+"""
+    lookup = """
+	if uint32(runeValue) < 256 {
+		return tokenLatinClasses[runeValue]
+	}"""
+    return write_position_overlay(tmp, source, text.replace(anchor, table + anchor + lookup))
+
+
 def ranked_positions_overlay(tmp):
     source = Path("hat/hatDataStructure/chu48_ranked_token_postings_index.go").resolve()
     raw = source.read_bytes()
@@ -2063,7 +2099,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS122.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark,
                                       FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, SUB001.benchmark,
@@ -2178,6 +2214,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--fts147", choices=("parity", "race", "paired"))
+    group.add_argument("--fts151", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired"))
     group.add_argument("--fts148", choices=("parity", "race", "paired"))
@@ -2297,6 +2334,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts122:
             ok = paired_binaries(FTS122, position_overlay, args.fts122 != "paired", args.fts122 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts151:
+            ok = paired_binaries(FTS151, token_classes_overlay, args.fts151 != "paired", args.fts151 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts150:
             ok = paired_binaries(FTS150, ranked_positions_overlay, args.fts150 != "paired", args.fts150 == "race")

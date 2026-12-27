@@ -71710,3 +71710,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and 150 FTS rows mapped. The ledger covers 956 IDs, 1,136 edges
   and 901 mechanisms (571 represented, 178 excluded, 152 held).
   Zero eligible for production.
+
+## CP4339 — FTS-151 postings character classification — 2026-12-27
+
+- [x] At 09:18 SGT the shared test helper passed ten TestFTS151
+  baseline checks on 2c811ada9 in 2.97s. make test-fts073-controls
+  failed for missing FTS151 in 5.499s and passed all 93 tests in
+  5.508s after adding the classifier overlay.
+- [x] At 09:19 make fts151-parity passed eight workloads and five
+  additional checks per arm in 18.27s (14.67s and 3.18s builds).
+  All code points matched. All eight allocation counts tied.
+- [x] At 09:20 make fts151-race passed both arms in 37.44s
+  (24.01s and 8.15s builds). Neither job queued. Verified private
+  scratch removal and empty owned-temp audits. See BENCHMARK.md.
+- [ ] At 09:20 make fts151-paired stopped before setup in 0.12s at
+  8.05/8.54/9.20 with seven runnable. No receipt or scratch. Measure
+  time and bytes via the exclusive scheduler after host recovery.
+  Keep production classification unchanged.
+- [x] All 15 FTS audit tests passed and 151 FTS rows mapped.
+  Across 957 IDs and 1,137 edges the ledger has 902 mechanisms
+  (571 represented, 178 excluded, 153 held). Zero eligible for production.

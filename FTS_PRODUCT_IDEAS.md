@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 150 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 151 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -165,6 +165,7 @@ are not Hatrie measurements.
 | FTS-148 | [Lucene advances disjunction iterators past duplicate documents](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/DisjunctionDISIApproximation.java) | MatchRankedInto can merge two sparse posting lists by full row ID, advancing both on ties. Preserve the original scoring and heap order. | Hold for time and bytes. FTS-112 handles one ranked term. FTS-147 targets dense unranked postings. Prior WAND and output reuse trials remain separate. |
 | FTS-149 | [Lucene skips duplicate documents in docs-only postings](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/index/FreqProxTermsWriterPerField.java) | Skip redundant updates to the same pair bitmap for one row using its last two adjacent pairs. Preserve every token in sequence storage. | Hold for timing and bytes. FTS-031 deduplicates query clauses. FTS-020 reads pair postings. No matching failed update trial found. |
 | FTS-150 | [Tantivy uses vector storage for bounded term cardinality](https://raw.githubusercontent.com/quickwit-oss/tantivy/main/CHANGELOG.md) | In MatchRankedInto use one-based query positions indexed by term ID for at most 256 allocated term slots. Keep the map above that bound. | Hold for timing and bytes. FTS-018 concerns facet buckets. This use targets BM25 membership without changing multiplication order or the candidate union. |
+| FTS-151 | [Lucene maps scanner inputs to character classes through zzCMap](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/analysis/standard/StandardTokenizerImpl.java) | Use one Latin-1 class lookup for Go letter or digit membership and retain the original predicate above U+00FF. Preserve case conversion and all token boundaries. | Hold for timing and bytes. FTS-049 addresses lowercase conversion. FTS-137 would discard Unicode tokens. No matching combined lookup failure found. |
 
 ## Screen result
 
@@ -433,6 +434,7 @@ CP4333 adds dense posting windows for 147 rows.
 CP4334 adds ranked two-list traversal for 148 rows.
 CP4335 adds repeated pair updates for 149 rows.
 CP4337 adds ranked position lookup for 150 rows.
+CP4339 adds token character classification for 151 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,
