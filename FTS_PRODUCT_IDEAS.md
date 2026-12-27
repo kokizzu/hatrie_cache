@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 173 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 178 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -188,6 +188,11 @@ are not Hatrie measurements.
 | FTS-171 | [Select the register with the high bits](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/AbstractHyperLogLog.java) | At precision four the test word selects register three locally and eight with high bits. | Excluded. TestFTS169RegisterSelection protects snapshot compatibility. |
 | FTS-172 | [Merge equal-precision states by register maxima](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/HyperLogLogPlusPlus.java) | HyperLogLog.Merge already combines register maxima and saturates observations. | Represented. TestHyperLogLogMergeRejectsPrecisionMismatchWithoutMutation guards unequal precision. |
 | FTS-173 | [Process bounded register ranges in bulk](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/HyperLogLogPlusPlus.java) | Adapt mergeRange batching to validate eight ranks and count nonzeros per word before HyperLogLog.Merge mutates state. | CP4373 held after unstable dense controls. FTS-172 covers maxima. The failed snapshot decode trial is independent. |
+| FTS-174 | [Bound a radius before exact filtering](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/geo/Rectangle.java) | WithinRadius already uses geoRadiusBounds and WithinBox before exact distance checks. | Represented. TestGeoIndexRadiusAcrossDateline filters a corner inside the box. |
+| FTS-175 | [Split wrapped longitude ranges](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/document/LatLonPointDistanceQuery.java) | WithinBox handles a wrapped longitude interval and avoids a duplicate scan on the world grid. | Represented. TestGeoIndexWithinBoxDoesNotDuplicateDatelineCandidates covers both grid widths. |
+| FTS-176 | [Store quantized 32-bit latitudes](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/geo/GeoEncodingUtils.java) | Latitude zero and 1e-9 degrees both encode to zero. Replacing the original points loses exact box membership. | Excluded. TestGeoIndexSubMillimeterBoundaries distinguishes them in a zero-width box. |
+| FTS-177 | [Compare reduced precision haversine keys](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/SloppyMath.java) | The one-minus-cosine term rounds to zero at 1e-9 degrees. GeoDistanceMeters returns a positive distance. | Excluded. TestGeoIndexSubMillimeterBoundaries distinguishes the exact radius from its predecessor. |
+| FTS-178 | [Clear misses from an all-document bitset for broad queries](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/document/LatLonPointDistanceQuery.java) | GeoIndex has mutable string IDs and no dense live document ordinals. Direct inversion needs an additional mapping. | Excluded. Upsert and Delete maintain grid membership. The sparse scan already skips empty cells. |
 
 ## Screen result
 
@@ -465,6 +470,7 @@ CP4366 adds five Elasticsearch date histogram decisions for 164 rows.
 CP4367 adds four Elasticsearch metric aggregation decisions for 168 rows.
 CP4370 adds four Elasticsearch HyperLogLog decisions for 172 rows.
 CP4372 adds bulk validation for 173 rows.
+CP4375 adds five Lucene geographic query decisions for 178 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

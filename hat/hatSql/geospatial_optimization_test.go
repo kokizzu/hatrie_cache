@@ -1,10 +1,75 @@
 package hatSql
 
 import (
+	"math"
 	"reflect"
 	"strconv"
 	"testing"
 )
+
+func TestGeoIndexSubMillimeterBoundaries(t *testing.T) {
+	origin := GeoPoint{}
+	near := GeoPoint{Latitude: 1e-9}
+	distance, err := GeoDistanceMeters(origin, near)
+	if err != nil || !(distance > 0 && distance < 0.001) {
+		t.Fatalf("distance = %g, err = %v", distance, err)
+	}
+	index, err := NewGeoIndex(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := index.Upsert("origin", origin); err != nil {
+		t.Fatal(err)
+	}
+	if err := index.Upsert("near", near); err != nil {
+		t.Fatal(err)
+	}
+	got, err := index.WithinBox(GeoBoundingBox{})
+	if err != nil || !reflect.DeepEqual(got, []string{"origin"}) {
+		t.Fatalf("zero-width box = %v, err = %v", got, err)
+	}
+	for _, tc := range []struct {
+		radius float64
+		want   []string
+	}{
+		{0, []string{"origin"}},
+		{math.Nextafter(distance, 0), []string{"origin"}},
+		{distance, []string{"near", "origin"}},
+	} {
+		got, err := index.WithinRadius(origin, tc.radius)
+		if err != nil || !reflect.DeepEqual(got, tc.want) {
+			t.Fatalf("radius %g = %v, err = %v, want %v", tc.radius, got, err, tc.want)
+		}
+	}
+}
+
+func TestGeoIndexRadiusAcrossDateline(t *testing.T) {
+	for _, degrees := range []float64{0.1, 360} {
+		index, err := NewGeoIndex(degrees)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for id, point := range map[string]GeoPoint{
+			"east":   {Longitude: 179.99},
+			"west":   {Longitude: -179.99},
+			"corner": {Latitude: 0.024, Longitude: -179.99},
+			"far":    {},
+		} {
+			if err := index.Upsert(id, point); err != nil {
+				t.Fatal(err)
+			}
+		}
+		center := GeoPoint{Longitude: 179.99}
+		candidates, err := index.WithinBox(geoRadiusBounds(center, 3000))
+		if err != nil || !reflect.DeepEqual(candidates, []string{"corner", "east", "west"}) {
+			t.Fatalf("grid %g candidates = %v, err = %v", degrees, candidates, err)
+		}
+		got, err := index.WithinRadius(center, 3000)
+		if err != nil || !reflect.DeepEqual(got, []string{"east", "west"}) {
+			t.Fatalf("grid %g matches = %v, err = %v", degrees, got, err)
+		}
+	}
+}
 
 func TestGeoIndexWithinBoxDoesNotDuplicateDatelineCandidates(t *testing.T) {
 	index, err := NewGeoIndex(1)

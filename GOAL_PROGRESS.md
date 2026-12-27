@@ -72223,3 +72223,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   comparison absent. No production change.
 - [ ] Require a controlled runtime or materially different method
   before reconsidering SUB001. Keep the incomplete 001 receipt.
+
+## CP4375 — Lucene geographic query screen — 2026-12-27 SGT
+
+- [x] On 80ea651e7 at 12:03 the five GeoIndex and SQLSpatial tests
+  passed in 1.80s. At 12:04 all seven passed in 16.17s after adding
+  exact boundary and dateline checks. Both owned temporary audits
+  were empty. Production unchanged.
+- [x] FTS-174 and FTS-175 map to existing radius prefiltering and
+  longitude splitting on the string-ID grid. The 3 km case rejects
+  a bounding-box corner on both 0.1 and 360 degree grids. SPATIAL_INDEX.md
+  records earlier sparse scan gains. The old ea9be3f83 resolver merge
+  had contract conflicts and supplies no timing evidence for this grid.
+- [x] FTS-176 and FTS-177 fail direct substitution. At 1e-9 degrees
+  latitude the 180/2^32 encoding step exceeds the displacement and
+  subtracting cosine from one rounds to zero. These are source-based
+  calculations. The Go tests distinguish the points and check the
+  inclusive radius against its preceding float. FTS-178 assumes a dense
+  document universe absent from GeoIndex. No timing candidate advanced.

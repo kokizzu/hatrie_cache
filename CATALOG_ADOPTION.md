@@ -964,3 +964,8 @@ that each mapping covers the source's full scope and remains current.
 | hll-sparse-coupons | FTS-170 | excluded | CP4370 | Direct sparse substitution changes the visible register layout on first insertion. |
 | hll-high-register-index | FTS-171 | excluded | CP4370 | At precision four the test word selects register three locally and eight with high bits. |
 | hll-register-validation | FTS-173 | held | CP4373 | Validate eight ranks per word before merge. Schedule 001 failed dense controls. |
+| geo-radius-envelope | FTS-174 | represented | CP4375 | WithinRadius already uses geoRadiusBounds and WithinBox before exact distance checks. |
+| geo-longitude-split | FTS-175 | represented | CP4375 | WithinBox handles a wrapped longitude interval and avoids a duplicate scan on the world grid. |
+| geo-quantized-latitude | FTS-176 | excluded | CP4375 | Latitude zero and 1e-9 degrees both encode to zero. Replacing the original points loses exact box membership. |
+| geo-cosine-key | FTS-177 | excluded | CP4375 | The one-minus-cosine term rounds to zero at 1e-9 degrees. GeoDistanceMeters returns a positive distance. |
+| geo-inverse-docset | FTS-178 | excluded | CP4375 | GeoIndex has mutable string IDs and no dense live document ordinals. Direct inversion needs an additional mapping. |
