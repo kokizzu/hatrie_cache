@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 178 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 179 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -193,6 +193,7 @@ are not Hatrie measurements.
 | FTS-176 | [Store quantized 32-bit latitudes](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/geo/GeoEncodingUtils.java) | Latitude zero and 1e-9 degrees both encode to zero. Replacing the original points loses exact box membership. | Excluded. TestGeoIndexSubMillimeterBoundaries distinguishes them in a zero-width box. |
 | FTS-177 | [Compare reduced precision haversine keys](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/SloppyMath.java) | The one-minus-cosine term rounds to zero at 1e-9 degrees. GeoDistanceMeters returns a positive distance. | Excluded. TestGeoIndexSubMillimeterBoundaries distinguishes the exact radius from its predecessor. |
 | FTS-178 | [Clear misses from an all-document bitset for broad queries](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/document/LatLonPointDistanceQuery.java) | GeoIndex has mutable string IDs and no dense live document ordinals. Direct inversion needs an additional mapping. | Excluded. Upsert and Delete maintain grid membership. The sparse scan already skips empty cells. |
+| FTS-179 | [Prepare distance predicate constants once per query](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/geo/GeoEncodingUtils.java) | Adapt query preparation to reuse center radians and cosine in WithinRadius. Preserve the exact distance calculation. | CP4376 held for controls. FTS-177 lost precision with reduced keys. |
 
 ## Screen result
 
@@ -471,6 +472,7 @@ CP4367 adds four Elasticsearch metric aggregation decisions for 168 rows.
 CP4370 adds four Elasticsearch HyperLogLog decisions for 172 rows.
 CP4372 adds bulk validation for 173 rows.
 CP4375 adds five Lucene geographic query decisions for 178 rows.
+CP4376 adds prepared radius predicates for 179 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

@@ -178,6 +178,13 @@ FTS151 = Protocol(
     package="./hat/hatDataStructure", parity_prefix="FTS151Classes/", candidate="classes", duration="200ms", pairs=8,
     test_pattern="^Test(FTS151|CH025TokenPostingsIndex(Search|Normalization|Deduplicates|Concurrent))")
 
+FTS179 = Protocol(
+    "BenchmarkFTS179Radius", ("dense", "mixed", "dateline", "polar", "world", "small", "one", "empty"),
+    Path("recovery-artifacts/fts179-001/controls.jsonl"), "Test",
+    ("FTS179Thresholds", "GeoIndexSubMillimeterBoundaries", "GeoIndexRadiusAcrossDateline"),
+    parity_prefix="FTS179Radius/", candidate="prepared", duration="200ms", pairs=8,
+    test_pattern="^Test(FTS179|GeoIndex|SQLSpatial)")
+
 FTS173 = Protocol(
     "BenchmarkFTS173Merge", ("dense", "sparse", "large", "tiny", "adopt", "empty", "first", "last"),
     Path("recovery-artifacts/fts173-001/controls.jsonl"), "Test",
@@ -502,6 +509,7 @@ STRICT_TARGETS = {
     RPD197.benchmark: ("partial", "medium", "large"),
     FTS151.benchmark: ("numeric", "identifiers", "punctuation"),
     FTS159.benchmark: ("pair", "long", "broken"),
+    FTS179.benchmark: ("dense", "mixed", "dateline"),
     FTS173.benchmark: ("dense", "sparse", "large"),
     FTS160.benchmark: ("empty", "sparse", "partial"),
     FTS150.benchmark: ("wide", "repeated", "boundary"),
@@ -1717,6 +1725,35 @@ func snapshotBatches(source map[string]*batchHistogram) map[string]HistogramSnap
     return write_position_overlay(tmp, source, text)
 
 
+def radius_overlay(tmp):
+    source = Path("hat/hatSql/geospatial.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("fts179_radius_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "94e6cfd80991c10344bf1bcab39ee984b53f9ec366ee0d6a3042fefb64e261b3"
+            or hashlib.sha256(fixture).hexdigest() != "58da746eaca58da8e900d77571946eb387229919c1c0ef978426f3dad819e1b5"):
+        raise RuntimeError("review radius inputs against CP4376")
+    text = raw.decode()
+    # Derive the candidate from the unmodified oracle to preserve operation order.
+    formula = text[text.index("latitude2 := right.Latitude"):text.index(", nil\n}", text.index("latitude2 := right.Latitude"))]
+    formula = formula.replace("left.Longitude", "center.Longitude").replace("math.Cos(latitude1)", "centerCos")
+    formula = formula.replace("return geoEarthRadiusMeters", "distance := geoEarthRadiusMeters")
+    start = text.index("for _, id := range candidates {", text.index("func (index *GeoIndex) WithinRadius"))
+    end = text.index("if distance <= radiusMeters", start)
+    loop = r"""if len(candidates) == 0 {
+		return ids, nil
+	}
+	latitude1 := center.Latitude * math.Pi / 180
+	centerCos := math.Cos(latitude1)
+	for _, id := range candidates {
+		right := index.points[id]
+		if err := right.validate(); err != nil {
+			return nil, err
+		}
+		"""
+    loop += formula.replace("\n", "\n\t") + "\n\t\t"
+    return write_position_overlay(tmp, source, text[:start] + loop + text[end:])
+
+
 def register_validation_overlay(tmp):
     source = Path("hat/hatDataStructure/hyperloglog.go").resolve()
     raw = source.read_bytes()
@@ -2360,7 +2397,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
     return True
 
 
-CONFIGURED_CACHE_BENCHMARKS = frozenset((FTS153.benchmark, FTS160.benchmark, FTS173.benchmark, SUB001.benchmark))
+CONFIGURED_CACHE_BENCHMARKS = frozenset((FTS153.benchmark, FTS160.benchmark, FTS173.benchmark, FTS179.benchmark, SUB001.benchmark))
 
 
 def build_cache(spec, private):
@@ -2561,6 +2598,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts151", choices=("parity", "race", "paired"))
     group.add_argument("--fts159", choices=("parity", "race", "paired"))
+    group.add_argument("--fts179", choices=("parity", "race", "paired"))
     group.add_argument("--fts173", choices=("parity", "race", "paired"))
     group.add_argument("--fts160", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
@@ -2692,6 +2730,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd186:
             ok = paired_binaries(RPD186, batch_observation_overlay, args.rpd186 != "paired", args.rpd186 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts179:
+            ok = paired_binaries(FTS179, radius_overlay, args.fts179 != "paired", args.fts179 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts173:
             ok = paired_binaries(FTS173, register_validation_overlay, args.fts173 != "paired", args.fts173 == "race")

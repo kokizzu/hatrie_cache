@@ -969,3 +969,4 @@ that each mapping covers the source's full scope and remains current.
 | geo-quantized-latitude | FTS-176 | excluded | CP4375 | Latitude zero and 1e-9 degrees both encode to zero. Replacing the original points loses exact box membership. |
 | geo-cosine-key | FTS-177 | excluded | CP4375 | The one-minus-cosine term rounds to zero at 1e-9 degrees. GeoDistanceMeters returns a positive distance. |
 | geo-inverse-docset | FTS-178 | excluded | CP4375 | GeoIndex has mutable string IDs and no dense live document ordinals. Direct inversion needs an additional mapping. |
+| geo-prepared-center | FTS-179 | held | CP4376 | Share center radians and cosine across exact radius checks. Timing requires stable controls. |

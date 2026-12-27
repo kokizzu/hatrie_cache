@@ -72241,3 +72241,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   calculations. The Go tests distinguish the points and check the
   inclusive radius against its preceding float. FTS-178 assumes a dense
   document universe absent from GeoIndex. No timing candidate advanced.
+
+## CP4376 — Prepared geographic center — 2026-12-27 SGT
+
+- [x] On 154c56ad2 at 12:06 the cached baseline passed seven tests
+  in 0.37s. At 12:07 the expanded suite passed 17 in 15.42s with
+  384 boundary comparisons. The new harness test errored before
+  protocol registration in 5.65s. All 105 then passed in 5.61s.
+- [x] At 12:08 fts179-parity passed in 20.96s (3.47s and 17.11s
+  builds). At 12:09 fts179-race passed in 84.93s (40.18s and 40.09s
+  builds). Both waited 0s and verified eight workloads and three extra
+  checks per binary. Scratch removed and owned audits empty.
+- [ ] Run fts179-paired under the published BENCHMARK.md thresholds.
+  This adapts Lucene query preparation without adopting FTS-177
+  approximate distance keys. Production remains unchanged.

@@ -19,7 +19,7 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 201 | CP4360 checks moving averages. | Source rows include existing implementations, held candidates and exclusions. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 178 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 178/178 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 179 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 179/179 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -36,11 +36,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 178 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 179 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the 821-row primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 178 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 179 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-178)
+## FTS primary-catalog deduplication (FTS-001 through FTS-179)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -421,6 +421,7 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-176 | T-U25 catalogs spatial indexes. | TT-021 indexes materialized data. | TR-27 covers spatial sources. | T220 covers R-trees. | No geographic grid match. | TestGeoIndexSubMillimeterBoundaries distinguishes them in a zero-width box. Latitude zero and 1e-9 degrees both encode to zero. Replacing the original points loses exact box membership. | Excluded. The standalone grid is independent of the deferred SQL resolver merge. |
 | FTS-177 | T-U25 catalogs spatial indexes. | TT-021 indexes materialized data. | TR-27 covers spatial sources. | T220 covers R-trees. | No geographic grid match. | TestGeoIndexSubMillimeterBoundaries distinguishes the exact radius from its predecessor. The one-minus-cosine term rounds to zero at 1e-9 degrees. GeoDistanceMeters returns a positive distance. | Excluded. The standalone grid is independent of the deferred SQL resolver merge. |
 | FTS-178 | T-U25 catalogs spatial indexes. | TT-021 indexes materialized data. | TR-27 covers spatial sources. | T220 covers R-trees. | No geographic grid match. | Upsert and Delete maintain grid membership. The sparse scan already skips empty cells. GeoIndex has mutable string IDs and no dense live document ordinals. Direct inversion needs an additional mapping. | Excluded. The standalone grid is independent of the deferred SQL resolver merge. |
+| FTS-179 | T-U25 catalogs spatial indexes. | TT-021 indexes materialized data. | TR-27 covers spatial sources. | T220 covers R-trees. | No geographic grid match. | TestFTS179Thresholds compares prepared centers with the public distance function at 384 thresholds. | CP4376 held for controls. Retain FTS-174 filtering and avoid FTS-177 reduced precision. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -448,7 +449,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 178 rows and maps 178/178 to the five
+The supplementary FTS inventory now has 179 rows and maps 179/179 to the five
 primary catalogs. The primary gross total is 821. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.

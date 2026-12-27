@@ -51282,3 +51282,26 @@ ran. Keep schedule 001 closed.
 | --- | ---: | ---: | ---: | --- |
 | A | 450934 | 711808 | 4125 | █████████████████████████████████████████████ |
 | B | 474750 | 711809 | 4125 | ███████████████████████████████████████████████ |
+
+### CP4376 — FTS-179 prepared radius predicates — 2026-12-27
+
+Base 154c56ad2, Go 1.26.11 linux/amd64. Compare complete WithinRadius
+calls on identical 0.1 degree grids. The overlay validates the center
+once and computes its radians and cosine once for nonempty candidates.
+Keep the original box search, lock boundaries, point validation,
+distance arithmetic order and sorted output. The oracle filters the
+original box candidates with GeoDistanceMeters.
+
+After parity and race checks run fts179-paired on clean synchronized
+master. Require all three load averages below eight and at most eight
+runnable. Pin one CPU and run eight alternating 200 ms pairs per cell
+in each phase. Require unchanged controls first with equal bytes and
+allocations and each ratio within 5% of one. In both phases require
+maximum divided by minimum at most 1.05 for each arm and paired ratios.
+Stop on the first failed cell.
+
+Require at least 10% improvement in median ns/op and median paired
+ratio on dense (4096 points, 5 km), mixed (512, 3.5 km) and dateline
+(512, 5 km). Allow at most 5% slowdown on both metrics for polar
+(128, 4 km), world (128, 21000 km), small (8, 6 km), one (zero radius)
+and empty. No pair may increase bytes or allocations.

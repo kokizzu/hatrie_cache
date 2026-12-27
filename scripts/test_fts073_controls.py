@@ -160,7 +160,7 @@ class Controls(unittest.TestCase):
 
     def test_strict_schedule_stops_after_first_failed_workload(self):
         for spec in (gate.FTS109, gate.FTS110, gate.FTS111, gate.FTS112, gate.FTS113,
-                     gate.FTS114, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS150, gate.FTS151, gate.FTS159, gate.FTS160, gate.FTS173, gate.RPD186, gate.RPD197, gate.FTS122, gate.FTS123, gate.FTS142, gate.FTS127, gate.FTS128, gate.FTS143, gate.FTS129, gate.FTS153, gate.FTS133, gate.FTS134, gate.FTS146, gate.FTS135, gate.RPD159, gate.RPD101, gate.RPD102, gate.RPD132, gate.RPD149, gate.RPD150, gate.RPD167, gate.SUB001,
+                     gate.FTS114, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS150, gate.FTS151, gate.FTS159, gate.FTS160, gate.FTS173, gate.FTS179, gate.RPD186, gate.RPD197, gate.FTS122, gate.FTS123, gate.FTS142, gate.FTS127, gate.FTS128, gate.FTS143, gate.FTS129, gate.FTS153, gate.FTS133, gate.FTS134, gate.FTS146, gate.FTS135, gate.RPD159, gate.RPD101, gate.RPD102, gate.RPD132, gate.RPD149, gate.RPD150, gate.RPD167, gate.SUB001,
                      gate.JRN001, gate.JRN002, gate.JRN003):
             for comparison in (False, True):
                 with self.subTest(name=spec.benchmark, comparison=comparison), \
@@ -260,6 +260,10 @@ class Controls(unittest.TestCase):
         self.check_position_gate(gate.RPD186, gate.batch_observation_overlay, ("kilo", "tail", "mixed"))
         self.assertIn("RPD186Concurrent", gate.RPD186.required)
         self.assertIn("MetricsBatchBucketParity", gate.RPD186.required)
+
+    def test_prepared_radius(self):
+        self.check_position_gate(gate.FTS179, gate.radius_overlay, ("dense", "mixed", "dateline"))
+        self.assertIn("FTS179Thresholds", gate.FTS179.required)
 
     def test_register_validation(self):
         self.check_position_gate(gate.FTS173, gate.register_validation_overlay, ("dense", "sparse", "large"))
@@ -656,16 +660,16 @@ class Controls(unittest.TestCase):
                 with (self.subTest(path=path),
                       patch.object(gate.subprocess, "check_output", return_value=path),
                       patch.object(gate.os, "access", return_value=False)):
-                    for protocol in (gate.FTS153, gate.FTS160, gate.FTS173, gate.SUB001):
+                    for protocol in (gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.SUB001):
                         self.assertEqual(gate.build_cache(protocol, "private"), "private")
             with patch.object(gate.subprocess, "check_output", side_effect=OSError):
-                for protocol in (gate.FTS153, gate.FTS160, gate.FTS173, gate.SUB001):
+                for protocol in (gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.SUB001):
                     self.assertEqual(gate.build_cache(protocol, "private"), "private")
 
     def check_pair(self, protocol, overlay):
         runs = []
         built = []
-        reuse_cache = protocol in (gate.FTS153, gate.FTS160, gate.FTS173, gate.SUB001)
+        reuse_cache = protocol in (gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.SUB001)
         with tempfile.TemporaryDirectory() as tmp:
             spec = replace(protocol, receipt=Path(tmp) / "controls.jsonl")
 
@@ -744,7 +748,7 @@ class Controls(unittest.TestCase):
             pairs = 8 if protocol.benchmark in ("BenchmarkFTS109Public", "BenchmarkFTS110Count",
                                                 "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool", "BenchmarkRPD167Capture",
                                                 "BenchmarkRPD102Pull", "BenchmarkFTS112Ranked",
-                                                "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",
+                                                "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkFTS179Radius", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS153SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS146SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",
                                                 "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
                                                 "BenchmarkJRN002Payload", "BenchmarkJRN003Size") else 10

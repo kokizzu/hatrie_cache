@@ -16,6 +16,11 @@ benchmark-call-prepared benchmark-call-bound benchmark-call-combined:
 
 include make/optimization-storage-fixtures.mk
 
+# Geographic radius predicates
+.PHONY: fts179-parity fts179-race fts179-paired
+fts179-parity fts179-race fts179-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 # HyperLogLog register validation
 .PHONY: fts173-parity fts173-race fts173-paired
 fts173-parity fts173-race fts173-paired:
