@@ -42,6 +42,43 @@ func TestSQLIPTypesParseFormatAndOrder(t *testing.T) {
 	}
 }
 
+func TestSQLIPTypesFamilyAndUnsignedBoundaries(t *testing.T) {
+	for _, input := range []string{"::ffff:192.0.2.1", "::ffff:c000:201", "192.0.2.1/24", "2001:db8::/32"} {
+		if _, err := ParseSQLIPv4(input); err == nil {
+			t.Fatalf("IPv4 accepted %q", input)
+		}
+		if _, err := ParseSQLIPv6(input); err == nil {
+			t.Fatalf("IPv6 accepted %q", input)
+		}
+	}
+	columns := []SQLRowBinaryColumn{
+		{Name: "v4", Type: SQLRowBinaryIPv4},
+		{Name: "v6", Type: SQLRowBinaryIPv6},
+	}
+	low := SQLRow{"v4": SQLIPv4(0x7fffffff), "v6": SQLIPv6{0x7f, 0xff}}
+	high := SQLRow{"v4": SQLIPv4(0x80000000), "v6": SQLIPv6{0x80}}
+	rows := []SQLRow{high, low}
+	data, err := EncodeSQLRowBinary(columns, rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := make([]byte, 40)
+	want[0], want[4] = 0x80, 0x80
+	copy(want[20:], []byte{0x7f, 0xff, 0xff, 0xff, 0x7f, 0xff})
+	if !bytes.Equal(data, want) {
+		t.Fatalf("encoded %x, want %x", data, want)
+	}
+	stats, err := BuildSQLRowBinaryColumnStats(columns, rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, col := range columns {
+		if stats[i].Min != low[col.Name] || stats[i].Max != high[col.Name] {
+			t.Fatalf("unsigned ordering for %s: %+v", col.Name, stats[i])
+		}
+	}
+}
+
 func TestSQLRowBinaryIPRoundTrip(t *testing.T) {
 	v4a, err := ParseSQLIPv4("192.0.2.1")
 	if err != nil {

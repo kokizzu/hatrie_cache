@@ -19,7 +19,7 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 201 | CP4360 checks moving averages. | Source rows include existing implementations, held candidates and exclusions. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 186 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 186/186 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 190 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 190/190 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -36,11 +36,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 186 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 190 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the 821-row primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 186 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 190 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-186)
+## FTS primary-catalog deduplication (FTS-001 through FTS-190)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -429,6 +429,10 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-184 | M-U30 covers weighted updates. | MZ-037 ranks changes. | MZ-31 tracks rank movement. | C222 merges approximate counts. | No matching vector scorer. | TestVectorIndexExactCosineAndTruncatedOrder checks the public results. SearchVectorHybrid admits SQL row IDs before scoring. VectorIndex.Search checks the filter before the dot product. | Represented. TestSearchSQLVectorHybridFiltersBeforeRanking covers SQL admission. |
 | FTS-185 | M-U30 covers weighted updates. | MZ-037 ranks changes. | MZ-31 tracks rank movement. | C222 merges approximate counts. | No matching vector scorer. | TestVectorIndexExactCosineAndTruncatedOrder checks the public results. Skipping entries can lose exact boundary ties. The public filter also runs once per ID. | Excluded. Preserve exhaustive admission and exact results. |
 | FTS-186 | M-U30 covers weighted updates. | MZ-037 ranks changes. | MZ-31 tracks rank movement. | C222 merges approximate counts. | No matching vector scorer. | TestVectorIndexExactCosineAndTruncatedOrder checks the public results. A caller can reslice a two-hit result to recover all five sorted matches including the third-place tie. | Excluded. A bounded queue discards this observable tail. Keep the typed sorter closed. |
+| FTS-187 | No address point index. | No IP point query. | CH-34 covers typed IP values. | No address point reader. | No matching IP index. | TestSQLIPTypesFamilyAndUnsignedBoundaries covers typed storage and parsing. RowBinary stats use unsigned IPv4 and lexicographic IPv6 order. | Represented. CH-34 already provides family-specific ordering. Keep CP4381 JSON timing closed. |
+| FTS-188 | No address point index. | No IP point query. | CH-34 covers typed IP values. | No address point reader. | No matching IP index. | TestSQLIPTypesFamilyAndUnsignedBoundaries covers typed storage and parsing. RowBinary uses four bytes for IPv4. Both typed parsers reject IPv4-mapped IPv6 input. | Excluded. Direct substitution changes width and accepted input. Keep CP4381 JSON timing closed. |
+| FTS-189 | No address point index. | No IP point query. | CH-34 covers typed IP values. | No address point reader. | No matching IP index. | TestSQLIPTypesFamilyAndUnsignedBoundaries covers typed storage and parsing. Typed address parsers reject CIDR prefixes. No network predicate owns this rewrite. | Excluded. Accepting prefixes requires a new contract. Keep CP4381 JSON timing closed. |
+| FTS-190 | No address point index. | No IP point query. | CH-34 covers typed IP values. | No address point reader. | No matching IP index. | TestSQLIPTypesFamilyAndUnsignedBoundaries covers typed storage and parsing. The SQL codec and min/max stats have no sorted point-set reader. | Excluded. A new index and query path would be required. Keep CP4381 JSON timing closed. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -456,7 +460,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 186 rows and maps 186/186 to the five
+The supplementary FTS inventory now has 190 rows and maps 190/190 to the five
 primary catalogs. The primary gross total is 821. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.

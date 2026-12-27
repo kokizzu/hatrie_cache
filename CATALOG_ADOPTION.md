@@ -377,7 +377,7 @@ that each mapping covers the source's full scope and remains current.
 | decimal-kernels | CH-U15 | represented | CP4252 | Fixed-width arithmetic checks overflow and compares decimal words. |
 | decimal-codecs | CH-32 | represented | CP4252 | RowBinary carries Decimal128 and Decimal256 schema metadata. |
 | uuid-fixed-storage | CH-33 | held | CP4252 | Reverted after slower physical scans and more expensive public reads. Do not retry unchanged. |
-| typed-ip | CH-34 | represented | CP4252 | RowBinary supports typed IPv4 and IPv6 values. |
+| typed-ip | CH-34 FTS-187 | represented | CP4252 | RowBinary supports typed IPv4 and IPv6 values. |
 | typed-ip-json | CH-34 | held | CP4252 | CP4229 deferred CPU and allocation controls for JSON output. |
 | enum-codecs | CH-35 | represented | CP4252 | Enum8 and Enum16 enforce schema labels and codes. |
 | adaptive-dictionary | CH-U16 | represented | CP4252 | A bounded first batch informs typed-table string admission. |
@@ -977,3 +977,6 @@ that each mapping covers the source's full scope and remains current.
 | vector-exact-filter | FTS-184 | represented | CP4379 | SearchVectorHybrid admits SQL row IDs before scoring. VectorIndex.Search checks the filter before the dot product. |
 | vector-approx-switch | FTS-185 | excluded | CP4379 | Skipping entries can lose exact boundary ties. The public filter also runs once per ID. |
 | vector-hit-queue | FTS-186 | excluded | CP4379 | A caller can reslice a two-hit result to recover all five sorted matches including the third-place tie. |
+| ip-mapped-storage | FTS-188 | excluded | CP4384 | RowBinary uses four bytes for IPv4. Both typed parsers reject IPv4-mapped IPv6 input. |
+| ip-prefix-range | FTS-189 | excluded | CP4384 | Typed address parsers reject CIDR prefixes. No network predicate owns this rewrite. |
+| ip-point-set | FTS-190 | excluded | CP4384 | The SQL codec and min/max stats have no sorted point-set reader. |

@@ -72357,3 +72357,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   removed and owned audits clear.
 - [ ] Require a materially different method or controlled runtime
   before revisiting exact-size bitmap JSON. Keep schedule 002 closed.
+
+## CP4384 — Lucene address points — 2026-12-27 SGT
+
+- [x] At 12:41 on 3b29ed26c the focused SQLIPTypes and SQLRowBinaryIP
+  baseline passed four tests in 1.73s. At 12:42 five passed in 16.58s
+  with exact network bytes, high-bit extrema, mapped addresses and
+  CIDR rejection covered. Both owned temporary audits were clear.
+- [x] FTS-187 shares CH-34 unsigned order. FTS-188 would replace
+  four-byte IPv4 fields with mapped addresses. FTS-189 and FTS-190
+  require prefix and point-set query operations outside the typed
+  codec. Keep CP4381 JSON controls closed. No production edit or
+  timing candidate.

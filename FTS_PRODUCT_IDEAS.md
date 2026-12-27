@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 186 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 190 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -201,6 +201,10 @@ are not Hatrie measurements.
 | FTS-184 | [Score filtered vectors exactly](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/AbstractKnnVectorQuery.java) | SearchVectorHybrid admits SQL row IDs before scoring. VectorIndex.Search checks the filter before the dot product. | Represented. TestSearchSQLVectorHybridFiltersBeforeRanking covers SQL admission. |
 | FTS-185 | [Switch to approximate retrieval above a filter cost threshold](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/AbstractKnnVectorQuery.java) | Skipping entries can lose exact boundary ties. The public filter also runs once per ID. | Excluded. Preserve exhaustive admission and exact results. |
 | FTS-186 | [Bound the exact search hit queue by k](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/AbstractKnnVectorQuery.java) | A caller can reslice a two-hit result to recover all five sorted matches including the third-place tie. | Excluded. A bounded queue discards this observable tail. Keep the typed sorter closed. |
+| FTS-187 | [Order address keys as unsigned network bytes](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/document/InetAddressPoint.java) | RowBinary stats use unsigned IPv4 and lexicographic IPv6 order. | Represented. CH-34 already provides family-specific ordering. |
+| FTS-188 | [Map IPv4 into a common 16-byte address space](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/document/InetAddressPoint.java) | RowBinary uses four bytes for IPv4. Both typed parsers reject IPv4-mapped IPv6 input. | Excluded. Direct substitution changes width and accepted input. |
+| FTS-189 | [Expand network prefixes into inclusive range bounds](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/document/InetAddressPoint.java) | Typed address parsers reject CIDR prefixes. No network predicate owns this rewrite. | Excluded. Accepting prefixes requires a new contract. |
+| FTS-190 | [Stream sorted encoded addresses into a point-set query](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/document/InetAddressPoint.java) | The SQL codec and min/max stats have no sorted point-set reader. | Excluded. A new index and query path would be required. |
 
 ## Screen result
 
@@ -481,6 +485,7 @@ CP4372 adds bulk validation for 173 rows.
 CP4375 adds five Lucene geographic query decisions for 178 rows.
 CP4376 adds prepared radius predicates for 179 rows.
 CP4379 adds seven Lucene vector decisions for 186 rows.
+CP4384 adds four Lucene address decisions for 190 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,
