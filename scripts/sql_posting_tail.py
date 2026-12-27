@@ -27,12 +27,35 @@ def overlay(tmp):
     return write_position_overlay(tmp, source, text[:start] + loop.replace('row["body"]', 'row[field]') + "\n" + text[end:])
 
 
-def position_overlay(tmp):
+def phrase_source():
     source = Path("hat/hatCache/sql_text_phrase.go").resolve()
     raw = source.read_bytes()
     if hashlib.sha256(raw).hexdigest() != "b045e0b22ac0c9a987bd97bc6a712206371246678775c4388af6083ad2002546":
-        raise ValueError("review changed lazy position builder")
-    text = raw.decode().replace('\t"sort"', '\t"sort"\n\t"strings"\n\t"unicode"')
+        raise ValueError("review changed phrase resolver")
+    return source, raw.decode()
+
+
+def union_overlay(tmp):
+    source, text = phrase_source()
+    text = text.replace('\t"sort"', '\t"math/bits"\n\t"sort"')
+    text = text.replace("matched := make([]bool, len(index.rows))",
+                        "matched := make([]uint64, (len(index.rows)+63)/64)")
+    text = text.replace("matched[rowIndex] = true", "matched[rowIndex/64] |= 1 << (rowIndex%64)")
+    start = text.index("\tfor rowIndex, rowMatched := range matched {")
+    end = text.index("\treturn rows, true, nil", start)
+    emit = """	for block, word := range matched {
+		for word != 0 {
+			rows = append(rows, index.rows[block*64+bits.TrailingZeros64(word)])
+			word &= word - 1
+		}
+	}
+"""
+    return write_position_overlay(tmp, source, text[:start] + emit + text[end:])
+
+
+def position_overlay(tmp):
+    source, text = phrase_source()
+    text = text.replace('\t"sort"', '\t"sort"\n\t"strings"\n\t"unicode"')
     start = text.index("\t\tfor _, token := range hatSql.TextTokenPositions(text) {")
     end = text.index("\n\t\t}", start) + len("\n\t\t}")
     loop = """		var position uint32
@@ -63,8 +86,8 @@ def race(build=overlay, required="TestSQLTextPostingTailRefresh"):
                 print(arm, "seconds", round(time.monotonic() - start, 2), flush=True)
 
 
-def memory(build=overlay, test="TestSQLPostingTailMemory"):
-    cases = ("prefix", "repeat", "mixed", "empty", "distinct", "fold")
+def memory(build=overlay, test="TestSQLPostingTailMemory",
+           cases=("prefix", "repeat", "mixed", "empty", "distinct", "fold")):
     baseline = {}
     with tempfile.TemporaryDirectory(prefix="sql-posting-tail-") as tmp:
         binary = Path(tmp) / "refresh.test"
@@ -96,6 +119,7 @@ def main():
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--memory", action="store_true")
+    group.add_argument("--union", choices=("memory", "race"))
     group.add_argument("--position", choices=("memory", "race", "parity", "paired"))
     group.add_argument("--plan", choices=("parity", "paired"))
     args = parser.parse_args()
@@ -107,7 +131,11 @@ def main():
             from sql_secondary_controls import require_fts205
             require_fts205()
         raise SystemExit(0 if paired_binaries(spec, build, parity_only=mode == "parity") else 1)
-    if args.position == "memory":
+    if args.union == "memory":
+        memory(union_overlay, "TestSQLPhraseUnionMemory", ("overlap", "sparse", "dense", "boundary", "miss"))
+    elif args.union == "race":
+        race(union_overlay, "TestSQLTextPhraseUnionWords")
+    elif args.position == "memory":
         memory(position_overlay, "TestSQLPositionMemory")
     elif args.position == "race":
         race(position_overlay, "TestSQLTextPositionStream")

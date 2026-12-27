@@ -75269,3 +75269,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run sql-position-paired 001 after FTS-205 and host recovery.
   Load 14.39/13.34/13.45 exceeded eight. No timed run or production
   change. See BENCHMARK.md.
+
+## CP4587 — 2026-12-28 05:33 SGT — SQL JSON phrase union
+
+- [x] Five baseline phrase tests passed in 15.37s. test-sql-union-race
+  took 70.09s (35.48s primary, 34.30s trial). Both builds passed
+  16 tests with one unrelated opt-in skip.
+- [x] test-sql-union-memory took 36.47s including 4.07s and 17.69s
+  builds. Each 20000-row case saved 17792 temporary bytes. Retained
+  bytes tied and scratch audits returned zero. See BENCHMARK.md.
+- [ ] Implement independent packed union controls. Timing awaits
+  FTS-205 and host recovery. Load 11.92/12.50/13.08 exceeded eight.
+  Production unchanged.

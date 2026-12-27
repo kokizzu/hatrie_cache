@@ -57800,3 +57800,40 @@ exclusively on synchronized master. Apply CP4583 thresholds and CP4584
 pair ordering and resource gates. Keep controls.jsonl and comparison.jsonl
 in recovery-artifacts/sql-position-001 separate from sql-posting-tail-001.
 Only the dispatch dry run, parity builds and synthetic controls ran.
+
+## CP4587 — Packed SQL JSON phrase union, 2026-12-28
+
+Adapt the document bitset idea from FTS-011 to same-field phrase
+disjunctions. Leave its multi-path existence schedules closed.
+TT-024 sparse union 002 used sorted positions and a density switch
+in hatSchema. This overlay changes only the hatCache JSON resolver.
+Mark rows in 64-bit words. Emit low bits first in ascending word order
+using the original append sequence. Keep bounds checks, gap validation,
+candidate selection, position matching and snapshot ownership unchanged.
+
+make -s test-sql-union-race passed 16 top-level tests per build.
+One independent allocation report skipped. Check sizes 0, 1, 63–65,
+127–129 and 257, duplicates, reversed queries, gap one, empty union,
+source order, slice capacity and shared row identity.
+
+make -s test-sql-union-memory uses the CP4583 profile method on the
+union resolver stack only. Each fresh process first warms the text
+and position indexes with a single phrase. Compare the public resolver
+with expected rows over 20000 documents. Overlap matches the same
+40 rows twice, sparse matches 80 distinct rows, dense matches 18000,
+boundary matches word edges and the last row, and miss returns none.
+
+| Input | Primary bytes | Packed bytes | Held bytes each | Allocation savings (~5% per block) |
+|---|---:|---:|---:|---|
+| overlap | 21656 | 3864 | 512 | 82.16% ████████████████ |
+| sparse | 22808 | 5016 | 1152 | 78.01% ████████████████ |
+| dense | 593176 | 575384 | 147456 | 3.00% █ |
+| boundary | 38168 | 20376 | 8192 | 46.61% █████████ |
+| miss | 20640 | 2848 | 0 | 86.20% █████████████████ |
+
+All five cases saved 17792 bytes. All ten profiles returned zero live
+resolver bytes after release. For independent schedule 001 use CP4584
+controls and resource gates on the five warm cases plus 1, 63, 64
+and 65 row boundary controls. Require both median ratios ≤0.90 for
+overlap and sparse and ≤1.05 elsewhere. Check order and capacity
+outside timing. Keep both index construction trials out of the builds.

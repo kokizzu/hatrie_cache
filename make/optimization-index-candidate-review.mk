@@ -1,3 +1,7 @@
+.PHONY: test-sql-union-memory test-sql-union-race
+test-sql-union-memory test-sql-union-race:
+	python3 -B scripts/sql_posting_tail.py --union $(subst test-sql-union-,,$@)
+
 .PHONY: sql-position-parity sql-position-paired
 sql-position-parity sql-position-paired:
 	python3 -B scripts/sql_posting_tail.py --position $(subst sql-position-,,$@)
