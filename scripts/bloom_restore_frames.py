@@ -12,13 +12,13 @@ ROOT = "NewBloomFilterFromSnapshot"
 HELPER = {"primary": "ValidateBloomFilterSnapshot", "reuse": "decodeBloomSnapshot"}
 
 
-def frame_size(assembly, name, callee=None):
+def frame_size(assembly, name, callee=None, *, package=PACKAGE):
     sections = re.split(r"^TEXT ", assembly, flags=re.M)[1:]
-    matches = [s for s in sections if s.startswith(PACKAGE + name + "(SB) ")]
+    matches = [s for s in sections if s.startswith(package + name + "(SB) ")]
     if len(matches) != 1:
         raise ValueError(f"expected one {name} symbol")
     section = matches[0]
-    if callee and "CALL " + PACKAGE + callee + "(SB)" not in section:
+    if callee and "CALL " + package + callee + "(SB)" not in section:
         raise ValueError(f"missing direct call to {callee}")
     # Only accept the ordinary amd64 frame setup. Include the saved BP.
     match = re.search(r"PUSHQ BP\s+[^\n]*MOVQ SP, BP\s+[^\n]*SUBQ \$(0x[0-9a-f]+), SP", section)

@@ -52131,3 +52131,20 @@ before transfer timing. Require median time and median paired ratio
 ≤0.90 of baseline for large and fanout and ≤1.05 elsewhere, with no
 byte or allocation growth in any pair. Stop on a failed gate. Preserve
 receipts under recovery-artifacts/sub001-002 without overwriting.
+
+## CP4405 — RPD-202 direct stack use, 2026-12-27
+
+On 85dcc80cc, `make inspect-rpd202-frames` checked whether reducing
+heap history grew the direct frame of either codec. Each isolated
+overlay used its own ordinary parity build on Go 1.26.11 linux/amd64.
+Count the saved BP and stack reservation in the exact SQL symbol
+from go tool objdump. One block represents eight bytes saved.
+
+| Function | Primary bytes | Candidate bytes | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| `encodeSQLRowBinaryDelta` | 512 | 472 | 40 | █████ |
+| `DecodeSQLRowBinaryDelta` | 544 | 504 | 40 | █████ |
+
+Both passed the no-growth check and reproduced the allocation counts
+in CP4395 and CP4396. These figures exclude callees and do not measure
+peak goroutine stack use or latency. Keep both timing gates independent.

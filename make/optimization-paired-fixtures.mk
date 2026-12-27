@@ -66,6 +66,10 @@ fts114-paired-002 fts148-paired-002 fts149-paired-002 fts159-paired-002:
 	python3 -B scripts/fts073_controls.py --$(subst -paired-002,,$@) paired-002
 
 # SQL RowBinary delta encoding and decoding
+.PHONY: inspect-rpd202-frames
+inspect-rpd202-frames:
+	python3 -B scripts/delta_history_frames.py
+
 .PHONY: rpd202-parity rpd202-race rpd202-paired
 .PHONY: rpd202d-parity rpd202d-race rpd202d-paired
 rpd202-parity rpd202-race rpd202-paired rpd202d-parity rpd202d-race rpd202d-paired:

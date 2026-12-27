@@ -72684,3 +72684,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run sub001-paired-002 after publication and host recovery.
   Load 9.94/8.85/8.78 with 22 runnable prevented timing. No receipt,
   production change or speedup claim.
+
+## CP4405 — RPD-202 stack inspection — 2026-12-27 SGT
+
+- [x] On 85dcc80cc test-rpd197-frames first failed on the missing
+  package selector (0.14s), then passed seven tests (0.17s), including
+  ambiguous symbols and wrong packages.
+- [x] At 14:32 inspect-rpd202-frames passed in 22.33s with zero wait.
+  Encoder builds took 3.59s and 3.53s, decoder builds 3.43s and 3.59s.
+  All four passed eight workloads and five additional checks each.
+  Each candidate saved 40 direct frame bytes. See BENCHMARK.md.
+  Both scratch directories absent and temporary audits empty.
+- [ ] Paired controls remain pending at 7.12/7.76/8.37 load. No timing
+  receipt or production change.

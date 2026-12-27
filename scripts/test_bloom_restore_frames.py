@@ -5,6 +5,16 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_sql_frame_requires_exact_package_and_symbol(self):
+        package = "hatrie_cache/hat/hatSql."
+        for name in ("encodeSQLRowBinaryDelta", "DecodeSQLRowBinaryDelta"):
+            other = self.example().replace(frames.ROOT, name)
+            data = other.replace(frames.PACKAGE, package).replace("0x88", "0x98")
+            self.assertEqual(frames.frame_size(other + data, name, package=package), 160)
+            for bad in (other, data + data, data.replace(name, name + "Helper")):
+                with self.assertRaises(ValueError):
+                    frames.frame_size(bad, name, package=package)
+
     def test_phrase_storage_isolation(self):
         self.assertNotEqual(phrase.PACKED.receipt, phrase.SPEC.receipt)
         self.assertEqual(phrase.PACKED.cells, phrase.SPEC.cells)
