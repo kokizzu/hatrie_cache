@@ -489,6 +489,10 @@ stable timing controls.
 `REDPANDA_IDEAS.md` contains owner, caller, test, benchmark, and failure notes
 for all 208 source rows. Current classifications are:
 
+- FTS-207 transfers the full-coverage stop to HCS1 in CP4500.
+  After eight zeros the suffix cannot reverse eligibility. The size
+  pass still reads every value. This is independent of CP4488 and
+  CP4499 and does not reopen the failed FTS-147 controls.
 - RPD-197 also applies to HCS1 selection in CP4499. Reuse the size
   already computed for the chosen format. Keep the Bloom experiment
   closed and measure separately from RPD-147 and RPD-203.

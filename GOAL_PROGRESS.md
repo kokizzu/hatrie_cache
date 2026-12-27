@@ -73939,3 +73939,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed eight workloads and ten extra checks. Verified scratch removal.
 - [ ] Load 13.27/12.68/12.68 exceeded 8. Hold for stable controls
   per BENCHMARK.md. Production code unchanged.
+
+## CP4500 — 2026-12-27 21:37 SGT — HCS1 zero threshold
+
+- [x] TestFTS207Count passed on unchanged source (0.53s). Checked
+  seven, eight and nine zeros at three positions across four lengths,
+  exact sizes, wire bytes, ties, input preservation and round trips.
+  Missing harness registrations failed first (0.26s/8.39s). After
+  registration 31 frame and 166 controller tests passed (0.29s/8.52s).
+- [x] inspect-fts207count-frames passed (5.74s, builds 0.30/0.57s)
+  and fts207count-race passed (7.28s, builds 1.29/1.21s). Verified
+  eight workloads and ten extra checks per arm and scratch removal.
+- [ ] Load 14.07/13.24/12.89 exceeded 8. Hold FTS-207 threshold
+  timing for stable controls. Production unchanged.

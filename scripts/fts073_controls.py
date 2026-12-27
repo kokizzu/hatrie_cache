@@ -264,6 +264,10 @@ RPD197PLAN = replace(RPD203, candidate="plan", required=("RPD197Plan", *RPD203.r
                      receipt=Path("recovery-artifacts/rpd197plan-001/controls.jsonl"),
                      test_pattern=RPD203.test_pattern.replace("RPD203|", "RPD197Plan|RPD203|"))
 
+FTS207COUNT = replace(RPD203, candidate="threshold", required=("FTS207Count", *RPD203.required),
+                      receipt=Path("recovery-artifacts/fts207count-001/controls.jsonl"),
+                      test_pattern=RPD203.test_pattern.replace("RPD203|", "FTS207Count|RPD203|"))
+
 RPD147SIZE = replace(RPD203, candidate="size", required=("RPD147Sizes", *RPD203.required),
                      receipt=Path("recovery-artifacts/rpd147size-001/controls.jsonl"),
                      test_pattern=RPD203.test_pattern.replace("RPD203|", "RPD147Sizes|RPD203|"))
@@ -837,7 +841,7 @@ def stable(pairs, cell=None, spec=BITMAP):
                 targets = ("zero",)
             elif spec.benchmark == RPD197PLAN.benchmark and spec.candidate == RPD197PLAN.candidate:
                 targets = ("encodebyte", "encodeword", "encodesparse41")
-            elif spec.benchmark == RPD147SIZE.benchmark and spec.candidate == RPD147SIZE.candidate:
+            elif spec.benchmark == RPD147SIZE.benchmark and spec.candidate in (RPD147SIZE.candidate, FTS207COUNT.candidate):
                 targets = ("selectsparse41", "encodesparse41")
             elif spec.benchmark == FTS207.benchmark and spec.candidate == FTS207.candidate:
                 targets = ("overlap",)
@@ -2550,6 +2554,18 @@ func compactUint64Plan(values []uint64) (CompactUint64Encoding, int) {
     return write_position_overlay(tmp, source, text[:start] + plan + text[end:encode] + call + text[bound:])
 
 
+def suppressed_count_overlay(tmp):
+    source = compact_width_source()
+    fixture = source.with_name("fts207_count_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "1c5cb2c1d86393e49c9971cf01e91d3de229a29d09607b306d848b352f85c0ce":
+        raise ValueError("review suppression threshold cases")
+    text = source.read_text()
+    marker = "defaultCount++"
+    end = text.index(marker, text.index("func compactUint64DefaultPayloadSize(")) + len(marker)
+    stop = "\n\t\t\tif defaultCount == minCompactDefaultValues {\n\t\t\t\tbreak\n\t\t\t}"
+    return write_position_overlay(tmp, source, text[:end] + stop + text[end:])
+
+
 def suppressed_size_overlay(tmp):
     source = compact_width_source()
     fixture = source.with_name("rpd147_size_test.go").read_bytes()
@@ -4093,6 +4109,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd205", choices=("parity", "race", "paired"))
     group.add_argument("--rpd205shift", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197plan", choices=("parity", "race", "paired"))
+    group.add_argument("--fts207count", choices=("parity", "race", "paired"))
     group.add_argument("--rpd147size", choices=("parity", "race", "paired"))
     group.add_argument("--rpd203", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204", choices=("parity", "race", "paired"))
@@ -4330,6 +4347,10 @@ if __name__ == "__main__":
         if args.rpd197plan:
             mode = args.rpd197plan
             ok = paired_binaries(RPD197PLAN, compact_plan_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts207count:
+            mode = args.fts207count
+            ok = paired_binaries(FTS207COUNT, suppressed_count_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd147size:
             mode = args.rpd147size

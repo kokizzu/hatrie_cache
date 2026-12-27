@@ -13,6 +13,7 @@ from fts073_controls import (ZERO_WIDTH, RPD203, RPD204, RPD204INLINE, RPD205, c
                              RPD207, residual_packing_overlay,
                              RPD208, residual_decode_overlay,
                              FTS209, suppressed_overlay,
+                             FTS207COUNT, suppressed_count_overlay,
                              RPD147SIZE, suppressed_size_overlay,
                              RPD197PLAN, compact_plan_overlay,
                              aligned_packing_overlay, aligned_decode_overlay, RPD205SHIFT, shift_decode_overlay)
@@ -27,6 +28,8 @@ PACKAGE = "hatrie_cache/hat/hatSql."
 CODEC = "hatrie_cache/hat/hatCodec."
 NUMERIC = {
     "rpd197plan": (RPD197PLAN, compact_plan_overlay, ("EncodeCompactUint64",), "compactUint64Plan"),
+    "fts207count": (FTS207COUNT, suppressed_count_overlay,
+                    ("compactUint64DefaultPayloadSize", "SelectCompactUint64Encoding", "EncodeCompactUint64"), None),
     "rpd147size": (RPD147SIZE, suppressed_size_overlay,
                    ("compactUint64DefaultPayloadSize", "SelectCompactUint64Encoding", "EncodeCompactUint64"), None),
     "fts209": (FTS209, suppressed_overlay, ("decodeCompactUint64DefaultSuppressed", "DecodeCompactUint64"), None),

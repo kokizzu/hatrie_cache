@@ -54908,3 +54908,28 @@ and ratio spreads to 5%. Require at least 10% improvement in median
 time and paired ratio for encodebyte, encodeword and encodesparse41,
 at most 5% slowdown elsewhere and no byte or allocation increase in
 any pair. No latency result yet.
+
+### CP4500 — FTS-207 HCS1 zero threshold (2026-12-27)
+
+On 82a246b2f, compactUint64DefaultPayloadSize reads all values to
+count zeros before testing eligibility. Stop counting at eight zeros.
+The sparse41 fixture has nonzeros at multiples of 32, so the first
+pass visits 9 of 4096 entries. The size pass is unchanged. The byte,
+word and full controls have fewer than eight zeros and still scan
+1024 entries. Keep CP4498 and CP4499 out of this overlay.
+
+Go 1.26.11 linux/amd64, make inspect-fts207count-frames. Each block
+represents eight frame bytes, primary on the left.
+
+| Function | Primary B | Trial B | Frames |
+|---|---:|---:|:---|
+| compactUint64DefaultPayloadSize | 8 | 8 | █ / █ |
+| SelectCompactUint64Encoding | 56 | 56 | ███████ / ███████ |
+| EncodeCompactUint64 | 104 | 104 | █████████████ / █████████████ |
+
+Use make fts207count-paired with receipt fts207count-001 on the same
+eight BenchmarkRPD203Width workloads and CP4499 host, settling,
+sibling, unchanged control, pair, spread and resource requirements.
+Require 10% or greater improvement in median time and paired ratio
+on selectsparse41 and encodesparse41, with at most 5% slowdown on
+the six full-scan controls. No timing claim.

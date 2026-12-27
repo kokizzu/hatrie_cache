@@ -1010,3 +1010,4 @@ that each mapping covers the source's full scope and remains current.
 | suppressed-bitmap-seek | FTS-209 | held | CP4497 | Single-index seek passed parity and race with unchanged frames. Require stable CPU and resource checks. |
 | suppressed-varint-length | RPD-147 | held | CP4498 | Compute suppressed nonzero sizes without scratch writes. Selector and encoder parity, frames and race passed. Hold for timing. |
 | compact-selected-size | RPD-197 | held | CP4499 | Reuse the selected HCS1 payload size during encoding. Parity, frames and race passed. Hold for timing. |
+| compact-zero-threshold | FTS-207 | held | CP4500 | End the HCS1 eligibility scan after eight zeros. Exact bytes, frames and race passed. Hold for timing. |
