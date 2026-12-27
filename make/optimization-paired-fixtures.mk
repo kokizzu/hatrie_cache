@@ -131,8 +131,8 @@ $(SQL_TEXT_FRAME_TARGETS):
 	python3 -B scripts/delta_history_frames.py --text $(patsubst inspect-%-frames,%,$@)
 
 .PHONY: fts031-parity fts031-race fts031-paired
-.PHONY: fts031stream-race fts031stream-paired
-fts031stream-race fts031stream-paired:
+.PHONY: fts031stream-race fts031stream-paired fts031stream-bytes
+fts031stream-race fts031stream-paired fts031stream-bytes:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 .PHONY: fts031fill-parity fts031fill-race fts031fill-paired fts031fill-paired-002
 fts031fill-paired-002:

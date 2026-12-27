@@ -1449,6 +1449,36 @@ def membership_overlay(tmp):
     return write_position_overlay(tmp, source, text.replace(old, new))
 
 
+STREAM_CASES = FTS031.cells + tuple(f"terms{i}" for i in range(1, 17)) + ("fallback",)
+
+
+def stream_samples(output):
+    rows = re.findall(r"FTS031-bytes (\w+) (\d+) (\d+)$", output, re.MULTILINE)
+    if tuple(cell for cell, _, _ in rows) != STREAM_CASES:
+        raise ValueError("incomplete stream resource samples")
+    return {cell: (int(size), int(count)) for cell, size, count in rows}
+
+
+def stream_resources():
+    results = {}
+
+    def inspect(arm, binary, env):
+        settings = dict(env, GOMAXPROCS="1", FTS031_BYTES="1")
+        output = subprocess.check_output([binary, "-test.v", "-test.cpu=1", "-test.run=^TestSQLStreamResources$"],
+                                         cwd=binary.parent, env=settings, text=True)
+        results[arm] = stream_samples(output)
+
+    paired_binaries(FTS031STREAM, query_stream_overlay, parity_only=True, inspect_binary=inspect)
+    failed = []
+    for cell in STREAM_CASES:
+        base, stream = results["primary"][cell], results["stream"][cell]
+        print("batch64", cell, *base, *stream)
+        if any(b > a for a, b in zip(base, stream, strict=True)):
+            failed.append(cell)
+    if failed:
+        raise RuntimeError(f"stream resource growth: {failed}")
+
+
 def query_stream_overlay(tmp):
     source, text, _, _ = membership_inputs()
     fixture = source.with_name("fts031_wide_test.go").read_bytes()
@@ -3192,7 +3222,7 @@ if __name__ == "__main__":
     group.add_argument("--fts195left", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--tr023g", choices=("parity", "race", "paired"))
     group.add_argument("--fts031", choices=("parity", "race", "paired"))
-    group.add_argument("--fts031stream", choices=("race", "paired"))
+    group.add_argument("--fts031stream", choices=("race", "paired", "bytes"))
     group.add_argument("--fts031fill", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
     group.add_argument("--fts194count", choices=("parity", "race", "paired", "paired-002"))
@@ -3307,6 +3337,9 @@ if __name__ == "__main__":
             ok = paired_binaries(TR023G, functional_lookup_overlay, args.tr023g != "paired", args.tr023g == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts031stream:
+            if args.fts031stream == "bytes":
+                stream_resources()
+                raise SystemExit(0)
             race = args.fts031stream == "race"
             ok = paired_binaries(FTS031STREAM, query_stream_overlay, parity_only=race, race=race)
             raise SystemExit(0 if ok else 1)

@@ -53255,3 +53255,54 @@ match resources exactly and agree within 5% per pair before timing
 the candidate. Require median time and median ratio ≤0.90 of primary
 for late, absent and repeated, ≤1.05 elsewhere. Reject any pair
 adding bytes or allocations. Stop on failure.
+
+## CP4442 — FTS-031 query-width resource check, 2026-12-27
+
+On 4fec73d8e with Go 1.26.11 linux/amd64, make fts031stream-bytes
+compared the CP4441 shared set with primary. Each isolated process
+used one Go processor. For each case, collect garbage, pause automatic
+collection, warm once, then sample TotalAlloc and Mallocs around 64
+checked textContains calls. Reject any collection during the batch.
+Restore the previous GC setting after each case.
+
+The first eight cases use the CP4441 inputs directly. Terms1–16
+use an empty document and distinct one-letter terms with trailing
+punctuation to make exactly 32 query bytes. This isolates query-set
+growth from any document savings. Fallback adds one more separator
+to terms16. Values are batch totals divided by 64. Each block is
+five percentage points of allocated bytes saved, rounded.
+
+| Case | Primary B/call | Stream B/call | Allocations/call | Byte reduction |
+| --- | ---: | ---: | ---: | --- |
+| early | 6128 | 0 | 14 → 0 | ████████████████████ |
+| late | 57424 | 0 | 23 → 0 | ████████████████████ |
+| absent | 57424 | 0 | 23 → 0 | ████████████████████ |
+| eight | 57616 | 57616 | 23 → 23 | – |
+| nine | 6808 | 6808 | 17 → 17 | – |
+| repeated | 31640 | 1040 | 12 → 2 | ███████████████████ |
+| repeatedMiss | 31592 | 1024 | 11 → 1 | ███████████████████ |
+| separators | 48 | 16 | 3 → 1 | █████████████ |
+| terms1 | 32 | 0 | 2 → 0 | ████████████████████ |
+| terms2 | 64 | 0 | 2 → 0 | ████████████████████ |
+| terms3 | 96 | 0 | 2 → 0 | ████████████████████ |
+| terms4 | 128 | 0 | 2 → 0 | ████████████████████ |
+| terms5 | 160 | 0 | 2 → 0 | ████████████████████ |
+| terms6 | 192 | 0 | 2 → 0 | ████████████████████ |
+| terms7 | 224 | 0 | 2 → 0 | ████████████████████ |
+| terms8 | 256 | 0 | 2 → 0 | ████████████████████ |
+| terms9 | 744 | 456 | 5 → 3 | ████████ |
+| terms10 | 776 | 456 | 5 → 3 | ████████ |
+| terms11 | 808 | 456 | 5 → 3 | █████████ |
+| terms12 | 840 | 456 | 5 → 3 | █████████ |
+| terms13 | 872 | 456 | 5 → 3 | ██████████ |
+| terms14 | 904 | 456 | 5 → 3 | ██████████ |
+| terms15 | 1416 | 1384 | 5 → 5 | <1 block |
+| terms16 | 1448 | 1384 | 5 → 5 | █ |
+| fallback | 1448 | 1448 | 5 → 5 | – |
+
+At 15 terms, the map growth left only 32 bytes saved per call.
+The 33-byte fallback matched primary. No case increased either
+counter. These are process-wide deltas around the scalar helper.
+They exclude SQL parsing and result construction. The full SQL
+absent case measured 287 allocations this run versus 286 in CP4441.
+Keep all CP4441 public projection controls and timing gates.

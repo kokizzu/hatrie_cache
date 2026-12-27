@@ -599,6 +599,13 @@ class Controls(unittest.TestCase):
                     self.assertEqual(usage["runnable_stops"], [[12, 9]] if offset else [])
                 self.assertEqual(wait.call_count, len(readings))
 
+    def test_stream_resource_rows(self):
+        rows = [f"FTS031-bytes {cell} 4096 128" for cell in gate.STREAM_CASES]
+        self.assertEqual(len(gate.stream_samples("\n".join(rows))), 25)
+        for bad in (rows[:-1], rows + rows[:1], [*rows[:-1], "FTS031-bytes extra 0 0"]):
+            with self.assertRaises(ValueError):
+                gate.stream_samples("\n".join(bad))
+
     def test_stream_query_membership(self):
         spec = gate.FTS031STREAM
         self.assertEqual(spec.iterations, (1024,) * 8)

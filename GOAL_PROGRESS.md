@@ -73187,3 +73187,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   build roots and 121 controller paths absent. Nine cleanup audits empty.
 - [ ] Run fts031stream-paired separately from fill after host recovery.
   Load 11.97/11.31/10.45 prevented timing. No production edits.
+
+## CP4442 — FTS-031 shared-set resource boundaries, 2026-12-27
+
+- [x] At 17:10 SGT test-fts073-controls failed on the missing
+  resource reader (6.86s). At 17:11 all 131 checks passed (7.05s).
+  Verified all 121 temporary paths absent after each run.
+- [x] At 17:11 fts031stream-bytes passed in 40.01s with zero queue
+  wait and 19.99s / 18.92s builds. Eight workloads and ten checks
+  per binary. Across 25 scalar cases, 22 byte reductions and 20
+  allocation reductions, all others tied. See BENCHMARK.md. Build
+  directory absent and three cleanup audits empty.
+- [ ] Public SQL timing still requires CP4441 host readiness.
+  Loads 16.44/12.40/11.01 prevented timing. No production change.
