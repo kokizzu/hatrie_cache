@@ -1096,7 +1096,8 @@ class Controls(unittest.TestCase):
                 self.assertTrue(spec.wait_after_build)
                 self.assertTrue(spec.quiet_core)
                 self.assertEqual((spec.core_intervals, spec.core_windows), (12, 1))
-                self.assertEqual((spec.duration, spec.pairs, len(spec.cells)), ("200ms", 8, 8))
+                expected = 9 if spec == gate.FTS208 else 8
+                self.assertEqual((spec.duration, spec.pairs, len(spec.cells)), ("200ms", 8, expected))
         for original in (gate.FTS113, gate.FTS147, gate.FTS114):
             self.assertFalse(original.quiet_core)
 
@@ -1104,7 +1105,7 @@ class Controls(unittest.TestCase):
         spec = gate.FTS002IDS
         self.assertIn("FTS002SeedPositions", spec.required)
         self.assertNotEqual(spec.receipt, gate.FTS208.receipt)
-        self.assertEqual(spec.cells, (*gate.FTS208.cells, "partialOnly"))
+        self.assertEqual(spec.cells, gate.FTS208.cells)
         self.check_position_gate(spec, gate.required_ids_overlay, ("partialOnly",), count=9)
         with tempfile.TemporaryDirectory() as tmp:
             overlay = gate.required_ids_overlay(tmp).removeprefix("-overlay=")
@@ -1116,7 +1117,19 @@ class Controls(unittest.TestCase):
     def test_universal_required(self):
         spec = gate.FTS208
         self.assertIn("FTS208Transitions", spec.required)
-        self.check_position_gate(spec, gate.universal_required_overlay, ("all", "onePartial", "pair"))
+        self.assertIn("FTS208Counts", spec.required)
+        self.assertEqual(spec.receipt.parent.name, "fts208-004")
+        self.assertEqual(spec.cells[-1], "partialOnly")
+        self.check_position_gate(spec, gate.universal_required_overlay, ("all", "onePartial", "pair"), count=9)
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay = gate.universal_required_overlay(tmp).removeprefix("-overlay=")
+            path, = json.loads(Path(overlay).read_text())["Replace"].values()
+            source = Path(path).read_text()
+            method = source.split(" MatchAllInto(dst ", 1)[1].split("\n}", 1)[0]
+            self.assertIn("lookupTermIDsLocked", method)
+            self.assertIn("make([]RoaringBitmap, 0, max(0, partial-1))", method)
+            self.assertIn("index.termRefRows[termID]", method)
+            self.assertNotIn("appendTokenPostingRows", method)
 
     def test_fused_cover(self):
         spec = gate.FTS207FUSED

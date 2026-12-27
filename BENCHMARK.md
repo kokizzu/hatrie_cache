@@ -55309,3 +55309,43 @@ before timing. Keep the heap profiles for comparison with future
 layouts. Both union variants pass. Retain CP4490's ordering with
 CP4488 first and fusion conditional on measured scan overhead.
 No production changes or elapsed query measurements.
+
+## CP4513 — 2026-12-27 — FTS-208 count partial postings during seed selection
+
+Go 1.26.11 linux/amd64 on a177426f4. All three overlays passed
+nine workloads in inspect-fts208-frames. Baseline MatchAllInto
+and callback frames are 480 and 104 B. Pruning during lookup (002)
+used 496/104 B. In-place compaction with shared enumeration (003)
+used 488/104 B. Retire both. Counting partial postings while
+choosing the first minimum (004) matched primary at 480/104 B.
+Reserve max(0, partial count minus one) bitmap slots. All terms
+still resolve before selection. TestFTS208Counts checks the row
+counters against posting cardinality across three index modes.
+
+CP4492 profiling method with the CP4511 partialOnly control.
+Five allocation runs per case and eight calls per isolated single-P
+profile in `make fts208-memory`. Zero live query bytes after GC.
+One block represents 32 B saved per call.
+
+| Query | Allocations per call | Primary B | Pruned B | Saved B |
+|---|---:|---:|---:|:---|
+| all | 2 → 1 | 352 | 128 | 224 ███████ |
+| onePartial | 4 → 3 | 688 | 432 | 256 ████████ |
+| twoPartial | 2 → 1 | 256 | 128 | 128 ████ |
+| ordinary | 1 → 1 | 128 | 128 | 0 – |
+| disjoint | 1 → 1 | 128 | 128 | 0 – |
+| single | 2 → 2 | 136 | 136 | 0 – |
+| missing | 1 → 1 | 128 | 128 | 0 – |
+| pair | 2 → 2 | 136 | 136 | 0 – |
+| partialOnly | 2 → 2 | 352 | 352 | 0 – |
+
+Preregister `make fts208-paired` schedule 004 on clean synchronized
+master under CP4493 host and physical core checks. Add partialOnly
+to the original eight cases. All nine unchanged controls must pass
+before timing the overlay. Eight alternating 200 ms pairs per case
+per phase, equal control resources, control ratios within 5% of
+unity and arm and ratio spreads within 5%. Require at least 10%
+improvement on all, onePartial and pair by both median time and
+median paired ratio. Allow at most 5% slowdown elsewhere on both
+measures. No bytes or allocation growth in any pair. Stop on first
+failure. No production change or speed claim.

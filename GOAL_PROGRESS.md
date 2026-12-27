@@ -74136,3 +74136,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Both match primary at 296/48 B. Keep CP4490's fallback order.
 - [ ] Require different intersection layouts before timing. FTS-205
   remains first after load recovery. Load 21.42/16.82/15.54 exceeded 8.
+
+## CP4513 — 2026-12-27 22:47 SGT — FTS-208 seed selection
+
+- [x] Primary passed 13 tests in 0.46s. Controller checks failed first
+  for 002/003/004 (8.77/53.80/8.82s). 002 passed 170 in 9.71s.
+  inspect-fts208-frames ran in 9.68s (0.50/4.08s), 9.10s (0.50/3.93s)
+  and 9.62s (0.46/4.18s). Reject 002 and 003 for 16/8 B growth.
+  004 matched both frames across the nine-case parity builds.
+- [x] fts208-memory passed in 3.35s (0.46/0.48s). Three reductions,
+  six ties. TestFTS208Counts passed on primary in 3.91s. Final
+  test-fts073-controls passed 170 in 8.80s. fts208-race passed nine
+  workloads and six checks per arm in 23.00s (9.02/8.58s). Verified
+  scratch removal after each run.
+- [ ] Qualify 004 via fts208-paired after host recovery. FTS-205
+  remains first. Load 14.40/16.79/16.21 exceeded eight.

@@ -420,13 +420,12 @@ FTS114 = Protocol(
 
 FTS208 = replace(FTS114, benchmark="BenchmarkFTS208Required", candidate="prune",
                  quiet_core=True, core_intervals=12, wait_after_build=True,
-                 cells=("all", "onePartial", "twoPartial", "ordinary", "disjoint", "single", "missing", "pair"),
-                 receipt=Path("recovery-artifacts/fts208-001/controls.jsonl"), parity_prefix="FTS208Required/",
-                 required=(*FTS114.required, "FTS208Transitions"),
+                 cells=("all", "onePartial", "twoPartial", "ordinary", "disjoint", "single", "missing", "pair", "partialOnly"),
+                 receipt=Path("recovery-artifacts/fts208-004/controls.jsonl"), parity_prefix="FTS208Required/",
+                 required=(*FTS114.required, "FTS208Transitions", "FTS208Counts"),
                  test_pattern="^Test(FTS208|FTS114|CH025TokenPostingsIndex)")
 
 FTS002IDS = replace(FTS208, candidate="ids", receipt=Path("recovery-artifacts/fts002ids-001/controls.jsonl"),
-                    cells=(*FTS208.cells, "partialOnly"),
                     required=(*FTS208.required, "FTS002SeedPositions"),
                     test_pattern=FTS208.test_pattern.replace("FTS208|", "FTS002SeedPositions|FTS208|"))
 
@@ -2513,28 +2512,30 @@ def required_ids_overlay(tmp):
 
 def universal_required_overlay(tmp):
     source, raw = required_posting_source()
-    marker = "\tcandidateIndex := 0"
-    if raw.decode().count(marker) != 1:
-        raise RuntimeError("unexpected MatchAllInto seed selection")
-    guard = '''	if len(termIDs) > 1 {
-		// A universal term cannot reject a candidate row. If all terms
-		// are universal, retain one posting to enumerate the live rows.
-		n := 0
-		for i, id := range termIDs {
-			if index.termRefRows[id] != uint64(len(index.rows)) {
-				if n != i {
-					termIDs[n] = id
-				}
-				n++
-			}
+    text = raw.decode()
+    start = text.index("\tcandidateIndex := 0")
+    end = text.index("\tdst = growTokenPostingRows", start)
+    selection = '''	candidateIndex := 0
+	partial := 0
+	for termIndex, termID := range termIDs {
+		count := index.termRefRows[termID]
+		if count < index.termRefRows[termIDs[candidateIndex]] {
+			candidateIndex = termIndex
 		}
-		if n <= 1 {
-			return appendTokenPostingRows(dst, index.postings[termIDs[0]])
+		if count != uint64(len(index.rows)) {
+			partial++
 		}
-		termIDs = termIDs[:n]
+	}
+	candidate := index.postings[termIDs[candidateIndex]]
+	// A partial seed consumes one slot. An all-universal query needs none.
+	others := make([]RoaringBitmap, 0, max(0, partial-1))
+	for termIndex, termID := range termIDs {
+		if termIndex != candidateIndex && index.termRefRows[termID] != uint64(len(index.rows)) {
+			others = append(others, index.postings[termID])
+		}
 	}
 '''
-    return write_position_overlay(tmp, source, raw.decode().replace(marker, guard + marker))
+    return write_position_overlay(tmp, source, text[:start] + selection + text[end:])
 
 
 def required_posting_overlay(tmp):

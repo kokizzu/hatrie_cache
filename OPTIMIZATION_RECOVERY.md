@@ -1,5 +1,14 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4513 FTS-208 layouts
+
+Keep 001 closed. Reject 002 (filter during token resolution with
+a missing flag and first ID fallback) and 003 (compact resolved IDs
+and keep at least one for ordinary enumeration). Public frames grew
+480 to 496 and 488 B respectively. Both callbacks stayed at 104 B.
+Only 004, sizing the other postings while selecting the seed, matched
+both baseline frames. No production rollback needed.
+
 ## 2026-12-27 — CP4512 Boolean posting frame regressions
 
 Retire fts002ids-001 and fts208-001 unchanged. The private ID

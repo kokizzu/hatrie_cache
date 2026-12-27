@@ -1006,7 +1006,7 @@ that each mapping covers the source's full scope and remains current.
 | ranked-typed-insertion | FTS-205 | held | CP4480 | Initial pushes retained exact order while saving one allocation per inserted hit. Require stable timing and resource checks. |
 | ranked-bounded-capacity | FTS-206 | held | CP4483 | Reserve empty heap storage without sentinel hits. Five allocation improvements and three ties. Require stable timing and byte checks. |
 | boolean-covering-posting | FTS-207 | held | CP4512 | Both covering layouts match primary frames. Time separate scan first when controls pass. |
-| boolean-required-universal | FTS-208 | held | CP4512 | Pruning grew MatchAllInto 8 B. Require a revised layout. |
+| boolean-required-universal | FTS-208 | held | CP4513 | Count partial postings during seed selection. Baseline frames and three heap reductions. Await 004 timing. |
 | numeric-residual-block | RPD-207 | held | CP4495 | Eight sub-byte values per word. CP4494 parity and race passed. Both encoder frames measured 120 B. Require stable timing and resource checks. |
 | numeric-residual-unpack | RPD-208 | held | CP4496 | Sub-byte groups passed raw and compact parity and race. Frames and allocations tied. Require stable timing and resource checks. |
 | suppressed-bitmap-seek | FTS-209 | held | CP4497 | Single-index seek passed parity and race with unchanged frames. Require stable CPU and resource checks. |
