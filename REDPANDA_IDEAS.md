@@ -40,7 +40,7 @@ CP4338 adds six admission and refill decisions for 185 rows.
 CP4342 adds five replication histogram decisions for 190 rows.
 CP4344 adds six connection pool decisions for 196 rows.
 CP4349 adds validated Bloom decoding for 197 rows.
-CP4360 adds four moving average mechanisms for 201 rows total.
+CP4360 adds four moving average mechanisms. CP4395 adds delta encoder history for 202 rows total.
 Each candidate still requires focused tests, stable controls and
 preservation of existing behavior. Reject regressions.
 
@@ -313,6 +313,7 @@ preservation of existing behavior. Reject regressions.
 | RPD-199 | [Cap the warmup divisor at the sample limit](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/moving_average.h) | moving_average increments valid samples until full. RollingAverage uses min(index+1, window). | Represented. TestRollingAverageEvictionOrder checks the first partial window and the full window. |
 | RPD-200 | [Evict before adding the incoming sample](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/moving_average.h) | moving_average subtracts the old value first. Hatrie adds first. | Exclude. With window one, values 2^54 then 1 give zero locally and one if reversed. Preserve float rounding. |
 | RPD-201 | [End the scan on a missing time bucket](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/moving_average.h) | timed_moving_average.get stops at a bucket generation mismatch. QueryTimeSeries uses an observation window across gaps. | Exclude. TestTimeSeriesBucketsIncludeGapsAndRollingAverage requires an empty middle bucket and a rolling mean of five across it. |
+| RPD-202 | [Keep only the prediction history the codec reads](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/delta_for.h) | delta_xor updates one predecessor per value. Apply the state lifetime to RowBinary encoding without changing HSD1 subtraction or HSD2 second differences. | Hold for paired evidence. CP4395 recovers the October scratch idea for the current allocating API. Keep decoder state intact. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -345,8 +346,8 @@ preservation of existing behavior. Reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 201-row screen classifies no implementation-ready candidates,
-sixty-one existing or partial overlaps, fifty conditional or parked patterns,
+The current 202-row screen classifies no implementation-ready candidates,
+sixty-one existing or partial overlaps, fifty-one conditional or parked patterns,
 and ninety exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row

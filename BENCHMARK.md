@@ -51737,3 +51737,48 @@ Require median time and median paired ratio at least 10% lower on
 shortfall, equalMiss and gapMiss. Cap both at 1.05 times baseline
 elsewhere and allow no increase in bytes or allocations on any pair.
 Keep fts195-001 separate from the ordinal and prefix table schedules.
+
+## CP4395 — RPD-202 RowBinary encoder history, 2026-12-27
+
+[Redpanda delta_xor](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/delta_for.h)
+only carries its predecessor. The transferable idea is to retain
+only the history each encoder reads. Keep HSD1 subtraction and HSD2
+second differences, with the same zigzag wire. Remove the write-only
+seen flags from the encoder and keep previous deltas only for HSD2.
+The decoder still reads its own flags. C247 addresses codec selection.
+
+The October DELTA_ENCODER_SCRATCH_REDUCTION.md in recovery commit
+78d5d9b78 used EncodeInto. Current master allocates its own destination.
+Do not replay the malformed HARNESS-DELTA-SCRATCH-STORE-GENERATION-001
+generator or transfer its historical API assumptions. The isolated
+overlay targets the current encoder only. No overlap changes.
+
+Go 1.26.11 linux/amd64 on 13cfc0441 with the new fixture.
+`make rpd202-parity` checks every byte against two previous non-null
+samples using signed varints, including wraparound. Allocations per
+encode use testing.AllocsPerRun(20). One block is one allocation saved.
+Wide and one encode one row of 128 and one columns respectively.
+Batch and nullable encode 128 rows of eight and 33 columns. Each
+schema permits nulls. Double indicates HSD2.
+
+| Case | Primary | History | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| wide | 9 | 7 | 2 | ██ |
+| wideDouble | 9 | 8 | 1 | █ |
+| one | 2 | 2 | 0 |  |
+| oneDouble | 2 | 2 | 0 |  |
+| batch | 6 | 5 | 1 | █ |
+| batchDouble | 7 | 7 | 0 |  |
+| nullable | 11 | 9 | 2 | ██ |
+| nullableDouble | 12 | 11 | 1 | █ |
+
+After parity and race, run rpd202-paired on clean synchronized master
+in the exclusive slot with a pinned CPU, all loads below eight and
+at most eight runnable. Use eight alternating 200 ms pairs per case
+per phase. Require max/min at most 1.05 per arm and for paired ratios.
+Before candidate timing require every unchanged pair within 5% on time
+and equal bytes and allocations. Stop on first failed case. Require
+at least 1,152 bytes and two allocations saved per wide pair and
+128 bytes and one allocation per wideDouble pair. No resource growth
+in any pair. Cap median time and median ratio at 1.05 times baseline
+on every case. Timing and bytes remain unqualified.

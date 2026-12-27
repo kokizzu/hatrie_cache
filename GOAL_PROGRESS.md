@@ -72508,3 +72508,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   eight workloads and ten extra checks. Scratch absent, audits clear.
 - [ ] Defer paired timing at 6.40/9.76/10.42 load. No receipt or
   production change. Keep FTS-135 first after host recovery.
+
+## CP4395 — recovered RowBinary delta history — 2026-12-27 SGT
+
+- [x] The October installation note describes a different API in
+  78d5d9b78. On 13cfc0441 the allocating encoder still writes unused
+  flags and stores deltas for first-order encoding. See RPD-202 in
+  BENCHMARK.md for source overlap, failed generator and gates.
+- [x] At 13:32 the SQLRowBinaryDelta, SQLRowBinaryEnumDelta and
+  RPD202 selection passed eight baseline checks in 1.95s then 18 in
+  16.49s with the independent wire fixture. test-fts073-controls
+  failed the new case before registration (6.09s) and passed 112
+  tests at 13:34 (6.95s).
+- [x] At 13:34 rpd202-parity passed in 23.71s (3.91s and 19.31s
+  builds). At 13:36 rpd202-race passed in 87.22s (42.25s and
+  40.32s builds). Both waited zero seconds, verified eight workloads
+  and five additional checks per arm and left no owned scratch.
+  Five allocation counts fell, three tied.
+- [ ] Hold production pending unchanged controls and paired comparisons.
+  Load 7.06/8.43/9.51 exceeded limits at 13:36. No receipt claimed.

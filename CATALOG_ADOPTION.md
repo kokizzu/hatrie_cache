@@ -945,6 +945,7 @@ that each mapping covers the source's full scope and remains current.
 | rolling-warmup-width | RPD-199 | represented | CP4360 | The divisor already caps the number observed at the requested width. |
 | rolling-evict-first | RPD-200 | excluded | CP4360 | Subtracting first changes floating-point rounding. |
 | rolling-stop-at-gap | RPD-201 | excluded | CP4360 | Rolling windows span gaps in timestamps. |
+| delta-encoder-history | RPD-202 | held | CP4395 | Omit unused flags and allocate previous deltas only for HSD2. Require current API wire parity and paired controls. |
 | ranked-input-frequency-floor | FTS-154 | excluded | CP4361 | Ranked queries must retain all 32 singletons. |
 | ranked-document-frequency-band | FTS-155 | excluded | CP4361 | Both a one-row term and a term in every row contribute. |
 | ranked-query-term-heap | FTS-156 | excluded | CP4361 | A bound of 25 or 26 loses rows in a 32-term disjunction. |
