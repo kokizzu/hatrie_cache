@@ -71629,3 +71629,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   load 10.90/10.32/10.67 with eight runnable. No receipt or scratch.
   Measure time and bytes through the exclusive benchmark scheduler
   after host recovery. Keep production unchanged pending evidence.
+
+## CP4335 — FTS-149 repeated phrase pair updates — 2026-12-27
+
+- [x] At 08:58 SGT the shared test helper passed 11 TestFTS149
+  baseline checks in 3.12s on master 4fefc8dfa. The runner test
+  failed on the missing protocol in 5.480s. At 09:00 all 91
+  make test-fts073-controls tests passed in 6.292s.
+- [x] At 09:01 make fts149-parity passed eight workloads and six
+  extra checks per arm in 18.30s (14.66s and 3.26s builds). Exact
+  sequence bytes and pair membership matched. Allocations tied
+  throughout. See BENCHMARK.md.
+- [x] At 09:01 make fts149-race passed both arms in 35.83s
+  (23.25s and 8.11s builds). Neither job queued. Verified both
+  scratch paths removed and empty owned-temp audits.
+- [ ] At 09:02 make fts149-paired stopped before setup in 0.12s
+  at load 11.52/10.79/10.77 with five runnable. No receipt or
+  scratch. Measure time and bytes through the exclusive scheduler
+  after host recovery. No production change.
+- [x] At 09:02 all 15 FTS audit cases passed and all 149 rows
+  mapped. Adoption validation initially lacked the CP4335 heading.
+  With the checkpoint recorded, 944 IDs mapped through 1,124 edges
+  to 891 mechanisms (569 represented, 171 excluded, 151 held).
+  Zero eligible for production.

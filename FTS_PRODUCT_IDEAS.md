@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 148 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 149 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -163,6 +163,7 @@ are not Hatrie measurements.
 | FTS-146 | [Lucene checks a common suffix before automaton execution](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/index/AutomatonTermsEnum.java) | For REGEXP, NOT REGEXP and REGEXP_LIKE a plain literal followed by a dollar anchor is an exact suffix condition. Preserve the compiled matcher for syntax, escapes and replacement characters. | Hold for matched time and bytes. FTS-134 uses unanchored substrings and FTS-129 handles LIKE. No matching rejection found. |
 | FTS-147 | [Lucene BooleanScorer accumulates and replays matching bits in windows](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/BooleanScorer.java) | MatchAnyInto builds a temporary RoaringBitmap by adding each row. Test word-at-a-time emission for three to eight aligned dense postings. Count first to preserve the caller's destination capacity. | Hold for matched timing and bytes. FTS-039 estimated density and sorted sparse hits. FTS-109 materialized a two-bitmap result. Keep earlier unstable controls closed. |
 | FTS-148 | [Lucene advances disjunction iterators past duplicate documents](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/DisjunctionDISIApproximation.java) | MatchRankedInto can merge two sparse posting lists by full row ID, advancing both on ties. Preserve the original scoring and heap order. | Hold for time and bytes. FTS-112 handles one ranked term. FTS-147 targets dense unranked postings. Prior WAND and output reuse trials remain separate. |
+| FTS-149 | [Lucene skips duplicate documents in docs-only postings](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/index/FreqProxTermsWriterPerField.java) | Skip redundant updates to the same pair bitmap for one row using its last two adjacent pairs. Preserve every token in sequence storage. | Hold for timing and bytes. FTS-031 deduplicates query clauses. FTS-020 reads pair postings. No matching failed update trial found. |
 
 ## Screen result
 
@@ -429,6 +430,7 @@ CP4325 adds three Lucene interval decisions for 145 rows.
 CP4331 adds a Lucene suffix check for 146 rows.
 CP4333 adds dense posting windows for 147 rows.
 CP4334 adds ranked two-list traversal for 148 rows.
+CP4335 adds repeated pair updates for 149 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

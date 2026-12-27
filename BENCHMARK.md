@@ -50319,3 +50319,44 @@ query. Each block represents one fewer allocation per MatchRanked call.
 
 Four cases saved 14–25 allocations and the four fallback cases tied.
 The test overlay still needs paired time and B/op measurements.
+
+## CP4335 — FTS-149 repeated phrase posting updates — 2026-12-27
+
+Lucene FreqProxTermsWriterPerField.addTerm suppresses duplicate document
+IDs for a term in docs-only mode. Test a two-key history local to each
+row insertion and removal. Each pair contributes one membership per row.
+Keep every ordered token in the stored sequence. Reset history on every
+call, including replacement. FTS-031 removes query clauses and FTS-020
+uses pair postings during search. Leave the unstable exact-capacity
+encoder and direct-pair read trials closed. No matching update rejection
+was found.
+
+Check exact posting membership, ordered bytes, deletes, high row IDs,
+recycled terms and concurrent readers on primary and overlay before
+timing. One operation replaces the same row twice and restores it.
+Run eight alternating 200 ms pairs per workload per phase after warmup
+on one pinned CPU and clean synchronized master. Require all loads below
+eight and at most eight runnable. Cap max/min for each arm and paired
+ratios at 1.05. Require all unchanged ratios within 5% and equal bytes
+and allocations before comparison. Require at least 10% lower median
+time and median paired ratio on run, alternating and dense. Limit both
+to 1.05 times baseline elsewhere with no added bytes or allocations per
+pair. Stop on first failed gate. Use fts149-001 only.
+
+Both arms passed parity and race checks on 2026-12-27. Allocations
+per two replacements from AllocsPerRun(5) on master 4fefc8dfa follow.
+
+| Case | Primary | Recent pairs |
+| --- | ---: | ---: |
+| run | 28 | 28 |
+| alternating | 27 | 27 |
+| dense | 20 | 20 |
+| short | 15 | 15 |
+| distinct | 78 | 78 |
+| period3 | 34 | 34 |
+| unicode | 26 | 26 |
+| single | 10 | 10 |
+
+The host load gate stopped fts149-paired before compilation at
+11.52/10.79/10.77 with five runnable. Time and bytes remain unknown.
+Keep the candidate in the test overlay.

@@ -915,3 +915,4 @@ that each mapping covers the source's full scope and remains current.
 | journal-first-batch-allowance | RPD-174 | excluded | CP4332 | accept_batch_start can admit a first batch over budget and stop before the next. Tail(0, 2) returns a 70 KiB value and a second record in one page. |
 | dense-matchany-word-replay | FTS-147 | held | CP4333 | Count and emit dense three-to-eight term unions directly to the row destination. FTS-109 builds a bitmap and FTS-039 sorts sparse hits. |
 | ranked-sparse-pair-merge | FTS-148 | held | CP4334 | Visit the ordered union of two sparse postings directly during ranked scoring. Advance both lists on equal IDs. Four allocation wins and four ties. |
+| phrase-recent-pair-writes | FTS-149 | held | CP4335 | Skip repeated per-row phrase bitmap writes for the last two adjacent keys. Allocation counts tied on eight workloads. |

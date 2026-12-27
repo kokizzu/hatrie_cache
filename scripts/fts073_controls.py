@@ -146,6 +146,14 @@ FTS123 = Protocol(
     FTS122.required + ("FTS123ExactSQL",), package=FTS122.package, parity_prefix="FTS123Alignment/",
     candidate="align", duration="200ms", pairs=8, test_pattern=FTS122.test_pattern.replace("FTS122", "FTS12[23]"))
 
+FTS149 = Protocol(
+    "BenchmarkFTS149Pairs", ("run", "alternating", "dense", "short", "distinct", "period3", "unicode", "single"),
+    Path("recovery-artifacts/fts149-001/controls.jsonl"), "Test",
+    ("FTS149Lifecycle", "FTS149Concurrent", "CHU13PhrasePostingsIndexMatchesContiguousNormalizedTokens",
+     "CHU13PhrasePostingsIndexIsOptIn", "CHU13PhrasePostingsIndexLifecycleAndVisit", "CHU13PhrasePostingsIndexVarintTermIDs"),
+    package="./hat/hatDataStructure", parity_prefix="FTS149Pairs/", candidate="recent", duration="200ms", pairs=8,
+    test_pattern="^Test(FTS149|CHU13PhrasePostingsIndex)")
+
 FTS148 = Protocol(
     "BenchmarkFTS148Sparse", ("interleaved", "overlap", "separate", "repeated", "dense", "multi", "three", "single"),
     Path("recovery-artifacts/fts148-001/controls.jsonl"), "Test",
@@ -428,6 +436,7 @@ STRICT_TARGETS = {
     SUB001.benchmark: ("large", "fanout"),
     FTS114.benchmark: ("first", "middle"),
     FTS147.benchmark: ("three", "overlap", "eight"),
+    FTS149.benchmark: ("run", "alternating", "dense"),
     FTS148.benchmark: ("interleaved", "overlap", "separate"),
     FTS122.benchmark: ("exhausted", "third"),
     FTS123.benchmark: ("late", "third", "pastEnd"),
@@ -1528,6 +1537,44 @@ def required_posting_overlay(tmp):
     return f"-overlay={config}"
 
 
+def phrase_pair_overlay(tmp):
+    source = Path("hat/hatDataStructure/ch_u13_phrase_postings_index.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("fts149_pairs_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "80207575a8f214114244efa56a2b70cbb6516d7eb2c29fc40b150b4e6d214816"
+            or hashlib.sha256(fixture).hexdigest() != "08ceb1fa7494b5fd1bbbbca760c956a620568cc6aa42512ea11f47d02d33c51f"):
+        raise RuntimeError("review phrase pair inputs against CP4335")
+    text = raw.decode()
+    add = "\tfor termIndex := 1; termIndex < len(sequence); termIndex++ {"
+    key = "\t\tkey := tokenPhrasePairKey(sequence[termIndex-1], sequence[termIndex])"
+    remove = "\tvar previous uint32\n\thasPrevious := false"
+    drop = "\t\t\tindex.removePhrasePairLocked(row, tokenPhrasePairKey(previous, current))"
+    for marker in (add, remove, key, drop):
+        if text.count(marker) != 1:
+            raise RuntimeError("missing or ambiguous phrase pair anchor")
+    for marker in (add, remove):
+        text = text.replace(marker, "\tvar recent recentPhrasePairs\n" + marker)
+    text = text.replace(key, key + "\n\t\tif recent.repeated(key) { continue }")
+    text = text.replace(drop, """			key := tokenPhrasePairKey(previous, current)
+			if !recent.repeated(key) {
+				index.removePhrasePairLocked(row, key)
+			}""")
+    text += """
+type recentPhrasePairs struct {
+	last, prior uint64
+	seen int
+}
+
+func (r *recentPhrasePairs) repeated(key uint64) bool {
+	duplicate := r.seen > 0 && r.last == key || r.seen > 1 && r.prior == key
+	r.prior, r.last = r.last, key
+	r.seen++
+	return duplicate
+}
+"""
+    return write_position_overlay(tmp, source, text)
+
+
 def ranked_sparse_overlay(tmp):
     source = Path("hat/hatDataStructure/chu48_ranked_token_postings_index.go").resolve()
     raw = source.read_bytes()
@@ -1977,7 +2024,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS122.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark,
                                       FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, SUB001.benchmark,
@@ -2092,6 +2139,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--fts147", choices=("parity", "race", "paired"))
+    group.add_argument("--fts149", choices=("parity", "race", "paired"))
     group.add_argument("--fts148", choices=("parity", "race", "paired"))
     group.add_argument("--fts122", choices=("parity", "race", "paired"))
     group.add_argument("--fts142", choices=("parity", "race", "paired"))
@@ -2209,6 +2257,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts122:
             ok = paired_binaries(FTS122, position_overlay, args.fts122 != "paired", args.fts122 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts149:
+            ok = paired_binaries(FTS149, phrase_pair_overlay, args.fts149 != "paired", args.fts149 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts148:
             ok = paired_binaries(FTS148, ranked_sparse_overlay, args.fts148 != "paired", args.fts148 == "race")

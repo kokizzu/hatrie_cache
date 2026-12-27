@@ -19,7 +19,7 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 174 | CP4332 checks journal reader boundaries. | Current overlaps and dispositions are recorded; the inventory is still below the hundreds requested. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 148 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 148/148 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 149 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 149/149 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -36,11 +36,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 148 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 149 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the 794-row primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 148 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 149 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-148)
+## FTS primary-catalog deduplication (FTS-001 through FTS-149)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -391,6 +391,7 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-146 | No matching suffix regex rule. | No equivalent end-anchor check. | CH-051 retains compiled regex programs. | No matching scalar shortcut. | No regex suffix matcher. | evalSQLRegexPredicateWithProgram and evalSQLRegexFunction match text after validation. TestFTS146SuffixParity and BenchmarkFTS146SQL cover literal suffixes and fallback. No prior equivalent rejection found. | Hold for timing. FTS-129 targets LIKE and FTS-134 handles complete unanchored literals. |
 | FTS-147 | CH-U13 covers phrases and CH-U48 ranks matches. | TT-024 uses positions. | CH-25 owns exact postings. | No matching window collector. | No posting union. | TokenPostingsIndex.MatchAnyInto can count and emit aligned dense words directly under its read lock. TestFTS147Lifecycle covers high keys and demotion. BenchmarkFTS147Window includes caller reuse. | Hold for paired measurements. Keep FTS-039 sparse sorting and CH-U13 pairwise union closures separate. |
 | FTS-148 | CH-U48 owns exact ranking. | TT-024 uses positions. | CH-25 owns token postings. | No equivalent ranked disjunction. | No ranked scoring path. | MatchRankedInto builds a temporary union. TestFTS148Lifecycle checks full unsigned IDs and nonfinite scores. BenchmarkFTS148Sparse includes duplicate hits and dense fallback. | Hold for timing. Preserve the original order without WAND pruning, output reuse or FTS-113 heap changes. |
+| FTS-149 | CH-U13 owns consecutive pair postings. | TT-024 owns SQL positions. | CH-25 provides basic postings. | No equivalent pair write. | No matching postings owner. | addPhraseSequenceLocked and removePhraseSequenceLocked repeat bitmap updates. TestFTS149Lifecycle checks ordered sequences and replacement. BenchmarkFTS149Pairs covers repeated and distinct keys. | Hold for timing. Leave direct pair reads and exact varint capacity trials closed. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -418,7 +419,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 148 rows and maps 148/148 to the five
+The supplementary FTS inventory now has 149 rows and maps 149/149 to the five
 primary catalogs. The primary gross total is 794. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.
