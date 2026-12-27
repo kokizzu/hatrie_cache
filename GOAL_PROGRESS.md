@@ -74661,3 +74661,25 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Only time guarded builds after FTS-205 and host recovery.
   No timing receipts existed for the three schedules. Load
   23.26/22.34/20.03 exceeded eight. Production remains unchanged.
+
+## CP4546 — 2026-12-28 02:13 SGT — SQL membership on shared storage
+
+- [x] Reject unchecked FTS-111 membership. On e739f38cc
+  test-fts111-membership passed primary but failed nine of 24
+  public comparisons on the trial (85.96s, builds 58.79/26.45s).
+  Shifted keys missed five results and sparse values missed four.
+- [x] test-fts073-controls first failed the compile cache check
+  (11.83s), then the missing nine workloads (11.10s). All 188
+  passed in 13.06s after adding the 002 cases and configured
+  build cache with private runtime scratch. No 001 receipts existed.
+- [x] Guarded test-fts111-membership passed 25 workloads and five
+  additional checks per arm in 64.32s (builds 33.78/29.96s).
+  The inputs changed, so the elapsed difference cannot establish
+  a speedup. See BENCHMARK.md for the failed attempt and gates.
+- [x] At 02:14 race-fts111-membership passed the same 25+5 checks
+  per arm in 109.10s (builds 52.96/50.96s). Test scratch absent.
+  Catalog audit initially lacked CP4546, then reconciled 1038 IDs
+  after this checkpoint was added.
+- [ ] Run benchmark-fts111-membership-paired 002 after FTS-205 and
+  host recovery. Load 18.56/20.47/20.06 exceeded eight. No production
+  change or timing claim.

@@ -518,13 +518,15 @@ FTS031RANK = replace(
 
 FTS111_CASES = tuple(shape + op for shape in ("dense", "mixed", "sparse", "empty")
                      for op in ("AND", "OR", "XOR"))
+FTS111_MISSES = tuple(shape + op for shape in ("denseMiss", "mixedMiss", "sparseMiss")
+                      for op in ("AND", "OR", "XOR"))
 FTS111 = Protocol(
-    "BenchmarkFTS111Membership", FTS111_CASES + ("nested", "plain", "column", "bound"),
-    Path("recovery-artifacts/fts111-001/controls.jsonl"), "Test",
-    ("FTS111Membership", "FTS111Errors", "SQLBitmapAggregateAndSetFunctions",
+    "BenchmarkFTS111Membership", FTS111_CASES + ("nested", "plain", "column", "bound") + FTS111_MISSES,
+    Path("recovery-artifacts/fts111-002/controls.jsonl"), "Test",
+    ("FTS111CopiedOperands", "FTS111Membership", "FTS111Errors", "SQLBitmapAggregateAndSetFunctions",
      "SQLBitmapFunctionsRejectInvalidValues"),
     parity_prefix="FTS111Public/", candidate="direct", duration="200ms", pairs=8,
-    test_pattern="^Test(FTS111Public|FTS111Membership|FTS111Errors|SQLBitmapAggregateAndSetFunctions|SQLBitmapFunctionsRejectInvalidValues)$")
+    test_pattern="^Test(FTS111Public|FTS111CopiedOperands|FTS111Membership|FTS111Errors|SQLBitmapAggregateAndSetFunctions|SQLBitmapFunctionsRejectInvalidValues)$")
 
 FTS110_CASES = tuple(shape + op for shape in ("overlap", "same", "disjoint", "maximum",
                                               "differentHigh", "crossing", "sparse", "empty")
@@ -848,7 +850,7 @@ STRICT_TARGETS = {
     RPD102.benchmark: (),  # Resource savings, with the same time ceiling everywhere.
     FTS109.benchmark: FTS109_TARGETS,
     FTS110.benchmark: FTS110_CASES[:12],
-    FTS111.benchmark: FTS111_CASES[:6],
+    FTS111.benchmark: FTS111_CASES[:6] + FTS111_MISSES[:6],
     RPD101.benchmark: ("large", "varint127", "varint128", "late", "optional"),
     RPD149.benchmark: ("small", "batch", "medium"),
     MERGE_SAVE.benchmark: ("mixed", "full"),
@@ -3908,8 +3910,10 @@ def bitmap_membership_overlay(tmp):
     raw = source.read_bytes()
     if (target.exists()
             or hashlib.sha256(raw).hexdigest() != "79aedf9750a68790bdec4df0d4e884ac3494f5a9e6155ac60d5a09703f8929e1"
-            or hashlib.sha256(helper.read_bytes()).hexdigest() != "f39657c391a3d6b6474a83ca193220f2a75fde1bb902a7bf2bb216ea1866eb70"):
-        raise RuntimeError("review membership inputs against CP4283 before timing")
+            or hashlib.sha256(helper.read_bytes()).hexdigest() != "a536f3f524e49929410eba5b9301be959efce4949e56bab8641672cda71fa10e"
+            or hashlib.sha256((root / "fts111_membership_test.go").read_bytes()).hexdigest() != "5ed78685d1939c61662f1ee92642a21e3bde297a032464cc1a6fe1fc2dd963d0"
+            or hashlib.sha256((root / "fts111_public_test.go").read_bytes()).hexdigest() != "09d960bebf4275dcbc02d673c5ad4bc2c05d5cfde267f3687ed758b1be20683c"):
+        raise RuntimeError("review membership inputs against CP4546 before timing")
     before, case, body = raw.decode().partition('case "BITMAP_CONTAINS":')
     anchor = "\t\tbitmap, null, err := evalSQLBitmapArgument(expr.args[0], group, row)"
     if not case or body.count(anchor) != 1:
@@ -4385,7 +4389,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    FTS110.benchmark,
+    FTS110.benchmark, FTS111.benchmark,
     RPD207BOOL.benchmark,
     PREFIX_SCAN.benchmark, RPD159.benchmark,
     RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD205.benchmark, FTS204.benchmark,

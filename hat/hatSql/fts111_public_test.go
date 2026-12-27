@@ -36,12 +36,32 @@ func fts111Queries() []fts111Query {
 	}
 	a, b := fts111Operands("mixed")
 	row := Row{"lhs": a, "rhs": b, "probe": int64(3)}
-	return append(queries,
+	queries = append(queries,
 		fts111Query{name: "nested", sql: "BITMAP_CONTAINS(BITMAP_AND(lhs, BITMAP_XOR(lhs, rhs)), 1)", row: row, want: true},
 		fts111Query{name: "plain", sql: "BITMAP_CONTAINS(lhs, 3)", row: row, want: false},
 		fts111Query{name: "column", sql: "BITMAP_CONTAINS(BITMAP_XOR(lhs, rhs), probe)", row: row, want: true},
 		fts111Query{name: "bound", sql: "BITMAP_CONTAINS(BITMAP_AND(lhs, rhs), $1)", row: row, params: []any{int64(2)}, want: true},
 	)
+	for _, shape := range []string{"dense", "mixed", "sparse"} {
+		left, right := fts111Operands(shape)
+		if shape == "sparse" {
+			// Exercise two full sparse arrays without promoting either one.
+			for i := uint32(4); i < 4098; i++ {
+				left.Add(i)
+				right.Add(i)
+			}
+		}
+		for _, op := range []string{"AND", "OR", "XOR"} {
+			queries = append(queries, fts111Query{
+				name: shape + "Miss" + op,
+				sql:  "BITMAP_CONTAINS(BITMAP_" + op + "(lhs, rhs), 15000)",
+				row:  Row{"lhs": left, "rhs": right},
+				want: false,
+				expr: fts111Expr(op, left, right, int64(15000)),
+			})
+		}
+	}
+	return queries
 }
 
 func TestFTS111Public(t *testing.T) {

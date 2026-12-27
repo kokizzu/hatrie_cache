@@ -1482,7 +1482,10 @@ class Controls(unittest.TestCase):
 
     def test_sql_bitmap_membership(self):
         spec = gate.FTS111
-        self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (16, 8, "200ms"))
+        self.assertIn("FTS111CopiedOperands", spec.required)
+        self.assertEqual(spec.cells[-9:], tuple(shape + op for shape in ("denseMiss", "mixedMiss", "sparseMiss")
+                                                for op in ("AND", "OR", "XOR")))
+        self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (25, 8, "200ms"))
         self.check_pair(spec, gate.bitmap_membership_overlay)
         a = (100, 96, 3)
         for cell in spec.cells:
@@ -1490,7 +1493,7 @@ class Controls(unittest.TestCase):
             for value, passed in (((limit, 96, 3), True), ((limit+1, 96, 3), False),
                                   ((limit, 97, 3), False), ((limit, 96, 4), False)):
                 self.assertEqual(gate.stable([(a, value)]*8, cell, spec), passed, cell)
-        self.check_last_resource_mismatch(spec, 272)
+        self.check_last_resource_mismatch(spec, 425)
 
     def test_sql_multi_count(self):
         spec = gate.FTS110MULTI
@@ -1716,7 +1719,7 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (gate.FTS110, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
+    cached_pairs = (gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
                     gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS151, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,

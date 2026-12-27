@@ -56477,3 +56477,37 @@ All other CP4544 rows remain unchanged.
 | Shape | AND | OR | XOR | Total saved |
 | --- | ---: | ---: | ---: | --- |
 | disjoint | 262176 → 0 | 306256 → 8 | 306256 → 8 | 874672 ██████████████████████████████████████████████████████ |
+
+## CP4546 — 2026-12-28 SGT — membership after deletion through a copy
+
+Reject CP4283's unchecked direct membership. On e739f38cc,
+TestFTS111CopiedOperands exercised ExecuteSQLQueryParameters after
+deletion through a shared owner. A shifted container key or a shifted
+sparse payload can leave an older view out of order. Binary search
+can miss a member still emitted by Values. Materialized AND uses
+the smaller enumeration and chooses the left side on a tie, so the
+original result can even depend on operand order.
+
+| Public SQL shape | Comparisons | Primary failures | Direct failures | Guarded failures |
+| --- | ---: | ---: | ---: | ---: |
+| Shifted high keys | 12 | 0 | 5 | 0 |
+| Shifted sparse values | 12 | 0 | 4 | 0 |
+
+Eight OR/XOR probes with an empty peer and one AND probe with a
+matching peer returned false instead of true. The corrected overlay
+checks a miss by visiting all high keys and inspecting matching words
+or array entries without assuming sort order. On disagreement it
+materializes the original operation with the same operand order.
+This costs a second lookup on formerly short-circuited cases and
+can scan every key and a full sparse array on a miss.
+
+Schedule fts111-002 replaces unrun 001. Run
+`make benchmark-fts111-membership-paired` after FTS-205 on clean
+synchronized master under CP4283 controls. Keep all 16 CP4284 cells
+and add AND, OR and XOR misses on dense, mixed and sparse operands
+at literal 15000. Both sparse low-key arrays contain 4096 entries.
+Require all 25 unchanged controls first, eight alternating 200 ms
+pairs per cell per phase, 10% lower median time and paired ratio on
+12 dense and mixed cases, at most 5% regression elsewhere, and no
+increase in bytes or allocations per pair. Report the 21 evaluator
+and four public query workloads separately. No timing result yet.

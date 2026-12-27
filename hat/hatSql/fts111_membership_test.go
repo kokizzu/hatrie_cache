@@ -68,6 +68,50 @@ func TestFTS111Membership(t *testing.T) {
 	}
 }
 
+func TestFTS111CopiedOperands(t *testing.T) {
+	for _, shape := range []string{"keys", "values"} {
+		t.Run(shape, func(t *testing.T) {
+			owner := NewSQLBitmap()
+			var copied SQLBitmap
+			var probe uint32
+			if shape == "keys" {
+				owner.Add(65536, 131072)
+				copied = owner
+				owner.bitmap.Remove(65536)
+				probe = 131072
+			} else {
+				owner.Add(1, 2, 3)
+				copied = owner
+				// Detach the outer slice, then shift the shared sparse values.
+				owner.Add(65536, 131072, 196608, 262144)
+				owner.bitmap.Remove(1)
+			}
+			if copied.Contains(probe) {
+				t.Fatal("fixture requires a missed direct probe")
+			}
+			for _, present := range []bool{false, true} {
+				peer := NewSQLBitmap()
+				if present {
+					peer.Add(probe)
+				}
+				for _, pair := range [][2]SQLBitmap{{copied, peer}, {peer, copied}} {
+					for _, op := range []string{"AND", "OR", "XOR"} {
+						want := sqlCombineBitmaps("BITMAP_"+op, pair[0], pair[1]).Contains(probe)
+						q := fts111Query{
+							sql: fmt.Sprintf("BITMAP_CONTAINS(BITMAP_%s(lhs, rhs), %d)", op, probe),
+							row: Row{"lhs": pair[0], "rhs": &pair[1].bitmap},
+						}
+						got, err := q.execute()
+						if err != nil || !reflect.DeepEqual(got.Rows, []Row{{"hit": want}}) {
+							t.Errorf("%s peer=%v got %v err=%v want %v", op, present, got.Rows, err, want)
+						}
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestFTS111Errors(t *testing.T) {
 	a, b := fts111Operands("sparse")
 	var absent *SQLBitmap
