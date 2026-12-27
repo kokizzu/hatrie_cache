@@ -57503,3 +57503,42 @@ paired ratios. Require both median ratio and ratio of medians at
 most 0.90 for nine and first on each API, at most 1.05 elsewhere.
 Reject any pair with more bytes or allocations. Stop on the first
 failed workload. No CPU measurement or production change.
+
+## CP4577 — CH-U13 exact query token storage, 2026-12-28
+
+On ab890e363, count transitions into Unicode letter or digit runs
+before taking the read lock. Fill exactly that many string slots
+using the existing lowercase conversion. CP4431 reserves additional
+sort space for writes. This read-only overlay shares the scanner
+without that space and leaves CP4573 and CP4575 unapplied.
+
+Each row reports independent identical measurements for MatchPhraseInto
+and VisitPhrase in chu13tokens-memory. Divide eight calls in a fresh
+single-P full profile by eight. Zero live bytes in every sample.
+Each block represents up to 128 B saved, rounded up.
+
+| Case | Primary B/call | Trial B/call | Saved B/call | Reduction |
+|---|---:|---:|---:|---|
+| empty | 128 | 0 | 128 | █ |
+| singleMiss | 136 | 24 | 112 | █ |
+| eight | 128 | 128 | 0 | – |
+| nine | 432 | 192 | 240 | ██ |
+| first | 4928 | 2880 | 2048 | ████████████████ |
+| second | 4928 | 2880 | 2048 | ████████████████ |
+| last | 4928 | 2880 | 2048 | ████████████████ |
+| noPair | 128 | 32 | 96 | █ |
+| one | 136 | 24 | 112 | █ |
+| two | 144 | 48 | 96 | █ |
+| long | 5360 | 3312 | 2048 | ████████████████ |
+
+The public frames stayed at 192 and 152 B. The tokenizer fell from
+136 to 88 B. Both builds passed invalid UTF-8, combining marks,
+Unicode case folding, tokenless input and up to 1025 terms.
+
+The second scan adds CPU work. After FTS-205 and host recovery,
+run chu13tokens-paired 001 separately from chu13miss-paired 002.
+Use the CP4576 host, synchronization, warmup, ordering, duration,
+spread, unchanged-control and resource gates on the same 22 cells
+with 32 extra checks. Require both median time ratios at most 0.90
+on nine, first, second, last and long for each API and at most 1.05
+elsewhere. Stop on the first failure. No CPU or production claim.

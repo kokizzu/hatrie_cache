@@ -680,6 +680,25 @@ class BloomFrameTests(unittest.TestCase):
         self.assertFalse(phrase.memory_fits("nine", (64000, 200), (60000, 201)))
         self.assertFalse(phrase.memory_fits("base", (64000, 200), (60000, 200)))
 
+    def test_phrase_read_tokens(self):
+        spec = phrase.READ_TOKENS
+        self.assertEqual(spec.cells, phrase.MISS.cells)
+        self.assertIn("CHU13ReadTokens", spec.required)
+        self.assertNotEqual(spec.receipt, phrase.MISS.receipt)
+        with (patch("sys.argv", ["frames", "--read-tokens", "memory"]),
+              patch.object(phrase.os, "umask"), patch.object(phrase, "compare_query_memory") as run):
+            phrase.main()
+        run.assert_called_once_with(spec, phrase.read_tokens_overlay, "miss")
+        self.assertEqual(frames.query_bytes("miss-memory appendempty calls=8 allocated=0 live=0", "appendempty", "miss"), 0)
+        with self.assertRaises(ValueError):
+            frames.query_bytes("miss-memory appendfirst calls=8 allocated=0 live=0", "appendfirst", "miss")
+        with patch.object(phrase, "write_position_overlay") as write:
+            phrase.read_tokens_overlay(None)
+        source = write.call_args.args[2]
+        self.assertEqual(source.count("tokenPostingsPhraseWords(query)"), 2)
+        self.assertNotIn("make([]string, n, 2*n)", source)
+        self.assertIn("termIDs := make([]uint32, len(tokens))", source)
+
     def test_phrase_miss_profiles(self):
         with (patch("sys.argv", ["phrase_upsert_frames.py", "--miss", "memory"]),
               patch.object(phrase.os, "umask"), patch.object(phrase, "compare_query_memory") as run):

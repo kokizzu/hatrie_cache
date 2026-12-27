@@ -75135,3 +75135,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   workloads and 31 additional checks. Scratch verified absent.
 - [ ] Run chu13miss-paired 002 after FTS-205 and host recovery.
   Load 13.22/14.40/14.36 exceeded eight. Dispatch dry-run only.
+
+## CP4577 — 2026-12-28 04:47 SGT — Query token sizing
+
+- [x] TestCHU13ReadTokens passed on primary in 4.06s. Missing
+  dispatch failed in 0.98s. The schedule test reached real core
+  selection and failed in 16.36s. Added the new protocol to the
+  simulated host checks. test-rpd197-frames passed 76 tests in
+  0.61s and test-fts073-controls passed 206 in 10.80s.
+- [x] inspect-chu13-tokens passed in 10.66s (0.57/3.94s builds),
+  chu13tokens-memory in 3.57s (0.47/0.53s) and chu13tokens-race
+  in 32.70s (9.42/9.27s). Both builds passed 22 workloads and
+  32 extra checks. Twenty reductions and two ties. Scratch absent.
+- [ ] Run chu13tokens-paired 001 under BENCHMARK.md after FTS-205
+  and host recovery. Load 11.97/13.06/13.79 exceeded eight.
+  Dispatch dry-run only. Production unchanged.

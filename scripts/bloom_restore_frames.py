@@ -71,7 +71,8 @@ def frame_size(assembly, name, callee=None, *, package=PACKAGE):
 
 def query_bytes(output, cell, kind):
     lines = [line for line in output.splitlines() if f"{kind}-memory " in line]
-    amount = r"0|[1-9]\d*" if kind in ("bitmap", "membership") else r"[1-9]\d*"
+    allow_zero = kind in ("bitmap", "membership") or (kind == "miss" and cell in ("appendempty", "visitempty"))
+    amount = r"0|[1-9]\d*" if allow_zero else r"[1-9]\d*"
     pattern = rf".*{re.escape(kind)}-memory {re.escape(cell)} calls=8 allocated=({amount}) live=0"
     match = re.fullmatch(pattern, lines[0]) if output.count(f"{kind}-memory ") == 1 else None
     if not match:
