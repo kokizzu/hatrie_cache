@@ -50277,3 +50277,45 @@ checks output order, destination prefix and backing-array reuse.
 
 The three dense workloads save 16 allocations each. All five fallback
 workloads tie. These observations do not establish CPU or B/op results.
+
+## CP4334 — FTS-148 ranked sparse disjunction — 2026-12-27
+
+Lucene DisjunctionDISIApproximation.nextDoc advances all iterators tied
+at the current document. Specialize this for exactly two resolved terms
+with one sparse container each. Merge full unsigned row IDs under the
+existing read lock and score each distinct ID once in ascending order.
+Keep the existing scorer, heap and result copy. FTS-112 bypasses a
+single posting union. FTS-147 handles dense unranked results. Previous
+WAND, output reuse and MatchAny sorting trials remain closed. No prior
+two-list streaming rejection was found for MatchRankedInto.
+
+Compare exact score bits, order, errors, destination reuse and updates
+against the frozen exhaustive implementation before testing the overlay.
+Require parity and race checks on both arms. Run fts148-001 on clean
+synchronized master, one pinned CPU, loads below eight and at most
+eight runnable. After warmup use eight alternating 200 ms pairs per cell
+per phase. Require max/min at most 1.05 on each arm and paired ratios.
+Before comparison require all primary control pairs within 5% on time
+with identical B/op and allocations. Require median time and paired
+median ratio at least 10% lower on interleaved, overlap and separate.
+Cap both at 1.05 times baseline elsewhere. Reject any pair adding
+bytes or allocations. Stop on the first failed gate.
+
+### CP4334 allocation results
+
+Go 1.26.11 linux/amd64, 9,216 indexed rows, limit ten, five runs per
+query. Each block represents one fewer allocation per MatchRanked call.
+
+| Case | Primary | Merge | Saved | Allocations saved |
+| --- | ---: | ---: | ---: | --- |
+| interleaved | 40 | 24 | 16 | ████████████████ |
+| overlap | 38 | 24 | 14 | ██████████████ |
+| separate | 49 | 24 | 25 | █████████████████████████ |
+| repeated | 42 | 26 | 16 | ████████████████ |
+| dense | 40 | 40 | 0 | — |
+| multi | 48 | 48 | 0 | — |
+| three | 40 | 40 | 0 | — |
+| single | 38 | 38 | 0 | — |
+
+Four cases saved 14–25 allocations and the four fallback cases tied.
+The test overlay still needs paired time and B/op measurements.

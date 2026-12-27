@@ -71608,3 +71608,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   load 12.33/10.92/11.09 with four runnable. No timing receipt or
   scratch. Prioritize this comparison on a stable host through the
   exclusive benchmark scheduler. No production change.
+
+## CP4334 — FTS-148 ranked sparse disjunction — 2026-12-27
+
+- [x] At 08:51 SGT the shared test helper passed ten TestFTS148
+  baseline checks in 3.11s and the added concurrent case in 3.24s
+  on master c743ec180. make test-fts073-controls failed on missing
+  FTS148 in 6.110s, then passed all 90 tests in 5.316s at 08:52.
+- [x] At 08:52 the heavy runner for make fts148-parity passed eight
+  cases and six extra checks per arm in 19.42s (15.66s and 3.30s
+  builds). Exact scores, row order and destination reuse matched.
+  Four cases saved 14–25 allocations. Four fallback cases tied.
+- [x] At 08:53 make fts148-race passed both arms in 37.48s with
+  23.83s and 8.08s builds. Neither run queued. Verified private
+  scratch removal and empty owned-temp audits. See BENCHMARK.md.
+- [x] At 08:54 all 15 FTS audit tests passed and all 148 FTS rows
+  mapped. The ledger covers 943 IDs, 1,123 edges and 890 mechanisms
+  (569 represented, 171 excluded, 150 held). Zero production eligible.
+- [ ] At 08:53 make fts148-paired stopped before setup in 0.14s at
+  load 10.90/10.32/10.67 with eight runnable. No receipt or scratch.
+  Measure time and bytes through the exclusive benchmark scheduler
+  after host recovery. Keep production unchanged pending evidence.

@@ -146,6 +146,14 @@ FTS123 = Protocol(
     FTS122.required + ("FTS123ExactSQL",), package=FTS122.package, parity_prefix="FTS123Alignment/",
     candidate="align", duration="200ms", pairs=8, test_pattern=FTS122.test_pattern.replace("FTS122", "FTS12[23]"))
 
+FTS148 = Protocol(
+    "BenchmarkFTS148Sparse", ("interleaved", "overlap", "separate", "repeated", "dense", "multi", "three", "single"),
+    Path("recovery-artifacts/fts148-001/controls.jsonl"), "Test",
+    ("FTS148Lifecycle", "FTS148Concurrent", "FTS113Nonfinite", "FTS112Lifecycle",
+     "CHU48RankedTokenPostingsIndexScoreOrder", "CHU48RankedTokenPostingsIndexRequiresOptInAndValidOptions"),
+    package="./hat/hatDataStructure", parity_prefix="FTS148Sparse/", candidate="merge", duration="200ms", pairs=8,
+    test_pattern="^Test(FTS148|FTS113Nonfinite|FTS112Lifecycle|CHU48RankedTokenPostingsIndex)")
+
 FTS147 = Protocol(
     "BenchmarkFTS147Window", ("three", "overlap", "eight", "pair", "single", "mixed", "multi", "sparse"),
     Path("recovery-artifacts/fts147-001/controls.jsonl"), "Test",
@@ -420,6 +428,7 @@ STRICT_TARGETS = {
     SUB001.benchmark: ("large", "fanout"),
     FTS114.benchmark: ("first", "middle"),
     FTS147.benchmark: ("three", "overlap", "eight"),
+    FTS148.benchmark: ("interleaved", "overlap", "separate"),
     FTS122.benchmark: ("exhausted", "third"),
     FTS123.benchmark: ("late", "third", "pastEnd"),
     FTS142.benchmark: ("shortfall", "broken", "late"),
@@ -1519,6 +1528,56 @@ def required_posting_overlay(tmp):
     return f"-overlay={config}"
 
 
+def ranked_sparse_overlay(tmp):
+    source = Path("hat/hatDataStructure/chu48_ranked_token_postings_index.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("fts148_sparse_test.go").read_bytes()
+    bitmap = source.with_name("roaring.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "9bdc65d04fae1cd83c49e21dad3d8f1658a006863e130a6d576e21a9374dc360"
+            or hashlib.sha256(fixture).hexdigest() != "eecc93453196dd96658285696d836f562e14ff7e3d2ea1ead676c61d7b7e84f1"
+            or hashlib.sha256(bitmap).hexdigest() != "c51d06c8fa39df35112f35ab59a17e636a8954131ac1e88a5a1adadd561b6112"):
+        raise RuntimeError("review ranked merge inputs against CP4334")
+    before, anchor, rest = raw.decode().partition("\tcandidates := NewRoaringBitmap()\n")
+    union, heap, after = rest.partition("\n\ttop := rankedTokenPostingsHeap{}")
+    marker = "visitTokenPostingRows(candidates, "
+    if not anchor or not heap or "candidates.Add(row)" not in union or after.count(marker) != 1:
+        raise RuntimeError("missing ranked candidate traversal")
+    text = before + heap + after.replace(marker, "index.visitRankedCandidatesLocked(terms, ")
+    text += '''
+func (index *TokenPostingsIndex) visitRankedCandidatesLocked(terms []tokenPostingsRankTerm, visit func(uint32) bool) {
+	if len(terms) == 2 {
+		a := index.postings[terms[0].termID].containers
+		b := index.postings[terms[1].termID].containers
+		if len(a) == 1 && len(b) == 1 && a[0].bits == nil && b[0].bits == nil {
+			x, y := a[0].values, b[0].values
+			left, right := uint32(a[0].key)<<16, uint32(b[0].key)<<16
+			for len(x) > 0 && len(y) > 0 {
+				p, q := left|uint32(x[0]), right|uint32(y[0])
+				if !visit(min(p, q)) {
+					return
+				}
+				if p <= q {
+					x = x[1:]
+				}
+				if q <= p {
+					y = y[1:]
+				}
+			}
+			if len(y) > 0 {
+				x, left = y, right
+			}
+			for _, low := range x {
+				if !visit(left | uint32(low)) {
+					return
+				}
+			}
+			return
+		}
+	}
+'''
+    return write_position_overlay(tmp, source, text + anchor + union + "\tvisitTokenPostingRows(candidates, visit)\n}\n")
+
+
 def ranked_heap_overlay(tmp):
     source = Path("hat/hatDataStructure/chu48_ranked_token_postings_index.go").resolve()
     raw = source.read_bytes()
@@ -1918,7 +1977,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False):
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS122.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark,
                                       FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, SUB001.benchmark,
@@ -2033,6 +2092,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd132", choices=("parity", "race", "paired", "heap"))
     group.add_argument("--fts114", choices=("parity", "race", "paired"))
     group.add_argument("--fts147", choices=("parity", "race", "paired"))
+    group.add_argument("--fts148", choices=("parity", "race", "paired"))
     group.add_argument("--fts122", choices=("parity", "race", "paired"))
     group.add_argument("--fts142", choices=("parity", "race", "paired"))
     group.add_argument("--fts123", choices=("parity", "race", "paired"))
@@ -2149,6 +2209,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts122:
             ok = paired_binaries(FTS122, position_overlay, args.fts122 != "paired", args.fts122 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts148:
+            ok = paired_binaries(FTS148, ranked_sparse_overlay, args.fts148 != "paired", args.fts148 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts147:
             ok = paired_binaries(FTS147, posting_window_overlay, args.fts147 != "paired", args.fts147 == "race")
