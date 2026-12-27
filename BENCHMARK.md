@@ -52831,3 +52831,39 @@ CP4421 postbuild readiness before CPU selection. Preserve CP4330
 schedule 002, the CP4329 fixed-path heap requirement and the original
 CP4327 rejection. Require stable capture controls before comparison,
 then separate full-save measurements before adoption.
+
+## CP4429 — CH-U13 single-pass phrase storage rejected, 2026-12-27
+
+On 22e0b6681 the phrase-only helper holds the first eight words in
+a local array. It makes one exact allocation for both short slices,
+or moves to a growing ordered slice at word nine and sorts a copy.
+It avoids CP4403's second scan and CP4402's shared caller array.
+The production tokenizer, ranked and base paths remain unchanged.
+
+Go 1.26.11 linux/amd64, make inspect-chu13-staged. Same CP4402
+two-update unit, testing.AllocsPerRun(100). One block per allocation
+saved. Both inspections produced the same counts.
+
+| Case | Primary | Staged | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| eight | 42 | 40 | 2 | ██ |
+| nine | 44 | 42 | 2 | ██ |
+| sixteen | 22 | 20 | 2 | ██ |
+| seventeen | 24 | 22 | 2 | ██ |
+| unchanged | 8 | 6 | 2 | ██ |
+| long | 26 | 24 | 2 | ██ |
+| base | 10 | 10 | 0 | – |
+| ranked | 12 | 12 | 0 | – |
+
+Direct frame bytes including saved BP. One block per eight bytes
+of growth. These sums exclude deeper calls and do not measure peak
+stack usage.
+
+| Build | Upsert | Tokenizer | Combined | Growth |
+| --- | ---: | ---: | ---: | --- |
+| Primary | 376 | 136 | 512 | – |
+| Staged | 376 | 320 | 696 | ███████████████████████ |
+
+Reject the additional 184 bytes on phrase updates. The prior caller-only
+check missed this cost. Do not time this variant or repeat it without
+addressing the helper frame. CP4424's packed controls remain closed.

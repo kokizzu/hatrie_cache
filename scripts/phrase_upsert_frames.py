@@ -26,6 +26,10 @@ PACKED = replace(SPEC, candidate="packed", pairs=8, duration="200ms", wait_after
                  test_pattern=SPEC.test_pattern.replace("CHU13Scratch", "CHU13Scratch|CHU13Packed"))
 
 
+STAGED = replace(PACKED, candidate="staged",
+                 receipt=Path("recovery-artifacts/chu13staged-001/controls.jsonl"))
+
+
 def inputs():
     source = Path("hat/hatDataStructure/ch025_token_postings_index.go").resolve()
     raw = source.read_bytes()
@@ -36,7 +40,7 @@ def inputs():
     return source, raw
 
 
-def packed_overlay(tmp):
+def phrase_source():
     source, raw = inputs()
     fixture = source.with_name("chu13_packed_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "30502bec0068f8473f23523cb72cd3c83b6d38968c21f8091c0bbc0cc4e856d1":
@@ -46,6 +50,42 @@ def packed_overlay(tmp):
     if raw.count(old.encode()) != 1:
         raise RuntimeError("missing phrase-only tokenizer")
     text = raw.decode().replace(old, "orderedTokens, tokens = tokenPostingsPhraseTokens(text)")
+    return source, text
+
+
+def staged_overlay(tmp):
+    source, text = phrase_source()
+    return write_position_overlay(tmp, source, text + """
+func tokenPostingsPhraseTokens(text string) ([]string, []string) {
+	var first [8]string
+	var ordered []string
+	n := 0
+	for word := range strings.FieldsFuncSeq(text, func(r rune) bool { return !isTokenPostingsRune(r) }) {
+		word = strings.ToLower(word)
+		if n < len(first) {
+			first[n] = word
+		} else {
+			if n == len(first) {
+				ordered = make([]string, n, 2*n)
+				copy(ordered, first[:])
+			}
+			ordered = append(ordered, word)
+		}
+		n++
+	}
+	if n > len(first) {
+		return ordered, tokenPostingsUniqueTokens(append([]string(nil), ordered...))
+	}
+	both := make([]string, 2*n)
+	copy(both[:n], first[:n])
+	copy(both[n:], first[:n])
+	return both[:n:n], tokenPostingsUniqueTokens(both[n:])
+}
+""")
+
+
+def packed_overlay(tmp):
+    source, text = phrase_source()
     return write_position_overlay(tmp, source, text + """
 func tokenPostingsPhraseTokens(text string) ([]string, []string) {
 	split := func(r rune) bool { return !isTokenPostingsRune(r) }
@@ -82,27 +122,42 @@ def overlay(tmp):
     return write_position_overlay(tmp, source, raw.decode().replace(old, new))
 
 
+def phrase_fits(primary, candidate):
+    return candidate[0] <= primary[0] and sum(candidate) <= sum(primary)
+
+
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser()
-    parser.add_argument("--packed", choices=("frames", "race", "paired"))
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--packed", choices=("frames", "race", "paired"))
+    group.add_argument("--staged", choices=("frames", "race"))
     args = parser.parse_args()
     spec, build = (PACKED, packed_overlay) if args.packed else (SPEC, overlay)
-    if args.packed in ("race", "paired"):
-        race = args.packed == "race"
+    if args.staged:
+        spec, build = STAGED, staged_overlay
+    mode = args.staged or args.packed
+    if mode in ("race", "paired"):
+        race = mode == "race"
         ok = paired_binaries(spec, build, parity_only=race, race=race)
         raise SystemExit(0 if ok else 1)
     frames = {}
     symbol = "(*TokenPostingsIndex).Upsert"
 
     def inspect(arm, binary, env):
-        selector = "^" + re.escape(PACKAGE + symbol) + "$"
+        helper = "tokenPostingsOrderedTokens" if arm == "primary" else "tokenPostingsPhraseTokens"
+        selector = "^" + re.escape(PACKAGE) + "(" + re.escape(symbol) + "|" + helper + ")$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
-        frames[arm] = frame_size(assembly, symbol)
-        print(f"{arm} Upsert frame={frames[arm]}", flush=True)
+        caller = frame_size(assembly, symbol, helper if args.staged else None)
+        print(f"{arm} Upsert frame={caller}", flush=True)
+        size = 0
+        if args.staged:
+            size = frame_size(assembly, helper)
+            print(f"{arm} {helper} frame={size} combined={caller+size}", flush=True)
+        frames[arm] = caller, size
 
     paired_binaries(spec, build, parity_only=True, inspect_binary=inspect)
-    print("frame decision:", "reject" if frames[spec.candidate] > frames["primary"] else "pass")
+    print("frame decision:", "pass" if phrase_fits(frames["primary"], frames[spec.candidate]) else "reject")
 
 
 if __name__ == "__main__":

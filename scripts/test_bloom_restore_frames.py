@@ -40,10 +40,24 @@ class BloomFrameTests(unittest.TestCase):
         self.assertIn("CHU13PackedBoundaries", phrase.PACKED.required)
         self.assertIn("CHU13Packed", phrase.PACKED.test_pattern)
 
+    def test_single_pass_phrase_storage(self):
+        self.assertEqual(phrase.STAGED.cells, phrase.PACKED.cells)
+        self.assertEqual(phrase.STAGED.required, phrase.PACKED.required)
+        self.assertNotIn(phrase.STAGED.receipt, (phrase.SPEC.receipt, phrase.PACKED.receipt))
+        self.assertEqual(phrase.STAGED.candidate, "staged")
+
+    def test_phrase_frame_decision(self):
+        self.assertFalse(phrase.phrase_fits((376, 136), (376, 320)))
+        self.assertFalse(phrase.phrase_fits((376, 136), (400, 88)))
+        self.assertTrue(phrase.phrase_fits((376, 136), (368, 144)))
+        self.assertFalse(phrase.phrase_fits((376, 0), (632, 0)))
+
     def test_phrase_upsert_frame(self):
         symbol = "(*TokenPostingsIndex).Upsert"
         data = self.example().replace(frames.ROOT, symbol)
         self.assertEqual(frames.frame_size(data, symbol), 144)
+        negative_add = data.replace("SUBQ $0x88", "ADDQ $-0x80")
+        self.assertEqual(frames.frame_size(negative_add, symbol), 136)
         for bad in (data + data, data.replace("SUBQ $0x88", "ADDQ $0x88"), ""):
             with self.assertRaises(ValueError):
                 frames.frame_size(bad, symbol)

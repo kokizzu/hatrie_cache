@@ -21,7 +21,7 @@ def frame_size(assembly, name, callee=None, *, package=PACKAGE):
     if callee and "CALL " + package + callee + "(SB)" not in section:
         raise ValueError(f"missing direct call to {callee}")
     # Only accept the ordinary amd64 frame setup. Include the saved BP.
-    match = re.search(r"PUSHQ BP\s+[^\n]*MOVQ SP, BP\s+[^\n]*SUBQ \$(0x[0-9a-f]+), SP", section)
+    match = re.search(r"PUSHQ BP\s+[^\n]*MOVQ SP, BP\s+[^\n]*(?:SUBQ \$|ADDQ \$-)(0x[0-9a-f]+), SP", section)
     if not match:
         raise ValueError(f"unrecognized amd64 prologue for {name}")
     return 8 + int(match[1], 16)

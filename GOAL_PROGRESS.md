@@ -73010,3 +73010,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   All eight CP4327 allocation pairs reproduced. See BENCHMARK.md.
 - [ ] Run rpd167-paired-002 on a qualifying host. Keep the original
   schedule closed. Full fallback timing remains separate.
+
+## CP4429 — CH-U13 single-pass staging — 2026-12-27 SGT
+
+- [x] On 22e0b6681 checked the three CP4403 input hashes. At 16:08
+  test-rpd197-frames failed on missing STAGED (0.19s) then passed
+  ten tests (0.19s). inspect-chu13-staged stopped on the original
+  tokenizer prologue (4.57s). Diagnostic run (4.69s) identified
+  ADDQ $-0x80. Regression failed (0.20s) then passed (0.17s).
+- [x] At 16:09 inspection passed parity in 9.26s. At 16:10
+  chu13staged-race passed in 22.58s. Each build verified eight
+  cases and nine extra checks. The shared frame stayed constant,
+  but the direct helper grew. Added a combined check, red in
+  0.19s then green with eleven tests in 0.26s. Final inspection
+  reproduced counts and rejected the candidate in 5.11s.
+  Zero waits. Scratch absent and temporary audits empty.
+  See BENCHMARK.md. No timing or production change.

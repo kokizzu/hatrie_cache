@@ -100,6 +100,13 @@ inspect-chu13-packed:
 chu13packed-race chu13packed-paired:
 	python3 -B scripts/phrase_upsert_frames.py --packed $(subst chu13packed-,,$@)
 
+.PHONY: inspect-chu13-staged chu13staged-race
+inspect-chu13-staged:
+	python3 -B scripts/phrase_upsert_frames.py --staged frames
+
+chu13staged-race:
+	python3 -B scripts/phrase_upsert_frames.py --staged race
+
 # Generic functional index
 .PHONY: tr023g-parity tr023g-race tr023g-paired
 tr023g-parity tr023g-race tr023g-paired:
