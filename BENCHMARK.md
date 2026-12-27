@@ -58450,3 +58450,39 @@ rpd101-004 receipts. Require independent matched scalar and structured
 journal entry encoding and append-reuse checks before adoption, with
 the same unchanged controls, no byte or allocation increase and at
 most 5% median and paired-ratio slowdown. No production or timing claim.
+
+## CP4609 — RPD-101 snapshot sizing and buffer growth, 2026-12-28
+
+`make -s inspect-rpd101-paths` on ad4a756a6 with Go 1.26.11 linux/amd64.
+Both ordinary builds passed all 11 workloads and eight additional
+checks. Inspect named direct calls from both CP4608 writers. Include
+the saved BP and 8 B per internal return address. Walk the sizing
+branch separately and compare every shared path in the selected graph.
+Reject growth of any shared path or either root's bounded maximum.
+
+| Compiled path | Primary B | Snapshot 004 B | Reduction (about 16 B/block) |
+| --- | ---: | ---: | --- |
+| Tail through field growth | 1320 | 1120 | 200 █████████████ |
+| Tail through request sizing | – | 1152 | new path |
+| Tail maximum in graph | 1320 | 1152 | 168 ███████████ |
+| Entry maximum in graph | 960 | 752 | 208 █████████████ |
+
+The largest growth chain runs through the request writer (264 B),
+dynamic-field writer (128 B), runtime.growslice (104 B) and
+runtime.mallocgc (40 B). Add four return addresses and the tail
+frame (752 or 552 B) or entry frame (392 or 184 B). The separate
+sizing path needs 552 + 496 + 88 + 16 B. It exceeds the candidate
+growth path by 32 B and stays below the primary growth path.
+
+These are static maxima within the encoder, sizing and buffer
+allocation paths. They do not measure a goroutine high-water mark
+or establish that any particular input executes every call.
+Allocator internals below mallocgc, recursive value serialization,
+custom callbacks, panic and stack expansion are outside the comparison.
+The sizing check rejects unknown calls and resolves numeric copy and
+zero targets against binary symbols. No CPU or adoption result.
+
+The initial private-cache run took 73.81s (53.12/18.45s compilation).
+The stricter symbol check with the configured Go cache took 29.01s
+(4.95/17.87s compilation). The reported paths, sizes and parity
+counts matched exactly. These durations measure validation cost only.

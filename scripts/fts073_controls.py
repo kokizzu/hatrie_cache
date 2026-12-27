@@ -5015,6 +5015,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    RPD101.benchmark,
     SQL_COMPOSITE.benchmark,
     SQL_POSTING.benchmark, SQL_POSITION.benchmark, SQL_UNION.benchmark,
     FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,

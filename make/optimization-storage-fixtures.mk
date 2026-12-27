@@ -83,6 +83,10 @@ race-rpd101-snapshot:
 benchmark-rpd101-snapshot-paired:
 	python3 -B scripts/fts073_controls.py --rpd101-snapshot paired
 
+.PHONY: inspect-rpd101-paths
+inspect-rpd101-paths:
+	python3 -B scripts/bloom_restore_frames.py --tail-paths
+
 .PHONY: inspect-rpd101-snapshot
 inspect-rpd101-snapshot:
 	python3 -B scripts/bloom_restore_frames.py --tail-snapshot

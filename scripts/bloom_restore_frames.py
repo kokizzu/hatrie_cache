@@ -321,6 +321,95 @@ TAIL_SYMBOLS = ("marshalCommandJournalTailBinary", "writeCommandJournalRequestDi
                 "rpd101Capacity", "commandJournalRequestBinarySize")
 
 
+def direct_paths(root, edges, sizes):
+    """Accumulate nested frame reservations, never adding sibling calls."""
+    paths = {}
+
+    def visit(node, path, total):
+        if node in path or node not in sizes or node not in edges:
+            raise ValueError(f"cyclic or missing frame {node}")
+        total += sizes[node] + (8 if path else 0)
+        path = (*path, node)
+        paths[path] = total
+        for child in edges[node]:
+            visit(child, path, total)
+
+    visit(root, (), 0)
+    return paths
+
+
+def sizing_edges(body, permitted, duff=()):
+    edges = set()
+    for target in re.findall(r"\bCALL\s+(\S+)", body):
+        if target in ("runtime.panicBounds(SB)", "runtime.morestack_noctxt.abi0(SB)"):
+            continue
+        if target.startswith("0x") and any(int(target, 16) in span for span in duff):
+            continue  # Frameless copy/zero routine, inside a verified symbol.
+        symbol = target.removesuffix("(SB)").removeprefix(TAIL_PACKAGE)
+        if symbol not in permitted or target != TAIL_PACKAGE + symbol + "(SB)":
+            raise ValueError(f"unaccounted sizing call {target}")
+        edges.add(symbol)
+    return tuple(sorted(edges))
+
+
+def compare_tail_paths():
+    root, writer, helper, size = TAIL_SYMBOLS
+    entry = "writePreparedCommandJournalEntryDirectBinaryPayload"
+    grow, alloc = "runtime.growslice", "runtime.mallocgc"
+    local = (*TAIL_SYMBOLS, entry, "writeCommandJournalDirectBinaryDynamicField",
+             "writeCommandJournalOptionalInt64Binary", "commandJournalOptionalInt64BinarySize",
+             "prepareCommandJournalDirectBinaryDynamicField", "newBinaryFieldWriter",
+             "commandJournalBinaryStringSize", "commandJournalBinaryBytesSize",
+             "addCommandJournalBinaryPayloadSize", "binaryUvarintSize", "binaryVarintSize",
+             *("(*binaryFieldWriter)." + method for method in
+               ("writeBool", "writeString", "writeBytes", "writeUvarint", "writeVarint")))
+    names = [TAIL_PACKAGE + name for name in local] + [grow, alloc, "runtime.makeslice"]
+    results = {}
+
+    def inspect(arm, binary, env):
+        selector = "^(" + "|".join(map(re.escape, names)) + ")$"
+        assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
+                                           env=env, text=True)
+        tail_frames(assembly, arm)
+        symbols = subprocess.check_output(["go", "tool", "nm", "-size", binary], env=env, text=True)
+        duff = [range(int(addr, 16), int(addr, 16) + int(length)) for addr, length in
+                re.findall(r"(?m)^\s*([0-9a-f]+)\s+(\d+)\s+T\s+runtime\.duff(?:copy|zero)(?:\.abi0)?$", symbols)]
+        edges, sizes = {}, {}
+        for symbol in re.findall(r"^TEXT (\S+)\(SB\) ", assembly, re.MULTILINE):
+            name = symbol.removeprefix(TAIL_PACKAGE)
+            body = symbol_body(assembly, symbol, "")
+            calls = sorted(set(re.findall(r"\bCALL (\S+)\(SB\)", body)))
+            sizes[name] = frame_size(assembly, symbol, package="")
+            edges[name] = tuple(c.removeprefix(TAIL_PACKAGE) for c in calls if c in names) if name != alloc else ()
+            if arm != "primary" and name in (helper, size):
+                edges[name] = sizing_edges(body, {size} if name == helper else set(), duff)
+        for caller in (root, entry):
+            paths = direct_paths(caller, edges, sizes)
+            if (caller, writer) not in paths:
+                raise ValueError(f"missing writer from {caller}")
+            growth = {p: n for p, n in paths.items() if p[1:2] == (writer,) and p[-2:] == (grow, alloc)}
+            if not growth:
+                raise ValueError(f"missing writer growth from {caller}")
+            sizing = {p: n for p, n in paths.items() if p[1:2] == (helper,)}
+            if caller == root and arm != "primary" and (root, helper, size) not in sizing:
+                raise ValueError("missing reservation size path")
+            for label, group in (("growth", growth), ("sizing", sizing), ("maximum", paths)):
+                if group:
+                    path = max(group, key=group.get)
+                    print(arm, label, group[path], *(f"{n}={sizes[n]}" for n in path), flush=True)
+            results[arm, caller] = paths
+
+    paired_binaries(RPD101_SNAPSHOT, tail_snapshot_overlay, parity_only=True, inspect_binary=inspect)
+    for caller in (root, entry):
+        baseline = results["primary", caller]
+        trial = results[RPD101_SNAPSHOT.candidate, caller]
+        common = {p for p in trial if p[1:2] != (helper,)}
+        if common != set(baseline) or any(trial[p] > baseline[p] for p in common):
+            raise RuntimeError(f"changed or larger shared paths under {caller}")
+        if max(trial.values()) > max(baseline.values()):
+            raise RuntimeError(f"larger bounded peak under {caller}")
+
+
 def tail_frames(assembly, arm):
     root, writer, helper, size = TAIL_SYMBOLS
     shared = (frame_size(assembly, root, writer, package=TAIL_PACKAGE),
@@ -464,7 +553,10 @@ def main():
     group.add_argument("--compact-frames", action="store_true")
     group.add_argument("--tail-memory", action="store_true")
     group.add_argument("--tail-snapshot", action="store_true")
+    group.add_argument("--tail-paths", action="store_true")
     args = parser.parse_args()
+    if args.tail_paths:
+        return compare_tail_paths()
     if args.tail_snapshot:
         return compare_tail_memory(RPD101_SNAPSHOT, tail_snapshot_overlay)
     if args.tail_memory:

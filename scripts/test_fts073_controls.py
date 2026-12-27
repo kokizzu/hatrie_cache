@@ -2169,7 +2169,7 @@ class Controls(unittest.TestCase):
     cached_pairs = (phrase.EDGES, phrase.MISS, phrase.QUERY, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
                     gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS147PLAN, gate.FTS147GROUPPLAN, gate.FTS148, gate.FTS148PLAN, gate.FTS149, gate.FTS151, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
-                    gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
+                    gate.RPD101_SNAPSHOT, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS031, gate.FTS031LONG, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
                     gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.TR023G, gate.FTS194, gate.FTS195,
                     gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD197PLAN, gate.RPD147SIZE, gate.FTS207COUNT, gate.FTS167WIDTH, gate.RPD204, gate.RPD204INLINE, gate.RPD205, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD207BOOL, gate.RPD207CARRY, gate.RPD147HEADER, gate.RPD208, gate.RPD208WIDE, gate.FTS209, gate.RPD147TERMINAL, gate.SUB001, prefix.SCAN)

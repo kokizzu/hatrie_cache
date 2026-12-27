@@ -84,6 +84,27 @@ class BloomFrameTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 frames.tail_sample(bad, "one")
 
+    def test_tail_sizing_boundaries(self):
+        size = frames.TAIL_SYMBOLS[3]
+        known = f"  d  CALL {frames.TAIL_PACKAGE}{size}(SB)\n  e  CALL runtime.panicBounds(SB)\n"
+        self.assertEqual(frames.sizing_edges(known, {size}), (size,))
+        self.assertEqual(frames.sizing_edges("CALL 0x1234", set(), [range(0x1200, 0x1300)]), ())
+        for extra in ("AX", "other(SB)", "runtime.mallocgc(SB)", "0x1234"):
+            with self.assertRaises(ValueError):
+                frames.sizing_edges(known + "  f  CALL " + extra, {size})
+
+    def test_tail_peak_paths(self):
+        edges = {"root": ("write", "size"), "size": ("count",), "count": (),
+                 "write": ("grow", "append"), "append": ("grow",), "grow": ("alloc",), "alloc": ()}
+        sizes = dict(root=64, write=80, grow=104, alloc=40, size=160, count=56, append=32)
+        paths = frames.direct_paths("root", edges, sizes)
+        self.assertEqual(paths[("root", "size", "count")], 296)
+        self.assertEqual(paths[("root", "write", "grow", "alloc")], 312)
+        self.assertEqual(max(paths.values()), 352)
+        for broken in ({"size": ("missing",)}, {"write": ("root",)}):
+            with self.assertRaises(ValueError):
+                frames.direct_paths("root", edges | broken, sizes)
+
     def test_tail_shared_writer(self):
         root = "marshalCommandJournalTailBinary"
         writer = "writeCommandJournalRequestDirectBinaryFields"

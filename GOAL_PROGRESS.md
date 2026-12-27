@@ -75574,3 +75574,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   30.09s then passed. test-rpd197-frames passed 96 tests in 0.57s.
 - [ ] Check peak call paths and qualify entry and tail costs per
   BENCHMARK.md. Load 17.09/17.96/16.15 above 8. No timing receipt.
+
+## CP4609 — 2026-12-28 07:28 SGT — RPD-101 snapshot stack paths
+
+- [x] test-rpd197-frames exposed missing graph traversal and sizing
+  checks separately, then passed 98 tests in 0.53s. test-fts073-controls
+  exposed missing configured cache support in 13.81s and passed 218
+  checks in 13.58s after enabling it for the RPD-101 benchmark.
+- [x] inspect-rpd101-paths via heavy passed twice in 73.81s and
+  29.01s. The second run checked sizing call targets against symbols.
+  Identical 11+8 parity and stack paths. Tail bounded maximum fell
+  1320 to 1152 B and entry 960 to 752 B. See BENCHMARK.md for scope.
+  Both scratch directories verified absent.
+- [ ] Independent entry and tail performance remain open. CPU load
+  17.36/19.07/17.32 exceeds 8. No production change or CPU timing.
