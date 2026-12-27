@@ -71804,9 +71804,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and 2.09s builds). Concurrent writers and caller mutations
   preserved independent results. Neither heavy run queued. Verified
   both scratch directories removed and owned-temp audits empty.
-- [ ] At 09:42 load 12.86/8.59/9.07 with five runnable exceeded
-  the host limit. No timing queued or receipt created. Run
-  rpd186-paired through the exclusive scheduler after host recovery.
+- [x] At 09:42 load 12.86/8.59/9.07 with five runnable exceeded
+  the host limit. CP4362 later ran rpd186-paired after host recovery.
   No production change. The generic histogram control stays closed.
 
 ## CP4344 — Redpanda object pool screen — 2026-12-27
@@ -72049,3 +72048,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] At 11:14 all 15 audit tests passed. All 158 FTS rows mapped.
   The ledger covers 980 IDs and 1,160 edges across 925 mechanisms
   (577 represented, 191 excluded, 157 held). Zero eligible.
+
+## CP4362 — RPD-186 controls rejected — 2026-12-27
+
+- [x] At 11:16 SGT on 4a07c58cd the exclusive rpd186-paired job
+  waited 0s and ran for 21.67s. Builds took 13.86s and 1.17s.
+  Both arms passed eight workloads and six extra checks. Make
+  exited 2 after eight unchanged one-item pairs. Pair five differed
+  by 16.9%. See BENCHMARK.md. Verified scratch removal, empty
+  owned audit and absent comparison. Production remains unchanged.
+- [ ] Require a controlled runtime or materially different method
+  before reassessing RPD-186. Keep schedule 001 and the generic
+  histogram search trial closed.

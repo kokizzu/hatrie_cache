@@ -927,7 +927,7 @@ that each mapping covers the source's full scope and remains current.
 | refill-waiter-timer | RPD-184 | excluded | CP4338 | Timer-driven waiting changes immediate admission. |
 | excess-waiter-credit | RPD-185 | excluded | CP4338 | Requests above the burst limit must fail. |
 | postings-latin-class-table | FTS-151 | held | CP4354 | Identifier controls failed. Combine letter and digit checks in one Latin-1 lookup for postings. All eight query allocation counts tied. |
-| replication-batch-log-index | RPD-186 | held | CP4343 | Full batch observations match with zero steady-state allocations. Snapshot allocations tie at four. Timing and bytes pending. |
+| replication-batch-log-index | RPD-186 | held | CP4362 | Full batch observations match with zero steady-state allocations. Snapshot allocations tie at four. One-item controls failed before comparison. |
 | histogram-overflow-clamp | RPD-187 | excluded | CP4342 | Oversized observations must leave finite counters alone. |
 | histogram-export-prefix | RPD-188 | represented | CP4342 | Prometheus target rendering accumulates independent counts. |
 | integer-latency-units | RPD-189 | excluded | CP4342 | Whole milliseconds lose fractional samples at inclusive bounds. |

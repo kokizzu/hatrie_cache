@@ -50980,3 +50980,36 @@ run 5 +0.5%
 run 6 +0.2%
 run 7 -1.1% #
 ```
+
+### CP4362 — RPD-186 one-item batch controls — 2026-12-27
+
+The [schedule 001 receipt](recovery-artifacts/rpd186-001/controls.jsonl)
+records the unchanged primary on 4a07c58cd, CPU 9, Go 1.26.11.
+Pair five fell outside the allowed 0.95 to 1.05 range. Arm A
+max/min was 1.2415, above 1.05. Both arms used zero bytes and
+allocations per operation. Keep the outlier and retire the schedule.
+Seven workloads remained unmeasured. No candidate timing was collected.
+
+| Workload | Pair | A ns/op | B ns/op | B/A | Both B/op | Both allocs/op |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| one | 1 | 12.87 | 12.76 | 0.9915 | 0 | 0 |
+| one | 2 | 12.72 | 12.7 | 0.9984 | 0 | 0 |
+| one | 3 | 12.74 | 12.92 | 1.0141 | 0 | 0 |
+| one | 4 | 13.19 | 12.98 | 0.9841 | 0 | 0 |
+| one | 5 | 15.73 | 13.07 | 0.8309 | 0 | 0 |
+| one | 6 | 12.68 | 12.69 | 1.0008 | 0 | 0 |
+| one | 7 | 12.68 | 12.69 | 1.0008 | 0 | 0 |
+| one | 8 | 12.67 | 12.73 | 1.0047 | 0 | 0 |
+
+Control time difference, B relative to A (one mark per percentage point of absolute difference)
+
+```text
+one 1 -0.9% #
+one 2 -0.2%
+one 3 +1.4% #
+one 4 -1.6% ##
+one 5 -16.9% #################
+one 6 +0.1%
+one 7 +0.1%
+one 8 +0.5%
+```
