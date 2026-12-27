@@ -18,6 +18,8 @@ var fts150Cases = []struct {
 	{"tiny", 4, 4, 2, 1},
 	{"single", 64, 2048, 8, 1},
 	{"missing", 128, 128, 16, 0},
+	{"spread", 256, 2048, 16, 16},
+	{"collision", 256, 2048, 16, 16},
 }
 
 func fts150Fixture(t testing.TB, i int) (*TokenPostingsIndex, string) {
@@ -26,6 +28,31 @@ func fts150Fixture(t testing.TB, i int) (*TokenPostingsIndex, string) {
 	words := make([]string, tc.vocabulary)
 	for j := range words {
 		words[j] = fmt.Sprintf("word%d", j)
+	}
+	if tc.name == "spread" || tc.name == "collision" {
+		// Seed the same dictionary in ID order. Every selected term
+		// occurs in one seed row and every subsequent document.
+		for id := range words {
+			word := fmt.Sprintf("word%03d", id)
+			words[id] = word
+			idx.Upsert(uint32(id), word)
+			if idx.termIDs[word] != uint32(id) {
+				t.Fatalf("unexpected term ID for %s", word)
+			}
+		}
+		step := 1
+		if tc.name == "collision" {
+			step = tc.hit
+		}
+		selected := make([]string, tc.hit)
+		for j := range selected {
+			selected[j] = words[j*step]
+		}
+		query := strings.Join(selected, " ")
+		for row := range tc.rows {
+			idx.Upsert(uint32(tc.vocabulary+row), query)
+		}
+		return idx, query
 	}
 	double := append(words, words...)
 	for row := range tc.rows {

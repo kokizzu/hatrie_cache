@@ -74011,3 +74011,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Verified scratch removal. Both layouts reduced the public frame.
 - [ ] Load 14.99/14.72/14.34 exceeded 8. Hold both for paired
   timing. Keep the CP4503 fixed table closed. No production edit.
+
+## CP4505 — 2026-12-27 21:59 SGT — FTS-150 collision controls
+
+- [x] TestFTS150Positions passed on primary (3.58s). Equalized
+  token lengths and verified both new cases again (3.54s). Stale
+  hash and missing cases failed first (0.34/8.76s). After registration
+  test-rpd197-frames passed 36 in 0.29s and test-fts073-controls
+  passed 167 in 8.56s, including rejection at control call 170.
+- [x] fts150links-memory took 5.89s (builds 0.50/3.69s) and
+  fts150map-memory 6.03s (0.59/3.65s). Both preserved CP4504 totals.
+  Added cases required new race checks. fts150links-race passed in
+  23.74s (8.77/8.58s) and fts150map-race in 15.75s (0.59/8.81s).
+  Ten cases and seven checks per arm. Verified scratch removal.
+- [ ] Load 12.34/13.40/13.89 exceeded 8. Await paired timing under
+  CP4505. No production change or latency conclusion.

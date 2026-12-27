@@ -369,6 +369,7 @@ FTS150 = Protocol(
     test_pattern="^Test(FTS150|FTS148Concurrent|FTS113Nonfinite|FTS112Lifecycle|CHU48RankedTokenPostingsIndex)")
 
 FTS150LINKS = replace(FTS150, candidate="links", required=(*FTS150.required, "FTS150Links"),
+                      cells=(*FTS150.cells, "spread", "collision"),
                       receipt=Path("recovery-artifacts/fts150links-001/controls.jsonl"))
 
 FTS150MAP = replace(FTS150LINKS, candidate="narrow", receipt=Path("recovery-artifacts/fts150map-001/controls.jsonl"))
@@ -3026,8 +3027,8 @@ def ranked_positions_source():
     raw = source.read_bytes()
     fixture = source.with_name("fts150_positions_test.go").read_bytes()
     if (hashlib.sha256(raw).hexdigest() != "9bdc65d04fae1cd83c49e21dad3d8f1658a006863e130a6d576e21a9374dc360"
-            or hashlib.sha256(fixture).hexdigest() != "a9c340886d12e05a4899d07425770c64daacfbad8e5f42028363a048318ebfd1"):
-        raise RuntimeError("review ranked positions inputs against CP4337")
+            or hashlib.sha256(fixture).hexdigest() != "669a799acc934adcd1a59ff0ab24408c9e0e53ed9e10dfeb61b70263d06364ce"):
+        raise RuntimeError("review ranked positions inputs against CP4505")
     return source, raw.decode()
 
 

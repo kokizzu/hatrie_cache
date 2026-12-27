@@ -55064,3 +55064,33 @@ spread and resource gates using fts150map-001 and fts150links-001.
 Require at least 10% improvement on wide, repeated and boundary in
 both median time and paired ratio and at most 5% slowdown elsewhere.
 Check collision-heavy timing before any linked adoption. No CPU claim.
+
+## CP4505 — FTS-150 collision controls, 2026-12-27
+
+Before either CP4504 schedule ran, extend both with spread and
+collision after the original eight cases. Use 256 single-term seed
+rows and 2048 identical 16-term documents per case. Each selected
+term occurs 2049 times. Use seven-byte tokens, limit ten and the
+same query as the repeated document. The fixture asserts assigned
+IDs. IDs 0 through 15 use distinct buckets. Multiples of 16 from
+0 through 240 share a bucket. Thus the linked scorer checks 16
+versus 136 IDs per full document, or 32784 versus 278664 including
+matching seed rows. These are derived comparison counts, not time.
+
+On d5237d364 with Go 1.26.11 linux/amd64, make fts150map-memory and
+fts150links-memory reproduced all CP4504 profile totals. Use the same
+eight-call stack profiles and AllocsPerRun(5). Allocation order is
+primary / map / links. One block per 64 heap bytes saved per query
+rounded to nearest, map first.
+
+| Case | Primary B | Map B | Links B | Allocations | Savings |
+|---|---:|---:|---:|---|:---|
+| spread | 19344 | 19056 | 18728 | 41 / 41 / 38 | █████ / ██████████ |
+| collision | 19344 | 19056 | 18728 | 41 / 41 / 38 | █████ / ██████████ |
+
+Both fts150map-paired and fts150links-paired must finish unchanged
+controls across all ten cases before comparison. Retain CP4337
+thresholds including the 10% time and ratio targets on wide, repeated
+and boundary. Reject over 5% slowdown in either new case on either
+metric, or any increase in bytes or allocations in any pair. No timing
+receipt exists. The fixed table remains closed.

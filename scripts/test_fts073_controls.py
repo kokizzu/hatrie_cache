@@ -474,7 +474,9 @@ class Controls(unittest.TestCase):
         self.assertIn("CH025TokenPostingsIndexConcurrentMixedOperations", gate.FTS151.required)
 
     def test_ranked_links(self):
-        self.check_position_gate(gate.FTS150LINKS, gate.ranked_links_overlay, ("wide", "repeated", "boundary"))
+        for spec, overlay in ((gate.FTS150LINKS, gate.ranked_links_overlay), (gate.FTS150MAP, gate.ranked_map_overlay)):
+            self.assertEqual(spec.cells, (*gate.FTS150.cells, "spread", "collision"))
+            self.check_position_gate(spec, overlay, ("wide", "repeated", "boundary"), count=10)
         self.assertIn("FTS150Links", gate.FTS150LINKS.required)
         self.assertEqual(gate.FTS150MAP.cells, gate.FTS150LINKS.cells)
 
@@ -1046,8 +1048,8 @@ class Controls(unittest.TestCase):
     pending_search = (gate.FTS205, gate.FTS206, gate.FTS207, gate.FTS208, gate.FTS205BOTH,
                       gate.FTS205FIRST, gate.FTS205ONCE, gate.FTS205REPAIR)
 
-    def check_position_gate(self, spec, overlay, targets, duration="200ms"):
-        self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (8, 8, duration))
+    def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8):
+        self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (count, 8, duration))
         if spec in self.pending_search:
             sample = Mock(return_value={"sibling_busy": 0.0})
             with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
@@ -1064,7 +1066,7 @@ class Controls(unittest.TestCase):
             for value, passed in (((limit, 96, 3), True), ((limit+1, 96, 3), False),
                                   ((limit, 97, 3), False), ((limit, 96, 4), False)):
                 self.assertEqual(gate.stable([((100, 96, 3), value)]*8, cell, spec), passed, cell)
-        self.check_last_resource_mismatch(spec, 136)
+        self.check_last_resource_mismatch(spec, count * (2 * spec.pairs + 1))
 
     def test_required_posting_miss(self):
         spec = gate.FTS114

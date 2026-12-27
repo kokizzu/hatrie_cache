@@ -24,7 +24,7 @@ class BloomFrameTests(unittest.TestCase):
             frames.main()
             run.assert_called_once_with(frames.FTS150LINKS, frames.ranked_links_overlay, "positions")
         self.assertIn("FTS150Links", frames.FTS150LINKS.required)
-        self.assertEqual(frames.FTS150LINKS.cells, frames.FTS150.cells)
+        self.assertEqual(frames.FTS150LINKS.cells, (*frames.FTS150.cells, "spread", "collision"))
         self.assertNotEqual(frames.FTS150LINKS.receipt, frames.FTS150.receipt)
 
     def test_positions_dispatch(self):
