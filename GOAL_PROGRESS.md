@@ -72647,3 +72647,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   temporary audits empty.
 - [ ] Keep FTS-198 held for representative input. RPD-202 timing
   deferred at 9.58/9.43/9.06 load. No receipt claimed.
+
+## CP4403 — exact phrase token storage — 2026-12-27 SGT
+
+- [x] At 14:20 on 80026ffce the CP4402 baseline passed 39 cached
+  checks in 0.38s. At 14:21 adding CHU13Packed passed 40 checks in
+  3.29s before the overlay. Coverage includes malformed input,
+  empty-row removal, recycled and multibyte IDs, repeated tokens
+  and lengths through 1,025. test-rpd197-frames failed on missing
+  PACKED (0.21s), then passed six checks (0.20s).
+- [x] First packed frame inspection passed in 8.19s (0.43s and
+  3.40s builds). At 14:22 test-fts073-controls failed on the new
+  gate (6.10s) and then passed 117 tests (6.20s). At 14:23
+  chu13packed-race passed in 21.49s (8.14s and 8.04s builds).
+  Rechecked the final inspect-chu13-packed command after splitting
+  the modes. It passed in 4.93s (0.41s and 0.42s builds) with
+  identical allocation and frame results. Each arm verified eight
+  workloads and nine additional checks. All waits zero, scratch absent.
+- [ ] Hold for CPU and byte checks at 7.31/8.43/8.77 load and ten
+  runnable. See BENCHMARK.md. No production changes or timing receipt.

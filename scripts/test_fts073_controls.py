@@ -6,9 +6,21 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import fts073_controls as gate
+import phrase_upsert_frames as phrase
 
 
 class Controls(unittest.TestCase):
+    def test_packed_phrase_gate(self):
+        spec = phrase.PACKED
+        for cell in spec.cells:
+            saved = 0 if cell in ("base", "ranked") else 2
+            for ns, size, count, ok in ((105, 96, 12-saved, True), (106, 96, 12-saved, False),
+                                        (100, 97, 12-saved, False), (100, 96, 13-saved, False)):
+                pairs = [((100, 96, 12), (ns, size, count))] * 8
+                self.assertEqual(gate.stable(pairs, cell, spec), ok, cell)
+        self.check_pair(spec, phrase.packed_overlay)
+        self.check_last_resource_mismatch(spec, 136)
+
     def test_search_schedule_002(self):
         for base, overlay in ((gate.FTS114, gate.required_posting_overlay),
                               (gate.FTS148, gate.ranked_sparse_overlay),
@@ -752,7 +764,7 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (gate.FTS114, gate.FTS148, gate.FTS149, gate.FTS159,
+    cached_pairs = (phrase.PACKED, gate.FTS114, gate.FTS148, gate.FTS149, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
@@ -813,6 +825,8 @@ class Controls(unittest.TestCase):
                 cell, = [c for c in spec.cells if "-test.bench=" + gate.selector(spec, c) in args]
                 runs.append((args[3].stem, cell))
                 ns = 90 if args[3].stem == spec.candidate else 100
+                if protocol == phrase.PACKED and args[3].stem == "primary":
+                    return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 64 B/op 4 allocs/op"
                 if protocol == gate.JRN003 and args[3].stem == "primary":
                     return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 576 B/op 66 allocs/op"
                 if protocol == gate.JRN002 and args[3].stem == "primary":
@@ -870,7 +884,7 @@ class Controls(unittest.TestCase):
                 self.assertNotIn("build_cache", metadata)
             for arm in built:
                 self.assertGreaterEqual(metadata[arm + "_compile_seconds"], 0)
-            pairs = 8 if protocol.benchmark in ("BenchmarkFTS109Public", "BenchmarkFTS110Count",
+            pairs = 8 if protocol.benchmark in ("BenchmarkCHU13Scratch", "BenchmarkFTS109Public", "BenchmarkFTS110Count",
                                                 "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool", "BenchmarkRPD167Capture",
                                                 "BenchmarkRPD102Pull", "BenchmarkRPD202History", "BenchmarkRPD202Decode", "BenchmarkFTS112Ranked",
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkFTS179Radius", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",

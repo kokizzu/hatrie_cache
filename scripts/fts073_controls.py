@@ -537,6 +537,7 @@ JOURNAL_SAVINGS = {
 }
 
 STRICT_TARGETS = {
+    "BenchmarkCHU13Scratch": (),
     JRN003.benchmark: (),
     JRN002.benchmark: (),
     JRN001.benchmark: (),
@@ -646,6 +647,9 @@ def stable(pairs, cell=None, spec=BITMAP):
             return False
         if spec.benchmark in STRICT_TARGETS:
             limit = 0.90 if cell in STRICT_TARGETS[spec.benchmark] else 1.05
+            if spec.benchmark == "BenchmarkCHU13Scratch" and cell not in ("base", "ranked"):
+                if any(x[2] - y[2] < 2 for x, y in pairs):
+                    return False
             if spec.benchmark in JOURNAL_SAVINGS and cell in ("many", "late"):
                 min_bytes, min_allocs = JOURNAL_SAVINGS[spec.benchmark]
                 if any(x[1] - y[1] < min_bytes or x[2] - y[2] < min_allocs for x, y in pairs):

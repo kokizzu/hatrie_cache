@@ -81,6 +81,13 @@ rpd159-parity rpd159-race rpd159-paired rpd159-imports rpd159-importrace:
 inspect-chu13-scratch:
 	python3 -B scripts/phrase_upsert_frames.py
 
+.PHONY: inspect-chu13-packed chu13packed-race chu13packed-paired
+inspect-chu13-packed:
+	python3 -B scripts/phrase_upsert_frames.py --packed frames
+
+chu13packed-race chu13packed-paired:
+	python3 -B scripts/phrase_upsert_frames.py --packed $(subst chu13packed-,,$@)
+
 # Generic functional index
 .PHONY: tr023g-parity tr023g-race tr023g-paired
 tr023g-parity tr023g-race tr023g-paired:

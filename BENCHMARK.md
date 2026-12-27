@@ -52064,3 +52064,40 @@ including the saved base pointer. The extra 256 bytes apply even
 without phrase indexing. This measures the direct frame, not peak
 stack use. No timing or production edit. Do not repeat this design
 without removing the shared frame cost.
+
+## CP4403 — CH-U13 exact phrase storage, 2026-12-27
+
+The phrase-only overlay counts words using the index's letter and
+digit predicate, then lowercases each span during a second pass.
+One allocation supplies two disjoint slices, each with capacity equal
+to the word count. Sort and compact the copy while preserving every
+occurrence in the original. The fallback avoids doubling an overflowing
+count. No reliance on sorted inputs or the rejected CP4402 local array.
+
+On 80026ffce with the added boundary fixture, Go 1.26.11 linux/amd64,
+inspect-chu13-packed reported a 376-byte direct Upsert frame in both
+arms, including saved BP. This leaves peak call-chain usage unmeasured.
+Use the CP4402 eight cases and identical two-update allocation unit,
+100 repetitions. Each block represents one allocation saved.
+
+| Case | Primary | Packed | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| eight | 42 | 40 | 2 | ██ |
+| nine | 44 | 40 | 4 | ████ |
+| sixteen | 22 | 18 | 4 | ████ |
+| seventeen | 24 | 18 | 6 | ██████ |
+| unchanged | 8 | 6 | 2 | ██ |
+| long | 26 | 16 | 10 | ██████████ |
+| base | 10 | 10 | 0 | – |
+| ranked | 12 | 12 | 0 | – |
+
+The extra scan may cost CPU. After publication, parity, frame and race
+checks, run chu13packed-paired exclusively on clean synchronized master.
+Pin one CPU, all loads below eight and at most eight runnable. Require
+eight alternating 200 ms pairs per case and phase. Both arms and paired
+ratios must have max/min at most 1.05. Require every unchanged pair to
+match bytes and allocations and stay within 5% of unity. Complete all
+controls first. Require two or more allocations saved per phrase pair
+of updates in every sample, no allocation or byte growth on any case,
+and median time and median ratio at most 1.05 times primary throughout.
+Stop at the first failed gate. No timing or byte result yet.

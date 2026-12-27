@@ -1,9 +1,16 @@
 import unittest
 
 import bloom_restore_frames as frames
+import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_phrase_storage_isolation(self):
+        self.assertNotEqual(phrase.PACKED.receipt, phrase.SPEC.receipt)
+        self.assertEqual(phrase.PACKED.cells, phrase.SPEC.cells)
+        self.assertIn("CHU13PackedBoundaries", phrase.PACKED.required)
+        self.assertIn("CHU13Packed", phrase.PACKED.test_pattern)
+
     def test_phrase_upsert_frame(self):
         symbol = "(*TokenPostingsIndex).Upsert"
         data = self.example().replace(frames.ROOT, symbol)
