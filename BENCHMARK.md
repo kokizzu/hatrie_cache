@@ -57247,3 +57247,41 @@ Require median time and median paired ratio at most 90% of baseline
 for three, overlap, eight, pair, mixed, sparseFirst and sparseLast.
 Cap both at 105% for single, multi, sparse and twoSparse. Reject any
 pair with higher B/op or allocations/op. No CPU result claimed.
+
+## CP4570 — 2026-12-28 — Grouped sparse cursors in ranked queries
+
+On de9eabdc3, place dense container pointers at the front and sparse
+pointers at the back of one eight-entry array. Each sparse offset
+fits in uint16 under the container promotion threshold. Validate
+all inputs before visiting. Require two to eight postings, one high
+key, one container per posting and at least one dense container.
+Keep scoring term order unchanged. Visit each union bit once.
+CP4568 accepted at most one sparse posting. CP4566 stays closed.
+
+`make fts147group-memory` used the CP4569 cases, five-run allocation
+counts and eight calls per full single-P process profile. All 22
+profiles showed zero retained query bytes. Each block represents
+about ten percentage points saved.
+
+| Case | Allocations/call | Primary B/call | Trial B/call | Saved B/call | Fraction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| three | 40 → 24 | 45386 | 1312 | 44074 | ██████████ |
+| overlap | 41 → 25 | 45416 | 1344 | 44072 | ██████████ |
+| eight | 40 → 24 | 45512 | 1440 | 44072 | ██████████ |
+| pair | 40 → 24 | 45344 | 1272 | 44072 | ██████████ |
+| single | 40 → 40 | 45344 | 45344 | 0 | – |
+| mixed | 40 → 24 | 45384 | 1312 | 44072 | ██████████ |
+| multi | 42 → 42 | 45488 | 45488 | 0 | – |
+| sparse | 17 → 17 | 648 | 648 | 0 | – |
+| sparseFirst | 40 → 24 | 45344 | 1272 | 44072 | ██████████ |
+| sparseLast | 40 → 24 | 45344 | 1272 | 44072 | ██████████ |
+| twoSparse | 40 → 24 | 45384 | 1312 | 44072 | ██████████ |
+
+Caller and scoring callback stayed at 736/248 B. The traversal
+helper matched CP4568 at 136 B. The twoSparse case saved 44072 B
+where CP4568 tied. Its second sparse posting overlaps the first.
+Separate parity checks cover seven distinct sparse tails, their
+common row, permutation, high keys and sparse-to-dense promotion.
+Before promotion measure independent sparse contributions and the
+CPU cost of scanning up to seven cursors per word. Require separate
+controls, plus comparison with CP4568 on shared paths. No CPU claim.

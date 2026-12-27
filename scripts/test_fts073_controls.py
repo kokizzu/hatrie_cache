@@ -495,6 +495,20 @@ class Controls(unittest.TestCase):
         self.assertIn("FTS149Concurrent", gate.FTS149.required)
         self.assertIn("FTS149Lifecycle", gate.FTS149.required)
 
+    def test_ranked_group(self):
+        spec = gate.FTS147GROUP
+        self.assertEqual(spec.cells, gate.FTS147PLAN.cells)
+        self.assertNotEqual(spec.receipt, gate.FTS147PLAN.receipt)
+        self.assertIn("FTS147Group", spec.required)
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_group_overlay(tmp)
+            trial = (Path(tmp) / gate.ranked_insertion_source().name).read_text()
+        self.assertIn("var offsets [8]uint16", trial)
+        self.assertIn("if dense == 0", trial)
+        with patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing")):
+            with self.assertRaisesRegex(RuntimeError, "CP4570"):
+                gate.paired_binaries(spec, gate.ranked_group_overlay)
+
     def test_ranked_cursor_plan(self):
         spec = gate.FTS147PLAN
         self.assertEqual(spec.cells, (*gate.FTS147.cells, "sparseFirst", "sparseLast", "twoSparse"))

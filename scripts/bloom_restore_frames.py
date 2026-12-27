@@ -21,6 +21,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS150MAP, ranked_map_overlay,
                              FTS150LINKS, ranked_links_overlay,
                              FTS150, ranked_positions_overlay,
+                             FTS147GROUP, ranked_group_overlay,
                              FTS147CURSOR, FTS147PLAN, CURSOR_CASES, ranked_cursor_overlay,
                              FTS147RANK, ranked_words_overlay,
                              FTS148RANGES, RANGE_SHAPES, ranked_ranges_overlay,
@@ -279,7 +280,7 @@ def init_frames(assembly):
 
 def inspect_ranked(arm, binary, env):
     selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func2)?$"
-    words = arm in (FTS147RANK.candidate, FTS147CURSOR.candidate)
+    words = arm in (FTS147RANK.candidate, FTS147CURSOR.candidate, FTS147GROUP.candidate)
     if words:
         helper = "(*TokenPostingsIndex).visitRankedWords"
         selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func1)?$|^" + re.escape(PACKAGE + helper) + "$"
@@ -340,6 +341,7 @@ def main():
               "fts150map": (FTS150MAP, ranked_map_overlay),
               "fts150links": (FTS150LINKS, ranked_links_overlay),
               "fts150": (FTS150, ranked_positions_overlay),
+              "fts147group": (FTS147GROUP, ranked_group_overlay),
               "fts147cursor": (FTS147CURSOR, ranked_cursor_overlay),
               "fts147rank": (FTS147RANK, ranked_words_overlay),
               "fts148ranges": (FTS148RANGES, ranked_ranges_overlay),
@@ -408,6 +410,9 @@ def main():
             compare_query_memory(RPD159WIDTH, row_width_overlay, "rowbinary")
         elif args.memory == "rpd159":
             compare_query_memory(RPD159, buffered_row_overlay, "rowbinary")
+        elif args.memory == "fts147group":
+            compare_query_memory(replace(FTS147GROUP, cells=FTS147CURSOR.cells), ranked_group_overlay, "words")
+            compare_query_memory(replace(FTS147GROUP, cells=CURSOR_CASES), ranked_group_overlay, "cursor")
         elif args.memory in boolean:
             spec, overlay, method = boolean[args.memory]
             if method == intersection:
@@ -441,7 +446,7 @@ def main():
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
         if key in ("fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
-                   "fts148ranges", "fts147rank", "fts147cursor"):
+                   "fts148ranges", "fts147rank", "fts147cursor", "fts147group"):
             def inspect_frames(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)
 

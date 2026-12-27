@@ -464,6 +464,11 @@ FTS147PLAN = replace(
     FTS147CURSOR, benchmark="BenchmarkFTS147CursorPlan", cells=(*FTS147.cells, *CURSOR_CASES),
     parity_prefix="FTS147CursorPlan/", quiet_core=True, core_intervals=12, wait_after_build=True)
 
+FTS147GROUP = replace(
+    FTS147PLAN, candidate="rankGroup", receipt=Path("recovery-artifacts/fts147group-001/controls.jsonl"),
+    required=(*FTS147PLAN.required, "FTS147Group"),
+    test_pattern=FTS147PLAN.test_pattern.replace("FTS147Cursor|", "FTS147Cursor|FTS147Group|"))
+
 FTS207 = replace(FTS147, candidate="cover", receipt=Path("recovery-artifacts/fts207-001/controls.jsonl"),
                  quiet_core=True, core_intervals=12, wait_after_build=True,
                  required=(*FTS147.required, "FTS207Coverage", "FTS207Wide"),
@@ -3684,7 +3689,7 @@ func (index *TokenPostingsIndex) visitRankedWords(terms []tokenPostingsRankTerm,
     return write_position_overlay(tmp, source, text + helper)
 
 
-def ranked_cursor_overlay(tmp):
+def ranked_cursor_source():
     source, text = ranked_word_source()
     fixture = source.with_name("fts147_cursor_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "01cabefac3c07b16b2fb54cb8f23129c550d82dc9b32d3f21f19ffac4aacd60a":
@@ -3692,6 +3697,71 @@ def ranked_cursor_overlay(tmp):
     plan = source.with_name("fts147_cursor_plan_test.go").read_bytes()
     if hashlib.sha256(plan).hexdigest() != "5f8c3f8ecfc5d14ffcd71d33a582adfffce0f265ed45cd56cf8255d66bd68a58":
         raise ValueError("review CP4569 cursor workloads")
+    return source, text
+
+
+def ranked_group_overlay(tmp):
+    source, text = ranked_cursor_source()
+    fixture = source.with_name("fts147_group_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "b5fb04cd6d839679bb09586060a66ccdec78eaf77d4cb8733bd039bb89ef563a":
+        raise ValueError("review CP4570 group fixture")
+    helper = """
+func (index *TokenPostingsIndex) visitRankedWords(terms []tokenPostingsRankTerm, visit func(uint32) bool) bool {
+	if len(terms) < 2 || len(terms) > 8 {
+		return false
+	}
+	// Keep dense inputs at the front and sparse cursors at the back.
+	var inputs [8]*roaringBitmapContainer
+	var offsets [8]uint16
+	var key uint16
+	dense, sparse := 0, len(inputs)
+	for i, term := range terms {
+		cs := index.postings[term.termID].containers
+		if len(cs) != 1 || (i != 0 && cs[0].key != key) {
+			return false
+		}
+		key = cs[0].key
+		if cs[0].bits != nil {
+			inputs[dense] = &cs[0]
+			dense++
+		} else {
+			sparse--
+			inputs[sparse] = &cs[0]
+		}
+	}
+	if dense == 0 {
+		return false
+	}
+	for i := range roaringBitmapBitmapWords {
+		word := inputs[0].bits[i]
+		for _, c := range inputs[1:dense] {
+			word |= c.bits[i]
+		}
+		for j := sparse; j < len(inputs); j++ {
+			values := inputs[j].values
+			k := int(offsets[j])
+			for k < len(values) && int(values[k]>>6) == i {
+				word |= uint64(1) << (values[k] & 63)
+				k++
+			}
+			// Sparse containers hold at most RoaringBitmapArrayMaxSize values.
+			offsets[j] = uint16(k)
+		}
+		base := uint32(key)<<16 | uint32(i)<<6
+		for ; word != 0; word &= word - 1 {
+			if !visit(base | uint32(bits.TrailingZeros64(word))) {
+				return true
+			}
+		}
+	}
+	return true
+}
+"""
+    return write_position_overlay(tmp, source, text + helper)
+
+
+def ranked_cursor_overlay(tmp):
+    source, text = ranked_cursor_source()
     helper = """
 func (index *TokenPostingsIndex) visitRankedWords(terms []tokenPostingsRankTerm, visit func(uint32) bool) bool {
 	if len(terms) < 2 || len(terms) > 8 {
@@ -4864,6 +4934,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         layout = (spec.benchmark, spec.candidate)
+        if layout == (FTS147GROUP.benchmark, FTS147GROUP.candidate):
+            raise RuntimeError("CP4570 requires independent multi-cursor controls")
         if layout == (FTS147CURSOR.benchmark, FTS147CURSOR.candidate):
             raise RuntimeError("CP4568 requires separate ranked cursor qualification")
         if layout == (FTS147RANK.benchmark, FTS147RANK.candidate):
@@ -5243,6 +5315,7 @@ if __name__ == "__main__":
     group.add_argument("--fts150map", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired", "paired-002"))
+    group.add_argument("--fts147group", choices=("parity", "race"))
     group.add_argument("--fts147cursor", choices=("parity", "race", "paired"))
     group.add_argument("--fts147rank", choices=("parity", "race"))
     group.add_argument("--fts148ranges", choices=("parity", "race", "paired"))
@@ -5578,6 +5651,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts149:
             ok = search_run(FTS149, phrase_pair_overlay, args.fts149)
+            raise SystemExit(0 if ok else 1)
+        if args.fts147group:
+            ok = paired_binaries(FTS147GROUP, ranked_group_overlay, True, args.fts147group == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts147cursor:
             mode = args.fts147cursor

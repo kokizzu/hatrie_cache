@@ -75030,3 +75030,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Dry run verified paired dispatch. Scratch verified absent.
 - [ ] Run CP4569 per BENCHMARK.md after FTS-205 and host recovery.
   Load 14.12/13.08/13.79 exceeded eight. No timing or production edit.
+
+## CP4570 — 2026-12-28 04:11 SGT — Grouped sparse ranked traversal
+
+- [x] TestFTS147Group baseline passed in 4.21s. Missing protocol and
+  profile dispatch failed in 10.85/0.52s. test-fts073-controls passed
+  202 tests in 10.69s. test-rpd197-frames passed 69 in 0.56s.
+- [x] inspect-fts147group-frames passed in 11.79s (0.64/4.29s builds).
+  fts147group-race passed in 42.91s (10.84/10.51s builds). Each arm
+  passed eleven cases and ten additional checks. fts147group-memory
+  took 9.92s (0.59/0.56s and 0.51/0.58s builds). Eight reductions
+  and three ties. See BENCHMARK.md. Scratch verified absent.
+- [ ] Require independent timing with distinct sparse contributions.
+  Load 14.24/12.90/13.46 exceeded eight. Production unchanged.
