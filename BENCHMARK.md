@@ -58310,3 +58310,37 @@ This qualifies the controlled heap method for a new comparison only.
 Recheck controls with the matched primary build before a trial.
 Keep default-runtime checks, stack, race and CPU gates independent.
 No retry of 004 or speedup claim.
+
+## CP4605 — SQL one-byte membership, 2026-12-28
+
+Go 1.26.11 linux/amd64 on d7d21419a. Transfer FTS-031 membership
+and FTS-194 private compaction to the SQL posting refresh only.
+Keep FieldsFunc after lowercasing and preserve first occurrence.
+One-byte letter and number terms can only be a–z and 0–9. Assign
+digits bits 0–9 and letters bits 10–35. Masking the low six bits
+would confuse p with 0. Check all 36 terms with case duplicates,
+mixed lengths, Unicode digits, folding and repeated rebuilds against
+TextTokens. CP4601 used a cardinality threshold. These trials dispatch
+on term width and leave public tokenization alone.
+
+Temporary test-sql-singles-frames ran the ten CP4604 shapes and five
+SQL checks per arm before inspecting CP4600 paths. Stack in bytes.
+
+| Layout | Ready | Tokenizer path | Posting growth | Tokenizer delta (32 B/block) |
+| --- | ---: | ---: | ---: | --- |
+| Primary | 704 | 1104 | 456 | 0 |
+| 005 mixed bitmap and lazy map | 704 | 872 | 456 | −232 ███████ |
+| 006 whole-row dispatch | 704 | 1136 | 456 | +32 █ |
+
+005 creates a map sized to the field count on encountering the first
+long term. Temporary test-sql-singles-race passed the same 15 checks
+in both builds. Temporary test-sql-singles-default used CP4583 sampling.
+Prefix allocated 2037440 B on primary and 4117440 B on trial, up
+2080000 B (208 B/row). Both held 297440 B and released all of it.
+Stop at the first regression. No other trial samples.
+
+006 first checks whether every term is one byte. Otherwise use
+one eager map for the entire row. Stop on the 32 B tokenizer stack
+increase before race or heap checks. Close both layouts unchanged.
+Neither reached controlled comparison or CPU timing. Removed both
+overlays and retained the mixed-width parity cases.

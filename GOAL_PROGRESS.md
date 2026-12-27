@@ -75523,3 +75523,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   all inputs. Scratch verified absent. No production or catalog change.
 - [ ] Use matched controls for a distinct future candidate. Keep 004
   closed. CPU trials still require host recovery.
+
+## CP4605 — 2026-12-28 07:00 SGT — SQL one-byte membership
+
+- [x] Baseline focused helper passed 12 tests in 16.26s before
+  implementation. Temporary test-sql-singles-frames passed 005 in
+  24.13s (builds 4.06/18.37s). Race passed in 83.23s (37.55/39.77s).
+- [x] Default heap rejected 005 in 11.46s (3.84/4.09s) on prefix.
+  Frame checks rejected 006 in 28.01s (4.79/21.07s). BENCHMARK.md
+  records both failures. No CP4604 rerun or production edit.
+- [x] Removed temporary targets and overlays. Focused helper passed
+  15 checks in 3.01s and test-rpd197-frames passed 92 in 0.66s.
+  Formatting and scratch checks clean.

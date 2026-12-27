@@ -1054,5 +1054,7 @@ that each mapping covers the source's full scope and remains current.
 | sql-rebuild-row-helper | FTS-031 | excluded | CP4600 | Isolate term streaming in a row helper during rebuilds. Ready sum fell 24 B, five allocation reductions and one tie. Posting append grew 144 B. Close 002. |
 | sql-rebuild-split-tail | FTS-031 | excluded | CP4601 | Returning all terms before checking posting tails grew ready and append paths 32 B. Close 003. |
 | sql-rebuild-bounded-distinct | FTS-031 FTS-194 | excluded | CP4601 | Private compaction with a map on the ninth distinct term tied stack checks but exceeded retained bytes by 16 on distinct. Close 004. |
+| sql-rebuild-single-byte-lazy | FTS-031 FTS-194 | excluded | CP4605 | One-byte bitmap with lazy longer-term map added 208 B/row on prefix. Close 005. |
+| sql-rebuild-single-byte-dispatch | FTS-031 FTS-194 | excluded | CP4605 | Whole-row bitmap or eager map increased tokenizer stack by 32 B. Close 006. |
 | sql-position-row-split | FTS-128 | held | CP4591 | Use split token ordinals directly. Close streaming helper 002 for 8 B rebuild growth. Splitter 003 lowered both frame sums and allocated fewer bytes on five cases. Await CPU timing. |
 | sql-position-doc-reserve | FTS-019 | excluded | CP4594 | Reserving 256 positions for frequent terms increased the ready builder frame by 56 B on first append and 24 B with a separate tokenKeys pass. Both rolled back. |

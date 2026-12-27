@@ -161,7 +161,11 @@ func TestSQLTextPostingTailRefresh(t *testing.T) {
 		word := "term" + strconv.Itoa(i)
 		rows[i] = SQLRow{field: word + " Common " + word + " COMMON", "body": "wrong"}
 	}
+	const singles = "0 1 2 3 4 5 6 7 8 9 a b c d e f g h i j k l m n o p q r s t u v w x y z"
 	next := []SQLRow{
+		{field: singles + " " + strings.ToUpper(singles)},
+		{field: "p 0 q 1 9 y 0 P go GO K k １ 1 ² 2 世界 世界"},
+		{field: "世界 0 0 a A Straße STRAẞE " + singles},
 		nil, {field: nil}, {field: false}, {field: "Straße STRAẞE ⅓\xff⅓"},
 		{field: "İ K k K i 世界 世界"}, {field: strings.Repeat("a b a ", 1024)},
 		{field: "a b c a d e f g G"},
