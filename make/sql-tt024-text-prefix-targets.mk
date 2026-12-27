@@ -1,3 +1,7 @@
+.PHONY: test-sql-prefix-stream
+test-sql-prefix-stream:
+	bash scripts/test-tt024-text-prefix.sh stream
+
 test-tt024-text-prefix:
 	bash scripts/test-tt024-text-prefix.sh
 

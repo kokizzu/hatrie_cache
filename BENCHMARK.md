@@ -53306,3 +53306,32 @@ counter. These are process-wide deltas around the scalar helper.
 They exclude SQL parsing and result construction. The full SQL
 absent case measured 287 allocations this run versus 286 in CP4441.
 Keep all CP4441 public projection controls and timing gates.
+
+## CP4443 — SQL prefix scan allocations, 2026-12-27
+
+FTS-026 keeps prefix search explicit. This test-only matcher streams
+both lowercase inputs via FieldsFuncSeq, permits repeated identical
+prefix terms and skips document deduplication. TT024 streaming prefix
+001 retained TextTokens for the prefix and decoded document runes
+manually. Its unstable A/A schedule remains closed. Neither the
+FTS-021 posting shortcut nor the index update path is involved.
+
+`make -s test-sql-prefix-stream` compared the scalar helpers at CPU 1
+using AllocsPerRun(100) after parity against the frozen reference.
+Each block represents one allocation saved per call.
+
+| Case | Primary | Stream | Saved |
+|---|---:|---:|---|
+| early | 11 | 0 | ███████████ |
+| late | 11 | 0 | ███████████ |
+| miss | 10 | 0 | ██████████ |
+| duplicate | 6 | 2 | ████ |
+| invalid | 2 | 0 | ██ |
+| empty | 0 | 0 | – |
+| malformed | 5 | 1 | ████ |
+| short | 4 | 0 | ████ |
+
+The long inputs repeat one word 256 times. The public SQL tests
+exercise primary only. Require a separate public scan comparison
+including distinct words, mixed case, bytes and stable unchanged
+controls before drawing speed conclusions or adopting the matcher.

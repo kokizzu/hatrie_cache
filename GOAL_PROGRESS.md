@@ -73200,3 +73200,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   directory absent and three cleanup audits empty.
 - [ ] Public SQL timing still requires CP4441 host readiness.
   Loads 16.44/12.40/11.01 prevented timing. No production change.
+
+## CP4443 — 2026-12-27 17:18 SGT — SQL prefix scan
+
+- [x] On 93ff90294, `make -s test-sql-prefix-stream` passed before
+  the prototype (19.49s) and afterward (20.54s). Both runs included
+  14,641 scalar comparisons, eight named cases and existing public
+  SQL prefix tests. Both owned-temp audits returned zero.
+- [x] Seven scalar allocation reductions and one tie, recorded in
+  BENCHMARK.md. The candidate stays in test code.
+- [ ] Qualify public scan parity, bytes and CPU separately. Load
+  10.22/11.03/10.86 exceeded the quiet-host limit. No timing run.
