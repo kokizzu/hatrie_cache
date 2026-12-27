@@ -1,5 +1,12 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4497 suppressed bitmap decoder
+
+Reject the nested loop over bitmap bytes clearing the lowest set
+bit after each value. It raised the suppressed decoder frame from
+64 to 104 B on Go 1.26.11 linux/amd64. Keep the single-index seek
+with a 64 B frame for timing. Both used one allocation per call.
+
 ## 2026-12-27 — CP4490 delayed term IDs
 
 Do not repeat the fused MatchAnyInto lookup that holds the first ID

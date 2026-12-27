@@ -54824,3 +54824,33 @@ before comparison. Keep both arm and ratio spreads within 5%.
 Require at least 10% lower median time and paired ratio on each narrow
 width, at most 5% slowdown on sparse41 and no resource growth in any
 pair. These time targets apply only to DecodeBitPackedUint64.
+
+### CP4497 — FTS-209 suppressed bitmap seek (2026-12-27)
+
+On 98c2b633d make inspect-fts209-frames compared ordinary parity builds
+with Go 1.26.11 linux/amd64. Each block is eight bytes in the suppressed
+decoder frame. The public DecodeCompactUint64 frame is shown separately.
+
+| Version | Suppressed B | Public B | Suppressed frame |
+|---|---:|---:|:---|
+| Primary | 64 | 32 | ████████ |
+| Nested | 104 | 32 | █████████████ |
+| Single index | 64 | 32 | ████████ |
+
+Reject nested enumeration. The retained overlay shifts away visited bits
+in the current byte and skips to the next byte when none remain. Existing
+padding validation bounds the last set bit. Varint validation is unchanged.
+
+The sparse case matches BenchmarkDefaultValueSuppressionCompactDecode
+byte for byte, with 128 nonzero values in 4,096 rows. Other cases force
+the suppressed format to cover accepted inputs independently of format
+selection. All eight cases tied at one allocation per call over five runs.
+
+Use make fts209-paired with fts209-001 on a quiet host. Require postbuild
+settling, twelve quiet physical core intervals and sibling monitoring.
+Eight alternating pinned 500 ms pairs per case per phase. Require equal
+unchanged resources and ratios within 5% of unity before comparison.
+Keep arm and ratio spreads within 5%. Require at least 10% improvement
+in median time and paired ratio on sparse, tail and scattered, at most
+5% slowdown on half, dense, tiny, empty and boundary and no increase in
+bytes or allocations in any pair.

@@ -19,7 +19,7 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 208 | CP4496 checks sub-byte decoding. | Source rows include existing implementations, held candidates and exclusions. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 208 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 208/208 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 209 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; `verify-fts-catalog-crosswalk` maps 209/209 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -36,11 +36,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 208 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 209 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the 826-row primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 208 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 209 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -228,7 +228,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-208)
+## FTS primary-catalog deduplication (FTS-001 through FTS-209)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -451,6 +451,7 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-206 | CH-U48 heap capacity. | TT-024 indexes positions. | CH-25 supplies candidate postings. | No ranked reservation. | No ranked collector. | MatchRankedInto can use the union count as an upper bound before inserting hits. | CP4483 hold for timing. FTS-202 changes length, FTS-205 changes insertion and FT006 changes output copying. Avoid the CP4289 unordered-score failure. |
 | FTS-207 | CH-U48 scores hits. | TT-024 indexes positions. | CH-25 owns Boolean union. | No covering posting. | No posting union. | MatchAnyInto can emit one full posting from the current snapshot. | CP4488 hold for timing. FTS-147 still merges dense words. Leave CP4348 closed. |
 | FTS-208 | CH-U48 ranks hits. | TT-024 indexes positions. | CH-25 owns required postings. | No term pruning. | No posting intersection. | MatchAllInto can omit universal membership probes after complete term resolution. | CP4491 hold for timing. FTS-002 chooses a seed, FTS-114 handles misses and FTS-207 handles OR. |
+| FTS-209 | No suppressed cursor. | TT-024 indexes positions. | CH-25 visits postings. | No HCS1 bitmap seek. | RPD-208 handles packed values. | Seek set bits in the existing default suppression reader. | CP4497 holds the flat loop for timing. FTS-106 changes storage. Nested iteration grew the frame. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -478,7 +479,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 208 rows and maps 208/208 to the five
+The supplementary FTS inventory now has 209 rows and maps 209/209 to the five
 primary catalogs. The primary gross total is 826. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.

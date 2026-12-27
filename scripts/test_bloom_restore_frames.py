@@ -65,6 +65,20 @@ class BloomFrameTests(unittest.TestCase):
                 guard = "\n\tif width == 0 {\n\t\treturn " + result + ", nil\n\t}"
                 self.assertEqual(trial, original.replace(anchor, anchor + guard))
 
+    def test_suppressed_decoder_frame(self):
+        spec, overlay, roots, helper = sql.NUMERIC["fts209"]
+        self.assertEqual((roots, helper), (("decodeCompactUint64DefaultSuppressed", "DecodeCompactUint64"), None))
+        self.assertIn("FTS209Masks", spec.required)
+        original = Path("hat/hatCodec/default_value_suppression.go").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay(tmp)
+            trial = (Path(tmp) / "default_value_suppression.go").read_text()
+        start = original.index("for index := uint64(0);", original.index("func decodeCompactUint64DefaultSuppressed("))
+        end = original.index("value, width := binary.Uvarint", start)
+        self.assertTrue(trial.startswith(original[:start]))
+        self.assertTrue(trial.endswith(original[end:]))
+        self.assertIn("bits.TrailingZeros8(mask)", trial)
+
     def test_residual_decoder_frame(self):
         spec, overlay, roots, helper = sql.NUMERIC["rpd208"]
         self.assertEqual((roots, helper), (("DecodeBitPackedUint64", "DecodeCompactUint64"), None))

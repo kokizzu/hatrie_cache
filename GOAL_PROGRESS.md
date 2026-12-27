@@ -73898,3 +73898,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Raw and compact frames stayed at 64 and 32 B. Allocations tied.
 - [ ] Load 11.90/12.46/13.28 exceeded 8. Hold for rpd208-paired
   per BENCHMARK.md. No production change.
+
+## CP4497 — 2026-12-27 21:22 SGT — FTS-209 suppressed bitmap
+
+- [x] Ten TestFTS209 checks passed on 98c2b633d first (0.44s).
+  Frame and controller suites exposed missing support (0.29/7.98s).
+  test-rpd197-frames passed 28 (0.23/0.24s), test-fts073-controls
+  passed 163 (8.11/8.16s) across the two layouts.
+- [x] inspect-fts209-frames included parity. Rejected nested iteration
+  (5.49s, builds 0.31/0.55s) for 40 B growth. Single index tied
+  (5.67s, builds 0.27/0.59s). fts209-race passed (6.57s, builds
+  0.99/0.99s). Eight cases and nine checks per arm. Scratch removed.
+- [ ] Load 13.82/12.31/12.84 exceeded 8. Hold for fts209-paired
+  per BENCHMARK.md. No production changes.

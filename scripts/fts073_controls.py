@@ -290,6 +290,12 @@ RPD208 = replace(RPD205, benchmark="BenchmarkRPD208Decode", candidate="unpack", 
                  required=(*RPD205.required, "RPD208Tails"), parity_prefix="RPD208Decode/",
                  test_pattern="^Test(RPD208|RPD205|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
+FTS209 = replace(RPD204, benchmark="BenchmarkFTS209Decode", candidate="setbits",
+                 cells=("sparse", "tail", "scattered", "half", "dense", "tiny", "empty", "boundary"),
+                 receipt=Path("recovery-artifacts/fts209-001/controls.jsonl"),
+                 required=(*RPD204.required, "FTS209Masks"), parity_prefix="FTS209Decode/",
+                 test_pattern="^Test(FTS209|RPD204|BitPackedUint64|DefaultValueSuppression)")
+
 RPD197 = Protocol(
     "BenchmarkRPD197Restore", ("small", "partial", "medium", "large", "empty", "zero", "invalid", "validate"),
     Path("recovery-artifacts/rpd197-001/controls.jsonl"), "Test",
@@ -693,6 +699,7 @@ STRICT_TARGETS = {
     RPD204.benchmark: ("byte", "word", "dword", "full"),
     RPD207.benchmark: RPD207.cells[:7],
     RPD208.benchmark: RPD208.cells[:7],
+    FTS209.benchmark: ("sparse", "tail", "scattered"),
     "BenchmarkCHU13Scratch": (),
     JRN003.benchmark: (),
     JRN002.benchmark: (),
@@ -2536,6 +2543,28 @@ ZERO_WIDTH = {
 }
 
 
+def suppressed_overlay(tmp):
+    source = decoder_source().with_name("default_value_suppression.go")
+    fixture = source.with_name("fts209_suppressed_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "d156283f5d205fa93e69769190b1af696dbf9e0a1df5a57d8b091bb6293fc745":
+        raise ValueError("review suppressed decoder cases")
+    text = source.read_text()
+    start = text.index("\tfor index := uint64(0);", text.index("func decodeCompactUint64DefaultSuppressed("))
+    body = text.index("\t\tvalue, width := binary.Uvarint", start)
+    end = text.index("\n\t}\n", body)
+    # Preserve the exact varint validation and the trailing-byte check.
+    loop = """	for index := uint64(0); index < count; index++ {
+		mask := payload[bitmapOffset+int(index/8)] >> uint(index&7)
+		if mask == 0 {
+			index |= 7
+			continue
+		}
+		index += uint64(bits.TrailingZeros8(mask))
+"""
+    loop += text[body:end]
+    return write_position_overlay(tmp, source, text[:start] + loop + text[end:])
+
+
 def residual_decode_overlay(tmp):
     source = decoder_source()
     fixture = source.with_name("rpd208_residual_test.go").read_bytes()
@@ -3663,7 +3692,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
     PREFIX_SCAN.benchmark,
-    RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD208.benchmark, RPD205.benchmark, FTS204.benchmark,
+    RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD208.benchmark, FTS209.benchmark, RPD205.benchmark, FTS204.benchmark,
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
@@ -3718,7 +3747,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                        GOWORK="off", GOFLAGS="")
             if spec.benchmark == FTS135.benchmark and spec.iterations:
                 env.update(HATRIE_FTS135_002="1", GOGC="100")
-            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD208.benchmark, RPD205.benchmark, FTS204.benchmark):
+            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD208.benchmark, FTS209.benchmark, RPD205.benchmark, FTS204.benchmark):
                 env["GOGC"] = "100"
             if spec.benchmark == PREFIX_SCAN.benchmark:
                 env.update(SQL_PREFIX_PAIRED="1", SQL_PREFIX_BYTES="0", GOGC="100")
@@ -3768,7 +3797,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, RPD207.benchmark, RPD208.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, RPD207.benchmark, RPD208.benchmark, FTS209.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS031.benchmark, FTS031LONG.benchmark, FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
@@ -4004,6 +4033,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd205shift", choices=("parity", "race", "paired"))
     group.add_argument("--rpd203", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204", choices=("parity", "race", "paired"))
+    group.add_argument("--fts209", choices=("parity", "race", "paired"))
     group.add_argument("--rpd208", choices=("parity", "race", "paired"))
     group.add_argument("--rpd207", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204inline", choices=("parity", "race", "paired"))
@@ -4236,6 +4266,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd203:
             ok = paired_binaries(RPD203, compact_width_overlay, args.rpd203 != "paired", args.rpd203 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts209:
+            mode = args.fts209
+            ok = paired_binaries(FTS209, suppressed_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd208:
             mode = args.rpd208
