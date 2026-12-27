@@ -17,6 +17,10 @@ var fts112Queries = []struct {
 	{"multi", "common rare", 10},
 	{"miss", "absent", 10},
 	{"empty", "", 10},
+	// FTS-207 ranked coverage controls. The original FTS-112 timing
+	// schedule still selects only its eight named cases.
+	{"lateCover", "café common", 10},
+	{"uncovered", "rare café", 10},
 }
 
 func fts112Index() *TokenPostingsIndex {

@@ -55753,3 +55753,43 @@ saves 131,104 B versus primary. The position spread and collision
 cases each save 448 B, including 160 B beyond CP4505's narrow map.
 Hold for independent FTS-205 and FTS-150 map timing before considering
 a combined comparison across both families. No latency claim.
+
+## CP4525 — 2026-12-28 SGT — FTS-207 ranked coverage
+
+On 0f00feefa with Go 1.26.11 linux/amd64, the test overlay borrows a
+posting under the read lock if its row count covers the entire index
+and multiple terms resolved. It preserves every scoring term and the
+ascending row traversal. Otherwise it builds the usual union. CP4488
+covers unranked search and FTS-112 targets single terms.
+
+The 8,194 documents all contain common. Only some contain rare or café.
+fts207rank-memory used AllocsPerRun(5) and separate eight-call CP4484
+profiles per case and arm with one P, retaining the index and discarding
+results. Bars show the fraction of allocated bytes saved in tenths.
+
+| Case | Allocations/call | Primary B/call | Overlay B/call | Saved B/call | Fraction |
+|---|---:|---:|---:|---:|---|
+| dense | 43 → 43 | 45600 | 45600 | 0 | – |
+| repeated | 87 → 87 | 49272 | 49272 | 0 | – |
+| partial | 29 → 29 | 44712 | 44712 | 0 | – |
+| sparse | 31 → 31 | 1624 | 1624 | 0 | – |
+| unicode | 43 → 43 | 2632 | 2632 | 0 | – |
+| multi | 44 → 24 | 45648 | 1272 | 44376 | ██████████ |
+| miss | 2 → 2 | 132 | 132 | 0 | – |
+| empty | 1 → 1 | 128 | 128 | 0 | – |
+| lateCover | 44 → 24 | 45648 | 1272 | 44376 | ██████████ |
+| uncovered | 34 → 34 | 1872 | 1872 | 0 | – |
+
+Both covering cases saved 97.2% of allocated bytes. MatchRankedInto
+and callback frames stayed at 736 and 248 B. No latency result yet.
+
+Run make fts207rank-paired schedule 001 on synchronized clean master
+after FTS-205. Use all ten BenchmarkFTS112Ranked cases and CP4493
+limits of eight for load and runnable tasks, two postbuild samples
+ten seconds apart, twelve half-second whole-core samples at ≤5% busy
+and sibling checks after warmups and pairs. Run eight alternating pinned
+200 ms pairs per phase. Require unchanged controls first with identical
+resources and individual time ratios within 5% of unity. Require arm
+and ratio spreads ≤5% throughout, no per-pair byte or allocation growth,
+and both median time ratio and median paired ratio ≤0.90 for multi and
+lateCover, ≤1.05 elsewhere including uncovered. Stop on first failure.

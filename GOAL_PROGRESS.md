@@ -74322,3 +74322,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Assess this combination after independent FTS-205 and FTS-150
   map timing. Load 15.84/14.74/15.16 exceeded eight. CP4521 remains
   blocked separately. No production changes.
+
+## CP4525 — 2026-12-28 00:00 SGT — Ranked covering posting
+
+- [x] Baseline 11 checks passed in 0.42s after 130.81s waiting.
+  New lifecycle and concurrent tests passed on primary in 3.69s.
+  Controller tests caught missing registration and missing workloads
+  in 10.51s and 9.56s. Added lateCover and uncovered after the initial
+  eight-case frame and memory checks (9.48s and 2.26s). Focused cases
+  passed in 3.90s after 123.19s waiting.
+- [x] test-fts073-controls and test-rpd197-frames passed 180 and 47
+  tests in 22.47s and 0.41s. inspect-fts207rank-frames took 9.59s
+  (builds 0.60/3.90s), fts207rank-memory 2.66s (0.50/0.53s) and
+  fts207rank-race 24.78s (9.82/8.97s). Both arms passed ten workloads
+  and eight extra checks. Saved 20 allocations and 44,376 B per covering
+  call with eight ties. Frames unchanged. Scratch removal verified.
+- [ ] Time schedule 001 after FTS-205 and stable controls. Host load
+  19.67/18.35/16.75 exceeded eight. No production change.

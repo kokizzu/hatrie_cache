@@ -1104,7 +1104,7 @@ class Controls(unittest.TestCase):
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
-    pending_search = (gate.FTS205, gate.FTS207, gate.FTS208, gate.FTS002IDS, gate.FTS208REFS,
+    pending_search = (gate.FTS205, gate.FTS207, gate.FTS207RANK, gate.FTS208, gate.FTS002IDS, gate.FTS208REFS,
                       gate.FTS205FIRST, gate.FTS205ONCE, gate.FTS205REPAIR)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
@@ -1338,6 +1338,22 @@ class Controls(unittest.TestCase):
                                   ((limit, 97, 3), False), ((limit, 96, 4), False)):
                 self.assertEqual(gate.stable([((100, 96, 3), value)]*8, cell, spec), passed, cell)
         self.check_last_resource_mismatch(spec, 136)
+
+    def test_ranked_coverage(self):
+        spec = gate.FTS207RANK
+        self.assertEqual(spec.cells, (*gate.FTS112.cells, "lateCover", "uncovered"))
+        self.assertIn("FTS207RankCoverage", spec.required)
+        self.assertIn("FTS207RankConcurrent", spec.required)
+        self.assertEqual(spec.receipt.parent.name, "fts207rank-001")
+        self.check_position_gate(spec, gate.ranked_coverage_overlay, ("multi", "lateCover"), count=10)
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_coverage_overlay(tmp)
+            source = gate.ranked_insertion_source()
+            trial = (Path(tmp) / source.name).read_text()
+        original = source.read_text()
+        self.assertTrue(trial.startswith(original.split("candidates := NewRoaringBitmap()")[0]))
+        self.assertTrue(trial.endswith(original[original.index("top := rankedTokenPostingsHeap{}"):]))
+        self.assertIn("len(terms) > 1", trial)
 
     def test_ranked_single_posting(self):
         spec = gate.FTS112

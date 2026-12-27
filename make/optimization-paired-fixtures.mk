@@ -72,6 +72,7 @@ fts147-parity fts147-race fts147-paired:
 .PHONY: fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memory
 .PHONY: fts205map-memory fts205grow-memory
 .PHONY: fts205repair-memory fts207-memory fts207fused-memory fts208-memory
+.PHONY: fts207rank-memory inspect-fts207rank-frames
 .PHONY: fts112-memory inspect-fts112-frames fts113-memory inspect-fts113-frames
 .PHONY: fts150-memory inspect-fts150-frames
 .PHONY: fts150links-memory inspect-fts150links-frames
@@ -81,6 +82,7 @@ fts208refs-memory \
 fts002ids-memory \
 fts150byte-memory \
 fts150links-memory fts150map-memory \
+fts207rank-memory \
 fts112-memory fts113-memory fts150-memory \
 fts205map-memory fts205grow-memory \
 fts205repair-memory fts207-memory fts207fused-memory fts208-memory \
@@ -100,6 +102,7 @@ inspect-fts206-frames \
 inspect-fts205map-frames inspect-fts205grow-frames \
 inspect-fts150byte-frames \
 inspect-fts150links-frames inspect-fts150map-frames \
+inspect-fts207rank-frames \
 inspect-fts112-frames inspect-fts113-frames inspect-fts150-frames \
 inspect-fts205repair-frames \
 inspect-fts205once-frames inspect-fts205first-frames:
@@ -113,11 +116,13 @@ inspect-fts205both-frames:
 inspect-fts205-frames:
 	python3 -B scripts/bloom_restore_frames.py --ranked
 
+.PHONY: fts207rank-parity fts207rank-race fts207rank-paired
 .PHONY: fts205-parity fts205-race fts205-paired
 .PHONY: fts206-parity fts206-race fts206-paired
 .PHONY: fts205map-parity fts205map-race fts205grow-parity fts205grow-race
 .PHONY: fts205both-parity fts205both-race fts205both-paired
 fts205map-parity fts205map-race fts205grow-parity fts205grow-race \
+fts207rank-parity fts207rank-race fts207rank-paired \
 fts205both-parity fts205both-race fts205both-paired \
 fts206-parity fts206-race fts206-paired \
 fts205-parity fts205-race fts205-paired \

@@ -16,6 +16,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS150MAP, ranked_map_overlay,
                              FTS150LINKS, ranked_links_overlay,
                              FTS150, ranked_positions_overlay,
+                             FTS207RANK, ranked_coverage_overlay,
                              FTS112, ranked_posting_overlay,
                              FTS113, ranked_heap_overlay,
                              FTS208, universal_required_overlay,
@@ -148,6 +149,7 @@ def main():
               "fts150map": (FTS150MAP, ranked_map_overlay),
               "fts150links": (FTS150LINKS, ranked_links_overlay),
               "fts150": (FTS150, ranked_positions_overlay),
+              "fts207rank": (FTS207RANK, ranked_coverage_overlay),
               "fts112": (FTS112, ranked_posting_overlay),
               "fts113": (FTS113, ranked_heap_overlay),
               "fts205grow": (FTS205GROW, ranked_grow_overlay),
@@ -179,7 +181,7 @@ def main():
             else:
                 compare_query_memory(spec, overlay, "cover")
         else:
-            kind = {"fts112": "single", "fts150": "positions", "fts150links": "positions",
+            kind = {"fts112": "single", "fts207rank": "single", "fts150": "positions", "fts150links": "positions",
                     "fts150map": "positions", "fts150byte": "positions"}.get(args.memory, "ranked")
             compare_query_memory(*ranked[args.memory], kind)
             if args.memory in ("fts205map", "fts205grow"):

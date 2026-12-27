@@ -487,6 +487,13 @@ FTS112 = Protocol(
     package="./hat/hatDataStructure", parity_prefix="FTS112Ranked/", candidate="single", duration="200ms", pairs=8,
     test_pattern="^Test(FTS112|CHU48RankedTokenPostingsIndex)")
 
+FTS207RANK = replace(
+    FTS112, candidate="coverRank", receipt=Path("recovery-artifacts/fts207rank-001/controls.jsonl"),
+    cells=(*FTS112.cells, "lateCover", "uncovered"),
+    required=(*FTS112.required, "FTS207RankCoverage", "FTS207RankConcurrent", *RANKED_DESTINATION),
+    test_pattern="^Test(FTS207Rank|FTS194Destination|FTS194LocalBuffer|FTS112|CHU48RankedTokenPostingsIndex)",
+    quiet_core=True, core_intervals=12, wait_after_build=True)
+
 FTS111_CASES = tuple(shape + op for shape in ("dense", "mixed", "sparse", "empty")
                      for op in ("AND", "OR", "XOR"))
 FTS111 = Protocol(
@@ -902,6 +909,8 @@ def stable(pairs, cell=None, spec=BITMAP):
                 targets = ("partialOnly",)
             elif spec.benchmark == FTS208REFS.benchmark and spec.candidate == FTS208REFS.candidate:
                 targets = (*STRICT_TARGETS[FTS208.benchmark], "partialOnly", "mixedCoverage")
+            elif spec.benchmark == FTS207RANK.benchmark and spec.candidate == FTS207RANK.candidate:
+                targets = ("multi", "lateCover")
             elif spec.benchmark == FTS207.benchmark and spec.candidate == FTS207.candidate:
                 targets = ("overlap",)
             limit = 0.90 if cell in targets else 1.05
@@ -3625,6 +3634,31 @@ def ranked_heap_overlay(tmp):
     return f"-overlay={config}"
 
 
+def ranked_coverage_overlay(tmp):
+    source = ranked_insertion_source()
+    cases = source.with_name("fts112_ranked_test.go").read_bytes()
+    if hashlib.sha256(cases).hexdigest() != "a3bed685c46162e759d2404b4c4c614b46734f07c56d2cdb80f6639fbe534315":
+        raise ValueError("review ranked coverage workloads")
+    fixture = source.with_name("fts207_rank_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "efd6e49ef5b100730aa5e4a294fcd1b9b31cef6a3ea24f6d04248a2118970fd8":
+        raise ValueError("review ranked coverage cases")
+    text = source.read_text()
+    start = text.index("\tfor _, term := range terms {", text.index("candidates := NewRoaringBitmap()"))
+    end = text.index("\n\ttop := rankedTokenPostingsHeap{}", start)
+    fast = """	if len(terms) > 1 {
+		for _, term := range terms {
+			if index.termRefRows[term.termID] == uint64(len(index.rows)) {
+				candidates = index.postings[term.termID]
+				break
+			}
+		}
+	}
+	if candidates.Count() == 0 {
+"""
+    fallback = "".join("\t" + line for line in text[start:end].splitlines(True))
+    return write_position_overlay(tmp, source, text[:start] + fast + fallback + "\t}\n" + text[end:])
+
+
 def ranked_posting_overlay(tmp):
     source = Path("hat/hatDataStructure/chu48_ranked_token_postings_index.go").resolve()
     raw = source.read_bytes()
@@ -4541,6 +4575,7 @@ if __name__ == "__main__":
     group.add_argument("--fts206", choices=("parity", "race", "paired"))
     group.add_argument("--fts205", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
+    group.add_argument("--fts207rank", choices=("parity", "race", "paired"))
     group.add_argument("--fts112", choices=("parity", "race", "paired"))
     group.add_argument("--fts111", choices=("parity", "race", "paired"))
     group.add_argument("--fts110", choices=("parity", "race", "paired"))
@@ -4855,6 +4890,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts113:
             ok = paired_binaries(FTS113, ranked_heap_overlay, args.fts113 != "paired", args.fts113 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts207rank:
+            mode = args.fts207rank
+            ok = paired_binaries(FTS207RANK, ranked_coverage_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts112:
             ok = paired_binaries(FTS112, ranked_posting_overlay, args.fts112 != "paired", args.fts112 == "race")
