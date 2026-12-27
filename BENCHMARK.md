@@ -50142,3 +50142,32 @@ lacked site profiles and its release discrepancy did not recur. Keep
 timing closed. A future control could fix the parent path length so
 all possible suffix widths fit one allocation class. Retain all sites
 and the exact release check.
+
+## CP4329 — RPD-167 fixed parent profile — 2026-12-27
+
+Preregistered at 07:47 SGT. Keep CP4328's three barriers, four dirty
+saves, exhaustive profiling, reloads and exact writer counts. Pad each
+test parent so the capture prefix is 84 bytes. All decimal uint32
+suffixes produce 85–94 bytes in the 96-byte class. Require four such
+filename strings at capture and ingest, zero constructor bytes after
+release and identical whole site maps across 16 primary processes.
+Only on success build the CP4327 hash-checked header overlay and run
+eight new alternating primary/header pairs. Every process must match
+the first control exactly. Report all deviations within each started
+stage. No additional samples, timing, production edits or receipts.
+
+All profiles matched the first control by site and size. Each block
+represents one process. Values are live constructor bytes.
+
+| Arm | Capture | Ingest | Released | Exact matches |
+| --- | ---: | ---: | ---: | --- |
+| Controls | 263392 | 992 | 0 | ████████████████ 16 |
+| Paired primary | 263392 | 992 | 0 | ████████ 8 |
+| Paired header | 263392 | 992 | 0 | ████████ 8 |
+
+The 16 controls passed before the overlay build. All eight pairs
+passed reload and writer checks (262144/0/0 bytes). The filename site
+accounted for 384 bytes at both live barriers. The CP4327 release
+difference did not recur. Its cause remains unproven. Keep that
+schedule closed. Require race checks and a new controlled timing
+schedule before considering production use.

@@ -1,5 +1,6 @@
-"""Attribute Pebble spool heap variation using one unchanged binary."""
+"""Attribute Pebble spool heap variation and gate fixed-path comparisons."""
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -7,7 +8,7 @@ import subprocess
 import tempfile
 import time
 
-from fts073_controls import spool_sample
+from fts073_controls import capture_header_overlay, spool_sample
 
 
 def parse(output):
@@ -28,18 +29,30 @@ def stable(samples):
     return len(samples) == 16 and all(item == samples[0] for item in samples)
 
 
-def run(tmp):
-    binary = Path(tmp) / "primary.test"
-    env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOFLAGS="", GOWORK="off")
+def fixed_passes(samples, reference):
+    if not stable(samples) or samples[0] != reference or reference[2]:
+        return False
+    for phase in reference[:2]:
+        filenames = [(site, n) for site, n in phase.items()
+                     if "runtime.concatstring3:" in site and ">os.CreateTemp:" in site]
+        if len(filenames) != 1 or not filenames[0][0].endswith("@96") or filenames[0][1] != 384:
+            return False
+    return True
+
+
+def build(tmp, env, arm, *flags):
+    binary = Path(tmp) / (arm + ".test")
     start = time.monotonic()
-    subprocess.run(["go", "test", "-mod=readonly", "-c", "-o", binary, "./hat/hatCache"],
+    subprocess.run(["go", "test", "-mod=readonly", *flags, "-c", "-o", binary, "./hat/hatCache"],
                    check=True, env=env)
-    print(f"build={time.monotonic() - start:.2f}s", flush=True)
-    env.update(RPD149_HEAP="concurrent", RPD167_PROFILE="sites",
-               GOMAXPROCS="4", GODEBUG="memprofilerate=1")
+    print(arm, f"build={time.monotonic() - start:.2f}s", flush=True)
+    return binary
+
+
+def observe(tmp, env, binaries, reference=None):
     samples = []
     start = time.monotonic()
-    for index in range(16):
+    for index, binary in enumerate(binaries):
         result = subprocess.run([binary, "-test.v", "-test.cpu=4",
                                  "-test.run=^TestPebbleSpoolHeap$", "-test.timeout=90s"],
                                 cwd=tmp, env=env, stdout=subprocess.PIPE, text=True)
@@ -48,23 +61,43 @@ def run(tmp):
             result.check_returncode()
         sample = parse(result.stdout)
         samples.append(sample)
-        print(index + 1, *(sum(phase.values()) for phase in sample), flush=True)
-        for stage, base, current in zip(("capture", "ingest", "release"), samples[0], sample):
+        print(index + 1, binary.stem, *(sum(phase.values()) for phase in sample), flush=True)
+        if reference is None:
+            reference = sample
+        for stage, base, current in zip(("capture", "ingest", "release"), reference, sample):
             for site in sorted(base.keys() | current.keys()):
                 delta = current.get(site, 0) - base.get(site, 0)
                 if delta:
                     print(stage, delta, site)
-    print(f"controls={time.monotonic() - start:.2f}s stable={stable(samples)}")
-    return stable(samples)
+    print(f"observations={time.monotonic() - start:.2f}s stable={stable(samples)}", flush=True)
+    return samples
+
+
+def run(tmp, fixed):
+    env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOFLAGS="", GOWORK="off")
+    primary = build(tmp, env, "primary")
+    settings = dict(env, RPD149_HEAP="concurrent", RPD167_PROFILE="fixed" if fixed else "sites",
+                    GOMAXPROCS="4", GODEBUG="memprofilerate=1")
+    controls = observe(tmp, settings, [primary] * 16)
+    if not fixed:
+        return stable(controls)
+    if not fixed_passes(controls, controls[0]):
+        raise SystemExit("fixed controls failed, skipping overlay")
+    header = build(tmp, env, "header", capture_header_overlay(tmp))
+    pairs = observe(tmp, settings, [primary, header, header, primary] * 4, controls[0])
+    return fixed_passes(pairs, controls[0])
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--fixed", action="store_true")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="rpd167-aa-", dir="/tmp") as root:
         try:
-            passed = run(root)
+            passed = run(root, args.fixed)
         finally:
             print("cleanup_preview", root, flush=True)
     if Path(root).exists():
         raise RuntimeError("temporary directory retained")
     if not passed:
-        raise SystemExit("unchanged constructor profiles differ")
+        raise SystemExit("constructor profile gate failed")

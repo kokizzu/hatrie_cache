@@ -25,7 +25,8 @@ func rpd149Live(t *testing.T) (int64, int64) {
 	}
 	var live, buffers, allocated int64
 	var sites map[string]int64
-	if os.Getenv("RPD167_PROFILE") == "sites" {
+	mode := os.Getenv("RPD167_PROFILE")
+	if mode == "sites" || mode == "fixed" {
 		sites = make(map[string]int64)
 	}
 	for _, rec := range profile[:n] {
@@ -104,7 +105,19 @@ func TestPebbleSpoolHeap(t *testing.T) {
 	}
 	stores := make([]*PebbleStore, workers)
 	for i := range workers {
-		store, err := OpenPebbleStore(filepath.Join(t.TempDir(), "cache"))
+		dir := t.TempDir()
+		if os.Getenv("RPD167_PROFILE") == "fixed" {
+			// Keep all 1–10 digit random suffixes in the 96-byte size class.
+			padding := 84 - len(filepath.Join(dir, "cache.capture-")) - 1
+			if padding < 1 {
+				t.Fatal("temporary path too long for fixed spool profile")
+			}
+			dir = filepath.Join(dir, strings.Repeat("p", padding))
+			if err := os.Mkdir(dir, 0700); err != nil {
+				t.Fatal(err)
+			}
+		}
+		store, err := OpenPebbleStore(filepath.Join(dir, "cache"))
 		if err != nil {
 			t.Fatal(err)
 		}

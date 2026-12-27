@@ -71495,8 +71495,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Nine Redpanda audit cases and all 167 Redpanda and 145 FTS rows
   passed. The ledger maps 933 IDs through 1,113 edges to 880 mechanisms
   (566 represented, 167 excluded, 147 held). Zero production eligible.
-- [ ] Revisit RPD-167 only with a materially different preregistered
-  constructor profile and stable unchanged controls. Keep CP4317 closed.
+- [x] Revisited RPD-167 with CP4329 fixed paths and stable unchanged
+  controls. Keep CP4317 and CP4327 timing closed.
 
 ## CP4328 — RPD-167 unchanged constructor controls — 2026-12-27
 
@@ -71508,5 +71508,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   correctly refused three differing profiles. BENCHMARK.md records
   the 80/96-byte filename allocations. Verified temporary directory
   removal and empty owned-temp audits. No production changes.
-- [ ] Require a different fixed-width path fixture and stable controls
-  before further evaluation. The earlier release mismatch remains open.
+- [x] CP4329 passed fixed-width path controls. The earlier release
+  mismatch remains unexplained.
+
+## CP4329 — RPD-167 fixed parent profile — 2026-12-27
+
+- [x] At 07:48 SGT make test-rpd167-profile failed on the missing
+  fixed_passes import (0.21s), then all four checks passed (0.21s).
+- [x] At 08:16 SGT the heavy runner for make rpd167-fixed-profile
+  passed on Go 1.26.11 after 1653.34s queued and 64.98s running.
+  Primary build 16.79s, controls 29.01s, overlay build 14.83s and
+  comparisons 4.10s. All 32 profiles matched exactly including zero
+  released bytes. Verified scratch removal and empty owned-temp audits.
+- [ ] Run RPD-167 race checks. Require a new preregistered timing
+  schedule and stable host before measuring. Load 17.18/14.23/14.15
+  exceeds 8. No production change or timing receipt.

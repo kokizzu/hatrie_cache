@@ -22,6 +22,10 @@ test-rpd167-profile:
 rpd167-profile:
 	python3 -B scripts/rpd167_profile.py
 
+.PHONY: rpd167-fixed-profile
+rpd167-fixed-profile:
+	python3 -B scripts/rpd167_profile.py --fixed
+
 .PHONY: rpd167-parity rpd167-race rpd167-heap rpd167-paired
 rpd167-parity rpd167-race rpd167-heap rpd167-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)

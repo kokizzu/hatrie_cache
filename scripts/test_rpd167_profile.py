@@ -1,6 +1,6 @@
 import unittest
 
-from rpd167_profile import parse, stable
+from rpd167_profile import fixed_passes, parse, stable
 
 
 SAMPLE = """RPD167-sites {"writer@65536":262144,"file@16":16}
@@ -12,6 +12,19 @@ RPD149-heap capture=262160 ingest=16 released=0 buffers=262144,0,0
 
 
 class Controls(unittest.TestCase):
+    def test_fixed_controls(self):
+        name = "runtime.concatstring3:70>os.CreateTemp:48>spool:289@96"
+        phase = {name: 384}
+        base = (phase, phase, {})
+        self.assertTrue(fixed_passes([base] * 16, base))
+        for bad in ((phase, phase, {"other@16": 16}),
+                    (phase, {name: 288}, {}),
+                    (phase, {name.replace("@96", "@80"): 384}, {})):
+            self.assertFalse(fixed_passes([bad] * 16, bad))
+        shifted = (dict(phase, extra=16), phase, {})
+        self.assertFalse(fixed_passes([shifted] * 16, base))
+        self.assertFalse(fixed_passes([base] * 15, base))
+
     def test_exact(self):
         self.assertTrue(stable([parse(SAMPLE)] * 16))
         self.assertFalse(stable([parse(SAMPLE)] * 15))
