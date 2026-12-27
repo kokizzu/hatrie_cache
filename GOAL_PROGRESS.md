@@ -73106,3 +73106,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Five cleanup audits empty.
 - [ ] Run chu13tail-paired when qualified. Loads 8.93/9.84/9.93
   exceeded the limit. No timing receipt exists.
+
+## CP4436 — RPD-150 key reuse limits, 2026-12-27
+
+- [x] At 16:38 SGT test-fts073-controls failed on missing replay
+  coverage (10.43s), then passed 126 checks (6.69s). Both runs
+  left zero of 112 reported scratch paths.
+- [x] At 16:39 rpd150-parity passed in 33.23s (16.20s and 15.63s
+  builds). At 16:40 rpd150-race passed in 73.58s (33.12s and 33.77s
+  builds). No queue waits. Eight workloads and 17 extra checks per
+  binary. Both temporary roots removed. Four cleanup audits empty.
+  See BENCHMARK.md for the key-order effect.
+- [ ] Keep CP4318 timing pending. Host load 10.30/10.02/9.98
+  exceeded eight. No production change.

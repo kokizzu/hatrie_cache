@@ -520,7 +520,9 @@ RPD167 = replace(RPD149, benchmark="BenchmarkRPD167Capture", candidate="header",
 
 RPD150 = replace(RPD149, candidate="metadata", wait_after_build=True,
                  receipt=Path("recovery-artifacts/rpd150-001/controls.jsonl"),
-                 required=RPD149.required + ("RPD150KeyOwnership", *FALLBACK_SAVES),
+                 required=RPD149.required + ("RPD150KeyOwnership", "RPD150PartialReplay",
+                                             "RPD150VariableKeys/ascending", "RPD150VariableKeys/descending",
+                                             "RPD150VariableKeys/crossing", *FALLBACK_SAVES),
                  test_pattern=RPD149.test_pattern.replace("RPD149", "RPD149|RPD150"))
 
 RPD132 = Protocol(
@@ -1142,7 +1144,7 @@ def metadata_overlay(tmp):
     files = {
         "pebble_generation.go": "c2845067a75711625b971c842f0ea32da36ed59cb9f41637a2c71aae7f7775cd",
         "rpd149_spool_test.go": "69cd062f1da3e9c7a53e32bc353bcecfa47005011149e0d8f37407f84142bce5",
-        "rpd150_keys_test.go": "05dab286105f9a91b635dbe5218270e0159ff37a0c0c5ff8c34e5ecf52ae63a0",
+        "rpd150_keys_test.go": "ac7f23a4f8d6580357fe741f399755a80f4685350676bb1070586cb7e7366eed",
     }
     replacements = {}
     local = "var header [8]byte\n\tvar scratch []byte\n\t"
@@ -1167,6 +1169,14 @@ def metadata_overlay(tmp):
 		keyBytes = (*scratch)[:size]
 	}""")
             text = text.replace("replacementIndex := 0", local + "replacementIndex := 0")
+        elif name == "rpd150_keys_test.go":
+            # Each allocation sample starts cold. Keep the seed and the
+            # truncated record on the same buffers within a replay.
+            for marker in ("run := func() {", "for n := 8 + size + 3; n >= 0; n-- {",
+                           "func TestRPD150KeyOwnership(t *testing.T) {"):
+                if text.count(marker) != 1:
+                    raise RuntimeError("review replay scratch lifetime against CP4436")
+                text = text.replace(marker, marker + "\n\t" + local.rstrip())
         else:
             # The benchmark starts a fresh replay on every iteration.
             text = text.replace("spool := rpd149Spool(t)", local + "spool := rpd149Spool(t)")

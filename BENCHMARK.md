@@ -53035,3 +53035,32 @@ repeated words, reversed order and a miss. Normal and race builds
 passed. The shared Upsert frame stayed at 376 bytes. The direct sum
 remained 512 versus 472 bytes. This synthetic corpus does not establish
 latency or bytes per update. CP4431 timing gates remain unchanged.
+
+## CP4436 — RPD-150 replay with variable keys, 2026-12-27
+
+On 9ee99523f with Go 1.26.11 linux/amd64, make rpd150-parity compared
+the primary reader with CP4318 metadata reuse. Each sample rewinds,
+starts with fresh scratch, reads exactly 256 records with one-byte
+values and checks retained keys after all reads. Unlike the CP4318
+fixed-key replay, this sample omits the terminal EOF probe. Counts
+use testing.AllocsPerRun(5). One block per 32 allocations saved,
+rounded to the nearest block.
+
+| Key order | Primary | Metadata | Saved | Reduction | Saved allocations |
+| --- | ---: | ---: | ---: | ---: | --- |
+| ascending | 1023 | 768 | 255 | 24.93% | ████████ |
+| descending | 1023 | 513 | 510 | 49.85% | ████████████████ |
+| crossing | 1024 | 600 | 424 | 41.41% | █████████████ |
+
+Ascending keys grow from one to 256 bytes and require fresh key
+storage each time. Descending keys reuse the first allocation.
+Crossing cycles through 255, 256 and 257 bytes. The last size must
+bypass scratch. Do not project the roughly 50% fixed-key reduction
+onto growing keys. The original batch check varied by one primary
+allocation (16,386 here versus 16,385 in CP4318).
+
+After a complete 256-byte seed key, truncate the next frame at
+each incomplete length for each crossing size. Both builds passed
+804 cases under normal and race checks, including exact EOF errors,
+empty outputs on failure and unchanged seed contents. CP4318 timing,
+bytes and end-to-end fallback costs remain open.

@@ -430,6 +430,9 @@ class Controls(unittest.TestCase):
         self.check_position_gate(gate.RPD150, gate.metadata_overlay, ("small", "batch", "medium"))
         self.assertNotEqual(gate.RPD149.receipt, gate.RPD150.receipt)
         self.assertIn("RPD150KeyOwnership", gate.RPD150.required)
+        self.assertIn("RPD150PartialReplay", gate.RPD150.required)
+        for shape in ("ascending", "descending", "crossing"):
+            self.assertIn("RPD150VariableKeys/" + shape, gate.RPD150.required)
         for cell in ("small", "batch", "medium"):
             self.assertIn("RPD150FallbackSave/" + cell, gate.RPD150.required)
 
