@@ -96,6 +96,8 @@ dist/
 /recovery-artifacts/sql-row-002/comparison.jsonl
 /recovery-artifacts/sql-position-001/controls.jsonl
 /recovery-artifacts/sql-position-001/comparison.jsonl
+/recovery-artifacts/sql-position-row-003/controls.jsonl
+/recovery-artifacts/sql-position-row-003/comparison.jsonl
 /recovery-artifacts/sql-union-001/controls.jsonl
 /recovery-artifacts/sql-union-001/comparison.jsonl
 

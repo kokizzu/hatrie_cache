@@ -75322,3 +75322,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   0.60s. Verified dispatch, receipt exclusions and empty scratch audits.
 - [ ] Time sql-row-paired 002 after FTS-205 and host recovery.
   Load 13.81/13.75/13.67 exceeded eight. Keep CP4589 layouts closed.
+
+## CP4591 — 2026-12-28 05:53 SGT — SQL position row helper
+
+- [x] Frame tests failed before both revisions (0.57s and 0.51s),
+  passed after each (0.53s and 0.56s). Both parity comparisons passed
+  seven workloads and four checks per arm. Reject streaming 002
+  for 8 B rebuild frame growth (28.00s, builds 4.47s/17.62s).
+  Splitter 003 saved 8 B ready and 24 B rebuilding (27.36s, builds
+  3.80s/17.36s). See BENCHMARK.md.
+- [x] test-sql-position-row-race passed 16 tests per build in 40.04s
+  (3.78s/35.93s), skipping the independent allocation report.
+  test-sql-position-row-memory took 13.42s (3.95s/4.22s builds).
+  Five reductions, one tie and unchanged retention.
+- [x] Missing CPU parser registration failed in 12.82s, then
+  test-fts073-controls passed 214 in 21.67s and test-rpd197-frames
+  passed 84 in 0.55s. Scratch audits empty, exact exclusions verified.
+- [ ] Time sql-position-row-paired 003 after FTS-205 and host recovery.
+  Load 12.70/13.00/13.31 exceeded eight. Dispatch dry run only.

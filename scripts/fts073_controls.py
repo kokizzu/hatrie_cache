@@ -892,8 +892,10 @@ SQL_UNION = replace(
     test_pattern="^TestSQL(PhraseUnionPlan|TextPhrase)")
 SQL_ROW = replace(SQL_POSTING, candidate="rowHelper",
                   receipt=Path("recovery-artifacts/sql-row-002/controls.jsonl"))
+SQL_POSITION_ROW = replace(SQL_POSITION, candidate="splitPositionRow",
+                           receipt=Path("recovery-artifacts/sql-position-row-003/controls.jsonl"))
 RETIRED_SQL_PLANS = (SQL_POSTING, SQL_POSITION, SQL_UNION)
-SQL_INDEX_PLANS = (*RETIRED_SQL_PLANS, SQL_ROW)
+SQL_INDEX_PLANS = (*RETIRED_SQL_PLANS, SQL_ROW, SQL_POSITION_ROW)
 
 STRICT_TARGETS = {
     FTS204.benchmark: FTS204.cells[:4],

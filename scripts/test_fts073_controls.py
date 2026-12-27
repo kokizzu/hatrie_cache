@@ -56,6 +56,21 @@ class Controls(unittest.TestCase):
         prerequisite.assert_called_once_with()
         run.assert_called_once_with(spec, sql_posting_tail.position_overlay, parity_only=False)
 
+    def test_sql_position_row_plan(self):
+        spec = gate.SQL_POSITION_ROW
+        self.assertEqual(spec.receipt.parent.name, "sql-position-row-003")
+        self.assertEqual(spec.candidate, "splitPositionRow")
+        self.check_sql_plan(spec)
+        with (patch("sys.argv", ["plan", "--position-row", "paired"]),
+              patch.object(sql_posting_tail.os, "umask"),
+              patch.object(sql_secondary_controls, "require_fts205") as prerequisite,
+              patch.object(sql_posting_tail, "paired_binaries", return_value=True) as run,
+              self.assertRaises(SystemExit) as done):
+            sql_posting_tail.main()
+        self.assertEqual(done.exception.code, 0)
+        prerequisite.assert_called_once_with()
+        run.assert_called_once_with(spec, sql_posting_tail.position_row_overlay, parity_only=False)
+
     def test_sql_union_plan(self):
         spec = gate.SQL_UNION
         self.assertEqual(spec.receipt.parent.name, "sql-union-001")

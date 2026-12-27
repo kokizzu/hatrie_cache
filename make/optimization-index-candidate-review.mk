@@ -1,3 +1,13 @@
+.PHONY: sql-position-row-paired
+sql-position-row-paired:
+	python3 -B scripts/sql_posting_tail.py --position-row paired
+
+.PHONY: inspect-sql-position-row-frames test-sql-position-row-memory test-sql-position-row-race
+inspect-sql-position-row-frames:
+	python3 -B scripts/sql_posting_tail.py --position-row frames
+test-sql-position-row-memory test-sql-position-row-race:
+	python3 -B scripts/sql_posting_tail.py --position-row $(subst test-sql-position-row-,,$@)
+
 .PHONY: sql-row-paired
 sql-row-paired:
 	python3 -B scripts/sql_posting_tail.py --row paired

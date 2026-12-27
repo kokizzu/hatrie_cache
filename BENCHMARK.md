@@ -57919,3 +57919,40 @@ After FTS-205 and host recovery run make sql-row-paired exclusively
 on synchronized master. Use CP4583 seven workloads, CPU and wall
 thresholds and CP4584 controls with sql-row-002 receipts. No timing
 or production edit. Keep ordinary position construction and union.
+
+## CP4591 — SQL position row splitting, 2026-12-28
+
+Keep CP4589 inline position streaming closed. Compare the union resolver,
+ensureSQLJSONTextPositions and its directly called row helper with
+make inspect-sql-position-row-frames on Go 1.26.11 linux/amd64.
+Ready sums include the first two frames and rebuild sums add the third.
+Deeper calls and peak stack are outside these measurements.
+
+| Layout | Union B | Ensure B | Helper B | Ready B | Rebuild B |
+|---|---:|---:|---:|---:|---:|
+| Primary TextTokenPositions | 408 | 144 | 48 | 552 | 600 |
+| 002 addSQLPositionRow | 408 | 72 | 128 | 480 | 608 |
+| 003 splitSQLPositionRow | 408 | 136 | 32 | 544 | 576 |
+
+Reject 002 before timing. Its per-row FieldsFuncSeq loop grew the
+rebuild sum 8 B. Do not retry unchanged. In 003 keep lowercasing
+and FieldsFunc, then use each token's slice index as its position.
+This drops the intermediate TextTokenPosition slice. The ordinary
+text index and phrase union remain unchanged.
+
+make test-sql-position-row-memory on 003 used CP4585 inputs and stack
+filter. All twelve profiles returned zero live bytes after release.
+
+| Input | Primary bytes | Trial bytes | Held bytes each | Allocation savings (~5% per block) |
+|---|---:|---:|---:|---|
+| prefix | 2357360 | 1557344 | 297360 | 33.94% ███████ |
+| repeat | 51934080 | 39134080 | 4153744 | 24.65% █████ |
+| mixed | 4899200 | 3459200 | 549296 | 29.39% ██████ |
+| empty | 48 | 48 | 48 | 0.00% – |
+| distinct | 3829096 | 3029096 | 1279168 | 20.89% ████ |
+| fold | 2101136 | 2099600 | 66448 | 0.07% – |
+
+After FTS-205 and host recovery run make sql-position-row-paired
+exclusively on synchronized master. Use CP4586 fixtures, CP4583
+thresholds and CP4584 controls with sql-position-row-003 receipts.
+No CPU result or production edit.

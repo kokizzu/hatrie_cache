@@ -10,6 +10,19 @@ import sql_posting_tail as posting
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_sql_position_row_helper(self):
+        data = self.example("splitSQLPositionRow").replace(frames.PACKAGE, posting.PACKAGE)
+        data = data.replace(frames.ROOT, posting.POSITIONS)
+        self.assertEqual(posting.row_frames(data, "splitPositionRow", positions=True), (144, 88))
+        with self.assertRaises(ValueError):
+            posting.row_frames(data, "splitPositionRow")
+        with patch.object(posting, "write_position_overlay") as write:
+            posting.position_row_overlay(None)
+        text = write.call_args.args[2]
+        self.assertIn("for position, token := range splitSQLPositionRow(text)", text)
+        self.assertEqual(text.count("func splitSQLPositionRow("), 1)
+        self.assertIn("return strings.FieldsFunc(", text.split("func splitSQLPositionRow(")[1])
+
     def test_sql_rebuild_calls_row_helper(self):
         data = self.example("addSQLTextRow").replace(frames.PACKAGE, posting.PACKAGE)
         data = data.replace(frames.ROOT, posting.REFRESH)
