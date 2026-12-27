@@ -21,6 +21,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS150MAP, ranked_map_overlay,
                              FTS150LINKS, ranked_links_overlay,
                              FTS150, ranked_positions_overlay,
+                             FTS147CURSOR, ranked_cursor_overlay,
                              FTS147RANK, ranked_words_overlay,
                              FTS148RANGES, RANGE_SHAPES, ranked_ranges_overlay,
                              FTS112COVER, ranked_borrow_overlay,
@@ -128,6 +129,16 @@ def check_ranked_splits(samples):
     primary = samples.get("primary", [])
     if len(primary) != 8 or samples.get(FTS147RANK.candidate) != primary:
         raise RuntimeError("missing or unequal matched GC splits")
+
+
+def check_cursor_splits(samples):
+    primary = samples.get("primary", [])
+    trial = samples.get(FTS147CURSOR.candidate, [])
+    if len(primary) != 8 or len(trial) != 8:
+        raise RuntimeError("incomplete ranked cursor splits")
+    for i, (a, b) in enumerate(zip(primary, trial)):
+        if b[3] >= a[3] or any(y > x for x, y in zip(a, b)):
+            raise RuntimeError(f"ranked cursor resource gate failed at split {i}")
 
 
 def audit_ranked_splits(arm, binary, env):
@@ -268,7 +279,7 @@ def init_frames(assembly):
 
 def inspect_ranked(arm, binary, env):
     selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func2)?$"
-    words = arm == FTS147RANK.candidate
+    words = arm in (FTS147RANK.candidate, FTS147CURSOR.candidate)
     if words:
         helper = "(*TokenPostingsIndex).visitRankedWords"
         selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func1)?$|^" + re.escape(PACKAGE + helper) + "$"
@@ -329,6 +340,7 @@ def main():
               "fts150map": (FTS150MAP, ranked_map_overlay),
               "fts150links": (FTS150LINKS, ranked_links_overlay),
               "fts150": (FTS150, ranked_positions_overlay),
+              "fts147cursor": (FTS147CURSOR, ranked_cursor_overlay),
               "fts147rank": (FTS147RANK, ranked_words_overlay),
               "fts148ranges": (FTS148RANGES, ranked_ranges_overlay),
               "fts112cover": (FTS112COVER, ranked_borrow_overlay),
@@ -349,6 +361,7 @@ def main():
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
     destinations = ("fts205", "fts206init", "fts194suffix", "fts205initsuffix")
+    group.add_argument("--cursor-splits", action="store_true")
     group.add_argument("--ranked-splits", action="store_true")
     group.add_argument("--reuse", choices=destinations)
     group.add_argument("--short", choices=destinations)
@@ -356,14 +369,18 @@ def main():
     group.add_argument("--frames", choices=(*ranked, *boolean, "fts109", "fts109disjoint", "fts109unary"))
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
-    if args.ranked_splits:
+    if args.ranked_splits or args.cursor_splits:
         samples = {}
 
         def inspect_splits(arm, binary, env):
             samples[arm] = audit_ranked_splits(arm, binary, env)
 
-        paired_binaries(FTS147RANK, ranked_words_overlay, parity_only=True, inspect_binary=inspect_splits)
-        check_ranked_splits(samples)
+        key = "fts147cursor" if args.cursor_splits else "fts147rank"
+        paired_binaries(*ranked[key], parity_only=True, inspect_binary=inspect_splits)
+        if args.cursor_splits:
+            check_cursor_splits(samples)
+        else:
+            check_ranked_splits(samples)
         return
     if args.reuse or args.short:
         compare_query_memory(*ranked[args.reuse or args.short], "reuse" if args.reuse else "short")
@@ -395,7 +412,7 @@ def main():
             else:
                 compare_query_memory(spec, overlay, "cover")
         else:
-            kind = {"fts147rank": "words", "fts148ranges": "ranges",
+            kind = {"fts147rank": "words", "fts147cursor": "words", "fts148ranges": "ranges",
                     "fts112": "single", "fts112cover": "single", "fts207rank": "single", "fts031rank": "single",
                     "fts150": "positions", "fts150links": "positions",
                     "fts150map": "positions", "fts150byte": "positions"}.get(args.memory, "ranked")
@@ -419,7 +436,8 @@ def main():
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
-        if key in ("fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover", "fts148ranges", "fts147rank"):
+        if key in ("fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
+                   "fts148ranges", "fts147rank", "fts147cursor"):
             def inspect_frames(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)
 

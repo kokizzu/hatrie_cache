@@ -306,6 +306,14 @@ class BloomFrameTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 frames.init_frames(bad)
 
+    def test_ranked_cursor_splits(self):
+        primary = [(96, 6, 4, 96, 4)] * 8
+        trial = [(64, 4, 3, 64, 3)] * 8
+        frames.check_cursor_splits({"primary": primary, "rankCursor": trial})
+        for bad in (trial[:-1], primary, [*trial[:-1], (64, 7, 3, 64, 3)]):
+            with self.assertRaises(RuntimeError):
+                frames.check_cursor_splits({"primary": primary, "rankCursor": bad})
+
     def test_split_comparison(self):
         baseline = [(48, 4, 3, 48, 3)] * 8
         frames.check_ranked_splits({"primary": baseline, "rankWords": baseline.copy()})

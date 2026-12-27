@@ -454,6 +454,11 @@ FTS147RANK = replace(
     required=(*FTS148.required, "FTS147RankTransitions"),
     test_pattern=FTS148.test_pattern.replace("FTS148|", "FTS147Rank|FTS148|"))
 
+FTS147CURSOR = replace(
+    FTS147RANK, candidate="rankCursor", receipt=Path("recovery-artifacts/fts147cursor-001/controls.jsonl"),
+    required=(*FTS147RANK.required, "FTS147Cursor", "FTS147CursorConcurrent"),
+    test_pattern=FTS147RANK.test_pattern.replace("FTS147Rank|", "FTS147Rank|FTS147Cursor|"))
+
 FTS207 = replace(FTS147, candidate="cover", receipt=Path("recovery-artifacts/fts207-001/controls.jsonl"),
                  quiet_core=True, core_intervals=12, wait_after_build=True,
                  required=(*FTS147.required, "FTS207Coverage", "FTS207Wide"),
@@ -3622,7 +3627,7 @@ def ranked_sparse_source():
     return source, raw
 
 
-def ranked_words_overlay(tmp):
+def ranked_word_source():
     posting_union_inputs()
     source, raw = ranked_sparse_source()
     fixture = source.with_name("fts147_ranked_test.go").read_bytes()
@@ -3636,6 +3641,11 @@ def ranked_words_overlay(tmp):
     scoring = scoring.replace("visitTokenPostingRows(candidates, ", "scoreRow := ", 1)
     text = (text[:start] + scoring + "\n\t}\n\tif !index.visitRankedWords(terms, scoreRow) {\n"
             + union + "\n\t\tvisitTokenPostingRows(candidates, scoreRow)\n\t}\n\n\tresults :=" + result)
+    return source, text
+
+
+def ranked_words_overlay(tmp):
+    source, text = ranked_word_source()
     helper = """
 func (index *TokenPostingsIndex) visitRankedWords(terms []tokenPostingsRankTerm, visit func(uint32) bool) bool {
 	if len(terms) >= 2 && len(terms) <= 8 {
@@ -3663,6 +3673,58 @@ func (index *TokenPostingsIndex) visitRankedWords(terms []tokenPostingsRankTerm,
 		return true
 	}
 	return false
+}
+"""
+    return write_position_overlay(tmp, source, text + helper)
+
+
+def ranked_cursor_overlay(tmp):
+    source, text = ranked_word_source()
+    fixture = source.with_name("fts147_cursor_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "01cabefac3c07b16b2fb54cb8f23129c550d82dc9b32d3f21f19ffac4aacd60a":
+        raise ValueError("review CP4568 cursor fixture")
+    helper = """
+func (index *TokenPostingsIndex) visitRankedWords(terms []tokenPostingsRankTerm, visit func(uint32) bool) bool {
+	if len(terms) < 2 || len(terms) > 8 {
+		return false
+	}
+	var postings [8]*[roaringBitmapBitmapWords]uint64
+	var sparse []uint16
+	var key uint16
+	n := 0
+	for i, term := range terms {
+		cs := index.postings[term.termID].containers
+		if len(cs) != 1 || (i != 0 && cs[0].key != key) {
+			return false
+		}
+		key = cs[0].key
+		if cs[0].bits != nil {
+			postings[n] = cs[0].bits
+			n++
+		} else if sparse == nil && len(cs[0].values) > 0 {
+			sparse = cs[0].values
+		} else {
+			return false
+		}
+	}
+	// At most one sparse container, so at least one dense input remains.
+	for i := range roaringBitmapBitmapWords {
+		word := postings[0][i]
+		for _, posting := range postings[1:n] {
+			word |= posting[i]
+		}
+		for len(sparse) != 0 && int(sparse[0] >> 6) == i {
+			word |= uint64(1) << (sparse[0] & 63)
+			sparse = sparse[1:]
+		}
+		base := uint32(key)<<16 | uint32(i)<<6
+		for ; word != 0; word &= word - 1 {
+			if !visit(base | uint32(bits.TrailingZeros64(word))) {
+				return true
+			}
+		}
+	}
+	return true
 }
 """
     return write_position_overlay(tmp, source, text + helper)
@@ -4793,6 +4855,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         layout = (spec.benchmark, spec.candidate)
+        if layout == (FTS147CURSOR.benchmark, FTS147CURSOR.candidate):
+            raise RuntimeError("CP4568 requires separate ranked cursor qualification")
         if layout == (FTS147RANK.benchmark, FTS147RANK.candidate):
             raise RuntimeError("CP4566 closed ranked word timing after mixed fallback byte growth")
         if layout == (FTS148RANGES.benchmark, FTS148RANGES.candidate):
@@ -5170,6 +5234,7 @@ if __name__ == "__main__":
     group.add_argument("--fts150map", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired", "paired-002"))
+    group.add_argument("--fts147cursor", choices=("parity", "race"))
     group.add_argument("--fts147rank", choices=("parity", "race"))
     group.add_argument("--fts148ranges", choices=("parity", "race", "paired"))
     group.add_argument("--fts148", choices=("parity", "race", "paired", "paired-002"))
@@ -5504,6 +5569,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts149:
             ok = search_run(FTS149, phrase_pair_overlay, args.fts149)
+            raise SystemExit(0 if ok else 1)
+        if args.fts147cursor:
+            ok = paired_binaries(FTS147CURSOR, ranked_cursor_overlay, True, args.fts147cursor == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts147rank:
             ok = paired_binaries(FTS147RANK, ranked_words_overlay, True, args.fts147rank == "race")

@@ -75001,3 +75001,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   profiles reproduced a one-block change at the sparse array append
   on both arms with odd collection splits. See BENCHMARK.md.
   Scratch absent. CP4566 remains closed. Production unchanged.
+
+## CP4568 — 2026-12-28 04:02 SGT — Ranked sparse cursor
+
+- [x] TestFTS147Cursor baseline passed in 4.18s. Missing protocol and
+  split checker failed in 10.68/0.55s. test-fts073-controls and
+  test-rpd197-frames passed 200 and 68 tests in 12.14/0.53s.
+- [x] inspect-fts147cursor-frames passed in 10.92s (0.62/4.48s builds).
+  fts147cursor-race passed in 32.31s (9.63/9.35s builds). Both arms
+  passed eight workloads and nine checks including concurrent updates.
+  fts147cursor-memory took 4.69s (0.52/0.56s builds) and
+  fts147cursor-splits 4.58s (0.52/0.52s). Five reductions, three
+  ties. Mixed bytes fell at every split. Scratch verified absent.
+- [ ] Require separate timing controls per BENCHMARK.md. Load
+  12.32/12.79/14.05 exceeded eight. CP4566 remains closed.

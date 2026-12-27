@@ -495,6 +495,19 @@ class Controls(unittest.TestCase):
         self.assertIn("FTS149Concurrent", gate.FTS149.required)
         self.assertIn("FTS149Lifecycle", gate.FTS149.required)
 
+    def test_ranked_sparse_cursor(self):
+        spec = gate.FTS147CURSOR
+        self.assertIn("FTS147CursorConcurrent", spec.required)
+        self.assertEqual(spec.cells, gate.FTS147RANK.cells)
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_cursor_overlay(tmp)
+            trial = (Path(tmp) / gate.ranked_insertion_source().name).read_text()
+        self.assertIn("sparse[0] >> 6", trial)
+        self.assertIn("word |= posting[i]", trial)
+        with patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing")):
+            with self.assertRaisesRegex(RuntimeError, "CP4568"):
+                gate.paired_binaries(spec, gate.ranked_cursor_overlay)
+
     def test_ranked_words(self):
         spec = gate.FTS147RANK
         self.assertEqual(spec.cells, gate.FTS147.cells)

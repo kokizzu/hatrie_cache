@@ -52,6 +52,10 @@ fts150-parity fts150-race fts150-paired:
 fts149-parity fts149-race fts149-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
+.PHONY: fts147cursor-splits fts147cursor-parity fts147cursor-race fts147cursor-memory inspect-fts147cursor-frames
+fts147cursor-splits:
+	python3 -B scripts/bloom_restore_frames.py --cursor-splits
+
 .PHONY: fts147rank-splits
 fts147rank-splits:
 	python3 -B scripts/bloom_restore_frames.py --ranked-splits
@@ -59,7 +63,8 @@ fts147rank-splits:
 .PHONY: fts147rank-parity fts147rank-race fts147rank-memory inspect-fts147rank-frames
 .PHONY: fts148ranges-parity fts148ranges-race fts148ranges-paired inspect-fts148ranges-frames fts148ranges-memory
 .PHONY: fts148-parity fts148-race fts148-paired
-fts148-parity fts148-race fts148-paired fts148ranges-parity fts148ranges-race fts148ranges-paired fts147rank-parity fts147rank-race:
+fts148-parity fts148-race fts148-paired fts148ranges-parity fts148ranges-race fts148ranges-paired \
+fts147rank-parity fts147rank-race fts147cursor-parity fts147cursor-race:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 .PHONY: fts208-parity fts208-race fts208-paired
@@ -107,7 +112,7 @@ fts208refs-memory \
 fts002ids-memory \
 fts150byte-memory \
 fts150links-memory fts150map-memory \
-fts207rank-memory fts112cover-memory fts148ranges-memory fts147rank-memory \
+fts207rank-memory fts112cover-memory fts148ranges-memory fts147rank-memory fts147cursor-memory \
 fts031rank-memory \
 fts112-memory fts113-memory fts150-memory \
 fts205map-memory fts205grow-memory \
@@ -140,7 +145,8 @@ inspect-fts205suffix-frames inspect-fts205initsuffix-frames \
 inspect-fts205map-frames inspect-fts205grow-frames \
 inspect-fts150byte-frames \
 inspect-fts150links-frames inspect-fts150map-frames \
-inspect-fts207rank-frames inspect-fts112cover-frames inspect-fts148ranges-frames inspect-fts147rank-frames \
+inspect-fts207rank-frames inspect-fts112cover-frames inspect-fts148ranges-frames \
+inspect-fts147rank-frames inspect-fts147cursor-frames \
 inspect-fts031rank-frames \
 inspect-fts112-frames inspect-fts113-frames inspect-fts150-frames \
 inspect-fts205repair-frames \

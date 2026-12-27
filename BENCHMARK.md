@@ -57173,3 +57173,40 @@ An odd split reproduced the entire 16 B shift even on primary.
 CP4566 did not record GC boundaries, so its original cause remains
 unproven. Preserve its failure and timing lock. Use matched collection
 boundaries for future attribution and keep ordinary allocation gates.
+
+## CP4568 — 2026-12-28 — Mixed ranked postings with one sparse cursor
+
+On bb06a8ca4, combine FTS-147 word replay with FTS-148 ordered
+traversal. Validate two to eight resolved single-container postings
+with the same high key before visiting. At most one may be sparse.
+Advance that sorted slice as each dense word is read, OR the matching
+low bits and visit each set bit once in ascending order. Other inputs
+use the original union. The scorer and ranking lock are unchanged.
+The helper frame is 136 B, 32 B above the rejected dense-only helper.
+Caller and scoring callback stayed at 736/248 B. Peak stack is unknown.
+
+`make fts147cursor-memory` used the CP4566 inputs, five-run
+allocation counts and eight calls per isolated single-P full profile.
+One block represents roughly ten percentage points of bytes saved.
+
+| Case | Allocations/call | Primary B/call | Trial B/call | Saved B/call | Fraction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| three | 40 → 24 | 45384 | 1312 | 44072 | ██████████ |
+| overlap | 41 → 25 | 45416 | 1344 | 44072 | ██████████ |
+| eight | 40 → 24 | 45512 | 1440 | 44072 | ██████████ |
+| pair | 40 → 24 | 45344 | 1272 | 44072 | ██████████ |
+| single | 40 → 40 | 45344 | 45344 | 0 | – |
+| mixed | 40 → 24 | 45384 | 1312 | 44072 | ██████████ |
+| multi | 42 → 42 | 45488 | 45488 | 0 | – |
+| sparse | 17 → 17 | 648 | 648 | 0 | – |
+
+`make fts147cursor-splits` applied all CP4567 collection boundaries
+to the mixed case. Over eight calls primary used 320 mallocs and
+363072 B without an intervening collection or with an even split,
+363088 B at odd splits. The trial used 192 mallocs and 10496 B at
+every split. All 104 small objects per trial batch were outside
+the sparse append site. No retained query bytes in either check.
+
+Keep CP4566 closed. Require an independent timing plan covering
+sparse-only hits, mixed term order and fallback before promotion.
+No CPU result or production edit.
