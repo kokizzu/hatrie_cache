@@ -51577,3 +51577,50 @@ failed exact byte equality. Close schedule 001. The seven other
 workloads had no timed pairs and the literal shortcut was never timed.
 The [controls receipt](recovery-artifacts/fts134-001/controls.jsonl)
 has SHA-256 `605a89379a2e159782c0fffbb4f695603f9bc89c0bca375adf9696f52553b066`.
+
+## CP4391 — SQL regex allocation variance, 2026-12-27
+
+`make test-sql-regex-allocation-batches` on b88dcbc7a with the new
+test fixture, Go 1.26.11 linux/amd64, one Go processor. The primary
+matcher ran eight pairs of 256 queries per case, alternating which
+mode ran first. Each batch started with a forced collection and one
+untallied warm query. Paused batches disabled automatic collection
+until the second memory snapshot. Every query checked all 65 rows.
+
+Process-wide TotalAlloc, Mallocs and NumGC deltas grouped by identical
+observations. Each row gives totals for one batch and its frequency.
+
+| Case | GC paused | Bytes | Allocations | Collections | Frequency |
+| --- | --- | ---: | ---: | ---: | ---: |
+| hit | false | 16409504 | 77838 | 6 | 1 |
+| hit | true | 16408648 | 77826 | 0 | 1 |
+| hit | true | 16408672 | 77826 | 0 | 1 |
+| hit | false | 16409352 | 77836 | 5 | 1 |
+| hit | false | 16409488 | 77839 | 5 | 1 |
+| hit | true | 16408576 | 77824 | 0 | 5 |
+| hit | false | 16409416 | 77837 | 6 | 2 |
+| hit | false | 16409440 | 77837 | 5 | 1 |
+| hit | true | 16408600 | 77825 | 0 | 1 |
+| hit | false | 16409304 | 77835 | 5 | 1 |
+| hit | false | 16409416 | 77837 | 5 | 1 |
+| late | false | 16413352 | 78090 | 5 | 4 |
+| late | true | 16412696 | 78081 | 0 | 2 |
+| late | true | 16412672 | 78080 | 0 | 6 |
+| late | false | 16413512 | 78093 | 5 | 3 |
+| late | false | 16413512 | 78093 | 6 | 1 |
+
+Maximum minus minimum batch bytes. Each block represents eight bytes.
+
+| Case | GC paused | Byte range | Range chart |
+| --- | --- | ---: | --- |
+| hit | false | 200 | █████████████████████████ |
+| hit | true | 96 | ████████████ |
+| late | false | 160 | ████████████████████ |
+| late | true | 24 | ███ |
+
+Fixed batches with zero collections still varied in bytes and allocation
+counts. Reject this method for exact resource calibration. Go's
+`testing.BenchmarkResult.AllocedBytesPerOp` uses integer division for
+these benchmarks. The CP4389 and CP4390 receipts lack raw totals and
+iteration counts, so the cause of those individual one-byte gaps remains
+unresolved. Keep both timing schedules closed and preserve exact gates.

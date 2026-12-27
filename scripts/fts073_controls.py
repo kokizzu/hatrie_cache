@@ -2548,6 +2548,27 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
             print(f"cleanup_preview={tmp}")
 
 
+def regex_batches():
+    """Inspect primary allocations without running either timing schedule."""
+    name = "TestSQLRegexAllocationBatches"
+    with tempfile.TemporaryDirectory(prefix="sql-regex-batches-", dir="/tmp") as tmp:
+        try:
+            env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOWORK="off",
+                       GOFLAGS="", HATRIE_REGEX_BATCHES="1")
+            output = subprocess.check_output(
+                ["go", "test", "-mod=readonly", "-count=1", "-cpu=1", "-v",
+                 "-run", "^" + name + "$", "./hat/hatSql"],
+                env=env, text=True, stderr=subprocess.STDOUT)
+            print(output)
+            if "--- PASS: " + name + " " not in output:
+                raise RuntimeError("missing regex allocation batches")
+        except subprocess.CalledProcessError as error:
+            print(error.output)
+            raise
+        finally:
+            print(f"cleanup_preview={tmp}")
+
+
 def run(spec=FTS073, *, parity_only=False):
     if spec == TR31 and not parity_only:
         raise RuntimeError("TR-31 scalar schedule 001 closed by CP4387")
@@ -2691,6 +2712,7 @@ if __name__ == "__main__":
     group.add_argument("--fts081-parity", action="store_true")
     group.add_argument("--fts081", dest="spec", action="store_const", const=FTS081)
     group.add_argument("--tr31", dest="spec", action="store_const", const=TR31)
+    group.add_argument("--regex-batches", action="store_true")
     group.add_argument("--tr31-parity", action="store_true")
     group.add_argument("--bitmap-json", dest="spec", action="store_const", const=BITMAP)
     group.add_argument("--bitmap-json-parity", action="store_true")
@@ -2703,6 +2725,9 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.regex_batches:
+            regex_batches()
+            raise SystemExit(0)
         if args.tr31_parity:
             raise SystemExit(0 if run(TR31, parity_only=True) else 1)
         if args.bitmap_json_parity:

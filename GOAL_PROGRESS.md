@@ -72445,3 +72445,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   production change. Scratch absent and owned-temp audit empty.
 - [ ] Require materially different preregistered controls or a controlled
   runtime before reconsidering FTS-134. Keep schedule 001 closed.
+
+## CP4391 — fixed SQL regex allocation batches — 2026-12-27 SGT
+
+- [x] At 13:07 on b88dcbc7a test-sql-regex-allocation-batches rejected
+  the absent fixture in 2.15s. With the fixture the exclusive run
+  passed in 16.53s (0.48s test, zero wait). All 8,192 measured queries
+  passed parity. At 13:08 test-fts073-controls passed 109 tests in
+  5.91s. Scratch paths absent and owned audits clear.
+- [x] Both workloads varied even with no collections during measurement.
+  See BENCHMARK.md. Do not retry this fixed-batch approach unchanged.
+  Neither candidate was timed or promoted.
