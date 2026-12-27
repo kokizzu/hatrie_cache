@@ -72837,3 +72837,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   empty. See BENCHMARK.md and the 19-record receipt. Close encoder 001.
 - [ ] No encoder timing until different controls qualify. Decoder
   timing remains independent. No production change.
+
+## CP4415 — RPD-202 decoder controls — 2026-12-27 SGT
+
+- [x] At 15:18 on 86c4c6a07 rpd202d-paired exited 2 after 59.12s.
+  Zero wait, 3.55s and 18.82s builds. Both passed eight workloads
+  and five additional checks. CP4412 reused the binaries through
+  a 37-runnable sample and reached all eight unchanged wide pairs.
+  The 5.77% ratio spread exceeded 5%. See BENCHMARK.md and the
+  26-record receipt. Scratch absent and temporary audit empty.
+- [ ] Decoder 001 closed. Require different controls or a controlled
+  runtime. No candidate timing or production edit.

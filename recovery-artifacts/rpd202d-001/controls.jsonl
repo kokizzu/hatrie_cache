@@ -1,0 +1,26 @@
+{"time": 1798355917.6860504, "metadata": {"initial": {"load1": 5.09, "load5": 6.47, "load15": 7.57, "runnable": 4, "cpus": 32}, "head": "86c4c6a07635815e3eb59149ac510e53f9e24ce0", "benchmark": "BenchmarkRPD202Decode", "go": "go version go1.26.11 linux/amd64", "build_cache": "configured", "primary_compile_seconds": 3.5465483060106635, "primary_sha256": "c6f5ccd20dac39a6c253d9674b8574c0136566a6771932d6bc960b5253f54254", "decode_compile_seconds": 18.8155073300004, "decode_sha256": "3466d1591c7f8453f0d28df8b94c680ba9fc96df89c835f42c32313316200c09", "postbuild": [{"load1": 5.12, "load5": 6.37, "load15": 7.51, "runnable": 4, "cpus": 32}, {"load1": 7.58, "load5": 6.84, "load15": 7.65, "runnable": 37, "cpus": 32}, {"load1": 7.39, "load5": 6.83, "load15": 7.64, "runnable": 3, "cpus": 32}, {"load1": 6.94, "load5": 6.75, "load15": 7.6, "runnable": 6, "cpus": 32}], "cpu": 8, "method": "least-busy-sample", "prewarm": {"load1": 6.94, "load5": 6.75, "load15": 7.6, "runnable": 4, "cpus": 32}, "phase": "controls"}, "postwarm": {"load1": 6.94, "load5": 6.75, "load15": 7.6, "runnable": 7, "cpus": 32}}
+{"time": 1798355917.940539, "cell": "wide", "pair": 1, "arm": "A", "measurement": [14983.0, 18368, 18]}
+{"time": 1798355918.1913245, "cell": "wide", "pair": 1, "arm": "B", "measurement": [14644.0, 18368, 18]}
+{"time": 1798355918.1929862, "cell": "wide", "pair": 1, "host": {"load1": 6.94, "load5": 6.75, "load15": 7.6, "runnable": 4, "cpus": 32}}
+{"time": 1798355918.445745, "cell": "wide", "pair": 2, "arm": "B", "measurement": [14814.0, 18368, 18]}
+{"time": 1798355918.698831, "cell": "wide", "pair": 2, "arm": "A", "measurement": [14810.0, 18368, 18]}
+{"time": 1798355918.7007117, "cell": "wide", "pair": 2, "host": {"load1": 6.94, "load5": 6.75, "load15": 7.6, "runnable": 7, "cpus": 32}}
+{"time": 1798355918.9497457, "cell": "wide", "pair": 3, "arm": "A", "measurement": [14821.0, 18368, 18]}
+{"time": 1798355919.2011588, "cell": "wide", "pair": 3, "arm": "B", "measurement": [14544.0, 18368, 18]}
+{"time": 1798355919.2027545, "cell": "wide", "pair": 3, "host": {"load1": 6.94, "load5": 6.75, "load15": 7.6, "runnable": 5, "cpus": 32}}
+{"time": 1798355919.4539726, "cell": "wide", "pair": 4, "arm": "B", "measurement": [15112.0, 18368, 18]}
+{"time": 1798355919.7045856, "cell": "wide", "pair": 4, "arm": "A", "measurement": [14619.0, 18368, 18]}
+{"time": 1798355919.7062004, "cell": "wide", "pair": 4, "host": {"load1": 6.94, "load5": 6.75, "load15": 7.6, "runnable": 4, "cpus": 32}}
+{"time": 1798355919.9579513, "cell": "wide", "pair": 5, "arm": "A", "measurement": [14614.0, 18368, 18]}
+{"time": 1798355920.207361, "cell": "wide", "pair": 5, "arm": "B", "measurement": [14489.0, 18368, 18]}
+{"time": 1798355920.2089703, "cell": "wide", "pair": 5, "host": {"load1": 6.94, "load5": 6.75, "load15": 7.6, "runnable": 6, "cpus": 32}}
+{"time": 1798355920.4606864, "cell": "wide", "pair": 6, "arm": "B", "measurement": [14754.0, 18368, 18]}
+{"time": 1798355920.711979, "cell": "wide", "pair": 6, "arm": "A", "measurement": [14494.0, 18368, 18]}
+{"time": 1798355920.7135594, "cell": "wide", "pair": 6, "host": {"load1": 6.78, "load5": 6.72, "load15": 7.59, "runnable": 4, "cpus": 32}}
+{"time": 1798355920.963522, "cell": "wide", "pair": 7, "arm": "A", "measurement": [14776.0, 18368, 18]}
+{"time": 1798355921.2149813, "cell": "wide", "pair": 7, "arm": "B", "measurement": [14983.0, 18368, 18]}
+{"time": 1798355921.21694, "cell": "wide", "pair": 7, "host": {"load1": 6.78, "load5": 6.72, "load15": 7.59, "runnable": 6, "cpus": 32}}
+{"time": 1798355921.471043, "cell": "wide", "pair": 8, "arm": "B", "measurement": [15050.0, 18368, 18]}
+{"time": 1798355921.722593, "cell": "wide", "pair": 8, "arm": "A", "measurement": [14819.0, 18368, 18]}
+{"time": 1798355921.7241335, "cell": "wide", "pair": 8, "host": {"load1": 6.78, "load5": 6.72, "load15": 7.59, "runnable": 5, "cpus": 32}}
+{"time": 1798355921.7255032, "status": "rejected", "stable": {"wide": false}, "unmeasured": ["wideDouble", "one", "oneDouble", "batch", "batchDouble", "nullable", "nullableDouble"]}

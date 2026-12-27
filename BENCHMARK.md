@@ -52449,3 +52449,36 @@ Pairs 1, 2 and 5 already violated the 5% ratio limit. All three
 spreads exceeded 5%. Retire encoder schedule 001. Require a controlled
 runtime or a materially different preregistered method. No candidate
 comparison ran. The decoder has an independent schedule.
+
+## CP4415 — RPD-202 decoder controls closed, 2026-12-27
+
+On 86c4c6a07 the [decoder receipt](recovery-artifacts/rpd202d-001/controls.jsonl)
+records eight complete wide pairs on CPU 8 using one unchanged primary
+binary, Go 1.26.11 linux/amd64. The second readiness sample had 37
+runnable. Two subsequent samples passed before CPU selection. All
+post-pair host checks passed and every arm used 18 allocations.
+
+| Pair | A ns/op | B ns/op | B/A | A B/op | B B/op | Runnable |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 14983 | 14644 | 0.9774 | 18368 | 18368 | 4 |
+| 2 | 14810 | 14814 | 1.0003 | 18368 | 18368 | 7 |
+| 3 | 14821 | 14544 | 0.9813 | 18368 | 18368 | 5 |
+| 4 | 14619 | 15112 | 1.0337 | 18368 | 18368 | 4 |
+| 5 | 14614 | 14489 | 0.9914 | 18368 | 18368 | 6 |
+| 6 | 14494 | 14754 | 1.0179 | 18368 | 18368 | 4 |
+| 7 | 14776 | 14983 | 1.0140 | 18368 | 18368 | 6 |
+| 8 | 14819 | 15050 | 1.0156 | 18368 | 18368 | 5 |
+
+Median time in ns/op or unitless B/A. Each block represents one
+rounded percentage point of 100 × (max/min − 1).
+
+| Series | Median | Spread | Spread chart |
+| --- | ---: | ---: | --- |
+| A | 14793.0 | 3.37% | ███ |
+| B | 14784.0 | 4.30% | ████ |
+| B/A | 1.0071 | 5.77% | ██████ |
+
+Both arms stayed within the 5% spread limit. Every individual ratio
+was within 5% of unity, but the spread of ratios failed. Retire
+decoder schedule 001. Seven cells remain unmeasured. Require a
+different preregistered method or controlled runtime before timing.
