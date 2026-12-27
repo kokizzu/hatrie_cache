@@ -73885,3 +73885,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   per encoder frame. Scratch removal verified. See BENCHMARK.md.
 - [ ] Host load 12.44/12.63/13.60 exceeded 8. Keep RPD-207 held
   for stable controls and timing. No production changes.
+
+## CP4496 — 2026-12-27 21:17 SGT — RPD-208 sub-byte decoding
+
+- [x] Ten TestRPD208 checks passed on 321394e6f first (0.51s).
+  Frame and controller suites caught missing support (0.25/8.39s).
+  test-rpd197-frames passed 27 checks (0.26s), test-fts073-controls
+  passed 162 (51.37s). Reuse these results until harness changes.
+- [x] inspect-rpd208-frames included parity (5.16s, builds 0.28/0.53s).
+  rpd208-race passed (6.60s, builds 0.98/0.92s). Both arms passed
+  eight workloads and ten extra checks. Verified scratch removal.
+  Raw and compact frames stayed at 64 and 32 B. Allocations tied.
+- [ ] Load 11.90/12.46/13.28 exceeded 8. Hold for rpd208-paired
+  per BENCHMARK.md. No production change.

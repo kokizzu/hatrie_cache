@@ -1006,3 +1006,4 @@ that each mapping covers the source's full scope and remains current.
 | boolean-covering-posting | FTS-207 | held | CP4488 | Skip union on full coverage. One allocation improvement and seven ties. Require stable timing and byte checks. |
 | boolean-required-universal | FTS-208 | held | CP4492 | Remove redundant required terms before intersection. Three savings of 128–256 B/call and five ties. Require stable timing and per-pair resource checks. |
 | numeric-residual-block | RPD-207 | held | CP4495 | Eight sub-byte values per word. CP4494 parity and race passed. Both encoder frames measured 120 B. Require stable timing and resource checks. |
+| numeric-residual-unpack | RPD-208 | held | CP4496 | Sub-byte groups passed raw and compact parity and race. Frames and allocations tied. Require stable timing and resource checks. |

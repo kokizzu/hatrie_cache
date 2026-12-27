@@ -54796,3 +54796,31 @@ Each block represents eight bytes.
 
 The inline sub-byte loop adds no frame bytes on this build. This
 measures one symbol only. Keep CP4494 timing and resource gates.
+
+### CP4496 — RPD-208 group decoding (2026-12-27)
+
+On 321394e6f, make inspect-rpd208-frames compared ordinary parity
+binaries with Go 1.26.11 linux/amd64. After existing validation,
+each eight-value group occupies exactly width bytes. Restore those
+bytes into one word and mask each value. Keep absolute bit offsets
+for the tail. The largest block is 56 bits. The compact API shares
+the raw reader. Each block below is eight frame bytes per symbol.
+
+| Build | Raw bytes | Compact bytes | Raw / compact |
+|---|---:|---:|:---|
+| primary | 64 | 32 | ████████ / ████ |
+| unpack | 64 | 32 | ████████ / ████ |
+
+Five allocation runs per raw workload showed one allocation per call
+in both builds for each width 1–7 and sparse41. Use 1,027 narrow
+values per case and the existing sparse suppression input. Generate
+wire bytes with the independent cursor outside the measured loop.
+
+Run make rpd208-paired with rpd208-001 after host recovery. Require
+postbuild settling, twelve quiet physical core intervals and sibling
+monitoring. Eight alternating pinned 500 ms pairs per case per phase.
+Require equal unchanged resources and ratios within 5% of unity
+before comparison. Keep both arm and ratio spreads within 5%.
+Require at least 10% lower median time and paired ratio on each narrow
+width, at most 5% slowdown on sparse41 and no resource growth in any
+pair. These time targets apply only to DecodeBitPackedUint64.

@@ -285,6 +285,11 @@ RPD207 = replace(RPD204, benchmark="BenchmarkRPD207Packing", candidate="residual
                  required=(*RPD204.required, "RPD207Tails"), parity_prefix="RPD207Packing/",
                  test_pattern="^Test(RPD207|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
+RPD208 = replace(RPD205, benchmark="BenchmarkRPD208Decode", candidate="unpack", cells=RPD207.cells,
+                 receipt=Path("recovery-artifacts/rpd208-001/controls.jsonl"),
+                 required=(*RPD205.required, "RPD208Tails"), parity_prefix="RPD208Decode/",
+                 test_pattern="^Test(RPD208|RPD205|RPD204|BitPackedUint64|DefaultValueSuppression)")
+
 RPD197 = Protocol(
     "BenchmarkRPD197Restore", ("small", "partial", "medium", "large", "empty", "zero", "invalid", "validate"),
     Path("recovery-artifacts/rpd197-001/controls.jsonl"), "Test",
@@ -687,6 +692,7 @@ STRICT_TARGETS = {
     RPD203.benchmark: ("selectbyte", "encodebyte", "selectword", "encodeword"),
     RPD204.benchmark: ("byte", "word", "dword", "full"),
     RPD207.benchmark: RPD207.cells[:7],
+    RPD208.benchmark: RPD208.cells[:7],
     "BenchmarkCHU13Scratch": (),
     JRN003.benchmark: (),
     JRN002.benchmark: (),
@@ -2530,6 +2536,37 @@ ZERO_WIDTH = {
 }
 
 
+def residual_decode_overlay(tmp):
+    source = decoder_source()
+    fixture = source.with_name("rpd208_residual_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "218ce87414d9101fb7b60319c8373070845ffb04fe449704f53e8615cae6580e":
+        raise ValueError("review residual decoding fixture")
+    check_residual_cases(source)
+    text = source.read_text()
+    marker = "\tfor index := range values {"
+    if text.count(marker) != 1:
+        raise ValueError("unexpected numeric decoder loop")
+    # Keep absolute offsets for the tail and the unchanged wider widths.
+    fast = """	start := 0
+	if width > 0 && width < 8 {
+		mask := uint64(1)<<width - 1
+		for len(values)-start >= 8 {
+			offset := start / 8 * width
+			var word uint64
+			for i := range width {
+				word |= uint64(payload[offset+i]) << uint(8*i)
+			}
+			for i := range 8 {
+				values[start+i] = word & mask
+				word >>= uint(width)
+			}
+			start += 8
+		}
+	}
+	for index := start; index < len(values); index++ {"""
+    return write_position_overlay(tmp, source, text.replace(marker, fast))
+
+
 def aligned_decode_overlay(tmp, *, advance=False, shift=False):
     source = decoder_source()
     text = source.read_text()
@@ -2578,11 +2615,15 @@ def shift_decode_overlay(tmp):
     return aligned_decode_overlay(tmp, shift=True)
 
 
-def residual_packing_overlay(tmp):
-    source = packing_source()
+def check_residual_cases(source):
     fixture = source.with_name("rpd207_residual_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "420a1958ac9abd1a30b8338976727129b50c472083385548f84236289da5dd2d":
         raise ValueError("review residual packing fixture")
+
+
+def residual_packing_overlay(tmp):
+    source = packing_source()
+    check_residual_cases(source)
     text = source.read_text()
     marker = "\tpayload := encoded[countBytes+1:]\n"
     if text.count(marker) != 1:
@@ -3622,7 +3663,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
     PREFIX_SCAN.benchmark,
-    RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD205.benchmark, FTS204.benchmark,
+    RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD208.benchmark, RPD205.benchmark, FTS204.benchmark,
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
@@ -3677,7 +3718,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                        GOWORK="off", GOFLAGS="")
             if spec.benchmark == FTS135.benchmark and spec.iterations:
                 env.update(HATRIE_FTS135_002="1", GOGC="100")
-            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD205.benchmark, FTS204.benchmark):
+            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD208.benchmark, RPD205.benchmark, FTS204.benchmark):
                 env["GOGC"] = "100"
             if spec.benchmark == PREFIX_SCAN.benchmark:
                 env.update(SQL_PREFIX_PAIRED="1", SQL_PREFIX_BYTES="0", GOGC="100")
@@ -3727,7 +3768,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, RPD207.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
+                if spec.benchmark in (FTS112.benchmark, FTS113.benchmark, FTS114.benchmark, FTS208.benchmark, RPD207.benchmark, RPD208.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS150.benchmark, FTS151.benchmark, FTS159.benchmark, FTS160.benchmark, FTS122.benchmark,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS031.benchmark, FTS031LONG.benchmark, FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
@@ -3963,6 +4004,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd205shift", choices=("parity", "race", "paired"))
     group.add_argument("--rpd203", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd208", choices=("parity", "race", "paired"))
     group.add_argument("--rpd207", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204inline", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
@@ -4194,6 +4236,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd203:
             ok = paired_binaries(RPD203, compact_width_overlay, args.rpd203 != "paired", args.rpd203 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd208:
+            mode = args.rpd208
+            ok = paired_binaries(RPD208, residual_decode_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd207:
             mode = args.rpd207
