@@ -51689,3 +51689,51 @@ and match bytes and allocations exactly before comparison. Require
 at least 10% lower median time and median ratio on one and short.
 Cap both at 1.05 times baseline elsewhere. No additional bytes or
 allocations in any pair. Keep schedule fts194-001 separate.
+
+## CP4394 — FTS-195 minimum phrase width, 2026-12-27
+
+[Lucene OrderedIntervalsSource.minExtent](https://raw.githubusercontent.com/apache/lucene/main/lucene/queries/src/java/org/apache/lucene/queries/intervals/OrderedIntervalsSource.java)
+sums the minimum widths of its children. Each SQL query token consumes
+at least one new position, even for repeated terms. For a nonempty
+query of Q tokens in D document tokens, only the first max(0, D−Q+1)
+starts can match. The overlay limits the outer scan only. It preserves
+the full document for successor lookup and keeps the first eligible
+successor, even when a later one could complete a match.
+
+These three misses exhaust the candidate starts. Counts are derived
+per row from the fixtures, with one block per roughly eight skipped
+starts. They do not predict elapsed time.
+
+| Case | D | Q | Starts left | Starts skipped | Skipped |
+| --- | ---: | ---: | ---: | ---: | --- |
+| shortfall | 128 | 129 | 0 | 128 | ████████████████ |
+| equalMiss | 128 | 128 | 1 | 127 | ████████████████ |
+| gapMiss | 128 | 121 | 8 | 120 | ███████████████ |
+
+Go 1.26.11 linux/amd64 on a81ca8a4d with the test fixture.
+`make fts195-parity` uses testing.AllocsPerRun(5) on the same
+64-row public SQL queries in each build, verifying ordered IDs.
+Treat the one-allocation differences as inconclusive. Both versions
+still materialize both position lists.
+
+| Case | Primary allocations | Bounded allocations | Difference |
+| --- | ---: | ---: | ---: |
+| shortfall | 795 | 794 | 1 |
+| equalMiss | 731 | 730 | 1 |
+| gapMiss | 731 | 731 | 0 |
+| lastStart | 925 | 925 | 0 |
+| greedy | 474 | 474 | 0 |
+| bounded | 605 | 605 | 0 |
+| unicode | 669 | 669 | 0 |
+| single | 605 | 605 | 0 |
+
+Require parity and race checks before fts195-paired. On synchronized
+clean master use one pinned CPU in the exclusive slot, loads below
+eight and at most eight runnable. Use eight alternating 200 ms pairs
+per workload per phase. Stop on the first failed workload. Each arm
+and paired ratios must have max/min at most 1.05. Require exact bytes
+and allocations and time within 5% per unchanged pair before comparison.
+Require median time and median paired ratio at least 10% lower on
+shortfall, equalMiss and gapMiss. Cap both at 1.05 times baseline
+elsewhere and allow no increase in bytes or allocations on any pair.
+Keep fts195-001 separate from the ordinal and prefix table schedules.

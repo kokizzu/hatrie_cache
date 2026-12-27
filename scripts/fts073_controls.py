@@ -85,6 +85,13 @@ FTS143 = Protocol(
     parity_prefix="FTS143SQL/", candidate="prefix", duration="200ms", pairs=8,
     test_pattern="^Test(FTS12[78]|FTS143|SQLContainsPhrase)")
 
+FTS195 = replace(FTS143, benchmark="BenchmarkFTS195SQL",
+                 cells=("shortfall", "equalMiss", "gapMiss", "lastStart", "greedy", "bounded", "unicode", "single"),
+                 receipt=Path("recovery-artifacts/fts195-001/controls.jsonl"),
+                 required=FTS143.required + ("FTS195LastStart",),
+                 parity_prefix="FTS195SQL/", candidate="width",
+                 test_pattern="^Test(FTS12[78]|FTS143|FTS195|SQLContainsPhrase)")
+
 RPD159 = Protocol(
     "BenchmarkRPD159Stream", ("fixed", "strings", "mixed", "tiny", "large", "bytes", "empty", "single"),
     Path("recovery-artifacts/rpd159-001/controls.jsonl"), "Test",
@@ -529,6 +536,7 @@ STRICT_TARGETS = {
     FTS128.benchmark: ("triple", "absent", "bounded"),
     FTS143.benchmark: ("early", "late", "absent"),
     RPD159.benchmark: ("fixed", "strings", "mixed"),
+    FTS195.benchmark: ("shortfall", "equalMiss", "gapMiss"),
     FTS194.benchmark: ("one", "short"),
     FTS135.benchmark: ("early", "late", "absent", "eight"),
     FTS134.benchmark: ("hit", "miss", "unicode"),
@@ -1407,6 +1415,21 @@ def sql_phrase_inputs():
             or hashlib.sha256(runner).hexdigest() != "645a9d22a4616c493eae57e2cd89ffafc07d687e2e27a80c1793a9e1ab4d700a"):
         raise RuntimeError("review SQL ordinal inputs against CP4309")
     return source, raw.decode()
+
+
+def minimum_width_overlay(tmp):
+    source, text = sql_phrase_inputs()
+    fixture = source.with_name("fts195_width_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "d9bf1ee2ee933c1d2326ed2941984cf45cdca6329406349e0558b9f4dd767eef":
+        raise RuntimeError("review minimum phrase width workloads")
+    # Each successive query token consumes at least one more position.
+    # Bound only the starting positions. A match can still use the full tail.
+    text = text.replace("len(valueTokens) == 0 || len(queryTokens) == 0",
+                        "len(queryTokens) == 0 || len(queryTokens) > len(valueTokens)")
+    text = text.replace("for start, valueToken := range valueTokens {",
+                        "starts := len(valueTokens) - len(queryTokens) + 1\n"
+                        "\tfor start, valueToken := range valueTokens[:starts] {")
+    return write_position_overlay(tmp, source, text)
 
 
 def phrase_overlay(tmp):
@@ -2443,7 +2466,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    FTS194.benchmark,
+    FTS194.benchmark, FTS195.benchmark,
     FTS127.benchmark, FTS128.benchmark, FTS129.benchmark, FTS133.benchmark,
     FTS134.benchmark, FTS135.benchmark, FTS143.benchmark, FTS146.benchmark,
     FTS153.benchmark, FTS160.benchmark, FTS173.benchmark, FTS179.benchmark,
@@ -2525,7 +2548,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
-                                      FTS194.benchmark, *JOURNAL_SAVINGS) and parity_only and not race:
+                                      FTS194.benchmark, FTS195.benchmark, *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
                         if label in line and "allocs=" in line:
@@ -2710,6 +2733,7 @@ if __name__ == "__main__":
     group.add_argument("--fts143", choices=("parity", "race", "paired"))
     group.add_argument("--fts128", choices=("parity", "race", "paired"))
     group.add_argument("--rpd159", choices=("parity", "race", "paired", "imports", "importrace"))
+    group.add_argument("--fts195", choices=("parity", "race", "paired"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
     group.add_argument("--fts135", choices=("parity", "race", "paired"))
     group.add_argument("--fts134", choices=("parity", "race", "paired"))
@@ -2798,6 +2822,9 @@ if __name__ == "__main__":
                 buffered_row_imports(args.rpd159 == "importrace")
                 raise SystemExit(0)
             ok = paired_binaries(RPD159, buffered_row_overlay, args.rpd159 != "paired", args.rpd159 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts195:
+            ok = paired_binaries(FTS195, minimum_width_overlay, args.fts195 != "paired", args.fts195 == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts194:
             ok = paired_binaries(FTS194, token_compaction_overlay, args.fts194 != "paired", args.fts194 == "race")

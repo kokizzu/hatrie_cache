@@ -102,6 +102,10 @@ fts129-parity fts129-race fts129-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # SQL phrase and proximity evaluation
+.PHONY: fts195-parity fts195-race fts195-paired
+fts195-parity fts195-race fts195-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+
 .PHONY: fts127-parity fts127-race fts127-paired fts128-parity fts128-race fts128-paired fts143-parity fts143-race fts143-paired
 fts127-parity fts127-race fts127-paired fts128-parity fts128-race fts128-paired fts143-parity fts143-race fts143-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)

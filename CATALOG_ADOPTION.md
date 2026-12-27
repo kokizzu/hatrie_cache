@@ -984,3 +984,4 @@ that each mapping covers the source's full scope and remains current.
 | float-canonical-nan | FTS-192 | excluded | CP4386 | Distinct signed NaN payloads survive SQL round trips. Canonicalization loses data. |
 | float-zero-step | FTS-193 | excluded | CP4386 | SQL stats keep the first zero on ties. Stepping between signs would split equal values. |
 | private-token-compaction | FTS-194 | held | CP4393 | Compact distinct terms in the private FieldsFunc slice and clear its tail. Require stable paired measurements. |
+| sql-minimum-phrase-width | FTS-195 | held | CP4394 | Bound candidate starts by the number of query tokens, preserving the entire successor scan. Require stable paired SQL evidence. |

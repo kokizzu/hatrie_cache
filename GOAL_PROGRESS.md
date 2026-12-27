@@ -72491,3 +72491,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Defer fts194-paired and FTS-135 at 12.85/13.27/11.22 load.
   No timing receipt or production change. Require stable unchanged
   controls before timing the candidate.
+
+## CP4394 — FTS-195 minimum phrase width — 2026-12-27 SGT
+
+- [x] Screened the Lucene minimum ordered extent against FTS-128
+  ordinal storage, FTS-143 prefix tables and the FTS-144 gap rejection.
+  No equivalent failed minimum-width guard found. See BENCHMARK.md.
+- [x] On a81ca8a4d the focused FTS127, FTS128, FTS143, FTS195 and
+  SQLContainsPhrase selection passed 42 baseline tests at 13:25
+  (2.01s), then 52 with the boundary fixture (15.88s). At 13:26
+  test-fts073-controls failed the new case before registration
+  (5.81s), then all 111 passed (5.92s).
+- [x] At 13:27 fts195-parity passed in 22.11s with 3.67s and 17.65s
+  builds. At 13:28 fts195-race passed in 87.06s with 40.01s and
+  40.30s builds. Both jobs waited zero seconds. Both arms verified
+  eight workloads and ten extra checks. Scratch absent, audits clear.
+- [ ] Defer paired timing at 6.40/9.76/10.42 load. No receipt or
+  production change. Keep FTS-135 first after host recovery.
