@@ -73634,3 +73634,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run rpd204inline-paired when all host averages fall below 8
   and at most eight tasks are runnable. Require stable controls
   first. See BENCHMARK.md for the unchanged CP4467 acceptance gates.
+
+## CP4476 — 2026-12-27 20:02 SGT — fixed shift decoder
+
+- [x] On 4edc0f192 test-rpd197-frames caught the missing variant
+  (0.35s) then passed 19 tests (0.35s and 0.29s after integration).
+  test-fts073-controls caught the missing protocol (8.57s) then
+  passed 149 tests (8.70s). Simulated comparisons only.
+- [x] inspect-rpd205shift-frames took 8.22s (builds 0.43s and 0.83s).
+  rpd205shift-parity passed in 1.05s (0.35s and 0.33s) and
+  rpd205shift-race in 6.42s (0.47s and 1.20s). Each build passed
+  eight workloads and nine additional checks. Verified cleanup.
+- [ ] Run rpd205shift-paired after host recovery. Require unchanged
+  controls before comparison under CP4470. See BENCHMARK.md.

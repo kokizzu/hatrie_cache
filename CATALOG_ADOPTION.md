@@ -998,4 +998,4 @@ that each mapping covers the source's full scope and remains current.
 | ranked-root-repair | FTS-203 | represented | CP4466 | A competitive hit already replaces the root in place with one heap repair. |
 | numeric-union-width | RPD-203 | held | CP4469 | Isolated width reduction passed selector and encoder parity and race. Require stable timing for both APIs. |
 | numeric-aligned-stores | RPD-204 | held | CP4475 | Inline stores matched the primary frame and passed parity and race. Await stable controls and timing. |
-| numeric-aligned-loads | RPD-205 | held | CP4474 | Advancing reads passed parity but retained 8 bytes of the prior 16-byte frame increase. |
+| numeric-aligned-loads | RPD-205 | held | CP4476 | Fixed shifts matched both primary frames and passed parity and race. Await stable controls and timing. |

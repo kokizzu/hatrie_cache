@@ -11,7 +11,7 @@ import phrase_upsert_frames as phrase
 class BloomFrameTests(unittest.TestCase):
     def test_numeric_alternatives(self):
         original = Path("hat/hatCodec/bitpacked_numeric.go").read_text()
-        for name in ("rpd204inline", "rpd205advance"):
+        for name in ("rpd204inline", "rpd205advance", "rpd205shift"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
                 base, _, roots, _ = sql.NUMERIC[name[:6]]
                 spec, overlay, symbols, helper = sql.NUMERIC[name]
@@ -27,6 +27,10 @@ class BloomFrameTests(unittest.TestCase):
                 for size in (2, 4, 8):
                     if name == "rpd204inline":
                         self.assertIn(f"PutUint{size*8}(payload[i*{size}:]", trial)
+                    elif name == "rpd205shift":
+                        self.assertNotIn("binary.LittleEndian", trial[start:end])
+                        for offset in range(size):
+                            self.assertIn(f"uint64(payload[i*{size}+{offset}]) << {8*offset}", trial)
                     else:
                         self.assertIn(f"Uint{size*8}(payload)", trial)
                         self.assertIn(f"payload = payload[{size}:]", trial)

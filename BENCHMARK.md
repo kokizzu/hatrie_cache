@@ -54324,3 +54324,25 @@ controls and thresholds unchanged. Use make rpd204inline-paired
 with its own rpd204inline-001 receipts after host recovery.
 Load 35.36/29.62/25.95 exceeded 8 before scheduling. No timing
 samples or production changes.
+
+## CP4476 — RPD-205 fixed shifts, 2026-12-27
+
+On 4edc0f192 with Go 1.26.11 linux/amd64, make inspect-rpd205shift-frames
+compares both public symbols. For 16, 32 and 64 bits assemble each
+word from byte indices and constant little-endian shifts. The exact
+payload check bounds the last index at payload length minus one.
+Retain CP4470 byte reads and the generic loop for other widths.
+Each block below is eight bytes above primary, using CP4473 and
+CP4474 for the earlier trials.
+
+| Implementation | Packed frame B | Compact frame B | Packed growth B |
+|---|---:|---:|---|
+| Primary | 64 | 32 | 0 |
+| Indexed slices | 80 | 32 | 16 ██ |
+| Advancing slices | 72 | 32 | 8 █ |
+| Fixed shifts | 64 | 32 | 0 |
+
+Both builds passed make rpd205shift-parity and make rpd205shift-race.
+Use make rpd205shift-paired under the unchanged CP4470 protocol with
+separate rpd205shift-001 receipts. Load 23.55/27.14/25.79 exceeded 8.
+No CPU measurements or production adoption.

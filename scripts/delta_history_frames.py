@@ -10,7 +10,7 @@ from pathlib import Path
 
 from bloom_restore_frames import frame_size
 from fts073_controls import (RPD203, RPD204, RPD204INLINE, RPD205, compact_width_overlay, inline_packing_overlay,
-                             aligned_packing_overlay, aligned_decode_overlay)
+                             aligned_packing_overlay, aligned_decode_overlay, RPD205SHIFT, shift_decode_overlay)
 from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202D, delta_decode_overlay,
                              counted_compaction_overlay, delta_history_overlay, membership_overlay, minimum_width_overlay,
                              FTS031FILL, FTS195LEFT, fill_membership_overlay, paired_binaries,
@@ -25,6 +25,7 @@ NUMERIC = {
     "rpd204": (RPD204, aligned_packing_overlay, ("EncodeBitPackedUint64",), "compactUint64EncodeBitPackedValues"),
     "rpd204inline": (RPD204INLINE, inline_packing_overlay, ("EncodeBitPackedUint64",), None),
     "rpd205": (RPD205, aligned_decode_overlay, ("DecodeBitPackedUint64", "DecodeCompactUint64"), None),
+    "rpd205shift": (RPD205SHIFT, shift_decode_overlay, ("DecodeBitPackedUint64", "DecodeCompactUint64"), None),
     "rpd205advance": (
         replace(RPD205, candidate="advance", receipt=Path("recovery-artifacts/rpd205advance-001/controls.jsonl")),
         partial(aligned_decode_overlay, advance=True), ("DecodeBitPackedUint64", "DecodeCompactUint64"), None),

@@ -266,6 +266,9 @@ RPD205 = replace(RPD204, benchmark="BenchmarkRPD205Decode",
                  parity_prefix="RPD205Decode/", candidate="loads",
                  test_pattern="^Test(RPD205|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
+RPD205SHIFT = replace(RPD205, candidate="shift",
+                      receipt=Path("recovery-artifacts/rpd205shift-001/controls.jsonl"))
+
 RPD197 = Protocol(
     "BenchmarkRPD197Restore", ("small", "partial", "medium", "large", "empty", "zero", "invalid", "validate"),
     Path("recovery-artifacts/rpd197-001/controls.jsonl"), "Test",
@@ -2370,7 +2373,7 @@ def compact_width_overlay(tmp):
     return write_position_overlay(tmp, source, text[:start] + body + text[end:])
 
 
-def aligned_decode_overlay(tmp, *, advance=False):
+def aligned_decode_overlay(tmp, *, advance=False, shift=False):
     source = packing_source()
     fixture = source.with_name("rpd205_decode_test.go")
     if hashlib.sha256(fixture.read_bytes()).hexdigest() != "d24f0c9b327658160428d7608dbe94432cfca11ccb7dc98c3f27e9eb825ab02f":
@@ -2403,12 +2406,22 @@ def aligned_decode_overlay(tmp, *, advance=False):
 		return values, nil
 	}
 """
-    if advance:
+    if shift:
+        # Keep the original payload slice live and use only byte indices.
+        for size in (2, 4, 8):
+            line = next(line for line in fast.splitlines() if f"payload[i*{size}:]" in line)
+            terms = [f"uint64(payload[i*{size}+{j}]) << {8*j}" for j in range(size)]
+            fast = fast.replace(line, "\t\t\tvalues[i] = " + " |\n\t\t\t\t".join(terms))
+    elif advance:
         for size in (2, 4, 8):
             offset = f"payload[i*{size}:]"
             line = next(line for line in fast.splitlines() if offset in line)
             fast = fast.replace(line, line.replace(offset, "payload") + f"\n\t\t\tpayload = payload[{size}:]")
     return write_position_overlay(tmp, source, text.replace(marker, marker + fast))
+
+
+def shift_decode_overlay(tmp):
+    return aligned_decode_overlay(tmp, shift=True)
 
 
 def aligned_packing_overlay(tmp, *, inline=False):
@@ -3650,6 +3663,7 @@ if __name__ == "__main__":
     group.add_argument("--fts147", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--rpd186", choices=("parity", "race", "paired"))
     group.add_argument("--rpd205", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd205shift", choices=("parity", "race", "paired"))
     group.add_argument("--rpd203", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204inline", choices=("parity", "race", "paired"))
@@ -3864,6 +3878,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts122:
             ok = paired_binaries(FTS122, position_overlay, args.fts122 != "paired", args.fts122 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd205shift:
+            mode = args.rpd205shift
+            ok = paired_binaries(RPD205SHIFT, shift_decode_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd205:
             ok = paired_binaries(RPD205, aligned_decode_overlay, args.rpd205 != "paired", args.rpd205 == "race")
