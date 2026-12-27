@@ -74842,3 +74842,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   in 0.19s and 0.20s with CP4473 and the replacement commands.
   No receipts or test scratch remained. Parity and frame inspection
   remain available. See CP4475 and CP4476 for pending timing.
+
+## CP4557 — 2026-12-28 03:13 SGT — Suppressed nonzero varints
+
+- [x] Primary TestRPD147Terminal passed 2580 checks in 0.74s.
+  make test-fts073-controls went red in 12.25s then passed 192
+  tests in 13.24s and 10.52s after the overlay revision.
+  test-rpd197-frames red/green 0.56/0.65s and 0.70/0.60s, 61 tests.
+- [x] rpd147terminal-parity passed in 1.96s. Rejected the final-byte
+  reload after inspect-rpd147terminal-frames (9.26s) showed +8 B.
+  Shifting the decoded value matched primary frames and passed all
+  eight cases and ten extra checks (9.33s, 0.32/1.03s builds).
+  rpd147terminal-race passed in 7.14s (1.27/1.18s builds).
+  Shared fixture validation required fts209-parity (1.45s, passed).
+  Scratch removed. No production change.
+- [ ] Measure rpd147terminal-001 per BENCHMARK.md after FTS-205
+  and host recovery. Load 17.34/17.73/18.46 exceeded eight.

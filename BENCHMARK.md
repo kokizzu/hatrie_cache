@@ -56795,3 +56795,34 @@ before host checks, builds or receipt creation, even if the receipt
 is renamed. Keep untimed diagnostics. Only rpd204inline-paired
 and rpd205shift-paired remain queued for these aligned operations,
 under CP4467 and CP4470 respectively. No CPU result.
+
+## CP4557 — HCS1 suppressed value validation, 2026-12-28
+
+RPD-147 counts seven-bit groups. CP4498 optimized sizing in a trial
+encoder. This decoder trial keeps CP4497 bitmap seeking out of the
+comparison. After successful binary.Uvarint, a zero final group
+means either zero at width one or a redundant group at larger widths.
+Both are invalid for a present value. Shifting the decoded uint64
+by 7 × (width − 1) tests exactly that group, including bit 63 at
+width ten. Keep the width error check first. Extended counts remain
+accepted. No prior rejection of this decoder check was found.
+
+`make inspect-rpd147terminal-frames` on 5876a12d0, linux/amd64.
+Each block is eight additional bytes in the suppressed decoder.
+
+| Validation | Suppressed B | Public B | Growth B |
+| --- | ---: | ---: | --- |
+| Re-encode | 64 | 32 | 0 |
+| Reload final byte | 72 | 32 | 8 █ |
+| Shift decoded value | 64 | 32 | 0 |
+
+Reject the byte reload. All eight workloads reported one allocation
+per decode in both primary and shift builds. Use only the shift
+for `make rpd147terminal-paired` after FTS-205 and host recovery.
+Use independent 001 receipts, CP4493 core checks, CP4275 stability
+limits and eight alternating 500 ms pairs per case per phase.
+Require unchanged controls first across all eight FTS-209 inputs.
+Target half and dense for ≥10% lower median time and paired ratio.
+These forced encodings exercise accepted input, with no assumption
+about frequency. Allow ≤5% slowdown elsewhere and no increase in
+bytes or allocations in any pair. No CPU result or production edit.

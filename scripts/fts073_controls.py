@@ -337,6 +337,11 @@ FTS209 = replace(RPD204, benchmark="BenchmarkFTS209Decode", candidate="setbits",
                  required=(*RPD204.required, "FTS209Masks"), parity_prefix="FTS209Decode/",
                  test_pattern="^Test(FTS209|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
+RPD147TERMINAL = replace(FTS209, candidate="terminal",
+                         receipt=Path("recovery-artifacts/rpd147terminal-001/controls.jsonl"),
+                         required=(*FTS209.required, "RPD147Terminal"),
+                         test_pattern=FTS209.test_pattern.replace("FTS209|", "RPD147Terminal|FTS209|"))
+
 RPD197 = Protocol(
     "BenchmarkRPD197Restore", ("small", "partial", "medium", "large", "empty", "zero", "invalid", "validate"),
     Path("recovery-artifacts/rpd197-001/controls.jsonl"), "Test",
@@ -959,6 +964,8 @@ def stable(pairs, cell=None, spec=BITMAP):
             return False
         if spec.benchmark in STRICT_TARGETS:
             targets = STRICT_TARGETS[spec.benchmark]
+            if (spec.benchmark, spec.candidate) == (RPD147TERMINAL.benchmark, RPD147TERMINAL.candidate):
+                targets = ("half", "dense")
             if (spec.benchmark, spec.candidate) == (FTS110CONTAINERS.benchmark, FTS110CONTAINERS.candidate):
                 targets = (*targets, *FTS110_CASES[12:15], *FTS110_CASES[18:21])
             if (spec.benchmark, spec.candidate) == (FTS110MULTI.benchmark, FTS110MULTI.candidate):
@@ -2865,11 +2872,32 @@ ZERO_WIDTH = {
 }
 
 
-def suppressed_overlay(tmp):
+def suppressed_source():
     source = decoder_source().with_name("default_value_suppression.go")
     fixture = source.with_name("fts209_suppressed_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "d156283f5d205fa93e69769190b1af696dbf9e0a1df5a57d8b091bb6293fc745":
         raise ValueError("review suppressed decoder cases")
+    return source
+
+
+def terminal_overlay(tmp):
+    source = suppressed_source()
+    fixture = source.with_name("rpd147_terminal_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "f81315befaf11365155977d4e2d07921f366534245353408002229c72368801a":
+        raise ValueError("review CP4557 terminal cases")
+    text = source.read_text()
+    scratch = "\tvar scratch [binary.MaxVarintLen64]byte\n"
+    start = text.index(scratch, text.index("func decodeCompactUint64DefaultSuppressed("))
+    check = "value == 0 || binary.PutUvarint(scratch[:], value) != width"
+    # After Uvarint succeeds, a zero final group is either zero or overlong.
+    tail = text[start + len(scratch):]
+    if tail.count(check) != 1:
+        raise ValueError("review suppressed value validation")
+    return write_position_overlay(tmp, source, text[:start] + tail.replace(check, "value>>uint(7*(width-1)) == 0"))
+
+
+def suppressed_overlay(tmp):
+    source = suppressed_source()
     text = source.read_text()
     start = text.index("\tfor index := uint64(0);", text.index("func decodeCompactUint64DefaultSuppressed("))
     body = text.index("\t\tvalue, width := binary.Uvarint", start)
@@ -4956,6 +4984,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd203", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204", choices=("parity", "race", "paired"))
     group.add_argument("--fts209", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd147terminal", choices=("parity", "race", "paired"))
     group.add_argument("--rpd208wide", choices=("parity", "race", "paired"))
     group.add_argument("--rpd208", choices=("parity", "race", "paired"))
     group.add_argument("--rpd207", choices=("parity", "race", "paired"))
@@ -5226,6 +5255,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.rpd203:
             ok = paired_binaries(RPD203, compact_width_overlay, args.rpd203 != "paired", args.rpd203 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd147terminal:
+            mode = args.rpd147terminal
+            ok = paired_binaries(RPD147TERMINAL, terminal_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts209:
             mode = args.fts209

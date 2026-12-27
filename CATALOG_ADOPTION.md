@@ -1014,6 +1014,7 @@ that each mapping covers the source's full scope and remains current.
 | numeric-residual-unpack | RPD-208 | held | CP4496 | Sub-byte groups passed raw and compact parity and race. Frames and allocations tied. Require stable timing and resource checks. |
 | suppressed-bitmap-seek | FTS-209 | held | CP4497 | Single-index seek passed parity and race with unchanged frames. Require stable CPU and resource checks. |
 | suppressed-varint-length | RPD-147 | held | CP4498 | Compute suppressed nonzero sizes without scratch writes. Selector and encoder parity, frames and race passed. Hold for timing. |
+| suppressed-terminal-group | RPD-147 | held | CP4557 | Avoid re-encoding nonzero values during decode. Reject terminal byte reload for frame growth. Decoded shift passed parity, race and frames. Await timing. |
 | compact-selected-size | RPD-197 | held | CP4499 | Reuse the selected HCS1 payload size during encoding. Parity, frames and race passed. Hold for timing. |
 | compact-zero-threshold | FTS-207 | held | CP4500 | End the HCS1 eligibility scan after eight zeros. Exact bytes, frames and race passed. Hold for timing. |
 | rowbinary-field-scratch | RPD-147 RPD-159 | held | CP4510 | Preserve direct source capacity. Narrower fields retain five heap reductions with unchanged frames. Hold for 002 paired checks. |

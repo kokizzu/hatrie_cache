@@ -358,6 +358,19 @@ class BloomFrameTests(unittest.TestCase):
         original = Path("hat/hatCodec/default_value_suppression.go").read_text()
         self.assertEqual(trial.replace("(bits.Len64(value) + 6) / 7", "binary.PutUvarint(scratch[:], value)"), original)
 
+    def test_terminal_decoder_frame(self):
+        spec, overlay, roots, helper = sql.NUMERIC["rpd147terminal"]
+        self.assertEqual((roots, helper), sql.NUMERIC["fts209"][2:])
+        self.assertIn("RPD147Terminal", spec.required)
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay(tmp)
+            trial = (Path(tmp) / "default_value_suppression.go").read_text()
+        source = Path("hat/hatCodec/default_value_suppression.go").read_text()
+        original = trial.replace("value>>uint(7*(width-1)) == 0",
+                                 "value == 0 || binary.PutUvarint(scratch[:], value) != width")
+        anchor = "for index := uint64(0); index < count; index++ {"
+        self.assertEqual(original.replace(anchor, "var scratch [binary.MaxVarintLen64]byte\n\t" + anchor), source)
+
     def test_suppressed_decoder_frame(self):
         spec, overlay, roots, helper = sql.NUMERIC["fts209"]
         self.assertEqual((roots, helper), (("decodeCompactUint64DefaultSuppressed", "DecodeCompactUint64"), None))
