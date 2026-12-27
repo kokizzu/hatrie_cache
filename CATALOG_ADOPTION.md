@@ -812,6 +812,7 @@ that each mapping covers the source's full scope and remains current.
 | transfer-catchup-timeout | RPD-100 | excluded | CP4273 | Adds a leadership transfer failure condition. |
 | dense-bitmap-pair-union | FTS-109 | held | CP4275 | Public parity and race checks passed on twelve workloads. Await stable timing and bytes. |
 | mixed-bitmap-pair-union | FTS-109 | excluded | CP4548 | Dense copy plus sparse inserts saved 14 allocations on four targets but otherKey rose from 18 to 19 in suite and tied in isolation. Timing closed. |
+| disjoint-bitmap-ranges | FTS-109 | held | CP4550 | Deep-copy ordered container ranges with separate high keys. Five heap reductions and three ties. Await CPU and paired resource checks. |
 | journal-tail-wire-reservation | RPD-101 | held | CP4279 | Wire, HTTP and race parity passed. Await time and bytes for the sizing pass. |
 | bitmap-pair-direct-membership | FTS-111 CH-38 | held | CP4546 | Unchecked direct lookup missed nine copied-operand results. Verify misses against stored members and preserve materialization on disagreement. Await schedule 002. |
 | compact-tail-prefix | RPD-102 | held | CP4286 | Full pull parity and race checks passed. Require matched latency, byte and allocation measurements. |

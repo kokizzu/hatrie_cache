@@ -572,6 +572,14 @@ FTS109MIXED = replace(
     quiet_core=True, core_intervals=12, wait_after_build=True,
     test_pattern=FTS109.test_pattern.replace("FTS109Public|", "FTS109Mixed|FTS109Public|"))
 
+FTS109DISJOINT = replace(
+    FTS109MIXED, benchmark="BenchmarkFTS109Disjoint", candidate="copyRanges",
+    cells=("splitMixed", "splitDense", "splitSparse", "splitMulti",
+           "splitMax", "retained", "sharedKey", "touching"),
+    receipt=Path("recovery-artifacts/fts109disjoint-001/controls.jsonl"),
+    parity_prefix="FTS109Disjoint/", required=(*FTS109MIXED.required, "FTS109Mixed"),
+    test_pattern=FTS109MIXED.test_pattern.replace("FTS109Mixed|", "FTS109Disjoint|FTS109Mixed|"))
+
 FTS104_TARGETS = ("promotion", "dense", "full", "unaligned")
 FTS104 = Protocol(
     "BenchmarkFTS104Range", ("scalar", "sparse", "promotion", "dense", "full", "late4096",
@@ -858,6 +866,7 @@ STRICT_TARGETS = {
     RPD102.benchmark: (),  # Resource savings, with the same time ceiling everywhere.
     FTS109.benchmark: FTS109_TARGETS,
     FTS109MIXED.benchmark: FTS109MIXED.cells[:4],
+    FTS109DISJOINT.benchmark: FTS109DISJOINT.cells[:5],
     FTS110.benchmark: FTS110_CASES[:12],
     FTS111.benchmark: FTS111_CASES[:6] + FTS111_MISSES[:6],
     RPD101.benchmark: ("large", "varint127", "varint128", "late", "optional"),
@@ -4008,6 +4017,63 @@ def bitmap_count_overlay(tmp, *, containers=False):
     return f"-overlay={config}"
 
 
+def disjoint_union_overlay(tmp):
+    source = Path("hat/hatDataStructure/tr026_bitmap_index.go").resolve()
+    inputs = {
+        source: "ad6e72bb995c6565c0906c2a4661a372bd590b1f1c0bcc690c679e8c91de44a0",
+        source.with_name("roaring.go"): "c51d06c8fa39df35112f35ab59a17e636a8954131ac1e88a5a1adadd561b6112",
+        source.with_name("fts109_mixed_test.go"): "5273b2199090cc72741d6614d8e388bf8c2d0a7282bd14533a246781d3bc711d",
+        source.with_name("fts109_disjoint_test.go"): "6108faac837c2e859260cdb621ada429630d9d3fb6a237cc12f74370d0471450",
+    }
+    if any(hashlib.sha256(path.read_bytes()).hexdigest() != digest for path, digest in inputs.items()):
+        raise RuntimeError("review disjoint union inputs against CP4550")
+    anchor = "func (index *BitmapIndex[K]) Union(keys ...K) RoaringBitmap {\n"
+    text = source.read_text()
+    if text.count(anchor) != 1:
+        raise RuntimeError("missing unique BitmapIndex.Union anchor")
+    body = """	if index != nil && len(keys) == 2 {
+		a, b := index.buckets[keys[0]].containers, index.buckets[keys[1]].containers
+		if len(a) > 0 && len(b) > 0 {
+			if a[0].key > b[0].key {
+				a, b = b, a
+			}
+			if a[len(a)-1].key < b[0].key {
+				if out, ok := copyDisjointRanges(a, b); ok {
+					return out
+				}
+			}
+		}
+	}
+"""
+    helper = """
+func copyDisjointRanges(a, b []roaringBitmapContainer) (RoaringBitmap, bool) {
+	// A retained dense container can rebuild as sparse after deletion.
+	for _, part := range [][]roaringBitmapContainer{a, b} {
+		for _, c := range part {
+			if c.bits != nil && c.cardinality <= roaringBitmapArrayMaxSize {
+				return RoaringBitmap{}, false
+			}
+		}
+	}
+	out := RoaringBitmap{containers: make([]roaringBitmapContainer, len(a)+len(b))}
+	copy(out.containers, a)
+	copy(out.containers[len(a):], b)
+	for i := range out.containers {
+		c := &out.containers[i]
+		if c.bits != nil {
+			words := *c.bits
+			c.bits = &words
+		} else {
+			c.values = append([]uint16(nil), c.values...)
+		}
+		out.count += uint64(c.cardinality)
+	}
+	return out, true
+}
+"""
+    return write_position_overlay(tmp, source, text.replace(anchor, anchor + body) + helper)
+
+
 def mixed_union_overlay(tmp):
     source = Path("hat/hatDataStructure/tr026_bitmap_index.go").resolve()
     raw = source.read_bytes()
@@ -4432,7 +4498,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    FTS109MIXED.benchmark,
+    FTS109MIXED.benchmark, FTS109DISJOINT.benchmark,
     FTS110.benchmark, FTS111.benchmark,
     RPD207BOOL.benchmark,
     PREFIX_SCAN.benchmark, RPD159.benchmark,
@@ -4562,9 +4628,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
-                if spec == FTS109MIXED and parity_only and not race:
+                if spec in (FTS109MIXED, FTS109DISJOINT) and parity_only and not race:
+                    label = "mixed-union " if spec == FTS109MIXED else "disjoint-union "
                     for line in checks.splitlines():
-                        if "mixed-union " in line and "allocs=" in line:
+                        if label in line and "allocs=" in line:
                             print(arm, line.strip())
                 if spec in (FTS110CONTAINERS, FTS110MULTI) and parity_only and not race:
                     for line in checks.splitlines():
@@ -4890,6 +4957,7 @@ if __name__ == "__main__":
     group.add_argument("--fts110", choices=("parity", "race", "paired"))
     group.add_argument("--fts110multi", choices=("parity", "race", "paired"))
     group.add_argument("--fts110containers", choices=("parity", "race", "paired"))
+    group.add_argument("--fts109disjoint", choices=("parity", "race", "paired"))
     group.add_argument("--fts109mixed", choices=("parity", "race", "paired"))
     group.add_argument("--fts109", choices=("parity", "race", "paired"))
     group.add_argument("--fts104", choices=("parity", "race", "paired"))
@@ -5241,6 +5309,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts110:
             ok = paired_binaries(FTS110, bitmap_count_overlay, args.fts110 != "paired", args.fts110 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts109disjoint:
+            mode = args.fts109disjoint
+            ok = paired_binaries(FTS109DISJOINT, disjoint_union_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts109mixed:
             mode = args.fts109mixed

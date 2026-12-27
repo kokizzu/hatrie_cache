@@ -1113,7 +1113,7 @@ class Controls(unittest.TestCase):
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
-    pending_search = (gate.FTS110MULTI, gate.FTS110CONTAINERS, gate.FTS205, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
+    pending_search = (gate.FTS109DISJOINT, gate.FTS110MULTI, gate.FTS110CONTAINERS, gate.FTS205, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
                       gate.FTS208, gate.FTS002IDS, gate.FTS208REFS)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
@@ -1546,6 +1546,13 @@ class Controls(unittest.TestCase):
             pairs = [(a, (102, 96, 3))] * 7 + [(a, outlier)]
             self.assertFalse(gate.stable(pairs, spec=gate.FTS109))
 
+    def test_disjoint_union_contract(self):
+        spec = gate.FTS109DISJOINT
+        self.assertNotEqual(spec.receipt, gate.FTS109MIXED.receipt)
+        self.assertEqual(spec.cells, ("splitMixed", "splitDense", "splitSparse", "splitMulti",
+                                      "splitMax", "retained", "sharedKey", "touching"))
+        self.check_position_gate(spec, gate.disjoint_union_overlay, spec.cells[:5])
+
     def test_mixed_union_contract(self):
         spec = gate.FTS109MIXED
         self.assertNotEqual(spec.receipt, gate.FTS109.receipt)
@@ -1726,7 +1733,7 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
+    cached_pairs = (gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
                     gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS148, gate.FTS149, gate.FTS151, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
@@ -1888,7 +1895,7 @@ class Controls(unittest.TestCase):
             for arm in built:
                 self.assertGreaterEqual(metadata[arm + "_compile_seconds"], 0)
             pairs = 8 if protocol.benchmark in ("BenchmarkFTS031Membership", "BenchmarkFTSBigQuery", "BenchmarkCHU13Scratch", "BenchmarkFTS109Public", "BenchmarkFTS110Count",
-                                                "BenchmarkFTS109Mixed", "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool", "BenchmarkRPD167Capture",
+                                                "BenchmarkFTS109Disjoint", "BenchmarkFTS109Mixed", "BenchmarkFTS111Membership", "BenchmarkRPD101Tail", "BenchmarkRPD132Read", "BenchmarkRPD149Spool", "BenchmarkRPD167Capture",
                                                 "BenchmarkRPD102Pull", "BenchmarkRPD202History", "BenchmarkRPD202Decode", "BenchmarkFTS112Ranked",
                                                 "BenchmarkFTS113Heap", "BenchmarkFTS114Required", "BenchmarkFTS208Required", "BenchmarkFTS147Window", "BenchmarkFTS148Sparse", "BenchmarkFTS149Pairs", "BenchmarkFTS150Positions", "BenchmarkFTS151Classes", "BenchmarkFTS159Single", "BenchmarkFTS160Boundaries", "BenchmarkFTS173Merge", "BenchmarkFTS179Radius", "BenchmarkRPD186Batch", "BenchmarkRPD197Restore", "BenchmarkFTS122Lookup", "BenchmarkFTS142Lookup",
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS153SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS146SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",

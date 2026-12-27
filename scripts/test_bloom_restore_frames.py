@@ -17,6 +17,11 @@ class BloomFrameTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 frames.union_totals(bad)
 
+    def test_disjoint_union_memory(self):
+        with patch("sys.argv", ["frames", "--memory", "fts109disjoint"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+        run.assert_called_once_with(frames.FTS109DISJOINT, frames.disjoint_union_overlay, "disjoint")
+
     def test_mixed_union_memory(self):
         with patch("sys.argv", ["frames", "--memory", "fts109mixed"]), patch.object(frames, "compare_query_memory") as run:
             frames.main()

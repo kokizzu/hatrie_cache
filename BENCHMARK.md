@@ -56612,3 +56612,44 @@ Do not equate the two counters. No retained batch bytes. The
 different-key fallback spends most of its heap growing sparse
 arrays before conversion. Investigate independent output storage
 for disjoint high keys separately from the rejected mixed path.
+
+## CP4550 — 2026-12-28 SGT — disjoint high-key bitmap union
+
+CP4549 attributed 286720 of 353408 fallback bytes to growing
+sparse arrays. FTS-109's aligned word OR applies to matching keys.
+Here two nonempty buckets have strictly separated high-key ranges.
+The isolated overlay orders them, allocates one container slice and
+deep-copies arrays and dense words. A dense container at or below
+4096 members requires ordinary row replay to preserve sparse output.
+The CP4548 same-key mixed union remains closed.
+
+On d41cfd9b3, `make fts109disjoint-memory` compared public
+BitmapIndex.Union in both builds. AllocsPerRun(32) and separate
+full heap profiles of eight calls per process give primary → trial
+per call. Each block represents 4096 bytes saved, rounded up.
+
+| Shape | Allocations | Heap bytes | Bytes saved |
+| --- | ---: | ---: | --- |
+| splitMixed | 18 → 3 | 44176 → 8296 | 35880 █████████ |
+| splitDense | 32 → 3 | 88192 → 16480 | 71712 ██████████████████ |
+| splitSparse | 28 → 3 | 50048 → 16480 | 33568 █████████ |
+| splitMulti | 44 → 4 | 99000 → 19600 | 79400 ████████████████████ |
+| splitMax | 16 → 3 | 25104 → 8296 | 16808 █████ |
+| retained | 16 → 16 | 25104 → 25104 | 0 |
+| sharedKey | 16 → 16 | 44072 → 44072 | 0 |
+| touching | 28 → 28 | 54784 → 54784 | 0 |
+
+splitMixed uses the CP4549 different-key rows. splitDense and
+splitSparse reverse bucket order. splitMulti spans three containers.
+splitMax reaches the maximum uint32. Controls exercise deletion
+without demotion, a shared key, and partially overlapping ranges.
+Both orders must match independent replay in values, Info and
+Snapshot. Mutating either side must leave the other unchanged.
+
+After FTS-205 and host recovery, run `make fts109disjoint-paired`
+with independent 001 receipts, CP4493 core checks and all eight
+unchanged controls first. Use eight alternating 200 ms pairs per
+phase per case and CP4275 stability limits. Require ≥10% lower
+median time and paired ratio on all five split cases, ≤5% regression
+on controls and no increase in bytes or allocations per pair.
+No CPU result or production change.

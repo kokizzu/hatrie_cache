@@ -7,6 +7,7 @@ import subprocess
 from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
+                             FTS109DISJOINT, disjoint_union_overlay,
                              FTS109MIXED, mixed_union_overlay,
                              FTS110MULTI, FTS110_CASES, FTS110_MULTI_CASES, multi_count_overlay,
                              FTS111, FTS111_CASES, FTS111_MISSES, bitmap_membership_overlay,
@@ -208,12 +209,14 @@ def main():
                "fts208": (FTS208, universal_required_overlay, intersection),
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
-    group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width", "fts109mixed", "fts110multi", "fts111"))
+    group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width", "fts109mixed", "fts109disjoint", "fts110multi", "fts111"))
     group.add_argument("--frames", choices=(*ranked, *boolean))
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
     if args.memory:
-        if args.memory == "fts109mixed":
+        if args.memory == "fts109disjoint":
+            compare_query_memory(FTS109DISJOINT, disjoint_union_overlay, "disjoint")
+        elif args.memory == "fts109mixed":
             compare_query_memory(FTS109MIXED, mixed_union_overlay, "union")
         elif args.memory == "fts111":
             spec = replace(FTS111, cells=FTS111_CASES + FTS111_MISSES)

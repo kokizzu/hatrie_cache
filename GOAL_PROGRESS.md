@@ -74733,3 +74733,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] fts109mixed-race passed eight cases and three extra checks
   per arm in 30.82s (12.35/12.29s builds). Scratch absent.
   No production changes. See BENCHMARK.md for the measured split.
+
+## CP4550 — 2026-12-28 02:37 SGT — separated high-key union
+
+- [x] On d41cfd9b3 all 40 focused baseline tests passed in 7.47s.
+  test-fts073-controls and test-rpd197-frames failed on the missing
+  protocol and memory dispatch in 15.03s and 0.56s. After registration
+  190 and 54 tests passed in 12.94s and 0.74s respectively.
+- [x] fts109disjoint-memory passed parity and heap checks in 14.87s
+  (6.89/6.85s builds). Five targets saved bytes and allocations,
+  three fallbacks tied, no retained batch bytes. fts109disjoint-race
+  passed in 35.16s (14.10/13.55s builds). Both arms passed eight
+  cases and four additional checks. Shared profiler changes required
+  fts109mixed-memory (11.47s, 0.91/7.38s builds). Its otherKey
+  profile remained 353408 bytes per eight calls in both builds.
+  CP4548 remains closed. Scratch absent.
+- [ ] Measure fts109disjoint-001 per BENCHMARK.md after FTS-205
+  and host recovery. Load 22.42/18.79/18.72 exceeded eight.

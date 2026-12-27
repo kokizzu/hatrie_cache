@@ -81,11 +81,22 @@ func TestUnionQueryMemory(t *testing.T) {
 	if os.Getenv("UNION_PROFILE") != "query" {
 		t.Skip("use make fts109mixed-memory")
 	}
+	fts109Profile(t, "union", fts109MixedCases)
+}
+
+func TestDisjointQueryMemory(t *testing.T) {
+	if os.Getenv("DISJOINT_PROFILE") != "query" {
+		t.Skip("use make fts109disjoint-memory")
+	}
+	fts109Profile(t, "disjoint", fts109DisjointCases)
+}
+
+func fts109Profile(t *testing.T, kind string, cases []fts109MixedCase) {
 	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
 		t.Fatal("requires isolated single-P full profiling")
 	}
 	name := runtime.FuncForPC(reflect.ValueOf(fts109UnionBatch).Pointer()).Name()
-	for _, tc := range fts109MixedCases {
+	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			idx, keys, want := tc.build()
 			if before, _ := chU13UpdateBytes(t, name); before != 0 {
@@ -99,7 +110,7 @@ func TestUnionQueryMemory(t *testing.T) {
 			if allocated <= 0 || live != 0 {
 				t.Fatalf("allocated=%d live=%d", allocated, live)
 			}
-			t.Logf("union-memory %s calls=8 allocated=%d live=%d", tc.name, allocated, live)
+			t.Logf("%s-memory %s calls=8 allocated=%d live=%d", kind, tc.name, allocated, live)
 			// Check the fallback in a fresh process, outside the traced batch.
 			// A collection between samples releases previous tiny allocations.
 			if tc.name == "otherKey" {
