@@ -72862,5 +72862,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   fts031fill-race passed in 50.34s (3.83s and 39.97s builds).
   Every build verified eight cases and nine extra checks. No slot
   waits. Scratch absent and temporary audits empty.
-- [ ] Use fts031fill-paired after publication and host qualification.
+- [x] Ran fts031fill-paired after publication and host qualification.
   Supersede inline timing. No production changes. See BENCHMARK.md.
+
+## CP4417 — FTS-031 separate scan controls — 2026-12-27 SGT
+
+- [x] At 15:26 on 7a98eb902 fts031fill-paired exited 2 after 12.96s.
+  No wait. Builds took 4.17s and 3.60s and passed eight workloads
+  and nine extra checks each. Three early pairs passed host checks.
+  Two differed by one B/op. Nine runnable after pair four stopped
+  controls. Scratch absent and temporary audit empty. See the
+  13-record receipt and BENCHMARK.md. Close fts031fill-001.
+- [ ] Require different controls or a controlled runtime before
+  timing the separate scan. Preserve exact resource requirements.

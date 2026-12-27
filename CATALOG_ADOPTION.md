@@ -178,7 +178,7 @@ that each mapping covers the source's full scope and remains current.
 | explicit-text-fields | FTS-028 TT-024 | represented | CP3242 | BuildTextIndex already selects one field. |
 | bulk-text-build | FTS-029 TT-024 | represented | CP3242 | The one-pass build exists. Preserve incremental update visibility. |
 | set-term-deduplication | FTS-031 CH-25 | represented | CP3294 | Set-style terms are already deduplicated. Preserve ranked query frequency. |
-| sql-direct-value-membership | FTS-031 | held | CP4416 | Separate scan retained seven allocation wins and one tie from CP4413 with smaller combined frames. Require latency and bytes. |
+| sql-direct-value-membership | FTS-031 | held | CP4417 | Separate scan retained seven allocation wins and one tie from CP4413 with smaller combined frames. CP4417 closed separate scan controls after host and byte mismatches. Require different controls before timing. |
 | terms-histogram-fusion | FTS-032 | excluded | CP3349 | No search collector composes term facets and histograms. |
 | nested-bucket-pruning | FTS-033 | excluded | CP3349 | No nested bucket ordering or per-segment facet thresholds. |
 | aggregation-merge | FTS-034 | held | CP3349 | Worker-local SQL states merge already. Require a merge-specific profile. |

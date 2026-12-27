@@ -1,0 +1,13 @@
+{"time": 1798356383.0967398, "metadata": {"initial": {"load1": 4.34, "load5": 6.17, "load15": 7.12, "runnable": 5, "cpus": 32}, "head": "7a98eb902cf16a54e7a5cf2bd0414ed1775aef75", "benchmark": "BenchmarkFTS031Membership", "go": "go version go1.26.11 linux/amd64", "build_cache": "configured", "primary_compile_seconds": 4.174948474159464, "primary_sha256": "c6f5ccd20dac39a6c253d9674b8574c0136566a6771932d6bc960b5253f54254", "fill_compile_seconds": 3.5978302129078656, "fill_sha256": "b26728714cd2a1d779d957ff9ba98b9c7c949b70e42823963d9abbb9e95e2051", "cpu": 4, "method": "least-busy-sample", "prewarm": {"load1": 4.44, "load5": 6.14, "load15": 7.1, "runnable": 5, "cpus": 32}, "phase": "controls"}, "postwarm": {"load1": 4.44, "load5": 6.14, "load15": 7.1, "runnable": 5, "cpus": 32}}
+{"time": 1798356383.3416948, "cell": "early", "pair": 1, "arm": "A", "measurement": [443229.0, 454887, 1182]}
+{"time": 1798356383.586748, "cell": "early", "pair": 1, "arm": "B", "measurement": [447797.0, 454887, 1182]}
+{"time": 1798356383.5883574, "cell": "early", "pair": 1, "host": {"load1": 4.44, "load5": 6.14, "load15": 7.1, "runnable": 7, "cpus": 32}}
+{"time": 1798356383.8359199, "cell": "early", "pair": 2, "arm": "B", "measurement": [445134.0, 454887, 1182]}
+{"time": 1798356384.0744019, "cell": "early", "pair": 2, "arm": "A", "measurement": [453798.0, 454888, 1182]}
+{"time": 1798356384.0760841, "cell": "early", "pair": 2, "host": {"load1": 4.44, "load5": 6.14, "load15": 7.1, "runnable": 5, "cpus": 32}}
+{"time": 1798356384.3059072, "cell": "early", "pair": 3, "arm": "A", "measurement": [461785.0, 454889, 1182]}
+{"time": 1798356384.5736284, "cell": "early", "pair": 3, "arm": "B", "measurement": [453516.0, 454888, 1182]}
+{"time": 1798356384.5753345, "cell": "early", "pair": 3, "host": {"load1": 4.44, "load5": 6.14, "load15": 7.1, "runnable": 6, "cpus": 32}}
+{"time": 1798356384.7954981, "cell": "early", "pair": 4, "arm": "B", "measurement": [474304.0, 454890, 1182]}
+{"time": 1798356385.0981855, "cell": "early", "pair": 4, "arm": "A", "measurement": [611543.0, 454889, 1182]}
+{"time": 1798356385.0999334, "status": "incomplete", "reason": "host gate closed: HostSample(load1=4.44, load5=6.14, load15=7.1, runnable=9, cpus=32)"}

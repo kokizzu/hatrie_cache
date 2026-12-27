@@ -52513,3 +52513,32 @@ with identical bytes and allocations and time ratios within 5% of
 unity per pair. Require median time and median ratio ≤0.90 of primary
 on late, absent and repeated and ≤1.05 elsewhere, with no per-pair
 resource growth. Stop on a failed gate. No latency claim.
+
+## CP4417 — FTS-031 separate scan controls closed, 2026-12-27
+
+On 7a98eb902 the [receipt](recovery-artifacts/fts031fill-001/controls.jsonl)
+records unchanged primary on CPU 4 with Go 1.26.11 linux/amd64.
+Every early arm used 1182 allocations. Nine runnable exceeded eight
+after pair four. Exclude it from the descriptive statistics.
+
+| Pair | A ns/op | B ns/op | B/A | A B/op | B B/op | Runnable |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 443229 | 447797 | 1.0103 | 454887 | 454887 | 7 |
+| 2 | 453798 | 445134 | 0.9809 | 454888 | 454887 | 5 |
+| 3 | 461785 | 453516 | 0.9821 | 454889 | 454888 | 6 |
+| 4 | 611543 | 474304 | 0.7756 | 454889 | 454890 | Excluded |
+
+Medians and max/min minus one for the three host-accepted pairs.
+Each block represents one rounded percentage point of spread.
+
+| Arm | Median ns/op or ratio | Spread | Spread chart |
+| --- | ---: | ---: | --- |
+| A | 453798.0 | 4.19% | ████ |
+| B | 447797.0 | 1.88% | ██ |
+| B/A | 0.9821 | 3.00% | ███ |
+
+Only three of eight early pairs passed the host check. Pairs two
+and three also missed exact byte equality by one byte each.
+Close fts031fill-001. Require a different preregistered method
+or controlled runtime with exact resource checks before timing
+the candidate. No comparison or production change.
