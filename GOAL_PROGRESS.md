@@ -73373,3 +73373,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   allocation for HSD2. See BENCHMARK.md. Scratch checks empty.
 - [ ] Await stable controls for both CP4434 schedules. Load
   10.39/11.88/11.97 exceeded eight. No production changes.
+
+## CP4456 — 2026-12-27 18:30 SGT — omit one-row encoder history
+
+- [x] On 3eccf126d, TestRPD202Single passed 12 checks first
+  (17.53s), including mixed-type wire bytes and exact errors.
+  rpd202single-screen (27.57s) and rpd202single-race (89.62s)
+  passed eight workloads and eight extra checks on each build.
+  Both formats saved 2,176 bytes and three allocations at width
+  128 with no growth at four other widths. Direct frame 472 bytes.
+  Verified scratch removal and zero remaining test paths.
+- [ ] Implement the independent timing schedule in BENCHMARK.md
+  before CPU comparison. Load 13.69/11.91/11.86 exceeded eight.
+  The prototype remains isolated from production and CP4434.

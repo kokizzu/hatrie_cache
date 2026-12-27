@@ -70,6 +70,10 @@ fts114-paired-002 fts148-paired-002 fts149-paired-002 fts159-paired-002:
 inspect-rpd202-frames:
 	python3 -B scripts/delta_history_frames.py
 
+.PHONY: rpd202single-screen rpd202single-race
+rpd202single-screen rpd202single-race:
+	python3 -B scripts/delta_single.py $(subst rpd202single-,,$@)
+
 .PHONY: rpd202-paired-002 rpd202d-paired-002
 rpd202-paired-002 rpd202d-paired-002:
 	python3 -B scripts/fts073_controls.py --$(firstword $(subst -, ,$@)) paired-002

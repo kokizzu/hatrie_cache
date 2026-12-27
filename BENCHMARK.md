@@ -53766,3 +53766,40 @@ first saved bytes at 33 among the widths tested. Both met the
 eight-row samples do not qualify the one-row wide cases or CPU
 time. Keep both CP4434 fixed-work schedules and their per-pair
 requirements unchanged.
+
+### CP4456 — RPD-202 one-row encoder (2026-12-27)
+
+The first non-null value in each column has zero history in both
+formats. For a single row, encode that value directly through the
+existing zigzag path and allocate neither history. For multiple
+rows retain CP4395's predecessor state. The decoder stays unchanged.
+This is a separate encoder overlay. It adds a branch for each
+non-null delta field, so longer batches need their own CPU checks.
+
+On 3eccf126d, make rpd202single-screen used CP4455's five samples
+of 32 calls with one row per call. Each row below compares
+primary with the new encoder. HSD1 and HSD2 produced identical
+allocation results at each width, verified separately. One block
+represents about 96 bytes saved. Values are medians per call.
+
+| Columns | Bytes primary → single | Allocations primary → single | Bytes saved |
+|---:|---:|---:|:---|
+| 4 | 32 → 32 | 3 → 3 | 0 – |
+| 5 | 149.5 → 53.5 | 5 → 3 | 96 █ |
+| 32 | 2568 → 2056 | 8 → 6 | 512 █████ |
+| 33 | 2744 → 2120 | 9 → 6 | 624 ███████ |
+| 128 | 9640 → 7464 | 9 → 6 | 2176 ███████████████████████ |
+
+At 128 columns this saves 2,176 bytes per call versus primary.
+CP4395 saved two allocations for HSD1 and one for HSD2 at that
+width. The direct amd64 encoder frame decreased from 512 to 472
+bytes, matching CP4405's history overlay. No latency claim.
+
+Before adoption, use an independent rpd202single-001 schedule
+against primary with CP4434's eight workloads, fixed counts, quiet
+core, unchanged-source controls and eight alternating pairs.
+Require 2,176 bytes and three allocations saved in every wide
+and wideDouble pair, no resource increases, and both median ratios
+and ratios of medians at most 1.05 in each case. Preserve CP4434's
+separate encoder and decoder runs. Compare against history before
+choosing between passing encoders.
