@@ -73451,5 +73451,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   regression passed 32 batches (3.17s). Allocation-site profiling
   (19.87s) traced observed differences to four resolver checks.
   See BENCHMARK.md. All temporary paths and cleanup audits empty.
-- [ ] Check a longer resolver warmup before timing. Keep FTS-135
+- [x] Check a longer resolver warmup before timing. Keep FTS-135
   schedule 001 closed. No production or candidate changes.
+
+## CP4462 — 2026-12-27 18:57 SGT — resolver warmup rejected
+
+- [x] On 2ec5c8643, test-fts073-controls caught the missing parser
+  (54.58s), then passed 142 tests (8.01s). The new diagnostic
+  test-sql-contains-allocation-warm took 30.69s (23.07s and 7.36s
+  per process including builds). Both checked all results, then
+  the exact gate exited 2 on early. Seven of eight cases varied
+  across 16 normal-GC batches. See BENCHMARK.md. Cleanup empty.
+- [ ] FTS-135 needs a distinct measurement method. Do not rerun
+  the failed warmup or time a candidate on this evidence.

@@ -53977,3 +53977,34 @@ consistent with probabilistic cache updates in Go runtime/iface.go
 (typeAssert and interfaceSwitch). The profile cannot attribute the
 historical CP4399 sample. Test a longer resolver warmup separately
 before proposing new timing controls. No candidate or timing run.
+
+### CP4462 — FTS-135 longer resolver warmup rejected (2026-12-27)
+
+On 2ec5c8643, make test-sql-contains-allocation-warm ran two fresh
+primary processes with one P. Each first ran 16,384 untallied public
+Unicode queries using the same resolver type. Then each repeated
+CP4461's eight alternating GC pairs per case, verifying all 65 rows
+each time. Require identical raw byte and allocation totals for
+each workload across all 16 normal-GC batches. Paused batches were
+diagnostic only. Both processes passed correctness. The resource
+gate rejected early. The table includes every collected normal-GC
+batch. One block denotes one distinct pair of raw totals.
+
+| Case | Queries | Process 1 bytes | Process 2 bytes | Allocations | Integer B/op | Distinct |
+|---|---:|---:|---:|---:|---:|---|
+| early | 64 | 29111832–29111856 | 29111832–29111856 | 75649–75650 | 454872 | 2 ██ |
+| late | 8 | 29902552–29902576 | 29902552–29902576 | 14065–14066 | 3737819–3737822 | 2 ██ |
+| absent | 8 | 29902552 | 29902552–29902576 | 14065–14066 | 3737819–3737822 | 2 ██ |
+| eight | 8 | 30001624–30001696 | 30001624–30001648 | 14065–14068 | 3750203–3750212 | 3 ███ |
+| nine | 64 | 31905304–31905328 | 31905304–31905328 | 87937–87938 | 498520 | 2 ██ |
+| single32 | 64 | 28979736 | 28979736–28979760 | 75649–75650 | 452808 | 2 ██ |
+| single256 | 8 | 29886040–29886088 | 29886040–29886064 | 14065–14067 | 3735755–3735761 | 3 ███ |
+| unicode | 64 | 5094912 | 5094912 | 42880 | 79608 | 1 █ |
+
+Seven cases varied. Early's 24-byte spread disappears at integer
+precision. Late, absent, eight and single256 still varied even at
+integer precision. This run did not isolate which allocation
+sites still varied. Reject this warmup as a solution. Do not
+retry it unchanged or relax the original gate. A future diagnostic
+should distinguish runtime allocation stacks from query-owned
+allocations while preserving full process accounting.

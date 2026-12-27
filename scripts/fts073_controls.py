@@ -3300,7 +3300,31 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
             print(f"cleanup_preview={tmp}")
 
 
-def sql_batches(contains, sites=False):
+CONTAINS_BATCHES = dict(early=64, late=8, absent=8, eight=8, nine=64, single32=64, single256=8, unicode=64)
+
+
+def check_contains_warm(outputs):
+    expected = [(cell, pair, pause, count) for cell, count in CONTAINS_BATCHES.items()
+                for pair in range(1, 9) for pause in (pair % 2 == 0, pair % 2 != 0)]
+    if len(outputs) != 2:
+        raise ValueError("expected two fresh processes")
+    totals = {}
+    for output in outputs:
+        rows = re.findall(r"(\w+) pair=(\d+) paused=(true|false) queries=(\d+) bytes=(\d+) allocs=(\d+) cycles=(\d+)$",
+                          output, re.MULTILINE)
+        if [(c, int(p), mode == "true", int(n)) for c, p, mode, n, *_ in rows] != expected:
+            raise ValueError("unexpected allocation batch sequence")
+        for cell, _, mode, _, size, count, cycles in rows:
+            if mode == "true" and int(cycles):
+                raise ValueError("collection during paused batch")
+            if mode == "false":
+                totals.setdefault(cell, set()).add((int(size), int(count)))
+    for cell, values in totals.items():
+        if len(values) != 1:
+            raise ValueError(f"variable warmed totals for {cell}")
+
+
+def sql_batches(contains, sites=False, warm=False):
     """Inspect primary allocations without running either timing schedule."""
     kind = "Contains" if contains else "Regex"
     name = "TestSQLContainsAllocationSites" if sites else f"TestSQL{kind}AllocationBatches"
@@ -3308,14 +3332,24 @@ def sql_batches(contains, sites=False):
         try:
             env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOWORK="off", GOFLAGS="")
             env["HATRIE_CONTAINS_SITES" if sites else f"HATRIE_{kind.upper()}_BATCHES"] = "1"
+            env["HATRIE_CONTAINS_WARM"] = "1" if warm else "0"
             flags = ["-memprofilerate=1"] if sites else []
-            output = subprocess.check_output(
-                ["go", "test", "-mod=readonly", "-count=1", "-cpu=1", "-v",
-                 *flags, "-run", "^" + name + "$", "./hat/hatSql"],
-                env=env, text=True, stderr=subprocess.STDOUT)
-            print(output)
-            if "--- PASS: " + name + " " not in output:
-                raise RuntimeError(f"missing {kind} allocation batches")
+            outputs = []
+            for _ in range(2 if warm else 1):
+                started = time.monotonic()
+                try:
+                    output = subprocess.check_output(
+                        ["go", "test", "-mod=readonly", "-count=1", "-cpu=1", "-v",
+                         *flags, "-run", "^" + name + "$", "./hat/hatSql"],
+                        env=env, text=True, stderr=subprocess.STDOUT)
+                finally:
+                    print(f"process elapsed {time.monotonic()-started:.2f}s", flush=True)
+                print(output, flush=True)
+                if "--- PASS: " + name + " " not in output or warm and "resolver warmup complete" not in output:
+                    raise RuntimeError(f"missing {kind} allocation batches")
+                outputs.append(output)
+            if warm:
+                check_contains_warm(outputs)
         except subprocess.CalledProcessError as error:
             print(error.output)
             raise
@@ -3495,6 +3529,7 @@ if __name__ == "__main__":
     group.add_argument("--regex-batches", action="store_true")
     group.add_argument("--contains-batches", action="store_true")
     group.add_argument("--contains-sites", action="store_true")
+    group.add_argument("--contains-warm", action="store_true")
     group.add_argument("--tr31-parity", action="store_true")
     group.add_argument("--bitmap-json", dest="spec", action="store_const", const=BITMAP)
     group.add_argument("--bitmap-json-parity", action="store_true")
@@ -3507,8 +3542,8 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
-        if args.regex_batches or args.contains_batches or args.contains_sites:
-            sql_batches(args.contains_batches or args.contains_sites, args.contains_sites)
+        if args.regex_batches or args.contains_batches or args.contains_sites or args.contains_warm:
+            sql_batches(not args.regex_batches, args.contains_sites, args.contains_warm)
             raise SystemExit(0)
         if args.tr31_parity:
             raise SystemExit(0 if run(TR31, parity_only=True) else 1)

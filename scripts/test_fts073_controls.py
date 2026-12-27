@@ -11,6 +11,16 @@ import phrase_upsert_frames as phrase
 
 
 class Controls(unittest.TestCase):
+    def test_contains_warm_batches(self):
+        lines = [f"{cell} pair={pair} paused={str(pause).lower()} queries={count} bytes=6400 allocs=128 cycles={int(not pause)}"
+                 for cell, count in gate.CONTAINS_BATCHES.items() for pair in range(1, 9)
+                 for pause in (pair % 2 == 0, pair % 2 != 0)]
+        good = "\n".join(lines)
+        gate.check_contains_warm([good, good])
+        for bad in (good.replace("6400", "6401", 1), good.replace("128", "129"),
+                    "\n".join(lines[:-1]), good.replace("cycles=0", "cycles=1")):
+            self.assertRaises(ValueError, gate.check_contains_warm, [good, bad])
+
     def test_packed_phrase_gate(self):
         spec = phrase.PACKED
         for cell in spec.cells:

@@ -36,7 +36,19 @@ func TestSQLContainsAllocationBatches(t *testing.T) {
 	if runtime.GOMAXPROCS(0) != 1 {
 		t.Fatal("allocation diagnostic requires one Go scheduler thread")
 	}
-	for _, tc := range fts135Cases() {
+	cases := fts135Cases()
+	if os.Getenv("HATRIE_CONTAINS_WARM") == "1" {
+		tc := cases[len(cases)-1]
+		if tc.name != "unicode" {
+			t.Fatal("review resolver warmup workload")
+		}
+		run := tc.runner(t)
+		for range 16384 {
+			run()
+		}
+		t.Log("resolver warmup complete")
+	}
+	for _, tc := range cases {
 		queries := 64
 		switch tc.name {
 		case "late", "absent", "eight", "single256":
