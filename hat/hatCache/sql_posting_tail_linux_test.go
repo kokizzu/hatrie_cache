@@ -2,6 +2,7 @@ package hatCache
 
 import (
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -84,6 +85,16 @@ func TestSQLPhraseUnionPlan(t *testing.T) {
 
 func TestSQLPositionPlan(t *testing.T) {
 	checkSQLIndexPlan(t, postingShapes, positionPlan)
+}
+
+var splitPostingShapes = append(slices.Clone(postingShapes), "eight", "nine", "many")
+
+func TestSQLSplitPostingPlan(t *testing.T) {
+	checkSQLIndexPlan(t, splitPostingShapes, postingPlan)
+}
+
+func BenchmarkSQLSplitPosting(b *testing.B) {
+	benchmarkSQLIndexPlan(b, splitPostingShapes, postingPlan)
 }
 
 func TestSQLPostingTailPlan(t *testing.T) {

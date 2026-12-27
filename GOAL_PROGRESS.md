@@ -75476,3 +75476,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   After guarding both timing entries, 217 tests passed in 14.84s
   and 88 frame tests passed in 0.59s. All three scratch paths absent.
   CP4591 and CP4592 still await FTS-205 and quiet host controls.
+
+## CP4601 — 2026-12-28 06:43 SGT — SQL token deduplication
+
+- [x] Temporary overlay checks failed then passed (0.58s/0.57s
+  and 0.52s/0.73s). Primary refresh boundary checks passed in
+  18.75s. inspect-sql-split-frames passed 7+5 per build on each
+  layout, 28.00s (4.72s/17.30s builds) and 30.01s (5.85s/18.14s).
+  Reject 003 for 32 B ready and posting growth.
+- [x] Added eight, nine and 128 distinct terms. Primary passed 11
+  checks in 18.36s. Control test exposed the missing dedicated
+  benchmark in 14.39s. Temporary test-sql-split-race verified 10+5
+  checks per arm in 82.15s (39.07s/34.99s builds).
+- [x] test-sql-split-memory stopped after 28.49s (4.35s/19.00s
+  builds). Close 004 on 16 B additional retention. See BENCHMARK.md.
+  Removed both trials and their timing setup. Kept the Go fixtures.
+  All 28 focused refresh, posting and position checks passed in
+  3.53s after rollback. Scratch clear.

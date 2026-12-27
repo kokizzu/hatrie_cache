@@ -58160,3 +58160,48 @@ stack during append. Reject 002 for 144 B growth on this path despite
 the smaller tokenizer sum. Do not retry unchanged. CP4591 and CP4592
 retain their independent timing plans. These are path measurements,
 not whole-program peaks. No CPU timing or production change.
+
+## CP4601 — SQL text splitting before posting append, 2026-12-28
+
+On 0ad7fe361 keep CP4600 streaming closed. In temporary trial 003,
+return all lowercased FieldsFunc terms before checking the last row
+in each posting. In 004 compact the private split slice in first-seen
+order before returning. Scan up to eight unique terms linearly, then
+seed a map on the ninth distinct term. Unlike CP4393 the common path
+skips the seen map. Neither trial changes public TextTokens.
+
+Temporary make inspect-sql-split-frames used Go 1.26.11 linux/amd64.
+Ready and tokenizer sums follow CP4590. Growth follows CP4600.
+
+| Layout | Ready B | Tokenizer path B | Posting growth B |
+|---|---:|---:|---:|
+| Primary | 704 | 1104 | 456 |
+| Split then check tail 003 | 736 | 768 | 488 |
+| Bounded deduplication 004 | 704 | 840 | 456 |
+
+Reject 003 for 32 B growth on ready and append paths. For 004,
+temporary make test-sql-split-memory used CP4583 fresh processes.
+Each block represents about 5% less allocation. Distinct uses 10000
+unique terms plus a repeated common term.
+
+| Input | Primary B | Trial B | Primary held B | Trial held B | Allocation savings |
+|---|---:|---:|---:|---:|---|
+| prefix | 2037440 | 1557440 | 297440 | 297440 | 23.56% █████ |
+| repeat | 47195680 | 19915680 | 197040 | 197040 | 57.80% ████████████ |
+| mixed | 3313328 | 2353328 | 295392 | 295392 | 28.97% ██████ |
+| empty | 48 | 48 | 48 | 48 | 0.00% – |
+| distinct | 3369816 | 2889832 | 1369264 | 1369280 | 14.24% ███ |
+| fold | 2100128 | – | 66208 | – | unmeasured |
+| eight | 10862264 | – | 787376 | – | unmeasured |
+| nine | 11859912 | – | 885696 | – | unmeasured |
+| many | 10463608 | – | 537560 | – | unmeasured |
+
+Stop 004 at distinct. Retained bytes increased by 16 in that pair.
+A single sample cannot distinguish noise from systematic growth.
+Do not retry unchanged. A future review needs a preregistered
+same-source retention calibration. No CPU timing or production edit.
+
+Keep BenchmarkSQLSplitPosting for future comparisons. It extends
+the seven CP4584 inputs with 10000 rows at eight and nine distinct
+terms and 512 rows at 128 terms, including duplicates. Race parity
+covered all ten inputs even though profiling stopped early.

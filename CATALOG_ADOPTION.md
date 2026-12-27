@@ -1052,5 +1052,7 @@ that each mapping covers the source's full scope and remains current.
 | sql-json-phrase-union-words | FTS-011 | excluded | CP4589 | Pack same-field phrase matches by row and emit set bits in source order. Five 20000-row cases saved 17792 bytes each with unchanged retention. Close 001 for 8 B ready-path frame growth. |
 | sql-json-phrase-consume | FTS-011 | held | CP4592 | Clear bits in the private scratch words after emission. Saved 17792 B per query on five inputs with unchanged frames and retention. Await timing. |
 | sql-rebuild-row-helper | FTS-031 | excluded | CP4600 | Isolate term streaming in a row helper during rebuilds. Ready sum fell 24 B, five allocation reductions and one tie. Posting append grew 144 B. Close 002. |
+| sql-rebuild-split-tail | FTS-031 | excluded | CP4601 | Returning all terms before checking posting tails grew ready and append paths 32 B. Close 003. |
+| sql-rebuild-bounded-distinct | FTS-031 FTS-194 | excluded | CP4601 | Private compaction with a map on the ninth distinct term tied stack checks but exceeded retained bytes by 16 on distinct. Close 004. |
 | sql-position-row-split | FTS-128 | held | CP4591 | Use split token ordinals directly. Close streaming helper 002 for 8 B rebuild growth. Splitter 003 lowered both frame sums and allocated fewer bytes on five cases. Await CPU timing. |
 | sql-position-doc-reserve | FTS-019 | excluded | CP4594 | Reserving 256 positions for frequent terms increased the ready builder frame by 56 B on first append and 24 B with a separate tokenKeys pass. Both rolled back. |

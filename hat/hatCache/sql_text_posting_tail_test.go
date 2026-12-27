@@ -43,10 +43,25 @@ func postingFixture(t testing.TB, shape string) ([]SQLRow, map[string][]int) {
 	if shape == "fold" {
 		rows = rows[:32]
 	}
+	var vocabulary string
+	if shape == "many" {
+		rows = rows[:512]
+		words := make([]string, 128)
+		for i := range words {
+			words[i] = "term" + strconv.Itoa(i)
+		}
+		vocabulary = strings.Join(words, " ") + " term0 term127"
+	}
 	want := make(map[string][]int)
 	for i := range rows {
 		var body string
 		switch shape {
+		case "eight":
+			body = "a b c d e f g h A H"
+		case "nine":
+			body = "a b c d e f g h A i I H"
+		case "many":
+			body = vocabulary
 		case "prefix", "reuse":
 			body = "ordinary database record"
 			if i%100 == 0 {
@@ -111,6 +126,10 @@ func TestSQLTextPostingTailRefresh(t *testing.T) {
 	next := []SQLRow{
 		nil, {field: nil}, {field: false}, {field: "Straße STRAẞE ⅓\xff⅓"},
 		{field: "İ K k K i 世界 世界"}, {field: strings.Repeat("a b a ", 1024)},
+		{field: "a b c a d e f g G"},
+		{field: "a b c d e f g h A H"},
+		{field: "a b c d e f g h A i I h a j j"},
+		{field: strings.Repeat("a b c d e f g h i j k l ", 128)},
 	}
 	for _, tracked := range []bool{false, true} {
 		var index sqlJSONTextIndex
