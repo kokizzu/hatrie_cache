@@ -1564,7 +1564,46 @@ def counted_compaction_overlay(tmp):
     return write_position_overlay(tmp, source, text)
 
 
+def token_memory_sample(output, cell):
+    rows = re.findall(r"FTS194-memory (\w+) (\d+) (\d+) (\d+)$", output, re.MULTILINE)
+    if len(rows) != 1 or rows[0][0] != cell:
+        raise ValueError("missing or duplicate token profile")
+    allocated, live, remaining = map(int, rows[0][1:])
+    if live > allocated or remaining or (cell != "empty" and not live):
+        raise ValueError("invalid token retention")
+    return allocated, live
+
+
+def token_memory_fits(primary, counted):
+    return counted[0] <= primary[0] and counted[1] <= primary[1]
+
+
+def token_memory():
+    cells = FTS194COUNT.cells[:6] + ("alias", "fold")
+    samples = {}
+
+    def inspect(arm, binary, env):
+        settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1", FTS194_MEMORY="1")
+        for cell in cells:
+            result = subprocess.run(
+                [binary, "-test.v", "-test.cpu=1", f"-test.run=^TestTokenMemory$/^{cell}$"],
+                cwd=binary.parent, env=settings, text=True, stdout=subprocess.PIPE)
+            if result.returncode:
+                raise RuntimeError(result.stdout)
+            samples[arm, cell] = token_memory_sample(result.stdout, cell)
+            print(arm, cell, "allocated/held", *samples[arm, cell], flush=True)
+
+    paired_binaries(FTS194COUNT, counted_compaction_overlay, parity_only=True, inspect_binary=inspect)
+    failed = [cell for cell in cells if not token_memory_fits(
+        samples["primary", cell], samples[FTS194COUNT.candidate, cell])]
+    if failed:
+        raise RuntimeError(f"token memory increase: {failed}")
+    return True
+
+
 def compaction_run(mode, *, counted):
+    if counted and mode == "memory":
+        return token_memory()
     if mode in ("paired", "paired-002") and not counted:
         raise RuntimeError("append compaction superseded by counted writes in CP4410")
     if mode == "paired":
@@ -3225,7 +3264,7 @@ if __name__ == "__main__":
     group.add_argument("--fts031stream", choices=("race", "paired", "bytes"))
     group.add_argument("--fts031fill", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
-    group.add_argument("--fts194count", choices=("parity", "race", "paired", "paired-002"))
+    group.add_argument("--fts194count", choices=("parity", "race", "paired", "paired-002", "memory"))
     group.add_argument("--fts135", choices=("parity", "race", "paired"))
     group.add_argument("--fts134", choices=("parity", "race", "paired"))
     group.add_argument("--fts146", choices=("parity", "race", "paired"))

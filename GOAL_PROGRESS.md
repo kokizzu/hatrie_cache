@@ -73271,3 +73271,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] All public parity checks passed. One of 72 paired resource
   checks failed, so the target exited nonzero. See BENCHMARK.md.
   Cleanup audit empty and build directory gone. No speed claim.
+
+## CP4449 — 2026-12-27 17:47 SGT — FTS-194 token memory
+
+- [x] On cadf5892d, `make -s test-fts073-controls` first failed for
+  the missing memory check (42.62s), then passed 132 tests in 6.91s
+  and again after diagnostic changes in 7.52s. Each run verified
+  121 previewed scratch paths absent.
+- [x] Heavy target `fts194count-memory` passed in 42.60s with zero
+  wait after the baseline setup fix in OPTIMIZATION_RECOVERY.md.
+  Builds took 19.17s and 18.94s. Each passed eight workloads and
+  eight extra checks. Seven allocation byte reductions, one tie,
+  identical retention and zero residual bytes. All build directories
+  gone and cleanup audits zero. See BENCHMARK.md.
+- [ ] Keep CPU qualification deferred under CP4422 conditions.

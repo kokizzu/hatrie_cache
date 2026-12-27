@@ -53496,3 +53496,35 @@ Empty pair 2 increased process totals by 24 bytes and one malloc.
 That fails the per-run rule even though the measured stack totals
 tied. Reject this schedule before timing. The profile cannot
 identify the extra allocation. No production change.
+
+## CP4449 — FTS-194 counted compaction retention, 2026-12-27
+
+`make -s fts194count-memory` used the CP4410 overlay and primary
+with one fresh single-P process per case and arm. Each retained 32
+TextTokens results, checked their contents including spare slots,
+then cleared the references. Allocation profiles sampled every
+allocation on the batch stack. Three collections preceded each
+profile. The first six cases reuse the existing scalar inputs.
+Alias and fold clone a separate 64 KiB document per call containing
+two identical normalized terms separated by spaces. Fold lowercases
+an uppercase first term. The clone is included in both arms.
+
+Bytes per batch. Held bytes agreed in both arms and all 16 profiles
+returned zero live bytes after release. Each block represents about
+five percentage points of cumulative allocation savings.
+
+| Input | Primary | Counted | Held per arm | Saved |
+|---|---:|---:|---:|---|
+| one | 1024 | 512 | 512 | 50.000% ██████████ |
+| short | 4096 | 2048 | 2048 | 50.000% ██████████ |
+| duplicates | 472320 | 398592 | 90112 | 15.610% ███ |
+| distinct | 976128 | 820480 | 155648 | 15.945% ███ |
+| unicode | 7168 | 4096 | 4096 | 42.857% █████████ |
+| empty | 256 | 256 | 0 | 0.000%  |
+| alias | 2099200 | 2098176 | 2098176 | 0.049%  |
+| fold | 4196352 | 4195328 | 2098176 | 0.024%  |
+
+The two public SQL parity workloads each went from 1,758 to 1,630
+allocations per call. Their retained bytes were not measured here.
+Compaction saves a temporary slice. Small returned terms still keep
+their backing string live. No speed measurement or production change.

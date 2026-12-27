@@ -142,11 +142,11 @@ fts031-parity fts031-race fts031-paired fts031fill-parity fts031fill-race fts031
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 .PHONY: fts194-parity fts194-race fts194-paired
-.PHONY: fts194count-parity fts194count-race fts194count-paired fts194count-paired-002
+.PHONY: fts194count-parity fts194count-race fts194count-paired fts194count-paired-002 fts194count-memory
 fts194-parity fts194-race fts194-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
-fts194count-parity fts194count-race fts194count-paired fts194count-paired-002:
+fts194count-parity fts194count-race fts194count-paired fts194count-paired-002 fts194count-memory:
 	python3 -B scripts/fts073_controls.py --fts194count $(patsubst fts194count-%,%,$@)
 
 .PHONY: fts135-parity fts135-race fts135-paired

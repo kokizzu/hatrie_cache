@@ -547,6 +547,17 @@ class Controls(unittest.TestCase):
         self.check_position_gate(gate.TR023G, gate.functional_lookup_overlay, ("eight",))
         self.assertIn("TR023GLifecycle", gate.TR023G.required)
 
+    def test_token_memory(self):
+        sample = "FTS194-memory short 1024 512 0\n"
+        self.assertEqual(gate.token_memory_sample(sample, "short"), (1024, 512))
+        for wrong in ("", sample * 2, sample.replace("short", "one"),
+                      sample.replace("512", "2048"), sample.replace(" 0", " 1")):
+            with self.assertRaises(ValueError):
+                gate.token_memory_sample(wrong, "short")
+        self.assertTrue(gate.token_memory_fits((100, 32), (80, 32)))
+        self.assertFalse(gate.token_memory_fits((100, 32), (80, 40)))
+        self.assertFalse(gate.token_memory_fits((100, 32), (101, 16)))
+
     def test_token_compaction(self):
         self.check_position_gate(gate.FTS194, gate.token_compaction_overlay, ("one", "short"))
         self.check_position_gate(gate.FTS194COUNT, gate.counted_compaction_overlay, ("one", "short"))

@@ -1,5 +1,15 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4449 token profile initialization
+
+The first primary alias profile stopped after 20.78s. Surfacing test
+output (5.23s diagnostic run) exposed 112 residual bytes. A stack
+trace (21.49s) identified runtime.acquireSudog during GC worker
+startup on the large input clone. Initialize the collector before
+entering the measured batch in both arms. No bytes were subtracted
+and no residual allowance was added. Both arms then passed all
+eight cases. All three failed runs removed their scratch directories.
+
 ## 2026-12-27 — CP4448 streaming prefix rejected after attribution
 
 Fresh primary stacks agreed across all nine cases. On empty pair 2
