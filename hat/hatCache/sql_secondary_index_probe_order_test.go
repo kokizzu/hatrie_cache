@@ -1,6 +1,7 @@
 package hatCache
 
 import (
+	"fmt"
 	"reflect"
 	"sort"
 	"testing"
@@ -128,6 +129,75 @@ func sqlSecondaryBitmapOrdinalsProbeOrderCandidateTestOnly(postings []hatDataStr
 		}
 	}
 	return matched
+}
+
+// Count membership checks for a specified probe order, independently of
+// the two helpers. The base is always first and remaining sizes descend.
+func row50ProbeWork(postings []hatDataStructure.RoaringBitmap, reverse bool) int {
+	work := 0
+	for _, ordinal := range postings[0].Values() {
+		for i := 1; i < len(postings); i++ {
+			probe := i
+			if reverse {
+				probe = len(postings) - i
+			}
+			work++
+			if !postings[probe].Contains(ordinal) {
+				break
+			}
+		}
+	}
+	return work
+}
+
+func TestSQLSecondaryBitmapProbeOrderSensitivity(t *testing.T) {
+	for _, width := range []int{3, 4, 8, 16} {
+		counts := make([]int, width)
+		for i := range counts {
+			counts[i] = 256 * (width - i + 1)
+		}
+		counts[0] = 256
+		for _, reject := range []int{1, width - 1} {
+			t.Run(fmt.Sprintf("width%d/reject%d", width, reject), func(t *testing.T) {
+				shared := []uint32{1, 65536, 131072}
+				postings := row50TestPostings(counts[:1], shared)
+				base := postings[0].Values()
+				for i := 1; i < width; i++ {
+					rows := base
+					if i == reject {
+						rows = shared
+					}
+					var p hatDataStructure.RoaringBitmap
+					for _, row := range rows {
+						p.Add(row)
+					}
+					for j := len(rows); j < counts[i]; j++ {
+						p.Add(uint32(100+i)<<16 | uint32(j))
+					}
+					postings = append(postings, p)
+				}
+				for i, p := range postings {
+					if p.Count() != uint64(counts[i]) {
+						t.Fatalf("posting %d count %d, want %d", i, p.Count(), counts[i])
+					}
+				}
+				want := []uint32{1, 65536, 131072}
+				if !reflect.DeepEqual(sqlSecondaryBitmapOrdinals("AND", postings), want) ||
+					!reflect.DeepEqual(sqlSecondaryBitmapOrdinalsProbeOrderCandidateTestOnly(postings), want) {
+					t.Fatal("unexpected intersection")
+				}
+				current, ordered := row50ProbeWork(postings, false), row50ProbeWork(postings, true)
+				first, last := 253+3*(width-1), 256*(width-1)
+				if reject != 1 {
+					first, last = last, first
+				}
+				if current != first || ordered != last {
+					t.Fatalf("modeled probes %d/%d, want %d/%d", current, ordered, first, last)
+				}
+				t.Logf("modeled probes %d/%d", current, ordered)
+			})
+		}
+	}
 }
 
 func row50TestPostings(cardinalities []int, shared []uint32) []hatDataStructure.RoaringBitmap {

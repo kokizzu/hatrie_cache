@@ -74373,3 +74373,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   in 9.40s and 0.43s. No production changes or candidate timing.
 - [ ] FTS-205 remains first after host recovery. Load 15.70/15.97/16.17
   exceeded eight. CP4521 still requires a different reservation design.
+
+## CP4528 — 2026-12-28 00:18 SGT — SQL row 50 AND probe order
+
+- [x] make test-sql-secondary-indexes passed on primary in 3.62s.
+  The sensitivity test failed all eight cases on the old generator
+  (19.13s). After fixing the overlap fixtures the target passed in
+  19.90s including SQL results and plans.
+- [x] make inspect-sql-secondary-probes passed in 29.21s (ordinary
+  build 5.43s, instrumented build 21.52s). Actual counts matched all
+  eight predictions. At width 16, identical cardinalities gave 298
+  versus 3840 checks in either direction. Reject the fixed array for
+  432 B helper frame growth. Scratch verified absent. No production
+  changes or timing. Keep CP4193 closed.
+- [ ] Qualify AND only with a different design and fresh stable
+  controls. FTS-205 remains first for timing after host recovery.

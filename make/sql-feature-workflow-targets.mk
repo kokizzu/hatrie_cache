@@ -217,6 +217,10 @@ test-sql-bitmap-indexes:
 test-sql-secondary-indexes:
 	sh ./scripts/test-sql-secondary-indexes.sh
 
+.PHONY: inspect-sql-secondary-probes
+inspect-sql-secondary-probes:
+	python3 -B scripts/sql_row50_probe_screen.py
+
 format-sql-secondary-indexes:
 	sh ./scripts/format-sql-secondary-indexes.sh
 

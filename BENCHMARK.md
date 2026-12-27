@@ -55862,3 +55862,38 @@ The shared runner now rejects timing for this layout and the two
 CP4486 placements and CP4487 root repair before host checks or builds.
 Renaming a receipt does not reopen them. Untimed diagnostics remain
 available. No production or latency change claimed.
+
+## CP4528 — 2026-12-28 SGT — SQL row 50 probe sensitivity
+
+Reject the fixed 15-header array in CANDIDATE-SQL-ROW50-AND-PROBE-ORDER-001.
+On a87d4a419 with Go 1.26.11 linux/amd64, make inspect-sql-secondary-probes
+measured compiled frames of 208 B for sqlSecondaryBitmapOrdinals (AND
+and OR) and 640 B for the test-only AND candidate. This is a 432 B
+increase in the helper frame. Peak stack and latency remain unmeasured.
+
+The old parity generator put every nonshared row in a private range.
+Either order rejected it on the first membership check. The new
+sensitivity test fixes the base at 256 rows, remaining posting sizes
+at descending multiples of 256 down to 512, and the three matching
+ordinals at 1, 65536 and 131072. Exactly one probe rejects the other
+253 rows. Switch that probe from largest to smallest without changing
+any cardinality. Both helpers returned the exact same sorted rows.
+
+An independent model predicted the counts. A separate temporary Go
+overlay counted the actual Contains calls after the base skip in both
+loops. The uninstrumented binary supplied the frames. Each block shows
+one multiple of baseline work rounded to the nearest integer in the
+largest-rejects case.
+
+| Postings | Largest rejects, current → sorted | Smallest rejects, current → sorted | Worst observed ratio | Probe work |
+|---|---:|---:|---:|---|
+| 3 | 259 → 512 | 512 → 259 | 1.98× | ██ |
+| 4 | 262 → 768 | 768 → 262 | 2.93× | ███ |
+| 8 | 274 → 1792 | 1792 → 274 | 6.54× | ███████ |
+| 16 | 298 → 3840 | 3840 → 298 | 12.89× | █████████████ |
+
+Cardinality alone cannot distinguish the two overlap patterns. Keep
+CP4193 closed. Reconsider only a different design addressing both
+stack use and probe sensitivity, with both directions as controls.
+Require fresh preregistered stable unchanged-source controls before
+any timing. No historical traversal or CH-060 measurements were used.
