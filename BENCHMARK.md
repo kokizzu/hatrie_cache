@@ -50560,3 +50560,55 @@ and both moved substantially. Even primary snapshot time ranged from
 263,612 to 330,619 ns/op. The load gate alone did not ensure stability.
 Retain the baseline. Do not repeat this sequential schedule. Require
 interleaved unchanged controls before any new comparison.
+
+### CP4347 — CH-038 selective bitmap schedule 002 closed — 2026-12-27
+
+On 9bdc667f0 both versions passed the nine parity cases and uint32
+boundaries. The exclusive runner pinned CPU 8 after warmup. All 180
+control samples used the baseline with GOMAXPROCS=1 and 500 ms per
+sample. A ran first in odd pairs, B first in even pairs. All median
+time ratios passed 0.95–1.05 and all median resource counts matched.
+Three cells failed the required eight pairs within 10%. No candidate
+sample ran. Retain production and do not repeat schedule 001 or 002.
+
+| Shape and operation | A ns/op | B ns/op | B/A | B/op A / B | Allocs/op A / B | Within 10% | Gate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| dense OR | 153344 | 157565 | 1.027526 | 109608 / 109608 | 18 / 18 | 7 | fail |
+| dense AND | 137118.5 | 138769 | 1.012037 | 90536 / 90536 | 16 / 16 | 8 | pass |
+| dense XOR | 216382.5 | 214623.5 | 0.991871 | 109608 / 109608 | 18 / 18 | 10 | pass |
+| sparse OR | 3701 | 3635 | 0.982167 | 1920 / 1920 | 15 / 15 | 9 | pass |
+| sparse AND | 2813.5 | 2866 | 1.01866 | 1320 / 1320 | 8 / 8 | 5 | fail |
+| sparse XOR | 4887 | 4978 | 1.018621 | 1664 / 1664 | 14 / 14 | 10 | pass |
+| mixed OR | 147685.5 | 150180 | 1.016891 | 77864 / 77864 | 18 / 18 | 9 | pass |
+| mixed AND | 21036.5 | 20575 | 0.978062 | 34344 / 34344 | 9 / 9 | 8 | pass |
+| mixed XOR | 230108 | 234123.5 | 1.017451 | 77864 / 77864 | 18 / 18 | 7 | fail |
+
+Control pairs within tolerance (one mark per passing pair)
+
+```text
+dense OR     #######... 7/10
+dense AND    ########.. 8/10
+dense XOR    ########## 10/10
+sparse OR    #########. 9/10
+sparse AND   #####..... 5/10
+sparse XOR   ########## 10/10
+mixed OR     #########. 9/10
+mixed AND    ########.. 8/10
+mixed XOR    #######... 7/10
+```
+
+Control ns/op in pair order (A/B)
+
+```text
+dense-dense-overlap/BITMAP_OR 152195/152892 156039/157392 153455/152702 152860/157738 172419/153235 155541/171281 157814/176389 151481/161888 150259/150424 153233/167973
+dense-dense-overlap/BITMAP_AND 138025/135557 133397/138753 136939/138785 134970/136975 138496/136669 136048/145598 143504/159584 136517/135592 137298/139391 139329/270503
+dense-dense-overlap/BITMAP_XOR 214895/214361 217870/217528 230957/213309 212253/211196 210422/215500 218736/215070 245748/228225 210383/214886 224920/214121 212000/209006
+sparse-sparse-overlap-disjoint/BITMAP_OR 3725/3720 3639/3572 3563/3622 3643/3630 4155/3614 4320/4053 4045/3883 4004/4315 3605/3634 3677/3636
+sparse-sparse-overlap-disjoint/BITMAP_AND 2882/2903 2772/2717 2876/2805 3178/2805 2766/2735 3173/3859 2855/2829 2724/3101 2723/3206 2710/3109
+sparse-sparse-overlap-disjoint/BITMAP_XOR 4872/4922 4999/5384 4902/4886 4781/4768 4806/5034 5702/5985 5191/5038 4866/4779 5364/5379 4802/4745
+mixed-sparse-dense/BITMAP_OR 150067/153007 146347/146056 146277/146546 145650/144212 148435/167923 180882/181138 150846/148940 146622/149852 146936/150508 151160/161022
+mixed-sparse-dense/BITMAP_AND 20860/21466 21213/20586 20124/20201 20080/20362 23856/21335 22013/22188 20570/20564 22223/20616 20394/20164 26467/20237
+mixed-sparse-dense/BITMAP_XOR 235951/234841 226437/244414 223690/250277 224809/225434 233779/232051 274208/240935 234852/233406 225588/226541 246794/231265 225368/256970
+```
+
+The [closed receipt](recovery-artifacts/ch038-bitmap-setops-schedule-002-20261223/receipt.json) prevents a replay. Reconsider only with a materially different preregistered method.

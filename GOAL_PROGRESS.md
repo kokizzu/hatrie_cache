@@ -71852,3 +71852,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   215,162 ns/op, but unrelated write times shifted by 25% and 43%.
   No production edit. Keep the recovery stash. The CP3841 timing
   request is resolved. Reopen only with different interleaved controls.
+
+## CP4347 — CH-038 bitmap schedule 002 disposition — 2026-12-27
+
+- [x] At 10:10 SGT on 9bdc667f0 the exclusive scheduler finished
+  benchmark-ch038-bitmap-setops-paired-002 in 775.16s with no queue.
+  Prewarm passed at 7.75/7.11/7.68 with five runnable. Parity took
+  171.161s and 54.147s including builds. Warmups took 3.025s and
+  2.361s. Before calibration load was 7.08/7.50/7.75, three runnable.
+- [x] All 180 A/A calls took 538.89s combined. Six cells passed.
+  Dense OR 7/10, sparse AND 5/10 and mixed XOR 7/10 failed the
+  eight-pair minimum. Runner exit 1, Make exit 2. Candidate timing
+  skipped. Receipt closed. Verified scratch absence and zero owned
+  leftovers. No production change. Supersedes CP4340 and all earlier
+  schedule 002 deferrals. Preserve recovery evidence and never replay.

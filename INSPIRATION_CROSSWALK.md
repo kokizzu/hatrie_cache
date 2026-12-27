@@ -1331,12 +1331,10 @@ The current local selective candidate keeps `BITMAP_OR` on the existing path
 and streams `BITMAP_AND`/`BITMAP_XOR` container members. Its expanded focused
 correctness target passed exact benchmark parity, reference set semantics over
 container shapes, and smaller-operand intersection (`hat/hatSql`, 0.019s);
-this is correctness evidence only. A fresh 19:08:24 SGT screen failed all
-three strict load gates (`10.02/11.70/10.48`, 1 runnable task, 32 CPUs), so
-schedule 002 was not invoked. Its receipt remains absent, and no matched A/A,
-baseline, or candidate performance result exists. Do not count this candidate
-as a speedup or rejection until schedule 002 completes or a registered control
-fails.
+this is correctness evidence only. CP4347 supersedes the earlier load
+deferral. Schedule 002 closed after 180 unchanged-source samples.
+Dense OR, sparse AND and mixed XOR missed the paired stability gate.
+No candidate timing ran. Preserve the baseline and the closed receipt.
 
 ### Backlog owner detail: CH-39 automatic exact/approximate distinct state
 

@@ -352,7 +352,7 @@ that each mapping covers the source's full scope and remains current.
 | grouping-sets | CH-041 | represented | CP4252 | Eligible grouping sets share one-pass state. |
 | sample-pushdown | CH-042 | represented | CP4252 | SampledSourceResolver enables repeatable storage sampling. |
 | sql-bitmap | CH-38 | represented | CP4252 | SQL bitmap aggregation and exact set operations exist. |
-| bitmap-selective-probes | CH-38 | held | CP4252 | CP4212 preserved AND and XOR work pending schedule 002. Engine CH-038 is unrelated. |
+| bitmap-selective-probes | CH-38 | held | CP4347 | Schedule 002 closed at unchanged controls. Three of nine cells failed pair stability. No candidate timing. Engine CH-038 is unrelated. |
 | bitmap-json-sizing | CH-38 | held | CP4252 | CP4222 requires stable controls for exact-size output. |
 | adaptive-distinct | CH-39 | represented | CP4252 | AUTO_COUNT_DISTINCT promotes exact keys to HLL after the configured limit. |
 | bounded-group-array | CH-41 | represented | CP4252 | Literal limits stop evaluation after the first accepted values. |

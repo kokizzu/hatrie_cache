@@ -1,0 +1,7 @@
+{
+  "exit_code": 1,
+  "finished_unix": 1798337440.5817907,
+  "outcome": "control_or_candidate_gate_failed",
+  "schedule_id": "002",
+  "status": "closed"
+}
