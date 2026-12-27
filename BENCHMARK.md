@@ -54130,3 +54130,30 @@ Row 3 has a NaN score at the valid extreme, as in FTS-113.
 Keep the current sort and unconditional initial insertion.
 No race or timing run for these rejected models. The earlier
 output reuse calibrations kept the sort and remain closed.
+
+## CP4467 — RPD-204 public bit packing plan, 2026-12-27
+
+Use the public EncodeBitPackedUint64 on both builds. On 5b8bc0bc6
+the legacy writer tests each bit. In a candidate overlay only,
+call compactUint64EncodeBitPackedValues on the zeroed payload at
+widths 8, 16, 32 and 64 and return the same encoded slice. The
+output size check bounds each byte index. Keep count, overflow,
+width and allocation logic unchanged. Do not route other widths
+through the compact helper. Its generic bit offset uses int
+where the original uses uint64. Test RPD-203 separately.
+
+TestRPD204Widths covers empty input and 65 widths at 12 lengths
+including 127/128. TestRPD204Packing checks the timed shapes.
+Require exact independent bytes, untouched input, intact guards,
+round trips, existing malformed-input tests and race parity on
+both builds before timing. Keep the existing 1024-value byte
+cycle and 4096-value sparse suppression fixture. Other cases
+have 1024 values. Run BenchmarkRPD204Packing with one pinned P,
+normal GC and 500ms per fresh process. Use the paired controller
+with eight alternating pairs per case, load below 8, at most
+eight runnable, bounded postbuild wait and 12 quiet-core intervals.
+Require all unchanged controls within 5% and identical resource
+counts before comparison. Require at least 10% median time saved
+on each of byte, word, dword and full, at most 5% regression
+on zero, one, seven and sparse41, and no increase in bytes or
+allocations in any pair. No speed or adoption claim from parity.

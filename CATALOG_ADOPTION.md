@@ -995,3 +995,5 @@ that each mapping covers the source's full scope and remains current.
 | ranked-reverse-drain | FTS-201 | excluded | CP4466 | Reversing heap pops changes public order with unordered scores. |
 | ranked-sentinel-fill | FTS-202 | excluded | CP4466 | Comparing every hit to a sentinel loses an unordered hit during initial fill. |
 | ranked-root-repair | FTS-203 | represented | CP4466 | A competitive hit already replaces the root in place with one heap repair. |
+| numeric-union-width | RPD-203 | held | CP4467 | Width equality alone gives no performance evidence. Isolate the selector from packing. |
+| numeric-aligned-stores | RPD-204 | held | CP4467 | The compact writer matches the legacy bytes. Require separate public encoder controls and parity. |

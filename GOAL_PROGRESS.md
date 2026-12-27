@@ -73513,3 +73513,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   six inventories, 1,026 IDs map through 1,208 edges to 970
   mechanisms. 584 represented, 218 excluded, 168 held, zero
   eligible and zero unmapped. Benchmark documentation passed.
+
+## CP4467 — 2026-12-27 19:21 SGT — Redpanda numeric packing
+
+- [x] On 5b8bc0bc6 the focused hatCodec baseline passed 17 tests
+  in 0.66s. Added independent bytes and guard checks. All 27
+  passed in 0.65s and again in 0.73s with fixed case ordering.
+  Scratch audits empty. No production change. See BENCHMARK.md.
+- [x] The source parser caught a stale 202-row declaration. Recounted
+  204 distinct Redpanda IDs (61 overlaps, 53 conditional, 90 excluded).
+  Across all catalogs 1,028 IDs have 1,210 adoption edges to 972
+  mechanisms (584 represented, 218 excluded, 170 held, zero eligible).
+- [ ] Qualify RPD-204 via an isolated overlay and paired controls.
+  Keep RPD-203 separate. Load 17.34/14.90/13.96 precluded timing.
