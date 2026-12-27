@@ -6,6 +6,7 @@ import re
 import subprocess
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
+                             RPD159WIDTH, row_width_overlay,
                              RPD159, buffered_row_overlay,
                              FTS207, covering_posting_overlay, FTS207FUSED, fused_cover_overlay,
                              FTS150BYTE, ranked_byte_overlay,
@@ -60,9 +61,12 @@ def compare_query_memory(spec, overlay, kind):
         settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1")
         settings[kind.upper() + "_PROFILE"] = "query"
         for cell in spec.cells:
-            output = subprocess.check_output(
-                [binary, "-test.v", "-test.cpu=1", f"-test.run=^Test{kind.title()}QueryMemory$/^{cell}$"],
-                cwd=binary.parent, env=settings, text=True, stderr=subprocess.STDOUT)
+            try:
+                output = subprocess.check_output(
+                    [binary, "-test.v", "-test.cpu=1", f"-test.run=^Test{kind.title()}QueryMemory$/^{cell}$"],
+                    cwd=binary.parent, env=settings, text=True, stderr=subprocess.STDOUT)
+            except subprocess.CalledProcessError as error:
+                raise RuntimeError(f"{arm} {cell} profile failed: {(error.output or '')[-2000:]}") from error
             size = query_bytes(output, cell, kind)
             samples[arm, cell] = size
             print(arm, cell, "allocated", size, flush=True)
@@ -126,12 +130,14 @@ def main():
               "fts205repair": (FTS205REPAIR, ranked_repair_overlay),
               "fts205first": (FTS205FIRST, ranked_first_overlay),
               "fts205both": (FTS205BOTH, ranked_combined_overlay), "fts205once": (FTS205ONCE, ranked_once_overlay)}
-    group.add_argument("--memory", choices=(*ranked, "fts207", "fts207fused", "fts208", "rpd159"))
+    group.add_argument("--memory", choices=(*ranked, "fts207", "fts207fused", "fts208", "rpd159", "rpd159width"))
     group.add_argument("--frames", choices=ranked)
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
     if args.memory:
-        if args.memory == "rpd159":
+        if args.memory == "rpd159width":
+            compare_query_memory(RPD159WIDTH, row_width_overlay, "rowbinary")
+        elif args.memory == "rpd159":
             compare_query_memory(RPD159, buffered_row_overlay, "rowbinary")
         elif args.memory == "fts208":
             compare_query_memory(FTS208, universal_required_overlay, "required")

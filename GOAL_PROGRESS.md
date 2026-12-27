@@ -74070,3 +74070,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Require a distinct layout without frame growth before timing.
   Run parity, race and import checks on the replacement. Host load
   15.93/15.73/14.69 also exceeded 8.
+
+## CP4509 — 2026-12-27 22:22 SGT — RPD-159 exact field widths
+
+- [x] TestRPD159Width passed on primary in 17.36s across six widths
+  and 69 source error positions. Missing registrations failed first
+  (0.32/8.90s). test-rpd197-frames and test-fts073-controls passed
+  40/169 tests (0.31/9.56s). Added a failing diagnostic test (0.29s)
+  after the incomplete profile. All 41 frame tests passed in 0.32s.
+- [x] inspect-rpd159width-frames passed in 28.60s (builds 3.82/19.93s).
+  Combined frames fell 568 to 560 B. rpd159width-race passed in
+  95.32s (43.55/46.05s), eight workloads and six checks per build.
+  rpd159width-imports and rpd159width-importrace passed 44 checks
+  per build in 23.13s (2.21/20.65s) and 60.59s (12.57/47.71s).
+- [x] rpd159width-memory failed on primary mixed (4.61s). Two complete
+  runs matched in 10.64s (3.86/4.01s) and 10.63s (4.04/3.68s).
+  Five reductions, three ties. Verified scratch removal.
+- [ ] Hold rpd159width-paired for a quiet host and stable controls.
+  Load 17.22/16.47/15.04 exceeded eight. No production change.

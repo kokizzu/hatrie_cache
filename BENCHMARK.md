@@ -55187,3 +55187,39 @@ The sum excludes deeper calls and is not peak stack use. Retire the
 combined overlay before timing under the no-regression requirement.
 Reconsider only a revised layout that preserves both frames and the
 same cursor and ownership checks. No production change.
+
+## CP4509 — 2026-12-27 — RowBinary fixed field scratch
+
+The width overlay allocates exactly the requested field size and keeps
+io.ReadFull and the existing decoder. Variable fields are unchanged.
+On Go 1.26.11 linux/amd64 the row frame stayed at 416 B and the value
+frame fell from 152 to 144 B. The CP4508 buffered layout remains retired.
+
+Two complete rpd159width-memory runs matched on all 16 totals. As in
+CP4507, each fresh single-P process profiles eight complete stream opens
+and reads excluding setup, with zero live batch bytes after three GCs.
+Divide totals by eight for bytes per stream. Each block represents
+512 B saved, rounded to nearest. The first incomplete run is excluded.
+
+| Workload | Primary B | Width B | Saved B | Savings |
+|---|---:|---:|---:|:---|
+| fixed | 57368 | 51224 | 6144 | ████████████ |
+| strings | 62280 | 62280 | 0 | – |
+| mixed | 66584 | 63512 | 3072 | ██████ |
+| tiny | 62504 | 59432 | 3072 | ██████ |
+| large | 1295178 | 1295178 | 0 | – |
+| bytes | 57160 | 57160 | 0 | – |
+| empty | 52248 | 49176 | 3072 | ██████ |
+| single | 5624 | 5600 | 24 | – |
+
+Preregister rpd159width-001 via `make rpd159width-paired` on clean
+synchronized master with all three loads below eight and at most eight
+runnable. Pin one CPU for BenchmarkRPD159Stream, eight alternating
+200 ms pairs per workload per phase. Complete all eight unchanged
+controls before trials. Require equal control resources and each control
+ratio within 5% of unity. Keep both arm spreads and ratio spread within
+5% throughout. Require at least 10% improvement in both median time and
+median paired ratio on fixed and mixed. Strings bypass fixed scratch
+and join the other controls with at most 5% slowdown by both measures.
+No byte or allocation growth in any pair. Stop on first failure.
+No timing result or production change.

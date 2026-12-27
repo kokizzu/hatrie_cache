@@ -1,5 +1,14 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4509 incomplete RowBinary profile
+
+The first primary mixed process exited 1 after the 3.83s build
+(4.61s total). Captured output was missing from the exception.
+Discard the partial run. A regression test now requires the arm,
+workload and bounded subprocess output on failure. Two subsequent
+complete runs matched across all workloads. The cause remains unknown.
+If it recurs, inspect the new diagnostic before repeating the profile.
+
 ## 2026-12-27 — CP4508 buffered RowBinary stream reader
 
 Do not time the unchanged CP4322 combined overlay. Despite six

@@ -9,6 +9,28 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_profile_failure_context(self):
+        def inspect(*args, **kwargs):
+            kwargs["inspect_binary"]("primary", Path("primary.test"), {})
+
+        failure = frames.subprocess.CalledProcessError(1, ["test"], output="residual bytes=16")
+        with patch.object(frames, "paired_binaries", side_effect=inspect), \
+                patch.object(frames.subprocess, "check_output", side_effect=failure):
+            with self.assertRaisesRegex(RuntimeError, "primary fixed.*residual bytes=16"):
+                frames.compare_query_memory(frames.RPD159WIDTH, frames.row_width_overlay, "rowbinary")
+
+    def test_rowbinary_width(self):
+        spec, overlay, root, helper = sql.ROW_WIDTH
+        self.assertEqual((root, helper), sql.ROWBINARY[2:])
+        with patch("sys.argv", ["frames", "--memory", "rpd159width"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+            run.assert_called_once_with(spec, overlay, "rowbinary")
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay(tmp)
+            trial = (Path(tmp) / "row_binary_stream.go").read_text()
+            self.assertIn("fixed := make([]byte, size)", trial)
+            self.assertNotIn("consumeBufferedValue", trial)
+
     def test_stream_frames(self):
         spec, overlay, root, helper = sql.ROWBINARY
         self.assertEqual((spec, overlay), (frames.RPD159, frames.buffered_row_overlay))

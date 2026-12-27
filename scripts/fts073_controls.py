@@ -128,6 +128,9 @@ RPD159 = Protocol(
     parity_prefix="RPD159Stream/", candidate="buffered", duration="200ms", pairs=8,
     test_pattern="^Test(RPD159|SQLRowBinaryStream)")
 
+RPD159WIDTH = replace(RPD159, candidate="width", required=(*RPD159.required, "RPD159Width"),
+                      receipt=Path("recovery-artifacts/rpd159width-001/controls.jsonl"))
+
 FTS135 = Protocol(
     "BenchmarkFTS135SQL", ("early", "late", "absent", "eight", "nine", "single32", "single256", "unicode"),
     Path("recovery-artifacts/fts135-001/controls.jsonl"), "Test",
@@ -850,6 +853,8 @@ def stable(pairs, cell=None, spec=BITMAP):
                 targets = ("encodebyte", "encodeword", "encodesparse41")
             elif spec.benchmark == RPD147SIZE.benchmark and spec.candidate in (RPD147SIZE.candidate, FTS207COUNT.candidate):
                 targets = ("selectsparse41", "encodesparse41")
+            elif spec.benchmark == RPD159WIDTH.benchmark and spec.candidate == RPD159WIDTH.candidate:
+                targets = ("fixed", "mixed")
             elif spec.benchmark == FTS207.benchmark and spec.candidate == FTS207.candidate:
                 targets = ("overlap",)
             limit = 0.90 if cell in targets else 1.05
@@ -1473,7 +1478,7 @@ def import_passes(output, required):
     return names
 
 
-def buffered_row_imports(race):
+def buffered_row_imports(race, spec, overlay_fn):
     fixture = Path("hat/hatCache/ch050_row_binary_import_test.go")
     required = set(re.findall(r"^func (Test\w+)\(", fixture.read_text(), re.MULTILINE))
     if len(required) < 14:
@@ -1483,12 +1488,12 @@ def buffered_row_imports(race):
     with tempfile.TemporaryDirectory(prefix="rpd159-import-", dir="/tmp") as tmp:
         try:
             env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOWORK="off", GOFLAGS="")
-            overlay = buffered_row_overlay(tmp)
-            for arm in ("primary", "buffered"):
+            overlay = overlay_fn(tmp)
+            for arm in ("primary", spec.candidate):
                 args = ["go", "test", "-mod=readonly", "-count=1", "-v", "-run", pattern]
                 if race:
                     args.append("-race")
-                if arm == "buffered":
+                if arm == spec.candidate:
                     args.append(overlay)
                 started = time.monotonic()
                 try:
@@ -1628,14 +1633,27 @@ def delta_history_overlay(tmp):
     return write_position_overlay(tmp, source, encoder + "func DecodeSQLRowBinaryDelta(" + decoder)
 
 
-def buffered_row_overlay(tmp):
+def row_stream_source():
     source = Path("hat/hatSql/row_binary_stream.go").resolve()
     raw = source.read_bytes()
     fixture = source.with_name("rpd159_buffered_test.go").read_bytes()
     if (hashlib.sha256(raw).hexdigest() != "8bd0a5adb9adf8a26083281e2a86b95691b7e6996956c0d995c4261b9ff479a2"
             or hashlib.sha256(fixture).hexdigest() != "5e04d3468e987325a9e9193d9dc8454ff41b4c9100806b55961ae5c6e4983420"):
         raise RuntimeError("review RowBinary inputs against CP4322")
-    text = raw.decode()
+    return source, raw.decode()
+
+
+def row_width_overlay(tmp):
+    source, text = row_stream_source()
+    fixture = source.with_name("rpd159_width_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "d485de9ff3d3d2ccde92942c418a00c1679a6bddfc918b7f4526f59d82ebdc6f":
+        raise RuntimeError("review RowBinary width cases")
+    text = text.replace("var fixed [32]byte", "fixed := make([]byte, size)").replace("fixed[:size]", "fixed")
+    return write_position_overlay(tmp, source, text)
+
+
+def buffered_row_overlay(tmp):
+    source, text = row_stream_source()
     fixed = "\t\tvar fixed [32]byte"
     string = "\t\tvalue := make([]byte, int(length))"
     if text.count(fixed) != 1 or text.count(string) != 1:
@@ -4243,6 +4261,7 @@ if __name__ == "__main__":
     group.add_argument("--fts128", choices=("parity", "race", "paired"))
     group.add_argument("--rpd202", choices=("parity", "race", "widths", "paired", "paired-002"))
     group.add_argument("--rpd202d", choices=("parity", "race", "widths", "paired", "paired-002"))
+    group.add_argument("--rpd159width", choices=("parity", "race", "paired", "imports", "importrace"))
     group.add_argument("--rpd159", choices=("parity", "race", "paired", "imports", "importrace"))
     group.add_argument("--fts195", choices=("parity", "race", "paired"))
     group.add_argument("--fts195left", choices=("parity", "race", "paired", "paired-002"))
@@ -4369,11 +4388,13 @@ if __name__ == "__main__":
         if args.rpd202d or args.rpd202:
             ok = delta_run(args.rpd202d or args.rpd202, decode=bool(args.rpd202d))
             raise SystemExit(0 if ok else 1)
-        if args.rpd159:
-            if args.rpd159 in ("imports", "importrace"):
-                buffered_row_imports(args.rpd159 == "importrace")
+        if args.rpd159 or args.rpd159width:
+            mode = args.rpd159 or args.rpd159width
+            spec, overlay = (RPD159, buffered_row_overlay) if args.rpd159 else (RPD159WIDTH, row_width_overlay)
+            if mode in ("imports", "importrace"):
+                buffered_row_imports(mode == "importrace", spec, overlay)
                 raise SystemExit(0)
-            ok = paired_binaries(RPD159, buffered_row_overlay, args.rpd159 != "paired", args.rpd159 == "race")
+            ok = paired_binaries(spec, overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts195 or args.fts195left:
             ok = width_run(args.fts195left or args.fts195, remaining=bool(args.fts195left))

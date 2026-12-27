@@ -698,6 +698,12 @@ class Controls(unittest.TestCase):
                 self.assertEqual(gate.stable(pairs, cell, spec), expected, cell)
         self.check_last_resource_mismatch(spec, 136)
 
+    def test_rowbinary_width(self):
+        self.check_position_gate(gate.RPD159WIDTH, gate.row_width_overlay, ("fixed", "mixed"))
+        self.assertIn("RPD159Width", gate.RPD159WIDTH.required)
+        self.assertIn("RPD159Cursor", gate.RPD159WIDTH.required)
+        self.assertNotEqual(gate.RPD159WIDTH.receipt, gate.RPD159.receipt)
+
     def test_buffered_rowbinary(self):
         self.check_position_gate(gate.RPD159, gate.buffered_row_overlay, ("fixed", "strings", "mixed"))
 
