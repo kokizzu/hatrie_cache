@@ -56541,3 +56541,38 @@ The four parsing and execution controls and copied-operand fallback
 remain outside this profile. The scan on misses can cost CPU even
 with zero heap traffic. Require all 25 CP4546 timing cells, unchanged
 controls and per-pair resource checks before production adoption.
+
+## CP4548 — 2026-12-28 SGT — mixed BitmapIndex.Union closed
+
+On 1587cee54, extend FTS-109's owned bitmap idea to one dense and
+one sparse bucket sharing a high key. Copy dense words and insert
+sparse lows only above 4096 dense members. Otherwise a retained
+dense bucket could rebuild as sparse. CP4275 combines two dense
+inputs. CH-U13 and TT-024 sparse union controls concerned row
+destinations, so neither closed schedule was repeated.
+
+Both an inline word copy and CloneRoaringBitmap passed parity and
+race but showed 18 → 19 allocations for otherKey under AllocsPerRun(5).
+Keep only the clone reproducer in the test overlay. The following
+clone measurements come from `make fts109mixed-memory`. Primary →
+trial per call. Bytes use eight calls per isolated full heap profile
+with zero retained batch bytes. One block per allocation saved.
+
+| Shape | Allocations | Bytes | Saved allocations |
+| --- | ---: | ---: | --- |
+| subset | 16 → 2 | 44072 → 8240 | 14 ██████████████ |
+| reverse | 16 → 2 | 44072 → 8240 | 14 ██████████████ |
+| boundary | 16 → 2 | 44072 → 8240 | 14 ██████████████ |
+| maxRow | 16 → 2 | 44072 → 8240 | 14 ██████████████ |
+| retained | 14 → 14 | 25000 → 25000 | 0 |
+| otherKey | 18 → 19 | 44176 → 44176 | -1 |
+| twoDense | 16 → 16 | 44072 → 44072 | 0 |
+| crossing | 28 → 28 | 54784 → 54784 | 0 |
+
+Three isolated AllocsPerRun(32) samples with a collection before
+each reported 18 on both arms for otherKey. The suite discrepancy
+persisted, so neither a causal regression nor safety is established.
+Reject both variants under the no-growth rule. The paired target
+stops before core selection and timing. Reopen only with a materially
+different implementation or a validated explanation of the discrepancy.
+Keep the independent dense-pair schedule unchanged.

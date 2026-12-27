@@ -564,6 +564,14 @@ FTS109 = Protocol(
     duration="200ms", pairs=8,
     test_pattern="^Test(FTS109Public|TR026BitmapIndexUnionIntersectionAndVisit|TR026BitmapIndexNilAndEmptyInputs)$")
 
+FTS109MIXED = replace(
+    FTS109, benchmark="BenchmarkFTS109Mixed", candidate="mixedOR",
+    cells=("subset", "reverse", "boundary", "maxRow", "retained", "otherKey", "twoDense", "crossing"),
+    receipt=Path("recovery-artifacts/fts109mixed-001/controls.jsonl"),
+    parity_prefix="FTS109Mixed/", required=(*FTS109.required, "FTS109Public"),
+    quiet_core=True, core_intervals=12, wait_after_build=True,
+    test_pattern=FTS109.test_pattern.replace("FTS109Public|", "FTS109Mixed|FTS109Public|"))
+
 FTS104_TARGETS = ("promotion", "dense", "full", "unaligned")
 FTS104 = Protocol(
     "BenchmarkFTS104Range", ("scalar", "sparse", "promotion", "dense", "full", "late4096",
@@ -849,6 +857,7 @@ STRICT_TARGETS = {
     FTS112.benchmark: ("dense", "repeated", "partial"),
     RPD102.benchmark: (),  # Resource savings, with the same time ceiling everywhere.
     FTS109.benchmark: FTS109_TARGETS,
+    FTS109MIXED.benchmark: FTS109MIXED.cells[:4],
     FTS110.benchmark: FTS110_CASES[:12],
     FTS111.benchmark: FTS111_CASES[:6] + FTS111_MISSES[:6],
     RPD101.benchmark: ("large", "varint127", "varint128", "late", "optional"),
@@ -3999,6 +4008,40 @@ def bitmap_count_overlay(tmp, *, containers=False):
     return f"-overlay={config}"
 
 
+def mixed_union_overlay(tmp):
+    source = Path("hat/hatDataStructure/tr026_bitmap_index.go").resolve()
+    raw = source.read_bytes()
+    fixture = source.with_name("fts109_mixed_test.go").read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "ad6e72bb995c6565c0906c2a4661a372bd590b1f1c0bcc690c679e8c91de44a0"
+            or hashlib.sha256(fixture).hexdigest() != "995c59fc03a0b573ddfedc779e720f47291ca3a44570a1cf1ce05f2071d9dc9e"):
+        raise RuntimeError("review mixed union inputs against CP4548")
+    anchor = "func (index *BitmapIndex[K]) Union(keys ...K) RoaringBitmap {\n"
+    text = raw.decode()
+    if text.count(anchor) != 1:
+        raise RuntimeError("missing unique BitmapIndex.Union anchor")
+    body = """	if index != nil && len(keys) == 2 {
+		a, b := index.buckets[keys[0]], index.buckets[keys[1]]
+		if len(a.containers) == 1 && len(b.containers) == 1 {
+			if a.containers[0].bits == nil {
+				a, b = b, a
+			}
+			x, y := a.containers[0], b.containers[0]
+			// A retained dense bucket below promotion can rebuild as sparse.
+			if x.key == y.key && x.bits != nil && y.bits == nil && x.cardinality > roaringBitmapArrayMaxSize {
+				result := CloneRoaringBitmap(a)
+				for _, low := range y.values {
+					if result.containers[0].add(low) {
+						result.count++
+					}
+				}
+				return result
+			}
+		}
+	}
+"""
+    return write_position_overlay(tmp, source, text.replace(anchor, anchor + body))
+
+
 def dense_union_overlay(tmp):
     """Inline only the reviewed fast path. Leave the original fallback intact."""
     root = Path("hat/hatDataStructure").resolve()
@@ -4389,6 +4432,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    FTS109MIXED.benchmark,
     FTS110.benchmark, FTS111.benchmark,
     RPD207BOOL.benchmark,
     PREFIX_SCAN.benchmark, RPD159.benchmark,
@@ -4438,6 +4482,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         layout = (spec.benchmark, spec.candidate)
+        if layout == (FTS109MIXED.benchmark, FTS109MIXED.candidate):
+            raise RuntimeError("mixed union timing closed by CP4548 after inconsistent fallback allocations")
         if layout == (FTS205SUFFIX.benchmark, FTS205SUFFIX.candidate):
             raise RuntimeError("CP4540 requires independent insertion and suffix timing first")
         for retired, checkpoint in ((FTS205FIRST, "CP4486"), (FTS205ONCE, "CP4486"),
@@ -4516,6 +4562,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
+                if spec == FTS109MIXED and parity_only and not race:
+                    for line in checks.splitlines():
+                        if "mixed-union " in line and "allocs=" in line:
+                            print(arm, line.strip())
                 if spec in (FTS110CONTAINERS, FTS110MULTI) and parity_only and not race:
                     for line in checks.splitlines():
                         if ("containers " in line or "multi " in line) and "allocs=" in line:
@@ -4840,6 +4890,7 @@ if __name__ == "__main__":
     group.add_argument("--fts110", choices=("parity", "race", "paired"))
     group.add_argument("--fts110multi", choices=("parity", "race", "paired"))
     group.add_argument("--fts110containers", choices=("parity", "race", "paired"))
+    group.add_argument("--fts109mixed", choices=("parity", "race", "paired"))
     group.add_argument("--fts109", choices=("parity", "race", "paired"))
     group.add_argument("--fts104", choices=("parity", "race", "paired"))
     group.add_argument("--segments", choices=("parity", "race", "paired"))
@@ -5190,6 +5241,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts110:
             ok = paired_binaries(FTS110, bitmap_count_overlay, args.fts110 != "paired", args.fts110 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts109mixed:
+            mode = args.fts109mixed
+            ok = paired_binaries(FTS109MIXED, mixed_union_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts109:
             ok = paired_binaries(FTS109, dense_union_overlay, args.fts109 != "paired", args.fts109 == "race")

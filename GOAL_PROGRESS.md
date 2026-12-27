@@ -74697,3 +74697,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   extra checks. All 78 measurements matched CP4545. Scratch absent.
 - [ ] Keep FTS-111 schedule 002 pending FTS-205 and host recovery.
   Load 23.55/20.02/19.78 exceeded eight. No production changes.
+
+## CP4548 — 2026-12-28 02:27 SGT — mixed bitmap union rejected
+
+- [x] Baseline 31 tests passed in 6.50s. test-fts073-controls
+  failed on the missing protocol (13.25s), then passed (11.76s).
+  fts109mixed-parity took 6.83s (0.72/5.60s builds), race 29.28s
+  (11.99/11.17s). Inline copy saved 14 allocations on four targets
+  but added one on otherKey. Replaced it with a deep clone trial.
+- [x] test-rpd197-frames failed before memory dispatch (0.52s),
+  then passed (0.66s). Clone controls passed in 12.90s.
+  fts109mixed-memory passed parity and bytes in 11.79s (5.59/5.24s),
+  then 13.88s (6.77/6.14s) with isolated diagnostics. Clone race
+  passed in 32.82s (13.50/13.09s). Both versions passed eight
+  workloads and three extra checks per arm, including snapshots,
+  both key orders and mutation of returned results.
+- [x] Close timing after conflicting allocation evidence. The
+  retirement test first reached core selection (12.29s), then
+  conflicted with the pending list (12.33s). Removed the retired
+  trial from that list. Final 189 runner and 52 profiler tests
+  passed in 11.33s and 0.74s. fts109mixed-paired stopped at CP4548
+  as intended. Verified scratch absent. No production change.

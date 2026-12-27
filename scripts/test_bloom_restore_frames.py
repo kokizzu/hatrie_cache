@@ -9,6 +9,11 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_mixed_union_memory(self):
+        with patch("sys.argv", ["frames", "--memory", "fts109mixed"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+        run.assert_called_once_with(frames.FTS109MIXED, frames.mixed_union_overlay, "union")
+
     def test_membership_memory(self):
         with patch("sys.argv", ["frames", "--memory", "fts111"]), patch.object(frames, "compare_query_memory") as run:
             frames.main()

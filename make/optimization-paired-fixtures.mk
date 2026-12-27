@@ -83,8 +83,8 @@ fts147-parity fts147-race fts147-paired:
 .PHONY: fts150links-memory inspect-fts150links-frames
 .PHONY: fts150map-memory inspect-fts150map-frames
 .PHONY: fts150byte-memory inspect-fts150byte-frames
-.PHONY: fts110multi-memory fts111-memory
-fts110multi-memory fts111-memory \
+.PHONY: fts109mixed-memory fts110multi-memory fts111-memory
+fts109mixed-memory fts110multi-memory fts111-memory \
 fts208refs-memory \
 fts002ids-memory \
 fts150byte-memory \
@@ -430,6 +430,10 @@ race-fts110-count:
 
 benchmark-fts110-count-paired:
 	python3 -B scripts/fts073_controls.py --fts110 paired
+
+.PHONY: fts109mixed-parity fts109mixed-race fts109mixed-paired
+fts109mixed-parity fts109mixed-race fts109mixed-paired:
+	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 .PHONY: inspect-fts109-union
 inspect-fts109-union:
