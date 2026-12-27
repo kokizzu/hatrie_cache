@@ -1,5 +1,13 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4508 buffered RowBinary stream reader
+
+Do not time the unchanged CP4322 combined overlay. Despite six
+heap reductions, readSQLRowBinaryStreamValue grew from 152 to
+200 B on Go 1.26.11 linux/amd64. The caller remained 416 B.
+Keep both frames bounded on a revised candidate and retain
+TestRPD159Cursor, including caller read state after malformed input.
+
 ## 2026-12-27 — CP4504 ranked links with int fallback
 
 With Go 1.26.11 linux/amd64 the conditional int map grew the public

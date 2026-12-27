@@ -123,7 +123,7 @@ RPD202D = replace(RPD202, benchmark="BenchmarkRPD202Decode",
 RPD159 = Protocol(
     "BenchmarkRPD159Stream", ("fixed", "strings", "mixed", "tiny", "large", "bytes", "empty", "single"),
     Path("recovery-artifacts/rpd159-001/controls.jsonl"), "Test",
-    ("RPD159Boundaries", "SQLRowBinaryStreamRoundTripsTypedRows",
+    ("RPD159Boundaries", "RPD159Cursor", "SQLRowBinaryStreamRoundTripsTypedRows",
      "SQLRowBinaryStreamFinishesEmptyWithColumnMetadata", "SQLRowBinaryStreamReaderDecodesRowsIncrementally"),
     parity_prefix="RPD159Stream/", candidate="buffered", duration="200ms", pairs=8,
     test_pattern="^Test(RPD159|SQLRowBinaryStream)")

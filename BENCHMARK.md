@@ -55163,3 +55163,27 @@ and byte slice paths tied. The buffered path saved the most bytes on
 mixed rows. The warm build cache reduced verification time from
 60.99s to 10.57s including compilation. Keep CP4322 timing and
 per-pair resource requirements unchanged. No decoder latency claim.
+
+## CP4508 — RPD-159 cursor behavior and stack cost, 2026-12-27
+
+On a9af95844 with Go 1.26.11 linux/amd64, make inspect-rpd159-frames
+verified the direct call from readSQLRowBinaryStreamRow to
+readSQLRowBinaryStreamValue. Include saved BP. Each block represents
+eight bytes in the value decoder.
+
+| Build | Row B | Value B | Sum B | Value frame |
+|---|---:|---:|---:|:---|
+| primary | 416 | 152 | 568 | ███████████████████ |
+| buffered | 416 | 200 | 616 | █████████████████████████ |
+
+TestRPD159Cursor exercised the public reader on 16 and 4096 byte
+buffers. After a valid row, truncate the next string or bool, or
+supply an invalid bool followed by a sentinel. Both builds preserved
+the exact terminal error, unexpected EOF wrapping, last good row,
+and caller UnreadByte and sentinel on invalid bool.
+
+CP4507's heap savings coexist with a 48 B larger value frame.
+The sum excludes deeper calls and is not peak stack use. Retire the
+combined overlay before timing under the no-regression requirement.
+Reconsider only a revised layout that preserves both frames and the
+same cursor and ownership checks. No production change.

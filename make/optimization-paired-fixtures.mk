@@ -175,6 +175,10 @@ rpd202-parity rpd202-race rpd202-paired rpd202d-parity rpd202d-race rpd202d-pair
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # SQL RowBinary stream decoding
+.PHONY: inspect-rpd159-frames
+inspect-rpd159-frames:
+	python3 -B scripts/delta_history_frames.py --rowbinary
+
 .PHONY: rpd159-memory
 rpd159-memory:
 	python3 -B scripts/bloom_restore_frames.py --memory rpd159

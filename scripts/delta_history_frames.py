@@ -19,6 +19,7 @@ from fts073_controls import (ZERO_WIDTH, RPD203, RPD204, RPD204INLINE, RPD205, c
                              aligned_packing_overlay, aligned_decode_overlay, RPD205SHIFT, shift_decode_overlay)
 from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202D, delta_decode_overlay,
                              counted_compaction_overlay, delta_history_overlay, membership_overlay, minimum_width_overlay,
+                             RPD159, buffered_row_overlay,
                              FTS031FILL, FTS195LEFT, fill_membership_overlay, paired_binaries,
                              FTS031STREAM, query_stream_overlay, remaining_width_overlay, token_compaction_overlay,
                              FTS031SIZED, sized_query_overlay)
@@ -46,6 +47,8 @@ NUMERIC = {
         replace(RPD205, candidate="advance", receipt=Path("recovery-artifacts/rpd205advance-001/controls.jsonl")),
         partial(aligned_decode_overlay, advance=True), ("DecodeBitPackedUint64", "DecodeCompactUint64"), None),
 }
+
+ROWBINARY = (RPD159, buffered_row_overlay, "readSQLRowBinaryStreamRow", "readSQLRowBinaryStreamValue")
 
 TEXT = {
     "fts031": (FTS031, membership_overlay, "textContains", "TextTokens"),
@@ -143,10 +146,13 @@ if __name__ == "__main__":
     print(subprocess.check_output(["go", "version"], text=True).strip(), flush=True)
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group()
+    group.add_argument("--rowbinary", action="store_true")
     group.add_argument("--text", choices=TEXT)
     group.add_argument("--codec", choices=NUMERIC)
     args = parser.parse_args()
-    if args.codec:
+    if args.rowbinary:
+        compare_query(*ROWBINARY)
+    elif args.codec:
         inspect_codec(*NUMERIC[args.codec])
     elif args.text:
         compare_query(*TEXT[args.text])

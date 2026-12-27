@@ -74057,3 +74057,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and overlay. Repeat before adopting any production change.
 - [ ] Load 19.22/15.65/14.37 exceeded 8. Await CP4322 paired timing
   and resource checks. Production code unchanged.
+
+## CP4508 — 2026-12-27 22:13 SGT — RPD-159 cursor and frames
+
+- [x] TestRPD159Cursor passed unchanged primary in 16.80s. Missing
+  frame registration failed first (0.32s). test-rpd197-frames passed
+  39 tests in 0.32s and test-fts073-controls passed 168 in 8.31s.
+- [x] inspect-rpd159-frames passed all eight cases and five extra
+  checks per build in 27.80s (3.86/19.06s). Verified scratch removal.
+  Retire CP4322's combined layout for 48 B value frame growth. Keep
+  CP4507 heap measurements. No production edits or timing receipts.
+- [ ] Require a distinct layout without frame growth before timing.
+  Run parity, race and import checks on the replacement. Host load
+  15.93/15.73/14.69 also exceeded 8.

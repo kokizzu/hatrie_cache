@@ -9,6 +9,12 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_stream_frames(self):
+        spec, overlay, root, helper = sql.ROWBINARY
+        self.assertEqual((spec, overlay), (frames.RPD159, frames.buffered_row_overlay))
+        self.assertEqual((root, helper), ("readSQLRowBinaryStreamRow", "readSQLRowBinaryStreamValue"))
+        self.assertIn("RPD159Cursor", spec.required)
+
     def test_rowbinary_memory(self):
         with patch("sys.argv", ["frames", "--memory", "rpd159"]), patch.object(frames, "compare_query_memory") as run:
             frames.main()
