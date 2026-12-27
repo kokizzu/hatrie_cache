@@ -2545,6 +2545,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
 
 
 def run(spec=FTS073):
+    if spec == ENTRIES:
+        raise RuntimeError("monitoring entries JSON schedule 001 closed by CP4380")
     if spec.receipt.exists():
         raise FileExistsError(spec.receipt)
     initial = check_host()

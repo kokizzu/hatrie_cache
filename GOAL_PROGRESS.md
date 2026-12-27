@@ -69627,7 +69627,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and a simulated skipped allocation check through the package runner.
   Verified both receipt ignore rules and an unrelated negative case.
   Retained CP4231 Go evidence. No production edits.
-- [ ] On 0dbf89da6 with the pending runner the exclusive benchmark target
+- [x] CP4380 supersedes this initial host stop. On 0dbf89da6 the exclusive target
   stopped before setup in 0.22s without queueing. Load 17.51/18.13/19.10
   and 15 runnable on 32 CPUs exceeded the gate. No receipt or scratch
   remained. Immediate temp audits were empty. Wait for the published
@@ -72296,3 +72296,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   audit empty and comparison absent. No production edit.
 - [ ] Reconsider FTS-179 only under a materially different method
   or controlled runtime. Keep schedule 001 closed.
+
+## CP4380 — Monitoring entries JSON controls — 2026-12-27 SGT
+
+- [x] At 12:23 on 1667b0b59 the exclusive benchmark waited 0s and ran
+  26.68s. Required wire, escape, client and allocation checks passed
+  before timing. Make exited 2 on load 9.22 after seven nil-page pairs.
+  BENCHMARK.md records the raw results. Only the ignored 2839-byte
+  controls.jsonl remains under recovery-artifacts/entries-json-001/.
+  Scratch removed and owned audits empty. No production edit.
+- [x] At 12:24 test-fts073-controls failed first in 5.60s because a
+  checkout without the local receipt reached setup. All 107 tests
+  passed in 6.32s after the guard. The original Make target refused
+  replay in 0.11s before setup and the receipt digest was unchanged.
+- [ ] Require a controlled runtime or materially different method for
+  monitoring JSON. Keep schedule 001 closed and verify HTTP parity
+  before and after any production adoption.

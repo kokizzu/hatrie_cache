@@ -112,8 +112,9 @@ claim. Use BenchmarkEntriesJSON with primary and direct arms, an
 independent receipt and the CP4229 host, spread and ten-pair order rules.
 Require stable controls on all seven pages before any candidate timing.
 
-Run `make -s benchmark-monitoring-entries-json-paired` in the exclusive
-benchmark slot on clean synchronized master. The runner compiles
+CP4380 closed `make -s benchmark-monitoring-entries-json-paired`.
+The original plan used the exclusive benchmark slot on clean
+synchronized master. The runner compiles
 hatMonitoring and requires the client, wire, escape and allocation tests
 and every page subtest. It records controls.jsonl and comparison.jsonl
 under `recovery-artifacts/entries-json-001/`. An unstable control prevents
@@ -51358,3 +51359,26 @@ B relative to A, one mark per rounded percentage point of absolute difference
 7 -6.25% ######
 8 +3.68% ####
 ```
+
+### CP4380 — Monitoring entries JSON incomplete controls — 2026-12-27
+
+On 1667b0b59 with Go 1.26.11 linux/amd64, CPU 8, the unchanged
+nil-page arms both used 288 B/op and six allocations throughout.
+The seventh pair ended with load 9.22/7.10/6.99 and seven runnable.
+Only six pairs passed the host check. The following raw observations
+include the interrupted pair. The observed spreads were 21.18% for A
+and 22.78% for B. No ten-pair control decision or direct timing is available.
+
+| Pair | A ns/op | B ns/op | B/A | A above 400 ns (5 ns per block) |
+| ---: | ---: | ---: | ---: | --- |
+| 1 | 424.5 | 431.4 | 1.0163 | █████ |
+| 2 | 431.6 | 431.4 | 0.9995 | ██████ |
+| 3 | 419.7 | 420.1 | 1.0010 | ████ |
+| 4 | 434.4 | 427.4 | 0.9839 | ███████ |
+| 5 | 429.9 | 423.0 | 0.9839 | ██████ |
+| 6 | 424.5 | 420.6 | 0.9908 | █████ |
+| 7 | 508.6 | 515.8 | 1.0142 | ██████████████████████ |
+
+Schedule 001 is closed even without the ignored local receipt.
+The direct encoder remains test-only. Preserve CP4232 limits and
+the HTTP route checks for any future qualification.
