@@ -2256,6 +2256,18 @@ def spool_heap(commands, tmp, env, spec=RPD149):
     return True
 
 
+def build_cache(spec, private):
+    if spec.benchmark != FTS153.benchmark:
+        return private
+    try:
+        path = Path(subprocess.check_output(["go", "env", "GOCACHE"], text=True).strip())
+        if path.is_absolute() and path.is_dir() and os.access(path, os.W_OK | os.X_OK):
+            return str(path)
+    except (OSError, subprocess.CalledProcessError):
+        pass
+    return private
+
+
 def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *, inspect_binary=None):
     if inspect_binary is not None and (not parity_only or race or heap):
         raise ValueError("binary inspection requires ordinary parity builds")
@@ -2274,6 +2286,11 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
         try:
             env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOCACHE=tmp + "/cache",
                        GOWORK="off", GOFLAGS="")
+            cache = build_cache(spec, env["GOCACHE"])
+            compile_env = dict(env, GOCACHE=cache)
+            if spec.benchmark == FTS153.benchmark:
+                metadata["build_cache"] = "private" if cache == env["GOCACHE"] else "configured"
+                print(f"build cache: {metadata['build_cache']}", flush=True)
             commands = {}
             # Share the private build cache across all CALL parity checks.
             # A timed schedule always has exactly one selected candidate.
@@ -2290,7 +2307,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 started = time.monotonic()
                 try:
                     subprocess.run(["go", "test", "-mod=readonly", *flags, "-c", "-o", binary,
-                                    spec.package], check=True, env=env)
+                                    spec.package], check=True, env=compile_env)
                 finally:
                     elapsed = time.monotonic() - started
                     metadata[arm + "_compile_seconds"] = elapsed

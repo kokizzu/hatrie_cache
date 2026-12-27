@@ -71975,3 +71975,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] At 10:52 load 8.96/8.42/7.27 exceeded the host gate. Use
   fts153-paired after recovery on clean synchronized master. No
   receipt claimed. Production code remains unchanged.
+
+## CP4357 — FTS-153 build cache — 2026-12-27
+
+- [x] At 10:54 SGT on 62870331b fts153-paired spent 53.11s
+  compiling in a 54.02s run. Load 10.53/8.82/7.57 stopped it
+  before warmup. Neither receipt exists. Avoid repeating CP4281's
+  slower compiler cap.
+- [x] At 10:59 test-fts073-controls exposed the missing selector
+  and private-only build in 51.84s. After the change all 101 tests
+  passed in 5.44s. Verified 44 and 45 scratch paths removed.
+- [x] At 11:00 fts153-parity passed with first and warm cache use
+  in 22.46s and 7.45s. See BENCHMARK.md. Verified both temporary
+  directories removed and empty owned audits after every run.
+  Reuse CP4356 race evidence for unchanged Go sources and flags.
+- [ ] Run fts153-paired on clean synchronized master after host
+  recovery. Load at 11:00 was 8.57/7.94/7.47. No SQL timing yet.

@@ -50895,3 +50895,23 @@ Only after all controls pass, require median time and median paired
 ratio at most 0.90 times primary for middle, leading and several,
 and at most 1.05 elsewhere. No extra bytes or allocations on any
 pair. Stop on the first failed gate.
+
+### CP4357 — FTS-153 parity setup — 2026-12-27
+
+One observation per cache state on the CP4356 fixture. The heavy
+scheduler reported zero wait for each fts153-parity run. Total time
+includes compilation and parity. Each block represents about 2 s.
+
+| Cache | Primary build s | Interior build s | Total s | Total |
+|---|---:|---:|---:|---|
+| CP4356 private | 35.50 | 17.24 | 53.35 | ███████████████████████████ |
+| Configured, first | 3.75 | 18.26 | 22.46 | ███████████ |
+| Configured, warm | 3.52 | 3.54 | 7.45 | ████ |
+
+Both binaries passed eight workloads and nine extra checks each
+time with unchanged allocation counts. Warm setup took 86% less
+wall time than private setup. Host load varied. These runs measure
+setup only. The CP4356 SQL acceptance criteria still apply.
+Only FTS-153 compilation can use the configured Go build cache.
+Missing or inaccessible directories fall back to private storage.
+Executables, overlays and runtime scratch stay private.
