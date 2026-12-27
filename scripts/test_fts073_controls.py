@@ -491,9 +491,9 @@ class Controls(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "CP4416"):
                 gate.membership_run("paired", fill=False)
             build.assert_not_called()
-            gate.membership_run("paired", fill=True)
-            build.assert_called_once_with(gate.FTS031FILL, gate.fill_membership_overlay, False, False)
-            build.reset_mock()
+            with self.assertRaisesRegex(RuntimeError, "CP4417"):
+                gate.membership_run("paired", fill=True)
+            build.assert_not_called()
             gate.membership_run("race", fill=True)
             build.assert_called_once_with(gate.FTS031FILL, gate.fill_membership_overlay, True, True)
         self.assertEqual(gate.FTS031FILL.required, gate.FTS031.required)
@@ -504,6 +504,28 @@ class Controls(unittest.TestCase):
         self.assertIn("FTS194Ownership", gate.FTS031.required)
         self.assertIn("FTS031SeparatorInput", gate.FTS031.required)
         self.check_position_gate(gate.FTS031, gate.membership_overlay, ("late", "absent", "repeated"))
+
+    def test_sql_fixed_projection_controls(self):
+        for base, run, flag, overlay, count, name in (
+            (gate.FTS031FILL, gate.membership_run, "fill", gate.fill_membership_overlay, 1024, "fts031fill"),
+            (gate.FTS195LEFT, gate.width_run, "remaining", gate.remaining_width_overlay, 256, "fts195left"),
+        ):
+            with patch.object(gate, "paired_binaries") as build:
+                with self.assertRaises(RuntimeError):
+                    run("paired-002", **{flag: False})
+                build.assert_not_called()
+                run("paired-002", **{flag: True})
+                spec = replace(base, quiet_core=True, core_intervals=12, wait_after_build=True,
+                               duration="fixed", iterations=(count,) * 8,
+                               receipt=Path(f"recovery-artifacts/{name}-002/controls.jsonl"))
+                build.assert_called_once_with(spec, overlay)
+            with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+                  patch.object(gate, "sibling_monitor", return_value=lambda: {})):
+                self.check_pair(spec, overlay)
+                select.assert_called_once_with(12)
+            for cell in spec.cells:
+                with self.assertRaises(ValueError):
+                    gate.parse(f"{spec.benchmark}/{cell} {count-1} 100 ns/op 32 B/op 2 allocs/op", cell, spec)
 
     def test_contains_terms(self):
         self.check_position_gate(gate.FTS135, gate.contains_overlay, ("early", "late", "absent", "eight"))
@@ -533,9 +555,9 @@ class Controls(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "CP4411"):
                 gate.width_run("paired", remaining=False)
             build.assert_not_called()
-            gate.width_run("paired", remaining=True)
-            build.assert_called_once_with(spec, gate.remaining_width_overlay, False, False)
-            build.reset_mock()
+            with self.assertRaisesRegex(RuntimeError, "CP4420"):
+                gate.width_run("paired", remaining=True)
+            build.assert_not_called()
             gate.width_run("race", remaining=True)
             build.assert_called_once_with(spec, gate.remaining_width_overlay, True, True)
         self.assertEqual(spec.cells, gate.FTS195.cells)
@@ -948,7 +970,8 @@ class Controls(unittest.TestCase):
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
                 needs_settle = protocol in (gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D,
                                             gate.RPD150, gate.TR023G, phrase.PACKED) or (
-                    protocol.benchmark == gate.FTS194.benchmark and bool(protocol.iterations))
+                    protocol.benchmark in (gate.FTS031.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark)
+                    and bool(protocol.iterations))
                 if needs_settle:
                     settle.side_effect = RuntimeError("host did not settle")
                     with self.assertRaisesRegex(RuntimeError, "did not settle"):

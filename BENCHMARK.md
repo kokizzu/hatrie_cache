@@ -52786,3 +52786,32 @@ Keep CP4318 replay timing first. Before any fallback comparison,
 preregister a paired schedule using identical even save counts and
 pass unchanged-source controls on all three cases. No timing result
 or production adoption from this correctness check.
+
+## CP4427 — Fixed SQL projection counts, 2026-12-27
+
+CP4417 found unequal bytes on two of three host-accepted membership
+pairs. CP4420 found unequal bytes on seven of eight phrase pairs
+and unequal allocations on one. Keep both 001 schedules closed.
+Fix the number of queries to remove variation in work per arm and
+screen the physical core. Neither change guarantees equal resources.
+
+| Exclusive Make target | Queries per workload per arm | Required wins | Receipt directory under recovery-artifacts |
+| --- | ---: | --- | --- |
+| fts031fill-paired-002 | 1,024 | late, absent, repeated | fts031fill-002 |
+| fts195left-paired-002 | 256 | shortfall, equalMiss, gapMiss | fts195left-002 |
+
+Run independently on clean synchronized master. Keep all eight
+workloads for each, CP4416's corrected separate scan and CP4411's
+remaining-position guard. Retain their parity and race checks.
+Use the same count for warmup, controls and comparisons. Reject
+any reported count mismatch. Use CP4421 readiness, twelve 500 ms
+physical-core samples, one pinned CPU with GOMAXPROCS=1 and at
+most 5% sibling activity. All loads below eight, at most eight runnable.
+
+Use eight alternating AB/BA pairs per workload per phase. Require
+max/min ≤1.05 for each arm and paired ratios. Every unchanged pair
+must match bytes and allocations exactly and stay within 5% of unity.
+Pass all eight controls before timing that candidate. Require both
+median time and median paired ratio ≤0.90 of primary on required
+wins and ≤1.05 elsewhere. Forbid per-pair byte or allocation growth.
+Stop the affected schedule on failure. Do not pool the schedules.

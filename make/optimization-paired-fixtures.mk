@@ -113,7 +113,10 @@ $(SQL_TEXT_FRAME_TARGETS):
 	python3 -B scripts/delta_history_frames.py --text $(patsubst inspect-%-frames,%,$@)
 
 .PHONY: fts031-parity fts031-race fts031-paired
-.PHONY: fts031fill-parity fts031fill-race fts031fill-paired
+.PHONY: fts031fill-parity fts031fill-race fts031fill-paired fts031fill-paired-002
+fts031fill-paired-002:
+	python3 -B scripts/fts073_controls.py --fts031fill paired-002
+
 fts031-parity fts031-race fts031-paired fts031fill-parity fts031fill-race fts031fill-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
@@ -158,7 +161,10 @@ fts129-parity fts129-race fts129-paired:
 
 # SQL phrase and proximity evaluation
 .PHONY: fts195-parity fts195-race fts195-paired
-.PHONY: fts195left-parity fts195left-race fts195left-paired
+.PHONY: fts195left-parity fts195left-race fts195left-paired fts195left-paired-002
+fts195left-paired-002:
+	python3 -B scripts/fts073_controls.py --fts195left paired-002
+
 fts195-parity fts195-race fts195-paired fts195left-parity fts195left-race fts195left-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 

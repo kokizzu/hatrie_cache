@@ -1386,11 +1386,24 @@ def fill_membership_overlay(tmp):
     return write_position_overlay(tmp, source, text.replace(old, "fillSQLTextTerms(valueTokens, value)") + helper)
 
 
+def fixed_projections(base, name, count, overlay):
+    spec = replace(base, quiet_core=True, core_intervals=12, wait_after_build=True,
+                   duration="fixed", iterations=(count,) * len(base.cells),
+                   receipt=Path(f"recovery-artifacts/{name}-002/controls.jsonl"))
+    return paired_binaries(spec, overlay)
+
+
 def membership_run(mode, *, fill):
-    if mode == "paired" and not fill:
+    if mode in ("paired", "paired-002") and not fill:
         raise RuntimeError("inline membership superseded by separate scan in CP4416")
+    if mode == "paired":
+        raise RuntimeError("separate scan schedule 001 closed by CP4417")
+    if mode == "paired-002":
+        return fixed_projections(FTS031FILL, "fts031fill", 1024, fill_membership_overlay)
+    if mode not in ("parity", "race"):
+        raise ValueError("unknown membership mode")
     spec, overlay = (FTS031FILL, fill_membership_overlay) if fill else (FTS031, membership_overlay)
-    return paired_binaries(spec, overlay, mode != "paired", mode == "race")
+    return paired_binaries(spec, overlay, True, mode == "race")
 
 
 def token_compaction_overlay(tmp):
@@ -1646,10 +1659,16 @@ def minimum_width_overlay(tmp):
 
 
 def width_run(mode, *, remaining):
-    if mode == "paired" and not remaining:
+    if mode in ("paired", "paired-002") and not remaining:
         raise RuntimeError("sliced starts superseded by remaining width in CP4411")
+    if mode == "paired":
+        raise RuntimeError("remaining width schedule 001 closed by CP4420")
+    if mode == "paired-002":
+        return fixed_projections(FTS195LEFT, "fts195left", 256, remaining_width_overlay)
+    if mode not in ("parity", "race"):
+        raise ValueError("unknown width mode")
     spec, overlay = (FTS195LEFT, remaining_width_overlay) if remaining else (FTS195, minimum_width_overlay)
-    return paired_binaries(spec, overlay, mode != "paired", mode == "race")
+    return paired_binaries(spec, overlay, True, mode == "race")
 
 
 def phrase_overlay(tmp):
@@ -3007,10 +3026,10 @@ if __name__ == "__main__":
     group.add_argument("--rpd202d", choices=("parity", "race", "paired"))
     group.add_argument("--rpd159", choices=("parity", "race", "paired", "imports", "importrace"))
     group.add_argument("--fts195", choices=("parity", "race", "paired"))
-    group.add_argument("--fts195left", choices=("parity", "race", "paired"))
+    group.add_argument("--fts195left", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--tr023g", choices=("parity", "race", "paired"))
     group.add_argument("--fts031", choices=("parity", "race", "paired"))
-    group.add_argument("--fts031fill", choices=("parity", "race", "paired"))
+    group.add_argument("--fts031fill", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
     group.add_argument("--fts194count", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts135", choices=("parity", "race", "paired"))

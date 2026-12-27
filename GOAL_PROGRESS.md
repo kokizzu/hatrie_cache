@@ -72983,3 +72983,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   waits. Reported scratch paths absent and temporary audits empty.
 - [ ] Keep RPD-150 held for CP4318 timing and a separate matched
   fallback comparison. See BENCHMARK.md. No production edits.
+
+## CP4427 — FTS-031 and FTS-195 fixed work — 2026-12-27 SGT
+
+- [x] On 405b3c361 test-fts073-controls first exposed a test scope
+  error alongside three failures (6.61s). After fixing the test,
+  three checks failed as expected (49.00s). Retired timing routes
+  still ran and the internal runner accepted an unsupported mode.
+- [x] At 16:01 all 123 tests passed (47.61s). Make dry run confirmed
+  both paired-002 targets and existing race and parity routes.
+  All 88, 88 and 99 reported scratch paths respectively were absent.
+  Temporary audits empty. No production or overlay edits.
+- [ ] Run fts031fill-paired-002 when the host qualifies.
+- [ ] Run fts195left-paired-002 independently under CP4427.
