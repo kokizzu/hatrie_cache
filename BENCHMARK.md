@@ -53362,3 +53362,34 @@ The no-increase rule applies separately to each counter in every
 case. The punctuation-only prefix (`!!!`, empty after normalization)
 exceeded both limits. This single process-wide sample cannot attribute
 the extra allocation to the matcher. No CPU comparison or adoption.
+
+## CP4445 — unchanged SQL prefix allocation controls, 2026-12-27
+
+`make -s sql-prefix-profile` tested the CP4444 punctuation-only
+workload on one primary binary in eight fresh processes. Each used
+one P, memprofilerate=1, the same two warmups and 32 checked public
+scans. Require exact agreement in process totals and measured stacks.
+The last column shows batch profile bytes above the minimum, with
+16 bytes per block. Profile counts refer to objects on stacks that
+include prefixScanBatch. They are separate from process counters.
+
+| Run | TotalAlloc | Mallocs | Stacks | Profile bytes | Objects | Extra |
+|---|---:|---:|---:|---:|---:|---|
+| 1 | 1362288 | 6819 | 39 | 1362240 | 5634 | 48 ███ |
+| 2 | 1362328 | 6819 | 40 | 1362304 | 5635 | 112 ███████ |
+| 3 | 1362280 | 6818 | 39 | 1362256 | 5634 | 64 ████ |
+| 4 | 1362216 | 6817 | 38 | 1362192 | 5633 | 0  |
+| 5 | 1362216 | 6817 | 38 | 1362192 | 5633 | 0  |
+| 6 | 1362216 | 6817 | 38 | 1362192 | 5633 | 0  |
+| 7 | 1362264 | 6818 | 39 | 1362240 | 5634 | 48 ███ |
+| 8 | 1362216 | 6817 | 38 | 1362192 | 5633 | 0  |
+
+Five distinct process totals failed the control. All three varying
+batch stacks involved Go runtime caches on SQL resolver checks.
+The type assertions at columnar_map_scan.go:130 (runs 1 and 7) and
+query.go:11937 (run 2) each added 48 bytes. The interface switch
+at m052p_auto_native_dataflow.go:264 added 64 bytes on runs 2 and 3.
+The 48-byte step can occur on primary alone. CP4444 had no stack
+profiles, so its original delta remains unattributed. No subtraction,
+outlier removal, prototype run or timing. A separate steady-state
+control would need to warm these paths before sampling all nine cases.

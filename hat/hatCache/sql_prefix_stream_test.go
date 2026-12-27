@@ -72,14 +72,55 @@ func TestSQLTextPrefixStreamScan(t *testing.T) {
 			check()
 			var before, after runtime.MemStats
 			runtime.ReadMemStats(&before)
-			for range 32 {
-				check()
-			}
+			prefixScanBatch(check)
 			runtime.ReadMemStats(&after)
 			if before.NumGC != after.NumGC {
 				t.Fatal("GC during scan sample")
 			}
 			t.Logf("prefix32 %s %d %d", tc.name, after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs)
+			if os.Getenv("SQL_PREFIX_PROFILE") == "1" {
+				prefixScanStacks(t)
+			}
 		})
+	}
+}
+
+// Keep the measured calls distinct from warmup in the allocation profile.
+//
+//go:noinline
+func prefixScanBatch(check func()) {
+	for range 32 {
+		check()
+	}
+}
+
+func prefixScanStacks(t *testing.T) {
+	if runtime.MemProfileRate != 1 {
+		t.Fatal("all allocations must be sampled")
+	}
+	for range 3 {
+		runtime.GC()
+	}
+	n, _ := runtime.MemProfile(nil, true)
+	records := make([]runtime.MemProfileRecord, n+256)
+	n, ok := runtime.MemProfile(records, true)
+	if !ok {
+		t.Fatal("incomplete allocation profile")
+	}
+	name := runtime.FuncForPC(reflect.ValueOf(prefixScanBatch).Pointer()).Name()
+	for _, record := range records[:n] {
+		frames := runtime.CallersFrames(record.Stack())
+		var path []string
+		for {
+			frame, more := frames.Next()
+			if frame.Function == name {
+				t.Logf("scanstack %d %d %s", record.AllocBytes, record.AllocObjects, strings.Join(path, " > "))
+				break
+			}
+			path = append(path, fmt.Sprintf("%s:%d", frame.Function, frame.Line))
+			if !more {
+				break
+			}
+		}
 	}
 }

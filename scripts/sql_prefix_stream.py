@@ -1,4 +1,5 @@
 """Compare unindexed public prefix scans with the CP4443 prototype."""
+import argparse
 import hashlib
 import os
 from pathlib import Path
@@ -37,7 +38,50 @@ def sample(tmp, arm, flags):
     return {name: (int(size), int(count)) for name, size, count in rows}
 
 
+def profile_primary():
+    """Inspect unchanged empty-prefix scans only. Never launch a candidate."""
+    totals, profiles = [], []
+    with tempfile.TemporaryDirectory(prefix="hatrie-prefix-scan-") as tmp:
+        binary = Path(tmp) / "primary.test"
+        env = dict(os.environ, TMPDIR=tmp, GOMAXPROCS="1", SQL_PREFIX_BYTES="1", SQL_PREFIX_PROFILE="1")
+        start = time.monotonic()
+        subprocess.run(["go", "test", "-c", "-o", binary, "./hat/hatCache"], check=True, env=env)
+        print("build seconds", round(time.monotonic() - start, 2), flush=True)
+        env["GODEBUG"] = "memprofilerate=1"
+        for i in range(8):
+            output = subprocess.check_output(
+                [binary, "-test.v", "-test.cpu=1", "-test.run=^TestSQLTextPrefixStreamScan$/^empty$"],
+                cwd=tmp, env=env, text=True)
+            rows = re.findall(r"prefix32 empty (\d+) (\d+)$", output, re.MULTILINE)
+            if len(rows) != 1:
+                raise RuntimeError("expected one empty-prefix batch")
+            totals.append(tuple(map(int, rows[0])))
+            stacks = {}
+            for size, count, path in re.findall(r"scanstack (\d+) (\d+) (.+)$", output, re.MULTILINE):
+                a, b = stacks.get(path, (0, 0))
+                stacks[path] = a + int(size), b + int(count)
+            if not stacks:
+                raise RuntimeError("no measured allocation stacks")
+            profiles.append(stacks)
+            print(i + 1, *totals[-1], len(stacks), *map(sum, zip(*stacks.values())))
+    if Path(tmp).exists():
+        raise RuntimeError("profile scratch remains")
+    varying = 0
+    for path in sorted(set().union(*profiles)):
+        samples = [p.get(path, (0, 0)) for p in profiles]
+        if len(set(samples)) > 1:
+            varying += 1
+            print(path, samples)
+    print("distinct totals", len(set(totals)), "varying stacks", varying)
+    if len(set(totals)) != 1 or varying:
+        raise SystemExit("unstable primary allocation controls")
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--profile-primary", action="store_true")
+    if parser.parse_args().profile_primary:
+        return profile_primary()
     with tempfile.TemporaryDirectory(prefix="hatrie-prefix-scan-") as tmp:
         flag = overlay(tmp)
         primary = sample(tmp, "primary", [])

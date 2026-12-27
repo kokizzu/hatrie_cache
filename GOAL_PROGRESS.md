@@ -73222,3 +73222,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   nine workloads. See BENCHMARK.md and OPTIMIZATION_RECOVERY.md.
   Both cleanup audits were empty and the overlay directory was gone.
   Production remains unchanged.
+
+## CP4445 — 2026-12-27 17:26 SGT — unchanged allocation diagnosis
+
+- [x] On b1880e2da, heavy target `sql-prefix-profile` ran 43.88s
+  including 40.33s build, zero wait. All eight primary batches
+  passed ordered result checks. The control exited nonzero with
+  five distinct totals. BENCHMARK.md identifies three varying
+  resolver cache allocations. No candidate ran.
+- [x] `make -s test-tt024-text-prefix` passed in 2.09s. Both
+  cleanup audits were empty and the profile directory was gone.
+- [ ] Require stable all-case controls with a different warmup
+  before comparing public scan resources again.

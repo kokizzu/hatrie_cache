@@ -1,4 +1,7 @@
-.PHONY: test-sql-prefix-stream sql-prefix-stream-bytes
+.PHONY: test-sql-prefix-stream sql-prefix-stream-bytes sql-prefix-profile
+sql-prefix-profile:
+	python3 -B scripts/sql_prefix_stream.py --profile-primary
+
 sql-prefix-stream-bytes:
 	python3 -B scripts/sql_prefix_stream.py
 

@@ -1,5 +1,12 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4445 unchanged SQL scan profiles varied
+
+Eight fresh processes on primary reproduced 48-byte variation in
+resolver type assertion caches. Five process totals and three varying
+stacks failed exact agreement. Do not rerun the two-warmup control
+unchanged or reopen CP4444 on this evidence. See BENCHMARK.md.
+
 ## 2026-12-27 — CP4444 public prefix scan stopped before timing
 
 The CP4443 two-stream overlay passed public parity but exceeded
