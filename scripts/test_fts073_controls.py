@@ -1141,7 +1141,8 @@ class Controls(unittest.TestCase):
         with (patch.object(Path, "exists", return_value=False),
               patch.object(gate, "check_host", side_effect=AssertionError("unexpected setup")) as check,
               patch.object(gate.subprocess, "run") as build):
-            for spec, checkpoint in ((gate.ENTRIES, "CP4380"), (gate.IP_JSON, "CP4381")):
+            for spec, checkpoint in ((gate.ENTRIES, "CP4380"), (gate.IP_JSON, "CP4381"),
+                                     (gate.BITMAP, "CP4383")):
                 with self.subTest(checkpoint=checkpoint), self.assertRaisesRegex(RuntimeError, checkpoint):
                     gate.run(spec)
             check.assert_not_called()

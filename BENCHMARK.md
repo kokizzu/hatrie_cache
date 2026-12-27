@@ -451,7 +451,7 @@ length. Capacity is the exposed slice limit, not allocator B/op.
 | Dense | 3 | 1 | 40,960 | 39,851 |
 | Mixed | 3 | 1 | 131,072 | 129,986 |
 
-Timing remains open. Use `BenchmarkSQLBitmapJSON` with the same six
+CP4383 closed schedule 002. The plan used `BenchmarkSQLBitmapJSON` with the same six
 fixtures in declaration order. Apply the FTS073-EMPTY-DICTIONARY-001
 host, pinning, warmup, ten-pair order, spread and unchanged-source gates
 to primary versus primary first, using an independent receipt. Compare
@@ -459,9 +459,9 @@ primary versus visitor only after stable controls. Require no median
 B/op increase, median time ratios ≤ 1.03 everywhere and ≤ 0.95 for
 dense and mixed inputs. Recheck parity after any production change.
 
-Run `make -s benchmark-sql-bitmap-json-paired` in the exclusive benchmark
-slot on clean synchronized master. The runner checks aggregate output,
-all parity cells and allocations before timing. Both phases share the
+`make -s benchmark-sql-bitmap-json-paired` is retired. For correctness
+use `make -s test-sql-bitmap-json-parity`. The runner checks aggregate output,
+all parity cells and allocations without timing. In the retired plan both phases share the
 same executable and CPU. The comparison warms each implementation once
 per cell after all six controls pass. Arm A always measures primary.
 Arm B measures primary in controls and the visitor in comparison.
@@ -51428,3 +51428,25 @@ These single observations measure setup. The parity target stops before
 warmup and writes no timing receipts. The earlier 55.75s paired job
 included warmup and is excluded from this comparison. Preserve all
 CP4222 controls and visitor thresholds.
+
+### CP4383 — SQL bitmap JSON incomplete controls — 2026-12-27
+
+On ad7937edf with Go 1.26.11 linux/amd64, CPU 8, the host check
+after sparse pair five found 37 runnable tasks. Exclude that pair
+(7171 and 7530 ns/op) from the summaries. All three complete cases
+exceeded the 5% limit. Each arm used identical bytes and allocations
+within each case. The partial sparse row is descriptive only.
+Dense and mixed had no recorded pairs. No visitor timing ran.
+
+Spreads are maximum divided by minimum minus one. One block represents
+one rounded percentage point of paired ratio spread.
+
+| Case | Pairs | Median A ns/op | Median B ns/op | Median B/A | B/op | allocs/op | Spread A | Spread B | Spread B/A | Ratio spread |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| empty | 10 | 100.45 | 101.95 | 1.0107 | 32 | 2 | 14.17% | 11.38% | 17.42% | █████████████████ |
+| single | 10 | 130.65 | 130.85 | 0.9992 | 40 | 3 | 7.58% | 4.95% | 7.15% | ███████ |
+| boundaries | 10 | 317.45 | 325.80 | 1.0167 | 136 | 3 | 12.91% | 30.95% | 35.61% | ████████████████████████████████████ |
+| sparse | 4 | 6946.50 | 7043.00 | 1.0217 | 4120 | 3 | 5.05% | 3.87% | 7.45% | ███████ |
+
+Schedule 002 is closed. Keep the ignored controls receipt locally.
+Its SHA-256 is `ccc5d23d467891ed60ef1b574742cfd89dbfbec5bfe85527e55e721a974dda21`.

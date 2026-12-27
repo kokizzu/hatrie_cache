@@ -69480,7 +69480,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   covered the exact nested selectors, parity requirements, rejection
   of an unstable final control pair before visitor timing, replay refusal,
   alternating order and the time, allocation and byte limits.
-- [ ] On 9503009a1 with the pending runner, the paired Make target
+- [x] CP4383 supersedes this stop. On 9503009a1 the paired Make target
   stopped before setup in 0.17s at 34.42/35.40/28.65 load and 21 runnable
   on 32 CPUs. No receipt or scratch remained. Resume only after the
   published host limits pass. CP4221 allocation evidence remains valid.
@@ -72338,5 +72338,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed in 5.93s. Both live parity runs waited 0s. Configured setup
   took 5.11s and private setup 37.42s by 12:36. See BENCHMARK.md.
   Scratch removal verified and owned audits empty. Production unchanged.
-- [ ] Run bitmap-json-002 when the host qualifies on clean synchronized
+- [x] CP4383 ran bitmap-json-002 after the host qualified on synchronized
   master. Keep the candidate test-only until unchanged controls pass.
+
+## CP4383 — Bitmap JSON controls stopped — 2026-12-27 SGT
+
+- [x] At 12:39 on ad7937edf the exclusive job waited 0s and ran
+  66.14s including 3.68s compilation. Make exited 2 when the host
+  reached 37 runnable tasks after 34 host-checked pairs. The three
+  complete cases all exceeded the spread gate. See BENCHMARK.md.
+  Preserve the ignored 12679-byte controls receipt. No comparison
+  or production change.
+- [x] At 12:39 the runner suite reproduced setup without the local
+  receipt in 5.69s. All 108 passed in 5.79s after the guard. The
+  paired target refused replay in 0.15s. The standalone parity job
+  waited 0s and passed six workloads and three checks in 5.01s
+  including 3.84s compilation. Receipt digest unchanged, scratch
+  removed and owned audits clear.
+- [ ] Require a materially different method or controlled runtime
+  before revisiting exact-size bitmap JSON. Keep schedule 002 closed.

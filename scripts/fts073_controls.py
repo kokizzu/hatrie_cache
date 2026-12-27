@@ -2548,6 +2548,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
 
 
 def run(spec=FTS073, *, parity_only=False):
+    if spec == BITMAP and not parity_only:
+        raise RuntimeError("SQL bitmap JSON schedule 002 closed by CP4383")
     if spec == IP_JSON:
         raise RuntimeError("CH-34 IP JSON schedule 001 closed by CP4381")
     if spec == ENTRIES:
