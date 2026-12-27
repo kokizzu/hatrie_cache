@@ -457,6 +457,13 @@ class Controls(unittest.TestCase):
 
     def test_token_compaction(self):
         self.check_position_gate(gate.FTS194, gate.token_compaction_overlay, ("one", "short"))
+        self.check_position_gate(gate.FTS194COUNT, gate.counted_compaction_overlay, ("one", "short"))
+        with patch.object(gate, "paired_binaries") as build:
+            with self.assertRaisesRegex(RuntimeError, "CP4410"):
+                gate.compaction_run("paired", counted=False)
+            build.assert_not_called()
+            gate.compaction_run("paired", counted=True)
+            build.assert_called_once_with(gate.FTS194COUNT, gate.counted_compaction_overlay, False, False)
         self.assertNotEqual(gate.FTS194.receipt, gate.FTS135.receipt)
         self.assertIn("FTS194Ownership", gate.FTS194.required)
 

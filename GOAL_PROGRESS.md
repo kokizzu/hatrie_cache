@@ -72756,3 +72756,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Require stable controls before timing the isolated candidate.
   No production change. The first catalog check lacked this
   checkpoint and required revalidation after adding it.
+
+## CP4410 — SQL text stack costs and counted compaction — 2026-12-27 SGT
+
+- [x] On 8da49c857 test-rpd197-frames failed on missing SQL package
+  binding (0.20s), then passed eight tests (0.18s). The counted
+  isolation test failed before registration (0.17s), then all nine
+  passed (0.16s and 0.20s after moving the spec into the runner).
+- [x] At 14:53 inspect-fts031-frames took 17.45s (8.88s and 3.60s
+  builds). At 14:54 inspect-fts194-frames took 27.49s (3.73s and
+  18.90s) and inspect-fts195-frames 26.70s (3.57s and 18.30s).
+  Combined frames grew by 32, 8 and 16 bytes respectively.
+- [x] At 14:56 inspect-fts194count-frames took 25.71s (3.46s and
+  17.39s). The counted frame saved 40 bytes versus primary with
+  identical allocation savings to append. test-fts073-controls
+  failed on missing FTS194COUNT (6.37s), then passed 121 tests
+  (6.40s). At 14:57 fts194count-race passed in 49.79s (3.71s and
+  39.80s). All builds verified eight workloads and at least eight
+  extra checks. No slot wait. Exact scratch absent and audits empty.
+- [ ] Hold fts194count-paired for host recovery at 8.60/9.68/9.29.
+  Append timing superseded. Review FTS-031 and FTS-195 frame costs
+  with timing before adoption. See BENCHMARK.md. No production edits.

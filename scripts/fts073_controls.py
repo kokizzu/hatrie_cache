@@ -152,6 +152,8 @@ FTS194 = Protocol(
     parity_prefix="FTS194Tokens/", candidate="compact", duration="200ms", pairs=8,
     test_pattern="^Test(FTS194|FTS135|SQLContainsPhrase|FTS127Pairs|FTS128)")
 
+FTS194COUNT = replace(FTS194, candidate="counted", receipt=Path("recovery-artifacts/fts194count-001/controls.jsonl"))
+
 FTS134 = Protocol(
     "BenchmarkFTS134SQL", ("hit", "miss", "unicode", "anchor", "fold", "invalid", "empty", "complex"),
     Path("recovery-artifacts/fts134-001/controls.jsonl"), "Test",
@@ -1371,6 +1373,27 @@ def token_compaction_overlay(tmp):
     text = text.replace("tokens := make([]string, 0, len(parts))", "tokens := parts[:0:len(parts)]")
     text = text.replace("\treturn tokens\n", "\tclear(parts[len(tokens):])\n\treturn tokens\n")
     return write_position_overlay(tmp, source, text)
+
+
+def counted_compaction_overlay(tmp):
+    source, text = token_inputs()
+    # A first occurrence writes at or behind its input position.
+    for old, new in (
+        ("tokens := make([]string, 0, len(parts))", "n := 0"),
+        ("tokens = append(tokens, part)", "parts[n] = part\n\t\tn++"),
+        ("\treturn tokens\n", "\tclear(parts[n:])\n\treturn parts[:n:len(parts)]\n"),
+    ):
+        if text.count(old) != 1:
+            raise RuntimeError("unexpected TextTokens compaction path")
+        text = text.replace(old, new)
+    return write_position_overlay(tmp, source, text)
+
+
+def compaction_run(mode, *, counted):
+    if mode == "paired" and not counted:
+        raise RuntimeError("append compaction superseded by counted writes in CP4410")
+    spec, overlay = (FTS194COUNT, counted_compaction_overlay) if counted else (FTS194, token_compaction_overlay)
+    return paired_binaries(spec, overlay, mode != "paired", mode == "race")
 
 
 def contains_overlay(tmp):
@@ -2928,6 +2951,7 @@ if __name__ == "__main__":
     group.add_argument("--tr023g", choices=("parity", "race", "paired"))
     group.add_argument("--fts031", choices=("parity", "race", "paired"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
+    group.add_argument("--fts194count", choices=("parity", "race", "paired"))
     group.add_argument("--fts135", choices=("parity", "race", "paired"))
     group.add_argument("--fts134", choices=("parity", "race", "paired"))
     group.add_argument("--fts146", choices=("parity", "race", "paired"))
@@ -3033,8 +3057,8 @@ if __name__ == "__main__":
         if args.fts031:
             ok = paired_binaries(FTS031, membership_overlay, args.fts031 != "paired", args.fts031 == "race")
             raise SystemExit(0 if ok else 1)
-        if args.fts194:
-            ok = paired_binaries(FTS194, token_compaction_overlay, args.fts194 != "paired", args.fts194 == "race")
+        if args.fts194 or args.fts194count:
+            ok = compaction_run(args.fts194count or args.fts194, counted=bool(args.fts194count))
             raise SystemExit(0 if ok else 1)
         if args.fts135:
             ok = paired_binaries(FTS135, contains_overlay, args.fts135 != "paired", args.fts135 == "race")

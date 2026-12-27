@@ -1,10 +1,29 @@
 import unittest
 
 import bloom_restore_frames as frames
+import delta_history_frames as sql
 import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_counted_compaction_isolated(self):
+        spec, overlay, root, helper = sql.TEXT["fts194count"]
+        self.assertEqual((root, helper), ("textContains", "TextTokens"))
+        self.assertEqual(spec.cells, sql.FTS194.cells)
+        self.assertEqual(spec.required, sql.FTS194.required)
+        self.assertNotEqual(spec.receipt, sql.FTS194.receipt)
+        self.assertIsNot(overlay, sql.token_compaction_overlay)
+
+    def test_sql_query_frames_require_a_direct_call(self):
+        for root, helper in (("textContains", "TextTokens"),
+                             ("textContainsProximity", "TextTokenPositions")):
+            source = self.example(helper).replace(frames.ROOT, root).replace(frames.PACKAGE, sql.PACKAGE)
+            self.assertEqual(sql.query_frames(source, root, helper), (144, 88))
+            for bad in (source.replace("CALL ", "JMP "), source.replace(sql.PACKAGE, frames.PACKAGE),
+                        source.replace("TEXT " + sql.PACKAGE + helper, "TEXT other." + helper)):
+                with self.assertRaises(ValueError):
+                    sql.query_frames(bad, root, helper)
+
     def test_sql_frame_requires_exact_package_and_symbol(self):
         package = "hatrie_cache/hat/hatSql."
         for name in ("encodeSQLRowBinaryDelta", "DecodeSQLRowBinaryDelta"):

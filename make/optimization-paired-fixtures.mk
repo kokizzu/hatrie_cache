@@ -106,12 +106,17 @@ tr023g-parity tr023g-race tr023g-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # SQL token membership
+.PHONY: inspect-fts031-frames inspect-fts194-frames inspect-fts194count-frames inspect-fts195-frames
+inspect-fts031-frames inspect-fts194-frames inspect-fts194count-frames inspect-fts195-frames:
+	python3 -B scripts/delta_history_frames.py --text $(patsubst inspect-%-frames,%,$@)
+
 .PHONY: fts031-parity fts031-race fts031-paired
 fts031-parity fts031-race fts031-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 .PHONY: fts194-parity fts194-race fts194-paired
-fts194-parity fts194-race fts194-paired:
+.PHONY: fts194count-parity fts194count-race fts194count-paired
+fts194-parity fts194-race fts194-paired fts194count-parity fts194count-race fts194count-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 .PHONY: fts135-parity fts135-race fts135-paired

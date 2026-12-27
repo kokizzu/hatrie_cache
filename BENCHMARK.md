@@ -52291,3 +52291,43 @@ Require median time and median paired ratio ≤0.90 of primary on
 late, absent and repeated and ≤1.05 elsewhere. Forbid any per-pair
 growth in bytes or allocations. Stop on a failed case or host check.
 No latency claim.
+
+## CP4410 — SQL text stack frames and counted writes, 2026-12-27
+
+On 8da49c857, Go 1.26.11 linux/amd64, run `make inspect-<id>-frames`
+separately for each row. The ordinary parity binaries must contain
+a direct call from textContains to TextTokens, or for fts195 from
+textContainsProximity to TextTokenPositions. Count reserved stack
+bytes and saved BP for each symbol using go tool objdump. These sums
+cover one active caller and helper, excluding deeper calls. They
+do not measure peak goroutine stack growth or elapsed time.
+
+Primary → candidate, bytes. Each block represents eight bytes.
+
+| ID | Caller | Helper | Sum | Change | Direction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| fts031 | 328 → 360 | 400 → 400 | 728 → 760 | +32 | ↑████ |
+| fts194 | 328 → 328 | 400 → 408 | 728 → 736 | +8 | ↑█ |
+| fts194count | 328 → 328 | 400 → 360 | 728 → 688 | -40 | ↓█████ |
+| fts195 | 112 → 128 | 48 → 48 | 160 → 176 | +16 | ↑██ |
+
+FTS-031 still calls TextTokens for the query. Retain the +32 and
++16 byte costs for review alongside CP4409 and CP4394 timing results
+when available. No automatic adoption based on allocation counts.
+
+For FTS-194 the counted version writes first occurrences at index n
+and advances n only on a new term. It clears the tail and returns
+parts[:n:len(parts)]. The write index cannot exceed the read index.
+Both implementations reproduce the CP4393 allocation table and chart
+exactly, including seven wins and one tie. Retire append timing in
+favor of the smaller counted frame. No timing samples are shared.
+
+After parity and race, run `make fts194count-paired` in the exclusive
+slot on synchronized clean master using recovery-artifacts/fts194count-001.
+Keep all CP4393 cases, pinned CPU, GOMAXPROCS=1, all loads below eight
+and at most eight runnable. Run eight alternating 200 ms AB/BA pairs
+per case and phase. Require max/min ≤1.05 on each arm and ratios.
+Require identical resources and ratios within 5% of unity in every
+unchanged pair. Pass all controls before comparison. Require median
+time and median ratio ≤0.90 of primary for one and short and ≤1.05
+elsewhere with no per-pair allocation or byte growth. Stop on failure.
