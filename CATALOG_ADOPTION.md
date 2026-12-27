@@ -969,7 +969,7 @@ that each mapping covers the source's full scope and remains current.
 | geo-quantized-latitude | FTS-176 | excluded | CP4375 | Latitude zero and 1e-9 degrees both encode to zero. Replacing the original points loses exact box membership. |
 | geo-cosine-key | FTS-177 | excluded | CP4375 | The one-minus-cosine term rounds to zero at 1e-9 degrees. GeoDistanceMeters returns a positive distance. |
 | geo-inverse-docset | FTS-178 | excluded | CP4375 | GeoIndex has mutable string IDs and no dense live document ordinals. Direct inversion needs an additional mapping. |
-| geo-prepared-center | FTS-179 | held | CP4376 | Share center radians and cosine across exact radius checks. Timing requires stable controls. |
+| geo-prepared-center | FTS-179 | held | CP4377 | Share center radians and cosine across exact radius checks. Schedule 001 failed dense controls. |
 | vector-unit-score | FTS-180 | excluded | CP4379 | Opposite vectors return -1 locally. A nonnegative score changes that public result. |
 | vector-unit-dot | FTS-181 | excluded | CP4379 | Normalizing (3,4) into float32 gives a first coordinate of 0.6000000238418579. The public float64 score is 0.6. |
 | vector-squared-distance | FTS-182 | excluded | CP4379 | For query (1,0), (0,1) is closer than (10,0) by distance but ranks below it by cosine. |

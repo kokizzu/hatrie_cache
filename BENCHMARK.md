@@ -51323,3 +51323,38 @@ CPU selection. Require two consecutive passing samples ten seconds
 apart and recheck clean synchronized source. Abort if the host fails
 to settle. Preserve all CP4376 checks including initial, prewarm,
 postwarm and per-pair gates. No retry after timing starts.
+
+### CP4377 — FTS-179 dense radius controls — 2026-12-27
+
+On eb4a26c1a the two CP4378 post-build samples passed ten seconds
+apart. Both arms used the unchanged binary on CPU 8. The
+[control receipt](recovery-artifacts/fts179-001/controls.jsonl)
+shows spreads of 27.61% for A, 6.33% for B and 22.91% for B/A
+(maximum divided by minimum minus one). All exceed 5%.
+Pairs 4 and 7 also missed the individual ratio limit.
+Every sample used 239937 B/op and 13 allocs/op. Seven workloads
+and all prepared-center timings remain unmeasured. Retire schedule 001.
+
+| Dense pair | A ns/op | B ns/op | B/A |
+| ---: | ---: | ---: | ---: |
+| 1 | 1053994 | 1063391 | 1.0089 |
+| 2 | 1050067 | 1048729 | 0.9987 |
+| 3 | 1082992 | 1043616 | 0.9636 |
+| 4 | 1315571 | 1109710 | 0.8435 |
+| 5 | 1044148 | 1074679 | 1.0292 |
+| 6 | 1047285 | 1068906 | 1.0206 |
+| 7 | 1148426 | 1076635 | 0.9375 |
+| 8 | 1030923 | 1068834 | 1.0368 |
+
+B relative to A, one mark per rounded percentage point of absolute difference
+
+```text
+1 +0.89% #
+2 -0.13%
+3 -3.64% ####
+4 -15.65% ################
+5 +2.92% ###
+6 +2.06% ##
+7 -6.25% ######
+8 +3.68% ####
+```

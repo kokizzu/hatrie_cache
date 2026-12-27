@@ -72252,7 +72252,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   builds). At 12:09 fts179-race passed in 84.93s (40.18s and 40.09s
   builds). Both waited 0s and verified eight workloads and three extra
   checks per binary. Scratch removed and owned audits empty.
-- [ ] Run fts179-paired under the published BENCHMARK.md thresholds.
+- [x] CP4377 ran fts179-paired under the published BENCHMARK.md thresholds.
   This adapts Lucene query preparation without adopting FTS-177
   approximate distance keys. Production remains unchanged.
 
@@ -72267,7 +72267,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   after the change and in 6.09s at 12:15 with additional CPU and
   source drift checks. Scratch removed and owned audits empty.
   CP4376 parity and race evidence applies to the unchanged binaries.
-- [ ] Complete CP4377 under the additional pre-warmup checks.
+- [x] CP4377 completed the additional pre-warmup checks.
 
 ## CP4379 — Lucene vector scoring and retrieval — 2026-12-27 SGT
 
@@ -72285,3 +72285,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   VectorIndex has no SearchInto method here. The earlier typed sorter
   cf0fc6ee remains closed after its 8-byte stack prefix increase.
   No production change or timing candidate.
+
+## CP4377 — FTS-179 controls rejected — 2026-12-27 SGT
+
+- [x] At 12:21 on eb4a26c1a the exclusive job waited 0s and ran
+  26.33s. Builds took 3.55s and 3.43s. Both passed eight workloads
+  and three extra checks. All host checks passed. Make exited 2
+  after eight unchanged dense pairs with 22.91% ratio spread
+  against the 5% limit. See BENCHMARK.md. Scratch removed, owned
+  audit empty and comparison absent. No production edit.
+- [ ] Reconsider FTS-179 only under a materially different method
+  or controlled runtime. Keep schedule 001 closed.
