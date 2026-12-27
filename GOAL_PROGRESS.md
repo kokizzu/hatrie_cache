@@ -72369,3 +72369,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   require prefix and point-set query operations outside the typed
   codec. Keep CP4381 JSON controls closed. No production edit or
   timing candidate.
+
+## CP4385 — TR-31 compilation and parity — 2026-12-27
+
+- [x] At 12:46 SGT on 1f6da004c, benchmark-tr31-scalar-controls
+  passed parity and warmed up. The host gate stopped it after 42.63s
+  with zero queue time at 10.03/8.05/7.70 and 11 runnable on 32 CPUs.
+  No receipt or accepted timing pairs. This advances CP4218 past setup.
+- [x] At 12:47 the new compile-only cache test failed as expected.
+  After the runner change test-fts073-controls passed 109 tests in
+  5.88s. At 12:48 test-tr31-scalar-parity passed both cache modes
+  in 4.17s configured and 58.07s private. Compilation dominated both
+  runs. See BENCHMARK.md. Scratch paths and owned-temp audits clear.
+- [ ] Resume unchanged controls only after host recovery and a fresh
+  receipt check. Keep the scalar guard deferred until controls pass.

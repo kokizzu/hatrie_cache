@@ -2417,7 +2417,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
     FTS153.benchmark, FTS160.benchmark, FTS173.benchmark, FTS179.benchmark,
-    SUB001.benchmark, BITMAP.benchmark,
+    SUB001.benchmark, BITMAP.benchmark, TR31.benchmark,
 ))
 
 
@@ -2688,6 +2688,7 @@ if __name__ == "__main__":
     group.add_argument("--fts081-parity", action="store_true")
     group.add_argument("--fts081", dest="spec", action="store_const", const=FTS081)
     group.add_argument("--tr31", dest="spec", action="store_const", const=TR31)
+    group.add_argument("--tr31-parity", action="store_true")
     group.add_argument("--bitmap-json", dest="spec", action="store_const", const=BITMAP)
     group.add_argument("--bitmap-json-parity", action="store_true")
     group.add_argument("--ip-json", dest="spec", action="store_const", const=IP_JSON)
@@ -2699,6 +2700,8 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.tr31_parity:
+            raise SystemExit(0 if run(TR31, parity_only=True) else 1)
         if args.bitmap_json_parity:
             raise SystemExit(0 if run(BITMAP, parity_only=True) else 1)
         if args.rpd102:

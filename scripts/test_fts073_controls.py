@@ -689,10 +689,10 @@ class Controls(unittest.TestCase):
                 with (self.subTest(path=path),
                       patch.object(gate.subprocess, "check_output", return_value=path),
                       patch.object(gate.os, "access", return_value=False)):
-                    for protocol in (gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.SUB001, gate.BITMAP):
+                    for protocol in (gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.SUB001, gate.BITMAP, gate.TR31):
                         self.assertEqual(gate.build_cache(protocol, "private"), "private")
             with patch.object(gate.subprocess, "check_output", side_effect=OSError):
-                for protocol in (gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.SUB001, gate.BITMAP):
+                for protocol in (gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.SUB001, gate.BITMAP, gate.TR31):
                     self.assertEqual(gate.build_cache(protocol, "private"), "private")
 
     def check_pair(self, protocol, overlay):
@@ -1280,8 +1280,14 @@ class Controls(unittest.TestCase):
                     gate.json_schedule(path, sample, lambda: "ok", {}, gate.IP_JSON)
 
     def test_bitmap_cache_is_compile_only(self):
+        self.check_compile_only_cache(gate.BITMAP, "dense/primary", "json_schedule")
+
+    def test_tr31_cache_is_compile_only(self):
+        self.check_compile_only_cache(gate.TR31, "integer", "schedule")
+
+    def check_compile_only_cache(self, protocol, cell, scheduler):
         with tempfile.TemporaryDirectory() as tmp:
-            spec = replace(gate.BITMAP, receipt=Path(tmp) / "controls.jsonl")
+            spec = replace(protocol, receipt=Path(tmp) / "controls.jsonl")
 
             def build(args, **kwargs):
                 self.assertEqual(kwargs["env"]["GOCACHE"], tmp)
@@ -1299,12 +1305,12 @@ class Controls(unittest.TestCase):
                     self.assertEqual(env[spec.allocation_env], "1")
                     names = list(spec.required) + [spec.parity_prefix + cell for cell in spec.cells]
                     return "\n".join(f"--- PASS: {spec.test}{name} (0s)" for name in names)
-                return "BenchmarkSQLBitmapJSON/dense/primary 42 123 ns/op 70 B/op 3 allocs/op"
+                return f"{spec.benchmark}/{cell} 42 123 ns/op 70 B/op 3 allocs/op"
 
             def schedule(path, measure, check, metadata, protocol):
                 self.assertEqual(metadata["build_cache"], "configured")
                 self.assertGreaterEqual(metadata["compile_seconds"], 0)
-                self.assertEqual(measure("dense/primary"), (123, 70, 3))
+                self.assertEqual(measure(cell), (123, 70, 3))
                 return True
 
             with (patch.object(gate, "primary", return_value="head"),
@@ -1312,7 +1318,7 @@ class Controls(unittest.TestCase):
                   patch.object(gate, "pin_to_least_busy_cpu", return_value=(4, "test")),
                   patch.object(gate.subprocess, "run", side_effect=build),
                   patch.object(gate.subprocess, "check_output", side_effect=output),
-                  patch.object(gate, "json_schedule", side_effect=schedule) as timing):
+                  patch.object(gate, scheduler, side_effect=schedule) as timing):
                 self.assertTrue(gate.run(spec))
                 timing.assert_called_once()
                 timing.reset_mock()

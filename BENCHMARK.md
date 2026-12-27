@@ -494,6 +494,24 @@ on integer, string and reversed, with no increase in median bytes or
 allocations and no time ratio above 1.03 anywhere. Retain the stability
 and exact parity requirements. Report all controls and partial results.
 
+### CP4385 TR-31 setup comparison, 2026-12-27
+
+On 1f6da004c with the runner change, Go 1.26.11 linux/amd64,
+`make -s test-tr31-scalar-parity` passed six workloads and four
+required checks in each mode. The heavy wrapper waited zero seconds.
+One run per mode, configured first. Each block represents about two
+seconds of wall time. These measurements cover setup and verification
+only. SQL latency remains unqualified.
+
+| Compilation cache | Compile s | Wall s | Wall time |
+| --- | ---: | ---: | --- |
+| Configured | 3.59 | 4.17 | ██ |
+| Private | 57.26 | 58.07 | █████████████████████████████ |
+
+Use `GOCACHE=off` to exercise the private fallback. Only compilation
+can reuse the configured cache. The pinned binary still runs with a
+private cache. Parity mode skips timing and never claims a receipt.
+
 Run `make -s benchmark-tr31-scalar-controls` in the exclusive benchmark
 slot. Preserve `recovery-artifacts/tr31-scalar-001/receipt.jsonl`.
 At d2e16fa8c with the pending fixture (Go 1.26.11, linux/amd64),

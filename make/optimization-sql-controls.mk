@@ -39,6 +39,10 @@ test-sql-bitmap-json-parity:
 benchmark-sql-bitmap-json-paired:
 	python3 -B scripts/fts073_controls.py --bitmap-json
 
+.PHONY: test-tr31-scalar-parity
+test-tr31-scalar-parity:
+	python3 -B scripts/fts073_controls.py --tr31-parity
+
 .PHONY: benchmark-tr31-scalar-controls
 benchmark-tr31-scalar-controls:
 	python3 -B scripts/fts073_controls.py --tr31
