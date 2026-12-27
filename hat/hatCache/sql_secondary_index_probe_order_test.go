@@ -201,17 +201,16 @@ func TestSQLSecondaryBitmapProbeOrderSensitivity(t *testing.T) {
 	}
 }
 
+// Each digit names a rejecting posting. Zero means all match.
+var row50SwitchCases = []struct{ name, pattern string }{
+	{"alternate", "31313131"},
+	{"phase", "33331111"},
+	{"resume", "33033303"},
+	{"all", "00000000"},
+}
+
 func TestSQLSecondaryBitmapProbeSwitch(t *testing.T) {
-	for _, tc := range []struct {
-		name string
-		// Each digit names a rejecting posting. Zero means all match.
-		pattern string
-	}{
-		{"alternate", "31313131"},
-		{"phase", "33331111"},
-		{"resume", "33033303"},
-		{"all", "00000000"},
-	} {
+	for _, tc := range row50SwitchCases {
 		t.Run(tc.name, func(t *testing.T) {
 			postings := make([]hatDataStructure.RoaringBitmap, 4)
 			want := []uint32{}
@@ -245,7 +244,7 @@ func TestSQLSecondaryBitmapProbeSwitch(t *testing.T) {
 	}
 }
 
-func TestSQLSecondaryBitmapUniversal(t *testing.T) {
+func row50CoverageIndex(t *testing.T) *HatTrie {
 	trie := newTestTrie(t)
 	var data strings.Builder
 	data.WriteByte('[')
@@ -262,19 +261,26 @@ func TestSQLSecondaryBitmapUniversal(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for _, tc := range []struct {
-		name, op, fields string
-		step             int
-	}{
-		{"full", "AND", "a b", 1},
-		{"early", "AND", "a b c", 2},
-		{"late", "AND", "c a b", 2},
-		{"mixed", "AND", "a c b d", 4},
-		{"partial", "AND", "c d", 4},
-		{"repeat", "AND", "a a c c", 2},
-		{"empty", "AND", "a e", 0},
-		{"union", "OR", "a c", 1},
-	} {
+	return trie
+}
+
+var row50CoverageCases = []struct {
+	name, op, fields string
+	step             int
+}{
+	{"full", "AND", "a b", 1},
+	{"early", "AND", "a b c", 2},
+	{"late", "AND", "c a b", 2},
+	{"mixed", "AND", "a c b d", 4},
+	{"partial", "AND", "c d", 4},
+	{"repeat", "AND", "a a c c", 2},
+	{"empty", "AND", "a e", 0},
+	{"union", "OR", "a c", 1},
+}
+
+func TestSQLSecondaryBitmapUniversal(t *testing.T) {
+	trie := row50CoverageIndex(t)
+	for _, tc := range row50CoverageCases {
 		t.Run(tc.name, func(t *testing.T) {
 			fields := strings.Fields(tc.fields)
 			values := make([]interface{}, len(fields))

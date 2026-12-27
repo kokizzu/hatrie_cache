@@ -233,6 +233,14 @@ inspect-sql-secondary-universal:
 test-sql-secondary-universal-race:
 	python3 -B scripts/sql_row50_probe_screen.py --universal-race
 
+.PHONY: test-sql-secondary-controls
+test-sql-secondary-controls:
+	python3 -B -m unittest discover -s scripts -p 'test_sql_secondary_controls.py'
+
+.PHONY: sql-secondary-controls-verify sql-secondary-controls-race sql-secondary-controls-paired
+sql-secondary-controls-verify sql-secondary-controls-race sql-secondary-controls-paired:
+	python3 -B scripts/sql_secondary_controls.py $(subst sql-secondary-controls-,,$@)
+
 format-sql-secondary-indexes:
 	sh ./scripts/format-sql-secondary-indexes.sh
 

@@ -74421,3 +74421,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Implement SQL secondary universal controls 001 from BENCHMARK.md
   and qualify after FTS-205. Load 18.28/21.51/19.94 exceeded eight.
   Keep the previous probe-order schedule and rejected layouts closed.
+
+## CP4531 — 2026-12-28 00:41 SGT — SQL universal control implementation
+
+- [x] The missing controller failed first (0.29s). The initial host
+  stop test then exposed a missing failure receipt (0.35s). Fixed it
+  and verified all ten synthetic tests in 0.42s, including all 576
+  primary samples before any of the 576 comparison samples.
+- [x] Focused hatCache checks passed 27 tests in 26.50s. The agent
+  heavy helper ran sql-secondary-controls-verify in 59.06s (primary
+  and trial builds 5.86/51.56s) and sql-secondary-controls-race in
+  113.00s (53.90/54.70s). Each build verified all twelve 512-call
+  batches and six parity tests. Ordinary frames tied at 536 B.
+  Scratch removal verified. No production changes.
+- [ ] Live controls 001 require a terminal FTS-205 receipt and a quiet
+  host. Neither was available (15.52/16.80/18.17 against eight).
+  Reuse fixture checks until inputs change. Fresh parity and race
+  are part of the live attempt. Keep CP4193 closed.

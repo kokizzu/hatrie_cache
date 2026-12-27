@@ -1,0 +1,225 @@
+"""CP4530: fixed-work SQL secondary resolver controls, then comparison."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+from statistics import median
+import subprocess
+import tempfile
+import time
+
+import fts073_controls as gate
+from bloom_restore_frames import frame_size
+from sql_row50_probe_screen import overlay_files, universal_postings
+
+
+CELLS = ("full", "early", "late", "mixed", "partial", "repeat", "empty", "union",
+         "alternate", "phase", "resume", "all")
+RECEIPT = Path("recovery-artifacts/sql-secondary-universal-001/attempt.jsonl")
+
+
+def parse(output, cell):
+    lines = [line for line in output.splitlines() if line.startswith("ROW50 ")]
+    if len(lines) != 1 or "--- SKIP:" in output:
+        raise ValueError("missing or duplicate SQL sample")
+    match = re.fullmatch(r"ROW50 " + re.escape(cell) + r" 512" + r" ([1-9][0-9]*)"*4, lines[0])
+    if not match:
+        raise ValueError("unexpected SQL batch")
+    return tuple(map(int, match.groups()))
+
+
+def schedule(measure, check, record, warm=None):
+    wins = []
+    for phase in ("controls", "comparison"):
+        controls = phase == "controls"
+        if not controls and warm is not None:
+            warm("primary")
+            warm("universal")
+        for cell in CELLS:
+            pairs = []
+            for block in range(12):
+                order = "ABBA" if block % 2 == 0 else "BAAB"
+                for offset in (0, 2):
+                    values = {}
+                    for arm in order[offset:offset+2]:
+                        binary = "primary" if controls or arm == "A" else "universal"
+                        values[arm] = measure(binary, cell)
+                        record(dict(phase=phase, cell=cell, block=block, arm=arm, binary=binary,
+                                    sample=values[arm]))
+                    record(dict(host=check()))
+                    a, b = values["A"], values["B"]
+                    pairs.append((a, b))
+                    if any(b[i] > a[i] or (controls and a[i] != b[i]) for i in (2, 3)):
+                        raise ValueError(f"{phase}/{cell} resource mismatch")
+                    for i in (0, 1):
+                        if controls and not 0.95 <= b[i]/a[i] <= 1.05:
+                            raise ValueError(f"{cell} control ratio")
+                        for series in ([x[i] for x, y in pairs], [y[i] for x, y in pairs],
+                                       [y[i]/x[i] for x, y in pairs]):
+                            if max(series)/min(series) > 1.05:
+                                raise ValueError(f"{phase}/{cell} unstable clock {i}")
+            for i in (0, 1):
+                relative = median(y[i] for x, y in pairs) / median(x[i] for x, y in pairs)
+                paired = median(y[i]/x[i] for x, y in pairs)
+                record(dict(phase=phase, cell=cell, clock=i, relative=relative, paired=paired))
+                if max(relative, paired) > 1.05:
+                    raise ValueError(f"{phase}/{cell} median regression")
+                if not controls and i == 0 and cell in ("early", "late") and max(relative, paired) <= 0.90:
+                    wins.append(cell)
+            if not controls and cell == "late" and not wins:
+                raise ValueError("neither target reached 10% CPU savings")
+    return wins
+
+
+PARITY = ("TestSQLSecondaryBatch", "TestSQLSecondaryBitmapUniversal",
+          "TestSQLSecondaryBitmapProbeOrderSensitivity", "TestSQLSecondaryBitmapProbeSwitch",
+          "TestSQLSecondaryBitmapProbeOrderCandidateParity", "TestSQLBitmapSecondaryIndexIntersectionAndUnion",
+          "TestSQLBitmapSecondaryIndexThreeAndFourPredicateIntersections")
+MODE = "HATRIE_SQL_SECONDARY_BATCH"
+
+
+def checked_output(cmd, tmp, env, required):
+    result = subprocess.run(cmd, cwd=tmp, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if result.returncode:
+        print(result.stdout[-2000:])
+        result.check_returncode()
+    if "--- SKIP:" in result.stdout or any(result.stdout.count("--- PASS: " + name + " (") != 1
+                                          for name in required):
+        raise ValueError("missing or skipped resolver checks")
+    return result.stdout
+
+
+def builds(tmp, env, race, record):
+    binaries = {}
+    frames = {}
+    owner = Path("hat/hatCache/sql_query.go").resolve()
+    prefix = "hatrie_cache/hat/hatCache."
+    name = "(*HatTrie).ResolveSQLSecondaryIndexedSource"
+    required = [*PARITY, *("TestSQLSecondaryBatch/" + cell for cell in CELLS)]
+    pattern = "-test.run=^(" + "|".join(PARITY) + ")$"
+    for arm in ("primary", "universal"):
+        binary = tmp / (arm + (".race" if race else ".test"))
+        flags = ["-race"] if race else []
+        if arm == "universal":
+            flags.append(overlay_files(tmp, {owner: universal_postings(owner.read_text())}))
+        start = time.monotonic()
+        try:
+            subprocess.run(["go", "test", "-mod=readonly", "-c", *flags, "-o", binary, "./hat/hatCache"],
+                           env=env, check=True)
+        finally:
+            elapsed = round(time.monotonic()-start, 2)
+            print(f"{binary.name} build {elapsed}s", flush=True)
+            record(dict(build=binary.name, seconds=elapsed))
+        output = checked_output([binary, "-test.v", pattern], tmp, dict(env, HATRIE_SQL_SECONDARY_BATCH="verify"),
+                                required)
+        if "ROW50 " in output:
+            raise ValueError("unexpected timing during parity")
+        if not race:
+            assembly = subprocess.check_output(["go", "tool", "objdump", "-s", "^" + re.escape(prefix+name) + "$",
+                                                binary], text=True, env=env)
+            frames[arm] = frame_size(assembly, name, package=prefix)
+        with binary.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        record(dict(verified=binary.name, sha256=digest, frame=frames.get(arm)))
+        print(binary.name, "verified 12 batches and 6 parity tests, frame", frames.get(arm), flush=True)
+        binaries[arm] = binary
+    if not race and frames["universal"] > frames["primary"]:
+        raise ValueError("resolver frame growth")
+    return binaries
+
+
+def run(tmp, mode, record, head=None):
+    env = dict(os.environ, TMPDIR=str(tmp), GOTMPDIR=str(tmp), GOFLAGS="", GOWORK="off",
+               GOMAXPROCS="1", GOGC="100")
+    env.pop(MODE, None)
+    if mode in ("race", "paired"):
+        builds(tmp, env, True, record)
+    if mode == "race":
+        return
+    binaries = builds(tmp, env, False, record)
+    if mode == "verify":
+        return
+    record(dict(postbuild=gate.postbuild_ready_samples()))
+    cpu, siblings, activity = gate.select_quiet_core(12)
+    record(dict(cpu=cpu, siblings=siblings, activity=activity))
+    if gate.primary() != head:
+        raise RuntimeError("source changed during setup")
+    monitor = gate.sibling_monitor(siblings, gate.check_host)
+
+    def invoke(arm, pattern, batch_mode, required):
+        return checked_output(["taskset", "-c", str(cpu), binaries[arm], "-test.cpu=1",
+                               "-test.v", "-test.run=" + pattern], tmp, dict(env, HATRIE_SQL_SECONDARY_BATCH=batch_mode),
+                              required)
+
+    def measure(arm, cell):
+        test = "TestSQLSecondaryBatch"
+        output = invoke(arm, "^" + test + "$/^" + cell + "$", "measure", [test, test + "/" + cell])
+        return parse(output, cell)
+
+    def warm(arm):
+        invoke(arm, "^TestSQLSecondaryBatch$", "verify", ["TestSQLSecondaryBatch/" + c for c in CELLS])
+        record(dict(warm=arm, host=monitor()))
+
+    gate.check_host()
+    warm("primary")
+    wins = schedule(measure, monitor, record, warm)
+    if gate.primary() != head:
+        raise RuntimeError("source changed during measurement")
+    return wins
+
+
+def require_fts205():
+    path = gate.FTS205.receipt
+    if not path.is_file():
+        raise RuntimeError("FTS-205 must run first")
+    result = json.loads(path.read_text().splitlines()[-1])
+    if result.get("status") == "finished" and all(result["stable"].values()):
+        result = json.loads(path.with_name("comparison.jsonl").read_text().splitlines()[-1])
+    if result.get("status") not in ("incomplete", "rejected", "finished"):
+        raise RuntimeError("FTS-205 still in progress")
+
+
+def main(mode):
+    os.umask(0o077)
+    head = None
+    log = None
+    if mode == "paired":
+        if RECEIPT.exists():
+            raise FileExistsError(RECEIPT)
+        require_fts205()
+        head = gate.primary()
+        RECEIPT.parent.mkdir(parents=True, exist_ok=True)
+        log = RECEIPT.open("x", encoding="utf-8")
+
+    def record(event):
+        if log is not None:
+            print(json.dumps(dict(time=time.time(), **event)), file=log, flush=True)
+            os.fsync(log.fileno())
+
+    try:
+        if log is not None:
+            record(dict(head=head, initial=gate.check_host()))
+        record(dict(head=head, go=subprocess.check_output(["go", "version"], text=True).strip()))
+        with tempfile.TemporaryDirectory(prefix="sql-secondary-controls-", dir="/tmp") as folder:
+            try:
+                wins = run(Path(folder), mode, record, head)
+            finally:
+                print("cleanup_preview=" + folder, flush=True)
+        if Path(folder).exists():
+            raise RuntimeError("SQL controls scratch remains")
+        record(dict(status="finished", wins=wins))
+    except BaseException as exc:
+        record(dict(status="retired", reason=str(exc)))
+        raise
+    finally:
+        if log is not None:
+            log.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("mode", choices=("verify", "race", "paired"))
+    main(parser.parse_args().mode)

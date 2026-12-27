@@ -55994,3 +55994,36 @@ then compare the overlay identically. Require ≥10% median CPU savings
 in early or late, ≤5% CPU and wall regression in every case, no growth
 in bytes, allocations or frame, and fresh parity and race checks.
 Preserve the attempt and retire its schedule on any failed gate.
+
+## CP4531 — 2026-12-28 SGT — SQL secondary universal controls 001 runner
+
+On 31ce297b1 the ordinary and race builds of both arms passed the
+12 public resolver fixtures and six focused tests. The switch patterns
+use eight base ordinals plus ten private filler rows for each other
+posting, so the base remains the smallest. The other eight fixtures
+share CP4530's source, fields and expected rows. Both ordinary frames
+were 536 B. The following targets do not measure latency.
+
+- make test-sql-secondary-controls checks the driver with synthetic
+  data, including rejection on the last unchanged sample.
+- make sql-secondary-controls-verify checks each 512-call batch,
+  counts the named tests, rejects skips and checks compiled frames.
+- make sql-secondary-controls-race repeats both arms under the race
+  detector without taking frame measurements.
+
+After FTS-205 reaches a terminal receipt and host load recovers, use
+the exclusive bench helper with TARGET=sql-secondary-controls-paired
+on synchronized clean master. Check host readiness before launch.
+The first live attempt creates recovery-artifacts/sql-secondary-universal-001/attempt.jsonl
+exclusively and records failures including the initial host gate.
+Keep this local receipt and publish the measured table from it. Never
+reuse the path to repeat a failed schedule.
+
+Each sample starts a fresh pinned process, primes the index, runs
+512 warmup calls and collects a full GC before measuring the next
+512 calls. The receipt stores batch totals in process CPU ns, elapsed
+ns, allocated bytes and allocations, in that order. Compare the same
+batch sizes without rounding. Each block contributes two adjacent
+pairs. Check the sibling after each warmup phase and each pair.
+Require both the ratio of medians and median paired ratio to pass
+the CP4530 thresholds. No live control or candidate timing ran here.
