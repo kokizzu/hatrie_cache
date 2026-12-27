@@ -50915,3 +50915,36 @@ setup only. The CP4356 SQL acceptance criteria still apply.
 Only FTS-153 compilation can use the configured Go build cache.
 Missing or inaccessible directories fall back to private storage.
 Executables, overlays and runtime scratch stay private.
+
+### CP4358 — FTS-153 unchanged controls — 2026-12-27
+
+On b82b395ae, fts153-paired used CPU 12 and Go 1.26.11.
+The first three pairs differed by one byte per operation. Arm A
+max/min was 57263/54511 = 1.05049, above 1.05. All B/A ratios
+were within 5% of unity. Keep the exact limits. Close schedule
+001 with seven cases unmeasured and no candidate timing.
+Source data in recovery-artifacts/fts153-001/controls.jsonl.
+
+| Workload | Pair | A ns/op | B ns/op | B/A | A / B bytes per op | Both allocs/op |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| middle | 1 | 55333 | 55649 | 1.0057 | 27401 / 27402 | 148 |
+| middle | 2 | 55119 | 54460 | 0.9880 | 27402 / 27401 | 148 |
+| middle | 3 | 55663 | 54588 | 0.9807 | 27402 / 27401 | 148 |
+| middle | 4 | 56042 | 54413 | 0.9709 | 27402 / 27402 | 148 |
+| middle | 5 | 57263 | 55013 | 0.9607 | 27402 / 27402 | 148 |
+| middle | 6 | 54511 | 54700 | 1.0035 | 27401 / 27401 | 148 |
+| middle | 7 | 54551 | 54471 | 0.9985 | 27401 / 27401 | 148 |
+| middle | 8 | 54780 | 53957 | 0.9850 | 27401 / 27401 | 148 |
+
+Control time difference, B relative to A (one mark per percentage point of absolute difference)
+
+```text
+middle 1 +0.6% #
+middle 2 -1.2% #
+middle 3 -1.9% ##
+middle 4 -2.9% ###
+middle 5 -3.9% ####
+middle 6 +0.3%
+middle 7 -0.1%
+middle 8 -1.5% ##
+```

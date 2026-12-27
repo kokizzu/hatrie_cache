@@ -71972,9 +71972,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   tied. At 10:51 fts153-race passed both in 109.64s (64.74s and
   40.01s builds). Neither queued. Verified exact scratch removal and
   zero owned residuals after each run. See BENCHMARK.md.
-- [ ] At 10:52 load 8.96/8.42/7.27 exceeded the host gate. Use
-  fts153-paired after recovery on clean synchronized master. No
-  receipt claimed. Production code remains unchanged.
+- [x] At 10:52 load 8.96/8.42/7.27 exceeded the host gate.
+  CP4358 subsequently closed the schedule at controls.
 
 ## CP4357 — FTS-153 build cache — 2026-12-27
 
@@ -71989,5 +71988,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   in 22.46s and 7.45s. See BENCHMARK.md. Verified both temporary
   directories removed and empty owned audits after every run.
   Reuse CP4356 race evidence for unchanged Go sources and flags.
-- [ ] Run fts153-paired on clean synchronized master after host
-  recovery. Load at 11:00 was 8.57/7.94/7.47. No SQL timing yet.
+- [x] CP4358 ran fts153-paired after host recovery.
+
+## CP4358 — FTS-153 controls rejected — 2026-12-27
+
+- [x] At 11:02 SGT on b82b395ae the exclusive scheduler waited
+  0s and ran for 13.48s. Builds took 3.44s and 3.53s. Both
+  passed eight workloads and nine additional checks. Make exited
+  2 after eight middle pairs failed byte equality and time spread.
+  See BENCHMARK.md. Verified scratch removal, empty owned audit
+  and absent comparison. Keep production unchanged. Require a
+  distinct method or controlled runtime before reconsideration.
