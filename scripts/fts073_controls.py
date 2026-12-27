@@ -478,6 +478,9 @@ FTS194SUFFIX = replace(FTS205, candidate="suffix", receipt=Path("recovery-artifa
                        required=(*FTS205.required, "FTS194SuffixOrder"),
                        test_pattern=FTS205.test_pattern.replace("FTS205|", "FTS194SuffixOrder|FTS205|"))
 
+FTS205SUFFIX = replace(FTS194SUFFIX, candidate="typedSuffix",
+                       receipt=Path("recovery-artifacts/fts205suffix-001/controls.jsonl"))
+
 FTS205MAP = replace(
     FTS205, candidate="narrowHeap", receipt=Path("recovery-artifacts/fts205map-001/controls.jsonl"),
     required=tuple(dict.fromkeys(FTS205.required + FTS150MAP.required))
@@ -3598,7 +3601,7 @@ def type_ranked_insertion(text):
     return text.replace(push, branch)
 
 
-def ranked_suffix_overlay(tmp):
+def ranked_suffix_source():
     source = ranked_insertion_source()
     text = source.read_text().replace('"sort"', '"slices"\n\t"sort"')
     anchor = "\tresults := make([]TokenPostingsRankedRow, top.Len())"
@@ -3620,7 +3623,16 @@ def ranked_suffix_overlay(tmp):
 		return dst, nil
 	}
 """
-    return write_position_overlay(tmp, source, text.replace(anchor, suffix + anchor))
+    return source, text.replace(anchor, suffix + anchor)
+
+
+def ranked_suffix_overlay(tmp):
+    return write_position_overlay(tmp, *ranked_suffix_source())
+
+
+def ranked_typed_suffix_overlay(tmp):
+    source, text = ranked_suffix_source()
+    return write_position_overlay(tmp, source, type_ranked_insertion(text))
 
 
 def ranked_empty_growth_overlay(tmp):
@@ -4357,6 +4369,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         layout = (spec.benchmark, spec.candidate)
+        if layout == (FTS205SUFFIX.benchmark, FTS205SUFFIX.candidate):
+            raise RuntimeError("CP4540 requires independent insertion and suffix timing first")
         for retired, checkpoint in ((FTS205FIRST, "CP4486"), (FTS205ONCE, "CP4486"),
                                     (FTS205REPAIR, "CP4487"), (FTS206SINGLE, "CP4527"),
                                     (FTS206GROW, "CP4538")):
@@ -4743,6 +4757,7 @@ if __name__ == "__main__":
     group.add_argument("--fts206", choices=("parity", "race", "paired"))
     group.add_argument("--fts206single", choices=("parity", "race"))
     group.add_argument("--fts194suffix", choices=("parity", "race", "paired"))
+    group.add_argument("--fts205suffix", choices=("parity", "race"))
     group.add_argument("--fts205", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
     group.add_argument("--fts207rank", choices=("parity", "race", "paired"))
@@ -5056,6 +5071,9 @@ if __name__ == "__main__":
         if args.fts205both:
             mode = args.fts205both
             ok = paired_binaries(FTS205BOTH, ranked_combined_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts205suffix:
+            ok = paired_binaries(FTS205SUFFIX, ranked_typed_suffix_overlay, True, args.fts205suffix == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts194suffix:
             mode = args.fts194suffix

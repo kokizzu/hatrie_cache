@@ -27,6 +27,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS206SINGLE, ranked_single_capacity_overlay,
                              FTS206GROW, ranked_empty_growth_overlay,
                              FTS194SUFFIX, ranked_suffix_overlay,
+                             FTS205SUFFIX, ranked_typed_suffix_overlay,
                              ranked_once_overlay, FTS205FIRST, ranked_first_overlay, FTS205REPAIR, ranked_repair_overlay)
 
 
@@ -152,6 +153,7 @@ def main():
               "fts206single": (FTS206SINGLE, ranked_single_capacity_overlay),
               "fts206grow": (FTS206GROW, ranked_empty_growth_overlay),
               "fts194suffix": (FTS194SUFFIX, ranked_suffix_overlay),
+              "fts205suffix": (FTS205SUFFIX, ranked_typed_suffix_overlay),
               "fts150byte": (FTS150BYTE, ranked_byte_overlay),
               "fts150map": (FTS150MAP, ranked_map_overlay),
               "fts150links": (FTS150LINKS, ranked_links_overlay),

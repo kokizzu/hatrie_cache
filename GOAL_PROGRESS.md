@@ -74557,3 +74557,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and both local receipt ignore rules. No production edits.
 - [ ] Measure fts194suffix-001 after FTS-205 and host recovery.
   Load 13.86/13.65/14.67 exceeded eight.
+
+## CP4540 — 2026-12-28 01:31 SGT — typed insertion plus suffix sort
+
+- [x] make test-fts073-controls failed first on the missing combined
+  overlay in 58.73s. After implementation 186 tests passed in 27.22s
+  and 48 test-rpd197-frames checks passed in 0.50s.
+- [x] inspect-fts205suffix-frames passed in 9.80s (0.45/3.89s builds).
+  No growth in either measured frame. fts205suffix-race passed in
+  18.31s (0.72/9.87s). Both arms passed eight workloads and nine
+  extra checks. No production change.
+- [x] fts205suffix-memory passed in 2.72s (0.49/0.47s). Rechecked
+  primary miss variation in 2.73s (0.45/0.47s). Seven savings, one
+  tie. The full-result query saved 270456 B and 8198 allocations.
+  See BENCHMARK.md for both runs. Verified scratch absent.
+- [ ] Hold combined timing until both FTS-205 and CP4539 qualify.
+  Host load 13.80/14.02/14.59 exceeded eight. No live timing.

@@ -1285,6 +1285,24 @@ class Controls(unittest.TestCase):
         self.assertIn("if k1 == DefaultTokenPostingsRankK1 {", trial)
         self.assertIn("slices.SortFunc(dst[start:]", trial)
 
+    def test_ranked_insertion_and_suffix(self):
+        spec = gate.FTS205SUFFIX
+        self.assertEqual(spec, replace(gate.FTS194SUFFIX, candidate="typedSuffix",
+                                      receipt=Path("recovery-artifacts/fts205suffix-001/controls.jsonl")))
+        source = gate.ranked_insertion_source()
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_suffix_overlay(tmp)
+            suffix = (Path(tmp) / source.name).read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_typed_suffix_overlay(tmp)
+            combined = (Path(tmp) / source.name).read_text()
+        self.assertEqual(combined, gate.type_ranked_insertion(suffix))
+        self.assertIn("heap.Fix(&top, 0)", combined)
+        self.assertNotIn("heap.Push(&top, candidate)", combined)
+        with patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing setup")):
+            with self.assertRaisesRegex(RuntimeError, "CP4540"):
+                gate.paired_binaries(spec, gate.ranked_typed_suffix_overlay)
+
     def test_ranked_destination(self):
         for spec in (gate.FTS205, gate.FTS206, gate.FTS150MAP, gate.FTS205MAP):
             for name in ("FTS194Destination", "FTS194LocalBuffer"):

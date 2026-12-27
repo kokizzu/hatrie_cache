@@ -13376,6 +13376,48 @@ identical 4,224 B and 129 allocations for 128 values. There is no retained
 state, wire byte, persistent-format, hash, false-positive, or configuration
 change.
 
+## CP4540 — 2026-12-28 SGT — ranked insertion and suffix sorting
+
+On bcfe6a319, Go 1.26.11 linux/amd64, apply only CP4480 typed initial
+insertion and CP4539 typed destination sorting. Keep heap.Fix, the
+custom K1 output path and ordinary append growth. Exclude the CP4522
+escaping sort and the CP4523, CP4527 and CP4538 reservations.
+
+`make inspect-fts205suffix-frames` measured 736 B in MatchRankedInto
+and 248 B in its scoring callback for both builds. The callback no
+longer called heap.Push or runtime.convTnoptr. Reusable and caller-local
+buffers both fell from 30 to 16 allocations on rare and tied at two on
+missing. Both builds passed all eight workloads and nine additional
+checks including ordering, destination ownership and concurrent queries.
+
+`make fts205suffix-memory` uses one P, AllocsPerRun(5) and independent
+eight-call profiles with memprofilerate=1. All 32 profiles across two
+runs retained zero query bytes after GC. The first primary miss measured
+1072 B across eight calls versus 1056 B in CP4484 and CP4539. Repeating
+the comparison gave 1056 B in both arms. All other totals reproduced.
+Miss returns before either change. Count it as a tie.
+
+Bytes per query from the repeat. Insertion and suffix columns reuse CP4484
+and CP4539. For all eight cases the measured combined bytes and allocation
+counts equal the sum of the individual results minus the primary value.
+Each block represents five percentage points saved, rounded to nearest
+with a minimum of one per saving.
+
+| Query | Allocations/call | Primary | Insertion | Suffix | Combined | Saved B | Reduction |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| large | 4140 → 40 | 500544 | 435008 | 434920 | 369384 | 131160 | █████ |
+| all | 8241 → 43 | 959376 | 828272 | 820024 | 688920 | 270456 | ██████ |
+| exact | 89 → 20 | 8072 | 7032 | 6832 | 5792 | 2280 | ██████ |
+| replace | 136 → 32 | 53888 | 52288 | 52008 | 50408 | 3480 | █ |
+| one | 28 → 25 | 44624 | 44608 | 44584 | 44568 | 56 | █ |
+| repeated | 44 → 30 | 45656 | 45496 | 45408 | 45248 | 408 | █ |
+| custom | 136 → 36 | 53888 | 52288 | 53888 | 52288 | 1600 | █ |
+| miss | 2 → 2 | 132 | 132 | 132 | 132 | 0 | 0 |
+
+Hold for independent FTS-205 and CP4539 timing. Require fresh unchanged
+controls and comparisons with each qualifying component before adopting
+a combination. No CPU or peak memory claim. No production edit.
+
 A broader split-first candidate encoded one key locally and allocated a second
 slice for the remaining values. It made safe/structured scalar calls
 1.39x/1.31x faster and two-value batches 1.23x faster, but the 128-value median
