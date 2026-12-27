@@ -73383,6 +73383,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Both formats saved 2,176 bytes and three allocations at width
   128 with no growth at four other widths. Direct frame 472 bytes.
   Verified scratch removal and zero remaining test paths.
-- [ ] Implement the independent timing schedule in BENCHMARK.md
+- [x] Implement the independent timing schedule in BENCHMARK.md
   before CPU comparison. Load 13.69/11.91/11.86 exceeded eight.
   The prototype remains isolated from production and CP4434.
+
+## CP4457 — 2026-12-27 18:33 SGT — single-row timing controls
+
+- [x] On 2dc8a4983, test-fts073-controls reproduced a false pass
+  for 2,175 bytes saved (7.00s). After separating the resource
+  floors, all 138 tests passed (7.54s), including the final control
+  mismatch and both existing CP4434 schedules. Temporary paths gone.
+  make -n rpd202single-paired selected the intended script and mode.
+- [ ] Run rpd202single-paired on a quiet host. Load 13.72/12.50/12.09
+  exceeded eight. No timing, receipt or production change.

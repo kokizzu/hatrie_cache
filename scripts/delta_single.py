@@ -9,11 +9,12 @@ from dataclasses import replace
 from pathlib import Path
 
 from delta_history_frames import PACKAGE, frame_size
-from fts073_controls import (RPD202, delta_history_inputs, delta_width_samples,
+from fts073_controls import (RPD202, delta_history_inputs, delta_width_samples, fixed_delta,
                              paired_binaries, write_position_overlay)
 
 
-SINGLE = replace(RPD202, candidate="single", receipt=Path("recovery-artifacts/rpd202single-001/controls.jsonl"),
+SINGLE = replace(fixed_delta(RPD202, Path("recovery-artifacts/rpd202single-001/controls.jsonl")),
+                 candidate="single",
                  required=RPD202.required + ("RPD202SingleWire", "RPD202SingleWidths", "RPD202Width"),
                  test_pattern=RPD202.test_pattern.replace("History|Wire", "History|Wire|Single|Width"))
 
@@ -81,7 +82,12 @@ def screen():
 if __name__ == "__main__":
     os.umask(0o077)
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("screen", "race"))
+    parser.add_argument("mode", choices=("screen", "race", "paired"))
     args = parser.parse_args()
-    ok = screen() if args.mode == "screen" else paired_binaries(SINGLE, single_overlay, parity_only=True, race=True)
+    if args.mode == "screen":
+        ok = screen()
+    elif args.mode == "race":
+        ok = paired_binaries(SINGLE, single_overlay, parity_only=True, race=True)
+    else:
+        ok = paired_binaries(SINGLE, single_overlay)
     raise SystemExit(0 if ok else 1)

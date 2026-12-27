@@ -738,6 +738,8 @@ def stable(pairs, cell=None, spec=BITMAP):
                     return False
             if spec.benchmark in (RPD202.benchmark, RPD202D.benchmark) and cell in ("wide", "wideDouble"):
                 min_bytes, min_allocs = (1152, 2) if cell == "wide" else (128, 1)
+                if spec.benchmark == RPD202.benchmark and spec.candidate == "single":
+                    min_bytes, min_allocs = 2176, 3
                 if any(x[1] - y[1] < min_bytes or x[2] - y[2] < min_allocs for x, y in pairs):
                     return False
             if spec.benchmark == RPD102.benchmark and cell in ("second", "eighth", "ninth"):
@@ -1448,6 +1450,13 @@ def delta_widths(base, overlay):
     return passed
 
 
+def fixed_delta(base, receipt):
+    counts = {"wide": 65536, "one": 2097152, "batch": 8192, "nullable": 2048}
+    return replace(base, quiet_core=True, core_intervals=12, duration="fixed",
+                   iterations=tuple(counts[cell.removesuffix("Double")] for cell in base.cells),
+                   receipt=receipt)
+
+
 def delta_run(mode, *, decode):
     base, overlay = (RPD202D, delta_decode_overlay) if decode else (RPD202, delta_history_overlay)
     if mode == "widths":
@@ -1455,11 +1464,8 @@ def delta_run(mode, *, decode):
     if mode == "paired":
         raise RuntimeError("delta schedule 001 closed by CP4414 and CP4415")
     if mode == "paired-002":
-        counts = {"wide": 65536, "one": 2097152, "batch": 8192, "nullable": 2048}
         name = "rpd202d" if decode else "rpd202"
-        spec = replace(base, quiet_core=True, core_intervals=12, duration="fixed",
-                       iterations=tuple(counts[cell.removesuffix("Double")] for cell in base.cells),
-                       receipt=Path(f"recovery-artifacts/{name}-002/controls.jsonl"))
+        spec = fixed_delta(base, Path(f"recovery-artifacts/{name}-002/controls.jsonl"))
         return paired_binaries(spec, overlay)
     if mode not in ("parity", "race"):
         raise ValueError("unknown delta mode")

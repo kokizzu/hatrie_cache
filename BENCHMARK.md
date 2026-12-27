@@ -53803,3 +53803,14 @@ and wideDouble pair, no resource increases, and both median ratios
 and ratios of medians at most 1.05 in each case. Preserve CP4434's
 separate encoder and decoder runs. Compare against history before
 choosing between passing encoders.
+
+### CP4457 — RPD-202 independent schedule check (2026-12-27)
+
+Use make rpd202single-paired for CP4456. Sharing the benchmark
+name initially applied CP4395's lower resource floors. A synthetic
+2,175-byte saving passed incorrectly. The single-row candidate now
+requires at least 2,176 bytes and three allocations saved per wide
+pair in both formats. Tests exercise both sides of the time and
+resource thresholds, enforce the CP4434 iteration counts and verify
+that a resource mismatch on control sample 136 prevents comparison.
+No timing samples were collected.
