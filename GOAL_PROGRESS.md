@@ -73538,3 +73538,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Scratch removal verified. Production code unchanged.
 - [ ] Run rpd204-paired after host recovery. Load exceeded
   the limit at 24.30/20.84/16.80. See CP4467 for acceptance.
+
+## CP4469 — 2026-12-27 19:29 SGT — independent compact width trial
+
+- [x] On c0a76fb8c the cached codec baseline passed 27 checks
+  (0.10s). With boundary coverage 37 passed in 0.70s and again
+  with explicit format decisions in 0.72s. test-fts073-controls
+  caught the missing protocol (9.00s), then passed 145 tests
+  (9.28s). No production edits.
+- [x] rpd203-parity passed in 1.73s (builds 0.48s and 0.82s).
+  rpd203-race passed in 7.54s (builds 1.36s and 1.35s).
+  Both builds verified eight workloads and nine extra checks.
+  Shared input validation prompted an rpd204-parity recheck
+  (1.54s, builds 0.40s and 0.72s). All scratch checks empty.
+- [ ] Run rpd203-paired under the CP4469 benchmark plan when
+  load permits. At 22.64/21.64/18.03 the host exceeded 8.

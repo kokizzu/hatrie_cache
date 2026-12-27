@@ -54170,3 +54170,28 @@ changed the encoder. RPD-203 remains separate.
 Load 24.30/20.84/16.80 exceeded the limit before timing.
 Use make rpd204-paired on synchronized clean master once the
 host passes CP4467. No timing samples or receipts were produced.
+
+## CP4469 — RPD-203 compact width selection, 2026-12-27
+
+On c0a76fb8c the candidate replaces only compactUint64BitWidth's
+maximum scan with a bitwise OR reduction. For unsigned values,
+the highest set bit in the union belongs to at least one input
+and no larger bit is present. Empty and all-zero inputs retain
+width zero. The RPD-204 aligned-store change is absent.
+
+Both builds passed make rpd203-parity and make rpd203-race.
+TestRPD203Boundaries builds raw, packed and suppressed HCS1 bytes
+independently for 65 widths, eight lengths and two distributions.
+It also covers empty input, a raw/packed tie and a packed/suppressed
+tie. Require exact selection, bytes, round trip and unchanged input.
+
+Use make rpd203-paired only on clean synchronized master after
+host recovery. For each public API, SelectCompactUint64Encoding
+and EncodeCompactUint64, use 1,024 values at 8, 16 and 64 bits
+and the 4,096-value sparse41 fixture. Require at least 10% median
+time savings on both APIs at 8 and 16 bits. Allow at most 5%
+regression on full and sparse41. Reject any pair with increased
+bytes or allocations. Use CP4467's 500ms processes, host and
+core checks, eight alternating pairs, exact unchanged resource
+controls and 5% stability limits before candidate timing.
+No timing samples at load 22.64/21.64/18.03.
