@@ -1,3 +1,13 @@
+.PHONY: sql-parts-paired
+sql-parts-paired:
+	python3 -B scripts/sql_posting_tail.py --parts paired
+
+.PHONY: inspect-sql-parts-frames test-sql-parts-memory test-sql-parts-race
+inspect-sql-parts-frames:
+	python3 -B scripts/sql_posting_tail.py --parts frames
+test-sql-parts-memory test-sql-parts-race:
+	python3 -B scripts/sql_posting_tail.py --parts $(subst test-sql-parts-,,$@)
+
 .PHONY: sql-composite-paired
 sql-composite-paired:
 	python3 -B scripts/sql_posting_tail.py --composite paired

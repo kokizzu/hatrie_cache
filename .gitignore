@@ -102,6 +102,8 @@ dist/
 /recovery-artifacts/sql-union-001/comparison.jsonl
 /recovery-artifacts/sql-union-002/controls.jsonl
 /recovery-artifacts/sql-union-002/comparison.jsonl
+/recovery-artifacts/sql-parts-002/controls.jsonl
+/recovery-artifacts/sql-parts-002/comparison.jsonl
 /recovery-artifacts/sql-composite-scratch-002/controls.jsonl
 /recovery-artifacts/sql-composite-scratch-002/comparison.jsonl
 

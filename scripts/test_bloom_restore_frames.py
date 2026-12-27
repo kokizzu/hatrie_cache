@@ -19,6 +19,18 @@ class BloomFrameTests(unittest.TestCase):
         self.assertIn("matched[block] &= matched[block] - 1", trial)
         self.assertNotIn("for block, word := range matched", trial)
 
+    def test_composite_encoded_scratch(self):
+        with patch.object(posting, "write_position_overlay") as write:
+            posting.parts_overlay(None)
+        text = write.call_args.args[2]
+        self.assertIn("postings := buildSQLCompositePostings(index.fields, rows)", text)
+        body = text.split("func buildSQLCompositePostings(")[1]
+        self.assertIn("return postings", body)
+        self.assertLess(body.index("make([]string,"), body.index("for _, row := range rows"))
+        self.assertLess(body.index("values[fieldIndex] = row[field]"), body.index("sqlIndexValueKey(value)"))
+        self.assertIn("continue nextRow", body)
+        self.assertIn(r'strings.Join(keys, "\x00")', body)
+
     def test_sql_position_row_helper(self):
         data = self.example("splitSQLPositionRow").replace(frames.PACKAGE, posting.PACKAGE)
         data = data.replace(frames.ROOT, posting.POSITIONS)

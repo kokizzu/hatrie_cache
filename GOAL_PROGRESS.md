@@ -75430,3 +75430,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   two exact exclusions and verified dry run and empty scratch audits.
   CP4596 timing remains pending on 002. Load 13.73/13.82/13.93
   exceeded eight.
+
+## CP4598 — 2026-12-28 06:28 SGT — Encoded composite parts
+
+- [x] Added a marshaler mutation and short-circuit test. Primary
+  passed 21 focused checks in 17.49s. Overlay tests failed then
+  passed on each revision (1.30s/0.56s and 0.57s/0.57s).
+- [x] inspect-sql-parts-frames verified seven workloads and ten checks
+  on both builds. Inline 001 took 27.66s (4.05s/17.77s builds).
+  Reject 56 B ready growth. Builder 002 took 26.76s (3.95s/17.15s).
+  Ready fell 120 B and the encoding sum fell 8 B. See BENCHMARK.md.
+- [x] test-sql-parts-memory 11.21s (4.08s/4.22s builds) saved bytes
+  on four inputs with two ties. test-sql-parts-race passed both
+  arms in 77.51s (36.28s/34.75s builds). Missing registration failed
+  in 14.68s. test-fts073-controls passed 217 in 15.34s and
+  test-rpd197-frames passed 86 in 0.54s. Final dispatch recheck
+  14.11s (4.13s/4.01s) confirmed parity and frames. Scratch clear.
+- [ ] Verify peak stack on rebuild including posting append before
+  adoption. Time sql-parts-paired 002 only after FTS-205 and host
+  recovery. Load 14.52/14.51/14.24 exceeded eight. Dry run only.

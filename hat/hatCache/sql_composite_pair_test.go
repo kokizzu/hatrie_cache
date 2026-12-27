@@ -100,6 +100,35 @@ func TestSQLCompositePairRefresh(t *testing.T) {
 	}
 }
 
+type compositeFieldMutation struct{ row SQLRow }
+
+func (p compositeFieldMutation) MarshalJSON() ([]byte, error) {
+	p.row["second"] = "changed"
+	return []byte("42"), nil
+}
+
+func TestSQLCompositePairSnapshot(t *testing.T) {
+	first := SQLRow{"second": "original", "third": true}
+	first["first"] = compositeFieldMutation{first}
+	calls := 0
+	rows := []SQLRow{
+		first,
+		{"first": 42, "second": nil, "third": compositePairProbe{&calls}},
+		{"first": 42, "second": "last", "third": false},
+	}
+	index := sqlJSONCompositeIndex{fields: []string{"first", "second", "third"}}
+	if err := refreshSQLJSONCompositeIndexRows(&index, "snapshot", rows); err != nil {
+		t.Fatal(err)
+	}
+	if first["second"] != "changed" || calls != 0 {
+		t.Fatal("unexpected marshaler order or short circuit")
+	}
+	if len(index.rows) != 2 || len(index.rows["42\x00s:original\x00b:1"]) != 1 ||
+		len(index.rows["42\x00s:last\x00b:0"]) != 1 {
+		t.Fatal("all fields must be read before encoding and replaced for each row")
+	}
+}
+
 func TestSQLCompositeScratchMemory(t *testing.T) {
 	shape := os.Getenv("SQL_POSTING_MEMORY")
 	if shape == "" {

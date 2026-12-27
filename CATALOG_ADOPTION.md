@@ -206,6 +206,7 @@ that each mapping covers the source's full scope and remains current.
 | map-entry-index | FTS-055 | held | CP4158 | Require a hot exact key and value predicate with measured maintenance cost. |
 | sql-composite-pair-concat | FTS-055 | excluded | CP4595 | Direct concatenation of two existing SQL JSON key parts grew refresh and lookup stack sums by 32 B. Removed the trial and kept encoding parity tests. |
 | sql-composite-refresh-scratch | RPD-150 FTS-055 | held | CP4597 | Reuse the field slice across one rebuild. Saved 479952 B on three fields and 2559744 B on sixteen with unchanged retention and frame sums. Mixed rows also saved 479952 B. Await schedule 002. |
+| sql-composite-encoded-parts | RPD-150 FTS-055 | held | CP4598 | Reuse encoded strings independently. Reject inline ready growth. Separate builder saved bytes on four inputs. Check deeper stack during posting append and await timing. |
 | plain-string-blocks | FTS-056 | held | CP4161 | Need a compatible column-backed caller and encoding evidence. |
 | generated-ranking-ties | FTS-057 | excluded | CP4162 | Generated segment order could replace deterministic row-ID ties. |
 | required-clause-construction | FTS-058 | excluded | CP4166 | No Boolean scorer builder to reorder before allocation. |

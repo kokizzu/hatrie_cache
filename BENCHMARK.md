@@ -58083,3 +58083,44 @@ All twelve profiles released their live bytes.
 
 Keep the CP4596 targets and limits. Mixed must pass the same unchanged
 controls and regression limits as pair. No CPU measurement or production edit.
+
+## CP4598 — Reuse encoded composite parts, 2026-12-28
+
+On 707620825 apply RPD-150 scratch reuse to the string components of
+FTS-055 combined keys. Keep CP4597 raw value reuse out of this trial.
+Capture all fields before any marshaler can mutate a row. Replace
+every part before joining, skipping invalid rows at the first failure.
+
+make inspect-sql-parts-frames on Go 1.26.11 linux/amd64 verified the
+direct calls. Ready counts the refresh frame. Rebuild adds the key
+encoder or separate builder up to the scalar encoder call. Lookup
+adds the original key encoder to ResolveSQLCompositeIndexedSource.
+
+| Layout | Ready B | Rebuild B | Lookup B |
+|---|---:|---:|---:|
+| Primary | 200 | 304 | 1056 |
+| Inline 001 | 256 | 256 | 1056 |
+| Separate builder 002 | 80 | 296 | 1056 |
+
+Reject 001 for 56 B ready growth. Do not retry unchanged. In 002
+the 216 B builder is only called during rebuild. The sums exclude
+deeper calls. During posting append the builder stays on stack,
+so those frames total 296 B versus 200 B before runtime calls.
+Verify peak stack before adoption.
+
+make test-sql-parts-memory used the CP4597 fixtures and profile
+filter. All twelve profiles released their live bytes.
+
+| Input | Primary bytes | Trial bytes | Held bytes each | Allocation savings (~5% per block) |
+|---|---:|---:|---:|---|
+| triple | 1448320 | 968368 | 98736 | 33.14% ███████ |
+| wide | 6088320 | 3528576 | 98832 | 42.04% ████████ |
+| pair | 408320 | 408320 | 98736 | 0.00% – |
+| invalid | 5120048 | 2560304 | 48 | 49.99% ██████████ |
+| empty | 48 | 48 | 48 | 0.00% – |
+| mixed | 1315296 | 835344 | 74224 | 36.49% ███████ |
+
+After FTS-205 and host recovery run make sql-parts-paired exclusively
+on synchronized master with sql-parts-002 receipts and all CP4597
+controls. Keep triple and wide as the 10% CPU and wall targets.
+Require stable unchanged pairs first. No CPU result or production edit.

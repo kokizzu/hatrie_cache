@@ -9,7 +9,8 @@ import subprocess
 import tempfile
 import time
 
-from fts073_controls import (SQL_COMPOSITE, SQL_CONSUME, SQL_POSITION, SQL_POSITION_ROW, SQL_POSTING, SQL_ROW, SQL_UNION,
+from fts073_controls import (SQL_COMPOSITE, SQL_CONSUME, SQL_PARTS, SQL_POSITION, SQL_POSITION_ROW,
+                             SQL_POSTING, SQL_ROW, SQL_UNION,
                              paired_binaries, write_position_overlay)
 
 PACKAGE = "hatrie_cache/hat/hatCache."
@@ -85,27 +86,61 @@ def composite_overlay(tmp):
     return write_position_overlay(tmp, source, text[:before] + loop + text[after:])
 
 
+def parts_overlay(tmp):
+    source, text = query_source(unicode_import=False)
+    start = text.index("func refreshSQLJSONCompositeIndexSourceRows(")
+    before = text.index("\tfor _, row := range rows {", start)
+    at = text.index("\t\tif valueKey, ok := sqlJSONCompositeIndexValueKey(values);", before)
+    end = text.index("\n\t}", at)
+    reserve = """	var keys []string
+	if len(rows) > 0 {
+		keys = make([]string, len(index.fields))
+	}
+nextRow:
+"""
+    encode = r"""		for i, value := range values {
+			key, ok := sqlIndexValueKey(value)
+			if !ok {
+				continue nextRow
+			}
+			keys[i] = key
+		}
+		valueKey := strings.Join(keys, "\x00")
+		postings[valueKey] = append(postings[valueKey], row)"""
+    begin = text.index("\tpostings := make(", start)
+    finish = text.index("\tindex.sqlJSONIndexState =", end)
+    body = text[begin:before] + reserve + text[before:at] + encode + text[end:finish]
+    helper = "func buildSQLCompositePostings(fields []string, rows []SQLRow) map[string][]SQLRow {\n"
+    helper += body.replace("index.fields", "fields") + "\treturn postings\n}\n\n"
+    call = "\tpostings := buildSQLCompositePostings(index.fields, rows)\n"
+    return write_position_overlay(tmp, source, text[:start] + helper + text[start:begin] + call + text[finish:])
+
+
 def inspect_composite(arm, binary, env):
     from bloom_restore_frames import frame_size
     key = "sqlJSONCompositeIndexValueKey"
     refresh = "refreshSQLJSONCompositeIndexSourceRows"
     lookup = "(*HatTrie).ResolveSQLCompositeIndexedSource"
-    selector = "^(" + "|".join(re.escape(PACKAGE + name) for name in (key, refresh, lookup)) + ")$"
+    builder = "buildSQLCompositePostings"
+    selector = "^(" + "|".join(re.escape(PACKAGE + name) for name in (key, refresh, lookup, builder)) + ")$"
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
     size = frame_size(assembly, key, "sqlIndexValueKey", package=PACKAGE)
-    print(arm, "key", size, "refresh path", size + frame_size(assembly, refresh, key, package=PACKAGE),
+    fused = arm == "encodedBuilder"
+    ready = frame_size(assembly, refresh, builder if fused else key, package=PACKAGE)
+    extra = frame_size(assembly, builder, "sqlIndexValueKey", package=PACKAGE) if fused else size
+    print(arm, "key", size, "ready", ready, "refresh path", ready + extra,
           "lookup path", size + frame_size(assembly, lookup, key, package=PACKAGE), flush=True)
 
 
-def composite(mode):
+def composite(mode, spec, build):
     if mode == "memory":
-        return memory(composite_overlay, "TestSQLCompositeScratchMemory",
-                      tuple(cell for cell in SQL_COMPOSITE.cells if cell != "reuse"))
+        return memory(build, "TestSQLCompositeScratchMemory",
+                      tuple(cell for cell in spec.cells if cell != "reuse"))
     if mode == "paired":
         from sql_secondary_controls import require_fts205
         require_fts205()
-        raise SystemExit(0 if paired_binaries(SQL_COMPOSITE, composite_overlay, parity_only=False) else 1)
-    return paired_binaries(SQL_COMPOSITE, composite_overlay, parity_only=True, race=mode == "race",
+        raise SystemExit(0 if paired_binaries(spec, build, parity_only=False) else 1)
+    return paired_binaries(spec, build, parity_only=True, race=mode == "race",
                            inspect_binary=inspect_composite if mode == "frames" else None)
 
 
@@ -260,6 +295,7 @@ def main():
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--composite", choices=("frames", "memory", "race", "paired"))
+    group.add_argument("--parts", choices=("frames", "memory", "race", "paired"))
     group.add_argument("--memory", action="store_true")
     plans = ("parity", "paired", "frames")
     group.add_argument("--position-row", choices=("memory", "race", *plans))
@@ -269,8 +305,10 @@ def main():
     group.add_argument("--position", choices=("memory", "race", *plans))
     group.add_argument("--plan", choices=plans)
     args = parser.parse_args()
+    if args.parts:
+        return composite(args.parts, SQL_PARTS, parts_overlay)
     if args.composite:
-        return composite(args.composite)
+        return composite(args.composite, SQL_COMPOSITE, composite_overlay)
     if args.position_row == "frames":
         return paired_binaries(SQL_POSITION_ROW, position_row_overlay, parity_only=True,
                                inspect_binary=partial(inspect_row, positions=True))

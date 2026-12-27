@@ -908,8 +908,11 @@ SQL_COMPOSITE = replace(
               "SQLJSONPartialIndexRestrictsAndRefreshes"),
     test_pattern="^Test(SQLCompositePair|SQLCompositePostingIdentity|SQLCompositeScratchPlan|HatTrieSQLCompositeJSONIndex|"
                  "HatTrieCompositeJSONIndex|SQLGeneratedSQLiteCompositeIndex|SQLJSONPartialIndex)")
+SQL_PARTS = replace(SQL_COMPOSITE, candidate="encodedBuilder",
+                    required=(*SQL_COMPOSITE.required, "SQLCompositePairSnapshot"),
+                    receipt=Path("recovery-artifacts/sql-parts-002/controls.jsonl"))
 RETIRED_SQL_PLANS = (SQL_POSTING, SQL_POSITION, SQL_UNION)
-SQL_INDEX_PLANS = (*RETIRED_SQL_PLANS, SQL_ROW, SQL_POSITION_ROW, SQL_CONSUME, SQL_COMPOSITE)
+SQL_INDEX_PLANS = (*RETIRED_SQL_PLANS, SQL_ROW, SQL_POSITION_ROW, SQL_CONSUME, SQL_COMPOSITE, SQL_PARTS)
 
 STRICT_TARGETS = {
     FTS204.benchmark: FTS204.cells[:4],
