@@ -65,6 +65,20 @@ class BloomFrameTests(unittest.TestCase):
                 guard = "\n\tif width == 0 {\n\t\treturn " + result + ", nil\n\t}"
                 self.assertEqual(trial, original.replace(anchor, anchor + guard))
 
+    def test_residual_encoder_frame(self):
+        spec, overlay, roots, helper = sql.NUMERIC["rpd207"]
+        self.assertEqual((roots, helper), (("EncodeBitPackedUint64",), None))
+        self.assertIn("RPD207Tails", spec.required)
+        original = Path("hat/hatCodec/bitpacked_numeric.go").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay(tmp)
+            trial = (Path(tmp) / "bitpacked_numeric.go").read_text()
+        start = trial.index("\tif width > 0 && width < 8 {")
+        end = trial.index("\tfor index, value := range values {", start)
+        self.assertEqual(trial[:start] + trial[end:], original)
+        self.assertIn("values = values[8:]", trial[start:end])
+        self.assertIn("payload = payload[width:]", trial[start:end])
+
     def test_numeric_alternatives(self):
         original = Path("hat/hatCodec/bitpacked_numeric.go").read_text()
         for name in ("rpd204inline", "rpd205advance", "rpd205shift"):

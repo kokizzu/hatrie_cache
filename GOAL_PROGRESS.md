@@ -73874,3 +73874,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   extra checks. One allocation per call throughout. Scratch verified.
 - [ ] Load 10.45/12.07/13.62 exceeded 8. Hold for rpd207-paired
   under BENCHMARK.md criteria. No production changes.
+
+## CP4495 — 2026-12-27 21:12 SGT — RPD-207 compiled frame
+
+- [x] On c0b6e545c test-rpd197-frames caught the missing RPD-207
+  mapping (0.26s) then passed 26 tests (0.25s). Removing the inserted
+  block from the overlay reproduces the original source exactly.
+- [x] inspect-rpd207-frames took 5.46s (builds 0.29/0.27s). Both
+  arms passed eight workloads and nine extra checks, with 120 B
+  per encoder frame. Scratch removal verified. See BENCHMARK.md.
+- [ ] Host load 12.44/12.63/13.60 exceeded 8. Keep RPD-207 held
+  for stable controls and timing. No production changes.

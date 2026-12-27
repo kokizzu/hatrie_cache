@@ -54781,3 +54781,18 @@ before comparison. Arm and ratio spreads must stay within 5%.
 Require at least 10% improvement in median time and paired ratio on
 each narrow width, at most 5% slowdown on sparse41 and no per-pair
 byte or allocation increase. No internal workload frequency assumed.
+
+### CP4495 — RPD-207 encoder stack frame (2026-12-27)
+
+On c0b6e545c, make inspect-rpd207-frames examined EncodeBitPackedUint64
+in both ordinary parity binaries with Go 1.26.11 linux/amd64. As in
+CP4473, include the saved base pointer and explicit stack reservation.
+Each block represents eight bytes.
+
+| Build | Frame bytes | Frame |
+|---|---:|:---|
+| primary | 120 | ███████████████ |
+| residual | 120 | ███████████████ |
+
+The inline sub-byte loop adds no frame bytes on this build. This
+measures one symbol only. Keep CP4494 timing and resource gates.

@@ -1005,4 +1005,4 @@ that each mapping covers the source's full scope and remains current.
 | ranked-bounded-capacity | FTS-206 | held | CP4483 | Reserve empty heap storage without sentinel hits. Five allocation improvements and three ties. Require stable timing and byte checks. |
 | boolean-covering-posting | FTS-207 | held | CP4488 | Skip union on full coverage. One allocation improvement and seven ties. Require stable timing and byte checks. |
 | boolean-required-universal | FTS-208 | held | CP4492 | Remove redundant required terms before intersection. Three savings of 128–256 B/call and five ties. Require stable timing and per-pair resource checks. |
-| numeric-residual-block | RPD-207 | held | CP4494 | Eight sub-byte values per word. Public encoder parity and race passed. Require stable timing and resource checks. |
+| numeric-residual-block | RPD-207 | held | CP4495 | Eight sub-byte values per word. CP4494 parity and race passed. Both encoder frames measured 120 B. Require stable timing and resource checks. |

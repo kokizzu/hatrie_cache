@@ -115,8 +115,8 @@ rpd202-paired-002 rpd202d-paired-002:
 # Compact and bit-packed numeric codecs
 .PHONY: inspect-rpd203-frames inspect-rpd204-frames inspect-rpd205-frames
 .PHONY: inspect-rpd204inline-frames inspect-rpd205advance-frames inspect-rpd205shift-frames
-.PHONY: inspect-fts204-frames inspect-rpd206-frames
-inspect-fts204-frames inspect-rpd206-frames \
+.PHONY: inspect-fts204-frames inspect-rpd206-frames inspect-rpd207-frames
+inspect-fts204-frames inspect-rpd206-frames inspect-rpd207-frames \
 inspect-rpd203-frames inspect-rpd204-frames inspect-rpd205-frames \
 inspect-rpd204inline-frames inspect-rpd205advance-frames inspect-rpd205shift-frames:
 	python3 -B scripts/delta_history_frames.py --codec $(word 2,$(subst -, ,$@))
