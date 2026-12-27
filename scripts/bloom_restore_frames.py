@@ -7,6 +7,7 @@ import subprocess
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
                              FTS207, covering_posting_overlay, FTS207FUSED, fused_cover_overlay,
+                             FTS113, ranked_heap_overlay,
                              FTS208, universal_required_overlay,
                              ranked_capacity_overlay, ranked_combined_overlay, ranked_incremental_overlay,
                              ranked_once_overlay, FTS205FIRST, ranked_first_overlay, FTS205REPAIR, ranked_repair_overlay)
@@ -110,6 +111,7 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--ranked", action="store_true")
     ranked = {"fts205": (FTS205, ranked_incremental_overlay), "fts206": (FTS206, ranked_capacity_overlay),
+              "fts113": (FTS113, ranked_heap_overlay),
               "fts205repair": (FTS205REPAIR, ranked_repair_overlay),
               "fts205first": (FTS205FIRST, ranked_first_overlay),
               "fts205both": (FTS205BOTH, ranked_combined_overlay), "fts205once": (FTS205ONCE, ranked_once_overlay)}

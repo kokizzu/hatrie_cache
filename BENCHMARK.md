@@ -54933,3 +54933,31 @@ sibling, unchanged control, pair, spread and resource requirements.
 Require 10% or greater improvement in median time and paired ratio
 on selectsparse41 and encodesparse41, with at most 5% slowdown on
 the six full-scan controls. No timing claim.
+
+## CP4501 — FTS-113 bulk heap resource comparison, 2026-12-27
+
+On b2ae5246b, make fts113-memory used CP4484's eight-call profiles
+on Go 1.26.11 linux/amd64. Both arms passed CP4481 insertion order
+checks including nonfinite scores. All 16 profiles had zero live query
+bytes after GC. Every primary total matched CP4484. The typed column
+reuses CP4484. Each block is five percentage points of primary bytes
+saved by bulk initialization, rounded to the nearest block.
+
+| Case | Primary B/query | Bulk B/query | Typed B/query | Bulk saved B | Reduction |
+|---|---:|---:|---:|---:|:---|
+| large | 500544 | 435008 | 435008 | 65536 | ███ |
+| all | 959376 | 828272 | 828272 | 131104 | ███ |
+| exact | 8072 | 7032 | 7032 | 1040 | ███ |
+| replace | 53888 | 52288 | 52288 | 1600 | █ |
+| one | 44624 | 44608 | 44608 | 16 | – |
+| repeated | 45656 | 45496 | 45496 | 160 | – |
+| custom | 53888 | 53888 | 52288 | 0 | – |
+| miss | 132 | 132 | 132 | 0 | – |
+
+make inspect-fts113-frames measured 736 B for MatchRankedInto in
+both builds. The callback grew from 248 to 256 B. Both retained
+one static boxing site and one heap.Push site. CP4482 typed insertion
+kept the 248 B callback and removed both sites. It tied bulk on seven
+profiles and saved another 1,600 B on custom K1. Keep FTS-205 first.
+These are individual frames and allocation profiles. CP4289 paired
+CPU and resource criteria remain untested.

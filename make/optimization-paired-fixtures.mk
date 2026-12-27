@@ -63,12 +63,15 @@ fts147-parity fts147-race fts147-paired:
 .PHONY: fts112-parity fts112-race fts112-paired fts113-parity fts113-race fts113-paired fts114-parity fts114-race fts114-paired
 .PHONY: fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memory
 .PHONY: fts205repair-memory fts207-memory fts207fused-memory fts208-memory
+.PHONY: fts113-memory inspect-fts113-frames
+fts113-memory \
 fts205repair-memory fts207-memory fts207fused-memory fts208-memory \
 fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memory:
 	python3 -B scripts/bloom_restore_frames.py --memory $(firstword $(subst -, ,$@))
 
 .PHONY: inspect-fts205once-frames inspect-fts205first-frames
 .PHONY: inspect-fts205repair-frames
+inspect-fts113-frames \
 inspect-fts205repair-frames \
 inspect-fts205once-frames inspect-fts205first-frames:
 	python3 -B scripts/bloom_restore_frames.py --frames $(word 2,$(subst -, ,$@))

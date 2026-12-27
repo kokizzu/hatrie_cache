@@ -1,5 +1,14 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4501 ranked bulk initialization
+
+The guarded FTS-113 overlay grows the scoring callback from 248 to
+256 B on Go 1.26.11 linux/amd64. CP4484 typed insertion keeps the
+primary frame, ties seven query byte totals and saves 1,600 B more
+on custom K1. Keep the guarded bulk version out of production.
+Preserve the CP4289 NaN counterexample against unconditional filling.
+Reuse these profiles unless inputs or toolchain change. No CPU verdict.
+
 ## 2026-12-27 — CP4498 compact sizing frame reader
 
 The ordinary amd64 frame parser rejected compactUint64DefaultPayloadSize

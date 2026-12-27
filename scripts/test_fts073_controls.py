@@ -1183,13 +1183,13 @@ class Controls(unittest.TestCase):
         spec = gate.FTS205
         self.assertEqual(spec, replace(gate.FTS113, candidate="typed",
                                       quiet_core=True, core_intervals=12, wait_after_build=True,
-                                      required=(*gate.FTS113.required, "FTS205InsertionOrder"),
-                                      test_pattern="^Test(FTS205|FTS113|FTS112|CHU48RankedTokenPostingsIndex)",
                                       receipt=Path("recovery-artifacts/fts205-001/controls.jsonl")))
         self.check_position_gate(spec, gate.ranked_incremental_overlay, ("large", "all"))
 
     def test_ranked_heap_initialization(self):
         spec = gate.FTS113
+        self.assertEqual(spec.required.count("FTS205InsertionOrder"), 1)
+        self.assertRegex("TestFTS205InsertionOrder", spec.test_pattern)
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (8, 8, "200ms"))
         self.check_pair(spec, gate.ranked_heap_overlay)
         for cell in spec.cells:

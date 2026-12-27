@@ -417,14 +417,12 @@ FTS113 = Protocol(
     "BenchmarkFTS113Heap", ("large", "all", "exact", "replace", "one", "repeated", "custom", "miss"),
     Path("recovery-artifacts/fts113-001/controls.jsonl"), "Test",
     ("FTS113Nonfinite", "FTS112Lifecycle", "FTS112Concurrent", "CHU48RankedTokenPostingsIndexScoreOrder",
-     "CHU48RankedTokenPostingsIndexLifecycleAndConcurrentQueries"),
+     "CHU48RankedTokenPostingsIndexLifecycleAndConcurrentQueries", "FTS205InsertionOrder"),
     package="./hat/hatDataStructure", parity_prefix="FTS113Heap/", candidate="bulk", duration="200ms", pairs=8,
-    test_pattern="^Test(FTS113|FTS112|CHU48RankedTokenPostingsIndex)")
+    test_pattern="^Test(FTS205|FTS113|FTS112|CHU48RankedTokenPostingsIndex)")
 
 FTS205 = replace(FTS113, candidate="typed", receipt=Path("recovery-artifacts/fts205-001/controls.jsonl"),
-                 quiet_core=True, core_intervals=12, wait_after_build=True,
-                 required=(*FTS113.required, "FTS205InsertionOrder"),
-                 test_pattern="^Test(FTS205|FTS113|FTS112|CHU48RankedTokenPostingsIndex)")
+                 quiet_core=True, core_intervals=12, wait_after_build=True)
 
 FTS206 = replace(FTS205, candidate="reserve", receipt=Path("recovery-artifacts/fts206-001/controls.jsonl"))
 FTS205REPAIR = replace(FTS205, candidate="repair", receipt=Path("recovery-artifacts/fts205repair-001/controls.jsonl"))

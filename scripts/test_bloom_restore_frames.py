@@ -9,6 +9,15 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_bulk_heap_dispatch(self):
+        with patch("sys.argv", ["frames", "--memory", "fts113"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+            run.assert_called_once_with(frames.FTS113, frames.ranked_heap_overlay, "ranked")
+        with patch("sys.argv", ["frames", "--frames", "fts113"]), patch.object(frames, "paired_binaries") as run:
+            frames.main()
+            run.assert_called_once_with(frames.FTS113, frames.ranked_heap_overlay, parity_only=True,
+                                        inspect_binary=frames.inspect_ranked)
+
     def test_required_memory_dispatch(self):
         with patch("sys.argv", ["frames", "--memory", "fts208"]), patch.object(frames, "compare_query_memory") as run:
             frames.main()

@@ -73952,3 +73952,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   eight workloads and ten extra checks per arm and scratch removal.
 - [ ] Load 14.07/13.24/12.89 exceeded 8. Hold FTS-207 threshold
   timing for stable controls. Production unchanged.
+
+## CP4501 — 2026-12-27 21:41 SGT — FTS-113 ranked heap resources
+
+- [x] Initial dispatch and matrix checks failed as expected (0.27s
+  and 10.56s). test-rpd197-frames passed 32 tests in 0.34s and
+  test-fts073-controls passed 166 in 10.59s.
+- [x] inspect-fts113-frames took 9.44s (builds 0.52/3.98s),
+  fts113-memory 2.76s (0.54/0.49s) and fts113-race 23.62s
+  (8.64/9.04s). Both builds passed eight workloads and six checks
+  including CP4481. Verified scratch removal after each run.
+- [ ] Bulk callback grew by 8 B. CP4484 typed insertion matched or
+  beat bulk on all query bytes. Keep bulk test-only and lower priority.
+  Load 18.94/15.66/13.90 exceeded 8. CP4289 timing remains open.
