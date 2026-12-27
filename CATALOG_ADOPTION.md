@@ -913,7 +913,7 @@ that each mapping covers the source's full scope and remains current.
 | journal-range-reader-reset | RPD-172 | excluded | CP4332 | reset_config reuses the current segment reader. A warmed Tail must still detect later damage before its cursor. |
 | journal-cached-batch-handoff | RPD-173 | excluded | CP4332 | consume_batch_end can yield to the cache at the next offset. Hatrie has no validated batch cache and checks archives beyond a full page. |
 | journal-first-batch-allowance | RPD-174 | excluded | CP4332 | accept_batch_start can admit a first batch over budget and stop before the next. Tail(0, 2) returns a 70 KiB value and a second record in one page. |
-| dense-matchany-word-replay | FTS-147 | held | CP4333 | Count and emit dense three-to-eight term unions directly to the row destination. FTS-109 builds a bitmap and FTS-039 sorts sparse hits. |
+| dense-matchany-word-replay | FTS-147 | held | CP4348 | Schedule 001 stopped during controls. Count and emit dense three-to-eight term unions directly to the row destination. FTS-109 builds a bitmap and FTS-039 sorts sparse hits. |
 | ranked-sparse-pair-merge | FTS-148 | held | CP4334 | Visit the ordered union of two sparse postings directly during ranked scoring. Advance both lists on equal IDs. Four allocation wins and four ties. |
 | phrase-recent-pair-writes | FTS-149 | held | CP4335 | Skip repeated per-row phrase bitmap writes for the last two adjacent keys. Allocation counts tied on eight workloads. |
 | retry-delay-admission | RPD-177 | excluded | CP4336 | A custom sleeper can return early enough for another successful attempt. |

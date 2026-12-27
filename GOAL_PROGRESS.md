@@ -71866,3 +71866,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   skipped. Receipt closed. Verified scratch absence and zero owned
   leftovers. No production change. Supersedes CP4340 and all earlier
   schedule 002 deferrals. Preserve recovery evidence and never replay.
+
+## CP4348 — FTS-147 control disposition — 2026-12-27
+
+- [x] At 10:14 SGT on 301a3d86e the exclusive scheduler ran
+  fts147-paired in 24.43s with no queue. Builds took 14.61s and
+  3.07s. Both arms passed eight workloads and six additional checks.
+  CPU 6, Go 1.26.11. Scratch removal and zero owned leftovers verified.
+- [x] Retire schedule 001. The host check stopped the run after
+  pair seven of the three-term case at 6.30/6.93/7.40 with nine runnable tasks.
+  Make exited 2. BENCHMARK.md records all observed control pairs.
+  No candidate timing or production change. Reopen only with a
+  materially different preregistered method.

@@ -50612,3 +50612,35 @@ mixed-sparse-dense/BITMAP_XOR 235951/234841 226437/244414 223690/250277 224809/2
 ```
 
 The [closed receipt](recovery-artifacts/ch038-bitmap-setops-schedule-002-20261223/receipt.json) prevents a replay. Reconsider only with a materially different preregistered method.
+
+### CP4348 — FTS-147 dense MatchAny controls stopped — 2026-12-27
+
+Both arms below ran the same primary binary on CPU 6 at 301a3d86e.
+After seven alternating 200 ms pairs the host reached nine runnable
+tasks. The limit is eight. Only six pairs have a passing host check.
+Five of seven observed ratios already exceeded the 5% tolerance.
+CP4333's allocation savings remain unqualified for time and bytes.
+Keep [the incomplete control receipt](recovery-artifacts/fts147-001/controls.jsonl)
+and retire schedule 001. No comparison ran.
+
+| Workload | Pair | A ns/op | B ns/op | B/A | Both B/op | Both allocs/op |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| three | 1 | 279721 | 262066 | 0.9369 | 44200 | 17 |
+| three | 2 | 270710 | 262681 | 0.9703 | 44200 | 17 |
+| three | 3 | 275592 | 269784 | 0.9789 | 44200 | 17 |
+| three | 4 | 264186 | 279532 | 1.0581 | 44200 | 17 |
+| three | 5 | 332957 | 264212 | 0.7935 | 44200 | 17 |
+| three | 6 | 344315 | 263603 | 0.7656 | 44200 | 17 |
+| three | 7 | 296103 | 271331 | 0.9163 | 44200 | 17 |
+
+Control time difference, B relative to A (one mark per percentage point of absolute difference)
+
+```text
+three 1 -6.3% ######
+three 2 -3.0% ###
+three 3 -2.1% ##
+three 4 +5.8% ######
+three 5 -20.6% #####################
+three 6 -23.4% #######################
+three 7 -8.4% ########
+```
