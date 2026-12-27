@@ -1,4 +1,4 @@
-"""Compare the SQL posting-tail trial with the unchanged refresh path."""
+"""Compare independent SQL text and position index trials against primary."""
 import argparse
 import hashlib
 import os
@@ -27,9 +27,27 @@ def overlay(tmp):
     return write_position_overlay(tmp, source, text[:start] + loop.replace('row["body"]', 'row[field]') + "\n" + text[end:])
 
 
-def race():
+def position_overlay(tmp):
+    source = Path("hat/hatCache/sql_text_phrase.go").resolve()
+    raw = source.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "b045e0b22ac0c9a987bd97bc6a712206371246678775c4388af6083ad2002546":
+        raise ValueError("review changed lazy position builder")
+    text = raw.decode().replace('\t"sort"', '\t"sort"\n\t"strings"\n\t"unicode"')
+    start = text.index("\t\tfor _, token := range hatSql.TextTokenPositions(text) {")
+    end = text.index("\n\t\t}", start) + len("\n\t\t}")
+    loop = """		var position uint32
+		for token := range strings.FieldsFuncSeq(strings.ToLower(text), func(r rune) bool {
+			return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+		}) {
+			positions[token] = append(positions[token], sqlJSONTextPosition{row: uint32(rowIndex), position: position})
+			position++
+		}"""
+    return write_position_overlay(tmp, source, text[:start] + loop + text[end:])
+
+
+def race(build=overlay, required="TestSQLTextPostingTailRefresh"):
     with tempfile.TemporaryDirectory(prefix="sql-posting-tail-") as tmp:
-        for arm, flags in (("primary", []), ("trial", [overlay(tmp)])):
+        for arm, flags in (("primary", []), ("trial", [build(tmp)])):
             start = time.monotonic()
             try:
                 result = subprocess.run(
@@ -39,27 +57,27 @@ def race():
                     text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                 print(result.stdout, flush=True)
                 result.check_returncode()
-                if "--- PASS: TestSQLTextPostingTailRefresh " not in result.stdout:
+                if f"--- PASS: {required} " not in result.stdout:
                     raise RuntimeError("missing refresh coverage")
             finally:
                 print(arm, "seconds", round(time.monotonic() - start, 2), flush=True)
 
 
-def memory():
+def memory(build=overlay, test="TestSQLPostingTailMemory"):
     cases = ("prefix", "repeat", "mixed", "empty", "distinct", "fold")
     baseline = {}
     with tempfile.TemporaryDirectory(prefix="sql-posting-tail-") as tmp:
         binary = Path(tmp) / "refresh.test"
         env = dict(os.environ, TMPDIR=tmp)
         for arm in ("primary", "trial"):
-            flags = [] if arm == "primary" else [overlay(tmp)]
+            flags = [] if arm == "primary" else [build(tmp)]
             start = time.monotonic()
             subprocess.run(["go", "test", "-c", *flags, "-o", binary, "./hat/hatCache"],
                            check=True, env=env)
             print(arm, "build seconds", round(time.monotonic() - start, 2), flush=True)
             for shape in cases:
                 result = subprocess.run(
-                    [binary, "-test.v", "-test.run=^TestSQLPostingTailMemory$"], cwd=tmp,
+                    [binary, "-test.v", f"-test.run=^{test}$"], cwd=tmp,
                     env=dict(env, SQL_POSTING_MEMORY=shape, GOMAXPROCS="1", GODEBUG="memprofilerate=1"),
                     text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
                 rows = re.findall(r"posting-memory (\w+) (\d+) (\d+) 0$", result.stdout, re.MULTILINE)
@@ -78,6 +96,7 @@ def main():
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--memory", action="store_true")
+    group.add_argument("--position", choices=("memory", "race"))
     group.add_argument("--plan", choices=("parity", "paired"))
     args = parser.parse_args()
     if args.plan:
@@ -86,7 +105,11 @@ def main():
             from sql_secondary_controls import require_fts205
             require_fts205()
         raise SystemExit(0 if paired_binaries(SQL_POSTING, overlay, parity_only=args.plan == "parity") else 1)
-    if args.memory:
+    if args.position == "memory":
+        memory(position_overlay, "TestSQLPositionMemory")
+    elif args.position == "race":
+        race(position_overlay, "TestSQLTextPositionStream")
+    elif args.memory:
         memory()
     else:
         race()

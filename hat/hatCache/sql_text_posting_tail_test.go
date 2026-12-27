@@ -28,10 +28,10 @@ func TestSQLPostingTailMemory(t *testing.T) {
 	if !reflect.DeepEqual(index.tokens, want) || !reflect.DeepEqual(index.tokenKeys, sortedSQLTextTokenKeys(want)) {
 		t.Fatal("refresh differs from TextTokens")
 	}
-	allocated, held := postingRefreshBytes(t)
+	allocated, held := postingRefreshBytes(t, refreshSQLJSONTextIndexSourceRows)
 	runtime.KeepAlive(index)
 	index = sqlJSONTextIndex{}
-	total, released := postingRefreshBytes(t)
+	total, released := postingRefreshBytes(t, refreshSQLJSONTextIndexSourceRows)
 	if total != allocated || held <= 0 || held > allocated || released != 0 {
 		t.Fatalf("invalid profile allocated=%d held=%d total=%d remaining=%d", allocated, held, total, released)
 	}
@@ -73,7 +73,7 @@ func postingFixture(t testing.TB, shape string) ([]SQLRow, map[string][]int) {
 	return rows, want
 }
 
-func postingRefreshBytes(t *testing.T) (allocated, live int64) {
+func postingRefreshBytes(t *testing.T, build any) (allocated, live int64) {
 	for range 3 {
 		runtime.GC()
 	}
@@ -83,7 +83,7 @@ func postingRefreshBytes(t *testing.T) (allocated, live int64) {
 	if !ok {
 		t.Fatal("incomplete refresh profile")
 	}
-	name := runtime.FuncForPC(reflect.ValueOf(refreshSQLJSONTextIndexSourceRows).Pointer()).Name()
+	name := runtime.FuncForPC(reflect.ValueOf(build).Pointer()).Name()
 	for _, rec := range profile[:n] {
 		frames := runtime.CallersFrames(rec.Stack())
 		for {

@@ -57750,3 +57750,38 @@ pair. Apply the median limits after eight pairs. All seven unchanged
 controls must finish before trial warmup. Preserve controls.jsonl
 and comparison.jsonl under recovery-artifacts/sql-posting-tail-001.
 Dispatch verified by dry run only. No timing or production changes.
+
+## CP4585 — FTS-127 lazy SQL position construction, 2026-12-28
+
+Transfer Tantivy SimpleTokenStream's incremental consumption to
+ensureSQLJSONTextPositions, shared by the proximity and union resolvers.
+CP4308 streams a two-term predicate and CP4420 closed a query-side
+guard after unstable controls. CP4581 deduplicates terms for membership.
+Here every occurrence must survive. A Go overlay iterates FieldsFuncSeq
+on the lowercased string using the existing Unicode predicate. Reset
+the uint32 ordinal per row and increment once per emitted token.
+
+make -s test-sql-position-race verified refresh, exact row and position
+lists against TextTokenPositions, repeat-heavy rows, malformed UTF-8,
+Unicode, empty input and allocation-free reuse. Both arms passed the
+same 15 top-level tests and skipped the separate CP4581 report.
+
+make -s test-sql-position-memory uses CP4583 fixtures and sampling,
+counting only allocations on the lazy position builder stack. Ordinary
+text index construction and the reference are outside that stack.
+All twelve profiles returned zero live builder bytes after release.
+
+| Input | Primary bytes | Stream bytes | Held bytes each | Allocation savings (~5% per block) |
+|---|---:|---:|---:|---|
+| prefix | 2357360 | 1077360 | 297360 | 54.30% ███████████ |
+| repeat | 51934080 | 19934080 | 4153744 | 61.62% ████████████ |
+| mixed | 4899200 | 2499184 | 549296 | 48.99% ██████████ |
+| empty | 48 | 48 | 48 | 0.00% – |
+| distinct | 3829096 | 2549096 | 1279168 | 33.43% ███████ |
+| fold | 2101120 | 2098560 | 66448 | 0.12% – |
+
+For independent schedule 001 use CP4584 controls and limits on the
+same six inputs and ready prefix reuse. Build the ordinary text index
+before measurement. Invalidate positions only for cold builds. Require
+exact output before timing and after each batch. Keep the CP4581 loop
+out of both builds. No production change or CPU result.

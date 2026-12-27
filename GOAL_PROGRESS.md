@@ -75245,3 +75245,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run sql-posting-tail-paired 001 once after FTS-205 and host
   recovery. No FTS-205 receipt yet. Load 12.55/13.40/13.77 exceeded
   eight. Only dispatch and synthetic controls ran. See BENCHMARK.md.
+
+## CP4585 — 2026-12-28 05:24 SGT — Lazy SQL position streaming
+
+- [x] Five baseline tests passed in 16.59s. test-sql-position-race
+  passed 15 tests per build in 69.13s (33.77s primary, 35.06s trial).
+  The CP4581 allocation report stayed disabled.
+- [x] test-sql-position-memory took 27.41s (4.29s and 18.24s builds).
+  Five reductions including 32000000 bytes on repeats, one tie,
+  unchanged retention and zero live builder bytes after release.
+  All scratch audits empty. See BENCHMARK.md.
+- [ ] Implement separate CP4585 timing controls. Await FTS-205
+  and host recovery before timing. Load 13.79/13.17/13.52 exceeded eight.
