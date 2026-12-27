@@ -169,6 +169,7 @@ that each mapping covers the source's full scope and remains current.
 | adjacent-term-pairs | FTS-019 FTS-020 CH-U13 | represented | CP3240 | Adjacent pairs plus row tokens support exact contiguous phrases. |
 | phrase-direct-emit | FTS-020 | held | CP4250 | The two-token shortcut passed parity but did not clear controls. |
 | sorted-prefix-search | FTS-021 FTS-026 TT-024 | represented | CP3241 | Explicit CONTAINS_PREFIX searches sorted token keys. |
+| streaming-prefix-scan | FTS-026 | held | CP4471 | Unindexed public scans saved allocations in 64 comparisons and tied in eight. Require race and stable timing. |
 | source-reordering | FTS-022 | excluded | CP3241 | Physical clustering must preserve observable source order. |
 | combined-search-fields | FTS-023 | excluded | CP3241 | Combining fields changes phrase boundaries and positions. |
 | shard-pruning | FTS-024 CH-035 | represented | CP3241 | The distributed adapter must prove a shard cannot match. |

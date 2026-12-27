@@ -4,6 +4,16 @@ import sql_prefix_stream as scan
 
 
 class PrefixControls(unittest.TestCase):
+    def test_isolated_samples_require_timer_lifecycle(self):
+        start = "prefix timer stopped\nprefix warmup complete\n"
+        rows = "".join(f"prefix32 {case} 96 4\n" for case in scan.CASES)
+        end = "prefix timer restored\n"
+        self.assertEqual(scan.isolated_samples(start + rows + end), dict.fromkeys(scan.CASES, (96, 4)))
+        for bad in (rows + end, start + rows, start + rows + end * 2, start + end + rows,
+                    rows + start + end, start + rows + rows + end, start + end):
+            with self.assertRaises(RuntimeError):
+                scan.isolated_samples(bad)
+
     def test_profile_cases(self):
         output = "".join(f"prefix32 {name} 120 5\nscanstack {96*i} {4*i} query\n"
                          for i, name in enumerate(scan.CASES, 1))

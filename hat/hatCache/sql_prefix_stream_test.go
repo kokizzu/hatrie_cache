@@ -1,6 +1,7 @@
 package hatCache
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -9,12 +10,33 @@ import (
 	"runtime/debug"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/kpango/fastime"
 )
 
 func TestSQLTextPrefixStreamScan(t *testing.T) {
 	measure := os.Getenv("SQL_PREFIX_BYTES") == "1"
 	if measure && runtime.GOMAXPROCS(0) != 1 {
 		t.Fatal("resource checks require one P")
+	}
+	// Dedicated process only. These rows have no expiry or clock expressions.
+	if measure && os.Getenv("SQL_PREFIX_ISOLATE") == "1" {
+		if !fastime.IsDaemonRunning() {
+			t.Fatal("expected default timer")
+		}
+		fastime.Stop()
+		t.Cleanup(func() {
+			fastime.StartTimerD(context.Background(), 5*time.Millisecond)
+			if !fastime.IsDaemonRunning() {
+				t.Fatal("prefix timer restart failed")
+			}
+			t.Log("prefix timer restored")
+		})
+		if fastime.IsDaemonRunning() {
+			t.Fatal("prefix timer stop failed")
+		}
+		t.Log("prefix timer stopped")
 	}
 	if measure && os.Getenv("SQL_PREFIX_WARM") == "1" {
 		trie := newTestTrie(t)

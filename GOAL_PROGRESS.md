@@ -73245,8 +73245,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   runs passed query parity. Two of nine cases failed exact counter
   agreement. The command exited nonzero before the candidate build.
   Cleanup audit zero and scratch directory absent.
-- [ ] Defer prefix timing until a distinct method resolves the
-  remaining 24-byte variation and qualifies all nine workloads.
+- [x] CP4471 resolved raw allocation variation on all nine
+  workloads in isolated processes. Race and timing remain open.
 
 ## CP4447 — 2026-12-27 17:34 SGT — prefix scan stack attribution
 
@@ -73571,3 +73571,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   171 held and zero eligible).
 - [ ] Run rpd205-paired under CP4470 after host recovery.
   Load 25.12/22.97/19.33 exceeded the threshold of 8.
+
+## CP4471 — 2026-12-27 19:40 SGT — isolated prefix scan controls
+
+- [x] On 84b5b84d9 test-tt024-text-prefix passed before (3.07s)
+  and after (3.86s). test-sql-prefix-controls failed for missing
+  lifecycle validation (0.26s), then passed seven tests (0.32s).
+- [x] sql-prefix-isolated passed in 124.80s with zero slot wait.
+  Builds dominated at 52.73s and 59.17s. Unprofiled runs cost
+  0.55–0.93s primary and 0.82–0.93s stream. Both counters fell
+  in 64 comparisons and tied in eight. Scratch verified absent.
+  See BENCHMARK.md. CP4448 remains closed.
+- [ ] Verify race parity and implement the CP4471 timing plan.
+  Defer CPU measurement at load 26.51/24.40/21.18.

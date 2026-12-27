@@ -1,3 +1,7 @@
+.PHONY: sql-prefix-isolated
+sql-prefix-isolated: test-sql-prefix-controls
+	python3 -B scripts/sql_prefix_stream.py --isolated
+
 .PHONY: sql-prefix-warm-profile
 sql-prefix-warm-profile: test-sql-prefix-controls
 	python3 -B scripts/sql_prefix_stream.py --warm-profile

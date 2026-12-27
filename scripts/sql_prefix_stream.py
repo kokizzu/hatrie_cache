@@ -182,9 +182,21 @@ def qualify_profiles(run):
         raise ValueError(f"resource increase: {sorted(failed)}")
 
 
-def warm(profile=False):
+def isolated_samples(output):
+    markers = ("prefix timer stopped", "prefix warmup complete", "prefix timer restored")
+    if any(output.count(marker) != 1 for marker in markers):
+        raise RuntimeError("missing or duplicate prefix preparation")
+    start, ready, end = map(output.index, markers)
+    if not start < ready < output.find("prefix32 ") <= output.rfind("prefix32 ") < end:
+        raise RuntimeError("unexpected prefix preparation order")
+    return parse_samples(output)
+
+
+def warm(profile=False, isolate=False):
     with tempfile.TemporaryDirectory(prefix="hatrie-prefix-scan-") as tmp:
+        print(f"cleanup_preview={tmp}", flush=True)
         env = dict(os.environ, TMPDIR=tmp, SQL_PREFIX_BYTES="1", SQL_PREFIX_WARM="1",
+                   SQL_PREFIX_ISOLATE="1" if isolate else "0",
                    SQL_PREFIX_PROFILE="1" if profile else "0", GOMAXPROCS="1")
 
         def run(arm, index):
@@ -201,7 +213,7 @@ def warm(profile=False):
                                     cwd=tmp, env=runtime, text=True, stdout=subprocess.PIPE)
             if result.returncode or result.stdout.count("prefix warmup complete") != 1:
                 raise RuntimeError(result.stdout)
-            rows = parse_samples(result.stdout)
+            rows = isolated_samples(result.stdout) if isolate else parse_samples(result.stdout)
             if profile:
                 stacks = case_profiles(result.stdout)
                 print(arm, index + 1, round(time.monotonic() - start, 2),
@@ -223,7 +235,10 @@ def main():
     group.add_argument("--warm", action="store_true")
     group.add_argument("--stack-series", action="store_true")
     group.add_argument("--warm-profile", action="store_true")
+    group.add_argument("--isolated", action="store_true")
     args = parser.parse_args()
+    if args.isolated:
+        return warm(isolate=True)
     if args.warm_profile:
         return warm(profile=True)
     if args.stack_series:

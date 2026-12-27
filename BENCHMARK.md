@@ -54217,3 +54217,44 @@ dword and full case and the compact byte and word wrappers.
 Allow at most 5% regression on seven and sparse41 (4,096 values
 for sparse41). Reject any pair increasing bytes or allocations.
 No timing at load 25.12/22.97/19.33.
+
+## CP4471 — isolated public SQL prefix allocations, 2026-12-27
+
+On 84b5b84d9, make sql-prefix-isolated applied CP4463's
+background timer finding to CP4446's unprofiled scan. These
+dedicated single-P processes use no expiry or clock expressions.
+Stop the timer before the unchanged 32,768-query resolver warmup
+and verify restart after the nine cases. Keep the original
+16 rows, ordered results, GC exclusion and 32 checked queries
+per batch. Require exact raw TotalAlloc and Mallocs across
+eight fresh primary processes before building CP4443's overlay.
+Reject any increase in any of eight fresh stream processes.
+
+Each column was constant across all eight runs of its build.
+Each block represents approximately five percentage points of
+allocated bytes saved per batch.
+
+| Case | Primary bytes | Stream bytes | Primary mallocs | Stream mallocs | Bytes saved |
+|---|---:|---:|---:|---:|:---|
+| early | 8750608 | 1686032 | 13888 | 9536 | 80.7% ████████████████ |
+| late | 8750608 | 1686032 | 13888 | 9536 | 80.7% ████████████████ |
+| miss | 6853904 | 1362192 | 10784 | 6816 | 80.1% ████████████████ |
+| repeat | 13559312 | 1825296 | 13888 | 9536 | 86.5% █████████████████ |
+| mixed | 9197568 | 2132992 | 14784 | 10432 | 76.8% ███████████████ |
+| duplicate | 906256 | 840720 | 12480 | 10432 | 7.2% █ |
+| invalid | 1395472 | 1362704 | 7840 | 6816 | 2.3% |
+| empty | 1362192 | 1362192 | 6816 | 6816 | 0.0% |
+| short | 856064 | 823296 | 11584 | 9536 | 3.8% █ |
+
+All 72 comparisons passed without subtracting background costs.
+The empty case tied on both counters. This does not identify the
+individual CP4448 allocation or reopen its failed profile schedule.
+No production timers changed.
+
+Next require race parity on both builds. For timing use these nine
+public workloads, isolated preparation, automatic GC, 500ms per
+fresh process, eight alternating pairs, CP4467 host and quiet-core
+checks, and exact unchanged resource controls with 5% stability
+before candidate timing. Require at least 10% median time savings
+on early, late, miss, repeat and mixed, at most 5% regression on
+each remaining case and no resource growth in any pair.
