@@ -52181,3 +52181,32 @@ For comparisons require median paired ratios as listed and ≤1.03
 elsewhere, no median byte growth and at least one fewer median
 allocation except empty bitmap where a tie is allowed. Keep each
 receipt under its new schedule name. No timing result yet.
+
+## CP4407 — FTS-197 retained heap after deletion, 2026-12-27
+
+On 8c5f25a7b, `make inspect-fts197-churn` used the CH-U13 parity
+binaries with the CH-25 index. Primary clones each new term. The
+isolated overlay precomputes the total length of new terms, grows one
+builder and keeps disjoint substrings. Unlike a size-limited term
+dictionary, the local API accepts a 65,536-byte word.
+
+Each of 64 inserts gives row zero one short unique term and that long
+word. A second row keeps the short term in first or last sort position.
+Delete row zero and verify the long term disappears before the next
+insert reuses its ID. The released control omits the second row.
+Check every survivor, row count, term count and membership count.
+
+Median change in HeapAlloc across forced collections in three fresh
+single-CPU processes per build, in bytes. Keep the source word and
+index live. Negative deltas reflect other heap activity. Blocks show
+extra retained bytes rounded to 512 KiB.
+
+| Case | Primary | Shared | Extra | Retention |
+| --- | ---: | ---: | ---: | --- |
+| released | -4088 | -4088 | 0 |  |
+| first | 18536 | 4736616 | 4718080 | █████████ |
+| last | 18536 | 4735608 | 4717072 | █████████ |
+
+Reject this layout before timing. Both survivor orders pin the deleted
+bytes, even with exact preallocation. Reconsider only with a different
+ownership scheme that bounds retention without restricting key length.

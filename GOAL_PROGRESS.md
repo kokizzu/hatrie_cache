@@ -72714,3 +72714,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run entries-json-002, ip-json-002, bitmap-json-003 and
   tr31-scalar-002 independently after host recovery. Load reached
   13.01/9.16/8.69. No live timing or production changes.
+
+## CP4407 — FTS-197 term storage under churn — 2026-12-27 SGT
+
+- [x] On 8c5f25a7b baseline passed 17 focused tests in 0.38s.
+  At 14:40 the primary with the new fixture passed 21 in 4.52s
+  before adding the overlay. gofmt reported no changes.
+- [x] At 14:41 inspect-fts197-churn passed eight workloads and
+  eleven extra checks per arm in 5.31s (0.50s and 3.54s builds,
+  zero wait). Both survivor orders retained about 4.5 MiB extra
+  across 64 rows. The released control tied. Reject per-insert
+  blocks and keep independent clones. See BENCHMARK.md. No timing
+  or production change. Scratch absent and temporary audits empty.

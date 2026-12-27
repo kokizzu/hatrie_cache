@@ -81,6 +81,10 @@ rpd159-parity rpd159-race rpd159-paired rpd159-imports rpd159-importrace:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # Phrase update storage and stack use
+.PHONY: inspect-fts197-churn
+inspect-fts197-churn:
+	python3 -B scripts/term_block_churn.py
+
 .PHONY: inspect-chu13-scratch
 inspect-chu13-scratch:
 	python3 -B scripts/phrase_upsert_frames.py
