@@ -54513,3 +54513,30 @@ reservation avoids fewer but larger backing arrays. On large and
 all, reservation saves more bytes. Profiled bytes do not measure
 peak memory, elapsed time or the effect of combining the changes.
 Keep separate CP4289 timing and resource requirements.
+
+## CP4485 — combined ranked storage and insertion, 2026-12-27
+
+On becac4ec8 with Go 1.26.11 linux/amd64 use make fts205both-memory
+and make inspect-fts205both-frames. CP4484 profiling and CP4480
+allocation counting apply. The controller test checks that the
+overlay combines only the reviewed CP4483 reservation and CP4480
+insertion. Both primary runs from CP4484 agree with this baseline.
+Bytes per query, one block per five percentage points saved.
+
+| Case | Allocations primary → both | Primary B | Typed B | Reserved B | Both B | Reduction |
+|---|---:|---:|---:|---:|---:|---|
+| large | 4140 → 29 | 500544 | 435008 | 306768 | 241232 | ██████████ |
+| all | 8241 → 30 | 959376 | 828272 | 593568 | 462464 | ██████████ |
+| exact | 89 → 17 | 8072 | 7032 | 5144 | 4104 | ██████████ |
+| replace | 136 → 29 | 53888 | 52288 | 51600 | 50000 | █ |
+| one | 28 → 27 | 44624 | 44608 | 44624 | 44608 | – |
+| repeated | 44 → 30 | 45656 | 45496 | 45320 | 45160 | – |
+| custom | 136 → 36 | 53888 | 52288 | 53888 | 52288 | █ |
+| miss | 2 → 2 | 132 | 132 | 132 | 132 | – |
+
+The two byte savings added exactly for all eight cases. All 16
+profiles had zero live query bytes after collection. The public
+frame grew from 736 to 744 B while the callback stayed at 248 B.
+The typed-only trial retained both baseline sizes. Hold the combined
+trial for a different reservation layout. No CPU measurements.
+Keep the individual CP4289 schedules and receipts separate.

@@ -385,6 +385,7 @@ FTS205 = replace(FTS113, candidate="typed", receipt=Path("recovery-artifacts/fts
                  test_pattern="^Test(FTS205|FTS113|FTS112|CHU48RankedTokenPostingsIndex)")
 
 FTS206 = replace(FTS205, candidate="reserve", receipt=Path("recovery-artifacts/fts206-001/controls.jsonl"))
+FTS205BOTH = replace(FTS205, candidate="both", receipt=Path("recovery-artifacts/fts205both-001/controls.jsonl"))
 
 FTS112 = Protocol(
     "BenchmarkFTS112Ranked", ("dense", "repeated", "partial", "sparse", "unicode", "multi", "miss", "empty"),
@@ -2858,9 +2859,7 @@ def ranked_insertion_source():
     return source
 
 
-def ranked_capacity_overlay(tmp):
-    source = ranked_insertion_source()
-    text = source.read_text()
+def reserve_ranked_capacity(text):
     marker = "\ttop := rankedTokenPostingsHeap{}"
     if text.count(marker) != 1:
         raise ValueError("expected one ranked heap")
@@ -2869,12 +2868,10 @@ def ranked_capacity_overlay(tmp):
 	if k1 == DefaultTokenPostingsRankK1 {
 		top = make(rankedTokenPostingsHeap, 0, min(uint64(limit), candidates.Count()))
 	}"""
-    return write_position_overlay(tmp, source, text.replace(marker, marker + reserve))
+    return text.replace(marker, marker + reserve)
 
 
-def ranked_incremental_overlay(tmp):
-    source = ranked_insertion_source()
-    text = source.read_text()
+def type_ranked_insertion(text):
     push = "\t\t\theap.Push(&top, candidate)"
     if text.count(push) != 1:
         raise ValueError("expected one initial ranked push")
@@ -2890,7 +2887,23 @@ def ranked_incremental_overlay(tmp):
 				i = parent
 			}
 			top[i] = candidate"""
-    return write_position_overlay(tmp, source, text.replace(push, branch))
+    return text.replace(push, branch)
+
+
+def ranked_capacity_overlay(tmp):
+    source = ranked_insertion_source()
+    return write_position_overlay(tmp, source, reserve_ranked_capacity(source.read_text()))
+
+
+def ranked_incremental_overlay(tmp):
+    source = ranked_insertion_source()
+    return write_position_overlay(tmp, source, type_ranked_insertion(source.read_text()))
+
+
+def ranked_combined_overlay(tmp):
+    source = ranked_insertion_source()
+    text = type_ranked_insertion(reserve_ranked_capacity(source.read_text()))
+    return write_position_overlay(tmp, source, text)
 
 
 def ranked_heap_overlay(tmp):
@@ -3794,6 +3807,7 @@ if __name__ == "__main__":
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
     group.add_argument("--jrn003", choices=("parity", "race", "paired"))
+    group.add_argument("--fts205both", choices=("parity", "race", "paired"))
     group.add_argument("--fts206", choices=("parity", "race", "paired"))
     group.add_argument("--fts205", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
@@ -4027,6 +4041,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts114:
             ok = search_run(FTS114, required_posting_overlay, args.fts114)
+            raise SystemExit(0 if ok else 1)
+        if args.fts205both:
+            mode = args.fts205both
+            ok = paired_binaries(FTS205BOTH, ranked_combined_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts206:
             ok = paired_binaries(FTS206, ranked_capacity_overlay, args.fts206 != "paired", args.fts206 == "race")

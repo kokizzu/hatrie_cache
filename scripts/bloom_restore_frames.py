@@ -5,8 +5,8 @@ import os
 import re
 import subprocess
 
-from fts073_controls import (FTS205, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
-                             ranked_capacity_overlay, ranked_incremental_overlay)
+from fts073_controls import (FTS205, FTS205BOTH, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
+                             ranked_capacity_overlay, ranked_combined_overlay, ranked_incremental_overlay)
 
 
 PACKAGE = "hatrie_cache/hat/hatDataStructure."
@@ -103,11 +103,17 @@ def main():
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--ranked", action="store_true")
-    group.add_argument("--memory", choices=("fts205", "fts206"))
+    group.add_argument("--memory", choices=("fts205", "fts206", "fts205both"))
+    group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
+    if args.combined_frames:
+        paired_binaries(FTS205BOTH, ranked_combined_overlay, parity_only=True, inspect_binary=inspect_ranked)
+        return
     if args.memory:
         if args.memory == "fts205":
             compare_ranked_memory(FTS205, ranked_incremental_overlay)
+        elif args.memory == "fts205both":
+            compare_ranked_memory(FTS205BOTH, ranked_combined_overlay)
         else:
             compare_ranked_memory(FTS206, ranked_capacity_overlay)
         return

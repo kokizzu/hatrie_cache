@@ -73747,6 +73747,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   workloads and six extra checks. Verified scratch removal.
 - [x] BENCHMARK.md compares all 32 profiles. FTS-206 saved more
   bytes on large despite fewer allocations removed than FTS-205.
-- [ ] Evaluate whether combined savings survive exact parity and
+- [x] Evaluate whether combined savings survive exact parity and
   resource checks independently. Load 15.29/15.05/17.29 blocked
   timing. Keep individual CP4289 schedules unchanged.
+
+## CP4485 — 2026-12-27 20:33 SGT — combined ranked overlay
+
+- [x] On becac4ec8 test-fts073-controls caught the absent combined
+  protocol (7.90s), then passed 153 tests (7.79s). All 22 frame
+  tests passed (0.23s). inspect-fts205both-frames took 8.58s
+  (builds 0.43s and 3.57s). fts205both-memory took 2.50s
+  (0.48s and 0.42s) and fts205both-race 23.54s (8.56s and 8.98s).
+  Each build passed eight workloads and six checks. Scratch removed.
+- [ ] See BENCHMARK.md and OPTIMIZATION_RECOVERY.md. Test a different
+  reservation layout before timing. Load 13.86/15.10/16.90 exceeded 8.
+  No production edits or new catalog identity.

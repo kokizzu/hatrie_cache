@@ -1,5 +1,13 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4485 combined ranked storage
+
+The combined FTS-205 and FTS-206 trial passed parity and race but
+reserving after initializing an empty heap grew MatchRankedInto
+by eight bytes. Do not repeat this layout as a new trial. Check a
+single capacity-based initialization against both primary frames
+and the CP4485 allocation table. Keep the custom K1 fallback.
+
 ## 2026-12-27 — CP4474 advancing decoder
 
 Advancing slices after 16/32/64-bit reads passed parity but still

@@ -998,6 +998,26 @@ class Controls(unittest.TestCase):
                 self.assertEqual(gate.stable([((100, 96, 3), value)]*8, cell, spec), passed, cell)
         self.check_last_resource_mismatch(spec, 136)
 
+    def test_ranked_combination(self):
+        spec = gate.FTS205BOTH
+        self.assertEqual(spec, replace(gate.FTS205, candidate="both",
+                                      receipt=Path("recovery-artifacts/fts205both-001/controls.jsonl")))
+        self.check_position_gate(spec, gate.ranked_combined_overlay, ("large", "all"))
+        source = gate.ranked_insertion_source()
+        def read_overlay(build):
+            with tempfile.TemporaryDirectory() as tmp:
+                build(tmp)
+                return (Path(tmp) / source.name).read_text()
+        original = source.read_text()
+        typed = read_overlay(gate.ranked_incremental_overlay)
+        reserved = read_overlay(gate.ranked_capacity_overlay)
+        # Only the initial push changes below the traversal boundary.
+        boundary = "\tvisitTokenPostingRows(candidates,"
+        self.assertEqual(typed.split(boundary)[0], original.split(boundary)[0])
+        self.assertEqual(reserved.split(boundary)[1], original.split(boundary)[1])
+        self.assertEqual(read_overlay(gate.ranked_combined_overlay),
+                         reserved.split(boundary)[0] + boundary + typed.split(boundary)[1])
+
     def test_ranked_capacity(self):
         spec = gate.FTS206
         self.assertEqual(spec, replace(gate.FTS205, candidate="reserve",
