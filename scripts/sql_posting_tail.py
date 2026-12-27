@@ -10,6 +10,29 @@ import time
 
 from fts073_controls import SQL_POSITION, SQL_POSTING, SQL_UNION, paired_binaries, write_position_overlay
 
+PACKAGE = "hatrie_cache/hat/hatCache."
+UNION = "(*HatTrie).resolveSQLTextProximityUnionSource"
+REFRESH = "refreshSQLJSONTextIndexSourceRows"
+POSITIONS = "ensureSQLJSONTextPositions"
+
+
+def index_frames(assembly):
+    from bloom_restore_frames import frame_size
+    root = frame_size(assembly, UNION, REFRESH, package=PACKAGE)
+    frame_size(assembly, UNION, POSITIONS, package=PACKAGE)
+    return (root, frame_size(assembly, REFRESH, package=PACKAGE),
+            frame_size(assembly, POSITIONS, package=PACKAGE))
+
+
+def inspect_index(arm, binary, env):
+    names = (UNION, REFRESH, POSITIONS)
+    selector = "^(" + "|".join(re.escape(PACKAGE + name) for name in names) + ")$"
+    assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
+                                       env=env, text=True)
+    root, refresh, positions = index_frames(assembly)
+    print(f"{arm} union={root} refresh={refresh} positions={positions} "
+          f"refresh_path={root+refresh} position_path={root+positions}", flush=True)
+
 
 def overlay(tmp):
     source = Path("hat/hatCache/sql_query.go").resolve()
@@ -119,12 +142,13 @@ def main():
     parser = argparse.ArgumentParser()
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--memory", action="store_true")
-    group.add_argument("--union", choices=("memory", "race", "parity", "paired"))
-    group.add_argument("--position", choices=("memory", "race", "parity", "paired"))
-    group.add_argument("--plan", choices=("parity", "paired"))
+    plans = ("parity", "paired", "frames")
+    group.add_argument("--union", choices=("memory", "race", *plans))
+    group.add_argument("--position", choices=("memory", "race", *plans))
+    group.add_argument("--plan", choices=plans)
     args = parser.parse_args()
     mode = args.plan or args.position or args.union
-    if mode in ("parity", "paired"):
+    if mode in plans:
         os.umask(0o077)
         if args.union:
             spec, build = SQL_UNION, union_overlay
@@ -132,6 +156,8 @@ def main():
             spec, build = SQL_POSITION, position_overlay
         else:
             spec, build = SQL_POSTING, overlay
+        if mode == "frames":
+            return paired_binaries(spec, build, parity_only=True, inspect_binary=inspect_index)
         if mode == "paired":
             from sql_secondary_controls import require_fts205
             require_fts205()

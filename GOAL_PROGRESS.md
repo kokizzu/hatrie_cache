@@ -75242,8 +75242,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] sql-posting-tail-parity passed seven workloads and five extra
   checks per arm in 33.74s including 16.17s and 16.63s builds.
   Cleanup checks returned zero, exact receipt exclusions verified.
-- [ ] Run sql-posting-tail-paired 001 once after FTS-205 and host
-  recovery. No FTS-205 receipt yet. Load 12.55/13.40/13.77 exceeded
+- [x] CP4589 closed sql-posting-tail-paired 001 before timing for stack growth.
+  No FTS-205 receipt yet. Load 12.55/13.40/13.77 exceeded
   eight. Only dispatch and synthetic controls ran. See BENCHMARK.md.
 
 ## CP4585 — 2026-12-28 05:24 SGT — Lazy SQL position streaming
@@ -75266,7 +75266,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] sql-position-parity passed seven workloads and four extra checks
   per arm in 41.69s including 21.61s and 18.69s builds. Temporary
   inventory empty. Verified narrow exclusions for both result files.
-- [ ] Run sql-position-paired 001 after FTS-205 and host recovery.
+- [x] CP4589 closed sql-position-paired 001 before timing for stack growth.
   Load 14.39/13.34/13.45 exceeded eight. No timed run or production
   change. See BENCHMARK.md.
 
@@ -75290,5 +75290,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] sql-union-parity passed nine workloads and four additional checks
   per arm in 36.11s including 17.33s and 17.51s builds. Verified
   both receipt exclusions and empty scratch audits.
-- [ ] Run sql-union-paired 001 after FTS-205 and host recovery.
+- [x] CP4589 closed sql-union-paired 001 before timing for stack growth.
   Load 18.18/14.54/13.69 exceeded eight. Production unchanged.
+
+## CP4589 — 2026-12-28 05:42 SGT — SQL ready-path frame regressions
+
+- [x] Six parity builds on Go 1.26.11 passed. Total and compile times
+  inspect-sql-union-frames 14.56s (3.98s/4.52s)
+  inspect-sql-position-frames 28.01s (3.97s/18.01s)
+  inspect-sql-posting-tail-frames 30.14s (4.40s/19.25s)
+  All scratch audits empty. See BENCHMARK.md for direct calls and bytes.
+- [x] test-rpd197-frames failed on missing parser (0.57s), passed
+  81 checks (0.52s). Fixed a wrong mock target (0.60s), confirmed all
+  three missing timing guards (0.57s), then passed 82 checks (0.53s)
+  and 212 test-fts073-controls checks (12.39s).
+- [x] Retire unionWords (+8 B), positionStream (+16 B) and postingTail
+  (+64 B) for ready-path stack growth. No timing or production edits.

@@ -1,3 +1,11 @@
+.PHONY: inspect-sql-union-frames inspect-sql-position-frames inspect-sql-posting-tail-frames
+inspect-sql-union-frames:
+	python3 -B scripts/sql_posting_tail.py --union frames
+inspect-sql-position-frames:
+	python3 -B scripts/sql_posting_tail.py --position frames
+inspect-sql-posting-tail-frames:
+	python3 -B scripts/sql_posting_tail.py --plan frames
+
 .PHONY: sql-union-parity sql-union-paired
 sql-union-parity sql-union-paired:
 	python3 -B scripts/sql_posting_tail.py --union $(subst sql-union-,,$@)

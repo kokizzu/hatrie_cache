@@ -57733,6 +57733,8 @@ elsewhere. Stop on first failure. No timing performed here.
 
 ## CP4584 — SQL text refresh paired controls, 2026-12-28
 
+Schedule 001 closed before timing by CP4589. Keep the plan below for history.
+
 make -s sql-posting-tail-parity compiled primary and postingTail
 and verified seven workloads and five additional checks per build.
 The six CP4583 heap fixtures share their generator with the timing
@@ -57788,6 +57790,8 @@ out of both builds. No production change or CPU result.
 
 ## CP4586 — Independent SQL position controls, 2026-12-28
 
+Schedule 001 closed before timing by CP4589. Keep the plan below for history.
+
 make -s sql-position-parity verified six cold builds and one ready
 reuse workload plus four SQL checks per build. Both arms use ordinary
 text postings. Only positionStream substitutes lazy token iteration.
@@ -57840,6 +57844,8 @@ outside timing. Keep both index construction trials out of the builds.
 
 ## CP4588 — Packed SQL phrase union controls, 2026-12-28
 
+Schedule 001 closed before timing by CP4589. Keep the plan below for history.
+
 make -s sql-union-parity ran the nine CP4587 cases and four additional
 checks on primary and unionWords. Each case warms the public resolver,
 checks source order, contents and slice capacity, then repeats those
@@ -57852,3 +57858,30 @@ and CP4587 targets. The 1, 63, 64 and 65 row cases use gap one and
 include the final row. Keep controls.jsonl and comparison.jsonl under
 recovery-artifacts/sql-union-001. Only parity, synthetic controls and
 dispatch dry run completed. No CPU result.
+
+## CP4589 — Reject three SQL index layouts on ready calls, 2026-12-28
+
+Go 1.26.11 linux/amd64 on 1022f7434. Run make inspect-sql-union-frames,
+inspect-sql-position-frames and inspect-sql-posting-tail-frames.
+Each parity binary contains direct calls from the union resolver to
+both helpers. Count reserved bytes including saved BP. Path columns
+sum the resolver with one helper at a time. Each block is 8 B of
+maximum growth across these two paths.
+
+| Build | Union | Refresh | Positions | Union + refresh | Union + positions | Growth |
+|---|---:|---:|---:|---:|---:|---|
+| primary | 408 | 296 | 144 | 704 | 552 | 0 – |
+| unionWords | 416 | 296 | 144 | 712 | 560 | 8 █ |
+| positionStream | 408 | 296 | 160 | 704 | 568 | 16 ██ |
+| postingTail | 408 | 360 | 144 | 768 | 552 | 64 ████████ |
+
+On a warm multi-phrase lookup, refresh returns on source.current and
+the position builder returns on positionsReady. Neither calls a
+tokenizer in this case. The larger frames still apply. Cold rebuilds
+can avoid nested tokenizer calls, so these are not whole-stack peaks
+or latency results. All three primary builds agreed.
+
+Close CP4584, CP4586 and CP4588 schedule 001 layouts before timing.
+Do not retry them unchanged. Preserve the earlier allocation results.
+For a new design isolate cold token work from the ready path and
+check the nested cold calls as well as both ready paths.

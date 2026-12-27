@@ -6,9 +6,30 @@ from unittest.mock import patch
 import bloom_restore_frames as frames
 import delta_history_frames as sql
 import phrase_upsert_frames as phrase
+import sql_posting_tail as posting
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_sql_growing_frames_cannot_be_timed(self):
+        for spec in (posting.SQL_POSTING, posting.SQL_POSITION, posting.SQL_UNION):
+            with (self.subTest(spec=spec.candidate),
+                  patch("fts073_controls.check_host", side_effect=AssertionError("reached host gate")),
+                  self.assertRaisesRegex(RuntimeError, "CP4589")):
+                frames.paired_binaries(spec, self.fail)
+
+    def test_sql_phrase_frame_paths(self):
+        root = "(*HatTrie).resolveSQLTextProximityUnionSource"
+        refresh, positions = "refreshSQLJSONTextIndexSourceRows", "ensureSQLJSONTextPositions"
+        pkg = "hatrie_cache/hat/hatCache."
+        data = self.example(refresh).replace(frames.PACKAGE, pkg).replace(frames.ROOT, root)
+        body, helper = data.split("TEXT " + pkg + refresh)
+        call = f"  e  CALL {pkg}{positions}(SB)\n"
+        both = body + call + "TEXT " + pkg + refresh + helper + "TEXT " + pkg + positions + helper
+        self.assertEqual(posting.index_frames(both), (144, 88, 88))
+        for bad in (both.replace(call, ""), both.replace(pkg, frames.PACKAGE), both + both):
+            with self.assertRaises(ValueError):
+                posting.index_frames(bad)
+
     def test_unary_union_checks(self):
         with patch("sys.argv", ["frames", "--memory", "fts109unary"]), patch.object(frames, "compare_query_memory") as run:
             frames.main()
