@@ -56406,3 +56406,38 @@ eight alternating 200 ms pairs, stability and core checks. Apply the
 10% gate to 33 targets and the 5% limit to the other 14 cases on both
 median time and median paired ratio. Reject any per-pair increase in
 bytes or allocations. No timing or production change in this checkpoint.
+
+## CP4544 — 2026-12-28 SGT — bounded bitmap evaluator heap
+
+`make fts110multi-memory` on 34959e90c ran primary and CP4542 with
+the CP4543 fixtures. Go 1.26.11 linux/amd64, GOMAXPROCS=1, full heap
+profiling, fresh process per cell and arm. Each batch checked eight
+results against the fixture. A 1024-byte marker had to be the only
+live allocation attributed to the batch after three collections,
+then disappear after three more. Subtract it before dividing by eight.
+
+Bytes per evaluator call, primary → trial. Savings sum one call of
+each operation. Each block represents 16 KiB saved, rounded up.
+
+| Shape | AND | OR | XOR | Total saved |
+| --- | ---: | ---: | ---: | --- |
+| overlap | 109648 → 8 | 109648 → 8 | 90576 → 8 | 309848 ███████████████████ |
+| same | 80976 → 8 | 80976 → 8 | 36896 → 0 | 198832 █████████████ |
+| disjoint | 262176 → 0 | 306256 → 8 | 306258 → 8 | 874674 ██████████████████████████████████████████████████████ |
+| maximum | 36952 → 0 | 80976 → 8 | 80976 → 8 | 198888 █████████████ |
+| differentHigh | 36896 → 0 | 125096 → 8 | 125096 → 8 | 287072 ██████████████████ |
+| crossing | 120360 → 8 | 120360 → 8 | 65728 → 0 | 306432 ███████████████████ |
+| sparse | 57808 → 8 | 76880 → 8 | 32856 → 0 | 167528 ███████████ |
+| empty | 32 → 0 | 32 → 0 | 32 → 0 | 96 █ |
+| four | 156424 → 8 | 263528 → 8 | 244448 → 8 | 664376 █████████████████████████████████████████ |
+| late | 120 → 0 | 424 → 0 | 224 → 0 | 768 █ |
+| alias | 184056 → 8 | 184056 → 8 | 114720 → 0 | 482816 ██████████████████████████████ |
+| mixed | 73936 → 0 | 162184 → 8 | 162176 → 8 | 398280 █████████████████████████ |
+| fallback | 57760 → 57728 | 146200 → 146168 | 145808 → 145776 | 96 █ |
+
+All 39 reduced allocated bytes with zero retained batch bytes.
+The first 36 cost zero or eight bytes per trial call. The last three
+still materialize the result and save only 32 bytes each. This is
+a stack-attributed allocation screen. It excludes setup, query parsing
+and the eight cases without prebuilt expressions. Keep the full
+47-case CP4543 timing and per-pair resource gates before adoption.

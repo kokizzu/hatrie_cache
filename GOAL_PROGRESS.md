@@ -74621,3 +74621,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run fts110multi-paired schedule 002 after FTS-205 and host
   recovery. Load 20.06/19.73/17.82 exceeded eight. No production
   changes or speed claims. See BENCHMARK.md CP4543 for gates.
+
+## CP4544 — 2026-12-28 01:58 SGT — bitmap heap qualification
+
+- [x] Added memory dispatch and zero-byte parser checks first.
+  test-rpd197-frames failed before support (0.70s), then passed
+  50 tests (0.73s). Only the bitmap profile accepts zero and
+  requires a separately verified marker in the Go test.
+- [x] fts110multi-memory on 34959e90c took 92.67s including
+  32.89/32.87s builds. Both arms passed 39 evaluator workloads
+  and seven additional checks. All 39 saved bytes over primary
+  with zero batch retention. Verified scratch absent. See
+  BENCHMARK.md CP4544 for the measurements and fallback limits.
+- [ ] Keep CP4543 schedule 002 pending FTS-205 and host recovery.
+  Load 24.47/20.48/18.47 exceeded eight. No production changes.

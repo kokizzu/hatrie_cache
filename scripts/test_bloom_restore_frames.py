@@ -9,6 +9,24 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_bitmap_memory(self):
+        with patch("sys.argv", ["frames", "--memory", "fts110multi"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+        spec, overlay, kind = run.call_args.args
+        self.assertEqual(spec.cells, frames.FTS110MULTI.cells[:24] + frames.FTS110MULTI.cells[32:])
+        self.assertEqual(len(spec.cells), 39)
+        self.assertIs(overlay, frames.multi_count_overlay)
+        self.assertEqual(kind, "bitmap")
+
+    def test_bitmap_zero_bytes(self):
+        line = "bitmap-memory aliasXOR calls=8 allocated=0 live=0"
+        self.assertEqual(frames.query_bytes(line, "aliasXOR", "bitmap"), 0)
+        for bad in (line * 2, line.replace("live=0", "live=8"), line.replace("calls=8", "calls=7")):
+            with self.assertRaises(ValueError):
+                frames.query_bytes(bad, "aliasXOR", "bitmap")
+        with self.assertRaises(ValueError):
+            frames.query_bytes(line.replace("bitmap", "ranked"), "aliasXOR", "ranked")
+
     def test_boolean_frames(self):
         name = "(*TokenPostingsIndex).MatchAllInto"
         assembly = self.example(name + ".func1").replace(frames.ROOT, name).replace(
