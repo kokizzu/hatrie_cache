@@ -57459,3 +57459,47 @@ and continues at token one. It preserves the non-nil empty helper
 result. Both readers still inline the lookup, with frames of
 184/144 B. Require separate byte profiles and stable CPU controls
 for both readers before promotion. No production change.
+
+## CP4576 — CH-U13 first lookup profiles and CPU plan, 2026-12-28
+
+On 7585c5195, chu13miss-memory compared CP4575 layout 002 with
+primary. The 22 isolated single-P profiles per build used eight
+calls each and full sampling. Bytes attributed to the public method
+after collection were zero live in every case. MatchPhraseInto with
+a reused destination and VisitPhrase stopping on the first hit
+agreed independently. Each block marks 48 allocated bytes saved.
+
+| Case | Primary B/call | 002 B/call | Saved B/call | Reduction |
+|---|---:|---:|---:|---|
+| empty | 128 | 128 | 0 | – |
+| singleMiss | 136 | 136 | 0 | – |
+| eight | 128 | 128 | 0 | – |
+| nine | 432 | 384 | 48 | █ |
+| first | 4928 | 4352 | 576 | ████████████ |
+| second | 4928 | 4928 | 0 | – |
+| last | 4928 | 4928 | 0 | – |
+| noPair | 128 | 128 | 0 | – |
+| one | 136 | 136 | 0 | – |
+| two | 144 | 144 | 0 | – |
+| long | 5360 | 5360 | 0 | – |
+
+The four reductions were first-word misses at nine and 129 terms.
+An absent second or final term still requires storage. Public frames
+reproduced CP4575. Keep the in-loop variant closed.
+
+After FTS-205 and host recovery, use chu13miss-paired once for
+002. BenchmarkCHU13MissPlan shares the checked profile operations.
+Require synchronized primary, all loads below eight, at most eight
+runnable tasks on 32 CPUs, quiet siblings over twelve half-second
+intervals and continued monitoring. Require 22 parity workloads
+and 31 extra checks per build, two ready samples and unchanged
+source before warmup. Pin one P and alternate AB/BA for eight
+pairs of 200 ms per arm per workload after warmup.
+
+Finish all unchanged controls before candidate warmup. Require
+identical bytes and allocations and every control ratio within 5%
+of one. Both phases require max/min at most 1.05 on each arm and
+paired ratios. Require both median ratio and ratio of medians at
+most 0.90 for nine and first on each API, at most 1.05 elsewhere.
+Reject any pair with more bytes or allocations. Stop on the first
+failed workload. No CPU measurement or production change.

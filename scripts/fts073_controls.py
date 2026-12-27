@@ -883,6 +883,7 @@ STRICT_TARGETS = {
     RPD147TERMINAL.benchmark: ("half", "dense", "mixed", "long"),
     "BenchmarkCHU13Scratch": (),
     "BenchmarkCHU13QueryPlan": ("appendpair", "appendfit", "visitpair", "visitfit"),
+    "BenchmarkCHU13MissPlan": ("appendnine", "appendfirst", "visitnine", "visitfirst"),
     JRN003.benchmark: (),
     JRN002.benchmark: (),
     JRN001.benchmark: (),
@@ -4900,7 +4901,8 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     RPD207BOOL.benchmark,
     PREFIX_SCAN.benchmark, RPD159.benchmark,
     RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark,
-    "BenchmarkCHU13Scratch", "BenchmarkCHU13QueryPlan", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
+    "BenchmarkCHU13Scratch", "BenchmarkCHU13QueryPlan", "BenchmarkCHU13MissPlan",
+    RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS147RANK.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark, FTS148PLAN.benchmark, FTS147PLAN.benchmark, FTS147GROUPPLAN.benchmark,
     FTS122.benchmark, FTS123.benchmark, FTS142.benchmark,
@@ -4945,6 +4947,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         layout = (spec.benchmark, spec.candidate)
+        if spec.candidate == "deferIDs" or (spec.candidate == "firstID" and spec.benchmark != "BenchmarkCHU13MissPlan"):
+            raise RuntimeError("CP4575 closed in-loop allocation and requires independent phrase miss controls")
         if spec.candidate == "queryBytes" or (spec.candidate == "queryBound" and spec.benchmark != "BenchmarkCHU13QueryPlan"):
             raise RuntimeError("CP4573 closed the spilling buffer and requires separate read controls")
         if layout == (FTS147PLAN.benchmark, FTS147PLAN.candidate):

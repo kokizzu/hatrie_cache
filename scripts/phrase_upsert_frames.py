@@ -52,7 +52,11 @@ QUERY = replace(WIDTH, candidate="queryBound", receipt=Path("recovery-artifacts/
 
 MISS_CASES = ("empty", "singleMiss", "eight", "nine", "first", "second", "last", "noPair", "one", "two", "long")
 MISS = replace(WIDTH, candidate="firstID", receipt=Path("recovery-artifacts/chu13miss-002/controls.jsonl"),
-               required=WIDTH.required + tuple("CHU13Miss/" + c for c in MISS_CASES),
+               benchmark="BenchmarkCHU13MissPlan", iterations=(), duration="200ms",
+               cells=tuple(api + c for api in ("append", "visit") for c in MISS_CASES),
+               parity_prefix="CHU13MissPlan/",
+               required=WIDTH.required + tuple("CHU13Miss/" + c for c in MISS_CASES)
+               + tuple("CHU13Scratch/" + c for c in WIDTH.cells),
                test_pattern=WIDTH.test_pattern.replace("CHU13Width", "CHU13Width|CHU13Miss"))
 
 
@@ -61,8 +65,8 @@ def miss_overlay(tmp):
     raw = source.read_bytes()
     fixture = source.with_name("chu13_miss_test.go").read_bytes()
     if (hashlib.sha256(raw).hexdigest() != "80207575a8f214114244efa56a2b70cbb6516d7eb2c29fc40b150b4e6d214816"
-            or hashlib.sha256(fixture).hexdigest() != "359298341da6f88f151fabaace2d555c0397d17e55c1c0d8e436e2152befff5a"):
-        raise RuntimeError("review CP4575 phrase misses")
+            or hashlib.sha256(fixture).hexdigest() != "e91851528b7feb379f1fd5bfac3b4131005c41d2ffc17662e4f398ed99fa3a6c"):
+        raise RuntimeError("review CP4576 phrase misses")
     start = raw.decode().index("termIDs := make([]uint32, len(tokens))")
     end = raw.decode().index("return termIDs, true", start)
     text = raw.decode()[:start] + """if len(tokens) == 0 {
@@ -367,7 +371,7 @@ def main():
     group.add_argument("--packed", choices=("frames", "race", "paired"))
     group.add_argument("--staged", choices=("frames", "race"))
     group.add_argument("--width", choices=("frames",))
-    group.add_argument("--miss", choices=("frames", "race"))
+    group.add_argument("--miss", choices=("frames", "race", "memory", "paired"))
     group.add_argument("--query", choices=("frames", "race", "memory", "paired"))
     group.add_argument("--tail", choices=("frames", "race", "paired", "memory"))
     args = parser.parse_args()
@@ -384,13 +388,16 @@ def main():
         spec, build = MISS, miss_overlay
     mode = args.miss or args.query or args.width or args.tail or args.staged or args.packed
     if mode == "memory":
+        if args.miss:
+            compare_query_memory(spec, build, "miss")
+            return
         if args.query:
             compare_query_memory(spec, build, "phrase")
             return
         compare_memory()
         return
     if mode == "paired":
-        if spec in (TAIL, QUERY):
+        if spec in (TAIL, QUERY, MISS):
             raise SystemExit(0 if paired_binaries(spec, build) else 1)
         raise SystemExit("packed timing closed by CP4424 and CP4430")
     if mode == "race":

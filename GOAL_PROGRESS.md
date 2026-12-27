@@ -75117,5 +75117,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   (0.49/4.41s), four reductions and eighteen ties. chu13miss-race
   passed in 33.99s (9.71/9.58s). Both arms passed eight workloads
   and 23 extra checks. Scratch verified absent. See BENCHMARK.md.
-- [ ] Profile bytes on both 002 readers before timing registration.
+- [x] CP4576 profiled bytes on both 002 readers before timing registration.
   Load 17.93/15.81/14.66 exceeded eight. Keep 001 closed.
+
+## CP4576 — 2026-12-28 04:42 SGT — First lookup memory and controls
+
+- [x] TestCHU13Miss passed 35 baseline checks in 4.23s. Missing
+  profile dispatch failed first in 0.52s. The schedule test failed
+  in 11.10s on missing cache registration in the mock. Final
+  test-rpd197-frames passed 75 tests in 0.54s and test-fts073-controls
+  passed 205 in 10.53s. The schedule checks 374 primary-only calls
+  before candidate warmup and 770 calls overall.
+- [x] chu13miss-memory passed in 7.79s (0.61/4.47s builds). Four
+  reductions and eighteen ties. See BENCHMARK.md. The expanded
+  fixture passed inspect-chu13-miss in 6.78s (0.47/0.44s) and
+  chu13miss-race in 33.00s (9.55/9.31s). Both builds passed 22
+  workloads and 31 additional checks. Scratch verified absent.
+- [ ] Run chu13miss-paired 002 after FTS-205 and host recovery.
+  Load 13.22/14.40/14.36 exceeded eight. Dispatch dry-run only.

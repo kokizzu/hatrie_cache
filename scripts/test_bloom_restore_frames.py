@@ -680,6 +680,18 @@ class BloomFrameTests(unittest.TestCase):
         self.assertFalse(phrase.memory_fits("nine", (64000, 200), (60000, 201)))
         self.assertFalse(phrase.memory_fits("base", (64000, 200), (60000, 200)))
 
+    def test_phrase_miss_profiles(self):
+        with (patch("sys.argv", ["phrase_upsert_frames.py", "--miss", "memory"]),
+              patch.object(phrase.os, "umask"), patch.object(phrase, "compare_query_memory") as run):
+            phrase.main()
+        run.assert_called_once_with(phrase.MISS, phrase.miss_overlay, "miss")
+        self.assertEqual(len(set(phrase.MISS.cells)), 22)
+        for name in phrase.MISS_CASES:
+            self.assertIn("CHU13Miss/" + name, phrase.MISS.required)
+            for api in ("append", "visit"):
+                self.assertIn(api + name, phrase.MISS.cells)
+        self.assertEqual(phrase.MISS.parity_prefix, "CHU13MissPlan/")
+
     def test_phrase_miss_frames(self):
         asm = self.example(phrase.LOOKUP).replace(frames.ROOT, phrase.READERS[0])
         self.assertEqual(phrase.lookup_frames(asm, phrase.READERS[0]), (144, 88))

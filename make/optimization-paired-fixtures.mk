@@ -334,12 +334,12 @@ inspect-chu13-staged:
 chu13staged-race:
 	python3 -B scripts/phrase_upsert_frames.py --staged race
 
-.PHONY: inspect-chu13-miss chu13miss-race
+.PHONY: inspect-chu13-miss chu13miss-race chu13miss-memory chu13miss-paired
 inspect-chu13-miss:
 	python3 -B scripts/phrase_upsert_frames.py --miss frames
 
-chu13miss-race:
-	python3 -B scripts/phrase_upsert_frames.py --miss race
+chu13miss-race chu13miss-memory chu13miss-paired:
+	python3 -B scripts/phrase_upsert_frames.py --miss $(subst chu13miss-,,$@)
 
 .PHONY: inspect-chu13-query chu13query-race chu13query-memory chu13query-paired
 inspect-chu13-query:
