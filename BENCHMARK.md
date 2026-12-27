@@ -53528,3 +53528,78 @@ The two public SQL parity workloads each went from 1,758 to 1,630
 allocations per call. Their retained bytes were not measured here.
 Compaction saves a temporary slice. Small returned terms still keep
 their backing string live. No speed measurement or production change.
+
+## CP4450 — FTS-031 query-sized membership, 2026-12-27
+
+Primary 6f212a3e5. CP4441 avoided an unbounded growing map by
+falling back to the full document set beyond 32 query bytes.
+Here up to 16 bytes allow at most eight distinct one-byte terms.
+Stream those queries directly. For longer queries, split the
+lowercase query once and size the remaining-term map from that
+slice. Stream every document, deleting matches until the set is
+empty. Unlike CP1315 this avoids materializing the document.
+Keep the exported tokenizer, phrase and index paths unchanged.
+
+`make -s fts031sized-bytes` measured 64 checked scalar calls per
+case per build. Bytes and allocation counts below are per call.
+Each block represents ten percentage points of byte savings,
+rounded. Terms1–16 use 32 query bytes. Fallback is CP4442's
+33-byte input. Cut cases use the same eight terms and a varying
+separator suffix. Wide misses have a one-token document.
+
+| Input | Primary bytes | Sized bytes | Allocations | Saved |
+|---|---:|---:|---:|---|
+| early | 6128 | 0 | 14 → 0 | ██████████ |
+| late | 57424 | 32 | 23 → 1 | ██████████ |
+| absent | 57424 | 32 | 23 → 1 | ██████████ |
+| eight | 57616 | 128 | 23 → 1 | ██████████ |
+| nine | 6808 | 600 | 17 → 4 | █████████ |
+| repeated | 31640 | 1040 | 12 → 2 | ██████████ |
+| repeatedMiss | 31592 | 1024 | 11 → 1 | ██████████ |
+| separators | 48 | 16 | 3 → 1 | ███████ |
+| terms1 | 32 | 16 | 2 → 1 | █████ |
+| terms2 | 64 | 32 | 2 → 1 | █████ |
+| terms3 | 96 | 48 | 2 → 1 | █████ |
+| terms4 | 128 | 64 | 2 → 1 | █████ |
+| terms5 | 160 | 80 | 2 → 1 | █████ |
+| terms6 | 192 | 96 | 2 → 1 | █████ |
+| terms7 | 224 | 112 | 2 → 1 | █████ |
+| terms8 | 256 | 128 | 2 → 1 | █████ |
+| terms9 | 744 | 600 | 5 → 4 | ██ |
+| terms10 | 776 | 616 | 5 → 4 | ██ |
+| terms11 | 808 | 632 | 5 → 4 | ██ |
+| terms12 | 840 | 648 | 5 → 4 | ██ |
+| terms13 | 872 | 664 | 5 → 4 | ██ |
+| terms14 | 904 | 680 | 5 → 4 | ██ |
+| terms15 | 1416 | 1176 | 5 → 4 | ██ |
+| terms16 | 1448 | 1192 | 5 → 4 | ██ |
+| fallback | 1448 | 1192 | 5 → 4 | ██ |
+| cut15 | 512 | 0 | 4 → 0 | ██████████ |
+| cut16 | 512 | 0 | 4 → 0 | ██████████ |
+| cut17 | 512 | 128 | 4 → 1 | ████████ |
+| wide16 | 1480 | 1192 | 7 → 4 | ██ |
+| wide64 | 6856 | 5672 | 8 → 5 | ██ |
+| wide65 | 8904 | 7720 | 9 → 6 | █ |
+| wide256 | 30536 | 25640 | 10 → 7 | ██ |
+| wide1024 | 140912 | 122448 | 15 → 12 | █ |
+| duplicateQuery | 43880 | 37288 | 12 → 9 | ██ |
+| missingQuery | 43880 | 37288 | 12 → 9 | ██ |
+| onlySeparators | 432 | 432 | 2 → 2 | – |
+
+The eight- and nine-term SQL projections dropped from 1758 and 1374
+allocations to 350 and 542. Compared separately with CP4441,
+the late and absent cases spend one extra scalar allocation to
+size the set. Keep the candidates separate. Direct caller frames
+were 328 bytes in both builds. Caller plus TextTokens was 728 bytes
+on primary and caller plus scanSQLTerms was 432 bytes on sized.
+These sums exclude deeper calls and the separate FieldsFunc path.
+
+Before adoption run `fts031sized-paired` exclusively on synchronized
+clean master using recovery-artifacts/fts031sized-001. Apply CP4441
+host, core and sibling limits unchanged. Use 1024 projections per
+arm and eight alternating pairs per phase for all eight original
+workloads. Require max/min ≤1.05 for both arms and ratios, unchanged
+resources and ≤5% paired control differences before candidate timing.
+Require median time and median ratio ≤0.90 for late, absent and
+repeated, ≤1.05 elsewhere, with no pair increasing bytes or allocations.
+Also verify long-query CPU cost before adoption. No CPU result yet.

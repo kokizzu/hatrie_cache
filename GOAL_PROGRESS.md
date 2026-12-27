@@ -73285,3 +73285,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   identical retention and zero residual bytes. All build directories
   gone and cleanup audits zero. See BENCHMARK.md.
 - [ ] Keep CPU qualification deferred under CP4422 conditions.
+
+## CP4450 — 2026-12-27 17:53 SGT — sized SQL membership
+
+- [x] On 6f212a3e5 the agent-tools test target for ./hat/hatSql
+  RUN=TestFTS031 passed 12 tests in 19.00s before the overlay.
+  Heavy targets fts031sized-bytes (25.01s), inspect-fts031sized-frames
+  (13.13s) and fts031sized-race (92.34s including 43.13s and 42.12s
+  builds) passed. Each arm verified eight projections and 11 extra
+  checks. 35 scalar byte and allocation reductions, one tie.
+- [x] test-fts073-controls passed 133 tests in 6.97s and
+  test-rpd197-frames passed 16 tests in 0.23s. All three build
+  directories and 124 controller paths absent, cleanup audits zero.
+- [ ] CPU comparison under BENCHMARK.md CP4450 awaits host recovery
+  from load 10.13/9.21/9.06. Production unchanged.

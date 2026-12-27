@@ -617,6 +617,19 @@ class Controls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gate.stream_samples("\n".join(bad))
 
+    def test_sized_query_membership(self):
+        spec = gate.FTS031SIZED
+        self.assertIn("FTS031SizedQuery", spec.required)
+        self.assertNotEqual(spec.receipt, gate.FTS031STREAM.receipt)
+        rows = [f"FTS031-bytes {cell} 4096 128" for cell in gate.SIZED_CASES]
+        self.assertEqual(len(gate.stream_samples("\n".join(rows), gate.SIZED_CASES)), 36)
+        with self.assertRaises(ValueError):
+            gate.stream_samples("\n".join(rows[:-1]), gate.SIZED_CASES)
+        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+              patch.object(gate, "sibling_monitor", return_value=lambda: {})):
+            self.check_pair(spec, gate.sized_query_overlay)
+            select.assert_called_once_with(12)
+
     def test_stream_query_membership(self):
         spec = gate.FTS031STREAM
         self.assertEqual(spec.iterations, (1024,) * 8)

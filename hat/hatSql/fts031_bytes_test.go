@@ -26,6 +26,9 @@ func TestSQLStreamResources(t *testing.T) {
 		cases = append(cases, fts135Case{fmt.Sprintf("terms%d", n), "", query, false})
 	}
 	cases = append(cases, fts135Case{"fallback", "", terms + "!!", false})
+	if os.Getenv("FTS031_SIZED") == "1" {
+		cases = append(cases, sizedTermCases()...)
+	}
 	for _, tc := range cases {
 		func() {
 			runtime.GC()

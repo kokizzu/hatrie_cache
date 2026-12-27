@@ -148,6 +148,9 @@ FTS031STREAM = replace(FTS031, candidate="stream", required=FTS031.required + ("
                       iterations=(1024,) * len(FTS031.cells),
                       receipt=Path("recovery-artifacts/fts031stream-001/controls.jsonl"))
 
+FTS031SIZED = replace(FTS031STREAM, candidate="sized", required=FTS031STREAM.required + ("FTS031SizedQuery",),
+                     receipt=Path("recovery-artifacts/fts031sized-001/controls.jsonl"))
+
 TR023G = Protocol(
     "BenchmarkTR023GLookup", ("eight", "one", "two", "three", "large", "miss", "fresh", "short"),
     Path("recovery-artifacts/tr023g-001/controls.jsonl"), "Test",
@@ -1452,26 +1455,32 @@ def membership_overlay(tmp):
 STREAM_CASES = FTS031.cells + tuple(f"terms{i}" for i in range(1, 17)) + ("fallback",)
 
 
-def stream_samples(output):
+SIZED_CASES = STREAM_CASES + ("cut15", "cut16", "cut17", "wide16", "wide64", "wide65",
+                             "wide256", "wide1024", "duplicateQuery", "missingQuery", "onlySeparators")
+
+
+def stream_samples(output, cases=STREAM_CASES):
     rows = re.findall(r"FTS031-bytes (\w+) (\d+) (\d+)$", output, re.MULTILINE)
-    if tuple(cell for cell, _, _ in rows) != STREAM_CASES:
+    if tuple(cell for cell, _, _ in rows) != cases:
         raise ValueError("incomplete stream resource samples")
     return {cell: (int(size), int(count)) for cell, size, count in rows}
 
 
-def stream_resources():
+def stream_resources(sized=False):
     results = {}
+    spec, overlay, cases = ((FTS031SIZED, sized_query_overlay, SIZED_CASES) if sized else
+                            (FTS031STREAM, query_stream_overlay, STREAM_CASES))
 
     def inspect(arm, binary, env):
-        settings = dict(env, GOMAXPROCS="1", FTS031_BYTES="1")
+        settings = dict(env, GOMAXPROCS="1", FTS031_BYTES="1", FTS031_SIZED=str(int(sized)))
         output = subprocess.check_output([binary, "-test.v", "-test.cpu=1", "-test.run=^TestSQLStreamResources$"],
                                          cwd=binary.parent, env=settings, text=True)
-        results[arm] = stream_samples(output)
+        results[arm] = stream_samples(output, cases)
 
-    paired_binaries(FTS031STREAM, query_stream_overlay, parity_only=True, inspect_binary=inspect)
+    paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
     failed = []
-    for cell in STREAM_CASES:
-        base, stream = results["primary"][cell], results["stream"][cell]
+    for cell in cases:
+        base, stream = results["primary"][cell], results[spec.candidate][cell]
         print("batch64", cell, *base, *stream)
         if any(b > a for a, b in zip(base, stream, strict=True)):
             failed.append(cell)
@@ -1479,7 +1488,11 @@ def stream_resources():
         raise RuntimeError(f"stream resource growth: {failed}")
 
 
-def query_stream_overlay(tmp):
+def sized_query_overlay(tmp):
+    return query_stream_overlay(tmp, sized=True)
+
+
+def query_stream_overlay(tmp, sized=False):
     source, text, _, _ = membership_inputs()
     fixture = source.with_name("fts031_wide_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "3866d14053e79dd141a7af050c65b83d4908ebfbaa52268eaf81e1b86d2f6bbb":
@@ -1512,6 +1525,34 @@ func scanSQLTerms(terms map[string]struct{}, input string, build bool) bool {
 }
 
 """
+    if sized:
+        fixture = source.with_name("fts031_sized_test.go").read_bytes()
+        if hashlib.sha256(fixture).hexdigest() != "ebc98f9241cf9b8510921c7bd81bfa29ef8df5f5b624564a9f33debe917a6b81":
+            raise RuntimeError("review sized query fixture")
+        start, end = text.index(marker), text.index("func textContainsPrefix(")
+        body = """
+	var parts []string
+	if len(query) > 16 {
+		parts = strings.FieldsFunc(strings.ToLower(query), func(r rune) bool {
+			return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+		})
+		if len(parts) == 0 {
+			return false
+		}
+	}
+	terms := make(map[string]struct{}, len(parts))
+	if len(parts) > 0 {
+		for _, term := range parts {
+			terms[term] = struct{}{}
+		}
+	} else if !scanSQLTerms(terms, query, true) {
+		return false
+	}
+	return scanSQLTerms(terms, value, false)
+}
+
+"""
+        return write_position_overlay(tmp, source, text[:start] + marker + body + text[end:] + helper)
     return write_position_overlay(tmp, source, text.replace(marker, marker + guard) + helper)
 
 
@@ -3262,6 +3303,7 @@ if __name__ == "__main__":
     group.add_argument("--tr023g", choices=("parity", "race", "paired"))
     group.add_argument("--fts031", choices=("parity", "race", "paired"))
     group.add_argument("--fts031stream", choices=("race", "paired", "bytes"))
+    group.add_argument("--fts031sized", choices=("race", "bytes", "paired"))
     group.add_argument("--fts031fill", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
     group.add_argument("--fts194count", choices=("parity", "race", "paired", "paired-002", "memory"))
@@ -3374,6 +3416,13 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.tr023g:
             ok = paired_binaries(TR023G, functional_lookup_overlay, args.tr023g != "paired", args.tr023g == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts031sized:
+            if args.fts031sized == "bytes":
+                stream_resources(sized=True)
+                raise SystemExit(0)
+            race = args.fts031sized == "race"
+            ok = paired_binaries(FTS031SIZED, sized_query_overlay, parity_only=race, race=race)
             raise SystemExit(0 if ok else 1)
         if args.fts031stream:
             if args.fts031stream == "bytes":

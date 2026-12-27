@@ -9,7 +9,8 @@ from bloom_restore_frames import frame_size
 from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202D, delta_decode_overlay,
                              counted_compaction_overlay, delta_history_overlay, membership_overlay, minimum_width_overlay,
                              FTS031FILL, FTS195LEFT, fill_membership_overlay, paired_binaries,
-                             FTS031STREAM, query_stream_overlay, remaining_width_overlay, token_compaction_overlay)
+                             FTS031STREAM, query_stream_overlay, remaining_width_overlay, token_compaction_overlay,
+                             FTS031SIZED, sized_query_overlay)
 
 
 PACKAGE = "hatrie_cache/hat/hatSql."
@@ -17,6 +18,7 @@ TEXT = {
     "fts031": (FTS031, membership_overlay, "textContains", "TextTokens"),
     "fts031fill": (FTS031FILL, fill_membership_overlay, "textContains", "TextTokens"),
     "fts031stream": (FTS031STREAM, query_stream_overlay, "textContains", "scanSQLTerms"),
+    "fts031sized": (FTS031SIZED, sized_query_overlay, "textContains", "scanSQLTerms"),
     "fts194": (FTS194, token_compaction_overlay, "textContains", "TextTokens"),
     "fts194count": (FTS194COUNT, counted_compaction_overlay, "textContains", "TextTokens"),
     "fts195": (FTS195, minimum_width_overlay, "textContainsProximity", "TextTokenPositions"),
@@ -31,7 +33,7 @@ def query_frames(assembly, root, helper):
 
 def compare_query(spec, overlay, root, helper):
     def inspect(arm, binary, env):
-        called = "TextTokens" if spec == FTS031STREAM and arm == "primary" else helper
+        called = "TextTokens" if spec in (FTS031STREAM, FTS031SIZED) and arm == "primary" else helper
         selector = "^" + re.escape(PACKAGE) + "(" + root + "|" + called + "|fillSQLTextTerms|TextTokens)$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
                                            env=env, text=True)
