@@ -29,6 +29,35 @@ func TestSQLRegexAllocationBatches(t *testing.T) {
 	}
 }
 
+func fts135WarmResolver(t testing.TB, cases []fts135Case) {
+	tc := cases[len(cases)-1]
+	if tc.name != "unicode" {
+		t.Fatal("review resolver warmup workload")
+	}
+	run := tc.runner(t)
+	for range 16384 {
+		run()
+	}
+}
+
+func fts135Prepare(t testing.TB) {
+	if runtime.GOMAXPROCS(0) != 1 || os.Getenv("GOGC") != "100" {
+		t.Fatal("schedule 002 requires one scheduler thread and normal GC")
+	}
+	fts135IsolateTimer(t)
+	fts135WarmResolver(t, fts135Cases())
+}
+
+func TestFTS135Preparation(t *testing.T) {
+	if os.Getenv("HATRIE_FTS135_002") != "1" {
+		t.Skip("requires dedicated schedule 002 process")
+	}
+	fts135Prepare(t)
+	for _, tc := range fts135Cases() {
+		tc.runner(t)()
+	}
+}
+
 func TestSQLContainsAllocationBatches(t *testing.T) {
 	if os.Getenv("HATRIE_CONTAINS_BATCHES") != "1" {
 		t.Skip("use make test-sql-contains-allocation-batches")
@@ -39,16 +68,10 @@ func TestSQLContainsAllocationBatches(t *testing.T) {
 	cases := fts135Cases()
 	if os.Getenv("HATRIE_CONTAINS_ISOLATE") == "1" {
 		fts135IsolateTimer(t)
+		t.Log("isolated default timer")
 	}
 	if os.Getenv("HATRIE_CONTAINS_WARM") == "1" {
-		tc := cases[len(cases)-1]
-		if tc.name != "unicode" {
-			t.Fatal("review resolver warmup workload")
-		}
-		run := tc.runner(t)
-		for range 16384 {
-			run()
-		}
+		fts135WarmResolver(t, cases)
 		t.Log("resolver warmup complete")
 	}
 	for _, tc := range cases {

@@ -73485,5 +73485,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   all 256 batches and timer cleanup. Rechecked shared isolation
   via test-sql-contains-allocation-isolated (3.57s). All 142
   test-fts073-controls checks passed (7.63s). Scratch empty.
-- [ ] Implement CP4464's independent timing schedule. Keep 001
-  closed. The allocation diagnostic supplies no timing evidence.
+- [x] Implemented the separate schedule in CP4465. Keep 001 closed.
+
+## CP4465 — 2026-12-27 19:13 SGT — FTS-135 fixed SQL workloads
+
+- [x] Baseline on f377a052f passed 10 TestFTS135 checks (2.17s).
+  test-fts073-controls caught missing counts (8.44s), then passed
+  143 tests (8.31s), including rejection of a late resource mismatch.
+  fts135-parity passed in 44.91s (builds 20.72s and 20.29s).
+  fts135-race passed in 106.34s (builds 43.98s and 42.66s).
+  Both arms verified eight workloads and seven extra checks.
+  Verified scratch removal. No production edits.
+- [ ] Run fts135-paired-002 only after host recovery. Load
+  16.92/15.11/13.80 exceeded the limit of 8. Require unchanged
+  controls before measuring the candidate under CP4464.

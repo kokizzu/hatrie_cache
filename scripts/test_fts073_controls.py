@@ -72,6 +72,13 @@ class Controls(unittest.TestCase):
             self.check_pair(spec, overlay)
             select.assert_called_once_with(12)
 
+    def test_contains_fixed_schedule(self):
+        spec = self.check_fixed_search(gate.FTS135, gate.contains_overlay, "fts135-002",
+                                       (2048, 256, 256, 256, 2048, 2048, 256, 8192))
+        self.assertEqual(spec.cells, ("early", "late", "absent", "eight", "nine", "single32", "single256", "unicode"))
+        self.assertIn("FTS135Preparation", spec.required)
+        self.assertEqual(spec.pairs, 8)
+
     def test_dense_window_schedule(self):
         spec = self.check_fixed_search(gate.FTS147, gate.posting_window_overlay, "fts147-002",
                                        (4096, 4096, 4096, 4096, 65536, 4096, 4096, 1048576))
@@ -1216,6 +1223,8 @@ class Controls(unittest.TestCase):
                 if args == ["go", "version"]:
                     return "test"
                 if args[1] == "-test.v":
+                    if protocol.benchmark == gate.FTS135.benchmark and protocol.iterations:
+                        self.assertEqual(kwargs["env"]["HATRIE_FTS135_002"], "1")
                     self.assertEqual(kwargs["env"]["GOCACHE"], kwargs["cwd"] + "/cache")
                     self.assertIn("-test.cpu=1", args)
                     self.assertEqual(kwargs["env"].get("GOMAXPROCS"), gate.os.environ.get("GOMAXPROCS"))
@@ -1224,6 +1233,9 @@ class Controls(unittest.TestCase):
                 if args[1].startswith("-test.list="):
                     return spec.benchmark
                 self.assertEqual(args[:3], ["taskset", "-c", "4"])
+                if protocol.benchmark == gate.FTS135.benchmark and protocol.iterations:
+                    self.assertEqual(kwargs["env"]["HATRIE_FTS135_002"], "1")
+                    self.assertEqual(kwargs["env"]["GOGC"], "100")
                 self.assertEqual(kwargs["env"]["GOMAXPROCS"], "1")
                 self.assertIn("-test.cpu=1", args)
                 cell, = [c for c in spec.cells if "-test.bench=" + gate.selector(spec, c) in args]
@@ -1275,7 +1287,7 @@ class Controls(unittest.TestCase):
                     gate.RPD150, gate.MERGE_SAVE, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
                     protocol.benchmark in (gate.FTS031.benchmark, gate.FTS031LONG.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark,
                                            gate.RPD202.benchmark, gate.RPD202D.benchmark, gate.FTS147.benchmark,
-                                           gate.FTS151.benchmark)
+                                           gate.FTS135.benchmark, gate.FTS151.benchmark)
                     and bool(protocol.iterations))
                 if needs_settle:
                     settle.side_effect = RuntimeError("host did not settle")

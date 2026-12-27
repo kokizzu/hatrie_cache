@@ -2,6 +2,7 @@ package hatSql
 
 import (
 	"fmt"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -102,6 +103,9 @@ func TestFTS135SQL(t *testing.T) {
 }
 
 func BenchmarkFTS135SQL(b *testing.B) {
+	if os.Getenv("HATRIE_FTS135_002") == "1" {
+		fts135Prepare(b)
+	}
 	for _, tc := range fts135Cases() {
 		b.Run(tc.name, func(b *testing.B) {
 			run := tc.runner(b)

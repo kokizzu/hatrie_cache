@@ -54087,3 +54087,28 @@ checks, CP4320's eight alternating pairs, exact resource controls
 and unchanged 5% stability limits. Require all unchanged controls
 before candidate timing. Retain CP4320's four 10% improvement
 targets, 5% fallback limits and no resource growth in any pair.
+
+### CP4465 — FTS-135 schedule 002 parity (2026-12-27)
+
+On f377a052f with the schedule harness, make fts135-parity checked
+the same public SQL queries on primary and the remaining-term
+overlay. Each process also exercised CP4464 preparation, checked
+all eight queries and restored the timer. These AllocsPerRun
+counts use five runs after warmup. Bars show allocations saved
+per query, rounded to the nearest 128.
+
+| Case | Primary | Overlay | Saved | Savings |
+|---|---:|---:|---:|:---|
+| early | 1182 | 414 | 768 | ██████ |
+| late | 1758 | 414 | 1344 | ███████████ |
+| absent | 1758 | 414 | 1344 | ███████████ |
+| eight | 1758 | 414 | 1344 | ███████████ |
+| nine | 1374 | 1374 | 0 | — |
+| single32 | 1182 | 1182 | 0 | — |
+| single256 | 1758 | 1758 | 0 | — |
+| unicode | 670 | 542 | 128 | █ |
+
+Use make fts135-paired-002 on clean synchronized master once
+the host gate passes. Each timed process runs the preparation
+before its selected subbenchmark. Keep schedule 001 closed.
+Parity allocations alone establish neither bytes nor speed.

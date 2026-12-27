@@ -43,7 +43,7 @@ func fts135SmallSites(records []runtime.MemProfileRecord) map[string]int64 {
 }
 
 // Only for dedicated processes running clock-independent projections.
-func fts135IsolateTimer(t *testing.T) {
+func fts135IsolateTimer(t testing.TB) {
 	if !fastime.IsDaemonRunning() {
 		t.Fatal("expected default timer")
 	}
@@ -57,7 +57,6 @@ func fts135IsolateTimer(t *testing.T) {
 	if fastime.IsDaemonRunning() {
 		t.Fatal("timer did not stop")
 	}
-	t.Log("isolated default timer")
 }
 
 func TestSQLContainsAllocationLedger(t *testing.T) {
@@ -70,6 +69,7 @@ func TestSQLContainsAllocationLedger(t *testing.T) {
 	isolate := os.Getenv("HATRIE_CONTAINS_ISOLATE") == "1"
 	if isolate {
 		fts135IsolateTimer(t)
+		t.Log("isolated default timer")
 	}
 	tc := fts135Cases()[1]
 	if tc.name != "late" {

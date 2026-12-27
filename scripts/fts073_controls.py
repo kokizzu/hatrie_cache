@@ -1544,7 +1544,7 @@ def token_inputs():
     source = Path("hat/hatSql/text.go").resolve()
     inputs = {
         source: "b2d11704507dad1931047fd3689f1b778d9a62ea643bc65a50b9d0e4ede290e6",
-        source.with_name("fts135_contains_test.go"): "8cdbaff76901a50c023147197f583acfe3f0ec5cbecfa84f0490830326bcb693",
+        source.with_name("fts135_contains_test.go"): "4bf0fb4fcd51d132377f3731d3066dbb472fd9cd4dd0ec8ada54d511b04465fd",
         source.with_name("fts194_tokens_test.go"): "f8b49c0935172dd8effcc96202f8b7a9b83c7279cd5ea1ea189f969ce163884b",
     }
     data = {path: path.read_bytes() for path in inputs}
@@ -1796,7 +1796,7 @@ def contains_overlay(tmp):
     raw = source.read_bytes()
     fixture = source.with_name("fts135_contains_test.go").read_bytes()
     if (hashlib.sha256(raw).hexdigest() != "b2d11704507dad1931047fd3689f1b778d9a62ea643bc65a50b9d0e4ede290e6"
-            or hashlib.sha256(fixture).hexdigest() != "8cdbaff76901a50c023147197f583acfe3f0ec5cbecfa84f0490830326bcb693"):
+            or hashlib.sha256(fixture).hexdigest() != "4bf0fb4fcd51d132377f3731d3066dbb472fd9cd4dd0ec8ada54d511b04465fd"):
         raise RuntimeError("review CONTAINS inputs against CP4320")
     text = raw.decode()
     marker = "\tvalueTokens := make(map[string]struct{})"
@@ -3021,6 +3021,16 @@ def subscription_run(mode):
 def search_run(base, overlay, mode):
     if mode == "paired":
         raise RuntimeError(f"{base.benchmark} schedule 001 closed before CP4400")
+    if base == FTS135:
+        if mode not in ("parity", "race", "paired-002"):
+            raise ValueError("unknown CONTAINS mode")
+        spec = replace(base, required=base.required + ("FTS135Preparation",),
+                       receipt=Path("recovery-artifacts/fts135-002/controls.jsonl"),
+                       duration="fixed", quiet_core=True, core_intervals=12, wait_after_build=True,
+                       iterations=(2048, 256, 256, 256, 2048, 2048, 256, 8192))
+        if mode == "paired-002":
+            return paired_binaries(spec, overlay)
+        return paired_binaries(spec, overlay, True, mode == "race")
     classes = base == FTS151
     if classes:
         callers = ("FTS159Boundaries", "CHU13PhrasePostingsIndexMatchesContiguousNormalizedTokens",
@@ -3199,6 +3209,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
         try:
             env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOCACHE=tmp + "/cache",
                        GOWORK="off", GOFLAGS="")
+            if spec.benchmark == FTS135.benchmark and spec.iterations:
+                env.update(HATRIE_FTS135_002="1", GOGC="100")
             cache = build_cache(spec, env["GOCACHE"])
             compile_env = dict(env, GOCACHE=cache)
             if spec.benchmark in CONFIGURED_CACHE_BENCHMARKS:
@@ -3501,7 +3513,7 @@ if __name__ == "__main__":
     group.add_argument("--fts031fill", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts194", choices=("parity", "race", "paired"))
     group.add_argument("--fts194count", choices=("parity", "race", "paired", "paired-002", "memory"))
-    group.add_argument("--fts135", choices=("parity", "race", "paired"))
+    group.add_argument("--fts135", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts134", choices=("parity", "race", "paired"))
     group.add_argument("--fts146", choices=("parity", "race", "paired"))
     group.add_argument("--fts133", choices=("parity", "race", "paired"))
@@ -3650,7 +3662,7 @@ if __name__ == "__main__":
             ok = compaction_run(args.fts194count or args.fts194, counted=bool(args.fts194count))
             raise SystemExit(0 if ok else 1)
         if args.fts135:
-            ok = paired_binaries(FTS135, contains_overlay, args.fts135 != "paired", args.fts135 == "race")
+            ok = search_run(FTS135, contains_overlay, args.fts135)
             raise SystemExit(0 if ok else 1)
         if args.fts146:
             ok = paired_binaries(FTS146, suffix_regex_overlay, args.fts146 != "paired", args.fts146 == "race")
