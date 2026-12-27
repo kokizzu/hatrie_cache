@@ -1288,6 +1288,22 @@ def delta_history_inputs():
     return source, raw.decode().split("func DecodeSQLRowBinaryDelta(", 1)
 
 
+def delta_run(mode, *, decode):
+    base, overlay = (RPD202D, delta_decode_overlay) if decode else (RPD202, delta_history_overlay)
+    if mode == "paired":
+        raise RuntimeError("delta schedule 001 closed by CP4414 and CP4415")
+    if mode == "paired-002":
+        counts = {"wide": 65536, "one": 2097152, "batch": 8192, "nullable": 2048}
+        name = "rpd202d" if decode else "rpd202"
+        spec = replace(base, quiet_core=True, core_intervals=12, duration="fixed",
+                       iterations=tuple(counts[cell.removesuffix("Double")] for cell in base.cells),
+                       receipt=Path(f"recovery-artifacts/{name}-002/controls.jsonl"))
+        return paired_binaries(spec, overlay)
+    if mode not in ("parity", "race"):
+        raise ValueError("unknown delta mode")
+    return paired_binaries(base, overlay, True, mode == "race")
+
+
 def delta_decode_overlay(tmp):
     source, (encoder, decoder) = delta_history_inputs()
     fixture = source.with_name("rpd202_decode_test.go").read_bytes()
@@ -3047,8 +3063,8 @@ if __name__ == "__main__":
     group.add_argument("--fts127", choices=("parity", "race", "paired"))
     group.add_argument("--fts143", choices=("parity", "race", "paired"))
     group.add_argument("--fts128", choices=("parity", "race", "paired"))
-    group.add_argument("--rpd202", choices=("parity", "race", "paired"))
-    group.add_argument("--rpd202d", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd202", choices=("parity", "race", "paired", "paired-002"))
+    group.add_argument("--rpd202d", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--rpd159", choices=("parity", "race", "paired", "imports", "importrace"))
     group.add_argument("--fts195", choices=("parity", "race", "paired"))
     group.add_argument("--fts195left", choices=("parity", "race", "paired", "paired-002"))
@@ -3141,11 +3157,8 @@ if __name__ == "__main__":
         if args.sub001:
             ok = subscription_run(args.sub001)
             raise SystemExit(0 if ok else 1)
-        if args.rpd202d:
-            ok = paired_binaries(RPD202D, delta_decode_overlay, args.rpd202d != "paired", args.rpd202d == "race")
-            raise SystemExit(0 if ok else 1)
-        if args.rpd202:
-            ok = paired_binaries(RPD202, delta_history_overlay, args.rpd202 != "paired", args.rpd202 == "race")
+        if args.rpd202d or args.rpd202:
+            ok = delta_run(args.rpd202d or args.rpd202, decode=bool(args.rpd202d))
             raise SystemExit(0 if ok else 1)
         if args.rpd159:
             if args.rpd159 in ("imports", "importrace"):

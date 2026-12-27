@@ -52975,3 +52975,41 @@ baseline run also varied by one, so draw no allocation conclusion.
 Removed the overlay and temporary routes before race or timing.
 Do not repeat this reslicing variant. CP4427 remaining-width 002
 is independent and still pending.
+
+## CP4434 — RPD-202 fixed-work controls, 2026-12-27
+
+CP4414 and CP4415 closed the adaptive 200 ms schedules. Use fixed
+work per arm instead, with a physical-core screen and ongoing sibling
+checks. Run make rpd202-paired-002 and make rpd202d-paired-002
+independently, exclusively on clean synchronized master. Save receipts
+under recovery-artifacts/rpd202-002 and recovery-artifacts/rpd202d-002
+respectively. Never combine the two directions or pool older results.
+
+The two parity runs on d62bd370f with the revised controller reproduced
+CP4395 and CP4396 allocation counts. Each block is one allocation saved
+per call, encoder / decoder. Operations are planned counts for warmup
+and both phases. Reject a count mismatch.
+
+| Case | Operations | Encode primary → history | Decode primary → history | Saved |
+| --- | ---: | ---: | ---: | --- |
+| wide | 65536 | 9 → 7 | 18 → 16 | ██ / ██ |
+| wideDouble | 65536 | 9 → 8 | 18 → 17 | █ / █ |
+| one | 2097152 | 2 → 2 | 3 → 3 | – / – |
+| oneDouble | 2097152 | 2 → 2 | 3 → 3 | – / – |
+| batch | 8192 | 6 → 5 | 836 → 835 | █ / █ |
+| batchDouble | 8192 | 7 → 7 | 836 → 836 | – / – |
+| nullable | 2048 | 11 → 9 | 2966 → 2964 | ██ / ██ |
+| nullableDouble | 2048 | 12 → 11 | 2966 → 2965 | █ / █ |
+
+Keep the original wire fixtures and race requirements. After CP4421
+readiness require twelve 500 ms physical-core intervals, one pinned
+CPU, GOMAXPROCS=1, all loads below eight, at most eight runnable and
+at most 5% sibling activity. Keep eight alternating AB/BA pairs per
+case per phase. Cap max/min at 1.05 for each arm and paired ratios.
+Require identical resources and time within 5% per unchanged pair
+on all eight cases before candidate timing. Stop at first failure.
+
+Keep CP4395 and CP4396 limits per direction. Save at least 1152 bytes
+and two allocations per wide pair, 128 bytes and one allocation per
+wideDouble pair. Allow no resource growth in any pair. Require median
+time and median ratio at most 1.05 times baseline on every case.

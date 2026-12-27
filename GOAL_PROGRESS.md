@@ -73078,3 +73078,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   rollback (6.79s). Both build directories and all 106 reported
   paths per controller run were absent. Five cleanup audits empty.
 - [ ] Keep CP4427 separate. Host loads 11.71/10.11/9.80 exceed limits.
+
+## CP4434 — RPD-202 fixed-work preregistration, 2026-12-27
+
+- [x] At 16:29 SGT make -s test-fts073-controls failed on missing
+  schedule dispatch (6.78s), then passed 126 checks (6.85s).
+  Verified both Make routes, fixed counts, physical-core selection,
+  unchanged controls before comparison and rejection of 001.
+- [x] At 16:30 rpd202-parity (8.75s) and rpd202d-parity (8.18s)
+  passed eight workloads and five checks per binary with no queue
+  wait. Reuse prior race results for the unchanged Go fixtures and
+  overlays. Both build paths and 106 then 112 controller scratch
+  paths absent. Four cleanup audits empty. See BENCHMARK.md.
+- [ ] Run each 002 separately after host recovery. Loads
+  11.40/10.87/10.17 prevented timing. No production change.

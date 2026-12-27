@@ -450,6 +450,31 @@ class Controls(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 gate.import_passes("\n".join(bad), required)
 
+    def test_fixed_delta_history(self):
+        for decode, base, overlay, name in (
+                (False, gate.RPD202, gate.delta_history_overlay, "rpd202"),
+                (True, gate.RPD202D, gate.delta_decode_overlay, "rpd202d")):
+            with patch.object(gate, "paired_binaries") as build:
+                with self.assertRaisesRegex(RuntimeError, "001 closed"):
+                    gate.delta_run("paired", decode=decode)
+                build.assert_not_called()
+                for mode in ("parity", "race"):
+                    gate.delta_run(mode, decode=decode)
+                    build.assert_called_with(base, overlay, True, mode == "race")
+                gate.delta_run("paired-002", decode=decode)
+                spec = replace(base, quiet_core=True, core_intervals=12, duration="fixed",
+                               iterations=(65536, 65536, 2097152, 2097152, 8192, 8192, 2048, 2048),
+                               receipt=Path(f"recovery-artifacts/{name}-002/controls.jsonl"))
+                build.assert_called_with(spec, overlay)
+            for cell, count in zip(spec.cells, spec.iterations, strict=True):
+                with self.assertRaises(ValueError):
+                    gate.parse(f"{spec.benchmark}/{cell} {count-1} 100 ns/op 64 B/op 2 allocs/op", cell, spec)
+            with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+                  patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
+                self.check_pair(spec, overlay)
+                select.assert_called_once_with(12)
+                monitor.assert_called_once_with((20,), unittest.mock.ANY)
+
     def test_delta_encoder_history(self):
         self.check_delta_history(gate.RPD202, gate.delta_history_overlay)
 
@@ -980,6 +1005,8 @@ class Controls(unittest.TestCase):
                 ns = 90 if args[3].stem == spec.candidate else 100
                 if protocol == phrase.TAIL and args[3].stem == "primary":
                     return f"{spec.benchmark}/{cell} {count} {ns} ns/op 64 B/op 4 allocs/op"
+                if protocol.benchmark in (gate.RPD202.benchmark, gate.RPD202D.benchmark) and args[3].stem == "primary":
+                    return f"{spec.benchmark}/{cell} {count or 1000} {ns} ns/op 1216 B/op 4 allocs/op"
                 if count:
                     return f"{spec.benchmark}/{cell} {count} {ns} ns/op 64 B/op 2 allocs/op"
                 if protocol == phrase.PACKED and args[3].stem == "primary":
@@ -990,8 +1017,6 @@ class Controls(unittest.TestCase):
                     return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 1088 B/op 34 allocs/op"
                 if protocol == gate.JRN001 and args[3].stem == "primary":
                     return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 576 B/op 3 allocs/op"
-                if protocol in (gate.RPD202, gate.RPD202D) and args[3].stem == "primary":
-                    return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 1216 B/op 4 allocs/op"
                 if protocol == gate.RPD102 and args[3].stem == "primary":
                     return f"{spec.benchmark}/{cell} 1000 {ns} ns/op 480064 B/op 3 allocs/op"
                 if protocol == gate.FTS104 and args[3].stem == "primary":
@@ -1016,7 +1041,8 @@ class Controls(unittest.TestCase):
                 needs_settle = protocol.benchmark == gate.RPD167.benchmark or protocol in (
                     gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D,
                     gate.RPD150, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
-                    protocol.benchmark in (gate.FTS031.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark)
+                    protocol.benchmark in (gate.FTS031.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark,
+                                           gate.RPD202.benchmark, gate.RPD202D.benchmark)
                     and bool(protocol.iterations))
                 if needs_settle:
                     settle.side_effect = RuntimeError("host did not settle")
