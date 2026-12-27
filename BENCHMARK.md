@@ -54195,3 +54195,25 @@ bytes or allocations. Use CP4467's 500ms processes, host and
 core checks, eight alternating pairs, exact unchanged resource
 controls and 5% stability limits before candidate timing.
 No timing samples at load 22.64/21.64/18.03.
+
+## CP4470 — RPD-205 packed numeric decoding, 2026-12-27
+
+On 2798e6518 the overlay changes only DecodeBitPackedUint64
+after the existing allocation. Validated payload size bounds
+the little-endian reads for widths 8, 16, 32 and 64. Keep the
+original bit loop for every other width. Both public decoders
+accept the wider-than-needed values and extended count prefix
+in TestRPD205Boundaries. Preserve those inputs and the different
+error identities for truncated, padded and trailing payloads.
+Both builds passed make rpd205-parity and make rpd205-race.
+
+Use make rpd205-paired on synchronized clean master under CP4467's
+host, normal GC, 12-interval core and postbuild checks. Time
+BenchmarkRPD205Decode in fresh 500ms processes with eight alternating
+pairs per case. Require unchanged arms and paired ratios stable
+within 5%, with identical resources before comparison. Require
+at least 10% median time saved for each 1,024-value byte, word,
+dword and full case and the compact byte and word wrappers.
+Allow at most 5% regression on seven and sparse41 (4,096 values
+for sparse41). Reject any pair increasing bytes or allocations.
+No timing at load 25.12/22.97/19.33.

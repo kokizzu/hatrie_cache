@@ -248,6 +248,13 @@ RPD203 = replace(RPD204, benchmark="BenchmarkRPD203Width",
                  parity_prefix="RPD203Width/", candidate="union",
                  test_pattern="^Test(RPD203|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
+RPD205 = replace(RPD204, benchmark="BenchmarkRPD205Decode",
+                 cells=("byte", "compactbyte", "word", "compactword", "dword", "full", "seven", "sparse41"),
+                 receipt=Path("recovery-artifacts/rpd205-001/controls.jsonl"),
+                 required=("RPD205Boundaries", *RPD204.required),
+                 parity_prefix="RPD205Decode/", candidate="loads",
+                 test_pattern="^Test(RPD205|RPD204|BitPackedUint64|DefaultValueSuppression)")
+
 RPD197 = Protocol(
     "BenchmarkRPD197Restore", ("small", "partial", "medium", "large", "empty", "zero", "invalid", "validate"),
     Path("recovery-artifacts/rpd197-001/controls.jsonl"), "Test",
@@ -621,6 +628,7 @@ JOURNAL_SAVINGS = {
 }
 
 STRICT_TARGETS = {
+    RPD205.benchmark: ("byte", "compactbyte", "word", "compactword", "dword", "full"),
     RPD203.benchmark: ("selectbyte", "encodebyte", "selectword", "encodeword"),
     RPD204.benchmark: ("byte", "word", "dword", "full"),
     "BenchmarkCHU13Scratch": (),
@@ -2350,6 +2358,42 @@ def compact_width_overlay(tmp):
     return write_position_overlay(tmp, source, text[:start] + body + text[end:])
 
 
+def aligned_decode_overlay(tmp):
+    source = packing_source()
+    fixture = source.with_name("rpd205_decode_test.go")
+    if hashlib.sha256(fixture.read_bytes()).hexdigest() != "d24f0c9b327658160428d7608dbe94432cfca11ccb7dc98c3f27e9eb825ab02f":
+        raise ValueError("review CP4470 decoder fixture")
+    text = source.read_text()
+    marker = "\tvalues := make([]uint64, int(count))\n"
+    if text.count(marker) != 1:
+        raise ValueError("unexpected numeric decoder layout")
+    # The exact payload length has been checked before the allocation.
+    fast = """	switch width {
+	case 8:
+		for i, v := range payload {
+			values[i] = uint64(v)
+		}
+		return values, nil
+	case 16:
+		for i := range values {
+			values[i] = uint64(binary.LittleEndian.Uint16(payload[i*2:]))
+		}
+		return values, nil
+	case 32:
+		for i := range values {
+			values[i] = uint64(binary.LittleEndian.Uint32(payload[i*4:]))
+		}
+		return values, nil
+	case 64:
+		for i := range values {
+			values[i] = binary.LittleEndian.Uint64(payload[i*8:])
+		}
+		return values, nil
+	}
+"""
+    return write_position_overlay(tmp, source, text.replace(marker, marker + fast))
+
+
 def aligned_packing_overlay(tmp):
     source = packing_source()
     text = source.read_text()
@@ -3226,7 +3270,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
-    RPD203.benchmark, RPD204.benchmark,
+    RPD203.benchmark, RPD204.benchmark, RPD205.benchmark,
     "BenchmarkCHU13Scratch", RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS147.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
     FTS112.benchmark, FTS113.benchmark, FTS150.benchmark,
@@ -3281,7 +3325,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                        GOWORK="off", GOFLAGS="")
             if spec.benchmark == FTS135.benchmark and spec.iterations:
                 env.update(HATRIE_FTS135_002="1", GOGC="100")
-            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark):
+            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD205.benchmark):
                 env["GOGC"] = "100"
             cache = build_cache(spec, env["GOCACHE"])
             compile_env = dict(env, GOCACHE=cache)
@@ -3557,6 +3601,7 @@ if __name__ == "__main__":
     group.add_argument("--fts114", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts147", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--rpd186", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd205", choices=("parity", "race", "paired"))
     group.add_argument("--rpd203", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
@@ -3770,6 +3815,9 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts122:
             ok = paired_binaries(FTS122, position_overlay, args.fts122 != "paired", args.fts122 == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd205:
+            ok = paired_binaries(RPD205, aligned_decode_overlay, args.rpd205 != "paired", args.rpd205 == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd203:
             ok = paired_binaries(RPD203, compact_width_overlay, args.rpd203 != "paired", args.rpd203 == "race")

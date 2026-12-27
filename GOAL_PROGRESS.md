@@ -73553,3 +73553,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   (1.54s, builds 0.40s and 0.72s). All scratch checks empty.
 - [ ] Run rpd203-paired under the CP4469 benchmark plan when
   load permits. At 22.64/21.64/18.03 the host exceeded 8.
+
+## CP4470 — 2026-12-27 19:33 SGT — RPD-205 direct word reads
+
+- [x] On 2798e6518 the cached codec baseline passed 37 tests
+  (0.11s), then 47 with new coverage (0.72s). The 455 width
+  and length combinations exercise both decoder entry points.
+  test-fts073-controls detected the absent protocol (8.64s)
+  and then passed 146 checks (10.04s).
+- [x] rpd205-parity passed in 1.57s (builds 0.44s and 0.71s).
+  rpd205-race passed in 7.25s (builds 1.27s and 1.21s).
+  Both arms verified eight workloads and nine extra checks.
+  All scratch audits empty. No production changes.
+- [x] Reconciled 205 Redpanda IDs (61 overlaps, 54 conditional,
+  90 excluded). All 1,029 IDs across six catalogs map through
+  1,211 edges to 973 mechanisms (584 represented, 218 excluded,
+  171 held and zero eligible).
+- [ ] Run rpd205-paired under CP4470 after host recovery.
+  Load 25.12/22.97/19.33 exceeded the threshold of 8.
