@@ -74121,3 +74121,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Expanded fts002ids-race passed in 24.02s (9.00/9.42s). Scratch clean.
 - [ ] Measure fts002ids-paired under CP4493 after host recovery.
   Load 16.00/15.20/14.95 exceeded eight. Keep FTS-205 first.
+
+## CP4512 — 2026-12-27 22:40 SGT — Boolean posting frames
+
+- [x] Missing symbol and dispatch support failed first (0.36s).
+  test-rpd197-frames passed 43 tests in 0.34s. Each inspection below
+  checked both builds and removed its scratch directory.
+- [x] inspect-fts002ids-frames passed 9 workloads and 6 additional
+  checks in 5.64s (builds 0.57/0.49s). Reject 8 B callback growth.
+  inspect-fts208-frames passed 8 and 5 in 16.26s (0.46/0.42s).
+  Reject 8 B public frame growth. Supersedes CP4511 and CP4491 timing.
+- [x] inspect-fts207-frames and inspect-fts207fused-frames passed
+  8 and 9 each in 22.09s (0.69/4.41s) and 9.58s (0.44/3.94s).
+  Both match primary at 296/48 B. Keep CP4490's fallback order.
+- [ ] Require different intersection layouts before timing. FTS-205
+  remains first after load recovery. Load 21.42/16.82/15.54 exceeded 8.

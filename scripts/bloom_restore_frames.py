@@ -78,6 +78,24 @@ def compare_query_memory(spec, overlay, kind):
         raise RuntimeError(f"{kind} allocation growth: {worse}")
 
 
+def boolean_frames(assembly, name):
+    return frame_size(assembly, name, "visitTokenPostingRows"), frame_size(assembly, name + ".func1")
+
+
+def compare_boolean(spec, overlay, name):
+    sizes = {}
+
+    def inspect(arm, binary, env):
+        selector = "^" + re.escape(PACKAGE + name) + r"(\.func1)?$"
+        assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
+        sizes[arm] = boolean_frames(assembly, name)
+        root, callback = sizes[arm]
+        print(f"{arm} {name}={root} callback={callback}", flush=True)
+
+    paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
+    print("frame decision:", "pass" if fits(sizes["primary"], sizes[spec.candidate]) else "reject")
+
+
 def ranked_frames(assembly, *, typed_repair=False):
     callback = RANKED + ".func2"
     section = symbol_body(assembly, callback, PACKAGE)
@@ -132,7 +150,13 @@ def main():
               "fts205first": (FTS205FIRST, ranked_first_overlay),
               "fts205both": (FTS205BOTH, ranked_combined_overlay), "fts205once": (FTS205ONCE, ranked_once_overlay)}
     group.add_argument("--memory", choices=(*ranked, "fts207", "fts207fused", "fts208", "fts002ids", "rpd159", "rpd159width"))
-    group.add_argument("--frames", choices=ranked)
+    intersection = "(*TokenPostingsIndex).MatchAllInto"
+    union = "(*TokenPostingsIndex).MatchAnyInto"
+    boolean = {"fts002ids": (FTS002IDS, required_ids_overlay, intersection),
+               "fts208": (FTS208, universal_required_overlay, intersection),
+               "fts207": (FTS207, covering_posting_overlay, union),
+               "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
+    group.add_argument("--frames", choices=(*ranked, *boolean))
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
     if args.memory:
@@ -152,6 +176,9 @@ def main():
             kind = {"fts112": "single", "fts150": "positions", "fts150links": "positions",
                     "fts150map": "positions", "fts150byte": "positions"}.get(args.memory, "ranked")
             compare_query_memory(*ranked[args.memory], kind)
+        return
+    if args.frames in boolean:
+        compare_boolean(*boolean[args.frames])
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")

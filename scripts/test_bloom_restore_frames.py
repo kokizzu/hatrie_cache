@@ -9,6 +9,26 @@ import phrase_upsert_frames as phrase
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_boolean_frames(self):
+        name = "(*TokenPostingsIndex).MatchAllInto"
+        assembly = self.example(name + ".func1").replace(frames.ROOT, name).replace(
+            "CALL " + frames.PACKAGE + name + ".func1", "CALL " + frames.PACKAGE + "visitTokenPostingRows")
+        self.assertEqual(frames.boolean_frames(assembly, name), (144, 88))
+        for bad in (assembly.replace(".func1", ".func2"), assembly.replace("CALL ", "JMP "),
+                    assembly.replace(name, name + "Other"), assembly + assembly):
+            with self.assertRaises(ValueError):
+                frames.boolean_frames(bad, name)
+
+    def test_boolean_frame_dispatch(self):
+        for key, spec, overlay in (("fts002ids", frames.FTS002IDS, frames.required_ids_overlay),
+                                   ("fts208", frames.FTS208, frames.universal_required_overlay),
+                                   ("fts207", frames.FTS207, frames.covering_posting_overlay),
+                                   ("fts207fused", frames.FTS207FUSED, frames.fused_cover_overlay)):
+            with patch("sys.argv", ["frames", "--frames", key]), patch.object(frames, "compare_boolean") as run:
+                frames.main()
+                method = "MatchAnyInto" if key.startswith("fts207") else "MatchAllInto"
+                run.assert_called_once_with(spec, overlay, "(*TokenPostingsIndex)." + method)
+
     def test_profile_failure_context(self):
         def inspect(*args, **kwargs):
             kwargs["inspect_binary"]("primary", Path("primary.test"), {})

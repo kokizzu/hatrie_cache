@@ -1,5 +1,14 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4512 Boolean posting frame regressions
+
+Retire fts002ids-001 and fts208-001 unchanged. The private ID
+probe reduced the public frame from 480 to 352 B but grew its
+callback from 104 to 112 B. Universal pruning kept the callback
+and grew the public frame to 488 B. Require a revised layout
+matching or improving both baseline frames and recheck parity,
+race and query bytes before paired controls. No production rollback.
+
 ## 2026-12-27 — CP4510 reject exact-width UUID scratch
 
 The 001 candidate changed the capacity visible to a caller's underlying

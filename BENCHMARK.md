@@ -55286,3 +55286,26 @@ Require at least 10% improvement on partialOnly in both median time
 and median paired ratio, at most 5% slowdown elsewhere on both measures,
 and no byte or allocation growth in any pair. Stop on first failure.
 No production change or throughput claim.
+
+## CP4512 — 2026-12-27 — Boolean posting stack frames
+
+Go 1.26.11 linux/amd64 on f91756347. Inspect ordinary parity
+binaries with `make inspect-<key>-frames`. Require the exact
+MatchAllInto or MatchAnyInto symbol, a call to visitTokenPostingRows
+and the method's func1 callback. Sizes include saved BP. Compare
+each frame independently using the existing fits check. The sum
+delta describes only these two frames, not peak goroutine usage.
+
+| Key | Public B | Callback B | Sum change B | Decision |
+|---|---:|---:|---:|---|
+| fts002ids | 480 → 352 | 104 → 112 | -120 | reject |
+| fts208 | 480 → 488 | 104 → 104 | 8 | reject |
+| fts207 | 296 → 296 | 48 → 48 | 0 | pass |
+| fts207fused | 296 → 296 | 48 → 48 | 0 | pass |
+
+CP4511 saves 120 B across the two measured frames but grows the
+callback. CP4491 grows MatchAllInto itself. Park both 001 layouts
+before timing. Keep the heap profiles for comparison with future
+layouts. Both union variants pass. Retain CP4490's ordering with
+CP4488 first and fusion conditional on measured scan overhead.
+No production changes or elapsed query measurements.

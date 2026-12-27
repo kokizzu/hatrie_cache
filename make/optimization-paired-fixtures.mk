@@ -82,6 +82,10 @@ fts205repair-memory fts207-memory fts207fused-memory fts208-memory \
 fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memory:
 	python3 -B scripts/bloom_restore_frames.py --memory $(firstword $(subst -, ,$@))
 
+.PHONY: inspect-fts002ids-frames inspect-fts208-frames inspect-fts207-frames inspect-fts207fused-frames
+inspect-fts002ids-frames inspect-fts208-frames inspect-fts207-frames inspect-fts207fused-frames:
+	python3 -B scripts/bloom_restore_frames.py --frames $(word 2,$(subst -, ,$@))
+
 .PHONY: inspect-fts205once-frames inspect-fts205first-frames
 .PHONY: inspect-fts205repair-frames
 inspect-fts150byte-frames \

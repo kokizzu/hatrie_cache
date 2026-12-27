@@ -1005,8 +1005,8 @@ that each mapping covers the source's full scope and remains current.
 | numeric-zero-unpack | FTS-204 | held | CP4479 | Both APIs passed parity, race and frame checks. Require stable controls and timing on both sizes. |
 | ranked-typed-insertion | FTS-205 | held | CP4480 | Initial pushes retained exact order while saving one allocation per inserted hit. Require stable timing and resource checks. |
 | ranked-bounded-capacity | FTS-206 | held | CP4483 | Reserve empty heap storage without sentinel hits. Five allocation improvements and three ties. Require stable timing and byte checks. |
-| boolean-covering-posting | FTS-207 | held | CP4488 | Skip union on full coverage. One allocation improvement and seven ties. Require stable timing and byte checks. |
-| boolean-required-universal | FTS-208 | held | CP4492 | Remove redundant required terms before intersection. Three savings of 128–256 B/call and five ties. Require stable timing and per-pair resource checks. |
+| boolean-covering-posting | FTS-207 | held | CP4512 | Both covering layouts match primary frames. Time separate scan first when controls pass. |
+| boolean-required-universal | FTS-208 | held | CP4512 | Pruning grew MatchAllInto 8 B. Require a revised layout. |
 | numeric-residual-block | RPD-207 | held | CP4495 | Eight sub-byte values per word. CP4494 parity and race passed. Both encoder frames measured 120 B. Require stable timing and resource checks. |
 | numeric-residual-unpack | RPD-208 | held | CP4496 | Sub-byte groups passed raw and compact parity and race. Frames and allocations tied. Require stable timing and resource checks. |
 | suppressed-bitmap-seek | FTS-209 | held | CP4497 | Single-index seek passed parity and race with unchanged frames. Require stable CPU and resource checks. |
@@ -1014,4 +1014,4 @@ that each mapping covers the source's full scope and remains current.
 | compact-selected-size | RPD-197 | held | CP4499 | Reuse the selected HCS1 payload size during encoding. Parity, frames and race passed. Hold for timing. |
 | compact-zero-threshold | FTS-207 | held | CP4500 | End the HCS1 eligibility scan after eight zeros. Exact bytes, frames and race passed. Hold for timing. |
 | rowbinary-field-scratch | RPD-147 RPD-159 | held | CP4510 | Preserve direct source capacity. Narrower fields retain five heap reductions with unchanged frames. Hold for 002 paired checks. |
-| required-private-ids | FTS-002 | held | CP4511 | Remove the seed from private term IDs and probe by ID. Saved 224 B on eight partial postings. Await timing. |
+| required-private-ids | FTS-002 | held | CP4512 | Private ID reuse grew the callback 8 B. Require a revised layout. |
