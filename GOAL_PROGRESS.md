@@ -71936,3 +71936,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   absent comparison. Keep the incomplete receipt and production code.
 - [ ] Defer further Bloom timing until a controlled runtime can keep
   the physical core quiet. Both 001 and 002 remain closed.
+
+## CP4354 — FTS-151 controls retired — 2026-12-27
+
+- [x] At 10:40 SGT on f543bf004 the exclusive scheduler ran
+  fts151-paired in 27.84s with no queue. Builds took 14.28s and
+  3.12s. Both passed eight workloads and five additional checks.
+  CP4339 race coverage still applies. The classifier did not change.
+- [x] Numeric passed. Identifier B/A ranged from 0.7600 to 1.2201
+  on unchanged source. The runner rejected the controls and Make
+  exited 2. Verified no comparison file, scratch or owned leftovers.
+  Keep schedule 001 closed. Require a distinct method or controlled
+  runtime before revisiting. No production change.

@@ -50781,3 +50781,52 @@ The small case on unchanged primary measured 83.06 and 90.22 ns/op
 its aggregate check but sibling activity exceeded 5%. This pair is
 ineligible. The result cannot establish causality or candidate latency.
 No comparison ran. Do not retry either consumed schedule.
+
+### CP4354 — FTS-151 character classifier control results — 2026-12-27
+
+The [schedule 001 receipt](recovery-artifacts/fts151-001/controls.jsonl)
+records alternating 200 ms pairs on CPU 8. Both arms ran the same
+primary binary at f543bf004. Numeric passed. Identifier pairs 5–8
+missed the 5% ratio limit and both arms exceeded the 1.05 max/min
+limit. Bytes and allocations matched throughout. Six workloads remain
+unmeasured. No candidate timing ran. Retire this schedule.
+
+| Workload | Pair | A ns/op | B ns/op | B/A | Both B/op | Both allocs/op |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| numeric | 1 | 2415 | 2379 | 0.9851 | 900 | 4 |
+| numeric | 2 | 2400 | 2398 | 0.9992 | 900 | 4 |
+| numeric | 3 | 2384 | 2406 | 1.0092 | 900 | 4 |
+| numeric | 4 | 2385 | 2382 | 0.9987 | 900 | 4 |
+| numeric | 5 | 2428 | 2408 | 0.9918 | 900 | 4 |
+| numeric | 6 | 2383 | 2401 | 1.0076 | 900 | 4 |
+| numeric | 7 | 2385 | 2402 | 1.0071 | 900 | 4 |
+| numeric | 8 | 2405 | 2385 | 0.9917 | 900 | 4 |
+| identifiers | 1 | 3340 | 3334 | 0.9982 | 2052 | 5 |
+| identifiers | 2 | 3331 | 3356 | 1.0075 | 2052 | 5 |
+| identifiers | 3 | 3347 | 3335 | 0.9964 | 2052 | 5 |
+| identifiers | 4 | 3404 | 3355 | 0.9856 | 2052 | 5 |
+| identifiers | 5 | 3575 | 3349 | 0.9368 | 2052 | 5 |
+| identifiers | 6 | 4458 | 3475 | 0.7795 | 2052 | 5 |
+| identifiers | 7 | 4487 | 3410 | 0.7600 | 2052 | 5 |
+| identifiers | 8 | 3367 | 4108 | 1.2201 | 2052 | 5 |
+
+Control time difference, B relative to A (one mark per percentage point of absolute difference)
+
+```text
+numeric 1 -1.5% #
+numeric 2 -0.1%
+numeric 3 +0.9% #
+numeric 4 -0.1%
+numeric 5 -0.8% #
+numeric 6 +0.8% #
+numeric 7 +0.7% #
+numeric 8 -0.8% #
+identifiers 1 -0.2%
+identifiers 2 +0.8% #
+identifiers 3 -0.4%
+identifiers 4 -1.4% #
+identifiers 5 -6.3% ######
+identifiers 6 -22.1% ######################
+identifiers 7 -24.0% ########################
+identifiers 8 +22.0% ######################
+```
