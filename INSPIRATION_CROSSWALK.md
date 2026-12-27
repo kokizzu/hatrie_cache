@@ -501,6 +501,7 @@ for all 208 source rows. Current classifications are:
   CP4518 isolates the packed count header from CP4517 carry packing.
   RPD-203 targets packed width and FTS-209 targets suppressed reads.
 - RPD-208 extracts sub-byte groups in the shared packed reader.
+  CP4519 tests wider fields by accumulating intersecting bytes.
   RPD-205 reads aligned words and FTS-204 handles zero width.
   CP4496 retains validation and the generic tail. Hold for timing.
 - RPD-207 groups eight values of width 1–7 in the public writer.

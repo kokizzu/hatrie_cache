@@ -74225,3 +74225,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   the original packing loop. Scratch removal verified.
 - [ ] Time rpd147header-paired 001 after host recovery and unchanged
   controls. Load 16.02/15.56/15.32 exceeded eight. Production unchanged.
+
+## CP4519 — 2026-12-27 23:21 SGT — Wide packed reads
+
+- [x] Primary RPD208Tails/Decode and RPD208Wide/Edges passed 10 and
+  14 tests in 0.24/0.55s. Checked 3,575 count and width combinations
+  through raw and compact APIs including truncation, trailing bytes,
+  invalid padding where applicable and accepted nonminimal encodings.
+- [x] Missing registrations and revised overlay expectations failed
+  first. Final test-rpd197-frames and test-fts073-controls passed
+  46 and 176 tests in 0.40 and 9.06s.
+- [x] inspect-rpd208wide-frames 001/002/003 took 5.66/5.62/6.07s
+  (builds 0.27/0.56, 0.29/0.55, 0.28/0.65s). Retire 001 and 002
+  for raw frame growth. 003 matched frames and allocations.
+  rpd208wide-race passed in 7.37s (1.04/1.10s). All four runs passed
+  12 workloads and 10 checks per arm. Verified scratch cleanup.
+- [ ] Run rpd208wide-paired 003 after host recovery and control checks.
+  Load 17.42/17.83/16.51 exceeded eight. Production unchanged.

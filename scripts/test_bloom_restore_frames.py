@@ -238,6 +238,19 @@ class BloomFrameTests(unittest.TestCase):
         self.assertTrue(trial.endswith(original[end:]))
         self.assertIn("bits.TrailingZeros8(mask)", trial)
 
+    def test_wide_decoder_frame(self):
+        spec, overlay, roots, helper = sql.NUMERIC["rpd208wide"]
+        self.assertEqual((roots, helper), (("DecodeBitPackedUint64", "DecodeCompactUint64"), None))
+        self.assertIn("RPD208WideEdges", spec.required)
+        original = Path("hat/hatCodec/bitpacked_numeric.go").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            overlay(tmp)
+            trial = (Path(tmp) / "bitpacked_numeric.go").read_text()
+        prefix, suffix = original.split("\tfor index := range values {")
+        self.assertIn("filled := 8 - shift", trial)
+        self.assertTrue(trial.startswith(prefix))
+        self.assertTrue(trial.endswith("\tfor index := range values {" + suffix))
+
     def test_residual_decoder_frame(self):
         spec, overlay, roots, helper = sql.NUMERIC["rpd208"]
         self.assertEqual((roots, helper), (("DecodeBitPackedUint64", "DecodeCompactUint64"), None))

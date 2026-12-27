@@ -55515,3 +55515,39 @@ spreads to 5% throughout. Target the three 11-bit values where header
 work is least diluted. Require at least 10% improvement there and at
 most 5% slowdown elsewhere in both median time and median paired ratio.
 No per-pair byte or allocation growth. Stop on first failure.
+
+## CP4519 — RPD-208 wide packed reads — 2026-12-27
+
+Use the shift and mask principle from RPD-208 after existing count,
+length and padding checks. CP4496 handles sub-byte groups. Here each
+9–63 bit field except 16 and 32 starts at its absolute bit position.
+RPD-205 covers aligned reads separately. No caller frequency assumed.
+
+Go 1.26.11 linux/amd64, `make inspect-rpd208wide-frames` on 3ea47fc79
+with the new fixture. Frame bytes include saved BP. One block is 8 B.
+
+| Layout | Raw | Compact | Raw frame |
+|---|---:|---:|:---|
+| Primary | 64 | 32 | ████████ |
+| 001 ninth-byte load | 80 | 32 | ██████████ |
+| 002 scalar boundary fallback | 88 | 32 | ███████████ |
+| 003 byte accumulation | 64 | 32 | ████████ |
+
+Reject 001 (separate word loop with optional ninth byte) and 002
+(in-loop word read with original cursor for spills and tails) before
+timing for 16 and 24 B of raw frame growth. 003 shifts the first byte
+then adds only the remaining intersecting bytes and masks the result.
+Each build used one allocation per raw call on all twelve workloads
+over five allocation runs. No speed claim.
+
+Preregister `make rpd208wide-paired` 003 on clean synchronized master
+under CP4494 host, postbuild, physical core and sibling checks. Use
+eight alternating pinned 500 ms pairs per case per phase. Require
+all unchanged controls first with equal resources and ratios within
+5% of unity. Limit arm and ratio spreads to 5% throughout. Require
+at least 10% lower median time and median paired ratio on 1,027 values
+of widths 9, 17, 33 and 63 and the sparse41 fixture. Allow at most
+5% slowdown by both measures on three 11-bit values and 1,027 values
+of widths 8, 64, 0, 7, 16 and 32. No per-pair byte or allocation growth.
+Stop on first failure. Time only the raw API using independently packed
+inputs prepared outside the loop.
