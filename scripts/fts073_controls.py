@@ -522,6 +522,9 @@ FTS207RANK = replace(
     test_pattern="^Test(FTS207Rank|FTS194Destination|FTS194LocalBuffer|FTS112|CHU48RankedTokenPostingsIndex)",
     quiet_core=True, core_intervals=12, wait_after_build=True)
 
+FTS112COVER = replace(FTS207RANK, candidate="borrowRank",
+                      receipt=Path("recovery-artifacts/fts112cover-001/controls.jsonl"))
+
 FTS031RANK = replace(
     FTS207RANK, candidate="unitFreq", receipt=Path("recovery-artifacts/fts031rank-001/controls.jsonl"),
     required=(*FTS207RANK.required, "FTS031RankFrequencies"),
@@ -3921,11 +3924,7 @@ def ranked_coverage_source():
 
 
 def ranked_coverage_overlay(tmp):
-    source = ranked_coverage_source()
-    text = source.read_text()
-    start = text.index("\tfor _, term := range terms {", text.index("candidates := NewRoaringBitmap()"))
-    end = text.index("\n\ttop := rankedTokenPostingsHeap{}", start)
-    fast = """	if len(terms) > 1 {
+    return ranked_union_overlay(tmp, """	if len(terms) > 1 {
 		for _, term := range terms {
 			if index.termRefRows[term.termID] == uint64(len(index.rows)) {
 				candidates = index.postings[term.termID]
@@ -3933,8 +3932,26 @@ def ranked_coverage_overlay(tmp):
 			}
 		}
 	}
-	if candidates.Count() == 0 {
-"""
+""")
+
+
+def ranked_borrow_overlay(tmp):
+    # The only resolved posting is already the union, even when sparse.
+    return ranked_union_overlay(tmp, """	for _, term := range terms {
+		if len(terms) == 1 || index.termRefRows[term.termID] == uint64(len(index.rows)) {
+			candidates = index.postings[term.termID]
+			break
+		}
+	}
+""")
+
+
+def ranked_union_overlay(tmp, fast):
+    source = ranked_coverage_source()
+    text = source.read_text()
+    start = text.index("\tfor _, term := range terms {", text.index("candidates := NewRoaringBitmap()"))
+    end = text.index("\n\ttop := rankedTokenPostingsHeap{}", start)
+    fast += "\tif candidates.Count() == 0 {\n"
     fallback = "".join("\t" + line for line in text[start:end].splitlines(True))
     return write_position_overlay(tmp, source, text[:start] + fast + fallback + "\t}\n" + text[end:])
 
@@ -4678,6 +4695,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         layout = (spec.benchmark, spec.candidate)
+        if layout == (FTS112COVER.benchmark, FTS112COVER.candidate):
+            raise RuntimeError("CP4563 requires independent single and covering posting timings first")
         if layout == (FTS205INITSUFFIX.benchmark, FTS205INITSUFFIX.candidate):
             raise RuntimeError("CP4561 requires independent insertion, initialization and suffix timing first")
         if any(layout == (trial.benchmark, trial.candidate) for trial in (FTS205INIT, FTS205INITMAP)):
@@ -5093,6 +5112,7 @@ if __name__ == "__main__":
     group.add_argument("--fts205suffix", choices=("parity", "race"))
     group.add_argument("--fts205", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
+    group.add_argument("--fts112cover", choices=("parity", "race"))
     group.add_argument("--fts207rank", choices=("parity", "race", "paired"))
     group.add_argument("--fts031rank", choices=("parity", "race", "paired"))
     group.add_argument("--fts112", choices=("parity", "race", "paired"))
@@ -5448,6 +5468,9 @@ if __name__ == "__main__":
         if args.fts031rank:
             mode = args.fts031rank
             ok = paired_binaries(FTS031RANK, ranked_frequency_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts112cover:
+            ok = paired_binaries(FTS112COVER, ranked_borrow_overlay, True, args.fts112cover == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts207rank:
             mode = args.fts207rank

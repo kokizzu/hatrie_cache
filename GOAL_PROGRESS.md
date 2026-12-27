@@ -74929,3 +74929,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   See BENCHMARK.md. All five run directories verified absent.
 - [ ] Keep timing deferred under CP4561. Load 14.63/14.98/16.62
   exceeded eight. Production and trial implementations unchanged.
+
+## CP4563 — 2026-12-28 03:39 SGT — Shared ranked posting selection
+
+- [x] test-fts073-controls failed on missing FTS112COVER in 10.71s,
+  then passed 196 tests in 15.12s. test-rpd197-frames passed 64
+  tests in 0.57s.
+- [x] inspect-fts112cover-frames passed in 11.29s (0.56/4.37s builds).
+  fts112cover-race passed in 26.75s (10.40/10.14s builds). Each arm
+  passed ten cases and eight extra checks including concurrent writes.
+  fts112cover-memory took 3.11s (0.72/0.61s builds). Seven reductions,
+  three ties and no frame growth. See BENCHMARK.md. Scratch absent.
+- [ ] Await FTS-112 and CP4525 timings before combined controls.
+  Load 15.16/15.39/16.43 exceeded eight. Production unchanged.

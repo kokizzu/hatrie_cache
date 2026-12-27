@@ -21,6 +21,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS150MAP, ranked_map_overlay,
                              FTS150LINKS, ranked_links_overlay,
                              FTS150, ranked_positions_overlay,
+                             FTS112COVER, ranked_borrow_overlay,
                              FTS207RANK, ranked_coverage_overlay,
                              FTS031RANK, ranked_frequency_overlay,
                              FTS112, ranked_posting_overlay,
@@ -282,6 +283,7 @@ def main():
               "fts150map": (FTS150MAP, ranked_map_overlay),
               "fts150links": (FTS150LINKS, ranked_links_overlay),
               "fts150": (FTS150, ranked_positions_overlay),
+              "fts112cover": (FTS112COVER, ranked_borrow_overlay),
               "fts207rank": (FTS207RANK, ranked_coverage_overlay),
               "fts031rank": (FTS031RANK, ranked_frequency_overlay),
               "fts112": (FTS112, ranked_posting_overlay),
@@ -335,7 +337,7 @@ def main():
             else:
                 compare_query_memory(spec, overlay, "cover")
         else:
-            kind = {"fts112": "single", "fts207rank": "single", "fts031rank": "single",
+            kind = {"fts112": "single", "fts112cover": "single", "fts207rank": "single", "fts031rank": "single",
                     "fts150": "positions", "fts150links": "positions",
                     "fts150map": "positions", "fts150byte": "positions"}.get(args.memory, "ranked")
             compare_query_memory(*ranked[args.memory], kind)
@@ -358,13 +360,13 @@ def main():
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
-        if key in ("fts206init", "fts205init", "fts205initmap", "fts205initsuffix"):
-            def inspect_init(arm, binary, env):
+        if key in ("fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover"):
+            def inspect_frames(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)
 
-            paired_binaries(*ranked[key], parity_only=True, inspect_binary=inspect_init)
+            paired_binaries(*ranked[key], parity_only=True, inspect_binary=inspect_frames)
             if not fits(frames["primary"], frames[ranked[key][0].candidate]):
-                raise RuntimeError("ranked initializer frame growth")
+                raise RuntimeError(f"{key} ranked frame growth")
         elif key == "fts031rank":
             def inspect_frequency(arm, binary, env):
                 inspect_ranked(arm, binary, env)

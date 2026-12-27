@@ -57006,3 +57006,35 @@ full capacity with the strengthened oracle reproduced all 16 totals
 for primary and combined. All 80 profiles had zero retained query
 bytes. The extra output allocation costs both arms equally. Existing
 component timing prerequisites still apply.
+
+## CP4563 — 2026-12-28 — Borrowing the ranked posting for either union shortcut
+
+On 43c64b75a the trial uses a single loop under the existing read lock.
+A lone resolved term defines the entire union. With multiple terms,
+a posting containing every indexed row also defines it. All scoring
+terms remain in order. The uncovered pair builds the original union.
+
+`make fts112cover-memory` used CP4525's 8,194 documents, five-run
+allocation checks and eight fully sampled calls per isolated process
+on one P. All 20 profiles had zero live query bytes. One block is
+roughly ten percentage points of allocated bytes saved.
+
+| Case | Allocations/call | Primary B/call | Trial B/call | Saved B/call | Fraction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| dense | 43 → 23 | 45600 | 1220 | 44380 | ██████████ |
+| repeated | 87 → 67 | 49272 | 4896 | 44376 | █████████ |
+| partial | 29 → 9 | 44712 | 336 | 44376 | ██████████ |
+| sparse | 31 → 23 | 1624 | 1220 | 404 | ██ |
+| unicode | 43 → 35 | 2632 | 2228 | 404 | ██ |
+| multi | 44 → 24 | 45648 | 1272 | 44376 | ██████████ |
+| miss | 2 → 2 | 132 | 132 | 0 | – |
+| empty | 1 → 1 | 128 | 128 | 0 | – |
+| lateCover | 44 → 24 | 45648 | 1272 | 44376 | ██████████ |
+| uncovered | 34 → 34 | 1872 | 1872 | 0 | – |
+
+The caller and scoring callback stayed at 736 and 248 B. Seven cases
+saved memory, including both first and late coverage. The uncovered
+pair, empty query and miss tied. CPU cost of scanning uncovered terms
+remains unknown. Require separate FTS-112 and CP4525 qualification,
+then fresh controls and comparisons against both passing components
+before adoption. No combined timing schedule opened.

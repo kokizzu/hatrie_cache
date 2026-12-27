@@ -1479,6 +1479,19 @@ class Controls(unittest.TestCase):
         self.assertTrue(trial.endswith(original[original.index("func tokenPostingsUniqueTokenFrequencies"):]))
         self.assertIn("if queryFrequencies != nil", trial)
 
+    def test_ranked_borrow(self):
+        spec = gate.FTS112COVER
+        self.assertEqual(spec.cells, gate.FTS207RANK.cells)
+        self.assertTrue(set(gate.FTS112.required + gate.FTS207RANK.required) <= set(spec.required))
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_borrow_overlay(tmp)
+            trial = (Path(tmp) / gate.ranked_coverage_source().name).read_text()
+        self.assertIn("if len(terms) == 1 || index.termRefRows[term.termID] == uint64(len(index.rows))", trial)
+        self.assertEqual(trial.count("candidates.Add(row)"), 1)
+        with patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing")):
+            with self.assertRaisesRegex(RuntimeError, "CP4563"):
+                gate.paired_binaries(spec, gate.ranked_borrow_overlay)
+
     def test_ranked_coverage(self):
         spec = gate.FTS207RANK
         self.assertEqual(spec.cells, (*gate.FTS112.cells, "lateCover", "uncovered"))
