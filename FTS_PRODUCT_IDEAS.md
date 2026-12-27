@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Status: supplementary seed map; 168 patterns screened as of 2026-12-27.
+Status: supplementary seed map; 172 patterns screened as of 2026-12-27.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -183,6 +183,10 @@ are not Hatrie measurements.
 | FTS-166 | [Propagate nonfinite inputs into the sum](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/SumAggregator.java) | NaN and either infinity in range must return a finite-value error and no partial buckets. | Excluded. FTS-162 concerns clipping before validation. |
 | FTS-167 | [Accumulate counts alongside sums and divide at readout](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/AvgAggregator.java) | BucketTimeSeries already counts and sums in one input pass, then divides once per occupied bucket. | Represented. FTS-032 fuses terms and histogram collectors, not mean calculation. |
 | FTS-168 | [Use NaN for an absent average metric](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/AvgAggregator.java) | An empty interval requires a zero average. A populated bucket can also have mean zero and is distinguished by count. | Excluded. FTS-164 concerns whether to emit the empty interval. |
+| FTS-169 | [Use precision thresholds and bias correction](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/AbstractHyperLogLog.java) | At precision four with thirteen rank-three registers and three zeros the public count is 27. Source arithmetic predicts 37. | Excluded. TestFTS169EstimateThresholds checks count, info and restored bytes. |
+| FTS-170 | [Promote sparse coupons to dense registers](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/HyperLogLogPlusPlus.java) | Direct sparse substitution changes the visible register layout on first insertion. | Excluded. TestFTS169FirstObservation checks 1024 exposed bytes at precision ten. |
+| FTS-171 | [Select the register with the high bits](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/AbstractHyperLogLog.java) | At precision four the test word selects register three locally and eight with high bits. | Excluded. TestFTS169RegisterSelection protects snapshot compatibility. |
+| FTS-172 | [Merge equal-precision states by register maxima](https://raw.githubusercontent.com/elastic/elasticsearch/main/server/src/main/java/org/elasticsearch/search/aggregations/metrics/HyperLogLogPlusPlus.java) | HyperLogLog.Merge already combines register maxima and saturates observations. | Represented. TestHyperLogLogMergeRejectsPrecisionMismatchWithoutMutation guards unequal precision. |
 
 ## Screen result
 
@@ -458,6 +462,7 @@ CP4361 adds five Tantivy MoreLikeThis decisions for 158 rows.
 CP4363 adds single-token validation for 159 rows.
 CP4366 adds five Elasticsearch date histogram decisions for 164 rows.
 CP4367 adds four Elasticsearch metric aggregation decisions for 168 rows.
+CP4370 adds four Elasticsearch HyperLogLog decisions for 172 rows.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

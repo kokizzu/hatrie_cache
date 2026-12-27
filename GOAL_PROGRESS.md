@@ -72153,3 +72153,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   owned audit and absent comparison. Production remains unchanged.
 - [ ] Require a controlled runtime or materially different method
   before revisiting FTS-160. Keep schedule 001 closed.
+
+## CP4370 — Elasticsearch HyperLogLog++ compatibility — 2026-12-27
+
+- [x] On 71367d072 at 11:42 SGT the focused HyperLogLog suite passed
+  31 baseline tests in 1.05s. Two new cases passed with the suite in
+  3.84s. With register selection added, the 11:45 cached check passed
+  all 34 in 0.12s. The owned temporary file audit returned zero.
+- [x] FTS-169 through FTS-171 exclude direct substitutions. For 13 rank-three
+  registers and three zeros at precision four, Count and Info return 27.
+  In AbstractHyperLogLog the linear estimate exceeds the threshold of 10.
+  Subtracting the source table bias of about 0.51265 from 37.25146 rounds
+  to 37 by calculation. The Java implementation was not run. First insertion
+  exposes 1024 bytes at precision ten. At precision four 0x8000000000000003
+  selects register 3 locally and would select 8 using the high bits.
+- [x] FTS-172 shares C223/C223a register maxima from CP4251. The partition
+  merge and precision mismatch tests cover the existing behavior. Keep
+  DEFER-HLL-SNAPSHOT-RESTORE-PINNED-WARM-001 closed after unstable controls.
+  No new timing or production change. The inventory now covers 172 FTS
+  and 201 Redpanda rows.

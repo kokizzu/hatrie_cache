@@ -14,6 +14,61 @@ var (
 	benchmarkHyperLogLogDataSink  []hyperLogLogData
 )
 
+func TestFTS169EstimateThresholds(t *testing.T) {
+	// Precision four gives 16 registers. The raw estimates for the
+	// last two cases straddle the local linear-counting cutoff of 40.
+	for _, tc := range []struct {
+		occupied int
+		rank     uint8
+		want     uint64
+	}{
+		{8, 1, 11},
+		{13, 3, 27},
+		{14, 3, 46},
+	} {
+		var registers [16]byte
+		for i := 0; i < tc.occupied; i++ {
+			registers[i] = tc.rank
+		}
+		snapshot := HyperLogLogSnapshot{
+			Precision:    4,
+			Observations: 64,
+			Registers:    base64.StdEncoding.EncodeToString(registers[:]),
+		}
+		hll, err := NewHyperLogLogFromSnapshot(snapshot)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if hll.Count() != tc.want || hll.Info().Estimate != tc.want || hll.Snapshot() != snapshot {
+			t.Fatalf("%d occupied: got %+v, want estimate %d and identical snapshot", tc.occupied, hll.Info(), tc.want)
+		}
+	}
+}
+
+func TestFTS169RegisterSelection(t *testing.T) {
+	// The upper nibble is eight and the lower nibble is three.
+	index, rank := hyperLogLogIndexAndRank(0x8000000000000003, 4)
+	if index != 3 || rank != 1 {
+		t.Fatalf("index %d rank %d, want 3 and 1", index, rank)
+	}
+}
+
+func TestFTS169FirstObservation(t *testing.T) {
+	hll, err := NewHyperLogLog(10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if hll.EncodedSize() != 0 || hll.Snapshot().Registers != "" {
+		t.Fatal("empty sketch already allocated registers")
+	}
+	hll.AddBytes([]byte("first"))
+	info := hll.Info()
+	if hll.EncodedSize() != 1024 || info.RegisterBytes != 1024 || info.NonZeroRegisters != 1 ||
+		len(hll.RawRegisters()) != 1024 || hll.Snapshot().Registers != base64.StdEncoding.EncodeToString(hll.RawRegisters()) {
+		t.Fatalf("unexpected first observation layout: %+v", info)
+	}
+}
+
 func TestHyperLogLogEstimateMatchesFullRegisterScan(t *testing.T) {
 	tests := []struct {
 		precision uint8

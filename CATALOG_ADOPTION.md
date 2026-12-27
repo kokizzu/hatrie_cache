@@ -262,7 +262,7 @@ that each mapping covers the source's full scope and remains current.
 | projection-explain | C237 | represented | CP4251 | Explain reports selection and estimated IO independently of recommendations. |
 | aggregate-frame | CH-U03 C223c | represented | CP4251 | Bounded checksummed HAG1 frames carry versioned state. |
 | aggregate-registry | CH-U03 | represented | CP4251 | Typed dispatch validates exact kind and version with extra cost over direct framing. |
-| hll-register-merge | C223 C223a | represented | CP4251 | Matching precision allows per-register maxima. |
+| hll-register-merge | C223 C223a FTS-172 | represented | CP4251 | Matching precision allows per-register maxima. |
 | count-min-merge | C223 C223b | represented | CP4251 | Matching shapes allow saturating counter merges. |
 | tdigest-centroid-codec | C223 C223d | represented | CP4251 | Compact centroid frames validate order and compression before merging. |
 | bounded-topk-merge | C222 | represented | CP4251 | TopK.Merge combines partition states with bounded capacity. |
@@ -960,3 +960,6 @@ that each mapping covers the source's full scope and remains current.
 | time-series-nonfinite-propagation | FTS-166 | excluded | CP4367 | NaN and either infinity in range must return a finite-value error and no partial buckets. |
 | time-series-deferred-division | FTS-167 | represented | CP4367 | BucketTimeSeries already counts and sums in one input pass, then divides once per occupied bucket. |
 | time-series-empty-mean | FTS-168 | excluded | CP4367 | An empty interval requires a zero average. A populated bucket can also have mean zero and is distinguished by count. |
+| hll-precision-bias | FTS-169 | excluded | CP4370 | At precision four with thirteen rank-three registers and three zeros the public count is 27. Source arithmetic predicts 37. |
+| hll-sparse-coupons | FTS-170 | excluded | CP4370 | Direct sparse substitution changes the visible register layout on first insertion. |
+| hll-high-register-index | FTS-171 | excluded | CP4370 | At precision four the test word selects register three locally and eight with high bits. |
