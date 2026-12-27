@@ -52,6 +52,14 @@ fts150-parity fts150-race fts150-paired:
 fts149-parity fts149-race fts149-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
+.PHONY: fts147group-paired fts147group-extra-memory fts147cursor-distinct-memory
+fts147group-extra-memory:
+	python3 -B scripts/bloom_restore_frames.py --group-extra rankGroup
+
+# CP4571 retired the single cursor. Keep its diagnostic separate.
+fts147cursor-distinct-memory:
+	python3 -B scripts/bloom_restore_frames.py --group-extra rankCursor
+
 .PHONY: fts147group-parity fts147group-race fts147group-memory inspect-fts147group-frames
 .PHONY: fts147cursor-paired fts147cursor-extra-memory
 fts147cursor-extra-memory:
@@ -70,7 +78,7 @@ fts147rank-splits:
 .PHONY: fts148-parity fts148-race fts148-paired
 fts148-parity fts148-race fts148-paired fts148ranges-parity fts148ranges-race fts148ranges-paired \
 fts147rank-parity fts147rank-race fts147cursor-parity fts147cursor-race fts147cursor-paired \
-fts147group-parity fts147group-race:
+fts147group-parity fts147group-race fts147group-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 .PHONY: fts208-parity fts208-race fts208-paired

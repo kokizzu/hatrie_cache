@@ -21,7 +21,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS150MAP, ranked_map_overlay,
                              FTS150LINKS, ranked_links_overlay,
                              FTS150, ranked_positions_overlay,
-                             FTS147GROUP, ranked_group_overlay,
+                             FTS147GROUP, FTS147GROUPPLAN, GROUP_CASES, ranked_group_overlay,
                              FTS147CURSOR, FTS147PLAN, CURSOR_CASES, ranked_cursor_overlay,
                              FTS147RANK, ranked_words_overlay,
                              FTS148RANGES, RANGE_SHAPES, ranked_ranges_overlay,
@@ -363,6 +363,7 @@ def main():
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
     destinations = ("fts205", "fts206init", "fts194suffix", "fts205initsuffix")
+    group.add_argument("--group-extra", choices=(FTS147GROUP.candidate, FTS147CURSOR.candidate))
     group.add_argument("--cursor-extra", action="store_true")
     group.add_argument("--cursor-splits", action="store_true")
     group.add_argument("--ranked-splits", action="store_true")
@@ -372,6 +373,11 @@ def main():
     group.add_argument("--frames", choices=(*ranked, *boolean, "fts109", "fts109disjoint", "fts109unary"))
     group.add_argument("--combined-frames", action="store_true")
     args = parser.parse_args()
+    if args.group_extra:
+        spec = replace(FTS147GROUPPLAN, cells=GROUP_CASES, candidate=args.group_extra)
+        overlay = ranked_group_overlay if args.group_extra == FTS147GROUP.candidate else ranked_cursor_overlay
+        compare_query_memory(spec, overlay, "group")
+        return
     if args.cursor_extra:
         compare_query_memory(replace(FTS147PLAN, cells=CURSOR_CASES), ranked_cursor_overlay, "cursor")
         return

@@ -75043,3 +75043,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and three ties. See BENCHMARK.md. Scratch verified absent.
 - [ ] Require independent timing with distinct sparse contributions.
   Load 14.24/12.90/13.46 exceeded eight. Production unchanged.
+
+## CP4571 — 2026-12-28 04:18 SGT — Distinct sparse contributions
+
+- [x] TestFTS147GroupPlan passed on primary in 4.47s. Missing plan
+  and dispatch failed first in 14.52/0.53s. fts147group-parity
+  passed in 7.48s (builds 0.57/4.10s) and fts147group-race in
+  44.90s (10.00/9.72s). Both arms passed 14 cases and ten checks.
+- [x] fts147group-extra-memory took 11.96s (builds 0.55/0.57s,
+  0.50/4.22s). Grouped saved 44072 B/call in all three new cases.
+  The second comparison failed on single-cursor distinctPair by
+  16 B over eight calls. Close CP4569 without timing. See BENCHMARK.md.
+- [x] Split the diagnostics and guard the retired schedule. The
+  new tests failed first (10.29/0.51s). Removed the retired plan
+  from the pending host checks after a 10.44s failure. Final
+  test-fts073-controls passed 203 in 10.39s and test-rpd197-frames
+  passed 70 in 0.56s. Scratch verified absent.
+- [ ] Run fts147group-paired after FTS-205 and host recovery.
+  Load 13.31/12.81/13.22 exceeded eight. Production unchanged.

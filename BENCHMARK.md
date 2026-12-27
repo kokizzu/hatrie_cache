@@ -57285,3 +57285,40 @@ common row, permutation, high keys and sparse-to-dense promotion.
 Before promotion measure independent sparse contributions and the
 CPU cost of scanning up to seven cursors per word. Require separate
 controls, plus comparison with CP4568 on shared paths. No CPU claim.
+
+## CP4571 — FTS-147 distinct sparse rows and grouped timing plan
+
+The new cases add 512 independent rows per sparse posting to 6144
+dense hits with one shared row. Full reference counts were 7168 and
+9728 in both seven-term orders. Limit 10 also matched the reference.
+The table divides each separate eight-call profile by eight. Each
+block represents about ten percentage points saved against the
+grouped run's primary. All live query bytes were zero.
+
+| Case | Group primary B/call | Grouped B/call | Single primary B/call | Single B/call | Group saving |
+|---|---:|---:|---:|---:|---|
+| distinctPair | 45384 | 1312 | 45382 | 45384 | ██████████ |
+| seven | 45512 | 1440 | 45512 | 45512 | ██████████ |
+| sevenLate | 45512 | 1440 | 45512 | 45512 | ██████████ |
+
+Grouped traversal saved 44072 B and cut allocations from 40 to 24
+in every case. The single cursor retained 40 allocations. Its
+distinctPair profile grew from 363056 to 363072 B over eight calls,
+failing the zero-growth rule. The two primary samples also differed
+by 16 B. Cause unresolved. Close CP4569 before timing. Keep the
+single diagnostic separate from fts147group-extra-memory.
+
+After FTS-205 and host recovery, run fts147group-paired 001 once
+on synchronized master. Require all 14 cases and ten extra checks
+in both arms. Pin one P to a quiet core with siblings at most 5%
+busy over twelve half-second intervals. Require all loads below
+eight and at most eight runnable tasks on 32 CPUs. Recheck after
+build and settling. Warm up and alternate AB/BA for eight pairs
+of 200 ms per case. Finish all unchanged controls before trial
+warmup. Require each control ratio within 5% of one and identical
+allocation counts and bytes. Require max/min at most 1.05 for
+both series and ratios per phase. Reject any allocation or byte
+growth. Require median time ratio at most 0.90 for three, overlap,
+eight, pair, mixed, sparseFirst, sparseLast, twoSparse, distinctPair,
+seven and sevenLate, and at most 1.05 for single, multi and sparse.
+Stop on failure. No CPU results yet.

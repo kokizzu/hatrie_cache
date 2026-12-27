@@ -306,6 +306,15 @@ class BloomFrameTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 frames.init_frames(bad)
 
+    def test_ranked_group_extra_memory(self):
+        for arm, overlay in (("rankGroup", frames.ranked_group_overlay), ("rankCursor", frames.ranked_cursor_overlay)):
+            with patch("sys.argv", ["frames", "--group-extra", arm]), patch.object(frames, "compare_query_memory") as run:
+                frames.main()
+            run.assert_called_once()
+            self.assertEqual(run.call_args.args[0].cells, ("distinctPair", "seven", "sevenLate"))
+            self.assertEqual(run.call_args.args[0].candidate, arm)
+            self.assertEqual(run.call_args.args[1:], (overlay, "group"))
+
     def test_ranked_group_memory(self):
         with patch("sys.argv", ["frames", "--memory", "fts147group"]), patch.object(frames, "compare_query_memory") as run:
             frames.main()
