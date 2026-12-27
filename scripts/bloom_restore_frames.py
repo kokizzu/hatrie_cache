@@ -7,7 +7,7 @@ import subprocess
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
                              ranked_capacity_overlay, ranked_combined_overlay, ranked_incremental_overlay,
-                             ranked_once_overlay, FTS205FIRST, ranked_first_overlay)
+                             ranked_once_overlay, FTS205FIRST, ranked_first_overlay, FTS205REPAIR, ranked_repair_overlay)
 
 
 PACKAGE = "hatrie_cache/hat/hatDataStructure."
@@ -63,10 +63,12 @@ def compare_ranked_memory(spec, overlay):
         raise RuntimeError(f"ranked allocation growth: {worse}")
 
 
-def ranked_frames(assembly):
+def ranked_frames(assembly, *, typed_repair=False):
     callback = RANKED + ".func2"
     section = symbol_body(assembly, callback, PACKAGE)
-    if section.count("CALL container/heap.Fix(SB)") != 1:
+    if typed_repair and section.count("CALL " + PACKAGE + "tokenPostingsBM25Score(SB)") != 1:
+        raise ValueError("expected the ranked scoring callback")
+    if section.count("CALL container/heap.Fix(SB)") != (0 if typed_repair else 1):
         raise ValueError("expected the ranked replacement callback")
     return (frame_size(assembly, RANKED), frame_size(assembly, callback),
             section.count("CALL runtime.convTnoptr(SB)"), section.count("CALL container/heap.Push(SB)"))
@@ -75,7 +77,7 @@ def ranked_frames(assembly):
 def inspect_ranked(arm, binary, env):
     selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func2)?$"
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
-    root, callback, boxes, pushes = ranked_frames(assembly)
+    root, callback, boxes, pushes = ranked_frames(assembly, typed_repair=arm == FTS205REPAIR.candidate)
     print(f"{arm} MatchRankedInto={root} callback={callback} convTnoptr={boxes} Push={pushes}", flush=True)
 
 
@@ -105,6 +107,7 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--ranked", action="store_true")
     ranked = {"fts205": (FTS205, ranked_incremental_overlay), "fts206": (FTS206, ranked_capacity_overlay),
+              "fts205repair": (FTS205REPAIR, ranked_repair_overlay),
               "fts205first": (FTS205FIRST, ranked_first_overlay),
               "fts205both": (FTS205BOTH, ranked_combined_overlay), "fts205once": (FTS205ONCE, ranked_once_overlay)}
     group.add_argument("--memory", choices=ranked)

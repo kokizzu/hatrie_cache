@@ -1,5 +1,13 @@
 # Optimization recovery history
 
+## 2026-12-27 — CP4487 typed root repair
+
+Removing the remaining heap interface calls from CP4485 grew
+MatchRankedInto to 792 bytes from 744 in CP4485 and 736 on primary.
+The marginal heap savings were 24 or 40 bytes on hits and zero on
+misses. Park this layout. Do not repeat it as a new root repair
+mechanism or infer peak memory from frame sizes.
+
 ## 2026-12-27 — CP4486 ranked heap reservation placement
 
 Computing the bounded capacity then constructing the heap once still

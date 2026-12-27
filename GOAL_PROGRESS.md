@@ -73774,3 +73774,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed eight workloads and six checks. Scratch removal verified.
   Both layouts parked before race or timing. See OPTIMIZATION_RECOVERY.md.
 - [ ] Keep FTS-205 timing first. Load 17.43/15.53/16.58 exceeded 8.
+
+## CP4487 — 2026-12-27 20:41 SGT — typed heap repair
+
+- [x] On 3a0d2a59b the frame and controller tests caught missing
+  support (0.28s and 45.87s). Passed 23 frame tests (0.24s) and
+  156 controller tests (7.99s and 8.70s after removing timing flags).
+- [x] inspect-fts205repair-frames took 8.93s (builds 0.42/3.73s).
+  fts205repair-memory took 2.51s (0.46/0.44s). Both arms passed
+  eight workloads and six extra checks. Verified cleanup. FTS-203
+  already covers root repair. No new source ID. Parked before race
+  and timing for a 56-byte public frame increase. See BENCHMARK.md
+  and OPTIMIZATION_RECOVERY.md.
+- [ ] Keep FTS-205 first after host recovery. Load 17.47/15.91/16.44
+  exceeded 8. Move to a different path while waiting.

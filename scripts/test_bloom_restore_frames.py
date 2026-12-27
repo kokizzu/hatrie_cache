@@ -17,6 +17,15 @@ class BloomFrameTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 frames.ranked_bytes(bad, "large")
 
+    def test_ranked_typed_repair_frame(self):
+        callback = frames.RANKED + ".func2"
+        source = self.example(callback).replace(frames.ROOT, frames.RANKED)
+        score = f"  f  CALL {frames.PACKAGE}tokenPostingsBM25Score(SB)\n"
+        self.assertEqual(frames.ranked_frames(source + score, typed_repair=True), (144, 88, 0, 0))
+        for bad in (source, source + score * 2, source + score + "  g  CALL container/heap.Fix(SB)\n"):
+            with self.assertRaises(ValueError):
+                frames.ranked_frames(bad, typed_repair=True)
+
     def test_ranked_callback_calls_are_local(self):
         root = "(*TokenPostingsIndex).MatchRankedInto"
         source = self.example(root + ".func2").replace(frames.ROOT, root)

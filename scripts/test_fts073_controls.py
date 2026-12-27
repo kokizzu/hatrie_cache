@@ -998,6 +998,20 @@ class Controls(unittest.TestCase):
                 self.assertEqual(gate.stable([((100, 96, 3), value)]*8, cell, spec), passed, cell)
         self.check_last_resource_mismatch(spec, 136)
 
+    def test_ranked_typed_repair(self):
+        spec = gate.FTS205REPAIR
+        self.assertEqual(spec, replace(gate.FTS205, candidate="repair",
+                                      receipt=Path("recovery-artifacts/fts205repair-001/controls.jsonl")))
+        self.check_position_gate(spec, gate.ranked_repair_overlay, ("large", "all"))
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_repair_overlay(tmp)
+            trial = (Path(tmp) / gate.ranked_insertion_source().name).read_text()
+        self.assertNotIn("container/heap", trial)
+        self.assertNotIn("&top", trial)
+        self.assertIn("top.Less(right, child)", trial)
+        self.assertIn("top.Less(child, i)", trial)
+        self.assertIn("min(uint64(limit), candidates.Count())", trial)
+
     def test_ranked_first_hit(self):
         spec = gate.FTS205FIRST
         self.assertEqual(spec, replace(gate.FTS205, candidate="first",

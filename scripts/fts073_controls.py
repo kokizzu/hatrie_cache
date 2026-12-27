@@ -385,6 +385,7 @@ FTS205 = replace(FTS113, candidate="typed", receipt=Path("recovery-artifacts/fts
                  test_pattern="^Test(FTS205|FTS113|FTS112|CHU48RankedTokenPostingsIndex)")
 
 FTS206 = replace(FTS205, candidate="reserve", receipt=Path("recovery-artifacts/fts206-001/controls.jsonl"))
+FTS205REPAIR = replace(FTS205, candidate="repair", receipt=Path("recovery-artifacts/fts205repair-001/controls.jsonl"))
 FTS205BOTH = replace(FTS205, candidate="both", receipt=Path("recovery-artifacts/fts205both-001/controls.jsonl"))
 FTS205ONCE = replace(FTS205, candidate="once", receipt=Path("recovery-artifacts/fts205once-001/controls.jsonl"))
 FTS205FIRST = replace(FTS205, candidate="first", receipt=Path("recovery-artifacts/fts205first-001/controls.jsonl"))
@@ -2927,6 +2928,33 @@ def ranked_once_overlay(tmp):
 	}
 	top := make(rankedTokenPostingsHeap, 0, capacity)"""
     return write_position_overlay(tmp, source, text.replace(marker, init))
+
+
+def ranked_repair_overlay(tmp):
+    source = ranked_insertion_source()
+    text = type_ranked_insertion(reserve_ranked_capacity(source.read_text()))
+    # Init on an empty heap and upward repair from index zero are no-ops.
+    # Keep Go's exact child selection even when scores are unordered.
+    repair = """			for i := 0; ; {
+				child := 2*i + 1
+				if child >= len(top) {
+					break
+				}
+				if right := child + 1; right < len(top) && top.Less(right, child) {
+					child = right
+				}
+				if !top.Less(child, i) {
+					break
+				}
+				top.Swap(i, child)
+				i = child
+			}"""
+    for old, new in (('\t"container/heap"\n', ""), ("\theap.Init(&top)\n", ""),
+                     ("\t\t\theap.Fix(&top, 0)", repair)):
+        if text.count(old) != 1:
+            raise ValueError("review ranked repair layout")
+        text = text.replace(old, new)
+    return write_position_overlay(tmp, source, text)
 
 
 def ranked_combined_overlay(tmp):

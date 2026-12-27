@@ -54560,3 +54560,29 @@ Both alternatives reproduced every CP4485 allocation count and
 byte total, including the custom K1 fallback. All 32 profiles had
 zero live query bytes after collection. Neither layout removed the
 extra public stack space. No latency or peak stack measurements.
+
+## CP4487 — typed root repair, 2026-12-27
+
+On 3a0d2a59b with Go 1.26.11 linux/amd64 run make
+inspect-fts205repair-frames and make fts205repair-memory.
+Retain CP4485 capacity and insertion. Skip initialization on the
+empty heap and repair the root using the same Less and Swap order.
+Only downward movement is possible from index zero. The limit of
+10,000 bounds child indices. CP4484 profiling applies. Each block
+represents eight more bytes saved per query compared with CP4485.
+
+| Case | Allocations primary → repair | Primary B | CP4485 B | Repair B | Extra saved B |
+|---|---:|---:|---:|---:|---:|
+| large | 4140 → 28 | 500544 | 241232 | 241208 | 24 ███ |
+| all | 8241 → 29 | 959376 | 462464 | 462440 | 24 ███ |
+| exact | 89 → 16 | 8072 | 4104 | 4080 | 24 ███ |
+| replace | 136 → 28 | 53888 | 50000 | 49976 | 24 ███ |
+| one | 28 → 25 | 44624 | 44608 | 44568 | 40 █████ |
+| repeated | 44 → 29 | 45656 | 45160 | 45136 | 24 ███ |
+| custom | 136 → 35 | 53888 | 52288 | 52264 | 24 ███ |
+| miss | 2 → 2 | 132 | 132 | 132 | 0  |
+
+The public frame grew to 792 B from 736 B on primary. The callback
+remained 248 B. All 16 profiles showed zero live query bytes after
+collection. The marginal savings do not justify prioritizing this
+layout over FTS-205. No production change or CPU measurement.
