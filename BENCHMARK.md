@@ -59364,3 +59364,40 @@ steady-state screen, first establish the cache build outside measurement
 and report its cost separately. Require identical unadjusted totals
 throughout controls and comparisons. No direct encoder byte or CPU
 qualification here.
+
+## CP4636 — Monitoring entries steady-state allocation profile — 2026-12-28
+
+On c21600364 with the test fixture, Go 1.26.11 linux/amd64, run
+`make -s test-monitoring-entries-json-primary ENTRIES_SITE_CHECK=1 ENTRIES_STEADY_CHECK=1`.
+The CP4635 diagnostic again found one 48-byte cache build, this time
+in batch ten. All 95 other batches used 34,560 bytes.
+
+Use a separate process with one P, automatic GC off and full allocation
+profiling. Check 32,768 nil-page primary encodes and require stack
+evidence of exactly one runtime.buildTypeAssertCache allocation under
+AppendMarshalJSON before sampling. It cost 48 bytes. Retain that setup
+cost separately. After explicit GC warm each encoder once outside its
+batch. Reject collections during warmup or measurement. Count all
+stack-attributed bytes and objects in 120 calls including the newline.
+Check exact output every call. Require three identical primary pairs
+across all seven inputs before three alternating comparisons per page.
+Require unchanged primary, identical candidate totals, no byte increase
+and at least one fewer allocation per call.
+
+All 21 controls and 21 comparisons passed. Divide each of three identical
+batch totals by 120. Each block represents about five percentage points
+of reduction in allocated bytes.
+
+| Page | Primary B/call | Direct B/call | Objects/call | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| nil | 288 | 192 | 6 → 4 | ███████ 33.3% |
+| empty | 288 | 160 | 6 → 3 | █████████ 44.4% |
+| emptyAfter | 352 | 176 | 6 → 3 | ██████████ 50.0% |
+| emptyNext | 400 | 192 | 6 → 3 | ██████████ 52.0% |
+| bothEmpty | 464 | 208 | 6 → 3 | ███████████ 55.2% |
+| escaped | 1376 | 432 | 6 → 3 | ██████████████ 68.6% |
+| full | 87520 | 27408 | 6 → 3 | ██████████████ 68.7% |
+
+The full page saved 60,112 B per encode after initialization. This
+measures encoding only. CP4634 stays closed. Require CP4406 paired
+timing and byte gates and repeat CP4633 route checks before release.

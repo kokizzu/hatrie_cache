@@ -305,11 +305,18 @@ if [[ ${1:-} == entries-json ]]; then
     for name in EntriesJSONWire EntriesJSONEscapes EntriesJSONAllocations ClientFetchesHealthAndEntries; do
         grep -Fq -- "--- PASS: Test$name " checks.log
     done
-    if [[ ${ENTRIES_SITE_CHECK:-0} == 1 ]]; then
+    if [[ ${ENTRIES_SITE_CHECK:-0} == 1 || ${ENTRIES_STEADY_CHECK:-0} == 1 ]]; then
         go test -c -o entries-sites.test ./hat/hatMonitoring
+    fi
+    if [[ ${ENTRIES_SITE_CHECK:-0} == 1 ]]; then
         GOMAXPROCS=1 GODEBUG=memprofilerate=1 GOGC=off HATRIE_ENTRIES_SITES=1 \
             ./entries-sites.test -test.v -test.run '^TestEntriesPrimarySites$' | tee sites.log
         grep -Fq -- '--- PASS: TestEntriesPrimarySites ' sites.log
+    fi
+    if [[ ${ENTRIES_STEADY_CHECK:-0} == 1 ]]; then
+        GOMAXPROCS=1 GODEBUG=memprofilerate=1 GOGC=off HATRIE_ENTRIES_STEADY=1 \
+            ./entries-sites.test -test.v -test.run '^TestEntriesSteadyProfile$' | tee steady.log
+        grep -Fq -- '--- PASS: TestEntriesSteadyProfile ' steady.log
     fi
     if [[ ${ENTRIES_ROUTE_CHECK:-0} == 1 ]]; then
         cd hat/hatCache

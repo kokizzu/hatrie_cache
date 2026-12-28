@@ -75938,3 +75938,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Verify cache initialization before steady-state controls.
   CP4634 remains closed. No production change or timing. Load
   13.86/13.80/14.53 exceeds eight. FTS-205 stays first.
+
+## CP4636 — 2026-12-28 10:19 SGT — Entries steady-state profile
+
+- [x] test-monitoring-entries-json-primary with ENTRIES_SITE_CHECK=1
+  and ENTRIES_STEADY_CHECK=1 passed in 48.50s. CP4635 recheck (15.73s)
+  located a 48-byte cache build in batch ten. Separate initialized run
+  (17.90s) verified the build before all 21 controls and 21 comparisons.
+  Full page fell from 87,520 to 27,408 B per call. Scratch absent.
+- [ ] No production edit. Load 9.50/11.92/13.67 exceeded eight.
+  FTS-205 remains first. Keep entries-json-002 pending.
