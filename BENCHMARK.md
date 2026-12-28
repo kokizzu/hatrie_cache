@@ -63659,3 +63659,25 @@ including empty inputs and non-field FILTER. Tiny counts never
 changed. Frames stayed at 2120/1192/664 bytes for addWithGroup,
 native aggregate execution and global streaming execution.
 Both race checks passed. No CPU timing or production change.
+
+## CP4772 — 2026-12-28 — Paired aggregate filter benchmark
+
+Run `benchmark-sql-filter-fields-paired` on synchronized quiet master
+after FTS-205. Reserve recovery-artifacts/sql-filter-fields-001/
+and refuse existing controls.jsonl or comparison.jsonl. Apply only
+the CP4771 overlay. Compile outside timing. Keep the 18 native
+Execute and 15 streaming ExecuteRows cases separate. Include the
+streaming visitor. Require 33 cases and 16 additional checks on
+both builds, matching unchanged profiles, exact CP4771 allocation
+deltas and no growth in any of the three stack frames. On 7c19c33a9
+with this harness `test-sql-filter-fields-pair` reproduced CP4771
+across 495 batches without CPU timing.
+
+Use one P, GOGC=100, 12 quiet intervals and 500 ms samples.
+Warm primary and require ten unchanged pairs per case with equal
+heap metrics and time ratios in [0.95, 1.05]. Only after all pass,
+warm both builds and run ten alternating pairs per case. Require
+max/min ≤1.05 for each arm and paired ratios in both phases.
+Reject median heap growth. Require both ratio of median ns/op
+and median paired ratio ≤0.90 for native predicate, conditional
+and multiple at 256 rows and ≤1.03 for all 30 other cases.

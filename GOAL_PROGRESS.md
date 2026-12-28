@@ -78108,5 +78108,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Both race checks passed (builds 44.91/45.47 s). Queues took 0 s.
   Verified both scratch directories absent. All 33 cases and 16
   additional checks passed. See BENCHMARK.md for 495 batches.
-- [ ] Prepare paired direct field filter benchmarks independently
+- [x] Prepare paired direct field filter benchmarks independently
   of CP4769. Require unchanged controls before candidate timing.
+
+## CP4772 — 2026-12-28 23:36 SGT — Aggregate filter timing safeguards
+
+- [x] On 7c19c33a9 test-fts073-controls first failed the two new
+  tests for a missing filter check and inherited ordered-state
+  receipt (76.46 s, no wait). After adding the dedicated schedule
+  all 330 passed (84.20 s plus 76.92 s queued). Verified 306 and
+  307 reported scratch paths absent after the respective runs.
+- [x] test-sql-filter-fields-pair passed in 69.56 s plus 14.02 s
+  queued. Primary/field/control builds took 26.48/21.10/4.32 s.
+  Native profiles took 1.29/0.99/1.33 s and streaming profiles
+  1.68/1.81/1.76 s. All 495 batches reproduced CP4771. Verified
+  scratch and receipt directory absent. Production unchanged.
+- [ ] Run benchmark-sql-filter-fields-paired after FTS-205 and
+  host recovery (26.54/21.72/19.16 > 8). See BENCHMARK.md.

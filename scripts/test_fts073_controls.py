@@ -2464,6 +2464,53 @@ class Controls(unittest.TestCase):
             first.assert_called_once_with()
             run.assert_called_once_with(plan, hit.overlay)
 
+    def test_aggregate_filter_timing(self):
+        import sql_group_field as group
+
+        plan = group.FILTER_FIELDS
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-filter-fields-001/controls.jsonl"))
+        self.assertEqual(plan.benchmark, "BenchmarkSQLAggregateFilterFields")
+        self.assertEqual(len(set(plan.cells)), 33)
+        self.assertEqual(len(set(plan.required)), 16)
+        targets = tuple("NativeArgumentQueries/" + k + "_256" for k in ("predicate", "conditional", "multiple"))
+        self.assertTrue(set(targets) <= set(plan.cells))
+        self.check_writer_limits(group, targets, plan)
+        self.check_writer_order(plan, "field", 693, 363)
+        with patch.dict(gate.os.environ, SQL_GROUP_QUERY_PROFILE="1"):
+            self.check_writer_rejection(group, "field", plan)
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            group.timing(plan)
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, group.filter_fields_overlay)
+
+    def test_aggregate_filter_preflight(self):
+        import sql_group_field as group
+
+        plan = group.FILTER_FIELDS
+        frames = (2120, 1192, 664)
+        base = {k: (2000000, 20000, 8) for k in plan.cells}
+        trial = {}
+        for key in plan.cells:
+            saved = 0
+            if key.startswith(("NativeArgumentQueries/predicate_", "NativeArgumentQueries/conditional_",
+                               "NativeArgumentQueries/multiple_")):
+                saved = int(key.split("_")[-1]) * (64 if "/multiple" in key else 16)
+            trial[key] = (2000000 - 112 * saved, 20000 - saved, 8)
+        group.check_filter_fields((frames, base), (frames, trial))
+        for key, cost in trial.items():
+            for i in range(3):
+                changed = list(cost)
+                changed[i] += 1
+                with self.assertRaisesRegex(ValueError, key):
+                    group.check_filter_fields((frames, base), (frames, {**trial, key: tuple(changed)}))
+        with self.assertRaisesRegex(ValueError, "frame grew"):
+            group.check_filter_fields((frames, base), ((2128, 1192, 664), trial))
+        with (patch.object(group, "aggregate_profile", return_value=(frames, base)),
+              patch.object(group, "aggregate_costs", return_value=(frames, {})),
+              self.assertRaisesRegex(ValueError, "controls disagree")):
+            group.verify_pair({"primary": Path("primary.test")}, {}, spec=plan)
+
     def test_global_argument_timing(self):
         import sql_group_field as group
 

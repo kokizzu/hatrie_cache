@@ -111,6 +111,13 @@ test-sql-ordered-aggregate-small:
 inspect-sql-ordered-aggregate-small:
 	python3 -B scripts/sql_group_field.py --small
 
+.PHONY: test-sql-filter-fields-pair benchmark-sql-filter-fields-paired
+test-sql-filter-fields-pair:
+	python3 -B scripts/sql_group_field.py --filter-pair-check
+
+benchmark-sql-filter-fields-paired:
+	python3 -B scripts/sql_group_field.py --filter-paired
+
 .PHONY: test-sql-aggregate-filter-fields inspect-sql-aggregate-filter-fields
 test-sql-aggregate-filter-fields:
 	python3 -B scripts/sql_group_field.py --filter-fields-check

@@ -412,6 +412,10 @@ func BenchmarkSQLGlobalArguments(b *testing.B) {
 			})
 		})
 	})
+	benchmarkGlobalArgumentQueries(b)
+}
+
+func benchmarkGlobalArgumentQueries(b *testing.B) {
 	b.Run("GlobalArgumentQueries", func(b *testing.B) {
 		globalArgumentQueries(b, func(label string, query *CompiledSQLQuery, src approximateAggregateStreamSource, names []string, _ []any) {
 			b.Run(label, func(b *testing.B) {
@@ -465,6 +469,27 @@ func nativeArgumentCases(t testing.TB, visit func(string, *SQLDataflowExecutor, 
 			visit(label, native, rows, want.Rows[0])
 		}
 	}
+}
+
+func benchmarkNativeArgumentQueries(b *testing.B) {
+	b.Run("NativeArgumentQueries", func(b *testing.B) {
+		nativeArgumentCases(b, func(label string, native *SQLDataflowExecutor, rows []SQLRow, want SQLRow) {
+			b.Run(label, func(b *testing.B) {
+				b.ReportAllocs()
+				for b.Loop() {
+					got, err := native.Execute(context.Background(), rows)
+					if err != nil || len(got) != 1 || len(got[0]) != len(want) {
+						b.Fatalf("rows=%v err=%v", got, err)
+					}
+				}
+			})
+		})
+	})
+}
+
+func BenchmarkSQLAggregateFilterFields(b *testing.B) {
+	benchmarkNativeArgumentQueries(b)
+	benchmarkGlobalArgumentQueries(b)
 }
 
 func TestSQLNativeArgumentQueries(t *testing.T) {

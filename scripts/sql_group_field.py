@@ -182,7 +182,8 @@ NATIVE_QUERIES = replace(
 
 
 FILTER_FIELDS = replace(
-    NATIVE_QUERIES, parity_prefix="SQL",
+    NATIVE_QUERIES, parity_prefix="SQL", benchmark="BenchmarkSQLAggregateFilterFields", candidate="field",
+    receipt=Path("recovery-artifacts/sql-filter-fields-001/controls.jsonl"),
     cells=tuple(part.parity_prefix.removeprefix("SQL") + case
                 for part in (NATIVE_QUERIES, GLOBAL_QUERIES) for case in part.cells),
     required=NATIVE_QUERIES.required + GLOBAL_QUERIES.required + ("SQLAggregateFilterField",),
@@ -304,6 +305,8 @@ def ordered_overlay(tmp):
 def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205
     require_fts205()
+    if spec == FILTER_FIELDS:
+        return gate.paired_binaries(spec, filter_fields_overlay)
     if spec == GLOBAL_PAIR:
         return gate.paired_binaries(spec, global_arguments_overlay)
     if spec == NAMES_PAIR:
@@ -320,6 +323,13 @@ def timing(spec=SPEC):
 
 
 def verify_pair(commands, env, *, spec):
+    if spec == FILTER_FIELDS:
+        binary = commands[spec.baseline]
+        primary = aggregate_profile(binary, env, spec.baseline, spec)
+        if aggregate_costs(binary.parent, "control", [], spec) != primary:
+            raise ValueError("unchanged filter controls disagree")
+        check_filter_fields(primary, aggregate_profile(commands[spec.candidate], env, spec.candidate, spec))
+        return
     if spec == GLOBAL_PAIR:
         binary = commands[spec.baseline]
         primary = aggregate_profile(binary, env, spec.baseline, spec)
@@ -575,7 +585,14 @@ def compare_filter_fields(tmp):
     if aggregate_costs(tmp, "control", [], FILTER_FIELDS) != (frames, costs):
         raise ValueError("unchanged filter controls disagree")
     flag = filter_fields_overlay(tmp)
-    after, trial = aggregate_costs(tmp, "field", [flag], FILTER_FIELDS)
+    check_filter_fields((frames, costs), aggregate_costs(tmp, "field", [flag], FILTER_FIELDS))
+    build(tmp, "primary-race", ["-race"], FILTER_FIELDS)
+    build(tmp, "field-race", ["-race", flag], FILTER_FIELDS)
+
+
+def check_filter_fields(primary, candidate):
+    frames, costs = primary
+    after, trial = candidate
     if any(b > a for a, b in zip(frames, after, strict=True)):
         raise ValueError("aggregate filter frame grew")
     for key, (size, count, tiny) in costs.items():
@@ -585,8 +602,6 @@ def compare_filter_fields(tmp):
         saved = 16 * int(rows) * fields if path == "NativeArgumentQueries" else 0
         if trial[key] != (size - 112 * saved, count - saved, tiny):
             raise ValueError("unexpected filter savings " + key)
-    build(tmp, "primary-race", ["-race"], FILTER_FIELDS)
-    build(tmp, "field-race", ["-race", flag], FILTER_FIELDS)
 
 
 def compare_native_arguments(tmp, spec):
@@ -778,6 +793,8 @@ if __name__ == "__main__":
     modes.add_argument("--native-queries-check", action="store_true")
     modes.add_argument("--filter-fields-check", action="store_true")
     modes.add_argument("--filter-fields", action="store_true")
+    modes.add_argument("--filter-pair-check", action="store_true")
+    modes.add_argument("--filter-paired", action="store_true")
     modes.add_argument("--native-queries", action="store_true")
     modes.add_argument("--native-args", action="store_true")
     modes.add_argument("--global-queries", action="store_true")
@@ -818,12 +835,16 @@ if __name__ == "__main__":
         raise SystemExit(0 if gate.paired_binaries(DECIMAL_PAIR, int_key_overlay, parity_only=True) else 1)
     if args.names_pair_check:
         raise SystemExit(0 if gate.paired_binaries(NAMES_PAIR, projection_names_overlay, parity_only=True) else 1)
+    if args.filter_pair_check:
+        raise SystemExit(0 if gate.paired_binaries(FILTER_FIELDS, filter_fields_overlay, parity_only=True) else 1)
     if args.global_pair_check:
         raise SystemExit(0 if gate.paired_binaries(GLOBAL_PAIR, global_arguments_overlay, parity_only=True) else 1)
     if (args.paired or args.ordered_paired or args.aggregate_paired or args.state_paired
-            or args.decimal_paired or args.names_paired or args.global_paired):
+            or args.decimal_paired or args.names_paired or args.global_paired or args.filter_paired):
         try:
             plan = ORDERED if args.ordered_paired else SPEC
+            if args.filter_paired:
+                plan = FILTER_FIELDS
             if args.global_paired:
                 plan = GLOBAL_PAIR
             if args.names_paired:
