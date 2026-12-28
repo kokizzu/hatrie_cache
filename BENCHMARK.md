@@ -63176,3 +63176,50 @@ Each subtest reenters the same compiled query after the first row,
 before the outer group emits. On 8261449f6 with this fixture,
 `inspect-sql-ordered-aggregate-state` reproduced the CP4755 table
 and passed primary and reuse race checks. No CPU timing.
+
+## CP4759 — 2026-12-28 — Decimal keys for ordered SQL grouping
+
+On 2c45cee83 with this fixture run `inspect-sql-ordered-int-key`.
+In the overlay alone use strconv.FormatInt(id, 10) at the two
+ordered group boundaries for exact int64 values. Preserve %#v for
+every other type and compare the same strings. CP4749 tested slice
+reuse in unordered grouping. This trial changes only formatting.
+
+Use CP4755/6 workloads without state reuse or direct argument access.
+Two unchanged builds matched. Each cell passed five batches per
+build. All costs and savings below are per 16-query batch, including
+tiny allocations under the CP4752 accounting. Each block represents
+up to 1024 bytes saved.
+
+| Path | Case | Groups | Primary B/allocs | Decimal B/allocs | Allocs saved | B saved |
+|---|---|---:|---:|---:|---:|---:|
+| Materialized | star | 0 | 32896/336 | 32896/336 | 0 | 0 |
+| Materialized | sum | 0 | 33408/352 | 33408/352 | 0 | 0 |
+| Materialized | multi | 0 | 66688/624 | 66688/624 | 0 | 0 |
+| Materialized | star | 1 | 1034216/4532 | 1033856/4528 | 4 | 360 █ |
+| Materialized | sum | 1 | 1493480/8644 | 1493120/8640 | 4 | 360 █ |
+| Materialized | multi | 1 | 3386856/25364 | 3386496/25360 | 4 | 360 █ |
+| Stream | star | 0 | 33664/336 | 33664/336 | 0 | 0 |
+| Stream | sum | 0 | 33664/336 | 33664/336 | 0 | 0 |
+| Stream | multi | 0 | 63360/400 | 63360/400 | 0 | 0 |
+| Stream | star | 1 | 54824/505 | 54456/501 | 4 | 368 █ |
+| Stream | sum | 1 | 513576/4601 | 513208/4597 | 4 | 368 █ |
+| Stream | multi | 1 | 2408616/21241 | 2408248/21237 | 4 | 368 █ |
+| Materialized | star | 4 | 1087848/4692 | 1087488/4688 | 4 | 360 █ |
+| Materialized | sum | 4 | 1547368/8836 | 1547008/8832 | 4 | 360 █ |
+| Materialized | multi | 4 | 3514728/25588 | 3514368/25584 | 4 | 360 █ |
+| Materialized | star | 128 | 3320680/14500 | 3314560/11616 | 2884 | 6120 ██████ |
+| Materialized | sum | 128 | 3788776/19636 | 3782656/16752 | 2884 | 6120 ██████ |
+| Materialized | multi | 128 | 8827368/39364 | 8821376/36480 | 2884 | 5992 ██████ |
+| Stream | star | 4 | 115752/921 | 115384/917 | 4 | 368 █ |
+| Stream | sum | 4 | 575016/5049 | 574648/5045 | 4 | 368 █ |
+| Stream | multi | 4 | 2559528/22105 | 2559160/22101 | 4 | 368 █ |
+| Stream | star | 128 | 2648104/22553 | 2641976/19669 | 2884 | 6128 ██████ |
+| Stream | sum | 128 | 3124008/27673 | 3117880/24789 | 2884 | 6128 ██████ |
+| Stream | multi | 128 | 8826280/63578 | 8820152/60694 | 2884 | 6128 ██████ |
+
+No change for empty input. At 128 groups, all six cases saved
+2884 allocations per batch. The materialized frame fell from 1536
+to 1528 B. The other three frames matched. The performance fixture
+uses dense IDs starting at zero. Check wider signed keys and fallback
+costs before timing. No CPU result or production change.

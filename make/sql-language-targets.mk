@@ -111,6 +111,13 @@ test-sql-ordered-aggregate-small:
 inspect-sql-ordered-aggregate-small:
 	python3 -B scripts/sql_group_field.py --small
 
+.PHONY: test-sql-ordered-int-key inspect-sql-ordered-int-key
+test-sql-ordered-int-key:
+	python3 -B scripts/sql_group_field.py --int-key-check
+
+inspect-sql-ordered-int-key:
+	python3 -B scripts/sql_group_field.py --int-key
+
 .PHONY: test-sql-ordered-state-pair benchmark-sql-ordered-state-paired
 test-sql-ordered-state-pair:
 	python3 -B scripts/sql_group_field.py --state-pair-check

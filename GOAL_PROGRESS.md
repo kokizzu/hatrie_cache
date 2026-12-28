@@ -77890,3 +77890,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   paths absent. No production change.
 - [ ] CP4754 and CP4757 still await FTS-205 and host recovery
   (17.22/17.55/17.57 > 8). Require the four isolation cases in both.
+
+## CP4759 — 2026-12-28 22:09 SGT — Ordered integer key formatting
+
+- [x] On 2c45cee83 test-sql-ordered-int-key passed before the overlay
+  (21.56 s, build 21.20 s). The 35 checks include mixed signed types,
+  extrema, nulls, quoted strings and a custom formatter colliding
+  with int64 on both ordered paths. Preserve the first group value.
+- [x] inspect-sql-ordered-int-key passed in 154.99 s. Both queues
+  took 0 s. Primary/control/decimal builds took 4.70/3.70/23.36 s.
+  Small materialized/stream and large materialized/stream profiles
+  took 1.10/0.82/2.54/3.70, 1.07/0.83/2.71/3.97 and
+  1.11/0.82/2.76/3.60 s. All 360 batches passed. Both race checks
+  passed (builds 46.57/45.68 s). Verified both scratch paths absent.
+  See BENCHMARK.md. Production unchanged.
+- [ ] Check wide, negative and fallback key costs before qualifying
+  decimal formatting for paired timing. CPU runs await FTS-205 and
+  host recovery (17.23/17.06/17.29 > 8).

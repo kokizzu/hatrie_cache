@@ -110,6 +110,25 @@ STATE_PAIR = replace(
     parity_prefix="SQL")
 
 
+INT_KEY = replace(STATE_PAIR, required=STATE_PAIR.required + ("SQLOrderedIntKey",),
+                  test_pattern=STATE_PAIR.test_pattern.replace("AggregateArgument", "OrderedIntKey|AggregateArgument"))
+
+
+def int_key_overlay(tmp):
+    source = Path("hat/hatSql/query.go").resolve()
+    text = source.read_text()
+    old = 'currentKey := fmt.Sprintf("%#v", value)'
+    if text.count(old) != 2:
+        raise ValueError("unexpected ordered key sites")
+    trial = text.replace(old, """var currentKey string
+        if id, ok := value.(int64); ok {
+            currentKey = strconv.FormatInt(id, 10)
+        } else {
+            currentKey = fmt.Sprintf("%#v", value)
+        }""")
+    return gate.write_position_overlay(tmp, source, trial)
+
+
 def state_overlay(tmp):
     source = Path("hat/hatSql/query.go").resolve()
     text = source.read_text()
@@ -265,10 +284,10 @@ def aggregate_costs(tmp, arm, flags, spec):
 
 def aggregate_profile(binary, env, arm, spec):
     names = ["(*sqlOrderedAggregate).add", "executeSQLOrderedGroupAggregate"]
-    if spec in (STREAM, SMALL_STREAM, STATE_PAIR):
+    if spec in (STREAM, SMALL_STREAM, STATE_PAIR, INT_KEY):
         names.extend(("executeSQLIndexedGroupAggregateStream", "executeSQLIndexedGroupAggregateStream.func2"))
     frames = tuple(group_frame(binary, env, arm, name) for name in names)
-    if spec == STATE_PAIR:
+    if spec in (STATE_PAIR, INT_KEY):
         costs = {part.parity_prefix.removeprefix("SQL") + key: cost for part in STATE_PROFILES
                  for key, cost in profile(binary, env, arm, part).items()}
         if tuple(costs) != spec.cells:
@@ -280,6 +299,24 @@ def aggregate_profile(binary, env, arm, spec):
         for key, cost in profile(binary, env, arm, spec).items():
             costs["Stream/" + key] = cost
     return frames, costs
+
+
+def compare_int_key(tmp):
+    primary = aggregate_costs(tmp, "primary", [], INT_KEY)
+    if aggregate_costs(tmp, "control", [], INT_KEY) != primary:
+        raise ValueError("unchanged key controls disagree")
+    flag = int_key_overlay(tmp)
+    frames, trial = aggregate_costs(tmp, "decimal", [flag], INT_KEY)
+    if any(b > a for a, b in zip(primary[0], frames, strict=True)):
+        raise ValueError("ordered key frame grew")
+    for key, (size, count, _) in primary[1].items():
+        new_size, new_count, _ = trial[key]
+        if new_size > size or new_count > count:
+            raise ValueError("ordered key allocation regression " + key)
+        if key.endswith("_128") and (new_size == size or new_count == count):
+            raise ValueError("missing ordered key savings " + key)
+    build(tmp, "primary-race", ["-race"], INT_KEY)
+    build(tmp, "decimal-race", ["-race", flag], INT_KEY)
 
 
 def compare_state(tmp, spec):
@@ -383,6 +420,8 @@ if __name__ == "__main__":
     modes.add_argument("--stream-check", action="store_true")
     modes.add_argument("--stream", action="store_true")
     modes.add_argument("--state", action="store_true")
+    modes.add_argument("--int-key-check", action="store_true")
+    modes.add_argument("--int-key", action="store_true")
     modes.add_argument("--state-pair-check", action="store_true")
     modes.add_argument("--state-paired", action="store_true")
     modes.add_argument("--small-check", action="store_true")
@@ -414,7 +453,11 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.small_check:
+            if args.int_key_check:
+                build(tmp, "primary", [], INT_KEY)
+            elif args.int_key:
+                compare_int_key(tmp)
+            elif args.small_check:
                 build(tmp, "primary", [], SMALL_STREAM)
             elif args.state or args.small:
                 compare_state(tmp, SMALL_STREAM if args.small else STREAM)

@@ -223,6 +223,45 @@ func TestSQLAggregateStreamStop(t *testing.T) {
 	}
 }
 
+type aggregateFormattedKey int64
+
+func (aggregateFormattedKey) GoString() string { return "100" }
+
+func TestSQLOrderedIntKey(t *testing.T) {
+	query, err := CompileSQLQuery("FROM CACHE('items') AS s SELECT s.id AS bucket, COUNT(*) AS n GROUP BY s.id ORDER BY s.id")
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys := []any{nil, nil, int64(-1 << 63), int64(-1), int(-1), int64(0), int64(9), int64(10),
+		int64(99), int64(100), aggregateFormattedKey(8), int64(100), "100", int64(1<<63 - 1)}
+	var rows, want []SQLRow
+	var previous string
+	for _, key := range keys {
+		rows = append(rows, SQLRow{"id": key})
+		formatted := fmt.Sprintf("%#v", key)
+		if len(want) == 0 || formatted != previous {
+			want = append(want, SQLRow{"bucket": key, "n": int64(0)})
+			previous = formatted
+		}
+		last := want[len(want)-1]
+		last["n"] = last["n"].(int64) + 1
+	}
+	src := &groupOrderSource{rows: rows, available: true}
+	got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{})
+	if err != nil || src.ordered != 1 || src.scans != 0 || !reflect.DeepEqual(got.Rows, want) {
+		t.Fatalf("materialized rows=%v want=%v err=%v", got.Rows, want, err)
+	}
+	stream := &aggregateStreamSource{groupOrderSource: groupOrderSource{rows: rows}}
+	var retained []SQLRow
+	err = query.ExecuteRows(context.Background(), stream, nil, SQLQueryOptions{}, func(_ []string, row SQLRow) error {
+		retained = append(retained, row)
+		return nil
+	})
+	if err != nil || stream.streams != 1 || stream.consumed != len(keys) || !reflect.DeepEqual(retained, want) {
+		t.Fatalf("stream rows=%v want=%v err=%v", retained, want, err)
+	}
+}
+
 func TestSQLAggregateStateReset(t *testing.T) {
 	query, err := CompileSQLQuery("FROM CACHE('items') AS s SELECT s.id AS bucket, COUNT(*) AS n, COUNT(s.v) AS used, SUM(s.v) AS total, AVG(s.v) AS mean, MIN(s.v) AS lo, MAX(s.v) AS hi GROUP BY s.id ORDER BY s.id")
 	if err != nil {
