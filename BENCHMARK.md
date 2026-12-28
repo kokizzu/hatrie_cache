@@ -63350,3 +63350,49 @@ consumer from 1056 to 1064 B. The other frames held at 888 and
 392 B. The frame check stopped the trial before race or CPU runs.
 Removed the overlay and its target. Do not retry this layout.
 CP4761 decimal formatting is independent and remains pending.
+
+## CP4763 — 2026-12-28 — Ordered group projection names
+
+On 169c8606d with this fixture run `inspect-sql-ordered-projection-names`.
+The test overlay computes each projection name from the alias, field
+name or lowercased function name in sqlOrderedGroupProjections.
+Other expressions remain ineligible. Keep the public result column
+slice and group key formatting unchanged. This eliminates only the
+intermediate column slice used to construct the projections.
+
+Use CP4755/6 inputs and accounting. Two unchanged builds agreed.
+All 360 batches passed. Costs are bytes/allocations per 16 queries,
+five batches per build per row. Each block is 32 bytes per query.
+
+| Path | Case | Groups | Primary | Direct names | B saved/query |
+|---|---|---:|---:|---:|---:|
+| Materialized | star | 0 | 32896/336 | 32384/320 | 32 █ |
+| Materialized | sum | 0 | 33408/352 | 32896/336 | 32 █ |
+| Materialized | multi | 0 | 66688/624 | 65152/608 | 96 ███ |
+| Materialized | star | 1 | 1034216/4532 | 1033704/4516 | 32 █ |
+| Materialized | sum | 1 | 1493480/8644 | 1492968/8628 | 32 █ |
+| Materialized | multi | 1 | 3386856/25364 | 3385320/25348 | 96 ███ |
+| Stream | star | 0 | 33664/336 | 33152/320 | 32 █ |
+| Stream | sum | 0 | 33664/336 | 33152/320 | 32 █ |
+| Stream | multi | 0 | 63360/400 | 61824/384 | 96 ███ |
+| Stream | star | 1 | 54824/505 | 54312/489 | 32 █ |
+| Stream | sum | 1 | 513576/4601 | 513064/4585 | 32 █ |
+| Stream | multi | 1 | 2408616/21241 | 2407080/21225 | 96 ███ |
+| Materialized | star | 4 | 1087848/4692 | 1087336/4676 | 32 █ |
+| Materialized | sum | 4 | 1547368/8836 | 1546856/8820 | 32 █ |
+| Materialized | multi | 4 | 3514728/25588 | 3513192/25572 | 96 ███ |
+| Materialized | star | 128 | 3320680/14500 | 3320168/14484 | 32 █ |
+| Materialized | sum | 128 | 3788776/19636 | 3788264/19620 | 32 █ |
+| Materialized | multi | 128 | 8827368/39364 | 8825832/39348 | 96 ███ |
+| Stream | star | 4 | 115752/921 | 115240/905 | 32 █ |
+| Stream | sum | 4 | 575016/5049 | 574504/5033 | 32 █ |
+| Stream | multi | 4 | 2559528/22105 | 2557992/22089 | 96 ███ |
+| Stream | star | 128 | 2648104/22553 | 2647592/22537 | 32 █ |
+| Stream | sum | 128 | 3124008/27673 | 3123496/27657 | 32 █ |
+| Stream | multi | 128 | 8826280/63578 | 8824744/63562 | 96 ███ |
+
+One allocation saved per query, independent of group count. The
+projection frame fell from 1344 to 1328 B. The four aggregate and
+execution frames matched. Both race builds passed. No CPU timing.
+These allocation fixtures use aliases. Check implicit names and
+unsupported projections separately before deciding on paired timing.

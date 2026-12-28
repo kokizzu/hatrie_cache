@@ -126,6 +126,28 @@ DECIMAL_PAIR = replace(
     test_pattern=INT_KEY.test_pattern.replace("OrderedIntKey", "OrderedIntKey|OrderedKeyRange"))
 
 
+PROJECTION_NAMES = replace(
+    STATE_PAIR, required=STATE_PAIR.required + ("SQLOrderedProjectionNames", "CH042ColumnarDictionaryGroupTwoLevelUsesCodes"),
+    test_pattern=STATE_PAIR.test_pattern + "|^Test(SQLOrderedProjectionNames|CH042ColumnarDictionaryGroupTwoLevelUsesCodes)$")
+
+
+def projection_names_overlay(tmp):
+    source = Path("hat/hatSql/query.go").resolve()
+    text = replace_once(source.read_text(),
+                        "columns := sqlColumns(q.selects)\n\tprojections := make([]sqlOrderedGroupProjection, len(q.selects))",
+                        "projections := make([]sqlOrderedGroupProjection, len(q.selects))")
+    text = replace_once(text, "projection := sqlOrderedGroupProjection{column: columns[index]}",
+                        """projection := sqlOrderedGroupProjection{column: item.alias}
+        if projection.column == "" {
+            if item.expr.kind == "field" {
+                projection.column = item.expr.name
+            } else if item.expr.kind == "func" {
+                projection.column = strings.ToLower(item.expr.name)
+            }
+        }""")
+    return gate.write_position_overlay(tmp, source, text)
+
+
 def int_key_overlay(tmp):
     source = Path("hat/hatSql/query.go").resolve()
     text = source.read_text()
@@ -309,7 +331,9 @@ def aggregate_costs(tmp, arm, flags, spec):
 
 def aggregate_profile(binary, env, arm, spec):
     names = ["(*sqlOrderedAggregate).add", "executeSQLOrderedGroupAggregate"]
-    if spec in (STREAM, SMALL_STREAM, STATE_PAIR, INT_KEY, KEY_RANGE, DECIMAL_PAIR):
+    if spec == PROJECTION_NAMES:
+        names.append("sqlOrderedGroupProjections")
+    if spec in (STREAM, SMALL_STREAM, STATE_PAIR, INT_KEY, KEY_RANGE, DECIMAL_PAIR, PROJECTION_NAMES):
         names.extend(("executeSQLIndexedGroupAggregateStream", "executeSQLIndexedGroupAggregateStream.func2"))
     frames = tuple(group_frame(binary, env, arm, name) for name in names)
     if spec in (KEY_RANGE, DECIMAL_PAIR):
@@ -323,7 +347,7 @@ def aggregate_profile(binary, env, arm, spec):
         if spec == KEY_RANGE:
             return frames, costs
         ranges = {"OrderedKeyRange/" + k: costs[k] for k in KEY_RANGE.cells}
-    if spec in (STATE_PAIR, INT_KEY, DECIMAL_PAIR):
+    if spec in (STATE_PAIR, INT_KEY, DECIMAL_PAIR, PROJECTION_NAMES):
         costs = {part.parity_prefix.removeprefix("SQL") + key: cost for part in STATE_PROFILES
                  for key, cost in profile(binary, env, arm, part).items()}
         if spec == DECIMAL_PAIR:
@@ -366,6 +390,23 @@ def check_decimal(primary, candidate):
         new_size, new_count, new_tiny = trial[key]
         if (size - new_size, count - new_count) != (saved_bytes, saved_count) or new_tiny > tiny:
             raise ValueError("unexpected decimal cost " + key)
+
+
+def compare_projection_names(tmp):
+    spec = PROJECTION_NAMES
+    primary = aggregate_costs(tmp, "primary", [], spec)
+    if aggregate_costs(tmp, "control", [], spec) != primary:
+        raise ValueError("unchanged projection controls disagree")
+    flag = projection_names_overlay(tmp)
+    frames, trial = aggregate_costs(tmp, "names", [flag], spec)
+    if any(b > a for a, b in zip(primary[0], frames, strict=True)):
+        raise ValueError("projection frame grew")
+    for key, (size, count, tiny) in primary[1].items():
+        width = 96 if "/multi_" in key else 32
+        if trial[key] != (size - 16 * width, count - 16, tiny):
+            raise ValueError("unexpected projection savings " + key)
+    build(tmp, "primary-race", ["-race"], spec)
+    build(tmp, "names-race", ["-race", flag], spec)
 
 
 def compare_int_key(tmp, spec):
@@ -491,6 +532,8 @@ if __name__ == "__main__":
     modes.add_argument("--state", action="store_true")
     modes.add_argument("--int-key-check", action="store_true")
     modes.add_argument("--key-range-check", action="store_true")
+    modes.add_argument("--names-check", action="store_true")
+    modes.add_argument("--names", action="store_true")
     modes.add_argument("--key-range", action="store_true")
     modes.add_argument("--decimal-pair-check", action="store_true")
     modes.add_argument("--decimal-paired", action="store_true")
@@ -530,7 +573,11 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.key_range_check:
+            if args.names_check:
+                build(tmp, "primary", [], PROJECTION_NAMES)
+            elif args.names:
+                compare_projection_names(tmp)
+            elif args.key_range_check:
                 build(tmp, "primary", [], KEY_RANGE)
             elif args.int_key_check:
                 build(tmp, "primary", [], INT_KEY)

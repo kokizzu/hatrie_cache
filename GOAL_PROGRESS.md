@@ -77960,3 +77960,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   later waits were zero. All three scratch directories verified
   absent. No production change. CP4761 still awaits FTS-205 and a
   quiet host (19.83/18.21/17.44 > 8).
+
+## CP4763 — 2026-12-28 22:37 SGT — Ordered group projection names
+
+- [x] On 169c8606d test-sql-ordered-projection-names passed before
+  the trial (0 s queued, 32.56 s run, build 32.03 s). The 36 checks
+  cover field and function names, duplicate aliases, filtered and
+  unsupported expressions and the CH042 dictionary consumer.
+- [x] inspect-sql-ordered-projection-names passed (84.57 s queued,
+  199.48 s run). Primary/control/names builds took 5.32/5.64/29.19 s.
+  Small fields/stream and large fields/stream profiles took
+  1.57/0.99/4.35/5.42, 1.54/1.11/3.73/5.05 and 1.42/0.97/3.56/5.32 s.
+  Both race checks passed (builds 57.79/55.19 s). All 360 batches
+  passed. The candidate saved one allocation per query in all 24 cases.
+  See BENCHMARK.md. Verified both scratch paths absent. No production
+  change.
+- [ ] Check implicit names and fallback costs and cover spill and
+  dictionary callers before qualifying projection timing. CPU runs
+  await FTS-205 and host recovery (24.02/23.29/19.99 > 8).

@@ -234,6 +234,35 @@ func (key *countedGroupKey) GoString() string {
 	return "101"
 }
 
+func TestSQLOrderedProjectionNames(t *testing.T) {
+	group := sqlExpr{kind: "field", qualifier: "s", name: "Region"}
+	field := sqlExpr{kind: "field", qualifier: "s", name: "score"}
+	sum := sqlExpr{kind: "func", name: "SuM", args: []sqlExpr{field}}
+	q := &sqlQuery{groupBy: []sqlExpr{group}, selects: []sqlSelectItem{
+		{expr: group}, {expr: group, alias: "Category"},
+		{expr: sum}, {expr: sum, alias: "Total"}, {expr: sum, alias: "Total"},
+		{expr: sqlExpr{kind: "func", name: "COUNT", args: []sqlExpr{{kind: "star"}}}},
+	}}
+	got, ok := sqlOrderedGroupProjections(q)
+	want := []string{"Region", "Category", "sum", "Total", "Total", "count"}
+	if !ok || len(got) != len(want) || !reflect.DeepEqual(sqlColumns(q.selects), want) {
+		t.Fatal("ordered projection names or eligibility changed")
+	}
+	for i, p := range got {
+		if p.column != want[i] || p.group != (i < 2) || (p.aggregate == nil) != p.group {
+			t.Fatalf("projection %d = %+v", i, p)
+		}
+	}
+	filtered := sum
+	filtered.filter = &field
+	for _, expr := range []sqlExpr{field, filtered, {kind: "literal", value: 42}} {
+		q.selects[5] = sqlSelectItem{expr: expr, alias: "Total"}
+		if projections, ok := sqlOrderedGroupProjections(q); ok || projections != nil {
+			t.Fatalf("unsupported %s projection accepted", expr.kind)
+		}
+	}
+}
+
 func TestSQLOrderedIntKey(t *testing.T) {
 	query, err := CompileSQLQuery("FROM CACHE('items') AS s SELECT s.id AS bucket, COUNT(*) AS n GROUP BY s.id ORDER BY s.id")
 	if err != nil {
