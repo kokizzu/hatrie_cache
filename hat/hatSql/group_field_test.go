@@ -256,17 +256,25 @@ func TestSQLAggregateStateReset(t *testing.T) {
 }
 
 func TestSQLOrderedAggregateStream(t *testing.T) {
-	orderedAggregateQueries(t, true)
+	orderedAggregateQueries(t, true, []int{4, 128})
 }
 
 func TestSQLOrderedAggregateFields(t *testing.T) {
-	orderedAggregateQueries(t, false)
+	orderedAggregateQueries(t, false, []int{4, 128})
 }
 
-func orderedAggregateQueries(t *testing.T, stream bool) {
+func TestSQLAggregateSmallFields(t *testing.T) {
+	orderedAggregateQueries(t, false, []int{0, 1})
+}
+
+func TestSQLAggregateSmallStream(t *testing.T) {
+	orderedAggregateQueries(t, true, []int{0, 1})
+}
+
+func orderedAggregateQueries(t *testing.T, stream bool, groups []int) {
 	profile := groupFieldProfile(t)
-	aggregateCases(t, func(label, name string, query *CompiledSQLQuery, rows []SQLRow, distinct int) {
-		width := len(rows) / distinct
+	aggregateCases(t, groups, func(label, name string, query *CompiledSQLQuery, rows []SQLRow, distinct int) {
+		width := len(rows) / max(1, distinct)
 		src := &groupOrderSource{rows: rows, available: true}
 		run := func(t *testing.T) {
 			src.ordered, src.scans = 0, 0
@@ -332,7 +340,7 @@ func orderedAggregateQueries(t *testing.T, stream bool) {
 func BenchmarkSQLOrderedAggregate(b *testing.B) {
 	for _, path := range []string{"Fields", "Stream"} {
 		b.Run(path, func(b *testing.B) {
-			aggregateCases(b, func(label, _ string, query *CompiledSQLQuery, rows []SQLRow, distinct int) {
+			aggregateCases(b, []int{4, 128}, func(label, _ string, query *CompiledSQLQuery, rows []SQLRow, distinct int) {
 				b.Run(label, func(b *testing.B) {
 					ctx := context.Background()
 					src := &groupOrderSource{rows: rows, available: true}
@@ -371,10 +379,10 @@ func BenchmarkSQLOrderedAggregate(b *testing.B) {
 	}
 }
 
-func aggregateCases(t testing.TB, visit func(string, string, *CompiledSQLQuery, []SQLRow, int)) {
-	for _, distinct := range []int{4, 128} {
-		width := 256 / distinct
-		rows := make([]SQLRow, 256)
+func aggregateCases(t testing.TB, groups []int, visit func(string, string, *CompiledSQLQuery, []SQLRow, int)) {
+	for _, distinct := range groups {
+		width := 256 / max(1, distinct)
+		rows := make([]SQLRow, width*distinct)
 		for i := range rows {
 			id := i / width
 			var v any

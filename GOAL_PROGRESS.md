@@ -77838,6 +77838,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Both race builds passed (44.67/45.42 s). Verified both scratch
   paths absent. All 180 batches passed. Five aggregates at 128 groups
   saved 292608 B per query on both paths. See BENCHMARK.md.
-- [ ] Measure empty and single-group costs before preparing independent
+- [x] Measure empty and single-group costs before preparing independent
   paired timing for state reuse. CPU runs await FTS-205 and host
   recovery (16.01/16.77/18.43 > 8). No production changes.
+
+## CP4756 — 2026-12-28 21:49 SGT — Aggregate state boundary cases
+
+- [x] On a98fbe224 test-sql-ordered-aggregate-small passed before
+  the trial (20.93 s, build 20.59 s). Checked 12 materialized
+  and streaming workloads with zero or one group.
+- [x] inspect-sql-ordered-aggregate-small passed in 135.44 s.
+  Builds took 3.98/4.18/24.47 s, materialized profiles 1.27/1.17/1.05 s
+  and stream profiles 0.77/0.85/0.90 s. Both race builds passed
+  (46.14/44.79 s). All 180 batches matched unchanged allocation
+  costs exactly. See BENCHMARK.md.
+- [x] test-sql-ordered-aggregate-stream passed after the shared
+  fixture changes (4.54 s, build 4.19 s). All three queue waits
+  were zero. Verified all three temporary directories absent.
+- [ ] Prepare independent paired timing for aggregate state reuse
+  across both paths and all four group counts. CPU runs await FTS-205
+  and host recovery (16.35/17.05/18.09 > 8). Production unchanged.

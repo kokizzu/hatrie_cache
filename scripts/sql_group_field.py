@@ -89,6 +89,16 @@ AGGREGATE_PAIR = replace(
     parity_prefix="SQLOrderedAggregate")
 
 
+SMALL_FIELDS = replace(
+    AGGREGATE, cells=tuple(f"{path}_{n}" for n in (0, 1) for path in ("star", "sum", "multi")),
+    parity_prefix="SQLAggregateSmallFields/")
+SMALL_STREAM = replace(
+    SMALL_FIELDS, parity_prefix="SQLAggregateSmallStream/",
+    test_pattern="^TestSQL(AggregateArgument|AggregateStateReset|AggregateSmallFields|AggregateSmallStream)$",
+    required=("SQLAggregateArgument", "SQLAggregateStateReset")
+    + tuple(SMALL_FIELDS.parity_prefix + key for key in SMALL_FIELDS.cells))
+
+
 def state_overlay(tmp):
     source = Path("hat/hatSql/query.go").resolve()
     text = source.read_text()
@@ -235,27 +245,32 @@ def aggregate_costs(tmp, arm, flags, spec):
 
 def aggregate_profile(binary, env, arm, spec):
     names = ["(*sqlOrderedAggregate).add", "executeSQLOrderedGroupAggregate"]
-    if spec == STREAM:
+    if spec in (STREAM, SMALL_STREAM):
         names.extend(("executeSQLIndexedGroupAggregateStream", "executeSQLIndexedGroupAggregateStream.func2"))
     frames = tuple(group_frame(binary, env, arm, name) for name in names)
-    costs = {"Fields/" + key: cost for key, cost in profile(binary, env, arm, AGGREGATE).items()}
-    if spec == STREAM:
-        for key, cost in profile(binary, env, arm, STREAM).items():
+    fields = SMALL_FIELDS if spec == SMALL_STREAM else AGGREGATE
+    costs = {"Fields/" + key: cost for key, cost in profile(binary, env, arm, fields).items()}
+    if spec in (STREAM, SMALL_STREAM):
+        for key, cost in profile(binary, env, arm, spec).items():
             costs["Stream/" + key] = cost
     return frames, costs
 
 
-def compare_state(tmp):
-    primary = aggregate_costs(tmp, "primary", [], STREAM)
-    if aggregate_costs(tmp, "control", [], STREAM) != primary:
+def compare_state(tmp, spec):
+    primary = aggregate_costs(tmp, "primary", [], spec)
+    if aggregate_costs(tmp, "control", [], spec) != primary:
         raise ValueError("unchanged aggregate controls disagree")
     flag = state_overlay(tmp)
-    frames, trial = aggregate_costs(tmp, "reuse", [flag], STREAM)
+    frames, trial = aggregate_costs(tmp, "reuse", [flag], spec)
     if any(b > a for a, b in zip(primary[0], frames, strict=True)):
         raise ValueError("aggregate frame grew")
     widths = {}
     for key, (size, count, tiny) in primary[1].items():
         name, groups = key.split("/")[1].split("_")
+        if int(groups) <= 1:
+            if trial[key] != (size, count, tiny):
+                raise ValueError("small group allocation change " + key)
+            continue
         saved = 16 * (int(groups) - 1)
         new_size, new_count, new_tiny = trial[key]
         width, remainder = divmod(size - new_size, saved)
@@ -264,8 +279,8 @@ def compare_state(tmp):
         columns = 6 if name == "multi" else 2
         if widths.setdefault(columns, width) != width:
             raise ValueError("inconsistent state size " + key)
-    build(tmp, "primary-race", ["-race"], STREAM)
-    build(tmp, "reuse-race", ["-race", flag], STREAM)
+    build(tmp, "primary-race", ["-race"], spec)
+    build(tmp, "reuse-race", ["-race", flag], spec)
 
 
 def compare_aggregate(tmp, spec):
@@ -347,6 +362,8 @@ if __name__ == "__main__":
     modes.add_argument("--stream-check", action="store_true")
     modes.add_argument("--stream", action="store_true")
     modes.add_argument("--state", action="store_true")
+    modes.add_argument("--small-check", action="store_true")
+    modes.add_argument("--small", action="store_true")
     modes.add_argument("--aggregate", action="store_true")
     modes.add_argument("--aggregate-pair-check", action="store_true")
     modes.add_argument("--aggregate-paired", action="store_true")
@@ -370,8 +387,10 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.state:
-                compare_state(tmp)
+            if args.small_check:
+                build(tmp, "primary", [], SMALL_STREAM)
+            elif args.state or args.small:
+                compare_state(tmp, SMALL_STREAM if args.small else STREAM)
             elif args.stream_check:
                 build(tmp, "primary", [], STREAM)
             elif args.aggregate or args.stream:

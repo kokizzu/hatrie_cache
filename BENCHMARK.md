@@ -63111,3 +63111,36 @@ from 1536 to 1528 B. The add, stream and callback frames stayed at
 888, 392 and 1056 B. The new reset check also covers empty input and
 a single group for correctness. Check small-group costs before timing.
 No CPU timing or production changes.
+
+## CP4756 — 2026-12-28 — Empty and single-group allocation controls
+
+On a98fbe224 with this harness run `inspect-sql-ordered-aggregate-small`.
+Use the CP4755 state overlay independently of argument lookup.
+For each CP4752 projection, run both paths on empty input and on
+256 rows with the same ID and alternating values of 2 and 4.
+Require no ordinary scans, exact group counts and results, and
+complete input consumption on the streaming path.
+
+Both unchanged builds agreed before the trial. Use the CP4753
+one-P method and runtime cache accounting. Require identical bytes,
+allocation counts and tiny counts for all five batches per cell
+per build. Costs are bytes/allocations per 16-query batch.
+
+| Path | Projection | Groups | Primary | Reuse | B change/query |
+|---|---|---:|---:|---:|---:|
+| Materialized | star | 0 | 32896/336 | 32896/336 | 0 |
+| Materialized | sum | 0 | 33408/352 | 33408/352 | 0 |
+| Materialized | multi | 0 | 66688/624 | 66688/624 | 0 |
+| Materialized | star | 1 | 1034216/4532 | 1034216/4532 | 0 |
+| Materialized | sum | 1 | 1493480/8644 | 1493480/8644 | 0 |
+| Materialized | multi | 1 | 3386856/25364 | 3386856/25364 | 0 |
+| Stream | star | 0 | 33664/336 | 33664/336 | 0 |
+| Stream | sum | 0 | 33664/336 | 33664/336 | 0 |
+| Stream | multi | 0 | 63360/400 | 63360/400 | 0 |
+| Stream | star | 1 | 54824/505 | 54824/505 | 0 |
+| Stream | sum | 1 | 513576/4601 | 513576/4601 | 0 |
+| Stream | multi | 1 | 2408616/21241 | 2408616/21241 | 0 |
+
+All 180 batches passed. No case added an allocation. The materialized
+frame dropped from 1536 to 1528 B as in CP4755. The three other frames
+matched. No CPU timing or production change.
