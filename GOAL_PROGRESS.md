@@ -76591,3 +76591,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] FTS-205 controls remain first. Load 11.89/12.91/12.96 exceeds
   the required maximum. Wait for all three below 8 and at most 8 runnable
   before preflight. No live timing or production change.
+
+## CP4682 — 2026-12-28 14:05 SGT — HCS1 mixed-width tie
+
+- [x] fts207floor-parity on 003 passed before changes in 0.96s
+  (builds 0.28/0.26s). TestFTS207Floor covers width 8 on both sides
+  of the tie across six lengths. test-rpd197-frames reproduced the
+  missing bound in 0.57s then passed 101 tests in 0.53s.
+  test-fts073-controls passed 257 tests in 15.54s. All 279 reported
+  scratch paths and all floor build directories were absent afterward.
+  BENCHMARK.md records the bound and unchanged frames.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | ---: | --- |
+| inspect-fts207floor-frames | 5.64 | 0.33/0.53 | 24 + 14 |
+| fts207floor-parity | 0.94 | 0.26/0.26 | 24 + 14 |
+| fts207floor-race | 7.69 | 0.34/1.11 | 24 + 14 |
+
+- [ ] Time 004 after FTS-205. Load 13.02/12.43/12.74 exceeds 8.
+  The trial stays isolated from production.

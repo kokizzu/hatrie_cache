@@ -814,6 +814,7 @@ class BloomFrameTests(unittest.TestCase):
         self.assertIn("return compactUint64DefaultBelow(values, int(^uint(0)>>1))", trial)
         self.assertIn("union |= value", trial)
         self.assertIn("perValue := (bits.Len64(union) + 6) / 7", trial)
+        self.assertIn("int(total)+nonzero+max(0, perValue-1) >= limit", trial)
         self.assertIn("perValue <= 1 || (limit != int(^uint(0)>>1) && upper < limit)", trial)
 
     def test_numeric_alternatives(self):

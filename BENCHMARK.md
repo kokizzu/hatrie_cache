@@ -60798,3 +60798,27 @@ The report now explains the rejected case using unrounded verified pairs
 and identifies the first offending pair for each resource or control ratio.
 The acceptance checks, interrupted reports and timing schedule are unchanged.
 These fixtures supply no production measurements.
+
+## CP4682 — 2026-12-28 14:05 SGT — HCS1 lower bound for mixed varints
+
+On 4770571fa the CP4679 union already identifies the widest varint.
+At least one input carries its highest bit. Charge one byte per
+nonzero plus max(0, widest length minus one) once. This adds zero
+for all-zero blocks. The prior upper bound still applies. Reject
+ties without scanning again and retain exact encoder sizing.
+
+Calculated sizes for 4096 values at width 8, excluding the common
+count prefix. The bitmap costs 512 bytes. One value is 128 and
+all other nonzeros are 1. Packed costs 4097 bytes in both cases.
+
+| Nonzeros | Minimum 003 | Minimum 004 | Actual | Selector scans avoided vs 003 |
+| ---: | ---: | ---: | ---: | ---: |
+| 3583 | 4095 | 4096 | 4096 | 0 |
+| 3584 (extra) | 4096 | 4097 | 4097 | 1 █ |
+
+Go 1.26.11 linux/amd64 selector, encoder and helper frames stayed
+56/104/8 bytes. Added arithmetic can cost time elsewhere. Supersede
+unrun 003 with fts207floor-004 after FTS-205. Require all 24 unchanged
+controls per CP4658. Keep CP4679's eight targets and add selectextra
+at the same 10% median time and paired ratio improvement. Keep the 5%
+slowdown cap elsewhere and no byte or allocation growth. No speed claim.

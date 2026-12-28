@@ -290,7 +290,7 @@ FTS207FLOOR = replace(
                                        "below", "tie", "shorter", "double", "mixed")
                 for api in ("select", "encode")),
     required=("FTS207Floor", "FTS207FloorWide", "FTS207FloorVarints", *FTS207BOUND.required),
-    parity_prefix="FTS207FloorCases/", receipt=Path("recovery-artifacts/fts207floor-003/controls.jsonl"))
+    parity_prefix="FTS207FloorCases/", receipt=Path("recovery-artifacts/fts207floor-004/controls.jsonl"))
 
 FTS167WIDTH = replace(RPD203, candidate="widthCount", required=("FTS167Width", "RPD197Plan", *FTS207COUNT.required),
                       receipt=Path("recovery-artifacts/fts167width-003/controls.jsonl"),
@@ -1009,7 +1009,7 @@ STRICT_TARGETS = {
     PREFIX_SCAN.benchmark: ("early", "late", "miss", "repeat", "mixed"),
     RPD205.benchmark: ("byte", "compactbyte", "word", "compactword", "dword", "full", *RPD205_EXTRA),
     FTS207FLOOR.benchmark: ("selecttwo", "selectfour", "selectseven", "selectsparse41", "selectbelow",
-                            "selectwinner", "encodewinner", "selectdouble"),
+                            "selectwinner", "encodewinner", "selectdouble", "selectextra"),
     FTS207BOUND.benchmark: ("selectzero", "selectone", "selecttie"),
     RPD203.benchmark: ("selectbyte", "encodebyte", "selectword", "encodeword"),
     RPD204.benchmark: ("byte", "word", "dword", "full", *ALIGNED_EXTRA),
@@ -3134,12 +3134,14 @@ func compactUint64DefaultBelow(values []uint64, limit int) (int, bool) {""")
 	// At most 2^27 values. Even 64-bit packing fits a signed 32-bit int.
 	// A tie cannot beat the existing raw or packed choice.
 	nonzero := len(values) - defaultCount
-	if int(total)+nonzero >= limit {
+	// At least one value contains the highest bit of the union.
+	// Charge its extra bytes once. An all-zero block has no such value.
+	perValue := (bits.Len64(union) + 6) / 7
+	if int(total)+nonzero+max(0, perValue-1) >= limit {
 		return 0, false
 	}
 	// The maximum varint length is exact for all nonzeros below 128.
 	// Even ten bytes per value plus bitmap and count fit in int32.
-	perValue := (bits.Len64(union) + 6) / 7
 	upper := int(total) + perValue*nonzero
 	if perValue <= 1 || (limit != int(^uint(0)>>1) && upper < limit) {
 		return upper, true
