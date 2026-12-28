@@ -168,7 +168,70 @@ func TestSQLAggregateArgument(t *testing.T) {
 	}
 }
 
+type aggregateStreamSource struct {
+	groupOrderSource
+	streams, consumed int
+}
+
+func (s *aggregateStreamSource) StreamSQLOrderedSource(ctx context.Context, name, key, field string, desc, first, last bool, visit func(SQLRow) error) (bool, error) {
+	s.streams++
+	if name != "CACHE" || key != "items" || field != "id" || desc || first || last {
+		return false, fmt.Errorf("unexpected stream order")
+	}
+	for _, row := range s.rows {
+		s.consumed++
+		if err := visit(row); err != nil {
+			return true, err
+		}
+	}
+	return true, nil
+}
+
+func TestSQLAggregateStreamStop(t *testing.T) {
+	const sql = "FROM CACHE('items') AS s SELECT s.id AS bucket, SUM(s.v) AS total GROUP BY s.id ORDER BY s.id"
+	stop := fmt.Errorf("visitor stopped")
+	failure := sqlEvalError{err: fmt.Errorf("invalid aggregate input")}
+	for _, tc := range []struct {
+		name, suffix   string
+		visitErr, want error
+		read, emitted  int
+	}{
+		{"limit", " LIMIT 1", nil, nil, 3, 1},
+		{"visitor", "", stop, stop, 3, 1},
+		{"argument", "", nil, failure, 3, 1},
+		{"zero", " LIMIT 0", nil, nil, 0, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			q, err := CompileSQLQuery(sql + tc.suffix)
+			if err != nil {
+				t.Fatal(err)
+			}
+			src := &aggregateStreamSource{}
+			src.rows = []SQLRow{{"id": 1, "v": 2}, {"id": 1, "v": 4}, {"id": 2, "v": failure}, {"id": 3, "v": 8}}
+			emitted := 0
+			err = q.ExecuteRows(context.Background(), src, nil, SQLQueryOptions{}, func(cols []string, row SQLRow) error {
+				emitted++
+				if !reflect.DeepEqual(cols, []string{"bucket", "total"}) || !reflect.DeepEqual(row, SQLRow{"bucket": 1, "total": 6.0}) {
+					t.Fatalf("columns=%v row=%v", cols, row)
+				}
+				return tc.visitErr
+			})
+			if err != tc.want || emitted != tc.emitted || src.consumed != tc.read || src.ordered != 0 || src.scans != 0 {
+				t.Fatalf("read=%d emitted=%d err=%v", src.consumed, emitted, err)
+			}
+		})
+	}
+}
+
+func TestSQLOrderedAggregateStream(t *testing.T) {
+	orderedAggregateQueries(t, true)
+}
+
 func TestSQLOrderedAggregateFields(t *testing.T) {
+	orderedAggregateQueries(t, false)
+}
+
+func orderedAggregateQueries(t *testing.T, stream bool) {
 	profile := groupFieldProfile(t)
 	for _, distinct := range []int{4, 128} {
 		width := 256 / distinct
@@ -216,6 +279,32 @@ func TestSQLOrderedAggregateFields(t *testing.T) {
 					}
 					if !ok {
 						t.Fatalf("%s group %d: %v", label, i, row)
+					}
+				}
+			}
+			if stream {
+				want, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{})
+				if err != nil || len(want.Rows) != distinct {
+					t.Fatalf("reference query %s: %v", label, err)
+				}
+				input := &aggregateStreamSource{groupOrderSource: groupOrderSource{rows: rows}}
+				run = func(t *testing.T) {
+					input.streams, input.consumed = 0, 0
+					i := 0
+					err := query.ExecuteRows(context.Background(), input, nil, SQLQueryOptions{}, func(cols []string, row SQLRow) error {
+						if i >= distinct || len(cols) != len(want.Columns) || len(row) != len(want.Rows[i]) {
+							t.Fatalf("%s unexpected group %d", label, i)
+						}
+						for j, col := range cols {
+							if v, ok := row[col]; !ok || col != want.Columns[j] || v != want.Rows[i][col] {
+								t.Fatalf("%s group %d: %v", label, i, row)
+							}
+						}
+						i++
+						return nil
+					})
+					if err != nil || i != distinct || input.streams != 1 || input.consumed != len(rows) || input.scans != 0 || input.ordered != 0 {
+						t.Fatalf("%s groups=%d input=%+v err=%v", label, i, input, err)
 					}
 				}
 			}

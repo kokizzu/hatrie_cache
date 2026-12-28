@@ -77792,6 +77792,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Verified both scratch paths absent. Across 90 batches the five
   field aggregates saved 143360 B per query and SUM saved 28672 B.
   COUNT(*) and stack frames matched. See BENCHMARK.md.
-- [ ] Verify the indexed stream caller independently before paired
+- [x] Verify the indexed stream caller independently before paired
   timing. CPU runs await FTS-205 and quiet load (17.36/19.92/21.09
   exceeds 8). No production changes.
+
+## CP4753 — 2026-12-28 21:33 SGT — Indexed aggregate stream parity
+
+- [x] On bad553e73 test-sql-ordered-aggregate-stream passed before
+  applying the overlay (20.46 s, build 20.11 s). Checked LIMIT,
+  visitor and argument failures, exact stream consumption and output.
+- [x] inspect-sql-ordered-aggregate-stream passed in 147.84 s. Both
+  queues took 0 s. Builds took 4.96/4.22/22.19 s, materialized profiles
+  2.82/2.75/1.70 s and stream profiles 3.93/3.70/2.66 s. Both race
+  builds passed (47.01/46.10 s). All 180 batches matched expected
+  costs. Five streamed field aggregates saved 143360 B per query.
+  See BENCHMARK.md. Verified both temporary directories absent.
+- [ ] Prepare paired timing for both aggregate paths. CPU runs await
+  FTS-205 and host recovery (18.50/18.78/20.11 > 8). Production
+  remains unchanged.

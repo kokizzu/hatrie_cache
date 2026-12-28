@@ -4,6 +4,7 @@ import argparse
 import re
 import subprocess
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 from bloom_restore_frames import TRIGRAM_PACKAGE, frame_size
@@ -69,6 +70,15 @@ AGGREGATE = gate.Protocol(
     ("SQLAggregateArgument",), test_pattern="^TestSQL(AggregateArgument|OrderedAggregateFields)$",
     parity_prefix="SQLOrderedAggregateFields/", candidate="direct",
     quiet_core=True, core_intervals=12, wait_after_build=True)
+
+
+STREAM = replace(
+    AGGREGATE, benchmark="BenchmarkSQLOrderedAggregateStream",
+    receipt=Path("recovery-artifacts/sql-ordered-aggregate-stream-001/controls.jsonl"),
+    required=AGGREGATE.required + tuple("SQLAggregateStreamStop/" + k for k in ("limit", "visitor", "argument", "zero"))
+    + tuple(AGGREGATE.parity_prefix + k for k in AGGREGATE.cells),
+    test_pattern="^TestSQL(AggregateArgument|AggregateStreamStop|OrderedAggregateFields|OrderedAggregateStream)$",
+    parity_prefix="SQLOrderedAggregateStream/")
 
 
 def aggregate_overlay(tmp):
@@ -183,27 +193,33 @@ def check_savings(primary, trial):
             raise ValueError("unexpected query savings " + key)
 
 
-def aggregate_costs(tmp, arm, flags):
-    binary, env = build(tmp, arm, flags, AGGREGATE)
-    frames = tuple(group_frame(binary, env, arm, name)
-                   for name in ("(*sqlOrderedAggregate).add", "executeSQLOrderedGroupAggregate"))
-    return frames, profile(binary, env, arm, AGGREGATE)
+def aggregate_costs(tmp, arm, flags, spec):
+    binary, env = build(tmp, arm, flags, spec)
+    names = ["(*sqlOrderedAggregate).add", "executeSQLOrderedGroupAggregate"]
+    if spec == STREAM:
+        names.extend(("executeSQLIndexedGroupAggregateStream", "executeSQLIndexedGroupAggregateStream.func2"))
+    frames = tuple(group_frame(binary, env, arm, name) for name in names)
+    costs = profile(binary, env, arm, AGGREGATE)
+    if spec == STREAM:
+        for key, cost in profile(binary, env, arm, STREAM).items():
+            costs[key + "_stream"] = cost
+    return frames, costs
 
 
-def compare_aggregate(tmp):
-    primary = aggregate_costs(tmp, "primary", [])
-    if aggregate_costs(tmp, "control", []) != primary:
+def compare_aggregate(tmp, spec):
+    primary = aggregate_costs(tmp, "primary", [], spec)
+    if aggregate_costs(tmp, "control", [], spec) != primary:
         raise ValueError("unchanged aggregate controls disagree")
     flag = aggregate_overlay(tmp)
-    frames, trial = aggregate_costs(tmp, "direct", [flag])
+    frames, trial = aggregate_costs(tmp, "direct", [flag], spec)
     if any(b > a for a, b in zip(primary[0], frames, strict=True)):
         raise ValueError("aggregate frame grew")
     for key, (size, count, tiny) in primary[1].items():
         saved = 16 * 256 * {"star": 0, "sum": 1, "multi": 5}[key.split("_")[0]]
         if trial[key] != (size - 112 * saved, count - saved, tiny):
             raise ValueError("unexpected aggregate query savings " + key)
-    build(tmp, "primary-race", ["-race"], AGGREGATE)
-    build(tmp, "direct-race", ["-race", flag], AGGREGATE)
+    build(tmp, "primary-race", ["-race"], spec)
+    build(tmp, "direct-race", ["-race", flag], spec)
 
 
 def ordered_costs(tmp, arm, flags):
@@ -261,6 +277,8 @@ if __name__ == "__main__":
     modes.add_argument("--queries", action="store_true")
     modes.add_argument("--ordered-check", action="store_true")
     modes.add_argument("--aggregate-check", action="store_true")
+    modes.add_argument("--stream-check", action="store_true")
+    modes.add_argument("--stream", action="store_true")
     modes.add_argument("--aggregate", action="store_true")
     modes.add_argument("--ordered", action="store_true")
     modes.add_argument("--ordered-pair-check", action="store_true")
@@ -279,8 +297,10 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.aggregate:
-                compare_aggregate(tmp)
+            if args.stream_check:
+                build(tmp, "primary", [], STREAM)
+            elif args.aggregate or args.stream:
+                compare_aggregate(tmp, STREAM if args.stream else AGGREGATE)
             elif args.aggregate_check:
                 build(tmp, "primary", [], AGGREGATE)
             elif args.ordered:

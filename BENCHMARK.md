@@ -63015,3 +63015,32 @@ All three builds had 888 B frames for add and 1536 B frames for
 executeSQLOrderedGroupAggregate. COUNT(*) costs matched. Check the
 streaming caller independently before timing. No CPU timing or
 production change.
+
+## CP4753 — 2026-12-28 — Indexed streaming aggregate arguments
+
+On bad553e73 with this harness, run `inspect-sql-ordered-aggregate-stream`.
+Use the CP4752 overlay and fixtures. ExecuteRows must consume all 256
+inputs through one ordered stream without requesting a materialized
+source. Compare every emitted column and value against Execute outside
+the source resolver. The reference result is built before profiling.
+Separate cases check LIMIT 0, LIMIT 1, a visitor error and an argument
+error at the first group boundary.
+
+Two unchanged builds agreed before the overlay. Use the CP4752
+one-P method with five batches of 16 queries per cell and build.
+The materialized profiles reproduced CP4752. Streaming totals below
+include the checking visitor. Compare only within each path.
+Each block represents 256 allocations saved per query.
+
+| Projection | Groups | Primary B/allocs per batch | Direct B/allocs per batch | B saved/query | Allocs saved/query |
+|---|---:|---:|---:|---:|---:|
+| star | 4 | 115752/921 | 115752/921 | 0 | 0 |
+| sum | 4 | 575016/5049 | 116264/953 | 28672 | 256 █ |
+| multi | 4 | 2559528/22105 | 265768/1625 | 143360 | 1280 █████ |
+| star | 128 | 2648104/22553 | 2648104/22553 | 0 | 0 |
+| sum | 128 | 3124008/27673 | 2665256/23577 | 28672 | 256 █ |
+| multi | 128 | 8826280/63578 | 6532520/43098 | 143360 | 1280 █████ |
+
+All three builds retained frame sizes of 888 B for add, 1536 B for
+the materialized aggregate, 392 B for the indexed stream and 1056 B
+for its func2 callback. No CPU timing or production change.
