@@ -2437,6 +2437,26 @@ class Controls(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     scope.compare(*args)
 
+    def test_recursive_scope_timing(self):
+        import sql_recursive_scope as scope
+
+        plan = scope.SPEC
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-recursive-001/controls.jsonl"))
+        self.assertEqual(plan.benchmark, "BenchmarkSQLRecursiveScope")
+        self.assertEqual(plan.cells, tuple(f"{name}_{n}_{w}" for n in (1, 256)
+                                          for name in ("plain", "wide", "deep") for w in (0, 4)))
+        self.assertEqual(plan.required, ("SQLRecursiveScopeOwnership", "SQLRecursiveScopeSemantics",
+                                         "SQLRecursiveScopeQueries"))
+        self.check_writer_limits(scope, ("wide_256_0", "wide_256_4", "deep_256_0", "deep_256_4"))
+        self.check_writer_order(plan, "transfer", 252, 132)
+        with patch.dict(gate.os.environ, SQL_SCOPE_HEAP="1", SQL76_SCREEN="heap"):
+            self.check_writer_rejection(scope, "transfer", plan)
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            scope.timing()
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, scope.transfer_overlay)
+
     def test_lateral_scope_timing(self):
         import sql_subquery_scope as scope
 
@@ -2763,7 +2783,7 @@ class Controls(unittest.TestCase):
                 gate.paired_binaries(spec, lambda tmp, arm=None: "-overlay=fixture")
             verify.assert_called_once()
             commands, env = verify.call_args.args
-            if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope"):
+            if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope", "BenchmarkSQLRecursiveScope"):
                 self.assertNotIn("SQL_SCOPE_HEAP", env)
                 self.assertNotIn("SQL76_SCREEN", env)
             if plan is not None:

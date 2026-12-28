@@ -84,3 +84,7 @@ func sqlRecursiveCases(visit func(label, name, sql string, n, workers int, want 
 func TestSQLRecursiveScopeQueries(t *testing.T) {
 	checkScopeQueries(t, sqlRecursiveCases)
 }
+
+func BenchmarkSQLRecursiveScope(b *testing.B) {
+	benchmarkScopeQueries(b, sqlRecursiveCases)
+}

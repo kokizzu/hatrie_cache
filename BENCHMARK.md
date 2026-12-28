@@ -62304,3 +62304,23 @@ saved allocations.
 The recursive stack frame fell from 2440 to 2280 bytes. The
 outer executor stayed at 13448 bytes. No CPU timing or production
 adoption. Require stable unchanged controls before timing.
+
+## CP4729 — 2026-12-28 — Recursive CTE paired timing plan
+
+Run `benchmark-sql-recursive-paired` after FTS-205 and host recovery
+on clean synchronized master. Use CP4728's single assignment change
+and all 12 whole queries. Reserve `recovery-artifacts/sql-recursive-001/`
+for this run. Refuse existing controls.jsonl or comparison.jsonl.
+On both binaries verify ownership, semantics and all 12 results.
+Before warmup require stable heap samples, no frame growth, identical
+plain costs and lower recursive bytes and allocations.
+
+Use CP4727's 12 quiet intervals, one P, GOGC=100 and 500 ms samples.
+Warm primary and require ten unchanged pairs on each workload with
+identical heap metrics per pair and time ratios in [0.95, 1.05].
+Only after every control passes, warm both arms and run ten
+alternating pairs per workload. In both phases require max/min ≤1.05
+on each arm and the paired ratios. Stop on the first failure.
+Reject median heap growth. Require ≥10% lower ns/op on wide and deep
+at 256 rows with both worker settings, and ≤3% slowdown elsewhere,
+using both median paired ratios and ratios of medians.

@@ -77432,6 +77432,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Eight recursive cases saved bytes and allocations. Four plain
   controls matched. See BENCHMARK.md for the table and frames.
   Markdown verification passed (0.14 s). Verified scratch removal.
-- [ ] Preregister paired timing for the recursive transfer. Require
+- [x] Preregister paired timing for the recursive transfer (CP4729). Require
   host recovery and FTS-205 before timing. Loads 17.51/15.82/15.28
   exceed 8. No production changes.
+
+## CP4729 — 2026-12-28 19:04 SGT — Recursive CTE timing controls
+
+- [x] On 92953bbc6, `test-fts073-controls` failed on the missing
+  recursive plan (27.41 s), then passed 302 tests (30.43 s).
+  Verified thresholds, control order and rejection before warmup.
+- [x] `test-sql-recursive-pair` passed in 49.14 s. Builds took
+  20.19/21.56 s. Both passed 12 workloads and three extra checks.
+  All 12 CP4728 comparisons reproduced exactly. Reused CP4728 race
+  results on unchanged query and parity code. Verified scratch
+  cleanup and benchmark Markdown checks (0.37 s).
+- [ ] Run `benchmark-sql-recursive-paired` per BENCHMARK.md after
+  FTS-205 and host recovery. The prerequisite stopped the command
+  before timing (exit 2, 0.22 s). No receipt. Loads 20.06/16.50/15.55
+  exceed 8. No production change.

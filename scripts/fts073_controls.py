@@ -1217,7 +1217,7 @@ def stable(pairs, cell=None, spec=BITMAP):
         if cell not in spec.cells:
             return False
         if spec.benchmark in ("BenchmarkRegisterLookup", "BenchmarkArrowReserve", "BenchmarkSQLScope",
-                              "BenchmarkSQLLateralScope",
+                              "BenchmarkSQLLateralScope", "BenchmarkSQLRecursiveScope",
                               "BenchmarkParquetText", "BenchmarkParquetBlock", "BenchmarkParquetCombined"):
             if spec.benchmark == "BenchmarkParquetCombined":
                 if spec.candidate == "ordinal":
@@ -1231,6 +1231,10 @@ def stable(pairs, cell=None, spec=BITMAP):
                 target = cell in ("partial", "full", "tail", "transfer", "nulls")
             elif spec.benchmark == "BenchmarkParquetText":
                 target = cell in ("partial", "full", "tail", "transfer")
+            elif spec.benchmark == "BenchmarkSQLRecursiveScope":
+                if spec.candidate != "transfer":
+                    return False
+                target = cell in ("wide_256_0", "wide_256_4", "deep_256_0", "deep_256_4")
             elif spec.benchmark == "BenchmarkSQLLateralScope":
                 if spec.candidate != "lateral":
                     return False
@@ -5752,6 +5756,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     "BenchmarkArrowReserve",
     "BenchmarkSQLScope",
     "BenchmarkSQLLateralScope",
+    "BenchmarkSQLRecursiveScope",
     "BenchmarkCombinedCSV",
     "BenchmarkRegisterLookup",
     CSV_SNAPSHOT.benchmark,
@@ -5925,7 +5930,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 env.pop("HATRIE_PARQUET_TEXT", None)
                 env.pop("HATRIE_PARQUET_WIRE_ONLY", None)
                 env["GOGC"] = "100"
-            if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope"):
+            if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope", "BenchmarkSQLRecursiveScope"):
                 env.pop("SQL_SCOPE_HEAP", None)
                 env.pop("SQL76_SCREEN", None)
                 env["GOGC"] = "100"
@@ -6035,6 +6040,9 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 verify_pair(commands, env, spec=spec)
             if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope") and not race:
                 from sql_subquery_scope import verify_pair
+                verify_pair(commands, env, spec=spec)
+            if spec.benchmark == "BenchmarkSQLRecursiveScope" and not race:
+                from sql_recursive_scope import verify_pair
                 verify_pair(commands, env, spec=spec)
             if spec.benchmark == "BenchmarkArrowReserve" and not race and inspect_binary is None:
                 from external_arrow_reserve import verify_pair

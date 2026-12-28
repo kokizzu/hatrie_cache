@@ -9,12 +9,32 @@ import time
 from pathlib import Path
 
 from bloom_restore_frames import TRIGRAM_PACKAGE, frame_size
-from fts073_controls import write_position_overlay
+import fts073_controls as gate
 from sql_row50_probe_screen import replace_once
 from sql_subquery_scope import sample_queries
 
 
 CASES = ("plain", "wide", "deep")
+SPEC = gate.Protocol(
+    "BenchmarkSQLRecursiveScope",
+    tuple(f"{name}_{n}_{w}" for n in (1, 256) for name in CASES for w in (0, 4)),
+    Path("recovery-artifacts/sql-recursive-001/controls.jsonl"), "Test",
+    ("SQLRecursiveScopeOwnership", "SQLRecursiveScopeSemantics", "SQLRecursiveScopeQueries"),
+    test_pattern="^TestSQLRecursiveScope", parity_prefix="SQLRecursiveScopeQueries/",
+    candidate="transfer", quiet_core=True, core_intervals=12, wait_after_build=True)
+
+
+def timing():
+    from sql_secondary_controls import require_fts205
+    require_fts205()
+    return gate.paired_binaries(SPEC, transfer_overlay)
+
+
+def verify_pair(commands, env, *, spec):
+    if spec != SPEC:
+        raise ValueError("unexpected recursive scope plan")
+    compare(resources(commands[spec.baseline], env, spec.baseline),
+            resources(commands[spec.candidate], env, spec.candidate))
 
 
 def transfer_overlay(tmp):
@@ -25,7 +45,7 @@ def transfer_overlay(tmp):
         if original.count(line) != 1:
             raise ValueError("review recursive scope ownership")
     trial = replace_once(original, "ctes[cte.name] = cloneSQLRows(frontier)", "ctes[cte.name] = frontier")
-    return write_position_overlay(tmp, source, trial)
+    return gate.write_position_overlay(tmp, source, trial)
 
 
 def resources(binary, env, arm):
@@ -65,16 +85,12 @@ def check(tmp, arm, flags, measure=False):
                        env=env, check=True)
     finally:
         print(arm, "build", round(time.monotonic() - started, 2), flush=True)
-    output = subprocess.run([binary, "-test.v", "-test.cpu=4", "-test.run=^TestSQLRecursiveScope"],
+    output = subprocess.run([binary, "-test.v", "-test.cpu=4", "-test.run=" + SPEC.test_pattern],
                             cwd=tmp, env=env, text=True, stdout=subprocess.PIPE)
     if output.returncode:
         print(output.stdout)
         output.check_returncode()
-    names = ["Ownership", "Semantics", "Queries"]
-    names.extend(f"Queries/{case}_{n}_{w}" for case in CASES for n in (1, 256) for w in (0, 4))
-    for name in names:
-        if f"--- PASS: TestSQLRecursiveScope{name} " not in output.stdout:
-            raise RuntimeError(f"missing recursive scope test {name}")
+    gate.verify_checks(output.stdout, SPEC)
     print(arm, "recursive scope parity passed", flush=True)
     if measure:
         return resources(binary, env, arm)
@@ -82,8 +98,18 @@ def check(tmp, arm, flags, measure=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--compare", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--compare", action="store_true")
+    modes.add_argument("--pair-check", action="store_true")
+    modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
+    if args.pair_check:
+        raise SystemExit(0 if gate.paired_binaries(SPEC, transfer_overlay, parity_only=True) else 1)
+    if args.paired:
+        try:
+            raise SystemExit(0 if timing() else 1)
+        except (RuntimeError, FileExistsError, ValueError) as error:
+            raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-recursive-scope-", dir="/tmp") as tmp:
         try:
             primary = check(tmp, "primary", [], args.compare)
