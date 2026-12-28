@@ -60022,3 +60022,33 @@ A second size class could keep both buffers live. No pool redesign
 until representative traffic and a retained-heap profile establish
 a benefit. Preserve the oversized bypass and the closed inbound and
 response serialization controls. No latency or allocator claim.
+
+## CP4656 — RPD-016 response buffer retention — 2026-12-28
+
+On 5e0dafb29, Go 1.26.11 linux/amd64, make profile-wire-response-retention
+ran each case in three fresh processes with one P, GOGC off and
+memprofilerate=1. Use CP4655 nested responses and check exact
+protobuf bytes, status and headers at every write. Send one large
+response, then six 129-byte responses. Idle runs collect six times
+after all writes. Active runs collect before each small write.
+
+Use runtime.MemProfile with inlined frames resolved. Require one
+large object on the acquireCommandWireBuffer stack. Exclude the
+reference marshal, recorder, response fixture and small allocations.
+The table reports allocator bytes, not slice capacities. All three
+runs agreed per case. Each block represents 128 KiB live.
+
+| Case | Allocated B | Live B | Live |
+| --- | ---: | ---: | --- |
+| near-idle | 1048576 | 0 | – |
+| near-active | 1048576 | 1048576 | ████████ |
+| oversized-idle | 1056768 | 0 | – |
+| oversized-active | 1056768 | 0 | – |
+
+The pooled 1,048,387-byte slice kept one MiB live under continuing
+small writes. The oversized 1,048,899-byte slice bypassed reuse.
+This controlled profile establishes a retention mechanism. It does
+not estimate traffic frequency, concurrent heap use or a leak.
+Keep RPD-016 held until representative sizes and interarrival data
+justify a matched comparison. A split pool might require additional
+buffers. No production or latency change.

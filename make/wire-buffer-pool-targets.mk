@@ -37,9 +37,12 @@ optimization-wire-buffer-publisher-review:
 format-wire-buffer-pool:
 	gofmt -w hat/hatCommand/wire_buffer_pool_test.go
 
-.PHONY: profile-wire-response-capacity
+.PHONY: profile-wire-response-capacity profile-wire-response-retention
 profile-wire-response-capacity:
 	python3 -B scripts/wire_capacity.py
+
+profile-wire-response-retention:
+	python3 -B scripts/wire_capacity.py --retention
 
 test-wire-buffer-pool:
 	GO_TEST_PACKAGE=./hat/hatCommand \

@@ -846,7 +846,8 @@ or partial overlaps, fifty-seven conditional or parked patterns, and ninety excl
   mixed command families and the same borrowed strings. RPD-017 already
   covers borrowing, while RPD-066 delays subscription storage.
 - CP4655 measures RPD-016 capacity at the public response writer.
-  Keep CP3131 held pending traffic and retained heap evidence.
+  CP4656 confirms retention with continuing small writes. Keep CP3131
+  held pending a representative mix and matched improvement.
 - CP4278 maps RPD-101 to binary response reservation. RPD-016 covers
   size classes and RPD-066 covers private replay slots. Neither sizes
   the encoded tail. Keep scalar and dynamic fallbacks in the timing gate.

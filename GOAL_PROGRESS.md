@@ -76169,3 +76169,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   removal verified. See BENCHMARK.md for sizes and limitations.
 - [ ] Keep size classes held pending representative traffic and
   retained heap evidence. FTS-205 remains first for timing.
+
+## CP4656 — 2026-12-28 12:03 SGT — RPD-016 retained bytes
+
+- [x] Baseline 14 tests (0.11s). Focused checks passed (0.69s).
+  Twelve isolated profiles passed (1.11s). Repeated CP4655 after
+  fixture extraction (0.86s), all 48 observations identical.
+  Package passed 77 tests (0.43s), with the isolated profile skipped
+  outside its runner. Verified scratch removal.
+- [ ] Require representative traffic before considering size classes.
+  FTS-205 preflight stopped at 11 runnable (0.17s). No timing run.

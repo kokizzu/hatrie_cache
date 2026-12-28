@@ -100,7 +100,7 @@ that each mapping covers the source's full scope and remains current.
 | compaction-concurrency | RPD-014 | represented | CP3129 | MaxConcurrent bounds callbacks rather than starting an object reconciler. |
 | compaction-admission | RPD-014 RPD-031 TT-014 | represented | CP3236 | Pending byte and job limits apply before dispatch. |
 | wire-buffer-reuse | RPD-016 | represented | CP3131 | Variable-capacity pool drops oversized buffers. |
-| wire-size-classes | RPD-016 | held | CP4655 | Serialized response capacity stays large after a near-limit write. Require representative traffic and retained heap evidence before splitting pools. |
+| wire-size-classes | RPD-016 | held | CP4656 | Small writes kept one near-limit MiB live across forced collections. Idle and oversized controls released it. Require a representative traffic mix and matched benefit. |
 | synchronous-buffer-borrow | RPD-017 | represented | CP3132 | Borrowed views expire with serialization. Public conversions still copy. |
 | partition-task-claims | RPD-019 | represented | CP3134 | Local workers already claim independent partitions dynamically. |
 | adaptive-partition-workers | RPD-019 | held | CP3134 | No measured skew justifying adaptive concurrency. |

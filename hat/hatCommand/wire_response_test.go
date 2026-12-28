@@ -4,6 +4,9 @@ import (
 	"bytes"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -78,22 +81,91 @@ func TestRPD016ResponseCapacity(t *testing.T) {
 	req.Header.Set("Accept", commandWireContentTypeProtobuf)
 	const limit = maxPooledCommandWireBufferCapacity
 	for step, size := range []int{64, limit + 256, 64, limit - 256, 64, 0, limit + 256, 64} {
-		response := nestedWireResponse(size)
-		message := cacheCommandResponseToPooledProto(response)
-		want, err := proto.Marshal(message)
-		releaseCommandResponseProto(message)
-		if err != nil {
-			t.Fatal(err)
-		}
-		w := &wireCapacityRecorder{ResponseRecorder: httptest.NewRecorder()}
-		WriteResponseWire(w, req, http.StatusAccepted, response, CommandWireFormatJSON)
-		if w.Code != http.StatusAccepted || !bytes.Equal(w.Body.Bytes(), want) ||
-			w.Header().Get("Content-Type") != commandWireContentTypeProtobuf || w.Header().Get("Vary") != "Accept" {
-			t.Fatalf("step %d: unexpected response", step)
-		}
+		wire, capacity := observeWireResponse(t, req, size)
 		// sync.Pool can discard entries at any time. Never require a reuse hit.
-		t.Logf("step=%d value=%d wire=%d capacity=%d", step, size, len(want), w.capacity)
+		t.Logf("step=%d value=%d wire=%d capacity=%d", step, size, wire, capacity)
 	}
+}
+
+func observeWireResponse(t *testing.T, req *http.Request, size int) (int, int) {
+	t.Helper()
+	response := nestedWireResponse(size)
+	message := cacheCommandResponseToPooledProto(response)
+	want, err := proto.Marshal(message)
+	releaseCommandResponseProto(message)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := &wireCapacityRecorder{ResponseRecorder: httptest.NewRecorder()}
+	WriteResponseWire(w, req, http.StatusAccepted, response, CommandWireFormatJSON)
+	if w.Code != http.StatusAccepted || !bytes.Equal(w.Body.Bytes(), want) ||
+		w.Header().Get("Content-Type") != commandWireContentTypeProtobuf || w.Header().Get("Vary") != "Accept" {
+		t.Fatalf("unexpected response for size %d", size)
+	}
+	return len(want), w.capacity
+}
+
+// Run each case in a fresh process. Keep the request mix identical and vary
+// only when the small writes occur relative to the six forced collections.
+func TestRPD016Retention(t *testing.T) {
+	mode := os.Getenv("RPD016_PROFILE")
+	if mode == "" {
+		t.Skip("requires isolated memory profiling")
+	}
+	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("requires full sampling and one P")
+	}
+	req := httptest.NewRequest(http.MethodGet, "/commands", nil)
+	req.Header.Set("Accept", commandWireContentTypeProtobuf)
+	size := maxPooledCommandWireBufferCapacity - 256
+	if strings.HasPrefix(mode, "oversized-") {
+		size += 512
+	}
+	observeWireResponse(t, req, size)
+	active := strings.HasSuffix(mode, "-active")
+	for range 6 {
+		if active {
+			runtime.GC()
+		}
+		observeWireResponse(t, req, 64)
+	}
+	if !active {
+		for range 6 {
+			runtime.GC()
+		}
+	}
+	// Count only large allocations attributed to the wire acquisition stack.
+	// The request, reference marshal and recorder also allocate large objects.
+	name := runtime.FuncForPC(reflect.ValueOf(acquireCommandWireBuffer).Pointer()).Name()
+	n, _ := runtime.MemProfile(nil, true)
+	records := make([]runtime.MemProfileRecord, n+256)
+	n, ok := runtime.MemProfile(records, true)
+	if !ok {
+		t.Fatal("incomplete memory profile")
+	}
+	var objects, allocated, live int64
+	for _, record := range records[:n] {
+		if record.AllocObjects == 0 || record.AllocBytes/record.AllocObjects < int64(size) {
+			continue
+		}
+		frames := runtime.CallersFrames(record.Stack())
+		for {
+			frame, more := frames.Next()
+			if frame.Function == name {
+				objects += record.AllocObjects
+				allocated += record.AllocBytes
+				live += record.InUseBytes()
+				break
+			}
+			if !more {
+				break
+			}
+		}
+	}
+	if objects != 1 || live < 0 || live > allocated {
+		t.Fatalf("unexpected wire profile: objects=%d allocated=%d live=%d", objects, allocated, live)
+	}
+	t.Logf("mode=%s allocated=%d live=%d", mode, allocated, live)
 }
 
 var commandResponseMarshalBenchmarkSink []byte
