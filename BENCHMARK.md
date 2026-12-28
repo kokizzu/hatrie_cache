@@ -60607,3 +60607,31 @@ Use fts113-paired with fresh fts113-002 receipts after host recovery.
 Retain CP4289's gates including eight 200 ms pairs, at least 10%
 on large and all, at most 5% slowdown elsewhere and no resource
 regression. Retire 001.
+
+## CP4674 — 2026-12-28 13:33 SGT — FTS-194 bounded suffix sort
+
+On 131a6b48b extend CP4539's standalone destination sort through
+normalized K1 ≤ MaxUint32 using CP4671's finite-score bound. Retain
+the original result copy and sort above it for possible NaNs. Keep
+CP4522 and CP4540 closed. Combined trials retain the default guard.
+
+CP4484, CP4561 and CP4562 eight-call profiles in B/call, primary
+→ trial. One block per 8192 B saved, rounded up. The three layouts
+saved identical bytes. Both stack frames stayed at 736/248 B.
+
+| Case | Fresh | Reusable | One row short | Saved B/call |
+| --- | ---: | ---: | ---: | --- |
+| large | 500544 → 434920 | 435008 → 369384 | 525120 → 459496 | 65624 █████████ |
+| all | 959376 → 820024 | 820112 → 680760 | 992144 → 852792 | 139352 ██████████████████ |
+| exact | 8072 → 6832 | 6920 → 5680 | 9224 → 7984 | 1240 █ |
+| replace | 53888 → 52008 | 52096 → 50216 | 55296 → 53416 | 1880 █ |
+| one | 44624 → 44584 | 44608 → 44568 | 44640 → 44600 | 40 █ |
+| repeated | 45656 → 45408 | 45496 → 45248 | 45816 → 45568 | 248 █ |
+| custom | 53888 → 52008 | 52096 → 50216 | 55296 → 53416 | 1880 █ |
+| miss | 132 → 132 | 132 → 132 | 132 → 132 | 0 |
+
+Custom allocations fell from 136 to 132. Savings match the CP4671
+drain across all eight queries. CPU performance remains unknown.
+Retire 001 and use fts194suffix-paired with fts194suffix-002
+receipts after FTS-205 and host recovery. Retain all CP4539
+controls, paired timing and resource gates.

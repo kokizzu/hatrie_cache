@@ -76435,3 +76435,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Time 002 after FTS-205. Load 10.57/11.72/12.08 exceeds 8.
   Production unchanged.
+
+## CP4674 — 2026-12-28 13:33 SGT — FTS-194 bounded suffix sort
+
+- [x] Original fts194suffix-parity passed (4.79s, builds 0.42/3.49s).
+  test-fts073-controls exposed the old schedule and missing split
+  (14.59s), then passed 257 checks (15.62s). test-rpd197-frames
+  passed 98 checks (0.50s). Require CP4671's 540 custom comparisons.
+  Both related trials passed parity. Verified scratch removal.
+  See BENCHMARK.md for the full byte comparison.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | --- | --- |
+| inspect-fts194suffix-frames | 9.38 | 0.57/3.64 | 8 + 10 |
+| fts194suffix-parity | 1.61 | 0.40/0.40 | 8 + 10 |
+| fts194suffix-race | 17.41 | 0.61/8.73 | 8 + 10 |
+| fts194suffix-memory | 2.88 | 0.38/0.42 | 8 + 10 |
+| fts194suffix-reuse | 3.24 | 0.46/0.44 | 8 + 10 |
+| fts194suffix-short | 3.12 | 0.44/0.45 | 8 + 10 |
+| fts201-parity | 1.71 | 0.42/0.45 | 8 + 10 |
+| fts205initsuffix-parity | 5.65 | 0.47/4.30 | 8 + 9 |
+
+- [ ] Time 002 after FTS-205. Load 13.55/12.20/12.15 exceeds 8.
+  No production changes.

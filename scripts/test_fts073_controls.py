@@ -1861,9 +1861,10 @@ class Controls(unittest.TestCase):
 
     def test_typed_ranked_suffix(self):
         spec = gate.FTS194SUFFIX
-        self.assertEqual(spec.receipt.parent.name, "fts194suffix-001")
+        self.assertEqual(spec.receipt.parent.name, "fts194suffix-002")
         self.check_position_gate(spec, gate.ranked_suffix_overlay, ("large", "all"))
-        self.assertEqual(spec.required, (*gate.FTS205.required, "FTS194SuffixOrder"))
+        self.assertEqual(spec.required, (*gate.FTS205.required, "FTS194SuffixOrder", "FTS201QueueOrder"))
+        self.assertRegex("TestFTS201QueueOrder", spec.test_pattern)
         self.assertRegex("TestFTS194SuffixOrder", spec.test_pattern)
         source = gate.ranked_insertion_source()
         with tempfile.TemporaryDirectory() as tmp:
@@ -1872,17 +1873,15 @@ class Controls(unittest.TestCase):
         before, after = source.read_text().split("\tresults := make([]TokenPostingsRankedRow, top.Len())")
         self.assertTrue(trial.startswith(before.replace('"sort"', '"slices"\n\t"sort"')))
         self.assertTrue(trial.endswith("\tresults := make([]TokenPostingsRankedRow, top.Len())" + after))
-        self.assertIn("if k1 == DefaultTokenPostingsRankK1 {", trial)
+        self.assertIn("if k1 <= math.MaxUint32 {", trial)
         self.assertIn("slices.SortFunc(dst[start:]", trial)
 
     def test_ranked_insertion_and_suffix(self):
         spec = gate.FTS205SUFFIX
-        self.assertEqual(spec, replace(gate.FTS194SUFFIX, candidate="typedSuffix",
+        self.assertEqual(spec, replace(gate.SUFFIX_BASE, candidate="typedSuffix",
                                       receipt=Path("recovery-artifacts/fts205suffix-001/controls.jsonl")))
-        source = gate.ranked_insertion_source()
-        with tempfile.TemporaryDirectory() as tmp:
-            gate.ranked_suffix_overlay(tmp)
-            suffix = (Path(tmp) / source.name).read_text()
+        source, suffix = gate.ranked_suffix_source()
+        self.assertIn("if k1 == DefaultTokenPostingsRankK1 {", suffix)
         with tempfile.TemporaryDirectory() as tmp:
             gate.ranked_typed_suffix_overlay(tmp)
             combined = (Path(tmp) / source.name).read_text()

@@ -558,15 +558,17 @@ FTS205 = replace(RANKED_BASE, candidate="typed", receipt=Path("recovery-artifact
                  test_pattern=RANKED_BASE.test_pattern.replace("FTS205|", "FTS205|FTS194Destination|FTS194LocalBuffer|"),
                  quiet_core=True, core_intervals=12, wait_after_build=True)
 
-FTS194SUFFIX = replace(FTS205, candidate="suffix", receipt=Path("recovery-artifacts/fts194suffix-001/controls.jsonl"),
+SUFFIX_BASE = replace(FTS205, candidate="suffix", receipt=Path("recovery-artifacts/fts194suffix-001/controls.jsonl"),
                        required=(*FTS205.required, "FTS194SuffixOrder"),
                        test_pattern=FTS205.test_pattern.replace("FTS205|", "FTS194SuffixOrder|FTS205|"))
 
-FTS201 = replace(FTS194SUFFIX, candidate="drain", receipt=Path("recovery-artifacts/fts201-002/controls.jsonl"),
-                 required=(*FTS194SUFFIX.required, "FTS201QueueOrder"),
-                 test_pattern=FTS194SUFFIX.test_pattern.replace("FTS205|", "FTS201QueueOrder|FTS205|"))
+FTS194SUFFIX = replace(SUFFIX_BASE, receipt=Path("recovery-artifacts/fts194suffix-002/controls.jsonl"),
+                       required=(*SUFFIX_BASE.required, "FTS201QueueOrder"),
+                       test_pattern=SUFFIX_BASE.test_pattern.replace("FTS205|", "FTS201QueueOrder|FTS205|"))
 
-FTS205SUFFIX = replace(FTS194SUFFIX, candidate="typedSuffix",
+FTS201 = replace(FTS194SUFFIX, candidate="drain", receipt=Path("recovery-artifacts/fts201-002/controls.jsonl"))
+
+FTS205SUFFIX = replace(SUFFIX_BASE, candidate="typedSuffix",
                        receipt=Path("recovery-artifacts/fts205suffix-001/controls.jsonl"))
 
 FTS205MAP = replace(
@@ -4329,14 +4331,15 @@ def type_ranked_insertion(text):
     return text.replace(push, branch)
 
 
-def ranked_suffix_source():
-    source = ranked_insertion_source()
+def ranked_suffix_source(*, bounded=False):
+    source = bounded_ranked_source() if bounded else ranked_insertion_source()
     text = source.read_text().replace('"sort"', '"slices"\n\t"sort"')
     anchor = "\tresults := make([]TokenPostingsRankedRow, top.Len())"
     if text.count(anchor) != 1:
         raise ValueError("review ranked result copy")
-    # Custom K1 may produce NaNs and requires the original sorting path.
-    suffix = """	if k1 == DefaultTokenPostingsRankK1 {
+    # Keep combined trials on their original guard. CP4671 bounds the standalone sort.
+    guard = "k1 <= math.MaxUint32" if bounded else "k1 == DefaultTokenPostingsRankK1"
+    suffix = """	if %s {
 		start := len(dst)
 		dst = append(dst, top...)
 		slices.SortFunc(dst[start:], func(a, b TokenPostingsRankedRow) int {
@@ -4351,7 +4354,7 @@ def ranked_suffix_source():
 		return dst, nil
 	}
 """
-    return source, text.replace(anchor, suffix + anchor)
+    return source, text.replace(anchor, (suffix % guard) + anchor)
 
 
 def bounded_ranked_source():
@@ -4400,7 +4403,7 @@ func (top rankedTokenPostingsHeap) drainRanked() {
 
 
 def ranked_suffix_overlay(tmp):
-    return write_position_overlay(tmp, *ranked_suffix_source())
+    return write_position_overlay(tmp, *ranked_suffix_source(bounded=True))
 
 
 def ranked_typed_suffix_overlay(tmp):
