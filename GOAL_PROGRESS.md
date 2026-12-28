@@ -78290,3 +78290,39 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   documentation paths in `bae8f382a`; a fresh fetch confirmed
   `origin/master == HEAD`, 0/0 ahead/behind, and a clean worktree. This
   checkpoint records the upstream receipt.
+
+## CP4780 — 2026-12-29 SGT — Redpanda Iceberg file-pruning metadata screen
+
+- Added RPD-210 for Redpanda's Iceberg file-level column bounds/counts and
+  selected-column Parquet Bloom filters. Redpanda describes these as ways for
+  query engines to skip nonmatching files and reduce reads.
+- Hatrie's `ExternalTables.WriteParquet` writes flat optional UTF-8 columns
+  without an Iceberg table metadata layer. `ImportParquet` reads every row
+  group and materializes the complete row set before registration. No
+  selective Iceberg/Parquet reader or non-test export/import caller was found.
+  The current round-trip test and transfer benchmark do not measure metadata
+  pruning.
+- RPD-043 page indexes, FTS-211 numeric doc-value skipping, and local
+  `ColumnarNumericSegments`, `ZoneMapIndex`, and Bloom structures are adjacent
+  at different layers. No RPD-210-specific attempt or failure was found;
+  RPD-042's import-ownership A/A failures are not this method.
+- Hold pending a selective file-read owner and matched skip, request, latency,
+  and resource evidence with exact row/null/error parity. No production code,
+  behavior, or contract changed.
+- The first `verify-redpanda-ideas` run rejected the stale 209-row declaration
+  because its parser reads the first `rows total` phrase. Kept the historical
+  CP4777 count intact and made CP4780's 210-row declaration the only current
+  count marker; no implementation or benchmark ran.
+- `make -s test-redpanda-ideas-audit` passed 9 cases and
+  `verify-redpanda-ideas` confirmed 210 sequential rows and local links.
+  `test-catalog-adoption` passed 8 cases; `verify-catalog-adoption` mapped
+  1,042 IDs with zero unmapped, 1,319 edges, and 1,046 mechanisms (584
+  represented, 237 excluded, 225 held, zero unresolved, zero eligible).
+  The inspiration-crosswalk self-test passed 12 cases; its core audit retained
+  90/151, 107/163, and 120/154 Product Idea Gaps reference counts and resolved
+  all 61/61 and 56/56 explicit owner records. Each validation, including the
+  initial failed Redpanda audit, was followed by an owned-temp check returning
+  total 0 and no remaining paths. `git diff --check` passed. No Go test or
+  performance benchmark ran.
+- [ ] Publish the four validated CP4780 evidence paths to verified
+  `origin/master`, record the receipt, and verify the clean primary branch.

@@ -44,7 +44,9 @@ CP4360 adds four moving average mechanisms. CP4395 adds delta encoder history.
 CP4467 adds two numeric packing mechanisms, CP4470 adds aligned decoding
 and CP4477 adds zero-width encoding. CP4494 adds sub-byte blocks.
 CP4496 adds sub-byte decoding, bringing the count to 208 rows.
-CP4777 adds Parquet delta encoding, bringing the inventory to 209 rows total.
+CP4777 added Parquet delta encoding when the inventory reached 209 rows.
+CP4780 adds Iceberg file-pruning metadata, bringing the inventory to 210 rows
+total.
 Each candidate still requires focused tests, stable controls and
 preservation of existing behavior. Reject regressions.
 
@@ -325,6 +327,7 @@ preservation of existing behavior. Reject regressions.
 | RPD-207 | [Redpanda combines residual bits before little-endian output](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/delta_for.h#L535-L555) | For widths 1–7, eight uint64 inputs fit in one word and end on a byte boundary. Keep the public EncodeBitPackedUint64 header, tail and all other widths. TestRPD207Tails checks independent wire bytes. | CP4517 separately tests wide carry with direct count encoding. CP4494 holds for BenchmarkRPD207Packing timing. RPD-204 stores whole words and RPD-206 skips zero width. Neither covers sub-byte groups. Leave RPD-202 history failures closed. No internal production caller identified. CP4537 separately groups booleans in EncodeBoolBitmap. Reject separate loop for frame growth. Hold existing-loop variant for timing. CP4668 holds balanced groups 003. Reject 002 for frame growth. |
 | RPD-208 | [Redpanda restores residual bits by shifting and masking](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/delta_for.h#L653-L670) | DecodeBitPackedUint64 can read eight values from 1–7 bytes after length and padding validation. DecodeCompactUint64 shares this packed path. TestRPD208Tails exercises both APIs. | CP4496 holds for BenchmarkRPD208Decode. CP4519 separately holds wide byte accumulation for BenchmarkRPD208Wide after two word-load frame regressions. RPD-207 writes values and RPD-205 reads aligned words. Keep earlier frame regressions and RPD-202 control failures separate. CP4667 and CP4669 hold wide and grouped reads on separate 005 schedules. Keep their rejected frame layouts closed. |
 | RPD-209 | [Select Parquet delta encoding for numeric columns](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/) | Redpanda v26.3.1 supports per-column Parquet delta encoding for Iceberg output. Hatrie's `ExternalTables.WriteParquet` builds every column as optional UTF-8 text and converts values with `fmt.Sprint`, so it has no numeric Parquet leaf to encode. Its only additional in-repository call site is the `ExportParquet` wrapper. `TestExternalTablesWriteArrowAndParquet` covers current round trips; `BenchmarkExternalTablesExportTransfer` measures transfer with the existing text schema, not delta encoding or encoded size. | No exact Parquet delta-encoding trial or failure was found. RPD-202's RowBinary delta-history screen and C247's in-memory codec use different formats; RPD-043 covers page indexes. Exclude from this behavior-preserving scope because numeric type inference or typed output would change the exported schema and SQL cast behavior. Reconsider only under a separately authorized schema contract with exact decode and interoperability checks plus same-workload write time, file size, and read measurements. |
+| RPD-210 | [Write Iceberg file-level column statistics and Parquet Bloom filters for selective reads](https://docs.redpanda.com/streaming/current/get-started/release-notes/redpanda/) | Redpanda writes per-data-file column bounds and counts, plus opt-in per-column Parquet Bloom filters for exact-match lookups. Hatrie's `ExternalTables.WriteParquet` emits a flat optional-UTF-8 Parquet file and has no Iceberg table metadata writer. `ImportParquet` reads every row group and materializes all rows before registration; there is no selective file reader or non-test export/import caller. | Hold pending a current selective Iceberg/Parquet read owner and matched file-skip workload. `ColumnarNumericSegments` and `ZoneMapIndex` are in-memory min/max structures; `TokenBloomFilter` and `NativeBloom` do not write or consume Parquet metadata. RPD-043 page indexes and FTS-211 numeric block skippers are adjacent pruning layers. No RPD-210-specific attempt or failure was found; RPD-042's import-ownership A/A failures concern a different path. Preserve full row, null, and error parity if a reader appears. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -515,3 +518,24 @@ claim was selected.
   the exported schema and SQL cast behavior. No production code or Go test
   changed or ran.
 - Source: [Redpanda v26.3 release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/).
+
+## 2026-12-29 CP4780 — Iceberg file-pruning metadata screen
+
+- Added RPD-210 for per-file Iceberg column bounds/counts and selected-column
+  Parquet Bloom filters. Redpanda documents file skipping for ranges and
+  Bloom-assisted point lookups, but gives no matched Hatrie workload result.
+- `ExternalTables.WriteParquet` writes flat optional UTF-8 columns without an
+  Iceberg metadata layer. `ImportParquet` reads every row group and builds
+  the complete row slice before registration. No selective file reader or
+  non-test export/import caller was found. The current round-trip test and
+  transfer benchmark do not measure metadata pruning.
+- RPD-043's Parquet page indexes and FTS-211's in-memory numeric min/max
+  pruning are adjacent but operate at different layers. The local
+  `ColumnarNumericSegments`, `ZoneMapIndex`, and Bloom structures do not
+  provide a selective Parquet reader. No RPD-210-specific attempt or failure
+  was found; RPD-042's import-ownership A/A failure is unrelated.
+- Hold pending a selective file-read owner and same-workload file-skip,
+  request, latency, and resource evidence with exact row/null/error parity.
+  No production code, behavior, or contract changed; no Go test or benchmark
+  ran for this source screen.
+- Source: [Redpanda 26.3 release notes](https://docs.redpanda.com/streaming/current/get-started/release-notes/redpanda/).
