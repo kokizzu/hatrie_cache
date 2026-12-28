@@ -60290,3 +60290,25 @@ Use make benchmark-fts111-membership-paired with fts111-003 receipts
 only after FTS-205 and host recovery. Keep all 25 CP4546 controls,
 eight alternating 200 ms pairs, 12 improvement targets, fallback and
 resource limits unchanged. No timing result yet.
+
+## CP4664 — 2026-12-28 12:45 SGT — FTS-110 copied SQL operands
+
+The CP4663 positive probe with empty enumeration also occurs with
+dense storage. TestFTS110CopiedOperands now checks both storage
+forms and a shifted sparse payload whose count still matches its
+length. The latter enumerates [2, 3, 0] but misses a lookup for 0.
+Keep both payload ordering and actual cardinality checks from CP4545.
+
+Each cell gives AND, OR, XOR counts through ExecuteSQLQuery.
+Both operand orders agreed on b2f68d0f7 and all three guarded
+overlays across 36 additional comparisons per build.
+
+| Copy | Empty peer | Peer containing only the probe |
+| --- | --- | --- |
+| Sparse, count zero, probe 2 | 0, 0, 0 | 0, 1, 0 |
+| Dense, count zero, probe 2 | 0, 0, 0 | 0, 1, 0 |
+| Shifted sparse, probe 0 | 0, 3, 3 | 0, 3, 3 |
+
+Only the parity fixture and its controller digest changed. Reuse
+CP4545 race and heap evidence for unchanged evaluators. Repeat
+those checks on evaluator changes. No CPU measurements or promotion.

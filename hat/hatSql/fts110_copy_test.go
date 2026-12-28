@@ -6,6 +6,57 @@ import (
 )
 
 func TestFTS110CopiedOperands(t *testing.T) {
+	for _, shape := range []string{"zeroSparse", "zeroDense", "shiftedValues"} {
+		t.Run(shape, func(t *testing.T) {
+			owner := NewSQLBitmap()
+			owner.Add(1)
+			copied := owner
+			probe := uint32(2)
+			if shape == "shiftedValues" {
+				owner.Add(2, 3)
+				copied = owner
+				// Detach the outer slice, then shift the shared sparse payload.
+				owner.Add(65536, 131072, 196608, 262144)
+				owner.bitmap.Remove(1)
+				probe = 0
+				if copied.Count() != 3 || copied.Contains(probe) || !reflect.DeepEqual(copied.Values(), []uint32{2, 3, 0}) {
+					t.Fatal("expected an unordered payload with the original count")
+				}
+			} else {
+				owner.Add(2)
+				if shape == "zeroDense" {
+					for i := uint32(3); i <= 8193; i++ {
+						owner.Add(i)
+					}
+				}
+				copied.bitmap.Remove(1)
+				if copied.Count() != 0 || len(copied.Values()) != 0 || !copied.Contains(probe) {
+					t.Fatal("expected a positive probe with empty enumeration")
+				}
+			}
+			for _, present := range []bool{false, true} {
+				peer := NewSQLBitmap()
+				if present {
+					peer.Add(probe)
+				}
+				for _, op := range []string{"AND", "OR", "XOR"} {
+					var want int64
+					if shape == "shiftedValues" && op != "AND" {
+						want = 3
+					} else if present && op == "OR" {
+						want = 1
+					}
+					for side, row := range []Row{{"lhs": copied, "rhs": peer}, {"lhs": peer, "rhs": copied}} {
+						q := fts110Query{sql: "BITMAP_COUNT(BITMAP_" + op + "(lhs, rhs))", rows: []Row{row}}
+						got, err := q.execute()
+						if err != nil || !reflect.DeepEqual(got.Rows, []Row{{"n": want}}) {
+							t.Errorf("%s present=%t side=%d got %v err=%v want %d", op, present, side, got.Rows, err, want)
+						}
+					}
+				}
+			}
+		})
+	}
 	for _, tc := range []struct {
 		name string
 		size uint32

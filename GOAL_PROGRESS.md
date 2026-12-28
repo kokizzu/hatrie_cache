@@ -76261,3 +76261,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   scratch removal. See BENCHMARK.md for the reproducer and counts.
 - [ ] Require FTS-111 schedule 003 after FTS-205 and host recovery.
   Never time 001 or 002. No production edit.
+
+## CP4664 — 2026-12-28 12:45 SGT — SQL bitmap count parity
+
+- [x] Extended TestFTS110CopiedOperands with 36 public queries.
+  Focused SQL tests passed 98 before (1.94s) and 101 after (16.66s).
+  make test-fts110-count passed 32 workloads plus 5 checks per arm
+  in 24.12s (builds 3.97s and 19.61s). fts110containers-parity
+  passed 32 plus 6 in 22.78s (3.87s and 18.37s). fts110multi-parity
+  passed 47 plus 8 in 23.98s (3.55s and 19.88s). test-fts073-controls
+  passed 256 tests in 16.02s. Verified scratch removal. See BENCHMARK.md.
+- [ ] Keep FTS-205 first. Load 16.55/16.14/13.83 exceeded the limit
+  of 8. All three count candidates still require paired timing.

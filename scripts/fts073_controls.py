@@ -4857,7 +4857,7 @@ def bitmap_count_overlay(tmp, *, containers=False):
     if (target.exists()
             or hashlib.sha256(raw).hexdigest() != "79aedf9750a68790bdec4df0d4e884ac3494f5a9e6155ac60d5a09703f8929e1"
             or hashlib.sha256(helper.read_bytes()).hexdigest() != "e1671f816f94c272f415a6a10f17f31ddfdbe9cf9a8cd2a68e0fc3377378ca56"
-            or hashlib.sha256((root / "fts110_copy_test.go").read_bytes()).hexdigest() != "a932918f7888ae11f2f1840bb0b4e7904445354ece0fa0aad0acdd94fa205853"):
+            or hashlib.sha256((root / "fts110_copy_test.go").read_bytes()).hexdigest() != "b043e6f08fd255eeef7aa3d6d43d83b09a8b6c13c8c25391a5ba5b94ea101c0d"):
         raise RuntimeError("review count inputs against CP4545 before timing")
     if containers:
         extra = root / "testdata/fts110_containers.go"
