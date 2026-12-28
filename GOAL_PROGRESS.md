@@ -75857,3 +75857,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] fts150cap-paired dry run selected the independent schedule.
   Load 22.45/22.26/21.72 exceeds eight. Wait for FTS-205 and quiet
   host controls. No candidate timing or production edit.
+
+## CP4629 — 2026-12-28 09:24 SGT — FTS-205 host evidence
+
+- [x] test-sql-secondary-controls passed 22 baseline tests in 1.51s.
+  Synthetic receipts from the actual scheduler reproduced acceptance
+  of 86 of 90 invalid host samples in 1.85s across both phases.
+  After validation all 23 tests passed in 1.83s and again in 2.01s
+  with an additional rejected-comparison check. test-fts073-controls
+  passed 246 tests in 13.41s. Verified dependency scratch absent.
+- [ ] FTS-205 remains first for timing. Load 12.13/17.86/20.13
+  exceeded eight. No live receipt, production edit or timing claim.

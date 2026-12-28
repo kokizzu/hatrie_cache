@@ -5142,6 +5142,9 @@ def select_quiet_core(intervals=3, *, windows=1):
     raise RuntimeError(f"host gate closed after {windows} windows: {stops}")
 
 
+SIBLING_BUSY_LIMIT = 0.05
+
+
 def sibling_monitor(siblings, check):
     before = read_proc_stat_cpu_times()
 
@@ -5150,7 +5153,7 @@ def sibling_monitor(siblings, check):
         host_sample = check()
         after = read_proc_stat_cpu_times()
         peak = max((busy_fraction(cpu, before, after) for cpu in siblings), default=0)
-        if peak > 0.05:
+        if peak > SIBLING_BUSY_LIMIT:
             raise RuntimeError(f"sibling activity above 5%: {peak:.6f}")
         before = after
         return dict(host_sample, sibling_busy=peak)

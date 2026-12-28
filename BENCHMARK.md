@@ -59165,3 +59165,16 @@ spread and resource limits across all 15 workloads. Require at least
 10% lower median time and median paired ratio on absent128, last128
 and first128, with at most 5% slowdown elsewhere. Keep the five
 targets of fts150delay-001 unchanged. No latency result yet.
+
+## CP4629 — Replay recorded FTS-205 host checks — 2026-12-28
+
+CP4593 verified the position of each host record but accepted empty
+objects and out-of-range metrics. The SQL dependency now checks the
+postwarm sample and each pair for finished and rejected phases.
+Require 32 logical CPUs, all three finite nonnegative load averages
+below eight, zero through eight runnable tasks and sibling activity
+from zero through 5% inclusive. Reject missing, boolean or nonnumeric
+metrics. Use recorded samples without reading the current host.
+
+Preserve CP4532 interruption handling. A stopped run still cannot count
+as a performance win. No timing receipt was generated or consumed.

@@ -16,6 +16,7 @@ import time
 import fts073_controls as gate
 from bloom_restore_frames import frame_size
 from sql_row50_probe_screen import overlay_files, replace_once, universal_postings
+from t_u50_benchmark_gate import HOST_CPU_COUNT, HOST_LOAD_LIMIT, HOST_RUNNABLE_LIMIT
 
 
 @dataclass(frozen=True)
@@ -272,6 +273,21 @@ def run(tmp, mode, record, head=None):
     return wins
 
 
+def verify_ranked_host(sample):
+    """Check recorded FTS-205 gates without consulting the current host."""
+    if not isinstance(sample, dict):
+        raise ValueError("missing FTS-205 host sample")
+    for key in ("load1", "load5", "load15"):
+        value = sample.get(key)
+        if type(value) not in (int, float) or not 0 <= value < HOST_LOAD_LIMIT:
+            raise ValueError(f"invalid FTS-205 {key}")
+    cpus, runnable, busy = (sample.get(key) for key in ("cpus", "runnable", "sibling_busy"))
+    if (type(cpus) is not int or cpus != HOST_CPU_COUNT or
+            type(runnable) is not int or not 0 <= runnable <= HOST_RUNNABLE_LIMIT or
+            type(busy) not in (float, int) or not 0 <= busy <= gate.SIBLING_BUSY_LIMIT):
+        raise ValueError("invalid FTS-205 host or sibling activity")
+
+
 def verify_ranked_pairs(body, phase, summary):
     """Replay FTS-205's alternating measurements without rerunning the benchmark."""
     spec = gate.FTS205
@@ -294,9 +310,9 @@ def verify_ranked_pairs(body, phase, summary):
                     raise ValueError("invalid FTS-205 measurement")
                 values[arm] = sample
             host = json.loads(next(records))
-            if (not isinstance(host, dict) or host.get("cell") != cell or
-                    host.get("pair") != pair or not isinstance(host.get("host"), dict)):
+            if not isinstance(host, dict) or host.get("cell") != cell or host.get("pair") != pair:
                 raise ValueError("missing FTS-205 pair check")
+            verify_ranked_host(host.get("host"))
             pairs.append((values["A"], values["B"]))
         if gate.stable(pairs, cell if phase == "comparison" else None, spec) is not summary[cell]:
             raise ValueError("FTS-205 summary disagrees with measurements")
@@ -306,7 +322,8 @@ def ranked_phase(path, phase):
     rows = path.read_text(encoding="utf-8").splitlines()
     if not rows:
         raise RuntimeError("FTS-205 still in progress")
-    meta = json.loads(rows[0]).get("metadata", {})
+    header = json.loads(rows[0])
+    meta = header.get("metadata", {})
     if meta.get("phase") != phase or meta.get("benchmark") != gate.FTS205.benchmark:
         raise ValueError("unexpected FTS-205 receipt")
     identity = tuple(meta.get(key, "") for key in ("head", "primary_sha256", "typed_sha256"))
@@ -328,6 +345,7 @@ def ranked_phase(path, phase):
     elif status != "incomplete" or "reason" not in result:
         raise RuntimeError("FTS-205 still in progress")
     if status in ("finished", "rejected"):
+        verify_ranked_host(header.get("postwarm"))
         verify_ranked_pairs(rows[1:-1], phase, result["stable"])
     return identity, status
 

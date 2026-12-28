@@ -25,7 +25,13 @@ class RankedDependency(unittest.TestCase):
         self.doCleanups()
         self.assertFalse(self.root.exists())
 
-    def schedule(self, measure, check=dict):
+    @staticmethod
+    def quiet():
+        return dict(load1=7.99, load5=0, load15=1.25, runnable=8, cpus=32, sibling_busy=0.05)
+
+    def schedule(self, measure, check=None):
+        if check is None:
+            check = self.quiet
         return control.gate.json_schedule(self.path, measure, check, self.metadata, self.spec)
 
     def test_warmup_failure_is_terminal_but_not_a_win(self):
@@ -52,7 +58,7 @@ class RankedDependency(unittest.TestCase):
             count += 1
             if count == 2 + self.spec.pairs * len(self.spec.cells):
                 raise RuntimeError("sibling busy")
-            return {}
+            return self.quiet()
 
         with self.assertRaisesRegex(RuntimeError, "sibling busy"):
             self.schedule(lambda key: (100, 32, 1), check)
@@ -126,9 +132,36 @@ class RankedDependency(unittest.TestCase):
             path.write_text(original)
         self.assertEqual(control.require_fts205()["status"], "finished")
 
+    def test_host_evidence_required_in_both_phases(self):
+        self.assertTrue(self.schedule(lambda key: (85 if key.endswith("/typed") else 100, 32, 1)))
+        self.assertEqual(control.require_fts205()["status"], "finished")
+        invalid = [{}, None, {k: v for k, v in self.quiet().items() if k != "sibling_busy"}]
+        for key, value in (("load1", 8), ("load5", -1), ("load15", float("nan")),
+                           ("load1", True), ("load5", "0"), ("runnable", 9), ("runnable", False),
+                           ("cpus", 31), ("sibling_busy", 0.051), ("sibling_busy", -0.01),
+                           ("sibling_busy", float("nan")), ("sibling_busy", False)):
+            invalid.append({**self.quiet(), key: value})
+        for path in (self.path, self.comparison):
+            original = path.read_text()
+            for index, field in ((0, "postwarm"), (3, "host"), (-2, "host")):
+                records = original.splitlines()
+                row = json.loads(records[index])
+                for sample in invalid:
+                    with self.subTest(phase=path.name, row=index, sample=sample):
+                        records[index] = json.dumps({**row, field: sample})
+                        path.write_text("\n".join(records) + "\n")
+                        with self.assertRaises(ValueError):
+                            control.require_fts205()
+            path.write_text(original)
+
     def test_measured_comparison_rejection_unblocks_queue(self):
         self.assertFalse(self.schedule(lambda key: (100.5, 32, 1)))
         self.assertEqual(control.require_fts205()["status"], "rejected")
+        records = self.comparison.read_text().splitlines()
+        records[-2] = json.dumps(dict(json.loads(records[-2]), host={}))
+        self.comparison.write_text("\n".join(records) + "\n")
+        with self.assertRaisesRegex(ValueError, "FTS-205 load1"):
+            control.require_fts205()
 
     def test_rejected_controls_require_measured_failure(self):
         samples = [(100, 32, 1)] * len(self.spec.cells) + [(100, 32, 1), (110, 32, 1)] * self.spec.pairs
