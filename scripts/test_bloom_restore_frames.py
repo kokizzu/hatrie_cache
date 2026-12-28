@@ -609,6 +609,19 @@ class BloomFrameTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             frames.ranked_frames(source + fix, words=True)
 
+    def test_reserved_drain_preserves_both_k1_guards(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / frames.ranked_insertion_source().name
+            frames.ranked_typed_drain_overlay(tmp)
+            expected = frames.initialize_ranked_capacity(path.read_text(), bounded=True)
+            frames.ranked_reserved_drain_overlay(tmp)
+            self.assertEqual(path.read_text(), expected)
+            self.assertEqual(expected.count("if k1 <= math.MaxUint32 {"), 2)
+        with patch("sys.argv", ["frames", "--reserved-drain-race"]), patch.object(frames, "paired_binaries") as run:
+            frames.main()
+            run.assert_called_once_with(frames.replace(frames.FTS201, candidate="reservedDrain"),
+                                        frames.ranked_reserved_drain_overlay, parity_only=True, race=True)
+
     def test_typed_drain_is_exact_component_composition(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / frames.ranked_insertion_source().name

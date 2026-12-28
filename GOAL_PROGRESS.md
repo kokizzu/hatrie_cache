@@ -76708,3 +76708,25 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] FTS-205 and FTS-201 need independent timing before combined
   timing. Load 11.79/12.83/12.68 exceeds 8. Production unchanged.
+
+## CP4688 — 2026-12-28 14:31 SGT — ranked heap reservation
+
+- [x] Reused CP4687 profiles. fts206init-parity passed in 1.58s
+  (0.40/0.43s builds) before edits. test-rpd197-frames caught the
+  missing composition in 0.53s then passed 106 tests in 0.55s.
+  test-fts073-controls passed 258 tests in 16.03s. Each target
+  below verified eight workloads and ten extra checks per arm.
+  Verified removal of all build directories and 282 controller
+  paths. BENCHMARK.md records 24 matched comparisons.
+
+| Make target | Seconds | Build seconds primary/trial |
+| --- | ---: | --- |
+| inspect-fts206drain-frames | 9.62 | 0.44/3.52 |
+| fts206drain-memory | 2.64 | 0.40/0.42 |
+| fts206drain-reuse | 2.85 | 0.44/0.44 |
+| fts206drain-short | 2.78 | 0.45/0.41 |
+| fts206drain-race | 16.69 | 0.53/8.68 |
+
+- [ ] Load 9.67/10.35/11.60 exceeds 8. FTS-205 remains first.
+  No combined timing until all three components qualify. Production
+  unchanged.

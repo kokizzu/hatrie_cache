@@ -60963,3 +60963,36 @@ All 24 differences matched the sum of the measured typed insertion
 and bounded drain savings. CP4674 suffix sorting overlaps the drain.
 No CPU result. Consider a combined comparison against primary and
 each component only after both individual schedules qualify.
+
+## CP4688 — 2026-12-28 14:31 SGT — reserve the typed ranked heap
+
+On 9a05d67f2 combine CP4672's bounded initializer with CP4687's
+typed insertion and private drain. Both guards use normalized K1
+at most MaxUint32. Above the cutoff keep ordinary slice growth and
+the original sort, including unordered scores. Keep CP4466 and
+CP4523 closed. Go 1.26.11 linux/amd64 frames stayed 736 B for the
+caller and 248 B for scoring. Initialization used 40 + 56 B before
+scoring and the drain used 8 B afterward.
+
+AllocsPerRun(5) compares primary to the reserved trial on fresh output.
+Heap B/call from eight-call profiles show primary → CP4687 → reserved.
+The middle column in each sequence reuses CP4687. All primary totals
+matched. The final column measures additional savings over CP4687,
+identical for all three buffer layouts. Each block rounds up to 32 KiB.
+
+| Case | Allocs | Fresh B | Reuse B | One row short B | Additional B saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| large | 4140 → 25 | 500544 → 369384 → 175608 | 435008 → 303848 → 110072 | 525120 → 393960 → 200184 | 193776 ██████ |
+| all | 8241 → 26 | 959376 → 688920 → 323112 | 820112 → 549656 → 183848 | 992144 → 721688 → 355880 | 365808 ████████████ |
+| exact | 89 → 13 | 8072 → 5792 → 2864 | 6920 → 4640 → 1712 | 9224 → 6944 → 4016 | 2928 █ |
+| replace | 136 → 25 | 53888 → 50408 → 48120 | 52096 → 48616 → 46328 | 55296 → 51816 → 49528 | 2288 █ |
+| one | 28 → 25 | 44624 → 44568 → 44568 | 44608 → 44552 → 44552 | 44640 → 44584 → 44584 | 0 · |
+| repeated | 44 → 26 | 45656 → 45248 → 44912 | 45496 → 45088 → 44752 | 45816 → 45408 → 45072 | 336 █ |
+| custom | 136 → 25 | 53888 → 50408 → 48120 | 52096 → 48616 → 46328 | 55296 → 51816 → 49528 | 2288 █ |
+| miss | 2 → 2 | 132 → 132 → 132 | 132 → 132 → 132 | 132 → 132 → 132 | 0 · |
+
+Reservation saved more on 18 comparisons and tied on six. The deltas
+matched CP4672. The all-results case matches CP4561's combined suffix
+variant on heap bytes. Do not add those savings together. No CPU claim.
+Require independent FTS-205, FTS-201 and FTS-206 timings before
+considering a combined comparison with primary and CP4687.

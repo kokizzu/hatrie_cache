@@ -51,7 +51,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS206GROW, ranked_empty_growth_overlay,
                              FTS206INIT, ranked_init_overlay,
                              FTS205INIT, ranked_typed_init_overlay, FTS205INITMAP, ranked_typed_init_map_overlay,
-                             FTS201, ranked_drain_overlay,
+                             FTS201, ranked_drain_overlay, ranked_drain_source, initialize_ranked_capacity,
                              FTS194SUFFIX, ranked_suffix_overlay,
                              FTS205INITSUFFIX, ranked_init_suffix_overlay,
                              FTS205SUFFIX, ranked_typed_suffix_overlay,
@@ -460,9 +460,9 @@ def inspect_ranked(arm, binary, env):
     if words:
         helper = "(*TokenPostingsIndex).visitRankedWords"
         selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func1)?$|^" + re.escape(PACKAGE + helper) + "$"
-    typed_init = arm in (FTS205INIT.candidate, FTS205INITMAP.candidate, FTS205INITSUFFIX.candidate)
+    typed_init = arm in (FTS205INIT.candidate, FTS205INITMAP.candidate, FTS205INITSUFFIX.candidate, "reservedDrain")
     drain = "rankedTokenPostingsHeap.drainRanked"
-    draining = arm in (FTS201.candidate, "typedDrain")
+    draining = arm in (FTS201.candidate, "typedDrain", "reservedDrain")
     if draining:
         selector += "|^" + re.escape(PACKAGE + drain) + "$"
     seed = "(*TokenPostingsIndex).seedRanked"
@@ -693,7 +693,13 @@ def inspect_compact(arm, binary, env):
 
 
 def ranked_typed_drain_overlay(tmp):
-    return ranked_drain_overlay(tmp, typed=True)
+    source, text = ranked_drain_source()
+    return write_position_overlay(tmp, source, type_ranked_insertion(text))
+
+
+def ranked_reserved_drain_overlay(tmp):
+    source, text = ranked_drain_source()
+    return write_position_overlay(tmp, source, initialize_ranked_capacity(type_ranked_insertion(text), bounded=True))
 
 
 def ranked_hole_overlay(tmp):
@@ -758,6 +764,7 @@ def main():
               "fts205initmap": (FTS205INITMAP, ranked_typed_init_map_overlay),
               "fts201": (FTS201, ranked_drain_overlay),
               "fts205drain": (replace(FTS201, candidate="typedDrain"), ranked_typed_drain_overlay),
+              "fts206drain": (replace(FTS201, candidate="reservedDrain"), ranked_reserved_drain_overlay),
               "fts194suffix": (FTS194SUFFIX, ranked_suffix_overlay),
               "fts205initsuffix": (FTS205INITSUFFIX, ranked_init_suffix_overlay),
               "fts205suffix": (FTS205SUFFIX, ranked_typed_suffix_overlay),
@@ -793,7 +800,8 @@ def main():
                "fts208": (FTS208, universal_required_overlay, intersection),
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
-    destinations = ("fts113", "fts201", "fts205", "fts205drain", "fts206init", "fts194suffix", "fts205initsuffix")
+    destinations = ("fts113", "fts201", "fts205", "fts205drain", "fts206drain", "fts206init", "fts194suffix", "fts205initsuffix")
+    group.add_argument("--reserved-drain-race", action="store_true")
     group.add_argument("--typed-drain-race", action="store_true")
     group.add_argument("--group-extra", choices=(FTS147GROUP.candidate, FTS147CURSOR.candidate))
     group.add_argument("--cursor-extra", action="store_true")
@@ -873,8 +881,9 @@ def main():
         else:
             check_ranked_splits(samples)
         return
-    if args.typed_drain_race:
-        paired_binaries(*ranked["fts205drain"], parity_only=True, race=True)
+    if args.typed_drain_race or args.reserved_drain_race:
+        key = "fts206drain" if args.reserved_drain_race else "fts205drain"
+        paired_binaries(*ranked[key], parity_only=True, race=True)
         return
     if args.winner_race or args.hole_race:
         key = "fts205hole" if args.hole_race else "fts205winner"
@@ -946,7 +955,7 @@ def main():
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
-        if key in ("fts205hole", "fts205winner", "fts201", "fts205drain", "fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
+        if key in ("fts205hole", "fts205winner", "fts201", "fts205drain", "fts206drain", "fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
                    "fts150delay", "fts148ranges", "fts147rank", "fts147seed", "fts147find", "fts147blocks", "fts147cursor", "fts147group"):
             def inspect_frames(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)

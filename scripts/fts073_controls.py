@@ -4456,11 +4456,9 @@ def bounded_ranked_source():
     return source
 
 
-def ranked_drain_overlay(tmp, *, typed=False):
+def ranked_drain_source():
     source = bounded_ranked_source()
     text = source.read_text()
-    if typed:
-        text = type_ranked_insertion(text)
     anchor = "\tresults := make([]TokenPostingsRankedRow, top.Len())"
     if text.count(anchor) != 1:
         raise ValueError("review ranked result copy")
@@ -4492,7 +4490,11 @@ func (top rankedTokenPostingsHeap) drainRanked() {
 	}
 }
 """
-    return write_position_overlay(tmp, source, text.replace(anchor, drain + anchor) + helper)
+    return source, text.replace(anchor, drain + anchor) + helper
+
+
+def ranked_drain_overlay(tmp):
+    return write_position_overlay(tmp, *ranked_drain_source())
 
 
 def ranked_suffix_overlay(tmp):
