@@ -63991,3 +63991,21 @@ idle and no logical CPU above 69.61% idle. No `go` process was running. No
 affinity was set, no A/A sample or candidate timing started, and production
 remains unchanged. Keep the control item blocked; retry host eligibility only
 after the stated gates pass.
+
+### CP4796 source screen FTS-219 — Tantivy ordinal metadata lookup
+
+Open Tantivy PR #3219 exposes `TermDictionary::term_info_from_ord`, returning
+term metadata for a known ordinal instead of converting the ordinal to bytes
+and walking `get`'s FST lookup. Its PR body reports 358 wildcard bodies over
+21,149 candidate ordinals at 21–25 ms through `get` and 0.8–1.7 ms through
+direct ordinal lookup. These are Tantivy figures, not Hatrie measurements.
+
+Hatrie's `TokenPostingsIndex.lookupTermIDsLocked` resolves query tokens to term
+IDs, then indexes aligned `terms`, `postings`, and `termRefRows` arrays
+directly. It has no `TermInfo` abstraction or serialized FST/SSTable term
+dictionary. `LowCardinalityStringColumn` and SQL `DictionaryColumn` also index
+values directly by code. Hatrie has no ordinal-to-key-to-ordinal chain in the
+current owner, so this direct-access mechanism is already represented. There
+is no Hatrie candidate or local timing to run; no FTS-219-specific attempt or
+failure was found. CH-051/C216 whole-column dictionary results and FTS-061
+term-block encoding belong to different paths. Do not retry or conflate them.

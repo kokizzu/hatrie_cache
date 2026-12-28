@@ -23,13 +23,13 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 06:33 SGT
+## Current audit snapshot — 2026-12-29 07:09 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,049 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,050 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 210/210, and supplementary FTS 218/218. It found zero unmapped
-IDs, 1,326 source-to-mechanism edges, and 1,053 distinct mechanisms:
-584 represented, 238 excluded, 231 held, zero unresolved, and zero
+Redpanda 210/210, and supplementary FTS 219/219. It found zero unmapped
+IDs, 1,327 source-to-mechanism edges, and 1,054 distinct mechanisms:
+585 represented, 238 excluded, 231 held, zero unresolved, and zero
 eligible. The current ledger-derived eligible count is zero; held rows
 still require their recorded evidence, controls, or caller conditions.
 See CP4795 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
@@ -1090,3 +1090,4 @@ held mechanism into an eligible optimization.
 | ranked-spare-storage | FTS-206 FTS-150 FTS-205 FTS-203 FTS-201 | held | CP4690 | CP4689 reused sufficient output. Grow once when short and fall back for fewer hits. Reject the wide map for 56 B caller growth. Require separate timing with reusable and short destinations. |
 | tantivy-batched-posting-range-read | FTS-217 | held | CP4791 | Hatrie has no file-backed FTS posting reader or current multi-range caller. SpillableArrangement has only cold single-key reads and no in-tree caller; the old disk-resident MZ-029 branch is absent from primary and measured 15.1x slower. Upstream PR review also flagged batch-byte retention and lost synchronous coalescing risks. |
 | blockwise-numeric-fast-field | FTS-218 | held | CP4793 | Hatrie has in-memory fixed-width numeric columns but no persistent fast-field owner. Hold any private representation until exported Kind/Data and exact values, NULL, bounds, and errors pass parity plus stable matched size, random-lookup, and range-read controls. |
+| term-ordinal-direct-access | FTS-219 | represented | CP4796 | TokenPostingsIndex resolves token keys to term IDs once, then indexes aligned term, posting, and reference-count arrays directly; no ordinal-to-key round trip exists. |

@@ -78884,7 +78884,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4796 — 2026-12-29 SGT — next independent source screen
 
-- [ ] Select the next distinct Redpanda or FTS/Tantivy mechanism from the
-  reconciled catalogs. Record source evidence, local overlap, transferability,
-  and failed-attempt history; keep CP4795 timing parked until its host gate
-  passes.
+- [ ] Publish and verify the FTS-219 source screen for Tantivy PR #3219.
+  The open PR exposes `term_info_from_ord`; its body reports 21–25 ms through
+  `get` versus 0.8–1.7 ms through direct ordinal access for 358 wildcard bodies
+  and 21,149 candidate ordinals. These are upstream figures. Hatrie's
+  `TokenPostingsIndex` already resolves a token once, then indexes aligned
+  term, posting, and reference-count arrays directly; no ordinal-to-key-to-
+  ordinal chain exists. `LowCardinalityStringColumn` and SQL
+  `DictionaryColumn` also index directly by code. FTS-219 is represented, not
+  a new candidate. No FTS-219-specific Hatrie attempt or measurement exists;
+  CH-051/C216 dictionary results and FTS-061 term-block encoding are adjacent
+  but different paths. Full counts reconcile at 1,050 IDs, zero unmapped,
+  1,327 edges, 1,054 mechanisms (585 represented, 238 excluded, 231 held),
+  and zero eligible. FTS product audit 219/219, crosswalk 219/219, adoption
+  tests 8/8, crosswalk self-test 12/12, benchmark Markdown validation, and
+  `git diff --check` passed; each Make run's immediate `/tmp` audit was zero.
+  The verified preflight was clean `master` at `a680ef6`, 0/0 with upstream,
+  and no stray staged, modified, or untracked paths to classify. No production
+  code or candidate timing changed. Keep CP4795 timing parked until its host
+  gate passes.
