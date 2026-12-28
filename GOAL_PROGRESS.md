@@ -78010,3 +78010,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run benchmark-sql-projection-names-paired after FTS-205 and
   host recovery per BENCHMARK.md (23.51/24.11/22.37 > 8).
   No CPU timing or receipts.
+
+## CP4766 — 2026-12-28 22:55 SGT — Global streaming aggregate arguments
+
+- [x] On 75cf617f8 test-sql-global-arguments passed before the overlay
+  (22.77 s, build 22.37 s). Six planner cases plus four parallel
+  workers sharing a compiled query covered repeated execution,
+  empty input, null and missing fields and a filtered expression.
+- [x] inspect-sql-global-arguments passed in 125.05 s. Both queue
+  waits were zero. Primary/control/borrow builds took 4.00/3.97/22.52 s
+  and profiles 0.18 s each. Both race checks passed (builds
+  44.89/43.98 s). Verified both scratch directories absent.
+  All 90 batches passed. See BENCHMARK.md. Production unchanged.
+- [ ] Verify whole-query costs and ownership for CP4766 before
+  paired timing. CPU runs await FTS-205 and host recovery
+  (16.33/19.53/20.93 > 8).

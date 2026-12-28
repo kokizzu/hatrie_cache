@@ -63450,3 +63450,32 @@ max/min ≤1.05 for each arm and paired ratios in both phases.
 Reject any median heap growth. Require both ratio of median ns/op
 and median paired ratio ≤0.90 for the six recognition cases and
 ≤1.03 for all 24 whole-query cases.
+
+## CP4766 — 2026-12-28 — Borrow global streaming aggregate arguments
+
+On 75cf617f8 with this fixture run `inspect-sql-global-arguments`.
+Only in the overlay, point COUNT and SUM/AVG/MIN/MAX at the parsed
+argument in expr.args instead of copying the expression into a new
+object. Keep mutable aggregate state local. Leave COUNT(*), filters,
+argument evaluation, extreme and approximate aggregates unchanged.
+
+Parse once and measure sqlGlobalStreamAggregates alone using CP4752
+accounting. Star and count distinguish COUNT(*) and COUNT(v). Mixed
+uses COUNT(v) and all four numeric aggregates. Expression uses a
+filtered SUM(v+1). Fallback rejects a bare field after SUM(v).
+Two unchanged builds matched. All 90 batches passed. Costs below
+are bytes/allocations per 16 plans, five batches per case per build.
+One block represents 320 bytes saved per plan.
+
+| Case | Primary | Borrow | Allocs saved/plan | B saved/plan |
+|---|---:|---:|---:|---:|
+| star | 2560/16 | 2560/16 | 0 | 0 |
+| count | 7680/32 | 2560/16 | 1 | 320 █ |
+| sum | 7680/32 | 2560/16 | 1 | 320 █ |
+| mixed | 39936/96 | 14336/16 | 5 | 1600 █████ |
+| expression | 7680/32 | 2560/16 | 1 | 320 █ |
+| fallback | 10240/32 | 5120/16 | 1 | 320 █ |
+
+The planner frame fell from 1512 to 1496 B. The streaming executor
+and addWithGroup frames stayed at 664 and 2120 B. Both race builds
+passed. These are planner savings only. No CPU timing.

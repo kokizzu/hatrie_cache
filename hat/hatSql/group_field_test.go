@@ -234,6 +234,87 @@ func (key *countedGroupKey) GoString() string {
 	return "101"
 }
 
+func TestSQLGlobalArgumentPlan(t *testing.T) {
+	profile := groupFieldProfile(t)
+	for _, tc := range []struct {
+		label, selects string
+		args           int
+	}{
+		{"star", "COUNT(*)", 0},
+		{"count", "COUNT(v)", 1},
+		{"sum", "SUM(v)", 1},
+		{"mixed", "COUNT(v), SUM(v), AVG(v), MIN(v), MAX(v)", 5},
+		{"expression", "SUM(v+1) FILTER (WHERE v > 0)", 1},
+		{"fallback", "SUM(v), v", -1},
+	} {
+		q, err := parseSQLQueryWithCache("SELECT "+tc.selects+" FROM CACHE('items')", nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		run := func(t *testing.T) {
+			plan, ok := sqlGlobalStreamAggregates(q)
+			if tc.args < 0 {
+				if ok || plan != nil {
+					t.Fatal("mixed aggregate and field accepted")
+				}
+				return
+			}
+			if !ok || len(plan) != len(q.selects) {
+				t.Fatalf("%s plan length=%d ok=%v", tc.label, len(plan), ok)
+			}
+			args := 0
+			for i, a := range plan {
+				expr := q.selects[i].expr
+				if a.name != expr.name || a.filter != expr.filter || a.count != 0 || a.seen {
+					t.Fatalf("%s invalid state %d", tc.label, i)
+				}
+				if a.arg != nil {
+					args++
+					if a.arg.kind != expr.args[0].kind || a.arg.name != expr.args[0].name {
+						t.Fatalf("%s invalid argument %d", tc.label, i)
+					}
+				}
+			}
+			if args != tc.args {
+				t.Fatalf("%s argument count=%d", tc.label, args)
+			}
+		}
+		if profile {
+			profileSQLQueryBatches(t, tc.label, true, func() { run(t) })
+		} else {
+			t.Run(tc.label, run)
+		}
+	}
+}
+
+func TestSQLGlobalArgumentIsolation(t *testing.T) {
+	q, err := CompileSQLQuery("SELECT COUNT(*) AS n, COUNT(v) AS used, SUM(v) AS total, AVG(v) AS mean, MIN(v) AS lo, MAX(v) AS hi, SUM(v+1) FILTER (WHERE v > 0) AS positive FROM CACHE('items')")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for worker := 1; worker <= 4; worker++ {
+		t.Run(fmt.Sprint(worker), func(t *testing.T) {
+			t.Parallel()
+			for _, n := range []int{4, 0, 4} {
+				rows := []SQLRow{{"v": -2}, {"v": worker}, {"v": nil}, {}}
+				want := SQLRow{"n": int64(n), "used": int64(0), "total": nil, "mean": nil, "lo": nil, "hi": nil, "positive": nil}
+				if n != 0 {
+					w := float64(worker)
+					want = SQLRow{"n": int64(n), "used": int64(2), "total": w - 2, "mean": (w - 2) / 2, "lo": -2.0, "hi": w, "positive": w + 1}
+				}
+				var got []SQLRow
+				err := q.ExecuteRows(context.Background(), approximateAggregateStreamSource{rows: rows[:n]}, nil, SQLQueryOptions{}, func(_ []string, row SQLRow) error {
+					got = append(got, row)
+					return nil
+				})
+				if err != nil || !reflect.DeepEqual(got, []SQLRow{want}) {
+					t.Fatalf("rows=%v want=%v err=%v", got, want, err)
+				}
+			}
+		})
+	}
+}
+
 func TestSQLProjectionNameCallers(t *testing.T) {
 	const sql = "SELECT region, COUNT(*), SUM(score) FROM CACHE('items') GROUP BY region"
 	q, err := parseSQLQueryWithCache(sql, nil, nil)

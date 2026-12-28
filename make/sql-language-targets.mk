@@ -111,6 +111,13 @@ test-sql-ordered-aggregate-small:
 inspect-sql-ordered-aggregate-small:
 	python3 -B scripts/sql_group_field.py --small
 
+.PHONY: test-sql-global-arguments inspect-sql-global-arguments
+test-sql-global-arguments:
+	python3 -B scripts/sql_group_field.py --global-args-check
+
+inspect-sql-global-arguments:
+	python3 -B scripts/sql_group_field.py --global-args
+
 .PHONY: test-sql-projection-names-pair benchmark-sql-projection-names-paired
 test-sql-projection-names-pair:
 	python3 -B scripts/sql_group_field.py --names-pair-check
