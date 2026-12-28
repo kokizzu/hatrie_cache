@@ -85,6 +85,7 @@ def compare(primary, trial):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--row-check", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
@@ -97,6 +98,13 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-typed-hit-", dir="/tmp") as tmp:
         try:
+            if args.row_check:
+                _, _, out = build_checked(tmp, "primary", [], SPEC.test_pattern)
+                gate.verify_checks(out, SPEC)
+                if "--- PASS: TestSQLTypedHitRowCopy " not in out:
+                    raise ValueError("missing row copy parity")
+                print(out, flush=True)
+                raise SystemExit(0)
             primary = check(tmp, "primary", [])
             flag = overlay(tmp)
             compare(primary, check(tmp, "single", [flag]))

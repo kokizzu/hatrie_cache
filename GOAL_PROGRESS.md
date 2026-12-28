@@ -77518,3 +77518,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   FTS-205 and host recovery. The prerequisite stopped the command
   before timing (exit 2, 0.27 s). No receipt. Loads 17.55/15.71/15.36
   exceed 8. No production changes.
+
+## CP4734 — 2026-12-28 19:31 SGT — Typed row copy screen
+
+- [x] On c5050282d, `test-sql-typed-row` passed 16 checks in
+  26.29 s including 25.92 s build. Verified nil and empty rows,
+  conversion, diagnostic token, independent maps and shallow payload
+  ownership. Verified scratch removal.
+- [x] Rejected a direct row copy before implementing an overlay.
+  The singleton clone, direct map copy and current typed validator
+  each used two allocations per call. See BENCHMARK.md. Keep CP4733
+  separate. No production changes or timing. Host load exceeded 8.

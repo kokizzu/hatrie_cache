@@ -7,6 +7,56 @@ import (
 	"testing"
 )
 
+func TestSQLTypedHitRowCopy(t *testing.T) {
+	q, err := parseSQLQuery("FROM CACHE('items') AS src(n INTEGER) SELECT src.n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := *q.from
+	for _, input := range []SQLRow{nil, {}, {"n": nil}, {"n": 7.0}, {"n": "bad"}} {
+		got, err := validateSQLSourceFieldTypeRow(source, input, 3)
+		if input["n"] == "bad" {
+			detail, ok := err.(sqlEvalError)
+			if !ok || got != nil || !reflect.DeepEqual(detail.token, source.fieldTypes["n"].token) {
+				t.Fatalf("invalid field diagnostic: %#v %v", got, err)
+			}
+			continue
+		}
+		want := cloneSQLRows([]SQLRow{input})[0]
+		if input["n"] == 7.0 {
+			want["n"] = int64(7)
+		}
+		if err != nil || got == nil || !reflect.DeepEqual(got, want) {
+			t.Fatalf("input=%v got=%#v err=%v", input, got, err)
+		}
+		got["added"] = true
+		if _, exists := input["added"]; exists {
+			t.Fatal("validation retained source map")
+		}
+	}
+	payload := []byte("abc")
+	input := SQLRow{"n": int64(7), "payload": payload}
+	got, err := validateSQLSourceFieldTypeRow(source, input, 1)
+	if err != nil || &got["payload"].([]byte)[0] != &payload[0] {
+		t.Fatalf("expected shallow value copy: %v", err)
+	}
+	var row SQLRow
+	slice := testing.AllocsPerRun(100, func() { row = cloneSQLRows([]SQLRow{input})[0] })
+	direct := testing.AllocsPerRun(100, func() {
+		row = make(SQLRow, len(input))
+		for key, value := range input {
+			row[key] = value
+		}
+	})
+	validation := testing.AllocsPerRun(100, func() {
+		row, err = validateSQLSourceFieldTypeRow(source, input, 1)
+	})
+	if err != nil || !reflect.DeepEqual(row, input) {
+		t.Fatalf("invalid validation sample: %v %v", row, err)
+	}
+	t.Logf("row copy slice=%g direct=%g validation=%g", slice, direct, validation)
+}
+
 func TestSQLTypedHitOwnership(t *testing.T) {
 	q, err := parseSQLQuery("FROM CACHE('items') AS src(n INTEGER) SELECT src.n")
 	if err != nil {

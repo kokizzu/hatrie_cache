@@ -62451,3 +62451,22 @@ Reject median heap growth. Require ≥10% less time on typed hits at
 256 rows under both worker settings and ≤3% slowdown elsewhere.
 Check both median paired ratios and ratios of medians. Stop on the
 first failure.
+
+## CP4734 — 2026-12-28 — Typed validation row copy rejected
+
+On c5050282d, `test-sql-typed-row` used testing.AllocsPerRun(100)
+on a two-field row containing a small integer and a byte slice.
+Each operation returned a map to the caller. The validator checked
+one INTEGER field. Each block represents one allocation.
+
+| Operation | Allocations per call | Count |
+|---|---:|---|
+| Current singleton cloneSQLRows expression | 2 | ██ |
+| Direct make and range copy | 2 | ██ |
+| Current validateSQLSourceFieldTypeRow | 2 | ██ |
+
+No extra allocation was observed for the singleton slice. Reject
+the direct copy for this allocation objective. The existing spatial
+cloneSQLRow helper also preserves nil, while validation must return
+a writable map for a nil input. Do not retry unchanged. No CPU or
+byte result. CP4732 removes a separate whole-batch copy on cache hits.

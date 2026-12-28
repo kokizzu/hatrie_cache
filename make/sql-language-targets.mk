@@ -66,6 +66,10 @@ benchmark-sql-correlated-subqueries-paired:
 	GO_TEST_BENCHMEM=1 \
 	sh ./scripts/test-sql-correlated-subqueries.sh
 
+.PHONY: test-sql-typed-row
+test-sql-typed-row:
+	python3 -B scripts/sql_typed_hit.py --row-check
+
 .PHONY: inspect-sql-typed-hit test-sql-typed-hit-pair benchmark-sql-typed-hit-paired
 inspect-sql-typed-hit:
 	python3 -B scripts/sql_typed_hit.py
