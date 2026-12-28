@@ -58875,3 +58875,46 @@ many and late. The set frame grew 64 B and the file frame saved only
 and preserve retained entries. JRN001 direct iteration and JRN003
 fixed decoding still require stable unchanged controls and their
 original byte and timing gates. No production change or latency claim.
+
+## CP4622 — Journal scan heap checks — 2026-12-28
+
+On e530abbde, run inspect-journal-direct-costs and
+inspect-journal-fixed-costs independently. Both use the eight CP4302
+workloads with a 128-byte directory path, one Go worker, disabled
+automatic GC, two warmups and ten single operations in each process.
+Compare equal sample indices between separate baseline and overlay
+processes. These are diagnostic process-wide MemStats deltas, without
+a timer or CPU pinning. Each block marks one passing comparison.
+
+Require no increase in either metric. For many and late require
+at least 512 bytes saved and at least one allocation saved for
+direct or 64 for fixed. Negative savings mean growth.
+
+| Arm | Case | Bytes saved, min…max | Allocations saved, min…max | Passed |
+| --- | --- | ---: | ---: | --- |
+| direct | active | 0…64 | 0…1 | ██████████ 10/10 |
+| direct | one | 0 | 0 | ██████████ 10/10 |
+| direct | many | 480…576 | -1…1 | █████░░░░░ 5/10 |
+| direct | late | 552…576 | 0…1 | █████████░ 9/10 |
+| direct | zstd | 80 | 1 | ██████████ 10/10 |
+| direct | replay | 96…192 | 0…1 | ██████████ 10/10 |
+| direct | progress | 224…336 | 1…3 | ██████████ 10/10 |
+| direct | recovery | 240…336 | 2…3 | ██████████ 10/10 |
+| fixed | active | 0 | 1 | ██████████ 10/10 |
+| fixed | one | 32 | 3 | ██████████ 10/10 |
+| fixed | many | 496…656 | 64…67 | █████████░ 9/10 |
+| fixed | late | 480…592 | 64…66 | █████████░ 9/10 |
+| fixed | zstd | 80…128 | 9…10 | ██████████ 10/10 |
+| fixed | replay | 112…208 | 17 | ██████████ 10/10 |
+| fixed | progress | 272…368 | 33…35 | ██████████ 10/10 |
+| fixed | recovery | 304…400 | 36 | ██████████ 10/10 |
+
+Neither overlay passed all samples. Direct saved only 480 bytes
+and added one allocation in its worst many sample. Fixed met the
+allocation minimum but missed the byte floor on sample zero of
+both large cases. Primary many itself varied by 112 bytes and two
+allocations in the fixed comparison. These observations do not
+isolate the cause. Do not rerun this single-operation screen unchanged
+or promote either layout. Retain CP4302 and CP4304 timed batch gates
+with exact unchanged-source resource controls before comparison.
+Keep CP4621 shared payload reuse closed.

@@ -75753,3 +75753,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   before setup in 0.30s. No timing receipts or production edits.
 - [ ] JRN001 and JRN003 saved 96 and 48 B of frames respectively.
   Load 21.21/21.60/21.83 exceeds eight. Hold both paired schedules.
+
+## CP4622 — 2026-12-28 08:44 SGT — Journal heap checks
+
+- [x] test-fts073-controls caught the missing resource check in
+  14.29s. All 236 passed in 15.67s after implementation.
+- [x] inspect-journal-direct-costs via heavy took 60.89s (builds
+  22.15/23.26s). inspect-journal-fixed-costs took 26.83s (builds
+  4.56/19.76s). Both pairs passed eight parity cases plus six or
+  eleven extra checks per build. Both targets returned failure on
+  many and late. BENCHMARK.md records all 320 observations as
+  paired ranges and pass counts. Verified both scratch roots gone.
+- [ ] Keep JRN001 and JRN003 out of production. Do not repeat the
+  single-operation screen. Load 18.80/19.58/20.84 exceeds eight.
+  Neither paired timing schedule started. Require stable unchanged
+  batch controls before any candidate timing.

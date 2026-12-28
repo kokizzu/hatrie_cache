@@ -61,6 +61,10 @@ benchmark-rpd102-pull-paired:
 	python3 -B scripts/fts073_controls.py --rpd102 paired
 
 # Segmented journal scans
+.PHONY: inspect-journal-direct-costs inspect-journal-fixed-costs
+inspect-journal-direct-costs inspect-journal-fixed-costs:
+	python3 -B scripts/fts073_controls.py --journal-costs $(patsubst inspect-journal-%-costs,%,$@)
+
 .PHONY: inspect-journal-frames
 inspect-journal-frames:
 	python3 -B scripts/bloom_restore_frames.py --journal-frames

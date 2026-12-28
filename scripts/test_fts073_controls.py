@@ -598,6 +598,20 @@ class Controls(unittest.TestCase):
                         gate.json_schedule(path, measure, dict, {}, spec)
                     self.assertEqual(len(calls), expected)
 
+    def test_journal_cost_thresholds(self):
+        for spec, minimum in ((gate.JRN001, (512, 1)), (gate.JRN003, (512, 64))):
+            check = gate.journal_resources(spec)
+            for cell in spec.cells:
+                delta = minimum if cell in ("many", "late") else (0, 0)
+                before = [(2048, 100)] * 10
+                size, count = 2048 - delta[0], 100 - delta[1]
+                after = [(size, count)] * 10
+                self.assertTrue(check(cell, before, after))
+                for bad in ((size + 1, count), (size, count + 1)):
+                    self.assertFalse(check(cell, before, after[:-1] + [bad]))
+        with self.assertRaises(ValueError):
+            gate.journal_resources(gate.JRN002)
+
     def test_journal_payload_retired(self):
         with (patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing")),
               self.assertRaisesRegex(RuntimeError, "CP4621 closed")):

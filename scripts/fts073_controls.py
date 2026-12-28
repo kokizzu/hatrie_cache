@@ -4758,6 +4758,18 @@ def no_heap_growth(_cell, left, right):
     return all(median(row[i] for row in right) <= median(row[i] for row in left) for i in (0, 1))
 
 
+def journal_resources(spec):
+    if spec not in (JRN001, JRN003):
+        raise ValueError("expected direct iteration or fixed record size")
+
+    def check(cell, left, right):
+        size, count = JOURNAL_SAVINGS[spec.benchmark] if cell in ("many", "late") else (0, 0)
+        return all(a - b >= size and x - y >= count
+                   for (a, x), (b, y) in zip(left, right, strict=True))
+
+    return check
+
+
 def segment_resources(cell, left, right):
     count = max(0, int(cell))
     saved = median(row[0] for row in left) - median(row[0] for row in right)
@@ -5657,6 +5669,7 @@ if __name__ == "__main__":
     group.add_argument("--fts129", choices=("parity", "race", "paired"))
     group.add_argument("--fts153", choices=("parity", "race", "paired"))
     group.add_argument("--sub001", choices=("parity", "race", "paired", "paired-002"))
+    group.add_argument("--journal-costs", choices=("direct", "fixed"))
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
     group.add_argument("--jrn003", choices=("parity", "race", "paired"))
@@ -5784,6 +5797,12 @@ if __name__ == "__main__":
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")
             raise SystemExit(0 if ok else 1)
+        if args.journal_costs:
+            spec, overlay = ((JRN001, journal_scan_overlay) if args.journal_costs == "direct"
+                             else (JRN003, journal_size_overlay))
+            compare_costs(spec, overlay, "JOURNAL_SCAN_COST", "journal", "TestJournalScanCosts",
+                          journal_resources(spec))
+            raise SystemExit(0)
         if args.jrn003:
             ok = paired_binaries(JRN003, journal_size_overlay, args.jrn003 != "paired", args.jrn003 == "race")
             raise SystemExit(0 if ok else 1)
