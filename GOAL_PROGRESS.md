@@ -78200,3 +78200,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   audit reported 0 remaining. Current eligible count is zero under
   the ledger definition; held work remains open. No production code
   or timing changed.
+
+## CP4777 — 2026-12-29 SGT — RPD-209 Parquet delta-encoding screen
+
+- Screened Redpanda v26.3.1's per-column Parquet delta-encoding support.
+  The release note provides no comparative timing.
+- `ExternalTables.WriteParquet` declares all output columns as optional
+  UTF-8 text and converts values with `fmt.Sprint`; no numeric Parquet
+  leaf can use this encoding. The only additional in-repository call is
+  the `ExportParquet` wrapper. The current round-trip test and transfer
+  benchmark do not measure delta encoding or encoded size.
+- RPD-043 page indexes and RPD-202 RowBinary delta history are distinct.
+  No exact Parquet delta attempt or failure was found. Exclude RPD-209
+  because numeric type inference or typed output changes exported schema
+  and SQL cast behavior. No production code or Go test changed or ran.
+- The Redpanda audit passed at 209 rows; the Redpanda audit self-test passed
+  9 cases; the inspiration crosswalk self-test passed 12 cases; FTS crosswalk
+  mapped 209/209; adoption reconciled 1,039 IDs, 1,316 edges, and 1,044
+  mechanisms with zero unmapped and zero eligible. Test-owned temporary-file
+  checks immediately after every validation reported total 0 and no remaining
+  paths. `git diff --check` passed. No Go tests or benchmarks ran for this
+  docs-only source screen.
+- [ ] Review and publish the four CP4777 documentation paths to verified
+  `origin/master`, then record the upstream receipt.

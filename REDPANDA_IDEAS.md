@@ -43,7 +43,8 @@ CP4349 adds validated Bloom decoding for 197 rows.
 CP4360 adds four moving average mechanisms. CP4395 adds delta encoder history.
 CP4467 adds two numeric packing mechanisms, CP4470 adds aligned decoding
 and CP4477 adds zero-width encoding. CP4494 adds sub-byte blocks.
-CP4496 adds sub-byte decoding for 208 rows total.
+CP4496 adds sub-byte decoding, bringing the count to 208 rows.
+CP4777 adds Parquet delta encoding, bringing the inventory to 209 rows total.
 Each candidate still requires focused tests, stable controls and
 preservation of existing behavior. Reject regressions.
 
@@ -323,6 +324,7 @@ preservation of existing behavior. Reject regressions.
 | RPD-206 | [Skip packing for a zero-bit row](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/delta_for.h#L509-L513) | deltafor_encoder.pack omits payload work at zero width. compactUint64EncodeBitPackedValues already returns. Public EncodeBitPackedUint64 still visits each value after writing the header. | Hold for isolated BenchmarkRPD204Packing/zero and nonzero controls. No internal production caller found. RPD-204 handles positive widths only. Keep RPD-202 history failures closed. |
 | RPD-207 | [Redpanda combines residual bits before little-endian output](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/delta_for.h#L535-L555) | For widths 1–7, eight uint64 inputs fit in one word and end on a byte boundary. Keep the public EncodeBitPackedUint64 header, tail and all other widths. TestRPD207Tails checks independent wire bytes. | CP4517 separately tests wide carry with direct count encoding. CP4494 holds for BenchmarkRPD207Packing timing. RPD-204 stores whole words and RPD-206 skips zero width. Neither covers sub-byte groups. Leave RPD-202 history failures closed. No internal production caller identified. CP4537 separately groups booleans in EncodeBoolBitmap. Reject separate loop for frame growth. Hold existing-loop variant for timing. CP4668 holds balanced groups 003. Reject 002 for frame growth. |
 | RPD-208 | [Redpanda restores residual bits by shifting and masking](https://raw.githubusercontent.com/redpanda-data/redpanda/dev/src/v/utils/delta_for.h#L653-L670) | DecodeBitPackedUint64 can read eight values from 1–7 bytes after length and padding validation. DecodeCompactUint64 shares this packed path. TestRPD208Tails exercises both APIs. | CP4496 holds for BenchmarkRPD208Decode. CP4519 separately holds wide byte accumulation for BenchmarkRPD208Wide after two word-load frame regressions. RPD-207 writes values and RPD-205 reads aligned words. Keep earlier frame regressions and RPD-202 control failures separate. CP4667 and CP4669 hold wide and grouped reads on separate 005 schedules. Keep their rejected frame layouts closed. |
+| RPD-209 | [Select Parquet delta encoding for numeric columns](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/) | Redpanda v26.3.1 supports per-column Parquet delta encoding for Iceberg output. Hatrie's `ExternalTables.WriteParquet` builds every column as optional UTF-8 text and converts values with `fmt.Sprint`, so it has no numeric Parquet leaf to encode. Its only additional in-repository call site is the `ExportParquet` wrapper. `TestExternalTablesWriteArrowAndParquet` covers current round trips; `BenchmarkExternalTablesExportTransfer` measures transfer with the existing text schema, not delta encoding or encoded size. | No exact Parquet delta-encoding trial or failure was found. RPD-202's RowBinary delta-history screen and C247's in-memory codec use different formats; RPD-043 covers page indexes. Exclude from this behavior-preserving scope because numeric type inference or typed output would change the exported schema and SQL cast behavior. Reconsider only under a separately authorized schema contract with exact decode and interoperability checks plus same-workload write time, file size, and read measurements. |
 
 ## 2026-12-26 CP4161 current Redpanda source screen
 
@@ -355,9 +357,9 @@ preservation of existing behavior. Reject regressions.
   implementation-ready, and no production code, Go test, or performance
   benchmark changed or ran.
 
-The current 208-row screen classifies no implementation-ready candidates,
+The current 209-row screen classifies no implementation-ready candidates,
 sixty-one existing or partial overlaps, fifty-seven conditional or parked patterns,
-and ninety exclusions. RPD-002's remote upload/backup residual is now parked
+and ninety-one exclusions. RPD-002's remote upload/backup residual is now parked
 because it lacks a current measured caller and its obvious concurrency change
 would alter failure-side effects or resume ordering. These are source-row
 dispositions, not unique implementation-ready optimizations. The global
@@ -497,3 +499,19 @@ claim was selected.
   under CP4154; no duplicate rows were added.
 - The source catalog now has 39 Redpanda rows. No production code, Go test, or
   performance benchmark changed or ran.
+
+## 2026-12-29 CP4777 — Redpanda Parquet delta-encoding screen
+
+- Added RPD-209 from Redpanda v26.3.1's per-column Parquet delta-encoding
+  support for Iceberg output. The release note gives no comparative timing.
+- Hatrie's `ExternalTables.WriteParquet` declares all exported fields as
+  optional UTF-8 text and uses `fmt.Sprint`; no numeric Parquet leaf can use
+  the source encoding. The only additional in-repository call is the
+  `ExportParquet` wrapper. The current round-trip test and transfer benchmark
+  do not measure delta encoding or encoded size.
+- RPD-043 page indexes and RPD-202 RowBinary delta history are different
+  mechanisms. No exact Parquet delta attempt or failure was found. Exclude
+  RPD-209 from the behavior-preserving scope because typed output would change
+  the exported schema and SQL cast behavior. No production code or Go test
+  changed or ran.
+- Source: [Redpanda v26.3 release notes](https://docs.redpanda.com/streaming/current/reference/releases/redpanda/).
