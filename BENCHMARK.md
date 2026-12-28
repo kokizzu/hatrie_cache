@@ -61129,3 +61129,47 @@ Use identical settings for candidate pairs, one second per arm, CPU 4.
 Reject any median slowdown or allocation growth and require at least 10%
 median improvement on both eligible 256 and 1024 row workloads.
 No timing or implementation authorized by a characterization pass alone.
+
+## CP4692 — 2026-12-28 14:55 SGT — Reject SQL 76 serial reuse
+
+On 7d46765cb, Go 1.26.11 linux/amd64, the CP4691 overlay checked
+eligibility at group index 1 in the serial loop. A helper copied the
+first scalar into a new map for each remaining group. The original
+projectGroup closure and evaluation environment stayed unchanged.
+The shared executeSQLQueryWithMetricsOuter frame grew from 13448 to
+13456 B in go tool objdump including saved BP. This alone fails CP4691.
+Remove the overlay and do not time this layout.
+
+Both builds passed ten focused tests including the 70-case matrix
+with CPU 4, ordinary and race. The untimed screen used one logical
+processor, GOGC off and four complete public calls after warmup.
+SQL76_SCREEN=heap enables the counters in TestSQLCorrelatedProjectionMatrix.
+Each call includes parsing. Seven projections (direct, literal, field,
+add, correlated, null, empty) crossed five row counts and two worker
+settings. Of 70 cells, 50 matched, 17 decreased and three increased.
+All eight intended serial cases saved memory. This is indirect evidence
+of dispatch. Four-worker deltas can include scheduler noise in process
+counters and cannot establish a causal regression.
+
+Primary → trial averages for the two target shapes, singleton controls
+and every increase. One block per 128 KiB saved, rounded up.
+
+| Case | Rows | Workers | Bytes/call | Allocations/call | Bytes saved |
+| --- | ---: | --- | ---: | ---: | --- |
+| field | 1 | default | 9104 → 9104 | 50 → 50 | 0 · |
+| add | 1 | default | 10440 → 10440 | 55 → 55 | 0 · |
+| field | 2 | default | 11448 → 10000 | 72 → 55 | 1448 █ |
+| add | 2 | default | 12792 → 11336 | 78 → 60 | 1456 █ |
+| field | 16 | default | 44520 → 22800 | 380 → 125 | 21720 █ |
+| add | 16 | default | 45976 → 24136 | 400 → 130 | 21840 █ |
+| literal | 256 | 4 | 631144 → 631178 | 5931 → 5931.5 | -34 · |
+| field | 256 | default | 613480 → 244240 | 5660 → 1325 | 369240 ███ |
+| field | 256 | 4 | 629102 → 629158 | 5675.25 → 5675.75 | -56 · |
+| add | 256 | default | 616856 → 245576 | 5920 → 1330 | 371280 ███ |
+| null | 256 | 4 | 629096 → 629102 | 5675 → 5675.25 | -6 · |
+| field | 1024 | default | 2414952 → 933648 | 22556 → 5165 | 1481304 ████████████ |
+| add | 1024 | default | 2424478 → 934984 | 23584.25 → 5170 | 1489494 ████████████ |
+
+Keep SQL-C76-STATIC-SCALAR-CACHE-001 and this second-group branch closed.
+A different design must preserve the shared executor frame and isolate
+worker allocation noise before any timing. No production change.

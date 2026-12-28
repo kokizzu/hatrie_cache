@@ -76794,3 +76794,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Next verify SQL 76 dispatch and allocation/frame costs with a
   test-only overlay before timing. No production change or speed claim.
   FTS-205 remains first for timing. Load 13.36/15.05/13.51 exceeds 8.
+
+## CP4692 — 2026-12-28 14:56 SGT — SQL row 76 second-group branch rejected
+
+- [x] CP4691 on 7d46765cb. The initial primary matrix passed before
+  implementation and stopped at the missing overlay (6.41s, build 5.76s).
+  Temporary make inspect-sql76-projection took 93.00s. Primary/trial
+  builds took 3.74/19.71s ordinary and 22.02/42.95s race. Both passed
+  ten tests including 70 public cases in each mode. The resource gate
+  rejected +8 B in the common executor frame and three allocation
+  increases. BENCHMARK.md records the results and limitations.
+- [x] Removed the trial helper, loop injection, runner and Make target.
+  Kept the public matrix. make -s test-sql-correlated-subqueries passed
+  after rollback (38.16s, package 0.063s). Verified both overlay paths
+  absent, isolated runner cleanup and zero owned temporary paths after
+  every run. No production edits or CPU timing.
+- [ ] Keep both SQL 76 designs closed. Reopen only for a materially
+  different design with unchanged executor frame and reliable worker
+  controls. FTS-205 remains first after host recovery.
