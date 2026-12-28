@@ -164,6 +164,39 @@ GLOBAL_PAIR = replace(
     parity_prefix="SQL", test_pattern="^TestSQLGlobalArgument(Plan|Queries|Ownership|Isolation)$")
 
 
+NATIVE_CHECKS = (
+    "CompiledSQLNativeDataflowMatchesGlobalAggregates", "CompiledSQLNativeDataflowMatchesGroupedAggregates",
+    "CompiledSQLNativeDataflowAggregateRejectsUnsupportedShapes", "CompiledSQLNativeDataflowAggregateChecksContext",
+    "CompiledSQLAutomaticNativeConditionalAggregates",
+    "CompiledSQLAutomaticNativeConditionalAggregateKeepsExplicitFilterOnFallback")
+NATIVE_ARGS = replace(
+    GLOBAL_ARGS, cells=("star", "count", "mixed", "predicate", "conditional", "multiple", "filtered", "fallback"),
+    required=NATIVE_CHECKS, parity_prefix="SQLNativeArgumentPlan/",
+    test_pattern="^Test(" + "|".join(NATIVE_CHECKS) + "|SQLNativeArgumentPlan)$")
+
+
+def native_arguments_overlay(tmp):
+    source = Path("hat/hatSql/m052c_native_dataflow.go").resolve()
+    text = source.read_text()
+    start = text.index("func nativeSQLDataflowAggregateExpression(")
+    end = text.index("func nativeSQLDataflowConditionalAggregate(", start)
+    block = text[start:end]
+    for old, new, count in (
+        ("argument := expr.args[0]", "argument := &expr.args[0]", 2),
+        ("\tfilter := expr.args[0]", "\tfilter := &expr.args[0]", 1),
+        ("argument, filter := expr.args[0], expr.args[1]", "argument, filter := &expr.args[0], &expr.args[1]", 1),
+        ("filter := *expr.filter", "filter := expr.filter", 1),
+        ("sqlStreamScalarExpr(argument)", "sqlStreamScalarExpr(*argument)", 1),
+        ("sqlStreamScalarExpr(filter)", "sqlStreamScalarExpr(*filter)", 1),
+        ("aggregate.arg = &argument", "aggregate.arg = argument", 3),
+        ("aggregate.filter = &filter", "aggregate.filter = filter", 3),
+    ):
+        if block.count(old) != count:
+            raise ValueError("review native aggregate site " + old)
+        block = block.replace(old, new)
+    return gate.write_position_overlay(tmp, source, text[:start] + block + text[end:])
+
+
 def global_arguments_overlay(tmp):
     source = Path("hat/hatSql/query.go").resolve()
     text = source.read_text()
@@ -393,6 +426,11 @@ def aggregate_costs(tmp, arm, flags, spec):
 
 
 def aggregate_profile(binary, env, arm, spec):
+    if spec == NATIVE_ARGS:
+        frames = tuple(group_frame(binary, env, arm, name) for name in (
+            "nativeSQLDataflowAggregateExpression", "nativeSQLDataflowAggregatePlan",
+            "executeNativeSQLDataflowAggregates"))
+        return frames, profile(binary, env, arm, spec)
     if spec in (GLOBAL_ARGS, GLOBAL_QUERIES, GLOBAL_PAIR):
         frames = tuple(group_frame(binary, env, arm, name) for name in (
             "sqlGlobalStreamAggregates", "executeSQLGlobalAggregateStream", "(*sqlStreamAggregate).addWithGroup"))
@@ -494,6 +532,23 @@ def check_projection_names(primary, candidate):
             delta = (1536 if case.startswith("multi_") else 512, 16, 0)
         if tuple(a - b for a, b in zip(primary[1][key], trial[key], strict=True)) != delta:
             raise ValueError("unexpected projection savings " + key)
+
+
+def compare_native_arguments(tmp):
+    frames, costs = aggregate_costs(tmp, "primary", [], NATIVE_ARGS)
+    if aggregate_costs(tmp, "control", [], NATIVE_ARGS) != (frames, costs):
+        raise ValueError("unchanged native argument controls disagree")
+    flag = native_arguments_overlay(tmp)
+    after, trial = aggregate_costs(tmp, "borrow", [flag], NATIVE_ARGS)
+    if any(b > a for a, b in zip(frames, after, strict=True)):
+        raise ValueError("native aggregate frame grew")
+    copies = dict(star=0, count=1, mixed=5, predicate=1, conditional=2, multiple=8, filtered=0, fallback=1)
+    for key, (size, count, tiny) in costs.items():
+        saved = 16 * copies[key]
+        if trial[key] != (size - 320 * saved, count - saved, tiny):
+            raise ValueError("unexpected native argument savings " + key)
+    build(tmp, "primary-race", ["-race"], NATIVE_ARGS)
+    build(tmp, "borrow-race", ["-race", flag], NATIVE_ARGS)
 
 
 def compare_global_arguments(tmp, spec):
@@ -664,6 +719,8 @@ if __name__ == "__main__":
     modes.add_argument("--names-check", action="store_true")
     modes.add_argument("--global-args-check", action="store_true")
     modes.add_argument("--global-queries-check", action="store_true")
+    modes.add_argument("--native-args-check", action="store_true")
+    modes.add_argument("--native-args", action="store_true")
     modes.add_argument("--global-queries", action="store_true")
     modes.add_argument("--global-pair-check", action="store_true")
     modes.add_argument("--global-paired", action="store_true")
@@ -721,7 +778,11 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.global_queries_check:
+            if args.native_args:
+                compare_native_arguments(tmp)
+            elif args.native_args_check:
+                build(tmp, "primary", [], NATIVE_ARGS)
+            elif args.global_queries_check:
                 build(tmp, "primary", [], GLOBAL_QUERIES)
             elif args.global_args_check:
                 build(tmp, "primary", [], GLOBAL_ARGS)

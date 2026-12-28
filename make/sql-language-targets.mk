@@ -111,6 +111,13 @@ test-sql-ordered-aggregate-small:
 inspect-sql-ordered-aggregate-small:
 	python3 -B scripts/sql_group_field.py --small
 
+.PHONY: test-sql-native-arguments inspect-sql-native-arguments
+test-sql-native-arguments:
+	python3 -B scripts/sql_group_field.py --native-args-check
+
+inspect-sql-native-arguments:
+	python3 -B scripts/sql_group_field.py --native-args
+
 .PHONY: test-sql-global-argument-pair benchmark-sql-global-arguments-paired
 test-sql-global-argument-pair:
 	python3 -B scripts/sql_group_field.py --global-pair-check

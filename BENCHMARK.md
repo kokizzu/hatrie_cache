@@ -63560,3 +63560,32 @@ Reject any median heap growth. Require both ratio of median ns/op
 and median paired ratio ≤0.90 for the five non-star planner cases
 and eight non-star queries over zero or one row. Require ≤1.03
 for all COUNT(*) cases and remaining 256-row cases. No CPU result.
+
+## CP4769 — 2026-12-28 — Native dataflow aggregate plan costs
+
+On 01f040f9f with this harness run `inspect-sql-native-arguments`.
+This tests nativeSQLDataflowAggregateExpression in the native
+aggregate planner, separate from the streaming path in CP4768.
+The overlay borrows parsed arguments and conditional filters while
+retaining scalar eligibility checks. Parse once. Follow CP4752
+accounting for five batches per case and build. Each total is
+bytes/allocations for 16 plans. Each block is 320 bytes per plan.
+
+| Case | Primary | Borrow | Allocs saved/plan | B saved/plan |
+|---|---:|---:|---:|---:|
+| star | 2560/16 | 2560/16 | 0 | 0 |
+| count | 7680/32 | 2560/16 | 1 | 320 █ |
+| mixed | 39936/96 | 14336/16 | 5 | 1600 █████ |
+| predicate | 7680/32 | 2560/16 | 1 | 320 █ |
+| conditional | 12800/48 | 2560/16 | 2 | 640 ██ |
+| multiple | 52224/144 | 11264/16 | 8 | 2560 ████████ |
+| filtered | 2560/16 | 2560/16 | 0 | 0 |
+| fallback | 10240/32 | 5120/16 | 1 | 320 █ |
+
+Independent unchanged builds matched. All 120 batches passed.
+The four conditional aggregates in multiple saved eight copies.
+Explicit FILTER rejection saved none. A late nonaggregate field
+still rejected the plan after SUM, saving one copy. Tiny counts
+stayed zero. Expression, plan and execution frames changed from
+1144/1144/1192 to 800/1144/1192 bytes. Both race checks passed.
+Whole-query cost, ownership under reuse and CPU remain open.

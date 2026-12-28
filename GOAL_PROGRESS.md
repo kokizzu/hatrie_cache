@@ -78059,3 +78059,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   batches preserved the savings. Production unchanged.
 - [ ] Run benchmark-sql-global-arguments-paired only after FTS-205
   and host recovery (20.01/17.63/18.74 > 8).
+
+## CP4769 — 2026-12-28 23:16 SGT — Native aggregate arguments and filters
+
+- [x] On 01f040f9f test-sql-native-arguments failed on COUNT_IF(v > 0)
+  (21.33 s, build 20.98 s). Use the supported Boolean field form
+  for both conditional fixtures. Baseline passed in 22.15 s
+  (build 21.82 s). Keep parser behavior unchanged.
+- [x] inspect-sql-native-arguments stopped in 10.13 s after both
+  controls matched (builds 3.86/3.85 s, profiles 0.29/0.25 s).
+  The filter assignment also matched a tuple assignment. Anchor
+  the single assignment at its indentation. The corrected run
+  passed in 135.64 s including fresh matched controls. Builds
+  took 4.00/3.74/20.00 s and profiles 0.36/0.26/0.25 s. Both race
+  builds passed (45.93/55.28 s). All queues took 0 s. Verified
+  four scratch directories absent. Eight planner cases and six
+  existing native checks passed. See BENCHMARK.md for all costs.
+  No production change or CPU timing.
+- [ ] Verify native whole-query savings and argument/filter ownership
+  across repeated and concurrent executions before paired timing.

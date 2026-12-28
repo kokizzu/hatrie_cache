@@ -434,6 +434,68 @@ func BenchmarkSQLGlobalArguments(b *testing.B) {
 	})
 }
 
+func TestSQLNativeArgumentPlan(t *testing.T) {
+	profile := groupFieldProfile(t)
+	for _, tc := range []struct {
+		label, selects string
+		args, filters  int
+	}{
+		{"star", "COUNT(*)", 0, 0},
+		{"count", "COUNT(v)", 1, 0},
+		{"mixed", "COUNT(v), SUM(v), AVG(v), MIN(v), MAX(v)", 5, 0},
+		{"predicate", "COUNT_IF(flag)", 0, 1},
+		{"conditional", "SUMIF(v+1, flag)", 1, 1},
+		{"multiple", "SUM_IF(v, flag), AVGIF(v, flag), MIN_IF(v, flag), MAXIF(v, flag)", 4, 4},
+		{"filtered", "SUM(v) FILTER (WHERE v > 0)", -1, 0},
+		{"fallback", "SUM(v), v", -1, 0},
+	} {
+		q, err := parseSQLQueryWithCache("SELECT "+tc.selects+" FROM CACHE('items')", nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		run := func(t *testing.T) {
+			plan, ok := nativeSQLDataflowAggregatePlan(q)
+			if tc.args < 0 {
+				if ok || plan != nil {
+					t.Fatalf("%s unexpectedly accepted", tc.label)
+				}
+				return
+			}
+			if !ok || len(plan) != len(q.selects) {
+				t.Fatalf("%s plan length=%d ok=%v", tc.label, len(plan), ok)
+			}
+			args, filters := 0, 0
+			for i, agg := range plan {
+				expr := q.selects[i].expr
+				if agg.arg != nil {
+					args++
+					if agg.arg.kind != expr.args[0].kind || agg.arg.name != expr.args[0].name {
+						t.Fatal("wrong native argument")
+					}
+				}
+				if agg.filter != nil {
+					filters++
+					want := expr.filter
+					if want == nil {
+						want = &expr.args[len(expr.args)-1]
+					}
+					if agg.filter.kind != want.kind || agg.filter.name != want.name {
+						t.Fatal("wrong native filter")
+					}
+				}
+			}
+			if args != tc.args || filters != tc.filters {
+				t.Fatalf("%s args=%d filters=%d", tc.label, args, filters)
+			}
+		}
+		if profile {
+			profileSQLQueryBatches(t, tc.label, true, func() { run(t) })
+		} else {
+			t.Run(tc.label, run)
+		}
+	}
+}
+
 func TestSQLGlobalArgumentIsolation(t *testing.T) {
 	q, err := CompileSQLQuery("SELECT COUNT(*) AS n, COUNT(v) AS used, SUM(v) AS total, AVG(v) AS mean, MIN(v) AS lo, MAX(v) AS hi, SUM(v+1) FILTER (WHERE v > 0) AS positive FROM CACHE('items')")
 	if err != nil {
