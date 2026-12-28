@@ -111,6 +111,13 @@ test-sql-ordered-aggregate-small:
 inspect-sql-ordered-aggregate-small:
 	python3 -B scripts/sql_group_field.py --small
 
+.PHONY: test-sql-aggregate-filter-fields inspect-sql-aggregate-filter-fields
+test-sql-aggregate-filter-fields:
+	python3 -B scripts/sql_group_field.py --filter-fields-check
+
+inspect-sql-aggregate-filter-fields:
+	python3 -B scripts/sql_group_field.py --filter-fields
+
 .PHONY: test-sql-native-argument-queries inspect-sql-native-argument-queries
 test-sql-native-argument-queries:
 	python3 -B scripts/sql_group_field.py --native-queries-check

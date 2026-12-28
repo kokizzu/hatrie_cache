@@ -78088,9 +78088,25 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   48.28/47.16 s). Both queues took 0 s. Verified both scratch
   directories absent. See BENCHMARK.md for 270 batches. No CPU
   timing or production changes.
-- [ ] Screen direct field filters in addWithGroup independently.
+- [x] Screen direct field filters in addWithGroup independently.
   The 256-row multiple case still uses 1034 allocations per call
   with CP4769. Check field, expression, error and fallback paths
   before attributing any cost to the one-row slice.
 - [ ] Prepare paired native argument timing separately from filter
   evaluation. Keep FTS-205 and host gates before CPU timing.
+
+## CP4771 — 2026-12-28 23:28 SGT — Aggregate field predicates
+
+- [x] On 0faf25a52 test-sql-aggregate-filter-fields passed unchanged
+  in 24.08 s (build 23.50 s). Covered projected, qualified, outer,
+  missing, null and numeric fields, diagnostic propagation and
+  skipping a failing argument. Kept both execution paths and
+  concurrency checks from CP4768 and CP4770.
+- [x] inspect-sql-aggregate-filter-fields passed in 140.27 s.
+  Primary/control/field builds took 4.04/4.26/23.80 s. Native
+  profiles took 1.33/1.24/1.01 s and streaming 1.68/1.71/1.92 s.
+  Both race checks passed (builds 44.91/45.47 s). Queues took 0 s.
+  Verified both scratch directories absent. All 33 cases and 16
+  additional checks passed. See BENCHMARK.md for 495 batches.
+- [ ] Prepare paired direct field filter benchmarks independently
+  of CP4769. Require unchanged controls before candidate timing.

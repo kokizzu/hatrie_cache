@@ -181,6 +181,26 @@ NATIVE_QUERIES = replace(
     test_pattern="^Test(" + "|".join(NATIVE_CHECKS) + "|SQLNativeArgument(Queries|Ownership))$")
 
 
+FILTER_FIELDS = replace(
+    NATIVE_QUERIES, parity_prefix="SQL",
+    cells=tuple(part.parity_prefix.removeprefix("SQL") + case
+                for part in (NATIVE_QUERIES, GLOBAL_QUERIES) for case in part.cells),
+    required=NATIVE_QUERIES.required + GLOBAL_QUERIES.required + ("SQLAggregateFilterField",),
+    test_pattern=NATIVE_QUERIES.test_pattern + "|" + GLOBAL_QUERIES.test_pattern + "|^TestSQLAggregateFilterField$")
+
+
+def filter_fields_overlay(tmp):
+    source = Path("hat/hatSql/query.go").resolve()
+    old = "value := evalSQLExpr(*aggregate.filter, []sqlExecRow{row}, row)"
+    trial = replace_once(source.read_text(), old, """var value interface{}
+        if aggregate.filter.kind == "field" {
+            value = sqlField(row, aggregate.filter.qualifier, aggregate.filter.name)
+        } else {
+            value = evalSQLExpr(*aggregate.filter, []sqlExecRow{row}, row)
+        }""")
+    return gate.write_position_overlay(tmp, source, trial)
+
+
 def native_arguments_overlay(tmp):
     source = Path("hat/hatSql/m052c_native_dataflow.go").resolve()
     text = source.read_text()
@@ -432,6 +452,16 @@ def aggregate_costs(tmp, arm, flags, spec):
 
 
 def aggregate_profile(binary, env, arm, spec):
+    if spec == FILTER_FIELDS:
+        frames = tuple(group_frame(binary, env, arm, name) for name in (
+            "(*sqlStreamAggregate).addWithGroup", "executeNativeSQLDataflowAggregates",
+            "executeSQLGlobalAggregateStream"))
+        costs = {part.parity_prefix.removeprefix("SQL") + key: cost
+                 for part in (NATIVE_QUERIES, GLOBAL_QUERIES)
+                 for key, cost in profile(binary, env, arm, part).items()}
+        if tuple(costs) != spec.cells:
+            raise ValueError("inconsistent filter profiles")
+        return frames, costs
     if spec in (NATIVE_ARGS, NATIVE_QUERIES):
         frames = tuple(group_frame(binary, env, arm, name) for name in (
             "nativeSQLDataflowAggregateExpression", "nativeSQLDataflowAggregatePlan",
@@ -538,6 +568,25 @@ def check_projection_names(primary, candidate):
             delta = (1536 if case.startswith("multi_") else 512, 16, 0)
         if tuple(a - b for a, b in zip(primary[1][key], trial[key], strict=True)) != delta:
             raise ValueError("unexpected projection savings " + key)
+
+
+def compare_filter_fields(tmp):
+    frames, costs = aggregate_costs(tmp, "primary", [], FILTER_FIELDS)
+    if aggregate_costs(tmp, "control", [], FILTER_FIELDS) != (frames, costs):
+        raise ValueError("unchanged filter controls disagree")
+    flag = filter_fields_overlay(tmp)
+    after, trial = aggregate_costs(tmp, "field", [flag], FILTER_FIELDS)
+    if any(b > a for a, b in zip(frames, after, strict=True)):
+        raise ValueError("aggregate filter frame grew")
+    for key, (size, count, tiny) in costs.items():
+        path, label = key.split("/")
+        case, rows = label.split("_")
+        fields = {"predicate": 1, "conditional": 1, "multiple": 4}.get(case, 0)
+        saved = 16 * int(rows) * fields if path == "NativeArgumentQueries" else 0
+        if trial[key] != (size - 112 * saved, count - saved, tiny):
+            raise ValueError("unexpected filter savings " + key)
+    build(tmp, "primary-race", ["-race"], FILTER_FIELDS)
+    build(tmp, "field-race", ["-race", flag], FILTER_FIELDS)
 
 
 def compare_native_arguments(tmp, spec):
@@ -727,6 +776,8 @@ if __name__ == "__main__":
     modes.add_argument("--global-queries-check", action="store_true")
     modes.add_argument("--native-args-check", action="store_true")
     modes.add_argument("--native-queries-check", action="store_true")
+    modes.add_argument("--filter-fields-check", action="store_true")
+    modes.add_argument("--filter-fields", action="store_true")
     modes.add_argument("--native-queries", action="store_true")
     modes.add_argument("--native-args", action="store_true")
     modes.add_argument("--global-queries", action="store_true")
@@ -786,7 +837,11 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.native_queries_check:
+            if args.filter_fields:
+                compare_filter_fields(tmp)
+            elif args.filter_fields_check:
+                build(tmp, "primary", [], FILTER_FIELDS)
+            elif args.native_queries_check:
                 build(tmp, "primary", [], NATIVE_QUERIES)
             elif args.native_args or args.native_queries:
                 compare_native_arguments(tmp, NATIVE_QUERIES if args.native_queries else NATIVE_ARGS)

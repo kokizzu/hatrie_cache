@@ -63630,3 +63630,32 @@ both normal and race builds. Each worker reused a shared executor
 16 times with changing input, retaining its first result. The
 compiled expressions matched an independent compilation after
 all workers finished. No CPU result.
+
+## CP4771 — 2026-12-28 — Direct field filters in streaming aggregates
+
+On 0faf25a52 run `inspect-sql-aggregate-filter-fields` with this fixture.
+Use only the field overlay in addWithGroup. For field predicates
+call the same sqlField as evalSQLExpr without building a one-row
+slice. Keep expression evaluation, error propagation and truth
+checks unchanged. The baseline excludes CP4769 argument borrowing.
+
+Use CP4770 native Execute and CP4768 streaming ExecuteRows cases.
+All 495 batches passed across two identical baseline profiles and
+one candidate. Below are the six changed cases in bytes/allocations
+per execution, dividing each 16-call batch by 16. Each block marks
+one avoided allocation of 112 bytes per input row.
+
+| Native case | Rows | Primary | Field | Allocs saved/query | B saved/query |
+|---|---:|---:|---:|---:|---:|
+| predicate | 1 | 1064/8 | 952/7 | 1 | 112 █ |
+| conditional | 1 | 1392/10 | 1280/9 | 1 | 112 █ |
+| multiple | 1 | 4264/22 | 3816/18 | 4 | 448 ████ |
+| predicate | 256 | 29624/263 | 952/7 | 256 | 28672 █ |
+| conditional | 256 | 29952/265 | 1280/9 | 256 | 28672 █ |
+| multiple | 256 | 118504/1042 | 3816/18 | 1024 | 114688 ████ |
+
+The other 12 native and all 15 streaming cases matched baseline,
+including empty inputs and non-field FILTER. Tiny counts never
+changed. Frames stayed at 2120/1192/664 bytes for addWithGroup,
+native aggregate execution and global streaming execution.
+Both race checks passed. No CPU timing or production change.

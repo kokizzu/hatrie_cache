@@ -530,6 +530,45 @@ func TestSQLNativeArgumentOwnership(t *testing.T) {
 	}
 }
 
+func TestSQLAggregateFilterField(t *testing.T) {
+	failure := sqlEvalError{err: fmt.Errorf("predicate failed"), token: sqlToken{line: 3, column: 7}}
+	outer := newSQLSingleSourceExecRow("parent", SQLRow{"flag": true})
+	row := newSQLSingleSourceExecRow("src", SQLRow{"flag": false, "null": nil, "zero": 0, "bad": failure})
+	row.projected = SQLRow{"flag": true}
+	row.outer = &outer
+	for _, tc := range []struct {
+		qualifier, name string
+		want            int64
+		err             error
+	}{
+		{"", "flag", 1, nil},
+		{"src", "flag", 0, nil},
+		{"parent", "flag", 1, nil},
+		{"src", "missing", 0, nil},
+		{"src", "null", 0, nil},
+		{"src", "zero", 1, nil},
+		{"src", "bad", 0, failure},
+	} {
+		filter := sqlExpr{kind: "field", qualifier: tc.qualifier, name: tc.name}
+		agg := sqlStreamAggregate{name: "COUNT", filter: &filter}
+		err := agg.addWithGroup([]sqlExecRow{outer}, row)
+		if !reflect.DeepEqual(err, tc.err) || agg.count != tc.want {
+			t.Fatalf("%s.%s count=%d err=%v", tc.qualifier, tc.name, agg.count, err)
+		}
+	}
+	// A rejected row must not evaluate its failing argument.
+	arg := sqlExpr{kind: "field", name: "bad"}
+	filter := sqlExpr{kind: "field", qualifier: "src", name: "flag"}
+	agg := sqlStreamAggregate{name: "SUM", arg: &arg, filter: &filter}
+	if err := agg.addWithGroup(nil, row); err != nil || agg.seen {
+		t.Fatalf("failed to skip argument: %v", err)
+	}
+	filter.qualifier = ""
+	if err := agg.addWithGroup(nil, row); !reflect.DeepEqual(err, failure) || agg.seen {
+		t.Fatalf("lost argument error: %v", err)
+	}
+}
+
 func TestSQLNativeArgumentPlan(t *testing.T) {
 	profile := groupFieldProfile(t)
 	for _, tc := range []struct {
