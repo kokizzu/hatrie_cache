@@ -119,6 +119,11 @@ KEY_RANGE = replace(
                          for path in ("fields", "stream")),
     parity_prefix="SQLOrderedKeyRange/", required=("SQLOrderedIntKey",),
     test_pattern="^TestSQLOrdered(IntKey|KeyRange)$")
+DECIMAL_PAIR = replace(
+    INT_KEY, benchmark="BenchmarkSQLOrderedDecimal", candidate="decimal",
+    receipt=Path("recovery-artifacts/sql-ordered-decimal-001/controls.jsonl"),
+    cells=INT_KEY.cells + tuple("OrderedKeyRange/" + k for k in KEY_RANGE.cells),
+    test_pattern=INT_KEY.test_pattern.replace("OrderedIntKey", "OrderedIntKey|OrderedKeyRange"))
 
 
 def int_key_overlay(tmp):
@@ -173,6 +178,8 @@ def ordered_overlay(tmp):
 def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205
     require_fts205()
+    if spec == DECIMAL_PAIR:
+        return gate.paired_binaries(spec, int_key_overlay)
     if spec == STATE_PAIR:
         return gate.paired_binaries(spec, state_overlay)
     if spec == AGGREGATE_PAIR:
@@ -183,6 +190,13 @@ def timing(spec=SPEC):
 
 
 def verify_pair(commands, env, *, spec):
+    if spec == DECIMAL_PAIR:
+        binary = commands[spec.baseline]
+        primary = aggregate_profile(binary, env, spec.baseline, spec)
+        if aggregate_costs(binary.parent, "control", [], spec) != primary:
+            raise ValueError("unchanged decimal controls disagree")
+        check_decimal(primary, aggregate_profile(commands[spec.candidate], env, spec.candidate, spec))
+        return
     if spec == STATE_PAIR:
         binary = commands[spec.baseline]
         primary = aggregate_profile(binary, env, spec.baseline, spec)
@@ -295,21 +309,25 @@ def aggregate_costs(tmp, arm, flags, spec):
 
 def aggregate_profile(binary, env, arm, spec):
     names = ["(*sqlOrderedAggregate).add", "executeSQLOrderedGroupAggregate"]
-    if spec in (STREAM, SMALL_STREAM, STATE_PAIR, INT_KEY, KEY_RANGE):
+    if spec in (STREAM, SMALL_STREAM, STATE_PAIR, INT_KEY, KEY_RANGE, DECIMAL_PAIR):
         names.extend(("executeSQLIndexedGroupAggregateStream", "executeSQLIndexedGroupAggregateStream.func2"))
     frames = tuple(group_frame(binary, env, arm, name) for name in names)
-    if spec == KEY_RANGE:
+    if spec in (KEY_RANGE, DECIMAL_PAIR):
         # Isolate runtime type-assertion cache growth across key types.
         costs = {}
         for kind in KEY_KINDS:
-            part = replace(spec, cells=tuple(k for k in spec.cells if k.split("_")[1] == kind))
+            part = replace(KEY_RANGE, cells=tuple(k for k in KEY_RANGE.cells if k.split("_")[1] == kind))
             costs.update(profile(binary, dict(env, SQL_ORDERED_KEY_KIND=kind), arm, part))
-        if set(costs) != set(spec.cells):
+        if set(costs) != set(KEY_RANGE.cells):
             raise ValueError("incomplete key range profiles")
-        return frames, costs
-    if spec in (STATE_PAIR, INT_KEY):
+        if spec == KEY_RANGE:
+            return frames, costs
+        ranges = {"OrderedKeyRange/" + k: costs[k] for k in KEY_RANGE.cells}
+    if spec in (STATE_PAIR, INT_KEY, DECIMAL_PAIR):
         costs = {part.parity_prefix.removeprefix("SQL") + key: cost for part in STATE_PROFILES
                  for key, cost in profile(binary, env, arm, part).items()}
+        if spec == DECIMAL_PAIR:
+            costs.update(ranges)
         if tuple(costs) != spec.cells:
             raise ValueError("incomplete state profiles")
         return frames, costs
@@ -319,6 +337,35 @@ def aggregate_profile(binary, env, arm, spec):
         for key, cost in profile(binary, env, arm, spec).items():
             costs["Stream/" + key] = cost
     return frames, costs
+
+
+def decimal_savings(key):
+    # CP4759 and CP4760, bytes and allocations per 16-query batch.
+    path, case = key.split("/")
+    if path == "OrderedKeyRange":
+        mode, kind, _ = case.split("_")
+        if kind in ("text", "unsigned"):
+            return 0, 0
+        return (360 if kind == "minus" else 368) + (8 if mode == "stream" else 0), 4
+    if case.endswith("_0"):
+        return 0, 0
+    if case.endswith("_128"):
+        if path.endswith("Stream"):
+            return 6128, 2884
+        return (5992 if case == "multi_128" else 6120), 2884
+    return (368 if path.endswith("Stream") else 360), 4
+
+
+def check_decimal(primary, candidate):
+    frames, trial = candidate
+    if any(b > a for a, b in zip(primary[0], frames, strict=True)):
+        raise ValueError("decimal frame grew")
+    for key in DECIMAL_PAIR.cells:
+        size, count, tiny = primary[1][key]
+        saved_bytes, saved_count = decimal_savings(key)
+        new_size, new_count, new_tiny = trial[key]
+        if (size - new_size, count - new_count) != (saved_bytes, saved_count) or new_tiny > tiny:
+            raise ValueError("unexpected decimal cost " + key)
 
 
 def compare_int_key(tmp, spec):
@@ -445,6 +492,8 @@ if __name__ == "__main__":
     modes.add_argument("--int-key-check", action="store_true")
     modes.add_argument("--key-range-check", action="store_true")
     modes.add_argument("--key-range", action="store_true")
+    modes.add_argument("--decimal-pair-check", action="store_true")
+    modes.add_argument("--decimal-paired", action="store_true")
     modes.add_argument("--int-key", action="store_true")
     modes.add_argument("--state-pair-check", action="store_true")
     modes.add_argument("--state-paired", action="store_true")
@@ -467,9 +516,13 @@ if __name__ == "__main__":
         raise SystemExit(0 if gate.paired_binaries(AGGREGATE_PAIR, aggregate_overlay, parity_only=True) else 1)
     if args.state_pair_check:
         raise SystemExit(0 if gate.paired_binaries(STATE_PAIR, state_overlay, parity_only=True) else 1)
-    if args.paired or args.ordered_paired or args.aggregate_paired or args.state_paired:
+    if args.decimal_pair_check:
+        raise SystemExit(0 if gate.paired_binaries(DECIMAL_PAIR, int_key_overlay, parity_only=True) else 1)
+    if args.paired or args.ordered_paired or args.aggregate_paired or args.state_paired or args.decimal_paired:
         try:
             plan = ORDERED if args.ordered_paired else SPEC
+            if args.decimal_paired:
+                plan = DECIMAL_PAIR
             if args.state_paired or args.aggregate_paired:
                 plan = STATE_PAIR if args.state_paired else AGGREGATE_PAIR
             raise SystemExit(0 if timing(plan) else 1)

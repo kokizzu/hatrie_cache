@@ -77923,5 +77923,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   44.57/45.30 s). All four queue waits were zero. test-fts073-controls
   passed 322 tests (57.11 s queued, 59.12 s run). Verified 307 scratch
   paths absent. Production unchanged.
-- [ ] Prepare paired decimal key timing covering CP4759 and CP4760
+- [x] Prepare paired decimal key timing covering CP4759 and CP4760
   separately. CPU runs await FTS-205 and host recovery (16.95/17.11/17.09 > 8).
+
+## CP4761 — 2026-12-28 22:23 SGT — Paired decimal key timing plan
+
+- [x] test-fts073-controls first failed only for the two missing
+  DECIMAL_PAIR references (59.82 s). All 324 passed after the change
+  (50.94 s), including threshold and schedule rejection checks.
+- [x] test-sql-ordered-decimal-pair passed on 02f0e1edf with this
+  harness (108.18 s). Primary and decimal passed 44+11 checks each.
+  Primary/control/decimal builds took 22.57/4.20/23.21 s. Range
+  profiles in CP4760 order took 1.56/1.61/1.29/1.56/1.31,
+  1.54/1.48/1.28/1.55/1.29 and 1.52/1.57/1.25/1.62/1.16 s.
+  Dense profiles in CP4759 order took 1.31/0.84/2.70/3.80,
+  1.18/0.79/2.84/3.98 and 1.43/0.90/2.76/3.86 s. All 27 profiles
+  matched the earlier results. All queue waits were zero. Verified
+  303, 304 and 1 scratch paths absent. Production unchanged.
+- [ ] Run benchmark-sql-ordered-decimal-paired after FTS-205 and host
+  recovery per BENCHMARK.md. Load 19.21/17.70/17.19 exceeded 8.
+  No CPU timing or receipts.

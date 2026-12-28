@@ -111,6 +111,13 @@ test-sql-ordered-aggregate-small:
 inspect-sql-ordered-aggregate-small:
 	python3 -B scripts/sql_group_field.py --small
 
+.PHONY: test-sql-ordered-decimal-pair benchmark-sql-ordered-decimal-paired
+test-sql-ordered-decimal-pair:
+	python3 -B scripts/sql_group_field.py --decimal-pair-check
+
+benchmark-sql-ordered-decimal-paired:
+	python3 -B scripts/sql_group_field.py --decimal-paired
+
 .PHONY: test-sql-ordered-key-range inspect-sql-ordered-key-range
 test-sql-ordered-key-range:
 	python3 -B scripts/sql_group_field.py --key-range-check

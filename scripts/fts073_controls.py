@@ -1201,7 +1201,7 @@ def posting_stable(pairs, cell, spec):
 
 
 SQL_GROUP_BENCHMARKS = ("BenchmarkSQLGroupField", "BenchmarkSQLOrderedGroupField",
-                        "BenchmarkSQLOrderedAggregate", "BenchmarkSQLOrderedState")
+                        "BenchmarkSQLOrderedAggregate", "BenchmarkSQLOrderedState", "BenchmarkSQLOrderedDecimal")
 
 
 def stable(pairs, cell=None, spec=BITMAP):
@@ -1237,6 +1237,13 @@ def stable(pairs, cell=None, spec=BITMAP):
                 target = cell in ("partial", "full", "tail", "transfer", "nulls")
             elif spec.benchmark == "BenchmarkParquetText":
                 target = cell in ("partial", "full", "tail", "transfer")
+            elif spec.benchmark == "BenchmarkSQLOrderedDecimal":
+                if spec.candidate != "decimal":
+                    return False
+                if cell.startswith("OrderedKeyRange/"):
+                    target = cell.split("_")[1] in ("wide", "negative", "minus")
+                else:
+                    target = cell.endswith("_128")
             elif spec.benchmark == "BenchmarkSQLOrderedState":
                 if spec.candidate != "reuse":
                     return False
@@ -5973,6 +5980,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                                   *SQL_GROUP_BENCHMARKS):
                 if spec.benchmark in SQL_GROUP_BENCHMARKS:
                     env.pop("SQL_GROUP_QUERY_PROFILE", None)
+                    env.pop("SQL_ORDERED_KEY_KIND", None)
                 env.pop("SQL_SCOPE_HEAP", None)
                 env.pop("SQL76_SCREEN", None)
                 env["GOGC"] = "100"

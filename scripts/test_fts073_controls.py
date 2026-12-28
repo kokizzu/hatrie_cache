@@ -2464,6 +2464,50 @@ class Controls(unittest.TestCase):
             first.assert_called_once_with()
             run.assert_called_once_with(plan, hit.overlay)
 
+    def test_ordered_decimal_timing(self):
+        import sql_group_field as group
+
+        plan = group.DECIMAL_PAIR
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-ordered-decimal-001/controls.jsonl"))
+        self.assertEqual(plan.cells, group.INT_KEY.cells + tuple(
+            f"OrderedKeyRange/{path}_{kind}_{n}" for n in (4, 128)
+            for kind in ("wide", "negative", "minus", "text", "unsigned") for path in ("fields", "stream")))
+        self.assertEqual(len(set(plan.cells)), 44)
+        targets = [k for k in group.INT_KEY.cells if k.endswith("_128")]
+        targets.extend(k for k in plan.cells if any(x in k for x in ("_wide_", "_negative_", "_minus_")))
+        self.assertEqual(len(targets), 18)
+        self.check_writer_limits(group, targets, plan)
+        self.check_writer_order(plan, "decimal", 924, 484)
+        with patch.dict(gate.os.environ, SQL_GROUP_QUERY_PROFILE="1", SQL_ORDERED_KEY_KIND="wide"):
+            self.check_writer_rejection(group, "decimal", plan)
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            group.timing(plan)
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, group.int_key_overlay)
+
+    def test_ordered_decimal_preflight(self):
+        import sql_group_field as group
+
+        plan = group.DECIMAL_PAIR
+        base = {key: (10000, 5000, 20) for key in plan.cells}
+        trial = {}
+        for key in plan.cells:
+            size, count = group.decimal_savings(key)
+            trial[key] = (10000 - size, 5000 - count, 20)
+        self.assertEqual(trial["OrderedAggregateStream/star_128"], (3872, 2116, 20))
+        self.assertEqual(trial["OrderedKeyRange/fields_negative_128"], (9632, 4996, 20))
+        self.assertEqual(trial["OrderedKeyRange/stream_text_4"], (10000, 5000, 20))
+        frames = (888, 1536, 392, 1056)
+        group.check_decimal((frames, base), (frames, trial))
+        for key, (size, count, tiny) in trial.items():
+            with self.assertRaisesRegex(ValueError, key):
+                group.check_decimal((frames, base), (frames, {**trial, key: (size + 1, count, tiny)}))
+        with (patch.object(group, "aggregate_profile", return_value=(frames, base)),
+              patch.object(group, "aggregate_costs", return_value=(frames, {})),
+              self.assertRaisesRegex(ValueError, "controls disagree")):
+            group.verify_pair({"primary": Path("primary.test")}, {}, spec=plan)
+
     def test_ordered_key_range_accounting(self):
         import sql_group_field as group
 
@@ -3180,9 +3224,9 @@ class Controls(unittest.TestCase):
                 gate.paired_binaries(spec, lambda tmp, arm=None: "-overlay=fixture")
             verify.assert_called_once()
             commands, env = verify.call_args.args
-            if spec.benchmark in ("BenchmarkSQLGroupField", "BenchmarkSQLOrderedGroupField",
-                                   "BenchmarkSQLOrderedAggregate", "BenchmarkSQLOrderedState"):
+            if spec.benchmark in gate.SQL_GROUP_BENCHMARKS:
                 self.assertNotIn("SQL_GROUP_QUERY_PROFILE", env)
+                self.assertNotIn("SQL_ORDERED_KEY_KIND", env)
             if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope",
                                    "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed",
                                    "BenchmarkSQLRecursiveMapped", "BenchmarkSQLTypedHit", "BenchmarkSQLParallelProjection"):

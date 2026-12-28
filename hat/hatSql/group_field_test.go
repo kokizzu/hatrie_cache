@@ -264,6 +264,49 @@ func TestSQLOrderedIntKey(t *testing.T) {
 
 func TestSQLOrderedKeyRange(t *testing.T) {
 	profile := groupFieldProfile(t)
+	orderedKeyCases(t, profile, func(label, path string, query *CompiledSQLQuery, rows []SQLRow, keys []any) {
+		groups := len(keys)
+		width := len(rows) / groups
+		src := &groupOrderSource{rows: rows, available: true}
+		input := &aggregateStreamSource{groupOrderSource: groupOrderSource{rows: rows}}
+		run := func(t *testing.T) {
+			check := func(i int, cols []string, row SQLRow) {
+				if i >= groups || len(cols) != 2 || cols[0] != "bucket" || cols[1] != "n" ||
+					len(row) != 2 || row["bucket"] != keys[i] || row["n"] != int64(width) {
+					t.Fatalf("%s group %d cols=%v row=%v", label, i, cols, row)
+				}
+			}
+			if path == "fields" {
+				src.ordered, src.scans = 0, 0
+				got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{})
+				if err != nil || src.ordered != 1 || src.scans != 0 || len(got.Rows) != groups {
+					t.Fatalf("%s rows=%d ordered=%d scans=%d err=%v", label, len(got.Rows), src.ordered, src.scans, err)
+				}
+				for i, row := range got.Rows {
+					check(i, got.Columns, row)
+				}
+				return
+			}
+			input.streams, input.consumed = 0, 0
+			i := 0
+			err := query.ExecuteRows(context.Background(), input, nil, SQLQueryOptions{}, func(cols []string, row SQLRow) error {
+				check(i, cols, row)
+				i++
+				return nil
+			})
+			if err != nil || i != groups || input.streams != 1 || input.consumed != len(rows) || input.scans != 0 || input.ordered != 0 {
+				t.Fatalf("%s groups=%d consumed=%d err=%v", label, i, input.consumed, err)
+			}
+		}
+		if profile {
+			profileSQLBatches(t, label, true, true, func() { run(t) })
+		} else {
+			t.Run(label, run)
+		}
+	})
+}
+
+func orderedKeyCases(t testing.TB, profile bool, visit func(string, string, *CompiledSQLQuery, []SQLRow, []any)) {
 	query, err := CompileSQLQuery("FROM CACHE('items') AS s SELECT s.id AS bucket, COUNT(*) AS n GROUP BY s.id ORDER BY s.id")
 	if err != nil {
 		t.Fatal(err)
@@ -293,42 +336,7 @@ func TestSQLOrderedKeyRange(t *testing.T) {
 			}
 			for _, path := range []string{"fields", "stream"} {
 				label := fmt.Sprintf("%s_%s_%d", path, tc.name, groups)
-				src := &groupOrderSource{rows: rows, available: true}
-				input := &aggregateStreamSource{groupOrderSource: groupOrderSource{rows: rows}}
-				run := func(t *testing.T) {
-					check := func(i int, cols []string, row SQLRow) {
-						if i >= groups || len(cols) != 2 || cols[0] != "bucket" || cols[1] != "n" ||
-							len(row) != 2 || row["bucket"] != keys[i] || row["n"] != int64(width) {
-							t.Fatalf("%s group %d cols=%v row=%v", label, i, cols, row)
-						}
-					}
-					if path == "fields" {
-						src.ordered, src.scans = 0, 0
-						got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{})
-						if err != nil || src.ordered != 1 || src.scans != 0 || len(got.Rows) != groups {
-							t.Fatalf("%s rows=%d ordered=%d scans=%d err=%v", label, len(got.Rows), src.ordered, src.scans, err)
-						}
-						for i, row := range got.Rows {
-							check(i, got.Columns, row)
-						}
-						return
-					}
-					input.streams, input.consumed = 0, 0
-					i := 0
-					err := query.ExecuteRows(context.Background(), input, nil, SQLQueryOptions{}, func(cols []string, row SQLRow) error {
-						check(i, cols, row)
-						i++
-						return nil
-					})
-					if err != nil || i != groups || input.streams != 1 || input.consumed != len(rows) || input.scans != 0 || input.ordered != 0 {
-						t.Fatalf("%s groups=%d consumed=%d err=%v", label, i, input.consumed, err)
-					}
-				}
-				if profile {
-					profileSQLBatches(t, label, true, true, func() { run(t) })
-				} else {
-					t.Run(label, run)
-				}
+				visit(label, path, query, rows, keys)
 			}
 		}
 	}
@@ -507,45 +515,60 @@ func BenchmarkSQLOrderedState(b *testing.B) {
 	benchmarkAggregatePaths(b, "OrderedAggregate", []int{4, 128})
 }
 
+func BenchmarkSQLOrderedDecimal(b *testing.B) {
+	BenchmarkSQLOrderedState(b)
+	b.Run("OrderedKeyRange", func(b *testing.B) {
+		orderedKeyCases(b, false, func(label, path string, query *CompiledSQLQuery, rows []SQLRow, keys []any) {
+			b.Run(label, func(b *testing.B) {
+				benchmarkOrderedQuery(b, path == "fields", query, rows, len(keys))
+			})
+		})
+	})
+}
+
 func benchmarkAggregatePaths(b *testing.B, prefix string, groups []int) {
 	for _, path := range []string{"Fields", "Stream"} {
 		b.Run(prefix+path, func(b *testing.B) {
 			aggregateCases(b, groups, func(label, _ string, query *CompiledSQLQuery, rows []SQLRow, distinct int) {
 				b.Run(label, func(b *testing.B) {
-					ctx := context.Background()
-					src := &groupOrderSource{rows: rows, available: true}
-					b.ReportAllocs()
-					if path == "Fields" {
-						for b.Loop() {
-							result, err := query.Execute(ctx, src, nil, SQLQueryOptions{})
-							if err != nil || len(result.Rows) != distinct {
-								b.Fatalf("rows=%d err=%v", len(result.Rows), err)
-							}
-						}
-						if src.ordered != b.N || src.scans != 0 {
-							b.Fatal("expected ordered materialization")
-						}
-						return
-					}
-					input := &aggregateStreamSource{groupOrderSource: *src}
-					emitted := 0
-					visit := func([]string, SQLRow) error {
-						emitted++
-						return nil
-					}
-					for b.Loop() {
-						emitted = 0
-						err := query.ExecuteRows(ctx, input, nil, SQLQueryOptions{}, visit)
-						if err != nil || emitted != distinct {
-							b.Fatalf("emitted=%d err=%v", emitted, err)
-						}
-					}
-					if input.streams != b.N || input.consumed != b.N*len(rows) || input.ordered != 0 || input.scans != 0 {
-						b.Fatal("expected one complete ordered stream per iteration")
-					}
+					benchmarkOrderedQuery(b, path == "Fields", query, rows, distinct)
 				})
 			})
 		})
+	}
+}
+
+func benchmarkOrderedQuery(b *testing.B, fields bool, query *CompiledSQLQuery, rows []SQLRow, distinct int) {
+	ctx := context.Background()
+	src := &groupOrderSource{rows: rows, available: true}
+	b.ReportAllocs()
+	if fields {
+		for b.Loop() {
+			result, err := query.Execute(ctx, src, nil, SQLQueryOptions{})
+			if err != nil || len(result.Rows) != distinct {
+				b.Fatalf("rows=%d err=%v", len(result.Rows), err)
+			}
+		}
+		if src.ordered != b.N || src.scans != 0 {
+			b.Fatal("expected ordered materialization")
+		}
+		return
+	}
+	input := &aggregateStreamSource{groupOrderSource: *src}
+	emitted := 0
+	visit := func([]string, SQLRow) error {
+		emitted++
+		return nil
+	}
+	for b.Loop() {
+		emitted = 0
+		err := query.ExecuteRows(ctx, input, nil, SQLQueryOptions{}, visit)
+		if err != nil || emitted != distinct {
+			b.Fatalf("emitted=%d err=%v", emitted, err)
+		}
+	}
+	if input.streams != b.N || input.consumed != b.N*len(rows) || input.ordered != 0 || input.scans != 0 {
+		b.Fatal("expected one complete ordered stream per iteration")
 	}
 }
 

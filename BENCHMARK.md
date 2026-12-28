@@ -63274,3 +63274,30 @@ Only four allocations saved per signed batch, even at 128 groups.
 The CP4759 dense-key result does not generalize. Both fallback types
 matched exactly. Frames matched CP4759. No CPU timing or production
 change. Retain these separate cases in any paired comparison.
+
+## CP4761 — 2026-12-28 — Paired decimal grouping key timing plan
+
+On quiet synchronized master after FTS-205 run
+`benchmark-sql-ordered-decimal-paired`. Reserve
+recovery-artifacts/sql-ordered-decimal-001/ and refuse existing
+controls.jsonl or comparison.jsonl. Use the CP4759 formatting
+overlay alone. Keep separate results for the 24 CP4759 cases and
+20 CP4760 cases. Compile and prepare rows outside the loop. Measure
+Execute and ExecuteRows with a counting visitor as in CP4757.
+
+Require 44 workload and 11 extra checks per paired build before
+warmup. Require exact agreement between unchanged builds, no frame
+or tiny allocation growth and the per-cell byte and allocation
+savings from CP4759 and CP4760. On 02f0e1edf with this harness
+`test-sql-ordered-decimal-pair` reproduced both tables exactly
+across 660 batches. This check does not measure CPU speed.
+
+Use one P, GOGC=100, 12 quiet intervals and 500 ms samples.
+Warm primary and require ten unchanged pairs per case with identical
+heap metrics and time ratios in [0.95, 1.05]. After all 44 pass,
+warm both arms and collect ten alternating pairs per case. Require
+max/min ≤1.05 for each arm and paired ratios in both phases. Reject
+median heap growth. Require ratio of median ns/op and median paired
+ratio ≤0.90 on all six dense 128-group cases and twelve signed range
+cases. Cap both ratios at 1.03 for the remaining 26 cases including
+all text and unsigned fallbacks.
