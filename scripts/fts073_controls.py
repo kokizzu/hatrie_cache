@@ -1216,9 +1216,13 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec.benchmark in ("BenchmarkRegisterLookup", "BenchmarkArrowReserve"):
-            target = (cell in ("full", "tail", "transfer", "nulls") if spec.benchmark == "BenchmarkArrowReserve"
-                      else cell.startswith(("dense/", "wide/")))
+        if spec.benchmark in ("BenchmarkRegisterLookup", "BenchmarkArrowReserve", "BenchmarkParquetText"):
+            if spec.benchmark == "BenchmarkParquetText":
+                target = cell in ("partial", "full", "tail", "transfer")
+            elif spec.benchmark == "BenchmarkArrowReserve":
+                target = cell in ("full", "tail", "transfer", "nulls")
+            else:
+                target = cell.startswith(("dense/", "wide/"))
             limit = 0.90 if target else 1.03
             return (median(b) <= limit * median(a) and median(ratios) <= limit
                     and no_heap_growth(cell, [row[1:] for row in left], [row[1:] for row in right]))
@@ -5889,6 +5893,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
             if spec.benchmark == "BenchmarkRegisterLookup":
                 env.pop("HATRIE_REGISTER_COST", None)
                 env["GOGC"] = "100"
+            if spec.benchmark == "BenchmarkParquetText":
+                env.pop("HATRIE_PARQUET_TEXT", None)
+                env.pop("HATRIE_PARQUET_WIRE_ONLY", None)
+                env["GOGC"] = "100"
             if spec.benchmark == "BenchmarkArrowReserve":
                 env.pop("HATRIE_ARROW_BATCH_COST", None)
                 env.pop("HATRIE_ARROW_WIRE_ONLY", None)
@@ -5976,6 +5984,9 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 if inspect_binary is not None:
                     inspect_binary(arm, binary, env)
                 print(f"{arm}: verified {len(spec.cells)} workloads and {len(spec.required)} extra checks")
+            if spec.benchmark == "BenchmarkParquetText" and not race and inspect_binary is None:
+                from external_parquet_text import verify_pair
+                verify_pair(commands, env)
             if spec.benchmark == "BenchmarkArrowReserve" and not race and inspect_binary is None:
                 from external_arrow_reserve import verify_pair
                 verify_pair(commands, env)

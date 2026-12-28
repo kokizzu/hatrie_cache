@@ -77104,3 +77104,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Separate correctness issue pending scope approval for changing
   empty-file import behavior. Use a bounded subprocess regression
   before correcting the existing nonterminating read.
+
+## CP4709 — 2026-12-28 16:56 SGT — Parquet timing controls
+
+- [x] Prepared plan 001 on 6b9891ea6. Four new tests failed before
+  implementation (37.30 s). All 276 passed in 38.84 s via
+  `test-fts073-controls`. A simulated one-byte file difference blocks
+  warmup and an allocation difference on the last unchanged control
+  prevents candidate timing. The passing fixture requires all 189
+  primary warmup and control samples before comparison.
+- [x] `test-sql-parquet-text-wire` passed in 50.61 s. Builds took
+  21.63/22.16 s. Both passed nine workloads and three extra checks,
+  all nine files matched and both stack frames measured 904 bytes.
+  Reuse CP4708 heap and race evidence for the unchanged overlay.
+- [x] Exclusive `benchmark-sql-parquet-text-paired` prerequisite
+  check stopped as expected before sampling (exit 2, 0.34 s).
+  No receipt or scratch directory remains. No production change.
+- [ ] Time Parquet writes after FTS-205 and host recovery.
+  Loads 21.18/19.70/20.81 still exceed 8.

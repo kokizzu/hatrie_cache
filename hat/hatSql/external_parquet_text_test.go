@@ -137,6 +137,9 @@ func TestParquetTextCost(t *testing.T) {
 			t.Fatal(err)
 		}
 		t.Logf("parquet-wire %s", base64.StdEncoding.EncodeToString(data))
+		if os.Getenv("HATRIE_PARQUET_WIRE_ONLY") == "1" {
+			return
+		}
 		// CP4706 warmup keeps short-lived schema and formatter allocations bounded.
 		warm, _ := parquetTextTable(t, name, min(c.rows, 32))
 		for range 32768 {

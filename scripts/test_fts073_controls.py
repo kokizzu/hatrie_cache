@@ -2386,26 +2386,48 @@ class Controls(unittest.TestCase):
     def test_arrow_timing_limits(self):
         import external_arrow_reserve as arrow
 
+        self.check_writer_limits(arrow, ("full", "tail", "transfer", "nulls"))
         spec = arrow.SPEC
         self.assertEqual(spec.cells, ("empty", "one", "small", "above", "below64", "exact64",
                                      "above64", "exact128", "partial", "full", "tail", "transfer", "nulls"))
         self.assertEqual(spec.receipt, Path("recovery-artifacts/arrow-reserve-001/controls.jsonl"))
+
+    def test_parquet_timing_limits(self):
+        import external_parquet_text as parquet
+
+        self.assertEqual(parquet.SPEC.cells, ("empty", "one", "mixed", "numbers", "partial",
+                                              "full", "tail", "transfer", "nulls"))
+        self.assertEqual(parquet.SPEC.receipt, Path("recovery-artifacts/parquet-text-001/controls.jsonl"))
+        self.check_writer_limits(parquet, ("partial", "full", "tail", "transfer"))
+
+    def check_writer_limits(self, writer, targets):
+        spec = writer.SPEC
         self.assertEqual(spec.pairs, 10)
+        self.assertEqual(spec.duration, "500ms")
+        self.assertEqual(spec.core_intervals, 12)
         self.assertTrue(spec.quiet_core and spec.wait_after_build)
         for cell in spec.cells:
-            limit = 90 if cell in ("full", "tail", "transfer", "nulls") else 103
+            limit = 90 if cell in targets else 103
             for ns, size, count, good in ((limit, 100, 10, True), (limit + 1, 100, 10, False),
                                           (limit, 101, 10, False), (limit, 100, 11, False)):
                 pairs = [((100, 100, 10), (ns, size, count))] * 10
                 self.assertEqual(gate.stable(pairs, cell, spec), good, cell)
         with (patch.object(sql_secondary_controls, "require_fts205", side_effect=RuntimeError("pending")),
               patch.object(gate, "paired_binaries") as run, self.assertRaisesRegex(RuntimeError, "pending")):
-            arrow.timing()
+            writer.timing()
         run.assert_not_called()
 
     def test_arrow_rejected_wire_prevents_warmup(self):
         import external_arrow_reserve as arrow
 
+        self.check_writer_rejection(arrow, "reserve")
+
+    def test_parquet_rejected_wire_prevents_warmup(self):
+        import external_parquet_text as parquet
+
+        self.check_writer_rejection(parquet, "direct")
+
+    def check_writer_rejection(self, writer, candidate):
         def build(args, **kwargs):
             Path(args[args.index("-o") + 1]).write_bytes(b"fixture")
 
@@ -2415,9 +2437,9 @@ class Controls(unittest.TestCase):
               patch.object(gate, "build_cache", return_value=tmp),
               patch.object(gate.subprocess, "run", side_effect=build),
               patch.object(gate.subprocess, "check_output") as output,
-              patch.object(arrow, "verify_pair", side_effect=ValueError("IPC mismatch")) as verify,
+              patch.object(writer, "verify_pair", side_effect=ValueError("IPC mismatch")) as verify,
               patch.object(gate, "postbuild_ready_samples", side_effect=AssertionError("early warmup"))):
-            spec = replace(arrow.SPEC, receipt=Path(tmp) / "controls.jsonl")
+            spec = replace(writer.SPEC, receipt=Path(tmp) / "controls.jsonl")
             names = list(spec.required) + [spec.parity_prefix + cell for cell in spec.cells]
             checks = "\n".join(f"--- PASS: Test{name} (0s)" for name in names)
             output.side_effect = ["go fixture", checks, spec.benchmark, checks, spec.benchmark]
@@ -2425,32 +2447,58 @@ class Controls(unittest.TestCase):
                 gate.paired_binaries(spec, lambda _: "-overlay=fixture")
             verify.assert_called_once()
             commands, env = verify.call_args.args
-            self.assertEqual(set(commands), {"primary", "reserve"})
+            self.assertEqual(set(commands), {"primary", candidate})
             self.assertEqual(env["GOGC"], "100")
             self.assertFalse(spec.receipt.exists())
 
     def test_arrow_timing_order(self):
         import external_arrow_reserve as arrow
 
+        self.check_writer_order(arrow.SPEC, "reserve", 273, 143)
+
+    def test_parquet_timing_order(self):
+        import external_parquet_text as parquet
+
+        self.check_writer_order(parquet.SPEC, "direct", 189, 99)
+
+    def check_writer_order(self, spec, candidate, controls, comparisons):
         for unstable in (True, False):
             arms = []
 
             def sample(name):
-                arm, cell = gate.audit_arm(name, {"primary": "primary", "reserve": "reserve"})
+                arm, cell = gate.audit_arm(name, {"primary": "primary", candidate: candidate})
                 arms.append(arm)
-                self.assertIn(cell, arrow.SPEC.cells)
-                if unstable and len(arms) == 273:
+                self.assertIn(cell, spec.cells)
+                if unstable and len(arms) == controls:
                     return 100, 101, 10
-                return (90, 95, 9) if arm == "reserve" else (100, 100, 10)
+                return (90, 95, 9) if arm == candidate else (100, 100, 10)
 
             with tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
                 path = Path(tmp) / "controls.jsonl"
-                self.assertEqual(gate.json_schedule(path, sample, dict, {}, arrow.SPEC), not unstable)
-                self.assertEqual(arms[:273], ["primary"] * 273)
-                self.assertEqual(arms.count("reserve"), 0 if unstable else 143)
+                self.assertEqual(gate.json_schedule(path, sample, dict, {}, spec), not unstable)
+                self.assertEqual(arms[:controls], ["primary"] * controls)
+                self.assertEqual(arms.count(candidate), 0 if unstable else comparisons)
                 self.assertEqual(path.with_name("comparison.jsonl").exists(), not unstable)
                 with self.assertRaises(FileExistsError):
-                    gate.json_schedule(path, sample, dict, {}, arrow.SPEC)
+                    gate.json_schedule(path, sample, dict, {}, spec)
+
+    def test_parquet_wire_mismatch_before_timing(self):
+        import external_parquet_text as parquet
+
+        def sample(args, **kwargs):
+            if args[0] == "go":
+                return ""
+            env = kwargs["env"]
+            self.assertEqual(env["HATRIE_PARQUET_WIRE_ONLY"], "1")
+            changed = env["HATRIE_PARQUET_TEXT"] == "tail" and args[0].name == "direct"
+            payload = "Yg==" if changed else "YQ=="
+            return f"parquet-wire {payload}\n--- PASS: TestParquetTextCost (0s)\n"
+
+        commands = {arm: Path(arm) for arm in ("primary", "direct")}
+        with (patch.object(parquet.subprocess, "check_output", side_effect=sample),
+              patch.object(parquet, "frame_size", return_value=904),
+              self.assertRaisesRegex(ValueError, "tail: Parquet bytes differ")):
+            parquet.verify_pair(commands, {})
 
     def test_arrow_wire_mismatch_before_timing(self):
         import external_arrow_reserve as arrow

@@ -61728,3 +61728,21 @@ stable unchanged-source controls on all nine cases, no median heap
 growth, at least 10% faster partial, full, tail and transfer writes
 and at most 3% slower elsewhere under normal GC. Apply the time limits
 to both paired median ratios and ratios of medians.
+
+## CP4709 — 2026-12-28 16:56 SGT — Parquet writer timing plan 001
+
+Run `benchmark-sql-parquet-text-paired` exclusively on clean synced
+master after FTS-205 and host recovery. Either controls.jsonl or
+comparison.jsonl under `recovery-artifacts/parquet-text-001/` prevents
+replay. Compare the CP4708 plain-string overlay against primary on the
+same nine workloads. Verify all files byte for byte on the actual
+executables before warmup, with no WriteParquet frame growth.
+
+Use GOGC=100, one P, a pinned quiet core screened over 12 intervals
+after the build and 500 ms samples. Warm primary and run ten unchanged
+pairs per workload. Require identical bytes and allocations within
+each pair and time ratios in [0.95, 1.05]. Require max/min ≤1.05 for
+each arm and for paired ratios in both phases. Only after all nine
+controls pass, warm both builds and compare ten alternating pairs
+per case. Apply CP4708's median limits to both measures of time.
+Reject growth in median bytes or allocations. No CPU samples yet.
