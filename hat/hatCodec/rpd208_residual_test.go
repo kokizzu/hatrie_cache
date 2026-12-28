@@ -7,6 +7,22 @@ import (
 
 func TestRPD208Tails(t *testing.T) {
 	for width := 1; width <= 7; width++ {
+		// Mirror the encoder's complementary groups. Vary the length
+		// across short payloads, full words and every scalar tail.
+		for occupied := range 256 {
+			values := rpd207Values(width, 16+occupied%64)
+			mask := uint64(1)<<width - 1
+			for lane := range 8 {
+				values[lane] = 0
+				if occupied&(1<<lane) != 0 {
+					values[lane] = mask
+				}
+				values[8+lane] = mask ^ values[lane]
+			}
+			wire := rpd204Reference(values, width)
+			checkRPD205(t, wire, values, true)
+			checkRPD205(t, wire[:len(wire)-1], nil, false)
+		}
 		for tail := range 8 {
 			values := rpd207Values(width, 16+tail)
 			wire := rpd204Reference(values, width)

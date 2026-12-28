@@ -60436,3 +60436,40 @@ All eight cases took one allocation per call on both ordinary builds.
 Supersede unrun 001 with rpd207-003. Run make rpd207-paired after
 FTS-205 and host recovery. Keep CP4494 controls, eight alternating
 500 ms pairs, seven improvement targets and sparse41 limits.
+
+## CP4669 — 2026-12-28 13:10 SGT — RPD-208 sub-byte reads
+
+On a49a26338, mirror CP4668's 256 complementary group patterns at
+widths 1–7. Vary count from 16 to 79. For each of 1,792 independent
+wire inputs, check valid and truncated reads through both the raw
+and compact APIs (7,168 comparisons per build). Preserve each API's
+error, input ownership and tail behavior.
+
+make inspect-rpd208-frames, Go 1.26.11 linux/amd64. Primary raw and
+compact frames were 64 and 32 B throughout. Each block is eight raw
+frame bytes. Times cover inspection and builds, not decoder latency.
+
+| Layout | Raw B | Compact B | Raw frame | Seconds | Builds primary/trial |
+| --- | ---: | ---: | --- | ---: | --- |
+| 001 indexed byte shifts | 64 | 32 | ████████ | 5.21 | 0.26/0.24 |
+| 002 full word when available | 88 | 32 | ███████████ | 5.39 | 0.25/0.55 |
+| 003 eight explicit stores | 72 | 32 | █████████ | 5.26 | 0.28/0.51 |
+| 004 two groups of four | 72 | 32 | █████████ | 5.33 | 0.24/0.55 |
+| 005 reverse byte assembly | 64 | 32 | ████████ | 5.85 | 0.25/0.55 |
+
+Reject 002–004 for raw frame growth despite matching wire results.
+002 used a little-endian word when eight bytes remained and the
+original byte loop otherwise. 003 extracted all fields with explicit
+shifts. 004 shifted both halves in a four-step loop. Removed all three.
+
+005 starts each complete group with its most significant byte, then
+shifts by eight per remaining byte. At width one there is no assembly
+loop. For 1,027 narrow values this removes one loop iteration per
+group (128 total) versus 001. The accumulator now depends on the
+previous shift, so CPU impact needs measurement. Scalar tails and
+wider fields are unchanged. Five allocation runs on each of eight
+raw cases gave one allocation per call in both ordinary builds.
+
+Supersede unrun 001 with rpd208-005. Run make rpd208-paired after
+FTS-205 and host recovery. Retain CP4496 controls, eight alternating
+500 ms pairs, seven 10% targets, sparse41 and resource limits.

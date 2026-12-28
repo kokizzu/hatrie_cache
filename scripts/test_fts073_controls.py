@@ -1509,7 +1509,8 @@ class Controls(unittest.TestCase):
         self.assertEqual(spec.cells, gate.RPD207.cells)
         self.assertIn("RPD205Boundaries", spec.required)
         self.assertIn("RPD208Tails", spec.required)
-        self.assertEqual(spec.receipt, Path("recovery-artifacts/rpd208-001/controls.jsonl"))
+        self.assertEqual(spec.candidate, "reverseBytes")
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/rpd208-005/controls.jsonl"))
         with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
               patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
             self.check_position_gate(spec, gate.residual_decode_overlay, spec.cells[:7], "500ms")

@@ -344,8 +344,8 @@ RPD208WIDE = replace(RPD205, benchmark="BenchmarkRPD208Wide", candidate="byteCar
                      required=(*RPD205.required, "RPD208WideEdges"), parity_prefix="RPD208Wide/",
                      test_pattern="^Test(RPD208Wide|RPD205|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
-RPD208 = replace(RPD205, benchmark="BenchmarkRPD208Decode", candidate="unpack", cells=RPD207.cells,
-                 receipt=Path("recovery-artifacts/rpd208-001/controls.jsonl"),
+RPD208 = replace(RPD205, benchmark="BenchmarkRPD208Decode", candidate="reverseBytes", cells=RPD207.cells,
+                 receipt=Path("recovery-artifacts/rpd208-005/controls.jsonl"),
                  required=(*RPD205.required, "RPD208Tails"), parity_prefix="RPD208Decode/",
                  test_pattern="^Test(RPD208|RPD205|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
@@ -3292,7 +3292,7 @@ def wide_decode_overlay(tmp):
 def residual_decode_overlay(tmp):
     source = decoder_source()
     fixture = source.with_name("rpd208_residual_test.go").read_bytes()
-    if hashlib.sha256(fixture).hexdigest() != "218ce87414d9101fb7b60319c8373070845ffb04fe449704f53e8615cae6580e":
+    if hashlib.sha256(fixture).hexdigest() != "9327baa2b11ffe49a15daab72c3b4798cdfea396ce26880ccc2c022768276c44":
         raise ValueError("review residual decoding fixture")
     check_residual_cases(source)
     text = source.read_text()
@@ -3305,9 +3305,10 @@ def residual_decode_overlay(tmp):
 		mask := uint64(1)<<width - 1
 		for len(values)-start >= 8 {
 			offset := start / 8 * width
-			var word uint64
-			for i := range width {
-				word |= uint64(payload[offset+i]) << uint(8*i)
+			// Read exactly one group, most significant byte first.
+			word := uint64(payload[offset+width-1])
+			for i := width - 2; i >= 0; i-- {
+				word = word<<8 | uint64(payload[offset+i])
 			}
 			for i := range 8 {
 				values[start+i] = word & mask

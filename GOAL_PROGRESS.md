@@ -76343,3 +76343,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Time 003 after FTS-205 and host recovery. Load 12.85/11.81/12.29
   exceeds 8. No production change.
+
+## CP4669 — 2026-12-28 13:10 SGT — RPD-208 grouped reads
+
+- [x] Focused codec tests passed 11 before and after fixture expansion
+  (0.20s and 0.49s). make rpd208-parity passed 001 in 1.29s
+  (builds 0.27/0.55s). See BENCHMARK.md for all frame checks and
+  three rejected layouts. 005 passed rpd208-parity in 1.07s
+  (0.27/0.30s) and rpd208-race in 7.29s (0.98/1.04s), each with
+  eight cases and ten extra checks per build. test-fts073-controls
+  passed 257 tests in 34.47s and test-rpd197-frames passed 98 in
+  0.24s. Verified scratch removal.
+- [ ] Time 005 after FTS-205. Load 13.19/12.33/12.36 exceeds 8.
+  No production change.

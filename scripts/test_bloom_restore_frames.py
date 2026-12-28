@@ -719,6 +719,8 @@ class BloomFrameTests(unittest.TestCase):
             overlay(tmp)
             trial = (Path(tmp) / "bitpacked_numeric.go").read_text()
         prefix, suffix = original.split("\tfor index := range values {")
+        self.assertIn("word := uint64(payload[offset+width-1])", trial)
+        self.assertIn("word = word<<8 | uint64(payload[offset+i])", trial)
         self.assertTrue(trial.startswith(prefix))
         self.assertTrue(trial.endswith(suffix))
 
