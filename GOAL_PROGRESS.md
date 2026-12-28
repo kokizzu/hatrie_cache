@@ -78843,15 +78843,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   rank screen`). A post-push fetch verified `HEAD == FETCH_HEAD == origin/master
   == origin/HEAD`, 0/0 ahead/behind on the only local branch `master`, and no
   staged, modified, or untracked repository paths.
-- [ ] Continue the next distinct Redpanda or FTS/Tantivy source; record its
-  source, current-primary overlap, transferability, and failed-attempt history
-  before considering code changes.
+- [x] 2026-12-29 06:36 (0:09) Continued the next distinct FTS/Tantivy source
+  in CP4795; recorded its source, current-primary overlap, transferability,
+  and failed-attempt boundaries before considering code changes.
 
 ## CP4795 — 2026-12-29 SGT — Tantivy full optional-block follow-up
 
-- [ ] Complete and validate the source screen for open Tantivy PR #3396,
-  reconcile FTS-014 as held, and publish the evidence checkpoint. No production
-  code changed.
+- [x] 2026-12-29 06:36 (0:09) Completed and published the open Tantivy PR #3396
+  screen as `02ca3246143a1f22611e624dbbc5c7201be1172e`. FTS-014 is held; FTS
+  audit 218/218, crosswalk 218/218, adoption tests 8, global ledger 1,049 IDs,
+  zero unmapped, 1,326 edges, 1,053 mechanisms (584 represented, 238 excluded,
+  231 held, zero eligible), crosswalk self-test 12, benchmark Markdown check,
+  and `git diff --check` passed. Each Make run's immediate temp audit was zero.
+  Fresh post-push fetch verified `HEAD == FETCH_HEAD == origin/master`, 0/0,
+  only local `master`, and no dirty paths. The first ledger audit rejected the
+  missing CP4795 checkpoint; after adding it, the rerun passed. No production
+  code or candidate timing ran.
 - [ ] Add focused test-first parity coverage and run its unchanged-source
   baseline, including a full byte after nonzero prefix rank, a final partial
   byte, NULL/bounds, and malformed metadata.
