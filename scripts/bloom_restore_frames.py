@@ -26,6 +26,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS150BYTE, ranked_byte_overlay,
                              FTS205GROW, ranked_grow_overlay,
                              FTS205MAP, ranked_narrow_heap_overlay,
+                             FTS150DELAY, ranked_delay_overlay,
                              FTS150MAP, ranked_map_overlay,
                              FTS150LINKS, ranked_links_overlay,
                              FTS150, ranked_positions_overlay,
@@ -657,6 +658,7 @@ def main():
               "fts205initsuffix": (FTS205INITSUFFIX, ranked_init_suffix_overlay),
               "fts205suffix": (FTS205SUFFIX, ranked_typed_suffix_overlay),
               "fts150byte": (FTS150BYTE, ranked_byte_overlay),
+              "fts150delay": (FTS150DELAY, ranked_delay_overlay),
               "fts150map": (FTS150MAP, ranked_map_overlay),
               "fts150links": (FTS150LINKS, ranked_links_overlay),
               "fts150": (FTS150, ranked_positions_overlay),
@@ -784,6 +786,7 @@ def main():
                 compare_query_memory(spec, overlay, "cover")
         else:
             kind = {"fts147rank": "words", "fts147cursor": "words", "fts148ranges": "ranges",
+                    "fts150delay": "delay",
                     "fts112score": "single",
                     "fts112": "single", "fts112cover": "single", "fts207rank": "single", "fts031rank": "single",
                     "fts150": "positions", "fts150links": "positions",
@@ -809,7 +812,7 @@ def main():
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
         if key in ("fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
-                   "fts148ranges", "fts147rank", "fts147cursor", "fts147group"):
+                   "fts150delay", "fts148ranges", "fts147rank", "fts147cursor", "fts147group"):
             def inspect_frames(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)
 

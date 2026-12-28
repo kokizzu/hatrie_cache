@@ -75826,3 +75826,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] fts112score-paired dry run selected the intended arm. Wait for
   FTS-205 and host recovery. Load 23.19/22.09/21.31 exceeds eight.
   No timing receipt or production change.
+
+## CP4627 — 2026-12-28 09:14 SGT — Ranked queries with many unknown terms
+
+- [x] TestFTS150Delay passed on primary in 4.94s and again in 4.70s
+  after correcting sorted match positions. test-fts073-controls
+  reproduced each missing layout before implementation and passed
+  after each change (17.17/16.84s, 15.17/16.07s, 15.71/16.25s).
+  All 243 passed. BENCHMARK.md records the allocation and stack
+  regressions in the first two layouts (13.00/12.12s inspections).
+- [x] inspect-fts150delay-frames passed in 12.82s (0.67/5.16s builds).
+  fts150delay-memory passed in 3.87s (0.57/0.58s). fts150delay-race
+  passed in 33.27s (12.34/11.01s). Each build passed 15 workloads
+  and nine extra checks. Verified all five temporary roots absent.
+- [ ] fts150delay-paired dry run selected the intended arm. Wait for
+  FTS-205 and host recovery. Load 21.06/21.39/21.25 exceeds eight.
+  No timing receipt or production edit.

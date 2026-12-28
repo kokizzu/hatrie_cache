@@ -784,6 +784,21 @@ class Controls(unittest.TestCase):
         self.check_position_gate(gate.FTS150BYTE, gate.ranked_byte_overlay, ("wide", "repeated", "boundary"), count=10)
         self.assertEqual(gate.FTS150BYTE.receipt, Path("recovery-artifacts/fts150byte-001/controls.jsonl"))
 
+    def test_ranked_delay(self):
+        spec = gate.FTS150DELAY
+        self.assertEqual(spec.cells[:10], gate.FTS150MAP.cells)
+        self.check_position_gate(spec, gate.ranked_delay_overlay,
+                                 ("absent128", "last128", "lastPair", "first128", "lateRepeat"), count=15)
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_delay_overlay(tmp)
+            trial = (Path(tmp) / gate.ranked_insertion_source().name).read_text()
+        self.assertLess(trial.index("make([]tokenPostingsRankTerm"),
+                        trial.index("for tokenIndex, token := range queryTokens"))
+        self.assertIn("queryFrequencies = queryFrequencies[1:]", trial)
+        self.assertIn("min(len(index.termIDs), len(queryTokens))", trial)
+        self.assertIn("queryPositions := make(map[uint32]uint32, size)", trial)
+        self.assertIn("score := tokenPostingsBM25ScoreNarrow(", trial)
+
     def test_ranked_links(self):
         for spec, overlay in ((gate.FTS150LINKS, gate.ranked_links_overlay), (gate.FTS150MAP, gate.ranked_map_overlay)):
             self.assertEqual(spec.cells, (*gate.FTS150.cells, "spread", "collision"))
@@ -2402,6 +2417,7 @@ class Controls(unittest.TestCase):
 
     cached_pairs = (gate.JRN001, gate.JRN002, gate.JRN003, *gate.CALL_VARIANTS.values(), phrase.EDGES, phrase.MISS, phrase.QUERY, gate.RPD061, gate.SEGMENTS, gate.FTS104, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
                     gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS147PLAN, gate.FTS147GROUPPLAN, gate.FTS148, gate.FTS148PLAN, gate.FTS149, gate.FTS151, gate.FTS159,
+                    gate.FTS150DELAY,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.RPD101_SNAPSHOT, gate.RPD101_ENTRY, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS031, gate.FTS031LONG, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
@@ -2568,6 +2584,7 @@ class Controls(unittest.TestCase):
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS153SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS146SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",
                                                 "BenchmarkTR023GLookup", "BenchmarkFTS194Tokens", "BenchmarkFTS195SQL", "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
                                                 "BenchmarkJRN002Payload", "BenchmarkJRN003Size", "BenchmarkRPD150VariableKeys",
+                                                "BenchmarkFTS150Delay",
                                                 "BenchmarkRPD150MergeFallback", "BenchmarkRPD203Width", "BenchmarkRPD204Packing", "BenchmarkRPD207Packing", "BenchmarkRPD207Bool", "BenchmarkRPD207Carry", "BenchmarkRPD208Decode", "BenchmarkRPD208Wide", "BenchmarkFTS209Decode",
                                                 "BenchmarkRPD205Decode", "BenchmarkRPD147Decode", "BenchmarkFTS204Decode", "BenchmarkSQLPrefixScan") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))

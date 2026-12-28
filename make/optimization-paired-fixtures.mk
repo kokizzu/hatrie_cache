@@ -57,7 +57,9 @@ fts151-parity fts151-race fts151-paired:
 
 .PHONY: fts150-parity fts150-race fts150-paired
 .PHONY: fts150links-parity fts150links-race fts150links-paired fts150map-parity fts150map-race fts150map-paired
+.PHONY: fts150delay-parity fts150delay-race fts150delay-paired
 .PHONY: fts150byte-parity fts150byte-race fts150byte-paired
+fts150delay-parity fts150delay-race fts150delay-paired \
 fts150byte-parity fts150byte-race fts150byte-paired \
 fts150links-parity fts150links-race fts150links-paired fts150map-parity fts150map-race fts150map-paired \
 fts150-parity fts150-race fts150-paired:
@@ -131,6 +133,7 @@ fts205-short fts206init-short fts194suffix-short fts205initsuffix-short:
 .PHONY: fts112-memory inspect-fts112-frames fts113-memory inspect-fts113-frames
 .PHONY: fts150-memory inspect-fts150-frames
 .PHONY: fts150links-memory inspect-fts150links-frames
+.PHONY: fts150delay-memory inspect-fts150delay-frames
 .PHONY: fts150map-memory inspect-fts150map-frames
 .PHONY: fts150byte-memory inspect-fts150byte-frames
 .PHONY: fts109-memory fts109mixed-memory fts109disjoint-memory fts110multi-memory fts111-memory
@@ -142,6 +145,7 @@ fts109-memory fts109mixed-memory fts109disjoint-memory fts110multi-memory fts111
 fts208refs-memory \
 fts002ids-memory \
 fts150byte-memory \
+fts150delay-memory \
 fts150links-memory fts150map-memory \
 fts207rank-memory fts112cover-memory fts148ranges-memory fts147rank-memory fts147cursor-memory fts147group-memory \
 fts031rank-memory \
@@ -177,6 +181,7 @@ inspect-fts194suffix-frames \
 inspect-fts205suffix-frames inspect-fts205initsuffix-frames \
 inspect-fts205map-frames inspect-fts205grow-frames \
 inspect-fts150byte-frames \
+inspect-fts150delay-frames \
 inspect-fts150links-frames inspect-fts150map-frames \
 inspect-fts207rank-frames inspect-fts112cover-frames inspect-fts148ranges-frames \
 inspect-fts147rank-frames inspect-fts147cursor-frames inspect-fts147group-frames \

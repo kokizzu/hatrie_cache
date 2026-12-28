@@ -59059,3 +59059,63 @@ and ratios within 5% of unity for all unchanged controls before
 comparison. Require at least 10% lower median time and median paired
 ratio for dense, repeated and partial, at most 5% slowdown elsewhere
 and no byte or allocation growth in any pair. Stop on failure.
+
+## CP4627 — Ranked position allocation after leading misses — 2026-12-28
+
+At 0ab3f9970 the CP4337 missing case contains only one absent token.
+Extend the ten CP4504 cases with five 128-token queries. Assert the
+first resolved position after sorting and collapsing duplicates.
+Use two vocabulary entries for absent128, last128 and first128.
+Add 256 distractor terms for lastPair and lateRepeat so vocabulary
+size alone cannot explain their savings. Check exact reference scores,
+order, errors and destination reuse, including after deletion and reuse.
+
+Rejected attempts on Go 1.26.11 linux/amd64, before timing:
+
+- Allocating both structures inside the resolution loop added one
+  allocation on seven original cases and two on tiny and single.
+  Discard the initial late-query measurements because sorting placed
+  the matches first. Corrected fixtures now check the sorted positions.
+- Skipping leading misses before allocation with int positions grew
+  MatchRankedInto from 736 to 784 B. Do not retry either layout.
+
+The surviving overlay uses CP4504 uint32 positions. Above eight
+unique tokens, drop the unknown prefix from both tokens and frequencies
+under the read lock. Return on complete miss. Cap each allocation by
+the smaller of remaining tokens and vocabulary size. The first hit
+is looked up twice, so timing still matters. MatchRankedInto uses
+720 B and the callback remains 248 B.
+
+fts150delay-memory counts bytes on ranked stacks over eight calls
+divided by eight. No profiled bytes remained live. Five-run allocation
+counts are per call. Each block is approximately 512 bytes saved.
+These compare the complete overlay to primary, including narrower
+positions. They do not isolate the contribution of either change.
+
+| Query | Primary B | Trial B | Allocs | Saved B |
+| --- | ---: | ---: | ---: | --- |
+| wide | 9664 | 9344 | 40 → 40 | █ 320 |
+| repeated | 12848 | 12672 | 40 → 40 |  176 |
+| boundary | 7232 | 6880 | 39 → 39 | █ 352 |
+| above | 7232 | 6880 | 39 → 39 | █ 352 |
+| large | 3392 | 3072 | 35 → 35 | █ 320 |
+| tiny | 496 | 496 | 15 → 15 |  0 |
+| single | 2336 | 2336 | 32 → 32 |  0 |
+| missing | 132 | 132 | 2 → 2 |  0 |
+| spread | 19344 | 19056 | 41 → 41 | █ 288 |
+| collision | 19344 | 19056 | 41 → 41 | █ 288 |
+| absent128 | 12840 | 4864 | 10 → 6 | ████████████████ 7976 |
+| last128 | 13008 | 5032 | 18 → 14 | ████████████████ 7976 |
+| lastPair | 13256 | 5328 | 24 → 21 | ███████████████ 7928 |
+| first128 | 13008 | 5080 | 18 → 15 | ███████████████ 7928 |
+| lateRepeat | 13264 | 5336 | 25 → 22 | ███████████████ 7928 |
+
+Run fts150delay-paired schedule 001 only after FTS-205 and host
+recovery on clean synchronized master under exclusive scheduling.
+Require all load averages below eight, at most eight runnable, one
+pinned CPU and eight alternating 200 ms pairs per case per phase.
+Both arms and ratios must have spread at most 5%. Require stable
+unchanged controls on all 15 cases, identical resources and ratios
+within 5% of one before candidate timing. Require median time and
+median paired ratio at least 10% lower on the five new cases and
+at most 5% slower elsewhere. No pair may grow bytes or allocations.

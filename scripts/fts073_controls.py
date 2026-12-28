@@ -419,6 +419,11 @@ FTS150MAP = replace(FTS150LINKS, candidate="narrow", receipt=Path("recovery-arti
                     required=FTS150LINKS.required + RANKED_DESTINATION,
                     test_pattern=FTS150LINKS.test_pattern.replace("FTS150|", "FTS150|FTS194Destination|FTS194LocalBuffer|"))
 
+FTS150DELAY = replace(
+    FTS150MAP, benchmark="BenchmarkFTS150Delay", candidate="delay", parity_prefix="FTS150Delay/",
+    cells=(*FTS150MAP.cells, "absent128", "last128", "lastPair", "first128", "lateRepeat"),
+    receipt=Path("recovery-artifacts/fts150delay-001/controls.jsonl"))
+
 FTS149 = Protocol(
     "BenchmarkFTS149Pairs", ("run", "alternating", "dense", "short", "distinct", "period3", "unicode", "single"),
     Path("recovery-artifacts/fts149-001/controls.jsonl"), "Test",
@@ -985,6 +990,7 @@ STRICT_TARGETS = {
     FTS173.benchmark: ("dense", "sparse", "large"),
     FTS160.benchmark: ("empty", "sparse", "partial"),
     FTS150.benchmark: ("wide", "repeated", "boundary"),
+    FTS150DELAY.benchmark: FTS150DELAY.cells[10:],
     FTS149.benchmark: ("run", "alternating", "dense"),
     FTS148.benchmark: ("interleaved", "overlap", "separate"),
     FTS147PLAN.benchmark: ("three", "overlap", "eight", "pair", "mixed", "sparseFirst", "sparseLast"),
@@ -3672,6 +3678,28 @@ def ranked_narrow_source():
     return source, text + "\n" + narrow.replace("map[uint32]int", "map[uint32]uint32") + "\n"
 
 
+def ranked_delay_overlay(tmp):
+    source, text = ranked_narrow_source()
+    fixture = source.with_name("fts150_delay_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "37ba9715dc73ca04628290c27cc7a35e6457766eeebbe5f91800249d5e9329fa":
+        raise ValueError("review CP4627 delayed allocation cases")
+    start = text.index("terms := make([]tokenPostingsRankTerm")
+    end = text.index("documentCount :=", start)
+    text = text[:start] + """if len(queryTokens) > 8 {
+		for len(queryTokens) > 0 {
+			if _, ok := index.termIDs[queryTokens[0]]; ok { break }
+			queryTokens = queryTokens[1:]
+			queryFrequencies = queryFrequencies[1:]
+		}
+		if len(queryTokens) == 0 { return dst, nil }
+	}
+	size := min(len(index.termIDs), len(queryTokens))
+	terms := make([]tokenPostingsRankTerm, 0, size)
+	queryPositions := make(map[uint32]uint32, size)
+	""" + text[end:]
+    return write_position_overlay(tmp, source, text)
+
+
 def ranked_map_overlay(tmp):
     source, text = ranked_narrow_source()
     return write_position_overlay(tmp, source, text)
@@ -5266,6 +5294,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    FTS150DELAY.benchmark,
     *JOURNAL_SAVINGS,
     "BenchmarkFTS087Call",
     RPD101.benchmark, RPD101_ENTRY.benchmark, RPD066.benchmark, RPD061.benchmark, SEGMENTS.benchmark,
@@ -5481,7 +5510,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                                       FTS031.benchmark, FTS031LONG.benchmark, FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
                                       "BenchmarkCHU13Scratch", TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
-                                      *JOURNAL_SAVINGS) and parity_only and not race:
+                                      FTS150DELAY.benchmark, *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
                         if (label in line or "fts194_destination_test.go:" in line) and "allocs=" in line:
@@ -5745,6 +5774,7 @@ if __name__ == "__main__":
     group.add_argument("--fts160", choices=("parity", "race", "paired"))
     group.add_argument("--fts150byte", choices=("parity", "race", "paired"))
     group.add_argument("--fts150links", choices=("parity", "race", "paired"))
+    group.add_argument("--fts150delay", choices=("parity", "race", "paired"))
     group.add_argument("--fts150map", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired", "paired-002"))
@@ -6107,6 +6137,10 @@ if __name__ == "__main__":
         if args.fts150byte:
             mode = args.fts150byte
             ok = paired_binaries(FTS150BYTE, ranked_byte_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts150delay:
+            mode = args.fts150delay
+            ok = paired_binaries(FTS150DELAY, ranked_delay_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts150links or args.fts150map:
             mode = args.fts150links or args.fts150map
