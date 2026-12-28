@@ -78579,3 +78579,38 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   unscreened mechanism; record source evidence, transferability, local overlap,
   and prior failures before considering implementation. The current canonical
   audit has zero globally eligible code candidates.
+
+## CP4788 — 2026-12-29 SGT — Tantivy SSTable reader optimization screen
+
+- Fresh preflight found clean primary `master` at `ba6b59bf8`; fetching the
+  verified `origin/master` confirmed `HEAD == FETCH_HEAD == origin/master` and
+  zero ahead/behind.
+- Tantivy PR #3291 merged on 2026-12-23 with no on-disk format change. It
+  combines block-index FST pruning for automaton scans, cached terminal-prefix
+  decisions within SSTable blocks, lazy `TermInfo` value decoding, zero-copy
+  uncompressed block slices, and thread-local Zstd decompressor reuse. Its
+  1,587-query/5M-document comparison reports 12.5% lower overall SSTable
+  latency and 47.6% lower JSON-regex latency on Zen 5, and 10.1%/49.0% lower
+  latency on Graviton4. These remain Tantivy measurements.
+- The current Hatrie path calls Pebble's `sstable.Writer` for generation writes
+  and `pebble.DB.Get`/`NewIter` for reads. Hatrie does not own the source
+  automaton, block-index FST, `TermInfo` reader, block buffer, or decompressor.
+  Existing TT-024 prefix lookup is a sorted token-key sidecar with a separate
+  measured path; its adjacent streaming-matcher A/A closed before candidate
+  timing at 22.51%, 11.96%, and 12.98% spreads. Do not retry that schedule.
+- Deduplicated this source cluster into existing FTS-016; no new source row or
+  production candidate is eligible. The upstream results do not transfer to
+  Hatrie without an owned equivalent read path and matched workload.
+- [x] 2026-12-29 03:16 (0:01) Screened PR #3291 against FTS-016 and Hatrie's
+  Pebble reader/writer ownership; recorded its two-architecture results,
+  existing prefix-path overlap, and the separate closed A/A attempt. Kept the
+  source excluded and added no duplicate row or production change.
+- [x] 2026-12-29 03:17 (0:02) FTS self-test passed 15 cases and audit passed
+  all 215 rows; FTS crosswalk mapped 215/215; inspiration crosswalk self-test
+  passed 12 cases; adoption tests passed 8 cases and the audit reconciled all
+  1,046 IDs, zero unmapped IDs, 1,323 edges, and 1,050 mechanisms (584
+  represented, 239 excluded, 227 held) with zero globally eligible items.
+  Core owner records remained 61/61 and 56/56. Every immediate task-owned temp
+  audit returned zero remaining paths; `git diff --check` passed.
+- [ ] Publish the validated CP4788 evidence and verify upstream equality,
+  primary-only branch inventory, and no stray staged/unstaged/untracked paths.

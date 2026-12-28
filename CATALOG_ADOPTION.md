@@ -179,7 +179,7 @@ held mechanism into an eligible optimization.
 | arm-vector-filter | FTS-013 | held | CP3239 | Require an ARM workload and portable fallback parity. |
 | sparse-column-rank | FTS-014 | excluded | CP3239 | Sparse primary marks identify scan windows rather than optional values. |
 | multivalue-range | FTS-015 | excluded | CP3239 | The array resolver handles equality. Range semantics would extend the API. |
-| lazy-automaton-stream | FTS-016 | excluded | CP3240 | Sorted prefix keys have no automaton payload stream to defer. |
+| lazy-automaton-stream | FTS-016 | excluded | CP4788 | Tantivy PR #3291's FST pruning, lazy values, zero-copy block reads, and decompressor reuse belong to a reader Hatrie delegates to Pebble; sorted prefix lookup is not this owner. |
 | segment-writer-copy | FTS-017 | excluded | CP3240 | Caller-owned text snapshots have no comparable segment flush path. |
 | facet-ordinal-counts | FTS-018 | excluded | CP3240 | No terms facet collector for direct counts or low-cardinality lanes. |
 | facet-bucket-selection | FTS-018 | excluded | CP3240 | No facet bucket IDs or segment-local selection operator. |
