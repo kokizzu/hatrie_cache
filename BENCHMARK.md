@@ -63167,3 +63167,12 @@ arms and run ten alternating pairs per case. In both phases require
 max/min ≤1.05 for each arm and paired ratios. Reject median heap
 growth. Require both ratio of median ns/op and median paired ratio
 ≤0.90 for all six 128-group cases and ≤1.03 for the other 18.
+
+## CP4758 — 2026-12-28 — Ordered aggregate isolation prerequisite
+
+Before timing, require all four TestSQLAggregateIsolation subtests
+in each build. This brings CP4754 to 22 checks and CP4757 to 34.
+Each subtest reenters the same compiled query after the first row,
+before the outer group emits. On 8261449f6 with this fixture,
+`inspect-sql-ordered-aggregate-state` reproduced the CP4755 table
+and passed primary and reuse race checks. No CPU timing.

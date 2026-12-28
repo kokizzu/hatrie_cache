@@ -76,9 +76,10 @@ STREAM = replace(
     AGGREGATE, benchmark="BenchmarkSQLOrderedAggregateStream",
     receipt=Path("recovery-artifacts/sql-ordered-aggregate-stream-001/controls.jsonl"),
     required=AGGREGATE.required + ("SQLAggregateStateReset",)
+    + tuple(f"SQLAggregateIsolation/{i}" for i in range(1, 5))
     + tuple("SQLAggregateStreamStop/" + k for k in ("limit", "visitor", "argument", "zero"))
     + tuple(AGGREGATE.parity_prefix + k for k in AGGREGATE.cells),
-    test_pattern="^TestSQL(AggregateArgument|AggregateStateReset|AggregateStreamStop|OrderedAggregateFields|OrderedAggregateStream)$",
+    test_pattern="^TestSQL(AggregateArgument|AggregateStateReset|AggregateIsolation|AggregateStreamStop|OrderedAggregateFields|OrderedAggregateStream)$",
     parity_prefix="SQLOrderedAggregateStream/")
 
 
@@ -104,7 +105,7 @@ STATE_PAIR = replace(
     AGGREGATE_PAIR, benchmark="BenchmarkSQLOrderedState", candidate="reuse",
     receipt=Path("recovery-artifacts/sql-ordered-state-001/controls.jsonl"),
     cells=tuple(spec.parity_prefix.removeprefix("SQL") + key for spec in STATE_PROFILES for key in spec.cells),
-    test_pattern="^TestSQL(AggregateArgument|AggregateStateReset|AggregateStreamStop|"
+    test_pattern="^TestSQL(AggregateArgument|AggregateStateReset|AggregateIsolation|AggregateStreamStop|"
                  "AggregateSmall(Fields|Stream)|OrderedAggregate(Fields|Stream))$",
     parity_prefix="SQL")
 

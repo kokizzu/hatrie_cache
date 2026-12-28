@@ -2464,6 +2464,14 @@ class Controls(unittest.TestCase):
             first.assert_called_once_with()
             run.assert_called_once_with(plan, hit.overlay)
 
+    def test_ordered_aggregate_isolation_required(self):
+        import sql_group_field as group
+
+        for plan in (group.STREAM, group.AGGREGATE_PAIR, group.STATE_PAIR):
+            self.assertRegex("TestSQLAggregateIsolation", plan.test_pattern)
+            for worker in range(1, 5):
+                self.assertIn(f"SQLAggregateIsolation/{worker}", plan.required)
+
     def test_ordered_state_timing(self):
         import sql_group_field as group
 

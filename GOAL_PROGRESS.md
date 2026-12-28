@@ -77873,3 +77873,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run benchmark-sql-ordered-state-paired after FTS-205 and host
   recovery per BENCHMARK.md. Load 15.77/17.01/17.58 exceeded 8.
   No CPU timing or receipts.
+
+## CP4758 — 2026-12-28 22:03 SGT — Ordered aggregate execution isolation
+
+- [x] On 8261449f6 test-sql-ordered-aggregate-stream passed before
+  applying the overlay (22.75 s, build 22.41 s). Four parallel subtests
+  share one compiled query. Each starts a materialized execution while
+  the first streaming group is partially accumulated. Distinct sums
+  and a null-only second group check both isolation and reset.
+- [x] inspect-sql-ordered-aggregate-state passed in 147.49 s.
+  Primary/control/reuse builds took 4.09/4.10/21.31 s, materialized
+  profiles 2.82/2.51/2.46 s and streaming profiles 3.93/4.03/3.72 s.
+  All 180 batches reproduced CP4755. Primary and reuse race checks
+  passed (builds 46.38/46.44 s). All 321 test-fts073-controls tests
+  passed in 63.59 s. All queues took 0 s. Verified all 305 scratch
+  paths absent. No production change.
+- [ ] CP4754 and CP4757 still await FTS-205 and host recovery
+  (17.22/17.55/17.57 > 8). Require the four isolation cases in both.

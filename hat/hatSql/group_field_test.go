@@ -255,6 +255,56 @@ func TestSQLAggregateStateReset(t *testing.T) {
 	}
 }
 
+type nestedAggregateSource struct {
+	aggregateStreamSource
+	afterFirst func()
+}
+
+func (s *nestedAggregateSource) StreamSQLOrderedSource(ctx context.Context, name, key, field string, desc, first, last bool, visit func(SQLRow) error) (bool, error) {
+	return s.aggregateStreamSource.StreamSQLOrderedSource(ctx, name, key, field, desc, first, last, func(row SQLRow) error {
+		if err := visit(row); err != nil {
+			return err
+		}
+		if s.consumed == 1 {
+			s.afterFirst()
+		}
+		return nil
+	})
+}
+
+func TestSQLAggregateIsolation(t *testing.T) {
+	query, err := CompileSQLQuery("FROM CACHE('items') AS s SELECT s.id AS bucket, SUM(s.v) AS total GROUP BY s.id ORDER BY s.id")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for worker := 1; worker <= 4; worker++ {
+		t.Run(fmt.Sprint(worker), func(t *testing.T) {
+			t.Parallel()
+			src := &nestedAggregateSource{}
+			src.rows = []SQLRow{{"id": 1, "v": worker}, {"id": 1, "v": 9}, {"id": 2, "v": nil}}
+			nested := 0
+			src.afterFirst = func() {
+				nested++
+				inner := &groupOrderSource{available: true, rows: []SQLRow{{"id": 3, "v": -worker}, {"id": 4, "v": 7}}}
+				got, err := query.Execute(context.Background(), inner, nil, SQLQueryOptions{})
+				want := []SQLRow{{"bucket": 3, "total": -float64(worker)}, {"bucket": 4, "total": 7.0}}
+				if err != nil || inner.ordered != 1 || inner.scans != 0 || !reflect.DeepEqual(got.Rows, want) {
+					t.Fatalf("nested rows=%v err=%v", got.Rows, err)
+				}
+			}
+			var rows []SQLRow
+			err := query.ExecuteRows(context.Background(), src, nil, SQLQueryOptions{}, func(_ []string, row SQLRow) error {
+				rows = append(rows, row)
+				return nil
+			})
+			want := []SQLRow{{"bucket": 1, "total": float64(worker + 9)}, {"bucket": 2, "total": nil}}
+			if err != nil || nested != 1 || src.consumed != 3 || src.streams != 1 || !reflect.DeepEqual(rows, want) {
+				t.Fatalf("outer rows=%v nested=%d consumed=%d err=%v", rows, nested, src.consumed, err)
+			}
+		})
+	}
+}
+
 func TestSQLOrderedAggregateStream(t *testing.T) {
 	orderedAggregateQueries(t, true, []int{4, 128})
 }
