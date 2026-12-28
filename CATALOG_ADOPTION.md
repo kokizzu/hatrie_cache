@@ -177,7 +177,7 @@ held mechanism into an eligible optimization.
 | cancellable-point-bulk-visit | FTS-215 | excluded | CP4785 | No BKD point tree or wrapped point visitor exists; numeric min/max segment pruning is a different path. |
 | packed-field-unpacking | FTS-012 | held | CP3239 | No measured bit-packed search column. Decimal result masks are separate. |
 | arm-vector-filter | FTS-013 | held | CP3239 | Require an ARM workload and portable fallback parity. |
-| sparse-column-rank | FTS-014 | excluded | CP3239 | Sparse primary marks identify scan windows rather than optional values. |
+| sparse-column-rank | FTS-014 | excluded | CP4794 | Tantivy PR #3159 ranks optional-column values; Hatrie's generic sparse index has no rank method. SQL segment min/max search is adjacent CH-U18 pruning, and its binary-versus-linear benchmark is not evidence for branchless rank. |
 | multivalue-range | FTS-015 | excluded | CP3239 | The array resolver handles equality. Range semantics would extend the API. |
 | lazy-automaton-stream | FTS-016 | excluded | CP4788 | Tantivy PR #3291's FST pruning, lazy values, zero-copy block reads, and decompressor reuse belong to a reader Hatrie delegates to Pebble; sorted prefix lookup is not this owner. |
 | segment-writer-copy | FTS-017 | excluded | CP3240 | Caller-owned text snapshots have no comparable segment flush path. |

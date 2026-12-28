@@ -78819,6 +78819,25 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   fast-field screen`). A fresh fetch verified `HEAD == FETCH_HEAD ==
   origin/master == origin/HEAD`, 0/0 ahead/behind, only local branch `master`,
   and no staged, modified, or untracked repository paths.
-- [ ] Continue the Redpanda and FTS/Tantivy inventory at the next distinct
-  unscreened production mechanism after CP4793; record source evidence, local
-  overlap, transferability, and prior failures before considering code changes.
+## CP4794 — 2026-12-29 SGT — Tantivy sparse optional-column rank refresh
+
+- [x] 2026-12-29 06:07 (0:05) Screened merged Tantivy PR #3159 against
+  existing FTS-014, local owners, saved benchmark evidence, and failure
+  history. The source reports a 21% median latency reduction across 79 sparse
+  aggregation cases on Apple Silicon; review discussion also reports 8–12%
+  slower composite cases and raises an unresolved concern about unconditional
+  worst-case result reservations. Hatrie's current SQL min/max segment search
+  is adjacent CH-U18 pruning, not optional-column rank. No new source ID,
+  direct rank owner, or exact branchless attempt was found. The worktree was
+  clean at preflight; only the four CP4794 documentation paths are now dirty.
+- [x] 2026-12-29 06:09 (0:02) Validation passed: FTS self-test 15 cases,
+  FTS product catalog 218/218, FTS crosswalk 218/218, adoption tests 8, and
+  the global ledger at 1,049 IDs, 0 unmapped, 1,326 edges, 1,053 mechanisms
+  (584 represented, 239 excluded, 230 held, 0 eligible). The first FTS
+  crosswalk run caught a benchmark heading fragment unsupported by its
+  explicit-anchor validator; replaced it with a file-level reference and the
+  rerun passed. Every Make run was immediately followed by an owned-temp audit
+  with total 0. No Go tests or benchmark timing ran; this is documentation only.
+- [ ] Publish the validated CP4794 docs to verified `origin/master`, then
+  confirm the primary branch and worktree inventory. Continue the next
+  distinct Redpanda or FTS/Tantivy source after the published checkpoint.
