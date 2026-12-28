@@ -78500,4 +78500,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   --check` passed.
 - [x] 2026-12-29 02:44 (0:02) Final post-edit FTS, crosswalk, adoption, and
   Markdown validations passed; the task-owned temp audit was empty.
-- [ ] Publish the screened row and receipt to verified `origin/master`.
+- [x] 2026-12-29 02:46 (0:02) Published the screened FTS-215 row as
+  `853f337a3`; a fresh fetch verified `HEAD == FETCH_HEAD == origin/master`,
+  zero ahead/behind, only primary `master`, and a clean worktree.
+- [ ] Publish the CP4785 receipt and verify the final clean primary state.
