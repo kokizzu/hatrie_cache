@@ -1219,10 +1219,10 @@ def stable(pairs, cell=None, spec=BITMAP):
         if spec.benchmark in ("BenchmarkRegisterLookup", "BenchmarkArrowReserve",
                               "BenchmarkParquetText", "BenchmarkParquetBlock", "BenchmarkParquetCombined"):
             if spec.benchmark == "BenchmarkParquetCombined":
-                if spec.candidate not in ("forward", "combined"):
+                if spec.candidate not in ("forward", "combined", "forwardBlocks"):
                     return False
                 target = (cell in ("crossing", "partial", "full", "tail", "transfer")
-                          or (spec.candidate == "combined" and cell == "nulls"))
+                          or (spec.candidate in ("combined", "forwardBlocks") and cell == "nulls"))
             elif spec.benchmark == "BenchmarkParquetBlock":
                 target = cell in ("partial", "full", "tail", "transfer", "nulls")
             elif spec.benchmark == "BenchmarkParquetText":
@@ -5924,7 +5924,9 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
             if parity_only and spec.benchmark == "BenchmarkFTS087Call":
                 arms = tuple(CALL_VARIANTS)
             if spec.benchmark == "BenchmarkParquetCombined" and inspect_binary is not None:
-                arms = ("direct", "forward") if spec.candidate == "forward" else ("direct", "block", spec.candidate)
+                arms = {"forward": ("direct", "forward"),
+                        "combined": ("direct", "block", "combined"),
+                        "forwardBlocks": ("forward", "block", "forwardBlocks")}[spec.candidate]
             if spec.benchmark == KEY_PRIMARY.benchmark:
                 metadata.update(baseline=spec.baseline, candidate=spec.candidate)
             for arm in (spec.baseline, *arms):

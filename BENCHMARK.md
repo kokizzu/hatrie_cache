@@ -61956,3 +61956,67 @@ pairs per case. Require max/min ≤1.05 for each arm and for the paired
 ratios in both phases. Apply CP4714's five time targets and median
 heap limits. Nulls use the 1.03 ceiling because forwarding cannot
 skip formatting on an all-null table. CP4713 retains its 0.90 limit.
+
+## CP4716 — 2026-12-28 17:49 SGT — Parquet string forwarding with bounded row blocks
+
+On e3d22699a, Go 1.26.11 linux/amd64, combine CP4714 string
+forwarding with CP4710 blocks in a test overlay. Keep CP4712's
+direct-string combination separate. Use the same 16 workloads
+and four additional checks as CP4714, including formatter order.
+
+Run `test-sql-parquet-forward-blocks-wire` and
+`inspect-sql-parquet-forward-blocks`. Compare primary, forwarding,
+blocks and both. All files matched byte for byte, with respective
+WriteParquet frames of 904, 904, 896 and 896 bytes. Require no
+increase over any reference in bytes or allocations, individual
+allocation savings on full, transfer and crossing and at least
+the sum of both savings in every case.
+
+All 640 measurements passed with CP4710's 32768 short warmups,
+one collection and 32 full-size warmups, followed by ten identical
+samples with GC off per build and case. Each cell shows allocated
+bytes / allocations per write. Savings compare both with primary.
+Bars round allocation reductions to five-point steps.
+
+| Case | Primary | Forward | Blocks | Both | Bytes saved | Allocations saved |
+|---|---:|---:|---:|---:|---:|---:|
+| crossing | 1241136 / 41093 | 1011120 / 24723 | 1241136 / 32905 | 1011120 / 16535 | 18.53% | 59.8% ████████████ |
+| below | 329760 / 10364 | 271504 / 6270 | 329760 / 10364 | 271504 / 6270 | 17.67% | 39.5% ████████ |
+| block | 342144 / 10370 | 283856 / 6274 | 342144 / 8323 | 283856 / 4227 | 17.04% | 59.2% ████████████ |
+| above | 362720 / 10376 | 304400 / 6278 | 362720 / 8329 | 304400 / 4231 | 16.08% | 59.2% ████████████ |
+| single | 189120 / 5637 | 189120 / 5637 | 189120 / 3590 | 189120 / 3590 | 0.00% | 36.3% ███████ |
+| eight | 959456 / 30555 | 959456 / 30555 | 959456 / 28508 | 959456 / 28508 | 0.00% | 6.7% █ |
+| nine | 1087104 / 34130 | 1087104 / 34130 | 1087104 / 34130 | 1087104 / 34130 | 0.00% | 0.0% |
+| empty | 41424 / 57 | 41424 / 57 | 41424 / 57 | 41424 / 57 | 0.00% | 0.0% |
+| one | 54800 / 125 | 54768 / 123 | 54800 / 125 | 54768 / 123 | 0.06% | 1.6% |
+| mixed | 69632 / 265 | 69408 / 243 | 69632 / 265 | 69408 / 243 | 0.32% | 8.3% ██ |
+| numbers | 84160 / 767 | 84160 / 767 | 84160 / 767 | 84160 / 767 | 0.00% | 0.0% |
+| partial | 1261664 / 41096 | 737440 / 8332 | 1261664 / 34955 | 737440 / 2191 | 41.55% | 94.7% ███████████████████ |
+| full | 1372368 / 41104 | 848080 / 8336 | 1372368 / 32916 | 848080 / 148 | 38.20% | 99.6% ████████████████████ |
+| tail | 1372464 / 41109 | 848128 / 8337 | 1372464 / 32921 | 848128 / 149 | 38.20% | 99.6% ████████████████████ |
+| transfer | 1463920 / 50133 | 1182992 / 30133 | 1463920 / 41945 | 1182992 / 21945 | 19.19% | 56.2% ███████████ |
+| nulls | 749600 / 8324 | 749600 / 8324 | 749600 / 136 | 749600 / 136 | 0.00% | 98.4% ████████████████████ |
+
+The allocation reductions added exactly. On the full two-string
+batch, 32768 allocations disappeared with forwarding and 8188 with
+blocks. The 10000-row transfer still formats numeric IDs. Neither
+result establishes CPU speed or peak memory use.
+
+### Timing plan 001
+
+Run `benchmark-sql-parquet-forward-blocks-paired` exclusively on
+clean synced master after FTS-205 and successful CP4715 and CP4711
+comparisons. Verify both component trials from their measurements.
+Either controls.jsonl or comparison.jsonl under
+`recovery-artifacts/parquet-forward-blocks-001/` prevents replay.
+
+Check the actual binaries for identical bytes and no frame growth.
+After build recovery, screen a quiet core for 12 intervals, pin
+one P, use GOGC=100 and 500 ms samples. Warm primary then require
+ten unchanged pairs on all 16 cases with identical heap metrics
+per pair and ratios of 0.95–1.05. Only then warm both and compare
+ten alternating pairs per case. Require max/min ≤1.05 for each
+arm and ratios in both phases. Require no median heap growth,
+at least 10% less time on crossing, partial, full, tail, transfer
+and nulls and at most 3% slower elsewhere. Apply to median paired
+ratios and ratios of medians.

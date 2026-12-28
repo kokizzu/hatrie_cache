@@ -77236,3 +77236,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   directory remains. Production unchanged.
 - [ ] Time only after FTS-205 and host recovery. Loads of
   20.26/19.21/19.28 exceed 8.
+
+## CP4716 — 2026-12-28 17:49 SGT — Forwarding plus bounded blocks
+
+- [x] Reused CP4715 primary checks after verifying unchanged SQL Go
+  sources on e3d22699a. `test-fts073-controls` failed three new
+  tests on the missing plan (28.64 s), then passed all 293 (47.96 s).
+  Fixtures require both independent trials and all unchanged controls.
+- [x] `test-sql-parquet-forward-blocks-wire` passed in 62.43 s
+  (4.06/4.44/21.22/22.52 s builds). All 16 files matched on four
+  builds. `inspect-sql-parquet-forward-blocks` passed 640 stable
+  samples in 170.75 s (3.71/4.53/3.94/4.14 s builds). See BENCHMARK.md
+  for all measurements. Full saved 40956 allocations and 524288 B.
+- [x] `race-sql-parquet-forward-blocks` passed both builds in
+  55.99 s (4.41/43.88 s builds). The exclusive benchmark entry
+  stopped at FTS-205 as expected (exit 2, 0.30 s). No timing
+  receipt or test scratch remains. Production unchanged.
+- [ ] Time with `benchmark-sql-parquet-forward-blocks-paired`
+  after FTS-205, successful CP4715 and CP4711 trials and host
+  recovery. Loads 15.40/17.80/18.78 exceed 8.

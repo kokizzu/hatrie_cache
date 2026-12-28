@@ -2400,6 +2400,42 @@ class Controls(unittest.TestCase):
         self.assertEqual(parquet.SPEC.receipt, Path("recovery-artifacts/parquet-text-001/controls.jsonl"))
         self.check_writer_limits(parquet, ("partial", "full", "tail", "transfer"))
 
+    def test_parquet_forward_blocks_budget(self):
+        import external_parquet_text as parquet
+
+        for cell in ("crossing", "full", "transfer"):
+            costs = {("primary", cell): (1000, 100), ("forward", cell): (700, 60), ("block", cell): (1000, 80)}
+            for new, valid in (((700, 40), True), ((701, 40), False), ((700, 41), False)):
+                costs["forwardBlocks", cell] = new
+                self.assertEqual(parquet.combined_budget(costs, cell, parquet.FORWARD_BLOCKS), valid)
+
+    def test_parquet_forward_blocks_guards(self):
+        import external_parquet_text as parquet
+
+        plan = parquet.FORWARD_BLOCKS
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/parquet-forward-blocks-001/controls.jsonl"))
+        self.assertEqual(plan.cells, parquet.FORWARD.cells)
+        self.check_writer_limits(parquet, ("crossing", "partial", "full", "tail", "transfer", "nulls"), plan)
+        self.check_writer_order(plan, "forwardBlocks", 336, 176)
+        self.check_writer_rejection(parquet, "forwardBlocks", plan)
+
+    def test_parquet_forward_blocks_dependencies(self):
+        import external_parquet_text as parquet
+
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(sql_secondary_controls, "require_passing_trial") as require,
+              patch.object(gate, "paired_binaries") as run):
+            for outcomes in ([RuntimeError("missing forward")], [None, RuntimeError("missing block")]):
+                require.side_effect = outcomes
+                with self.assertRaises(RuntimeError):
+                    parquet.timing(parquet.FORWARD_BLOCKS)
+                run.assert_not_called()
+            require.reset_mock(side_effect=True)
+            parquet.timing(parquet.FORWARD_BLOCKS)
+            self.assertEqual(first.call_count, 3)
+            self.assertEqual([c.args[0] for c in require.call_args_list], [parquet.FORWARD, parquet.BLOCK])
+            run.assert_called_once_with(parquet.FORWARD_BLOCKS, parquet.combined_overlay)
+
     def test_parquet_forward_budget(self):
         import external_parquet_text as parquet
 

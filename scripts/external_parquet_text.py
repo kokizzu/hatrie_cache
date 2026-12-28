@@ -36,6 +36,10 @@ FORWARD = replace(COMBINED, candidate="forward",
                   receipt=Path("recovery-artifacts/parquet-forward-001/controls.jsonl"))
 
 
+FORWARD_BLOCKS = replace(FORWARD, candidate="forwardBlocks",
+                         receipt=Path("recovery-artifacts/parquet-forward-blocks-001/controls.jsonl"))
+
+
 def overlay(tmp):
     source = Path("hat/hatSql/external.go").resolve()
     return gate.write_position_overlay(tmp, source, direct_text(source.read_text()))
@@ -52,13 +56,13 @@ def direct_text(text):
 
 def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205, require_passing_trial
-    if spec not in (SPEC, BLOCK, COMBINED, FORWARD):
+    if spec not in (SPEC, BLOCK, COMBINED, FORWARD, FORWARD_BLOCKS):
         raise ValueError("unexpected Parquet timing plan")
     require_fts205()
     if spec == FORWARD:
         return gate.paired_binaries(spec, forward_overlay)
-    if spec == COMBINED:
-        require_passing_trial(SPEC)
+    if spec in (COMBINED, FORWARD_BLOCKS):
+        require_passing_trial(FORWARD if spec == FORWARD_BLOCKS else SPEC)
         require_passing_trial(BLOCK)
         return gate.paired_binaries(spec, combined_overlay)
     return gate.paired_binaries(spec, block_overlay if spec == BLOCK else overlay)
@@ -103,12 +107,15 @@ def forward_overlay(tmp, arm="forward"):
     if arm != "forward":
         raise ValueError("unknown Parquet forwarding layout")
     source = Path("hat/hatSql/external.go").resolve()
+    return gate.write_position_overlay(tmp, source, forward_text(source.read_text()))
+
+
+def forward_text(text):
     original = "value = parquet.ValueOf(fmt.Sprint(source)).Level(0, 1, columnIndexes[name])"
-    trial = replace_once(source.read_text(), original, """if _, plain := source.(string); !plain {
+    return replace_once(text, original, """if _, plain := source.(string); !plain {
                         source = fmt.Sprint(source)
                     }
                     value = parquet.ValueOf(source).Level(0, 1, columnIndexes[name])""")
-    return gate.write_position_overlay(tmp, source, trial)
 
 
 def forward_budget(costs, cell):
@@ -121,18 +128,22 @@ def forward_budget(costs, cell):
 
 
 def combined_overlay(tmp, arm="combined"):
+    if arm == "forward":
+        return forward_overlay(tmp)
     if arm == "direct":
         return overlay(tmp)
     if arm == "block":
         return block_overlay(tmp)
-    if arm != "combined":
+    if arm not in ("combined", "forwardBlocks"):
         raise ValueError("unknown Parquet layout")
     source = Path("hat/hatSql/external.go").resolve()
-    return gate.write_position_overlay(tmp, source, direct_text(block_rows(source.read_text())))
+    transform = forward_text if arm == "forwardBlocks" else direct_text
+    return gate.write_position_overlay(tmp, source, transform(block_rows(source.read_text())))
 
 
-def combined_budget(costs, cell):
-    base, direct, block, new = (costs[arm, cell] for arm in ("primary", "direct", "block", "combined"))
+def combined_budget(costs, cell, spec=COMBINED):
+    string_arm = "forward" if spec == FORWARD_BLOCKS else "direct"
+    base, direct, block, new = (costs[arm, cell] for arm in ("primary", string_arm, "block", spec.candidate))
     if any(new[i] > ref[i] for ref in (base, direct, block) for i in (0, 1)):
         return False
     if cell in ("full", "transfer", "crossing") and max(direct[1], block[1]) >= base[1]:
@@ -152,7 +163,7 @@ def inspect(commands=None, settings=None, *, spec=SPEC, wire_only=False):
         print(arm, "frame", frames[arm], flush=True)
         for cell in spec.cells:
             child = dict(env, GOMAXPROCS="1", GOGC="100", GOMEMLIMIT="off", HATRIE_PARQUET_TEXT=cell,
-                         HATRIE_PARQUET_BLOCK_COST="1" if spec in (BLOCK, COMBINED, FORWARD) else "0",
+                         HATRIE_PARQUET_BLOCK_COST="0" if spec == SPEC else "1",
                          HATRIE_PARQUET_WIRE_ONLY="1" if wire_only else "0")
             output = subprocess.check_output([binary, "-test.v", "-test.run=^TestParquetTextCost$"],
                                              cwd=binary.parent, env=child, text=True)
@@ -175,12 +186,15 @@ def inspect(commands=None, settings=None, *, spec=SPEC, wire_only=False):
         for arm in (spec.baseline, spec.candidate):
             check(arm, commands[arm], settings)
     else:
-        trial = {SPEC: overlay, BLOCK: block_overlay, COMBINED: combined_overlay, FORWARD: forward_overlay}[spec]
+        trial = {SPEC: overlay, BLOCK: block_overlay, COMBINED: combined_overlay,
+                 FORWARD: forward_overlay, FORWARD_BLOCKS: combined_overlay}[spec]
         gate.paired_binaries(spec, trial, parity_only=True, inspect_binary=check)
     if spec == FORWARD and commands is None and set(frames) != {"primary", "direct", "forward"}:
         raise RuntimeError("missing Parquet forwarding reference")
-    if spec == COMBINED and commands is None and set(frames) != {"primary", "direct", "block", "combined"}:
-        raise RuntimeError("missing Parquet reference build")
+    if spec in (COMBINED, FORWARD_BLOCKS) and commands is None:
+        string_arm = "forward" if spec == FORWARD_BLOCKS else "direct"
+        if set(frames) != {"primary", string_arm, "block", spec.candidate}:
+            raise RuntimeError("missing Parquet reference build")
     if max(frames.values()) > frames[spec.baseline]:
         raise RuntimeError("WriteParquet frame growth")
     if wire_only:
@@ -192,8 +206,8 @@ def inspect(commands=None, settings=None, *, spec=SPEC, wire_only=False):
             if not forward_budget(costs, cell):
                 raise RuntimeError(f"{cell}: missed forwarding allocation budget")
             continue
-        if spec == COMBINED:
-            if not combined_budget(costs, cell):
+        if spec in (COMBINED, FORWARD_BLOCKS):
+            if not combined_budget(costs, cell, spec):
                 raise RuntimeError(f"{cell}: missed combined allocation budget")
             continue
         old, new = costs[spec.baseline, cell], costs[spec.candidate, cell]
@@ -208,8 +222,16 @@ if __name__ == "__main__":
                                          "combined-primary", "combined-wire", "combined-inspect", "combined-race",
                                          "combined-pair-wire", "combined-paired",
                                          "forward-primary", "forward-wire", "forward-inspect", "forward-race",
-                                         "forward-pair-wire", "forward-paired"))
+                                         "forward-pair-wire", "forward-paired",
+                                         "forward-blocks-wire", "forward-blocks-inspect",
+                                         "forward-blocks-race", "forward-blocks-paired"))
     mode = parser.parse_args().mode
+    if mode == "forward-blocks-race":
+        ok = gate.paired_binaries(FORWARD_BLOCKS, combined_overlay, parity_only=True, race=True)
+        raise SystemExit(0 if ok else 1)
+    if mode in ("forward-blocks-wire", "forward-blocks-inspect"):
+        inspect(spec=FORWARD_BLOCKS, wire_only=mode == "forward-blocks-wire")
+        raise SystemExit(0)
     if mode == "forward-pair-wire":
         raise SystemExit(0 if gate.paired_binaries(FORWARD, forward_overlay, parity_only=True) else 1)
     if mode == "forward-race":
@@ -237,7 +259,8 @@ if __name__ == "__main__":
     if mode == "block-inspect":
         inspect(spec=BLOCK)
         raise SystemExit(0)
-    plans = {"paired": SPEC, "block-paired": BLOCK, "combined-paired": COMBINED, "forward-paired": FORWARD}
+    plans = {"paired": SPEC, "block-paired": BLOCK, "combined-paired": COMBINED,
+             "forward-paired": FORWARD, "forward-blocks-paired": FORWARD_BLOCKS}
     if mode in plans:
         try:
             raise SystemExit(0 if timing(plans[mode]) else 1)
