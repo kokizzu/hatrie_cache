@@ -449,6 +449,35 @@ def require_fts205(report=None):
     return dict(head=identity[0], status=status)
 
 
+def ranked_rejection(phase, cell, pairs, a, b, ratios):
+    """Explain gate.stable's FTS-205 decision before display rounding."""
+    reasons = []
+    for label, series in (("A", a), ("B", b), ("paired ratio", ratios)):
+        if max(series) / min(series) > 1.05:
+            reasons.append(f"{label} spread above 5%")
+    controls = phase == "controls"
+    if controls:
+        for number, ratio in enumerate(ratios, 1):
+            if not 0.95 <= ratio <= 1.05:
+                reasons.append(f"control ratio outside 95–105% on pair {number}")
+                break
+    else:
+        limit = 0.90 if cell in gate.STRICT_TARGETS[gate.FTS205.benchmark] else 1.05
+        if median(b) > limit * median(a):
+            reasons.append(f"median time above {limit:.0%}")
+        if median(ratios) > limit:
+            reasons.append(f"median paired ratio above {limit:.0%}")
+    for index, label in ((1, "B/op"), (2, "allocs/op")):
+        for number, (x, y) in enumerate(pairs, 1):
+            if y[index] > x[index] or (controls and y[index] != x[index]):
+                issue = "mismatch" if controls else "growth"
+                reasons.append(f"{label} {issue} on pair {number}")
+                break
+    if not reasons:
+        raise ValueError("unexplained FTS-205 rejection")
+    return f"Rejected `{cell}` due to " + ", ".join(reasons) + "."
+
+
 def ranked_report():
     """Render exactly the samples replayed by the SQL prerequisite."""
     phases = []
@@ -476,6 +505,8 @@ def ranked_report():
             label = f"{change:+.1%}".replace("-", "−")
             lines.append(f"| {cell} | {median(a):.12g} | {median(b):.12g} | {ratio:.4f} | {spread} | "
                          f"{size} | {count} | {label} {bar or '·'} |")
+            if status == "rejected" and cell == next(reversed(cells)):
+                lines.extend(["", ranked_rejection(phase, cell, pairs, a, b, ratios)])
     return "\n".join(lines)
 
 

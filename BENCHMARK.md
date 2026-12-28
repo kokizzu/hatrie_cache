@@ -60788,3 +60788,13 @@ linux/amd64. Supersede unrun 002 with fts207floor-003. Require all
 five targets and add selectwinner, encodewinner and selectdouble
 at the same 10% median time and paired ratio improvement. Retain
 5% maximum slowdown elsewhere and no allocation or byte growth.
+
+## CP4681 — 2026-12-28 14:01 SGT — FTS-205 rejection diagnostics
+
+Synthetic controls reproduced a pair-two decrease in bytes and allocations
+with both maximum deltas shown as zero. A comparison at 90.0001 versus
+100 ns/op displayed a paired ratio of 0.9000 while exceeding the 90% limit.
+The report now explains the rejected case using unrounded verified pairs
+and identifies the first offending pair for each resource or control ratio.
+The acceptance checks, interrupted reports and timing schedule are unchanged.
+These fixtures supply no production measurements.

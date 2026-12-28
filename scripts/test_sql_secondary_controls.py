@@ -83,6 +83,31 @@ class RankedDependency(unittest.TestCase):
         with self.assertRaises(ValueError):
             control.ranked_report()
 
+    def test_report_explains_negative_control_delta_hidden_by_maximum(self):
+        # BA on pair two. The smaller B sample is invisible in the max delta columns.
+        samples = [(100, 32, 2)] * (len(self.spec.cells) + 2 * self.spec.pairs)
+        samples[len(self.spec.cells) + 2] = (100, 16, 1)
+        self.assertFalse(self.schedule(Mock(side_effect=samples)))
+        report = control.ranked_report()
+        self.assertIn("| 0 | 0 | +0.0%", report)
+        self.assertIn("Rejected `large`", report)
+        self.assertIn("B/op mismatch on pair 2", report)
+        self.assertIn("allocs/op mismatch on pair 2", report)
+        self.assertNotIn("comparison (", report)
+
+    def test_report_explains_rounding_and_comparison_growth(self):
+        def measure(key):
+            return (90.0001, 33, 2) if key.endswith("/typed") else (100, 32, 1)
+
+        self.assertFalse(self.schedule(measure))
+        report = control.ranked_report()
+        self.assertIn("0.9000", report)
+        self.assertIn("median time above 90%", report)
+        self.assertIn("median paired ratio above 90%", report)
+        self.assertIn("B/op growth on pair 1", report)
+        self.assertIn("allocs/op growth on pair 1", report)
+        self.assertEqual(report.count("Rejected `"), 1)
+
     def test_report_stops_at_failed_control(self):
         samples = [(100, 32, 1)] * len(self.spec.cells) + [(100, 32, 1), (110, 32, 1)] * self.spec.pairs
         self.assertFalse(self.schedule(Mock(side_effect=samples)))
@@ -91,6 +116,9 @@ class RankedDependency(unittest.TestCase):
         # Alternating AB/BA puts each arm first four times. Equal arm
         # medians conceal the 110/100 and 100/110 ratio spread.
         self.assertIn("| large | 105 | 105 | 1.0045 | 10.00% / 10.00% / 21.00% |", report)
+        for label in ("A spread", "B spread", "paired ratio spread"):
+            self.assertIn(label + " above 5%", report)
+        self.assertIn("control ratio outside 95–105% on pair 1", report)
         self.assertNotIn("| all |", report)
         self.assertNotIn("FTS-205 comparison", report)
 

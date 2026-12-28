@@ -76580,3 +76580,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed. The FTS crosswalk covers 209/209 and Product covers 153/153.
 - [ ] Production optimization remains open. Inventory coverage does
   not establish timing or adoption. FTS-205 is first after host recovery.
+
+## CP4681 — 2026-12-28 14:01 SGT — FTS-205 report
+
+- [x] Reviewed the outstanding regression tests. The original 33 tests
+  passed in 5.22s. Three of 35 then failed as expected in 26.54s on
+  hidden resource differences, rounded timing and unstable controls.
+  After the report fix, make -s test-sql-secondary-controls passed all
+  35 in 6.29s. All 22 temporary fixture paths were absent after the run.
+- [ ] FTS-205 controls remain first. Load 11.89/12.91/12.96 exceeds
+  the required maximum. Wait for all three below 8 and at most 8 runnable
+  before preflight. No live timing or production change.
