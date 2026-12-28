@@ -829,6 +829,10 @@ inspect-sql-register-frames:
 race-sql-register-lookup:
 	python3 -B scripts/external_register_lookup.py race
 
+.PHONY: benchmark-sql-arrow-reserve-paired
+benchmark-sql-arrow-reserve-paired:
+	python3 -B scripts/external_arrow_reserve.py paired
+
 .PHONY: test-sql-arrow-reserve-wire
 test-sql-arrow-reserve-wire:
 	python3 -B scripts/external_arrow_reserve.py wire

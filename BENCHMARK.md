@@ -61659,3 +61659,26 @@ normal-runtime comparison on all 13 cases. Require no median heap
 growth, at least 10% lower median time on full, tail, transfer and
 nulls, at most 1.03× elsewhere. Apply to paired medians and ratios
 of medians. Keep the reservation test-only pending qualification.
+
+## CP4707 — 2026-12-28 16:39 SGT — Arrow writer timing plan 001
+
+Run `benchmark-sql-arrow-reserve-paired` exclusively on clean,
+synchronized master after FTS-205 and host recovery. Preserve
+`controls.jsonl` and `comparison.jsonl` in
+`recovery-artifacts/arrow-reserve-001/`. Either prevents replay.
+
+Use only CP4706's full-batch overlay. Before warmup, verify all
+13 workloads and four additional checks per executable, compare
+IPC bytes on those same binaries and reject stack frame growth.
+Require post-build host recovery and a quiet pinned core checked
+over 12 intervals. Use one P, GOGC=100 and 500 ms samples.
+
+Warm the primary and run ten unchanged pairs per workload. Require
+identical heap metrics within each pair and time ratios of 0.95–1.05.
+For controls and comparisons require max/min ≤1.05 separately for
+each arm and for paired ratios. Only after all 13 controls pass,
+warm both builds and compare ten alternating pairs per workload.
+Require no median bytes or allocation growth and apply CP4706's
+limits to both median paired time ratios and ratios of median times.
+Full, tail, transfer and nulls require ≤0.90, all others ≤1.03.
+No live timing or production adoption in this checkpoint.

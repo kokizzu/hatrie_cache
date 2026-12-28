@@ -77057,6 +77057,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 | Full batch heap passed | 79.02 | 27.77/28.36 |
 | Full batch race passed | 119.77 | 59.00/54.22 |
 
-- [ ] Prepare normal-runtime Arrow write timing for the full-batch
+- [x] Prepare normal-runtime Arrow write timing for the full-batch
   layout only. Require FTS-205 and host recovery before measuring.
   Loads 24.35/29.50/23.00 exceed 8. No production changes.
+
+## CP4707 — 2026-12-28 16:39 SGT — Arrow timing readiness
+
+- [x] Prepared plan 001 on b3dee7fb0. `test-fts073-controls`
+  initially failed the three new checks (22.30 s). All 272 passed
+  in 30.31 s including a fourth test stopping before warmup on IPC
+  mismatch. A one-byte heap difference in the final control blocks
+  all candidate samples in the fixture.
+- [x] `test-sql-arrow-reserve-wire` passed in 14.08 s. Builds took
+  3.81/4.25 s. Both passed 13 cases and four additional checks,
+  with identical IPC bytes and 632-byte frames. Scratch removed.
+- [x] Exclusive `benchmark-sql-arrow-reserve-paired` smoke stopped
+  before sampling as expected (FTS-205 outstanding, exit 2, 0.29 s).
+  No Arrow receipt directory or production changes.
+- [ ] Measure only after FTS-205 and host recovery. Loads of
+  14.94/20.65/21.07 still exceed the limit of 8.

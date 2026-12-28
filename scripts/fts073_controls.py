@@ -1216,8 +1216,10 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec.benchmark == "BenchmarkRegisterLookup":
-            limit = 0.90 if cell.startswith(("dense/", "wide/")) else 1.03
+        if spec.benchmark in ("BenchmarkRegisterLookup", "BenchmarkArrowReserve"):
+            target = (cell in ("full", "tail", "transfer", "nulls") if spec.benchmark == "BenchmarkArrowReserve"
+                      else cell.startswith(("dense/", "wide/")))
+            limit = 0.90 if target else 1.03
             return (median(b) <= limit * median(a) and median(ratios) <= limit
                     and no_heap_growth(cell, [row[1:] for row in left], [row[1:] for row in right]))
         if spec.benchmark in STRICT_TARGETS:
@@ -5886,6 +5888,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
             if spec.benchmark == "BenchmarkRegisterLookup":
                 env.pop("HATRIE_REGISTER_COST", None)
                 env["GOGC"] = "100"
+            if spec.benchmark == "BenchmarkArrowReserve":
+                env.pop("HATRIE_ARROW_BATCH_COST", None)
+                env.pop("HATRIE_ARROW_WIRE_ONLY", None)
+                env["GOGC"] = "100"
             cache = build_cache(spec, env["GOCACHE"])
             compile_env = dict(env, GOCACHE=cache)
             if spec.benchmark in CONFIGURED_CACHE_BENCHMARKS:
@@ -5969,6 +5975,9 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 if inspect_binary is not None:
                     inspect_binary(arm, binary, env)
                 print(f"{arm}: verified {len(spec.cells)} workloads and {len(spec.required)} extra checks")
+            if spec.benchmark == "BenchmarkArrowReserve" and not race and inspect_binary is None:
+                from external_arrow_reserve import verify_pair
+                verify_pair(commands, env)
             if heap:
                 if spec in (RPD149, RPD150, RPD167):
                     return spool_heap(commands, tmp, env, spec)

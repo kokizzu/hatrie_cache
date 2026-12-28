@@ -17,7 +17,7 @@ SPEC = gate.Protocol(
     Path("recovery-artifacts/arrow-reserve-001/controls.jsonl"), "Test",
     ("ArrowReserve", "ArrowReserveErrors", "ExternalTablesImportExportArrow", "ExternalTablesWriteArrowAndParquet"),
     test_pattern="^Test(ArrowReserve|ExternalTablesImportExportArrow|ExternalTablesWriteArrowAndParquet)",
-    parity_prefix="ArrowReserve/", candidate="reserve")
+    parity_prefix="ArrowReserve/", candidate="reserve", quiet_core=True, core_intervals=12, wait_after_build=True)
 
 
 def overlay(tmp):
@@ -32,7 +32,18 @@ def overlay(tmp):
     return gate.write_position_overlay(tmp, source, trial)
 
 
-def inspect(wire_only):
+def timing():
+    from sql_secondary_controls import require_fts205
+    require_fts205()
+    return gate.paired_binaries(SPEC, overlay)
+
+
+def verify_pair(commands, env):
+    """Compare IPC and stack on the same executables selected for timing."""
+    inspect(True, commands, env)
+
+
+def inspect(wire_only, commands=None, settings=None):
     frames, streams, costs = {}, {}, {}
 
     def check(arm, binary, env):
@@ -48,6 +59,8 @@ def inspect(wire_only):
                                     cwd=binary.parent, env=settings, text=True, stdout=subprocess.PIPE)
             if result.returncode:
                 raise RuntimeError(result.stdout[-400:])
+            if result.stdout.count("--- PASS: TestArrowBatchCost ") != 1:
+                raise ValueError(f"{cell}: missing Arrow check")
             payload, = re.findall(r"arrow-ipc (\S+)$", result.stdout, re.M)
             data = base64.b64decode(payload, validate=True)
             reference = streams.setdefault(cell, data)
@@ -65,7 +78,11 @@ def inspect(wire_only):
             costs[arm, cell] = rows[0]
             print(arm, cell, len(data), *rows[0], flush=True)
 
-    gate.paired_binaries(SPEC, overlay, parity_only=True, inspect_binary=check)
+    if wire_only:
+        for arm in (SPEC.baseline, SPEC.candidate):
+            check(arm, commands[arm], settings)
+    else:
+        gate.paired_binaries(SPEC, overlay, parity_only=True, inspect_binary=check)
     if frames[SPEC.candidate] > frames[SPEC.baseline]:
         raise RuntimeError("WriteArrow frame growth")
     if wire_only:
@@ -78,10 +95,17 @@ def inspect(wire_only):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("primary", "inspect", "wire", "race"))
+    parser.add_argument("mode", choices=("primary", "inspect", "wire", "race", "paired"))
     mode = parser.parse_args().mode
-    if mode in ("inspect", "wire"):
-        inspect(mode == "wire")
+    if mode == "paired":
+        try:
+            raise SystemExit(0 if timing() else 1)
+        except (RuntimeError, FileExistsError, ValueError) as error:
+            raise SystemExit(str(error)) from None
+    if mode == "wire":
+        raise SystemExit(0 if gate.paired_binaries(SPEC, overlay, parity_only=True) else 1)
+    if mode == "inspect":
+        inspect(False)
         raise SystemExit(0)
     if mode == "race":
         raise SystemExit(0 if gate.paired_binaries(SPEC, overlay, parity_only=True, race=True) else 1)

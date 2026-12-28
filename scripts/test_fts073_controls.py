@@ -2383,6 +2383,90 @@ class Controls(unittest.TestCase):
             self.assertTrue(all(name.endswith("/primary") for name in calls))
             self.assertFalse(path.with_name("comparison.jsonl").exists())
 
+    def test_arrow_timing_limits(self):
+        import external_arrow_reserve as arrow
+
+        spec = arrow.SPEC
+        self.assertEqual(spec.cells, ("empty", "one", "small", "above", "below64", "exact64",
+                                     "above64", "exact128", "partial", "full", "tail", "transfer", "nulls"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/arrow-reserve-001/controls.jsonl"))
+        self.assertEqual(spec.pairs, 10)
+        self.assertTrue(spec.quiet_core and spec.wait_after_build)
+        for cell in spec.cells:
+            limit = 90 if cell in ("full", "tail", "transfer", "nulls") else 103
+            for ns, size, count, good in ((limit, 100, 10, True), (limit + 1, 100, 10, False),
+                                          (limit, 101, 10, False), (limit, 100, 11, False)):
+                pairs = [((100, 100, 10), (ns, size, count))] * 10
+                self.assertEqual(gate.stable(pairs, cell, spec), good, cell)
+        with (patch.object(sql_secondary_controls, "require_fts205", side_effect=RuntimeError("pending")),
+              patch.object(gate, "paired_binaries") as run, self.assertRaisesRegex(RuntimeError, "pending")):
+            arrow.timing()
+        run.assert_not_called()
+
+    def test_arrow_rejected_wire_prevents_warmup(self):
+        import external_arrow_reserve as arrow
+
+        def build(args, **kwargs):
+            Path(args[args.index("-o") + 1]).write_bytes(b"fixture")
+
+        with (tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp,
+              patch.object(gate, "check_host", return_value={}),
+              patch.object(gate, "primary", return_value="fixture"),
+              patch.object(gate, "build_cache", return_value=tmp),
+              patch.object(gate.subprocess, "run", side_effect=build),
+              patch.object(gate.subprocess, "check_output") as output,
+              patch.object(arrow, "verify_pair", side_effect=ValueError("IPC mismatch")) as verify,
+              patch.object(gate, "postbuild_ready_samples", side_effect=AssertionError("early warmup"))):
+            spec = replace(arrow.SPEC, receipt=Path(tmp) / "controls.jsonl")
+            names = list(spec.required) + [spec.parity_prefix + cell for cell in spec.cells]
+            checks = "\n".join(f"--- PASS: Test{name} (0s)" for name in names)
+            output.side_effect = ["go fixture", checks, spec.benchmark, checks, spec.benchmark]
+            with self.assertRaisesRegex(ValueError, "IPC mismatch"):
+                gate.paired_binaries(spec, lambda _: "-overlay=fixture")
+            verify.assert_called_once()
+            commands, env = verify.call_args.args
+            self.assertEqual(set(commands), {"primary", "reserve"})
+            self.assertEqual(env["GOGC"], "100")
+            self.assertFalse(spec.receipt.exists())
+
+    def test_arrow_timing_order(self):
+        import external_arrow_reserve as arrow
+
+        for unstable in (True, False):
+            arms = []
+
+            def sample(name):
+                arm, cell = gate.audit_arm(name, {"primary": "primary", "reserve": "reserve"})
+                arms.append(arm)
+                self.assertIn(cell, arrow.SPEC.cells)
+                if unstable and len(arms) == 273:
+                    return 100, 101, 10
+                return (90, 95, 9) if arm == "reserve" else (100, 100, 10)
+
+            with tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
+                path = Path(tmp) / "controls.jsonl"
+                self.assertEqual(gate.json_schedule(path, sample, dict, {}, arrow.SPEC), not unstable)
+                self.assertEqual(arms[:273], ["primary"] * 273)
+                self.assertEqual(arms.count("reserve"), 0 if unstable else 143)
+                self.assertEqual(path.with_name("comparison.jsonl").exists(), not unstable)
+                with self.assertRaises(FileExistsError):
+                    gate.json_schedule(path, sample, dict, {}, arrow.SPEC)
+
+    def test_arrow_wire_mismatch_before_timing(self):
+        import external_arrow_reserve as arrow
+
+        def sample(args, **kwargs):
+            key = kwargs["env"]["HATRIE_ARROW_BATCH_COST"]
+            payload = "Yg==" if key == "exact64" and args[0].name == "reserve" else "YQ=="
+            return Mock(returncode=0, stdout=f"arrow-ipc {payload}\n--- PASS: TestArrowBatchCost (0s)\n")
+
+        commands = {arm: Path(arm) for arm in ("primary", "reserve")}
+        with (patch.object(arrow.subprocess, "run", side_effect=sample),
+              patch.object(arrow.subprocess, "check_output", return_value=""),
+              patch.object(arrow, "frame_size", return_value=632),
+              self.assertRaisesRegex(ValueError, "exact64: IPC mismatch")):
+            arrow.verify_pair(commands, {})
+
     def test_registration_timing(self):
         import external_register_lookup as lookup
 
