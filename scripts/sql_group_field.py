@@ -1,0 +1,92 @@
+"""Isolate direct field lookup in unordered SQL grouping."""
+
+import argparse
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+
+from bloom_restore_frames import TRIGRAM_PACKAGE, frame_size
+import fts073_controls as gate
+from sql_recursive_scope import build_checked
+from sql_row50_probe_screen import replace_once
+
+
+def overlay(tmp):
+    source = Path("hat/hatSql/query.go").resolve()
+    text = source.read_text()
+    loop = "for i, expr := range by {\n\t\t\t"
+    call = "value := evalSQLExpr(expr, []sqlExecRow{row}, row)"
+    trial = replace_once(text, loop + call, loop + """var value interface{}
+            if expr.kind == "field" {
+                value = sqlField(row, expr.qualifier, expr.name)
+            } else {
+                value = evalSQLExpr(expr, []sqlExecRow{row}, row)
+            }""")
+    return gate.write_position_overlay(tmp, source, trial)
+
+
+def build(tmp, arm, flags):
+    binary, env, output = build_checked(tmp, arm, flags, "^TestSQL(GroupFieldParity|ParallelProjection)$")
+    for name in ("GroupFieldParity", "ParallelProjection/keep_256_4",
+                 "ParallelProjection/half_256_4", "ParallelProjection/drop_256_4"):
+        if "--- PASS: TestSQL" + name + " " not in output:
+            raise ValueError("missing check " + name)
+    print(arm, "group field parity passed", flush=True)
+    return binary, env
+
+
+def measure(tmp, arm, flags):
+    binary, env = build(tmp, arm, flags)
+    name = "groupSQLRowsWithLimit"
+    symbol = "^" + re.escape(TRIGRAM_PACKAGE + name) + "$"
+    asm = subprocess.check_output(["go", "tool", "objdump", "-s", symbol, binary], env=env, text=True)
+    frame = frame_size(asm, name, package=TRIGRAM_PACKAGE)
+    print(arm, "frame", frame, flush=True)
+    child = dict(env, SQL_GROUP_FIELD_HEAP="1", GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100")
+    output = subprocess.check_output([binary, "-test.v", "-test.cpu=1", "-test.run=^TestSQLGroupFieldHeap$"],
+                                     cwd=tmp, env=child, text=True)
+    rows = re.findall(r"group-field (\w+) (\d+) (\d+) (\d+)$", output, re.M)
+    keys = [(case, str(n)) for n in (1, 256) for case in ("field", "literal", "mixed")]
+    if [(case, n) for case, n, *_ in rows] != [key for key in keys for _ in range(5)]:
+        raise ValueError("incomplete heap samples")
+    costs = {}
+    for key in keys:
+        samples = [(int(b), int(m)) for case, n, b, m in rows if (case, n) == key]
+        print(arm, key, samples, flush=True)
+        if len(set(samples)) != 1:
+            raise ValueError(f"unstable grouping costs {key}")
+        costs[key] = samples[0]
+    return frame, costs
+
+
+def compare(tmp):
+    primary = measure(tmp, "primary", [])
+    if measure(tmp, "control", []) != primary:
+        raise ValueError("unchanged controls disagree")
+    flag = overlay(tmp)
+    frame, costs = measure(tmp, "direct", [flag])
+    if frame > primary[0]:
+        raise ValueError("group frame grew")
+    for key, before in primary[1].items():
+        if key[0] == "literal":
+            if costs[key] != before:
+                raise ValueError("literal control changed")
+        elif not all(b < a for a, b in zip(before, costs[key], strict=True)):
+            raise ValueError(f"missing savings {key}")
+    build(tmp, "primary-race", ["-race"])
+    build(tmp, "direct-race", ["-race", flag])
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--compare", action="store_true")
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
+        try:
+            if args.compare:
+                compare(tmp)
+            else:
+                build(tmp, "primary", [])
+        finally:
+            print("cleanup_preview=" + tmp, flush=True)

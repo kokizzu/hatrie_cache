@@ -77689,3 +77689,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] CP4744 whole-query validation remains pending after FTS-205
   and host recovery. Load 18.93/20.60/20.94 exceeds 8. No production
   change or timing. CP4744 race coverage still applies to the overlay.
+
+## CP4746 — 2026-12-28 20:49 SGT — Unordered grouping field lookup
+
+- [x] On 2b4484763 test-sql-group-field passed before the experiment
+  (30.87 s queue, 25.36 s run, 24.90 s build). Checked Unicode
+  grouping, nulls, composite keys, first-seen order, key limits
+  and field errors alongside public projection tests.
+- [x] inspect-sql-group-field passed (63.76 s queue, 160.80 s run).
+  Builds took 5.70/5.08/24.73 s and race builds 64.65/56.75 s.
+  All 90 samples were stable. Field and mixed cases saved 112 B
+  per input row at both sizes. Literal controls and frames matched.
+  See BENCHMARK.md. Verified both scratch paths absent.
+- [ ] Verify repeated keys and whole-query costs before independent
+  timing. CPU work awaits FTS-205 and host recovery. Load
+  21.59/21.74/21.28 exceeds 8. No production changes.

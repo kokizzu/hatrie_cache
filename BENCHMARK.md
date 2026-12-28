@@ -62806,3 +62806,33 @@ up to 96 B within a cell. No attribution is assumed for this drift.
 | half_256_4 | 6686072/35669 ×4, 6686120/35670 ×1 | 6686072/35669 ×4, 6686120/35670 ×1 | 6534520/35653 ×4, 6534568/35654 ×1 | 9472 █ |
 | drop_256_0 | 5748088/31333 ×3, 5748136/31334 ×1, 5748152/31334 ×1 | 5748088/31333 ×4, 5748136/31334 ×1 | 5748136/31334 ×1, 5748088/31333 ×4 | 0 |
 | drop_256_4 | 5997944/31573 ×3, 5997992/31574 ×2 | 5997944/31573 ×5 | 5846392/31557 ×5 | 9472 █ |
+
+## CP4746 — 2026-12-28 — Direct fields in unordered grouping
+
+On 2b4484763, `inspect-sql-group-field` changes only the unordered
+groupSQLRowsWithLimit loop in an isolated build. For a field, use
+the same sqlField lookup as evalSQLExpr without constructing its
+unused one-row group. Other expressions still use evalSQLExpr.
+Keep error propagation, collation keys, first-seen order and limits.
+The ordered grouping path and parallel projection are unchanged.
+
+Use the first one or 256 rows of maxGroupKeysBenchmarkInput,
+with distinct region IDs. Literal groups use a constant int64.
+Mixed groups use the region and that constant. After eight warmups
+on one P with automatic GC and the default timer stopped, require
+five identical process-counter deltas per case. Both unchanged
+builds agreed before testing the candidate. All three frames were
+1608 B. Cells are bytes/allocations per grouping call. One block
+represents up to 32 allocations saved.
+
+| Key | Rows | Primary | Direct | Bytes saved | Allocations saved |
+|---|---:|---:|---:|---:|---:|
+| field | 1 | 280/5 | 168/4 | 112 | 1 █ |
+| literal | 1 | 280/5 | 280/5 | 0 | 0  |
+| mixed | 1 | 408/8 | 296/7 | 112 | 1 █ |
+| field | 256 | 119464/789 | 90792/533 | 28672 | 256 ████████ |
+| literal | 256 | 96056/523 | 96056/523 | 0 | 0  |
+| mixed | 256 | 154280/1557 | 125608/1301 | 28672 | 256 ████████ |
+
+These are isolated allocation results. Check whole queries and
+repeated keys before paired timing. No production change.
