@@ -77631,3 +77631,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run benchmark-sql-mapped-paired after FTS-205 and host recovery.
   Confirmed expected prerequisite failure in 0.33 s without receipts.
   Load 25.02/24.13/22.48 exceeds 8. No production changes.
+
+## CP4742 — 2026-12-28 20:21 SGT — Concurrent mapped seed checks
+
+- [x] On 57f039658 test-sql-recursive-scope passed (37.49 s, build
+  37.06 s). test-fts073-controls caught missing reader requirements
+  (55.62 s), then passed all 310 tests (44.07 s).
+- [x] Rebuilt for the expanded fixtures. inspect-sql-recursive-mapped
+  passed 71 checks per build (164.59 s, ordinary builds 6.29/29.15 s,
+  race builds 59.85/63.31 s). Matched all CP4741 allocation results.
+  Verified runner scratch removal and absence of timing receipts.
+- [ ] CP4741 timing still awaits FTS-205 and host recovery. Load
+  20.91/22.55/22.33 exceeds 8. Repeat race validation if the
+  candidate, relevant production code or fixtures change.

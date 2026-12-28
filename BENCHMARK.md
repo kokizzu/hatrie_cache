@@ -62681,7 +62681,7 @@ from 2440 to 2424 B and the outer frame stayed at 13448 B.
 Run `benchmark-sql-mapped-paired` on clean synchronized master
 after FTS-205 and host recovery. Use only the mapped overlay.
 Reserve recovery-artifacts/sql-mapped-001/ and refuse existing
-controls.jsonl or comparison.jsonl. Require 55 parity checks per
+controls.jsonl or comparison.jsonl. Require 71 parity checks per
 binary, no frame growth, stable allocations, exact plain and borrowed
 costs and lower bytes and allocations on every declared recursive case.
 
@@ -62694,3 +62694,15 @@ in both phases. Reject median heap growth. Require ≥10% faster
 median ns/op and median paired ratio ≤0.90 on all eight declared
 256-row recursive cases. Allow at most 3% slowdown on both metrics
 elsewhere. No timing ran.
+
+## CP4742 — 2026-12-28 — Compiled recursive result ownership
+
+Extend CP4741's original 55 checks with 16 required reader subtests.
+For each of the declared and undeclared forms, eight readers share
+one compiled recursive query. Each executes four times, checking
+SEARCH ordering and CYCLE flags before mutating its returned rows
+and slice. Run with four logical processors under the race detector.
+
+On 57f039658, both ordinary and both race builds passed all 71
+checks. All 36 allocation comparisons matched CP4740 and CP4741
+exactly. No timing workloads, thresholds or production code changed.

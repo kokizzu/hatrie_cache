@@ -2565,6 +2565,9 @@ class Controls(unittest.TestCase):
         cases = ("plain", *names, *("borrowed" + name for name in names))
         self.assertEqual(plan.cells, tuple(f"{name}_{n}_{w}" for n in (1, 256) for name in cases for w in (0, 4)))
         self.assertIn("SQLRecursiveScopeMappedOwnership", plan.required)
+        for declaration in ("walk(n)", "walk"):
+            for reader in range(8):
+                self.assertIn(f"SQLRecursiveScopeMappedConcurrent/{declaration}/reader{reader}", plan.required)
         self.assertTrue(set(scope.SEED.required).issubset(plan.required))
         self.check_writer_limits(scope, tuple(f"{name}_256_{w}" for name in names for w in (0, 4)), plan)
         self.check_writer_order(plan, "mapped", 756, 396)

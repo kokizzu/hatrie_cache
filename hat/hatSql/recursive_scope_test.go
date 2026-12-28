@@ -215,6 +215,41 @@ func BenchmarkSQLRecursiveSeed(b *testing.B) {
 	benchmarkScopeQueries(b, sqlSeedCases)
 }
 
+func TestSQLRecursiveScopeMappedConcurrent(t *testing.T) {
+	for _, declaration := range []string{"walk(n)", "walk"} {
+		t.Run(declaration, func(t *testing.T) {
+			query, err := CompileSQLQuery("WITH RECURSIVE " + declaration +
+				" AS (FROM VALUES (2), (1) AS v(n) SELECT n UNION ALL FROM walk SELECT n) " +
+				seedSearch + seedCycle + "FROM walk SELECT n, seq, cy ORDER BY seq")
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := []SQLRow{
+				{"n": int64(1), "seq": int64(1), "cy": false},
+				{"n": int64(2), "seq": int64(2), "cy": false},
+				{"n": int64(1), "seq": int64(3), "cy": true},
+				{"n": int64(2), "seq": int64(4), "cy": true},
+			}
+			for i := range 8 {
+				t.Run(fmt.Sprintf("reader%d", i), func(t *testing.T) {
+					t.Parallel()
+					for range 4 {
+						got, err := query.Execute(context.Background(), nil, nil, SQLQueryOptions{Workers: 4, MaxRecursionDepth: 3})
+						if err != nil || !reflect.DeepEqual(got.Rows, want) {
+							t.Fatalf("recursive rows %v err=%v", got.Rows, err)
+						}
+						// Callers own their rows even when sharing the compiled query.
+						got.Rows[0]["n"] = int64(-1)
+						got.Rows[1]["seq"] = int64(-1)
+						got.Rows[2]["cy"] = false
+						got.Rows[3] = nil
+					}
+				})
+			}
+		})
+	}
+}
+
 func sqlMappedCases(visit func(label, name, sql string, n, workers int, want int64)) {
 	sqlSeedCases(func(label, name, sql string, n, workers int, want int64) {
 		visit(label, name, sql, n, workers, want)

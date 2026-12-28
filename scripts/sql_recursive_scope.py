@@ -37,7 +37,9 @@ MAPPED = replace(
     receipt=Path("recovery-artifacts/sql-mapped-001/controls.jsonl"),
     cells=tuple(f"{name}_{n}_{w}" for n in (1, 256) for name in MAPPED_CASES for w in (0, 4)),
     parity_prefix="SQLRecursiveScopeMappedQueries/",
-    required=SEED.required + ("SQLRecursiveScopeMappedOwnership", "SQLRecursiveScopeMappedQueries"))
+    required=SEED.required + ("SQLRecursiveScopeMappedOwnership", "SQLRecursiveScopeMappedQueries") +
+    tuple(f"SQLRecursiveScopeMappedConcurrent/{declaration}/reader{reader}"
+          for declaration in ("walk(n)", "walk") for reader in range(8)))
 
 
 def layout_for(spec):
