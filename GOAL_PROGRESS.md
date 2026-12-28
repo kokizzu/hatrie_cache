@@ -77483,3 +77483,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and host recovery. The prerequisite stopped the command before
   timing (exit 2, 0.24 s). No receipt. Loads 19.35/16.17/15.45
   exceed 8. No production change.
+
+## CP4732 — 2026-12-28 19:24 SGT — Typed CACHE hit copies
+
+- [x] On 48e6ea423, agent-tools test PKG=./hat/hatSql RUN=TestSQLTypedHit
+  passed 14 baseline tests (19.89 s). A new resolver-count assertion
+  rejected UNION ALL (19.50 s) and native self-join (18.43 s).
+  Typed-left join passed 15 checks (19.43 s), then primary heap varied
+  (4.68 s). Materialized CTE passed (17.91 s) but candidate heap varied
+  (23.90 s). See BENCHMARK.md for the closed fixtures and measurements.
+- [x] Compiled baseline passed (18.26 s). `inspect-sql-typed-hit` passed
+  in 117.97 s. Builds took 3.91/20.76 s and race builds 45.05/45.02 s.
+  Each passed 15 checks. Four typed hits improved and eight controls
+  matched across 240 samples. All 101 scope and typed checks passed
+  (2.28 s), `test-sql-recursive-scope` passed (5.04 s), Markdown checks
+  passed (0.14 s). Verified scratch removal.
+- [ ] Preregister compiled timing. `fts205-preflight` stopped before
+  core selection at loads 14.18/15.52/15.30 (0.19 s). Require host
+  recovery and FTS-205 before timing. Production unchanged.

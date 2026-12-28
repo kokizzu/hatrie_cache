@@ -101,7 +101,7 @@ def compare(primary, trial):
             raise ValueError(f"recursive savings missing {key}")
 
 
-def check(tmp, arm, flags, measure=False, *, seed=False):
+def build_checked(tmp, arm, flags, pattern):
     env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOFLAGS="", GOWORK="off")
     env.pop("SQL_SCOPE_HEAP", None)
     env.pop("SQL76_SCREEN", None)
@@ -112,12 +112,17 @@ def check(tmp, arm, flags, measure=False, *, seed=False):
                        env=env, check=True)
     finally:
         print(arm, "build", round(time.monotonic() - started, 2), flush=True)
-    output = subprocess.run([binary, "-test.v", "-test.cpu=4", "-test.run=" + SPEC.test_pattern],
+    output = subprocess.run([binary, "-test.v", "-test.cpu=4", "-test.run=" + pattern],
                             cwd=tmp, env=env, text=True, stdout=subprocess.PIPE)
     if output.returncode:
         print(output.stdout)
         output.check_returncode()
-    gate.verify_checks(output.stdout, SEED if seed else SPEC)
+    return binary, env, output.stdout
+
+
+def check(tmp, arm, flags, measure=False, *, seed=False):
+    binary, env, output = build_checked(tmp, arm, flags, SPEC.test_pattern)
+    gate.verify_checks(output, SEED if seed else SPEC)
     print(arm, "recursive scope parity passed", flush=True)
     if measure:
         return resources(binary, env, arm, seed=seed)

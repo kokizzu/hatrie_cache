@@ -127,6 +127,10 @@ func TestSQLLateralScopeQueries(t *testing.T) {
 type scopeCases func(func(label, name, sql string, n, workers int, want int64))
 
 func checkScopeQueries(t *testing.T, cases scopeCases) {
+	checkScopeExecution(t, cases, nil)
+}
+
+func checkScopeExecution(t *testing.T, cases scopeCases, compiledResolver func(int) SQLSourceResolver) {
 	measure := os.Getenv("SQL_SCOPE_HEAP") == "1"
 	if measure {
 		if runtime.GOMAXPROCS(0) != 1 {
@@ -137,8 +141,24 @@ func checkScopeQueries(t *testing.T, cases scopeCases) {
 	}
 	cases(func(label, name, sql string, n, workers int, want int64) {
 		opts := SQLQueryOptions{Workers: workers}
+		var src SQLSourceResolver
+		var compiled *CompiledSQLQuery
+		if compiledResolver != nil {
+			var err error
+			compiled, err = CompileSQLQuery(sql)
+			if err != nil {
+				t.Fatal(err)
+			}
+			src = compiledResolver(n)
+		}
 		run := func(t *testing.T) {
-			got, err := ExecuteSQLQueryContext(context.Background(), sql, nil, opts)
+			var got SQLQueryResult
+			var err error
+			if compiled != nil {
+				got, err = compiled.Execute(context.Background(), src, nil, opts)
+			} else {
+				got, err = ExecuteSQLQueryContext(context.Background(), sql, nil, opts)
+			}
 			if err != nil || len(got.Rows) != n || len(got.Columns) != 1 || got.Columns[0] != "answer" {
 				t.Fatalf("%s rows=%d workers=%d: got %d rows, %v", name, n, workers, len(got.Rows), err)
 			}

@@ -62389,3 +62389,43 @@ both phases. Reject median heap growth. Require ≥10% lower ns/op
 for wide, search, cycle and both at 256 rows for each worker setting.
 Allow ≤3% slowdown elsewhere. Check median paired ratios and ratios
 of medians. Stop on the first failure.
+
+## CP4732 — 2026-12-28 — Typed source cache hits
+
+On 48e6ea423, `inspect-sql-typed-hit` tests a single copy on CACHE
+and FINAL hits. Typed validation already copies the slice and each
+row. Retain the explicit clone for untyped hits. Both cache paths
+must preserve nil and empty inputs, detached rows and slice entries,
+conversion failures and their source tokens. FINAL has direct parity
+coverage only.
+
+The cold query reads a typed source once. Plain and hit first read
+the same source in a CTE, then project the untyped or integer field.
+The public query test requires one resolver call and checks conversion
+from a floating-point input. The allocation fixture uses integer
+inputs. Compile once per case outside the counters. Use CP4721's
+one-P sampling for CompiledSQLQuery.Execute. All 240 samples were
+stable. Cells show bytes / allocations. Blocks round up to 64
+allocations saved. Resolver frames matched at 1112 bytes.
+
+| Case | Rows | Workers | Primary | Single copy | Bytes saved | Allocations saved |
+|---|---:|---:|---:|---:|---:|---:|
+| cold | 1 | 0 | 2136 / 13 | 2136 / 13 | 0 | 0 |
+| cold | 1 | 4 | 3144 / 24 | 3144 / 24 | 0 | 0 |
+| plain | 1 | 0 | 4784 / 40 | 4784 / 40 | 0 | 0 |
+| plain | 1 | 4 | 4784 / 40 | 4784 / 40 | 0 | 0 |
+| hit | 1 | 0 | 5128 / 43 | 4784 / 40 | 344 | 3 █ |
+| hit | 1 | 4 | 5128 / 43 | 4784 / 40 | 344 | 3 █ |
+| cold | 256 | 0 | 175792 / 1033 | 175792 / 1033 | 0 | 0 |
+| cold | 256 | 4 | 331288 / 1569 | 331288 / 1569 | 0 | 0 |
+| plain | 256 | 0 | 541864 / 2590 | 541864 / 2590 | 0 | 0 |
+| plain | 256 | 4 | 573096 / 2620 | 573096 / 2620 | 0 | 0 |
+| hit | 256 | 0 | 630184 / 3103 | 541864 / 2590 | 88320 | 513 █████████ |
+| hit | 256 | 4 | 661416 / 3133 | 573096 / 2620 | 88320 | 513 █████████ |
+
+Discarded fixtures on this revision. UNION ALL and the plain native
+self-join each resolved twice. The typed-left self-join resolved once
+but the primary 256-row plain control varied from 679144 / 4151 to
+679192 / 4152. The uncompiled CTE single-copy one-row plain control
+varied from 10560 / 50 to 10608 / 51. Do not retry those schedules
+unchanged or infer uncompiled costs or CPU performance from this table.

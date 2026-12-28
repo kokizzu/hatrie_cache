@@ -1,0 +1,105 @@
+package hatSql
+
+import (
+	"context"
+	"fmt"
+	"reflect"
+	"testing"
+)
+
+func TestSQLTypedHitOwnership(t *testing.T) {
+	q, err := parseSQLQuery("FROM CACHE('items') AS src(n INTEGER) SELECT src.n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolver := SQLSourceResolverFunc(func(string, string) ([]SQLRow, error) {
+		t.Fatal("unexpected resolver call on hit")
+		return nil, nil
+	})
+	const key = "CACHE\x00items"
+	for _, final := range []bool{false, true} {
+		for _, typed := range []bool{false, true} {
+			source := *q.from
+			source.final = final
+			if !typed {
+				source.fieldTypes = nil
+			}
+			control := &sqlExecutionControl{sources: map[string][]SQLRow{}, finalSources: map[string][]SQLRow{}}
+			cache := control.sources
+			if final {
+				cache = control.finalSources
+			}
+			for _, input := range [][]SQLRow{nil, {}, {nil, {"n": nil}, {"n": 7.0, "extra": "x"}}, {{"n": 7.0}, {"n": "bad"}}} {
+				cache[key] = input
+				want, wantErr := validateSQLSourceFieldTypes(source, cloneSQLRows(input))
+				got, err := resolveSQLSource(source, resolver, nil, nil, control)
+				if !reflect.DeepEqual(err, wantErr) || !reflect.DeepEqual(got, want) {
+					t.Fatalf("final=%v typed=%v got %#v %v want %#v %v", final, typed, got, err, want, wantErr)
+				}
+				if typed && len(input) == 2 && err == nil {
+					t.Fatal("invalid integer accepted")
+				}
+				if len(got) == 3 {
+					got[2]["n"] = int64(9)
+					got[1] = nil
+					if input[2]["n"] != 7.0 || input[1] == nil || input[0] != nil {
+						t.Fatalf("cache mutated: %#v", input)
+					}
+				}
+			}
+		}
+	}
+}
+
+func typedHitResolver(n int) SQLSourceResolver {
+	rows := make([]SQLRow, n)
+	for i := range rows {
+		rows[i] = SQLRow{"id": int64(i), "n": int64(7)}
+	}
+	return SQLSourceResolverFunc(func(string, string) ([]SQLRow, error) { return rows, nil })
+}
+
+func typedHitCases(visit func(label, name, sql string, n, workers int, want int64)) {
+	// Materialize the first read without a variable-size join hash table.
+	const first = "WITH ids AS (FROM CACHE('items') AS a(id INTEGER) SELECT a.id) FROM CACHE('items') AS b"
+	const projection = " SELECT b.n AS answer"
+	for _, n := range []int{1, 256} {
+		for _, tc := range []struct{ name, sql string }{
+			{"cold", "FROM CACHE('items') AS b(n INTEGER) SELECT b.n AS answer"},
+			{"plain", first + projection}, {"hit", first + "(n INTEGER)" + projection},
+		} {
+			for _, workers := range []int{0, 4} {
+				visit(fmt.Sprintf("%s_%d_%d", tc.name, n, workers), tc.name, tc.sql, n, workers, 7)
+			}
+		}
+	}
+}
+
+func TestSQLTypedHitQueries(t *testing.T) {
+	checkScopeExecution(t, typedHitCases, typedHitResolver)
+}
+
+func TestSQLTypedHitResolutionCount(t *testing.T) {
+	typedHitCases(func(label, name, sql string, n, workers int, want int64) {
+		calls := 0
+		rows := make([]SQLRow, n)
+		for i := range rows {
+			rows[i] = SQLRow{"id": int64(i), "n": 7.0}
+		}
+		resolver := SQLSourceResolverFunc(func(kind, key string) ([]SQLRow, error) {
+			calls++
+			return rows, nil
+		})
+		got, err := ExecuteSQLQueryContext(context.Background(), sql, resolver, SQLQueryOptions{Workers: workers})
+		if err != nil || calls != 1 || len(got.Rows) != n {
+			t.Fatalf("%s calls=%d rows=%d err=%v", label, calls, len(got.Rows), err)
+		}
+		var expected any = want
+		if name == "plain" {
+			expected = 7.0
+		}
+		if got.Rows[0]["answer"] != expected {
+			t.Fatalf("%s answer=%#v want %T", label, got.Rows, expected)
+		}
+	})
+}
