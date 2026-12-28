@@ -18,7 +18,9 @@ class RankedDependency(unittest.TestCase):
         self.path = self.root / "controls.jsonl"
         self.comparison = self.root / "comparison.jsonl"
         self.spec = replace(control.gate.FTS205, receipt=self.path)
+        self.ready = control.gate.host("7.99 1 2 8/100 1", 32)
         self.metadata = dict(head="1"*40, benchmark=self.spec.benchmark,
+                             initial=self.ready, postbuild=[self.ready]*2, prewarm=self.ready,
                              cpu=3, siblings=[19], method="physical-core-peak",
                              core_intervals=self.spec.core_intervals, duration=self.spec.duration,
                              selection=dict(peak=0.05, mean=0.01),
@@ -216,6 +218,43 @@ class RankedDependency(unittest.TestCase):
                         control.require_fts205()
             path.write_text(original)
         self.assertEqual(control.require_fts205()["status"], "finished")
+
+    def test_setup_screen_matches_runner(self):
+        ready = self.ready
+        high = dict(ready, load5=8)
+        busy = dict(ready, runnable=9)
+        # The first consecutive ready pair can arrive on checks six and seven.
+        self.metadata["postbuild"] = [busy, ready, high, ready, busy, ready, ready]
+        self.assertTrue(self.schedule(lambda key: (85 if key.endswith("/typed") else 100, 32, 1)))
+        self.assertEqual(control.require_fts205()["status"], "finished")
+        for path in (self.path, self.comparison):
+            original = path.read_text()
+            rows = original.splitlines()
+            header = json.loads(rows[0])
+            for field, value in (
+                    ("initial", None), ("initial", high), ("prewarm", busy),
+                    ("postbuild", None), ("postbuild", [ready]), ("postbuild", [busy]*6 + [ready]*2),
+                    ("postbuild", [ready, high]), ("postbuild", [busy, ready]),
+                    ("postbuild", [ready]*3), ("postbuild", [dict(busy, cpus=31), ready, ready]),
+                    ("postbuild", [dict(busy, load1=float("nan")), ready, ready]),
+                    ("postbuild", [ready]*2)):
+                with self.subTest(phase=path.name, field=field, value=value):
+                    meta = dict(header["metadata"])
+                    if value is None:
+                        del meta[field]
+                    else:
+                        meta[field] = value
+                    rows[0] = json.dumps(dict(header, metadata=meta))
+                    path.write_text("\n".join(rows) + "\n")
+                    with self.assertRaises(ValueError):
+                        control.ranked_report()
+            path.write_text(original)
+
+    def test_matching_setup_does_not_excuse_failed_settling(self):
+        self.metadata["postbuild"] = [self.ready, dict(self.ready, load15=8), self.ready]
+        self.assertTrue(self.schedule(lambda key: (85 if key.endswith("/typed") else 100, 32, 1)))
+        with self.assertRaisesRegex(ValueError, "settling sequence"):
+            control.require_fts205()
 
     def test_host_evidence_required_in_both_phases(self):
         self.assertTrue(self.schedule(lambda key: (85 if key.endswith("/typed") else 100, 32, 1)))

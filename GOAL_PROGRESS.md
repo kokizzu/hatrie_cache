@@ -76128,3 +76128,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   reduced bytes on 12 of 16 inputs. See BENCHMARK.md for overlap.
 - [ ] Existing schedules remain pending. FTS-205 first once load
   recovers from 12.11/10.03/9.22. No production change.
+
+## CP4652 — 2026-12-28 11:40 SGT — FTS-205 setup evidence
+
+- [x] make test-sql-secondary-controls passed 29 baseline tests
+  (3.50s), reproduced 24 missed validation failures (3.84s), passed
+  30 tests (3.87s) and passed 31 with matching invalid phases
+  (4.09s). Verified scratch cleanup. See BENCHMARK.md.
+- [ ] FTS-205 still first. Load 10.29/9.35/9.07 exceeded eight.
+  No live receipt consumed.

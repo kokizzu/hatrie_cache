@@ -59907,3 +59907,20 @@ insertion except on custom K1, where bulk preserved the original
 path and typed insertion saved 1,600 B/call in both layouts.
 Keep FTS-205 first. No evidence here ranks their CPU costs.
 Do not add savings across alternatives or reopen CP4466.
+
+## CP4652 — Replay FTS-205 host preparation — 2026-12-28
+
+Before the first live receipt, verify the CP4493 setup in the
+CP4644 report and SQL prerequisite. Require a ready initial and
+prewarm sample. Allow two through seven postbuild samples ending
+at the first consecutive ready pair. Earlier samples can exceed
+the load or runnable limit. Every sample must have valid counts,
+32 CPUs and finite nonnegative load averages. Both phases share
+the same setup. Preserve the existing sibling checks after warmup.
+
+The previous reader accepted all 24 one-phase fixture mutations.
+Also reject identical records that lack two consecutive ready
+samples. Accept a first ready pair on checks six and seven.
+The receipts contain sample order but no timestamps for individual
+settling checks. The runner still enforces ten seconds between
+checks. No live measurements or changes to the timing schedule.

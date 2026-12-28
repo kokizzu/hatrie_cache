@@ -3,6 +3,7 @@
 import argparse
 from dataclasses import dataclass
 import hashlib
+from itertools import pairwise
 import json
 import math
 import os
@@ -273,19 +274,42 @@ def run(tmp, mode, record, head=None):
     return wins
 
 
-def verify_ranked_host(sample):
-    """Check recorded FTS-205 gates without consulting the current host."""
+def ranked_host_ready(sample):
+    """A valid settling sample may still be too busy to start timing."""
     if not isinstance(sample, dict):
         raise ValueError("missing FTS-205 host sample")
+    ready = True
     for key in ("load1", "load5", "load15"):
         value = sample.get(key)
-        if type(value) not in (int, float) or not 0 <= value < HOST_LOAD_LIMIT:
+        if type(value) not in (int, float) or not 0 <= value < math.inf:
             raise ValueError(f"invalid FTS-205 {key}")
-    cpus, runnable, busy = (sample.get(key) for key in ("cpus", "runnable", "sibling_busy"))
+        ready = ready and value < HOST_LOAD_LIMIT
+    cpus, runnable = sample.get("cpus"), sample.get("runnable")
     if (type(cpus) is not int or cpus != HOST_CPU_COUNT or
-            type(runnable) is not int or not 0 <= runnable <= HOST_RUNNABLE_LIMIT or
-            type(busy) not in (float, int) or not 0 <= busy <= gate.SIBLING_BUSY_LIMIT):
+            type(runnable) is not int or runnable < 0):
+        raise ValueError("invalid FTS-205 host counts")
+    return ready and runnable <= HOST_RUNNABLE_LIMIT
+
+
+def verify_ranked_host(sample):
+    """After warmup each sample must include the pinned core's sibling activity."""
+    ready = ranked_host_ready(sample)
+    busy = sample.get("sibling_busy")
+    if not ready or type(busy) not in (float, int) or not 0 <= busy <= gate.SIBLING_BUSY_LIMIT:
         raise ValueError("invalid FTS-205 host or sibling activity")
+
+
+def ranked_setup(meta):
+    """Replay the first consecutive ready pair from postbuild_ready_samples."""
+    initial, postbuild, prewarm = (meta.get(key) for key in ("initial", "postbuild", "prewarm"))
+    if not ranked_host_ready(initial) or not ranked_host_ready(prewarm):
+        raise ValueError("FTS-205 host busy before build or warmup")
+    if not isinstance(postbuild, list) or not 2 <= len(postbuild) <= 7:
+        raise ValueError("invalid FTS-205 settling sample count")
+    ready = [ranked_host_ready(sample) for sample in postbuild]
+    if not all(ready[-2:]) or any(a and b for a, b in pairwise(ready[:-1])):
+        raise ValueError("invalid FTS-205 settling sequence")
+    return initial, postbuild, prewarm
 
 
 def verify_ranked_pairs(body, phase, summary):
@@ -375,7 +399,7 @@ def ranked_phase(path, phase, report=None):
         verified = verify_ranked_pairs(rows[1:-1], phase, result["stable"])
     if report is not None:
         report.append((phase, status, verified))
-    return identity + ranked_selection(meta), status
+    return identity + ranked_selection(meta) + ranked_setup(meta), status
 
 
 def require_fts205(report=None):
@@ -387,7 +411,7 @@ def require_fts205(report=None):
     if status == "finished":
         other, status = ranked_phase(comparison, "comparison", report)
         if other != identity:
-            raise ValueError("FTS-205 comparison used different binaries, revision or core selection")
+            raise ValueError("FTS-205 comparison used different binaries, revision, core or host setup")
     elif comparison.exists():
         raise ValueError("comparison exists without passing FTS-205 controls")
     return dict(head=identity[0], status=status)
