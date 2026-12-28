@@ -77,6 +77,10 @@ test-sql-parallel-projection:
 inspect-sql-parallel-projection:
 	python3 -B scripts/sql_parallel_projection.py --compare
 
+.PHONY: profile-sql-projection-groups
+profile-sql-projection-groups:
+	python3 -B scripts/sql_parallel_projection.py --groups
+
 .PHONY: test-sql-projection-pair test-sql-projection-race benchmark-sql-projection-paired
 test-sql-projection-pair:
 	python3 -B scripts/sql_parallel_projection.py --pair-check

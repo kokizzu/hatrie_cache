@@ -62774,3 +62774,35 @@ Reject median heap growth. Require ≥10% lower median ns/op and
 median paired ratio ≤0.90 for all six 256-row or 256-group cases
 with four workers. Allow at most 3% slowdown on both metrics on
 the other 12 workloads. No timing ran.
+
+## CP4745 — 2026-12-28 — Grouped projection allocation attribution
+
+Before testing the compact build, require two independent unchanged
+builds to pass all CP4744 parity checks and agree on the allocation
+sites for the output and parallel scratch slices. Use full allocation
+profiling on one P, eight warmups and five batches of 16 executions
+per grouped case. Require one output allocation per query in all
+cases. Require a second equal-sized allocation only on the unchanged
+four-worker path. Record process bytes and Mallocs separately, with
+no exclusion of runtime events. Site attribution alone cannot meet
+CP4744's whole-query heap or timing criteria.
+
+On d4521a3d9 `profile-sql-projection-groups` passed all 90 batches.
+Both unchanged builds allocated 151552 bytes per batch at each of
+the two sites with four workers. The compact build retained the
+output allocation and removed the scratch allocation. With zero
+workers all builds allocated only the output. This saves exactly
+one 9472-byte buffer per parallel query at every tested selectivity.
+
+Raw cells show process bytes/Mallocs per 16 calls and frequency.
+One block represents one saved buffer. Process totals varied by
+up to 96 B within a cell. No attribution is assumed for this drift.
+
+| Case | Primary | Unchanged control | Compact | Site bytes saved per query |
+|---|---|---|---|---:|
+| keep_256_0 | 7124344/39525 ×3, 7124392/39526 ×2 | 7124344/39525 ×3, 7124408/39526 ×1, 7124440/39527 ×1 | 7124344/39525 ×4, 7124408/39526 ×1 | 0 |
+| keep_256_4 | 7374248/39766 ×2, 7374200/39765 ×3 | 7374200/39765 ×5 | 7222648/39749 ×5 | 9472 █ |
+| half_256_0 | 6436216/35429 ×5 | 6436216/35429 ×4, 6436264/35430 ×1 | 6436216/35429 ×4, 6436264/35430 ×1 | 0 |
+| half_256_4 | 6686072/35669 ×4, 6686120/35670 ×1 | 6686072/35669 ×4, 6686120/35670 ×1 | 6534520/35653 ×4, 6534568/35654 ×1 | 9472 █ |
+| drop_256_0 | 5748088/31333 ×3, 5748136/31334 ×1, 5748152/31334 ×1 | 5748088/31333 ×4, 5748136/31334 ×1 | 5748136/31334 ×1, 5748088/31333 ×4 | 0 |
+| drop_256_4 | 5997944/31573 ×3, 5997992/31574 ×2 | 5997944/31573 ×5 | 5846392/31557 ×5 | 9472 █ |

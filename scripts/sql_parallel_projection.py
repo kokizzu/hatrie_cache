@@ -63,6 +63,27 @@ def build(tmp, arm, flags):
     return binary, env
 
 
+def grouped(tmp, arm, flags):
+    binary, env = build(tmp, arm, flags)
+    lines = Path("hat/hatSql/query.go").read_text().splitlines()
+    child = dict(env, GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100", SQL_PROJECTION_ARM=arm)
+    for key, code in (("OUTPUT", "out := make([]sqlQueryOutput, 0, len(groups))"),
+                      ("SCRATCH", "projected := make([]sqlQueryOutput, len(groups))")):
+        number, = [i for i, line in enumerate(lines, 1) if line.strip() == code]
+        child["SQL_PROJECTION_" + key] = str(number)
+    name = "TestSQLGroupedProjectionSites"
+    result = subprocess.run([binary, "-test.v", "-test.memprofilerate=1", "-test.run=^" + name + "$"],
+                            cwd=tmp, env=child, text=True, stdout=subprocess.PIPE, timeout=120)
+    print(arm, result.stdout, flush=True)
+    result.check_returncode()
+    rows = re.findall(r"projection (\w+) (\d+) sites=(\d+)/(\d+) raw=(\d+)/(\d+)$", result.stdout, re.M)
+    expected = [(cell, str(i)) for cell in SPEC.cells[len(TYPED.cells):] for i in range(5)]
+    if ("--- PASS: " + name + " (" not in result.stdout or
+            [(cell, batch) for cell, batch, *_ in rows] != expected):
+        raise ValueError("missing grouped allocation checks")
+    return [(int(out), int(scratch)) for _, _, out, scratch, _, _ in rows]
+
+
 def measure(tmp, arm, flags):
     binary, env = build(tmp, arm, flags)
     return resources(binary, env, arm)
@@ -97,6 +118,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--compare", action="store_true")
+    modes.add_argument("--groups", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
     modes.add_argument("--race-only", action="store_true")
@@ -110,6 +132,14 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-projection-", dir="/tmp") as tmp:
         try:
+            if args.groups:
+                primary = grouped(tmp, "primary", [])
+                if grouped(tmp, "control", []) != primary:
+                    raise ValueError("unchanged grouped allocation sites disagree")
+                trial = grouped(tmp, "compact", [overlay(tmp)])
+                if any((out, 0) != after for (out, _), after in zip(primary, trial, strict=True)):
+                    raise ValueError("grouped output allocation changed")
+                raise SystemExit(0)
             if args.compare:
                 primary = measure(tmp, "primary", [])
                 if measure(tmp, "control", []) != primary:

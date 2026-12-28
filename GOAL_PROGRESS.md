@@ -77675,3 +77675,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run benchmark-sql-projection-paired after FTS-205 and quiet
   host recovery. Expected prerequisite stop in 0.37 s, no receipts.
   Load 26.35/22.42/21.43 exceeds 8. No production changes.
+
+## CP4745 — 2026-12-28 20:41 SGT — Grouped projection buffers
+
+- [x] On d4521a3d9 profile-sql-projection-groups rejected a missing
+  diagnostic (5.92 s, build 5.41 s), then passed in 77.12 s.
+  Primary, control and compact builds took 26.18/5.36/26.30 s and
+  profiles 6.23/6.57/5.89 s. Verified both scratch paths absent.
+- [x] All three builds passed 45 parity checks each. Matched the
+  specified output and scratch allocation counts across 90 batches.
+  Four-worker queries saved one 9472-byte buffer for 0%, 50% and
+  100% group retention. BENCHMARK.md includes the raw variation.
+- [ ] CP4744 whole-query validation remains pending after FTS-205
+  and host recovery. Load 18.93/20.60/20.94 exceeds 8. No production
+  change or timing. CP4744 race coverage still applies to the overlay.
