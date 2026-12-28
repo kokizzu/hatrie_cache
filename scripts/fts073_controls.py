@@ -885,6 +885,15 @@ JRN003 = Protocol(
     package=JRN001.package, parity_prefix=JRN001.parity_prefix, candidate="fixed", duration="200ms", pairs=8,
     test_pattern=JRN002.test_pattern.replace("JRN00[12]", "JRN00[123]"))
 
+JRN004 = replace(JRN003, candidate="physical", receipt=Path("recovery-artifacts/jrn004-001/controls.jsonl"),
+                 required=JRN003.required + ("JRN004PhysicalBoundaries/plain", "JRN004PhysicalBoundaries/encrypted",
+                                            "TR008EncryptedCommandJournalRoundTripAndKeyRotation",
+                                            "TR008LegacyJournalCanBeReadBeforeEncryptedAppend",
+                                            "TR008EncryptedCommandJournalRecordBatch"),
+                 test_pattern=JRN003.test_pattern.replace("JRN00[123]|TR008EncryptedSegmentedJournal",
+                                                         "JRN00[1234]|TR008"))
+
+
 JOURNAL_SAVINGS = {
     JRN001.benchmark: (512, 1),
     JRN002.benchmark: (1024, 32),
@@ -1422,6 +1431,26 @@ def call_overlay(tmp, arm, *, dedicated=False):
     overlay = folder / "overlay.json"
     overlay.write_text(json.dumps({"Replace": {str(p): str(folder / p.name) for p in (source, target)}}))
     return f"-overlay={overlay}"
+
+
+def journal_physical_overlay(tmp):
+    source = Path("hat/hatCache/journal.go").resolve()
+    raw = source.read_bytes()
+    if (hashlib.sha256(raw).hexdigest() != "0bab40495f431fac562ad00fca574ff5d3bb1bb03e0ffb00f0ad52be8fda714c"
+            or hashlib.sha256(source.with_name("jrn004_physical_test.go").read_bytes()).hexdigest()
+            != "663883db955979f25af41c080d9e448d3b2242f70c8638b6d5a1d07cb446209a"):
+        raise RuntimeError("review physical scan inputs against CP4625")
+    text = raw.decode()
+    start = text.index("func scanCommandJournalEntriesWithEncryption(")
+    end = text.index("\n}", start)
+    assertion = "file.(interface{ PhysicalBytes() int64 })"
+    body = text[start:end].replace(f"if physical, ok := {assertion}; ok {{", "if hasPhysical {")
+    body = body.replace("\tfor {", f"\tphysical, hasPhysical := {assertion}\n\tfor {{", 1)
+    modified = Path(tmp) / source.name
+    modified.write_text(text[:start] + body + text[end:])
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={config}"
 
 
 def journal_size_overlay(tmp):
@@ -5260,6 +5289,8 @@ def check_sql_growth_timing(spec):
 
 
 def check_journal_timing(spec):
+    if (spec.benchmark, spec.candidate) == (JRN004.benchmark, JRN004.candidate):
+        raise RuntimeError("CP4625 closed JRN004 physical timing for 8 B scan frame growth")
     if (spec.benchmark, spec.candidate) == (JRN002.benchmark, JRN002.candidate):
         raise RuntimeError("CP4621 closed JRN002 shared timing for 40 B segmented scan stack growth")
 

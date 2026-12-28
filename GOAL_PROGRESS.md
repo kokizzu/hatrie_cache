@@ -75794,3 +75794,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   scan loop while reading its changing value at each original call.
   Separate this from JRN001–003. No production edit or timing.
   Unattributed bytes still preclude a stability claim.
+
+## CP4625 — 2026-12-28 08:57 SGT — File reader assertion rejected
+
+- [x] TestJRN004PhysicalBoundaries passed on primary before the overlay
+  (20.18s). Checked visitor stops and EOF against actual file sizes for
+  plain and encrypted records, including an 8,193-byte value.
+- [x] test-fts073-controls caught the missing overlay in 14.98s.
+  All 239 passed in 14.41s. inspect-journal-physical via heavy passed
+  eight workloads and sixteen extra checks per build in 33.20s
+  (5.42/20.83s builds). Scratch absent. BENCHMARK.md records the
+  8 B frame regression despite one fewer compiled assertion site.
+- [x] Rejected JRN004 before timing. Its regression test reached the
+  mock host check before the guard (15.47s). All 240 passed in 15.26s
+  afterward. No production change. Keep JRN001 and JRN003 on hold.

@@ -598,6 +598,20 @@ class Controls(unittest.TestCase):
                         gate.json_schedule(path, measure, dict, {}, spec)
                     self.assertEqual(len(calls), expected)
 
+    def test_journal_physical_overlay(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            flag = gate.journal_physical_overlay(tmp)
+            overlay = json.loads(Path(flag.split("=", 1)[1]).read_text())["Replace"]
+            source = Path("hat/hatCache/journal.go").resolve()
+            self.assertEqual(list(overlay), [str(source)])
+            code = Path(overlay[str(source)]).read_text()
+            start = code.index("func scanCommandJournalEntriesWithEncryption(")
+            scan = code[start:code.index("\n}", start)]
+            self.assertEqual(scan.count("file.(interface{ PhysicalBytes() int64 })"), 1)
+            self.assertLess(scan.index("physical, hasPhysical :="), scan.index("for {"))
+            self.assertEqual(scan.count("if hasPhysical {"), 2)
+            self.assertEqual(scan.count("physical.PhysicalBytes()"), 2)
+
     def test_journal_site_profile(self):
         data = ("journal-total many 128 320\n"
                 "journal-site 64 open:7 > scan:2\n"
@@ -635,6 +649,11 @@ class Controls(unittest.TestCase):
                     self.assertFalse(check(cell, before, after[:-1] + [bad]))
         with self.assertRaises(ValueError):
             gate.journal_resources(gate.JRN002)
+
+    def test_journal_physical_retired(self):
+        with (patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing")),
+              self.assertRaisesRegex(RuntimeError, "CP4625 closed")):
+            gate.paired_binaries(gate.JRN004, gate.journal_physical_overlay)
 
     def test_journal_payload_retired(self):
         with (patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing")),

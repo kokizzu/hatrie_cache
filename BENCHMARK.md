@@ -58990,3 +58990,26 @@ delta and residual had opposite signs.
 - Changes in other tagged stacks including record-size decoding and
   string reads canceled in aggregate. This does not prove stability
   at individual sites. Keep the original resource gates.
+
+## CP4625 — JRN004 file reader assertion — 2026-12-28
+
+On 6a55cfdb0, inspect-journal-physical compared unchanged Go 1.26.11
+linux/amd64 with an isolated journal.go overlay. Assert the fixed file
+interface once before the loop. Keep both PhysicalBytes calls at their
+original points, including the incomplete-record branch. Leave the
+inner reader assertion and JRN001–003 changes out of the experiment.
+
+Local frame bytes use the five frames from CP4621 including saved
+BP. Each block counts one static runtime.typeAssert call site in the
+file scanner. This does not measure dynamic calls or latency.
+
+| Build | Set | File | Entry | Binary | Size | Total B | Sites |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| primary | 440 | 1008 | 584 | 648 | 128 | 2808 | ██ 2 |
+| physical | 440 | 1016 | 584 | 648 | 128 | 2816 | █ 1 |
+
+Both builds reported identical rounded allocation counts per scan
+(active 17, one 47, many 741, late 736, zstd 182, replay 219, progress 425, recovery 497).
+Reject this layout. The file frame grew 8 bytes and the other four
+frames were unchanged. No production edit, race run or timing.
+Do not retry this layout. CP4624 residual variation remains unresolved.
