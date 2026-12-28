@@ -59237,3 +59237,36 @@ approximately eight saved bytes per call, rounded to the nearest block.
 
 These are allocation profiles. The CPU and paired benchmark gates from
 CP4406 still apply before promotion. No production code changed.
+
+## CP4632 — SQL bitmap JSON stack allocation profiles — 2026-12-28
+
+On 4bfd0ed12 with the test fixture, Go 1.26.11 linux/amd64, run
+`make -s test-sql-bitmap-json-primary BITMAP_JSON_PROFILE=1`.
+Use the exact-size visitor from screen 002. Keep screen 001 rejected.
+After parity and allocation checks, reuse the CP4631 single-P profile
+with GC before each arm and reject collections during warmup or encoding.
+Warm each encoder once outside the measured stack so encoding/json can
+reuse its pool. Charge all blocks allocated below the batch function,
+including freed blocks. A batch of 120 calls covers whole groups of
+eight two-byte and five three-byte outputs per 16-byte tiny block.
+
+Require exact canonical JSON on every call and exact visitor capacity.
+All 18 unchanged pairs passed before 18 alternating comparisons. Each
+row gives three identical comparisons, with primary matching its controls.
+Divide batch totals by 120. One block represents about five percentage
+points of reduction in allocated bytes.
+
+| Input | Primary B/call | Visitor B/call | Saved B/call | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| empty | 32 | 2 | 30 | ███████████████████ 93.8% |
+| single | 40 | 3.2 | 36.8 | ██████████████████ 92.0% |
+| boundaries | 136 | 64 | 72 | ███████████ 52.9% |
+| sparse | 4120 | 3072 | 1048 | █████ 25.4% |
+| dense | 73752 | 40960 | 32792 | █████████ 44.5% |
+| mixed | 204824 | 131072 | 73752 | ███████ 36.0% |
+
+The first four primary values match CP4383. Dense and mixed previously
+lacked completed samples. The shared helper also reproduced every CP4631
+IP batch total with `make -s test-sql-ip-json-primary IP_JSON_PROFILE=1`.
+These profiles exclude CPU timing. Keep CP4406 paired requirements,
+including dense and mixed median time ratios at or below 0.95.

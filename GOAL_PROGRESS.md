@@ -75892,3 +75892,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   scratch directories verified absent. See BENCHMARK.md for all inputs.
 - [ ] CH-34 remains test-only pending CP4406. Load 21.85/17.88/16.65
   exceeds eight. Keep FTS-205 first for timing.
+
+## CP4632 — 2026-12-28 10:00 SGT — SQL bitmap JSON heap
+
+- [x] test-sql-bitmap-json-parity passed six workloads and three checks
+  in 21.17s at 09:58. test-sql-bitmap-json-primary BITMAP_JSON_PROFILE=1
+  passed 18 controls and 18 comparisons in 66.03s (8.10s profile).
+  Saved 32,792 B/dense and 73,752 B/mixed encode. Shared helper validation
+  via test-sql-ip-json-primary IP_JSON_PROFILE=1 took 63.83s (9.89s
+  profile), matching all CP4631 results. Verified all three scratch
+  roots absent. BENCHMARK.md records each input and the warmup boundary.
+- [ ] No production change. Load 19.31/17.92/16.82 exceeded eight.
+  FTS-205 stays first for timing. Keep bitmap-json-003 pending.

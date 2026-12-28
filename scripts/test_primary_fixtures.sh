@@ -40,9 +40,9 @@ case ${1:-restore-multiset} in
     csv-import|csv-import-race) fixtures=(hat/hatSql/external_csv_recovery_test.go) ;;
     csv-export) fixtures=(hat/hatSql/external_csv_export_test.go) ;;
     entries-json) fixtures=(hat/hatMonitoring/entries_json_test.go) ;;
-    ip-json) fixtures=(hat/hatSql/ip_json_test.go hat/hatSql/ip_json_profile_test.go) ;;
+    ip-json) fixtures=(hat/hatSql/ip_json_test.go hat/hatSql/ip_json_profile_test.go hat/hatSql/json_profile_test.go) ;;
     fill-clone) fixtures=(hat/hatSql/with_fill_clone_test.go) ;;
-    bitmap-json) fixtures=(hat/hatSql/bitmap_json_test.go) ;;
+    bitmap-json) fixtures=(hat/hatSql/bitmap_json_test.go hat/hatSql/json_profile_test.go hat/hatSql/ip_json_profile_test.go) ;;
     tr31) fixtures=(hat/hatSql/tr31_adaptive_key_test.go
                     hat/hatSql/tr31_scalar_workload_test.go) ;;
     fts073) fixtures=(hat/hatSql/fts073_dictionary_empty_test.go
@@ -306,16 +306,20 @@ if [[ ${1:-} == entries-json ]]; then
     done
     exit 0
 fi
+run_json_profile() {
+    local test_name=$1
+    go test -c -o json-profile.test ./hat/hatSql
+    GOMAXPROCS=1 GODEBUG=memprofilerate=1 GOGC=off \
+        ./json-profile.test -test.v -test.run "^${test_name}$" | tee profile.log
+    grep -Fq -- "--- PASS: $test_name " profile.log
+}
 if [[ ${1:-} == ip-json ]]; then
     HATRIE_IP_JSON_ALLOC=1 go test -count=1 -v -run '^Test(SQLIP|SQLRowBinaryIP)' ./hat/hatSql | tee checks.log
     for name in SQLIPTypesParseFormatAndOrder SQLIPJSONParity SQLIPJSONAllocations SQLRowBinaryIPRoundTrip SQLRowBinaryIPBitmapAndStats SQLRowBinaryIPStreamRoundTrip; do
         grep -Fq -- "--- PASS: Test$name " checks.log
     done
     if [[ ${IP_JSON_PROFILE:-0} == 1 ]]; then
-        go test -c -o ip-profile.test ./hat/hatSql
-        GOMAXPROCS=1 GODEBUG=memprofilerate=1 GOGC=off HATRIE_IP_PROFILE=1 \
-            ./ip-profile.test -test.v -test.run '^TestSQLIPJSONProfile$' | tee profile.log
-        grep -Fq -- '--- PASS: TestSQLIPJSONProfile ' profile.log
+        HATRIE_IP_PROFILE=1 run_json_profile TestSQLIPJSONProfile
     fi
     exit 0
 fi
@@ -332,6 +336,9 @@ if [[ ${1:-} == bitmap-json ]]; then
     grep -Fq -- '--- PASS: TestSQLBitmapJSONParity ' checks.log
     HATRIE_BITMAP_JSON_ALLOC=1 go test -count=1 -v -run '^TestSQLBitmapJSONAllocations$' ./hat/hatSql | tee alloc.log
     grep -Fq -- '--- PASS: TestSQLBitmapJSONAllocations ' alloc.log
+    if [[ ${BITMAP_JSON_PROFILE:-0} == 1 ]]; then
+        HATRIE_BITMAP_PROFILE=1 run_json_profile TestSQLBitmapJSONProfile
+    fi
     exit 0
 fi
 if [[ ${1:-} == tr31 ]]; then
