@@ -61478,3 +61478,34 @@ no median byte or allocation growth, at least 10% lower median time
 on dense and wide and at most 1.03× elsewhere. Check both median
 paired ratios and ratios of medians. Include the owned ingestion path
 in qualification. No CPU or heap result yet.
+
+## CP4702 — 2026-12-28 16:03 SGT — registration lookup heap costs
+
+On 3d6211b19, Go 1.26.11 linux/amd64, make inspect-sql-register-heap
+compared primary with the CP4701 split layout. For each of seven
+workloads, test both public-style row copying and registration of
+already owned rows. Inputs were built outside the measurement. The
+owned case measures only registration, excluding parsing.
+
+In each fresh one-P process, isolate the background clock, turn GC
+off, warm four registrations, then collect ten batches of four.
+Require the exact same raw byte and allocation deltas in every batch,
+no collections, and correct Get output after each batch. All 14
+primary controls passed before testing the candidate. Reject any
+growth before dividing by four. All 14 candidate results matched
+primary. The table reports costs per registration shared by both
+builds. One block is 32 KiB of copied-path allocations, rounded.
+
+| Case | Copied B | Copied allocations | Owned B | Owned allocations | Copied bytes |
+| --- | ---: | ---: | ---: | ---: | --- |
+| empty | 4648 | 4 | 4648 | 4 |  |
+| small | 11056 | 66 | 48 | 1 |  |
+| eight | 11136 | 66 | 128 | 1 |  |
+| nine | 22104 | 133 | 600 | 4 | █ |
+| dense | 163368 | 133 | 4648 | 4 | █████ |
+| wide | 611368 | 133 | 18472 | 4 | ███████████████████ |
+| sparse | 29480 | 69 | 18472 | 4 | █ |
+
+No heap savings or growth observed. Keep CP4701 time and heap gates
+for the normal runtime. These isolated counters do not qualify CPU
+performance or establish a reason to change public row ownership.

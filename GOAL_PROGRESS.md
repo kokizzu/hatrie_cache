@@ -76976,3 +76976,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Qualify heap and time separately for the split layout only.
   FTS-205 still precedes timing. Loads 14.12/14.58/14.47 exceed 8.
+
+## CP4702 — 2026-12-28 16:03 SGT — registration heap parity
+
+- [x] On 3d6211b19, make test-fts073-controls reproduced the missing
+  registration checker (16.85s) then passed 265 tests (19.12s).
+  make inspect-sql-register-heap passed in 43.49s, including primary
+  and trial builds of 22.44s and 19.47s. Both builds passed seven
+  workloads and six required checks. All 280 measured four-call
+  batches had stable costs within each case, with exact agreement
+  between builds. Verified scratch removal. No production edit.
+- [ ] Prepare normal-runtime registration timing controls for both
+  ownership modes under CP4701. FTS-205 must run before timing.
+  Loads 16.26/15.45/14.81 exceed 8.

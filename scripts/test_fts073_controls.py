@@ -2383,6 +2383,24 @@ class Controls(unittest.TestCase):
             self.assertTrue(all(name.endswith("/primary") for name in calls))
             self.assertFalse(path.with_name("comparison.jsonl").exists())
 
+    def test_register_heap_controls(self):
+        import external_register_lookup as lookup
+
+        cell = "wide/copied"
+        rows = [f"register-cost {cell} {i} 8192 32" for i in range(10)]
+        passed = "--- PASS: TestRegisterCosts (0.01s)"
+        output = "\n".join(rows + [passed])
+        self.assertEqual(lookup.fixed_cost(output, cell), (8192, 32))
+        for invalid in (output.replace("copied", "owned"), output.replace("PASS", "SKIP"),
+                        output.replace("9 8192", "9 8193"), output.replace("9 8192 32", "9 8192 33")):
+            with self.assertRaises(ValueError):
+                lookup.fixed_cost(invalid, cell)
+        lookup.check_cost(cell, (8192, 32), (8192, 32))
+        lookup.check_cost(cell, (8192, 32), (8191, 31))
+        for more in ((8193, 31), (8191, 33)):
+            with self.assertRaises(RuntimeError):
+                lookup.check_cost(cell, (8192, 32), more)
+
     def test_dense_range_costs(self):
         rows = [f"range-cost dense {i} 8192 2" for i in range(10)]
         passed = "--- PASS: TestFTS104Costs (0.01s)"

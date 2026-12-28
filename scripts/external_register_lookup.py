@@ -107,6 +107,41 @@ def count_work():
             raise RuntimeError("scratch remains")
 
 
+def fixed_cost(output, cell):
+    rows = gate.cost_samples(output, cell, "register", "TestRegisterCosts")
+    if len(set(rows)) != 1:
+        raise ValueError(f"unstable registration costs {cell}: {rows}")
+    return rows[0]
+
+
+def check_cost(cell, baseline, candidate):
+    if any(new > old for old, new in zip(baseline, candidate, strict=True)):
+        raise RuntimeError(f"{cell} heap growth {baseline} -> {candidate}")
+
+
+def heap():
+    costs = {}
+
+    def inspect(arm, binary, env):
+        for name in SPEC.cells:
+            for ownership in ("copied", "owned"):
+                cell = f"{name}/{ownership}"
+                settings = dict(env, GOMAXPROCS="1", GOGC="off", GOMEMLIMIT="off",
+                                HATRIE_REGISTER_COST=cell)
+                output = subprocess.check_output(
+                    [binary, "-test.v", "-test.run=^TestRegisterCosts$"],
+                    cwd=binary.parent, env=settings, text=True)
+                cost = fixed_cost(output, cell)
+                costs[arm, cell] = cost
+                print(arm, cell, *cost, flush=True)
+
+    gate.paired_binaries(SPEC, overlay, parity_only=True, inspect_binary=inspect)
+    for name in SPEC.cells:
+        for ownership in ("copied", "owned"):
+            cell = f"{name}/{ownership}"
+            check_cost(cell, costs[SPEC.baseline, cell], costs[SPEC.candidate, cell])
+
+
 def compare(race):
     totals = {}
     callers = {}
@@ -135,8 +170,11 @@ def compare(race):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("primary", "frames", "race", "work"))
+    parser.add_argument("mode", choices=("primary", "frames", "race", "work", "heap"))
     mode = parser.parse_args().mode
+    if mode == "heap":
+        heap()
+        raise SystemExit(0)
     if mode == "work":
         count_work()
         raise SystemExit(0)
