@@ -78884,7 +78884,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4796 — 2026-12-29 SGT — next independent source screen
 
-- [ ] Publish and verify the FTS-219 source screen for Tantivy PR #3219.
+- [x] 2026-12-29 07:10 (0:20) Screened and published the FTS-219 source
+  review for Tantivy PR #3219 as `2ce74a0d33043e8f3f9e08dbf563e9b028094126`;
+  fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master == origin/HEAD`,
+  0/0 ahead/behind, only local `master`, and a clean worktree.
   The open PR exposes `term_info_from_ord`; its body reports 21–25 ms through
   `get` versus 0.8–1.7 ms through direct ordinal access for 358 wildcard bodies
   and 21,149 candidate ordinals. These are upstream figures. Hatrie's
@@ -78903,3 +78906,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and no stray staged, modified, or untracked paths to classify. No production
   code or candidate timing changed. Keep CP4795 timing parked until its host
   gate passes.
+- [ ] Screen the next distinct mechanism from the reconciled Redpanda or
+  FTS/Tantivy source catalogs; record overlap, transferability, and failure
+  history before considering a test-first candidate. Keep CP4795 timing parked
+  until its host gate passes.
