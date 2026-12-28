@@ -78224,3 +78224,37 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-29 01:00 (0:25) Published the four CP4777 documentation paths
   in `587db69ee`; a fresh fetch confirmed `origin/master == HEAD`, 0/0
   ahead/behind, and a clean worktree.
+
+## CP4778 — 2026-12-29 SGT — FTS-210 Elasticsearch query-phase batching screen
+
+- [Elasticsearch 9.5.0 release notes](https://www.elastic.co/docs/release-notes/elasticsearch)
+  describe batching searches for multiple shards on one data node into one
+  round trip per node and partial reduction there. The release note gives no
+  comparative workload numbers.
+- The adjacent local owner is Engine CH-033, `hatSql.ExecuteSQLDistributedQuery`.
+  It makes one resolver call per shard under a concurrency bound and merges
+  results in shard order. It has no data-node identity, batch resolver, or
+  partial-reduction stage. Its five focused tests cover ordering, concurrency,
+  custom merge/row limits, input validation, and cancellation. No non-test
+  application caller was found.
+- The saved synthetic eight-resolver benchmark uses 1 ms delayed resolvers;
+  it compares serial and concurrent fanout, not batched network requests or
+  node-local reduction. CP2200 deferred the exact CH-033 base before candidate
+  timing because it had no application caller and only synthetic evidence.
+  No FTS-210-specific attempt or candidate timing was found. Do not retry the
+  CH-033 base unchanged.
+- Hold FTS-210 as a distinct extension pending a real multi-shard caller and
+  a per-node batching contract. Any future comparison must preserve shard
+  order, cancellation, errors, limits, and merge results, then use stable
+  same-source per-node request, latency, CPU, and resource controls.
+- `make -s test-fts-product-ideas-audit` passed 15 cases;
+  `verify-fts-product-ideas` confirmed 210 sequential rows and local links;
+  `test-inspiration-crosswalk-audit` passed 12 cases;
+  `verify-fts-catalog-crosswalk` mapped 210/210; `test-catalog-adoption`
+  passed 8 cases; `verify-catalog-adoption` reconciled 1,040 IDs, 1,317
+  edges, and 1,045 mechanisms (584 represented, 237 excluded, 224 held,
+  zero unresolved, zero eligible). Each validation was immediately followed
+  by an owned-temp audit with total 0 and no remaining paths. `git diff
+  --check` passed. No Go test or benchmark ran for this source screen.
+- [ ] Publish the four validated CP4778 documentation paths to verified
+  `origin/master`, then record the upstream receipt.

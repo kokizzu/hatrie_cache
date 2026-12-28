@@ -23,16 +23,16 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 00:57 SGT
+## Current audit snapshot — 2026-12-29 01:15 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,039 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,040 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 209/209, and supplementary FTS 209/209. It found zero unmapped
-IDs, 1,316 source-to-mechanism edges, and 1,044 distinct mechanisms:
-584 represented, 237 excluded, 223 held, zero unresolved, and zero
+Redpanda 209/209, and supplementary FTS 210/210. It found zero unmapped
+IDs, 1,317 source-to-mechanism edges, and 1,045 distinct mechanisms:
+584 represented, 237 excluded, 224 held, zero unresolved, and zero
 eligible. The current ledger-derived eligible count is zero; held rows
 still require their recorded evidence, controls, or caller conditions.
-See CP4777 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
+See CP4778 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
@@ -325,6 +325,7 @@ held mechanism into an eligible optimization.
 | operator-memory-profile | CH-U26 | represented | CP4252 | RecordMemory aggregates bounded operator counters. |
 | part-task-profile | C235 | represented | CP4252 | Read and write profiles aggregate by part and column. |
 | distributed-fanout | CH-033 | represented | CP4252 | ExecuteSQLDistributedQuery bounds work and orders shard results. |
+| node-local-query-batching | FTS-210 | held | CP4778 | CH-033 has per-shard resolvers but no node grouping or batch contract; no application caller or matched transport evidence exists. |
 | replica-range-read | CH-034 | represented | CP4252 | Round-robin assignment permits range retries. |
 | replica-partition-read | CH-20 | represented | CP4252 | Caller-assigned partitions stop on reader failure. |
 | ordered-limit-stop | CH-21 | represented | CP4252 | Ordered sources can stop early when source budgets permit. |
