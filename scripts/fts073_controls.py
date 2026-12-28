@@ -3101,7 +3101,7 @@ def width_count_overlay(tmp):
 
 def check_suppression_cases(source):
     fixture = source.with_name("fts207_bound_test.go").read_bytes()
-    if hashlib.sha256(fixture).hexdigest() != "a25bd329149f11b345c00956d8e00015ca2818ebbfab0a49e631c9f8579445d0":
+    if hashlib.sha256(fixture).hexdigest() != "31851c3715bd732c5b19cbc8b3fa517e4f80a2cad522f20d08b8881937fa4094":
         raise ValueError("review compact bound workloads and allocation checks")
 
 

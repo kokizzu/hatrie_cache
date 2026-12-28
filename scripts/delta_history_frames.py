@@ -129,7 +129,22 @@ def codec_frames(assembly, roots, helper=None):
     return sizes
 
 
+def compact_bytes(spec, output, baseline=None):
+    rows = re.findall(r"compact-heap (\w+) wire=(\d+) bytes=(\d+)$", output, re.M)
+    cases = [cell for cell in spec.cells if cell.startswith("encode")]
+    if sorted(name for name, _, _ in rows) != sorted(cases):
+        raise ValueError("missing or duplicate HCS1 heap results")
+    sizes = {name: (int(wire), int(size)) for name, wire, size in rows}
+    if any(not 0 < wire <= size for wire, size in sizes.values()):
+        raise ValueError("invalid HCS1 allocation size")
+    if baseline is not None and sizes != baseline:
+        raise ValueError("HCS1 wire or heap size changed")
+    return sizes
+
+
 def inspect_codec(spec, overlay, roots, added_helper):
+    profiles = {}
+
     def inspect(arm, binary, env):
         helper = added_helper if arm == spec.candidate else None
         if spec == RPD197PLAN and arm == spec.baseline:
@@ -144,6 +159,14 @@ def inspect_codec(spec, overlay, roots, added_helper):
         if overlay is suppressed_floor_overlay:
             sizes += (codec_helper_size(assembly, names[-1]),)
         print(arm, dict(zip(names, sizes, strict=True)), flush=True)
+        if spec in (FTS207BOUND, FTS207FLOOR):
+            settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1", HCS1_PROFILE=spec.candidate)
+            output = subprocess.run([binary, "-test.run=^TestCompactHeap$", "-test.v"],
+                                    cwd=binary.parent, env=settings, stdout=subprocess.PIPE, text=True)
+            if output.returncode:
+                raise RuntimeError(output.stdout)
+            profiles[arm] = compact_bytes(spec, output.stdout, profiles.get(spec.baseline))
+            print(arm, "wire/heap bytes", profiles[arm], flush=True)
 
     paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
 

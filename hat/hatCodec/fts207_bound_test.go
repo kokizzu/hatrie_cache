@@ -1,6 +1,12 @@
 package hatCodec
 
-import "testing"
+import (
+	"bytes"
+	"os"
+	"reflect"
+	"runtime"
+	"testing"
+)
 
 func TestFTS207BoundEdges(t *testing.T) {
 	for _, n := range []int{1, 7, 8, 9, 15, 16, 17, 127, 128, 129, 16383, 16384} {
@@ -80,6 +86,90 @@ func TestFTS207Allocations(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+//go:noinline
+func compactHeapBatch(run func()) {
+	for range 8 {
+		run()
+	}
+}
+
+// Count cumulative allocations only beneath the batch, including freed buffers.
+func compactHeapTotal(t *testing.T) int64 {
+	for range 3 {
+		runtime.GC()
+	}
+	n, _ := runtime.MemProfile(nil, true)
+	records := make([]runtime.MemProfileRecord, n+256)
+	n, ok := runtime.MemProfile(records, true)
+	if !ok {
+		t.Fatal("incomplete compact profile")
+	}
+	anchor := runtime.FuncForPC(reflect.ValueOf(compactHeapBatch).Pointer()).Name()
+	var total int64
+	for _, record := range records[:n] {
+		frames := runtime.CallersFrames(record.Stack())
+		for {
+			frame, more := frames.Next()
+			if frame.Function == anchor {
+				total += record.AllocBytes
+				break
+			}
+			if !more {
+				break
+			}
+		}
+	}
+	return total
+}
+
+func TestCompactHeap(t *testing.T) {
+	var cases []rpd204Case
+	switch os.Getenv("HCS1_PROFILE") {
+	case "bound":
+		cases = boundCases()
+	case "floor":
+		cases = floorCases()
+	default:
+		t.Skip("use inspect-fts207bound-frames or inspect-fts207floor-frames")
+	}
+	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("requires full allocation profiles and one P")
+	}
+	total := compactHeapTotal(t)
+	measure := func(run func()) int64 {
+		compactHeapBatch(run)
+		next := compactHeapTotal(t)
+		delta := next - total
+		total = next
+		return delta
+	}
+	for _, tc := range cases {
+		want, err := EncodeCompactUint64(tc.values)
+		if err != nil {
+			t.Fatal(err)
+		}
+		control := func() { defaultValueSuppressionBenchmarkBytesSink = make([]byte, len(want)) }
+		size := measure(control)
+		if size < int64(len(want))*8 || size%8 != 0 || measure(control) != size || measure(control) != size {
+			t.Fatalf("%s unstable output buffer control", tc.name)
+		}
+		if got := measure(func() { rpd203Choice = SelectCompactUint64Encoding(tc.values) }); got != 0 {
+			t.Fatalf("%s selector allocated %d bytes", tc.name, got)
+		}
+		got := measure(func() {
+			wire, err := EncodeCompactUint64(tc.values)
+			if err != nil || !bytes.Equal(wire, want) {
+				t.Fatalf("%s encoded output changed", tc.name)
+			}
+			defaultValueSuppressionBenchmarkBytesSink = wire
+		})
+		if got != size {
+			t.Fatalf("%s encoder allocated %d bytes, control %d", tc.name, got, size)
+		}
+		t.Logf("compact-heap encode%s wire=%d bytes=%d", tc.name, len(want), got/8)
 	}
 }
 

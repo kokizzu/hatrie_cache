@@ -76629,3 +76629,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Load 11.10/10.92/11.95 exceeds 8. Keep FTS-205 first after
   host recovery. Neither trial has timed receipts or production edits.
+
+## CP4684 — 2026-12-28 14:13 SGT — HCS1 allocation profiles
+
+- [x] test-rpd197-frames detected missing profile validation in
+  0.49s then passed 102 tests in 0.51s. test-fts073-controls passed
+  257 tests in 15.38s. Verified gofmt, both build directories removed
+  and all 279 controller scratch paths absent. BENCHMARK.md records
+  all 17 heap comparisons. Reused CP4683 race checks on the unchanged
+  overlays. The new profile runs separately in non-race builds.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | ---: | --- |
+| inspect-fts207bound-frames | 5.91 | 0.55/0.57 | 10 + 16 |
+| inspect-fts207floor-frames | 5.63 | 0.25/0.67 | 24 + 31 |
+
+- [ ] Load 13.86/12.02/12.17 exceeds 8. FTS-205 remains first.
+  No timing receipts or production changes.

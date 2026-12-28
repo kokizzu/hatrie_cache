@@ -60838,3 +60838,38 @@ now require named allocation checks for their own complete case sets.
 Each block denotes one reported allocation. The table gives the common
 result across each set. These integer averages do not establish heap
 bytes or latency. Keep the paired resource and timing gates unchanged.
+
+## CP4684 — 2026-12-28 14:13 SGT — HCS1 heap bytes
+
+On 7775363c1, Go 1.26.11 linux/amd64, extend CP4683 with CP4484's
+eight-call profiling method. Use a separate process per build, one P,
+full sampling and cumulative allocation deltas below compactHeapBatch
+after three collections. Exclude test setup and profile parsing.
+Three equal batches allocating just the output length must agree
+before measuring each case. All selector batches allocated zero bytes.
+Every encoder matched its buffer control. Primary and trial matched
+on every row. Each block represents 1024 heap bytes rounded up.
+
+| Trial / case | Wire B | Heap B/call both builds | Heap |
+| --- | ---: | ---: | --- |
+| bound / zero | 8 | 8 | █ |
+| bound / one | 520 | 576 | █ |
+| bound / tie | 520 | 576 | █ |
+| bound / sparse | 520 | 576 | █ |
+| bound / full | 8199 | 9472 | ██████████ |
+| floor / two | 1032 | 1152 | ██ |
+| floor / four | 2056 | 2304 | ███ |
+| floor / seven | 3592 | 4096 | ████ |
+| floor / winner | 3591 | 4096 | ████ |
+| floor / extra | 4104 | 4864 | █████ |
+| floor / double | 3592 | 4096 | ████ |
+| floor / mixed | 3593 | 4096 | ████ |
+| floor / full | 8199 | 9472 | ██████████ |
+| floor / sparse41 | 1287 | 1408 | ██ |
+| floor / below | 10237 | 10240 | ██████████ |
+| floor / tie | 10247 | 10880 | ███████████ |
+| floor / shorter | 10246 | 10880 | ███████████ |
+
+The wire format and allocator size classes explain the difference
+between output length and allocated bytes. No measured heap savings.
+Keep the paired timing and resource requirements unchanged.

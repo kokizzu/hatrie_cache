@@ -51,6 +51,16 @@ class RetentionTests(unittest.TestCase):
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_suppression_heap_requires_all_cases_and_equal_arms(self):
+        spec = sql.FTS207BOUND
+        rows = [f"compact-heap {c} wire=1032 bytes=1152" for c in spec.cells if c.startswith("encode")]
+        expected = sql.compact_bytes(spec, "\n".join(rows))
+        self.assertEqual(expected["encodetie"], (1032, 1152))
+        for invalid in (rows[:-1], rows + rows[:1], [r.replace("1152", "1024") for r in rows],
+                        [r.replace("1152", "1280") for r in rows]):
+            with self.assertRaises(ValueError):
+                sql.compact_bytes(spec, "\n".join(invalid), expected)
+
     def test_tail_snapshot_overlay(self):
         with tempfile.TemporaryDirectory() as tmp:
             config = frames.tail_snapshot_overlay(tmp).removeprefix("-overlay=")
