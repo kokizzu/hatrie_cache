@@ -94,6 +94,10 @@ type regexQuerySite struct {
 // Exclude the warmup and profile reader. Separate regex pool bookkeeping
 // from other allocations under the same eight measured queries.
 func regexPoolSites(t *testing.T) map[regexQuerySite]int64 {
+	return queryAllocationSites(t, false)
+}
+
+func queryAllocationSites(t *testing.T, includeWorkers bool) map[regexQuerySite]int64 {
 	for range 3 {
 		runtime.GC()
 	}
@@ -119,7 +123,11 @@ func regexPoolSites(t *testing.T) map[regexQuerySite]int64 {
 			}
 			pin = pin || frame.Function == "sync.(*Pool).pinSlow"
 			regex = regex || strings.HasPrefix(frame.Function, "regexp.")
-			if strings.HasSuffix(frame.Function, ".fts135ProfileQueries") {
+			// Worker stacks end outside the query marker. Their warmup must
+			// finish before taking the initial snapshot.
+			worker := includeWorkers && (strings.Contains(frame.Function, ".wrapSQLSourceWorkers.func") ||
+				strings.Contains(frame.Function, ".executeSQLQueryWithMetricsOuter.func"))
+			if worker || strings.HasSuffix(frame.Function, ".fts135ProfileQueries") {
 				if pin && regex {
 					site = "regexPool"
 				}

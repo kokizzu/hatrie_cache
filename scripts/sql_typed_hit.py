@@ -51,12 +51,17 @@ def overlay(tmp):
     return gate.write_position_overlay(tmp, source, trial)
 
 
-def resources(binary, env, arm):
+def resolver_frame(binary, env, arm):
     name = "resolveSQLSourceWithPartitionPredicates"
     symbol = "^" + re.escape(TRIGRAM_PACKAGE + name) + "$"
     asm = subprocess.check_output(["go", "tool", "objdump", "-s", symbol, binary], env=env, text=True)
     frame = frame_size(asm, name, package=TRIGRAM_PACKAGE)
     print(arm, "resolver frame", frame, flush=True)
+    return frame
+
+
+def resources(binary, env, arm):
+    frame = resolver_frame(binary, env, arm)
     child = dict(env, SQL_SCOPE_HEAP="1", GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100")
     return frame, sample_queries(binary, child, arm, "TestSQLTypedHitQueries", CASES)
 
@@ -69,10 +74,38 @@ def check(tmp, arm, flags, race=False):
         return resources(binary, env, arm)
 
 
-def profile(tmp, arm, flags):
+def grid_costs(output):
+    rows = re.findall(r"\bgrid (\w+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)$", output, re.M)
+    costs = {}
+    expected = [(cell, str(batch)) for cell in SPEC.cells for batch in range(5)]
+    if [(cell, batch) for cell, batch, *_ in rows] != expected:
+        raise ValueError("incomplete or reordered allocation grid")
+    for cell, _, size, count, assertions, switches, tiny in rows:
+        name, n, workers = cell.split("_")
+        key = name, int(n), int(workers)
+        residual = (int(size) - 48 * int(assertions) - 64 * int(switches),
+                    int(count) - int(assertions) - int(switches))
+        if any(x <= 0 or x % 16 for x in residual):
+            raise ValueError(f"unexpected batch total {cell}")
+        cost = (*[x // 16 for x in residual], int(tiny))
+        if costs.setdefault(key, cost) != cost:
+            raise ValueError(f"unstable allocation cost {cell}")
+    return {key: cost[:2] for key, cost in costs.items()}
+
+
+def grid(tmp):
+    primary = profile(tmp, "primary", [], full=True)
+    if profile(tmp, "control", [], full=True) != primary:
+        raise ValueError("identical-source controls disagree")
+    compare(primary, profile(tmp, "single", [overlay(tmp)], full=True))
+
+
+def profile(tmp, arm, flags, *, full=False):
     binary, env, output = build_checked(tmp, arm, flags, SPEC.test_pattern)
     gate.verify_checks(output, SPEC)
     child = dict(env, SQL_TYPED_PROFILE="1", GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100")
+    if full:
+        child["SQL_TYPED_PROFILE"] = "grid"
     name = "TestSQLCompiledHitSites"
     result = subprocess.run([binary, "-test.v", "-test.memprofilerate=1", "-test.run=^" + name + "$"],
                             cwd=tmp, env=child, text=True, stdout=subprocess.PIPE, timeout=120)
@@ -80,6 +113,8 @@ def profile(tmp, arm, flags):
     result.check_returncode()
     if "--- PASS: " + name + " (" not in result.stdout:
         raise ValueError("missing compiled hit profile")
+    if full:
+        return resolver_frame(binary, env, arm), grid_costs(result.stdout)
 
 
 def compare(primary, trial):
@@ -102,6 +137,7 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--row-check", action="store_true")
     modes.add_argument("--profile", action="store_true")
+    modes.add_argument("--grid", action="store_true")
     modes.add_argument("--race-only", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
@@ -115,6 +151,9 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-typed-hit-", dir="/tmp") as tmp:
         try:
+            if args.grid:
+                grid(tmp)
+                raise SystemExit(0)
             if args.profile:
                 profile(tmp, "primary", [])
                 profile(tmp, "single", [overlay(tmp)])

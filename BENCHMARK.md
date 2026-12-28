@@ -62520,3 +62520,52 @@ source controls. Report raw totals and the runtime site separately.
 Require exact accounting and stable residual costs across batches.
 Reject any other drift or missing attribution. Keep CP4733's paired
 workloads and acceptance thresholds unchanged.
+
+## CP4737 — 2026-12-28 — Typed hit allocation controls
+
+On ef5e11283 reject direct equality between profile objects and
+Mallocs. The first primary build passed parity but failed 10 of 60
+batches. Both cold cases with zero workers consistently had eight
+extra Mallocs per 16 queries and equal bytes. At one row, process
+totals were 34048/208 four times and 34112/209 once (batch 4 added
+one runtime.buildInterfaceSwitchCache). At 256 rows all five gave
+2812544/16528. Marked objects were 200, 201 and 16520 respectively.
+No second control or candidate ran. Do not repeat this method.
+
+Revised plan before rerun. Read /gc/heap/tiny/allocs:objects after
+each ReadMemStats flush. Go runtime/mstats.go adds tinyAllocCount
+to Mallocs. Require exact raw bytes and exact marked objects plus
+the measured tiny delta. Keep tiny allocations in the per-call
+cost. Report only the observed 48 B buildTypeAssertCache and 64 B
+buildInterfaceSwitchCache separately by exact site and size.
+Reject any other site drift. Use five batches of 16 per cell, eight
+warmups before each snapshot and one P. Require all 12 cells and
+equal frames and residual costs in two unchanged builds before
+the overlay. Keep cold and plain costs identical and require lower
+bytes and allocations on every hit. No CPU timing.
+
+`test-sql-typed-hit-grid` passed all 180 revised batches. All three
+builds passed 21 parity checks and retained 1112-byte resolver frames.
+The first three columns after the case show raw bytes/Mallocs over
+80 executions, including the parenthesized count of 48-byte runtime
+cache allocations. No 64-byte switch event recurred. Each zero-worker
+cold batch included eight tiny allocations. All other tiny deltas
+were zero. The savings column compares per-call bytes/Mallocs after
+separating the runtime cache events. One block per 64 allocations
+saved, rounded up. CP4732 used individual calls, so its cold byte
+samples do not reflect tiny block sharing over 16 calls.
+
+| Case | Primary | Unchanged control | Single copy | Saved per call |
+|---|---:|---:|---:|---:|
+| cold_1_0 | 170240/1040 (+0) | 170240/1040 (+0) | 170240/1040 (+0) | 0/0  |
+| cold_1_4 | 251616/1922 (+2) | 251520/1920 (+0) | 251520/1920 (+0) | 0/0  |
+| plain_1_0 | 382720/3200 (+0) | 382768/3201 (+1) | 382864/3203 (+3) | 0/0  |
+| plain_1_4 | 382816/3202 (+2) | 382720/3200 (+0) | 382768/3201 (+1) | 0/0  |
+| hit_1_0 | 410288/3441 (+1) | 410240/3440 (+0) | 382720/3200 (+0) | 344/3 █ |
+| hit_1_4 | 410288/3441 (+1) | 410288/3441 (+1) | 382720/3200 (+0) | 344/3 █ |
+| cold_256_0 | 14062720/82640 (+0) | 14062768/82641 (+1) | 14062720/82640 (+0) | 0/0  |
+| cold_256_4 | 26503040/125520 (+0) | 26503040/125520 (+0) | 26503040/125520 (+0) | 0/0  |
+| plain_256_0 | 43349168/207201 (+1) | 43349120/207200 (+0) | 43349168/207201 (+1) | 0/0  |
+| plain_256_4 | 45847680/209600 (+0) | 45847728/209601 (+1) | 45847728/209601 (+1) | 0/0  |
+| hit_256_0 | 50414720/248240 (+0) | 50414720/248240 (+0) | 43349120/207200 (+0) | 88320/513 █████████ |
+| hit_256_4 | 52913280/250640 (+0) | 52913280/250640 (+0) | 45847680/209600 (+0) | 88320/513 █████████ |

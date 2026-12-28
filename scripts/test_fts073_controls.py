@@ -2464,6 +2464,24 @@ class Controls(unittest.TestCase):
             first.assert_called_once_with()
             run.assert_called_once_with(plan, hit.overlay)
 
+    def test_typed_hit_grid(self):
+        import sql_typed_hit as hit
+
+        rows = [f"grid {cell} {batch} 1712 162 1 1 8" for cell in hit.SPEC.cells for batch in range(5)]
+        costs = hit.grid_costs("\n".join(rows))
+        self.assertEqual(len(costs), 12)
+        self.assertEqual(costs["hit", 256, 4], (100, 10))
+        for bad in (rows[:-1], rows + rows[:1], rows[1:] + ["grid hit_256_4 5 1712 162 1 1 8"],
+                    rows[:-1] + ["grid hit_256_4 4 1712 162 1 0 8"],
+                    rows[:-1] + ["grid hit_256_4 4 1712 162 1 1 7"],
+                    [row.replace("1712", "1713") for row in rows]):
+            with self.assertRaises(ValueError):
+                hit.grid_costs("\n".join(bad))
+        with patch.object(hit, "profile", side_effect=[costs, {}]), patch.object(hit, "overlay") as trial:
+            with self.assertRaises(ValueError):
+                hit.grid("tmp")
+            trial.assert_not_called()
+
     def test_typed_hit_resources(self):
         import sql_typed_hit as hit
 

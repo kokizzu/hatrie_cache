@@ -77555,6 +77555,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] All 64 batches reconciled. Four primary and two single-copy
   batches added one 48 B runtime.buildTypeAssertCache allocation.
   BENCHMARK.md records the raw totals. No production code changed.
-- [ ] Verify stable identical-source controls and all 12 cells with
+- [x] Verify stable identical-source controls and all 12 cells with
   separate runtime accounting before CP4733 timing. Do not repeat
   the failed CP4735 screen. Host loads 24.71/21.06/18.73 exceed 8.
+
+## CP4737 — 2026-12-28 19:53 SGT — Typed cache allocation controls
+
+- [x] On ef5e11283 test-fts073-controls failed as expected without
+  the grid checker (37.21 s), then passed 307 checks (38.68 s).
+  Initial test-sql-typed-hit-grid stopped at primary (40.10 s,
+  build 32.01 s, profile 7.60 s). BENCHMARK.md records why direct
+  object equality failed and the revised plan.
+- [x] With measured tiny counts and separate runtime sites, 307
+  checks passed (43.16 s). The grid passed in 80.12 s with builds
+  25.78/4.33/26.59 s and profiles 7.23/6.93/7.78 s. Both controls
+  agreed before candidate execution. Verified all 180 batches and
+  test-sql-regex-pool-sites (5.04 s). Verified scratch removal.
+- [ ] Integrate verified allocation accounting into the CP4733
+  preflight before paired timing. Keep timing behind FTS-205 and
+  host recovery (24.74/22.86/20.42 above 8). No production change.

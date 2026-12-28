@@ -70,7 +70,10 @@ benchmark-sql-correlated-subqueries-paired:
 test-sql-typed-row:
 	python3 -B scripts/sql_typed_hit.py --row-check
 
-.PHONY: profile-sql-typed-hit
+.PHONY: profile-sql-typed-hit test-sql-typed-hit-grid
+test-sql-typed-hit-grid:
+	python3 -B scripts/sql_typed_hit.py --grid
+
 profile-sql-typed-hit:
 	python3 -B scripts/sql_typed_hit.py --profile
 

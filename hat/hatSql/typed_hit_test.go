@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"runtime"
 	"runtime/debug"
+	"runtime/metrics"
 	"strings"
 	"testing"
 )
@@ -196,7 +197,8 @@ func TestSQLTypedHitQueries(t *testing.T) {
 // Diagnostic only. Compare every batch with the first, including any
 // differences outside the stack marker in the process-wide counters.
 func TestSQLCompiledHitSites(t *testing.T) {
-	if os.Getenv("SQL_TYPED_PROFILE") != "1" {
+	grid := os.Getenv("SQL_TYPED_PROFILE") == "grid"
+	if !grid && os.Getenv("SQL_TYPED_PROFILE") != "1" {
 		t.Skip("use make profile-sql-typed-hit")
 	}
 	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
@@ -206,7 +208,7 @@ func TestSQLCompiledHitSites(t *testing.T) {
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	var matches int
 	typedHitCases(func(label, _ string, sql string, n, workers int, want int64) {
-		if label != "hit_256_0" {
+		if !grid && label != "hit_256_0" {
 			return
 		}
 		matches++
@@ -228,24 +230,50 @@ func TestSQLCompiledHitSites(t *testing.T) {
 		}
 		run()
 		var first map[regexQuerySite]int64
-		for batch := range 32 {
-			base := regexPoolSites(t)
+		batches := 32
+		if grid {
+			batches = 5
+		}
+		sample := []metrics.Sample{{Name: "/gc/heap/tiny/allocs:objects"}}
+		readTiny := func() uint64 {
+			if !grid {
+				return 0
+			}
+			metrics.Read(sample)
+			return sample[0].Value.Uint64()
+		}
+		readTiny()
+		for batch := range batches {
+			var base map[regexQuerySite]int64
+			if !grid {
+				base = regexPoolSites(t)
+			}
 			for range 8 {
 				run()
 			}
+			if grid {
+				base = queryAllocationSites(t, true)
+			}
 			var before, after runtime.MemStats
 			runtime.ReadMemStats(&before)
+			start := readTiny()
 			fts135ProfileQueries(run, 16)
 			runtime.ReadMemStats(&after)
+			tiny := readTiny() - start
 			if before.NumGC != after.NumGC {
 				t.Fatal("collection during batch")
 			}
-			sites := regexPoolSites(t)
+			sites := queryAllocationSites(t, grid)
 			for site, count := range base {
 				sites[site] -= count
 			}
 			var bytes, objects int64
+			cache := regexQuerySite{48, "runtime.buildTypeAssertCache"}
+			switches := regexQuerySite{64, "runtime.buildInterfaceSwitchCache"}
 			for site, count := range sites {
+				if grid && (count < 0 || (first != nil && site != cache && site != switches && count != first[site])) {
+					t.Errorf("%s batch=%d unexpected site=%v count=%d first=%d", label, batch, site, count, first[site])
+				}
 				bytes += site.size * count
 				objects += count
 				if (first == nil && site.size == 48) || (first != nil && count != first[site]) {
@@ -258,12 +286,20 @@ func TestSQLCompiledHitSites(t *testing.T) {
 			if first == nil {
 				first = sites
 			}
+			if grid {
+				t.Logf("grid %s %d %d %d %d %d %d", label, batch, after.TotalAlloc-before.TotalAlloc,
+					after.Mallocs-before.Mallocs, sites[cache], sites[switches], tiny)
+				if uint64(bytes) != after.TotalAlloc-before.TotalAlloc || uint64(objects)+tiny != after.Mallocs-before.Mallocs {
+					t.Errorf("%s batch=%d incomplete attribution %d/%d", label, batch, bytes, objects)
+				}
+				continue
+			}
 			t.Logf("batch=%d marked=%d/%d process=%d/%d", batch, bytes, objects,
 				after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs)
 		}
 	})
-	if matches != 1 {
-		t.Fatal("expected exactly one compiled hit fixture")
+	if (grid && matches != 12) || (!grid && matches != 1) {
+		t.Fatal("unexpected compiled hit fixture count")
 	}
 }
 
