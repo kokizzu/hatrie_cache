@@ -434,6 +434,102 @@ func BenchmarkSQLGlobalArguments(b *testing.B) {
 	})
 }
 
+func nativeArgumentCases(t testing.TB, visit func(string, *SQLDataflowExecutor, []SQLRow, SQLRow)) {
+	for _, n := range []int{0, 1, 256} {
+		rows := make([]SQLRow, n)
+		for i := range rows {
+			rows[i] = []SQLRow{{"v": 2, "flag": true}, {"v": -4, "flag": false}, {"v": nil, "flag": true}, {}}[i%4]
+		}
+		for _, tc := range []struct{ name, selects string }{
+			{"star", "COUNT(*) AS n"},
+			{"count", "COUNT(v) AS n"},
+			{"mixed", "COUNT(v) AS n, SUM(v) AS total, AVG(v) AS mean, MIN(v) AS lo, MAX(v) AS hi"},
+			{"predicate", "COUNT_IF(flag) AS n"},
+			{"conditional", "SUMIF(v+1, flag) AS total"},
+			{"multiple", "SUM_IF(v, flag) AS total, AVGIF(v, flag) AS mean, MIN_IF(v, flag) AS lo, MAXIF(v, flag) AS hi"},
+		} {
+			label := fmt.Sprintf("%s_%d", tc.name, n)
+			q, err := CompileSQLQuery("SELECT " + tc.selects + " FROM CACHE('items')")
+			if err != nil {
+				t.Fatal(err)
+			}
+			native, err := q.CompileNativeDataflow()
+			if err != nil {
+				t.Fatalf("%s native compile: %v", label, err)
+			}
+			resolver := SQLSourceResolverFunc(func(string, string) ([]SQLRow, error) { return rows, nil })
+			want, err := q.Execute(context.Background(), resolver, nil, SQLQueryOptions{DisableNativeDataflow: true})
+			if err != nil || len(want.Rows) != 1 {
+				t.Fatalf("%s fallback rows=%v err=%v", label, want.Rows, err)
+			}
+			visit(label, native, rows, want.Rows[0])
+		}
+	}
+}
+
+func TestSQLNativeArgumentQueries(t *testing.T) {
+	profile := groupFieldProfile(t)
+	nativeArgumentCases(t, func(label string, native *SQLDataflowExecutor, rows []SQLRow, want SQLRow) {
+		run := func(t *testing.T) {
+			got, err := native.Execute(context.Background(), rows)
+			if err != nil || len(got) != 1 || len(got[0]) != len(want) {
+				t.Fatalf("%s rows=%v err=%v", label, got, err)
+			}
+			for name, value := range want {
+				if v, ok := got[0][name]; !ok || v != value {
+					t.Fatalf("%s got=%v want=%v", label, got[0], want)
+				}
+			}
+		}
+		if profile {
+			profileSQLQueryBatches(t, label, true, func() { run(t) })
+		} else {
+			t.Run(label, run)
+		}
+	})
+}
+
+func TestSQLNativeArgumentOwnership(t *testing.T) {
+	const source = "SELECT COUNT_IF(flag) AS n, SUM_IF(v+1, flag) AS total FROM CACHE('items')"
+	q, err := CompileSQLQuery(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := CompileSQLQuery(source)
+	if err != nil || !reflect.DeepEqual(before.template.selects, q.template.selects) {
+		t.Fatal("invalid reference template")
+	}
+	native, err := q.CompileNativeDataflow()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if !reflect.DeepEqual(before.template.selects, q.template.selects) {
+			t.Error("native execution mutated the compiled expressions")
+		}
+	})
+	for worker := 1; worker <= 4; worker++ {
+		t.Run(fmt.Sprint(worker), func(t *testing.T) {
+			t.Parallel()
+			rows := []SQLRow{{"v": worker, "flag": true}, {"v": -10, "flag": false}}
+			var first []SQLRow
+			for i := range 16 {
+				got, err := native.Execute(context.Background(), rows)
+				if err != nil || len(got) != 1 || got[0]["n"] != int64(1) || got[0]["total"] != float64(worker+i+1) {
+					t.Fatalf("iteration=%d rows=%v err=%v", i, got, err)
+				}
+				if i == 0 {
+					first = got
+				}
+				if first[0]["total"] != float64(worker+1) || rows[0]["v"] != worker+i || rows[0]["flag"] != true {
+					t.Fatal("changed retained output or source")
+				}
+				rows[0]["v"] = worker + i + 1
+			}
+		})
+	}
+}
+
 func TestSQLNativeArgumentPlan(t *testing.T) {
 	profile := groupFieldProfile(t)
 	for _, tc := range []struct {

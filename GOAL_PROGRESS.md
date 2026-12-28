@@ -78076,5 +78076,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   four scratch directories absent. Eight planner cases and six
   existing native checks passed. See BENCHMARK.md for all costs.
   No production change or CPU timing.
-- [ ] Verify native whole-query savings and argument/filter ownership
+- [x] Verify native whole-query savings and argument/filter ownership
   across repeated and concurrent executions before paired timing.
+
+## CP4770 — 2026-12-28 23:23 SGT — Native aggregate execution and reuse
+
+- [x] On 0b9149773 test-sql-native-argument-queries passed in 21.97 s
+  (build 21.63 s). inspect-sql-native-argument-queries passed in
+  136.19 s. Primary/control/borrow builds took 4.99/4.35/22.42 s
+  and profiles 1.32/1.19/1.27 s. Both race checks passed (builds
+  48.28/47.16 s). Both queues took 0 s. Verified both scratch
+  directories absent. See BENCHMARK.md for 270 batches. No CPU
+  timing or production changes.
+- [ ] Screen direct field filters in addWithGroup independently.
+  The 256-row multiple case still uses 1034 allocations per call
+  with CP4769. Check field, expression, error and fallback paths
+  before attributing any cost to the one-row slice.
+- [ ] Prepare paired native argument timing separately from filter
+  evaluation. Keep FTS-205 and host gates before CPU timing.

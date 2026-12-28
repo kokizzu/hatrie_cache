@@ -173,6 +173,12 @@ NATIVE_ARGS = replace(
     GLOBAL_ARGS, cells=("star", "count", "mixed", "predicate", "conditional", "multiple", "filtered", "fallback"),
     required=NATIVE_CHECKS, parity_prefix="SQLNativeArgumentPlan/",
     test_pattern="^Test(" + "|".join(NATIVE_CHECKS) + "|SQLNativeArgumentPlan)$")
+NATIVE_QUERIES = replace(
+    NATIVE_ARGS, cells=tuple(f"{case}_{n}" for n in (0, 1, 256)
+                             for case in NATIVE_ARGS.cells if case not in ("filtered", "fallback")),
+    required=NATIVE_CHECKS + tuple(f"SQLNativeArgumentOwnership/{i}" for i in range(1, 5)),
+    parity_prefix="SQLNativeArgumentQueries/",
+    test_pattern="^Test(" + "|".join(NATIVE_CHECKS) + "|SQLNativeArgument(Queries|Ownership))$")
 
 
 def native_arguments_overlay(tmp):
@@ -426,7 +432,7 @@ def aggregate_costs(tmp, arm, flags, spec):
 
 
 def aggregate_profile(binary, env, arm, spec):
-    if spec == NATIVE_ARGS:
+    if spec in (NATIVE_ARGS, NATIVE_QUERIES):
         frames = tuple(group_frame(binary, env, arm, name) for name in (
             "nativeSQLDataflowAggregateExpression", "nativeSQLDataflowAggregatePlan",
             "executeNativeSQLDataflowAggregates"))
@@ -534,21 +540,21 @@ def check_projection_names(primary, candidate):
             raise ValueError("unexpected projection savings " + key)
 
 
-def compare_native_arguments(tmp):
-    frames, costs = aggregate_costs(tmp, "primary", [], NATIVE_ARGS)
-    if aggregate_costs(tmp, "control", [], NATIVE_ARGS) != (frames, costs):
+def compare_native_arguments(tmp, spec):
+    frames, costs = aggregate_costs(tmp, "primary", [], spec)
+    if aggregate_costs(tmp, "control", [], spec) != (frames, costs):
         raise ValueError("unchanged native argument controls disagree")
     flag = native_arguments_overlay(tmp)
-    after, trial = aggregate_costs(tmp, "borrow", [flag], NATIVE_ARGS)
+    after, trial = aggregate_costs(tmp, "borrow", [flag], spec)
     if any(b > a for a, b in zip(frames, after, strict=True)):
         raise ValueError("native aggregate frame grew")
     copies = dict(star=0, count=1, mixed=5, predicate=1, conditional=2, multiple=8, filtered=0, fallback=1)
     for key, (size, count, tiny) in costs.items():
-        saved = 16 * copies[key]
+        saved = 16 * copies[key.split("_")[0]]
         if trial[key] != (size - 320 * saved, count - saved, tiny):
             raise ValueError("unexpected native argument savings " + key)
-    build(tmp, "primary-race", ["-race"], NATIVE_ARGS)
-    build(tmp, "borrow-race", ["-race", flag], NATIVE_ARGS)
+    build(tmp, "primary-race", ["-race"], spec)
+    build(tmp, "borrow-race", ["-race", flag], spec)
 
 
 def compare_global_arguments(tmp, spec):
@@ -720,6 +726,8 @@ if __name__ == "__main__":
     modes.add_argument("--global-args-check", action="store_true")
     modes.add_argument("--global-queries-check", action="store_true")
     modes.add_argument("--native-args-check", action="store_true")
+    modes.add_argument("--native-queries-check", action="store_true")
+    modes.add_argument("--native-queries", action="store_true")
     modes.add_argument("--native-args", action="store_true")
     modes.add_argument("--global-queries", action="store_true")
     modes.add_argument("--global-pair-check", action="store_true")
@@ -778,8 +786,10 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.native_args:
-                compare_native_arguments(tmp)
+            if args.native_queries_check:
+                build(tmp, "primary", [], NATIVE_QUERIES)
+            elif args.native_args or args.native_queries:
+                compare_native_arguments(tmp, NATIVE_QUERIES if args.native_queries else NATIVE_ARGS)
             elif args.native_args_check:
                 build(tmp, "primary", [], NATIVE_ARGS)
             elif args.global_queries_check:

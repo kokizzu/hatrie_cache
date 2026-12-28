@@ -63589,3 +63589,44 @@ still rejected the plan after SUM, saving one copy. Tiny counts
 stayed zero. Expression, plan and execution frames changed from
 1144/1144/1192 to 800/1144/1192 bytes. Both race checks passed.
 Whole-query cost, ownership under reuse and CPU remain open.
+
+## CP4770 — 2026-12-28 — Native execution with borrowed expressions
+
+On 0b9149773 with this fixture run `inspect-sql-native-argument-queries`.
+Reuse only the CP4769 overlay. Compile once. Compare each native
+Execute result on resolved rows with the compiled executor with
+native execution disabled. Cycle through positive, negative, null
+and missing values with true, false and missing flags. Measure only
+native execution and its result check using CP4752 accounting.
+Totals are bytes/allocations for 16 executions. Each block is
+320 bytes saved per execution.
+
+| Case | Rows | Primary | Borrow | Allocs saved/query | B saved/query |
+|---|---:|---:|---:|---:|---:|
+| star | 0 | 10112/96 | 10112/96 | 0 | 0 |
+| count | 0 | 15232/112 | 10112/96 | 1 | 320 █ |
+| mixed | 0 | 48512/176 | 22912/96 | 5 | 1600 █████ |
+| predicate | 0 | 15232/112 | 10112/96 | 1 | 320 █ |
+| conditional | 0 | 20352/128 | 10112/96 | 2 | 640 ██ |
+| multiple | 0 | 60544/224 | 19584/96 | 8 | 2560 ████████ |
+| star | 1 | 10112/96 | 10112/96 | 0 | 0 |
+| count | 1 | 15232/112 | 10112/96 | 1 | 320 █ |
+| mixed | 1 | 49024/240 | 23424/160 | 5 | 1600 █████ |
+| predicate | 1 | 17024/128 | 11904/112 | 1 | 320 █ |
+| conditional | 1 | 22272/160 | 12032/128 | 2 | 640 ██ |
+| multiple | 1 | 68224/352 | 27264/224 | 8 | 2560 ████████ |
+| star | 256 | 10240/112 | 10240/112 | 0 | 0 |
+| count | 256 | 15232/112 | 10112/96 | 1 | 320 █ |
+| mixed | 256 | 49024/240 | 23424/160 | 5 | 1600 █████ |
+| predicate | 256 | 473984/4208 | 468864/4192 | 1 | 320 █ |
+| conditional | 256 | 479232/4240 | 468992/4208 | 2 | 640 ██ |
+| multiple | 256 | 1896064/16672 | 1855104/16544 | 8 | 2560 ████████ |
+
+All 270 batches passed across two independent unchanged builds
+and the candidate. Each case preserved the CP4769 savings and
+tiny counts. The three stack frames reproduced CP4769. Alongside
+18 query cases, six existing checks and four workers passed in
+both normal and race builds. Each worker reused a shared executor
+16 times with changing input, retaining its first result. The
+compiled expressions matched an independent compilation after
+all workers finished. No CPU result.
