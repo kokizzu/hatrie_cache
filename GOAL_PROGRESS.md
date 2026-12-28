@@ -78324,5 +78324,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   initial failed Redpanda audit, was followed by an owned-temp check returning
   total 0 and no remaining paths. `git diff --check` passed. No Go test or
   performance benchmark ran.
-- [ ] Publish the four validated CP4780 evidence paths to verified
-  `origin/master`, record the receipt, and verify the clean primary branch.
+- [x] 2026-12-29 01:43 (0:12) Published the four validated CP4780
+  evidence paths in `2a8e6a89b`; a fresh fetch confirmed
+  `origin/master == HEAD`, 0/0 ahead/behind, and no dirty or untracked paths.
