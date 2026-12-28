@@ -35,7 +35,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS147CURSOR, FTS147PLAN, CURSOR_CASES, ranked_cursor_overlay,
                              FTS147RANK, ranked_words_overlay,
                              FTS148RANGES, RANGE_SHAPES, ranked_ranges_overlay,
-                             FTS112COVER, ranked_borrow_overlay,
+                             FTS112COVER, ranked_borrow_overlay, FTS147SEED, ranked_seed_overlay,
                              FTS112SCORE, ranked_single_score_overlay,
                              FTS207RANK, ranked_coverage_overlay,
                              FTS031RANK, ranked_frequency_overlay,
@@ -458,6 +458,9 @@ def inspect_ranked(arm, binary, env):
         helper = "(*TokenPostingsIndex).visitRankedWords"
         selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func1)?$|^" + re.escape(PACKAGE + helper) + "$"
     typed_init = arm in (FTS205INIT.candidate, FTS205INITMAP.candidate, FTS205INITSUFFIX.candidate)
+    seed = "(*TokenPostingsIndex).seedRanked"
+    if arm == FTS147SEED.candidate:
+        selector += "|^" + re.escape(PACKAGE + seed) + "$"
     if typed_init or arm == FTS206INIT.candidate:
         selector += "|^" + re.escape(PACKAGE + INIT_HEAP) + r"$|^container/heap\.Init$"
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
@@ -466,6 +469,12 @@ def inspect_ranked(arm, binary, env):
         frame_size(assembly, RANKED, helper)
         print(f"{arm} traversal={frame_size(assembly, helper)}", flush=True)
     print(f"{arm} MatchRankedInto={root} callback={callback} convTnoptr={boxes} Push={pushes}", flush=True)
+    if arm == FTS147SEED.candidate:
+        frame_size(assembly, RANKED, seed)
+        setup = frame_size(assembly, seed)
+        print(f"{arm} setup={setup}", flush=True)
+        if setup > callback:
+            raise RuntimeError("ranked seed setup exceeds callback frame")
     if typed_init and (boxes or pushes):
         raise RuntimeError("typed initializer still boxes or pushes through heap.Push")
     if typed_init or arm == FTS206INIT.candidate:
@@ -692,6 +701,7 @@ def main():
               "fts147group": (FTS147GROUP, ranked_group_overlay),
               "fts147cursor": (FTS147CURSOR, ranked_cursor_overlay),
               "fts147rank": (FTS147RANK, ranked_words_overlay),
+              "fts147seed": (FTS147SEED, ranked_seed_overlay),
               "fts148ranges": (FTS148RANGES, ranked_ranges_overlay),
               "fts112cover": (FTS112COVER, ranked_borrow_overlay),
               "fts112score": (FTS112SCORE, ranked_single_score_overlay),
@@ -714,6 +724,7 @@ def main():
     destinations = ("fts205", "fts206init", "fts194suffix", "fts205initsuffix")
     group.add_argument("--group-extra", choices=(FTS147GROUP.candidate, FTS147CURSOR.candidate))
     group.add_argument("--cursor-extra", action="store_true")
+    group.add_argument("--seed-extra", action="store_true")
     group.add_argument("--cursor-splits", action="store_true")
     group.add_argument("--delay-components", action="store_true")
     group.add_argument("--ranked-splits", action="store_true")
@@ -767,6 +778,10 @@ def main():
         overlay = ranked_group_overlay if args.group_extra == FTS147GROUP.candidate else ranked_cursor_overlay
         compare_query_memory(spec, overlay, "group")
         return
+    if args.seed_extra:
+        for kind, cases in (("cursor", CURSOR_CASES), ("group", GROUP_CASES)):
+            compare_query_memory(replace(FTS147SEED, cells=cases), ranked_seed_overlay, kind)
+        return
     if args.cursor_extra:
         compare_query_memory(replace(FTS147PLAN, cells=CURSOR_CASES), ranked_cursor_overlay, "cursor")
         return
@@ -807,6 +822,8 @@ def main():
             compare_query_memory(RPD159WIDTH, row_width_overlay, "rowbinary")
         elif args.memory == "rpd159":
             compare_query_memory(RPD159, buffered_row_overlay, "rowbinary")
+        elif args.memory == "fts147seed":
+            compare_query_memory(replace(FTS147SEED, cells=FTS147RANK.cells), ranked_seed_overlay, "words")
         elif args.memory == "fts147group":
             compare_query_memory(replace(FTS147GROUP, cells=FTS147CURSOR.cells), ranked_group_overlay, "words")
             compare_query_memory(replace(FTS147GROUP, cells=CURSOR_CASES), ranked_group_overlay, "cursor")
@@ -845,7 +862,7 @@ def main():
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
         if key in ("fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
-                   "fts150delay", "fts148ranges", "fts147rank", "fts147cursor", "fts147group"):
+                   "fts150delay", "fts148ranges", "fts147rank", "fts147seed", "fts147cursor", "fts147group"):
             def inspect_frames(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)
 

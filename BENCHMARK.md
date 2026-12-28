@@ -59662,3 +59662,55 @@ Reject the inline layout. The MatchRankedInto frame rose from
 248 B. The caller cost applies even to single and sparse queries.
 Removed the isolated overlay before heap profiling, race or timing.
 Require a different layout without caller growth before reconsidering.
+
+## CP4646 — FTS-147 private dense seed before ranked traversal — 2026-12-28
+
+On de5828773 with Go 1.26.11 linux/amd64, replace CP4645's inline
+clone with a setup helper. For multiple resolved terms when the first
+has exactly one dense container, copy its words and metadata into
+private storage. Add only the remaining postings to the bitmap.
+Keep every term for scoring. Sorting query tokens puts a dense
+posting first even for sparseFirst. The three group cases resolve
+a sparse posting first. Preserve the original union on those cases.
+
+Reject the compiler-inlined helper. The direct call was absent and
+the caller grew from 736 to 760 B. With go:noinline the caller and
+scoring callback stayed at 736 and 248 B. The 40 B helper returns
+before traversal. These are local frames including saved BP, not
+peak stack measurements. Keep the CP4645 inline clone closed.
+
+Run make inspect-fts147seed-frames, fts147seed-memory and
+fts147seed-extra-memory. Allocation counts use five calls. Bytes
+are totals from fully sampled MatchRankedInto stacks divided by
+eight calls per isolated single-P process. All 28 profiles reported
+zero retained query bytes. Each block represents about ten percentage
+points saved. Both builds passed fts147seed-parity and fts147seed-race
+on all 14 workloads and 11 additional checks.
+
+| Case | Allocs/call | Primary B/call | Seed B/call | Saved B/call | Fraction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| three | 40 → 26 | 45384 | 9552 | 35832 | ████████ |
+| overlap | 41 → 27 | 45416 | 9584 | 35832 | ████████ |
+| eight | 40 → 26 | 45512 | 9680 | 35832 | ████████ |
+| pair | 40 → 26 | 45344 | 9512 | 35832 | ████████ |
+| single | 40 → 40 | 45344 | 45344 | 0 | – |
+| mixed | 40 → 26 | 45384 | 9552 | 35832 | ████████ |
+| multi | 42 → 28 | 45488 | 9656 | 35832 | ████████ |
+| sparse | 17 → 17 | 648 | 648 | 0 | – |
+| sparseFirst | 40 → 26 | 45344 | 9512 | 35832 | ████████ |
+| sparseLast | 40 → 26 | 45344 | 9512 | 35832 | ████████ |
+| twoSparse | 40 → 26 | 45384 | 9552 | 35832 | ████████ |
+| distinctPair | 40 → 40 | 45384 | 45384 | 0 | – |
+| seven | 40 → 40 | 45512 | 45512 | 0 | – |
+| sevenLate | 40 → 40 | 45512 | 45512 | 0 | – |
+
+After FTS-205 and host recovery, use make fts147seed-paired once on
+clean synchronized master. Keep CP4493 host and physical-core gates,
+one pinned CPU, eight alternating 200 ms pairs per workload per phase
+and fresh controls before comparison. Require each unchanged ratio
+within 5% of one and identical resources. Each arm and ratio spread
+must be at most 5% in both phases. Require at least 10% lower median
+time and median paired ratio on the nine cases with savings above.
+Allow at most 5% slowdown on the other five and no increase in bytes
+or allocations in any pair. Stop at the first failing workload.
+Use independent fts147seed-001 receipts. No live timing or adoption.

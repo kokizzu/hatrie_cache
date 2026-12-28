@@ -484,6 +484,11 @@ FTS147GROUPPLAN = replace(
     FTS147GROUP, benchmark="BenchmarkFTS147GroupPlan", cells=(*FTS147PLAN.cells, *GROUP_CASES),
     parity_prefix="FTS147GroupPlan/")
 
+FTS147SEED = replace(
+    FTS147GROUPPLAN, candidate="rankSeed", receipt=Path("recovery-artifacts/fts147seed-001/controls.jsonl"),
+    required=(*FTS147GROUPPLAN.required, "FTS147SeedOwnership"),
+    test_pattern=FTS147GROUPPLAN.test_pattern.replace("FTS147Rank|", "FTS147Seed|FTS147Rank|"))
+
 FTS207 = replace(FTS147, candidate="cover", receipt=Path("recovery-artifacts/fts207-001/controls.jsonl"),
                  quiet_core=True, core_intervals=12, wait_after_build=True,
                  required=(*FTS147.required, "FTS207Coverage", "FTS207Wide"),
@@ -1143,6 +1148,10 @@ def stable(pairs, cell=None, spec=BITMAP):
             return False
         if spec.benchmark in STRICT_TARGETS:
             targets = STRICT_TARGETS[spec.benchmark]
+            if (spec.benchmark, spec.candidate) == (FTS147SEED.benchmark, FTS147SEED.candidate):
+                # Terms are sorted before lookup. The three group cases
+                # resolve a sparse posting first and stay on the fallback.
+                targets = ("three", "overlap", "eight", "pair", "mixed", "multi", *CURSOR_CASES)
             if (spec.benchmark, spec.candidate) == ("BenchmarkCHU13EdgePlan", "collect"):
                 targets = ("appendcorpus", "appendnormalized", "freshcorpus", "freshnormalized")
             elif (spec.benchmark, spec.candidate) == ("BenchmarkCHU13MissPlan", "readTokens"):
@@ -3883,6 +3892,33 @@ def ranked_word_source():
     return source, text
 
 
+def ranked_seed_overlay(tmp):
+    source, raw = ranked_sparse_source()
+    text = raw.decode()
+    start = text.index("\tfor _, term := range terms {", text.index("candidates := NewRoaringBitmap()"))
+    end = text.index("\n", start)
+    loop = "\tfor _, term := range index.seedRanked(&candidates, terms) {"
+    helper = """
+// Copy only the dense payload. Complete setup before traversal or scoring.
+//
+//go:noinline
+func (index *TokenPostingsIndex) seedRanked(out *RoaringBitmap, terms []tokenPostingsRankTerm) []tokenPostingsRankTerm {
+	if len(terms) < 2 {
+		return terms
+	}
+	cs := index.postings[terms[0].termID].containers
+	if len(cs) != 1 || cs[0].bits == nil {
+		return terms
+	}
+	words := *cs[0].bits
+	out.containers = []roaringBitmapContainer{{key: cs[0].key, bits: &words, cardinality: cs[0].cardinality}}
+	out.count = uint64(cs[0].cardinality)
+	return terms[1:]
+}
+"""
+    return write_position_overlay(tmp, source, text[:start] + loop + text[end:] + helper)
+
+
 def ranked_words_overlay(tmp):
     source, text = ranked_word_source()
     helper = """
@@ -5813,6 +5849,7 @@ if __name__ == "__main__":
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
     group.add_argument("--fts149", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts147group", choices=("parity", "race", "paired"))
+    group.add_argument("--fts147seed", choices=("parity", "race", "paired"))
     group.add_argument("--fts147cursor", choices=("parity", "race", "paired"))
     group.add_argument("--fts147rank", choices=("parity", "race"))
     group.add_argument("--fts148ranges", choices=("parity", "race", "paired"))
@@ -6195,6 +6232,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts149:
             ok = search_run(FTS149, phrase_pair_overlay, args.fts149)
+            raise SystemExit(0 if ok else 1)
+        if args.fts147seed:
+            mode = args.fts147seed
+            ok = paired_binaries(FTS147SEED, ranked_seed_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts147group:
             mode = args.fts147group

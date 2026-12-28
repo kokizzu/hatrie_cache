@@ -76056,3 +76056,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] At 11:05 verified the overlay and scratch were gone. Retained
   the ownership test. All 13 rollback checks passed in 0.54s.
 - [ ] Host load 10.70/8.37/9.42 still holds FTS-205 timing.
+
+## CP4646 — 2026-12-28 11:11 SGT — Private ranked seed setup
+
+- [x] Reused CP4645 baseline and ownership tests. At 11:07 the first
+  frame check (9.36s) found no helper call and +24 B in the caller.
+  The separate noinline build passed in 9.42s with 40 B setup.
+- [x] At 11:08 and 11:09 memory checks took 3.70s and 7.59s.
+  Nine cases saved 35,832 B and 14 allocations per query. Five
+  unchanged. Both race builds passed in 38.99s (8.60s and 8.53s
+  compilation). At 11:10 the controller test caught the inherited
+  multi threshold (13.60s). Corrected the nine targets. All 248
+  tests passed in 14.37s. Final parity passed in 3.58s. Scratch
+  absent. Verified paired recipe by dry run only.
+- [ ] Run fts147seed-paired under CP4646 after FTS-205 and stable
+  controls. Load 7.70/8.18/9.00 exceeded eight. No production change.
