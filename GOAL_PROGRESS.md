@@ -75915,3 +75915,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and allocation tests passed. Verified scratch removed.
 - [ ] Direct writer stays in testdata. Load 17.69/15.01/15.65 exceeds
   eight. Keep FTS-205 first and entries-json-002 pending.
+
+## CP4634 — 2026-12-28 10:13 SGT — Entries heap calibration
+
+- [x] Reused CP4633 baseline. Experimental entries profile failed
+  unchanged nil controls at 10:08 (23.24s), 10:09 (15.70s), 10:11
+  (15.81s) and 10:12 (16.01s), each by 48 B per 120 calls. Nil-only
+  diagnostic at 10:10 (16.84s) and site logging at 10:11 (20.15s)
+  did not reproduce drift. See BENCHMARK.md for diagnostic values.
+  Bitmap at 10:08 (59.35s) and IP at 10:09 (50.88s) reproduced all
+  42 prior pairs. Verified scratch absent and clean tree on rollback.
+- [ ] Monitoring entries remains test-only. No timing or promotion.
+  Load 12.72/14.25/14.85 exceeded eight. Keep FTS-205 first.

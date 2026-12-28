@@ -59290,3 +59290,46 @@ contains no injectable marshal error. No writer failure was simulated.
 The seven body fixtures reproduced screen 001 allocation counts.
 Keep CP4380 closed. Require CP4406 matched CPU and byte measurements
 before production changes, then recheck the route on production.
+
+## CP4634 — Monitoring entries allocation controls rejected — 2026-12-28
+
+On 0728a7ffb with temporary fixtures, Go 1.26.11 linux/amd64, extend
+test-monitoring-entries-json-primary with CP4632 stack profiling.
+One P, memprofilerate=1, automatic GC off, explicit GC before warmup.
+Check each of 120 encodes against entriesWire including newline.
+Require three identical unchanged pairs per page across all seven
+before three alternating comparisons. Stop on any byte drift.
+
+Every planned setup failed on the unchanged nil page. One block below
+represents 16 bytes of absolute difference per batch. Keep all four
+closed. Extending warmup and isolating processes did not remove drift.
+
+| Setup | Failed pair | A bytes | B bytes | Absolute difference |
+| --- | ---: | ---: | ---: | --- |
+| One warmup | 2 | 34560 | 34608 | ███ 48 |
+| 120 warmups | 1 | 34560 | 34608 | ███ 48 |
+| Prebuilt encoders and references | 2 | 34560 | 34608 | ███ 48 |
+| Fresh process per arm | 3 | 34560 | 34608 | ███ 48 |
+
+A nil-only diagnostic with a fixed encoder returned 34,560 bytes
+on all 12 batches at six allocation sites. A separate instrumented
+build logged sites with object counts indivisible by 120. It reported
+none and passed 21 control and 21 comparison pairs. The source of the
+extra 48 bytes remains unknown. These exploratory values use three
+identical pairs per page in that build only. Each block represents
+about five percentage points of apparent reduction.
+
+| Page | Primary B/call | Direct B/call | Diagnostic reduction |
+| --- | ---: | ---: | --- |
+| nil | 288 | 192 | ███████ 33.3% |
+| empty | 288 | 160 | █████████ 44.4% |
+| emptyAfter | 352 | 176 | ██████████ 50.0% |
+| emptyNext | 400 | 192 | ██████████ 52.0% |
+| bothEmpty | 464 | 208 | ███████████ 55.2% |
+| escaped | 1376 | 432 | ██████████████ 68.6% |
+| full | 87520 | 27408 | ██████████████ 68.7% |
+
+Do not use the instrumented result for promotion or subtract a noise
+allowance. Removed the experimental fixtures and shared helper changes.
+Require site evidence for the drift or independent controlled measurement.
+CP4380 remains closed and CP4406 CPU and byte gates still apply.
