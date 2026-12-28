@@ -275,6 +275,13 @@ FTS207COUNT = replace(RPD203, candidate="threshold", required=("FTS207Count", *R
                       receipt=Path("recovery-artifacts/fts207count-001/controls.jsonl"),
                       test_pattern=RPD203.test_pattern.replace("RPD203|", "FTS207Count|RPD203|"))
 
+FTS207BOUND = replace(
+    FTS207COUNT, benchmark="BenchmarkFTS207Bound", candidate="bound",
+    cells=tuple(api + case for case in ("zero", "one", "tie", "sparse", "full") for api in ("select", "encode")),
+    required=("FTS207BoundEdges", *FTS207COUNT.required), parity_prefix="FTS207Bound/",
+    test_pattern=FTS207COUNT.test_pattern.replace("FTS207Count|", "FTS207|"),
+    receipt=Path("recovery-artifacts/fts207bound-001/controls.jsonl"))
+
 FTS167WIDTH = replace(RPD203, candidate="widthCount", required=("FTS167Width", "RPD197Plan", *FTS207COUNT.required),
                       receipt=Path("recovery-artifacts/fts167width-003/controls.jsonl"),
                       test_pattern=FTS207COUNT.test_pattern.replace("FTS207Count|", "FTS167Width|RPD197Plan|FTS207Count|"))
@@ -981,6 +988,7 @@ STRICT_TARGETS = {
     FTS204.benchmark: FTS204.cells[:4],
     PREFIX_SCAN.benchmark: ("early", "late", "miss", "repeat", "mixed"),
     RPD205.benchmark: ("byte", "compactbyte", "word", "compactword", "dword", "full"),
+    FTS207BOUND.benchmark: ("selectzero", "selectone", "selecttie"),
     RPD203.benchmark: ("selectbyte", "encodebyte", "selectword", "encodeword"),
     RPD204.benchmark: ("byte", "word", "dword", "full"),
     RPD207.benchmark: RPD207.cells[:7],
@@ -3063,6 +3071,25 @@ def width_count_overlay(tmp):
 	}
 	return bestEncoding"""
     return write_position_overlay(tmp, source, text[:start] + scan + text[end:])
+
+
+def suppressed_bound_overlay(tmp):
+    source = compact_width_source()
+    fixture = source.with_name("fts207_bound_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "30a164caa6b8f8cf5ea62fcd39e2726532ce1281266a72527f7066f0bef34754":
+        raise ValueError("review compact bound workloads")
+    text = source.read_text()
+    marker = "\tsuppressedBytes, suppressedOK := compactUint64DefaultPayloadSize(values)"
+    if text.count(marker) != 1:
+        raise ValueError("review compact selector")
+    guard = """	// Nonempty packed blocks pay one width byte. An all-zero block
+	// needs no payload, otherwise suppression needs at least one varint.
+	prefix := (bits.Len(uint(len(values))) + 6) / 7
+	if packedOK && packedBytes <= prefix+1+(len(values)+7)/8 {
+		return CompactUint64EncodingBitPacked
+	}
+"""
+    return write_position_overlay(tmp, source, text.replace(marker, guard + marker))
 
 
 def suppressed_count_overlay(tmp):
@@ -5489,7 +5516,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     FTS110.benchmark, FTS111.benchmark,
     RPD207BOOL.benchmark,
     PREFIX_SCAN.benchmark, RPD159.benchmark,
-    RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark,
+    FTS207BOUND.benchmark, RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark,
     "BenchmarkCHU13Scratch", "BenchmarkCHU13QueryPlan", "BenchmarkCHU13MissPlan", "BenchmarkCHU13EdgePlan",
     RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS147RANK.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
@@ -5621,7 +5648,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                        GOWORK="off", GOFLAGS="")
             if spec.benchmark == FTS135.benchmark and spec.iterations:
                 env.update(HATRIE_FTS135_002="1", GOGC="100")
-            if spec.benchmark in (RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207BOOL.benchmark,
+            if spec.benchmark in (FTS207BOUND.benchmark, RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207BOOL.benchmark,
                                   RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark,
                                   FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark):
                 env["GOGC"] = "100"
@@ -5938,6 +5965,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd205shift", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197plan", choices=("parity", "race", "paired"))
     group.add_argument("--fts167width", choices=("parity", "race", "paired"))
+    group.add_argument("--fts207bound", choices=("parity", "race", "paired"))
     group.add_argument("--fts207count", choices=("parity", "race", "paired"))
     group.add_argument("--rpd147size", choices=("parity", "race", "paired"))
     group.add_argument("--rpd203", choices=("parity", "race", "paired"))
@@ -6257,6 +6285,10 @@ if __name__ == "__main__":
         if args.fts167width:
             mode = args.fts167width
             ok = paired_binaries(FTS167WIDTH, width_count_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts207bound:
+            mode = args.fts207bound
+            ok = paired_binaries(FTS207BOUND, suppressed_bound_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts207count:
             mode = args.fts207count

@@ -76137,3 +76137,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   (4.09s). Verified scratch cleanup. See BENCHMARK.md.
 - [ ] FTS-205 still first. Load 10.29/9.35/9.07 exceeded eight.
   No live receipt consumed.
+
+## CP4653 — 2026-12-28 11:45 SGT — HCS1 packed size bound
+
+- [x] Baseline passed 12 checks (0.22s) then 24 with new cases
+  (0.49s). Controller caught missing trial (13.77s). Stack frames
+  tied (6.05s). Race (6.89s) and parity (0.94s) passed ten cases
+  and eleven extra checks per build. All 252 controller tests
+  passed (14.28s). Verified scratch removal and paired dry run.
+- [ ] Measure fts207bound-001 after FTS-205 under BENCHMARK.md
+  gates. Load 9.77/8.65/8.78 exceeded eight. No timing opened.

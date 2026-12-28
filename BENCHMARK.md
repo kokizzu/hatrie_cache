@@ -59924,3 +59924,44 @@ samples. Accept a first ready pair on checks six and seven.
 The receipts contain sample order but no timestamps for individual
 settling checks. The runner still enforces ten seconds between
 checks. No live measurements or changes to the timing schedule.
+
+## CP4653 — FTS-207 packed size bound for HCS1 — 2026-12-28
+
+On cf06d30a1, test the CP4500 early exit principle before counting
+zeros. For a nonempty block of n values, remove the common count
+prefix. Raw costs 8n bytes. Suppression needs ceil(n/8) bitmap
+bytes and at least one varint unless all values are zero. In the
+all-zero case packed costs one width byte. Therefore if packed
+costs at most 1 + ceil(n/8), it beats raw and wins or ties against
+suppression. Preserve packed precedence on ties. Keep the existing
+empty and oversize checks. No change to width reduction (RPD-203),
+payload sizing (RPD-147), size reuse (CP4499) or writing.
+
+TestFTS207BoundEdges checks 12 counts from 1 through 16,384,
+including both count-prefix transitions. Compare selector, wire,
+round trip and unchanged input against independent encodings.
+These are calculated payload sizes excluding the count. Each
+block represents one avoided full suppression scan in the selector.
+
+| 4,096 values | Packed B | Suppressed B | Choice | Scans avoided |
+| --- | ---: | ---: | --- | --- |
+| All zero | 1 | 512 | packed | ██ |
+| Alternating 0 and 1 | 513 | 2560 | packed | ██ |
+| One final 1 | 513 | 513 | packed | ██ |
+| One final 2 | 1025 | 513 | suppressed | – |
+
+The 1,024-value full-width control retains raw. Both arms passed
+make fts207bound-parity and fts207bound-race. On Go 1.26.11
+linux/amd64 make inspect-fts207bound-frames measured 56 B in
+SelectCompactUint64Encoding and 104 B in EncodeCompactUint64
+in each build. No measured speedup or production change.
+
+After FTS-205 on clean synchronized master use make fts207bound-paired
+with fts207bound-001 receipts and CP4493 core and host checks.
+Require all ten unchanged controls before comparison, eight alternating
+500 ms pairs per case per phase, GOGC=100, one P, exact control
+resources, control ratios within 5% of unity and arm and ratio spreads
+at most 5% throughout. Require at least 10% lower median time and
+median paired ratio for selectzero, selectone and selecttie. Limit
+other slowdowns to 5%. No pair may grow bytes or allocations.
+Stop on the first failed case.
