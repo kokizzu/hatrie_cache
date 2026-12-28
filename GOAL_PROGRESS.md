@@ -78939,7 +78939,38 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   candidate benchmark ran. Keep CP4795 timing parked until its host gate
   passes.
 
-## CP4798 — 2026-12-29 SGT — next independent source screen
+## CP4798 — 2026-12-29 SGT — Redpanda queued transport memory credit
+
+- [ ] Publish and verify RPD-211's screen of open Redpanda PR #31594.
+  The PR moves `ssx::semaphore_units` onto queued request entries so a caller
+  timeout cannot release credit while the serialized buffer remains in the
+  transport queue; credit ends on discard or after socket write. It adds a
+  red-green timeout/backpressure regression test and reports no comparative
+  performance measurement. Hatrie's HTTPReplicator already tracks estimated
+  bytes across pending and in-flight jobs, transferring the estimate at
+  dequeue until `runAsyncJob` returns. `TestTR050ReplicationByteBudgetIncludesInFlightBytes`
+  and `TestHTTPReplicatorAsyncReportsFullQueue` cover admission and a blocked
+  destination, but do not establish the underlying HTTP transport's buffer
+  lifetime after caller timeout. Hold this exact residual; TR-50 is related
+  evidence, not proof of socket-buffer ownership. No exact local attempt was
+  found. RPD-017's buffer-transfer and inbound-read-buffer closures are
+  different paths and remain closed unchanged. Existing TR-050 configured
+  admission is 102.6 ns/op versus 85.13 ns/op for its legacy control (1.21x);
+  the 8-vs-1,024 job burst is a different-work memory bound, not a speed win.
+  No Hatrie candidate timing or production change ran. The first
+  `verify-redpanda-ideas` exited 2 because RPD-211 had five table cells; its
+  immediate `/tmp` audit was zero. After merging source detail into the source
+  cell, the validator passed 211/211. The first `test-catalog-adoption` exited
+  2 because crosswalk gross totals were stale after adding the source row;
+  after correcting them, all 8 tests passed. Final counts: 1,052 IDs, zero
+  unmapped, 1,330 edges, 1,057 mechanisms (586 represented, 238 excluded,
+  233 held), zero eligible. The Redpanda self-test passed 9 cases, crosswalk
+  self-test 12, catalog tests 8, and benchmark Markdown validation passed;
+  every Make run's immediate `/tmp` audit was zero. The five modified tracked
+  paths are CP4798 inventory/checkpoint docs, with no unrelated or untracked
+  paths to ignore. Keep CP4795 timing parked until its host gate passes.
+
+## CP4799 — 2026-12-29 SGT — next independent source screen
 
 - [ ] Screen the next distinct mechanism from the Redpanda or FTS/Tantivy
   source inventories. Record source evidence, Hatrie overlap, transferability,

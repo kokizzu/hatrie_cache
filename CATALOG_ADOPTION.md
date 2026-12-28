@@ -23,16 +23,16 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 07:24 SGT
+## Current audit snapshot — 2026-12-29 07:47 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,051 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,052 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 210/210, and supplementary FTS 220/220. It found zero unmapped
-IDs, 1,329 source-to-mechanism edges, and 1,056 distinct mechanisms:
-586 represented, 238 excluded, 232 held, zero unresolved, and zero
+Redpanda 211/211, and supplementary FTS 220/220. It found zero unmapped
+IDs, 1,330 source-to-mechanism edges, and 1,057 distinct mechanisms:
+586 represented, 238 excluded, 233 held, zero unresolved, and zero
 eligible. The current ledger-derived eligible count is zero; held rows
 still require their recorded evidence, controls, or caller conditions.
-See CP4797 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
+See CP4798 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
@@ -722,6 +722,7 @@ held mechanism into an eligible optimization.
 | audit-sampling | TR-48 | represented | CP4254 | Sample successful events while preserving failures and sink delivery. |
 | queue-cutover | TR-49 | represented | CP4254 | Fenced ownership protects online partition migration. |
 | replication-byte-limit | TR-50 | represented | CP4254 | Estimated resident bytes bound async replication with durable outbox fallback. |
+| queued-transport-memory-credit | RPD-211 | held | CP4798 | Hatrie's HTTPReplicator tracks estimated pending and in-flight job bytes, but no current test proves an underlying HTTP request buffer cannot outlive job accounting after timeout. `TestHTTPReplicatorAsyncReportsFullQueue` covers a blocked destination; `TestTR050ReplicationByteBudgetIncludesInFlightBytes` covers admission. Keep the exact transport-lifetime residual held pending cancellation/lifetime parity; RPD-017 buffer-transfer failures are a different path. |
 | peer-compression-features | TR-51 | represented | CP4254 | Listener sessions check shared compression support. |
 | small-ordered-index | TR-52 | represented | CP4254 | Linear storage promotes above 32 entries. |
 | inline-postings | TR-53 | represented | CP4254 | Shared u64PostingList handles inline values. Keep wider layout rejection. |

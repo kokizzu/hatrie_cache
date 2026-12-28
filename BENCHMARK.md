@@ -64035,3 +64035,31 @@ performance evidence. Keep that schedule closed. Any `MatchAllInto`
 adaptation requires test-first exact result/order/lifecycle parity, a matched
 dense workload, and a fresh preregistered stable same-source schedule. No
 Hatrie candidate timing or production change has occurred.
+
+### CP4798 source screen RPD-211 — queued transport memory-credit lifetime
+
+Open Redpanda PR #31594 moves `ssx::semaphore_units` from the response future
+into the queued transport entry. A caller timeout therefore cannot release
+memory credit while the serialized buffer remains in the send queue; the units
+are released when an expired entry is discarded or after the socket write
+finishes. The PR reports a red-green timeout/backpressure regression test and
+no comparative performance measurement.
+
+Hatrie's `HTTPReplicator` uses estimated resident bytes rather than semaphore
+units. With a configured `maxQueueBytes`, admission counts pending plus
+in-flight bytes; dequeue transfers the estimate to in-flight until
+`runAsyncJob` returns. `TestTR050ReplicationByteBudgetIncludesInFlightBytes`
+and `TestHTTPReplicatorAsyncReportsFullQueue` cover in-flight admission and a
+blocked destination. They do not prove that a timed-out HTTP request cannot
+retain its transport buffer after job accounting ends, so keep this exact
+lifetime residual held pending a path-specific cancellation check.
+
+The saved TR-050 admission benchmark measured 102.6 ns/op for configured byte
+accounting versus 85.13 ns/op for its legacy control, with 16 B/op and one
+allocation in both. Its burst admitted 8 jobs/2,784 estimated bytes under the
+budget versus 1,024 jobs/356,352 bytes with budgeting disabled; this is a
+memory-bound comparison with different admitted work, not an equal-work speed
+claim. These are prior Hatrie results; no timing ran for CP4798. No exact
+timeout-release attempt was found. RPD-017's borrowed-buffer and inbound-read
+buffer closures have different owners and remain closed unchanged. No
+production change or new candidate was selected.

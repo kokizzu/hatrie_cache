@@ -18,15 +18,15 @@ review evidence below.
 | [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 90/151; 61 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
-| [Redpanda Ideas](REDPANDA_IDEAS.md) | 210 | CP4496 checks sub-byte decoding; CP4777 screens Parquet delta encoding; CP4780 screens Iceberg file-pruning metadata; CP4784 confirms the v26.3.2 tiered-v2 cadence is already RPD-048. | Source rows include existing implementations, held candidates and exclusions. |
+| [Redpanda Ideas](REDPANDA_IDEAS.md) | 211 | CP4496 checks sub-byte decoding; CP4777 screens Parquet delta encoding; CP4780 screens Iceberg file-pruning metadata; CP4784 confirms the v26.3.2 tiered-v2 cadence is already RPD-048; CP4798 screens queued transport memory-reservation lifetime. | Source rows include existing implementations, held candidates and exclusions. |
 | [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 220 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; CP4778 screens node-local query batching, CP4779 doc-value skippers, CP4781 SIMD postings decode, CP4782 score vectorization, CP4783 bitset posting iteration, CP4784 updates FTS-022 with Tantivy sorting evidence, CP4785 screens OpenSearch's cancellable point visitor, CP4787 updates FTS-039, CP4788 updates FTS-016, CP4789 screens Tantivy term-ordinal expression memoization, CP4791 screens asynchronous posting-range batch reads, CP4793 screens numeric fast fields, CP4794 refreshes FTS-014 with Tantivy #3159, CP4795 screens full optional-index blocks, CP4796 screens direct ordinal-to-TermInfo lookup, and CP4797 screens bitset iteration and dense intersection. `verify-fts-catalog-crosswalk` maps 220/220 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
 (`CH-014b` and `C223a`–`C223d`) are included. The five-source convention
 counts the Round 2 variants and omits the extra Engine entry.
-The primary gross total is 830 rows. Including CH-014b gives 831 IDs.
-Adding 220 supplementary FTS IDs gives 1051 audited IDs.
+The primary gross total is 831 rows. Including CH-014b gives 832 IDs.
+Adding 220 supplementary FTS IDs gives 1052 audited IDs.
 These conventions count source rows,
 not unique ideas. The Product Idea Gaps audit leaves 151 unreferenced IDs
 across the other three core catalogs (`61 + 56 + 34`); those are link gaps,
@@ -68,6 +68,18 @@ per-column Parquet Bloom filters. Hatrie has no selective Iceberg/Parquet
 reader; its importer materializes every row. Existing in-memory min/max and
 Bloom structures, Parquet page indexes, and FTS-211 are adjacent at different
 layers. No matching caller, timing, or RPD-210-specific failed attempt exists.
+
+CP4798 adds RPD-211 from open Redpanda PR #31594. The source retains
+`ssx::semaphore_units` in each queued transport entry until dispatch/drop or
+socket-write completion, preventing a timed-out response future from freeing
+credit while its serialized buffer remains queued. Hatrie's HTTP replicator
+already tracks estimated pending and in-flight job bytes; dequeue transfers
+the estimate to in-flight until `runAsyncJob` returns. Its tests cover
+in-flight budget admission and a blocked destination, but not a caller timeout
+with a payload still retained inside the HTTP transport. This exact transport
+lifetime remains held; TR-50 is related evidence, not proof of socket-buffer
+ownership. No exact Hatrie attempt exists, and RPD-017's buffer-transfer
+closures concern different paths. No local timing or production change ran.
 CP4781 screens Lucene 10.3.0's SIMD-oriented postings decode loop. Hatrie's
 token postings are in-memory Roaring bitmap sets, with no compressed FTS
 posting stream to decode. FTS-012, FTS-013, and Redpanda RPD-205/208 are
