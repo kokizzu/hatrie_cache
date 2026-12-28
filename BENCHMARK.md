@@ -61593,3 +61593,69 @@ They exclude deeper calls, user callbacks and runtime stack resizing.
 CP4704 covers reentrant formatting and replacement behavior. Keep
 normal-runtime timing deferred until the independent CP4235 and
 CP4700 trials qualify. No elapsed-time performance claim.
+
+## CP4706 — 2026-12-28 — Arrow IPC export batch reservation
+
+Apply bounded columnar block allocation to WriteArrow. This uses the
+public transfer workload in external_test.go and Arrow Go v18.4.1
+RecordBuilder.Reserve. Do not reopen the Arrow/Parquet import ownership
+schedules or RPD-043 page index work. Neither measures export capacity.
+
+The original writer emits a record even for an empty table. V18.4.1
+uses a minimum builder capacity of 32 and bitutil.NextPowerOf2 rounds
+strictly upward. Equal decoded values alone did not ensure equal IPC.
+
+| Isolated layout | WriteArrow frame B | Decision |
+| --- | ---: | --- |
+| Primary | 632 | Reference |
+| Reserve count on every batch | 632 | Reject empty +240 B and +3 allocations, 32-row IPC mismatch |
+| Reserve count above 32 | 632 | Reject 64 rows, 1512 vs 1536 bytes, first mismatch offset 248 |
+| Reserve count minus one above 32 | 640 | Reject +8 B stack |
+| Same with local batch slice | 640 | Reject +8 B stack |
+| Same with advancing remainder | 648 | Reject +16 B stack |
+| Reserve 8191 only for full 8192-row batches | 632 | Exact wire and frame checks passed |
+
+The second layout passed all eight initial cases. Adding 33, 63, 64,
+65 and 128 caught the mismatch. Keep all 13 and do not repeat rejected
+layouts. Compare raw IPC in memory across primary and overlay, including
+mixed columns, nulls, empty output, a one-row tail and the existing
+10000-row transfer shape. Check decoded values, error behavior and
+replacement during writes. Revalidate on Arrow changes.
+
+A single warmup gave 10416 B / 101 allocations versus 10464 / 102
+on unchanged small writes. After 4096 short same-schema warmups the
+expanded run still saw 632136 / 200 versus 632216 / 201 on unchanged
+transfer. Both methods stopped before comparison. The cause is
+unconfirmed. Separate the wire test from heap sampling. For the
+revised heap check, use a fresh single-P process with the clock
+isolated, 32768 short writes with normal GC, one collection, then GC
+off and four actual warmups. Require ten identical raw counter deltas
+per case with no collections, no growth and lower bytes on all cases
+containing a full batch.
+
+On 507a330f4, Go 1.26.11 linux/amd64, inspect-sql-arrow-reserve
+passed all 260 samples. IPC is stream length. Costs are allocated
+bytes / allocations per WriteArrow to io.Discard. Each block is
+about five percentage points of allocated bytes saved.
+
+| Case | IPC B | Primary | Full batch only | Saved | Bytes saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| empty | 520 | 9904 / 107 | 9904 / 107 | 0.0% |  |
+| one | 512 | 9776 / 98 | 9776 / 98 | 0.0% |  |
+| small | 1016 | 10416 / 101 | 10416 / 101 | 0.0% |  |
+| above | 1032 | 11376 / 103 | 11376 / 103 | 0.0% |  |
+| below64 | 1488 | 11696 / 104 | 11696 / 104 | 0.0% |  |
+| exact64 | 1512 | 11696 / 104 | 11696 / 104 | 0.0% |  |
+| above64 | 1552 | 13488 / 106 | 13488 / 106 | 0.0% |  |
+| exact128 | 2528 | 14064 / 107 | 14064 / 107 | 0.0% |  |
+| partial | 130960 | 327152 / 141 | 327152 / 141 | 0.0% |  |
+| full | 130976 | 327152 / 141 | 206384 / 107 | 36.9% | ███████ |
+| tail | 131264 | 333240 / 209 | 212472 / 175 | 36.2% | ███████ |
+| transfer | 210616 | 632136 / 200 | 513800 / 174 | 18.7% | ████ |
+| nulls | 101904 | 256912 / 161 | 139792 / 119 | 45.6% | █████████ |
+
+No timing result. After FTS-205, require unchanged controls and
+normal-runtime comparison on all 13 cases. Require no median heap
+growth, at least 10% lower median time on full, tail, transfer and
+nulls, at most 1.03× elsewhere. Apply to paired medians and ratios
+of medians. Keep the reservation test-only pending qualification.

@@ -829,6 +829,20 @@ inspect-sql-register-frames:
 race-sql-register-lookup:
 	python3 -B scripts/external_register_lookup.py race
 
+.PHONY: test-sql-arrow-reserve-wire
+test-sql-arrow-reserve-wire:
+	python3 -B scripts/external_arrow_reserve.py wire
+
+.PHONY: test-sql-arrow-reserve-primary inspect-sql-arrow-reserve race-sql-arrow-reserve
+test-sql-arrow-reserve-primary:
+	python3 -B scripts/external_arrow_reserve.py primary
+
+inspect-sql-arrow-reserve:
+	python3 -B scripts/external_arrow_reserve.py inspect
+
+race-sql-arrow-reserve:
+	python3 -B scripts/external_arrow_reserve.py race
+
 .PHONY: inspect-sql-csv-combined-frames
 inspect-sql-csv-combined-frames:
 	python3 -B scripts/external_csv_combined.py frames

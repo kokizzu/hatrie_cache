@@ -77028,3 +77028,35 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Verified scratch removal. No production change.
 - [ ] Require FTS-205, CP4235 and CP4700 before combined CSV timing.
   Host loads 13.88/13.87/14.09 exceed 8.
+
+## CP4706 — 2026-12-28 16:33 SGT — Arrow writer batch reservation
+
+- [x] On 507a330f4, test-sql-arrow-reserve-primary passed before the
+  overlay. BENCHMARK.md records two unstable methods, five rejected
+  layouts and the accepted test-only full-batch layout. Verified
+  13 exact IPC outputs, replacement during writes, errors, 632 B
+  frames, 260 stable samples and race on both builds. Measured
+  18.7–45.6% fewer allocated bytes when a full batch was present.
+  All 12 scratch paths verified absent.
+  Targets were inspect-sql-arrow-reserve for heap checks,
+  test-sql-arrow-reserve-wire for wire and frame checks and
+  race-sql-arrow-reserve for the race builds.
+
+| Stage | Wall seconds | Build seconds primary/trial |
+| --- | ---: | ---: |
+| Primary first | 19.68 | 18.86 |
+| Single warmup unstable | 23.43 | 18.86 |
+| Unconditional rejected | 45.58 | 19.95/19.48 |
+| Above 32 original eight only | 30.47 | 3.68/20.29 |
+| Expanded controls unstable | 30.95 | 23.47 |
+| Above 32 wire rejected | 71.67 | 29.79/32.89 |
+| Count minus one rejected | 46.65 | 5.51/32.04 |
+| Local slice rejected | 51.87 | 5.37/36.26 |
+| Remainder rejected | 52.94 | 5.83/36.74 |
+| Full batch wire passed | 45.76 | 6.19/29.55 |
+| Full batch heap passed | 79.02 | 27.77/28.36 |
+| Full batch race passed | 119.77 | 59.00/54.22 |
+
+- [ ] Prepare normal-runtime Arrow write timing for the full-batch
+  layout only. Require FTS-205 and host recovery before measuring.
+  Loads 24.35/29.50/23.00 exceed 8. No production changes.
