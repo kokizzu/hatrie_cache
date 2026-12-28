@@ -76045,3 +76045,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   in 0.19s as expected.
 - [ ] Run fts205-paired after host recovery and publish verified
   results using fts205-report. Load 10.72/7.91/9.63 exceeded eight.
+
+## CP4645 — 2026-12-28 11:05 SGT — Ranked union ownership
+
+- [x] Fixed a fixture compile error from treating the posting slice
+  index as uint32 (0.29s). At 11:04 primary passed 11 checks in 3.63s.
+  The temporary inspect-fts147seed-frames target took 8.50s including
+  0.43s and 3.41s builds. Both passed parity. The frame gate rejected
+  104 B growth despite 14 fewer allocations on six cases.
+- [x] At 11:05 verified the overlay and scratch were gone. Retained
+  the ownership test. All 13 rollback checks passed in 0.54s.
+- [ ] Host load 10.70/8.37/9.42 still holds FTS-205 timing.

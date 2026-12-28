@@ -59630,3 +59630,35 @@ Use the recorded verdict. Displayed medians and spreads are rounded.
 Equal arm medians can conceal unstable paired ratios when the order
 alternates. A positive resource delta means at least one pair grew.
 CP4289 and CP4493 remain binding. No live figures are available yet.
+
+## CP4645 — Reject first dense posting clone in ranked union — 2026-12-28
+
+On 1c9563bb1, Go 1.26.11 linux/amd64, use CP4566's eight ranked
+queries and testing.AllocsPerRun(5). For multiple resolved terms,
+if the first posting has exactly one dense container, seed the
+temporary bitmap with CloneRoaringBitmap and skip that posting's
+Add loop. Add the remaining postings normally. Keep all scoring
+terms in order. This handles incomplete coverage and leaves the
+CP4563 borrowing and CP4566 word traversal experiments closed.
+
+Both builds passed eight workloads and eight additional checks.
+TestFTS147SeedOwnership compares snapshots of all postings after
+queries that add rows within and beyond the seed's container.
+Each block represents two fewer allocations per call.
+
+| Case | Primary | Clone | Saved |
+| --- | ---: | ---: | --- |
+| three | 40 | 26 | ███████ 14 |
+| overlap | 41 | 27 | ███████ 14 |
+| eight | 40 | 26 | ███████ 14 |
+| pair | 40 | 26 | ███████ 14 |
+| single | 40 | 40 |  0 |
+| mixed | 40 | 26 | ███████ 14 |
+| multi | 42 | 28 | ███████ 14 |
+| sparse | 17 | 17 |  0 |
+
+Reject the inline layout. The MatchRankedInto frame rose from
+736 to 840 B including saved BP. The scoring callback stayed at
+248 B. The caller cost applies even to single and sparse queries.
+Removed the isolated overlay before heap profiling, race or timing.
+Require a different layout without caller growth before reconsidering.
