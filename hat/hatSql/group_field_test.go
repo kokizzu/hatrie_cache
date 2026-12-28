@@ -338,9 +338,18 @@ func orderedAggregateQueries(t *testing.T, stream bool, groups []int) {
 }
 
 func BenchmarkSQLOrderedAggregate(b *testing.B) {
+	benchmarkAggregatePaths(b, "", []int{4, 128})
+}
+
+func BenchmarkSQLOrderedState(b *testing.B) {
+	benchmarkAggregatePaths(b, "AggregateSmall", []int{0, 1})
+	benchmarkAggregatePaths(b, "OrderedAggregate", []int{4, 128})
+}
+
+func benchmarkAggregatePaths(b *testing.B, prefix string, groups []int) {
 	for _, path := range []string{"Fields", "Stream"} {
-		b.Run(path, func(b *testing.B) {
-			aggregateCases(b, []int{4, 128}, func(label, _ string, query *CompiledSQLQuery, rows []SQLRow, distinct int) {
+		b.Run(prefix+path, func(b *testing.B) {
+			aggregateCases(b, groups, func(label, _ string, query *CompiledSQLQuery, rows []SQLRow, distinct int) {
 				b.Run(label, func(b *testing.B) {
 					ctx := context.Background()
 					src := &groupOrderSource{rows: rows, available: true}

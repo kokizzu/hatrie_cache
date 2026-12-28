@@ -77855,6 +77855,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] test-sql-ordered-aggregate-stream passed after the shared
   fixture changes (4.54 s, build 4.19 s). All three queue waits
   were zero. Verified all three temporary directories absent.
-- [ ] Prepare independent paired timing for aggregate state reuse
+- [x] Prepare independent paired timing for aggregate state reuse
   across both paths and all four group counts. CPU runs await FTS-205
   and host recovery (16.35/17.05/18.09 > 8). Production unchanged.
+
+## CP4757 — 2026-12-28 21:57 SGT — Ordered aggregate state timing plan
+
+- [x] test-fts073-controls first failed only on two missing STATE_PAIR
+  references (52.49 s queued, 56.19 s run). All 320 passed after
+  implementation (7.61 s queued, 42.21 s run).
+- [x] test-sql-ordered-state-pair passed on 8c183825c with this harness
+  (17.89 s queued, 89.65 s run). Primary/reuse passed 24+6 checks each.
+  Primary/control/reuse builds took 20.58/4.30/25.21 s. Profiles took
+  1.36/0.86/2.95/3.81, 1.49/0.97/3.32/5.18 and 1.32/0.94/2.98/4.62 s.
+  All 360 batches reproduced CP4755/6. Verified 302, 303 and 1 scratch
+  paths absent across the three runs. No production change.
+- [ ] Run benchmark-sql-ordered-state-paired after FTS-205 and host
+  recovery per BENCHMARK.md. Load 15.77/17.01/17.58 exceeded 8.
+  No CPU timing or receipts.

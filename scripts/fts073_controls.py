@@ -1200,6 +1200,10 @@ def posting_stable(pairs, cell, spec):
     return True
 
 
+SQL_GROUP_BENCHMARKS = ("BenchmarkSQLGroupField", "BenchmarkSQLOrderedGroupField",
+                        "BenchmarkSQLOrderedAggregate", "BenchmarkSQLOrderedState")
+
+
 def stable(pairs, cell=None, spec=BITMAP):
     if len(pairs) != spec.pairs:
         return False
@@ -1219,7 +1223,7 @@ def stable(pairs, cell=None, spec=BITMAP):
         if spec.benchmark in ("BenchmarkRegisterLookup", "BenchmarkArrowReserve", "BenchmarkSQLScope",
                               "BenchmarkSQLLateralScope", "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed",
                               "BenchmarkSQLRecursiveMapped", "BenchmarkSQLTypedHit", "BenchmarkSQLParallelProjection",
-                              "BenchmarkSQLGroupField", "BenchmarkSQLOrderedGroupField", "BenchmarkSQLOrderedAggregate",
+                              *SQL_GROUP_BENCHMARKS,
                               "BenchmarkParquetText", "BenchmarkParquetBlock", "BenchmarkParquetCombined"):
             if spec.benchmark == "BenchmarkParquetCombined":
                 if spec.candidate == "ordinal":
@@ -1233,6 +1237,10 @@ def stable(pairs, cell=None, spec=BITMAP):
                 target = cell in ("partial", "full", "tail", "transfer", "nulls")
             elif spec.benchmark == "BenchmarkParquetText":
                 target = cell in ("partial", "full", "tail", "transfer")
+            elif spec.benchmark == "BenchmarkSQLOrderedState":
+                if spec.candidate != "reuse":
+                    return False
+                target = cell.endswith("_128")
             elif spec.benchmark == "BenchmarkSQLOrderedAggregate":
                 if spec.candidate != "direct":
                     return False
@@ -5785,9 +5793,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     "BenchmarkSQLRecursiveMapped",
     "BenchmarkSQLTypedHit",
     "BenchmarkSQLParallelProjection",
-    "BenchmarkSQLGroupField",
-    "BenchmarkSQLOrderedGroupField",
-    "BenchmarkSQLOrderedAggregate",
+    *SQL_GROUP_BENCHMARKS,
     "BenchmarkCombinedCSV",
     "BenchmarkRegisterLookup",
     CSV_SNAPSHOT.benchmark,
@@ -5964,8 +5970,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
             if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope",
                                   "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed",
                                   "BenchmarkSQLRecursiveMapped", "BenchmarkSQLTypedHit", "BenchmarkSQLParallelProjection",
-                                  "BenchmarkSQLGroupField", "BenchmarkSQLOrderedGroupField", "BenchmarkSQLOrderedAggregate"):
-                if spec.benchmark in ("BenchmarkSQLGroupField", "BenchmarkSQLOrderedGroupField", "BenchmarkSQLOrderedAggregate"):
+                                  *SQL_GROUP_BENCHMARKS):
+                if spec.benchmark in SQL_GROUP_BENCHMARKS:
                     env.pop("SQL_GROUP_QUERY_PROFILE", None)
                 env.pop("SQL_SCOPE_HEAP", None)
                 env.pop("SQL76_SCREEN", None)
@@ -6081,7 +6087,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                                   "BenchmarkSQLRecursiveMapped") and not race:
                 from sql_recursive_scope import verify_pair
                 verify_pair(commands, env, spec=spec)
-            if spec.benchmark in ("BenchmarkSQLGroupField", "BenchmarkSQLOrderedGroupField", "BenchmarkSQLOrderedAggregate") and not race:
+            if spec.benchmark in SQL_GROUP_BENCHMARKS and not race:
                 from sql_group_field import verify_pair
                 verify_pair(commands, env, spec=spec)
             if spec.benchmark == "BenchmarkSQLParallelProjection" and not race:

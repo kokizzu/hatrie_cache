@@ -99,6 +99,16 @@ SMALL_STREAM = replace(
     + tuple(SMALL_FIELDS.parity_prefix + key for key in SMALL_FIELDS.cells))
 
 
+STATE_PROFILES = (SMALL_FIELDS, SMALL_STREAM, AGGREGATE, STREAM)
+STATE_PAIR = replace(
+    AGGREGATE_PAIR, benchmark="BenchmarkSQLOrderedState", candidate="reuse",
+    receipt=Path("recovery-artifacts/sql-ordered-state-001/controls.jsonl"),
+    cells=tuple(spec.parity_prefix.removeprefix("SQL") + key for spec in STATE_PROFILES for key in spec.cells),
+    test_pattern="^TestSQL(AggregateArgument|AggregateStateReset|AggregateStreamStop|"
+                 "AggregateSmall(Fields|Stream)|OrderedAggregate(Fields|Stream))$",
+    parity_prefix="SQL")
+
+
 def state_overlay(tmp):
     source = Path("hat/hatSql/query.go").resolve()
     text = source.read_text()
@@ -136,6 +146,8 @@ def ordered_overlay(tmp):
 def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205
     require_fts205()
+    if spec == STATE_PAIR:
+        return gate.paired_binaries(spec, state_overlay)
     if spec == AGGREGATE_PAIR:
         return gate.paired_binaries(spec, aggregate_overlay)
     if spec not in (SPEC, ORDERED):
@@ -144,6 +156,13 @@ def timing(spec=SPEC):
 
 
 def verify_pair(commands, env, *, spec):
+    if spec == STATE_PAIR:
+        binary = commands[spec.baseline]
+        primary = aggregate_profile(binary, env, spec.baseline, spec)
+        if aggregate_costs(binary.parent, "control", [], spec) != primary:
+            raise ValueError("unchanged state controls disagree")
+        check_state(primary, aggregate_profile(commands[spec.candidate], env, spec.candidate, spec))
+        return
     if spec == AGGREGATE_PAIR:
         binary = commands[spec.baseline]
         primary = aggregate_profile(binary, env, spec.baseline, STREAM)
@@ -245,9 +264,15 @@ def aggregate_costs(tmp, arm, flags, spec):
 
 def aggregate_profile(binary, env, arm, spec):
     names = ["(*sqlOrderedAggregate).add", "executeSQLOrderedGroupAggregate"]
-    if spec in (STREAM, SMALL_STREAM):
+    if spec in (STREAM, SMALL_STREAM, STATE_PAIR):
         names.extend(("executeSQLIndexedGroupAggregateStream", "executeSQLIndexedGroupAggregateStream.func2"))
     frames = tuple(group_frame(binary, env, arm, name) for name in names)
+    if spec == STATE_PAIR:
+        costs = {part.parity_prefix.removeprefix("SQL") + key: cost for part in STATE_PROFILES
+                 for key, cost in profile(binary, env, arm, part).items()}
+        if tuple(costs) != spec.cells:
+            raise ValueError("incomplete state profiles")
+        return frames, costs
     fields = SMALL_FIELDS if spec == SMALL_STREAM else AGGREGATE
     costs = {"Fields/" + key: cost for key, cost in profile(binary, env, arm, fields).items()}
     if spec in (STREAM, SMALL_STREAM):
@@ -261,26 +286,21 @@ def compare_state(tmp, spec):
     if aggregate_costs(tmp, "control", [], spec) != primary:
         raise ValueError("unchanged aggregate controls disagree")
     flag = state_overlay(tmp)
-    frames, trial = aggregate_costs(tmp, "reuse", [flag], spec)
-    if any(b > a for a, b in zip(primary[0], frames, strict=True)):
-        raise ValueError("aggregate frame grew")
-    widths = {}
-    for key, (size, count, tiny) in primary[1].items():
-        name, groups = key.split("/")[1].split("_")
-        if int(groups) <= 1:
-            if trial[key] != (size, count, tiny):
-                raise ValueError("small group allocation change " + key)
-            continue
-        saved = 16 * (int(groups) - 1)
-        new_size, new_count, new_tiny = trial[key]
-        width, remainder = divmod(size - new_size, saved)
-        if new_count != count - saved or new_tiny != tiny or remainder or width <= 0:
-            raise ValueError("unexpected state savings " + key)
-        columns = 6 if name == "multi" else 2
-        if widths.setdefault(columns, width) != width:
-            raise ValueError("inconsistent state size " + key)
+    check_state(primary, aggregate_costs(tmp, "reuse", [flag], spec))
     build(tmp, "primary-race", ["-race"], spec)
     build(tmp, "reuse-race", ["-race", flag], spec)
+
+
+def check_state(primary, candidate):
+    frames, trial = candidate
+    if any(b > a for a, b in zip(primary[0], frames, strict=True)):
+        raise ValueError("aggregate frame grew")
+    for key, (size, count, tiny) in primary[1].items():
+        name, groups = key.split("/")[1].split("_")
+        saved = 16 * max(0, int(groups) - 1)
+        width = 2304 if name == "multi" else 768
+        if trial[key] != (size - width * saved, count - saved, tiny):
+            raise ValueError("unexpected state savings " + key)
 
 
 def compare_aggregate(tmp, spec):
@@ -362,6 +382,8 @@ if __name__ == "__main__":
     modes.add_argument("--stream-check", action="store_true")
     modes.add_argument("--stream", action="store_true")
     modes.add_argument("--state", action="store_true")
+    modes.add_argument("--state-pair-check", action="store_true")
+    modes.add_argument("--state-paired", action="store_true")
     modes.add_argument("--small-check", action="store_true")
     modes.add_argument("--small", action="store_true")
     modes.add_argument("--aggregate", action="store_true")
@@ -379,9 +401,13 @@ if __name__ == "__main__":
         raise SystemExit(0 if gate.paired_binaries(ORDERED, ordered_overlay, parity_only=True) else 1)
     if args.aggregate_pair_check:
         raise SystemExit(0 if gate.paired_binaries(AGGREGATE_PAIR, aggregate_overlay, parity_only=True) else 1)
-    if args.paired or args.ordered_paired or args.aggregate_paired:
+    if args.state_pair_check:
+        raise SystemExit(0 if gate.paired_binaries(STATE_PAIR, state_overlay, parity_only=True) else 1)
+    if args.paired or args.ordered_paired or args.aggregate_paired or args.state_paired:
         try:
-            plan = AGGREGATE_PAIR if args.aggregate_paired else ORDERED if args.ordered_paired else SPEC
+            plan = ORDERED if args.ordered_paired else SPEC
+            if args.state_paired or args.aggregate_paired:
+                plan = STATE_PAIR if args.state_paired else AGGREGATE_PAIR
             raise SystemExit(0 if timing(plan) else 1)
         except (RuntimeError, FileExistsError, ValueError) as error:
             raise SystemExit(str(error)) from None

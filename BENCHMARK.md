@@ -63144,3 +63144,26 @@ per build. Costs are bytes/allocations per 16-query batch.
 All 180 batches passed. No case added an allocation. The materialized
 frame dropped from 1536 to 1528 B as in CP4755. The three other frames
 matched. No CPU timing or production change.
+
+## CP4757 — 2026-12-28 — Paired ordered aggregate state timing plan
+
+Run `benchmark-sql-ordered-state-paired` after FTS-205 on quiet,
+synchronized master. Reserve recovery-artifacts/sql-ordered-state-001/
+and refuse existing controls.jsonl or comparison.jsonl. Use only the
+CP4755 state overlay. Compare Execute and ExecuteRows separately for
+star, sum and multi at 0, 1, 4 and 128 groups on the CP4755/6 fixtures.
+
+Before warmup require 24 workload and six extra checks per paired
+build. Check both binaries and a second unchanged build for frame
+growth and exact CP4755 and CP4756 allocation costs. All 360 batches
+in `test-sql-ordered-state-pair` on 8c183825c with this harness
+reproduced those tables. Empty and one-group costs were identical.
+Only the materialized frame changed, from 1536 to 1528 bytes.
+
+Use one P, GOGC=100, 12 quiet intervals and 500 ms samples. Warm
+primary and require ten unchanged pairs per case with identical heap
+metrics and time ratios in [0.95, 1.05]. After all 24 pass, warm both
+arms and run ten alternating pairs per case. In both phases require
+max/min ≤1.05 for each arm and paired ratios. Reject median heap
+growth. Require both ratio of median ns/op and median paired ratio
+≤0.90 for all six 128-group cases and ≤1.03 for the other 18.
