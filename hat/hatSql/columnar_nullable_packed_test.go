@@ -96,6 +96,46 @@ func TestColumnarPackedColumnRankBoundaries(t *testing.T) {
 	}
 }
 
+func TestColumnarPackedColumnFullByteParity(t *testing.T) {
+	values := make([]interface{}, 73)
+	values[0] = "prefix"
+	for row := 8; row < 72; row++ {
+		values[row] = row
+	}
+	values[72] = "tail"
+
+	batch := ColumnarBatch{Columns: map[string][]interface{}{"value": values}, Rows: len(values)}
+	batch.PackNullableColumns()
+	column, ok := batch.PackedColumns["value"]
+	if !ok {
+		t.Fatal("nullable column was not packed")
+	}
+	if got := column.Validity[1]; got != 0xff {
+		t.Fatalf("full-byte validity = %#02x, want 0xff", got)
+	}
+	if got := column.Ranks[1]; got != 1 {
+		t.Fatalf("full-byte prefix rank = %d, want 1", got)
+	}
+	if got := column.Validity[len(column.Validity)-1]; got != 0x01 {
+		t.Fatalf("final partial-byte validity = %#02x, want 0x01", got)
+	}
+
+	for row := -1; row <= len(values); row++ {
+		got, gotOK := column.Value(row)
+		want, wantOK := interface{}(nil), false
+		if row >= 0 && row < len(values) {
+			want, wantOK = values[row], true
+		}
+		if gotOK != wantOK || !reflect.DeepEqual(got, want) {
+			t.Fatalf("Value(%d) = %#v, %v; want %#v, %v", row, got, gotOK, want, wantOK)
+		}
+		batchGot, batchGotOK := batch.Value("value", row)
+		if batchGotOK != wantOK || !reflect.DeepEqual(batchGot, want) {
+			t.Fatalf("batch Value(value, %d) = %#v, %v; want %#v, %v", row, batchGot, batchGotOK, want, wantOK)
+		}
+	}
+}
+
 func TestColumnarPackedColumnRejectsMalformedMetadata(t *testing.T) {
 	validRanks := make([]uint32, 2)
 	validRanks[1] = 1

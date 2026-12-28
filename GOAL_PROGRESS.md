@@ -78859,9 +78859,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   only local `master`, and no dirty paths. The first ledger audit rejected the
   missing CP4795 checkpoint; after adding it, the rerun passed. No production
   code or candidate timing ran.
-- [ ] Add focused test-first parity coverage and run its unchanged-source
-  baseline, including a full byte after nonzero prefix rank, a final partial
-  byte, NULL/bounds, and malformed metadata.
+- [x] 2026-12-29 06:41 (0:05) Added `TestColumnarPackedColumnFullByteParity`
+  and the focused `test-sql-columnar-packed-rank` Make target. Against
+  unchanged production it passed with the boundary and malformed-metadata
+  tests; the fixture checks byte 1 is `0xff` after prefix rank 1, the final
+  partial byte, NULL, and rows -1 through 73 against direct and batch lookup.
+  The Make run took 19.4s wall (Go test 0.008s); immediate temp audit was zero.
+  No production code changed.
 - [ ] Establish the materially different affinity-pinned A/A controls from
   `BENCHMARK.md`. No candidate timing before all host and stability gates pass.
 - [ ] Compare the frozen baseline expression with the production method; record
