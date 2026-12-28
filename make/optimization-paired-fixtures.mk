@@ -507,6 +507,10 @@ fts135-parity fts135-race fts135-paired:
 test-sql-regex-pool-sites:
 	python3 -B scripts/fts073_controls.py --regex-pool
 
+.PHONY: test-sql-regex-allocation-scheduled
+test-sql-regex-allocation-scheduled:
+	python3 -B scripts/fts073_controls.py --regex-scheduled
+
 .PHONY: test-sql-regex-allocation-combined
 test-sql-regex-allocation-combined:
 	python3 -B scripts/fts073_controls.py --regex-combined

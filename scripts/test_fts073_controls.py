@@ -294,6 +294,19 @@ class Controls(unittest.TestCase):
                     "\n".join(reversed(lines)), good.replace("queries=", "queries=1", 1)):
             self.assertRaises(ValueError, gate.check_warm_batches, [good, bad], batches)
 
+    def test_regex_collection_schedule(self):
+        lines = [f"{cell} pair={pair} arm={arm} queries=256 bytes=6400 allocs=128 cycles=8"
+                 for cell in gate.REGEX_BATCHES for pair in range(1, 9)
+                 for arm in ("AB" if pair % 2 else "BA")]
+        good = "\n".join(lines)
+        gate.check_regex_collections([good, good])
+        for bad in (good.replace("cycles=8", "cycles=9", 1), good.replace("cycles=8", "cycles=7"),
+                    good.replace("bytes=6400", "bytes=6401", 1), good.replace("allocs=128", "allocs=129"),
+                    good.replace("arm=B", "arm=A", 1), good.replace("queries=256", "queries=255"),
+                    "\n".join(lines[:-1]), good + "\n" + lines[-1]):
+            self.assertRaises(ValueError, gate.check_regex_collections, [good, bad])
+        self.assertRaises(ValueError, gate.check_regex_collections, [good])
+
     def test_packed_phrase_gate(self):
         spec = phrase.PACKED
         for cell in spec.cells:

@@ -60213,3 +60213,48 @@ literal_invalid. These explain this run only. CP4660 lacks matching
 stacks. Never subtract pool or cache costs from benchmark controls.
 Keep CP4389 and CP4390 closed. A new method must demonstrate stable
 unadjusted resources across collections and account for cache setup.
+
+## CP4662 — Scheduled SQL regex collections — 2026-12-28
+
+On 0b56928ff run make test-sql-regex-allocation-scheduled on primary
+only. Keep CP4660's timer isolation, restart check, one P, GOGC=100,
+16 cases and all 65 row checks. Each of two fresh processes used
+1,050,204,760 bytes, 4,981,481 mallocs and 348 collections during
+16,384 checked warmup calls. These are cumulative costs, not live
+memory. After a collection and one warm call per batch, include
+a forced collection before each group of 32 calls inside the raw
+counters. Keep automatic collection enabled. Neither arm changes
+source. Alternate AB/BA for eight pairs per process per case.
+
+Require eight collections and exact byte and malloc agreement
+across all 32 batches of 256 queries per case. No adjustments.
+Ranges are per batch. Each block is one distinct pair of totals.
+
+| Case | Bytes | Mallocs | Collections | Distinct | Totals |
+| --- | ---: | ---: | ---: | ---: | --- |
+| literal_hit | 16410752 | 77856 | 15 | 1 | █ |
+| literal_miss | 16410752 | 77856 | 15 | 1 | █ |
+| literal_unicode | 16255104 | 76320 | 15 | 1 | █ |
+| literal_anchor | 16644224 | 81952 | 15 | 1 | █ |
+| literal_fold | 16251008 | 75808 | 15 | 1 | █ |
+| literal_invalid | 16251008 | 75808 | 15 | 1 | █ |
+| literal_empty | 16251008 | 75808 | 15 | 1 | █ |
+| literal_complex | 17068160 | 86048 | 15 | 1 | █ |
+| suffix_late | 16414848 | 78112 | 15 | 1 | █ |
+| suffix_absent | 16414848 | 78112 | 15 | 1 | █ |
+| suffix_repeated | 16413760–16414848 | 78096–78112 | 8–16 | 4 | ████ |
+| suffix_short | 16413760–16414032 | 78096–78100 | 8–10 | 2 | ██ |
+| suffix_unicode | 16319552 | 77328 | 8 | 1 | █ |
+| suffix_fold | 16315456 | 76816 | 8 | 1 | █ |
+| suffix_alternate | 16495680 | 78352 | 8 | 1 | █ |
+| suffix_plain | 16409664 | 77840 | 8 | 1 | █ |
+
+Reject this method. The first literal hit had 15 collections.
+Only 185 of 512 batches had eight. Two had nine, one had ten,
+322 had fifteen and two had sixteen. Fourteen cases showed fixed
+resource totals, but only the last four met both requirements.
+Forced collections did not prevent additional cycles. CP4661
+observed pool costs after a collection, but this experiment did
+not profile individual sites. Do not infer that all differences
+here were pool costs. Keep CP4389 and CP4390 closed. No candidate
+timing or production change.

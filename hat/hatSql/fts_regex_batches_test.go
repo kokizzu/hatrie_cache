@@ -29,15 +29,26 @@ func TestSQLRegexAllocationBatches(t *testing.T) {
 		fts135IsolateTimer(t)
 		t.Log("isolated default timer")
 		run := fts134Runner(t, hit.pattern, hit.value)
+		batches := sqlAllocationBatches
+		var before, after runtime.MemStats
+		if os.Getenv("HATRIE_REGEX_SCHEDULED") == "1" {
+			batches = regexScheduledBatches
+			runtime.ReadMemStats(&before)
+		}
 		for range 16384 {
 			run()
 		}
+		if os.Getenv("HATRIE_REGEX_SCHEDULED") == "1" {
+			runtime.ReadMemStats(&after)
+			t.Logf("warmup queries=16384 bytes=%d allocs=%d cycles=%d",
+				after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs, after.NumGC-before.NumGC)
+		}
 		t.Log("resolver warmup complete")
 		for _, tc := range fts134Cases {
-			sqlAllocationBatches(t, "literal_"+tc.name, queries, fts134Runner(t, tc.pattern, tc.value))
+			batches(t, "literal_"+tc.name, queries, fts134Runner(t, tc.pattern, tc.value))
 		}
 		for _, tc := range fts146Cases {
-			sqlAllocationBatches(t, "suffix_"+tc.name, queries, fts134Runner(t, tc.pattern, tc.text))
+			batches(t, "suffix_"+tc.name, queries, fts134Runner(t, tc.pattern, tc.text))
 		}
 		return
 	}
@@ -46,6 +57,32 @@ func TestSQLRegexAllocationBatches(t *testing.T) {
 		{late.name, late.pattern, late.text},
 	} {
 		sqlAllocationBatches(t, tc.name, queries, fts134Runner(t, tc.pattern, tc.text))
+	}
+}
+
+// Both arms use primary. Count all GC and pool costs inside each batch.
+func regexScheduledBatches(t *testing.T, name string, queries int, run func()) {
+	for pair := 1; pair <= 8; pair++ {
+		order := "AB"
+		if pair%2 == 0 {
+			order = "BA"
+		}
+		for _, arm := range order {
+			runtime.GC()
+			run()
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			for i := range queries {
+				if i%32 == 0 {
+					runtime.GC()
+				}
+				run()
+			}
+			runtime.ReadMemStats(&after)
+			t.Logf("%s pair=%d arm=%c queries=%d bytes=%d allocs=%d cycles=%d",
+				name, pair, arm, queries, after.TotalAlloc-before.TotalAlloc,
+				after.Mallocs-before.Mallocs, after.NumGC-before.NumGC)
+		}
 	}
 }
 

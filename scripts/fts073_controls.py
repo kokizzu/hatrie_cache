@@ -5856,7 +5856,27 @@ def check_warm_batches(outputs, batches):
             raise ValueError(f"variable warmed totals for {cell}")
 
 
-def sql_batches(contains, sites=False, warm=False, ledger=False, isolate=False, pool=False):
+def check_regex_collections(outputs):
+    expected = [(cell, pair, arm, queries) for cell, queries in REGEX_BATCHES.items()
+                for pair in range(1, 9) for arm in ("AB" if pair % 2 else "BA")]
+    if len(outputs) != 2:
+        raise ValueError("expected two fresh regex processes")
+    totals = {cell: set() for cell in REGEX_BATCHES}
+    for output in outputs:
+        rows = re.findall(r"(\w+) pair=(\d+) arm=([AB]) queries=(\d+) bytes=(\d+) allocs=(\d+) cycles=(\d+)$",
+                          output, re.MULTILINE)
+        if [(c, int(p), arm, int(n)) for c, p, arm, n, *_ in rows] != expected:
+            raise ValueError("unexpected regex collection sequence")
+        for cell, _, _, _, size, count, cycles in rows:
+            if int(cycles) != 8:
+                raise ValueError(f"unexpected collection count for {cell}")
+            totals[cell].add((int(size), int(count)))
+    unstable = [cell for cell, values in totals.items() if len(values) != 1]
+    if unstable:
+        raise ValueError(f"variable regex totals for {unstable}")
+
+
+def sql_batches(contains, sites=False, warm=False, ledger=False, isolate=False, pool=False, scheduled=False):
     """Inspect primary allocations without running either timing schedule."""
     kind = "Contains" if contains else "Regex"
     name = "TestSQLContainsAllocationSites" if sites else f"TestSQL{kind}AllocationBatches"
@@ -5870,6 +5890,7 @@ def sql_batches(contains, sites=False, warm=False, ledger=False, isolate=False, 
             env["HATRIE_CONTAINS_ISOLATE"] = "1" if isolate else "0"
             if not contains:
                 env["HATRIE_REGEX_COMBINED"] = "1" if warm and isolate else "0"
+                env["HATRIE_REGEX_SCHEDULED"] = "1" if scheduled else "0"
                 if warm:
                     env["GOGC"] = "100"
             if pool:
@@ -5896,7 +5917,9 @@ def sql_batches(contains, sites=False, warm=False, ledger=False, isolate=False, 
                 if isolate and "isolated default timer" not in output:
                     raise RuntimeError("timer isolation unverified")
                 outputs.append(output)
-            if warm:
+            if scheduled:
+                check_regex_collections(outputs)
+            elif warm:
                 check_warm_batches(outputs, CONTAINS_BATCHES if contains else REGEX_BATCHES)
         except subprocess.CalledProcessError as error:
             print(error.output)
@@ -6158,6 +6181,7 @@ if __name__ == "__main__":
     group.add_argument("--regex-batches", action="store_true")
     group.add_argument("--regex-combined", action="store_true")
     group.add_argument("--regex-pool", action="store_true")
+    group.add_argument("--regex-scheduled", action="store_true")
     group.add_argument("--contains-batches", action="store_true")
     group.add_argument("--contains-sites", action="store_true")
     group.add_argument("--contains-ledger", action="store_true")
@@ -6179,8 +6203,8 @@ if __name__ == "__main__":
         if args.regex_pool:
             sql_batches(False, isolate=True, pool=True)
             raise SystemExit(0)
-        if args.regex_combined:
-            sql_batches(False, warm=True, isolate=True)
+        if args.regex_combined or args.regex_scheduled:
+            sql_batches(False, warm=True, isolate=True, scheduled=args.regex_scheduled)
             raise SystemExit(0)
         if args.contains_isolated or args.contains_combined:
             sql_batches(True, ledger=args.contains_isolated, warm=args.contains_combined, isolate=True)

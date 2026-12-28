@@ -76238,3 +76238,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   tests passed (13.82s). Verified scratch removal.
 - [ ] FTS-134 and FTS-146 need new controls. No candidate timing.
   FTS-205 remains first once host load falls below eight.
+
+## CP4662 — 2026-12-28 12:32 SGT — FTS-134 and FTS-146 controls
+
+- [x] Reject scheduled collections every 32 calls. All 512 batches
+  passed SQL output checks, but 327 exceeded eight collections.
+  The controller rejected literal_hit. Total 45.95s, processes
+  30.32s and 15.33s including setup. See BENCHMARK.md.
+  New controller test exposed the missing check (14.07s), then
+  all 256 passed (14.83s). Focused SQL tests passed 20 before
+  (cached, 0.35s) and after (2.02s). Verified scratch removal.
+- [ ] Require a distinct method before regex timing. Do not retry
+  this schedule. Keep FTS-205 first after host recovery.
