@@ -70,12 +70,15 @@ benchmark-sql-correlated-subqueries-paired:
 test-sql-typed-row:
 	python3 -B scripts/sql_typed_hit.py --row-check
 
-.PHONY: test-sql-group-field inspect-sql-group-field
+.PHONY: test-sql-group-field inspect-sql-group-field inspect-sql-group-queries
 test-sql-group-field:
 	python3 -B scripts/sql_group_field.py
 
 inspect-sql-group-field:
 	python3 -B scripts/sql_group_field.py --compare
+
+inspect-sql-group-queries:
+	python3 -B scripts/sql_group_field.py --queries
 
 .PHONY: test-sql-parallel-projection inspect-sql-parallel-projection
 test-sql-parallel-projection:

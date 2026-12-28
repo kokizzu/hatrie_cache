@@ -77701,6 +77701,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   All 90 samples were stable. Field and mixed cases saved 112 B
   per input row at both sizes. Literal controls and frames matched.
   See BENCHMARK.md. Verified both scratch paths absent.
-- [ ] Verify repeated keys and whole-query costs before independent
+- [x] Verify repeated keys and whole-query costs before independent
   timing. CPU work awaits FTS-205 and host recovery. Load
   21.59/21.74/21.28 exceeds 8. No production changes.
+
+## CP4747 — 2026-12-28 20:57 SGT — Complete SQL grouping queries
+
+- [x] On e3a6e1921, test-sql-group-field passed before profiling
+  (26.57 s including 26.16 s build). Verified 12 cases across
+  three key shapes, two cardinalities and two worker settings.
+- [x] inspect-sql-group-queries passed in 203.43 s. Both targets
+  queued 0 s. Builds took 30.43/5.13/24.77 s and race builds
+  51.10/61.57 s. Profiles took 9.48/9.17/8.73 s. Both race checks
+  passed. Verified both temporary directories absent.
+- [x] Two unchanged builds matched. Field and mixed queries saved
+  28672 B and 256 allocations each. Expression controls matched.
+  See BENCHMARK.md for all 12 cases. Production remains unchanged.
+- [ ] Prepare independent paired timing for direct SQL grouping.
+  CPU runs await FTS-205 and host recovery (22.44/21.34/21.15 > 8).

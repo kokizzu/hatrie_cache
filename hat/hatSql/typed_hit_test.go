@@ -228,78 +228,82 @@ func TestSQLCompiledHitSites(t *testing.T) {
 				}
 			}
 		}
-		run()
-		var first map[regexQuerySite]int64
-		batches := 32
-		if grid {
-			batches = 5
-		}
-		sample := []metrics.Sample{{Name: "/gc/heap/tiny/allocs:objects"}}
-		readTiny := func() uint64 {
-			if !grid {
-				return 0
-			}
-			metrics.Read(sample)
-			return sample[0].Value.Uint64()
-		}
-		readTiny()
-		for batch := range batches {
-			var base map[regexQuerySite]int64
-			if !grid {
-				base = regexPoolSites(t)
-			}
-			for range 8 {
-				run()
-			}
-			if grid {
-				base = queryAllocationSites(t, true)
-			}
-			var before, after runtime.MemStats
-			runtime.ReadMemStats(&before)
-			start := readTiny()
-			fts135ProfileQueries(run, 16)
-			runtime.ReadMemStats(&after)
-			tiny := readTiny() - start
-			if before.NumGC != after.NumGC {
-				t.Fatal("collection during batch")
-			}
-			sites := queryAllocationSites(t, grid)
-			for site, count := range base {
-				sites[site] -= count
-			}
-			var bytes, objects int64
-			cache := regexQuerySite{48, "runtime.buildTypeAssertCache"}
-			switches := regexQuerySite{64, "runtime.buildInterfaceSwitchCache"}
-			for site, count := range sites {
-				if grid && (count < 0 || (first != nil && site != cache && site != switches && count != first[site])) {
-					t.Errorf("%s batch=%d unexpected site=%v count=%d first=%d", label, batch, site, count, first[site])
-				}
-				bytes += site.size * count
-				objects += count
-				if (first == nil && site.size == 48) || (first != nil && count != first[site]) {
-					t.Logf("batch=%d site=%s size=%d objects=%d first=%d", batch, site.site, site.size, count, first[site])
-				}
-			}
-			if objects <= 0 {
-				t.Fatal("missing marked allocations")
-			}
-			if first == nil {
-				first = sites
-			}
-			if grid {
-				t.Logf("grid %s %d %d %d %d %d %d", label, batch, after.TotalAlloc-before.TotalAlloc,
-					after.Mallocs-before.Mallocs, sites[cache], sites[switches], tiny)
-				if uint64(bytes) != after.TotalAlloc-before.TotalAlloc || uint64(objects)+tiny != after.Mallocs-before.Mallocs {
-					t.Errorf("%s batch=%d incomplete attribution %d/%d", label, batch, bytes, objects)
-				}
-				continue
-			}
-			t.Logf("batch=%d marked=%d/%d process=%d/%d", batch, bytes, objects,
-				after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs)
-		}
+		profileSQLQueryBatches(t, label, grid, run)
 	})
 	if (grid && matches != 12) || (!grid && matches != 1) {
 		t.Fatal("unexpected compiled hit fixture count")
+	}
+}
+
+func profileSQLQueryBatches(t *testing.T, label string, grid bool, run func()) {
+	run()
+	var first map[regexQuerySite]int64
+	batches := 32
+	if grid {
+		batches = 5
+	}
+	sample := []metrics.Sample{{Name: "/gc/heap/tiny/allocs:objects"}}
+	readTiny := func() uint64 {
+		if !grid {
+			return 0
+		}
+		metrics.Read(sample)
+		return sample[0].Value.Uint64()
+	}
+	readTiny()
+	for batch := range batches {
+		var base map[regexQuerySite]int64
+		if !grid {
+			base = regexPoolSites(t)
+		}
+		for range 8 {
+			run()
+		}
+		if grid {
+			base = queryAllocationSites(t, true)
+		}
+		var before, after runtime.MemStats
+		runtime.ReadMemStats(&before)
+		start := readTiny()
+		fts135ProfileQueries(run, 16)
+		runtime.ReadMemStats(&after)
+		tiny := readTiny() - start
+		if before.NumGC != after.NumGC {
+			t.Fatal("collection during batch")
+		}
+		sites := queryAllocationSites(t, grid)
+		for site, count := range base {
+			sites[site] -= count
+		}
+		var bytes, objects int64
+		cache := regexQuerySite{48, "runtime.buildTypeAssertCache"}
+		switches := regexQuerySite{64, "runtime.buildInterfaceSwitchCache"}
+		for site, count := range sites {
+			if grid && (count < 0 || (first != nil && site != cache && site != switches && count != first[site])) {
+				t.Errorf("%s batch=%d unexpected site=%v count=%d first=%d", label, batch, site, count, first[site])
+			}
+			bytes += site.size * count
+			objects += count
+			if (first == nil && site.size == 48) || (first != nil && count != first[site]) {
+				t.Logf("batch=%d site=%s size=%d objects=%d first=%d", batch, site.site, site.size, count, first[site])
+			}
+		}
+		if objects <= 0 {
+			t.Fatal("missing marked allocations")
+		}
+		if first == nil {
+			first = sites
+		}
+		if grid {
+			t.Logf("grid %s %d %d %d %d %d %d", label, batch, after.TotalAlloc-before.TotalAlloc,
+				after.Mallocs-before.Mallocs, sites[cache], sites[switches], tiny)
+			if uint64(bytes) != after.TotalAlloc-before.TotalAlloc || uint64(objects)+tiny != after.Mallocs-before.Mallocs {
+				t.Errorf("%s batch=%d incomplete attribution %d/%d", label, batch, bytes, objects)
+			}
+			continue
+		}
+		t.Logf("batch=%d marked=%d/%d process=%d/%d", batch, bytes, objects,
+			after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs)
 	}
 }
 

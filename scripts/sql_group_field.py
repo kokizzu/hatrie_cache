@@ -27,13 +27,20 @@ def overlay(tmp):
 
 
 def build(tmp, arm, flags):
-    binary, env, output = build_checked(tmp, arm, flags, "^TestSQL(GroupFieldParity|ParallelProjection)$")
+    binary, env, output = build_checked(tmp, arm, flags, "^TestSQL(GroupFieldParity|GroupFieldQueries|ParallelProjection)$")
+    for label in query_labels():
+        if "--- PASS: TestSQLGroupFieldQueries/" + label + " " not in output:
+            raise ValueError("missing query check " + label)
     for name in ("GroupFieldParity", "ParallelProjection/keep_256_4",
                  "ParallelProjection/half_256_4", "ParallelProjection/drop_256_4"):
         if "--- PASS: TestSQL" + name + " " not in output:
             raise ValueError("missing check " + name)
     print(arm, "group field parity passed", flush=True)
     return binary, env
+
+
+def query_labels():
+    return [f"{key}_{n}_{w}" for n in (4, 256) for key in ("field", "mixed", "expr") for w in (0, 4)]
 
 
 def measure(tmp, arm, flags):
@@ -60,6 +67,40 @@ def measure(tmp, arm, flags):
     return frame, costs
 
 
+def queries(tmp, arm, flags):
+    binary, env = build(tmp, arm, flags)
+    child = dict(env, SQL_GROUP_QUERY_PROFILE="1", GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100")
+    result = subprocess.run([binary, "-test.v", "-test.memprofilerate=1", "-test.run=^TestSQLGroupFieldQueries$"],
+                            cwd=tmp, env=child, text=True, stdout=subprocess.PIPE, timeout=180)
+    print(arm, result.stdout, flush=True)
+    result.check_returncode()
+    rows = re.findall(r"\bgrid (\w+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)$", result.stdout, re.M)
+    if [(k, i) for k, i, *_ in rows] != [(k, str(i)) for k in query_labels() for i in range(5)]:
+        raise ValueError("missing query batches")
+    costs = {}
+    for key, _, size, count, assertions, switches, tiny in rows:
+        cost = (int(size) - 48 * int(assertions) - 64 * int(switches),
+                int(count) - int(assertions) - int(switches), int(tiny))
+        if min(cost[:2]) <= 0 or costs.setdefault(key, cost) != cost:
+            raise ValueError("unstable query " + key)
+    print(arm, costs, flush=True)
+    return costs
+
+
+def compare_queries(tmp):
+    primary = queries(tmp, "primary", [])
+    if queries(tmp, "control", []) != primary:
+        raise ValueError("unchanged queries disagree")
+    flag = overlay(tmp)
+    trial = queries(tmp, "direct", [flag])
+    for key, (size, count, tiny) in primary.items():
+        saved = 0 if key.startswith("expr_") else 16 * 256
+        if trial[key] != (size - 112 * saved, count - saved, tiny):
+            raise ValueError("unexpected query savings " + key)
+    build(tmp, "primary-race", ["-race"])
+    build(tmp, "direct-race", ["-race", flag])
+
+
 def compare(tmp):
     primary = measure(tmp, "primary", [])
     if measure(tmp, "control", []) != primary:
@@ -80,11 +121,15 @@ def compare(tmp):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--compare", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--compare", action="store_true")
+    modes.add_argument("--queries", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.compare:
+            if args.queries:
+                compare_queries(tmp)
+            elif args.compare:
                 compare(tmp)
             else:
                 build(tmp, "primary", [])

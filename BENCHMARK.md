@@ -62836,3 +62836,38 @@ represents up to 32 allocations saved.
 
 These are isolated allocation results. Check whole queries and
 repeated keys before paired timing. No production change.
+
+## CP4747 — SQL grouping across complete queries
+
+Run `make -s inspect-sql-group-queries` on e3a6e1921 with the CP4747
+test harness. Execute compiled queries over 256 rows with four
+repeating IDs or 256 distinct IDs. Check first-seen order, columns,
+group counts and values with HAVING. Mixed adds a constant to
+the field key. Expression uses addition by zero as a fallback control.
+
+On one P, each of five batches per cell measures 16 executions after
+eight warmups. Require full stack attribution against process counters
+including tiny allocations. Deduct only observed 48 B type assertion
+and 64 B interface switch cache events and their allocation counts.
+Both unchanged builds matched before applying the test overlay.
+All 180 batches passed. Totals are bytes/allocations per **batch**.
+Each block represents 4096 bytes saved per **query**.
+
+| Key | IDs | Workers | Primary | Direct | B saved/query |
+|---|---:|---:|---:|---:|---:|
+| field | 4 | 0 | 3520504/17268 | 3061752/13172 | 28672 ███████ |
+| field | 4 | 4 | 3540072/17508 | 3081320/13412 | 28672 ███████ |
+| mixed | 4 | 0 | 4077800/29572 | 3619048/25476 | 28672 ███████ |
+| mixed | 4 | 4 | 4097272/29812 | 3638520/25716 | 28672 ███████ |
+| expr | 4 | 0 | 3520744/17284 | 3520744/17284 | 0 |
+| expr | 4 | 4 | 3540216/17524 | 3540216/17524 | 0 |
+| field | 256 | 0 | 5445240/29285 | 4986488/25189 | 28672 ███████ |
+| field | 256 | 4 | 5695096/29525 | 5236344/25429 | 28672 ███████ |
+| mixed | 256 | 0 | 6002552/41589 | 5543800/37493 | 28672 ███████ |
+| mixed | 256 | 4 | 6252408/41829 | 5793656/37733 | 28672 ███████ |
+| expr | 256 | 0 | 5445496/29301 | 5445496/29301 | 0 |
+| expr | 256 | 4 | 5695352/29541 | 5695352/29541 | 0 |
+
+Each field and mixed query saved 256 allocations, including repeated
+keys. Expression controls were unchanged. No CPU timing or production
+change.

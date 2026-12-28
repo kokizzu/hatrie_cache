@@ -1,6 +1,7 @@
 package hatSql
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"reflect"
@@ -30,6 +31,51 @@ func TestSQLGroupFieldParity(t *testing.T) {
 	rows[1].singleRow["region"] = failure
 	if _, err := groupSQLRowsWithLimit(rows, []sqlExpr{field}, &sqlQuery{}, 1); !reflect.DeepEqual(err, failure) {
 		t.Fatalf("field error %v", err)
+	}
+}
+
+func TestSQLGroupFieldQueries(t *testing.T) {
+	profile := os.Getenv("SQL_GROUP_QUERY_PROFILE") == "1"
+	if profile {
+		if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
+			t.Fatal("requires full profiling on one P")
+		}
+		fts135IsolateTimer(t)
+		defer debug.SetGCPercent(debug.SetGCPercent(-1))
+	}
+	for _, distinct := range []int{4, 256} {
+		rows := make([]SQLRow, 256)
+		for i := range rows {
+			rows[i] = SQLRow{"id": int64(i % distinct)}
+		}
+		src := SQLSourceResolverFunc(func(string, string) ([]SQLRow, error) { return rows, nil })
+		for _, tc := range []struct{ name, key string }{
+			{"field", "s.id"}, {"mixed", "s.id, 1"}, {"expr", "s.id + 0"},
+		} {
+			query, err := CompileSQLQuery("FROM CACHE('items') AS s SELECT s.id AS bucket, COUNT(*) AS total GROUP BY " + tc.key + " HAVING COUNT(*) >= 1")
+			if err != nil {
+				t.Fatalf("%s: %v", tc.name, err)
+			}
+			for _, workers := range []int{0, 4} {
+				label := fmt.Sprintf("%s_%d_%d", tc.name, distinct, workers)
+				run := func(t *testing.T) {
+					got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{Workers: workers})
+					if err != nil || len(got.Rows) != distinct || len(got.Columns) != 2 || got.Columns[0] != "bucket" || got.Columns[1] != "total" {
+						t.Fatalf("rows=%d columns=%v err=%v", len(got.Rows), got.Columns, err)
+					}
+					for i, row := range got.Rows {
+						if len(row) != 2 || row["bucket"] != int64(i) || row["total"] != int64(256/distinct) {
+							t.Fatalf("group %d: %v", i, row)
+						}
+					}
+				}
+				if profile {
+					profileSQLQueryBatches(t, label, true, func() { run(t) })
+				} else {
+					t.Run(label, run)
+				}
+			}
+		}
 	}
 }
 
