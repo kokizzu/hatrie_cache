@@ -77302,3 +77302,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   overlays, timing fixtures and temporary control test. No race,
   heap or timing run after rejection. Verified scratch removal.
   Production unchanged. FTS-205 remains first for timing.
+
+## CP4720 — 2026-12-28 18:15 SGT — Isolated SQL scope borrowing
+
+- [x] On 4a7b1b3af, agent-tools test with PKG=./hat/hatSql and
+  RUN=^TestSQLCorrelated passed before the overlay (20.10 s).
+  `inspect-sql-expression-scope` passed in 119.64 s. Primary and
+  borrow builds took 4.19/21.07 s ordinary and 43.29/46.65 s race.
+  Each passed ten top-level tests at CPU 4 including the 70-case
+  public projection matrix. Temporary directory verified absent.
+- [x] No frame growth. Six isolated cases saved 1–4 allocations
+  and all six local declaration controls matched. See BENCHMARK.md.
+- [ ] Qualify whole-query bytes and CPU for scope borrowing after
+  FTS-205 with unchanged controls, parallel and fallback coverage.
+  Host load 15.71/15.71/16.23 exceeds 8. Production unchanged.

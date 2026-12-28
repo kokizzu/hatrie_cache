@@ -62077,3 +62077,34 @@ second reserves only alongside the first schema. The third also
 reuses the count as the loop bound. Retire all three layouts.
 No heap or CPU comparison ran. Frame size alone establishes neither
 latency nor peak memory. Keep only the input and snapshot regression.
+
+## CP4720 — 2026-12-28 18:15 SGT — Read-only VALUES expression scope
+
+On 4a7b1b3af, `make -s inspect-sql-expression-scope` tests a
+subquery.go overlay independent of the rejected CP4692 cache.
+Keep evaluating every scalar and EXISTS expression. Borrow the
+outer CTE map only for a VALUES source with no local CTE, joins
+or union arms. Local declarations and recursive frontiers write
+to the map, so retain their copies. Derived sources can introduce
+other writers. Lateral sources keep their existing isolation.
+
+TestSQLCorrelatedScope uses testing.AllocsPerRun(20) per expression
+after parsing, with one logical processor during measurement.
+Workers=0 and Workers=4 gave identical counts in each row. These
+are isolated worker costs, excluding parallel scheduling and parsing.
+One block per saved allocation. Shadowing writes a local seed0.
+
+| Outer names | Shadow | Primary | Borrow | Saved |
+|---:|---|---:|---:|---:|
+| 0 | false | 17 | 16 | 1 █ |
+| 0 | true | 21 | 21 | 0 · |
+| 1 | false | 18 | 16 | 2 ██ |
+| 1 | true | 21 | 21 | 0 · |
+| 64 | false | 20 | 16 | 4 ████ |
+| 64 | true | 23 | 23 | 0 · |
+
+Both builds retained 13448 B for executeSQLQueryWithMetricsOuter
+and 472 B for executeSQLExpressionSubquery (amd64, including BP).
+The primary and overlay passed the public matrix and race checks.
+No whole-query speed claim. This does not implement SQL 76 scalar
+memoization or SQL 75 decorrelation. Keep both older layouts closed.
