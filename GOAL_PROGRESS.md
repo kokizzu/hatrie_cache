@@ -76776,3 +76776,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Load 12.59/12.22/11.99 exceeds 8. FTS-205 remains first.
   Keep the combined trial on hold pending component evidence.
+
+## CP4691 — 2026-12-28 14:49 SGT — SQL row 76 characterization
+
+- [x] On 2e2cac861, preregistered serial first-output reuse in
+  BENCHMARK.md. Keep the synchronized cache and prior schedules closed.
+  make -s test-sql-correlated-subqueries passed before adding tests
+  (39.97s wall, 0.008s package), then with the new tests (38.00s,
+  0.013s) and GO_TEST_MODE=race (71.18s, 1.049s). The isolated runner
+  rebuilds with private caches. Reuse these primary results until the
+  inputs change. Each run removed scratch and the immediate
+  optimization-tmp-current-status check returned zero.
+- [x] Characterized independent output maps, int64 arithmetic and NULL
+  with default and four workers. Observed PROJECT row counts 1/1/1/3.
+  Verified cancellation, step budget rejection, CTE refresh across
+  calls and one resolver call per execution.
+- [ ] Next verify SQL 76 dispatch and allocation/frame costs with a
+  test-only overlay before timing. No production change or speed claim.
+  FTS-205 remains first for timing. Load 13.36/15.05/13.51 exceeds 8.

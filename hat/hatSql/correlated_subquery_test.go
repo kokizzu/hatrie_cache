@@ -1,11 +1,96 @@
 package hatSql_test
 
 import (
+	"context"
+	"errors"
 	"reflect"
 	"testing"
 
 	"hatrie_cache/hat/hatSql"
 )
+
+const scalarProjection = "FROM VALUES (1), (2), (3) AS src(id) SELECT (FROM VALUES (40) AS inner_rows(n) SELECT inner_rows.n + 2) AS answer"
+
+func TestSQLCorrelatedStaticProjection(t *testing.T) {
+	for _, workers := range []int{0, 4} {
+		for _, tc := range []struct {
+			expression string
+			want       interface{}
+		}{
+			{"inner_rows.n", int64(40)},
+			{"inner_rows.n + 2", int64(42)},
+			{"inner_rows.n / 0", nil},
+		} {
+			query := "FROM VALUES (1), (2), (3) AS src(id) SELECT (FROM VALUES (40) AS inner_rows(n) SELECT " + tc.expression + ") AS answer"
+			result, err := hatSql.ExecuteSQLQueryContext(context.Background(), query, nil, hatSql.SQLQueryOptions{Workers: workers})
+			if err != nil || !reflect.DeepEqual(result.Columns, []string{"answer"}) || len(result.Rows) != 3 {
+				t.Fatalf("workers=%d expr=%s result=%v err=%v", workers, tc.expression, result, err)
+			}
+			for i, row := range result.Rows {
+				value, ok := row["answer"]
+				if !ok || value != tc.want {
+					t.Fatalf("workers=%d expr=%s row %d = %#v", workers, tc.expression, i, row)
+				}
+				row["answer"] = "changed"
+			}
+		}
+	}
+}
+
+func TestSQLCorrelatedProjectionControls(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := hatSql.ExecuteSQLQueryContext(ctx, scalarProjection, nil, hatSql.SQLQueryOptions{}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled projection: %v", err)
+	}
+	if _, err := hatSql.ExecuteSQLQueryContext(context.Background(), scalarProjection, nil, hatSql.SQLQueryOptions{MaxExecutionSteps: 1}); !errors.Is(err, hatSql.ErrSQLExecutionStepsExceeded) {
+		t.Fatalf("bounded projection: %v", err)
+	}
+	var events []hatSql.SQLQueryEvent
+	opts := hatSql.SQLQueryOptions{Observer: hatSql.SQLQueryObserverFunc(func(event hatSql.SQLQueryEvent) {
+		events = append(events, event)
+	})}
+	_, err := hatSql.ExecuteSQLQueryContext(context.Background(), scalarProjection, nil, opts)
+	if err != nil || len(events) != 1 || !events[0].OK || events[0].OutputRows != 3 {
+		t.Fatalf("observed projection: events=%v err=%v", events, err)
+	}
+	var projected []int
+	for _, op := range events[0].Operators {
+		if op.Node == "PROJECT" {
+			projected = append(projected, op.OutputRows)
+		}
+	}
+	if !reflect.DeepEqual(projected, []int{1, 1, 1, 3}) {
+		t.Fatalf("projected rows per operator = %v", projected)
+	}
+}
+
+type scalarProjectionSource struct {
+	calls int
+	value int64
+}
+
+func (s *scalarProjectionSource) ResolveSQLSource(name, key string) ([]hatSql.Row, error) {
+	s.calls++
+	return []hatSql.Row{{"n": s.value}}, nil
+}
+
+func TestSQLCorrelatedProjectionCTEScope(t *testing.T) {
+	const query = "WITH seed AS (FROM CACHE('seed') SELECT n) FROM VALUES (1), (2), (3) AS src(id) SELECT (FROM seed SELECT n) AS answer"
+	source := &scalarProjectionSource{}
+	for i, value := range []int64{40, 41} {
+		source.value = value
+		result, err := hatSql.ExecuteSQLQuery(query, source)
+		if err != nil || source.calls != i+1 || len(result.Rows) != 3 {
+			t.Fatalf("calls=%d result=%v err=%v", source.calls, result, err)
+		}
+		for _, row := range result.Rows {
+			if row["answer"] != value {
+				t.Fatalf("answer = %#v, want %d", row, value)
+			}
+		}
+	}
+}
 
 func TestSQLCorrelatedExistsNotExistsAndScalarSubqueries(t *testing.T) {
 	exists, err := hatSql.ExecuteSQLQuery(`FROM VALUES (1), (2), (3) AS outer_rows(id) WHERE EXISTS (FROM VALUES (1), (3) AS inner_rows(id) WHERE inner_rows.id = outer_rows.id SELECT inner_rows.id) SELECT outer_rows.id ORDER BY outer_rows.id`, nil)

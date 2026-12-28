@@ -61093,3 +61093,39 @@ The caller frame fell from 736 B on primary and 728 B on CP4689
 to 712 B. Callback 248 B and drain 8 B. No CPU timing or production
 change. Require component qualification and measured replacement cost
 before timing against primary and CP4689 on all layouts and positions.
+
+## CP4691 — 2026-12-28 14:46 SGT — SQL row 76 serial projection plan
+
+On 2e2cac861, test a different design from SQL-C76-STATIC-SCALAR-CACHE-001.
+Use the first successful output row as the sole memo in the serial group
+loop of executeSQLQueryWithMetricsOuter. Keep projectGroup unchanged.
+After normal first evaluation, each later group gets a distinct SQLRow
+with the same immutable scalar and its own group. No environment field,
+map of cached queries, synchronization, shared plan writes or cross-call
+reuse. Reject any common-path frame or heap growth, including the
+historical plain +16 B and singleton +272 B and two allocations.
+
+Restrict the test overlay to a top-level literal VALUES source with at
+least two groups and exactly one scalar projection. Require a single
+inner VALUES row with one int64 column and a direct qualified reference
+to that column or that reference plus an int64 literal. Require plain
+queries on both levels. Reject every other clause, outer reference,
+parameter, function, CTE, resolver, instrumentation, non-default option,
+worker override, budget or context other than context.Background().
+Fail closed on unfamiliar shapes and types. Confirm actual dispatch.
+
+Before timing, compare public results, errors, ownership, callbacks,
+CTE mutation, operator counts, cancellation and budgets on both builds
+under ordinary and race tests. Require unchanged fallback allocations,
+frames and exact output on plain, singleton, correlated, NULL, empty,
+duplicate, observed and four-worker cases. Measure literal, field and
+arithmetic projections at 1, 2, 16, 256 and 1024 outer rows with default
+and four workers, plus direct and correlated controls at each size.
+Include parse and setup. Retain the historical failures and closed
+schedules. After FTS-205, require all host loads below 8 and at most
+8 runnable tasks, then ten alternating unchanged binary pairs per cell
+with both arm CVs and every absolute paired deviation at most 5%.
+Use identical settings for candidate pairs, one second per arm, CPU 4.
+Reject any median slowdown or allocation growth and require at least 10%
+median improvement on both eligible 256 and 1024 row workloads.
+No timing or implementation authorized by a characterization pass alone.
