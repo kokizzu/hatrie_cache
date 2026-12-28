@@ -1337,14 +1337,17 @@ def parser_overlay(tmp):
     return f"-overlay={overlay}"
 
 
-def parser_parity():
+def parser_parity(inspect_binary=None):
     with tempfile.TemporaryDirectory(prefix="fts081-parser-", dir="/tmp") as tmp:
         try:
             env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOCACHE=tmp + "/cache",
                        GOWORK="off", GOFLAGS="")
             binary = Path(tmp) / "parser.test"
+            compile_env = dict(env, GOCACHE=build_cache(FTS081, env["GOCACHE"]))
+            started = time.monotonic()
             subprocess.run(["go", "test", "-mod=readonly", parser_overlay(tmp), "-c",
-                            "-o", binary, FTS081.package], check=True, env=env)
+                            "-o", binary, FTS081.package], check=True, env=compile_env)
+            print(f"parser: compilation elapsed {time.monotonic() - started:.2f}s", flush=True)
             output = subprocess.run([binary, "-test.run=^TestFTS081", "-test.v", "-test.cpu=1"],
                                     cwd=tmp, env=env, stdout=subprocess.PIPE, text=True)
             print(output.stdout)
@@ -1354,6 +1357,8 @@ def parser_parity():
                                             cwd=tmp, env=env, text=True)
             if FTS081.benchmark not in names.splitlines():
                 raise RuntimeError("missing FTS081 parser benchmark")
+            if inspect_binary:
+                inspect_binary(binary, env)
         finally:
             print(f"cleanup_preview={tmp}")
     if Path(tmp).exists():
@@ -5115,7 +5120,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     RPD101.benchmark, RPD101_ENTRY.benchmark, RPD066.benchmark, RPD061.benchmark, SEGMENTS.benchmark,
     SQL_COMPOSITE.benchmark,
     SQL_POSTING.benchmark, SQL_POSITION.benchmark, SQL_UNION.benchmark,
-    FTS082.benchmark, FTS104.benchmark, FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
+    FTS081.benchmark, FTS082.benchmark, FTS104.benchmark, FTS109MIXED.benchmark, FTS109DISJOINT.benchmark, FTS109UNARY.benchmark,
     FTS110.benchmark, FTS111.benchmark,
     RPD207BOOL.benchmark,
     PREFIX_SCAN.benchmark, RPD159.benchmark,
@@ -5425,6 +5430,8 @@ def sql_batches(contains, sites=False, warm=False, ledger=False, isolate=False):
 
 
 def run(spec=FTS073, *, parity_only=False):
+    if spec.benchmark == FTS081.benchmark and spec.candidate == "bounded" and not parity_only:
+        raise RuntimeError("CP4617 closed FTS-081 integer rows for 64 B combined stack growth")
     if spec == TR31 and not parity_only:
         raise RuntimeError("TR-31 scalar schedule 001 closed by CP4387")
     if spec == BITMAP and not parity_only:

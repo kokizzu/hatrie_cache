@@ -7,6 +7,7 @@ import subprocess
 from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
+                             FTS081, parser_parity, cost_samples,
                              FTS082, FTS082FOUR, trigram_overlay, trigram_four_overlay, compare_costs, no_heap_growth,
                              RPD102, compact_prefix_overlay,
                              RPD101, tail_reservation_overlay,
@@ -75,6 +76,41 @@ def frame_size(assembly, name, callee=None, *, package=PACKAGE):
 
 TRIGRAM_PACKAGE = "hatrie_cache/hat/hatSql."
 TRIGRAM_ROOT = "sqlColumnarStringNGramMaterialize"
+
+
+PARSER_PATHS = {"primary": ("fts081Original", "sqlEditDistance"),
+                "bounded": ("fts081Nearest", "fts081Distance")}
+
+
+def parser_frames(assembly, arm):
+    caller, helper = PARSER_PATHS[arm]
+    return (frame_size(assembly, caller, helper, package=TRIGRAM_PACKAGE),
+            frame_size(assembly, helper, package=TRIGRAM_PACKAGE))
+
+
+def inspect_parser(binary, env):
+    symbols = [TRIGRAM_PACKAGE + name for path in PARSER_PATHS.values() for name in path]
+    selector = "^(" + "|".join(map(re.escape, symbols)) + ")$"
+    assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
+    sizes, samples = {}, {}
+    for arm in PARSER_PATHS:
+        caller, helper = parser_frames(assembly, arm)
+        sizes[arm] = caller + helper
+        print(f"{arm} caller={caller} distance={helper} combined={sizes[arm]}", flush=True)
+        for cell in FTS081.cells:
+            name = f"{cell}/{arm}"
+            settings = dict(env, FTS081_COST=name, GOMAXPROCS="1", GOGC="off", GOMEMLIMIT="off")
+            output = subprocess.check_output([binary, "-test.v", "-test.run=^TestFTS081Costs$"],
+                                             cwd=binary.parent, env=settings, text=True)
+            rows = cost_samples(output, name, "parser", "TestFTS081Costs")
+            samples[arm, cell] = rows
+            print(arm, cell, *(f"{size}/{count}" for size, count in rows), flush=True)
+    for cell in FTS081.cells:
+        left, right = samples["primary", cell], samples["bounded", cell]
+        if not no_heap_growth(cell, left, right) or (cell == "explicit" and not no_heap_growth(cell, right, left)):
+            raise RuntimeError(f"FTS-081 parser heap mismatch on {cell}")
+    if sizes["bounded"] > sizes["primary"]:
+        raise RuntimeError("FTS-081 combined parser frames grew")
 
 
 def trigram_frame(assembly):
@@ -577,10 +613,13 @@ def main():
     group.add_argument("--compact-frames", action="store_true")
     group.add_argument("--tail-memory", action="store_true")
     group.add_argument("--tail-snapshot", action="store_true")
+    group.add_argument("--parser-costs", action="store_true")
     group.add_argument("--trigram-four", action="store_true")
     group.add_argument("--trigram-costs", action="store_true")
     group.add_argument("--tail-paths", action="store_true")
     args = parser.parse_args()
+    if args.parser_costs:
+        return parser_parity(inspect_parser)
     if args.trigram_four:
         return compare_trigram_costs(FTS082FOUR, trigram_four_overlay)
     if args.trigram_costs:

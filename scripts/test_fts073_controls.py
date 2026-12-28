@@ -2479,6 +2479,23 @@ class Controls(unittest.TestCase):
             self.assertTrue(all(name.endswith("/primary") for name in calls))
             self.assertFalse(path.with_name("comparison.jsonl").exists())
 
+    def test_parser_frames(self):
+        def section(name, callee=""):
+            return (f"TEXT hatrie_cache/hat/hatSql.{name}(SB) query.go\n"
+                    "PUSHQ BP\n MOVQ SP, BP\n SUBQ $0x40, SP\n"
+                    f"CALL hatrie_cache/hat/hatSql.{callee}(SB)\n")
+        body = section("fts081Original", "sqlEditDistance") + section("sqlEditDistance")
+        self.assertEqual(frames.parser_frames(body, "primary"), (72, 72))
+        with self.assertRaises(ValueError):
+            frames.parser_frames(body, "bounded")
+        with self.assertRaises(ValueError):
+            frames.parser_frames(body.replace("CALL ", "JMP "), "primary")
+
+    def test_parser_retired_integer_rows(self):
+        with patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing")):
+            with self.assertRaisesRegex(RuntimeError, "CP4617 closed"):
+                gate.run(gate.FTS081)
+
     def test_fts081_parser_contract(self):
         spec = gate.FTS081
         self.assertEqual(spec.cells, ("long", "short", "transposed", "missing", "explicit"))

@@ -1,7 +1,9 @@
 package hatSql
 
 import (
+	"os"
 	"reflect"
+	"runtime"
 	"testing"
 )
 
@@ -66,6 +68,53 @@ func TestFTS081Parser(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestFTS081Costs(t *testing.T) {
+	name := os.Getenv("FTS081_COST")
+	if name == "" {
+		t.Skip("run make inspect-fts081-costs")
+	}
+	if runtime.GOMAXPROCS(0) != 1 || os.Getenv("GOGC") != "off" || os.Getenv("GOMEMLIMIT") != "off" {
+		t.Fatal("need one P with automatic GC disabled")
+	}
+	defer func() { nearestSQLName = fts081Original }()
+	for _, tc := range fts081Queries {
+		switch name {
+		case tc.name + "/primary":
+			nearestSQLName = fts081Original
+		case tc.name + "/bounded":
+			nearestSQLName = fts081Nearest
+		default:
+			continue
+		}
+		source := "SELECT name " + tc.alias + " FROM CACHE('users')"
+		cache := NewSQLPreparedQueryCache(0)
+		run := func() {
+			q, err := ParseSQLQueryWithCache(source, nil, cache)
+			if (err == nil) != tc.valid || (q != nil) != tc.valid {
+				t.Fatal("unexpected parser outcome")
+			}
+		}
+		run()
+		run()
+		var samples [10][2]uint64
+		var before, after runtime.MemStats
+		for i := range samples {
+			runtime.ReadMemStats(&before)
+			run()
+			runtime.ReadMemStats(&after)
+			if before.NumGC != after.NumGC {
+				t.Fatal("collection during parse")
+			}
+			samples[i] = [2]uint64{after.TotalAlloc - before.TotalAlloc, after.Mallocs - before.Mallocs}
+		}
+		for i, sample := range samples {
+			t.Logf("parser-cost %s %d %d %d", name, i, sample[0], sample[1])
+		}
+		return
+	}
+	t.Fatalf("unknown parser case %q", name)
 }
 
 func BenchmarkFTS081Parser(b *testing.B) {

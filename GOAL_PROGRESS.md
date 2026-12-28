@@ -75681,3 +75681,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Load 19.15/20.25/19.99 exceeds 8. Run schedule 002 via
   benchmark-fts082-four-paired only after host recovery. No receipts.
   CP4615 schedule 001 remains closed.
+
+## CP4617 — 2026-12-28 08:10 SGT — FTS-081 integer-row rejection
+
+- [x] test-fts073-controls caught the missing frame reader (24.21s)
+  then passed 228 tests in 16.30s. inspect-fts081-costs via heavy
+  rejected the combined frame increase of 64 B in 40.75s (34.02s
+  compilation). Five parser cases passed, including both diagnostics.
+  BENCHMARK.md records all 100 samples by cell. Scratch verified absent.
+- [x] The timing regression test reached the mocked host gate (17.53s)
+  before the guard. All 229 passed in 16.88s after it. The paired
+  command refused schedule 001 before setup in 0.22s. No receipt or
+  production change.
+- [ ] Check a distinct byte-row layout against full-width distances,
+  including long strings, before new resource and timing checks.

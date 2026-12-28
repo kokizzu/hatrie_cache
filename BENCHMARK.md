@@ -58703,3 +58703,29 @@ controls must pass before comparison. Require max/min at most 1.05
 on both arms and ratios in both phases. Require median time and
 paired ratio at most 90% on events and 105% elsewhere, with no median
 heap growth. Keep schedule 001 closed. No timing result yet.
+
+## CP4617 — FTS-081 integer-row stack regression — 2026-12-28
+
+`make -s inspect-fts081-costs` used the CP4256 parser overlay on
+53239e854 with Go 1.26.11 linux/amd64. Both arms use the same indirect
+call and zero-capacity prepared cache. Each case and arm runs in a fresh
+single-P process with GOGC and GOMEMLIMIT off. After two warmups, ten
+MemStats deltas cover ParseSQLQueryWithCache and the outcome check.
+Reject collections during a sample. Each cell had identical samples.
+One block represents 192 bytes saved.
+
+| Case | Primary B | Allocs | Bounded B | Allocs | Saved B |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| long | 7600 | 48 | 6064 | 22 | ████████ 1536 |
+| short | 7128 | 47 | 5592 | 21 | ████████ 1536 |
+| transposed | 6640 | 67 | 3376 | 11 | █████████████████ 3264 |
+| missing | 6640 | 67 | 3376 | 11 | █████████████████ 3264 |
+| explicit | 5576 | 18 | 5576 | 18 |  0 |
+
+The compiled suggestion caller and its directly called distance
+function grew from 120 + 136 = 256 bytes to 128 + 192 = 320 bytes
+including saved BP. These are local frames, not peak stack usage.
+Close integer-row schedule 001 before timing despite the heap savings.
+For a separate byte-row trial, preserve the inclusive threshold, ties,
+Unicode uppercasing and diagnostics. Only row values are candidates
+for narrowing. String lengths and loop indices must remain full width.

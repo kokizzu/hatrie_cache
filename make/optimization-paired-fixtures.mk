@@ -652,6 +652,10 @@ test-rpd061-paired:
 benchmark-rpd061-paired:
 	python3 -B scripts/fts073_controls.py --rpd061
 
+.PHONY: inspect-fts081-costs
+inspect-fts081-costs:
+	python3 -B scripts/bloom_restore_frames.py --parser-costs
+
 .PHONY: test-fts081-parser
 test-fts081-parser:
 	python3 -B scripts/fts073_controls.py --fts081-parity
