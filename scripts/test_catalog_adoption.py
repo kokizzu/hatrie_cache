@@ -1,9 +1,17 @@
 import unittest
 
-from audit_catalog_adoption import reconcile
+from audit_catalog_adoption import inventories, read, reconcile, verify_summary
 
 
 class AdoptionTests(unittest.TestCase):
+    def test_inventory_summary_tracks_all_sources(self):
+        catalogs = inventories()
+        document = read("INSPIRATION_CROSSWALK.md")
+        verify_summary(catalogs, document)
+        for name in catalogs:
+            with self.subTest(source=name), self.assertRaises(ValueError):
+                verify_summary({**catalogs, name: catalogs[name] | {"new-id"}}, document)
+
     sources = {"CH-014", "CH-014b", "CH-07", "CH-14"}
     cache = "| decompression | CH-014 CH-07 | eligible | CP4183 | tested cache |"
     queue = "| mutation | CH-014b CH-14 | represented | CP4183 | queue exists |"

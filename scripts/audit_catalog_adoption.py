@@ -37,6 +37,17 @@ def inventories():
     return catalogs
 
 
+def verify_summary(catalogs, document):
+    primary = sum(len(ids) for name, ids in catalogs.items() if name != "FTS")
+    numbered = primary - int("CH-014b" in catalogs["Engine"])
+    supplementary = len(catalogs["FTS"])
+    expected = (f"The primary gross total is {numbered} rows. Including CH-014b gives {primary} IDs. "
+                f"Adding {supplementary} supplementary FTS IDs gives {primary + supplementary} audited IDs.")
+    summary = document.split("## Source inventory", 1)[-1].split("\n##", 1)[0]
+    if expected not in " ".join(summary.split()):
+        raise ValueError(f"stale source inventory in INSPIRATION_CROSSWALK.md, expected {expected}")
+
+
 @dataclass
 class Audit:
     missing: set[str]
@@ -84,6 +95,7 @@ def reconcile(sources, ledger, checkpoints):
 
 def main():
     catalogs = inventories()
+    verify_summary(catalogs, read("INSPIRATION_CROSSWALK.md"))
     sources = set.union(*catalogs.values())
     checkpoints = set(re.findall(r"^## (CP\d+)\b", read("GOAL_PROGRESS.md"), re.MULTILINE))
     audit = reconcile(sources, read("CATALOG_ADOPTION.md"), checkpoints)

@@ -76559,3 +76559,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Time fts207floor-003 after FTS-205. Load 11.81/13.24/13.27
   exceeds 8. Production unchanged.
+
+## CP4680 — 2026-12-28 13:56 SGT — source inventory reconciliation
+
+- [x] Screened inventory target reached with 208 Redpanda and 209
+  FTS patterns. Reconciled the existing screens and checkpoints,
+  including the CP4402 hold for FTS-198. No new source rows.
+  Require representative sorted inputs before reopening FTS-198.
+- [x] Corrected conflicting 822, 826 and historical 673 totals.
+  The five primary inventories have 828 rows plus CH-014b.
+  With supplementary FTS there are 1038 audited IDs. The new
+  summary check reproduced the stale total before correction.
+- [x] CP4659 and CP4675 are separate held ranking trials.
+  CP4658, CP4678 and CP4679 refine one suppression mechanism.
+  CP4673 also uses FTS-205 insertion. These add three mechanisms
+  and eight source links. Updated the active trial evidence without
+  reopening failed layouts. All 1038 IDs map through 1307 links
+  to 1041 mechanisms, 584 represented, 236 excluded, 221 held
+  and zero eligible. Eight audit tests and both source validators
+  passed. The FTS crosswalk covers 209/209 and Product covers 153/153.
+- [ ] Production optimization remains open. Inventory coverage does
+  not establish timing or adoption. FTS-205 is first after host recovery.

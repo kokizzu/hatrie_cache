@@ -147,7 +147,7 @@ that each mapping covers the source's full scope and remains current.
 | ranked-postings | CH-U48 FTS-001 FTS-019 FTS-097 FTS-098 FTS-100 | represented | CP4267 | CP3237 ranking already shares corpus statistics and bounded query weights without explanation trees. |
 | block-max-pruning | FTS-001 | held | CP3237 | Exact WAND parity passed. Both unchanged controls failed before timing. |
 | minimum-posting-seed | FTS-002 FTS-058 CH-25 | represented | CP3237 | MatchAllInto starts with the smallest bitmap. No scorer object is built. |
-| intersection-cardinality | FTS-003 FTS-110 CH-38 | held | CP4277 | SQL count fusion passed public and race checks. Timing and bytes remain open. No token search speed claim. CP4545 rejects unchecked counts on value copies. Require guarded builds. |
+| intersection-cardinality | FTS-003 FTS-110 CH-38 | held | CP4277 | SQL count fusion passed public and race checks. Timing and bytes remain open. No token search speed claim. CP4545 rejects unchecked counts on value copies. Require guarded builds. CP4665 tests container shape first and retains CP4664 copied-operand checks. |
 | range-docset-seek | FTS-004 | excluded | CP3237 | TokenPostingsIndex has no range docset query. |
 | roaring-lower-bound | FTS-005 TR-58 | represented | CP3237 | Sparse membership uses the existing lower bound. |
 | intersection-seek-scratch | FTS-005 | held | CP3237 | Keep the failed eight-pair schedule closed. Revised scratch needs stable controls. |
@@ -821,7 +821,7 @@ that each mapping covers the source's full scope and remains current.
 | journal-tail-pointer-sizing | RPD-101 | excluded | CP4608 | Passing the tail address to sizing still grew the shared writer stack 16 B in 002. |
 | journal-tail-indexed-copy | RPD-101 | excluded | CP4608 | Indexed record copies in 003 still grew the shared writer stack 8 B. |
 | journal-tail-request-snapshot | RPD-101 | held | CP4610 | 004 passed heap, parity, race and bounded stack checks. Six entry allocation ties. Require matched entry and tail timings. |
-| bitmap-pair-direct-membership | FTS-111 CH-38 | held | CP4663 | CP4546 guarded misses. Schedule 002 still gave six false positives on shared zero-count operands. Materialize on disagreement in either direction. Await schedule 003. |
+| bitmap-pair-direct-membership | FTS-111 CH-38 | held | CP4666 | CP4546 and CP4663 reject unchecked misses and hidden hits. Retire 003. Schedule 004 uses operation-specific probes. Await 25 controls. |
 | compact-tail-prefix | RPD-102 | excluded | CP4606 | Eight local records add 360 B to the decoder stack even on empty pulls. Retire prefix 001 after CP4286 parity. |
 | ranked-single-posting | FTS-112 CH-U48 | held | CP4502 | Skip the temporary union after resolving one ranked term. Five query byte reductions, three ties and unchanged frames. Await timing. |
 | connection-arrival-rate | RPD-104 | excluded | CP4288 | New burst admission policy per core. |
@@ -831,7 +831,7 @@ that each mapping covers the source's full scope and remains current.
 | throughput-client-exemption | RPD-109 | excluded | CP4288 | Changes quota eligibility by client. |
 | throughput-command-selection | RPD-110 | excluded | CP4288 | Changes quota eligibility by operation. |
 | token-refill-threshold | RPD-111 | excluded | CP4288 | Deferred credit changes Allow and AllowN results. |
-| ranked-bulk-heap | FTS-113 CH-U48 | held | CP4501 | Default K1 bulk initialization passed parity and race. Preserve custom K1 insertion order. Callback grew 8 B. FTS-205 uses equal or fewer heap bytes. Timing open. |
+| ranked-bulk-heap | FTS-113 CH-U48 FTS-205 | held | CP4673 | CP4501 callback grew 8 B. Bounded bulk construction with typed fallback restored the frame. Hold 002 for timing. |
 | required-token-miss | FTS-114 FTS-074 CH-25 | held | CP4365 | Stop MatchAllInto on missing required tokens. Distinct from distributed scheduling. Schedule 001 stopped after six control pairs. |
 | predicate-immutable-fill | FTS-115 CH-013 C207 FTS-030 | represented | CP4291 | CP4291 keeps equal fills allocation free and copies changed replacements. Preserve global recency and statistics. M248 stale publication remains closed. No timing claim. |
 | predicate-lead-cost | FTS-116 CH-013 C207 FTS-030 | excluded | CP4291 | Exclude. Bypassing selected fills changes observable cache statistics. C020 cold overhead does not establish a lead cost. |
@@ -1007,20 +1007,20 @@ that each mapping covers the source's full scope and remains current.
 | retained-term-reset | FTS-199 | excluded | CP4401 | Clear already releases all term tables. Avoid new retention. |
 | token-span-probe | FTS-200 | represented | CP4401 | Probe normalized input slices before cloning new resident keys. |
 | ranked-reverse-drain | FTS-201 | excluded | CP4466 | Reversing heap pops changes public order with unordered scores. |
-| ranked-default-drain | FTS-201 | held | CP4650 | Default K1 only. Reorder the private heap before append. CP4466 remains excluded. Compare timing separately from CP4539. |
+| ranked-default-drain | FTS-201 | held | CP4671 | CP4650 now includes bounded custom K1. Keep CP4466 excluded. Hold 002 separately from destination sorting. |
 | ranked-sentinel-fill | FTS-202 | excluded | CP4466 | Comparing every hit to a sentinel loses an unordered hit during initial fill. |
 | ranked-root-repair | FTS-203 | represented | CP4466 | A competitive hit already replaces the root in place with one heap repair. |
 | numeric-union-width | RPD-203 | held | CP4469 | Isolated width reduction passed selector and encoder parity and race. Require stable timing for both APIs. |
-| numeric-aligned-stores | RPD-204 | held | CP4475 | Inline stores matched the primary frame and passed parity and race. Await stable controls and timing. |
-| numeric-aligned-loads | RPD-205 | held | CP4476 | Fixed shifts matched both primary frames and passed parity and race. Await stable controls and timing. |
+| numeric-aligned-stores | RPD-204 | held | CP4676 | CP4473 helper grew the frame. Hold inline 002 for all eight aligned widths with 12 controls. |
+| numeric-aligned-loads | RPD-205 | held | CP4677 | Keep CP4473 and CP4474 frame regressions closed. Fixed shifts matched both frames. Hold 002 for 16 controls. |
 | numeric-zero-pack | RPD-206 | held | CP4479 | Public writer parity, race and frame passed. Require stable timing on RPD204Packing/zero. No internal production caller found. |
 | numeric-zero-unpack | FTS-204 | held | CP4479 | Both APIs passed parity, race and frame checks. Require stable controls and timing on both sizes. |
 | ranked-typed-insertion | FTS-205 | held | CP4480 | Initial pushes retained exact order while saving one allocation per inserted hit. Require stable timing and resource checks. |
-| ranked-bounded-capacity | FTS-206 | held | CP4559 | CP4523 standalone reservation saved heap but increased the public frame by 8 B. Retire 001 and CP4485 combined timing. CP4538 post-init slices.Grow reproduced allocation savings but grew the frame 32 B. Reject both layouts. CP4559 separate initializer matched caller and callback frames and saved heap on five cases. Await timing. |
+| ranked-bounded-capacity | FTS-206 | held | CP4672 | CP4523 standalone reservation saved heap but increased the public frame by 8 B. Retire 001 and CP4485 combined timing. CP4538 post-init slices.Grow reproduced allocation savings but grew the frame 32 B. Reject both layouts. CP4559 separate initializer matched caller and callback frames and saved heap on five cases. Hold bounded K1 initializer 002 for timing. |
 | boolean-covering-posting | FTS-207 | held | CP4512 | Both covering layouts match primary frames. Time separate scan first when controls pass. |
 | boolean-required-universal | FTS-208 | held | CP4513 | Count partial postings during seed selection. Baseline frames and three heap reductions. Await 004 timing. CP4515 combined savings overlap. |
-| numeric-residual-block | RPD-207 | held | CP4495 | Eight sub-byte values per word. CP4494 parity and race passed. Both encoder frames measured 120 B. Require stable timing and resource checks. |
-| numeric-residual-unpack | RPD-208 | held | CP4496 | Sub-byte groups passed raw and compact parity and race. Frames and allocations tied. Require stable timing and resource checks. |
+| numeric-residual-block | RPD-207 | held | CP4668 | Balanced sub-byte groups passed parity and race. Reject 002 for 8 B growth. Await 003 timing. |
+| numeric-residual-unpack | RPD-208 | held | CP4669 | Grouped fixed shifts retain the scalar tail. Reject 002 through 004 for frame growth. Await 005 timing. |
 | suppressed-bitmap-seek | FTS-209 | held | CP4497 | Single-index seek passed parity and race with unchanged frames. Require stable CPU and resource checks. |
 | suppressed-varint-length | RPD-147 | held | CP4498 | Compute suppressed nonzero sizes without scratch writes. Selector and encoder parity, frames and race passed. Hold for timing. |
 | suppressed-terminal-group | RPD-147 | held | CP4557 | Avoid re-encoding nonzero values during decode. Reject terminal byte reload for frame growth. Decoded shift passed parity, race and frames. Await timing. |
@@ -1031,10 +1031,10 @@ that each mapping covers the source's full scope and remains current.
 | required-private-ids | FTS-002 | held | CP4514 | Retire per-row ID lookup for callback growth. Posting pointers preserve the callback and save 160 B on partialOnly. Await 002 timing. CP4515 combined savings overlap. |
 | numeric-wide-carry | RPD-207 RPD-147 | held | CP4517 | Carry split values between words and write count directly. Encoder frame fell 40 B. Hold for 004 timing. |
 | numeric-direct-count | RPD-147 | held | CP4518 | Direct packed count alone saved 48 B of encoder frame. Overlaps CP4517. Await 001 timing. |
-| numeric-wide-unpack | RPD-208 | held | CP4519 | Read intersecting bytes for wider fields. Close 001 and 002 for stack growth. 003 matched frames and allocations. Await timing. |
+| numeric-wide-unpack | RPD-208 | held | CP4667 | Keep 001, 002 and 004 frame regressions closed. Byte carry 005 supersedes unrun 003. Await timing. |
 | compact-width-count | FTS-167 RPD-147 | held | CP4520 | Count zeros during maximum scan and omit common size prefix. Reject eager sizing and 001/002 stack growth. Hold 003 for timing. |
 | ranked-narrow-heap | FTS-150 FTS-205 FTS-206 | held | CP4521 | Narrow positions with typed reserved heap saved 56 public frame bytes versus primary and heap bytes in 16 of 18 cases. CP4523 blocked reservation timing on stack growth. CP4560 separate initializer restored the 672-byte map frame and reproduced all heap totals. Await component timings. |
-| ranked-destination-sort | FTS-194 | held | CP4539 | CP4522 sort.Slice remains rejected for a caller-local miss allocation. Typed suffix sorting at default K1 saved heap bytes on six cases with two ties. Await timing. Keep private heap sort controls closed. |
+| ranked-destination-sort | FTS-194 | held | CP4674 | CP4522 caller-local escape remains rejected. CP4539 typed suffix sorting now includes bounded K1. Hold 002 for timing. |
 | ranked-narrow-growth | FTS-150 FTS-205 | held | CP4524 | Ordinary growth avoids CP4523 reservation. Public frame fell 64 B and 16 of 18 cases saved heap. Await both component timings. |
 | ranked-covering-posting | FTS-207 CH-U48 | held | CP4525 | Borrow a full posting for ranked multi-term candidates. Saved 20 allocations per covering call. Await timing. CP4563 combined this with ranked-single-posting. Seven reductions and three ties. Require both component timings. |
 | ranked-unit-frequency | FTS-031 CH-U48 | held | CP4526 | Unique ranked tokens imply unit frequency. Separate duplicate check saved one allocation in eight cases. Backfill grew the helper frame. Await timing. |
@@ -1044,8 +1044,8 @@ that each mapping covers the source's full scope and remains current.
 | sql-single-posting | FTS-112 | held | CP4535 | One nonempty OR posting already yields sorted unique ordinals. Saved 7–9 allocations across three cases with three ties. Await timing. |
 | bool-byte-groups | RPD-207 | held | CP4537 | Fixed bit positions for full bytes in EncodeBoolBitmap. Reject separate loop for 8 B growth. Existing loop preserved frame and allocation count. Await timing. |
 | ranked-typed-insertion-suffix | FTS-205 FTS-194 | held | CP4540 | Combined insertion and suffix sorting saved 270456 B on all results. No frame growth. Await both individual timings. CP4561 added the CP4559 initializer in a trial. Seven cases saved bytes with fresh and reused results. Await all three timings. |
-| bitmap-container-count | FTS-110 FTS-003 | held | CP4541 | Count matching low values with an array merge or dense word probes when at most one operand spans containers. All 21 evaluator cases saved allocations against primary. Await timing. CP4545 rejects unchecked counts on value copies. Require guarded builds. |
-| bitmap-bounded-multi-count | FTS-110 FTS-003 | held | CP4542 | Sum matches across two to four high keys per side. All 15 evaluator checks saved allocations versus primary. Await timing. CP4545 rejects unchecked counts on value copies. Require guarded builds. |
+| bitmap-container-count | FTS-110 FTS-003 | held | CP4541 | Count matching low values with an array merge or dense word probes when at most one operand spans containers. All 21 evaluator cases saved allocations against primary. Await timing. CP4545 rejects unchecked counts on value copies. Require guarded builds. CP4665 tests container shape first and retains CP4664 copied-operand checks. |
+| bitmap-bounded-multi-count | FTS-110 FTS-003 | held | CP4542 | Sum matches across two to four high keys per side. All 15 evaluator checks saved allocations versus primary. Await timing. CP4545 rejects unchecked counts on value copies. Require guarded builds. CP4665 tests container shape first and retains CP4664 copied-operand checks. |
 | phrase-varint-capacity | RPD-147 CH-U13 | excluded | CP4572 | Exact width prepass saved up to two allocations but lost inlining. Combined frames grew 72 B on updates and 24 B on both reads. Timing closed. |
 | phrase-query-buffer | CH-U13 | held | CP4573 | Reject 001 for 8 B growth on a 17-byte phrase. Bound 002 by ID count and dictionary slots. Four heap reductions, ten ties and unchanged frames. CP4574 registered 14 append and visit workloads. Await timing. |
 | phrase-first-id | FTS-114 CH-U13 | held | CP4575 | Reject in-loop allocation on three short cases. First lookup outside the loop saved one allocation on four first misses and tied on eighteen cases. CP4576 saved 48 or 576 B per first miss on the four cases. Await CPU checks. |
@@ -1063,3 +1063,6 @@ that each mapping covers the source's full scope and remains current.
 | sql-rebuild-single-byte-dispatch | FTS-031 FTS-194 | excluded | CP4605 | Whole-row bitmap or eager map increased tokenizer stack by 32 B. Close 006. |
 | sql-position-row-split | FTS-128 | held | CP4591 | Use split token ordinals directly. Close streaming helper 002 for 8 B rebuild growth. Splitter 003 lowered both frame sums and allocated fewer bytes on five cases. Await CPU timing. |
 | sql-position-doc-reserve | FTS-019 | excluded | CP4594 | Reserving 256 positions for frequent terms increased the ready builder frame by 56 B on first append and 24 B with a separate tokenKeys pass. Both rolled back. |
+| ranked-single-winner | FTS-203 FTS-194 | held | CP4659 | At limit one omit root repair and final sort. Need representative custom K1 traffic. Savings overlap the drain and suffix trials. |
+| ranked-hole-repair | FTS-203 FTS-205 | held | CP4675 | Move each child once after typed insertion. Removing initialization grew the frame. Memory tied typed insertion with initialization. Require a measured replacement bottleneck. |
+| compact-suppression-bounds | FTS-207 RPD-147 RPD-203 | held | CP4679 | CP4658 and CP4678 bound suppression after counting zeros. OR reduction tightens the varint bound and allows exact one-byte sizing. Hold 003 for 24 controls. |
