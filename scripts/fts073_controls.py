@@ -558,7 +558,7 @@ FTS194SUFFIX = replace(FTS205, candidate="suffix", receipt=Path("recovery-artifa
                        required=(*FTS205.required, "FTS194SuffixOrder"),
                        test_pattern=FTS205.test_pattern.replace("FTS205|", "FTS194SuffixOrder|FTS205|"))
 
-FTS201 = replace(FTS194SUFFIX, candidate="drain", receipt=Path("recovery-artifacts/fts201-001/controls.jsonl"),
+FTS201 = replace(FTS194SUFFIX, candidate="drain", receipt=Path("recovery-artifacts/fts201-002/controls.jsonl"),
                  required=(*FTS194SUFFIX.required, "FTS201QueueOrder"),
                  test_pattern=FTS194SUFFIX.test_pattern.replace("FTS205|", "FTS201QueueOrder|FTS205|"))
 
@@ -4350,12 +4350,16 @@ def ranked_suffix_source():
 
 def ranked_drain_overlay(tmp):
     source = ranked_insertion_source()
+    fixture = source.with_name("fts201_queue_test.go")
+    if hashlib.sha256(fixture.read_bytes()).hexdigest() != "74a17aba52f5dbd8f4a785ebeb21b45ec83342583c2ad29edcc9a4775e902a8f":
+        raise ValueError("review CP4671 custom K1 boundary cases")
     text = source.read_text()
     anchor = "\tresults := make([]TokenPostingsRankedRow, top.Len())"
     if text.count(anchor) != 1:
         raise ValueError("review ranked result copy")
-    # Custom K1 can produce unordered scores. Keep its original sort.
-    drain = """	if k1 == DefaultTokenPostingsRankK1 {
+    # CP4671 bounds the BM25 intermediates well below float64 overflow.
+    # Keep the original sort above this conservative cutoff, including NaNs.
+    drain = """	if k1 <= math.MaxUint32 {
 		top.drainRanked()
 		return append(dst, top...), nil
 	}

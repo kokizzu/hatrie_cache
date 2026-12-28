@@ -11,6 +11,27 @@ import (
 // Isolate the final ordering step by reconstructing the same underfilled
 // heap from public scores in ascending posting order. No scores are evicted.
 func TestFTS201QueueOrder(t *testing.T) {
+	t.Run("customK1", func(t *testing.T) {
+		idx := NewRankedTokenPostingsIndex()
+		for i := 128; i >= 0; i-- {
+			idx.Upsert(uint32(65500+i), strings.Repeat("x ", 1+i%7)+strings.Repeat("y ", i%5))
+		}
+		idx.Upsert(math.MaxUint32, "x x x x x x x y")
+		const bound = float64(math.MaxUint32)
+		for _, k1 := range []float64{
+			math.SmallestNonzeroFloat64, 2, math.Nextafter(bound, 0),
+			bound, math.Nextafter(bound, math.Inf(1)), math.MaxFloat64,
+		} {
+			for _, b := range []float64{math.SmallestNonzeroFloat64, 0.5, 1} {
+				for _, limit := range []int{1, 13, 129, 130, 131} {
+					opts := TokenPostingsRankOptions{Limit: limit, K1: k1, B: b}
+					for _, query := range []string{"x", "y y x", "missing"} {
+						checkFTS112(t, idx, query, opts)
+					}
+				}
+			}
+		}
+	})
 	idx := NewRankedTokenPostingsIndex()
 	for row, text := range []string{"x", "x", strings.Repeat("x ", 16), "x"} {
 		idx.Upsert(uint32(row+1), text)

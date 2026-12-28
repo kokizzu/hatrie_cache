@@ -76368,3 +76368,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   scratch removal. See BENCHMARK.md for the interrupted run rules.
 - [ ] FTS-205 still goes first. Load 11.83/12.40/12.42 exceeded 8.
   No live timing, receipt or production change.
+
+## CP4671 — 2026-12-28 13:19 SGT — FTS-201 custom scoring
+
+- [x] Focused ranked tests passed five before and six after expansion
+  (0.49s and 4.01s). Verified 540 additional comparisons against
+  the frozen reference with six K1 values, three B values, five
+  limits, three queries and two destinations. make fts201-parity
+  on 001 passed in 6.37s (builds 0.52/4.97s). All 002 checks below
+  passed. test-fts073-controls passed 257 tests (15.54s) and
+  test-rpd197-frames passed 98 (0.26s). Verified scratch removal.
+  See BENCHMARK.md for the cutoff proof and 48 heap measurements.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | --- | --- |
+| inspect-fts201-frames | 9.33 | 0.49/3.83 | 8 + 10 |
+| fts201-parity | 1.78 | 0.43/0.50 | 8 + 10 |
+| fts201-race | 26.92 | 9.13/9.38 | 8 + 10 |
+| fts201-memory | 2.85 | 0.43/0.39 | 8 + 10 |
+| fts201-reuse | 3.19 | 0.49/0.43 | 8 + 10 |
+| fts201-short | 3.20 | 0.40/0.47 | 8 + 10 |
+
+- [ ] Time 002 after FTS-205. Host load 13.24/12.13/12.24 exceeded
+  8. Keep the extreme K1 fallback and CP4650 timing thresholds.

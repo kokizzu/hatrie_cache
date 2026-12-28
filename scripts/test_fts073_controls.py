@@ -1843,9 +1843,9 @@ class Controls(unittest.TestCase):
         self.assertNotIn("heap.Push(&top, candidate)", trial)
         self.assertIn("heap.Fix(&top, 0)", trial)
 
-    def test_default_ranked_drain(self):
+    def test_bounded_ranked_drain(self):
         spec = gate.FTS201
-        self.assertEqual(spec.receipt.parent.name, "fts201-001")
+        self.assertEqual(spec.receipt.parent.name, "fts201-002")
         self.check_position_gate(spec, gate.ranked_drain_overlay, ("large", "all"))
         self.assertIn("FTS201QueueOrder", spec.required)
         self.assertRegex("TestFTS201QueueOrder", spec.test_pattern)
@@ -1855,7 +1855,7 @@ class Controls(unittest.TestCase):
             trial = (Path(tmp) / source.name).read_text()
         marker = "\tresults := make([]TokenPostingsRankedRow, top.Len())"
         before, after = source.read_text().split(marker)
-        self.assertTrue(trial.startswith(before + "\tif k1 == DefaultTokenPostingsRankK1 {"))
+        self.assertTrue(trial.startswith(before + "\tif k1 <= math.MaxUint32 {"))
         self.assertIn(marker + after, trial)
         self.assertIn("top.drainRanked()", trial)
 

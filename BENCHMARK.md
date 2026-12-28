@@ -60490,3 +60490,48 @@ comparison warmup exception permits only a header without postwarm
 and the recorded stop. A valid interruption remains terminal and
 produces no timing summary or performance win. CP4493 host limits
 and CP4644 reporting rules are unchanged. No live receipts consumed.
+
+## CP4671 — 2026-12-28 13:19 SGT — bounded custom K1 heap drain
+
+Extend CP4650 only where normalized K1 is at most MaxUint32.
+Above the cutoff keep the original copy and sort. The CP4466
+unordered-score counterexample still applies at maximum float64.
+
+The document map has at most 2^32 row IDs. A positive average
+length is at least 2^-32. With document lengths below 2^32 and B
+in (0,1], normalization is below 2^98, including its K1 fallback.
+For valid postings the document frequency cannot exceed the
+document count. IDF is below 24, query weight at most nine, and
+a scored frequency is a positive uint32. Thus the numerator is
+below 2^73 and the denominator is finite and at least one. Even
+summing across 2^32 distinct terms leaves ample float64 headroom.
+The score and row comparator therefore orders these hits without
+NaNs. No changes to scoring, heap construction or replacement.
+
+On 91cdb8d8d use CP4484, CP4561 and CP4562 profiles, eight calls
+per batch. Primary → trial B/call. Savings were identical across
+the three layouts. One block represents 8 KiB rounded up.
+
+| Case | Fresh | Reusable | One row short | Saved B/call |
+| --- | ---: | ---: | ---: | --- |
+| large | 500544 → 434920 | 435008 → 369384 | 525120 → 459496 | 65624 █████████ |
+| all | 959376 → 820024 | 820112 → 680760 | 992144 → 852792 | 139352 ██████████████████ |
+| exact | 8072 → 6832 | 6920 → 5680 | 9224 → 7984 | 1240 █ |
+| replace | 53888 → 52008 | 52096 → 50216 | 55296 → 53416 | 1880 █ |
+| one | 44624 → 44584 | 44608 → 44568 | 44640 → 44600 | 40 █ |
+| repeated | 45656 → 45408 | 45496 → 45248 | 45816 → 45568 | 248 █ |
+| custom | 53888 → 52008 | 52096 → 50216 | 55296 → 53416 | 1880 █ |
+| miss | 132 → 132 | 132 → 132 | 132 → 132 | 0 |
+
+Only custom changed from CP4650 and CP4651. K1=2 now saves four
+allocations (136 to 132) on custom and two (18 to 16) on the CP4659
+single-winner query. Maximum float64 still takes 18 on that query.
+Caller, scoring callback and drain frames stayed at 736, 248 and 8 B
+respectively on Go 1.26.11 linux/amd64. Savings overlap CP4539 for
+default K1. Do not add them together.
+
+Supersede unrun 001 with fts201-002 after FTS-205 and host recovery.
+Use make fts201-paired under the CP4650 and CP4493 gates. Keep all
+eight unchanged controls first, eight alternating 200 ms pairs,
+10% targets on large and all, 5% fallback limits and no per-pair
+resource growth. No CPU result or production change.
