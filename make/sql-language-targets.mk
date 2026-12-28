@@ -10,6 +10,13 @@ test-sql-time-zones:
 test-sql-rewrite:
 	sh ./scripts/test-sql-rewrite.sh
 
+.PHONY: inspect-sql-scope-cte benchmark-sql-scope-cte-paired
+inspect-sql-scope-cte:
+	python3 -B scripts/sql_subquery_scope.py --cte --queries
+
+benchmark-sql-scope-cte-paired:
+	python3 -B scripts/sql_subquery_scope.py --cte --paired
+
 .PHONY: test-sql-scope-pair benchmark-sql-scope-paired
 test-sql-scope-pair:
 	python3 -B scripts/sql_subquery_scope.py --pair-check

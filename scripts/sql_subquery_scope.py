@@ -1,4 +1,4 @@
-"""Check VALUES scope sharing without changing the installed executor."""
+"""Check VALUES and CTE scope sharing separately in isolated builds."""
 
 import argparse
 import os
@@ -6,6 +6,7 @@ import re
 import subprocess
 import tempfile
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import fts073_controls as gate
@@ -30,13 +31,26 @@ SPEC = gate.Protocol(
     quiet_core=True, core_intervals=12, wait_after_build=True)
 
 
-def timing():
+CTE = replace(SPEC, candidate="cte", receipt=Path("recovery-artifacts/sql-scope-cte-001/controls.jsonl"))
+
+
+def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205
+    if spec not in (SPEC, CTE):
+        raise ValueError("unexpected SQL scope plan")
     require_fts205()
-    return gate.paired_binaries(SPEC, overlay)
+    return gate.paired_binaries(spec, cte_overlay if spec == CTE else overlay)
 
 
 def overlay(tmp):
+    return scope_overlay(tmp, "VALUES")
+
+
+def cte_overlay(tmp):
+    return scope_overlay(tmp, "CTE")
+
+
+def scope_overlay(tmp, kind):
     source = Path("hat/hatSql/subquery.go").resolve()
     original = """ctes := make(map[string][]SQLRow, len(row.environment.ctes))
 \tfor name, rows := range row.environment.ctes {
@@ -51,6 +65,10 @@ def overlay(tmp):
             ctes[name] = rows
         }
     }"""
+    if kind == "CTE":
+        trial = trial.replace("VALUES", "CTE")
+    elif kind != "VALUES":
+        raise ValueError("unsupported scope source")
     return write_position_overlay(tmp, source, replace_once(source.read_text(), original, trial))
 
 
@@ -89,6 +107,10 @@ def check(tmp, arm, race, queries=False):
     flags = ["-race"] if race else []
     if arm == "borrow":
         flags.append(overlay(tmp))
+    elif arm == "cte":
+        flags.append(cte_overlay(tmp))
+    elif arm != "primary":
+        raise ValueError("unknown scope arm")
     start = time.monotonic()
     try:
         subprocess.run(["go", "test", "-mod=readonly", "-c", *flags, "-o", binary, "./hat/hatSql"],
@@ -118,32 +140,38 @@ def resources(binary, env, arm, out, queries):
     return frames, costs, query_costs(binary, env, arm) if queries else {}
 
 
-def compare(primary, borrowed):
+def compare(primary, borrowed, spec=SPEC):
     frames, costs, whole = primary
     trial, new, changed = borrowed
     if any(trial[k] > v for k, v in frames.items()):
         raise ValueError("frame growth")
     for key, old in costs.items():
-        if new[key] > old or (key[1] == "false" and new[key] == old):
+        if spec == CTE:
+            if new[key] != old:
+                raise ValueError(f"VALUES worker changed {key}")
+        elif new[key] > old or (key[1] == "false" and new[key] == old):
             raise ValueError(f"missed allocation target {key}")
     for key, before in whole.items():
         after = changed[key]
         print("query", *key, *before, *after, flush=True)
-        if key[0] in ("plain", "lookup"):
+        target = key[0] == "lookup" if spec == CTE else key[0] in ("field", "correlated", "exists")
+        if not target:
             if before != after:
                 raise ValueError(f"fallback changed {key}")
         elif not all(b < a for a, b in zip(before, after, strict=True)):
             raise ValueError(f"missing whole-query savings {key}")
 
 
-def verify_pair(commands, env):
+def verify_pair(commands, env, *, spec=SPEC):
+    if spec not in (SPEC, CTE):
+        raise ValueError("unexpected SQL scope plan")
     def inspect(arm):
         binary = commands[arm]
         out = subprocess.check_output([binary, "-test.v", "-test.cpu=4", "-test.run=^TestSQLCorrelatedScope$"],
                                       cwd=binary.parent, env=env, text=True)
         return resources(binary, env, arm, out, True)
 
-    compare(inspect(SPEC.baseline), inspect(SPEC.candidate))
+    compare(inspect(spec.baseline), inspect(spec.candidate), spec)
 
 
 def screen(tmp, queries):
@@ -154,20 +182,31 @@ def screen(tmp, queries):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--cte", action="store_true")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--queries", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
+    plan = CTE if args.cte else SPEC
     if args.pair_check:
-        raise SystemExit(0 if gate.paired_binaries(SPEC, overlay, parity_only=True) else 1)
+        trial = cte_overlay if args.cte else overlay
+        raise SystemExit(0 if gate.paired_binaries(plan, trial, parity_only=True) else 1)
     if args.paired:
         try:
-            raise SystemExit(0 if timing() else 1)
+            raise SystemExit(0 if timing(plan) else 1)
         except (RuntimeError, FileExistsError, ValueError) as error:
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-expression-scope-", dir="/tmp") as directory:
         try:
-            screen(directory, args.queries)
+            if args.cte:
+                if not args.queries:
+                    parser.error("--cte requires a whole-query mode")
+                # Reuse the paired resource checks before the race build.
+                if not gate.paired_binaries(CTE, cte_overlay, parity_only=True):
+                    raise SystemExit(1)
+                check(directory, "cte", True)
+            else:
+                screen(directory, args.queries)
         finally:
             print("cleanup_preview=" + directory, flush=True)

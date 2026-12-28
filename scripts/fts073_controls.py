@@ -1231,7 +1231,12 @@ def stable(pairs, cell=None, spec=BITMAP):
             elif spec.benchmark == "BenchmarkParquetText":
                 target = cell in ("partial", "full", "tail", "transfer")
             elif spec.benchmark == "BenchmarkSQLScope":
-                target = cell in ("correlated_256_0", "correlated_256_4", "exists_256_0", "exists_256_4")
+                if spec.candidate == "cte":
+                    target = cell in ("lookup_256_0", "lookup_256_4")
+                elif spec.candidate == "borrow":
+                    target = cell in ("correlated_256_0", "correlated_256_4", "exists_256_0", "exists_256_4")
+                else:
+                    return False
             elif spec.benchmark == "BenchmarkArrowReserve":
                 target = cell in ("full", "tail", "transfer", "nulls")
             else:
@@ -6019,7 +6024,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 verify_pair(commands, env, spec=spec)
             if spec.benchmark == "BenchmarkSQLScope" and not race:
                 from sql_subquery_scope import verify_pair
-                verify_pair(commands, env)
+                verify_pair(commands, env, spec=spec)
             if spec.benchmark == "BenchmarkArrowReserve" and not race and inspect_binary is None:
                 from external_arrow_reserve import verify_pair
                 verify_pair(commands, env)

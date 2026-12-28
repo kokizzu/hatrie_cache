@@ -77361,3 +77361,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   queries and 16 checks. CP4721's table reproduced exactly.
   `test-fts073-controls` passed 295 tests in 27.37 s. Verified
   scratch cleanup. No production change or timing attempt.
+
+## CP4724 — 2026-12-28 18:38 SGT — Direct CTE lookup costs
+
+- [x] Reused CP4723 primary correctness and race results on unchanged
+  Go sources at 4919df361. `test-fts073-controls` failed only the
+  two new missing-plan tests (34.90 s), then passed 297 (27.49 s).
+- [x] `inspect-sql-scope-cte` passed in 78.56 s. Ordinary primary
+  and CTE builds took 4.14/20.30 s and candidate race took 45.94 s.
+  Each passed 20 cases and 16 checks. All four lookup cases improved,
+  16 controls matched. Verified scratch removal. See BENCHMARK.md.
+- [ ] `benchmark-sql-scope-cte-paired` stopped at FTS-205 (exit 2,
+  0.37 s). No receipt. Run after FTS-205 and host recovery. Loads
+  14.69/15.17/15.66 exceed 8. Production unchanged.

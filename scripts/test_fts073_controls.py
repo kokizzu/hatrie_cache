@@ -2383,6 +2383,36 @@ class Controls(unittest.TestCase):
             self.assertTrue(all(name.endswith("/primary") for name in calls))
             self.assertFalse(path.with_name("comparison.jsonl").exists())
 
+    def test_sql_scope_cte_timing(self):
+        import sql_subquery_scope as scope
+
+        plan = scope.CTE
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-scope-cte-001/controls.jsonl"))
+        self.assertEqual(plan.cells, scope.SPEC.cells)
+        self.check_writer_limits(scope, ("lookup_256_0", "lookup_256_4"), plan)
+        self.check_writer_order(plan, "cte", 420, 220)
+        self.check_writer_rejection(scope, "cte", plan)
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            scope.timing(plan)
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, scope.cte_overlay)
+
+    def test_sql_scope_cte_costs(self):
+        import sql_subquery_scope as scope
+
+        field = ("field", 256, 0)
+        lookup = ("lookup", 256, 0)
+        base = {field: (100, 10), lookup: (100, 10)}
+        for other, target, valid in (((100, 10), (90, 9), True), ((99, 9), (90, 9), False),
+                                     ((100, 10), (100, 9), False), ((100, 10), (90, 10), False)):
+            args = (({}, {}, base), ({}, {}, {field: other, lookup: target}), scope.CTE)
+            if valid:
+                scope.compare(*args)
+            else:
+                with self.assertRaises(ValueError):
+                    scope.compare(*args)
+
     def test_sql_scope_timing(self):
         import sql_subquery_scope as scope
 

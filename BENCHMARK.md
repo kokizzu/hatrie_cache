@@ -62182,3 +62182,34 @@ Require no median heap growth. Require at least 10% lower ns/op for
 correlated and EXISTS with 256 rows under both worker settings and
 at most 3% slower elsewhere. Apply both the median of paired ratios
 and the ratio of medians. Stop on the first failing case.
+
+## CP4724 — 2026-12-28 18:38 SGT — Direct CTE scope reads
+
+On 4919df361, `inspect-sql-scope-cte` changes only the CTE source
+case in an isolated build. The source resolver reads ctes[source.key].
+Require no local declarations, joins or union branches. Retain the
+normal copy for VALUES and all other sources. Require CP4723's
+writer isolation on both builds.
+
+CP4721's 20 queries and sampling method yielded 400 stable samples.
+Primary reproduced CP4721 exactly. Only the four lookup cases
+changed. Each cell shows bytes / allocations per complete query.
+Bars round up to 64 allocations per block.
+
+| Rows | Workers | Primary | CTE read | Bytes saved | Allocations saved |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0 | 13184 / 67 | 12784 / 65 | 400 | 2 █ |
+| 1 | 4 | 13184 / 67 | 12784 / 65 | 400 | 2 █ |
+| 256 | 0 | 619600 / 5167 | 517200 / 4655 | 102400 | 512 ████████ |
+| 256 | 4 | 635216 / 5182 | 532816 / 4670 | 102400 | 512 ████████ |
+
+Both worker settings saved 400 B and two allocations per outer
+row. All 12 isolated VALUES worker costs and both stack frames
+matched primary. These are one-P allocation measurements.
+
+Run `benchmark-sql-scope-cte-paired` independently after FTS-205
+and host recovery. Apply CP4722's full schedule, stability and
+heap checks using `recovery-artifacts/sql-scope-cte-001/`.
+Require ≥10% less time on lookup with 256 rows at both worker
+settings and ≤3% slowdown elsewhere. Keep the original VALUES
+plan separate. No speedup measured.
