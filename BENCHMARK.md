@@ -60361,3 +60361,46 @@ four public queries. Retire unrun 003. Use fts111-004 with make
 benchmark-fts111-membership-paired after FTS-205 and host recovery.
 Keep CP4546's 25 controls, eight alternating 200 ms pairs, 12 targets
 and fallback and resource limits. No production or timing change.
+
+## CP4667 — 2026-12-28 13:02 SGT — RPD-208 byte carry
+
+On 6a425a0be, Go 1.26.11 linux/amd64, inspect-rpd208wide-frames
+compared the raw decoder and its compact caller. Each block is 8 B
+of raw frame including saved BP. CP4519 layouts 001 and 002 stay closed.
+
+| Layout | Raw bytes | Compact bytes | Raw frame |
+| --- | ---: | ---: | --- |
+| Primary | 64 | 32 | ████████ |
+| 004 clamped word | 80 | 32 | ██████████ |
+| 005 byte carry | 64 | 32 | ████████ |
+
+Reject 004 before timing. For widths up to 57 with at least eight
+bytes available, it clamped the word start to the final eight-byte
+window and adjusted the shift. Correctness passed but the extra
+loop grew the raw frame by 16 B. Removed that path.
+
+005 replaces 003's absolute byte offsets on widths 9–63 except
+16 and 32. Start with fewer than eight pending bits. Every field
+needs at least one new byte. After masking, take unused bits from
+the last input byte itself, including when the shift overflowed
+the 64-bit accumulator. Input checks and other widths are unchanged.
+
+Source-level payload reads per call. For 003 sum the bytes touched
+by each field separately. For 005 round the entire bit length up
+to bytes. These counts do not measure machine instructions or time.
+
+| Width | Values | 003 | 005 | Reads avoided |
+| ---: | ---: | ---: | ---: | ---: |
+| 9 | 1027 | 2054 | 1156 | 898 |
+| 17 | 1027 | 3081 | 2183 | 898 |
+| 33 | 1027 | 5135 | 4237 | 898 |
+| 63 | 1027 | 8986 | 8088 | 898 |
+| 41 | 4096 | 24576 | 20992 | 3584 |
+| 11 | 3 | 7 | 5 | 2 |
+
+All twelve raw workloads used one allocation per call on both builds.
+Supersede unrun 003 with rpd208wide-005. After FTS-205 and host
+recovery run make rpd208wide-paired on clean synchronized master.
+Keep CP4519's twelve unchanged controls, eight alternating 500 ms
+pairs per phase, five 10% targets, 5% limits and resource checks.
+No CPU result yet.

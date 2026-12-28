@@ -339,8 +339,8 @@ RPD207CARRY = replace(RPD207, benchmark="BenchmarkRPD207Carry", candidate="carry
 RPD147HEADER = replace(RPD207CARRY, candidate="directCount",
                        receipt=Path("recovery-artifacts/rpd147header-001/controls.jsonl"))
 
-RPD208WIDE = replace(RPD205, benchmark="BenchmarkRPD208Wide", candidate="window", cells=RPD207CARRY.cells,
-                     receipt=Path("recovery-artifacts/rpd208wide-003/controls.jsonl"),
+RPD208WIDE = replace(RPD205, benchmark="BenchmarkRPD208Wide", candidate="byteCarry", cells=RPD207CARRY.cells,
+                     receipt=Path("recovery-artifacts/rpd208wide-005/controls.jsonl"),
                      required=(*RPD205.required, "RPD208WideEdges"), parity_prefix="RPD208Wide/",
                      test_pattern="^Test(RPD208Wide|RPD205|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
@@ -3263,19 +3263,25 @@ def wide_decode_overlay(tmp):
     marker = "\tfor index := range values {"
     if text.count(marker) != 1:
         raise ValueError("unexpected numeric decoder loop")
-    # Consume only the bytes intersecting this field, including a partial last byte.
+    # Consume each byte once. Preserve high spill bits from the last byte.
     fast = """	if width > 8 && width < 64 && width != 16 && width != 32 {
 		mask := uint64(1)<<width - 1
+		var tail uint64
+		var available uint
+		at := 0
 		for i := range values {
-			position := uint64(i) * uint64(width)
-			at := position / 8
-			shift := position & 7
-			value := uint64(payload[at]) >> shift
-			for filled := 8 - shift; filled < uint64(width); filled += 8 {
+			value := tail
+			var last uint64
+			for available < uint(width) {
+				last = uint64(payload[at])
 				at++
-				value |= uint64(payload[at]) << filled
+				value |= last << available
+				available += 8
 			}
 			values[i] = value & mask
+			available -= uint(width)
+			// The partial byte can straddle bit 64 of value.
+			tail = last >> (8 - available)
 		}
 		return values, nil
 	}

@@ -76307,3 +76307,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   CP4547 in 18.09s (3.70/3.81s). Verified scratch removal.
 - [ ] Require fts111-004 paired timing after FTS-205. Host load
   14.37/12.98/12.88 exceeds 8. No production promotion.
+
+## CP4667 — 2026-12-28 13:02 SGT — RPD-208 wide decoder
+
+- [x] make rpd208wide-parity passed on 003 before edits (1.19s,
+  builds 0.24/0.52s). inspect-rpd208wide-frames rejected 004
+  for 16 B growth (5.58s, 0.27/0.53s). Rolled back and verified
+  clean diff. 005 matched primary (5.38s, 0.23/0.50s).
+  rpd208wide-parity passed in 0.91s (0.24/0.24s), rpd208wide-race
+  in 6.52s (0.37/0.99s). Each build passed 12 cases and ten extra
+  checks. test-fts073-controls passed 257 tests in 13.78s and
+  test-rpd197-frames passed 98 in 0.23s. Verified scratch removal.
+- [ ] Time 005 per BENCHMARK.md after FTS-205 and host recovery.
+  Load 10.75/12.19/12.61 exceeded 8. Production unchanged.

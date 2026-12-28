@@ -705,7 +705,8 @@ class BloomFrameTests(unittest.TestCase):
             overlay(tmp)
             trial = (Path(tmp) / "bitpacked_numeric.go").read_text()
         prefix, suffix = original.split("\tfor index := range values {")
-        self.assertIn("filled := 8 - shift", trial)
+        self.assertEqual(trial.count("last = uint64(payload[at])"), 1)
+        self.assertIn("tail = last >> (8 - available)", trial)
         self.assertTrue(trial.startswith(prefix))
         self.assertTrue(trial.endswith("\tfor index := range values {" + suffix))
 
