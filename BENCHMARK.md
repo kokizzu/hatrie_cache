@@ -62020,3 +62020,37 @@ arm and ratios in both phases. Require no median heap growth,
 at least 10% less time on crossing, partial, full, tail, transfer
 and nulls and at most 3% slower elsewhere. Apply to median paired
 ratios and ratios of medians.
+
+## CP4717 — 2026-12-28 17:57 SGT — Parquet schema ordinals
+
+On 138f378ea, the writer validates unique names in schema order.
+Its second map returns the loop index for every present value.
+Use that index directly in an isolated build, preserving the first
+validation map, null levels, formatting and order. No other overlay.
+
+`inspect-sql-parquet-ordinal` repeated CP4716's 16 cases with the
+same warmups and ten identical samples per case and build. All 320
+samples passed. Primary matched CP4716 exactly. Only nine changed.
+
+| Workload | Primary B / allocs | Ordinal B / allocs | Saved per write |
+|---|---:|---:|---:|
+| eight | 959456 / 30555 | 959456 / 30555 | 0 |
+| nine | 1087104 / 34130 | 1086648 / 34127 | 456 B, 3 allocations |
+| other 14 | CP4716 Primary | same | 0 |
+
+WriteParquet stack frame, rounded to 32 bytes per bar unit
+
+```text
+primary  904 B ████████████████████████████
+ordinal  640 B ████████████████████
+```
+
+### Timing plan 001
+
+Run `benchmark-sql-parquet-ordinal-paired` after FTS-205 on quiet,
+clean, synchronized master. Follow CP4716's core, unchanged controls,
+pairing, stability and heap requirements on the same 16 cases.
+Require ≥10% less time on eight, nine, full and transfer and ≤3%
+slowdown elsewhere on both median metrics. Use a separate
+`recovery-artifacts/parquet-ordinal-001/` directory. Never replay
+after a controls or comparison receipt. No speedup measured yet.

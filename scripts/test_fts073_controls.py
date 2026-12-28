@@ -2400,6 +2400,21 @@ class Controls(unittest.TestCase):
         self.assertEqual(parquet.SPEC.receipt, Path("recovery-artifacts/parquet-text-001/controls.jsonl"))
         self.check_writer_limits(parquet, ("partial", "full", "tail", "transfer"))
 
+    def test_parquet_ordinal(self):
+        import external_parquet_text as parquet
+
+        plan = parquet.ORDINAL
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/parquet-ordinal-001/controls.jsonl"))
+        self.assertEqual(plan.cells, parquet.FORWARD.cells)
+        self.check_writer_limits(parquet, ("eight", "nine", "full", "transfer"), plan)
+        self.check_writer_order(plan, "ordinal", 336, 176)
+        self.check_writer_rejection(parquet, "ordinal", plan)
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            parquet.timing(plan)
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, parquet.ordinal_overlay)
+
     def test_parquet_forward_blocks_budget(self):
         import external_parquet_text as parquet
 

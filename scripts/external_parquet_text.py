@@ -40,6 +40,24 @@ FORWARD_BLOCKS = replace(FORWARD, candidate="forwardBlocks",
                          receipt=Path("recovery-artifacts/parquet-forward-blocks-001/controls.jsonl"))
 
 
+ORDINAL = replace(FORWARD, candidate="ordinal",
+                  receipt=Path("recovery-artifacts/parquet-ordinal-001/controls.jsonl"))
+
+
+def ordinal_overlay(tmp, arm="ordinal"):
+    if arm != "ordinal":
+        raise ValueError("unexpected ordinal arm")
+    source = Path("hat/hatSql/external.go").resolve()
+    # externalParquetColumns rejects duplicate names and preserves schema order.
+    trial = replace_once(source.read_text(), """\tcolumnIndexes := make(map[string]int, len(columns))
+\tfor index, column := range columns {
+\t\tcolumnIndexes[column] = index
+\t}
+""", "")
+    trial = replace_once(trial, "columnIndexes[name]", "column")
+    return gate.write_position_overlay(tmp, source, trial)
+
+
 def overlay(tmp):
     source = Path("hat/hatSql/external.go").resolve()
     return gate.write_position_overlay(tmp, source, direct_text(source.read_text()))
@@ -56,9 +74,11 @@ def direct_text(text):
 
 def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205, require_passing_trial
-    if spec not in (SPEC, BLOCK, COMBINED, FORWARD, FORWARD_BLOCKS):
+    if spec not in (SPEC, BLOCK, COMBINED, FORWARD, FORWARD_BLOCKS, ORDINAL):
         raise ValueError("unexpected Parquet timing plan")
     require_fts205()
+    if spec == ORDINAL:
+        return gate.paired_binaries(spec, ordinal_overlay)
     if spec == FORWARD:
         return gate.paired_binaries(spec, forward_overlay)
     if spec in (COMBINED, FORWARD_BLOCKS):
@@ -187,7 +207,7 @@ def inspect(commands=None, settings=None, *, spec=SPEC, wire_only=False):
             check(arm, commands[arm], settings)
     else:
         trial = {SPEC: overlay, BLOCK: block_overlay, COMBINED: combined_overlay,
-                 FORWARD: forward_overlay, FORWARD_BLOCKS: combined_overlay}[spec]
+                 FORWARD: forward_overlay, FORWARD_BLOCKS: combined_overlay, ORDINAL: ordinal_overlay}[spec]
         gate.paired_binaries(spec, trial, parity_only=True, inspect_binary=check)
     if spec == FORWARD and commands is None and set(frames) != {"primary", "direct", "forward"}:
         raise RuntimeError("missing Parquet forwarding reference")
@@ -211,6 +231,10 @@ def inspect(commands=None, settings=None, *, spec=SPEC, wire_only=False):
                 raise RuntimeError(f"{cell}: missed combined allocation budget")
             continue
         old, new = costs[spec.baseline, cell], costs[spec.candidate, cell]
+        if spec == ORDINAL:
+            if any(b > a or (cell == "nine" and b == a) for a, b in zip(old, new, strict=True)):
+                raise RuntimeError(f"{cell}: missed ordinal allocation budget")
+            continue
         if new[0] > old[0] or new[1] > old[1] or (cell in targets and new[1] == old[1]):
             raise RuntimeError(f"{cell}: missed allocation budget")
 
@@ -224,8 +248,15 @@ if __name__ == "__main__":
                                          "forward-primary", "forward-wire", "forward-inspect", "forward-race",
                                          "forward-pair-wire", "forward-paired",
                                          "forward-blocks-wire", "forward-blocks-inspect",
+                                         "ordinal-wire", "ordinal-inspect", "ordinal-race", "ordinal-paired",
                                          "forward-blocks-race", "forward-blocks-paired"))
     mode = parser.parse_args().mode
+    if mode == "ordinal-race":
+        ok = gate.paired_binaries(ORDINAL, ordinal_overlay, parity_only=True, race=True)
+        raise SystemExit(0 if ok else 1)
+    if mode in ("ordinal-wire", "ordinal-inspect"):
+        inspect(spec=ORDINAL, wire_only=mode == "ordinal-wire")
+        raise SystemExit(0)
     if mode == "forward-blocks-race":
         ok = gate.paired_binaries(FORWARD_BLOCKS, combined_overlay, parity_only=True, race=True)
         raise SystemExit(0 if ok else 1)
@@ -260,7 +291,7 @@ if __name__ == "__main__":
         inspect(spec=BLOCK)
         raise SystemExit(0)
     plans = {"paired": SPEC, "block-paired": BLOCK, "combined-paired": COMBINED,
-             "forward-paired": FORWARD, "forward-blocks-paired": FORWARD_BLOCKS}
+             "forward-paired": FORWARD, "forward-blocks-paired": FORWARD_BLOCKS, "ordinal-paired": ORDINAL}
     if mode in plans:
         try:
             raise SystemExit(0 if timing(plans[mode]) else 1)

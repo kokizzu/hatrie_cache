@@ -77255,3 +77255,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Time with `benchmark-sql-parquet-forward-blocks-paired`
   after FTS-205, successful CP4715 and CP4711 trials and host
   recovery. Loads 15.40/17.80/18.78 exceed 8.
+
+## CP4717 — 2026-12-28 17:57 SGT — Parquet schema ordinals
+
+- [x] Reused CP4716 baseline parity on unchanged Go sources at
+  138f378ea. `test-fts073-controls` failed only the new missing
+  ordinal plan (23.86 s), then passed 294 tests (24.63 s).
+- [x] `test-sql-parquet-ordinal-wire` passed all 16 byte comparisons
+  and four extra checks in 41.70 s (6.90/27.35 s builds).
+  `inspect-sql-parquet-ordinal` passed 320 stable samples in 93.03 s
+  (4.69/4.01 s builds). Frame shrank 264 B. Only nine columns saved
+  heap space (456 B and three allocations). See BENCHMARK.md.
+- [x] `race-sql-parquet-ordinal` passed both builds in 55.86 s
+  (4.19/43.94 s builds). Verified scratch cleanup. Exclusive timing
+  entry stopped before sampling at FTS-205 (exit 2 in 0.31 s).
+- [ ] Run `benchmark-sql-parquet-ordinal-paired` after FTS-205 and
+  host recovery (14.59/16.66/17.83 exceeds 8). Production unchanged.

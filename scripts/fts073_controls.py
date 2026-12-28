@@ -1219,10 +1219,13 @@ def stable(pairs, cell=None, spec=BITMAP):
         if spec.benchmark in ("BenchmarkRegisterLookup", "BenchmarkArrowReserve",
                               "BenchmarkParquetText", "BenchmarkParquetBlock", "BenchmarkParquetCombined"):
             if spec.benchmark == "BenchmarkParquetCombined":
-                if spec.candidate not in ("forward", "combined", "forwardBlocks"):
+                if spec.candidate == "ordinal":
+                    target = cell in ("eight", "nine", "full", "transfer")
+                elif spec.candidate in ("forward", "combined", "forwardBlocks"):
+                    target = (cell in ("crossing", "partial", "full", "tail", "transfer")
+                              or (spec.candidate in ("combined", "forwardBlocks") and cell == "nulls"))
+                else:
                     return False
-                target = (cell in ("crossing", "partial", "full", "tail", "transfer")
-                          or (spec.candidate in ("combined", "forwardBlocks") and cell == "nulls"))
             elif spec.benchmark == "BenchmarkParquetBlock":
                 target = cell in ("partial", "full", "tail", "transfer", "nulls")
             elif spec.benchmark == "BenchmarkParquetText":
@@ -5925,6 +5928,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 arms = tuple(CALL_VARIANTS)
             if spec.benchmark == "BenchmarkParquetCombined" and inspect_binary is not None:
                 arms = {"forward": ("direct", "forward"),
+                        "ordinal": ("ordinal",),
                         "combined": ("direct", "block", "combined"),
                         "forwardBlocks": ("forward", "block", "forwardBlocks")}[spec.candidate]
             if spec.benchmark == KEY_PRIMARY.benchmark:
