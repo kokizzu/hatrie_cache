@@ -277,19 +277,23 @@ FTS207COUNT = replace(RPD203, candidate="threshold", required=("FTS207Count", *R
                       receipt=Path("recovery-artifacts/fts207count-001/controls.jsonl"),
                       test_pattern=RPD203.test_pattern.replace("RPD203|", "FTS207Count|RPD203|"))
 
+BOUND_CASES = ("zero", "one", "tie", "sparse", "full")
+FLOOR_CASES = ("two", "four", "seven", "winner", "extra", "full", "sparse41",
+               "below", "tie", "shorter", "double", "mixed")
+
 FTS207BOUND = replace(
     FTS207COUNT, benchmark="BenchmarkFTS207Bound", candidate="bound",
-    cells=tuple(api + case for case in ("zero", "one", "tie", "sparse", "full") for api in ("select", "encode")),
-    required=("FTS207BoundEdges", *FTS207COUNT.required), parity_prefix="FTS207Bound/",
+    cells=tuple(api + case for case in BOUND_CASES for api in ("select", "encode")),
+    required=("FTS207BoundEdges", *("FTS207Allocations/bound/" + case for case in BOUND_CASES),
+              *FTS207COUNT.required), parity_prefix="FTS207Bound/",
     test_pattern=FTS207COUNT.test_pattern.replace("FTS207Count|", "FTS207|"),
     receipt=Path("recovery-artifacts/fts207bound-001/controls.jsonl"))
 
 FTS207FLOOR = replace(
     FTS207BOUND, benchmark="BenchmarkFTS207Floor", candidate="floor",
-    cells=tuple(api + case for case in ("two", "four", "seven", "winner", "extra", "full", "sparse41",
-                                       "below", "tie", "shorter", "double", "mixed")
-                for api in ("select", "encode")),
-    required=("FTS207Floor", "FTS207FloorWide", "FTS207FloorVarints", *FTS207BOUND.required),
+    cells=tuple(api + case for case in FLOOR_CASES for api in ("select", "encode")),
+    required=("FTS207Floor", "FTS207FloorWide", "FTS207FloorVarints",
+              *("FTS207Allocations/floor/" + case for case in FLOOR_CASES), *FTS207BOUND.required),
     parity_prefix="FTS207FloorCases/", receipt=Path("recovery-artifacts/fts207floor-004/controls.jsonl"))
 
 FTS167WIDTH = replace(RPD203, candidate="widthCount", required=("FTS167Width", "RPD197Plan", *FTS207COUNT.required),
@@ -3095,8 +3099,15 @@ def width_count_overlay(tmp):
     return write_position_overlay(tmp, source, text[:start] + scan + text[end:])
 
 
+def check_suppression_cases(source):
+    fixture = source.with_name("fts207_bound_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "a25bd329149f11b345c00956d8e00015ca2818ebbfab0a49e631c9f8579445d0":
+        raise ValueError("review compact bound workloads and allocation checks")
+
+
 def suppressed_floor_overlay(tmp):
     source = compact_width_source()
+    check_suppression_cases(source)
     fixture = source.with_name("fts207_floor_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "5c7835877c699e2f12d0897706153bc792612c123375348119e71c86f846b0a2":
         raise ValueError("review HCS1 floor cases")
@@ -3154,9 +3165,7 @@ func compactUint64DefaultBelow(values []uint64, limit int) (int, bool) {""")
 
 def suppressed_bound_overlay(tmp):
     source = compact_width_source()
-    fixture = source.with_name("fts207_bound_test.go").read_bytes()
-    if hashlib.sha256(fixture).hexdigest() != "30a164caa6b8f8cf5ea62fcd39e2726532ce1281266a72527f7066f0bef34754":
-        raise ValueError("review compact bound workloads")
+    check_suppression_cases(source)
     text = source.read_text()
     marker = "\tsuppressedBytes, suppressedOK := compactUint64DefaultPayloadSize(values)"
     if text.count(marker) != 1:

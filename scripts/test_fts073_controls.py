@@ -1625,6 +1625,7 @@ class Controls(unittest.TestCase):
         self.assertIn("FTS207Floor", spec.required)
         self.assertIn("FTS207FloorWide", spec.required)
         self.assertIn("FTS207FloorVarints", spec.required)
+        self.assertIn("FTS207Allocations/floor/extra", spec.required)
         self.assertEqual(spec.receipt.parent.name, "fts207floor-004")
         with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
               patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
@@ -1638,6 +1639,7 @@ class Controls(unittest.TestCase):
     def test_suppressed_bound(self):
         spec = gate.FTS207BOUND
         self.assertIn("FTS207BoundEdges", spec.required)
+        self.assertIn("FTS207Allocations/bound/tie", spec.required)
         self.assertEqual(spec.receipt.parent.name, "fts207bound-001")
         with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
               patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):

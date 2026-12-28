@@ -60822,3 +60822,19 @@ unrun 003 with fts207floor-004 after FTS-205. Require all 24 unchanged
 controls per CP4658. Keep CP4679's eight targets and add selectextra
 at the same 10% median time and paired ratio improvement. Keep the 5%
 slowdown cap elsewhere and no byte or allocation growth. No speed claim.
+
+## CP4683 — 2026-12-28 14:09 SGT — HCS1 selector and encoder allocations
+
+On df0f84eee use testing.AllocsPerRun(5) with the existing sinks.
+Require every encode to succeed with nonempty output and equal length
+and capacity. CP4499 covered four width cases. Both suppression trials
+now require named allocation checks for their own complete case sets.
+
+| Schedule | Inputs | Selector allocs/call primary → trial | Encoder allocs/call primary → trial |
+| --- | ---: | ---: | ---: |
+| fts207bound-001 | 5 | 0 → 0 | 1 █ → 1 █ |
+| fts207floor-004 | 12 | 0 → 0 | 1 █ → 1 █ |
+
+Each block denotes one reported allocation. The table gives the common
+result across each set. These integer averages do not establish heap
+bytes or latency. Keep the paired resource and timing gates unchanged.

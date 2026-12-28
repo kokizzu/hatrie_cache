@@ -55,6 +55,34 @@ func TestFTS207Bound(t *testing.T) {
 	}
 }
 
+func TestFTS207Allocations(t *testing.T) {
+	for _, suite := range []struct {
+		name  string
+		cases []rpd204Case
+	}{
+		{"bound", boundCases()},
+		{"floor", floorCases()},
+	} {
+		for _, tc := range suite.cases {
+			t.Run(suite.name+"/"+tc.name, func(t *testing.T) {
+				selects := testing.AllocsPerRun(5, func() {
+					rpd203Choice = SelectCompactUint64Encoding(tc.values)
+				})
+				encodes := testing.AllocsPerRun(5, func() {
+					wire, err := EncodeCompactUint64(tc.values)
+					if err != nil || len(wire) == 0 || cap(wire) != len(wire) {
+						t.Fatalf("len/cap=%d/%d err=%v", len(wire), cap(wire), err)
+					}
+					defaultValueSuppressionBenchmarkBytesSink = wire
+				})
+				if selects != 0 || encodes != 1 {
+					t.Fatalf("selector/encoder allocations %v/%v", selects, encodes)
+				}
+			})
+		}
+	}
+}
+
 func BenchmarkFTS207Bound(b *testing.B) {
 	for _, tc := range boundCases() {
 		b.Run("select"+tc.name, func(b *testing.B) {

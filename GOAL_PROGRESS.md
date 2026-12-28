@@ -76610,3 +76610,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Time 004 after FTS-205. Load 13.02/12.43/12.74 exceeds 8.
   The trial stays isolated from production.
+
+## CP4683 — 2026-12-28 14:09 SGT — HCS1 allocation checks
+
+- [x] Reused CP4682 floor parity. Bound parity passed before edits
+  in 0.92s (builds 0.26/0.25s). test-fts073-controls exposed two
+  missing allocation checks in 14.00s and passed 257 tests in 15.54s
+  after the fix. test-rpd197-frames passed 101 tests in 0.56s.
+  Verified gofmt, removal of all build directories and both controller
+  scratch lists (273 and 279 paths). BENCHMARK.md records the results.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | ---: | --- |
+| fts207bound-parity | 1.49 | 0.53/0.55 | 10 + 16 |
+| fts207floor-parity | 1.22 | 0.26/0.57 | 24 + 31 |
+| fts207bound-race | 8.33 | 0.96/1.12 | 10 + 16 |
+| fts207floor-race | 7.94 | 0.39/1.16 | 24 + 31 |
+
+- [ ] Load 11.10/10.92/11.95 exceeds 8. Keep FTS-205 first after
+  host recovery. Neither trial has timed receipts or production edits.
