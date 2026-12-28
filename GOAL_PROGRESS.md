@@ -78728,9 +78728,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   adoption passed 1,047 IDs with zero unmapped and global eligible 0;
   `verify-benchmark-md-update` and `git diff --check` passed. Immediate temp
   audit after each test/validator was `total: 0`, `remaining: []`.
-- [ ] Fetch verified `origin/master`, stage explicit CP4790 paths, commit and
-  push the validated docs/test-only parity checkpoint, then verify zero
-  ahead/behind and a clean worktree.
+- [x] 2026-12-29 04:33 (0:04) Published the seven validated CP4790 paths as
+  `bf72ca6f755f08d416f68224f1fa67d940b15a48` (`docs: record CP4790 regex memo
+  screen`). A fresh post-push fetch verified `HEAD == FETCH_HEAD == origin/master`,
+  zero ahead/behind, only local branch `master`, and no staged, unstaged, or
+  untracked paths. No unknown dirty file was ignored or discarded.
 - [ ] Candidate comparison is blocked: FTS216-REGEXP-AA-001 failed its
   unchanged-source controls. Reopen only with a materially different
   controlled runtime and a new preregistered schedule; do not retry unchanged.
