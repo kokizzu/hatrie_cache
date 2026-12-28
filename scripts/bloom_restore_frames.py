@@ -9,7 +9,7 @@ from dataclasses import replace
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
                              CALL_VARIANTS, CALL_DIRECT, call_overlay, call_direct_overlay,
                              JRN001, JRN002, JRN003, journal_scan_overlay, journal_payload_overlay, journal_size_overlay,
-                             JRN004, journal_physical_overlay,
+                             JRN004, journal_physical_overlay, journal_plain_overlay,
                              FTS081, FTS081BYTE, parser_parity, cost_samples,
                              FTS082, FTS082FOUR, trigram_overlay, trigram_four_overlay, compare_costs, no_heap_growth,
                              RPD102, compact_prefix_overlay,
@@ -104,17 +104,27 @@ def journal_frames(assembly, shared):
                  for caller, callee in zip(path, (*path[1:], None), strict=True))
 
 
-def compare_journal_frames(physical=False):
+def compare_journal_frames(physical=False, plain=False):
     def inspect(arm, binary, env):
         shared = arm == JRN002.candidate
         selector = "^(" + "|".join(re.escape(CALL_PACKAGE + name) for name in journal_path(shared)) + ")$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
         sizes = journal_frames(assembly, shared)
         print(f"{arm} frames={sizes} combined={sum(sizes)}", flush=True)
+        if plain:
+            pkg = "hatrie_cache/hat/hatJournal."
+            name = "(*journalReader).PhysicalBytes"
+            selector = "^" + re.escape(pkg + name) + "$"
+            code = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
+            print(arm, "reader frame", frame_size(code, name, package=pkg), flush=True)
+            print(code, flush=True)
         if physical:
             body = symbol_body(assembly, journal_path(False)[1], CALL_PACKAGE)
             print(arm, "type assertion call sites", body.count("CALL runtime.typeAssert(SB)"), flush=True)
 
+    if plain:
+        return paired_binaries(replace(JRN004, candidate="plain"), journal_plain_overlay,
+                               parity_only=True, inspect_binary=inspect)
     if physical:
         return paired_binaries(JRN004, journal_physical_overlay, parity_only=True, inspect_binary=inspect)
 
@@ -718,6 +728,7 @@ def main():
     group.add_argument("--call-direct", action="store_true")
     group.add_argument("--call-costs", action="store_true")
     group.add_argument("--journal-physical", action="store_true")
+    group.add_argument("--journal-plain", action="store_true")
     group.add_argument("--journal-frames", action="store_true")
     group.add_argument("--parser-byte-costs", action="store_true")
     group.add_argument("--parser-costs", action="store_true")
@@ -729,6 +740,8 @@ def main():
         return compare_call_costs(dedicated=True)
     if args.journal_physical:
         return compare_journal_frames(physical=True)
+    if args.journal_plain:
+        return compare_journal_frames(plain=True)
     if args.journal_frames:
         return compare_journal_frames()
     if args.call_costs:

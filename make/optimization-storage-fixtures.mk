@@ -61,6 +61,13 @@ benchmark-rpd102-pull-paired:
 	python3 -B scripts/fts073_controls.py --rpd102 paired
 
 # Segmented journal scans
+.PHONY: inspect-journal-plain race-journal-plain
+inspect-journal-plain:
+	python3 -B scripts/bloom_restore_frames.py --journal-plain
+
+race-journal-plain:
+	python3 -B scripts/fts073_controls.py --journal-plain-race
+
 .PHONY: inspect-journal-physical
 inspect-journal-physical:
 	python3 -B scripts/bloom_restore_frames.py --journal-physical

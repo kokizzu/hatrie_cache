@@ -1448,6 +1448,20 @@ def call_overlay(tmp, arm, *, dedicated=False):
     return f"-overlay={overlay}"
 
 
+def journal_plain_overlay(tmp):
+    source = Path("hat/hatJournal/reader.go").resolve()
+    raw = source.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "5104809415811fa1e431201495ff83f4062d7e340065b135116bfc88af07990e":
+        raise RuntimeError("review journal reader against CP4643")
+    marker = "\tif physical, ok := reader.source."
+    guard = "\tif _, plain := reader.source.(*os.File); plain {\n\t\treturn -1\n\t}\n"
+    modified = Path(tmp) / source.name
+    modified.write_text(raw.decode().replace(marker, guard + marker, 1))
+    config = Path(tmp) / "overlay.json"
+    config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
+    return f"-overlay={config}"
+
+
 def journal_physical_overlay(tmp):
     source = Path("hat/hatCache/journal.go").resolve()
     raw = source.read_bytes()
@@ -5835,6 +5849,7 @@ if __name__ == "__main__":
     group.add_argument("--journal-costs", choices=("direct", "fixed"))
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
+    group.add_argument("--journal-plain-race", action="store_true")
     group.add_argument("--jrn003", choices=("parity", "race", "paired"))
     group.add_argument("--fts205grow", choices=("parity", "race"))
     group.add_argument("--fts205init", choices=("parity", "race"))
@@ -5974,6 +5989,10 @@ if __name__ == "__main__":
             compare_costs(spec, overlay, "JOURNAL_SCAN_COST", "journal", "TestJournalScanCosts",
                           journal_resources(spec))
             raise SystemExit(0)
+        if args.journal_plain_race:
+            ok = paired_binaries(replace(JRN004, candidate="plain"), journal_plain_overlay,
+                                 parity_only=True, race=True)
+            raise SystemExit(0 if ok else 1)
         if args.jrn003:
             ok = paired_binaries(JRN003, journal_size_overlay, args.jrn003 != "paired", args.jrn003 == "race")
             raise SystemExit(0 if ok else 1)

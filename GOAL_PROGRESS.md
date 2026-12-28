@@ -76022,3 +76022,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Keep the peak ceiling strict. All 26 SQL control tests passed in
   2.65s. Verified 274 reported scratch paths absent.
 - [ ] No live receipts opened. FTS-205 remains first after host recovery.
+
+## CP4643 — 2026-12-28 10:57 SGT — Park plain journal reader shortcut
+
+- [x] At 10:54 four baseline boundary and zstd checks passed in 1.98s.
+  The new overlay test failed on the missing helper in 14.38s.
+  At 10:55 test-fts073-controls passed 247 tests in 15.56s.
+- [x] inspect-journal-plain passed in 24.82s (3.84s and 15.14s
+  builds). At 10:57 race-journal-plain passed in 71.43s (32.56s
+  and 33.06s builds). Both scratch roots absent. Same frames and
+  rounded allocations. No production edit. See BENCHMARK.md.
+- [ ] FTS-205 timing still held at load 6.72/8.15/10.32.

@@ -59575,3 +59575,43 @@ grew from 0xce8 to 0xf00 (3,304 to 3,840 B, +536 B excluding saved
 BP). This affects unrelated expressions too. Stop at the first
 failed gate. No stack cohort sweep, full package run, race or timing
 for this variant. Removed the overlay. Keep this schedule closed.
+
+## CP4643 — JRN005 plain journal reader — 2026-12-28
+
+On 729fe4c2f, isolate the inner assertion from CP4624. In
+journalReader.PhysicalBytes return the existing -1 sentinel directly
+for an exact *os.File source. Preserve the original dynamic fallback
+for all other sources including compressed and framed readers.
+Keep CP4625 closed. The outer scanner and its two checks are unchanged.
+
+Run make inspect-journal-plain and make race-journal-plain. Both use
+the JRN004 parity suite. Both builds passed eight workloads and 16
+additional checks including record boundaries. Rounded allocations
+per scan from testing.AllocsPerRun(5) were identical.
+
+| Case | Primary | Plain | Saved |
+| --- | ---: | ---: | ---: |
+| active | 17 | 17 | 0 |
+| one | 47 | 47 | 0 |
+| many | 741 | 741 | 0 |
+| late | 736 | 736 | 0 |
+| zstd | 182 | 182 | 0 |
+| replay | 219 | 219 | 0 |
+| progress | 425 | 425 | 0 |
+| recovery | 497 | 497 | 0 |
+
+Local amd64 frame bytes include saved BP. Each block is 8 bytes for
+the reader. The scan sum covers the five CP4621 frames separately.
+
+| Build | Reader | Scan sum | Reader frame |
+| --- | ---: | ---: | --- |
+| Primary | 40 | 2808 | █████ |
+| Plain | 40 | 2808 | █████ |
+
+The plain branch compares the file type and returns before loading
+the assertion cache. Both builds still have one runtime.typeAssert
+call site in the reader. Static inspection cannot establish dynamic
+savings. No evidence of the JRN003 requirement of 64 fewer allocations
+on many and late. Park this standalone layout. Do not consume JRN003
+timing or infer a CPU win. Reconsider only with representative evidence
+that the inner check costs significant CPU, including fallback costs.

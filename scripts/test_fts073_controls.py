@@ -598,6 +598,17 @@ class Controls(unittest.TestCase):
                         gate.json_schedule(path, measure, dict, {}, spec)
                     self.assertEqual(len(calls), expected)
 
+    def test_journal_plain_overlay(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            flag = gate.journal_plain_overlay(tmp)
+            overlay = json.loads(Path(flag.split("=", 1)[1]).read_text())["Replace"]
+            source = Path("hat/hatJournal/reader.go").resolve()
+            self.assertEqual(list(overlay), [str(source)])
+            code = Path(overlay[str(source)]).read_text()
+            guard = "\tif _, plain := reader.source.(*os.File); plain {\n\t\treturn -1\n\t}\n"
+            self.assertIn(guard + "\tif physical, ok := reader.source.", code)
+            self.assertEqual(code.replace(guard, "", 1), source.read_text())
+
     def test_journal_physical_overlay(self):
         with tempfile.TemporaryDirectory() as tmp:
             flag = gate.journal_physical_overlay(tmp)
