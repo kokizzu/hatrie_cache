@@ -77657,6 +77657,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   with 256 rows saved 9472 or 18944 B. See BENCHMARK.md.
 - [x] test-fts073-controls passed 311 tests (42.92 s). Verified
   runner scratch removal. No production changes.
-- [ ] Check grouped HAVING selectivity and prepare independent
+- [x] Check grouped HAVING selectivity and prepare independent
   projection timing. Keep CPU work behind FTS-205 and host recovery.
   Load 18.70/20.23/21.23 exceeds 8.
+
+## CP4744 — 2026-12-28 20:37 SGT — Grouped parallel projection
+
+- [x] On 0733bd415 test-sql-parallel-projection passed (26.58 s,
+  build 26.18 s). test-fts073-controls failed on the missing plan
+  (50.90 s), then passed 312 tests (41.29 s after 92.22 s waiting).
+- [x] test-sql-projection-pair passed 45 checks per binary (80.97 s
+  after 12.43 s waiting, builds 22.46/24.42/4.88 s).
+  Matched 256, 128 and zero retained groups with serial execution.
+  All 12 CP4743 allocation comparisons matched. See BENCHMARK.md.
+- [x] test-sql-projection-race passed both builds (106.06 s after
+  42.94 s waiting, builds 52.22/51.01 s). Verified scratch removal.
+- [ ] Run benchmark-sql-projection-paired after FTS-205 and quiet
+  host recovery. Expected prerequisite stop in 0.37 s, no receipts.
+  Load 26.35/22.42/21.43 exceeds 8. No production changes.

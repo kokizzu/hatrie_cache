@@ -2464,6 +2464,26 @@ class Controls(unittest.TestCase):
             first.assert_called_once_with()
             run.assert_called_once_with(plan, hit.overlay)
 
+    def test_parallel_projection_timing(self):
+        import sql_parallel_projection as projection
+
+        plan = projection.SPEC
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-projection-001/controls.jsonl"))
+        self.assertEqual(plan.benchmark, "BenchmarkSQLParallelProjection")
+        grouped = tuple(f"{name}_256_{w}" for name in ("keep", "half", "drop") for w in (0, 4))
+        self.assertEqual(plan.cells, projection.TYPED.cells + grouped)
+        self.assertEqual(plan.parity_prefix, "SQLParallelProjection/")
+        targets = tuple(name for name in plan.cells if name.endswith("_256_4"))
+        self.check_writer_limits(projection, targets)
+        self.check_writer_order(plan, "compact", 378, 198)
+        with patch.dict(gate.os.environ, SQL_SCOPE_HEAP="1", SQL76_SCREEN="heap"):
+            self.check_writer_rejection(projection, "compact")
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            projection.timing()
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, projection.overlay)
+
     def test_parallel_projection_controls(self):
         import sql_parallel_projection as projection
 
@@ -2967,7 +2987,7 @@ class Controls(unittest.TestCase):
             commands, env = verify.call_args.args
             if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope",
                                    "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed",
-                                   "BenchmarkSQLRecursiveMapped", "BenchmarkSQLTypedHit"):
+                                   "BenchmarkSQLRecursiveMapped", "BenchmarkSQLTypedHit", "BenchmarkSQLParallelProjection"):
                 self.assertNotIn("SQL_SCOPE_HEAP", env)
                 self.assertNotIn("SQL76_SCREEN", env)
             if plan is not None:

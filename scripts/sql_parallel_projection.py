@@ -4,6 +4,7 @@ import argparse
 import re
 import subprocess
 import tempfile
+from dataclasses import replace
 from pathlib import Path
 
 from bloom_restore_frames import TRIGRAM_PACKAGE, frame_size
@@ -11,6 +12,31 @@ import fts073_controls as gate
 from sql_recursive_scope import build_checked
 from sql_row50_probe_screen import replace_once
 from sql_typed_hit import SPEC as TYPED, profile_binary
+
+
+SPEC = replace(
+    TYPED, benchmark="BenchmarkSQLParallelProjection", candidate="compact",
+    receipt=Path("recovery-artifacts/sql-projection-001/controls.jsonl"),
+    cells=TYPED.cells + tuple(f"{name}_256_{w}" for name in ("keep", "half", "drop") for w in (0, 4)),
+    test_pattern="^TestSQL(ParallelProjection$|TypedHit)", parity_prefix="SQLParallelProjection/",
+    required=TYPED.required + tuple(TYPED.parity_prefix + cell for cell in TYPED.cells) +
+    tuple("SQLParallelProjection/" + name for name in ("all", "none", "gaps", "ordered", "distinct", "window")))
+
+
+def timing():
+    from sql_secondary_controls import require_fts205
+    require_fts205()
+    return gate.paired_binaries(SPEC, overlay)
+
+
+def verify_pair(commands, env, *, spec):
+    if spec != SPEC:
+        raise ValueError("unexpected projection plan")
+    binary = commands[spec.baseline]
+    primary = resources(binary, env, spec.baseline)
+    if measure(binary.parent, "control", []) != primary:
+        raise ValueError("unchanged projection controls disagree")
+    compare(primary, resources(commands[spec.candidate], env, spec.candidate))
 
 
 def overlay(tmp):
@@ -31,17 +57,18 @@ def overlay(tmp):
 
 
 def build(tmp, arm, flags):
-    binary, env, output = build_checked(tmp, arm, flags, "^TestSQL(ParallelProjection$|TypedHit)")
-    gate.verify_checks(output, TYPED)
-    for name in ("all", "none", "gaps", "ordered", "distinct", "window"):
-        if "--- PASS: TestSQLParallelProjection/" + name + " " not in output:
-            raise ValueError("missing projection check " + name)
+    binary, env, output = build_checked(tmp, arm, flags, SPEC.test_pattern)
+    gate.verify_checks(output, SPEC)
     print(arm, "parallel projection parity passed", flush=True)
     return binary, env
 
 
 def measure(tmp, arm, flags):
     binary, env = build(tmp, arm, flags)
+    return resources(binary, env, arm)
+
+
+def resources(binary, env, arm):
     name = "executeSQLQueryWithMetricsOuter"
     symbol = "^" + re.escape(TRIGRAM_PACKAGE + name) + "$"
     asm = subprocess.check_output(["go", "tool", "objdump", "-s", symbol, binary], env=env, text=True)
@@ -68,8 +95,19 @@ def compare(primary, trial):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--compare", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--compare", action="store_true")
+    modes.add_argument("--pair-check", action="store_true")
+    modes.add_argument("--paired", action="store_true")
+    modes.add_argument("--race-only", action="store_true")
     args = parser.parse_args()
+    if args.pair_check:
+        raise SystemExit(0 if gate.paired_binaries(SPEC, overlay, parity_only=True) else 1)
+    if args.paired:
+        try:
+            raise SystemExit(0 if timing() else 1)
+        except (RuntimeError, FileExistsError, ValueError) as error:
+            raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-projection-", dir="/tmp") as tmp:
         try:
             if args.compare:
@@ -78,6 +116,9 @@ if __name__ == "__main__":
                     raise ValueError("unchanged projection controls disagree")
                 flag = overlay(tmp)
                 compare(primary, measure(tmp, "compact", [flag]))
+            elif args.race_only:
+                flag = overlay(tmp)
+            if args.compare or args.race_only:
                 build(tmp, "primary-race", ["-race"])
                 build(tmp, "compact-race", ["-race", flag])
             else:

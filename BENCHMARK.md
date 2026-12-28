@@ -62740,3 +62740,37 @@ execution after CP4737 accounting. Each block is one allocation.
 
 No CPU result. Measure grouped HAVING workloads separately before
 adoption because compaction and tail clearing depend on selectivity.
+
+## CP4744 — 2026-12-28 — Parallel projection timing plan
+
+Use `benchmark-sql-projection-paired` after FTS-205 on quiet,
+synchronized master. Reserve recovery-artifacts/sql-projection-001/
+and refuse existing controls.jsonl or comparison.jsonl. Apply only
+CP4743's storage overlay. Compile outside the timed loop and call
+CompiledSQLQuery.Execute on each iteration.
+
+Keep CP4743's 12 workloads. Add six grouped cases with 384 input
+rows. Each even ID appears twice, each odd ID once. On 0733bd415
+both binaries matched serial column and row order, IDs and counts.
+Grouped allocation and CPU comparisons remain pending.
+
+| HAVING COUNT(*) ≥ | Workers | Groups kept | Fraction |
+|---:|---|---:|---:|
+| 1 | 0 and 4 | 256 | 100% |
+| 2 | 0 and 4 | 128 | 50% |
+| 3 | 0 and 4 | 0 | 0% |
+
+Require 45 parity checks per build before warmup. For the original
+12 cases require CP4743's unchanged controls, frame checks and heap
+savings on the paired binaries. All 180 batches passed preflight
+with identical per-call results to CP4743.
+
+Use one P, 12 quiet intervals, GOGC=100 and 500 ms samples. Warm
+primary and require ten unchanged pairs per workload with identical
+heap metrics and time ratios in [0.95, 1.05]. Only after all 18 pass,
+warm both arms and run ten alternating pairs per workload. Require
+max/min ≤1.05 for each arm and the paired ratios in both phases.
+Reject median heap growth. Require ≥10% lower median ns/op and
+median paired ratio ≤0.90 for all six 256-row or 256-group cases
+with four workers. Allow at most 3% slowdown on both metrics on
+the other 12 workloads. No timing ran.

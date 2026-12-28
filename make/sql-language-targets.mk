@@ -77,6 +77,16 @@ test-sql-parallel-projection:
 inspect-sql-parallel-projection:
 	python3 -B scripts/sql_parallel_projection.py --compare
 
+.PHONY: test-sql-projection-pair test-sql-projection-race benchmark-sql-projection-paired
+test-sql-projection-pair:
+	python3 -B scripts/sql_parallel_projection.py --pair-check
+
+test-sql-projection-race:
+	python3 -B scripts/sql_parallel_projection.py --race-only
+
+benchmark-sql-projection-paired:
+	python3 -B scripts/sql_parallel_projection.py --paired
+
 .PHONY: profile-sql-typed-hit test-sql-typed-hit-grid
 test-sql-typed-hit-grid:
 	python3 -B scripts/sql_typed_hit.py --grid
