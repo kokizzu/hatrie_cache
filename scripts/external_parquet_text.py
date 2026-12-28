@@ -45,10 +45,14 @@ def direct_text(text):
 
 
 def timing(spec=SPEC):
-    from sql_secondary_controls import require_fts205
-    if spec not in (SPEC, BLOCK):
+    from sql_secondary_controls import require_fts205, require_passing_trial
+    if spec not in (SPEC, BLOCK, COMBINED):
         raise ValueError("unexpected Parquet timing plan")
     require_fts205()
+    if spec == COMBINED:
+        require_passing_trial(SPEC)
+        require_passing_trial(BLOCK)
+        return gate.paired_binaries(spec, combined_overlay)
     return gate.paired_binaries(spec, block_overlay if spec == BLOCK else overlay)
 
 
@@ -142,7 +146,7 @@ def inspect(commands=None, settings=None, *, spec=SPEC, wire_only=False):
     else:
         trial = {SPEC: overlay, BLOCK: block_overlay, COMBINED: combined_overlay}[spec]
         gate.paired_binaries(spec, trial, parity_only=True, inspect_binary=check)
-    if spec == COMBINED and set(frames) != {"primary", "direct", "block", "combined"}:
+    if spec == COMBINED and commands is None and set(frames) != {"primary", "direct", "block", "combined"}:
         raise RuntimeError("missing Parquet reference build")
     if max(frames.values()) > frames[spec.baseline]:
         raise RuntimeError("WriteParquet frame growth")
@@ -164,8 +168,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=("primary", "inspect", "race", "wire", "paired",
                                          "block-primary", "block-wire", "block-inspect", "block-race", "block-paired",
-                                         "combined-primary", "combined-wire", "combined-inspect", "combined-race"))
+                                         "combined-primary", "combined-wire", "combined-inspect", "combined-race",
+                                         "combined-pair-wire", "combined-paired"))
     mode = parser.parse_args().mode
+    if mode == "combined-pair-wire":
+        raise SystemExit(0 if gate.paired_binaries(COMBINED, combined_overlay, parity_only=True) else 1)
     if mode == "combined-race":
         raise SystemExit(0 if gate.paired_binaries(COMBINED, combined_overlay, parity_only=True, race=True) else 1)
     if mode in ("combined-wire", "combined-inspect"):
@@ -182,9 +189,10 @@ if __name__ == "__main__":
     if mode == "block-inspect":
         inspect(spec=BLOCK)
         raise SystemExit(0)
-    if mode in ("paired", "block-paired"):
+    plans = {"paired": SPEC, "block-paired": BLOCK, "combined-paired": COMBINED}
+    if mode in plans:
         try:
-            raise SystemExit(0 if timing(BLOCK if mode == "block-paired" else SPEC) else 1)
+            raise SystemExit(0 if timing(plans[mode]) else 1)
         except (RuntimeError, FileExistsError, ValueError) as error:
             raise SystemExit(str(error)) from None
     elif mode == "wire":

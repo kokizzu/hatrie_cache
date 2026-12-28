@@ -1217,8 +1217,10 @@ def stable(pairs, cell=None, spec=BITMAP):
         if cell not in spec.cells:
             return False
         if spec.benchmark in ("BenchmarkRegisterLookup", "BenchmarkArrowReserve",
-                              "BenchmarkParquetText", "BenchmarkParquetBlock"):
-            if spec.benchmark == "BenchmarkParquetBlock":
+                              "BenchmarkParquetText", "BenchmarkParquetBlock", "BenchmarkParquetCombined"):
+            if spec.benchmark == "BenchmarkParquetCombined":
+                target = cell in ("crossing", "partial", "full", "tail", "transfer", "nulls")
+            elif spec.benchmark == "BenchmarkParquetBlock":
                 target = cell in ("partial", "full", "tail", "transfer", "nulls")
             elif spec.benchmark == "BenchmarkParquetText":
                 target = cell in ("partial", "full", "tail", "transfer")
@@ -5995,7 +5997,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 if inspect_binary is not None:
                     inspect_binary(arm, binary, env)
                 print(f"{arm}: verified {len(spec.cells)} workloads and {len(spec.required)} extra checks")
-            if (spec.benchmark in ("BenchmarkParquetText", "BenchmarkParquetBlock")
+            if (spec.benchmark in ("BenchmarkParquetText", "BenchmarkParquetBlock", "BenchmarkParquetCombined")
                     and not race and inspect_binary is None):
                 from external_parquet_text import verify_pair
                 verify_pair(commands, env, spec=spec)

@@ -61866,3 +61866,23 @@ stable unchanged controls, no median heap growth, at least 10% less
 time on crossing, partial, full, tail, transfer and nulls, and at
 most 3% slower elsewhere under normal GC. Apply to ratios of medians
 and median paired ratios.
+
+## CP4713 — 2026-12-28 17:26 SGT — Combined Parquet timing plan 001
+
+Use `benchmark-sql-parquet-combined-paired` exclusively on clean
+synchronized master. Require FTS-205 first. Replay CP4709 and CP4711
+controls and comparisons from their own recorded samples. Require
+each phase to finish successfully, matching the recorded verdicts
+and checking revision, binaries, selected core and host setup within
+each trial. Neither a terminal rejection nor a partial run qualifies.
+
+Verify the two selected executables on all 16 CP4712 cases before
+warmup. Reject byte differences and stack growth. After post-build
+recovery use 12 quiet-core intervals, pin one P and set GOGC=100.
+Warm primary and require ten unchanged pairs per case at 500 ms per
+sample. Each pair needs identical heap metrics and a time ratio in
+[0.95, 1.05]. Only after all controls pass, warm both and compare
+ten alternating pairs per case. Require max/min ≤1.05 for each arm
+and ratios in both phases. Apply CP4712's time and heap thresholds.
+Either controls.jsonl or comparison.jsonl in
+`recovery-artifacts/parquet-combined-001/` prevents replay.

@@ -312,9 +312,9 @@ def ranked_setup(meta):
     return initial, postbuild, prewarm
 
 
-def verify_ranked_pairs(body, phase, summary=None):
-    """Replay FTS-205's alternating measurements without rerunning the benchmark."""
-    spec = gate.FTS205
+def verify_ranked_pairs(body, phase, summary=None, *, spec=None):
+    """Replay alternating measurements without rerunning the benchmark."""
+    spec = spec or gate.FTS205
     interrupted = summary is None
     cells = spec.cells if interrupted else spec.cells[:len(summary)]
     limit = len(cells) * spec.pairs * 3
@@ -363,9 +363,9 @@ def verify_ranked_pairs(body, phase, summary=None):
     return verified
 
 
-def ranked_selection(meta):
+def ranked_selection(meta, *, spec=None):
     """Validate the recorded physical core screen without sampling the live host."""
-    spec = gate.FTS205
+    spec = spec or gate.FTS205
     cpu, siblings = meta.get("cpu"), meta.get("siblings")
     if (meta.get("method") != "physical-core-peak" or meta.get("duration") != spec.duration or
             type(meta.get("core_intervals")) is not int or meta["core_intervals"] != spec.core_intervals or
@@ -385,30 +385,30 @@ def ranked_selection(meta):
     return cpu, tuple(siblings), peak, mean
 
 
-def ranked_phase(path, phase, report=None):
+def ranked_phase(path, phase, report=None, *, spec=None):
+    spec = spec or gate.FTS205
     rows = path.read_text(encoding="utf-8").splitlines()
     if not rows:
         raise RuntimeError("FTS-205 still in progress")
     header = json.loads(rows[0])
     meta = header.get("metadata", {})
-    if meta.get("phase") != phase or meta.get("benchmark") != gate.FTS205.benchmark:
+    if meta.get("phase") != phase or meta.get("benchmark") != spec.benchmark:
         raise ValueError("unexpected FTS-205 receipt")
-    identity = tuple(meta.get(key, "") for key in ("head", "primary_sha256", "typed_sha256"))
+    identity = tuple(meta.get(key, "") for key in ("head", "primary_sha256", spec.candidate + "_sha256"))
     if not re.fullmatch("[0-9a-f]{40}", identity[0]) or any(
             not re.fullmatch("[0-9a-f]{64}", value) for value in identity[1:]):
         raise ValueError("missing FTS-205 source or binary identity")
-    # Controls deliberately run primary twice. Only the comparison
-    # attributes a difference to the typed insertion build.
+    # Controls deliberately run primary twice. Comparison needs a distinct build.
     if phase == "comparison" and identity[1] == identity[2]:
         raise ValueError("FTS-205 comparison used identical binaries")
     result = json.loads(rows[-1])
     status = result.get("status")
     if status == "finished":
-        if result.get("stable") != dict.fromkeys(gate.FTS205.cells, True):
+        if result.get("stable") != dict.fromkeys(spec.cells, True):
             raise ValueError("incomplete FTS-205 results")
     elif status == "rejected":
         stable = result.get("stable", {})
-        cells = gate.FTS205.cells
+        cells = spec.cells
         if (not stable or list(stable) != list(cells[:len(stable)]) or
                 list(stable.values()) != [True]*(len(stable)-1) + [False] or
                 result.get("unmeasured") != list(cells[len(stable):])):
@@ -418,7 +418,7 @@ def ranked_phase(path, phase, report=None):
     verified = {}
     if status in ("finished", "rejected"):
         verify_ranked_host(header.get("postwarm"))
-        verified = verify_ranked_pairs(rows[1:-1], phase, result["stable"])
+        verified = verify_ranked_pairs(rows[1:-1], phase, result["stable"], spec=spec)
     else:
         if not isinstance(result["reason"], str) or "stable" in result:
             raise ValueError("invalid FTS-205 interruption")
@@ -428,10 +428,28 @@ def ranked_phase(path, phase, report=None):
                 raise ValueError("invalid FTS-205 warmup stop")
         else:
             verify_ranked_host(header.get("postwarm"))
-            verify_ranked_pairs(rows[1:-1], phase)
+            verify_ranked_pairs(rows[1:-1], phase, spec=spec)
     if report is not None:
         report.append((phase, status, verified))
-    return identity + ranked_selection(meta) + ranked_setup(meta), status
+    return identity + ranked_selection(meta, spec=spec) + ranked_setup(meta), status
+
+
+def require_passing_trial(spec):
+    """Only successful controls and comparison on the same builds qualify."""
+    reference = None
+    for phase in ("controls", "comparison"):
+        path = spec.receipt.with_name(phase + ".jsonl")
+        if not path.is_file():
+            raise RuntimeError(f"{spec.benchmark} missing {phase}")
+        try:
+            identity, status = ranked_phase(path, phase, spec=spec)
+        except (ValueError, RuntimeError, TypeError, AttributeError, KeyError) as error:
+            raise ValueError(f"{spec.benchmark} invalid {phase} evidence") from error
+        if status != "finished":
+            raise RuntimeError(f"{spec.benchmark} {phase} did not pass")
+        if reference is not None and reference != identity:
+            raise ValueError(f"{spec.benchmark} inconsistent trial identity")
+        reference = identity
 
 
 def require_fts205(report=None):

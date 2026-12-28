@@ -77181,3 +77181,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   each run. No production or timing changes.
 - [ ] Combined timing depends on FTS-205 and successful CP4709 and
   CP4711 trials. Loads 21.59/19.61/19.99 exceed the limit of 8.
+
+## CP4713 — 2026-12-28 17:26 SGT — Combined Parquet timing controls
+
+- [x] On 48991bd6b the initial control suite exposed missing combined
+  plan support and limits plus a fixture with the wrong overlay
+  signature (20.47 s). Fixed the fixture and implemented the checks.
+  `test-fts073-controls` passed 285 in 46.32 s. Synthetic tests reject
+  missing phases, altered binary identity, incomplete status, busy
+  siblings and changed measurements even with a passing summary.
+  `test-sql-secondary-controls` passed 35 in 10.53 s.
+- [x] `test-sql-parquet-combined-pair-wire` passed in 17.45 s
+  (5.22/4.48 s builds). All 16 files matched, frames 904/896 bytes.
+  Reuse CP4712 heap and race evidence for the unchanged candidate.
+- [x] Exclusive `benchmark-sql-parquet-combined-paired` waited
+  12.15 s for the scheduler and stopped at FTS-205 in 0.32 s
+  (expected exit 2). No receipt or scratch remains.
+- [ ] Live timing still requires FTS-205, successful CP4709 and
+  CP4711 trials and host recovery. Loads 19.03/17.82/18.99 exceed 8.
+  Production unchanged.

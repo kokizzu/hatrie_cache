@@ -2411,8 +2411,63 @@ class Controls(unittest.TestCase):
             costs["combined", cell] = costs["block", cell]
             costs["direct", cell] = costs["primary", cell]
             self.assertFalse(parquet.combined_budget(costs, cell))
-        with self.assertRaises(ValueError):
+
+    def test_parquet_combined_limits(self):
+        import external_parquet_text as parquet
+
+        self.assertEqual(parquet.COMBINED.cells, ("crossing", *parquet.BLOCK.cells))
+        self.assertEqual(parquet.COMBINED.receipt, Path("recovery-artifacts/parquet-combined-001/controls.jsonl"))
+        self.check_writer_limits(parquet, ("crossing", "partial", "full", "tail", "transfer", "nulls"),
+                                 parquet.COMBINED)
+
+    def test_parquet_combined_order(self):
+        import external_parquet_text as parquet
+
+        self.check_writer_order(parquet.COMBINED, "combined", 336, 176)
+
+    def test_parquet_combined_rejection(self):
+        import external_parquet_text as parquet
+
+        self.check_writer_rejection(parquet, "combined", parquet.COMBINED)
+
+    def test_parquet_combined_dependencies(self):
+        import external_parquet_text as parquet
+
+        with (tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp,
+              patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run,
+              patch.object(parquet, "SPEC", replace(parquet.SPEC, receipt=Path(tmp) / "direct/controls.jsonl")),
+              patch.object(parquet, "BLOCK", replace(parquet.BLOCK, receipt=Path(tmp) / "block/controls.jsonl"))):
+            ready = gate.host("1 2 3 4/100 1", 32)
+            for plan in (parquet.SPEC, parquet.BLOCK):
+                with self.assertRaises(RuntimeError):
+                    parquet.timing(parquet.COMBINED)
+                run.assert_not_called()
+                metadata = dict(head="1"*40, benchmark=plan.benchmark, initial=ready, prewarm=ready,
+                                postbuild=[ready]*2, cpu=3, siblings=[19], method="physical-core-peak",
+                                core_intervals=plan.core_intervals, duration=plan.duration,
+                                selection=dict(peak=0.05, mean=0.01), primary_sha256="a"*64,
+                                **{plan.candidate + "_sha256": "b"*64})
+                self.assertTrue(gate.json_schedule(
+                    plan.receipt, lambda name: (85 if name.endswith("/" + plan.candidate) else 100, 48, 3),
+                    lambda: dict(ready, sibling_busy=0.01), metadata, plan))
+            self.assertEqual(first.call_count, 2)
             parquet.timing(parquet.COMBINED)
+            run.assert_called_once_with(parquet.COMBINED, parquet.combined_overlay)
+            run.reset_mock()
+            for plan in (parquet.SPEC, parquet.BLOCK):
+                for path in (plan.receipt, plan.receipt.with_name("comparison.jsonl")):
+                    original = path.read_text()
+                    for old, new in (("a"*64, "d"*64), ('"finished"', '"incomplete"'),
+                                     ('"sibling_busy": 0.01', '"sibling_busy": 1'),
+                                     ('[100, 48, 3]', '[120, 48, 3]')):
+                        with self.subTest(path=path, change=old):
+                            self.assertIn(old, original)
+                            path.write_text(original.replace(old, new, 1))
+                            with self.assertRaises((ValueError, RuntimeError)):
+                                parquet.timing(parquet.COMBINED)
+                            run.assert_not_called()
+                            path.write_text(original)
 
     def test_parquet_block_limits(self):
         import external_parquet_text as parquet
@@ -2489,7 +2544,7 @@ class Controls(unittest.TestCase):
             checks = "\n".join(f"--- PASS: Test{name} (0s)" for name in names)
             output.side_effect = ["go fixture", checks, spec.benchmark, checks, spec.benchmark]
             with self.assertRaisesRegex(ValueError, "IPC mismatch"):
-                gate.paired_binaries(spec, lambda _: "-overlay=fixture")
+                gate.paired_binaries(spec, lambda tmp, arm=None: "-overlay=fixture")
             verify.assert_called_once()
             commands, env = verify.call_args.args
             if plan is not None:
