@@ -62897,3 +62897,28 @@ primary and the median paired ratio.
 | Addition by zero | 4 and 256 | 0 and 4 | 1.03 |
 
 No CPU measurements or production changes.
+
+## CP4749 — 2026-12-28 — Rejected grouping key storage reuse
+
+On 9e7160a65 with Go 1.26.11 linux/amd64, move the allocation of
+the string slice in groupSQLRowsWithLimit before the row loop for
+nonempty input. Leave expression evaluation unchanged. This isolates
+storage reuse from CP4746. Two unchanged builds agreed before the
+trial. All five samples per cell per build matched. Units are
+bytes/allocations per grouping call using the CP4746 fixtures.
+
+| Key | Rows | Primary | Reuse | Allocations saved |
+|---|---:|---:|---:|---:|
+| field | 1 | 280/5 | 280/5 | 0 |
+| literal | 1 | 280/5 | 280/5 | 0 |
+| mixed | 1 | 408/8 | 408/8 | 0 |
+| field | 256 | 119464/789 | 119464/789 | 0 |
+| literal | 256 | 96056/523 | 96056/523 | 0 |
+| mixed | 256 | 154280/1557 | 154280/1557 | 0 |
+
+All 180 full-query batches matched CP4747's primary column after
+the same runtime cache accounting. The stack frame increased from
+1608 to 1616 B (one block per 8 B of growth, █). Reject before
+race checks or CPU timing. Do not repeat this layout unchanged.
+The separate CP4748 plan now requires 17 checks including composite
+key parity. Its timing thresholds remain unchanged.

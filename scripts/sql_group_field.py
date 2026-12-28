@@ -40,9 +40,9 @@ def query_labels():
 SPEC = gate.Protocol(
     "BenchmarkSQLGroupField", tuple(query_labels()),
     Path("recovery-artifacts/sql-group-field-001/controls.jsonl"), "Test",
-    ("SQLGroupFieldParity", "SQLParallelProjection/keep_256_4",
+    ("SQLGroupFieldParity", "SQLGroupKeyParts", "SQLParallelProjection/keep_256_4",
      "SQLParallelProjection/half_256_4", "SQLParallelProjection/drop_256_4"),
-    test_pattern="^TestSQL(GroupFieldParity|GroupFieldQueries|ParallelProjection)$",
+    test_pattern="^TestSQL(GroupFieldParity|GroupKeyParts|GroupFieldQueries|ParallelProjection)$",
     parity_prefix="SQLGroupFieldQueries/", candidate="direct",
     quiet_core=True, core_intervals=12, wait_after_build=True)
 

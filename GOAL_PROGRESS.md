@@ -77733,3 +77733,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run benchmark-sql-group-field-paired per BENCHMARK.md after
   FTS-205 and host recovery. Load 21.45/21.91/21.49 exceeds 8.
   No CPU timing or production changes.
+
+## CP4749 — 2026-12-28 21:08 SGT — Rejected group key slice reuse
+
+- [x] On 9e7160a65 test-sql-group-field passed before the trial
+  (22.13 s, build 21.76 s). Added empty input, changing composite
+  keys, null versus empty, Unicode folding and error order checks.
+- [x] Temporary inspect-sql-group-parts stopped on frame growth
+  after 69.26 s. Builds took 4.64/4.53/28.99 s and profiles took
+  9.79/9.50/10.10 s. No savings across 90 isolated samples and
+  180 query batches. Frame grew by 8 B. See BENCHMARK.md.
+- [x] Removed trial overlay and target. Retained parity coverage.
+  test-sql-group-field passed again (6.87 s, build 6.45 s).
+  All queue waits were zero. Verified all three scratch paths absent.
+  Production unchanged. CP4748 remains pending behind FTS-205.

@@ -34,6 +34,30 @@ func TestSQLGroupFieldParity(t *testing.T) {
 	}
 }
 
+func TestSQLGroupKeyParts(t *testing.T) {
+	by := []sqlExpr{
+		{kind: "field", qualifier: "s", name: "a"},
+		{kind: "field", qualifier: "s", name: "b", collation: SQLCollationUnicodeCI},
+	}
+	var rows []sqlExecRow
+	for i, pair := range [][2]any{{1, "West"}, {2, "West"}, {1, nil}, {1, "WEST"}, {1, ""}, {1, nil}} {
+		rows = append(rows, newSQLSingleSourceExecRowAt("s", SQLRow{"a": pair[0], "b": pair[1]}, i))
+	}
+	if got, err := groupSQLRowsWithLimit(nil, by, &sqlQuery{}, 0); err != nil || got == nil || len(got) != 0 {
+		t.Fatalf("empty input %v err=%v", got, err)
+	}
+	want := [][]sqlExecRow{{rows[0], rows[3]}, {rows[1]}, {rows[2], rows[5]}, {rows[4]}}
+	got, err := groupSQLRowsWithLimit(rows, by, &sqlQuery{}, 4)
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("composite groups %v err=%v", got, err)
+	}
+	failure := sqlEvalError{err: fmt.Errorf("second key failed")}
+	rows[1].singleRow["b"] = failure
+	if _, err := groupSQLRowsWithLimit(rows, by, &sqlQuery{}, 1); !reflect.DeepEqual(err, failure) {
+		t.Fatalf("expected second key failure before limit, got %v", err)
+	}
+}
+
 func TestSQLGroupFieldQueries(t *testing.T) {
 	profile := os.Getenv("SQL_GROUP_QUERY_PROFILE") == "1"
 	if profile {
