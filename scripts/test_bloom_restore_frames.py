@@ -617,11 +617,13 @@ class BloomFrameTests(unittest.TestCase):
         self.assertNotIn("heap.Fix(", text)
         self.assertIn("top.Less(right, child)", text)
         self.assertIn("n := int(min(uint64(limit), candidates.Count()))", text)
-        self.assertIn("if cap(dst)-len(dst) >= n {", text)
-        self.assertIn("top = dst[len(dst):len(dst):len(dst)+n]", text)
+        self.assertIn("if cap(dst)-len(dst) < n {", text)
+        self.assertIn("top = out[len(dst):len(dst):len(dst)+n]", text)
         self.assertIn("score := tokenPostingsBM25ScoreNarrow(", text)
         self.assertIn("make(map[uint32]uint32,", text)
-        self.assertIn("make(rankedTokenPostingsHeap, 0, n)", text)
+        self.assertIn("out = append(dst, make([]TokenPostingsRankedRow, n)...)", text)
+        self.assertIn("if len(top) == cap(top) {", text)
+        self.assertIn("return append(dst, top...), nil", text)
         self.assertEqual(text.count("if k1 <= math.MaxUint32 {"), 2)
 
     def test_spare_drain_requires_map_and_custom_order_checks(self):

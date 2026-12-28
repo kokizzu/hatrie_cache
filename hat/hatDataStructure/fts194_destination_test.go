@@ -6,6 +6,7 @@ import (
 )
 
 func TestFTS194Destination(t *testing.T) {
+	t.Run("growth", checkRankedGrowth)
 	idx := fts112Index()
 	for _, tc := range fts113Queries {
 		opts := TokenPostingsRankOptions{Limit: tc.limit, K1: tc.k1}
@@ -15,6 +16,30 @@ func TestFTS194Destination(t *testing.T) {
 	checkRankedDestination(t, idx, "common", TokenPostingsRankOptions{Limit: 100, K1: math.MaxFloat64, B: 1})
 	checkRankedDestination(t, NewTokenPostingsIndex(), "common", TokenPostingsRankOptions{})
 	checkRankedDestination(t, nil, "common", TokenPostingsRankOptions{})
+}
+
+func checkRankedGrowth(t *testing.T) {
+	idx := NewRankedTokenPostingsIndex()
+	for i := range 300 {
+		idx.Upsert(uint32(i), "rank")
+	}
+	for _, limit := range []int{1, 253, 254, 255, 256, 257, 300, 301} {
+		opts := TokenPostingsRankOptions{Limit: limit}
+		checkRankedDestination(t, idx, "rank", opts)
+		want, _ := chu48RankedExhaustiveReference(idx, nil, "rank", opts)
+		got, err := idx.MatchRanked("rank", opts)
+		if err != nil || cap(got) != cap(want) || !sameCHU48RankedRows(got, want) {
+			t.Fatalf("fresh limit=%d cap=%d want=%d err=%v", limit, cap(got), cap(want), err)
+		}
+	}
+	// Exercise the scorer's defensive zero-frequency skip. The posting
+	// count now overstates the output, including when the real hits fit.
+	for i := range 300 {
+		idx.ranking.documents[uint32(i)].frequencies[0] = 0
+		if i == 0 || i == 298 || i == 299 {
+			checkRankedDestination(t, idx, "rank", TokenPostingsRankOptions{Limit: 300})
+		}
+	}
 }
 
 func checkRankedDestination(t *testing.T, idx *TokenPostingsIndex, query string, opts TokenPostingsRankOptions) {

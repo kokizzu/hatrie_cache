@@ -734,16 +734,20 @@ def ranked_hole_overlay(tmp):
 def ranked_spare_overlay(tmp):
     source, text = ranked_drain_source(narrow=True)
     text = ranked_hole_repair(type_ranked_insertion(text))
-    # No heap interface calls may retain the caller's slice. Only borrow
-    # when the entire retained heap fits, so append never spills mid-fill.
-    setup = """if k1 <= math.MaxUint32 {
+    # Append in one step, as the original output path does. Keep dst
+    # available if filtering makes the final result smaller than planned.
+    setup = """out := dst
+	if k1 <= math.MaxUint32 {
 		n := int(min(uint64(limit), candidates.Count()))
-		if cap(dst)-len(dst) >= n {
-			top = dst[len(dst):len(dst):len(dst)+n]
-		} else {
-			top = make(rankedTokenPostingsHeap, 0, n)
+		if cap(dst)-len(dst) < n {
+			out = append(dst, make([]TokenPostingsRankedRow, n)...)
 		}
+		top = out[len(dst):len(dst):len(dst)+n]
 	}"""
+    text = text.replace("top.drainRanked()", """top.drainRanked()
+		if len(top) == cap(top) {
+			return out[:len(dst)+len(top)], nil
+		}""")
     text = text.replace('\t"container/heap"\n', '').replace("heap.Init(&top)", setup)
     return write_position_overlay(tmp, source, text)
 

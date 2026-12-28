@@ -76753,3 +76753,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Load 13.56/11.93/11.88 exceeds 8. FTS-205 remains first.
   Trial only. Require component evidence before combined timing.
+
+## CP4690 — 2026-12-28 14:42 SGT — Ranked output growth
+
+- [x] On 3406500d1, fts201-parity passed new capacity, aliasing and
+  filtered-hit cases before the change (8.62s, builds 3.71/4.10s).
+  test-rpd197-frames caught the missing growth (0.62s), then passed
+  108 tests (0.57s). Each arm passed eight workloads and 24 checks
+  including the race run. Memory also covered ten position workloads
+  and nine checks per arm. No increase across 34 allocation comparisons
+  with CP4689. See BENCHMARK.md for the defensive fallback cost.
+  test-fts073-controls passed 258 tests in 15.08s. Verified build
+  cleanup, all 282 controller paths absent and zero owned leftovers.
+
+| Make target | Seconds | Build seconds primary/trial |
+| --- | ---: | --- |
+| inspect-fts206spare-frames | 10.27 | 0.50/4.45 |
+| fts206spare-memory | 5.96 | 0.42/0.45/0.45/0.45 |
+| fts206spare-reuse | 3.72 | 0.50/0.48 |
+| fts206spare-short | 3.62 | 0.57/0.44 |
+| fts206spare-race | 30.00 | 9.13/9.43 |
+
+- [ ] Load 12.59/12.22/11.99 exceeds 8. FTS-205 remains first.
+  Keep the combined trial on hold pending component evidence.

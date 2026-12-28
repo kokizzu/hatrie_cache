@@ -61050,3 +61050,46 @@ No CPU result. Keep closed ranked schedules unchanged.
 Require component qualification and a measured replacement bottleneck
 before considering independent timing against primary and CP4688
 across all three layouts and the position workloads.
+
+## CP4690 — 2026-12-28 14:42 SGT — Grow short ranked output once
+
+On 3406500d1, Go 1.26.11 linux/amd64, the test overlay uses the
+destination's normal append growth for the bounded heap. A full heap
+returns that storage after draining. If filtering removes hits, append
+the actual rows to the original destination to preserve capacity and
+aliasing. This defensive case can discard the provisional buffer and
+allocate again. Extreme K1 keeps the original fallback.
+
+Bytes per call across eight calls, primary → CP4689 → trial.
+Each block rounds additional fresh savings up to 16 KiB.
+
+| Case | Fresh | Reusable | One row short | Additional fresh savings |
+| --- | ---: | ---: | ---: | --- |
+| large | 500544 → 175584 → 110048 | 435008 → 44512 → 44512 | 525120 → 200160 → 134624 | 65536 ████ |
+| all | 959376 → 323088 → 183824 | 820112 → 44560 → 44560 | 992144 → 355856 → 216592 | 139264 █████████ |
+| exact | 8072 → 2840 → 1688 | 6920 → 536 → 536 | 9224 → 3992 → 2840 | 1152 █ |
+| replace | 53888 → 48096 → 46304 | 52096 → 44512 → 44512 | 55296 → 49504 → 47712 | 1792 █ |
+| one | 44624 → 44528 → 44528 | 44608 → 44512 → 44512 | 44640 → 44544 → 44544 | 0 · |
+| repeated | 45656 → 44888 → 44728 | 45496 → 44568 → 44568 | 45816 → 45048 → 44888 | 160 █ |
+| custom | 53888 → 48096 → 46304 | 52096 → 44512 → 44512 | 55296 → 49504 → 47712 | 1792 █ |
+| miss | 132 → 132 → 132 | 132 → 132 → 132 | 132 → 132 → 132 | 0 · |
+
+Fresh position workloads in bytes per call.
+
+| Position case | Primary | CP4689 | Trial |
+| --- | ---: | ---: | ---: |
+| wide | 9664 | 8608 | 8448 |
+| repeated | 12848 | 11936 | 11776 |
+| boundary | 7232 | 6176 | 6016 |
+| above | 7232 | 6176 | 6016 |
+| large | 3392 | 2336 | 2176 |
+| tiny | 496 | 272 | 272 |
+| single | 2336 | 1568 | 1408 |
+| missing | 132 | 132 | 132 |
+| spread | 19344 | 18288 | 18128 |
+| collision | 19344 | 18288 | 18128 |
+
+The caller frame fell from 736 B on primary and 728 B on CP4689
+to 712 B. Callback 248 B and drain 8 B. No CPU timing or production
+change. Require component qualification and measured replacement cost
+before timing against primary and CP4689 on all layouts and positions.
