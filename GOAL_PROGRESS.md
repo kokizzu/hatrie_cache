@@ -78392,3 +78392,34 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   `1a439c636`; a fresh fetch confirmed `origin/master == HEAD`, 0/0
   ahead/behind, and no dirty or untracked paths. The test-owned temp audit
   returned zero remaining paths.
+
+## CP4783 — 2026-12-29 SGT — Lucene bitset postings iteration screen
+
+- Lucene 10.3.0 GITHUB#14935 speeds `PostingsEnum#nextPostings` when a block
+  is bitset encoded. Its internal API batches document IDs and term
+  frequencies; the change log does not provide a Hatrie-comparable result.
+- Hatrie's `visitTokenPostingRows` already walks dense Roaring words and
+  enumerates set bits with `bits.TrailingZeros64`. It returns row IDs via a
+  callback, not a batch document/frequency buffer. The focused
+  `TestCH025TokenPostingsIndexSearchAndUpdates` passed, including 5,000 dense
+  rows and ascending visit order. `TestFTS104DenseRange` checks dense payloads.
+- The saved 100,000-row `visit_token` benchmark uses sparse `needle` postings
+  (~1% of rows), at 1,645–1,920 ns/op, 0 B/op, and zero allocations. It does
+  not measure dense single-term traversal. FTS-147's dense MatchAny schedule
+  CP4348 closed on controls before timing; CP4566/CP4567's ranked word replay
+  saved allocations but was rejected for caller-frame or mixed-byte results.
+  These are adjacent dense-union experiments, not an FTS-214-specific attempt.
+- Hold a distinct batch transfer pending a matching internal buffer/workload.
+  Preserve callback order, early stop, and exact membership; do not retry the
+  FTS-147 schedules unchanged. No production code or contract changed.
+- The focused test passed before the catalog edit. After it,
+  `test-fts-product-ideas-audit` passed 15 cases and verified 214 sequential
+  rows; `test-inspiration-crosswalk-audit` passed 12 cases;
+  `verify-fts-catalog-crosswalk` mapped 214/214; `test-catalog-adoption`
+  passed 8 cases; `verify-catalog-adoption` reconciled 1,045 IDs, 1,322
+  edges, and 1,049 mechanisms (584 represented, 238 excluded, 227 held,
+  zero unresolved, zero eligible). Every Go/doc validation was followed
+  immediately by an owned-temp audit with total 0 and no remaining paths.
+  `git diff --check` passed. No benchmark ran because no candidate was ready.
+- [ ] Validate the 214-row catalog update, publish evidence and receipt, and
+  verify primary-branch sync, worktree inventory, and temporary cleanup.
