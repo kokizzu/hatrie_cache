@@ -60996,3 +60996,57 @@ matched CP4672. The all-results case matches CP4561's combined suffix
 variant on heap bytes. Do not add those savings together. No CPU claim.
 Require independent FTS-205, FTS-201 and FTS-206 timings before
 considering a combined comparison with primary and CP4687.
+
+## CP4689 — 2026-12-28 14:37 SGT — ranked heap in spare output
+
+On c4d207367 with Go 1.26.11 linux/amd64 cap the borrowed slice at
+min(limit, union count). Start at len(dst) with zero heap length.
+If spare capacity is insufficient, allocate a private heap before
+any writes. CP4671 and CP4672 bound reservation and drain to K1 at
+most MaxUint32. Above that retain ordinary private growth and sorting.
+Use CP4480 typed insertion and CP4675 downward repair to avoid passing
+the caller's slice to heap interfaces. Append after ordering, preserving
+the prefix, capacity, aliasing and unused slots.
+
+Reject the int position map. Parity passed but the caller grew from
+736 to 792 B. CP4504 uint32 positions reduced this to 728 B. This is
+56 B larger than CP4524's narrow insertion alone. Scoring stayed 248 B
+and drain used 8 B. Rare-hit local and reusable buffers both used
+10 allocations versus 30 on primary. Missing queries stayed at two.
+
+Eight-call stack profiles, B/call, primary → CP4688 → trial. The last
+column compares reusable output to CP4688. Each block rounds up to
+16 KiB. These are combined effects including map and heap changes.
+
+| Case | Fresh | Reusable | One row short | Additional reusable savings |
+| --- | ---: | ---: | ---: | --- |
+| large | 500544 → 175608 → 175584 | 435008 → 110072 → 44512 | 525120 → 200184 → 200160 | 65560 █████ |
+| all | 959376 → 323112 → 323088 | 820112 → 183848 → 44560 | 992144 → 355880 → 355856 | 139288 █████████ |
+| exact | 8072 → 2864 → 2840 | 6920 → 1712 → 536 | 9224 → 4016 → 3992 | 1176 █ |
+| replace | 53888 → 48120 → 48096 | 52096 → 46328 → 44512 | 55296 → 49528 → 49504 | 1816 █ |
+| one | 44624 → 44568 → 44528 | 44608 → 44552 → 44512 | 44640 → 44584 → 44544 | 40 █ |
+| repeated | 45656 → 44912 → 44888 | 45496 → 44752 → 44568 | 45816 → 45072 → 45048 | 184 █ |
+| custom | 53888 → 48120 → 48096 | 52096 → 46328 → 44512 | 55296 → 49528 → 49504 | 1816 █ |
+| miss | 132 → 132 → 132 | 132 → 132 → 132 | 132 → 132 → 132 | 0 · |
+
+The all-results query saved an additional 139288 B with enough room
+and only 24 B with fresh or short output. Position workloads below
+use fresh output. The identical case names refer to different queries.
+
+| Position case | Primary B/call | Trial B/call |
+| --- | ---: | ---: |
+| wide | 9664 | 8608 |
+| repeated | 12848 | 11936 |
+| boundary | 7232 | 6176 |
+| above | 7232 | 6176 |
+| large | 3392 | 2336 |
+| tiny | 496 | 272 |
+| single | 2336 | 1568 |
+| missing | 132 | 132 |
+| spread | 19344 | 18288 |
+| collision | 19344 | 18288 |
+
+No CPU result. Keep closed ranked schedules unchanged.
+Require component qualification and a measured replacement bottleneck
+before considering independent timing against primary and CP4688
+across all three layouts and the position workloads.

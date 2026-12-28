@@ -609,6 +609,31 @@ class BloomFrameTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             frames.ranked_frames(source + fix, words=True)
 
+    def test_spare_drain_requires_room_for_every_hit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            frames.ranked_spare_overlay(tmp)
+            text = (Path(tmp) / frames.ranked_insertion_source().name).read_text()
+        self.assertNotIn('"container/heap"', text)
+        self.assertNotIn("heap.Fix(", text)
+        self.assertIn("top.Less(right, child)", text)
+        self.assertIn("n := int(min(uint64(limit), candidates.Count()))", text)
+        self.assertIn("if cap(dst)-len(dst) >= n {", text)
+        self.assertIn("top = dst[len(dst):len(dst):len(dst)+n]", text)
+        self.assertIn("score := tokenPostingsBM25ScoreNarrow(", text)
+        self.assertIn("make(map[uint32]uint32,", text)
+        self.assertIn("make(rankedTokenPostingsHeap, 0, n)", text)
+        self.assertEqual(text.count("if k1 <= math.MaxUint32 {"), 2)
+
+    def test_spare_drain_requires_map_and_custom_order_checks(self):
+        with patch("sys.argv", ["frames", "--spare-drain-race"]), patch.object(frames, "paired_binaries") as run:
+            frames.main()
+        spec, overlay = run.call_args.args
+        self.assertIs(overlay, frames.ranked_spare_overlay)
+        self.assertEqual(run.call_args.kwargs, dict(parity_only=True, race=True))
+        self.assertEqual(set(spec.required), set(frames.FTS201.required + frames.FTS205MAP.required))
+        self.assertRegex("TestFTS150Positions", spec.test_pattern)
+        self.assertRegex("TestFTS201QueueOrder", spec.test_pattern)
+
     def test_reserved_drain_preserves_both_k1_guards(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / frames.ranked_insertion_source().name

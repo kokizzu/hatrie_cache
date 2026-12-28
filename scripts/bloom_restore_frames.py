@@ -433,10 +433,11 @@ def single_score_frame(assembly):
     return frame_size(assembly, name)
 
 
-def ranked_frames(assembly, *, typed_repair=False, words=False):
+def ranked_frames(assembly, *, typed_repair=False, words=False, narrow=False):
     callback = RANKED + (".func1" if words else ".func2")
     section = symbol_body(assembly, callback, PACKAGE)
-    if (typed_repair or words) and section.count("CALL " + PACKAGE + "tokenPostingsBM25Score(SB)") != 1:
+    score = "tokenPostingsBM25ScoreNarrow" if narrow else "tokenPostingsBM25Score"
+    if (typed_repair or words) and section.count("CALL " + PACKAGE + score + "(SB)") != 1:
         raise ValueError("expected the ranked scoring callback")
     if section.count("CALL container/heap.Fix(SB)") != (0 if typed_repair else 1):
         raise ValueError("expected the ranked replacement callback")
@@ -462,7 +463,7 @@ def inspect_ranked(arm, binary, env):
         selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func1)?$|^" + re.escape(PACKAGE + helper) + "$"
     typed_init = arm in (FTS205INIT.candidate, FTS205INITMAP.candidate, FTS205INITSUFFIX.candidate, "reservedDrain")
     drain = "rankedTokenPostingsHeap.drainRanked"
-    draining = arm in (FTS201.candidate, "typedDrain", "reservedDrain")
+    draining = arm in (FTS201.candidate, "typedDrain", "reservedDrain", "spareDrain")
     if draining:
         selector += "|^" + re.escape(PACKAGE + drain) + "$"
     seed = "(*TokenPostingsIndex).seedRanked"
@@ -472,12 +473,14 @@ def inspect_ranked(arm, binary, env):
     if typed_init or arm == FTS206INIT.candidate:
         selector += "|^" + re.escape(PACKAGE + INIT_HEAP) + r"$|^container/heap\.Init$"
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
-    root, callback, boxes, pushes = ranked_frames(assembly, typed_repair=arm in (FTS205REPAIR.candidate, "hole"), words=words)
+    root, callback, boxes, pushes = ranked_frames(
+        assembly, typed_repair=arm in (FTS205REPAIR.candidate, "hole", "spareDrain"),
+        words=words, narrow=arm == "spareDrain")
     if words:
         frame_size(assembly, RANKED, helper)
         print(f"{arm} traversal={frame_size(assembly, helper)}", flush=True)
     print(f"{arm} MatchRankedInto={root} callback={callback} convTnoptr={boxes} Push={pushes}", flush=True)
-    if arm == "typedDrain" and (boxes or pushes):
+    if arm in ("typedDrain", "spareDrain") and (boxes or pushes):
         raise RuntimeError("typed drain still boxes or pushes through heap.Push")
     if draining:
         frame_size(assembly, RANKED, drain)
@@ -702,9 +705,7 @@ def ranked_reserved_drain_overlay(tmp):
     return write_position_overlay(tmp, source, initialize_ranked_capacity(type_ranked_insertion(text), bounded=True))
 
 
-def ranked_hole_overlay(tmp):
-    source = ranked_insertion_source()
-    text = type_ranked_insertion(source.read_text())
+def ranked_hole_repair(text):
     # Follow heap.down's comparison order, moving each child only once.
     repair = """			i := 0
 			for i < len(top)/2 {
@@ -722,7 +723,29 @@ def ranked_hole_overlay(tmp):
     old = "\t\t\ttop[0] = candidate\n\t\t\theap.Fix(&top, 0)"
     if text.count(old) != 1:
         raise ValueError("review ranked hole replacement")
-    return write_position_overlay(tmp, source, text.replace(old, repair))
+    return text.replace(old, repair)
+
+
+def ranked_hole_overlay(tmp):
+    source = ranked_insertion_source()
+    return write_position_overlay(tmp, source, ranked_hole_repair(type_ranked_insertion(source.read_text())))
+
+
+def ranked_spare_overlay(tmp):
+    source, text = ranked_drain_source(narrow=True)
+    text = ranked_hole_repair(type_ranked_insertion(text))
+    # No heap interface calls may retain the caller's slice. Only borrow
+    # when the entire retained heap fits, so append never spills mid-fill.
+    setup = """if k1 <= math.MaxUint32 {
+		n := int(min(uint64(limit), candidates.Count()))
+		if cap(dst)-len(dst) >= n {
+			top = dst[len(dst):len(dst):len(dst)+n]
+		} else {
+			top = make(rankedTokenPostingsHeap, 0, n)
+		}
+	}"""
+    text = text.replace('\t"container/heap"\n', '').replace("heap.Init(&top)", setup)
+    return write_position_overlay(tmp, source, text)
 
 
 def ranked_winner_overlay(tmp):
@@ -765,6 +788,10 @@ def main():
               "fts201": (FTS201, ranked_drain_overlay),
               "fts205drain": (replace(FTS201, candidate="typedDrain"), ranked_typed_drain_overlay),
               "fts206drain": (replace(FTS201, candidate="reservedDrain"), ranked_reserved_drain_overlay),
+              "fts206spare": (replace(FTS201, candidate="spareDrain",
+                                      required=tuple(dict.fromkeys(FTS201.required + FTS205MAP.required)),
+                                      test_pattern=FTS201.test_pattern.replace("FTS205|", "FTS150|FTS148Concurrent|FTS205|")),
+                              ranked_spare_overlay),
               "fts194suffix": (FTS194SUFFIX, ranked_suffix_overlay),
               "fts205initsuffix": (FTS205INITSUFFIX, ranked_init_suffix_overlay),
               "fts205suffix": (FTS205SUFFIX, ranked_typed_suffix_overlay),
@@ -800,7 +827,9 @@ def main():
                "fts208": (FTS208, universal_required_overlay, intersection),
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
-    destinations = ("fts113", "fts201", "fts205", "fts205drain", "fts206drain", "fts206init", "fts194suffix", "fts205initsuffix")
+    destinations = ("fts113", "fts201", "fts205", "fts205drain", "fts206drain", "fts206spare",
+                    "fts206init", "fts194suffix", "fts205initsuffix")
+    group.add_argument("--spare-drain-race", action="store_true")
     group.add_argument("--reserved-drain-race", action="store_true")
     group.add_argument("--typed-drain-race", action="store_true")
     group.add_argument("--group-extra", choices=(FTS147GROUP.candidate, FTS147CURSOR.candidate))
@@ -881,6 +910,9 @@ def main():
         else:
             check_ranked_splits(samples)
         return
+    if args.spare_drain_race:
+        paired_binaries(*ranked["fts206spare"], parity_only=True, race=True)
+        return
     if args.typed_drain_race or args.reserved_drain_race:
         key = "fts206drain" if args.reserved_drain_race else "fts205drain"
         paired_binaries(*ranked[key], parity_only=True, race=True)
@@ -936,7 +968,7 @@ def main():
                     "fts150": "positions", "fts150links": "positions",
                     "fts150map": "positions", "fts150byte": "positions"}.get(args.memory, "ranked")
             compare_query_memory(*ranked[args.memory], kind)
-            if args.memory in ("fts205map", "fts205grow", "fts205initmap"):
+            if args.memory in ("fts205map", "fts205grow", "fts205initmap", "fts206spare"):
                 spec, overlay = ranked[args.memory]
                 positions = replace(FTS150MAP, candidate=spec.candidate, receipt=spec.receipt)
                 compare_query_memory(positions, overlay, "positions")
@@ -955,7 +987,7 @@ def main():
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
-        if key in ("fts205hole", "fts205winner", "fts201", "fts205drain", "fts206drain", "fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
+        if key in ("fts205hole", "fts205winner", "fts201", "fts205drain", "fts206drain", "fts206spare", "fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
                    "fts150delay", "fts148ranges", "fts147rank", "fts147seed", "fts147find", "fts147blocks", "fts147cursor", "fts147group"):
             def inspect_frames(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)

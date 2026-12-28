@@ -125,6 +125,10 @@ fts147-parity fts147-race fts147-paired:
 fts205winner-race:
 	python3 -B scripts/bloom_restore_frames.py --winner-race
 
+.PHONY: inspect-fts206spare-frames fts206spare-memory fts206spare-race
+fts206spare-race:
+	python3 -B scripts/bloom_restore_frames.py --spare-drain-race
+
 .PHONY: inspect-fts206drain-frames fts206drain-memory fts206drain-race
 fts206drain-race:
 	python3 -B scripts/bloom_restore_frames.py --reserved-drain-race
@@ -146,7 +150,7 @@ fts205hole-race:
 .PHONY: inspect-fts205init-frames fts205init-memory inspect-fts205initmap-frames fts205initmap-memory
 .PHONY: fts201-memory inspect-fts201-frames fts201-parity fts201-race fts201-paired
 .PHONY: fts194suffix-memory inspect-fts194suffix-frames fts194suffix-parity fts194suffix-race fts194suffix-paired
-ranked_destinations := fts113 fts201 fts205 fts205drain fts206drain fts206init fts194suffix fts205initsuffix
+ranked_destinations := fts113 fts201 fts205 fts205drain fts206drain fts206spare fts206init fts194suffix fts205initsuffix
 ranked_destination_checks := $(addsuffix -reuse,$(ranked_destinations)) $(addsuffix -short,$(ranked_destinations))
 .PHONY: $(ranked_destination_checks)
 $(ranked_destination_checks):
@@ -188,7 +192,7 @@ fts205init-memory fts205initmap-memory \
 fts201-memory fts194suffix-memory \
 fts205suffix-memory fts205initsuffix-memory \
 fts205repair-memory fts207-memory fts207fused-memory fts208-memory \
-fts205winner-memory fts205hole-memory fts205drain-memory fts206drain-memory \
+fts205winner-memory fts205hole-memory fts205drain-memory fts206drain-memory fts206spare-memory \
 fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memory:
 	python3 -B scripts/bloom_restore_frames.py --memory $(firstword $(subst -, ,$@))
 
@@ -221,6 +225,7 @@ inspect-fts147rank-frames inspect-fts147cursor-frames inspect-fts147group-frames
 inspect-fts031rank-frames inspect-fts147seed-frames inspect-fts147find-frames inspect-fts147blocks-frames \
 inspect-fts112-frames inspect-fts113-frames inspect-fts150-frames \
 inspect-fts205repair-frames \
+inspect-fts206spare-frames \
 inspect-fts205hole-frames inspect-fts205drain-frames inspect-fts206drain-frames \
 inspect-fts205winner-frames \
 inspect-fts205once-frames inspect-fts205first-frames:

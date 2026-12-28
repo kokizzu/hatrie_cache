@@ -4456,9 +4456,14 @@ def bounded_ranked_source():
     return source
 
 
-def ranked_drain_source():
+def ranked_drain_source(*, narrow=False):
     source = bounded_ranked_source()
-    text = source.read_text()
+    if narrow:
+        base, text = ranked_narrow_heap_source()
+        if base != source:
+            raise ValueError("inconsistent ranked drain source")
+    else:
+        text = source.read_text()
     anchor = "\tresults := make([]TokenPostingsRankedRow, top.Len())"
     if text.count(anchor) != 1:
         raise ValueError("review ranked result copy")

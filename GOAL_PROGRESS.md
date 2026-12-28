@@ -76730,3 +76730,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Load 9.67/10.35/11.60 exceeds 8. FTS-205 remains first.
   No combined timing until all three components qualify. Production
   unchanged.
+
+## CP4689 — 2026-12-28 14:37 SGT — reuse spare ranked output
+
+- [x] Reused CP4688 baselines. test-rpd197-frames caught the missing
+  trial (0.62s), then passed 107 tests (0.58s). Rejected the wide
+  layout after 9.84s (builds 0.50/4.10s) for 56 B frame growth.
+  The narrow scorer check failed first (0.60s) then passed (0.54s).
+  Final frame and controller suites passed 108 and 258 tests in 0.53s
+  and 15.08s. Verified build cleanup and 282 controller paths absent.
+  Each arm passed eight workloads and 24 checks. The memory target
+  also verified ten position workloads and nine checks per arm.
+  BENCHMARK.md records the 34 comparisons and rejected layout.
+
+| Make target | Seconds | Build seconds primary/trial |
+| --- | ---: | --- |
+| inspect-fts206spare-frames | 9.25 | 0.43/3.61 |
+| fts206spare-memory | 6.06 | 0.42/0.51/0.45/0.46 |
+| fts206spare-reuse | 3.56 | 0.46/0.43 |
+| fts206spare-short | 3.55 | 0.43/0.43 |
+| fts206spare-race | 21.49 | 0.62/9.08 |
+
+- [ ] Load 13.56/11.93/11.88 exceeds 8. FTS-205 remains first.
+  Trial only. Require component evidence before combined timing.
