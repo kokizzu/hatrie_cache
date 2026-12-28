@@ -76888,3 +76888,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] No 002 timing receipt. Loads 13.94/13.99/13.98 exceed 8.
   Run FTS-205 first. CP4695 still requires independent wide timing
   after direct lookup qualification.
+
+## CP4697 — 2026-12-28 15:24 SGT — SUB001 clone ownership
+
+- [x] On 20c94f37e, added retained snapshot mutation tests before
+  inspecting storage. test-rpd197-frames failed for the missing parser
+  (0.61s), then passed 112 tests (0.74s, final 0.57s). Two large-case
+  checks caught GC worker startup. BENCHMARK.md records the stack and
+  corrected method. Both final builds passed eight workloads and seven
+  required checks. Race passed eight workloads and six required checks
+  per arm. Verified all five scratch paths absent and owned total zero.
+
+| Make target | Seconds | Build seconds primary/transfer |
+| --- | ---: | --- |
+| sub001-parity | 39.34 | 19.73/19.23 |
+| inspect-sub001-storage rejected | 16.46 | 4.01/3.66 |
+| inspect-sub001-storage diagnostic | 55.53 | 24.38/20.19 |
+| inspect-sub001-storage corrected | 51.16 | 19.77/22.53 |
+| sub001-race | 90.12 | 43.50/41.97 |
+
+- [ ] Run sub001-paired-002 after FTS-205 and host recovery. Loads
+  15.87/15.51/14.58 exceed 8. No timing or production change.

@@ -51,6 +51,16 @@ class RetentionTests(unittest.TestCase):
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_subscription_clone_profile(self):
+        sample = "subscription-memory large calls=8 allocated=4096 live=256"
+        self.assertEqual(frames.subscription_sample(sample, "large"), (4096, 256))
+        idle = sample.replace("large", "unrelated").replace("4096", "0")
+        self.assertEqual(frames.subscription_sample(idle, "unrelated"), (0, 256))
+        for bad in ("", sample + "\n" + sample, idle, sample.replace("4096", "0"),
+                    sample.replace("calls=8", "calls=7"), sample.replace("256", "0")):
+            with self.assertRaises(ValueError):
+                frames.subscription_sample(bad, "large")
+
     def test_functional_cutoff_dispatch(self):
         def lookup(width, calls):
             return (f"TEXT {frames.PACKAGE}(*FunctionalIndex[go.shape.[{width}]uint8,go.shape.uint8]).LookupInto(SB) source.go\n"

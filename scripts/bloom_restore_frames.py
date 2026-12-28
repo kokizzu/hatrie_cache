@@ -8,6 +8,7 @@ from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
                              TR023G, functional_lookup_overlay,
+                             SUB001, subscription_overlay,
                              CALL_VARIANTS, CALL_DIRECT, call_overlay, call_direct_overlay,
                              JRN001, JRN002, JRN003, journal_scan_overlay, journal_payload_overlay, journal_size_overlay,
                              JRN004, journal_physical_overlay, journal_plain_overlay,
@@ -352,6 +353,49 @@ def compare_query_memory(spec, overlay, kind, *, inspect_binary=None):
     if worse:
         raise RuntimeError(f"{kind} allocation growth: {worse}")
     return samples
+
+
+def subscription_sample(output, cell):
+    rows = [line for line in output.splitlines() if "subscription-memory " in line]
+    pattern = rf".*subscription-memory {re.escape(cell)} calls=8 allocated=(\d+) live=([1-9]\d*)"
+    match = re.fullmatch(pattern, rows[0]) if len(rows) == 1 else None
+    if not match or (int(match[1]) == 0) != (cell == "unrelated"):
+        raise ValueError(f"invalid subscription profile for {cell}: {rows}")
+    return int(match[1]), int(match[2])
+
+
+def compare_subscription_storage():
+    spec = replace(SUB001, required=SUB001.required + ("SUB001RetainedOwnership",))
+    sizes = {}
+    samples = {}
+
+    def inspect(arm, binary, env):
+        publish = "publishAt" if arm == "primary" else "publishOwnedAt"
+        names = ("(*QuerySubscriptions).notifyChangedAt", "(*QuerySubscription)." + publish)
+        selector = "hatSql.*(notifyChangedAt|" + publish + ")$"
+        assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
+                                           env=env, text=True)
+        sizes[arm] = tuple(frame_size(assembly, name, package=TRIGRAM_PACKAGE) for name in names)
+        print(arm, "notify/publish frames", *sizes[arm], flush=True)
+        settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1", SUB001_MEMORY="1")
+        for cell in spec.cells:
+            result = subprocess.run(
+                [binary, "-test.v", "-test.cpu=1", f"-test.run=^TestSUB001CloneMemory$/^{cell}$"],
+                cwd=binary.parent, env=settings, text=True, stdout=subprocess.PIPE)
+            if result.returncode:
+                raise RuntimeError(result.stdout[-1500:])
+            samples[arm, cell] = subscription_sample(result.stdout, cell)
+            print(arm, cell, "allocated/live", *samples[arm, cell], flush=True)
+
+    paired_binaries(spec, subscription_overlay, parity_only=True, inspect_binary=inspect)
+    for cell in spec.cells:
+        before, held = samples[spec.baseline, cell]
+        after, live = samples[spec.candidate, cell]
+        changed = cell not in ("unchanged", "unrelated")
+        if live != held or (after >= before if changed else after != before):
+            raise RuntimeError(f"unexpected subscription ownership costs for {cell}")
+    if any(b > a for a, b in zip(sizes[spec.baseline], sizes[spec.candidate])):
+        raise RuntimeError("subscription frame growth")
 
 
 def functional_frames(assembly):
@@ -917,8 +961,11 @@ def main():
     group.add_argument("--trigram-costs", action="store_true")
     group.add_argument("--tail-paths", action="store_true")
     group.add_argument("--functional-storage", action="store_true")
+    group.add_argument("--subscription-storage", action="store_true")
     group.add_argument("--functional-indexed", choices=("storage", "race"))
     args = parser.parse_args()
+    if args.subscription_storage:
+        return compare_subscription_storage()
     if args.functional_indexed:
         return compare_functional_storage(indexed=True, race=args.functional_indexed == "race")
     if args.functional_storage:

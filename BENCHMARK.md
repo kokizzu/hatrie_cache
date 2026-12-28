@@ -61319,3 +61319,40 @@ for eight hits and 1.05 elsewhere. Reject any pair with increased
 bytes or allocations. Stop on the first failed workload. Reserve
 recovery-artifacts/tr023g-002 for controls and comparison receipts.
 No live measurements or production changes in this checkpoint.
+
+## CP4697 — 2026-12-28 15:24 SGT — SUB001 refresh clone storage
+
+On 20c94f37e, Go 1.26.11 linux/amd64, make inspect-sub001-storage
+compares CP4298 staged ownership transfer against primary. Each case
+runs in its own process with one logical processor and full allocation
+profiling. Warm two frontiers, then measure eight more with the same
+subscription and consumer behavior. Count allocation stacks containing
+cloneQueryResult. Check live bytes after forced collections with the
+fixture reachable, both before and after the batch and across builds.
+
+Discard the first profile. Large showed 177024 live bytes on transfer
+versus 176912 on primary. A diagnostic run reproduced the 112-byte
+difference and traced it to runtime.acquireSudog called by
+runtime.gcBgMarkStartWorkers during a map allocation. Start GC workers
+before fixture construction on both builds. Keep exact live equality.
+
+Allocated bytes per refresh and retained bytes per fixture. One block
+rounds savings up to 16 KiB. These are clone costs only.
+
+| Workload | Primary | Transfer | Live on both | Saved per refresh |
+| --- | ---: | ---: | ---: | --- |
+| large | 530736 | 353824 | 176912 | 176912 ███████████ |
+| fanout | 528768 | 352512 | 176256 | 176256 ███████████ |
+| one | 1080 | 720 | 360 | 360 █ |
+| bitmap | 1704 | 1136 | 568 | 568 █ |
+| coalesced | 33072 | 22048 | 22048 | 11024 █ |
+| durable | 33072 | 22048 | 22048 | 11024 █ |
+| unchanged | 11024 | 11024 | 11024 | 0 · |
+| unrelated | 0 | 0 | 11024 | 0 · |
+
+All six changed cases eliminated one of three copies. The notifyChangedAt
+frame remained 3104 B. The publication frame fell from 1360 to 1224 B.
+The ordinary publisher must still copy caller input. The retained
+snapshot survived mutations through resolver data, snapshots, channel
+output, durable sink data and caller input. CP4374 stays closed.
+Require CP4404 controls and full-query costs before adoption.
