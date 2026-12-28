@@ -60933,3 +60933,33 @@ All 32 comparisons had zero selector bytes. Encoders matched the
 heap cost of their exact output buffers after three stable controls.
 No measured heap savings or regressions. Timing and paired resource
 checks remain open.
+
+## CP4687 — 2026-12-28 14:27 SGT — typed insertion and bounded drain
+
+On 6338f3cdb with Go 1.26.11 linux/amd64 apply CP4480 typed insertion
+to CP4671's exact overlay. Keep heap.Fix and the original copy and
+sort above MaxUint32 K1. No reservation or new comparison order.
+CP4466's unconditional drain remains rejected. The callback lost
+its boxing and heap.Push sites. Caller and callback stayed at 736
+and 248 B. The 8 B drain runs after the callback.
+
+AllocsPerRun(5) on fresh output and CP4484/CP4561/CP4562 stack
+profiles divided by eight calls. Primary → combined. Reuse fits
+the prefix plus results. Short lacks one row. One block per 16 KiB
+saved rounded up. Savings match across all three layouts.
+
+| Case | Allocs | Fresh B | Reuse B | Short B | Saved B/call |
+| --- | ---: | ---: | ---: | ---: | --- |
+| large | 4140 → 40 | 500544 → 369384 | 435008 → 303848 | 525120 → 393960 | 131160 █████████ |
+| all | 8241 → 43 | 959376 → 688920 | 820112 → 549656 | 992144 → 721688 | 270456 █████████████████ |
+| exact | 89 → 20 | 8072 → 5792 | 6920 → 4640 | 9224 → 6944 | 2280 █ |
+| replace | 136 → 32 | 53888 → 50408 | 52096 → 48616 | 55296 → 51816 | 3480 █ |
+| one | 28 → 25 | 44624 → 44568 | 44608 → 44552 | 44640 → 44584 | 56 █ |
+| repeated | 44 → 30 | 45656 → 45248 | 45496 → 45088 | 45816 → 45408 | 408 █ |
+| custom | 136 → 32 | 53888 → 50408 | 52096 → 48616 | 55296 → 51816 | 3480 █ |
+| miss | 2 → 2 | 132 → 132 | 132 → 132 | 132 → 132 | 0 · |
+
+All 24 differences matched the sum of the measured typed insertion
+and bounded drain savings. CP4674 suffix sorting overlaps the drain.
+No CPU result. Consider a combined comparison against primary and
+each component only after both individual schedules qualify.

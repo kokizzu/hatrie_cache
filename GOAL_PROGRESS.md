@@ -76687,3 +76687,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Load 15.67/13.54/12.73 exceeds 8. Keep FTS-205 first after
   host recovery. No latency measurements or production changes.
+
+## CP4687 — 2026-12-28 14:27 SGT — combined ranked heap
+
+- [x] fts201-parity passed before changes in 1.74s (0.47s each build).
+  test-rpd197-frames reproduced the missing combination in 0.53s,
+  then passed 105 tests in 0.51s. test-fts073-controls passed 258
+  tests (31.47s suite). Each target below verified eight workloads
+  and ten extra checks per arm, including CP4671 custom K1 and
+  destination parity. Verified build cleanup and removal of 282
+  controller paths. BENCHMARK.md records all 24 profile comparisons.
+
+| Make target | Seconds | Build seconds primary/trial |
+| --- | ---: | --- |
+| inspect-fts205drain-frames | 8.90 | 0.50/3.71 |
+| fts205drain-memory | 2.86 | 0.47/0.51 |
+| fts205drain-reuse | 3.06 | 0.50/0.48 |
+| fts205drain-short | 2.86 | 0.43/0.44 |
+| fts205drain-race | 17.70 | 0.65/9.09 |
+
+- [ ] FTS-205 and FTS-201 need independent timing before combined
+  timing. Load 11.79/12.83/12.68 exceeds 8. Production unchanged.

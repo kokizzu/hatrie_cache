@@ -4456,9 +4456,11 @@ def bounded_ranked_source():
     return source
 
 
-def ranked_drain_overlay(tmp):
+def ranked_drain_overlay(tmp, *, typed=False):
     source = bounded_ranked_source()
     text = source.read_text()
+    if typed:
+        text = type_ranked_insertion(text)
     anchor = "\tresults := make([]TokenPostingsRankedRow, top.Len())"
     if text.count(anchor) != 1:
         raise ValueError("review ranked result copy")

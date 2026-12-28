@@ -609,6 +609,18 @@ class BloomFrameTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             frames.ranked_frames(source + fix, words=True)
 
+    def test_typed_drain_is_exact_component_composition(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / frames.ranked_insertion_source().name
+            frames.ranked_drain_overlay(tmp)
+            expected = frames.type_ranked_insertion(path.read_text())
+            frames.ranked_typed_drain_overlay(tmp)
+            self.assertEqual(path.read_text(), expected)
+        with patch("sys.argv", ["frames", "--typed-drain-race"]), patch.object(frames, "paired_binaries") as run:
+            frames.main()
+            run.assert_called_once_with(frames.replace(frames.FTS201, candidate="typedDrain"),
+                                        frames.ranked_typed_drain_overlay, parity_only=True, race=True)
+
     def test_hole_race_dispatch(self):
         with patch("sys.argv", ["frames", "--hole-race"]), patch.object(frames, "paired_binaries") as run:
             frames.main()

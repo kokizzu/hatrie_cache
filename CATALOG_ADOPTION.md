@@ -1066,3 +1066,4 @@ that each mapping covers the source's full scope and remains current.
 | ranked-single-winner | FTS-203 FTS-194 | held | CP4659 | At limit one omit root repair and final sort. Need representative custom K1 traffic. Savings overlap the drain and suffix trials. |
 | ranked-hole-repair | FTS-203 FTS-205 | held | CP4675 | Move each child once after typed insertion. Removing initialization grew the frame. Memory tied typed insertion with initialization. Require a measured replacement bottleneck. |
 | compact-suppression-bounds | FTS-207 RPD-147 RPD-203 | held | CP4682 | CP4658 and CP4678 bound suppression after counting zeros. OR reduction tightens the varint bound and allows exact one-byte sizing. CP4682 charges one widest varint in the minimum. Hold 004 for 24 controls. |
+| ranked-typed-drain | FTS-205 FTS-201 | held | CP4687 | Typed insertion and bounded drain saved bytes on 21 of 24 cases. Await both independent timings. Keep CP4466 closed. |

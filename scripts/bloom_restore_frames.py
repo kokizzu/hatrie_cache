@@ -462,7 +462,8 @@ def inspect_ranked(arm, binary, env):
         selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func1)?$|^" + re.escape(PACKAGE + helper) + "$"
     typed_init = arm in (FTS205INIT.candidate, FTS205INITMAP.candidate, FTS205INITSUFFIX.candidate)
     drain = "rankedTokenPostingsHeap.drainRanked"
-    if arm == FTS201.candidate:
+    draining = arm in (FTS201.candidate, "typedDrain")
+    if draining:
         selector += "|^" + re.escape(PACKAGE + drain) + "$"
     seed = "(*TokenPostingsIndex).seedRanked"
     seeded = arm in (FTS147SEED.candidate, FTS147FIND.candidate, FTS147BLOCKS.candidate)
@@ -476,7 +477,9 @@ def inspect_ranked(arm, binary, env):
         frame_size(assembly, RANKED, helper)
         print(f"{arm} traversal={frame_size(assembly, helper)}", flush=True)
     print(f"{arm} MatchRankedInto={root} callback={callback} convTnoptr={boxes} Push={pushes}", flush=True)
-    if arm == FTS201.candidate:
+    if arm == "typedDrain" and (boxes or pushes):
+        raise RuntimeError("typed drain still boxes or pushes through heap.Push")
+    if draining:
         frame_size(assembly, RANKED, drain)
         body = symbol_body(assembly, drain, PACKAGE)
         # The only spill is to the caller's argument slot above saved BP and PC.
@@ -689,6 +692,10 @@ def inspect_compact(arm, binary, env):
           "through request", pull + decoder + request + 16, flush=True)
 
 
+def ranked_typed_drain_overlay(tmp):
+    return ranked_drain_overlay(tmp, typed=True)
+
+
 def ranked_hole_overlay(tmp):
     source = ranked_insertion_source()
     text = type_ranked_insertion(source.read_text())
@@ -750,6 +757,7 @@ def main():
               "fts205init": (FTS205INIT, ranked_typed_init_overlay),
               "fts205initmap": (FTS205INITMAP, ranked_typed_init_map_overlay),
               "fts201": (FTS201, ranked_drain_overlay),
+              "fts205drain": (replace(FTS201, candidate="typedDrain"), ranked_typed_drain_overlay),
               "fts194suffix": (FTS194SUFFIX, ranked_suffix_overlay),
               "fts205initsuffix": (FTS205INITSUFFIX, ranked_init_suffix_overlay),
               "fts205suffix": (FTS205SUFFIX, ranked_typed_suffix_overlay),
@@ -785,7 +793,8 @@ def main():
                "fts208": (FTS208, universal_required_overlay, intersection),
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
-    destinations = ("fts113", "fts201", "fts205", "fts206init", "fts194suffix", "fts205initsuffix")
+    destinations = ("fts113", "fts201", "fts205", "fts205drain", "fts206init", "fts194suffix", "fts205initsuffix")
+    group.add_argument("--typed-drain-race", action="store_true")
     group.add_argument("--group-extra", choices=(FTS147GROUP.candidate, FTS147CURSOR.candidate))
     group.add_argument("--cursor-extra", action="store_true")
     group.add_argument("--seed-extra", action="store_true")
@@ -864,6 +873,9 @@ def main():
         else:
             check_ranked_splits(samples)
         return
+    if args.typed_drain_race:
+        paired_binaries(*ranked["fts205drain"], parity_only=True, race=True)
+        return
     if args.winner_race or args.hole_race:
         key = "fts205hole" if args.hole_race else "fts205winner"
         paired_binaries(*ranked[key], parity_only=True, race=True)
@@ -934,7 +946,7 @@ def main():
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
-        if key in ("fts205hole", "fts205winner", "fts201", "fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
+        if key in ("fts205hole", "fts205winner", "fts201", "fts205drain", "fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
                    "fts150delay", "fts148ranges", "fts147rank", "fts147seed", "fts147find", "fts147blocks", "fts147cursor", "fts147group"):
             def inspect_frames(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)
