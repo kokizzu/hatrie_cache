@@ -27,6 +27,21 @@ func TestRPD207Tails(t *testing.T) {
 			values[i] = uint64(1)<<width - 1
 			checkRPD204(t, values, width)
 		}
+		// Cross every occupied-lane mask with its complement in the
+		// next group. A final scalar keeps the width fixed for both.
+		for occupied := range 256 {
+			var values [17]uint64
+			mask := uint64(1)<<width - 1
+			for lane := range 8 {
+				if occupied&(1<<lane) != 0 {
+					values[lane] = mask
+				} else {
+					values[8+lane] = mask
+				}
+			}
+			values[16] = mask
+			checkRPD204(t, values[:], width)
+		}
 	}
 }
 

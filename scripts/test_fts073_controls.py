@@ -1550,7 +1550,8 @@ class Controls(unittest.TestCase):
     def test_residual_packing(self):
         spec = gate.RPD207
         self.assertIn("RPD207Tails", spec.required)
-        self.assertEqual(spec.receipt, Path("recovery-artifacts/rpd207-001/controls.jsonl"))
+        self.assertEqual(spec.candidate, "balanced")
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/rpd207-003/controls.jsonl"))
         with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
               patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
             self.check_position_gate(spec, gate.residual_packing_overlay,

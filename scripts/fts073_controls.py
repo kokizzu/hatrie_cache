@@ -316,9 +316,9 @@ FTS204 = replace(RPD205, benchmark="BenchmarkFTS204Decode", candidate="zeroRead"
 RPD206 = replace(RPD204, candidate="zeroWrite", required=FTS204.required,
                  receipt=Path("recovery-artifacts/rpd206-001/controls.jsonl"), test_pattern=FTS204.test_pattern)
 
-RPD207 = replace(RPD204, benchmark="BenchmarkRPD207Packing", candidate="residual",
+RPD207 = replace(RPD204, benchmark="BenchmarkRPD207Packing", candidate="balanced",
                  cells=("one", "two", "three", "four", "five", "six", "seven", "sparse41"),
-                 receipt=Path("recovery-artifacts/rpd207-001/controls.jsonl"),
+                 receipt=Path("recovery-artifacts/rpd207-003/controls.jsonl"),
                  required=(*RPD204.required, "RPD207Tails"), parity_prefix="RPD207Packing/",
                  test_pattern="^Test(RPD207|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
@@ -3370,7 +3370,7 @@ def shift_decode_overlay(tmp):
 
 def check_residual_cases(source):
     fixture = source.with_name("rpd207_residual_test.go").read_bytes()
-    if hashlib.sha256(fixture).hexdigest() != "420a1958ac9abd1a30b8338976727129b50c472083385548f84236289da5dd2d":
+    if hashlib.sha256(fixture).hexdigest() != "35749b975ddd0811e8ad6527d3d2e38a63a9cbd88b0237048867529175e245ae":
         raise ValueError("review residual packing fixture")
 
 
@@ -3458,10 +3458,11 @@ def residual_packing_overlay(tmp):
     fast = """	if width > 0 && width < 8 {
 		for len(values) >= 8 {
 			block := values[:8]
-			var word uint64
-			for i, v := range block {
-				word |= v << uint(i*width)
-			}
+			// The branch bounds width to 1..7, so every shift is below 64.
+			w := uint(width) & 7
+			lo := (block[0] | block[1]<<w) | (block[2] | block[3]<<w)<<(2*w)
+			hi := (block[4] | block[5]<<w) | (block[6] | block[7]<<w)<<(2*w)
+			word := lo | hi<<(4*w)
 			for i := range width {
 				payload[i] = byte(word)
 				word >>= 8

@@ -60404,3 +60404,35 @@ recovery run make rpd208wide-paired on clean synchronized master.
 Keep CP4519's twelve unchanged controls, eight alternating 500 ms
 pairs per phase, five 10% targets, 5% limits and resource checks.
 No CPU result yet.
+
+## CP4668 — 2026-12-28 13:06 SGT — RPD-207 balanced sub-byte packing
+
+On 0db64f1af, TestRPD207Tails now checks all 256 occupancy patterns
+at each width from one through seven. Follow each group with its
+complement and one maximum scalar. These 1,792 additional cases
+check independent wire bytes, the compact payload with sentinels,
+round trip and input preservation before changing the trial.
+
+For each full group, 003 combines adjacent pairs, then groups of
+four, then both halves. Width is already in 1..7, so masking it to
+three bits preserves its value. The largest shift is 28 and at most
+56 bits are occupied. The original byte output and scalar tail stay
+intact. Each 1,027-value narrow workload replaces 128 eight-step
+accumulation loops with 128 three-level expressions. CPU cost remains
+unmeasured.
+
+make inspect-rpd207-frames, Go 1.26.11 linux/amd64. Each block is
+8 B including saved BP. Reject 002 for 8 B growth despite parity.
+
+| EncodeBitPackedUint64 | Frame bytes | Frame |
+| --- | ---: | --- |
+| Primary | 120 | ███████████████ |
+| 001 indexed shift loop | 120 | ███████████████ |
+| 002 four named pairs, unmasked shift | 128 | ████████████████ |
+| 003 two halves, bounded shift | 120 | ███████████████ |
+
+The CP4494 allocation table and chart reproduced exactly on 003.
+All eight cases took one allocation per call on both ordinary builds.
+Supersede unrun 001 with rpd207-003. Run make rpd207-paired after
+FTS-205 and host recovery. Keep CP4494 controls, eight alternating
+500 ms pairs, seven improvement targets and sparse41 limits.

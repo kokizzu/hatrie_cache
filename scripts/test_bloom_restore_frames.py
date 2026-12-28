@@ -779,6 +779,8 @@ class BloomFrameTests(unittest.TestCase):
         start = trial.index("\tif width > 0 && width < 8 {")
         end = trial.index("\tfor index, value := range values {", start)
         self.assertEqual(trial[:start] + trial[end:], original)
+        self.assertIn("w := uint(width) & 7", trial[start:end])
+        self.assertIn("word := lo | hi<<(4*w)", trial[start:end])
         self.assertIn("values = values[8:]", trial[start:end])
         self.assertIn("payload = payload[width:]", trial[start:end])
 

@@ -76320,3 +76320,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   test-rpd197-frames passed 98 in 0.23s. Verified scratch removal.
 - [ ] Time 005 per BENCHMARK.md after FTS-205 and host recovery.
   Load 10.75/12.19/12.61 exceeded 8. Production unchanged.
+
+## CP4668 — 2026-12-28 13:06 SGT — RPD-207 balanced packing
+
+- [x] make inspect-rpd207-frames passed before edits (5.99s,
+  builds 0.25/0.58s). Extended primary fixture passed 11 focused
+  tests in 0.51s and rpd207-parity on 001 in 1.30s (0.27/0.53s).
+  Frame inspection rejected 002 (5.08s, 0.25/0.51s) and accepted
+  003 (5.74s, 0.28/0.67s). See BENCHMARK.md for the comparison.
+  test-fts073-controls passed 257 tests in 14.26s and
+  test-rpd197-frames passed 98 in 0.26s. Verified scratch removal.
+  The last four targets below share the updated fixture digest.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | --- | --- |
+| rpd207-parity | 1.01 | 0.24/0.26 | 8 + 9 |
+| rpd207-race | 7.75 | 1.19/1.13 | 8 + 9 |
+| rpd207carry-parity | 1.28 | 0.26/0.54 | 12 + 10 |
+| rpd147header-parity | 1.32 | 0.24/0.60 | 12 + 10 |
+| rpd208-parity | 1.27 | 0.27/0.54 | 8 + 10 |
+| rpd208wide-parity | 1.40 | 0.26/0.66 | 12 + 10 |
+
+- [ ] Time 003 after FTS-205 and host recovery. Load 12.85/11.81/12.29
+  exceeds 8. No production change.
