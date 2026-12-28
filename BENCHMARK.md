@@ -60333,3 +60333,31 @@ Retire the unrun fts110-001, fts110containers-001 and fts110multi-002
 schedules. Use fts110-002, fts110containers-002 and fts110multi-003
 respectively after FTS-205 and host recovery. Keep CP4277, CP4541
 and CP4543 workloads, target sets, controls and resource gates intact.
+
+## CP4666 — 2026-12-28 12:58 SGT — FTS-111 operation-specific probes
+
+On 3cc94602c cross four views at probe zero in both positions.
+The ordinary miss and hit each enumerate three values. A shifted
+copy enumerates [2, 3, 0] but misses zero. A zero-count copy hits
+zero but enumerates nothing. All 48 public comparisons matched
+primary in candidate 004. Two initial XOR expectations failed on
+primary. A hit paired with a shifted miss contributes zero as a
+member in either order because the opposite direct lookup misses.
+The test now fixes both answers to true. AND instead chooses the
+left enumeration on equal lengths, so reversing this pair matters.
+
+After evaluating both operands, OR can stop at a visible left hit.
+XOR checks each enumeration only if the opposite direct probe misses.
+AND returns false for two misses or an empty enumeration from count
+zero. A single AND miss that still enumerates the probe requires
+the original length comparison and tie handling. In sparseMissAND
+the two direct misses now avoid scanning 4096 entries per array.
+This is a source count, not a measured speedup.
+
+make fts111-memory on Go 1.26.11 linux/amd64 reproduced the CP4547
+table and chart exactly across 42 measurements. All 21 regular trial
+evaluations allocated zero bytes. This excludes copied views and
+four public queries. Retire unrun 003. Use fts111-004 with make
+benchmark-fts111-membership-paired after FTS-205 and host recovery.
+Keep CP4546's 25 controls, eight alternating 200 ms pairs, 12 targets
+and fallback and resource limits. No production or timing change.

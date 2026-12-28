@@ -22,21 +22,38 @@ func fts111Contains(child, probe sqlExpr, group []sqlExecRow, row sqlExecRow) (a
 	if err != nil {
 		return nil, err
 	}
-	l, r := left.Contains(member), right.Contains(member)
-	// Values skips a zero-count view even when a shared container
-	// still answers a direct probe. Preserve the original enumeration.
-	if (l && left.Count() == 0) || (r && right.Count() == 0) ||
-		(!l && fts111Enumerates(left, member)) || (!r && fts111Enumerates(right, member)) {
+	l := left.Contains(member)
+	if child.name == "BITMAP_OR" {
+		// OR emits either enumeration. A visible hit settles the result
+		// without scanning the other operand for a shifted payload.
+		if l && left.Count() != 0 {
+			return true, nil
+		}
+		return fts111Emits(right, member, right.Contains(member)) || fts111Emits(left, member, l), nil
+	}
+	r := right.Contains(member)
+	if child.name == "BITMAP_XOR" {
+		// Each side emits only when the opposite direct probe misses.
+		return (!r && fts111Emits(left, member, l)) || (!l && fts111Emits(right, member, r)), nil
+	}
+	// AND probes the other side for each member of the shorter
+	// enumeration. Two misses fail whichever side is shorter.
+	if (!l && !r) || left.Count() == 0 || right.Count() == 0 {
+		return false, nil
+	}
+	if l && r {
+		return true, nil
+	}
+	if (!l && fts111Enumerates(left, member)) || (!r && fts111Enumerates(right, member)) {
+		// Only the original operation knows the actual lengths and tie order.
 		return sqlCombineBitmaps(child.name, left, right).Contains(member), nil
 	}
-	switch child.name {
-	case "BITMAP_AND":
-		return l && r, nil
-	case "BITMAP_OR":
-		return l || r, nil
-	default: // BITMAP_XOR
-		return l != r, nil
-	}
+	return false, nil
+}
+
+func fts111Emits(bitmap SQLBitmap, member uint32, hit bool) bool {
+	// Values skips zero-count copies, even on a positive probe.
+	return bitmap.Count() != 0 && (hit || fts111Enumerates(bitmap, member))
 }
 
 // A copy can share a shifted array after deletion. On a miss, check

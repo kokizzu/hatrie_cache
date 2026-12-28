@@ -69,6 +69,50 @@ func TestFTS111Membership(t *testing.T) {
 }
 
 func TestFTS111CopiedOperands(t *testing.T) {
+	t.Run("crossed", func(t *testing.T) {
+		// Probe zero. Rows and columns cover all four combinations of
+		// direct membership and enumeration, including equal-length AND ties.
+		miss, hit := NewSQLBitmap(), NewSQLBitmap()
+		miss.Add(1, 2, 3)
+		hit.Add(0, 2, 3)
+		owner := NewSQLBitmap()
+		owner.Add(1, 2, 3)
+		shifted := owner
+		owner.Add(65536, 131072, 196608, 262144)
+		owner.bitmap.Remove(1)
+		owner = NewSQLBitmap()
+		owner.Add(1)
+		hidden := owner
+		owner.Add(0)
+		hidden.bitmap.Remove(1)
+		if shifted.Contains(0) || !reflect.DeepEqual(shifted.Values(), []uint32{2, 3, 0}) ||
+			!hidden.Contains(0) || len(hidden.Values()) != 0 {
+			t.Fatal("copied views no longer disagree with enumeration")
+		}
+		views := []SQLBitmap{miss, hit, shifted, hidden}
+		for _, tc := range []struct {
+			op   string
+			want [4]string
+		}{
+			{"AND", [4]string{"0000", "0100", "0100", "0000"}},
+			{"OR", [4]string{"0110", "1111", "1111", "0110"}},
+			{"XOR", [4]string{"0110", "1010", "1110", "0000"}},
+		} {
+			for i, lhs := range views {
+				for j, rhs := range views {
+					q := fts111Query{
+						sql: "BITMAP_CONTAINS(BITMAP_" + tc.op + "(lhs, rhs), 0)",
+						row: Row{"lhs": lhs, "rhs": &rhs.bitmap},
+					}
+					got, err := q.execute()
+					want := tc.want[i][j] == '1'
+					if err != nil || !reflect.DeepEqual(got.Rows, []Row{{"hit": want}}) {
+						t.Errorf("%s [%d,%d] got %v err=%v want %v", tc.op, i, j, got.Rows, err, want)
+					}
+				}
+			}
+		}
+	})
 	for _, shape := range []string{"keys", "values", "zeroCount"} {
 		t.Run(shape, func(t *testing.T) {
 			owner := NewSQLBitmap()

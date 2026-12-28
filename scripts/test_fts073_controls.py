@@ -2196,7 +2196,7 @@ class Controls(unittest.TestCase):
 
     def test_sql_bitmap_membership(self):
         spec = gate.FTS111
-        self.assertEqual(spec.receipt.parent.name, "fts111-003")
+        self.assertEqual(spec.receipt.parent.name, "fts111-004")
         self.assertIn("FTS111CopiedOperands", spec.required)
         self.assertEqual(spec.cells[-9:], tuple(shape + op for shape in ("denseMiss", "mixedMiss", "sparseMiss")
                                                 for op in ("AND", "OR", "XOR")))

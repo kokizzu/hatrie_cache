@@ -76294,3 +76294,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Paired CPU checks await FTS-205. Load 10.66/12.41/12.89
   exceeds 8. Experimental builds only, no production changes.
+
+## CP4666 — 2026-12-28 12:58 SGT — FTS-111 copied views
+
+- [x] Focused SQL tests passed 49 before (2.08s). Corrected two
+  XOR expectations on primary (17.71s), then 50 passed (16.83s)
+  before implementation. See BENCHMARK.md for the 48 comparisons.
+  make test-fts073-controls passed 257 tests (23.02s).
+  test-fts111-membership passed in 25.10s (builds 3.73/20.89s)
+  and race-fts111-membership in 90.73s (42.25/43.57s), each with
+  25 cases and five extra checks per build. fts111-memory matched
+  CP4547 in 18.09s (3.70/3.81s). Verified scratch removal.
+- [ ] Require fts111-004 paired timing after FTS-205. Host load
+  14.37/12.98/12.88 exceeds 8. No production promotion.
