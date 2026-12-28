@@ -78612,5 +78612,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   represented, 239 excluded, 227 held) with zero globally eligible items.
   Core owner records remained 61/61 and 56/56. Every immediate task-owned temp
   audit returned zero remaining paths; `git diff --check` passed.
-- [ ] Publish the validated CP4788 evidence and verify upstream equality,
-  primary-only branch inventory, and no stray staged/unstaged/untracked paths.
+- [x] 2026-12-29 03:19 (0:02) Published the validated CP4788 evidence as
+  `ef27b5e7e`; a fresh fetch verified `HEAD == FETCH_HEAD == origin/master`,
+  zero ahead/behind, only primary `master`, and no staged, unstaged, or
+  untracked paths.
