@@ -73,6 +73,22 @@ def seed_overlay(tmp):
     return gate.write_position_overlay(tmp, source, trial)
 
 
+def mapped_overlay(tmp):
+    source = Path("hat/hatSql/query.go").resolve()
+    original = source.read_text()
+    # A declared column list creates a private slice and one map per row.
+    # Keep the independent frontier and the clone of unprojected seed rows.
+    for line in ("seedRows, err := sqlCTEOutputRows(cte, seed)", "frontier := cloneSQLRows(seedRows)",
+                 "ctes[cte.name] = cloneSQLRows(frontier)", "mapped := make(SQLRow, len(cte.columns))"):
+        if original.count(line) != 1:
+            raise ValueError("review mapped seed ownership")
+    trial = replace_once(original, "total := cloneSQLRows(seedRows)", """total := seedRows
+    if len(cte.columns) == 0 {
+        total = cloneSQLRows(seedRows)
+    }""")
+    return gate.write_position_overlay(tmp, source, trial)
+
+
 def resources(binary, env, arm, *, seed=False):
     frames = {}
     for name in ("executeSQLRecursiveCTE", "executeSQLQueryWithMetricsOuter"):
@@ -122,7 +138,8 @@ def build_checked(tmp, arm, flags, pattern):
 
 def check(tmp, arm, flags, measure=False, *, seed=False):
     binary, env, output = build_checked(tmp, arm, flags, SPEC.test_pattern)
-    gate.verify_checks(output, SEED if seed else SPEC)
+    plan = SEED if seed else SPEC
+    gate.verify_checks(output, replace(plan, required=plan.required + ("SQLRecursiveScopeMappedOwnership",)))
     print(arm, "recursive scope parity passed", flush=True)
     if measure:
         return resources(binary, env, arm, seed=seed)
@@ -132,12 +149,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--compare", action="store_true")
+    modes.add_argument("--mapped", action="store_true")
     parser.add_argument("--seed", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
-    if args.seed and args.compare:
-        parser.error("choose either seed or transfer comparison")
+    if args.seed and (args.compare or args.mapped):
+        parser.error("choose one recursive layout")
     plan = SEED if args.seed else SPEC
     if args.pair_check:
         trial = seed_overlay if args.seed else transfer_overlay
@@ -149,12 +167,17 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-recursive-scope-", dir="/tmp") as tmp:
         try:
-            primary = check(tmp, "primary", [], args.compare or args.seed, seed=args.seed)
-            if args.compare or args.seed:
-                arm = "seed" if args.seed else "transfer"
-                overlay = seed_overlay(tmp) if args.seed else transfer_overlay(tmp)
-                compare(primary, check(tmp, arm, [overlay], True, seed=args.seed))
-                check(tmp, "primary-race", ["-race"], seed=args.seed)
-                check(tmp, arm + "-race", ["-race", overlay], seed=args.seed)
+            seed_cases = args.seed or args.mapped
+            primary = check(tmp, "primary", [], args.compare or seed_cases, seed=seed_cases)
+            if args.compare or seed_cases:
+                arm, layout = ("transfer", transfer_overlay)
+                if args.seed:
+                    arm, layout = "seed", seed_overlay
+                if args.mapped:
+                    arm, layout = "mapped", mapped_overlay
+                overlay = layout(tmp)
+                compare(primary, check(tmp, arm, [overlay], True, seed=seed_cases))
+                check(tmp, "primary-race", ["-race"], seed=seed_cases)
+                check(tmp, arm + "-race", ["-race", overlay], seed=seed_cases)
         finally:
             print("cleanup_preview=" + tmp, flush=True)

@@ -157,6 +157,38 @@ func TestSQLRecursiveScopeSeedIsolation(t *testing.T) {
 	}
 }
 
+func TestSQLRecursiveScopeMappedOwnership(t *testing.T) {
+	shared := SQLRow{"original": int64(7), "extra": true}
+	result := SQLQueryResult{Columns: []string{"original"}, Rows: []SQLRow{shared, shared, nil}}
+	cte := sqlCTE{name: "walk", columns: []string{"n"}}
+	rows, err := sqlCTEOutputRows(cte, result)
+	want := []SQLRow{{"n": int64(7)}, {"n": int64(7)}, {"n": nil}}
+	if err != nil || !reflect.DeepEqual(rows, want) {
+		t.Fatalf("mapped seed %v err=%v", rows, err)
+	}
+	rows[0]["n"] = int64(-1)
+	rows[0]["seq"] = int64(1)
+	rows[2]["cy"] = false
+	rows[0] = nil
+	if !reflect.DeepEqual(rows[1], want[1]) || result.Rows[0] == nil || result.Rows[2] != nil ||
+		!reflect.DeepEqual(shared, SQLRow{"original": int64(7), "extra": true}) {
+		t.Fatal("mapped seed aliases its input or another mapped row")
+	}
+	cte.columns = nil
+	original, err := sqlCTEOutputRows(cte, result)
+	if err != nil || len(original) != 3 || &original[0] != &result.Rows[0] {
+		t.Fatal("undeclared columns must still be treated as borrowed")
+	}
+	for _, declaration := range []string{"walk(n)", "walk"} {
+		sql := "WITH RECURSIVE " + declaration + " AS (FROM VALUES (1) AS v(n) SELECT n " +
+			"UNION ALL FROM walk WHERE n < 3 SELECT n + 1 AS n) FROM walk SELECT n ORDER BY n"
+		got, err := ExecuteSQLQuery(sql, nil)
+		if err != nil || !reflect.DeepEqual(got.Rows, []SQLRow{{"n": int64(1)}, {"n": int64(2)}, {"n": int64(3)}}) {
+			t.Fatalf("%s result %v err=%v", declaration, got.Rows, err)
+		}
+	}
+}
+
 func sqlSeedCases(visit func(label, name, sql string, n, workers int, want int64)) {
 	for _, n := range []int{1, 256} {
 		values := "FROM VALUES " + strings.Repeat("(7),", n-1) + "(7) AS v(n) SELECT n"

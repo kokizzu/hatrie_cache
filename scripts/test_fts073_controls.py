@@ -2555,6 +2555,18 @@ class Controls(unittest.TestCase):
             scope.seed_overlay(None)
         write.assert_not_called()
 
+    def test_recursive_mapped_requires_private_rows(self):
+        import sql_recursive_scope as scope
+
+        source = Path("hat/hatSql/query.go").read_text()
+        for required in ("seedRows, err := sqlCTEOutputRows(cte, seed)", "frontier := cloneSQLRows(seedRows)",
+                         "ctes[cte.name] = cloneSQLRows(frontier)", "mapped := make(SQLRow, len(cte.columns))"):
+            with (patch.object(Path, "read_text", return_value=source.replace(required, "")),
+                  patch.object(gate, "write_position_overlay") as write,
+                  self.assertRaisesRegex(ValueError, "mapped seed ownership")):
+                scope.mapped_overlay(None)
+            write.assert_not_called()
+
     def test_recursive_scope_timing(self):
         import sql_recursive_scope as scope
 

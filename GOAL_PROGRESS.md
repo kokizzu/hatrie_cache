@@ -77601,3 +77601,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   See BENCHMARK.md. Removed the experimental target and overlay.
   test-sql-recursive-scope passed again (4.62 s, build 4.26 s).
   Verified all three scratch directories absent.
+
+## CP4740 — 2026-12-28 20:10 SGT — Mapped recursive seed rows
+
+- [x] On 37a5deba5 test-sql-recursive-scope passed before the
+  experiment (33.25 s, build 32.88 s). Verified distinct mapped
+  rows, shared and nil inputs, borrowed undeclared rows and both
+  public recursion forms.
+- [x] inspect-sql-recursive-mapped passed in 176.02 s. Normal builds
+  took 4.55/27.97 s and race builds 69.51/68.90 s. All 400 samples
+  were stable. The mapped path saved 88320 B and 513 allocations
+  at 256 rows. See BENCHMARK.md. No production changes.
+- [x] test-fts073-controls passed 309 tests in 40.20 s including
+  ownership safeguards. Verified all runner scratch paths absent.
+- [ ] Add undeclared-column allocation controls and an independent
+  paired plan. Keep timing behind FTS-205 and host recovery. Load
+  24.99/23.47/21.83 exceeds 8.

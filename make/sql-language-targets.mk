@@ -100,6 +100,10 @@ inspect-sql-recursive-scope:
 inspect-sql-recursive-seed:
 	python3 -B scripts/sql_recursive_scope.py --seed
 
+.PHONY: inspect-sql-recursive-mapped
+inspect-sql-recursive-mapped:
+	python3 -B scripts/sql_recursive_scope.py --mapped
+
 .PHONY: test-sql-recursive-pair benchmark-sql-recursive-paired
 test-sql-recursive-pair:
 	python3 -B scripts/sql_recursive_scope.py --pair-check

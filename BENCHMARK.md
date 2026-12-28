@@ -62609,3 +62609,44 @@ Do not retry this inline branch. No production change.
 | sqlRecursiveCycleKey | 120 | 184 | +64 |
 | executeSQLRecursiveCTE | 2440 | 2440 | 0 |
 | executeSQLQueryWithMetricsOuter | 13448 | 13448 | 0 |
+
+## CP4740 — 2026-12-28 — Reuse mapped recursive seed rows
+
+On 37a5deba5, `inspect-sql-recursive-mapped` removes the clone
+into the accumulated result only when sqlCTEOutputRows has already
+allocated a new slice and a distinct map for each row. Without a
+declared column list, the source slice is borrowed and still needs
+the clone. Keep all frontier and working table copies. Evaluate this
+independently of CP4728 and CP4730. No production changes.
+
+Reused CP4730's 20 whole-query workloads. Each build passed two
+groups of five identical samples per case on one P. The recursive
+frame fell from 2440 to 2424 bytes. The outer frame stayed at 13448.
+Cells show bytes/allocations per query. Each block represents up to
+128 saved allocations. Undeclared columns have parity coverage only.
+
+| Case | Rows | Workers | Primary | Mapped | Bytes saved | Allocations saved |
+|---|---:|---:|---:|---:|---:|---:|
+| plain | 1 | 0 | 5216/27 | 5216/27 | 0 | 0  |
+| plain | 1 | 4 | 5216/27 | 5216/27 | 0 | 0  |
+| wide | 1 | 0 | 16424/71 | 16080/68 | 344 | 3 █ |
+| wide | 1 | 4 | 16424/71 | 16080/68 | 344 | 3 █ |
+| search | 1 | 0 | 16952/76 | 16608/73 | 344 | 3 █ |
+| search | 1 | 4 | 16952/76 | 16608/73 | 344 | 3 █ |
+| cycle | 1 | 0 | 17272/81 | 16928/78 | 344 | 3 █ |
+| cycle | 1 | 4 | 17272/81 | 16928/78 | 344 | 3 █ |
+| both | 1 | 0 | 17800/86 | 17456/83 | 344 | 3 █ |
+| both | 1 | 4 | 17800/86 | 17456/83 | 344 | 3 █ |
+| plain | 256 | 0 | 240352/1302 | 240352/1302 | 0 | 0  |
+| plain | 256 | 4 | 255968/1317 | 255968/1317 | 0 | 0  |
+| wide | 256 | 0 | 772704/3897 | 684384/3384 | 88320 | 513 █████ |
+| wide | 256 | 4 | 804384/3933 | 716064/3420 | 88320 | 513 █████ |
+| search | 256 | 0 | 861264/4415 | 772944/3902 | 88320 | 513 █████ |
+| search | 256 | 4 | 892944/4451 | 804624/3938 | 88320 | 513 █████ |
+| cycle | 256 | 0 | 971696/6203 | 883376/5690 | 88320 | 513 █████ |
+| cycle | 256 | 4 | 1003376/6239 | 915056/5726 | 88320 | 513 █████ |
+| both | 256 | 0 | 1060256/6721 | 971936/6208 | 88320 | 513 █████ |
+| both | 256 | 4 | 1091936/6757 | 1003616/6244 | 88320 | 513 █████ |
+
+Before adoption, require a separate paired schedule including
+undeclared columns as a negative control. No CPU result yet.
