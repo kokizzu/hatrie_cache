@@ -10,6 +10,55 @@ import (
 	"testing"
 )
 
+// Prove that a nested declaration actually writes to its incoming scope
+// before checking that the expression boundary isolates the caller.
+func TestSQLCorrelatedScopeWriters(t *testing.T) {
+	const inner = "WITH seed AS (FROM VALUES (42) AS v(n) SELECT v.n AS n) FROM seed SELECT n AS answer"
+	const outer = "FROM VALUES (7) AS src(id) "
+	for _, tc := range []struct {
+		name, sql string
+	}{
+		{"local", inner},
+		{"derived", "FROM (" + inner + ") AS d SELECT d.answer AS answer"},
+		{"join", outer + "CROSS JOIN (" + inner + ") AS d SELECT d.answer AS answer"},
+		{"union", outer + "WHERE src.id = 0 SELECT src.id AS answer UNION ALL " + inner},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			q, err := parseSQLQuery(tc.sql)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.name != "local" && len(q.ctes) != 0 {
+				t.Fatal("expected a nested declaration only")
+			}
+			for _, direct := range []bool{true, false} {
+				// The parser canonicalizes CTE names to uppercase.
+				scope := map[string][]SQLRow{"SEED": {{"n": int64(7)}}}
+				control, cancel, err := newSQLExecutionControl(context.Background(), SQLQueryOptions{})
+				if err != nil {
+					t.Fatal(err)
+				}
+				row := sqlExecRow{environment: &sqlEvalEnvironment{ctes: scope, control: control}}
+				var got SQLQueryResult
+				want := int64(7)
+				if direct {
+					got, err = executeSQLQueryWithMetricsOuter(q, nil, scope, nil, control, &row)
+					want = 42
+				} else {
+					got, err = executeSQLExpressionSubquery(sqlExpr{query: q}, row)
+				}
+				cancel()
+				if err != nil || len(got.Rows) != 1 || got.Rows[0]["answer"] != int64(42) {
+					t.Fatalf("direct=%t rows=%v err=%v", direct, got.Rows, err)
+				}
+				if len(scope) != 1 || len(scope["SEED"]) != 1 || scope["SEED"][0]["n"] != want {
+					t.Fatalf("direct=%t expected seed=%d, got %v", direct, want, scope)
+				}
+			}
+		})
+	}
+}
+
 func sqlScopeCases(visit func(label, name, sql string, n, workers int, want int64)) {
 	const seed = "WITH seed AS (FROM VALUES (40) AS v(n) SELECT v.n AS n) "
 	for _, tc := range []struct {

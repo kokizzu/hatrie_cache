@@ -77345,3 +77345,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] `benchmark-sql-scope-paired` stopped before setup at FTS-205
   (exit 2, 0.32 s). No receipts. Run after FTS-205 and sustained
   host recovery per BENCHMARK.md. Loads 16.12/16.30/16.21 exceed 8.
+
+## CP4723 — 2026-12-28 18:33 SGT — Nested SQL scope writers
+
+- [x] On 9a9f78c0a, agent-tools test with PKG=./hat/hatSql and
+  RUN=^TestSQLCorrelatedScopeWriters$ first exposed a fixture error
+  (18.83 s). The parser normalizes seed to SEED. Use that key to
+  test replacement. Primary passed after correction (18.16 s).
+- [x] Local, derived, CROSS JOIN and UNION ALL declarations each
+  replaced 7 with 42 when executed directly. Expression evaluation
+  returned 42 and preserved 7 in the caller. Require all four cases
+  before CP4722 timing. Keep the copy for all four shapes.
+- [x] `inspect-sql-scope-queries` passed in 117.74 s (4.05/19.71 s
+  ordinary builds and 44.81/44.26 s race). Each build passed 20
+  queries and 16 checks. CP4721's table reproduced exactly.
+  `test-fts073-controls` passed 295 tests in 27.37 s. Verified
+  scratch cleanup. No production change or timing attempt.

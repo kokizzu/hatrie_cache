@@ -20,6 +20,8 @@ SPEC = gate.Protocol(
           for rows in (1, 256) for workers in (0, 4)),
     Path("recovery-artifacts/sql-scope-001/controls.jsonl"), "Test",
     ("SQLCorrelatedScope", "SQLCorrelatedScopeQueries", "SQLCorrelatedProjectionMatrix",
+     "SQLCorrelatedScopeWriters", "SQLCorrelatedScopeWriters/local", "SQLCorrelatedScopeWriters/derived",
+     "SQLCorrelatedScopeWriters/join", "SQLCorrelatedScopeWriters/union",
      "SQLCorrelatedStaticProjection", "SQLCorrelatedProjectionControls", "SQLCorrelatedProjectionCTEScope",
      "SQLCorrelatedExistsNotExistsAndScalarSubqueries", "SQLCorrelatedScalarValuesPreserveMatchMissRepeatedAndNullKeys",
      "SQLCorrelatedScalarValuesIgnoresUnrequestedDuplicateKey", "SQLCorrelatedScalarValuesPreservesDuplicateMatchError",
