@@ -7,7 +7,7 @@ import subprocess
 from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
-                             FTS081, parser_parity, cost_samples,
+                             FTS081, FTS081BYTE, parser_parity, cost_samples,
                              FTS082, FTS082FOUR, trigram_overlay, trigram_four_overlay, compare_costs, no_heap_growth,
                              RPD102, compact_prefix_overlay,
                              RPD101, tail_reservation_overlay,
@@ -613,11 +613,14 @@ def main():
     group.add_argument("--compact-frames", action="store_true")
     group.add_argument("--tail-memory", action="store_true")
     group.add_argument("--tail-snapshot", action="store_true")
+    group.add_argument("--parser-byte-costs", action="store_true")
     group.add_argument("--parser-costs", action="store_true")
     group.add_argument("--trigram-four", action="store_true")
     group.add_argument("--trigram-costs", action="store_true")
     group.add_argument("--tail-paths", action="store_true")
     args = parser.parse_args()
+    if args.parser_byte_costs:
+        return parser_parity(inspect_parser, spec=FTS081BYTE)
     if args.parser_costs:
         return parser_parity(inspect_parser)
     if args.trigram_four:

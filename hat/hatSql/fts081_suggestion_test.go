@@ -90,6 +90,25 @@ func fts081Distance(a, b string, limit int) int {
 	return prev[len(b)-len(a)+3]
 }
 
+func TestFTS081Long(t *testing.T) {
+	for _, n := range []int{254, 255, 256, 257, 512} {
+		prefix := strings.Repeat("a", n)
+		a := prefix + "xy"
+		for _, b := range []string{a, prefix, prefix + "yx", prefix + "xyz", prefix + "xyzab", "z" + prefix + "xz"} {
+			want := sqlEditDistance(a, b)
+			for limit := 0; limit <= 2; limit++ {
+				got := fts081Distance(a, b, limit)
+				if min(got, limit+1) != min(want, limit+1) {
+					t.Fatalf("lengths %d/%d limit %d got %d want %d", len(a), len(b), limit, got, want)
+				}
+			}
+		}
+		if got := fts081Nearest(a, []string{prefix + "xz", prefix + "zy"}); got != "" {
+			t.Fatalf("tied suggestions at %d returned %q", n, got)
+		}
+	}
+}
+
 func TestFTS081Parity(t *testing.T) {
 	rng := rand.New(rand.NewSource(81))
 	word := func() string {

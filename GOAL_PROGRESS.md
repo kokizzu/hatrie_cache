@@ -75693,5 +75693,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   before the guard. All 229 passed in 16.88s after it. The paired
   command refused schedule 001 before setup in 0.22s. No receipt or
   production change.
-- [ ] Check a distinct byte-row layout against full-width distances,
+- [x] CP4618 checked a distinct byte-row layout against full-width distances,
   including long strings, before new resource and timing checks.
+
+## CP4618 — 2026-12-28 08:15 SGT — FTS-081 byte rows
+
+- [x] test-fts081-parser passed the new long-input reference cases
+  in 34.02s before the change. test-fts073-controls caught the missing
+  layout in 17.54s then passed 230 tests in 15.13s.
+- [x] inspect-fts081-byte-costs passed in 36.82s (29.11s build).
+  Four heap wins and one tie. Combined frames dropped 88 B, including
+  an 8 B increase in the caller. BENCHMARK.md covers all 100 samples.
+  race-fts081-byte passed in 69.65s (66.63s build). Verified removal
+  of all three scratch directories. No production edit.
+- [ ] Load 22.81/22.32/21.22 exceeds 8. Keep schedule 002 unused
+  until benchmark-fts081-byte-paired qualifies. Schedule 001 closed.

@@ -1,4 +1,8 @@
 # SQL and monitoring benchmark controls and gated comparisons.
+.PHONY: benchmark-fts081-byte-paired
+benchmark-fts081-byte-paired:
+	python3 -B scripts/fts073_controls.py --fts081-byte
+
 .PHONY: benchmark-fts081-parser-paired
 benchmark-fts081-parser-paired:
 	python3 -B scripts/fts073_controls.py --fts081

@@ -755,7 +755,7 @@ that each mapping covers the source's full scope and remains current.
 | durable-sequence | T250 | represented | CP4254 | DurableSequence persists a candidate before advancing. |
 | posting-update-repair | TT-024 | held | CP4254 | CP4210 rejected stale positions after an update. |
 | roaring-snapshot-decode | TR-58 | held | CP4254 | Lookup timings do not validate decoding. Require materially different stable controls. |
-| suggestion-edit-band | FTS-081 | held | CP4617 | Five parser cases passed parity. Integer rows saved heap on four but grew combined frames 64 B. Schedule 001 closed. |
+| suggestion-edit-band | FTS-081 | held | CP4618 | Integer schedule 001 closed for stack growth. Byte rows passed parity and race, four heap wins and one tie. Combined frames down 88 B. Timing 002 pending. |
 | wal-append-chunks | RPD-060 | represented | CP4257 | Existing 128 KiB chunks balance heap and write count while preserving a single final sync. |
 | audit-line-buffer | RPD-061 | held | CP4614 | Direct JSONL encoding saved 144 to 163840 bytes in five warmed cases. Both controls tied. Race passed, timing pending. |
 | audit-timer-drain | RPD-062 | excluded | CP4257 | Delayed delivery changes synchronous error reporting. |

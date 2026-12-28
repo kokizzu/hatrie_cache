@@ -690,6 +690,10 @@ FTS081 = Protocol(
     parity_prefix="Parser/", candidate="bounded", duration="1s")
 
 
+FTS081BYTE = replace(FTS081, receipt=Path("recovery-artifacts/fts081-002/controls.jsonl"),
+                     required=(*FTS081.required, "Long"))
+
+
 FTS073 = Protocol("BenchmarkFTS073DictionaryEmpty",
                   ("first", "last", "absent", "legacy", "nonempty", "stream-last"),
                   Path("recovery-artifacts/fts073-001/receipt.jsonl"),
@@ -1318,7 +1322,7 @@ def primary():
     return head
 
 
-def parser_overlay(tmp):
+def parser_overlay(tmp, spec=FTS081):
     root = Path("hat/hatSql").resolve()
     source = root / "query.go"
     target = root / "fts081_parser_test.go"
@@ -1330,14 +1334,28 @@ def parser_overlay(tmp):
     modified.write_text(text.replace(signature, "var nearestSQLName = fts081Original\n\n"
                                      + signature.replace("nearestSQLName", "fts081Original")))
     overlay = Path(tmp) / "overlay.json"
-    overlay.write_text(json.dumps({"Replace": {
-        str(source): str(modified),
-        str(target): str(root / "testdata" / target.name),
-    }}))
+    files = {str(source): str(modified), str(target): str(root / "testdata" / target.name)}
+    if spec == FTS081BYTE:
+        fixture = root / "fts081_suggestion_test.go"
+        rows = fixture.read_text()
+        # Limits are 0..2. Boundary indices are narrowed only inside that
+        # band, and 3 represents every distance above the largest limit.
+        for old, new in (("[7]int", "[7]byte"), ("prev[j+3] = j", "prev[j+3] = byte(j)"),
+                         ("row[k] = i", "row[k] = byte(i)"), ("lowest := 3", "lowest := byte(3)"),
+                         ("min(sub, prev[k+1]+1", "min(3, sub, prev[k+1]+1"),
+                         ("if lowest > limit", "if int(lowest) > limit"),
+                         ("return prev[len(b)-len(a)+3]", "return int(prev[len(b)-len(a)+3])")):
+            if rows.count(old) != 1:
+                raise RuntimeError(f"unexpected FTS-081 row layout at {old}")
+            rows = rows.replace(old, new)
+        trial = Path(tmp) / fixture.name
+        trial.write_text(rows)
+        files[str(fixture)] = str(trial)
+    overlay.write_text(json.dumps({"Replace": files}))
     return f"-overlay={overlay}"
 
 
-def parser_parity(inspect_binary=None):
+def parser_parity(inspect_binary=None, *, spec=FTS081, race=False):
     with tempfile.TemporaryDirectory(prefix="fts081-parser-", dir="/tmp") as tmp:
         try:
             env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOCACHE=tmp + "/cache",
@@ -1345,14 +1363,15 @@ def parser_parity(inspect_binary=None):
             binary = Path(tmp) / "parser.test"
             compile_env = dict(env, GOCACHE=build_cache(FTS081, env["GOCACHE"]))
             started = time.monotonic()
-            subprocess.run(["go", "test", "-mod=readonly", parser_overlay(tmp), "-c",
-                            "-o", binary, FTS081.package], check=True, env=compile_env)
+            flags = ["-race"] if race else []
+            subprocess.run(["go", "test", "-mod=readonly", *flags, parser_overlay(tmp, spec), "-c",
+                            "-o", binary, spec.package], check=True, env=compile_env)
             print(f"parser: compilation elapsed {time.monotonic() - started:.2f}s", flush=True)
             output = subprocess.run([binary, "-test.run=^TestFTS081", "-test.v", "-test.cpu=1"],
                                     cwd=tmp, env=env, stdout=subprocess.PIPE, text=True)
             print(output.stdout)
             output.check_returncode()
-            verify_checks(output.stdout, FTS081)
+            verify_checks(output.stdout, spec)
             names = subprocess.check_output([binary, "-test.list=^BenchmarkFTS081Parser$"],
                                             cwd=tmp, env=env, text=True)
             if FTS081.benchmark not in names.splitlines():
@@ -5430,7 +5449,7 @@ def sql_batches(contains, sites=False, warm=False, ledger=False, isolate=False):
 
 
 def run(spec=FTS073, *, parity_only=False):
-    if spec.benchmark == FTS081.benchmark and spec.candidate == "bounded" and not parity_only:
+    if spec.benchmark == FTS081.benchmark and spec != FTS081BYTE and not parity_only:
         raise RuntimeError("CP4617 closed FTS-081 integer rows for 64 B combined stack growth")
     if spec == TR31 and not parity_only:
         raise RuntimeError("TR-31 scalar schedule 001 closed by CP4387")
@@ -5450,7 +5469,7 @@ def run(spec=FTS073, *, parity_only=False):
         env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOCACHE=tmp + "/cache",
                    GOWORK="off", GOFLAGS="")
         try:
-            flags = [parser_overlay(tmp)] if spec == FTS081 else []
+            flags = [parser_overlay(tmp, spec)] if spec in (FTS081, FTS081BYTE) else []
             cache = build_cache(spec, env["GOCACHE"])
             compile_env = dict(env, GOCACHE=cache)
             started = time.monotonic()
@@ -5657,6 +5676,8 @@ if __name__ == "__main__":
     group.add_argument("--rpd061-costs", action="store_true")
     group.add_argument("--rpd061-parity", action="store_true")
     group.add_argument("--rpd061", action="store_true")
+    group.add_argument("--fts081-byte-race", action="store_true")
+    group.add_argument("--fts081-byte", dest="spec", action="store_const", const=FTS081BYTE)
     group.add_argument("--fts081-parity", action="store_true")
     group.add_argument("--fts081", dest="spec", action="store_const", const=FTS081)
     for key, protocol in SCREENED.items():
@@ -6088,6 +6109,8 @@ if __name__ == "__main__":
             raise SystemExit(0)
         if args.rpd061 or args.rpd061_parity:
             raise SystemExit(0 if audit_run(args.rpd061_parity) else 1)
+        if args.fts081_byte_race:
+            raise SystemExit(0 if parser_parity(spec=FTS081BYTE, race=True) else 1)
         if args.fts081_parity:
             raise SystemExit(0 if parser_parity() else 1)
         raise SystemExit(0 if run(args.spec or FTS073) else 1)

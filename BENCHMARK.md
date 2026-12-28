@@ -58729,3 +58729,37 @@ Close integer-row schedule 001 before timing despite the heap savings.
 For a separate byte-row trial, preserve the inclusive threshold, ties,
 Unicode uppercasing and diagnostics. Only row values are candidates
 for narrowing. String lengths and loop indices must remain full width.
+
+## CP4618 — FTS-081 byte rows — 2026-12-28
+
+`make -s inspect-fts081-byte-costs` compared b5697eee8 and a test-only
+overlay under the CP4617 protocol on Go 1.26.11 linux/amd64. Each
+seven-byte row caps distances at three because only values up to two
+can win or tie. Boundary cells store indices only inside the band.
+Loop indices and string lengths remain full width. TestFTS081Long
+checks lengths around 255 and 512 against sqlEditDistance at all three
+limits and checks equal-distance ties.
+
+Ten samples per parser case and arm agreed after two warmups. Blocks
+represent 192 bytes saved. The explicit alias bypassed suggestions.
+
+| Case | Primary B | Allocs | Byte rows B | Allocs | Saved B |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| long | 7600 | 48 | 6064 | 22 | ████████ 1536 |
+| short | 7128 | 47 | 5592 | 21 | ████████ 1536 |
+| transposed | 6640 | 67 | 3376 | 11 | █████████████████ 3264 |
+| missing | 6640 | 67 | 3376 | 11 | █████████████████ 3264 |
+| explicit | 5576 | 18 | 5576 | 18 |  0 |
+
+The caller grew from 120 to 128 bytes. The distance helper shrank
+from 136 to 40 bytes. Their combined local frames fell from 256 to
+168 bytes. This comparison excludes other callees and peak stack use.
+
+Use `benchmark-fts081-byte-paired` for schedule 002 only on clean
+synchronized master under the exclusive scheduler. Require all load
+averages below eight and at most eight runnable tasks. Preserve CP4255
+ten alternating one-second pairs per case on one pinned CPU. All five
+unchanged controls must pass first. Require max/min at most 1.05 on
+each arm and paired ratios in both phases. Require median time and
+paired ratio at most 90% on long and short, 105% elsewhere and no
+median heap growth. Keep CP4617 schedule 001 closed.

@@ -2491,6 +2491,23 @@ class Controls(unittest.TestCase):
         with self.assertRaises(ValueError):
             frames.parser_frames(body.replace("CALL ", "JMP "), "primary")
 
+    def test_parser_byte_rows(self):
+        spec = gate.FTS081BYTE
+        self.assertEqual(spec.receipt.parent.name, "fts081-002")
+        self.assertEqual(spec.cells, gate.FTS081.cells)
+        self.assertIn("Long", spec.required)
+        with tempfile.TemporaryDirectory() as tmp:
+            config = gate.parser_overlay(tmp, spec)
+            files = json.loads(Path(config.removeprefix("-overlay=")).read_text())["Replace"]
+            path = next(v for k, v in files.items() if k.endswith("/fts081_suggestion_test.go"))
+            source = Path(path).read_text()
+            self.assertIn("[7]byte", source)
+            self.assertNotIn("[7]int", source)
+        for cell in spec.cells:
+            limit = 90 if cell in ("long", "short") else 105
+            self.assertTrue(gate.stable([((100, 64, 2), (limit, 64, 2))]*10, cell, spec))
+            self.assertFalse(gate.stable([((100, 64, 2), (limit+1, 64, 2))]*10, cell, spec))
+
     def test_parser_retired_integer_rows(self):
         with patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing")):
             with self.assertRaisesRegex(RuntimeError, "CP4617 closed"):
