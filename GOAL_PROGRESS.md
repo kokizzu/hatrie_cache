@@ -75781,3 +75781,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Hold both candidates. No candidate compiled or timed in this
   calibration. Load 28.80/22.88/21.77 exceeds eight. Do not repeat
   the 64-operation method. Investigate allocation sites separately.
+
+## CP4624 — 2026-12-28 08:52 SGT — Unchanged allocation sites
+
+- [x] test-fts073-controls caught the missing profile parser in
+  16.26s. All 238 passed in 15.10s after implementation.
+- [x] inspect-journal-sites via heavy passed in 46.08s. Builds took
+  20.74/5.32s and each passed eight workloads and eleven extra checks.
+  Verified scratch absent. BENCHMARK.md separates runtime caches,
+  trie temporary paths and untagged bytes across 2,048 operations.
+- [ ] Screen moving the file PhysicalBytes type assertion outside the
+  scan loop while reading its changing value at each original call.
+  Separate this from JRN001–003. No production edit or timing.
+  Unattributed bytes still preclude a stability claim.

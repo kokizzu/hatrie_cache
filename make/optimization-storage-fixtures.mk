@@ -61,6 +61,10 @@ benchmark-rpd102-pull-paired:
 	python3 -B scripts/fts073_controls.py --rpd102 paired
 
 # Segmented journal scans
+.PHONY: inspect-journal-sites
+inspect-journal-sites:
+	python3 -B scripts/fts073_controls.py --journal-sites
+
 .PHONY: inspect-journal-batch-control
 inspect-journal-batch-control:
 	python3 -B scripts/fts073_controls.py --journal-batch-control

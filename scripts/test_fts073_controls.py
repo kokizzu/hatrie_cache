@@ -598,6 +598,19 @@ class Controls(unittest.TestCase):
                         gate.json_schedule(path, measure, dict, {}, spec)
                     self.assertEqual(len(calls), expected)
 
+    def test_journal_site_profile(self):
+        data = ("journal-total many 128 320\n"
+                "journal-site 64 open:7 > scan:2\n"
+                "journal-site 128 open:7 > scan:2\n"
+                "journal-site 96 decode:8\n"
+                "--- PASS: TestJournalAllocationSites (0.01s)\n")
+        self.assertEqual(gate.journal_sites(data, "many"),
+                         (320, {"open:7 > scan:2": 192, "decode:8": 96}))
+        for bad in ("", data * 2, data.replace("320", "64"), data.replace("many", "late"),
+                    data.replace("128 320", "1 320"), data.replace("PASS", "FAIL")):
+            with self.assertRaises(ValueError):
+                gate.journal_sites(bad, "many")
+
     def test_journal_batch_control(self):
         rows = [(64000, 1280)] * 10
         self.assertTrue(gate.journal_batch_match("many", rows, [(64063, 1343)] * 10))

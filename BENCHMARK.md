@@ -58949,3 +58949,44 @@ qualifying either candidate. CP4622 misses alone cannot establish
 a regression. Do not repeat either diagnostic unchanged. A future
 diagnostic should first attribute the varying bytes to allocation
 sites. Preserve the independent CP4302 and CP4304 timing criteria.
+
+## CP4624 — Unchanged journal allocation sites — 2026-12-28
+
+At 670287dc5, inspect-journal-sites compared primary A with empty
+overlay B. Each fresh process warmed the CP4622 fixture twice before
+128 operations on one P with automatic GC off and memprofilerate=1.
+Read process TotalAlloc around the marked loop. Afterward flush three
+GC cycles and compare cumulative allocation stacks containing the loop.
+Profiling changes execution. These observations cannot reconstruct the
+earlier CP4623 samples or qualify latency.
+
+All values are bytes per 128 operations. Cache, temporary paths and
+other tagged sites are signed B minus A. Untagged shows the residual
+in each process. Each block represents 8 bytes of absolute net change.
+
+| Case | A | B | Cache | Temp paths | Other | Untagged A/B | Net |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| active | 687152 | 687200 | 48 | 0 | 0 | 0/0 | ██████ 48 |
+| one | 1528928 | 1528880 | -48 | 0 | 0 | 48/48 | ██████ -48 |
+| many | 27614824 | 27614848 | 0 | 0 | 0 | 408/432 | ███ 24 |
+| late | 25591336 | 25591376 | -80 | 0 | 0 | 360/480 | █████ 40 |
+| zstd | 7707816 | 7707816 | -48 | 0 | 0 | 72/120 |  0 |
+| replay | 7413496 | 7413536 | -96 | 64 | 0 | 120/192 | █████ 40 |
+| progress | 14310864 | 14310656 | -48 | -208 | 0 | 240/288 | ██████████████████████████ -208 |
+| recovery | 15774800 | 15774912 | 112 | -96 | 0 | 288/384 | ██████████████ 112 |
+
+All eight differences reconcile after adding the change in untagged
+bytes. Do not subtract this residual from qualification measurements.
+On many, the entire net difference was untagged. On late, the cache
+delta and residual had opposite signs.
+
+- runtime.buildTypeAssertCache appeared at journal.go lines 2220 and
+  2239 and hatJournal/reader.go line 25 for PhysicalBytes checks.
+  errors.Is at journal.go line 2312 also reached assertion and
+  interface-switch cache builders.
+- Replay, progress and recovery create a fresh trie. main.go line
+  3784 calls os.MkdirTemp with a random suffix. Creation and removal
+  paths varied despite the fixed parent length of the journal fixture.
+- Changes in other tagged stacks including record-size decoding and
+  string reads canceled in aggregate. This does not prove stability
+  at individual sites. Keep the original resource gates.

@@ -1,8 +1,10 @@
 package hatCache
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"strings"
 	"testing"
@@ -32,7 +34,7 @@ func TestJournalScanBatches(t *testing.T) {
 	journalScanCosts(t, "JOURNAL_SCAN_BATCH", "journal64", 64)
 }
 
-func journalScanCosts(t *testing.T, variable, label string, operations int) {
+func journalCostRun(t *testing.T, variable string) func() {
 	name := os.Getenv(variable)
 	if name == "" {
 		t.Skip("use the journal heap inspection targets")
@@ -52,6 +54,12 @@ func journalScanCosts(t *testing.T, variable, label string, operations int) {
 	}
 	run()
 	run()
+	return run
+}
+
+func journalScanCosts(t *testing.T, variable, label string, operations int) {
+	run := journalCostRun(t, variable)
+	name := os.Getenv(variable)
 	var samples [10][2]uint64
 	var before, after runtime.MemStats
 	for i := range samples {
@@ -67,5 +75,53 @@ func journalScanCosts(t *testing.T, variable, label string, operations int) {
 	}
 	for i, sample := range samples {
 		t.Logf("%s-cost %s %d %d %d", label, name, i, sample[0], sample[1])
+	}
+}
+
+//go:noinline
+func journalProfileBatch(run func()) {
+	for range 128 {
+		run()
+	}
+}
+
+func TestJournalAllocationSites(t *testing.T) {
+	run := journalCostRun(t, "JOURNAL_PROFILE")
+	if runtime.MemProfileRate != 1 {
+		t.Fatal("need all allocation sites")
+	}
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	journalProfileBatch(run)
+	runtime.ReadMemStats(&after)
+	if after.NumGC != before.NumGC {
+		t.Fatal("collection during profile")
+	}
+	t.Logf("journal-total %s 128 %d", os.Getenv("JOURNAL_PROFILE"), after.TotalAlloc-before.TotalAlloc)
+	// Flush delayed profile records only after measuring the process total.
+	for range 3 {
+		runtime.GC()
+	}
+	n, _ := runtime.MemProfile(nil, true)
+	records := make([]runtime.MemProfileRecord, n+256)
+	n, ok := runtime.MemProfile(records, true)
+	if !ok {
+		t.Fatal("incomplete journal allocation profile")
+	}
+	marker := runtime.FuncForPC(reflect.ValueOf(journalProfileBatch).Pointer()).Name()
+	for _, record := range records[:n] {
+		frames := runtime.CallersFrames(record.Stack())
+		var path []string
+		for {
+			frame, more := frames.Next()
+			if frame.Function == marker {
+				t.Logf("journal-site %d %s", record.AllocBytes, strings.Join(path, " > "))
+				break
+			}
+			if !more {
+				break
+			}
+			path = append(path, fmt.Sprintf("%s:%d", frame.Function, frame.Line))
+		}
 	}
 }

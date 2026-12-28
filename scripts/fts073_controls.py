@@ -4758,6 +4758,44 @@ def no_heap_growth(_cell, left, right):
     return all(median(row[i] for row in right) <= median(row[i] for row in left) for i in (0, 1))
 
 
+def journal_sites(output, cell):
+    totals = re.findall(r"journal-total (\S+) (\d+) (\d+)$", output, re.M)
+    sites = {}
+    for size, path in re.findall(r"journal-site (\d+) (.+)$", output, re.M):
+        sites[path] = sites.get(path, 0) + int(size)
+    if (output.count("--- PASS: TestJournalAllocationSites ") != 1 or len(totals) != 1
+            or totals[0][:2] != (cell, "128") or not sites or sum(sites.values()) > int(totals[0][2])):
+        raise ValueError(f"invalid journal profile for {cell}")
+    return int(totals[0][2]), sites
+
+
+def compare_journal_sites():
+    profiles = {}
+
+    def inspect(arm, binary, env):
+        for cell in JRN003.cells:
+            settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1",
+                            GOGC="off", GOMEMLIMIT="off", JOURNAL_PROFILE=cell)
+            result = subprocess.run([binary, "-test.v", "-test.run=^TestJournalAllocationSites$"],
+                                    cwd=binary.parent, env=settings, text=True,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if result.returncode:
+                raise RuntimeError(f"{arm} {cell} profile failed: {result.stdout[-1000:]}")
+            total, sites = journal_sites(result.stdout, cell)
+            print(arm, cell, "process", total, "untagged", total - sum(sites.values()), flush=True)
+            if arm == JRN003.baseline:
+                profiles[cell] = sites
+                continue
+            base = profiles[cell]
+            for path in sorted(base.keys() | sites.keys()):
+                delta = sites.get(path, 0) - base.get(path, 0)
+                if delta:
+                    print(cell, "delta", delta, path, flush=True)
+
+    paired_binaries(replace(JRN003, candidate="unchanged"), journal_control_overlay,
+                    parity_only=True, inspect_binary=inspect)
+
+
 def journal_control_overlay(tmp):
     config = Path(tmp) / "unchanged.json"
     config.write_text(json.dumps({"Replace": {}}))
@@ -5682,6 +5720,7 @@ if __name__ == "__main__":
     group.add_argument("--fts129", choices=("parity", "race", "paired"))
     group.add_argument("--fts153", choices=("parity", "race", "paired"))
     group.add_argument("--sub001", choices=("parity", "race", "paired", "paired-002"))
+    group.add_argument("--journal-sites", action="store_true")
     group.add_argument("--journal-batch-control", action="store_true")
     group.add_argument("--journal-costs", choices=("direct", "fixed"))
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
@@ -5811,6 +5850,9 @@ if __name__ == "__main__":
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")
             raise SystemExit(0 if ok else 1)
+        if args.journal_sites:
+            compare_journal_sites()
+            raise SystemExit(0)
         if args.journal_batch_control:
             compare_costs(replace(JRN003, candidate="unchanged"), journal_control_overlay,
                           "JOURNAL_SCAN_BATCH", "journal64", "TestJournalScanBatches", journal_batch_match)
