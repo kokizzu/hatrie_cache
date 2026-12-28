@@ -59870,3 +59870,40 @@ ratio spreads to 5% throughout. Require at least 10% lower median
 time and median ratio on large and all, at most 5% slowdown on
 others and no pair with increased bytes or allocations. Stop at
 first failure. No production or latency claim.
+
+## CP4651 — Ranked heap alternatives with caller buffers — 2026-12-28
+
+On 20a2ea7e8, Go 1.26.11 linux/amd64, run make fts113-reuse,
+fts113-short, fts201-reuse and fts201-short. Reuse has exactly
+enough spare capacity after the prefix. Short lacks one row for
+each hit-producing query. CP4561 and CP4562 profile eight calls
+in each fresh single-P process. Check score bits, rows, capacity,
+prefix, aliasing and unused storage against the frozen reference.
+All 64 profiles reported zero live query bytes. Values are B/call.
+
+| Case | Reuse primary | Bulk | Drain | Short primary | Bulk | Drain |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| large | 435008 | 369472 | 369384 | 525120 | 459584 | 459496 |
+| all | 820112 | 689008 | 680760 | 992144 | 861040 | 852792 |
+| exact | 6920 | 5880 | 5680 | 9224 | 8184 | 7984 |
+| replace | 52096 | 50496 | 50216 | 55296 | 53696 | 53416 |
+| one | 44608 | 44592 | 44568 | 44640 | 44624 | 44600 |
+| repeated | 45496 | 45336 | 45248 | 45816 | 45656 | 45568 |
+| custom | 52096 | 52096 | 52096 | 55296 | 55296 | 55296 |
+| miss | 132 | 132 | 132 | 132 | 132 | 132 |
+
+Cases saving bytes out of eight, one block per case. Others tied.
+
+```text
+Reuse bulk   ██████ 6
+Reuse drain  ██████ 6
+Short bulk   ██████ 6
+Short drain  ██████ 6
+```
+
+Every baseline matched CP4561 or CP4562. FTS-201 drain matched
+FTS-194 suffix on all 16 inputs. FTS-113 bulk matched FTS-205
+insertion except on custom K1, where bulk preserved the original
+path and typed insertion saved 1,600 B/call in both layouts.
+Keep FTS-205 first. No evidence here ranks their CPU costs.
+Do not add savings across alternatives or reopen CP4466.

@@ -76118,3 +76118,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Six savings match CP4539 and two cases tied primary.
 - [ ] Time fts201-001 after FTS-205 per BENCHMARK.md. Load
   9.64/8.31/8.60 exceeded eight. Verified recipe by dry run only.
+
+## CP4651 — 2026-12-28 11:37 SGT — Ranked caller buffers
+
+- [x] Four cached baseline checks passed (0.11s). FTS-113 reuse
+  and short passed in 6.24s and 2.89s. FTS-201 reuse and short
+  passed in 3.28s and 3.02s. Verified four scratch removals.
+  All 32 baseline measurements matched CP4561/4562. Both trials
+  reduced bytes on 12 of 16 inputs. See BENCHMARK.md for overlap.
+- [ ] Existing schedules remain pending. FTS-205 first once load
+  recovers from 12.11/10.03/9.22. No production change.

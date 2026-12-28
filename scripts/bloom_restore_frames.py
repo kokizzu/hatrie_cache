@@ -745,7 +745,7 @@ def main():
                "fts208": (FTS208, universal_required_overlay, intersection),
                "fts207": (FTS207, covering_posting_overlay, union),
                "fts207fused": (FTS207FUSED, fused_cover_overlay, union)}
-    destinations = ("fts205", "fts206init", "fts194suffix", "fts205initsuffix")
+    destinations = ("fts113", "fts201", "fts205", "fts206init", "fts194suffix", "fts205initsuffix")
     group.add_argument("--group-extra", choices=(FTS147GROUP.candidate, FTS147CURSOR.candidate))
     group.add_argument("--cursor-extra", action="store_true")
     group.add_argument("--seed-extra", action="store_true")

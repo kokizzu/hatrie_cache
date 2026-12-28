@@ -129,10 +129,10 @@ fts147-parity fts147-race fts147-paired:
 .PHONY: inspect-fts205init-frames fts205init-memory inspect-fts205initmap-frames fts205initmap-memory
 .PHONY: fts201-memory inspect-fts201-frames fts201-parity fts201-race fts201-paired
 .PHONY: fts194suffix-memory inspect-fts194suffix-frames fts194suffix-parity fts194suffix-race fts194suffix-paired
-.PHONY: fts205-reuse fts206init-reuse fts194suffix-reuse fts205initsuffix-reuse
-.PHONY: fts205-short fts206init-short fts194suffix-short fts205initsuffix-short
-fts205-reuse fts206init-reuse fts194suffix-reuse fts205initsuffix-reuse \
-fts205-short fts206init-short fts194suffix-short fts205initsuffix-short:
+ranked_destinations := fts113 fts201 fts205 fts206init fts194suffix fts205initsuffix
+ranked_destination_checks := $(addsuffix -reuse,$(ranked_destinations)) $(addsuffix -short,$(ranked_destinations))
+.PHONY: $(ranked_destination_checks)
+$(ranked_destination_checks):
 	python3 -B scripts/bloom_restore_frames.py --$(lastword $(subst -, ,$@)) $(firstword $(subst -, ,$@))
 
 .PHONY: fts205initsuffix-memory inspect-fts205initsuffix-frames fts205initsuffix-parity fts205initsuffix-race
