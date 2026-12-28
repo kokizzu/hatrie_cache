@@ -132,8 +132,12 @@ func TestCompactHeap(t *testing.T) {
 		cases = boundCases()
 	case "floor":
 		cases = floorCases()
+	case "compact":
+		cases = rpd204PackingCases()
+	case "width":
+		cases = rpd203Cases()
 	default:
-		t.Skip("use inspect-fts207bound-frames or inspect-fts207floor-frames")
+		t.Skip("use an HCS1 frame inspection target")
 	}
 	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
 		t.Fatal("requires full allocation profiles and one P")

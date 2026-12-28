@@ -60903,3 +60903,33 @@ Require all 12 unchanged controls first and eight pinned alternating
 on bits24, bits40, bits48 and bits56. Limit slowdown to 5% elsewhere,
 including raw and suppressed fallbacks. No byte or allocation growth.
 No latency claim.
+
+## CP4686 — 2026-12-28 14:22 SGT — HCS1 encoder heap comparisons
+
+On 3299976f2 use CP4684's isolated eight-call stack profiles on
+Go 1.26.11 linux/amd64. CP4685 compact stores covered every row.
+RPD-203 width, RPD-197 plan, RPD-147 size, FTS-167 width and
+FTS-207 threshold also used byte, word, full and sparse41. Count
+each trial once per case. Every baseline matched its trial and
+the shared inputs agreed across builds. One block is 1024 heap
+bytes rounded up.
+
+| Input | Trials | Wire B | Heap B/call both arms | Heap |
+| --- | ---: | ---: | ---: | --- |
+| byte | 6 | 1032 | 1152 | ██ |
+| word | 6 | 2056 | 2304 | ███ |
+| dword | 1 | 4104 | 4864 | █████ |
+| full | 6 | 8199 | 9472 | ██████████ |
+| zero | 1 | 8 | 8 | █ |
+| one | 1 | 136 | 144 | █ |
+| seven | 1 | 904 | 1024 | █ |
+| sparse41 | 6 | 1287 | 1408 | ██ |
+| bits24 | 1 | 3080 | 3200 | ████ |
+| bits40 | 1 | 5128 | 5376 | ██████ |
+| bits48 | 1 | 6152 | 6528 | ███████ |
+| bits56 | 1 | 7176 | 8192 | ████████ |
+
+All 32 comparisons had zero selector bytes. Encoders matched the
+heap cost of their exact output buffers after three stable controls.
+No measured heap savings or regressions. Timing and paired resource
+checks remain open.

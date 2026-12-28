@@ -51,6 +51,18 @@ class RetentionTests(unittest.TestCase):
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_compact_heap_covers_encoder_only_and_width_trials(self):
+        stores = sql.RPD204COMPACT
+        rows = [f"compact-heap encode{cell} wire=1032 bytes=1152" for cell in stores.cells]
+        with self.assertRaises(ValueError):
+            sql.compact_bytes(stores, "")
+        self.assertEqual(len(sql.compact_bytes(stores, "\n".join(rows))), 12)
+        self.assertEqual(sql.COMPACT_PROFILES[stores.benchmark], "compact")
+        for spec in (sql.RPD203, sql.RPD197PLAN, sql.RPD147SIZE, sql.FTS167WIDTH, sql.FTS207COUNT):
+            self.assertEqual(sql.COMPACT_PROFILES[spec.benchmark], "width")
+            self.assertEqual(spec.cells, sql.RPD203.cells)
+        self.assertNotIn(sql.RPD204INLINE.benchmark, sql.COMPACT_PROFILES)
+
     def test_suppression_heap_requires_all_cases_and_equal_arms(self):
         spec = sql.FTS207BOUND
         rows = [f"compact-heap {c} wire=1032 bytes=1152" for c in spec.cells if c.startswith("encode")]

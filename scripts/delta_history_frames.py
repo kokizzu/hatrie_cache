@@ -10,7 +10,7 @@ from pathlib import Path
 
 from bloom_restore_frames import frame_size
 from fts073_controls import FTS207FLOOR, suppressed_floor_overlay
-from fts073_controls import RPD204COMPACT, compact_stores_overlay
+from fts073_controls import RPD204COMPACT, compact_stores_overlay, check_suppression_cases, compact_width_source
 from fts073_controls import (ZERO_WIDTH, RPD203, RPD204, RPD204INLINE, RPD205, compact_width_overlay, inline_packing_overlay,
                              RPD207, residual_packing_overlay,
                              RPD207BOOL, bool_packing_overlay,
@@ -132,10 +132,20 @@ def codec_frames(assembly, roots, helper=None):
     return sizes
 
 
+COMPACT_PROFILES = {
+    FTS207BOUND.benchmark: "bound",
+    FTS207FLOOR.benchmark: "floor",
+    RPD204COMPACT.benchmark: "compact",
+    RPD203.benchmark: "width",
+}
+
+
 def compact_bytes(spec, output, baseline=None):
     rows = re.findall(r"compact-heap (\w+) wire=(\d+) bytes=(\d+)$", output, re.M)
     cases = [cell for cell in spec.cells if cell.startswith("encode")]
-    if sorted(name for name, _, _ in rows) != sorted(cases):
+    if spec == RPD204COMPACT:
+        cases = ["encode" + cell for cell in spec.cells]
+    if not cases or sorted(name for name, _, _ in rows) != sorted(cases):
         raise ValueError("missing or duplicate HCS1 heap results")
     sizes = {name: (int(wire), int(size)) for name, wire, size in rows}
     if any(not 0 < wire <= size for wire, size in sizes.values()):
@@ -147,6 +157,9 @@ def compact_bytes(spec, output, baseline=None):
 
 def inspect_codec(spec, overlay, roots, added_helper):
     profiles = {}
+    profile = COMPACT_PROFILES.get(spec.benchmark)
+    if profile:
+        check_suppression_cases(compact_width_source())
 
     def inspect(arm, binary, env):
         helper = added_helper if arm == spec.candidate or spec == RPD204COMPACT else None
@@ -162,13 +175,14 @@ def inspect_codec(spec, overlay, roots, added_helper):
         if overlay is suppressed_floor_overlay:
             sizes += (codec_helper_size(assembly, names[-1]),)
         print(arm, dict(zip(names, sizes, strict=True)), flush=True)
-        if spec in (FTS207BOUND, FTS207FLOOR):
-            settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1", HCS1_PROFILE=spec.candidate)
+        if profile:
+            settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1", HCS1_PROFILE=profile)
             output = subprocess.run([binary, "-test.run=^TestCompactHeap$", "-test.v"],
                                     cwd=binary.parent, env=settings, stdout=subprocess.PIPE, text=True)
             if output.returncode:
                 raise RuntimeError(output.stdout)
-            profiles[arm] = compact_bytes(spec, output.stdout, profiles.get(spec.baseline))
+            baseline = None if arm == spec.baseline else profiles[spec.baseline]
+            profiles[arm] = compact_bytes(spec, output.stdout, baseline)
             print(arm, "wire/heap bytes", profiles[arm], flush=True)
 
     paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)

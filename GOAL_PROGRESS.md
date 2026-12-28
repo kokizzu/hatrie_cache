@@ -76666,3 +76666,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Time compact 001 separately after FTS-205 and host recovery.
   Load 14.45/12.74/12.40 exceeds 8. Production unchanged.
+
+## CP4686 — 2026-12-28 14:22 SGT — HCS1 heap checks
+
+- [x] Before enabling compact profiles, test-rpd197-frames exposed
+  acceptance of empty results for encoder-only case names in 0.51s.
+  Require the full set. The suite passed 104 tests in 0.56s and
+  test-fts073-controls passed 258 in 19.58s. Verified gofmt, all
+  six build directories and 282 controller paths removed. Reused
+  CP4684 suppression results. BENCHMARK.md records 32 comparisons.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | ---: | --- |
+| inspect-rpd204compact-frames | 6.36 | 0.59/0.57 | 12 + 8 |
+| inspect-rpd203-frames | 5.55 | 0.25/0.58 | 8 + 9 |
+| inspect-rpd197plan-frames | 5.34 | 0.26/0.58 | 8 + 10 |
+| inspect-rpd147size-frames | 5.61 | 0.26/0.57 | 8 + 10 |
+| inspect-fts167width-frames | 5.31 | 0.23/0.60 | 8 + 12 |
+| inspect-fts207count-frames | 5.60 | 0.23/0.57 | 8 + 10 |
+
+- [ ] Load 15.67/13.54/12.73 exceeds 8. Keep FTS-205 first after
+  host recovery. No latency measurements or production changes.
