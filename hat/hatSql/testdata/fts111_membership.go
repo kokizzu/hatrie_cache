@@ -23,7 +23,10 @@ func fts111Contains(child, probe sqlExpr, group []sqlExecRow, row sqlExecRow) (a
 		return nil, err
 	}
 	l, r := left.Contains(member), right.Contains(member)
-	if (!l && fts111Enumerates(left, member)) || (!r && fts111Enumerates(right, member)) {
+	// Values skips a zero-count view even when a shared container
+	// still answers a direct probe. Preserve the original enumeration.
+	if (l && left.Count() == 0) || (r && right.Count() == 0) ||
+		(!l && fts111Enumerates(left, member)) || (!r && fts111Enumerates(right, member)) {
 		return sqlCombineBitmaps(child.name, left, right).Contains(member), nil
 	}
 	switch child.name {

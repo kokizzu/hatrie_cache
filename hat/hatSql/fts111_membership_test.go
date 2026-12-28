@@ -69,24 +69,36 @@ func TestFTS111Membership(t *testing.T) {
 }
 
 func TestFTS111CopiedOperands(t *testing.T) {
-	for _, shape := range []string{"keys", "values"} {
+	for _, shape := range []string{"keys", "values", "zeroCount"} {
 		t.Run(shape, func(t *testing.T) {
 			owner := NewSQLBitmap()
 			var copied SQLBitmap
 			var probe uint32
-			if shape == "keys" {
+			switch shape {
+			case "zeroCount":
+				// A shallow Roaring copy has its own count but shares the
+				// first container. Values skips it when the count hits zero.
+				owner.Add(1)
+				copied = owner
+				owner.Add(2)
+				copied.bitmap.Remove(1)
+				probe = 2
+				if copied.Count() != 0 || len(copied.Values()) != 0 || !copied.Contains(probe) {
+					t.Fatal("expected positive probe with empty enumeration")
+				}
+			case "keys":
 				owner.Add(65536, 131072)
 				copied = owner
 				owner.bitmap.Remove(65536)
 				probe = 131072
-			} else {
+			case "values":
 				owner.Add(1, 2, 3)
 				copied = owner
 				// Detach the outer slice, then shift the shared sparse values.
 				owner.Add(65536, 131072, 196608, 262144)
 				owner.bitmap.Remove(1)
 			}
-			if copied.Contains(probe) {
+			if shape != "zeroCount" && copied.Contains(probe) {
 				t.Fatal("fixture requires a missed direct probe")
 			}
 			for _, present := range []bool{false, true} {

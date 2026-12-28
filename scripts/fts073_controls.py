@@ -620,7 +620,7 @@ FTS111_MISSES = tuple(shape + op for shape in ("denseMiss", "mixedMiss", "sparse
                       for op in ("AND", "OR", "XOR"))
 FTS111 = Protocol(
     "BenchmarkFTS111Membership", FTS111_CASES + ("nested", "plain", "column", "bound") + FTS111_MISSES,
-    Path("recovery-artifacts/fts111-002/controls.jsonl"), "Test",
+    Path("recovery-artifacts/fts111-003/controls.jsonl"), "Test",
     ("FTS111CopiedOperands", "FTS111Membership", "FTS111Errors", "SQLBitmapAggregateAndSetFunctions",
      "SQLBitmapFunctionsRejectInvalidValues"),
     parity_prefix="FTS111Public/", candidate="direct", duration="200ms", pairs=8,
@@ -4799,10 +4799,10 @@ def bitmap_membership_overlay(tmp):
     raw = source.read_bytes()
     if (target.exists()
             or hashlib.sha256(raw).hexdigest() != "79aedf9750a68790bdec4df0d4e884ac3494f5a9e6155ac60d5a09703f8929e1"
-            or hashlib.sha256(helper.read_bytes()).hexdigest() != "a536f3f524e49929410eba5b9301be959efce4949e56bab8641672cda71fa10e"
-            or hashlib.sha256((root / "fts111_membership_test.go").read_bytes()).hexdigest() != "5ed78685d1939c61662f1ee92642a21e3bde297a032464cc1a6fe1fc2dd963d0"
+            or hashlib.sha256(helper.read_bytes()).hexdigest() != "384c731f132b84eaa8f4b0fb9316b3c2b216e0684c480a43c01e42e02a2b3669"
+            or hashlib.sha256((root / "fts111_membership_test.go").read_bytes()).hexdigest() != "1c645f168078b1dce2252bd928780ba92329234776be4e98f45fd590fa165bc9"
             or hashlib.sha256((root / "fts111_public_test.go").read_bytes()).hexdigest() != "09d960bebf4275dcbc02d673c5ad4bc2c05d5cfde267f3687ed758b1be20683c"):
-        raise RuntimeError("review membership inputs against CP4546 before timing")
+        raise RuntimeError("review membership inputs against CP4663 before timing")
     before, case, body = raw.decode().partition('case "BITMAP_CONTAINS":')
     anchor = "\t\tbitmap, null, err := evalSQLBitmapArgument(expr.args[0], group, row)"
     if not case or body.count(anchor) != 1:

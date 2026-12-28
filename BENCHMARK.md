@@ -60258,3 +60258,35 @@ observed pool costs after a collection, but this experiment did
 not profile individual sites. Do not infer that all differences
 here were pool costs. Keep CP4389 and CP4390 closed. No candidate
 timing or production change.
+
+## CP4663 — SQL bitmap positive probes on empty views — 2026-12-28
+
+On c83aa948e extend TestFTS111CopiedOperands through the public
+parameterized query. Add 1, copy the bitmap by value, add 2 to the
+owner and remove 1 through the copy's Roaring bitmap. The copy now
+reports zero count. Values returns empty while Contains(2) is true.
+CP4546 checked only negative probes. For both operand orders and
+an empty or matching peer, compare against sqlCombineBitmaps.
+
+| Op | Comparisons | Primary errors | 002 errors | 003 errors | False positives in 002 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| AND | 4 | 0 | 2 | 0 | ██ |
+| OR | 4 | 0 | 2 | 0 | ██ |
+| XOR | 4 | 0 | 2 | 0 | ██ |
+
+AND failed with the matching peer. OR and XOR failed with the
+empty peer. Reject 002 before timing. In the isolated 003 overlay
+materialize the original operation on a positive probe with zero
+count on either side. Keep both operand evaluations, CP4546's miss
+checks and original order. No change to production or copy semantics.
+
+make test-fts111-membership and make race-fts111-membership passed
+25 workloads and five extra checks per build. make fts111-memory
+reproduced the CP4547 table and chart exactly across 42 measurements.
+The direct arm still allocated zero evaluator bytes in the 21 regular
+cases. This excludes the copied fallback and four public query cases.
+
+Use make benchmark-fts111-membership-paired with fts111-003 receipts
+only after FTS-205 and host recovery. Keep all 25 CP4546 controls,
+eight alternating 200 ms pairs, 12 improvement targets, fallback and
+resource limits unchanged. No timing result yet.

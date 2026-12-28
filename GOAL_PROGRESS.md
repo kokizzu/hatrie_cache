@@ -76250,3 +76250,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   (cached, 0.35s) and after (2.02s). Verified scratch removal.
 - [ ] Require a distinct method before regex timing. Do not retry
   this schedule. Keep FTS-205 first after host recovery.
+
+## CP4663 — 2026-12-28 12:39 SGT — FTS-111 copied bitmap hits
+
+- [x] Focused SQL tests passed 48 before (2.18s) and 49 with
+  zeroCount (20.07s). Rejected overlay 002 on six wrong results
+  in 32.12s. Corrected candidate passed parity in 40.51s and race
+  in 120.64s (60.25s and 55.23s builds). All 256 controller tests
+  passed in 16.73s. Profiles matched CP4547 in 19.13s. Verified
+  scratch removal. See BENCHMARK.md for the reproducer and counts.
+- [ ] Require FTS-111 schedule 003 after FTS-205 and host recovery.
+  Never time 001 or 002. No production edit.
