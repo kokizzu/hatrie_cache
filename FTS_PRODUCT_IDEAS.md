@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Supplementary seed map with 212 patterns reconciled on 2026-12-29.
+Supplementary seed map with 213 patterns reconciled on 2026-12-29.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -227,6 +227,7 @@ are not Hatrie measurements.
 | FTS-210 | [Elasticsearch 9.5.0 batches query-phase requests for multiple shards on one data node](https://www.elastic.co/docs/release-notes/elasticsearch) and performs partial reductions there. | Hatrie's `hatSql.ExecuteSQLDistributedQuery` launches one `ExecuteSQLQueryParameters` call per supplied shard resolver with bounded concurrency, then merges results in shard order. It has no data-node identity, per-node batch resolver, or partial reduction. No non-test application caller was found. | Hold as a distinct extension to Engine CH-033. Its synthetic eight-resolver, 1 ms benchmark compares serial and concurrent fanout; it does not measure transport batching or node-local reduction. CP2200 deferred the exact CH-033 base before candidate testing for its missing caller and synthetic-only workload. No FTS-210-specific attempt was found. Require a real multi-shard caller, exact ordering/cancellation/error/limit/merge parity, and stable same-source per-node request, latency, and resource controls before timing. Do not retry CH-033 unchanged. |
 | FTS-211 | [Elasticsearch 9.5.0 columnar mode enables doc-value skippers with numeric min/max block bounds](https://www.elastic.co/docs/release-notes/elasticsearch). Columnar mode is a technical preview. | Hatrie's immutable `ColumnarNumericSegments` sidecars already carry numeric min/max metadata, and SQL range predicates skip disjoint segments. `TestSQLColumnarNumericFilterSkipsDisjointSegments` checks exact results and skip counts. `BenchmarkSQLColumnarMinMaxMetadata` measures MIN/MAX aggregation against a row scan, not range-filter skipping. | Represented by existing numeric-segment range pruning. No same-workload timing or exact implementation failure was found. FTS-054's date-histogram bulk-count path and T-U55's unintegrated generic ZoneMapIndex are adjacent but distinct. Preserve exact residual checks and fallback; no new candidate is selected. |
 | FTS-212 | [Lucene 10.3.0 `PostingsDecodingUtil` interchanges loops to improve memory access and enable SIMD vectorization](https://lucene.apache.org/core/10_3_0/changes/Changes.html). | Hatrie's `TokenPostingsIndex` stores each term's row membership in `[]RoaringBitmap`; `MatchAllInto` intersects bitmap sets rather than decoding a compressed postings stream. CH-U48's optional term frequencies and document lengths are separate score state. Existing CH-025 match/visit benchmarks exercise bitmap operations, not postings decoding. | Exclude the direct decoder transfer: there is no compatible compressed Hatrie FTS postings stream or measured decode bottleneck. FTS-012's packed fast-field decoding, FTS-013's ARM vector filters, and RPD-205/208's wire-payload decoding are adjacent but different representations. FTS-001/005 WAND and seek control closures are not decoder failures. No FTS-212-specific attempt was found. |
+| FTS-213 | Lucene 10.3.0 [GITHUB#15039](https://lucene.apache.org/core/10_3_0/changes/Changes.html) makes score computations more reliably vectorized. The change log gives no Hatrie-comparable workload result. | CH-U48's `MatchRankedInto` visits candidates one document at a time. `tokenPostingsBM25Score` walks each document's variable sparse `rowTerms`, checks each term through `queryPositions`, and accumulates float64 BM25-like scores. The saved CH-U48 benchmark measures complete query cost (224,278 ns/op at limit 10), not the scoring loop alone; no in-repository non-test caller or score-only profile was found. | Hold as a distinct scoring-stage screen. There is no contiguous batch score input in the current owner, and changing arithmetic order can change public score bits: CP4267 rejected the FTS-095 and FTS-096 reassociations; the earlier direct-ID scorer also failed NaN parity. Those failures constrain exactness but are not vectorization attempts. No FTS-213-specific attempt exists. Reopen only after a profile identifies scoring as a material cost and a distinct batched design passes exact score-bit, row order, tie, lifecycle, and error parity under stable unchanged-source controls. |
 
 ## Screen result
 
@@ -517,7 +518,8 @@ CP4480 adds typed incremental insertion for 205. CP4483 adds bounded reservation
 CP4488 adds full posting coverage for 207. CP4491 adds universal required clauses for 208.
 CP4497 adds suppressed bitmap traversal for 209. CP4778 adds Elasticsearch
 node-local query batching for 210. CP4779 screens Elastic doc-value skippers
-for 211. CP4781 adds Lucene SIMD postings decoding for 212 rows total.
+for 211. CP4781 adds Lucene SIMD postings decoding for 212. CP4782 adds
+Lucene score-vectorization screening for 213 rows total.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

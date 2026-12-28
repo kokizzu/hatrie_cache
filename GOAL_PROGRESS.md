@@ -78358,3 +78358,35 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-29 01:53 (0:09) Published the four validated CP4781
   evidence paths in `abeb5c907`; a fresh fetch confirmed
   `origin/master == HEAD`, 0/0 ahead/behind, and no dirty or untracked paths.
+
+## CP4782 — 2026-12-29 SGT — Lucene score-vectorization screen
+
+- Lucene 10.3.0 GITHUB#15039 says score computations are more reliably
+  vectorized. The change log gives no workload result comparable to Hatrie.
+- CH-U48's `MatchRankedInto` visits candidates one document at a time;
+  `tokenPostingsBM25Score` walks variable sparse row terms and checks query
+  positions. The saved limit-10 benchmark is 224,278 ns/op for the complete
+  query, not an isolated scoring profile. No non-test in-repository caller or
+  score-only profile was found.
+- Hold as a distinct scoring-stage screen: the current owner has no contiguous
+  batch score input. CP4267's FTS-095/096 algebraic reassociations changed
+  finite score bits, and the earlier direct-ID scorer failed NaN parity. These
+  are exactness constraints, not vectorization attempts; no FTS-213-specific
+  attempt was found. Do not retry those expressions or the separate WAND
+  schedules as scoring evidence.
+- Baseline checks passed before the edit: FTS audit self-test 15 cases, FTS
+  map 212 sequential rows, inspiration crosswalk self-test 12 cases, FTS
+  crosswalk 212/212, catalog-adoption tests 8 cases, and audit 1,043 IDs,
+  1,320 edges, and 1,047 mechanisms (584 represented, 238 excluded,
+  225 held, zero unresolved/eligible). Each run was followed immediately by
+  `optimization-tmp-current-status`: zero task-owned paths remained.
+- After the edit, the same FTS audit passed with 213 sequential rows, the
+  inspiration self-test passed 12 cases, the FTS crosswalk mapped 213/213,
+  and catalog tests passed 8 cases. The catalog audit reconciled 1,044 IDs,
+  1,321 edges, and 1,048 mechanisms (584 represented, 238 excluded,
+  226 held, zero unresolved/eligible). Every run was followed immediately by
+  `optimization-tmp-current-status` with total 0 and no remaining paths;
+  `git diff --check` passed. No Go tests or benchmarks ran because this is a
+  source-evidence screen with no production change.
+- [ ] Validate the 213-row catalog update, publish its evidence and receipt,
+  then verify synchronized primary branch and classify any dirty paths.
