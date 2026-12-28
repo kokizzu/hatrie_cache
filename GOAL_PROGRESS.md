@@ -76356,3 +76356,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   0.24s. Verified scratch removal.
 - [ ] Time 005 after FTS-205. Load 13.19/12.33/12.36 exceeds 8.
   No production change.
+
+## CP4670 — 2026-12-28 13:14 SGT — FTS-205 prerequisite replay
+
+- [x] make test-sql-secondary-controls passed 32 baseline tests
+  (7.35s), then exposed 24 missed rejections (7.00s). All 33 tests
+  passed after the fix (10.27s) and with extra coverage (8.83s)
+  for the report entry point, overlong logs and continuation after
+  failure. Accepted 20 valid interruption points across both phases.
+  make test-fts073-controls passed 257 tests (16.71s). Verified
+  scratch removal. See BENCHMARK.md for the interrupted run rules.
+- [ ] FTS-205 still goes first. Load 11.83/12.40/12.42 exceeded 8.
+  No live timing, receipt or production change.

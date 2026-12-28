@@ -312,20 +312,27 @@ def ranked_setup(meta):
     return initial, postbuild, prewarm
 
 
-def verify_ranked_pairs(body, phase, summary):
+def verify_ranked_pairs(body, phase, summary=None):
     """Replay FTS-205's alternating measurements without rerunning the benchmark."""
     spec = gate.FTS205
-    if len(body) != len(summary) * spec.pairs * 3:
+    interrupted = summary is None
+    cells = spec.cells if interrupted else spec.cells[:len(summary)]
+    limit = len(cells) * spec.pairs * 3
+    if len(body) > limit or (not interrupted and len(body) != limit):
         raise ValueError("wrong FTS-205 record count")
     records = iter(body)
     verified = {}
-    for cell in spec.cells[:len(summary)]:
+    for cell in cells:
         pairs = []
         for pair in range(1, spec.pairs + 1):
             values = {}
             for arm in ("AB" if pair % 2 else "BA"):
-                row = json.loads(next(records))
+                line = next(records, None)
+                if interrupted and line is None:
+                    return {}
+                row = json.loads(line)
                 if (not isinstance(row, dict) or row.get("cell") != cell or
+                        type(row.get("pair")) is not int or
                         row.get("pair") != pair or row.get("arm") != arm):
                     raise ValueError("unexpected FTS-205 measurement order")
                 sample = row.get("measurement")
@@ -334,12 +341,23 @@ def verify_ranked_pairs(body, phase, summary):
                         sample[0] <= 0 or any(type(x) is not int or x < 0 for x in sample[1:])):
                     raise ValueError("invalid FTS-205 measurement")
                 values[arm] = sample
-            host = json.loads(next(records))
-            if not isinstance(host, dict) or host.get("cell") != cell or host.get("pair") != pair:
+            line = next(records, None)
+            if interrupted and line is None:
+                return {}
+            host = json.loads(line)
+            if (not isinstance(host, dict) or host.get("cell") != cell or
+                    type(host.get("pair")) is not int or host.get("pair") != pair):
                 raise ValueError("missing FTS-205 pair check")
             verify_ranked_host(host.get("host"))
             pairs.append((values["A"], values["B"]))
-        if gate.stable(pairs, cell if phase == "comparison" else None, spec) is not summary[cell]:
+        passed = gate.stable(pairs, cell if phase == "comparison" else None, spec)
+        if interrupted:
+            # A stop may interrupt verdict recording, but the runner never
+            # starts another cell after a failed stability check.
+            if not passed and next(records, None) is not None:
+                raise ValueError("FTS-205 continued after a failed case")
+            continue
+        if passed is not summary[cell]:
             raise ValueError("FTS-205 summary disagrees with measurements")
         verified[cell] = pairs
     return verified
@@ -401,6 +419,16 @@ def ranked_phase(path, phase, report=None):
     if status in ("finished", "rejected"):
         verify_ranked_host(header.get("postwarm"))
         verified = verify_ranked_pairs(rows[1:-1], phase, result["stable"])
+    else:
+        if not isinstance(result["reason"], str) or "stable" in result:
+            raise ValueError("invalid FTS-205 interruption")
+        if "stage" in result:
+            if (phase != "comparison" or result["stage"] != "warmup" or
+                    len(rows) != 2 or "postwarm" in header):
+                raise ValueError("invalid FTS-205 warmup stop")
+        else:
+            verify_ranked_host(header.get("postwarm"))
+            verify_ranked_pairs(rows[1:-1], phase)
     if report is not None:
         report.append((phase, status, verified))
     return identity + ranked_selection(meta) + ranked_setup(meta), status

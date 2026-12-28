@@ -60473,3 +60473,20 @@ raw cases gave one allocation per call in both ordinary builds.
 Supersede unrun 001 with rpd208-005. Run make rpd208-paired after
 FTS-205 and host recovery. Retain CP4496 controls, eight alternating
 500 ms pairs, seven 10% targets, sparse41 and resource limits.
+
+## CP4670 — 2026-12-28 13:14 SGT — interrupted FTS-205 receipts
+
+On 547bb874e an incomplete status with a reason bypassed validation
+of all saved pair records. The SQL prerequisite or report accepted
+24 malformed fixtures across controls and comparison. These included
+a missing postwarm sample, incorrect arm order, a negative measurement,
+a host check with missing counts, and a warmup stop after measurement.
+
+Before releasing the SQL queue, replay the saved prefix in the same
+order as a completed run. A stop may occur before either arm, before
+the host check or between cases. Require each saved host check to
+pass. Reject any continuation after a failed complete case. The CP4532
+comparison warmup exception permits only a header without postwarm
+and the recorded stop. A valid interruption remains terminal and
+produces no timing summary or performance win. CP4493 host limits
+and CP4644 reporting rules are unchanged. No live receipts consumed.

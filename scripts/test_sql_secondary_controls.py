@@ -53,6 +53,16 @@ class RankedDependency(unittest.TestCase):
             [sys.executable, "-B", str(Path(control.__file__).resolve()), "fts205-report"],
             cwd=self.root, text=True)
         self.assertEqual(output.count("| -32 | -2 | −15.0% ███ |"), len(spec.cells))
+        rows = path.read_text().splitlines()
+        rows[3] = json.dumps(dict(json.loads(rows[3]), host={}))
+        stop = json.dumps(dict(status="incomplete", reason="interrupted"))
+        path.write_text("\n".join([*rows[:4], stop]))
+        failed = subprocess.run(
+            [sys.executable, "-B", str(Path(control.__file__).resolve()), "fts205-report"],
+            cwd=self.root, text=True, capture_output=True)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn("invalid FTS-205 load1", failed.stderr)
+        self.assertEqual(failed.stdout, "")
 
     def test_same_binary_cannot_qualify_as_typed_insertion(self):
         self.metadata["typed_sha256"] = self.metadata["primary_sha256"]
@@ -137,6 +147,47 @@ class RankedDependency(unittest.TestCase):
         self.assertEqual(records[1]["arm"], "A")
         self.assertEqual(records[2]["reason"], "stopped during pair")
         self.assertEqual(control.require_fts205()["status"], "incomplete")
+
+    def test_interrupted_receipts_require_a_valid_prefix(self):
+        self.assertTrue(self.schedule(lambda key: (85 if key.endswith("/typed") else 100, 32, 1)))
+        complete = self.comparison.read_text().splitlines()
+        controls = self.path.read_text().splitlines()
+        folder = self.root / "interrupted"
+        folder.mkdir()
+        spec = replace(self.spec, receipt=folder / self.path.name)
+        self.enterContext(patch.object(control.gate, "FTS205", spec))
+        second = 1 + 3 * spec.pairs
+        stop = json.dumps(dict(status="incomplete", reason="interrupted"))
+        for path, lines in ((folder / self.path.name, controls), (folder / self.comparison.name, complete)):
+            # Stop before either arm, before its host check, or after a full cell.
+            for end in (1, 2, 3, 4, 5, 6, 7, second, second + 1, len(lines) - 1):
+                path.write_text("\n".join([*lines[:end], stop]))
+                self.assertEqual(control.require_fts205()["status"], "incomplete")
+                self.assertIn("Interrupted phase. No validated summary.", control.ranked_report())
+            for index, bad in (
+                    (0, {"postwarm": {}}), (1, {"pair": True}), (1, {"measurement": [-1, 0, 0]}),
+                    (2, {"arm": "A"}), (3, {"host": {}}), (4, {"arm": "A"}),
+                    (5, {"cell": "all"}), (6, {"pair": 3}), (second, {"cell": "large"})):
+                with self.subTest(path=path.name, index=index, bad=bad):
+                    changed = json.dumps({**json.loads(lines[index]), **bad})
+                    path.write_text("\n".join([*lines[:index], changed, stop]))
+                    with self.assertRaises(ValueError):
+                        control.require_fts205()
+            for bad in (dict(stage="warmup"), dict(reason=None), dict(stable={})):
+                with self.subTest(path=path.name, bad=bad):
+                    changed = json.dumps({**json.loads(stop), **bad})
+                    path.write_text("\n".join([*lines[:2], changed]))
+                    with self.assertRaises(ValueError):
+                        control.ranked_report()
+            bad = [*lines[:second], lines[second], stop]
+            bad[1] = json.dumps(dict(json.loads(bad[1]), measurement=[1000, 32, 1]))
+            path.write_text("\n".join(bad))
+            with self.assertRaisesRegex(ValueError, "continued after a failed case"):
+                control.require_fts205()
+            path.write_text("\n".join([*lines[:-1], lines[1], stop]))
+            with self.assertRaisesRegex(ValueError, "record count"):
+                control.require_fts205()
+            path.write_text("\n".join(lines))
 
     def test_running_or_mismatched_comparison_stays_blocked(self):
         def measure(key):
