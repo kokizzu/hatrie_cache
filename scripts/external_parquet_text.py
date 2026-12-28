@@ -30,6 +30,12 @@ COMBINED = replace(BLOCK, benchmark="BenchmarkParquetCombined", candidate="combi
                    receipt=Path("recovery-artifacts/parquet-combined-001/controls.jsonl"))
 
 
+FORWARD = replace(COMBINED, candidate="forward",
+                  required=(*COMBINED.required, "ParquetTextFormatting"),
+                  test_pattern=COMBINED.test_pattern.replace("(Errors)?", "(Errors|Formatting)?"),
+                  receipt=Path("recovery-artifacts/parquet-forward-001/controls.jsonl"))
+
+
 def overlay(tmp):
     source = Path("hat/hatSql/external.go").resolve()
     return gate.write_position_overlay(tmp, source, direct_text(source.read_text()))
@@ -89,6 +95,29 @@ def block_rows(text):
     return replace_once(trial, "rows = append(rows, parquetRow)", "rows[i] = parquetRow")
 
 
+def forward_overlay(tmp, arm="forward"):
+    if arm == "direct":
+        return overlay(tmp)
+    if arm != "forward":
+        raise ValueError("unknown Parquet forwarding layout")
+    source = Path("hat/hatSql/external.go").resolve()
+    original = "value = parquet.ValueOf(fmt.Sprint(source)).Level(0, 1, columnIndexes[name])"
+    trial = replace_once(source.read_text(), original, """if _, plain := source.(string); !plain {
+                        source = fmt.Sprint(source)
+                    }
+                    value = parquet.ValueOf(source).Level(0, 1, columnIndexes[name])""")
+    return gate.write_position_overlay(tmp, source, trial)
+
+
+def forward_budget(costs, cell):
+    strict = cell in ("crossing", "full", "transfer")
+    for arm in ("primary", "direct"):
+        for new, old in zip(costs["forward", cell], costs[arm, cell], strict=True):
+            if new > old or (strict and new == old):
+                return False
+    return True
+
+
 def combined_overlay(tmp, arm="combined"):
     if arm == "direct":
         return overlay(tmp)
@@ -121,7 +150,7 @@ def inspect(commands=None, settings=None, *, spec=SPEC, wire_only=False):
         print(arm, "frame", frames[arm], flush=True)
         for cell in spec.cells:
             child = dict(env, GOMAXPROCS="1", GOGC="100", GOMEMLIMIT="off", HATRIE_PARQUET_TEXT=cell,
-                         HATRIE_PARQUET_BLOCK_COST="1" if spec in (BLOCK, COMBINED) else "0",
+                         HATRIE_PARQUET_BLOCK_COST="1" if spec in (BLOCK, COMBINED, FORWARD) else "0",
                          HATRIE_PARQUET_WIRE_ONLY="1" if wire_only else "0")
             output = subprocess.check_output([binary, "-test.v", "-test.run=^TestParquetTextCost$"],
                                              cwd=binary.parent, env=child, text=True)
@@ -144,8 +173,10 @@ def inspect(commands=None, settings=None, *, spec=SPEC, wire_only=False):
         for arm in (spec.baseline, spec.candidate):
             check(arm, commands[arm], settings)
     else:
-        trial = {SPEC: overlay, BLOCK: block_overlay, COMBINED: combined_overlay}[spec]
+        trial = {SPEC: overlay, BLOCK: block_overlay, COMBINED: combined_overlay, FORWARD: forward_overlay}[spec]
         gate.paired_binaries(spec, trial, parity_only=True, inspect_binary=check)
+    if spec == FORWARD and set(frames) != {"primary", "direct", "forward"}:
+        raise RuntimeError("missing Parquet forwarding reference")
     if spec == COMBINED and commands is None and set(frames) != {"primary", "direct", "block", "combined"}:
         raise RuntimeError("missing Parquet reference build")
     if max(frames.values()) > frames[spec.baseline]:
@@ -155,6 +186,10 @@ def inspect(commands=None, settings=None, *, spec=SPEC, wire_only=False):
     targets = (("block", "above", "single", "eight", "partial", "full", "tail", "transfer", "nulls")
                if spec == BLOCK else ("full", "transfer"))
     for cell in spec.cells:
+        if spec == FORWARD:
+            if not forward_budget(costs, cell):
+                raise RuntimeError(f"{cell}: missed forwarding allocation budget")
+            continue
         if spec == COMBINED:
             if not combined_budget(costs, cell):
                 raise RuntimeError(f"{cell}: missed combined allocation budget")
@@ -169,8 +204,16 @@ if __name__ == "__main__":
     parser.add_argument("mode", choices=("primary", "inspect", "race", "wire", "paired",
                                          "block-primary", "block-wire", "block-inspect", "block-race", "block-paired",
                                          "combined-primary", "combined-wire", "combined-inspect", "combined-race",
-                                         "combined-pair-wire", "combined-paired"))
+                                         "combined-pair-wire", "combined-paired",
+                                         "forward-primary", "forward-wire", "forward-inspect", "forward-race"))
     mode = parser.parse_args().mode
+    if mode == "forward-race":
+        raise SystemExit(0 if gate.paired_binaries(FORWARD, forward_overlay, parity_only=True, race=True) else 1)
+    if mode in ("forward-wire", "forward-inspect"):
+        inspect(spec=FORWARD, wire_only=mode == "forward-wire")
+        raise SystemExit(0)
+    if mode == "forward-primary":
+        raise SystemExit(0 if gate.run(FORWARD, parity_only=True) else 1)
     if mode == "combined-pair-wire":
         raise SystemExit(0 if gate.paired_binaries(COMBINED, combined_overlay, parity_only=True) else 1)
     if mode == "combined-race":

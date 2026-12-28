@@ -138,6 +138,40 @@ func TestParquetText(t *testing.T) {
 	}
 }
 
+type parquetFormatProbe struct {
+	calls int
+}
+
+func (p *parquetFormatProbe) Format(s fmt.State, verb rune) {
+	p.calls++
+	fmt.Fprintf(s, "%c-%d", verb, p.calls)
+}
+
+func TestParquetTextFormatting(t *testing.T) {
+	probe := &parquetFormatProbe{}
+	long := strings.Repeat("ä\x00%", 16385)
+	tables := NewExternalTables()
+	table := ExternalTable{Columns: []string{"v"}, Rows: []Row{
+		{"v": probe}, {"v": long}, {"v": parquetNamedText(long)}, {"v": probe},
+		{"v": ""}, {"v": nil}, {"v": []byte(nil)}, {"v": "\xff\x00"},
+	}}
+	if err := tables.Register("t", table); err != nil {
+		t.Fatal(err)
+	}
+	data, err := tables.ExportParquet("t")
+	if err != nil || probe.calls != 2 {
+		t.Fatalf("format calls %d, export error %v", probe.calls, err)
+	}
+	if err := tables.ImportParquet("copy", data); err != nil {
+		t.Fatal(err)
+	}
+	want := []Row{{"v": "v-1"}, {"v": long}, {"v": "named:" + long}, {"v": "v-2"},
+		{"v": ""}, {}, {"v": "[]"}, {"v": "\xff\x00"}}
+	if got, ok := tables.Get("copy"); !ok || !reflect.DeepEqual(got.Rows, want) {
+		t.Fatal("formatting order or text changed")
+	}
+}
+
 func TestParquetTextErrors(t *testing.T) {
 	tables, _ := parquetTextTable(t, "one", 1)
 	if err := tables.WriteParquet("missing", nil); err == nil || err.Error() != "Parquet destination is nil" {

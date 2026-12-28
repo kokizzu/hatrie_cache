@@ -5921,7 +5921,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
             if parity_only and spec.benchmark == "BenchmarkFTS087Call":
                 arms = tuple(CALL_VARIANTS)
             if spec.benchmark == "BenchmarkParquetCombined" and inspect_binary is not None:
-                arms = ("direct", "block", spec.candidate)
+                arms = ("direct", "forward") if spec.candidate == "forward" else ("direct", "block", spec.candidate)
             if spec.benchmark == KEY_PRIMARY.benchmark:
                 metadata.update(baseline=spec.baseline, candidate=spec.candidate)
             for arm in (spec.baseline, *arms):

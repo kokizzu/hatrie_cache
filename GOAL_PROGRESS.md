@@ -77200,3 +77200,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Live timing still requires FTS-205, successful CP4709 and
   CP4711 trials and host recovery. Loads 19.03/17.82/18.99 exceed 8.
   Production unchanged.
+
+## CP4714 — 2026-12-28 17:36 SGT — Parquet string forwarding
+
+- [x] On c1560f6ca, `test-sql-parquet-forward-primary` passed
+  16 workloads and four extra checks before the overlay in 30.54 s
+  (29.00 s build). Added long strings and stateful formatter checks.
+  `test-fts073-controls` failed on the missing budget function
+  (93.51 s), then passed all 286 tests in 48.78 s.
+- [x] `test-sql-parquet-forward-wire` passed in 56.59 s
+  (4.15/21.00/22.86 s builds). All files matched. All three
+  frames measured 904 bytes. `inspect-sql-parquet-forward` passed
+  480 stable samples in 139.49 s (4.04/4.13/5.01 s builds).
+  Full saves 524288 B and 32768 allocations against primary.
+  See BENCHMARK.md for the complete three-way comparison.
+- [x] `race-sql-parquet-forward` passed primary and forwarding
+  in 100.54 s (47.33/45.19 s builds). Verified scratch removal
+  after each run. Production unchanged.
+- [ ] Prepare independent forwarding controls and measure only
+  after FTS-205 and host recovery. Loads 17.74/19.76/19.59 exceed 8.

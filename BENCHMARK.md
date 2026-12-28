@@ -61886,3 +61886,54 @@ ten alternating pairs per case. Require max/min ≤1.05 for each arm
 and ratios in both phases. Apply CP4712's time and heap thresholds.
 Either controls.jsonl or comparison.jsonl in
 `recovery-artifacts/parquet-combined-001/` prevents replay.
+
+## CP4714 — 2026-12-28 17:36 SGT — Forwarding plain strings in Parquet exports
+
+On c1560f6ca, Go 1.26.11 linux/amd64, compare primary, CP4708 and
+a third WriteParquet layout on the CP4712 workload. CP4708 extracts
+the string then passes it back through the interface parameter of
+parquet.ValueOf. The new layout tests for the exact built-in string
+type and forwards the original interface. Other non-null inputs still
+use fmt.Sprint. There is no CP4710 block allocation in these builds.
+
+Use `test-sql-parquet-forward-wire` and `inspect-sql-parquet-forward`.
+Require identical output and no frame growth. Reject any increase
+in bytes or allocations against either reference and require both to
+decrease on full, transfer and crossing. All 16 files matched. Each
+WriteParquet frame measured 904 bytes. Check formatter call order,
+named strings, long strings, typed nil slices and invalid UTF-8.
+Retain CP4708's direct empty-schema check.
+
+Use CP4710's 32768 short warmups with GC, one collection, 32 full
+warmups with GC disabled and ten identical raw samples in a fresh
+one-P process per build and case. All 480 samples passed. Cells show
+bytes / allocations per write. Savings compare forward with primary.
+Bars round allocation reductions to the nearest five percentage points.
+
+| Case | Primary | CP4708 | Forward | Bytes saved | Allocations saved |
+|---|---:|---:|---:|---:|---:|
+| crossing | 1241136 / 41093 | 1142080 / 32908 | 1011120 / 24723 | 18.53% | 39.8% ████████ |
+| below | 329760 / 10364 | 304256 / 8317 | 271504 / 6270 | 17.67% | 39.5% ████████ |
+| block | 342144 / 10370 | 316624 / 8322 | 283856 / 6274 | 17.04% | 39.5% ████████ |
+| above | 362720 / 10376 | 337184 / 8327 | 304400 / 6278 | 16.08% | 39.5% ████████ |
+| single | 189120 / 5637 | 189120 / 5637 | 189120 / 5637 | 0.00% | 0.0% |
+| eight | 959456 / 30555 | 959456 / 30555 | 959456 / 30555 | 0.00% | 0.0% |
+| nine | 1087104 / 34130 | 1087104 / 34130 | 1087104 / 34130 | 0.00% | 0.0% |
+| empty | 41424 / 57 | 41424 / 57 | 41424 / 57 | 0.00% | 0.0% |
+| one | 54800 / 125 | 54784 / 124 | 54768 / 123 | 0.06% | 1.6% |
+| mixed | 69632 / 265 | 69616 / 256 | 69408 / 243 | 0.32% | 8.3% ██ |
+| numbers | 84160 / 767 | 84160 / 767 | 84160 / 767 | 0.00% | 0.0% |
+| partial | 1261664 / 41096 | 999552 / 24714 | 737440 / 8332 | 41.55% | 79.7% ████████████████ |
+| full | 1372368 / 41104 | 1110224 / 24720 | 848080 / 8336 | 38.20% | 79.7% ████████████████ |
+| tail | 1372464 / 41109 | 1110304 / 24723 | 848128 / 8337 | 38.20% | 79.7% ████████████████ |
+| transfer | 1463920 / 50133 | 1342992 / 40133 | 1182992 / 30133 | 19.19% | 39.9% ████████ |
+| nulls | 749600 / 8324 | 749600 / 8324 | 749600 / 8324 | 0.00% | 0.0% |
+
+Against CP4708, forwarding saved 262144 B and 16384 allocations on
+full and 160000 B and 10000 allocations on transfer. CPU performance
+is unmeasured. Keep this separate from CP4709 and CP4713. Before
+adoption require FTS-205 and host recovery, byte parity, stable
+unchanged controls across all 16 workloads, no median heap growth,
+at least 10% less time on crossing, partial, full, tail and transfer
+and at most 3% slower elsewhere. Apply to median paired ratios and
+ratios of medians at normal GC.
