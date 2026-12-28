@@ -6,6 +6,7 @@ import re
 import subprocess
 import tempfile
 import time
+from dataclasses import replace
 from pathlib import Path
 
 from bloom_restore_frames import TRIGRAM_PACKAGE, frame_size
@@ -23,19 +24,28 @@ SPEC = gate.Protocol(
     ("SQLRecursiveScopeOwnership", "SQLRecursiveScopeSemantics", "SQLRecursiveScopeQueries"),
     test_pattern="^TestSQLRecursiveScope", parity_prefix="SQLRecursiveScopeQueries/",
     candidate="transfer", quiet_core=True, core_intervals=12, wait_after_build=True)
+SEED = replace(
+    SPEC, benchmark="BenchmarkSQLRecursiveSeed", candidate="seed",
+    receipt=Path("recovery-artifacts/sql-seed-001/controls.jsonl"),
+    cells=tuple(f"{name}_{n}_{w}" for n in (1, 256) for name in SEED_CASES for w in (0, 4)),
+    parity_prefix="SQLRecursiveScopeSeedQueries/",
+    required=SPEC.required + tuple(SPEC.parity_prefix + cell for cell in SPEC.cells) +
+    ("SQLRecursiveScopeSeedIsolation", "SQLRecursiveScopeSeedQueries"))
 
 
-def timing():
+def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205
+    if spec not in (SPEC, SEED):
+        raise ValueError("unexpected recursive scope plan")
     require_fts205()
-    return gate.paired_binaries(SPEC, transfer_overlay)
+    return gate.paired_binaries(spec, seed_overlay if spec == SEED else transfer_overlay)
 
 
 def verify_pair(commands, env, *, spec):
-    if spec != SPEC:
+    if spec not in (SPEC, SEED):
         raise ValueError("unexpected recursive scope plan")
-    compare(resources(commands[spec.baseline], env, spec.baseline),
-            resources(commands[spec.candidate], env, spec.candidate))
+    compare(resources(commands[spec.baseline], env, spec.baseline, seed=spec == SEED),
+            resources(commands[spec.candidate], env, spec.candidate, seed=spec == SEED))
 
 
 def transfer_overlay(tmp):
@@ -107,13 +117,7 @@ def check(tmp, arm, flags, measure=False, *, seed=False):
     if output.returncode:
         print(output.stdout)
         output.check_returncode()
-    gate.verify_checks(output.stdout, SPEC)
-    if seed:
-        names = ["Isolation", "Queries"]
-        names.extend(f"Queries/{case}_{n}_{w}" for case in SEED_CASES for n in (1, 256) for w in (0, 4))
-        for name in names:
-            if f"--- PASS: TestSQLRecursiveScopeSeed{name} " not in output.stdout:
-                raise RuntimeError(f"missing seed check {name}")
+    gate.verify_checks(output.stdout, SEED if seed else SPEC)
     print(arm, "recursive scope parity passed", flush=True)
     if measure:
         return resources(binary, env, arm, seed=seed)
@@ -123,15 +127,19 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--compare", action="store_true")
-    modes.add_argument("--seed", action="store_true")
+    parser.add_argument("--seed", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
+    if args.seed and args.compare:
+        parser.error("choose either seed or transfer comparison")
+    plan = SEED if args.seed else SPEC
     if args.pair_check:
-        raise SystemExit(0 if gate.paired_binaries(SPEC, transfer_overlay, parity_only=True) else 1)
+        trial = seed_overlay if args.seed else transfer_overlay
+        raise SystemExit(0 if gate.paired_binaries(plan, trial, parity_only=True) else 1)
     if args.paired:
         try:
-            raise SystemExit(0 if timing() else 1)
+            raise SystemExit(0 if timing(plan) else 1)
         except (RuntimeError, FileExistsError, ValueError) as error:
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-recursive-scope-", dir="/tmp") as tmp:

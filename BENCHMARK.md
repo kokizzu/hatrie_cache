@@ -62368,3 +62368,24 @@ The recursive frame shrank from 2440 to 2208 bytes. The outer frame
 stayed at 13448 bytes. At 256 rows, the combined clauses saved
 264960 bytes and 1539 allocations at both worker settings. Wide
 matched CP4728's savings. No inference about CPU time or scaling.
+
+## CP4731 — 2026-12-28 — Recursive seed timing plan
+
+Use `benchmark-sql-seed-paired` on clean synchronized master after
+FTS-205 and host recovery. Keep the working-table copy. Reject a
+source with CP4728 transfer applied. Use CP4730's 20 queries and
+reserve `recovery-artifacts/sql-seed-001/` for this run. Refuse
+existing controls.jsonl or comparison.jsonl.
+
+Before warmup require 37 parity checks per binary, stable heap
+samples, unchanged plain heap costs, lower recursive bytes and
+allocations, and no frame growth. Follow CP4729's one-P schedule
+with 12 quiet intervals, GOGC=100 and 500 ms samples. Warm primary
+and run ten unchanged pairs per workload. Require equal heap metrics
+within each pair and time ratios in [0.95, 1.05]. Only after all 20
+pass, warm both arms and run ten alternating comparison pairs per
+workload. Require max/min ≤1.05 for each arm and paired ratios in
+both phases. Reject median heap growth. Require ≥10% lower ns/op
+for wide, search, cycle and both at 256 rows for each worker setting.
+Allow ≤3% slowdown elsewhere. Check median paired ratios and ratios
+of medians. Stop on the first failure.

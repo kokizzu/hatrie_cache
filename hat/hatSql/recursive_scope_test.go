@@ -151,3 +151,7 @@ func sqlSeedCases(visit func(label, name, sql string, n, workers int, want int64
 func TestSQLRecursiveScopeSeedQueries(t *testing.T) {
 	checkScopeQueries(t, sqlSeedCases)
 }
+
+func BenchmarkSQLRecursiveSeed(b *testing.B) {
+	benchmarkScopeQueries(b, sqlSeedCases)
+}

@@ -2437,6 +2437,41 @@ class Controls(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     scope.compare(*args)
 
+    def test_recursive_seed_timing(self):
+        import sql_recursive_scope as scope
+
+        plan = scope.SEED
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-seed-001/controls.jsonl"))
+        self.assertEqual(plan.benchmark, "BenchmarkSQLRecursiveSeed")
+        self.assertEqual(plan.cells, tuple(f"{name}_{n}_{w}" for n in (1, 256)
+                                          for name in ("plain", "wide", "search", "cycle", "both") for w in (0, 4)))
+        self.assertIn("SQLRecursiveScopeSeedIsolation", plan.required)
+        self.assertTrue(set(scope.SPEC.required).issubset(plan.required))
+        targets = tuple(f"{name}_256_{w}" for name in ("wide", "search", "cycle", "both") for w in (0, 4))
+        self.check_writer_limits(scope, targets, plan)
+        self.check_writer_order(plan, "seed", 420, 220)
+        with patch.dict(gate.os.environ, SQL_SCOPE_HEAP="1", SQL76_SCREEN="heap"):
+            self.check_writer_rejection(scope, "seed", plan)
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            scope.timing(plan)
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, scope.seed_overlay)
+            with self.assertRaises(ValueError):
+                scope.timing(replace(plan, candidate="transfer"))
+            run.assert_called_once()
+
+    def test_recursive_seed_requires_working_table_copy(self):
+        import sql_recursive_scope as scope
+
+        source = Path("hat/hatSql/query.go").read_text()
+        without_copy = source.replace("ctes[cte.name] = cloneSQLRows(frontier)", "ctes[cte.name] = frontier")
+        with (patch.object(Path, "read_text", return_value=without_copy),
+              patch.object(gate, "write_position_overlay") as write,
+              self.assertRaisesRegex(ValueError, "seed isolation")):
+            scope.seed_overlay(None)
+        write.assert_not_called()
+
     def test_recursive_scope_timing(self):
         import sql_recursive_scope as scope
 
@@ -2783,7 +2818,8 @@ class Controls(unittest.TestCase):
                 gate.paired_binaries(spec, lambda tmp, arm=None: "-overlay=fixture")
             verify.assert_called_once()
             commands, env = verify.call_args.args
-            if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope", "BenchmarkSQLRecursiveScope"):
+            if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope",
+                                   "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed"):
                 self.assertNotIn("SQL_SCOPE_HEAP", env)
                 self.assertNotIn("SQL76_SCREEN", env)
             if plan is not None:

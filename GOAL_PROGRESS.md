@@ -77464,6 +77464,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Verified BENCHMARK.md against all 20 comparisons, Markdown checks
   (0.12 s) and scratch removal. Keep the working-table copy intact.
   Combining this with CP4728 would break result isolation.
-- [ ] Preregister independent seed timing after the allocation screen.
+- [x] Preregister independent seed timing after the allocation screen (CP4731).
   Require FTS-205 and host recovery before timing. Loads 16.18/15.28/15.17
   exceed 8. Production unchanged.
+
+## CP4731 — 2026-12-28 19:13 SGT — Recursive seed timing controls
+
+- [x] On e52af257f, `test-fts073-controls` failed on the missing
+  seed plan (29.34 s), then passed 304 tests (29.87 s). Verified
+  rejection of a missing working-table copy, wrong candidate,
+  unstable controls and failed parity before timing.
+- [x] `test-sql-seed-pair` passed in 49.60 s including 20.69/21.25 s
+  builds. Both passed 20 workloads and 17 extra checks. All CP4730
+  comparisons reproduced exactly. Reused its race results on unchanged
+  query and parity code. Verified scratch removal and benchmark
+  Markdown checks (0.28 s).
+- [ ] Run `benchmark-sql-seed-paired` per BENCHMARK.md after FTS-205
+  and host recovery. The prerequisite stopped the command before
+  timing (exit 2, 0.24 s). No receipt. Loads 19.35/16.17/15.45
+  exceed 8. No production change.

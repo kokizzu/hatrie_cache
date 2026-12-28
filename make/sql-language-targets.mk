@@ -83,6 +83,13 @@ test-sql-recursive-pair:
 benchmark-sql-recursive-paired:
 	python3 -B scripts/sql_recursive_scope.py --paired
 
+.PHONY: test-sql-seed-pair benchmark-sql-seed-paired
+test-sql-seed-pair:
+	python3 -B scripts/sql_recursive_scope.py --seed --pair-check
+
+benchmark-sql-seed-paired:
+	python3 -B scripts/sql_recursive_scope.py --seed --paired
+
 .PHONY: inspect-sql-lateral-scope test-sql-lateral-pair benchmark-sql-lateral-paired
 inspect-sql-lateral-scope:
 	python3 -B scripts/sql_subquery_scope.py --lateral

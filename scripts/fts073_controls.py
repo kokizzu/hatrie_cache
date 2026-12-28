@@ -1217,7 +1217,7 @@ def stable(pairs, cell=None, spec=BITMAP):
         if cell not in spec.cells:
             return False
         if spec.benchmark in ("BenchmarkRegisterLookup", "BenchmarkArrowReserve", "BenchmarkSQLScope",
-                              "BenchmarkSQLLateralScope", "BenchmarkSQLRecursiveScope",
+                              "BenchmarkSQLLateralScope", "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed",
                               "BenchmarkParquetText", "BenchmarkParquetBlock", "BenchmarkParquetCombined"):
             if spec.benchmark == "BenchmarkParquetCombined":
                 if spec.candidate == "ordinal":
@@ -1231,6 +1231,10 @@ def stable(pairs, cell=None, spec=BITMAP):
                 target = cell in ("partial", "full", "tail", "transfer", "nulls")
             elif spec.benchmark == "BenchmarkParquetText":
                 target = cell in ("partial", "full", "tail", "transfer")
+            elif spec.benchmark == "BenchmarkSQLRecursiveSeed":
+                if spec.candidate != "seed":
+                    return False
+                target = cell.startswith(("wide_256_", "search_256_", "cycle_256_", "both_256_"))
             elif spec.benchmark == "BenchmarkSQLRecursiveScope":
                 if spec.candidate != "transfer":
                     return False
@@ -5757,6 +5761,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     "BenchmarkSQLScope",
     "BenchmarkSQLLateralScope",
     "BenchmarkSQLRecursiveScope",
+    "BenchmarkSQLRecursiveSeed",
     "BenchmarkCombinedCSV",
     "BenchmarkRegisterLookup",
     CSV_SNAPSHOT.benchmark,
@@ -5930,7 +5935,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 env.pop("HATRIE_PARQUET_TEXT", None)
                 env.pop("HATRIE_PARQUET_WIRE_ONLY", None)
                 env["GOGC"] = "100"
-            if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope", "BenchmarkSQLRecursiveScope"):
+            if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope",
+                                  "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed"):
                 env.pop("SQL_SCOPE_HEAP", None)
                 env.pop("SQL76_SCREEN", None)
                 env["GOGC"] = "100"
@@ -6041,7 +6047,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
             if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope") and not race:
                 from sql_subquery_scope import verify_pair
                 verify_pair(commands, env, spec=spec)
-            if spec.benchmark == "BenchmarkSQLRecursiveScope" and not race:
+            if spec.benchmark in ("BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed") and not race:
                 from sql_recursive_scope import verify_pair
                 verify_pair(commands, env, spec=spec)
             if spec.benchmark == "BenchmarkArrowReserve" and not race and inspect_binary is None:
