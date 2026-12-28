@@ -62871,3 +62871,29 @@ Each block represents 4096 bytes saved per **query**.
 Each field and mixed query saved 256 allocations, including repeated
 keys. Expression controls were unchanged. No CPU timing or production
 change.
+
+## CP4748 — 2026-12-28 — Direct SQL grouping timing plan
+
+Run `benchmark-sql-group-field-paired` only after FTS-205 on quiet,
+synchronized master. Reserve recovery-artifacts/sql-group-field-001/
+and refuse existing controls.jsonl or comparison.jsonl. Use only the
+CP4746 direct lookup overlay. Benchmark compiled Execute calls using
+the same 12 fixtures as CP4747 with compilation outside the loop.
+Before warmup, require 16 parity checks per build and repeat CP4747
+on the paired binaries with a second unchanged build. All 180 batches
+matched the CP4747 table in preflight, including both worker settings.
+
+Use one P, 12 quiet intervals, GOGC=100 and 500 ms samples. Warm
+primary, then require ten unchanged pairs per workload with identical
+heap metrics and ratios in [0.95, 1.05]. Only after all pass, warm
+both arms and measure ten alternating pairs per workload. Require
+max/min ≤1.05 on both arms and their ratios in each phase. Reject
+median heap growth. Apply both limits to median ns/op relative to
+primary and the median paired ratio.
+
+| Key | IDs | Workers | Maximum ratio |
+|---|---|---|---:|
+| Field and mixed | 4 and 256 | 0 and 4 | 0.90 |
+| Addition by zero | 4 and 256 | 0 and 4 | 1.03 |
+
+No CPU measurements or production changes.

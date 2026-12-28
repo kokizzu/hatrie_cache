@@ -2464,6 +2464,45 @@ class Controls(unittest.TestCase):
             first.assert_called_once_with()
             run.assert_called_once_with(plan, hit.overlay)
 
+    def test_group_field_timing(self):
+        import sql_group_field as group
+
+        plan = group.SPEC
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-group-field-001/controls.jsonl"))
+        self.assertEqual(plan.benchmark, "BenchmarkSQLGroupField")
+        self.assertEqual(plan.cells, tuple(f"{key}_{n}_{w}" for n in (4, 256)
+                                          for key in ("field", "mixed", "expr") for w in (0, 4)))
+        self.assertEqual(plan.parity_prefix, "SQLGroupFieldQueries/")
+        self.assertIn("SQLGroupFieldParity", plan.required)
+        self.check_writer_limits(group, [k for k in plan.cells if not k.startswith("expr_")])
+        self.check_writer_order(plan, "direct", 252, 132)
+        with patch.dict(gate.os.environ, SQL_GROUP_QUERY_PROFILE="1"):
+            self.check_writer_rejection(group, "direct")
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            group.timing()
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, group.overlay)
+
+    def test_group_field_heap_gate(self):
+        import sql_group_field as group
+
+        base = {key: (600000, 9000, 10) for key in group.SPEC.cells}
+        trial = {key: cost if key.startswith("expr_") else (141248, 4904, 10)
+                 for key, cost in base.items()}
+        group.check_savings(base, trial)
+        for key, cost in trial.items():
+            for i in range(3):
+                changed = list(cost)
+                changed[i] += 1
+                with self.assertRaisesRegex(ValueError, key):
+                    group.check_savings(base, {**trial, key: tuple(changed)})
+        with (patch.object(group, "profile", return_value=base) as profile,
+              patch.object(group, "queries", return_value={}),
+              self.assertRaisesRegex(ValueError, "unchanged queries disagree")):
+            group.verify_pair({"primary": Path("primary.test")}, {}, spec=group.SPEC)
+        profile.assert_called_once()
+
     def test_parallel_projection_timing(self):
         import sql_parallel_projection as projection
 
@@ -2985,6 +3024,8 @@ class Controls(unittest.TestCase):
                 gate.paired_binaries(spec, lambda tmp, arm=None: "-overlay=fixture")
             verify.assert_called_once()
             commands, env = verify.call_args.args
+            if spec.benchmark == "BenchmarkSQLGroupField":
+                self.assertNotIn("SQL_GROUP_QUERY_PROFILE", env)
             if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope",
                                    "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed",
                                    "BenchmarkSQLRecursiveMapped", "BenchmarkSQLTypedHit", "BenchmarkSQLParallelProjection"):

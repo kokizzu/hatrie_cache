@@ -80,6 +80,13 @@ inspect-sql-group-field:
 inspect-sql-group-queries:
 	python3 -B scripts/sql_group_field.py --queries
 
+.PHONY: test-sql-group-field-pair benchmark-sql-group-field-paired
+test-sql-group-field-pair:
+	python3 -B scripts/sql_group_field.py --pair-check
+
+benchmark-sql-group-field-paired:
+	python3 -B scripts/sql_group_field.py --paired
+
 .PHONY: test-sql-parallel-projection inspect-sql-parallel-projection
 test-sql-parallel-projection:
 	python3 -B scripts/sql_parallel_projection.py

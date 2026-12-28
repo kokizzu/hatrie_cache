@@ -43,6 +43,42 @@ func TestSQLGroupFieldQueries(t *testing.T) {
 		fts135IsolateTimer(t)
 		defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	}
+	groupFieldCases(t, func(label string, query *CompiledSQLQuery, src SQLSourceResolver, workers, distinct int) {
+		run := func(t *testing.T) {
+			got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{Workers: workers})
+			if err != nil || len(got.Rows) != distinct || len(got.Columns) != 2 || got.Columns[0] != "bucket" || got.Columns[1] != "total" {
+				t.Fatalf("rows=%d columns=%v err=%v", len(got.Rows), got.Columns, err)
+			}
+			for i, row := range got.Rows {
+				if len(row) != 2 || row["bucket"] != int64(i) || row["total"] != int64(256/distinct) {
+					t.Fatalf("group %d: %v", i, row)
+				}
+			}
+		}
+		if profile {
+			profileSQLQueryBatches(t, label, true, func() { run(t) })
+		} else {
+			t.Run(label, run)
+		}
+	})
+}
+
+func BenchmarkSQLGroupField(b *testing.B) {
+	groupFieldCases(b, func(label string, query *CompiledSQLQuery, src SQLSourceResolver, workers, distinct int) {
+		b.Run(label, func(b *testing.B) {
+			opts := SQLQueryOptions{Workers: workers}
+			b.ReportAllocs()
+			for b.Loop() {
+				got, err := query.Execute(context.Background(), src, nil, opts)
+				if err != nil || len(got.Rows) != distinct {
+					b.Fatalf("groups=%d err=%v", len(got.Rows), err)
+				}
+			}
+		})
+	})
+}
+
+func groupFieldCases(t testing.TB, visit func(string, *CompiledSQLQuery, SQLSourceResolver, int, int)) {
 	for _, distinct := range []int{4, 256} {
 		rows := make([]SQLRow, 256)
 		for i := range rows {
@@ -58,22 +94,7 @@ func TestSQLGroupFieldQueries(t *testing.T) {
 			}
 			for _, workers := range []int{0, 4} {
 				label := fmt.Sprintf("%s_%d_%d", tc.name, distinct, workers)
-				run := func(t *testing.T) {
-					got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{Workers: workers})
-					if err != nil || len(got.Rows) != distinct || len(got.Columns) != 2 || got.Columns[0] != "bucket" || got.Columns[1] != "total" {
-						t.Fatalf("rows=%d columns=%v err=%v", len(got.Rows), got.Columns, err)
-					}
-					for i, row := range got.Rows {
-						if len(row) != 2 || row["bucket"] != int64(i) || row["total"] != int64(256/distinct) {
-							t.Fatalf("group %d: %v", i, row)
-						}
-					}
-				}
-				if profile {
-					profileSQLQueryBatches(t, label, true, func() { run(t) })
-				} else {
-					t.Run(label, run)
-				}
+				visit(label, query, src, workers, distinct)
 			}
 		}
 	}

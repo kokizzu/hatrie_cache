@@ -77717,5 +77717,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Two unchanged builds matched. Field and mixed queries saved
   28672 B and 256 allocations each. Expression controls matched.
   See BENCHMARK.md for all 12 cases. Production remains unchanged.
-- [ ] Prepare independent paired timing for direct SQL grouping.
+- [x] Prepare independent paired timing for direct SQL grouping.
   CPU runs await FTS-205 and host recovery (22.44/21.34/21.15 > 8).
+
+## CP4748 — 2026-12-28 21:03 SGT — SQL grouping timing safeguards
+
+- [x] On 3e2c58854 test-fts073-controls failed only for the missing
+  grouping plan (0 s queue, 61.26 s run). After integration all 314
+  passed (37.13 s queue, 41.83 s run), including control rejection,
+  profile drift, FTS-205 prerequisite and sample order.
+- [x] test-sql-group-field-pair passed (0 s queue, 94.23 s run).
+  Primary/direct/control builds took 30.69/28.54/4.03 s. Profiles
+  took 9.89/10.58/9.70 s. Both arms passed 16 checks each and all
+  180 batches matched CP4747. Verified scratch and receipts absent.
+- [ ] Run benchmark-sql-group-field-paired per BENCHMARK.md after
+  FTS-205 and host recovery. Load 21.45/21.91/21.49 exceeds 8.
+  No CPU timing or production changes.

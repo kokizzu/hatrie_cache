@@ -27,20 +27,40 @@ def overlay(tmp):
 
 
 def build(tmp, arm, flags):
-    binary, env, output = build_checked(tmp, arm, flags, "^TestSQL(GroupFieldParity|GroupFieldQueries|ParallelProjection)$")
-    for label in query_labels():
-        if "--- PASS: TestSQLGroupFieldQueries/" + label + " " not in output:
-            raise ValueError("missing query check " + label)
-    for name in ("GroupFieldParity", "ParallelProjection/keep_256_4",
-                 "ParallelProjection/half_256_4", "ParallelProjection/drop_256_4"):
-        if "--- PASS: TestSQL" + name + " " not in output:
-            raise ValueError("missing check " + name)
+    binary, env, output = build_checked(tmp, arm, flags, SPEC.test_pattern)
+    gate.verify_checks(output, SPEC)
     print(arm, "group field parity passed", flush=True)
     return binary, env
 
 
 def query_labels():
     return [f"{key}_{n}_{w}" for n in (4, 256) for key in ("field", "mixed", "expr") for w in (0, 4)]
+
+
+SPEC = gate.Protocol(
+    "BenchmarkSQLGroupField", tuple(query_labels()),
+    Path("recovery-artifacts/sql-group-field-001/controls.jsonl"), "Test",
+    ("SQLGroupFieldParity", "SQLParallelProjection/keep_256_4",
+     "SQLParallelProjection/half_256_4", "SQLParallelProjection/drop_256_4"),
+    test_pattern="^TestSQL(GroupFieldParity|GroupFieldQueries|ParallelProjection)$",
+    parity_prefix="SQLGroupFieldQueries/", candidate="direct",
+    quiet_core=True, core_intervals=12, wait_after_build=True)
+
+
+def timing():
+    from sql_secondary_controls import require_fts205
+    require_fts205()
+    return gate.paired_binaries(SPEC, overlay)
+
+
+def verify_pair(commands, env, *, spec):
+    if spec != SPEC:
+        raise ValueError("unexpected group field plan")
+    binary = commands[spec.baseline]
+    primary = profile(binary, env, spec.baseline)
+    if queries(binary.parent, "control", []) != primary:
+        raise ValueError("unchanged queries disagree")
+    check_savings(primary, profile(commands[spec.candidate], env, spec.candidate))
 
 
 def measure(tmp, arm, flags):
@@ -69,9 +89,13 @@ def measure(tmp, arm, flags):
 
 def queries(tmp, arm, flags):
     binary, env = build(tmp, arm, flags)
+    return profile(binary, env, arm)
+
+
+def profile(binary, env, arm):
     child = dict(env, SQL_GROUP_QUERY_PROFILE="1", GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100")
     result = subprocess.run([binary, "-test.v", "-test.memprofilerate=1", "-test.run=^TestSQLGroupFieldQueries$"],
-                            cwd=tmp, env=child, text=True, stdout=subprocess.PIPE, timeout=180)
+                            cwd=binary.parent, env=child, text=True, stdout=subprocess.PIPE, timeout=180)
     print(arm, result.stdout, flush=True)
     result.check_returncode()
     rows = re.findall(r"\bgrid (\w+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)$", result.stdout, re.M)
@@ -93,12 +117,16 @@ def compare_queries(tmp):
         raise ValueError("unchanged queries disagree")
     flag = overlay(tmp)
     trial = queries(tmp, "direct", [flag])
+    check_savings(primary, trial)
+    build(tmp, "primary-race", ["-race"])
+    build(tmp, "direct-race", ["-race", flag])
+
+
+def check_savings(primary, trial):
     for key, (size, count, tiny) in primary.items():
         saved = 0 if key.startswith("expr_") else 16 * 256
         if trial[key] != (size - 112 * saved, count - saved, tiny):
             raise ValueError("unexpected query savings " + key)
-    build(tmp, "primary-race", ["-race"])
-    build(tmp, "direct-race", ["-race", flag])
 
 
 def compare(tmp):
@@ -124,7 +152,16 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--compare", action="store_true")
     modes.add_argument("--queries", action="store_true")
+    modes.add_argument("--pair-check", action="store_true")
+    modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
+    if args.pair_check:
+        raise SystemExit(0 if gate.paired_binaries(SPEC, overlay, parity_only=True) else 1)
+    if args.paired:
+        try:
+            raise SystemExit(0 if timing() else 1)
+        except (RuntimeError, FileExistsError, ValueError) as error:
+            raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
             if args.queries:
