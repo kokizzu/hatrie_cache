@@ -5552,6 +5552,16 @@ def screened_cpu(spec, metadata):
     return cpu, "physical-core-peak"
 
 
+def ranked_preflight():
+    """Check current conditions only. Never substitute this for the postbuild screen."""
+    for path in (FTS205.receipt, FTS205.receipt.with_name("comparison.jsonl")):
+        if path.exists():
+            raise FileExistsError(path)
+    info = dict(initial=check_host())
+    cpu, method = screened_cpu(FTS205, info)
+    return dict(info, cpu=cpu, method=method)
+
+
 def check_sql_growth_timing(spec):
     for plan, checkpoint in ((SQL_PARTS, "CP4599"), (SQL_ROW, "CP4600")):
         if (spec.benchmark, spec.candidate) == (plan.benchmark, plan.candidate):
@@ -6046,6 +6056,7 @@ if __name__ == "__main__":
     group.add_argument("--fts194suffix", choices=("parity", "race", "paired"))
     group.add_argument("--fts205initsuffix", choices=("parity", "race"))
     group.add_argument("--fts205suffix", choices=("parity", "race"))
+    group.add_argument("--fts205-preflight", action="store_true")
     group.add_argument("--fts205", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
     group.add_argument("--fts112score", choices=("parity", "race", "paired"))
@@ -6473,6 +6484,9 @@ if __name__ == "__main__":
         if args.fts206:
             ok = paired_binaries(FTS206, ranked_capacity_overlay, args.fts206 != "paired", args.fts206 == "race")
             raise SystemExit(0 if ok else 1)
+        if args.fts205_preflight:
+            print(json.dumps(ranked_preflight()))
+            raise SystemExit(0)
         if args.fts205:
             ok = paired_binaries(FTS205, ranked_incremental_overlay, args.fts205 != "paired", args.fts205 == "race")
             raise SystemExit(0 if ok else 1)

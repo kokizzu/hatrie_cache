@@ -397,6 +397,28 @@ class Controls(unittest.TestCase):
                     select.assert_called_once_with(12)
                     monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
+    def test_ranked_preflight(self):
+        with (tempfile.TemporaryDirectory() as tmp,
+              patch.object(gate, "FTS205", replace(gate.FTS205, receipt=Path(tmp) / "controls.jsonl")),
+              patch.object(gate, "check_host", return_value={"runnable": 5}) as host,
+              patch.object(gate, "select_quiet_core", return_value=(4, (20,), {"peak": 0.04})) as select,
+              patch.object(gate, "paired_binaries", side_effect=AssertionError("unexpected build"))):
+            info = gate.ranked_preflight()
+            select.assert_called_once_with(12)
+            self.assertEqual((info["cpu"], info["siblings"], info["selection"]["peak"]), (4, (20,), 0.04))
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+            select.side_effect = RuntimeError("no physical core")
+            with self.assertRaisesRegex(RuntimeError, "no physical core"):
+                gate.ranked_preflight()
+            host.side_effect = RuntimeError("host busy")
+            with self.assertRaisesRegex(RuntimeError, "host busy"):
+                gate.ranked_preflight()
+            self.assertEqual(select.call_count, 2)
+            for path in (gate.FTS205.receipt, gate.FTS205.receipt.with_name("comparison.jsonl")):
+                with patch.object(Path, "exists", lambda p: p == path):
+                    with self.assertRaises(FileExistsError):
+                        gate.ranked_preflight()
+
     def test_search_core_late_activity(self):
         samples = [{0: (100*i, 100*i), 1: (100*i, 100*i)} for i in range(13)]
         samples[-1][1] = (1200, 1194)

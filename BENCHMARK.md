@@ -59965,3 +59965,30 @@ at most 5% throughout. Require at least 10% lower median time and
 median paired ratio for selectzero, selectone and selecttie. Limit
 other slowdowns to 5%. No pair may grow bytes or allocations.
 Stop on the first failed case.
+
+## CP4654 — FTS-205 startup checks — 2026-12-28
+
+On 2f7441ebf the 15-minute load fell below eight at 11:50 SGT
+after 202 seconds of observation. The following exclusive
+fts205-paired launches waited 0.00s for the scheduler. Times
+include setup only. One block represents about one second.
+
+| Start SGT | Elapsed | Primary / typed compile | Stop | Setup |
+| --- | ---: | ---: | --- | --- |
+| 11:51 | 0.30s | none | 11 runnable at entry | · |
+| 11:51 | 16.62s | 0.38 / 0.43s | 9 runnable before warmup | █████████████████ |
+| 11:52 | 17.76s | 0.42 / 0.43s | no quiet physical core | ██████████████████ |
+
+Both compiled runs passed eight workloads and eight extra checks
+per arm. Four subsequent diagnostic windows of twelve intervals
+each found no qualifying core among 16 pairs of hardware threads.
+The lowest observed per-core peak activity was 7.81% against 5%.
+These separate observations include sampling overhead and cannot
+stand in for CP4493. No timing receipt, controls or candidate times.
+
+Use make fts205-preflight to check current load and the same
+physical-core screen without compiling or consuming the schedule.
+A busy entry at 10.12/8.04/8.11 returned in 0.18s. A successful
+screen is advisory only. Use the exclusive scheduler for the
+actual run on clean synchronized master. Keep all postbuild checks,
+the original schedule and CP4644 reporting unchanged.

@@ -76147,3 +76147,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed (14.28s). Verified scratch removal and paired dry run.
 - [ ] Measure fts207bound-001 after FTS-205 under BENCHMARK.md
   gates. Load 9.77/8.65/8.78 exceeded eight. No timing opened.
+
+## CP4654 — 2026-12-28 11:55 SGT — FTS-205 preflight
+
+- [x] Three starts stopped before warmup. See BENCHMARK.md for
+  elapsed time and gates. Both builds passed parity twice. Verified
+  scratch removal and absent receipts. Four diagnostic windows
+  (30.2s total) found no quiet core.
+- [x] test-fts073-controls reproduced missing preflight (14.15s),
+  then all 253 tests passed (13.62s). Verified cleanup. Live
+  fts205-preflight rejected high load in 0.18s without compiling.
+- [ ] Resume FTS-205 after host and core recovery. No controls
+  consumed. Keep CP4493 thresholds and CP4644 reporting.
