@@ -78458,5 +78458,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   row. The row now cites CP4784 as its current review; the exact audit was
   rerun successfully. This was a documentation validation failure, with no
   code or catalog-ID changes.
-- [ ] Publish the validated CP4784 documentation and its receipt to verified
-  `origin/master`.
+- [x] 2026-12-29 02:31 (0:12) Published the validated CP4784 documentation in
+  `1d40c1af2e0c16ffacdf81da7894fd391d04bb73`; a fresh fetch confirmed
+  `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, only primary
+  `master`, and no dirty or untracked paths. The final task-owned temp audit
+  returned zero remaining paths.
