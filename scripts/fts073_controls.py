@@ -5856,12 +5856,14 @@ def check_warm_batches(outputs, batches):
             raise ValueError(f"variable warmed totals for {cell}")
 
 
-def sql_batches(contains, sites=False, warm=False, ledger=False, isolate=False):
+def sql_batches(contains, sites=False, warm=False, ledger=False, isolate=False, pool=False):
     """Inspect primary allocations without running either timing schedule."""
     kind = "Contains" if contains else "Regex"
     name = "TestSQLContainsAllocationSites" if sites else f"TestSQL{kind}AllocationBatches"
     if ledger:
         name = "TestSQLContainsAllocationLedger"
+    if pool:
+        name = "TestSQLRegexPoolSites"
     with tempfile.TemporaryDirectory(prefix=f"sql-{kind.lower()}-batches-", dir="/tmp") as tmp:
         try:
             env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOWORK="off", GOFLAGS="")
@@ -5870,12 +5872,14 @@ def sql_batches(contains, sites=False, warm=False, ledger=False, isolate=False):
                 env["HATRIE_REGEX_COMBINED"] = "1" if warm and isolate else "0"
                 if warm:
                     env["GOGC"] = "100"
-            if ledger:
+            if pool:
+                env["HATRIE_REGEX_POOL"] = "1"
+            elif ledger:
                 env["HATRIE_CONTAINS_LEDGER"] = "1"
             else:
                 env["HATRIE_CONTAINS_SITES" if sites else f"HATRIE_{kind.upper()}_BATCHES"] = "1"
             env["HATRIE_CONTAINS_WARM"] = "1" if warm else "0"
-            flags = ["-memprofilerate=1"] if sites or ledger else []
+            flags = ["-memprofilerate=1"] if sites or ledger or pool else []
             outputs = []
             for _ in range(2 if warm else 1):
                 started = time.monotonic()
@@ -6153,6 +6157,7 @@ if __name__ == "__main__":
     group.add_argument("--tr31", dest="spec", action="store_const", const=TR31)
     group.add_argument("--regex-batches", action="store_true")
     group.add_argument("--regex-combined", action="store_true")
+    group.add_argument("--regex-pool", action="store_true")
     group.add_argument("--contains-batches", action="store_true")
     group.add_argument("--contains-sites", action="store_true")
     group.add_argument("--contains-ledger", action="store_true")
@@ -6171,6 +6176,9 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.regex_pool:
+            sql_batches(False, isolate=True, pool=True)
+            raise SystemExit(0)
         if args.regex_combined:
             sql_batches(False, warm=True, isolate=True)
             raise SystemExit(0)

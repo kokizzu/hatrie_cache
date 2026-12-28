@@ -4,6 +4,7 @@ import (
 	"os"
 	"runtime"
 	"runtime/debug"
+	"strings"
 	"testing"
 )
 
@@ -45,6 +46,114 @@ func TestSQLRegexAllocationBatches(t *testing.T) {
 		{late.name, late.pattern, late.text},
 	} {
 		sqlAllocationBatches(t, tc.name, queries, fts134Runner(t, tc.pattern, tc.text))
+	}
+}
+
+type regexQuerySite struct {
+	size int64
+	site string
+}
+
+// Exclude the warmup and profile reader. Separate regex pool bookkeeping
+// from other allocations under the same eight measured queries.
+func regexPoolSites(t *testing.T) map[regexQuerySite]int64 {
+	for range 3 {
+		runtime.GC()
+	}
+	n, _ := runtime.MemProfile(nil, true)
+	records := make([]runtime.MemProfileRecord, n+256)
+	n, ok := runtime.MemProfile(records, true)
+	if !ok {
+		t.Fatal("incomplete pool profile")
+	}
+	sites := make(map[regexQuerySite]int64)
+	for _, record := range records[:n] {
+		if record.AllocObjects == 0 {
+			continue
+		}
+		frames := runtime.CallersFrames(record.Stack())
+		var pin, regex bool
+		var site string
+		for {
+			frame, more := frames.Next()
+			if site == "" && (!strings.HasPrefix(frame.Function, "runtime.") ||
+				frame.Function == "runtime.buildTypeAssertCache" || frame.Function == "runtime.buildInterfaceSwitchCache") {
+				site = frame.Function
+			}
+			pin = pin || frame.Function == "sync.(*Pool).pinSlow"
+			regex = regex || strings.HasPrefix(frame.Function, "regexp.")
+			if strings.HasSuffix(frame.Function, ".fts135ProfileQueries") {
+				if pin && regex {
+					site = "regexPool"
+				}
+				sites[regexQuerySite{record.AllocBytes / record.AllocObjects, site}] += record.AllocObjects
+				break
+			}
+			if !more {
+				break
+			}
+		}
+	}
+	return sites
+}
+
+func TestSQLRegexPoolSites(t *testing.T) {
+	if os.Getenv("HATRIE_REGEX_POOL") != "1" {
+		t.Skip("use make test-sql-regex-pool-sites")
+	}
+	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("requires single-P full profiling")
+	}
+	fts135IsolateTimer(t)
+	t.Log("isolated default timer")
+	defer debug.SetGCPercent(debug.SetGCPercent(-1))
+	check := func(name string, run func()) {
+		var first map[regexQuerySite]int64
+		for _, collect := range []bool{false, true, true, false} {
+			base := regexPoolSites(t)
+			run()
+			if collect {
+				runtime.GC()
+			}
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			fts135ProfileQueries(run, 8)
+			runtime.ReadMemStats(&after)
+			if after.NumGC != before.NumGC {
+				t.Fatal("unexpected collection during measurement")
+			}
+			sites := regexPoolSites(t)
+			for site, count := range base {
+				sites[site] -= count
+			}
+			if first == nil {
+				first = sites
+			}
+			pool := make(map[int64]int64)
+			for site, count := range sites {
+				if site.site == "regexPool" {
+					pool[site.size] += count
+				} else if count != first[site] {
+					t.Logf("%s gc=%t site=%s size=%d objects=%d first=%d",
+						name, collect, site.site, site.size, count, first[site])
+				}
+			}
+			t.Logf("%s gc=%t bytes=%d mallocs=%d pool=%v", name, collect,
+				after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs, pool)
+			want := int64(0)
+			if collect {
+				want = 1
+			}
+			if pool[8] != want || pool[128] != want {
+				t.Error("unexpected pool allocation counts")
+			}
+		}
+	}
+	for _, tc := range fts134Cases {
+		check("literal_"+tc.name, fts134Runner(t, tc.pattern, tc.value))
+	}
+	for _, tc := range fts146Cases {
+		check("suffix_"+tc.name, fts134Runner(t, tc.pattern, tc.text))
 	}
 }
 

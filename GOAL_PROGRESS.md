@@ -76227,3 +76227,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Keep both regex timing plans closed until a materially
   different method passes unchanged controls. FTS-205 still first
   for timing after host recovery.
+
+## CP4661 — 2026-12-28 12:28 SGT — Regex allocation attribution
+
+- [x] Primary-only pool profile 19.04s. Extra 48 B objects were
+  unresolved in the allocator-level grouping (22.14s). With runtime
+  cache sites separated (19.50s), all 32 raw differences matched
+  stack evidence. See BENCHMARK.md. Focused SQL checks passed 20
+  before and after (0.38s cached and 1.78s). All 255 controller
+  tests passed (13.82s). Verified scratch removal.
+- [ ] FTS-134 and FTS-146 need new controls. No candidate timing.
+  FTS-205 remains first once host load falls below eight.

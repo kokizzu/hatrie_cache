@@ -60174,3 +60174,42 @@ five collections, literal_hit varied by 136 bytes and two mallocs.
 Collection counts alone cannot explain or correct the differences.
 Keep CP4389 and CP4390 closed. No candidate timing or production
 change. Do not use paused totals as substitutes for normal controls.
+
+## CP4661 — SQL regex pool allocation sites — 2026-12-28
+
+On fb7becfbe with Go 1.26.11 linux/amd64, make test-sql-regex-pool-sites
+uses the same 16 primary queries as CP4660. Use a fresh process, one P,
+full allocation profiles and timer isolation with restart. Disable
+automatic collection only for this diagnostic. Flush profiles, warm
+one checked query, then force zero or one collection before measuring
+eight checked queries. Alternate 0/1 then 1/0. Require no collections
+inside the measured interval.
+
+In all three runs, every collected arm allocated one 8-byte and one
+128-byte object on stacks containing sync.(*Pool).pinSlow, regexp
+and the measured query wrapper. None appeared on the warm arms.
+Go sync/pool.go appends the pool to allPools and allocates one local
+slot per P. Raw process deltas varied despite identical pool counts.
+The first two runs saw exactly 136 B and two extra mallocs in 28/32
+pairs each. The second identified extra 48 B objects but grouped
+their stacks under runtime.mallocgc.
+
+Final run with runtime cache sites identified separately. Differences
+are collected minus warm per eight queries, one block per pair.
+
+| Bytes / mallocs | Pairs | Frequency |
+| --- | ---: | --- |
+| 72 B / 1 | 1 | █ |
+| 88 B / 1 | 1 | █ |
+| 136 B / 2 | 27 | ███████████████████████████ |
+| 184 B / 3 | 3 | ███ |
+
+The three 184 B pairs included a 48 B runtime.buildTypeAssertCache
+allocation on the collected side for literal_hit, literal_unicode
+and suffix_repeated. The 88 B pair included that allocation on the
+warm side for literal_anchor. The 72 B pair included a 64 B
+runtime.buildInterfaceSwitchCache allocation on the warm side for
+literal_invalid. These explain this run only. CP4660 lacks matching
+stacks. Never subtract pool or cache costs from benchmark controls.
+Keep CP4389 and CP4390 closed. A new method must demonstrate stable
+unadjusted resources across collections and account for cache setup.
