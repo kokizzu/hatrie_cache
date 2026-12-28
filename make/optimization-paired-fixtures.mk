@@ -829,6 +829,16 @@ inspect-sql-register-frames:
 race-sql-register-lookup:
 	python3 -B scripts/external_register_lookup.py race
 
+.PHONY: test-sql-csv-combined-primary inspect-sql-csv-combined-heap race-sql-csv-combined
+test-sql-csv-combined-primary:
+	python3 -B scripts/external_csv_combined.py primary
+
+inspect-sql-csv-combined-heap:
+	python3 -B scripts/external_csv_combined.py heap
+
+race-sql-csv-combined:
+	python3 -B scripts/external_csv_combined.py race
+
 .PHONY: test-sql-csv-snapshot race-sql-csv-snapshot
 test-sql-csv-snapshot:
 	bash scripts/test_primary_fixtures.sh csv-snapshot

@@ -77002,3 +77002,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   FTS-205 receipt (0.25s). Rechecked the concise error path (0.27s).
   No receipt created. Loads 14.47/14.56/14.55 exceed 8. Keep timing
   deferred and production unchanged.
+
+## CP4704 — 2026-12-28 16:14 SGT — combined CSV export heap
+
+- [x] On b158c1531, make test-sql-csv-combined-primary passed before
+  implementation (21.43s, build 20.68s). make inspect-sql-csv-combined-heap
+  passed 200 batches across four arms and five inputs (39.17s, builds
+  18.89/19.38s). Large exports used 84.9–86.8% fewer allocated bytes.
+  make race-sql-csv-combined passed (91.88s, builds 43.51/43.51s).
+  Both public builds passed five workloads and five checks, including
+  replacement after flushing and concurrent registration. All three
+  scratch directories verified absent. No production change.
+- [ ] Check combined CSV stack costs. Require independent component
+  timings before combined qualification. FTS-205 remains first.
+  Loads 15.24/14.09/14.20 exceed 8.

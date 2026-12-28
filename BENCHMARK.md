@@ -61532,3 +61532,42 @@ at least 10% lower median elapsed time on dense and wide, at most
 1.03× elsewhere, and no median B/op or allocs/op growth. Apply both
 time limits to median paired ratios and ratios of medians. No timing
 result at registration.
+
+## CP4704 — 2026-12-28 16:12 SGT — CSV snapshot and record reuse
+
+Combine CP4235 record reuse and exact-string handling with CP4699
+immutable snapshot lookup in a Go overlay on ExportCSV. Keep public
+Get intact. The public path must survive replacement during formatting
+even after the writer flushes. The new case crosses 8 KiB and checks
+nil, missing and formatted fields after a full row. Reuse is local
+to one export and every record slot must be overwritten.
+
+On b158c1531, Go 1.26.11 linux/amd64, inspect-sql-csv-combined-heap
+ran the five CP4235 inputs. Each arm and input used a fresh one-P
+process with GC off and the unrelated clock isolated. Warm four
+exports then compare ten four-export batches without collections.
+Require identical raw totals within each case, matching bytes and no
+output capacity growth. All three reference arms passed before the
+combined build. Require no growth against any reference and strictly
+lower bytes and allocation counts on all 256-row inputs.
+
+Each cell shows allocated bytes / allocations per export. All 200
+batches passed. One block is about five percentage points of bytes
+saved against primary. The two standalone columns use the original
+test helpers. Primary and combined use the public method.
+
+| Input | Primary | Record reuse | Snapshot | Combined | Saved | Bytes saved |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| header | 4256 / 4 | 4256 / 4 | 4208 / 3 | 4208 / 3 | 1.1% |  |
+| one | 4680 / 11 | 4648 / 8 | 4288 / 7 | 4256 / 4 | 9.1% | ██ |
+| text | 125280 / 1542 | 104848 / 519 | 36912 / 1028 | 16480 / 5 | 86.8% | █████████████████ |
+| mixed | 122496 / 1532 | 106896 / 1021 | 34128 / 1018 | 18528 / 507 | 84.9% | █████████████████ |
+| sparse | 121184 / 1158 | 104848 / 519 | 32816 / 644 | 16480 / 5 | 86.4% | █████████████████ |
+
+Across the three large inputs the measured savings add exactly.
+This is allocation evidence only. Keep the trial separate from
+the two existing schedules. Before adoption require stack review,
+independent CP4235 and CP4700 qualification and stable normal-runtime
+controls. Require no median heap growth, at least 10% lower median
+time on each large input and at most 1.03× time on header and one.
+Check median paired ratios and ratios of medians.
