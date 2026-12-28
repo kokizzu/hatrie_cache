@@ -78872,10 +78872,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   It found 1-minute load 13.00, 11 runnable tasks, aggregate CPU idle 57.67%,
   and no core above 69.61%; no Go job was running. This fails the preregistered
   load/runnable/idle gate, so no A/A or candidate timing began. See
-  `BENCHMARK.md`; production is unchanged.
+  `BENCHMARK.md`; production is unchanged. Published as
+  `ff2d2809f1729f97ad1cfc76b410efe36a5e9c33`; a fresh fetch verified the
+  primary branch at 0/0 and the worktree clean.
 - [ ] Establish the affinity-pinned A/A controls after the host passes the
   preregistered load <=4, runnable <=8, and selected-core idle >=80% gates.
   Blocked on host availability; next check is a fresh host-only preflight.
 - [ ] Compare the frozen baseline expression with the production method; record
   exact parity, latency, bytes, allocations, ratios, and dispersion for every
   workload, then retain or roll back according to the preregistered gates.
+
+## CP4796 — 2026-12-29 SGT — next independent source screen
+
+- [ ] Select the next distinct Redpanda or FTS/Tantivy mechanism from the
+  reconciled catalogs. Record source evidence, local overlap, transferability,
+  and failed-attempt history; keep CP4795 timing parked until its host gate
+  passes.
