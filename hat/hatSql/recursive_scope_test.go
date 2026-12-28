@@ -10,6 +10,33 @@ import (
 
 const recursiveSeed = "WITH RECURSIVE walk(n) AS (FROM VALUES (1) AS v(n) SELECT n "
 
+func TestSQLRecursiveScopeCycleKey(t *testing.T) {
+	for _, collation := range []SQLCollation{SQLCollationBinary, SQLCollationUnicodeCI} {
+		for _, column := range []string{"n", "item_42", "", "a b", "a\n", "x\"y", "a\\b", "<&>", "Ω", "\xff", "\u2028"} {
+			for _, value := range []any{int64(-1 << 63), int64(-1), int64(0), int64(7), int64(1<<63 - 1),
+				nil, float64(7), "Å", true, []int{1, 2}, complex(1, 2)} {
+				row := SQLRow{column: value, "other": int64(3)}
+				want := sqlOutputRowKeyWithCollation(SQLRow{column: value}, collation)
+				for _, columns := range [][]string{{column}, {column, column}} {
+					got, err := sqlRecursiveCycleKey(row, columns, collation)
+					if err != nil || got != want {
+						t.Fatalf("%q %T %s key=%q want=%q err=%v", columns, value, collation, got, want, err)
+					}
+				}
+			}
+		}
+	}
+	row := SQLRow{"a": int64(7), "b": "Å"}
+	got, err := sqlRecursiveCycleKey(row, []string{"b", "a"}, SQLCollationUnicodeCI)
+	if err != nil || got != sqlOutputRowKeyWithCollation(row, SQLCollationUnicodeCI) {
+		t.Fatalf("composite key %q err=%v", got, err)
+	}
+	if _, err := sqlRecursiveCycleKey(row, []string{"missing"}, SQLCollationBinary); err == nil ||
+		err.Error() != "column \"missing\" is not projected by the recursive term" {
+		t.Fatalf("missing column error %v", err)
+	}
+}
+
 func TestSQLRecursiveScopeOwnership(t *testing.T) {
 	for _, depth := range []int{1, 4} {
 		sql := recursiveSeed + fmt.Sprintf("UNION ALL FROM walk WHERE n < %d SELECT n + 1 AS n) FROM walk SELECT n", depth)

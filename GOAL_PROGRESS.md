@@ -77589,3 +77589,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   directory. No production edit.
 - [ ] Run CP4733 after FTS-205 and sustained host recovery. Load
   22.95/22.76/21.11 exceeds 8. Do not infer CPU gains from bytes.
+
+## CP4739 — 2026-12-28 20:03 SGT — Recursive CYCLE keys
+
+- [x] On ed31fc6b7 test-sql-recursive-scope passed before the
+  experiment (26.64 s, build 26.17 s). Added exact key checks for
+  both collations, integer bounds, JSON escapes, fallback values,
+  duplicate and composite columns and missing-field errors.
+- [x] Rejected the isolated integer branch. inspect-sql-recursive-cycle
+  stopped after 34.58 s (builds 4.68/26.85 s) on 64 B stack growth.
+  See BENCHMARK.md. Removed the experimental target and overlay.
+  test-sql-recursive-scope passed again (4.62 s, build 4.26 s).
+  Verified all three scratch directories absent.

@@ -62590,3 +62590,22 @@ No interface switch events occurred. All resolver frames were 1112 B.
 | Single copy | 220912192 | 1057524 | 4 |
 
 CP4733 timing thresholds and order remain unchanged. No CPU result.
+
+## CP4739 — 2026-12-28 — Rejected recursive CYCLE integer encoding
+
+On ed31fc6b7 an isolated build added an inline branch to
+sqlRecursiveCycleKey for one int64 field with an ASCII alphanumeric
+or underscore name. It concatenated the JSON object delimiters, the
+name and strconv.FormatInt in base ten. Other inputs kept the map
+and JSON path. This was independent of the CP4728 and CP4730 copies.
+
+Both builds passed recursive parity and two stable allocation groups
+on CP4730's 20 cases each. The amd64 frame check rejected the layout
+before comparing heap savings or running race checks and CPU timing.
+Do not retry this inline branch. No production change.
+
+| Frame in bytes | Primary | Candidate | Growth |
+|---|---:|---:|---:|
+| sqlRecursiveCycleKey | 120 | 184 | +64 |
+| executeSQLRecursiveCTE | 2440 | 2440 | 0 |
+| executeSQLQueryWithMetricsOuter | 13448 | 13448 | 0 |
