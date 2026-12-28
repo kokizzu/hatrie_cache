@@ -10,6 +10,10 @@ test-sql-time-zones:
 test-sql-rewrite:
 	sh ./scripts/test-sql-rewrite.sh
 
+.PHONY: inspect-sql-scope-queries
+inspect-sql-scope-queries:
+	python3 -B scripts/sql_subquery_scope.py --queries
+
 .PHONY: inspect-sql-expression-scope
 inspect-sql-expression-scope:
 	python3 -B scripts/sql_subquery_scope.py

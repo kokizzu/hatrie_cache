@@ -3,8 +3,76 @@ package hatSql
 import (
 	"context"
 	"fmt"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"strings"
 	"testing"
 )
+
+func TestSQLCorrelatedScopeQueries(t *testing.T) {
+	measure := os.Getenv("SQL_SCOPE_HEAP") == "1"
+	if measure {
+		if runtime.GOMAXPROCS(0) != 1 {
+			t.Fatal("scope counters require one P")
+		}
+		fts135IsolateTimer(t)
+		defer debug.SetGCPercent(debug.SetGCPercent(-1))
+	}
+	const seed = "WITH seed AS (FROM VALUES (40) AS v(n) SELECT v.n AS n) "
+	for _, tc := range []struct {
+		name, prefix, projection string
+		want                     int64
+	}{
+		{"plain", "", "src.id", 7},
+		{"field", "", "(FROM VALUES (40) AS v(n) SELECT v.n)", 40},
+		{"correlated", seed, "(FROM VALUES (40) AS v(n) SELECT v.n + src.id)", 47},
+		{"lookup", seed, "(FROM seed SELECT n)", 40},
+		{"exists", seed, "src.id", 7},
+	} {
+		for _, n := range []int{1, 256} {
+			sql := tc.prefix + "FROM VALUES " + strings.Repeat("(7),", n-1) + "(7) AS src(id) "
+			if tc.name == "exists" {
+				sql += "WHERE EXISTS (FROM VALUES (7) AS v(n) WHERE v.n = src.id SELECT v.n) "
+			}
+			sql += "SELECT " + tc.projection + " AS answer"
+			for _, workers := range []int{0, 4} {
+				opts := SQLQueryOptions{Workers: workers}
+				run := func() {
+					got, err := ExecuteSQLQueryContext(context.Background(), sql, nil, opts)
+					if err != nil || len(got.Rows) != n || len(got.Columns) != 1 || got.Columns[0] != "answer" {
+						t.Fatalf("%s rows=%d workers=%d: got %d rows, %v", tc.name, n, workers, len(got.Rows), err)
+					}
+					for _, row := range got.Rows {
+						if len(row) != 1 || row["answer"] != tc.want {
+							t.Fatalf("%s unexpected row %v", tc.name, row)
+						}
+					}
+				}
+				run()
+				if !measure {
+					continue
+				}
+				runtime.GC()
+				for range 8 {
+					run()
+				}
+				var samples [5][2]uint64
+				for i := range samples {
+					var before, after runtime.MemStats
+					runtime.ReadMemStats(&before)
+					run()
+					runtime.ReadMemStats(&after)
+					if before.NumGC != after.NumGC {
+						t.Fatal("collection during query")
+					}
+					samples[i] = [2]uint64{after.TotalAlloc - before.TotalAlloc, after.Mallocs - before.Mallocs}
+				}
+				t.Logf("scope-query %s %d %d %v", tc.name, n, workers, samples)
+			}
+		}
+	}
+}
 
 // Run the expression worker directly so scheduling and parsing do not
 // obscure the cost of copying the surrounding CTE scope.

@@ -62108,3 +62108,51 @@ and 472 B for executeSQLExpressionSubquery (amd64, including BP).
 The primary and overlay passed the public matrix and race checks.
 No whole-query speed claim. This does not implement SQL 76 scalar
 memoization or SQL 75 decorrelation. Keep both older layouts closed.
+
+## CP4721 — 2026-12-28 18:20 SGT — SQL scope costs including parsing
+
+On df543ebe3 use `make -s inspect-sql-scope-queries` to compare the
+CP4720 overlay with primary. Each sample calls ExecuteSQLQueryContext
+once, including parsing. Check the column, row count and every result.
+The correlated, lookup and EXISTS queries define one outer CTE.
+The plain projection and direct CTE lookup must match exactly.
+Require lower bytes and allocations for every other case.
+
+One logical processor, timer stopped, GC disabled during sampling.
+For each build run two fresh processes, each with an initial check,
+one collection, eight warmups and five measured calls per case.
+Require identical TotalAlloc and Mallocs deltas within each group
+and across processes. Both primary groups passed before the overlay
+ran. Workers=4 exercises worker dispatch for multirow projections
+on one P. These counters do not measure multicore throughput.
+
+All 400 samples passed. Cells show bytes / allocations per call.
+Bars round up in 10 KiB steps. Workers=0 uses the default.
+
+| Case | Rows | Workers | Primary | Borrow | Bytes saved |
+|---|---:|---:|---:|---:|---:|
+| plain | 1 | 0 | 5216 / 27 | 5216 / 27 | 0 · |
+| plain | 1 | 4 | 5216 / 27 | 5216 / 27 | 0 · |
+| plain | 256 | 0 | 240352 / 1302 | 240352 / 1302 | 0 · |
+| plain | 256 | 4 | 255968 / 1317 | 255968 / 1317 | 0 · |
+| field | 1 | 0 | 9104 / 50 | 9056 / 49 | 48 █ |
+| field | 1 | 4 | 9104 / 50 | 9056 / 49 | 48 █ |
+| field | 256 | 0 | 613480 / 5660 | 601192 / 5404 | 12288 ██ |
+| field | 256 | 4 | 629096 / 5675 | 616808 / 5419 | 12288 ██ |
+| correlated | 1 | 0 | 14976 / 78 | 14576 / 76 | 400 █ |
+| correlated | 1 | 4 | 14976 / 78 | 14576 / 76 | 400 █ |
+| correlated | 256 | 0 | 711144 / 6198 | 608744 / 5686 | 102400 ██████████ |
+| correlated | 256 | 4 | 726760 / 6213 | 624360 / 5701 | 102400 ██████████ |
+| lookup | 1 | 0 | 13184 / 67 | 13184 / 67 | 0 · |
+| lookup | 1 | 4 | 13184 / 67 | 13184 / 67 | 0 · |
+| lookup | 256 | 0 | 619600 / 5167 | 619600 / 5167 | 0 · |
+| lookup | 256 | 4 | 635216 / 5182 | 635216 / 5182 | 0 · |
+| exists | 1 | 0 | 15232 / 82 | 14832 / 80 | 400 █ |
+| exists | 1 | 4 | 15232 / 82 | 14832 / 80 | 400 █ |
+| exists | 256 | 0 | 755016 / 6967 | 652616 / 6455 | 102400 ██████████ |
+| exists | 256 | 4 | 770632 / 6982 | 668232 / 6470 | 102400 ██████████ |
+
+The field projection saved 48 B and one allocation per outer row.
+With one outer CTE the correlated and EXISTS cases saved 400 B and
+two allocations per row. Both controls remained unchanged. Retain
+the independent timing and heap gates before any production edit.

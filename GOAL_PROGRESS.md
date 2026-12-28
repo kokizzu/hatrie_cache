@@ -77316,3 +77316,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Qualify whole-query bytes and CPU for scope borrowing after
   FTS-205 with unchanged controls, parallel and fallback coverage.
   Host load 15.71/15.71/16.23 exceeds 8. Production unchanged.
+
+## CP4721 — 2026-12-28 18:20 SGT — Whole-query allocation screen
+
+- [x] On df543ebe3 agent-tools test with PKG=./hat/hatSql and
+  RUN=^TestSQLCorrelatedScopeQueries$ passed on unchanged primary
+  in 19.20 s. `inspect-sql-scope-queries` took 119.51 s including
+  primary/trial builds of 4.05/21.49 s ordinary and 44.26/44.81 s
+  race. Both builds passed 11 top-level tests in both modes at
+  CPU 4. Verified scratch removal.
+- [x] CP4720 frames and isolated counts reproduced. All 400 whole-query
+  measurements were stable within each case and build. Twelve cases
+  improved and eight controls matched. See BENCHMARK.md for results.
+- [ ] Paired timing and resource qualification remain pending after
+  FTS-205. Load 17.68/16.40/16.28 exceeds 8. No production change.
