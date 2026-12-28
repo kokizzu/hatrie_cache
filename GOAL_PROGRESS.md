@@ -75969,3 +75969,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   both scratch roots absent. Only regression coverage remains.
 - [ ] Keep FTS-205 first after host recovery. CP4406 TR-31 timing
   remains independent of this rejected layout.
+
+## CP4639 — 2026-12-28 10:37 SGT — Two-pass SQL equality
+
+- [x] At 10:32 baseline passed 22 tests in 17.78s with two isolated
+  checks skipped. At 10:34 test-tr31-primary-fixtures with
+  TR31_EQUALITY_CHECK=1 passed both builds and both isolated checks
+  in 66.33s. Retry saved 9,760 B/query with unchanged recursive
+  reservation. At 10:36 race mode passed both builds in 114.24s
+  (1.063s and 1.069s test execution). Both scratch roots absent.
+- [ ] Check the additional 848 B frame during comparisons, full SQL
+  parity and independent paired costs before adoption. Load
+  12.78/13.30/12.79 exceeded eight. No timing or production edit.

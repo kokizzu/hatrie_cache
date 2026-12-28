@@ -6,6 +6,36 @@ import (
 	"testing"
 )
 
+type tr31ComparisonHook func()
+
+func (hook tr31ComparisonHook) String() string {
+	hook()
+	return "open"
+}
+
+func TestTR31EqualityResultSnapshot(t *testing.T) {
+	field := sqlExpr{kind: "field", name: "v", qualifier: "o"}
+	literal := sqlExpr{kind: "literal", value: "open"}
+	expr := sqlExpr{kind: "binary", op: "=", left: &field, right: &literal}
+	later := SQLRow{"v": "open"}
+	calls := 0
+	hook := tr31ComparisonHook(func() {
+		calls++
+		later["v"] = "changed field"
+		literal.value = "changed literal"
+	})
+	rows := []sqlExecRow{
+		newSQLSingleSourceExecRow("o", SQLRow{"v": hook}),
+		newSQLSingleSourceExecRow("o", later),
+	}
+	// Both operands for the second row must be captured before the first
+	// comparison can mutate the resolver's row or the bound literal.
+	got, err := evalSQLExprBatch(expr, rows, nil)
+	if err != nil || calls != 1 || !reflect.DeepEqual(got, []any{true, true}) {
+		t.Fatalf("result=%v calls=%d err=%v", got, calls, err)
+	}
+}
+
 func TestTR31EqualityResult(t *testing.T) {
 	leftErr := sqlEvaluationFailure(errors.New("left"))
 	rightErr := sqlEvaluationFailure(errors.New("right"))

@@ -45,7 +45,7 @@ case ${1:-restore-multiset} in
     fill-clone) fixtures=(hat/hatSql/with_fill_clone_test.go) ;;
     bitmap-json) fixtures=(hat/hatSql/bitmap_json_test.go hat/hatSql/json_profile_test.go hat/hatSql/ip_json_profile_test.go) ;;
     tr31) fixtures=(hat/hatSql/tr31_adaptive_key_test.go hat/hatSql/tr31_result_test.go
-                    hat/hatSql/tr31_scalar_workload_test.go) ;;
+                    hat/hatSql/tr31_scalar_workload_test.go hat/hatSql/testdata/tr31_equality.go) ;;
     fts073) fixtures=(hat/hatSql/fts073_dictionary_empty_test.go
                       hat/hatSql/fts073_dictionary_workload_test.go) ;;
     tt011) fixtures=(hat/hatCache/tt011_point_in_time_restore_test.go) ;;
@@ -375,6 +375,36 @@ if [[ ${1:-} == bitmap-json ]]; then
     exit 0
 fi
 if [[ ${1:-} == tr31 ]]; then
+    if [[ ${TR31_EQUALITY_CHECK:-0} == 1 || ${TR31_EQUALITY_CHECK:-0} == race ]]; then
+        cd hat/hatSql
+        checks='^Test(TR31|SQLLogicalBatchShortCircuit|SQLBatchLeafPredicate|AdaptivePlanner|SQLIndexHint|ExplainAnalyzePublishesRejectedOptimizerAlternatives|ExplainAnalyzeMarksSelectedOptimizerAlternative)'
+        for arm in primary equality; do
+            if [[ $arm == equality ]]; then
+                cp testdata/tr31_equality.go .
+                test "$(grep -Fc '&& sqlExprBatchShortCircuitSafe(*expr.right) {' query.go)" -eq 1
+                sed -i '/&& sqlExprBatchShortCircuitSafe(\*expr.right) {/i\		if expr.op == "=" && expr.left != nil && expr.right != nil && expr.left.kind == "field" && expr.right.kind == "literal" { return tr31FieldEquality(\&expr, rows), nil }' query.go
+                grep -Fq 'return tr31FieldEquality(&expr, rows), nil' query.go
+            fi
+            printf 'arm=%s\n' "$arm"
+            if [[ $TR31_EQUALITY_CHECK == race ]]; then
+                go test -race -count=1 -v -run "$checks" . | tee "$scratch/$arm.race"
+                grep -Fq -- '--- PASS: TestTR31EqualityResultSnapshot ' "$scratch/$arm.race"
+                grep -Fq -- '--- PASS: TestTR31AdaptiveKeyWorkloads ' "$scratch/$arm.race"
+                continue
+            fi
+            go test -c -o "$scratch/$arm.test" .
+            go tool objdump -s 'hatSql\.(evalSQLExprBatch|tr31FieldEquality)$' "$scratch/$arm.test" > "$scratch/$arm.asm"
+            grep -E '^TEXT |SUBQ .* SP' "$scratch/$arm.asm"
+            HATRIE_TR31_ALLOC_CONTROL=1 "$scratch/$arm.test" -test.v -test.run "$checks" | tee "$scratch/$arm.log"
+            for name in EqualityResult EqualityResultSnapshot AdaptiveKeyProbeOrder AdaptiveKeyParameterError AdaptiveKeyWorkloads AdaptiveKeyAllocationControl; do
+                grep -Fq -- "--- PASS: TestTR31$name " "$scratch/$arm.log"
+            done
+            GOMAXPROCS=1 GODEBUG=memprofilerate=1 GOGC=off HATRIE_TR31_PROFILE=1 \
+                "$scratch/$arm.test" -test.v -test.run '^TestTR31AdaptiveKeyProfile$' | tee "$scratch/$arm.profile"
+            grep -Fq -- '--- PASS: TestTR31AdaptiveKeyProfile ' "$scratch/$arm.profile"
+        done
+        exit 0
+    fi
     go test -count=1 -v -run '^Test(TR31EqualityResult|TR31AdaptiveKey|AdaptivePlanner|SQLIndexHint|ExplainAnalyzePublishesRejectedOptimizerAlternatives|ExplainAnalyzeMarksSelectedOptimizerAlternative)' ./hat/hatSql | tee checks.log
     grep -Fq -- '--- PASS: TestTR31EqualityResult ' checks.log
     for name in ProbeOrder ParameterError Workloads; do

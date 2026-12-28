@@ -59468,3 +59468,41 @@ SUBQ stack reservation grew from 3,304 to 3,336 bytes (0xce8 to
 Any redesign must avoid recursive frame growth and retain all public
 controls. Removed the isolated change without timing or race testing.
 Keep `make -s test-tr31-primary-fixtures` for regression coverage.
+
+## CP4639 — Two-pass field equality helper — 2026-12-28
+
+On 87fdcc863 with test fixtures, Go 1.26.11 linux/amd64, use
+`make -s test-tr31-primary-fixtures TR31_EQUALITY_CHECK=1` and
+repeat with `TR31_EQUALITY_CHECK=race`. Compare archived primary
+with an isolated field = literal branch before binary recursion.
+Collect the field vector, snapshot the literal once, then overwrite
+the fresh vector with comparisons. Keep left-error precedence and
+collation. A Stringer mutates the later field and bound literal on
+the first comparison. Both builds preserved the original inputs for
+the second result. Both passed focused normal and race checks.
+
+Use CP4637 profiles and CP4638 allocation checks. Each range covers
+six 240-query batches. Each block represents one saved allocation.
+
+| Case | Primary B/batch | Helper B/batch | Allocs/query | Saved |
+| --- | ---: | ---: | ---: | --- |
+| integer | 2684160–2684256 | 2668800–2668896 | 58 → 54 | ████ 4 |
+| string | 2691840 | 2676480–2676528 | 60 → 56 | ████ 4 |
+| retry | 15290880 | 12948480 | 71 → 67 | ████ 4 |
+| reversed | 2691840 | 2691840 | 60 → 60 |  0 |
+| adaptive | 3386880 | 3371520 | 116 → 112 | ████ 4 |
+| single | 1484160 | 1484160 | 28 → 28 |  0 |
+
+Retry saved 9,760 B/query. Integer and string totals varied. These
+observations cannot qualify the paired resource or latency gates.
+
+Both recursive evaluators reserve 3,304 B via SUBQ on amd64. The
+nonrecursive helper reserves 848 B. Summing just those reservations,
+the field lookup path falls from 6,608 to 4,152 B. The comparison
+path now has the helper on stack, adding 848 B during comparisons.
+This is static frame accounting, not measured peak stack use.
+Keep CP4638 closed. Before promotion check stack use with nested
+comparisons and callbacks, full package parity, the six public
+workloads and C26 public SELECT controls. Use independent stable
+unchanged controls before matched timing after FTS-205. Preserve
+CP4406 for the separate adaptive key guard.
