@@ -475,9 +475,9 @@ inspect-tr023g-storage:
 tr023g-indexed-storage tr023g-indexed-race:
 	python3 -B scripts/bloom_restore_frames.py --functional-indexed $(subst tr023g-indexed-,,$@)
 
-.PHONY: tr023g-parity tr023g-race tr023g-paired
-tr023g-parity tr023g-race tr023g-paired:
-	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
+.PHONY: tr023g-parity tr023g-race tr023g-paired tr023g-paired-002
+tr023g-parity tr023g-race tr023g-paired tr023g-paired-002:
+	python3 -B scripts/fts073_controls.py --tr023g $(subst tr023g-,,$@)
 
 # SQL token membership
 SQL_TEXT_FRAME_TARGETS := inspect-fts031-frames inspect-fts031fill-frames inspect-fts194-frames inspect-fts194count-frames \

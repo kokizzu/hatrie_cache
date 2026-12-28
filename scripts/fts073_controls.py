@@ -174,6 +174,13 @@ TR023G = Protocol(
     parity_prefix="TR023GLookup/", candidate="direct", duration="200ms", pairs=8,
     test_pattern="^Test(TR023G|FunctionalIndex)", wait_after_build=True)
 
+TR023G_FIXED = replace(
+    TR023G, receipt=Path("recovery-artifacts/tr023g-002/controls.jsonl"),
+    required=TR023G.required + ("TR023GWideDestination", "TR023GCutoff/127",
+                                "TR023GCutoff/128", "TR023GCutoff/129"),
+    duration="fixed", quiet_core=True, core_intervals=12,
+    iterations=(8388608, 16777216, 16777216, 16777216, 524288, 33554432, 2097152, 2097152))
+
 FTS194 = Protocol(
     "BenchmarkFTS194Tokens", ("one", "short", "duplicates", "distinct", "unicode", "empty", "sqlLate", "sqlSingle"),
     Path("recovery-artifacts/fts194-001/controls.jsonl"), "Test",
@@ -5783,6 +5790,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     metadata = {}
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
+        if spec.benchmark == TR023G.benchmark and (
+                replace(spec, receipt=TR023G_FIXED.receipt) != TR023G_FIXED
+                or spec.receipt == TR023G.receipt or overlay is not functional_lookup_overlay):
+            raise RuntimeError("CP4423 closed TR-23 schedule 001. Use tr023g-paired-002 for direct reads.")
         check_sql_growth_timing(spec)
         check_journal_timing(spec)
         check_call_timing(spec, overlay)
@@ -6247,7 +6258,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd159", choices=("parity", "race", "paired", "imports", "importrace"))
     group.add_argument("--fts195", choices=("parity", "race", "paired"))
     group.add_argument("--fts195left", choices=("parity", "race", "paired", "paired-002"))
-    group.add_argument("--tr023g", choices=("parity", "race", "paired"))
+    group.add_argument("--tr023g", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts031", choices=("parity", "race", "paired"))
     group.add_argument("--fts031stream", choices=("race", "paired", "bytes"))
     group.add_argument("--fts031sized", choices=("race", "bytes", "paired"))
@@ -6449,7 +6460,9 @@ if __name__ == "__main__":
             ok = width_run(args.fts195left or args.fts195, remaining=bool(args.fts195left))
             raise SystemExit(0 if ok else 1)
         if args.tr023g:
-            ok = paired_binaries(TR023G, functional_lookup_overlay, args.tr023g != "paired", args.tr023g == "race")
+            plan = TR023G if args.tr023g == "paired" else TR023G_FIXED
+            ok = paired_binaries(plan, functional_lookup_overlay,
+                                 parity_only=args.tr023g in ("parity", "race"), race=args.tr023g == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts031long:
             ok = paired_binaries(FTS031LONG, long_query_overlay,

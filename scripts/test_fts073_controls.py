@@ -1255,8 +1255,34 @@ class Controls(unittest.TestCase):
                                  retired="CP4508")
 
     def test_functional_posting_lookup(self):
-        self.check_position_gate(gate.TR023G, gate.functional_lookup_overlay, ("eight",))
+        self.check_position_gate(gate.TR023G, gate.functional_lookup_overlay, ("eight",), retired="CP4423")
         self.assertIn("TR023GLifecycle", gate.TR023G.required)
+
+    def test_functional_fixed_controls(self):
+        spec = gate.TR023G_FIXED
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/tr023g-002/controls.jsonl"))
+        self.assertEqual(dict(zip(spec.cells, spec.iterations, strict=True)), {
+            "eight": 8388608, "one": 16777216, "two": 16777216, "three": 16777216,
+            "large": 524288, "miss": 33554432, "fresh": 2097152, "short": 2097152})
+        self.assertTrue(spec.wait_after_build)
+        self.assertIn("TR023GCutoff/129", spec.required)
+        self.check_position_gate(spec, gate.functional_lookup_overlay, ("eight",), duration="fixed")
+        for cell in spec.cells:
+            with self.subTest(cell=cell), self.assertRaises(ValueError):
+                gate.parse(f"{spec.benchmark}/{cell} 1 90 ns/op 0 B/op 0 allocs/op", cell, spec)
+
+    def test_functional_closed_without_receipt(self):
+        with (patch.object(Path, "exists", return_value=False),
+              patch.object(gate, "check_host", side_effect=AssertionError("unexpected setup"))):
+            fixed = gate.TR023G_FIXED
+            for plan, overlay in (
+                    (gate.TR023G, gate.functional_lookup_overlay),
+                    (replace(fixed, receipt=gate.TR023G.receipt), gate.functional_lookup_overlay),
+                    (replace(fixed, quiet_core=False), gate.functional_lookup_overlay),
+                    (replace(fixed, iterations=()), gate.functional_lookup_overlay),
+                    (fixed, lambda tmp: gate.functional_lookup_overlay(tmp, indexed=True))):
+                with self.assertRaisesRegex(RuntimeError, "CP4423"):
+                    gate.paired_binaries(plan, overlay)
 
     def test_token_memory(self):
         sample = "FTS194-memory short 1024 512 0\n"
@@ -1709,7 +1735,7 @@ class Controls(unittest.TestCase):
 
     pending_search = (gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS110MULTI, gate.FTS110CONTAINERS, gate.FTS205, gate.FTS206INIT, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
                       gate.FTS208, gate.FTS002IDS, gate.FTS208REFS, gate.FTS148PLAN, gate.FTS147GROUPPLAN, gate.FTS147SEED, gate.FTS147FIND,
-                      gate.FTS147BLOCKS, gate.FTS201, phrase.QUERY, phrase.MISS, phrase.READ_TOKENS, phrase.EDGES, phrase.RESULT)
+                      gate.FTS147BLOCKS, gate.FTS201, gate.TR023G_FIXED, phrase.QUERY, phrase.MISS, phrase.READ_TOKENS, phrase.EDGES, phrase.RESULT)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (count, 8, duration))
@@ -2750,7 +2776,7 @@ class Controls(unittest.TestCase):
                 needs_settle = protocol.benchmark == gate.RPD167.benchmark or protocol in self.pending_search or protocol in (
                     gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD197PLAN, gate.RPD147SIZE, gate.FTS207COUNT, gate.FTS207BOUND, gate.FTS207FLOOR, gate.FTS167WIDTH, gate.RPD204INLINE, gate.RPD204COMPACT, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD207BOOL, gate.RPD207CARRY, gate.RPD147HEADER, gate.RPD208, gate.RPD208WIDE, gate.FTS209, gate.RPD147TERMINAL,
                     gate.KEY_PRIMARY, gate.KEY_EXACT, prefix.SCAN,
-                    gate.RPD150, gate.MERGE_SAVE, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
+                    gate.RPD150, gate.MERGE_SAVE, phrase.PACKED, phrase.TAIL) or (
                     protocol.benchmark in (gate.FTS031.benchmark, gate.FTS031LONG.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark,
                                            gate.RPD202.benchmark, gate.RPD202D.benchmark, gate.FTS147.benchmark,
                                            gate.FTS135.benchmark, gate.FTS151.benchmark)

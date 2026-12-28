@@ -76871,3 +76871,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Keep TR-23 timing deferred until new controls or controlled
   hardware. FTS-205 remains first after host recovery.
+
+## CP4696 — 2026-12-28 15:16 SGT — TR-23 fixed-work controls
+
+- [x] On 188ee31d6, make test-fts073-controls reproduced setup without
+  the CP4423 receipt and missing fixed schedule (14.85s). After adding
+  the guard, the old postbuild expectation failed (16.25s). Moved
+  that expectation to 002. All 260 tests passed (15.03s), including
+  rejection before setup, fixed counts, core selection, controls
+  before comparison and the unchanged 10% gate. Each run left all
+  282 controller scratch paths absent.
+- [x] make -n tr023g-paired-002 resolved to the fixed schedule.
+  tr023g-parity passed in 1.16s (builds 0.45/0.43s) and tr023g-race
+  in 14.30s (0.59/9.12s), eight workloads and nine checks per arm.
+  Both scratch paths absent. Original receipt checksum unchanged.
+- [ ] No 002 timing receipt. Loads 13.94/13.99/13.98 exceed 8.
+  Run FTS-205 first. CP4695 still requires independent wide timing
+  after direct lookup qualification.

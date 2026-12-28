@@ -61284,3 +61284,38 @@ Use make inspect-tr023g-storage and make tr023g-indexed-storage.
 Compare the two outputs by shape as well as checking each against
 primary. No production change or CPU timing. Keep CP4423 closed and
 retain CP4694's direct and wide timing requirements.
+
+## CP4696 — 2026-12-28 15:16 SGT — TR-23 direct lookup controls 002
+
+On 188ee31d6, CP4423 schedule 001 remains closed even without its
+receipt. Its eight-hit ratio spread was 16.45%. Schedule 002 replaces
+adaptive 200 ms arms and least-busy logical CPU selection with fixed
+work, full physical core screening and sibling monitoring. Use
+make tr023g-paired-002 only after FTS-205 and host recovery. Keep
+CP4397 direct reads separate from CP4695 indexed writes.
+
+| Workload | Calls per arm |
+| --- | ---: |
+| eight | 8388608 |
+| one, two, three | 16777216 each |
+| large | 524288 |
+| miss | 33554432 |
+| fresh, short | 2097152 each |
+
+At the historical 87.2 ns/op, eight hits would take about 0.73 s
+per arm. This is a planning estimate. Reduce counts for the 128-hit
+and allocating cases. Reject any reported iteration mismatch.
+
+Require synchronized clean master, loads all below 8, at most eight
+runnable, two consecutive postbuild checks and twelve half-second
+intervals with every thread of the chosen physical core at most 5%
+busy. Pin one CPU. Stop on sibling activity above 5% after warmup
+or any pair. Preserve eight alternating AB/BA pairs on each of the
+eight workloads. All unchanged-primary controls must pass before
+candidate timing. Require max/min at most 1.05 on both arms and
+ratios, each control ratio within 5% and equal control resources.
+Require both median time ratio and median paired ratio at most 0.90
+for eight hits and 1.05 elsewhere. Reject any pair with increased
+bytes or allocations. Stop on the first failed workload. Reserve
+recovery-artifacts/tr023g-002 for controls and comparison receipts.
+No live measurements or production changes in this checkpoint.
