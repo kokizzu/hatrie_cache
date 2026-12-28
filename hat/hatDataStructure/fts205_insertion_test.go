@@ -156,4 +156,44 @@ func TestFTS205InsertionOrder(t *testing.T) {
 	if !sawMixedNaN || !sawInf || !sawFiltered {
 		t.Fatalf("missing score coverage: multiple NaNs=%t +Inf=%t filtered=%t", sawMixedNaN, sawInf, sawFiltered)
 	}
+	t.Run("fullHeap", checkFullRankedHeap)
+}
+
+// Exercise many levels of upward repair, then replace the root after the
+// heap reaches its public limit. The five-row matrix never reaches the
+// partitioning sort used for large results with unordered scores.
+func checkFullRankedHeap(t *testing.T) {
+	idx := NewRankedTokenPostingsIndex()
+	long := strings.Repeat("x ", 32)
+	for i := uint32(0); i < MaxTokenPostingsRankLimit; i++ {
+		text := "x"
+		if i%4 == 3 {
+			text = long
+		}
+		idx.Upsert(i, text)
+		// Keep IDF between 0.5 and 1 so only repeated terms overflow.
+		idx.Upsert(1<<16|i, "z")
+	}
+	idx.Upsert(math.MaxUint32, "x x")
+	for _, k1 := range []float64{0, math.MaxFloat64} {
+		opts := TokenPostingsRankOptions{Limit: MaxTokenPostingsRankLimit, K1: k1, B: 0.75}
+		checkFTS112(t, idx, "x", opts)
+		hits, err := idx.MatchRanked("x", opts)
+		if err != nil || len(hits) != opts.Limit {
+			t.Fatalf("K1=%g hits=%d error=%v", k1, len(hits), err)
+		}
+		var late, unordered bool
+		for _, hit := range hits {
+			if hit.Row == math.MaxUint32 {
+				late = true
+				if k1 == math.MaxFloat64 && !math.IsInf(hit.Score, 1) {
+					t.Fatal("expected positive infinity for the final posting")
+				}
+			}
+			unordered = unordered || math.IsNaN(hit.Score)
+		}
+		if !late || unordered != (k1 == math.MaxFloat64) {
+			t.Fatalf("K1=%g late replacement=%t unordered=%t", k1, late, unordered)
+		}
+	}
 }

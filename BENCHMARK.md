@@ -59814,3 +59814,20 @@ median time and median paired ratio for overlap and insert. Allow
 at most 5% slowdown elsewhere. No pair may increase bytes or
 allocations. Stop at first failed workload. Keep separate
 fts147blocks-001 receipts.
+
+## CP4649 — FTS-205 full heap replacement — 2026-12-28
+
+On cec34707a extend TestFTS205InsertionOrder with 10,001 matching
+rows and 10,000 nonmatches at the public 10,000 result limit. CP4481
+covers small heaps. This case exercises deep insertion, replacement
+by the maximum row ID and sorting a large mixed result. The first
+fixture with B=1 tied equal-density documents and failed the late
+hit assertion. Use B=0.75 and start with a short document so the
+root has a finite score before replacement. Require the final hit
+for default and maximum finite K1. The latter must include NaNs and
+a positive infinite score for the final hit. Compare IDs and score
+bits to the frozen reference with nil and prefixed destinations.
+
+Both builds passed make fts205-parity and make fts205-race. All
+eight CP4480 allocation pairs reproduced. Keep CP4289 and CP4493
+timing criteria unchanged. No production edit or timing result.

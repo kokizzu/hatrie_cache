@@ -76097,3 +76097,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Scratch absent. Verified paired recipe by dry run.
 - [ ] Time fts147blocks-001 after FTS-205. Load 10.51/9.58/9.47
   exceeded eight. Keep the experiment isolated.
+
+## CP4649 — 2026-12-28 11:28 SGT — FTS-205 limit coverage
+
+- [x] Baseline TestFTS205InsertionOrder passed in 0.33s. First
+  fixture missed replacement (3.50s). Corrected fixture passed
+  in 3.36s. Both builds passed fts205-parity (4.64s) and
+  fts205-race (24.75s), eight workloads and eight required checks
+  each. Verified scratch removal. See BENCHMARK.md for the tie.
+- [ ] Keep FTS-205 first. Load 6.94/7.78/8.69 exceeded the 15-minute
+  limit. No timing receipt opened.
