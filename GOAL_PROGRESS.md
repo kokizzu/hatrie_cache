@@ -75958,3 +75958,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   160 B. See BENCHMARK.md for all cases. Both scratch roots absent.
 - [ ] No scalar guard or timing. Load 11.90/11.11/12.81 exceeded
   eight. Keep FTS-205 first and TR-31 schedule 002 pending.
+
+## CP4638 — 2026-12-28 10:30 SGT — SQL equality result reuse rejected
+
+- [x] Baseline at 10:27 took 17.77s, 21 passed and two opt-in checks
+  skipped. At 10:29 both scratch builds passed focused parity and
+  those allocation and profile checks in 76.62s. Retry saved 4,880 B
+  but the recursive frame grew 32 B. Removed the candidate. At 10:30
+  test-tr31-primary-fixtures passed after rollback in 41.11s. Verified
+  both scratch roots absent. Only regression coverage remains.
+- [ ] Keep FTS-205 first after host recovery. CP4406 TR-31 timing
+  remains independent of this rejected layout.

@@ -59435,3 +59435,36 @@ than 0.3% of allocated bytes. This is attribution on primary, not a
 prediction of net allocation or time savings. Keep CP4387 closed.
 Require CP4406 calibration before any scalar guard comparison and
 preserve custom formatting order and rejection explanations.
+
+## CP4638 — Reject field equality result reuse — 2026-12-28
+
+On 376cbb389 with the test fixture, Go 1.26.11 linux/amd64,
+compare primary with an isolated query.go change. In evalSQLExprBatch
+after evaluating both binary operands, use the fresh left vector as
+output only for field = literal. Allocate output normally otherwise.
+Keep all comparisons, error checks and collation calls. Unlike C26's
+rejected arithmetic shortcut, both operand vectors still materialize.
+No changes to C068 logical selection or the TR-31 adaptive key.
+
+Both builds passed equality ownership, nil, error precedence, collation,
+logical short circuit, planner and public workload checks. Use CP4637
+stack profiling for six 240-query totals per cell. Allocation counts
+come separately from the three CP4218 pairs of 100 calls per arm.
+Each block represents one allocation saved per query.
+
+| Case | Primary B/batch | Reuse B/batch | Allocs/query | Saved |
+| --- | ---: | ---: | ---: | --- |
+| integer | 2684160–2684256 | 2676480–2676672 | 58 → 56 | ██ 2 |
+| string | 2691840 | 2684160 | 60 → 58 | ██ 2 |
+| retry | 15290880 | 14119680 | 71 → 69 | ██ 2 |
+| reversed | 2691840 | 2691840 | 60 → 60 |  0 |
+| adaptive | 3386880 | 3379200 | 116 → 114 | ██ 2 |
+| single | 1484160 | 1484160 | 28 → 28 |  0 |
+
+Retry saved 4,880 B per query. Integer batch bytes varied in both
+builds. Reject this layout because the recursive evaluator's amd64
+SUBQ stack reservation grew from 3,304 to 3,336 bytes (0xce8 to
+0xd08), excluding saved BP in both. Do not repeat this inline guard.
+Any redesign must avoid recursive frame growth and retain all public
+controls. Removed the isolated change without timing or race testing.
+Keep `make -s test-tr31-primary-fixtures` for regression coverage.
