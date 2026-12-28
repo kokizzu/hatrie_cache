@@ -807,6 +807,13 @@ class BloomFrameTests(unittest.TestCase):
         self.assertIn("values = values[8:]", trial[start:end])
         self.assertIn("payload = payload[width:]", trial[start:end])
 
+    def test_suppression_upper_bound_is_selector_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sql.suppressed_floor_overlay(tmp)
+            trial = (Path(tmp) / "default_value_suppression.go").read_text()
+        self.assertIn("return compactUint64DefaultBelow(values, int(^uint(0)>>1))", trial)
+        self.assertIn("limit != int(^uint(0)>>1) && int(total)+binary.MaxVarintLen64*nonzero < limit", trial)
+
     def test_numeric_alternatives(self):
         original = Path("hat/hatCodec/bitpacked_numeric.go").read_text()
         for name in ("rpd204inline", "rpd205advance", "rpd205shift"):

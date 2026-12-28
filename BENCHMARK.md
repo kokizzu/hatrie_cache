@@ -60728,3 +60728,34 @@ FTS-205 and host recovery. Apply CP4470 unchanged controls on all 16
 cases before comparison. Require at least 10% median savings for each
 of the 14 aligned cases, at most 5% regression on seven and sparse41,
 and no byte or allocation growth in any pair. No CPU result yet.
+
+## CP4678 — 2026-12-28 13:48 SGT — HCS1 suppression upper bound
+
+On 60d801a28 extend CP4658 after the zero threshold and minimum
+size checks. The bitmap and count plus ten bytes per nonzero bound
+the suppressed payload from above. If strictly smaller than both
+alternatives, the selector can skip the varint scan. Equality needs
+exact sizing. The encoder requests MaxInt and always gets the exact
+size on success. The bound fits a signed 32-bit int since the count
+is capped at 2^27. Keep CP4658's rejected frame layouts closed.
+
+Calculated bytes excluding the common count. Each block represents
+up to 512 selector input values spared a second scan relative to
+CP4658. No speed measurement. At 1280 values the bitmap takes 160
+bytes. With 1008 ten-byte varints, raw wins the tie. Replacing one
+with a nine-byte varint changes the winner.
+
+| Case | Best raw or packed | Upper bound | Exact suppressed | Choice | Scan avoided |
+| --- | ---: | ---: | ---: | --- | --- |
+| sparse41 | 20993 | 1792 | 1280 | suppressed | 4096 ████████ |
+| below | 10240 | 10230 | 10230 | suppressed | 1280 ███ |
+| tie | 10240 | 10240 | 10240 | raw | 0 |
+| shorter | 10240 | 10240 | 10239 | suppressed | 0 |
+
+Go 1.26.11 linux/amd64 selector, encoder and helper frames stayed
+at 56, 104 and 8 B. Supersede unrun 001 with fts207floor-002.
+Run fts207floor-paired after FTS-205 under CP4658's host, control
+and resource gates. Require all 20 unchanged controls before timing
+the trial. Require 10% lower median time and median paired ratio on
+selecttwo, selectfour, selectseven, selectsparse41 and selectbelow.
+Limit regression elsewhere to 5%.

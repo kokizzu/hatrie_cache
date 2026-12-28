@@ -76520,3 +76520,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Time rpd205shift-002 after FTS-205. Load 14.62/14.71/13.58
   exceeds 8. Production unchanged.
+
+## CP4678 — 2026-12-28 13:48 SGT — HCS1 suppression upper bound
+
+- [x] fts207floor-parity passed on 001 (1.41s, builds 0.29/0.58s)
+  and on the expanded corpus before the shortcut (1.85s, 0.69/0.63s).
+  Added 24 independent selector and wire comparisons across four
+  lengths. test-rpd197-frames caught the missing guard (0.59s)
+  then passed 101 tests (0.54s). test-fts073-controls passed 257
+  tests (15.39s). Both builds passed below. Verified gofmt and
+  scratch removal. BENCHMARK.md records the calculated bounds.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | --- | --- |
+| inspect-fts207floor-frames | 5.81 | 0.27/0.53 | 20 + 13 |
+| fts207floor-parity | 0.99 | 0.25/0.26 | 20 + 13 |
+| fts207floor-race | 8.41 | 1.22/1.08 | 20 + 13 |
+| fts207bound-parity | 1.36 | 0.28/0.57 | 10 + 11 |
+
+- [ ] Time fts207floor-002 after FTS-205. Load 14.48/13.80/13.36
+  exceeds 8. Production unchanged.

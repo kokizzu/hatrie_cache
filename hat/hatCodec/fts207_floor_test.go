@@ -2,6 +2,18 @@ package hatCodec
 
 import "testing"
 
+func floorWideValues(n, delta int, shorter bool) []uint64 {
+	values := make([]uint64, n)
+	count := (8*n-(n+7)/8)/10 + delta
+	for i := range count {
+		values[i*n/count] = 1 << 63
+	}
+	if shorter {
+		values[0]-- // Nine bytes instead of ten.
+	}
+	return values
+}
+
 func floorCases() []rpd204Case {
 	var cases []rpd204Case
 	for _, tc := range []struct {
@@ -23,7 +35,11 @@ func floorCases() []rpd204Case {
 			cases = append(cases, tc)
 		}
 	}
-	return cases
+	return append(cases,
+		rpd204Case{"below", 64, floorWideValues(1280, -1, false)},
+		rpd204Case{"tie", 64, floorWideValues(1280, 0, false)},
+		rpd204Case{"shorter", 64, floorWideValues(1280, 0, true)},
+	)
 }
 
 func TestFTS207FloorCases(t *testing.T) {
@@ -31,9 +47,9 @@ func TestFTS207FloorCases(t *testing.T) {
 		t.Run("select"+tc.name, func(t *testing.T) {
 			want := CompactUint64EncodingBitPacked
 			switch tc.name {
-			case "winner", "sparse41":
+			case "winner", "sparse41", "below", "shorter":
 				want = CompactUint64EncodingDefaultSuppressed
-			case "full":
+			case "full", "tie":
 				want = CompactUint64EncodingRaw
 			}
 			if SelectCompactUint64Encoding(tc.values) != want {
@@ -62,6 +78,18 @@ func BenchmarkFTS207Floor(b *testing.B) {
 				defaultValueSuppressionBenchmarkBytesSink = wire
 			}
 		})
+	}
+}
+
+// For multiples of 80 the bitmap plus ten bytes per nonzero can
+// exactly tie raw. At that boundary a single shorter varint wins.
+func TestFTS207FloorWide(t *testing.T) {
+	for _, n := range []int{80, 160, 1280, 16400} {
+		for delta := -1; delta <= 1; delta++ {
+			for _, shorter := range []bool{false, true} {
+				checkRPD203(t, floorWideValues(n, delta, shorter))
+			}
+		}
 	}
 }
 

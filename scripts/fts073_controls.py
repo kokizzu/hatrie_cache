@@ -286,10 +286,11 @@ FTS207BOUND = replace(
 
 FTS207FLOOR = replace(
     FTS207BOUND, benchmark="BenchmarkFTS207Floor", candidate="floor",
-    cells=tuple(api + case for case in ("two", "four", "seven", "winner", "extra", "full", "sparse41")
+    cells=tuple(api + case for case in ("two", "four", "seven", "winner", "extra", "full", "sparse41",
+                                       "below", "tie", "shorter")
                 for api in ("select", "encode")),
-    required=("FTS207Floor", *FTS207BOUND.required), parity_prefix="FTS207FloorCases/",
-    receipt=Path("recovery-artifacts/fts207floor-001/controls.jsonl"))
+    required=("FTS207Floor", "FTS207FloorWide", *FTS207BOUND.required), parity_prefix="FTS207FloorCases/",
+    receipt=Path("recovery-artifacts/fts207floor-002/controls.jsonl"))
 
 FTS167WIDTH = replace(RPD203, candidate="widthCount", required=("FTS167Width", "RPD197Plan", *FTS207COUNT.required),
                       receipt=Path("recovery-artifacts/fts167width-003/controls.jsonl"),
@@ -1007,7 +1008,7 @@ STRICT_TARGETS = {
     FTS204.benchmark: FTS204.cells[:4],
     PREFIX_SCAN.benchmark: ("early", "late", "miss", "repeat", "mixed"),
     RPD205.benchmark: ("byte", "compactbyte", "word", "compactword", "dword", "full", *RPD205_EXTRA),
-    FTS207FLOOR.benchmark: ("selecttwo", "selectfour", "selectseven"),
+    FTS207FLOOR.benchmark: ("selecttwo", "selectfour", "selectseven", "selectsparse41", "selectbelow"),
     FTS207BOUND.benchmark: ("selectzero", "selectone", "selecttie"),
     RPD203.benchmark: ("selectbyte", "encodebyte", "selectword", "encodeword"),
     RPD204.benchmark: ("byte", "word", "dword", "full", *ALIGNED_EXTRA),
@@ -3096,7 +3097,7 @@ def width_count_overlay(tmp):
 def suppressed_floor_overlay(tmp):
     source = compact_width_source()
     fixture = source.with_name("fts207_floor_test.go").read_bytes()
-    if hashlib.sha256(fixture).hexdigest() != "5ec9bd88ac13be4ecbf3cc7dc746522d443d903c1d3ea78102a5caad142f67c9":
+    if hashlib.sha256(fixture).hexdigest() != "f93779f17fcd07d3175b741d3dfad12b938e50f07e968247eeb2dc3298569fb1":
         raise ValueError("review HCS1 floor cases")
     raw = source.read_bytes()
     if hashlib.sha256(raw).hexdigest() != "ced9d1108aa1dd469e047ebbf0ba09cb30dac844146cd667cea456eb7b214713":
@@ -3120,13 +3121,20 @@ def suppressed_floor_overlay(tmp):
 	return compactUint64DefaultBelow(values, int(^uint(0)>>1))
 }
 
+// MaxInt requests the exact encoder size. For a smaller selector
+// limit only the boolean is used and the size may be an upper bound.
 func compactUint64DefaultBelow(values []uint64, limit int) (int, bool) {""")
     marker = "total += uint64((len(values) + 7) / 8)"
     text = text.replace(marker, marker + """
 	// At most 2^27 values. Even 64-bit packing fits a signed 32-bit int.
 	// A tie cannot beat the existing raw or packed choice.
-	if int(total)+len(values)-defaultCount >= limit {
+	nonzero := len(values) - defaultCount
+	if int(total)+nonzero >= limit {
 		return 0, false
+	}
+	// Even ten bytes per value plus bitmap and count fit in int32.
+	if limit != int(^uint(0)>>1) && int(total)+binary.MaxVarintLen64*nonzero < limit {
+		return int(total) + binary.MaxVarintLen64*nonzero, true
 	}""")
     start = text.index("func compactUint64DefaultBelow(")
     end = text.index("\n}", start)
