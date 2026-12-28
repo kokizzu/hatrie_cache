@@ -77991,6 +77991,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   0.20/0.21/0.20 s. Both race checks passed (builds 47.16/49.09 s).
   Both waits were zero. Verified both scratch directories absent.
   All 90 batches passed. See BENCHMARK.md. Production unchanged.
-- [ ] Prepare paired projection timing with separate recognition
+- [x] Prepare paired projection timing with separate recognition
   and whole-query workloads from CP4764 and CP4763. CPU runs await
   FTS-205 and host recovery (21.63/23.74/21.39 > 8).
+
+## CP4765 — 2026-12-28 22:49 SGT — Paired projection naming benchmark
+
+- [x] test-fts073-controls first failed on the two missing NAMES_PAIR
+  references (36.51 s queued, 76.92 s run). After implementation
+  all 326 passed (0 s queued, 103.38 s run).
+- [x] test-sql-projection-names-pair passed on ffb8017da with this
+  harness (0 s queued, 102.43 s run). Both arms passed 30+18 checks.
+  Primary/control/names builds took 24.39/8.30/29.22 s. Small and
+  large fields/stream profiles followed by planner profiles took
+  1.17/0.84/2.79/3.84/0.21, 1.13/0.87/2.80/3.82/0.22 and
+  1.20/0.88/3.34/4.24/0.22 s. All 15 profiles reproduced CP4763/4.
+  Verified 304, 305 and 1 scratch paths absent. Production unchanged.
+- [ ] Run benchmark-sql-projection-names-paired after FTS-205 and
+  host recovery per BENCHMARK.md (23.51/24.11/22.37 > 8).
+  No CPU timing or receipts.

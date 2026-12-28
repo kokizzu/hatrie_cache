@@ -260,8 +260,7 @@ func TestSQLProjectionNameCallers(t *testing.T) {
 	}
 }
 
-func TestSQLProjectionNameCosts(t *testing.T) {
-	profile := groupFieldProfile(t)
+func projectionNameCases(t testing.TB, visit func(string, *sqlQuery, []string)) {
 	for _, tc := range []struct {
 		label, selects string
 		want           []string
@@ -277,23 +276,47 @@ func TestSQLProjectionNameCosts(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		visit(tc.label, q, tc.want)
+	}
+}
+
+func TestSQLProjectionNameCosts(t *testing.T) {
+	profile := groupFieldProfile(t)
+	projectionNameCases(t, func(label string, q *sqlQuery, want []string) {
 		run := func(t *testing.T) {
 			got, ok := sqlOrderedGroupProjections(q)
-			if ok != (tc.want != nil) || (got == nil) != (tc.want == nil) || len(got) != len(tc.want) {
-				t.Fatalf("%s eligibility=%v length=%d", tc.label, ok, len(got))
+			if ok != (want != nil) || (got == nil) != (want == nil) || len(got) != len(want) {
+				t.Fatalf("%s eligibility=%v length=%d", label, ok, len(got))
 			}
-			for i, name := range tc.want {
+			for i, name := range want {
 				if got[i].column != name {
-					t.Fatalf("%s column %d=%q", tc.label, i, got[i].column)
+					t.Fatalf("%s column %d=%q", label, i, got[i].column)
 				}
 			}
 		}
 		if profile {
-			profileSQLQueryBatches(t, tc.label, true, func() { run(t) })
+			profileSQLQueryBatches(t, label, true, func() { run(t) })
 		} else {
-			t.Run(tc.label, run)
+			t.Run(label, run)
 		}
-	}
+	})
+}
+
+func BenchmarkSQLProjectionNames(b *testing.B) {
+	BenchmarkSQLOrderedState(b)
+	b.Run("ProjectionNameCosts", func(b *testing.B) {
+		projectionNameCases(b, func(label string, q *sqlQuery, want []string) {
+			b.Run(label, func(b *testing.B) {
+				b.ReportAllocs()
+				for b.Loop() {
+					got, ok := sqlOrderedGroupProjections(q)
+					if ok != (want != nil) || len(got) != len(want) {
+						b.Fatal("projection eligibility changed")
+					}
+				}
+			})
+		})
+	})
 }
 
 func TestSQLOrderedProjectionNames(t *testing.T) {

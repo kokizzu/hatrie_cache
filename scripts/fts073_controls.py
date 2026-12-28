@@ -1201,7 +1201,8 @@ def posting_stable(pairs, cell, spec):
 
 
 SQL_GROUP_BENCHMARKS = ("BenchmarkSQLGroupField", "BenchmarkSQLOrderedGroupField",
-                        "BenchmarkSQLOrderedAggregate", "BenchmarkSQLOrderedState", "BenchmarkSQLOrderedDecimal")
+                        "BenchmarkSQLOrderedAggregate", "BenchmarkSQLOrderedState", "BenchmarkSQLOrderedDecimal",
+                        "BenchmarkSQLProjectionNames")
 
 
 def stable(pairs, cell=None, spec=BITMAP):
@@ -1237,6 +1238,10 @@ def stable(pairs, cell=None, spec=BITMAP):
                 target = cell in ("partial", "full", "tail", "transfer", "nulls")
             elif spec.benchmark == "BenchmarkParquetText":
                 target = cell in ("partial", "full", "tail", "transfer")
+            elif spec.benchmark == "BenchmarkSQLProjectionNames":
+                if spec.candidate != "names":
+                    return False
+                target = cell.startswith("ProjectionNameCosts/")
             elif spec.benchmark == "BenchmarkSQLOrderedDecimal":
                 if spec.candidate != "decimal":
                     return False

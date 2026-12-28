@@ -2464,6 +2464,51 @@ class Controls(unittest.TestCase):
             first.assert_called_once_with()
             run.assert_called_once_with(plan, hit.overlay)
 
+    def test_projection_names_timing(self):
+        import sql_group_field as group
+
+        plan = group.NAMES_PAIR
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-projection-names-001/controls.jsonl"))
+        targets = tuple("ProjectionNameCosts/" + key for key in ("implicit", "mixed", "literal", "late", "early", "filtered"))
+        self.assertEqual(plan.cells, group.STATE_PAIR.cells + targets)
+        self.assertEqual(len(set(plan.cells)), 30)
+        self.assertEqual(set(plan.required), set(group.PROJECTION_NAMES.required) | set(group.NAME_CALLERS))
+        self.check_writer_limits(group, targets, plan)
+        self.check_writer_order(plan, "names", 630, 330)
+        with patch.dict(gate.os.environ, SQL_GROUP_QUERY_PROFILE="1"):
+            self.check_writer_rejection(group, "names", plan)
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            group.timing(plan)
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, group.projection_names_overlay)
+
+    def test_projection_names_preflight(self):
+        import sql_group_field as group
+
+        plan = group.NAMES_PAIR
+        frames = (888, 1536, 1344, 392, 1056, 648, 1456)
+        base = {k: (10000, 500, 32) for k in plan.cells}
+        trial = {}
+        for key in plan.cells:
+            case = key.split("/")[1]
+            size = 96 if case.startswith("multi_") or case in ("mixed", "late") else 32
+            saved = {"early": (128, 5, 32), "literal": (40, 2, 8)}.get(case, (size, 1, 0))
+            trial[key] = (10000 - 16 * saved[0], 500 - 16 * saved[1], 32 - saved[2])
+        group.check_projection_names((frames, base), (frames, trial))
+        for key, cost in trial.items():
+            for i in range(3):
+                changed = list(cost)
+                changed[i] += 1
+                with self.assertRaisesRegex(ValueError, key):
+                    group.check_projection_names((frames, base), (frames, {**trial, key: tuple(changed)}))
+        with self.assertRaisesRegex(ValueError, "frame grew"):
+            group.check_projection_names((frames, base), (frames[:-1] + (1464,), trial))
+        with (patch.object(group, "aggregate_profile", return_value=(frames, base)),
+              patch.object(group, "aggregate_costs", return_value=(frames, {})),
+              self.assertRaisesRegex(ValueError, "controls disagree")):
+            group.verify_pair({"primary": Path("primary.test")}, {}, spec=plan)
+
     def test_ordered_decimal_timing(self):
         import sql_group_field as group
 

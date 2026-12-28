@@ -140,6 +140,12 @@ NAME_COSTS = replace(
     PROJECTION_NAMES, cells=("implicit", "mixed", "literal", "late", "early", "filtered"),
     required=NAME_CALLERS, parity_prefix="SQLProjectionNameCosts/",
     test_pattern="^Test(" + "|".join(NAME_CALLERS) + "|SQLProjectionNameCosts)$")
+NAMES_PAIR = replace(
+    PROJECTION_NAMES, benchmark="BenchmarkSQLProjectionNames", candidate="names",
+    receipt=Path("recovery-artifacts/sql-projection-names-001/controls.jsonl"),
+    cells=PROJECTION_NAMES.cells + tuple("ProjectionNameCosts/" + k for k in NAME_COSTS.cells),
+    required=tuple(dict.fromkeys(PROJECTION_NAMES.required + NAME_CALLERS)),
+    test_pattern=PROJECTION_NAMES.test_pattern + "|" + NAME_COSTS.test_pattern)
 
 
 def projection_names_overlay(tmp):
@@ -211,6 +217,8 @@ def ordered_overlay(tmp):
 def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205
     require_fts205()
+    if spec == NAMES_PAIR:
+        return gate.paired_binaries(spec, projection_names_overlay)
     if spec == DECIMAL_PAIR:
         return gate.paired_binaries(spec, int_key_overlay)
     if spec == STATE_PAIR:
@@ -223,6 +231,13 @@ def timing(spec=SPEC):
 
 
 def verify_pair(commands, env, *, spec):
+    if spec == NAMES_PAIR:
+        binary = commands[spec.baseline]
+        primary = aggregate_profile(binary, env, spec.baseline, spec)
+        if aggregate_costs(binary.parent, "control", [], spec) != primary:
+            raise ValueError("unchanged projection controls disagree")
+        check_projection_names(primary, aggregate_profile(commands[spec.candidate], env, spec.candidate, spec))
+        return
     if spec == DECIMAL_PAIR:
         binary = commands[spec.baseline]
         primary = aggregate_profile(binary, env, spec.baseline, spec)
@@ -341,6 +356,13 @@ def aggregate_costs(tmp, arm, flags, spec):
 
 
 def aggregate_profile(binary, env, arm, spec):
+    if spec == NAMES_PAIR:
+        frames, costs = aggregate_profile(binary, env, arm, PROJECTION_NAMES)
+        planner_frames, planner = aggregate_profile(binary, env, arm, NAME_COSTS)
+        costs.update({"ProjectionNameCosts/" + k: v for k, v in planner.items()})
+        if frames[2] != planner_frames[0] or tuple(costs) != spec.cells:
+            raise ValueError("inconsistent projection profiles")
+        return frames + planner_frames[1:], costs
     if spec == NAME_COSTS:
         frames = tuple(group_frame(binary, env, arm, name) for name in (
             "sqlOrderedGroupProjections", "sqlSpilledGroupAggregateProjections",
@@ -406,6 +428,24 @@ def check_decimal(primary, candidate):
         new_size, new_count, new_tiny = trial[key]
         if (size - new_size, count - new_count) != (saved_bytes, saved_count) or new_tiny > tiny:
             raise ValueError("unexpected decimal cost " + key)
+
+
+def check_projection_names(primary, candidate):
+    frames, trial = candidate
+    if any(b > a for a, b in zip(primary[0], frames, strict=True)):
+        raise ValueError("projection frame grew")
+    # CP4764 planner deltas per 16 calls, including tiny objects.
+    planner = {"implicit": (512, 16, 0), "mixed": (1536, 16, 0),
+               "literal": (640, 32, 8), "late": (1536, 16, 0),
+               "early": (2048, 80, 32), "filtered": (512, 16, 0)}
+    for key in NAMES_PAIR.cells:
+        path, case = key.split("/")
+        if path == "ProjectionNameCosts":
+            delta = planner[case]
+        else:
+            delta = (1536 if case.startswith("multi_") else 512, 16, 0)
+        if tuple(a - b for a, b in zip(primary[1][key], trial[key], strict=True)) != delta:
+            raise ValueError("unexpected projection savings " + key)
 
 
 def compare_projection_names(tmp, spec):
@@ -554,6 +594,8 @@ if __name__ == "__main__":
     modes.add_argument("--int-key-check", action="store_true")
     modes.add_argument("--key-range-check", action="store_true")
     modes.add_argument("--names-check", action="store_true")
+    modes.add_argument("--names-pair-check", action="store_true")
+    modes.add_argument("--names-paired", action="store_true")
     modes.add_argument("--name-costs-check", action="store_true")
     modes.add_argument("--name-costs", action="store_true")
     modes.add_argument("--names", action="store_true")
@@ -584,9 +626,13 @@ if __name__ == "__main__":
         raise SystemExit(0 if gate.paired_binaries(STATE_PAIR, state_overlay, parity_only=True) else 1)
     if args.decimal_pair_check:
         raise SystemExit(0 if gate.paired_binaries(DECIMAL_PAIR, int_key_overlay, parity_only=True) else 1)
-    if args.paired or args.ordered_paired or args.aggregate_paired or args.state_paired or args.decimal_paired:
+    if args.names_pair_check:
+        raise SystemExit(0 if gate.paired_binaries(NAMES_PAIR, projection_names_overlay, parity_only=True) else 1)
+    if args.paired or args.ordered_paired or args.aggregate_paired or args.state_paired or args.decimal_paired or args.names_paired:
         try:
             plan = ORDERED if args.ordered_paired else SPEC
+            if args.names_paired:
+                plan = NAMES_PAIR
             if args.decimal_paired:
                 plan = DECIMAL_PAIR
             if args.state_paired or args.aggregate_paired:

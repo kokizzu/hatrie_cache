@@ -63425,3 +63425,28 @@ Early rejection avoids computing names for subsequent aggregates.
 The projection frame fell from 1344 to 1328 B. Spill and dictionary
 planner frames stayed at 648 and 1456 B. The allocation results
 cover recognition only. No CPU timing or production change.
+
+## CP4765 — 2026-12-28 — Paired projection naming benchmark
+
+Run `benchmark-sql-projection-names-paired` after FTS-205 on quiet,
+synchronized master. Reserve recovery-artifacts/sql-projection-names-001/
+and refuse existing controls.jsonl or comparison.jsonl. Apply only the
+CP4763 overlay. Parse once before timing each CP4764 recognition case.
+Time CP4763 Execute and ExecuteRows workloads separately using the
+CP4757 loops. Keep all 30 results separate.
+
+Before warmup require 30 workloads and 18 additional checks per
+paired build. Require identical unchanged controls, no growth in
+seven stack frames and exact CP4763/4 byte, allocation and tiny
+object deltas. On ffb8017da with this harness the untimed
+`test-sql-projection-names-pair` reproduced both tables across
+450 batches. There is no CPU result yet.
+
+Use one P, GOGC=100, 12 quiet intervals and 500 ms samples. Warm
+primary and require ten unchanged pairs per case with identical
+heap metrics and time ratios in [0.95, 1.05]. After all 30 pass,
+warm both arms and run ten alternating pairs per case. Require
+max/min ≤1.05 for each arm and paired ratios in both phases.
+Reject any median heap growth. Require both ratio of median ns/op
+and median paired ratio ≤0.90 for the six recognition cases and
+≤1.03 for all 24 whole-query cases.
