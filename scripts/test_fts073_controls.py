@@ -2464,6 +2464,44 @@ class Controls(unittest.TestCase):
             first.assert_called_once_with()
             run.assert_called_once_with(plan, hit.overlay)
 
+    def test_ordered_group_field_timing(self):
+        import sql_group_field as group
+
+        plan = group.ORDERED
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-ordered-group-field-001/controls.jsonl"))
+        self.assertEqual(plan.cells, tuple(f"{path}_{n}_{w}" for n in (4, 256)
+                                          for path in ("indexed", "fallback") for w in (0, 4)))
+        self.check_writer_limits(group, [k for k in plan.cells if k.startswith("indexed_")], plan)
+        self.check_writer_order(plan, "direct", 168, 88)
+        with patch.dict(gate.os.environ, SQL_GROUP_QUERY_PROFILE="1"):
+            self.check_writer_rejection(group, "direct", plan)
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            group.timing(plan)
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, group.ordered_overlay)
+
+    def test_ordered_group_field_costs(self):
+        import sql_group_field as group
+
+        base = {key: (600000, 9000, 10) for key in group.ORDERED.cells}
+        trial = {key: cost if key.startswith("fallback_") else (141248, 4904, 10)
+                 for key, cost in base.items()}
+        group.check_ordered((1176, base), (1176, trial))
+        with self.assertRaisesRegex(ValueError, "frame grew"):
+            group.check_ordered((1176, base), (1184, trial))
+        for key, cost in trial.items():
+            for i in range(3):
+                changed = list(cost)
+                changed[i] += 1
+                with self.assertRaisesRegex(ValueError, key):
+                    group.check_ordered((1176, base), (1176, {**trial, key: tuple(changed)}))
+        with (patch.object(group, "ordered_profile", return_value=(1176, base)) as profile,
+              patch.object(group, "ordered_costs", return_value=(1176, {})),
+              self.assertRaisesRegex(ValueError, "controls disagree")):
+            group.verify_pair({"primary": Path("primary.test")}, {}, spec=group.ORDERED)
+        profile.assert_called_once()
+
     def test_group_field_timing(self):
         import sql_group_field as group
 
@@ -3024,7 +3062,7 @@ class Controls(unittest.TestCase):
                 gate.paired_binaries(spec, lambda tmp, arm=None: "-overlay=fixture")
             verify.assert_called_once()
             commands, env = verify.call_args.args
-            if spec.benchmark == "BenchmarkSQLGroupField":
+            if spec.benchmark in ("BenchmarkSQLGroupField", "BenchmarkSQLOrderedGroupField"):
                 self.assertNotIn("SQL_GROUP_QUERY_PROFILE", env)
             if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope",
                                    "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed",

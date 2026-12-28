@@ -83,6 +83,50 @@ func (s *groupOrderSource) ResolveSQLOrderedSource(name, key, field string, desc
 
 func TestSQLOrderedGroupField(t *testing.T) {
 	profile := groupFieldProfile(t)
+	orderedGroupCases(t, func(label string, query *CompiledSQLQuery, src *groupOrderSource, workers, distinct int) {
+		run := func(t *testing.T) {
+			src.ordered, src.scans = 0, 0
+			got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{Workers: workers})
+			if err != nil || len(got.Rows) != distinct || len(got.Columns) != 2 || got.Columns[0] != "bucket" || got.Columns[1] != "total" {
+				t.Fatalf("rows=%d columns=%v err=%v", len(got.Rows), got.Columns, err)
+			}
+			if src.ordered != 1 || (src.available && src.scans != 0) || (!src.available && src.scans != 1) {
+				t.Fatalf("ordered=%d scans=%d", src.ordered, src.scans)
+			}
+			for i, row := range got.Rows {
+				if len(row) != 2 || row["bucket"] != int64(i) || row["total"] != int64(256/distinct) {
+					t.Fatalf("group %d: %v", i, row)
+				}
+			}
+		}
+		if profile {
+			profileSQLQueryBatches(t, label, true, func() { run(t) })
+		} else {
+			t.Run(label, run)
+		}
+	})
+}
+
+func BenchmarkSQLOrderedGroupField(b *testing.B) {
+	orderedGroupCases(b, func(label string, query *CompiledSQLQuery, src *groupOrderSource, workers, distinct int) {
+		b.Run(label, func(b *testing.B) {
+			opts := SQLQueryOptions{Workers: workers}
+			src.ordered, src.scans = 0, 0
+			b.ReportAllocs()
+			for b.Loop() {
+				got, err := query.Execute(context.Background(), src, nil, opts)
+				if err != nil || len(got.Rows) != distinct {
+					b.Fatalf("groups=%d err=%v", len(got.Rows), err)
+				}
+			}
+			if src.ordered != b.N || (src.available && src.scans != 0) || (!src.available && src.scans != b.N) {
+				b.Fatalf("ordered=%d scans=%d iterations=%d", src.ordered, src.scans, b.N)
+			}
+		})
+	})
+}
+
+func orderedGroupCases(t testing.TB, visit func(string, *CompiledSQLQuery, *groupOrderSource, int, int)) {
 	query, err := CompileSQLQuery("FROM CACHE('items') AS s SELECT s.id AS bucket, COUNT(*) AS total GROUP BY s.id HAVING COUNT(*) >= 1 ORDER BY s.id")
 	if err != nil {
 		t.Fatal(err)
@@ -96,26 +140,7 @@ func TestSQLOrderedGroupField(t *testing.T) {
 			for _, workers := range []int{0, 4} {
 				label := fmt.Sprintf("%s_%d_%d", path, distinct, workers)
 				src := &groupOrderSource{rows: rows, available: path == "indexed"}
-				run := func(t *testing.T) {
-					src.ordered, src.scans = 0, 0
-					got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{Workers: workers})
-					if err != nil || len(got.Rows) != distinct || len(got.Columns) != 2 || got.Columns[0] != "bucket" || got.Columns[1] != "total" {
-						t.Fatalf("rows=%d columns=%v err=%v", len(got.Rows), got.Columns, err)
-					}
-					if src.ordered != 1 || (src.available && src.scans != 0) || (!src.available && src.scans != 1) {
-						t.Fatalf("ordered=%d scans=%d", src.ordered, src.scans)
-					}
-					for i, row := range got.Rows {
-						if len(row) != 2 || row["bucket"] != int64(i) || row["total"] != int64(256/distinct) {
-							t.Fatalf("group %d: %v", i, row)
-						}
-					}
-				}
-				if profile {
-					profileSQLQueryBatches(t, label, true, func() { run(t) })
-				} else {
-					t.Run(label, run)
-				}
+				visit(label, query, src, workers, distinct)
 			}
 		}
 	}

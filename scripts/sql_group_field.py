@@ -62,13 +62,26 @@ ORDERED = gate.Protocol(
     quiet_core=True, core_intervals=12, wait_after_build=True)
 
 
-def timing():
+def ordered_overlay(tmp):
+    return field_overlay(tmp, "expressionIndex")
+
+
+def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205
     require_fts205()
-    return gate.paired_binaries(SPEC, overlay)
+    if spec not in (SPEC, ORDERED):
+        raise ValueError("unexpected group field plan")
+    return gate.paired_binaries(spec, ordered_overlay if spec == ORDERED else overlay)
 
 
 def verify_pair(commands, env, *, spec):
+    if spec == ORDERED:
+        binary = commands[spec.baseline]
+        primary = ordered_profile(binary, env, spec.baseline)
+        if ordered_costs(binary.parent, "control", []) != primary:
+            raise ValueError("unchanged ordered grouping controls disagree")
+        check_ordered(primary, ordered_profile(commands[spec.candidate], env, spec.candidate))
+        return
     if spec != SPEC:
         raise ValueError("unexpected group field plan")
     binary = commands[spec.baseline]
@@ -151,6 +164,10 @@ def check_savings(primary, trial):
 
 def ordered_costs(tmp, arm, flags):
     binary, env = build(tmp, arm, flags, ORDERED)
+    return ordered_profile(binary, env, arm)
+
+
+def ordered_profile(binary, env, arm):
     return (group_frame(binary, env, arm, "groupSQLRowsOrderedWithLimit"),
             profile(binary, env, arm, ORDERED))
 
@@ -159,16 +176,20 @@ def compare_ordered(tmp):
     primary = ordered_costs(tmp, "primary", [])
     if ordered_costs(tmp, "control", []) != primary:
         raise ValueError("unchanged ordered grouping controls disagree")
-    flag = field_overlay(tmp, "expressionIndex")
-    frame, trial = ordered_costs(tmp, "direct", [flag])
+    flag = ordered_overlay(tmp)
+    check_ordered(primary, ordered_costs(tmp, "direct", [flag]))
+    build(tmp, "primary-race", ["-race"], ORDERED)
+    build(tmp, "direct-race", ["-race", flag], ORDERED)
+
+
+def check_ordered(primary, candidate):
+    frame, trial = candidate
     if frame > primary[0]:
         raise ValueError("ordered grouping frame grew")
     for key, (size, count, tiny) in primary[1].items():
         saved = 16 * 256 if key.startswith("indexed_") else 0
         if trial[key] != (size - 112 * saved, count - saved, tiny):
             raise ValueError("unexpected ordered query savings " + key)
-    build(tmp, "primary-race", ["-race"], ORDERED)
-    build(tmp, "direct-race", ["-race", flag], ORDERED)
 
 
 def compare(tmp):
@@ -196,14 +217,18 @@ if __name__ == "__main__":
     modes.add_argument("--queries", action="store_true")
     modes.add_argument("--ordered-check", action="store_true")
     modes.add_argument("--ordered", action="store_true")
+    modes.add_argument("--ordered-pair-check", action="store_true")
+    modes.add_argument("--ordered-paired", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
     if args.pair_check:
         raise SystemExit(0 if gate.paired_binaries(SPEC, overlay, parity_only=True) else 1)
-    if args.paired:
+    if args.ordered_pair_check:
+        raise SystemExit(0 if gate.paired_binaries(ORDERED, ordered_overlay, parity_only=True) else 1)
+    if args.paired or args.ordered_paired:
         try:
-            raise SystemExit(0 if timing() else 1)
+            raise SystemExit(0 if timing(ORDERED if args.ordered_paired else SPEC) else 1)
         except (RuntimeError, FileExistsError, ValueError) as error:
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:

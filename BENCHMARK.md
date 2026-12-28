@@ -62954,3 +62954,33 @@ Each block represents 4096 bytes saved per query.
 
 All indexed cases saved one allocation per row. All fallback
 measurements matched. No production change or CPU timing.
+
+## CP4751 — 2026-12-28 — Ordered grouping timing plan
+
+Use `benchmark-sql-ordered-group-field-paired` on quiet synchronized
+master after FTS-205. Reserve recovery-artifacts/sql-ordered-group-field-001/
+and refuse existing controls.jsonl or comparison.jsonl. Apply only
+the CP4750 ordered lookup overlay. Share the eight CP4750 fixtures
+between parity and timing. Compile outside the loop, check group
+count per Execute and confirm resolver call counts after the loop.
+
+Require ten parity checks per binary before warmup. Repeat CP4750
+on the paired binaries and another unchanged build. Reject frame
+growth, mismatched controls or deviations from the expected savings.
+All three profiles matched the CP4750 table on 4abbf1fc1 with this
+harness. The frame stayed at 1176 B.
+
+Use one P, GOGC=100, 12 quiet intervals and 500 ms samples.
+Warm primary and require ten unchanged pairs per workload with
+equal heap metrics and time ratios in [0.95, 1.05]. After all pass,
+warm both arms and compare ten alternating pairs per workload.
+Require max/min ≤1.05 on each arm and paired ratios in both phases.
+Reject median heap growth. Apply the limits below to both the ratio
+of median ns/op and the median paired ratio.
+
+| Path | Groups | Workers | Maximum ratio |
+|---|---|---|---:|
+| Indexed | 4 and 256 | 0 and 4 | 0.90 |
+| Fallback | 4 and 256 | 0 and 4 | 1.03 |
+
+CPU timing remains pending. No production changes.

@@ -77763,6 +77763,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Profiles took 10.97/10.20/9.20 s. All 17 checks per paired build
   and 180 batches passed. Verified three scratch paths and both
   timing receipt directories absent.
-- [ ] Prepare separate paired timing for the ordered path. CPU runs
+- [x] Prepare separate paired timing for the ordered path. CPU runs
   await FTS-205 and host recovery (24.76/23.13/22.26 > 8).
   No production changes.
+
+## CP4751 — 2026-12-28 21:21 SGT — Ordered SQL grouping timing plan
+
+- [x] On 4abbf1fc1 test-fts073-controls first failed the two new
+  tests for missing cost and timing checks (41.94 s). After wiring
+  the ordered plan all 316 passed (61.31 s). Both queues took 0 s.
+- [x] test-sql-ordered-group-field-pair passed (11.42 s queue,
+  85.64 s run). Primary/direct/control builds took 36.66/25.22/4.09 s.
+  Primary/control/direct profiles took 4.28/4.31/3.88 s. Both paired
+  binaries passed ten checks. All 120 batches reproduced CP4750.
+  Verified scratch paths and timing receipt directory absent.
+- [ ] Run benchmark-sql-ordered-group-field-paired per BENCHMARK.md
+  after FTS-205 and host recovery. Load 25.82/23.18/22.38 exceeds 8.
+  No CPU timing or production changes.
