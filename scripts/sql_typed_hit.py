@@ -69,6 +69,19 @@ def check(tmp, arm, flags, race=False):
         return resources(binary, env, arm)
 
 
+def profile(tmp, arm, flags):
+    binary, env, output = build_checked(tmp, arm, flags, SPEC.test_pattern)
+    gate.verify_checks(output, SPEC)
+    child = dict(env, SQL_TYPED_PROFILE="1", GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100")
+    name = "TestSQLCompiledHitSites"
+    result = subprocess.run([binary, "-test.v", "-test.memprofilerate=1", "-test.run=^" + name + "$"],
+                            cwd=tmp, env=child, text=True, stdout=subprocess.PIPE, timeout=120)
+    print(arm, result.stdout, flush=True)
+    result.check_returncode()
+    if "--- PASS: " + name + " (" not in result.stdout:
+        raise ValueError("missing compiled hit profile")
+
+
 def compare(primary, trial):
     frame, costs = primary
     changed, new = trial
@@ -88,6 +101,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--row-check", action="store_true")
+    modes.add_argument("--profile", action="store_true")
     modes.add_argument("--race-only", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
@@ -101,6 +115,10 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-typed-hit-", dir="/tmp") as tmp:
         try:
+            if args.profile:
+                profile(tmp, "primary", [])
+                profile(tmp, "single", [overlay(tmp)])
+                raise SystemExit(0)
             if args.row_check:
                 _, _, out = build_checked(tmp, "primary", [], SPEC.test_pattern)
                 gate.verify_checks(out, SPEC)

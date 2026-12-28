@@ -3,7 +3,10 @@ package hatSql
 import (
 	"context"
 	"fmt"
+	"os"
 	"reflect"
+	"runtime"
+	"runtime/debug"
 	"strings"
 	"testing"
 )
@@ -188,6 +191,80 @@ func typedHitCases(visit func(label, name, sql string, n, workers int, want int6
 
 func TestSQLTypedHitQueries(t *testing.T) {
 	checkScopeExecution(t, typedHitCases, typedHitResolver)
+}
+
+// Diagnostic only. Compare every batch with the first, including any
+// differences outside the stack marker in the process-wide counters.
+func TestSQLCompiledHitSites(t *testing.T) {
+	if os.Getenv("SQL_TYPED_PROFILE") != "1" {
+		t.Skip("use make profile-sql-typed-hit")
+	}
+	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("requires full profiling on one P")
+	}
+	fts135IsolateTimer(t)
+	defer debug.SetGCPercent(debug.SetGCPercent(-1))
+	var matches int
+	typedHitCases(func(label, _ string, sql string, n, workers int, want int64) {
+		if label != "hit_256_0" {
+			return
+		}
+		matches++
+		compiled, err := CompileSQLQuery(sql)
+		if err != nil {
+			t.Fatal(err)
+		}
+		src := typedHitResolver(n)
+		run := func() {
+			got, err := compiled.Execute(context.Background(), src, nil, SQLQueryOptions{Workers: workers})
+			if err != nil || len(got.Rows) != n || len(got.Columns) != 1 || got.Columns[0] != "answer" {
+				t.Fatalf("invalid result rows=%d err=%v", len(got.Rows), err)
+			}
+			for _, row := range got.Rows {
+				if len(row) != 1 || row["answer"] != want {
+					t.Fatal("invalid answer")
+				}
+			}
+		}
+		run()
+		var first map[regexQuerySite]int64
+		for batch := range 32 {
+			base := regexPoolSites(t)
+			for range 8 {
+				run()
+			}
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			fts135ProfileQueries(run, 16)
+			runtime.ReadMemStats(&after)
+			if before.NumGC != after.NumGC {
+				t.Fatal("collection during batch")
+			}
+			sites := regexPoolSites(t)
+			for site, count := range base {
+				sites[site] -= count
+			}
+			var bytes, objects int64
+			for site, count := range sites {
+				bytes += site.size * count
+				objects += count
+				if (first == nil && site.size == 48) || (first != nil && count != first[site]) {
+					t.Logf("batch=%d site=%s size=%d objects=%d first=%d", batch, site.site, site.size, count, first[site])
+				}
+			}
+			if objects <= 0 {
+				t.Fatal("missing marked allocations")
+			}
+			if first == nil {
+				first = sites
+			}
+			t.Logf("batch=%d marked=%d/%d process=%d/%d", batch, bytes, objects,
+				after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs)
+		}
+	})
+	if matches != 1 {
+		t.Fatal("expected exactly one compiled hit fixture")
+	}
 }
 
 func BenchmarkSQLTypedHit(b *testing.B) {

@@ -62494,3 +62494,29 @@ remain historical observations. Do not rerun this screen unchanged.
 Profile the allocation site before choosing a new method. CP4635's
 runtime allocation was on a different path and cannot explain this
 sample without independent evidence.
+
+## CP4736 — 2026-12-28 — Compiled hit allocation attribution
+
+`make -s profile-sql-typed-hit` on f32f6e4fb checks all 21 parity
+cases before profiling each build. Run hit_256_0 on one P with full
+allocation sampling, the default timer stopped and automatic GC off.
+Each batch runs eight warmups outside the marker and 16 checked
+executions inside it. Compare cumulative stack deltas with process
+counters. All 64 batches matched on bytes and objects.
+
+| Build | B / objects per 16 calls | Batches | Batches with 48 B / one extra object (zero-based) |
+|---|---:|---:|---|
+| Primary | 10082944 / 49648 | 28 | 4, 15, 20, 29 |
+| Single copy | 8669824 / 41440 | 30 | 4, 25 |
+
+The table gives the common totals and their frequency. Every other
+batch added exactly one `runtime.buildTypeAssertCache` allocation.
+No other marked site varied within either build. This reproduces
+the CP4735 delta independently on both builds. The old sample has
+no stack trace. Keep it failed and retain every raw observation.
+
+Before timing, require a separate full-grid check with identical
+source controls. Report raw totals and the runtime site separately.
+Require exact accounting and stable residual costs across batches.
+Reject any other drift or missing attribution. Keep CP4733's paired
+workloads and acceptance thresholds unchanged.

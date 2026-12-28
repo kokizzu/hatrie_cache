@@ -77545,3 +77545,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   (5.21/25.85 s builds). One candidate hit sample added 48 B and one
   allocation. See BENCHMARK.md. Profile before changing the method.
   No retry, timing or production edit. Loads 22.45/20.69/18.07 exceed 8.
+
+## CP4736 — 2026-12-28 19:45 SGT — Compiled typed hit profile
+
+- [x] On f32f6e4fb the new profile-sql-typed-hit target failed as
+  intended without its diagnostic test (5.74 s). With the test it
+  passed in 82.27 s including builds of 35.25/26.68 s and profiles
+  of 11.23/8.63 s. Both runs removed their verified scratch paths.
+- [x] All 64 batches reconciled. Four primary and two single-copy
+  batches added one 48 B runtime.buildTypeAssertCache allocation.
+  BENCHMARK.md records the raw totals. No production code changed.
+- [ ] Verify stable identical-source controls and all 12 cells with
+  separate runtime accounting before CP4733 timing. Do not repeat
+  the failed CP4735 screen. Host loads 24.71/21.06/18.73 exceed 8.
