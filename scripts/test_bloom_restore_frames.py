@@ -587,6 +587,27 @@ class BloomFrameTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             frames.ranked_frames(source + fix, words=True)
 
+    def test_hole_race_dispatch(self):
+        with patch("sys.argv", ["frames", "--hole-race"]), patch.object(frames, "paired_binaries") as run:
+            frames.main()
+            run.assert_called_once_with(frames.replace(frames.FTS205, candidate="hole"),
+                                        frames.ranked_hole_overlay, parity_only=True, race=True)
+
+    def test_ranked_hole_replacement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            frames.ranked_hole_overlay(tmp)
+            source = frames.ranked_insertion_source()
+            text = (Path(tmp) / source.name).read_text()
+        self.assertIn("heap.Init(&top)", text)
+        self.assertNotIn("heap.Fix(", text)
+        self.assertNotIn("heap.Push(", text)
+        self.assertNotIn("candidates.Count()", text)
+        self.assertIn("top.Less(right, child)", text)
+        self.assertIn("!rankedTokenPostingsBetter(candidate, top[child])", text)
+        self.assertIn("top[i] = top[child]", text)
+        self.assertEqual(text.count("top[i] = candidate"), 2)
+        self.assertTrue(text.endswith(source.read_text().split("heap.Fix(&top, 0)")[1]))
+
     def test_ranked_typed_repair_frame(self):
         callback = frames.RANKED + ".func2"
         source = self.example(callback).replace(frames.ROOT, frames.RANKED)

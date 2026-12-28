@@ -125,6 +125,10 @@ fts147-parity fts147-race fts147-paired:
 fts205winner-race:
 	python3 -B scripts/bloom_restore_frames.py --winner-race
 
+.PHONY: inspect-fts205hole-frames fts205hole-memory fts205hole-race
+fts205hole-race:
+	python3 -B scripts/bloom_restore_frames.py --hole-race
+
 .PHONY: inspect-fts205winner-frames fts205winner-memory
 .PHONY: fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memory
 .PHONY: fts205map-memory fts205grow-memory
@@ -176,7 +180,7 @@ fts205init-memory fts205initmap-memory \
 fts201-memory fts194suffix-memory \
 fts205suffix-memory fts205initsuffix-memory \
 fts205repair-memory fts207-memory fts207fused-memory fts208-memory \
-fts205winner-memory \
+fts205winner-memory fts205hole-memory \
 fts205-memory fts206-memory fts205both-memory fts205once-memory fts205first-memory:
 	python3 -B scripts/bloom_restore_frames.py --memory $(firstword $(subst -, ,$@))
 
@@ -209,6 +213,7 @@ inspect-fts147rank-frames inspect-fts147cursor-frames inspect-fts147group-frames
 inspect-fts031rank-frames inspect-fts147seed-frames inspect-fts147find-frames inspect-fts147blocks-frames \
 inspect-fts112-frames inspect-fts113-frames inspect-fts150-frames \
 inspect-fts205repair-frames \
+inspect-fts205hole-frames \
 inspect-fts205winner-frames \
 inspect-fts205once-frames inspect-fts205first-frames:
 	python3 -B scripts/bloom_restore_frames.py --frames $(word 2,$(subst -, ,$@))

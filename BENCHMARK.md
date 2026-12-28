@@ -60635,3 +60635,38 @@ drain across all eight queries. CPU performance remains unknown.
 Retire 001 and use fts194suffix-paired with fts194suffix-002
 receipts after FTS-205 and host recovery. Retain all CP4539
 controls, paired timing and resource gates.
+
+## CP4675 — 2026-12-28 13:37 SGT — FTS-205 root replacement
+
+On cc7f2118a with Go 1.26.11 linux/amd64 start from typed insertion
+without CP4487's capacity reservation. Hold the new winner in a local,
+copy each selected child up once and fill the final vacancy. The
+left child wins unless Less(right, left) is true. Compare the held
+candidate to that child in the same direction as heap.down, including
+when scores are unordered. The root cannot move up.
+
+Reject removing heap.Init. Both arms passed 8 + 8 checks, but the
+caller grew from 736 to 752 B despite saving one allocation per hit
+query over typed insertion. Keeping Init restored 736/248 B and
+removed the callback's heap.Fix call relative to CP4482. The typed
+insertion and replacement trial has no Push or boxing sites there.
+
+AllocsPerRun(5) and CP4484 eight-call profiles, primary → trial.
+Each block represents 8192 B saved rounded up. The trial ties
+CP4484 typed insertion on bytes in every case.
+
+| Query | Allocations/call | B/call | Saved B/call |
+| --- | ---: | ---: | --- |
+| large | 4140 → 44 | 500544 → 435008 | 65536 ████████ |
+| all | 8241 → 47 | 959376 → 828272 | 131104 █████████████████ |
+| exact | 89 → 24 | 8072 → 7032 | 1040 █ |
+| replace | 136 → 36 | 53888 → 52288 | 1600 █ |
+| one | 28 → 27 | 44624 → 44608 | 16 █ |
+| repeated | 44 → 34 | 45656 → 45496 | 160 █ |
+| custom | 136 → 36 | 53888 → 52288 | 1600 █ |
+| miss | 2 → 2 | 132 → 132 | 0 |
+
+No incremental memory gain. Keep this as a parity and resource
+experiment. Only consider independent timing against typed insertion
+if FTS-205 qualifies and replacement is a measured CPU bottleneck.
+No change to its timing protocol or receipts.

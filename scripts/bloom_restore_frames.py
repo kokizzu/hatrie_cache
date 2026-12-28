@@ -27,7 +27,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS205GROW, ranked_grow_overlay,
                              FTS205MAP, ranked_narrow_heap_overlay,
                              FTS150DELAY, ranked_delay_overlay, ranked_cap_overlay,
-                             check_delay_fixture, ranked_insertion_source, write_position_overlay,
+                             check_delay_fixture, ranked_insertion_source, write_position_overlay, type_ranked_insertion,
                              FTS150MAP, ranked_map_overlay,
                              FTS150LINKS, ranked_links_overlay,
                              FTS150, ranked_positions_overlay,
@@ -471,7 +471,7 @@ def inspect_ranked(arm, binary, env):
     if typed_init or arm == FTS206INIT.candidate:
         selector += "|^" + re.escape(PACKAGE + INIT_HEAP) + r"$|^container/heap\.Init$"
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
-    root, callback, boxes, pushes = ranked_frames(assembly, typed_repair=arm == FTS205REPAIR.candidate, words=words)
+    root, callback, boxes, pushes = ranked_frames(assembly, typed_repair=arm in (FTS205REPAIR.candidate, "hole"), words=words)
     if words:
         frame_size(assembly, RANKED, helper)
         print(f"{arm} traversal={frame_size(assembly, helper)}", flush=True)
@@ -689,6 +689,29 @@ def inspect_compact(arm, binary, env):
           "through request", pull + decoder + request + 16, flush=True)
 
 
+def ranked_hole_overlay(tmp):
+    source = ranked_insertion_source()
+    text = type_ranked_insertion(source.read_text())
+    # Follow heap.down's comparison order, moving each child only once.
+    repair = """			i := 0
+			for i < len(top)/2 {
+				child := 2*i + 1
+				if right := child + 1; right < len(top) && top.Less(right, child) {
+					child = right
+				}
+				if !rankedTokenPostingsBetter(candidate, top[child]) {
+					break
+				}
+				top[i] = top[child]
+				i = child
+			}
+			top[i] = candidate"""
+    old = "\t\t\ttop[0] = candidate\n\t\t\theap.Fix(&top, 0)"
+    if text.count(old) != 1:
+        raise ValueError("review ranked hole replacement")
+    return write_position_overlay(tmp, source, text.replace(old, repair))
+
+
 def ranked_winner_overlay(tmp):
     source = ranked_insertion_source()
     text = source.read_text()
@@ -751,6 +774,7 @@ def main():
               "fts205grow": (FTS205GROW, ranked_grow_overlay),
               "fts205map": (FTS205MAP, ranked_narrow_heap_overlay),
               "fts205repair": (FTS205REPAIR, ranked_repair_overlay),
+              "fts205hole": (replace(FTS205, candidate="hole"), ranked_hole_overlay),
               "fts205winner": (replace(FTS205, candidate="winner"), ranked_winner_overlay),
               "fts205first": (FTS205FIRST, ranked_first_overlay),
               "fts205both": (FTS205BOTH, ranked_combined_overlay), "fts205once": (FTS205ONCE, ranked_once_overlay)}
@@ -769,6 +793,7 @@ def main():
     group.add_argument("--delay-components", action="store_true")
     group.add_argument("--ranked-splits", action="store_true")
     group.add_argument("--winner-race", action="store_true")
+    group.add_argument("--hole-race", action="store_true")
     group.add_argument("--reuse", choices=destinations)
     group.add_argument("--short", choices=destinations)
     group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width", "fts109", "fts109mixed", "fts109disjoint", "fts109unary", "fts110multi", "fts111"))
@@ -839,8 +864,9 @@ def main():
         else:
             check_ranked_splits(samples)
         return
-    if args.winner_race:
-        paired_binaries(*ranked["fts205winner"], parity_only=True, race=True)
+    if args.winner_race or args.hole_race:
+        key = "fts205hole" if args.hole_race else "fts205winner"
+        paired_binaries(*ranked[key], parity_only=True, race=True)
         return
     if args.delay_components:
         return compare_delay_components()
@@ -908,7 +934,7 @@ def main():
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
-        if key in ("fts205winner", "fts201", "fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
+        if key in ("fts205hole", "fts205winner", "fts201", "fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
                    "fts150delay", "fts148ranges", "fts147rank", "fts147seed", "fts147find", "fts147blocks", "fts147cursor", "fts147group"):
             def inspect_frames(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)

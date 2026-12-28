@@ -76458,3 +76458,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Time 002 after FTS-205. Load 13.55/12.20/12.15 exceeds 8.
   No production changes.
+
+## CP4675 — 2026-12-28 13:37 SGT — FTS-205 root replacement
+
+- [x] Tested insertion before the trial. test-rpd197-frames caught
+  the missing overlay (0.62s), missing initialization (0.54s) and
+  missing race dispatch (0.51s). All 100 tests passed (0.59s).
+  Rejected the first inspect-fts205hole-frames run for 16 B frame
+  growth (9.95s, builds 0.49/4.21s). The revised runs below passed.
+  See BENCHMARK.md. Verified scratch removal.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | --- | --- |
+| fts205-parity | 6.03 | 0.50/4.69 | 8 + 8 |
+| inspect-fts205hole-frames | 9.97 | 0.44/3.89 | 8 + 8 |
+| fts205hole-race | 18.40 | 0.63/9.58 | 8 + 8 |
+| fts205hole-memory | 2.90 | 0.51/0.50 | 8 + 8 |
+
+- [ ] FTS-205 insertion timing still first. Load 15.38/13.52/12.70
+  exceeds 8. No production changes.
