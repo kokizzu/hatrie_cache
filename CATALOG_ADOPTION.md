@@ -771,8 +771,8 @@ that each mapping covers the source's full scope and remains current.
 | consumer-debounce | RPD-069 | excluded | CP4261 | Waiting for minimum bytes changes prompt delivery. |
 | fetch-delay-feedback | RPD-070 | held | CP4261 | No isolated scheduler utilization signal or measured target. |
 | shared-fetch-budget | RPD-071 | excluded | CP4261 | Shared admission changes independent subscriber limits. |
-| call-field-normalization | FTS-087 | held | CP4619 | Preparation saved 80 B on invalid calls but added an 88 B frame alone and combined. Schedule 001 closed. |
-| call-vocabulary-cutoff | FTS-088 | held | CP4619 | The cutoff saved 1120 or 1168 B on overlong names but added 8 B to the caller. Combined added 88 B. Schedule 001 closed. |
+| call-field-normalization | FTS-087 | held | CP4620 | Direct preparation saved 80 B on invalid calls. Direct frames down 32 B, race passed. Timing 002 pending. CP4619 closed 001. |
+| call-vocabulary-cutoff | FTS-088 | held | CP4620 | Direct cutoff saved 1120 or 1168 B on overlong names. Direct frames down 32 B, race passed. Timing 002 pending. CP4619 closed 001. |
 | required-typo-prefix | FTS-089 | excluded | CP4263 | A prefix requirement suppresses key for xey. |
 | short-query-suppression | FTS-090 | excluded | CP4263 | A minimum length of four hides key for ke. |
 | swap-edit-cost | FTS-091 | excluded | CP4263 | Treating a swap as one edit admits priority for xroirity. |

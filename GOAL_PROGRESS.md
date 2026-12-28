@@ -75722,5 +75722,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   the guard (15.07s). All 232 passed in 18.22s afterward. Prepared,
   bound and combined commands refused timing before setup in
   0.28/0.23/0.26s. No receipts or production changes.
-- [ ] Evaluate a dedicated field matcher without a wrapper before
+- [x] CP4620 evaluated a dedicated field matcher without a wrapper before
   considering new schedules. Preserve CP4263 independent comparisons.
+
+## CP4620 — 2026-12-28 08:31 SGT — Direct CALL field matchers
+
+- [x] test-fts073-controls caught missing direct layouts and frame
+  handling in 31.06s. All 233 passed in 18.72s. Three timing dry
+  runs selected the intended independent arms.
+- [x] inspect-call-direct via heavy passed in 104.16s (builds
+  6.84/26.29/31.25/28.36s). BENCHMARK.md records all 440 samples.
+  Each direct suggestion path saved 32 B of combined frames.
+  race-call-direct passed in 207.23s (55.25/44.95/47.48/49.97s).
+  Both runs passed eleven public cases and concurrent checks per
+  build. Verified both scratch roots absent. No production change.
+- [ ] Load 20.69/22.91/22.42 exceeds 8. Keep three 002 schedules
+  unused until host recovery. All three 001 schedules stay closed.

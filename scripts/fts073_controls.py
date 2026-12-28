@@ -58,6 +58,10 @@ CALL_VARIANTS = {
 }
 
 
+CALL_DIRECT = {arm: replace(spec, receipt=Path(f"recovery-artifacts/call-{arm}-002/controls.jsonl"))
+               for arm, spec in CALL_VARIANTS.items()}
+
+
 SUB001 = Protocol(
     "BenchmarkSUB001Transfer", ("large", "fanout", "one", "bitmap", "coalesced", "durable", "unchanged", "unrelated"),
     Path("recovery-artifacts/sub001-001/controls.jsonl"), "Test",
@@ -1390,14 +1394,18 @@ def audit_arm(name, commands):
     return commands[arm], cell
 
 
-def call_overlay(tmp, arm):
+def call_direct_overlay(tmp, arm):
+    return call_overlay(tmp, arm, dedicated=True)
+
+
+def call_overlay(tmp, arm, *, dedicated=False):
     if arm not in CALL_VARIANTS:
         raise ValueError("unexpected CALL variant")
     root = Path("hat/hatCache").resolve()
     source = root / "sql.go"
     target = root / "fts087_fields.go"
     text = source.read_text()
-    helper = (root / "testdata" / target.name).read_text()
+    helper = (root / "testdata" / ("fts087_direct.go" if dedicated else target.name)).read_text()
     call = "nearestSQLName(argument.name.text, sqlCallFields)"
     if target.exists() or text.count(call) != 1:
         raise RuntimeError("unexpected CALL field lookup")
@@ -5187,7 +5195,9 @@ def check_sql_growth_timing(spec):
             raise RuntimeError(f"{checkpoint} closed {plan.candidate} timing for posting growth stack regression")
 
 
-def check_call_timing(spec):
+def check_call_timing(spec, overlay):
+    if spec in CALL_DIRECT.values() and overlay is call_direct_overlay:
+        return
     if spec.benchmark == "BenchmarkFTS087Call" and spec.candidate in ("prepared", "bound", "combined"):
         raise RuntimeError(f"CP4619 closed CALL {spec.candidate} timing for suggestion stack growth")
 
@@ -5203,7 +5213,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         check_sql_growth_timing(spec)
-        check_call_timing(spec)
+        check_call_timing(spec, overlay)
         layout = (spec.benchmark, spec.candidate)
         if layout == (FTS082.benchmark, "reuse"):
             raise RuntimeError("CP4615 closed FTS-082 eight-probe timing for 32 B materializer stack growth")
@@ -5670,6 +5680,7 @@ if __name__ == "__main__":
     group.add_argument("--fts109", choices=("parity", "race", "paired"))
     group.add_argument("--fts104", choices=("parity", "race", "paired", "costs"))
     group.add_argument("--segments", choices=("parity", "race", "paired", "costs"))
+    group.add_argument("--call-direct", choices=(*CALL_DIRECT, "race"))
     group.add_argument("--call", choices=CALL_VARIANTS)
     group.add_argument("--call-parity", action="store_true")
     group.add_argument("--call-race", action="store_true")
@@ -6094,6 +6105,11 @@ if __name__ == "__main__":
             raise SystemExit(0)
         if args.segments:
             ok = paired_binaries(SEGMENTS, segment_overlay, args.segments != "paired", args.segments == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.call_direct:
+            race = args.call_direct == "race"
+            spec = CALL_DIRECT["prepared" if race else args.call_direct]
+            ok = paired_binaries(spec, call_direct_overlay, parity_only=race, race=race)
             raise SystemExit(0 if ok else 1)
         if args.call or args.call_parity or args.call_race:
             spec = CALL_VARIANTS[args.call or "prepared"]

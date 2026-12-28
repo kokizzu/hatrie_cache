@@ -2091,6 +2091,22 @@ class Controls(unittest.TestCase):
                 pairs = [((100, 20000, 3), (ns, 20000 - saved, total))] * 10
                 self.assertEqual(gate.stable(pairs, cell, gate.SEGMENTS), want, cell)
 
+    def test_call_direct(self):
+        for arm, spec in gate.CALL_DIRECT.items():
+            self.assertEqual(spec.receipt.parent.name, f"call-{arm}-002")
+            self.assertEqual(spec.cells, gate.CALL_VARIANTS[arm].cells)
+            gate.check_call_timing(spec, gate.call_direct_overlay)
+            with self.assertRaises(RuntimeError):
+                gate.check_call_timing(spec, gate.call_overlay)
+            with tempfile.TemporaryDirectory() as tmp:
+                config = gate.call_direct_overlay(tmp, arm)
+                files = json.loads(Path(config.removeprefix("-overlay=")).read_text())["Replace"]
+                helper = next(Path(v).read_text() for k, v in files.items() if k.endswith("fts087_fields.go"))
+                self.assertNotIn("nearestSQLName(", helper)
+                self.assertIn("sqlEditDistance(", helper)
+                self.assertEqual("fts087Prepare = true" in helper, arm != "bound")
+                self.assertEqual("fts088Bound = true" in helper, arm != "prepared")
+
     def test_call_frames(self):
         def section(name, callee):
             return (f"TEXT hatrie_cache/hat/hatCache.{name}(SB) sql.go\n"
@@ -2101,6 +2117,10 @@ class Controls(unittest.TestCase):
         wrapped = section("compileSQLNamedCall", "fts087Suggest") + section("fts087Suggest", "nearestSQLName") + tail
         self.assertEqual(frames.call_frames(direct), (72, 0, 72, 72))
         self.assertEqual(frames.call_frames(wrapped), (72, 72, 72, 72))
+        dedicated = direct.replace("nearestSQLName", "fts087Suggest")
+        self.assertEqual(frames.call_frames(dedicated, dedicated=True), (72, 0, 72, 72))
+        with self.assertRaises(ValueError):
+            frames.call_frames(wrapped, dedicated=True)
         with self.assertRaises(ValueError):
             frames.call_frames(section("compileSQLNamedCall", "fts087Suggest") + tail)
 

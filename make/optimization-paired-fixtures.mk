@@ -3,6 +3,17 @@
 test-fts087-call:
 	bash scripts/test_primary_fixtures.sh fts087
 
+.PHONY: inspect-call-direct race-call-direct
+inspect-call-direct:
+	python3 -B scripts/bloom_restore_frames.py --call-direct
+
+race-call-direct:
+	python3 -B scripts/fts073_controls.py --call-direct race
+
+.PHONY: benchmark-call-direct-prepared benchmark-call-direct-bound benchmark-call-direct-combined
+benchmark-call-direct-prepared benchmark-call-direct-bound benchmark-call-direct-combined:
+	python3 -B scripts/fts073_controls.py --call-direct $(patsubst benchmark-call-direct-%,%,$@)
+
 .PHONY: inspect-call-costs
 inspect-call-costs:
 	python3 -B scripts/bloom_restore_frames.py --call-costs

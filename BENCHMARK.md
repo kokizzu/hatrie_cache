@@ -58803,3 +58803,52 @@ Close all three 001 schedules before timing. Keep the original CPU
 criteria for independently qualified replacements. A dedicated
 field matcher could fold normalization and length checks into the
 search itself, preserving tie handling and original spellings.
+
+## CP4620 — Direct CALL field matching — 2026-12-28
+
+`make -s inspect-call-direct` compared 83a919623 with three isolated
+matchers on Go 1.26.11 linux/amd64. Each matcher calls sqlEditDistance
+directly. Keep the winning field index, clear it on a tie and replace
+it on a closer match. A winning index returns the original spelling.
+Preparation and the length cutoff remain independent switches.
+
+Under the CP4619 protocol all ten samples per cell agreed. These are
+bytes/allocations per CompileSQL call after warmup, excluding startup.
+The 440 measurements matched CP4619 cell for cell.
+
+| Case | Primary | Prepared | Bound | Combined |
+| --- | ---: | ---: | ---: | ---: |
+| first | 12864/35 | 12784/27 | 12864/35 | 12784/27 |
+| short | 12864/35 | 12784/27 | 12864/35 | 12784/27 |
+| mixed | 12336/34 | 12256/26 | 12336/34 | 12256/26 |
+| tie | 12976/34 | 12896/26 | 12976/34 | 12896/26 |
+| transpose | 12976/34 | 12896/26 | 12976/34 | 12896/26 |
+| deleteReplace | 12976/34 | 12896/26 | 12976/34 | 12896/26 |
+| threeEdits | 12320/33 | 12240/25 | 12320/33 | 12240/25 |
+| boundary | 12400/33 | 12320/25 | 12400/33 | 12320/25 |
+| outside | 12400/33 | 12320/25 | 11280/10 | 11280/10 |
+| long | 13376/35 | 13296/27 | 12208/12 | 12208/12 |
+| valid | 11552/9 | 11552/9 | 11552/9 | 11552/9 |
+
+Local frames on the path that reaches sqlEditDistance, including saved
+BP. Each block represents eight bytes saved. Other callees and peak
+stack use are outside this measurement.
+
+| Build | Named CALL | Matcher | Distance | Total | Saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Primary | 808 | 120 | 136 | 1064 | 0 |
+| Prepared | 808 | 88 | 136 | 1032 | ████ 32 |
+| Bound | 808 | 88 | 136 | 1032 | ████ 32 |
+| Combined | 808 | 88 | 136 | 1032 | ████ 32 |
+
+Preserve CP4263 host, parity, stability and resource requirements.
+Use one pinned worker and ten alternating one-second pairs per case
+on clean synchronized master under the exclusive scheduler. Require
+all eleven unchanged controls before each separate comparison. Keep
+CP4619 schedules 001 closed. No latency measurement yet.
+
+| Target | Cases requiring 10% improvement | Receipt directory |
+| --- | --- | --- |
+| benchmark-call-direct-prepared | first, mixed | call-prepared-002 |
+| benchmark-call-direct-bound | outside, long | call-bound-002 |
+| benchmark-call-direct-combined | first, mixed, outside, long | call-combined-002 |
