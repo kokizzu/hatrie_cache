@@ -78868,8 +78868,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Published as `707ea94e04b1e57379ed6c173e5a3d4446ceadf6`; a fresh fetch
   verified `HEAD == FETCH_HEAD == origin/master`, 0/0, only local `master`,
   and no dirty paths. No production code changed.
-- [ ] Establish the materially different affinity-pinned A/A controls from
-  `BENCHMARK.md`. No candidate timing before all host and stability gates pass.
+- [x] 2026-12-29 06:44 (0:02) Ran the CP4795 host-only benchmark preflight.
+  It found 1-minute load 13.00, 11 runnable tasks, aggregate CPU idle 57.67%,
+  and no core above 69.61%; no Go job was running. This fails the preregistered
+  load/runnable/idle gate, so no A/A or candidate timing began. See
+  `BENCHMARK.md`; production is unchanged.
+- [ ] Establish the affinity-pinned A/A controls after the host passes the
+  preregistered load <=4, runnable <=8, and selected-core idle >=80% gates.
+  Blocked on host availability; next check is a fresh host-only preflight.
 - [ ] Compare the frozen baseline expression with the production method; record
   exact parity, latency, bytes, allocations, ratios, and dispersion for every
   workload, then retain or roll back according to the preregistered gates.

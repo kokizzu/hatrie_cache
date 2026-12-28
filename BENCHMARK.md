@@ -63969,9 +63969,25 @@ paired ratio within 0.98–1.02. If the idle/affinity gate or any A/A stability
 condition fails, record the exact failure and stop before candidate timing;
 reopen only with a materially revised runtime or schedule.
 
+Host eligibility is preregistered as 1-minute load <=4.0, no more than eight
+runnable tasks, and at least one selected logical CPU reporting >=80% idle in
+two consecutive 5-second `mpstat` windows before the run. Pin the benchmark to
+that CPU and verify affinity before and after. If any host gate fails, collect
+no A/A samples and retry only after a new host preflight passes.
+
 After controls pass, compare the frozen test-only baseline expression against
 the production method under the same matched schedule. Require exact parity,
 at least 10% lower target median latency, no more than 2% slowdown on either
 non-full-byte control, and no increase in bytes or allocations. Record all
 measurements even when rejecting the candidate. Keep production unchanged or
 roll it back if any gate fails. No timing has run for this candidate.
+
+### CP4795 A/A host-gate preflight 001 — deferred before timing
+
+At 2026-12-29 06:44 SGT, the host failed the preregistered load and runnable
+gates: `/proc/loadavg` reported 13.00/13.08/13.16 and 11 runnable tasks of
+6,400. A one-second `mpstat -P ALL 1 1` sample showed 57.67% aggregate CPU
+idle and no logical CPU above 69.61% idle. No `go` process was running. No
+affinity was set, no A/A sample or candidate timing started, and production
+remains unchanged. Keep the control item blocked; retry host eligibility only
+after the stated gates pass.
