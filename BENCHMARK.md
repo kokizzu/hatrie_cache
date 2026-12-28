@@ -59401,3 +59401,37 @@ of reduction in allocated bytes.
 The full page saved 60,112 B per encode after initialization. This
 measures encoding only. CP4634 stays closed. Require CP4406 paired
 timing and byte gates and repeat CP4633 route checks before release.
+
+## CP4637 — TR-31 primary pre-probe key allocation cost — 2026-12-28
+
+Run `make -s test-tr31-primary-fixtures TR31_KEY_PROFILE=1` on
+2b9a5d369 with the test fixture, Go 1.26.11 linux/amd64. Use the six
+CP4218 SQL queries unchanged. For each arm of three primary pairs
+create an independent fixture, warm it with 120 queries and check
+ID 7 on all 240 measured calls. Use one P with automatic GC disabled
+and full memory profiling. Flush three GC cycles outside each batch.
+Count cumulative allocated bytes including freed blocks under the batch.
+For key attribution require sqlAdaptiveIndexKey immediately below
+resolveSQLMostSelectiveIndexedConjunct on the call stack. This excludes
+nested resolver calls and separate explanation formatting.
+
+All 18 pairs agreed on key bytes. Whole-batch ranges include all six
+observations per input. Each block represents 16 key bytes per query.
+
+| Case | Total B/batch | Key B/batch | Key B/query |
+| --- | ---: | ---: | ---: |
+| integer | 2684160–2684320 | 3840 | █ 16 |
+| string | 2691840 | 7680 | ██ 32 |
+| retry | 15290880 | 11520 | ███ 48 |
+| reversed | 2691840 | 7680 | ██ 32 |
+| adaptive | 3386880 | 3840 | █ 16 |
+| single | 1484160 | 0 |  0 |
+
+Integer total bytes varied by 160 per batch, entirely outside the
+attributed key. Do not treat these as stable whole-query controls.
+The adaptive path needs its key. Single equality bypasses this site.
+Even for string and reversed the measured site accounts for less
+than 0.3% of allocated bytes. This is attribution on primary, not a
+prediction of net allocation or time savings. Keep CP4387 closed.
+Require CP4406 calibration before any scalar guard comparison and
+preserve custom formatting order and rejection explanations.

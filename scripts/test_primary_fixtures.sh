@@ -339,7 +339,7 @@ if [[ ${1:-} == entries-json ]]; then
     fi
     exit 0
 fi
-run_json_profile() {
+run_sql_profile() {
     local test_name=$1
     go test -c -o json-profile.test ./hat/hatSql
     GOMAXPROCS=1 GODEBUG=memprofilerate=1 GOGC=off \
@@ -352,7 +352,7 @@ if [[ ${1:-} == ip-json ]]; then
         grep -Fq -- "--- PASS: Test$name " checks.log
     done
     if [[ ${IP_JSON_PROFILE:-0} == 1 ]]; then
-        HATRIE_IP_PROFILE=1 run_json_profile TestSQLIPJSONProfile
+        HATRIE_IP_PROFILE=1 run_sql_profile TestSQLIPJSONProfile
     fi
     exit 0
 fi
@@ -370,7 +370,7 @@ if [[ ${1:-} == bitmap-json ]]; then
     HATRIE_BITMAP_JSON_ALLOC=1 go test -count=1 -v -run '^TestSQLBitmapJSONAllocations$' ./hat/hatSql | tee alloc.log
     grep -Fq -- '--- PASS: TestSQLBitmapJSONAllocations ' alloc.log
     if [[ ${BITMAP_JSON_PROFILE:-0} == 1 ]]; then
-        HATRIE_BITMAP_PROFILE=1 run_json_profile TestSQLBitmapJSONProfile
+        HATRIE_BITMAP_PROFILE=1 run_sql_profile TestSQLBitmapJSONProfile
     fi
     exit 0
 fi
@@ -381,6 +381,9 @@ if [[ ${1:-} == tr31 ]]; then
     done
     HATRIE_TR31_ALLOC_CONTROL=1 go test -count=1 -v -run '^TestTR31AdaptiveKeyAllocationControl$' ./hat/hatSql | tee alloc.log
     grep -Fq -- "--- PASS: TestTR31AdaptiveKeyAllocationControl " alloc.log
+    if [[ ${TR31_KEY_PROFILE:-0} == 1 ]]; then
+        HATRIE_TR31_PROFILE=1 run_sql_profile TestTR31AdaptiveKeyProfile
+    fi
     exit 0
 fi
 if [[ ${1:-} == fts073 ]]; then

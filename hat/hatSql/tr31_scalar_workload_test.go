@@ -5,6 +5,8 @@ import (
 	"errors"
 	"os"
 	"reflect"
+	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -144,5 +146,96 @@ func BenchmarkTR31ScalarKey(b *testing.B) {
 				work.check(b)
 			}
 		})
+	}
+}
+
+//go:noinline
+func tr31ProfileBatch(t *testing.T, w *tr31Workload) {
+	for range 240 {
+		w.check(t)
+	}
+}
+
+type tr31ProfileCost struct{ keyBytes, totalBytes int64 }
+
+func tr31ProfileTotals(t *testing.T) tr31ProfileCost {
+	// Flush delayed allocation records, retaining even freed objects.
+	for range 3 {
+		runtime.GC()
+	}
+	n, _ := runtime.MemProfile(nil, true)
+	records := make([]runtime.MemProfileRecord, n+256)
+	n, ok := runtime.MemProfile(records, true)
+	if !ok {
+		t.Fatal("incomplete allocation profile")
+	}
+	batch := runtime.FuncForPC(reflect.ValueOf(tr31ProfileBatch).Pointer()).Name()
+	var total tr31ProfileCost
+	for _, r := range records[:n] {
+		frames := runtime.CallersFrames(r.Stack())
+		var key, preProbe bool
+		for {
+			frame, more := frames.Next()
+			if frame.Function == batch {
+				total.totalBytes += r.AllocBytes
+				if preProbe {
+					total.keyBytes += r.AllocBytes
+				}
+				break
+			}
+			// Only count the direct call. A nested indexed resolver may
+			// construct a separate adaptive key for feedback.
+			if key && strings.HasSuffix(frame.Function, ".resolveSQLMostSelectiveIndexedConjunct") {
+				preProbe = true
+			}
+			key = strings.HasSuffix(frame.Function, ".sqlAdaptiveIndexKey")
+			if !more {
+				break
+			}
+		}
+	}
+	return total
+}
+
+func TestTR31AdaptiveKeyProfile(t *testing.T) {
+	if os.Getenv("HATRIE_TR31_PROFILE") != "1" {
+		t.Skip("use test-tr31-primary-fixtures TR31_KEY_PROFILE=1")
+	}
+	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("requires one P and full allocation profiling")
+	}
+	prev := tr31ProfileTotals(t)
+	measure := func(name string) tr31ProfileCost {
+		w := newTR31Workload(name)
+		var before, after runtime.MemStats
+		runtime.GC()
+		for range 120 {
+			w.check(t)
+		}
+		runtime.ReadMemStats(&before)
+		tr31ProfileBatch(t, w)
+		runtime.ReadMemStats(&after)
+		if before.NumGC != after.NumGC {
+			t.Fatal("collection during batch")
+		}
+		next := tr31ProfileTotals(t)
+		delta := tr31ProfileCost{next.keyBytes - prev.keyBytes, next.totalBytes - prev.totalBytes}
+		prev = next
+		if delta.totalBytes <= 0 || delta.keyBytes < 0 || delta.keyBytes > delta.totalBytes ||
+			(delta.keyBytes == 0) != (name == "single") {
+			t.Fatalf("%s unexpected attribution %+v", name, delta)
+		}
+		return delta
+	}
+	for _, name := range tr31Cells {
+		var first int64
+		for pair := range 3 {
+			a, b := measure(name), measure(name)
+			t.Logf("%s pair=%d key=%d/%d total=%d/%d", name, pair, a.keyBytes, b.keyBytes, a.totalBytes, b.totalBytes)
+			if a.keyBytes != b.keyBytes || (pair > 0 && a.keyBytes != first) {
+				t.Errorf("%s unstable key attribution", name)
+			}
+			first = a.keyBytes
+		}
 	}
 }

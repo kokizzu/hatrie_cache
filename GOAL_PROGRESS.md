@@ -75948,3 +75948,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Full page fell from 87,520 to 27,408 B per call. Scratch absent.
 - [ ] No production edit. Load 9.50/11.92/13.67 exceeded eight.
   FTS-205 remains first. Keep entries-json-002 pending.
+
+## CP4637 — 2026-12-28 10:23 SGT — TR-31 primary allocation sites
+
+- [x] At 10:22 test-tr31-scalar-parity passed six workloads and four
+  checks in 18.73s. At 10:23 test-tr31-primary-fixtures with
+  TR31_KEY_PROFILE=1 passed in 45.73s including 4.54s profiling.
+  All 18 key pairs matched. Integer whole-batch totals varied by
+  160 B. See BENCHMARK.md for all cases. Both scratch roots absent.
+- [ ] No scalar guard or timing. Load 11.90/11.11/12.81 exceeded
+  eight. Keep FTS-205 first and TR-31 schedule 002 pending.
