@@ -78540,3 +78540,37 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-29 03:00 (0:02) Published the validated FTS-056 update as
   `be6b96c58`; a fresh fetch verified `HEAD == FETCH_HEAD == origin/master`,
   zero ahead/behind, and a clean worktree on primary `master`.
+
+## CP4787 — 2026-12-29 SGT — Tantivy Boolean-union density source update
+
+- Fresh preflight found clean primary `master` at `3582cb636`, verified
+  `origin/master` as the upstream primary, fetched `origin master`, and
+  confirmed `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. No
+  dirty or untracked paths existed before this item.
+- GitHub reports Tantivy PR #3224 closed on 2026-12-06 without a merge. Its
+  962-query/5M-document upstream comparison is mixed: pure-union COUNT is
+  3.11% slower by geomean, pure-union TOP_100_FF is 16.75% faster, and the 40
+  mixed intersection/union queries improve 11.85% for TOP_100 and 11.59% for
+  TOP_100_COUNT. Two expensive TOP_100_COUNT cases regress 54% and 80%. The
+  PR leaves deletion-heavy, cold-storage, and x86 workloads unmeasured.
+- Current Tantivy main's `boolean_weight::scorer_union` has no density estimate
+  or eight-clause dispatch from the PR. Hatrie's `MatchAnyInto` is a posting
+  union owner but only the synthetic two-token benchmark exists and no
+  non-test caller was found. Existing FTS-039 parity is recorded as passing;
+  its unchanged-source A/A failed before candidate timing. The upstream results
+  are not Hatrie measurements and do not reopen that local schedule.
+- Reconciled this evidence into the existing FTS-039 and its canonical adoption
+  row; added no source ID and changed no production code. The complete
+  task-owned path set is `BENCHMARK.md`, `CATALOG_ADOPTION.md`,
+  `FTS_PRODUCT_IDEAS.md`, `INSPIRATION_CROSSWALK.md`, and this
+  `GOAL_PROGRESS.md` entry.
+- [x] 2026-12-29 03:08 (0:06) FTS self-test passed 15 cases and audit passed
+  all 215 rows; FTS crosswalk mapped 215/215; inspiration crosswalk self-test
+  passed 12 cases; adoption tests passed 8 cases and the audit reconciled all
+  1,046 IDs, 0 unmapped IDs, 1,323 edges, 1,050 mechanisms (584 represented,
+  239 excluded, 227 held), and 0 globally eligible items. Core owner records
+  remained 61/61 and 56/56. Each immediate task-owned temp audit returned
+  `total: 0`; `git diff --check` passed.
+- [ ] Publish the validated CP4787 evidence on verified primary `master`, then
+  fetch and confirm the published commit, zero ahead/behind, and no stray
+  staged, unstaged, or untracked files.
