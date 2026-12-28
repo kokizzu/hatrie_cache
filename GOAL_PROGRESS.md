@@ -75768,3 +75768,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   single-operation screen. Load 18.80/19.58/20.84 exceeds eight.
   Neither paired timing schedule started. Require stable unchanged
   batch controls before any candidate timing.
+
+## CP4623 — 2026-12-28 08:48 SGT — Unchanged journal batches
+
+- [x] test-fts073-controls caught the missing comparator in 16.81s.
+  All 237 passed in 16.38s. Checked both threshold directions,
+  incomplete samples and the empty overlay.
+- [x] inspect-journal-batch-control via heavy took 37.14s (builds
+  23.68/6.34s). Both passed eight workloads and eleven extra checks.
+  The target failed exact B/op equality on 43 of 80 unchanged pairs.
+  See BENCHMARK.md for all eight cases. Verified scratch absent.
+- [ ] Hold both candidates. No candidate compiled or timed in this
+  calibration. Load 28.80/22.88/21.77 exceeds eight. Do not repeat
+  the 64-operation method. Investigate allocation sites separately.

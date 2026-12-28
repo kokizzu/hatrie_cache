@@ -58918,3 +58918,34 @@ isolate the cause. Do not rerun this single-operation screen unchanged
 or promote either layout. Retain CP4302 and CP4304 timed batch gates
 with exact unchanged-source resource controls before comparison.
 Keep CP4621 shared payload reuse closed.
+
+## CP4623 — Unchanged journal batch calibration — 2026-12-28
+
+At 6397549c6, inspect-journal-batch-control compared two builds of the
+same source. The second used an empty overlay. Use CP4622 fixtures,
+one worker, two warmups and disabled automatic GC. Measure ten batches
+of 64 operations per process. Divide each batch total by 64 with
+integer truncation as in Go benchmark output. Require exact B/op and
+allocs/op equality at each matching index before considering trials.
+
+Ranges below are raw totals per batch. Each filled block counts one
+pair matching on both per-operation metrics.
+
+| Case | A bytes | B bytes | A allocations | B allocations | Matched |
+| --- | ---: | ---: | ---: | ---: | --- |
+| active | 343552…343664 | 343552…343712 | 1088…1090 | 1088…1091 | ███████░░░ 7/10 |
+| one | 764416…764480 | 764416…764528 | 3008…3009 | 3008…3010 | ████████░░ 8/10 |
+| many | 13807152…13807336 | 13807128…13807320 | 47426…47430 | 47425…47430 | █████░░░░░ 5/10 |
+| late | 12795440…12795648 | 12795440…12795608 | 47106…47110 | 47106…47110 | █████░░░░░ 5/10 |
+| zstd | 3853824…3853944 | 3853824…3853960 | 11648…11651 | 11648…11651 | ██████░░░░ 6/10 |
+| replay | 3706344…3706888 | 3706280…3706936 | 14016…14020 | 14017…14020 | █░░░░░░░░░ 1/10 |
+| progress | 7154720…7155136 | 7154784…7155312 | 27201…27204 | 27201…27205 | ██░░░░░░░░ 2/10 |
+| recovery | 7887000…7887480 | 7887072…7887408 | 31809…31815 | 31810…31814 | ███░░░░░░░ 3/10 |
+
+All 80 pairs matched on allocs/op. Only 37 matched on B/op, with
+absolute differences up to 9 B/op. All eight cases failed exact
+agreement. This rules out this process-wide 64-operation method for
+qualifying either candidate. CP4622 misses alone cannot establish
+a regression. Do not repeat either diagnostic unchanged. A future
+diagnostic should first attribute the varying bytes to allocation
+sites. Preserve the independent CP4302 and CP4304 timing criteria.

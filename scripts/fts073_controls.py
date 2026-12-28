@@ -4758,6 +4758,19 @@ def no_heap_growth(_cell, left, right):
     return all(median(row[i] for row in right) <= median(row[i] for row in left) for i in (0, 1))
 
 
+def journal_control_overlay(tmp):
+    config = Path(tmp) / "unchanged.json"
+    config.write_text(json.dumps({"Replace": {}}))
+    return f"-overlay={config}"
+
+
+def journal_batch_match(_cell, left, right):
+    # Match the integer per-operation metrics reported by Go benchmarks.
+    return len(left) == len(right) == 10 and all(
+        (a // 64, x // 64) == (b // 64, y // 64)
+        for (a, x), (b, y) in zip(left, right, strict=True))
+
+
 def journal_resources(spec):
     if spec not in (JRN001, JRN003):
         raise ValueError("expected direct iteration or fixed record size")
@@ -5669,6 +5682,7 @@ if __name__ == "__main__":
     group.add_argument("--fts129", choices=("parity", "race", "paired"))
     group.add_argument("--fts153", choices=("parity", "race", "paired"))
     group.add_argument("--sub001", choices=("parity", "race", "paired", "paired-002"))
+    group.add_argument("--journal-batch-control", action="store_true")
     group.add_argument("--journal-costs", choices=("direct", "fixed"))
     group.add_argument("--jrn001", choices=("parity", "race", "paired"))
     group.add_argument("--jrn002", choices=("parity", "race", "paired"))
@@ -5797,6 +5811,10 @@ if __name__ == "__main__":
         if args.rpd101:
             ok = paired_binaries(RPD101, tail_reservation_overlay, args.rpd101 != "paired", args.rpd101 == "race")
             raise SystemExit(0 if ok else 1)
+        if args.journal_batch_control:
+            compare_costs(replace(JRN003, candidate="unchanged"), journal_control_overlay,
+                          "JOURNAL_SCAN_BATCH", "journal64", "TestJournalScanBatches", journal_batch_match)
+            raise SystemExit(0)
         if args.journal_costs:
             spec, overlay = ((JRN001, journal_scan_overlay) if args.journal_costs == "direct"
                              else (JRN003, journal_size_overlay))

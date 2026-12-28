@@ -598,6 +598,17 @@ class Controls(unittest.TestCase):
                         gate.json_schedule(path, measure, dict, {}, spec)
                     self.assertEqual(len(calls), expected)
 
+    def test_journal_batch_control(self):
+        rows = [(64000, 1280)] * 10
+        self.assertTrue(gate.journal_batch_match("many", rows, [(64063, 1343)] * 10))
+        for changed in ((64064, 1280), (63999, 1280), (64000, 1344), (64000, 1279)):
+            self.assertFalse(gate.journal_batch_match("many", rows, rows[:-1] + [changed]))
+        self.assertFalse(gate.journal_batch_match("many", rows[:-1], rows[:-1]))
+        with tempfile.TemporaryDirectory() as tmp:
+            flag = gate.journal_control_overlay(tmp)
+            self.assertTrue(flag.startswith("-overlay="))
+            self.assertEqual(json.loads(Path(flag.split("=", 1)[1]).read_text()), {"Replace": {}})
+
     def test_journal_cost_thresholds(self):
         for spec, minimum in ((gate.JRN001, (512, 1)), (gate.JRN003, (512, 64))):
             check = gate.journal_resources(spec)

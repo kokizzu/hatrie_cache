@@ -25,9 +25,17 @@ func (f journalCostFixture) TempDir() string {
 }
 
 func TestJournalScanCosts(t *testing.T) {
-	name := os.Getenv("JOURNAL_SCAN_COST")
+	journalScanCosts(t, "JOURNAL_SCAN_COST", "journal", 1)
+}
+
+func TestJournalScanBatches(t *testing.T) {
+	journalScanCosts(t, "JOURNAL_SCAN_BATCH", "journal64", 64)
+}
+
+func journalScanCosts(t *testing.T, variable, label string, operations int) {
+	name := os.Getenv(variable)
 	if name == "" {
-		t.Skip("use inspect-journal-direct-costs or inspect-journal-fixed-costs")
+		t.Skip("use the journal heap inspection targets")
 	}
 	if runtime.GOMAXPROCS(0) != 1 || os.Getenv("GOGC") != "off" || os.Getenv("GOMEMLIMIT") != "off" {
 		t.Fatal("need one P and automatic GC disabled")
@@ -48,7 +56,9 @@ func TestJournalScanCosts(t *testing.T) {
 	var before, after runtime.MemStats
 	for i := range samples {
 		runtime.ReadMemStats(&before)
-		run()
+		for range operations {
+			run()
+		}
 		runtime.ReadMemStats(&after)
 		if after.NumGC != before.NumGC {
 			t.Fatal("collection during journal scan")
@@ -56,6 +66,6 @@ func TestJournalScanCosts(t *testing.T) {
 		samples[i] = [2]uint64{after.TotalAlloc - before.TotalAlloc, after.Mallocs - before.Mallocs}
 	}
 	for i, sample := range samples {
-		t.Logf("journal-cost %s %d %d %d", name, i, sample[0], sample[1])
+		t.Logf("%s-cost %s %d %d %d", label, name, i, sample[0], sample[1])
 	}
 }
