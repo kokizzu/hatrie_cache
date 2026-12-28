@@ -62439,7 +62439,7 @@ Compile CP4732's 12 queries and build the integer source before the
 timed loop. Measure CompiledSQLQuery.Execute with the same row counts
 and worker settings. FINAL retains parity coverage only.
 
-Before warmup require all 15 checks per binary, one resolver call
+Before warmup require all 21 checks per binary (CP4735), one resolver call
 per execution, no resolver frame growth, unchanged cold and plain
 costs, and fewer bytes and allocations on typed hits. Apply CP4731's
 one-P, 12 quiet intervals, GOGC=100 and 500 ms schedule. Warm primary
@@ -62470,3 +62470,27 @@ the direct copy for this allocation objective. The existing spatial
 cloneSQLRow helper also preserves nil, while validation must return
 a writable map for a nil input. Do not retry unchanged. No CPU or
 byte result. CP4732 removes a separate whole-batch copy on cache hits.
+
+## CP4735 — 2026-12-28 — Typed FINAL parity before CP4733 timing
+
+Extend CP4733's 15 checks with CP4734 row ownership and the FINAL
+test plus its four cases. Execute each repeated-source join through
+the public and compiled APIs. Require one FINAL call. A native
+provider supplies two reconciled rows with no raw read. A provider
+that declines requires one raw read of three rows. The second
+reference converts the winning value to INTEGER while the first
+retains its floating-point type. Preserve nulls and input rows.
+On malformed input the diagnostic must identify row 2 for native
+FINAL and row 3 for fallback, which validates before replacement.
+Keep the original 12 timing workloads and thresholds unchanged.
+
+Hold CP4733 timing. On 6d578d702 the ordinary builds passed all
+21 checks and retained 1112-byte resolver frames. Primary passed
+both heap groups. In the first single-copy group the 256-row hit
+with default workers returned 541864 B / 2590 allocations four
+times and 541912 B / 2591 once (sample three). This failed the
+identical-sample requirement before timing. CP4732 and CP4733
+remain historical observations. Do not rerun this screen unchanged.
+Profile the allocation site before choosing a new method. CP4635's
+runtime allocation was on a different path and cannot explain this
+sample without independent evidence.

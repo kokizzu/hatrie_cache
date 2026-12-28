@@ -4,8 +4,69 @@ import (
 	"context"
 	"fmt"
 	"reflect"
+	"strings"
 	"testing"
 )
+
+func TestSQLTypedHitFinal(t *testing.T) {
+	const sql = "FROM CACHE('events') AS a FINAL JOIN CACHE('events') AS b FINAL(value INTEGER) " +
+		"ON a.id = b.id SELECT a.id AS id, a.value AS original, b.value AS converted ORDER BY a.id"
+	compiled, err := CompileSQLQuery(sql)
+	if err != nil {
+		t.Fatal(err)
+	}
+	opts := SQLQueryOptions{FinalSourceOptions: ch004FinalSourceOptionsResolver(ch004ReplacingFinalOptions)}
+	for _, tc := range []struct {
+		name     string
+		fallback bool
+		invalid  bool
+	}{
+		{"native", false, false}, {"fallback", true, false},
+		{"nativeError", false, true}, {"fallbackError", true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rows := []SQLRow{
+				{"id": "a", "version": uint64(1), "value": 1.0},
+				{"id": "a", "version": uint64(2), "value": 7.0},
+				{"id": "b", "version": uint64(1), "value": nil},
+			}
+			if tc.invalid {
+				rows[2]["value"] = "bad"
+			}
+			snapshot := cloneSQLRows(rows)
+			want := []SQLRow{
+				{"id": "a", "original": 7.0, "converted": int64(7)},
+				{"id": "b", "original": nil, "converted": nil},
+			}
+			rowIndex, rawCalls := 2, 0
+			if tc.fallback {
+				// Fallback validates the cached raw rows before replacement.
+				rowIndex, rawCalls = 3, 1
+			}
+			for pass := range 2 {
+				resolver := &ch004FinalPushdownResolver{rawRows: rows, finalRows: rows[1:], declineFinal: tc.fallback}
+				var result SQLQueryResult
+				var err error
+				if pass == 0 {
+					result, err = ExecuteSQLQueryContext(context.Background(), sql, resolver, opts)
+				} else {
+					result, err = compiled.Execute(context.Background(), resolver, nil, opts)
+				}
+				if resolver.finalCalls != 1 || resolver.sourceCalls != rawCalls || !reflect.DeepEqual(rows, snapshot) {
+					t.Fatalf("pass %d final=%d raw=%d rows=%v err=%v", pass, resolver.finalCalls, resolver.sourceCalls, rows, err)
+				}
+				if tc.invalid {
+					msg := fmt.Sprintf("row %d field %q expects INTEGER", rowIndex, "value")
+					if err == nil || !strings.Contains(err.Error(), msg) {
+						t.Fatalf("pass %d expected %q in %v", pass, msg, err)
+					}
+				} else if err != nil || !reflect.DeepEqual(result.Rows, want) {
+					t.Fatalf("pass %d got %#v err=%v", pass, result.Rows, err)
+				}
+			}
+		})
+	}
+}
 
 func TestSQLTypedHitRowCopy(t *testing.T) {
 	q, err := parseSQLQuery("FROM CACHE('items') AS src(n INTEGER) SELECT src.n")

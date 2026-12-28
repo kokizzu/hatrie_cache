@@ -17,7 +17,9 @@ SPEC = gate.Protocol(
     "BenchmarkSQLTypedHit",
     tuple(f"{name}_{n}_{w}" for n in (1, 256) for name in CASES for w in (0, 4)),
     Path("recovery-artifacts/sql-typed-hit-001/controls.jsonl"), "Test",
-    ("SQLTypedHitOwnership", "SQLTypedHitResolutionCount", "SQLTypedHitQueries"),
+    ("SQLTypedHitOwnership", "SQLTypedHitResolutionCount", "SQLTypedHitQueries",
+     "SQLTypedHitRowCopy", "SQLTypedHitFinal", "SQLTypedHitFinal/native",
+     "SQLTypedHitFinal/fallback", "SQLTypedHitFinal/nativeError", "SQLTypedHitFinal/fallbackError"),
     test_pattern="^TestSQLTypedHit", parity_prefix="SQLTypedHitQueries/",
     candidate="single", quiet_core=True, core_intervals=12, wait_after_build=True)
 
@@ -86,6 +88,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--row-check", action="store_true")
+    modes.add_argument("--race-only", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
@@ -101,13 +104,14 @@ if __name__ == "__main__":
             if args.row_check:
                 _, _, out = build_checked(tmp, "primary", [], SPEC.test_pattern)
                 gate.verify_checks(out, SPEC)
-                if "--- PASS: TestSQLTypedHitRowCopy " not in out:
-                    raise ValueError("missing row copy parity")
                 print(out, flush=True)
                 raise SystemExit(0)
-            primary = check(tmp, "primary", [])
-            flag = overlay(tmp)
-            compare(primary, check(tmp, "single", [flag]))
+            if not args.race_only:
+                primary = check(tmp, "primary", [])
+                flag = overlay(tmp)
+                compare(primary, check(tmp, "single", [flag]))
+            else:
+                flag = overlay(tmp)
             check(tmp, "primary-race", ["-race"], race=True)
             check(tmp, "single-race", ["-race", flag], race=True)
         finally:

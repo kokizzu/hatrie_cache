@@ -2445,7 +2445,15 @@ class Controls(unittest.TestCase):
         self.assertEqual(plan.benchmark, "BenchmarkSQLTypedHit")
         self.assertEqual(plan.cells, tuple(f"{name}_{n}_{w}" for n in (1, 256)
                                           for name in ("cold", "plain", "hit") for w in (0, 4)))
-        self.assertEqual(plan.required, ("SQLTypedHitOwnership", "SQLTypedHitResolutionCount", "SQLTypedHitQueries"))
+        self.assertEqual(plan.required, ("SQLTypedHitOwnership", "SQLTypedHitResolutionCount", "SQLTypedHitQueries",
+                                         "SQLTypedHitRowCopy", "SQLTypedHitFinal", "SQLTypedHitFinal/native",
+                                         "SQLTypedHitFinal/fallback", "SQLTypedHitFinal/nativeError",
+                                         "SQLTypedHitFinal/fallbackError"))
+        names = list(plan.required) + [plan.parity_prefix + cell for cell in plan.cells]
+        for omitted in plan.required[3:]:
+            checks = "\n".join(f"--- PASS: Test{name} (0s)" for name in names if name != omitted)
+            with self.assertRaisesRegex(RuntimeError, omitted):
+                gate.verify_checks(checks, plan)
         self.check_writer_limits(hit, ("hit_256_0", "hit_256_4"))
         self.check_writer_order(plan, "single", 252, 132)
         with patch.dict(gate.os.environ, SQL_SCOPE_HEAP="1", SQL76_SCREEN="heap"):

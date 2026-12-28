@@ -70,9 +70,12 @@ benchmark-sql-correlated-subqueries-paired:
 test-sql-typed-row:
 	python3 -B scripts/sql_typed_hit.py --row-check
 
-.PHONY: inspect-sql-typed-hit test-sql-typed-hit-pair benchmark-sql-typed-hit-paired
+.PHONY: inspect-sql-typed-hit test-sql-typed-hit-race test-sql-typed-hit-pair benchmark-sql-typed-hit-paired
 inspect-sql-typed-hit:
 	python3 -B scripts/sql_typed_hit.py
+
+test-sql-typed-hit-race:
+	python3 -B scripts/sql_typed_hit.py --race-only
 
 test-sql-typed-hit-pair:
 	python3 -B scripts/sql_typed_hit.py --pair-check

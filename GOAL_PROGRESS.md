@@ -77529,3 +77529,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   The singleton clone, direct map copy and current typed validator
   each used two allocations per call. See BENCHMARK.md. Keep CP4733
   separate. No production changes or timing. Host load exceeded 8.
+
+## CP4735 — 2026-12-28 19:39 SGT — Typed FINAL cache-hit parity
+
+- [x] On 6d578d702, agent-tools test PKG=./hat/hatSql
+  RUN='Test(SQLTypedHitFinal|CH004Final)' passed 16 checks (26.83 s).
+  `test-fts073-controls` failed the new required-case assertion
+  (52.49 s), then passed 306 tests (35.23 s).
+- [x] Both ordinary builds passed 21 checks including native and
+  fallback FINAL through public and compiled joins. The separate
+  `test-sql-typed-hit-race` passed 21 checks each (108.46 s including
+  52.59/53.28 s builds). Verified runner scratch removal and Markdown
+  checks (0.18 s).
+- [ ] Hold CP4733 timing. `inspect-sql-typed-hit` stopped at 32.43 s
+  (5.21/25.85 s builds). One candidate hit sample added 48 B and one
+  allocation. See BENCHMARK.md. Profile before changing the method.
+  No retry, timing or production edit. Loads 22.45/20.69/18.07 exceed 8.
