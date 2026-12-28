@@ -233,6 +233,113 @@ func TestSQLOrderedAggregateFields(t *testing.T) {
 
 func orderedAggregateQueries(t *testing.T, stream bool) {
 	profile := groupFieldProfile(t)
+	aggregateCases(t, func(label, name string, query *CompiledSQLQuery, rows []SQLRow, distinct int) {
+		width := len(rows) / distinct
+		src := &groupOrderSource{rows: rows, available: true}
+		run := func(t *testing.T) {
+			src.ordered, src.scans = 0, 0
+			got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{})
+			if err != nil || src.ordered != 1 || src.scans != 0 || len(got.Rows) != distinct {
+				t.Fatalf("%s rows=%d ordered=%d scans=%d err=%v", label, len(got.Rows), src.ordered, src.scans, err)
+			}
+			for i, row := range got.Rows {
+				var total, mean, lo, hi any
+				var n int64
+				if i%2 == 0 {
+					total, mean, lo, hi, n = float64(width*3), 3.0, 2.0, 4.0, int64(width)
+				}
+				ok := row["bucket"] == int64(i)
+				switch name {
+				case "star":
+					ok = ok && len(row) == 2 && row["n"] == int64(width)
+				case "sum":
+					ok = ok && len(row) == 2 && row["total"] == total
+				case "multi":
+					ok = ok && len(row) == 6 && row["n"] == n && row["total"] == total &&
+						row["mean"] == mean && row["lo"] == lo && row["hi"] == hi
+				}
+				if !ok {
+					t.Fatalf("%s group %d: %v", label, i, row)
+				}
+			}
+		}
+		if stream {
+			want, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{})
+			if err != nil || len(want.Rows) != distinct {
+				t.Fatalf("reference query %s: %v", label, err)
+			}
+			input := &aggregateStreamSource{groupOrderSource: groupOrderSource{rows: rows}}
+			run = func(t *testing.T) {
+				input.streams, input.consumed = 0, 0
+				i := 0
+				err := query.ExecuteRows(context.Background(), input, nil, SQLQueryOptions{}, func(cols []string, row SQLRow) error {
+					if i >= distinct || len(cols) != len(want.Columns) || len(row) != len(want.Rows[i]) {
+						t.Fatalf("%s unexpected group %d", label, i)
+					}
+					for j, col := range cols {
+						if v, ok := row[col]; !ok || col != want.Columns[j] || v != want.Rows[i][col] {
+							t.Fatalf("%s group %d: %v", label, i, row)
+						}
+					}
+					i++
+					return nil
+				})
+				if err != nil || i != distinct || input.streams != 1 || input.consumed != len(rows) || input.scans != 0 || input.ordered != 0 {
+					t.Fatalf("%s groups=%d input=%+v err=%v", label, i, input, err)
+				}
+			}
+		}
+		if profile {
+			profileSQLQueryBatches(t, label, true, func() { run(t) })
+		} else {
+			t.Run(label, run)
+		}
+	})
+}
+
+func BenchmarkSQLOrderedAggregate(b *testing.B) {
+	for _, path := range []string{"Fields", "Stream"} {
+		b.Run(path, func(b *testing.B) {
+			aggregateCases(b, func(label, _ string, query *CompiledSQLQuery, rows []SQLRow, distinct int) {
+				b.Run(label, func(b *testing.B) {
+					ctx := context.Background()
+					src := &groupOrderSource{rows: rows, available: true}
+					b.ReportAllocs()
+					if path == "Fields" {
+						for b.Loop() {
+							result, err := query.Execute(ctx, src, nil, SQLQueryOptions{})
+							if err != nil || len(result.Rows) != distinct {
+								b.Fatalf("rows=%d err=%v", len(result.Rows), err)
+							}
+						}
+						if src.ordered != b.N || src.scans != 0 {
+							b.Fatal("expected ordered materialization")
+						}
+						return
+					}
+					input := &aggregateStreamSource{groupOrderSource: *src}
+					emitted := 0
+					visit := func([]string, SQLRow) error {
+						emitted++
+						return nil
+					}
+					for b.Loop() {
+						emitted = 0
+						err := query.ExecuteRows(ctx, input, nil, SQLQueryOptions{}, visit)
+						if err != nil || emitted != distinct {
+							b.Fatalf("emitted=%d err=%v", emitted, err)
+						}
+					}
+					if input.streams != b.N || input.consumed != b.N*len(rows) || input.ordered != 0 || input.scans != 0 {
+						b.Fatal("expected one complete ordered stream per iteration")
+					}
+				})
+			})
+		})
+	}
+}
+
+func aggregateCases(t testing.TB, visit func(string, string, *CompiledSQLQuery, []SQLRow, int)) {
 	for _, distinct := range []int{4, 128} {
 		width := 256 / distinct
 		rows := make([]SQLRow, 256)
@@ -254,65 +361,7 @@ func orderedAggregateQueries(t *testing.T, stream bool) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			src := &groupOrderSource{rows: rows, available: true}
-			run := func(t *testing.T) {
-				src.ordered, src.scans = 0, 0
-				got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{})
-				if err != nil || src.ordered != 1 || src.scans != 0 || len(got.Rows) != distinct {
-					t.Fatalf("%s rows=%d ordered=%d scans=%d err=%v", label, len(got.Rows), src.ordered, src.scans, err)
-				}
-				for i, row := range got.Rows {
-					var total, mean, lo, hi any
-					var n int64
-					if i%2 == 0 {
-						total, mean, lo, hi, n = float64(width*3), 3.0, 2.0, 4.0, int64(width)
-					}
-					ok := row["bucket"] == int64(i)
-					switch tc.name {
-					case "star":
-						ok = ok && len(row) == 2 && row["n"] == int64(width)
-					case "sum":
-						ok = ok && len(row) == 2 && row["total"] == total
-					case "multi":
-						ok = ok && len(row) == 6 && row["n"] == n && row["total"] == total &&
-							row["mean"] == mean && row["lo"] == lo && row["hi"] == hi
-					}
-					if !ok {
-						t.Fatalf("%s group %d: %v", label, i, row)
-					}
-				}
-			}
-			if stream {
-				want, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{})
-				if err != nil || len(want.Rows) != distinct {
-					t.Fatalf("reference query %s: %v", label, err)
-				}
-				input := &aggregateStreamSource{groupOrderSource: groupOrderSource{rows: rows}}
-				run = func(t *testing.T) {
-					input.streams, input.consumed = 0, 0
-					i := 0
-					err := query.ExecuteRows(context.Background(), input, nil, SQLQueryOptions{}, func(cols []string, row SQLRow) error {
-						if i >= distinct || len(cols) != len(want.Columns) || len(row) != len(want.Rows[i]) {
-							t.Fatalf("%s unexpected group %d", label, i)
-						}
-						for j, col := range cols {
-							if v, ok := row[col]; !ok || col != want.Columns[j] || v != want.Rows[i][col] {
-								t.Fatalf("%s group %d: %v", label, i, row)
-							}
-						}
-						i++
-						return nil
-					})
-					if err != nil || i != distinct || input.streams != 1 || input.consumed != len(rows) || input.scans != 0 || input.ordered != 0 {
-						t.Fatalf("%s groups=%d input=%+v err=%v", label, i, input, err)
-					}
-				}
-			}
-			if profile {
-				profileSQLQueryBatches(t, label, true, func() { run(t) })
-			} else {
-				t.Run(label, run)
-			}
+			visit(label, tc.name, query, rows, distinct)
 		}
 	}
 }

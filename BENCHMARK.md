@@ -63044,3 +63044,34 @@ Each block represents 256 allocations saved per query.
 All three builds retained frame sizes of 888 B for add, 1536 B for
 the materialized aggregate, 392 B for the indexed stream and 1056 B
 for its func2 callback. No CPU timing or production change.
+
+## CP4754 — 2026-12-28 — Paired ordered aggregate timing plan
+
+Run `benchmark-sql-ordered-aggregate-paired` on quiet synchronized
+master after FTS-205. Reserve recovery-artifacts/sql-ordered-aggregate-001/
+and refuse existing controls.jsonl or comparison.jsonl. Use the
+CP4752 argument overlay alone. Compile before the loop. Time Execute
+and ExecuteRows separately on the CP4752 and CP4753 fixtures, counting
+emitted groups in the streaming visitor. Verify resolver calls and
+stream consumption after the loop. Compare each case to its own baseline.
+
+Require 17 parity checks per build. Before warmup compare the paired
+binaries and another unchanged build using the four frame and twelve
+allocation checks in CP4752 and CP4753. Reject frame growth, unequal
+controls or deviations from the expected savings. All 180 profile
+batches reproduced those tables on 016e1a71b with this harness.
+
+Use one P, 12 quiet intervals, GOGC=100 and 500 ms samples. Warm
+primary and require ten unchanged pairs per case with identical heap
+metrics and time ratios in [0.95, 1.05]. Only after all twelve pass,
+warm both arms and run ten alternating pairs per case. Require max/min
+≤1.05 on both arms and paired ratios in each phase. Reject median heap
+growth. Apply the limits to the ratio of median ns/op and median
+paired ratio on both paths.
+
+| Projection | Groups | Cases | Maximum ratio |
+|---|---|---:|---:|
+| SUM and five field aggregates | 4 and 128 | 8 | 0.90 |
+| COUNT(*) | 4 and 128 | 4 | 1.03 |
+
+No CPU timing or production change.

@@ -81,6 +81,13 @@ STREAM = replace(
     parity_prefix="SQLOrderedAggregateStream/")
 
 
+AGGREGATE_PAIR = replace(
+    STREAM, benchmark="BenchmarkSQLOrderedAggregate", receipt=AGGREGATE.receipt,
+    cells=tuple(f"{path}/{cell}" for path in ("Fields", "Stream") for cell in AGGREGATE.cells),
+    required=tuple(k for k in STREAM.required if not k.startswith(AGGREGATE.parity_prefix)),
+    parity_prefix="SQLOrderedAggregate")
+
+
 def aggregate_overlay(tmp):
     source = Path("hat/hatSql/query.go").resolve()
     call = "value := evalSQLExpr(aggregate.field, []sqlExecRow{row}, row)"
@@ -100,12 +107,21 @@ def ordered_overlay(tmp):
 def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205
     require_fts205()
+    if spec == AGGREGATE_PAIR:
+        return gate.paired_binaries(spec, aggregate_overlay)
     if spec not in (SPEC, ORDERED):
         raise ValueError("unexpected group field plan")
     return gate.paired_binaries(spec, ordered_overlay if spec == ORDERED else overlay)
 
 
 def verify_pair(commands, env, *, spec):
+    if spec == AGGREGATE_PAIR:
+        binary = commands[spec.baseline]
+        primary = aggregate_profile(binary, env, spec.baseline, STREAM)
+        if aggregate_costs(binary.parent, "control", [], STREAM) != primary:
+            raise ValueError("unchanged aggregate controls disagree")
+        check_aggregate(primary, aggregate_profile(commands[spec.candidate], env, spec.candidate, STREAM))
+        return
     if spec == ORDERED:
         binary = commands[spec.baseline]
         primary = ordered_profile(binary, env, spec.baseline)
@@ -195,14 +211,18 @@ def check_savings(primary, trial):
 
 def aggregate_costs(tmp, arm, flags, spec):
     binary, env = build(tmp, arm, flags, spec)
+    return aggregate_profile(binary, env, arm, spec)
+
+
+def aggregate_profile(binary, env, arm, spec):
     names = ["(*sqlOrderedAggregate).add", "executeSQLOrderedGroupAggregate"]
     if spec == STREAM:
         names.extend(("executeSQLIndexedGroupAggregateStream", "executeSQLIndexedGroupAggregateStream.func2"))
     frames = tuple(group_frame(binary, env, arm, name) for name in names)
-    costs = profile(binary, env, arm, AGGREGATE)
+    costs = {"Fields/" + key: cost for key, cost in profile(binary, env, arm, AGGREGATE).items()}
     if spec == STREAM:
         for key, cost in profile(binary, env, arm, STREAM).items():
-            costs[key + "_stream"] = cost
+            costs["Stream/" + key] = cost
     return frames, costs
 
 
@@ -211,15 +231,20 @@ def compare_aggregate(tmp, spec):
     if aggregate_costs(tmp, "control", [], spec) != primary:
         raise ValueError("unchanged aggregate controls disagree")
     flag = aggregate_overlay(tmp)
-    frames, trial = aggregate_costs(tmp, "direct", [flag], spec)
+    check_aggregate(primary, aggregate_costs(tmp, "direct", [flag], spec))
+    build(tmp, "primary-race", ["-race"], spec)
+    build(tmp, "direct-race", ["-race", flag], spec)
+
+
+def check_aggregate(primary, candidate):
+    frames, trial = candidate
     if any(b > a for a, b in zip(primary[0], frames, strict=True)):
         raise ValueError("aggregate frame grew")
     for key, (size, count, tiny) in primary[1].items():
-        saved = 16 * 256 * {"star": 0, "sum": 1, "multi": 5}[key.split("_")[0]]
+        projection = key.split("/")[1].split("_")[0]
+        saved = 16 * 256 * {"star": 0, "sum": 1, "multi": 5}[projection]
         if trial[key] != (size - 112 * saved, count - saved, tiny):
             raise ValueError("unexpected aggregate query savings " + key)
-    build(tmp, "primary-race", ["-race"], spec)
-    build(tmp, "direct-race", ["-race", flag], spec)
 
 
 def ordered_costs(tmp, arm, flags):
@@ -280,6 +305,8 @@ if __name__ == "__main__":
     modes.add_argument("--stream-check", action="store_true")
     modes.add_argument("--stream", action="store_true")
     modes.add_argument("--aggregate", action="store_true")
+    modes.add_argument("--aggregate-pair-check", action="store_true")
+    modes.add_argument("--aggregate-paired", action="store_true")
     modes.add_argument("--ordered", action="store_true")
     modes.add_argument("--ordered-pair-check", action="store_true")
     modes.add_argument("--ordered-paired", action="store_true")
@@ -290,9 +317,12 @@ if __name__ == "__main__":
         raise SystemExit(0 if gate.paired_binaries(SPEC, overlay, parity_only=True) else 1)
     if args.ordered_pair_check:
         raise SystemExit(0 if gate.paired_binaries(ORDERED, ordered_overlay, parity_only=True) else 1)
-    if args.paired or args.ordered_paired:
+    if args.aggregate_pair_check:
+        raise SystemExit(0 if gate.paired_binaries(AGGREGATE_PAIR, aggregate_overlay, parity_only=True) else 1)
+    if args.paired or args.ordered_paired or args.aggregate_paired:
         try:
-            raise SystemExit(0 if timing(ORDERED if args.ordered_paired else SPEC) else 1)
+            plan = AGGREGATE_PAIR if args.aggregate_paired else ORDERED if args.ordered_paired else SPEC
+            raise SystemExit(0 if timing(plan) else 1)
         except (RuntimeError, FileExistsError, ValueError) as error:
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:

@@ -77807,6 +77807,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   builds passed (47.01/46.10 s). All 180 batches matched expected
   costs. Five streamed field aggregates saved 143360 B per query.
   See BENCHMARK.md. Verified both temporary directories absent.
-- [ ] Prepare paired timing for both aggregate paths. CPU runs await
+- [x] Prepare paired timing for both aggregate paths. CPU runs await
   FTS-205 and host recovery (18.50/18.78/20.11 > 8). Production
   remains unchanged.
+
+## CP4754 — 2026-12-28 21:39 SGT — Combined ordered aggregate checks
+
+- [x] On 016e1a71b test-fts073-controls failed only the two new
+  tests for the missing combined plan (60.21 s). All 318 passed
+  after integration (39.80 s). Both queue waits were zero.
+- [x] test-sql-ordered-aggregate-pair passed (32.45 s queue, 71.65 s
+  run). Primary/direct/control builds took 20.75/20.81/3.99 s.
+  Primary/control/direct materialized profiles took 2.68/2.69/1.78 s
+  and streaming profiles 3.77/3.98/2.96 s. Both paired binaries passed
+  17 checks. All 180 batches and four frames matched CP4752 and CP4753.
+  Verified scratch paths and timing receipt directory absent.
+- [ ] Run benchmark-sql-ordered-aggregate-paired per BENCHMARK.md
+  after FTS-205 and host recovery (17.95/18.29/19.50 > 8).
+  No CPU timing or production change.

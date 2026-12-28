@@ -2464,6 +2464,51 @@ class Controls(unittest.TestCase):
             first.assert_called_once_with()
             run.assert_called_once_with(plan, hit.overlay)
 
+    def test_aggregate_timing(self):
+        import sql_group_field as group
+
+        plan = group.AGGREGATE_PAIR
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-ordered-aggregate-001/controls.jsonl"))
+        self.assertEqual(plan.cells, tuple(f"{path}/{key}_{n}" for path in ("Fields", "Stream")
+                                          for n in (4, 128) for key in ("star", "sum", "multi")))
+        self.assertEqual(plan.parity_prefix, "SQLOrderedAggregate")
+        self.check_writer_limits(group, [k for k in plan.cells if "/star_" not in k], plan)
+        self.check_writer_order(plan, "direct", 252, 132)
+        with patch.dict(gate.os.environ, SQL_GROUP_QUERY_PROFILE="1"):
+            self.check_writer_rejection(group, "direct", plan)
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            group.timing(plan)
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, group.aggregate_overlay)
+
+    def test_aggregate_pair_profiles(self):
+        import sql_group_field as group
+
+        frames = (888, 1536, 392, 1056)
+        base = {k: (3000000, 25000, 10) for k in group.AGGREGATE_PAIR.cells}
+        trial = {}
+        for k in base:
+            saved = 0 if "/star_" in k else 4096 if "/sum_" in k else 20480
+            trial[k] = (3000000 - 112 * saved, 25000 - saved, 10)
+        group.check_aggregate((frames, base), (frames, trial))
+        for i in range(4):
+            larger = list(frames)
+            larger[i] += 8
+            with self.assertRaisesRegex(ValueError, "frame grew"):
+                group.check_aggregate((frames, base), (larger, trial))
+        for k, cost in trial.items():
+            for i in range(3):
+                changed = list(cost)
+                changed[i] += 1
+                with self.assertRaisesRegex(ValueError, k):
+                    group.check_aggregate((frames, base), (frames, {**trial, k: tuple(changed)}))
+        with (patch.object(group, "aggregate_profile", return_value=(frames, base)) as profile,
+              patch.object(group, "aggregate_costs", return_value=(frames, {})),
+              self.assertRaisesRegex(ValueError, "controls disagree")):
+            group.verify_pair({"primary": Path("primary.test")}, {}, spec=group.AGGREGATE_PAIR)
+        profile.assert_called_once()
+
     def test_ordered_group_field_timing(self):
         import sql_group_field as group
 
@@ -3062,7 +3107,7 @@ class Controls(unittest.TestCase):
                 gate.paired_binaries(spec, lambda tmp, arm=None: "-overlay=fixture")
             verify.assert_called_once()
             commands, env = verify.call_args.args
-            if spec.benchmark in ("BenchmarkSQLGroupField", "BenchmarkSQLOrderedGroupField"):
+            if spec.benchmark in ("BenchmarkSQLGroupField", "BenchmarkSQLOrderedGroupField", "BenchmarkSQLOrderedAggregate"):
                 self.assertNotIn("SQL_GROUP_QUERY_PROFILE", env)
             if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope",
                                    "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed",
