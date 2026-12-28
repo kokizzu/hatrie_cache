@@ -60093,3 +60093,41 @@ Require at least 10% lower median time and median paired ratio on
 selecttwo, selectfour and selectseven. Limit all seven encodes and
 the winner, extra, full and sparse41 selectors to 5% slowdown by
 both measures. No pair may grow bytes or allocations. Stop on failure.
+
+## CP4659 — Ranked queries retaining one hit — 2026-12-28
+
+On 62285fad0 with Go 1.26.11 linux/amd64, keep FTS-205 insertion
+unchanged from primary. With normalized limit one, a replaced root
+has no children and the result has at most one element. Skip heap.Fix
+and append directly. The first accepted hit still goes through Push.
+No sentinel or new comparison, including on unordered scores. CP4487
+combined typed repair with reservation and grew the public frame.
+
+TestFTS205InsertionOrder/singleWinner holds length at 256 tokens,
+increases x frequency from 1 to 256 in row order and ends in a tie
+at MaxUint32. It verifies 255 strict improvements at default K1,
+then checks results, score bits, errors and caller storage against
+the frozen reference for three queries and three K1 settings.
+Custom K1 need not produce the same replacement count.
+
+Use make inspect-fts205winner-frames, fts201-parity,
+fts194suffix-parity and fts205-parity. AllocsPerRun(5) for x
+with limit one. All four primary runs returned 18 allocations per
+call in every column. One block per allocation saved in column order.
+
+| Variant | Default | K1=2 | K1=MaxFloat64 | Saved |
+| --- | ---: | ---: | ---: | --- |
+| winner | 16 | 16 | 16 | ██ / ██ / ██ |
+| drain | 16 | 18 | 18 | ██ / – / – |
+| suffix | 16 | 18 | 18 | ██ / – / – |
+| typed | 17 | 17 | 17 | █ / █ / █ |
+
+Both arms passed make fts205winner-race. Frames remained 736 B
+for MatchRankedInto and 248 B for scoring. On the original eight
+CP4289 cases, make fts205winner-memory used CP4484 profiling.
+Only one changed, from 356992 to 356672 B over eight calls
+(44624 to 44584 B per call, 28 to 26 allocations). No live query
+bytes after collection. The default saving overlaps CP4539 and
+CP4650. Do not add it to either. Park separate timing unless a
+representative custom K1 limit-one workload justifies the added
+branch on replacements at larger limits. No production change.

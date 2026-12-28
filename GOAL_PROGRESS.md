@@ -76202,3 +76202,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   (14.72s). Verified scratch removal. See BENCHMARK.md.
 - [ ] Time fts207floor-001 after FTS-205 and host recovery.
   No production edits. Keep CP4653 separate.
+
+## CP4659 — 2026-12-28 12:18 SGT — Limit-one ranked replacement
+
+- [x] Focused baseline four tests (0.45s), five with fixture
+  (3.50s), five with allocation counts (4.35s). Frame and parity
+  9.62s, profiles 3.08s. Final fixture checks 8.50s for winner,
+  4.81s drain, 4.55s suffix, 4.61s typed. Race passed in 25.68s
+  including 8.86s and 8.94s builds. Verified scratch removal.
+  See BENCHMARK.md for overlap and custom K1 results.
+- [ ] Keep FTS-205 first. Host load 14.49/11.00/9.64 exceeds
+  the timing gate. No schedule consumed.

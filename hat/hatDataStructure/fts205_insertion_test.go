@@ -157,6 +157,41 @@ func TestFTS205InsertionOrder(t *testing.T) {
 		t.Fatalf("missing score coverage: multiple NaNs=%t +Inf=%t filtered=%t", sawMixedNaN, sawInf, sawFiltered)
 	}
 	t.Run("fullHeap", checkFullRankedHeap)
+	t.Run("singleWinner", checkSingleRankedWinner)
+}
+
+// Keep lengths constant while each successive document beats the previous
+// winner. The last document ties across a posting container boundary.
+func checkSingleRankedWinner(t *testing.T) {
+	idx := NewRankedTokenPostingsIndex()
+	for i := 256; i > 0; i-- {
+		idx.Upsert(uint32(i), strings.Repeat("x ", i)+strings.Repeat("z ", 256-i))
+	}
+	idx.Upsert(math.MaxUint32, strings.Repeat("x ", 256))
+	opts := TokenPostingsRankOptions{Limit: 1}
+	all, err := idx.MatchRanked("x", TokenPostingsRankOptions{Limit: 257})
+	if err != nil || len(all) != 257 || all[0].Row != 256 || all[1].Row != math.MaxUint32 ||
+		all[0].Score != all[1].Score {
+		t.Fatalf("expected tied leaders, got %d hits, error %v", len(all), err)
+	}
+	for i := 2; i < len(all); i++ {
+		if all[i].Row != uint32(257-i) || all[i].Score >= all[i-1].Score {
+			t.Fatalf("missing strict replacement at rank %d", i)
+		}
+	}
+	for _, k1 := range []float64{0, 2, math.MaxFloat64} {
+		opts.K1 = k1
+		for _, q := range []string{"x", "x x z", "missing"} {
+			checkFTS112(t, idx, q, opts)
+			checkRankedDestination(t, idx, q, opts)
+		}
+		allocs := testing.AllocsPerRun(5, func() {
+			if _, err := idx.MatchRanked("x", opts); err != nil {
+				t.Fatal(err)
+			}
+		})
+		t.Logf("FTS113 improving K1=%g allocs=%.0f", k1, allocs)
+	}
 }
 
 // Exercise many levels of upward repair, then replace the root after the

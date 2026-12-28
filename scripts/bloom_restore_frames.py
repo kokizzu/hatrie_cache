@@ -27,7 +27,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS205GROW, ranked_grow_overlay,
                              FTS205MAP, ranked_narrow_heap_overlay,
                              FTS150DELAY, ranked_delay_overlay, ranked_cap_overlay,
-                             check_delay_fixture, ranked_insertion_source,
+                             check_delay_fixture, ranked_insertion_source, write_position_overlay,
                              FTS150MAP, ranked_map_overlay,
                              FTS150LINKS, ranked_links_overlay,
                              FTS150, ranked_positions_overlay,
@@ -689,6 +689,21 @@ def inspect_compact(arm, binary, env):
           "through request", pull + decoder + request + 16, flush=True)
 
 
+def ranked_winner_overlay(tmp):
+    source = ranked_insertion_source()
+    text = source.read_text()
+    repair = "\t\t\theap.Fix(&top, 0)"
+    copy = "\tresults := make([]TokenPostingsRankedRow, top.Len())"
+    if text.count(repair) != 1 or text.count(copy) != 1:
+        raise ValueError("review ranked replacement and output")
+    text = text.replace(repair, "\t\t\tif limit > 1 {\n\t" + repair + "\n\t\t\t}")
+    text = text.replace(copy, """	if limit == 1 {
+		return append(dst, top...), nil
+	}
+""" + copy)
+    return write_position_overlay(tmp, source, text)
+
+
 def main():
     os.umask(0o077)
     frames = {}
@@ -736,6 +751,7 @@ def main():
               "fts205grow": (FTS205GROW, ranked_grow_overlay),
               "fts205map": (FTS205MAP, ranked_narrow_heap_overlay),
               "fts205repair": (FTS205REPAIR, ranked_repair_overlay),
+              "fts205winner": (replace(FTS205, candidate="winner"), ranked_winner_overlay),
               "fts205first": (FTS205FIRST, ranked_first_overlay),
               "fts205both": (FTS205BOTH, ranked_combined_overlay), "fts205once": (FTS205ONCE, ranked_once_overlay)}
     intersection = "(*TokenPostingsIndex).MatchAllInto"
@@ -752,6 +768,7 @@ def main():
     group.add_argument("--cursor-splits", action="store_true")
     group.add_argument("--delay-components", action="store_true")
     group.add_argument("--ranked-splits", action="store_true")
+    group.add_argument("--winner-race", action="store_true")
     group.add_argument("--reuse", choices=destinations)
     group.add_argument("--short", choices=destinations)
     group.add_argument("--memory", choices=(*ranked, *boolean, "rpd159", "rpd159width", "fts109", "fts109mixed", "fts109disjoint", "fts109unary", "fts110multi", "fts111"))
@@ -822,6 +839,9 @@ def main():
         else:
             check_ranked_splits(samples)
         return
+    if args.winner_race:
+        paired_binaries(*ranked["fts205winner"], parity_only=True, race=True)
+        return
     if args.delay_components:
         return compare_delay_components()
     if args.reuse or args.short:
@@ -888,7 +908,7 @@ def main():
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
-        if key in ("fts201", "fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
+        if key in ("fts205winner", "fts201", "fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
                    "fts150delay", "fts148ranges", "fts147rank", "fts147seed", "fts147find", "fts147blocks", "fts147cursor", "fts147group"):
             def inspect_frames(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)
