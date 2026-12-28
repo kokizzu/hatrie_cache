@@ -78575,10 +78575,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   `dfca6c8aa`; a fresh fetch verified
   `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, only primary
   `master`, and no staged, unstaged, or untracked paths.
-- [ ] Continue the Redpanda and FTS/Tantivy inventory from the next distinct
-  unscreened mechanism; record source evidence, transferability, local overlap,
-  and prior failures before considering implementation. The current canonical
-  audit has zero globally eligible code candidates.
+- [x] 2026-12-29 05:48 (0:09) Screened the next distinct Tantivy mechanism in
+  CP4793: numeric fast-field block records and range decoding. Added FTS-218
+  with transferability, overlap, and prior-failure evidence; no candidate
+  cleared the behavior-preserving owner and measurement gate.
 
 ## CP4788 — 2026-12-29 SGT — Tantivy SSTable reader optimization screen
 
@@ -78799,3 +78799,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-29 05:19 (0:06) Reconciled PR #3304 into FTS-039, the crosswalk, the adoption ledger, and the benchmark history. The source row count is unchanged; no new source ID, implementation, parity run, or candidate timing was warranted by this overlapping open PR.
 - [x] 2026-12-29 05:20 (0:01) Validation passed: FTS self-test 15 cases; product catalog 217/217; adoption ledger 1,048 IDs, 0 unmapped, 1,325 edges, 1,052 mechanisms (584 represented, 239 excluded, 229 held, 0 eligible); FTS crosswalk 217/217; benchmark Markdown check passed. Each Make target was immediately followed by `optimization-tmp-current-status`, all total 0; `git diff --check` passed.
 - [x] 2026-12-29 05:23 (0:02) Published CP4792 as `ac62258c12abc6e7d89940ad3a5c197054bbb874`; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, 0/0 ahead/behind on the only local branch `master`, and no staged, modified, or untracked repository paths.
+
+## CP4793 — 2026-12-29 SGT — Tantivy numeric fast-field inventory
+
+- [x] 2026-12-29 05:48 (0:09) Classified the pre-existing `FTS_PRODUCT_IDEAS.md`
+  modification as CP4793-owned with no unrelated staged or untracked paths;
+  screened open Tantivy PR #3188, added FTS-218, and recorded local overlap,
+  transferability limits, and distinct prior wire-codec failures. No
+  behavior-preserving production candidate cleared the owner and evidence gate.
+- [x] 2026-12-29 05:48 (0:03) Reconciled the five-catalog crosswalk and adoption
+  ledger: 1,049 IDs, zero unmapped, 1,326 edges, 1,053 mechanisms (584
+  represented, 239 excluded, 230 held, zero eligible). FTS self-test (15),
+  FTS catalog/crosswalk (218/218), and adoption tests (8) pass. The first
+  adoption test run caught a stale 217-row source summary; updated it, reran
+  successfully, and confirmed the immediate task-owned temp audit was zero.
+  `git diff --check` passed.
+- [ ] Publish the four validated Markdown paths to verified `origin/master`,
+  fetch and confirm the commit is upstream, then verify no staged, modified, or
+  untracked repository paths remain.
+- [ ] Continue the Redpanda and FTS/Tantivy inventory at the next distinct
+  unscreened production mechanism after CP4793; record source evidence, local
+  overlap, transferability, and prior failures before considering code changes.
