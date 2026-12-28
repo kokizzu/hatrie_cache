@@ -78140,3 +78140,50 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Production unchanged. See BENCHMARK.md for timing criteria.
 - [ ] Run benchmark-sql-native-arguments-paired after FTS-205
   and host recovery (25.86/22.84/20.31 > 8).
+
+## CP4774 — 2026-12-29 00:03 SGT — Aggregate field argument allocations
+
+- [x] On 2e999e574 the first helper-inside-addWithGroup overlay
+  passed compile and parity but failed the exact delta at
+  NativeArgumentQueries/count_1 after 41.46 s. It showed zero
+  changes because add had already allocated the row slice. Replaced
+  only the add wrapper's field case and reran the screen.
+- [x] test-sql-aggregate-argument-fields passed in 21.65 s, then
+  21.46 s after switching the characterization through add.
+  inspect-sql-aggregate-argument-fields passed in 137.17 s.
+  Primary/control/candidate builds took 4.39/4.65/22.66 s; the two
+  race builds took 43.71/45.04 s. All 495 batches matched. All
+  queues took 0 s. Verified scratch and receipt paths absent.
+  test-fts073-controls passed 334 tests in 72.01 s. Its first run
+  failed because its synthetic preflight expected savings in native
+  calls that reuse a row slice. Corrected that model, then all tests
+  passed. Production unchanged. See BENCHMARK.md.
+- [x] Prepared and verified the field-argument paired gate. See
+  CP4775 below. The six strict cells are global streaming COUNT,
+  SUM and mixed queries at 1 and 256 rows.
+- [ ] Run benchmark-sql-aggregate-argument-fields-paired after
+  FTS-205 controls are published and every host load average is ≤8.
+
+## CP4775 — 2026-12-29 00:21 SGT — Aggregate field argument paired gate
+
+- [x] The initial make parity-target check failed because the target
+  did not exist. Added parity and benchmark targets. The parity gate
+  passed in 38.76 s: primary/field compilation 15.61/3.88 s, 33
+  workloads, 16 extra checks and exact 2120/1192/664-byte frames.
+  After adding the plan to the shared control catalog, final staged
+  tree parity passed in 37.07 s; primary/field compilation took
+  4.20/9.89 s with the same 33 workloads, 16 checks and exact frames.
+  No timing ran.
+- [x] A test-first audit found the first timing target set incorrectly
+  demanded 10% gains on native COUNT/MIXED/MULTIPLE, which call
+  addWithGroup directly. The expected six streaming cells failed on
+  NativeArgumentQueries/count_256 in the old gate. Corrected the
+  gate to global COUNT/SUM/MIXED at 1 and 256 rows. `make -s
+  test-fts073-controls` then passed 334 tests in 88.09 s; the red run
+  had one expected failure in 88.54 s. Timing order, ten-pair limits,
+  six strict cells and 27 control cells are checked.
+- [x] `make -n benchmark-sql-aggregate-argument-fields-paired`
+  resolves to the intended runner. Timing remains blocked: FTS-205
+  controls are absent and current load averages 13.62/14.33/15.87
+  exceed the 8.0 host limit. No receipt or production changes.
+  `/tmp` verification found no task-owned test scratch directories.

@@ -1203,7 +1203,10 @@ def posting_stable(pairs, cell, spec):
 SQL_GROUP_BENCHMARKS = ("BenchmarkSQLGroupField", "BenchmarkSQLOrderedGroupField",
                         "BenchmarkSQLOrderedAggregate", "BenchmarkSQLOrderedState", "BenchmarkSQLOrderedDecimal",
                         "BenchmarkSQLProjectionNames", "BenchmarkSQLGlobalArguments", "BenchmarkSQLAggregateFilterFields",
-                        "BenchmarkSQLNativeArguments")
+                        "BenchmarkSQLNativeArguments", "BenchmarkSQLAggregateArgumentFields")
+SQL_AGGREGATE_ARGUMENT_FIELD_TARGETS = frozenset(
+    f"GlobalArgumentQueries/{case}_{rows}"
+    for rows in (1, 256) for case in ("count", "sum", "mixed"))
 
 
 def stable(pairs, cell=None, spec=BITMAP):
@@ -1243,6 +1246,12 @@ def stable(pairs, cell=None, spec=BITMAP):
                 if spec.candidate != "borrow":
                     return False
                 target = "/star" not in cell and not cell.endswith(("/filtered", "_256"))
+            elif spec.benchmark == "BenchmarkSQLAggregateArgumentFields":
+                if spec.candidate != "field":
+                    return False
+                # Native dataflow calls addWithGroup directly, so only the
+                # global streaming path can benefit from this candidate.
+                target = cell in SQL_AGGREGATE_ARGUMENT_FIELD_TARGETS
             elif spec.benchmark == "BenchmarkSQLAggregateFilterFields":
                 if spec.candidate != "field":
                     return False

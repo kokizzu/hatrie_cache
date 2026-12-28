@@ -118,6 +118,20 @@ test-sql-filter-fields-pair:
 benchmark-sql-filter-fields-paired:
 	python3 -B scripts/sql_group_field.py --filter-paired
 
+.PHONY: test-sql-aggregate-argument-fields inspect-sql-aggregate-argument-fields
+test-sql-aggregate-argument-fields:
+	python3 -B scripts/sql_group_field.py --aggregate-argument-check
+
+inspect-sql-aggregate-argument-fields:
+	python3 -B scripts/sql_group_field.py --aggregate-arguments
+
+.PHONY: test-sql-aggregate-argument-fields-pair benchmark-sql-aggregate-argument-fields-paired
+test-sql-aggregate-argument-fields-pair:
+	python3 -B scripts/sql_group_field.py --aggregate-argument-pair-check
+
+benchmark-sql-aggregate-argument-fields-paired:
+	python3 -B scripts/sql_group_field.py --aggregate-argument-paired
+
 .PHONY: test-sql-aggregate-filter-fields inspect-sql-aggregate-filter-fields
 test-sql-aggregate-filter-fields:
 	python3 -B scripts/sql_group_field.py --filter-fields-check

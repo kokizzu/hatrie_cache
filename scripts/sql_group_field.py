@@ -168,7 +168,8 @@ NATIVE_CHECKS = (
     "CompiledSQLNativeDataflowMatchesGlobalAggregates", "CompiledSQLNativeDataflowMatchesGroupedAggregates",
     "CompiledSQLNativeDataflowAggregateRejectsUnsupportedShapes", "CompiledSQLNativeDataflowAggregateChecksContext",
     "CompiledSQLAutomaticNativeConditionalAggregates",
-    "CompiledSQLAutomaticNativeConditionalAggregateKeepsExplicitFilterOnFallback")
+    "CompiledSQLAutomaticNativeConditionalAggregateKeepsExplicitFilterOnFallback",
+    "SQLAggregateArgumentField")
 NATIVE_ARGS = replace(
     GLOBAL_ARGS, cells=("star", "count", "mixed", "predicate", "conditional", "multiple", "filtered", "fallback"),
     required=NATIVE_CHECKS, parity_prefix="SQLNativeArgumentPlan/",
@@ -187,6 +188,14 @@ NATIVE_PAIR = replace(
     cells=tuple(part.parity_prefix.removeprefix("SQL") + case
                 for part in (NATIVE_ARGS, NATIVE_QUERIES) for case in part.cells),
     test_pattern=NATIVE_QUERIES.test_pattern + "|^TestSQLNativeArgumentPlan$")
+
+ARGUMENT_FIELDS = replace(
+    NATIVE_QUERIES, parity_prefix="SQL", benchmark="BenchmarkSQLAggregateArgumentFields", candidate="field",
+    receipt=Path("recovery-artifacts/sql-argument-fields-001/controls.jsonl"),
+    cells=tuple(part.parity_prefix.removeprefix("SQL") + case
+                for part in (NATIVE_QUERIES, GLOBAL_QUERIES) for case in part.cells),
+    required=NATIVE_QUERIES.required + GLOBAL_QUERIES.required,
+    test_pattern=NATIVE_QUERIES.test_pattern + "|" + GLOBAL_QUERIES.test_pattern)
 
 
 FILTER_FIELDS = replace(
@@ -208,6 +217,21 @@ def filter_fields_overlay(tmp):
             value = evalSQLExpr(*aggregate.filter, []sqlExecRow{row}, row)
         }""")
     return gate.write_position_overlay(tmp, source, trial)
+
+
+def aggregate_arguments_overlay(tmp):
+    source = Path("hat/hatSql/query.go").resolve()
+    text = source.read_text()
+    old = """func (aggregate *sqlStreamAggregate) add(row sqlExecRow) error {
+	return aggregate.addWithGroup([]sqlExecRow{row}, row)
+}"""
+    new = """func (aggregate *sqlStreamAggregate) add(row sqlExecRow) error {
+	if aggregate.arg != nil && aggregate.arg.kind == "field" {
+		return aggregate.addWithGroup(nil, row)
+	}
+	return aggregate.addWithGroup([]sqlExecRow{row}, row)
+}"""
+    return gate.write_position_overlay(tmp, source, replace_once(text, old, new))
 
 
 def native_arguments_overlay(tmp):
@@ -313,6 +337,8 @@ def ordered_overlay(tmp):
 def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205
     require_fts205()
+    if spec == ARGUMENT_FIELDS:
+        return gate.paired_binaries(spec, aggregate_arguments_overlay)
     if spec == NATIVE_PAIR:
         return gate.paired_binaries(spec, native_arguments_overlay)
     if spec == FILTER_FIELDS:
@@ -333,6 +359,13 @@ def timing(spec=SPEC):
 
 
 def verify_pair(commands, env, *, spec):
+    if spec == ARGUMENT_FIELDS:
+        binary = commands[spec.baseline]
+        primary = aggregate_profile(binary, env, spec.baseline, spec)
+        if aggregate_costs(binary.parent, "control", [], spec) != primary:
+            raise ValueError("unchanged aggregate argument controls disagree")
+        check_aggregate_arguments(primary, aggregate_profile(commands[spec.candidate], env, spec.candidate, spec))
+        return
     if spec == NATIVE_PAIR:
         binary = commands[spec.baseline]
         primary = aggregate_profile(binary, env, spec.baseline, spec)
@@ -479,6 +512,16 @@ def aggregate_costs(tmp, arm, flags, spec):
 
 
 def aggregate_profile(binary, env, arm, spec):
+    if spec == ARGUMENT_FIELDS:
+        frames = tuple(group_frame(binary, env, arm, name) for name in (
+            "(*sqlStreamAggregate).addWithGroup", "executeNativeSQLDataflowAggregates",
+            "executeSQLGlobalAggregateStream"))
+        costs = {part.parity_prefix.removeprefix("SQL") + key: cost
+                 for part in (NATIVE_QUERIES, GLOBAL_QUERIES)
+                 for key, cost in profile(binary, env, arm, part).items()}
+        if tuple(costs) != spec.cells:
+            raise ValueError("inconsistent aggregate argument profiles")
+        return frames, costs
     if spec == FILTER_FIELDS:
         frames = tuple(group_frame(binary, env, arm, name) for name in (
             "(*sqlStreamAggregate).addWithGroup", "executeNativeSQLDataflowAggregates",
@@ -612,6 +655,30 @@ def compare_filter_fields(tmp):
     check_filter_fields((frames, costs), aggregate_costs(tmp, "field", [flag], FILTER_FIELDS))
     build(tmp, "primary-race", ["-race"], FILTER_FIELDS)
     build(tmp, "field-race", ["-race", flag], FILTER_FIELDS)
+
+
+def compare_aggregate_arguments(tmp):
+    primary = aggregate_costs(tmp, "primary", [], ARGUMENT_FIELDS)
+    if aggregate_costs(tmp, "control", [], ARGUMENT_FIELDS) != primary:
+        raise ValueError("unchanged aggregate argument controls disagree")
+    flag = aggregate_arguments_overlay(tmp)
+    check_aggregate_arguments(primary, aggregate_costs(tmp, "field", [flag], ARGUMENT_FIELDS))
+    build(tmp, "primary-race", ["-race"], ARGUMENT_FIELDS)
+    build(tmp, "field-race", ["-race", flag], ARGUMENT_FIELDS)
+
+
+def check_aggregate_arguments(primary, candidate):
+    frames, costs = primary
+    after, trial = candidate
+    if any(b > a for a, b in zip(frames, after, strict=True)):
+        raise ValueError("aggregate argument frame grew")
+    counts = {"GlobalArgumentQueries": {"count": 1, "sum": 1, "mixed": 5}}
+    for key, (size, allocations, tiny) in costs.items():
+        path, label = key.split("/")
+        case, row_count = label.rsplit("_", 1)
+        saved = 16 * int(row_count) * counts.get(path, {}).get(case, 0)
+        if trial[key] != (size - 112 * saved, allocations - saved, tiny):
+            raise ValueError("unexpected aggregate argument savings " + key)
 
 
 def check_filter_fields(primary, candidate):
@@ -822,6 +889,10 @@ if __name__ == "__main__":
     modes.add_argument("--native-queries-check", action="store_true")
     modes.add_argument("--native-pair-check", action="store_true")
     modes.add_argument("--native-paired", action="store_true")
+    modes.add_argument("--aggregate-argument-check", action="store_true")
+    modes.add_argument("--aggregate-argument-pair-check", action="store_true")
+    modes.add_argument("--aggregate-argument-paired", action="store_true")
+    modes.add_argument("--aggregate-arguments", action="store_true")
     modes.add_argument("--filter-fields-check", action="store_true")
     modes.add_argument("--filter-fields", action="store_true")
     modes.add_argument("--filter-pair-check", action="store_true")
@@ -868,15 +939,19 @@ if __name__ == "__main__":
         raise SystemExit(0 if gate.paired_binaries(NAMES_PAIR, projection_names_overlay, parity_only=True) else 1)
     if args.native_pair_check:
         raise SystemExit(0 if gate.paired_binaries(NATIVE_PAIR, native_arguments_overlay, parity_only=True) else 1)
+    if args.aggregate_argument_pair_check:
+        raise SystemExit(0 if gate.paired_binaries(ARGUMENT_FIELDS, aggregate_arguments_overlay, parity_only=True) else 1)
     if args.filter_pair_check:
         raise SystemExit(0 if gate.paired_binaries(FILTER_FIELDS, filter_fields_overlay, parity_only=True) else 1)
     if args.global_pair_check:
         raise SystemExit(0 if gate.paired_binaries(GLOBAL_PAIR, global_arguments_overlay, parity_only=True) else 1)
     if (args.paired or args.ordered_paired or args.aggregate_paired or args.state_paired
             or args.decimal_paired or args.names_paired or args.global_paired or args.filter_paired
-            or args.native_paired):
+            or args.native_paired or args.aggregate_argument_paired):
         try:
             plan = ORDERED if args.ordered_paired else SPEC
+            if args.aggregate_argument_paired:
+                plan = ARGUMENT_FIELDS
             if args.native_paired:
                 plan = NATIVE_PAIR
             if args.filter_paired:
@@ -894,7 +969,11 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.filter_fields:
+            if args.aggregate_arguments:
+                compare_aggregate_arguments(tmp)
+            elif args.aggregate_argument_check:
+                build(tmp, "primary", [], ARGUMENT_FIELDS)
+            elif args.filter_fields:
                 compare_filter_fields(tmp)
             elif args.filter_fields_check:
                 build(tmp, "primary", [], FILTER_FIELDS)

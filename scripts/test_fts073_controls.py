@@ -2464,6 +2464,57 @@ class Controls(unittest.TestCase):
             first.assert_called_once_with()
             run.assert_called_once_with(plan, hit.overlay)
 
+    def test_aggregate_argument_fields_timing(self):
+        import sql_group_field as group
+
+        plan = group.ARGUMENT_FIELDS
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-argument-fields-001/controls.jsonl"))
+        self.assertEqual(plan.benchmark, "BenchmarkSQLAggregateArgumentFields")
+        native = tuple("NativeArgumentQueries/" + k for k in group.NATIVE_QUERIES.cells)
+        streaming = tuple("GlobalArgumentQueries/" + k for k in group.GLOBAL_QUERIES.cells)
+        self.assertEqual(plan.cells, native + streaming)
+        self.assertEqual(len(plan.cells), 33)
+        self.assertEqual(plan.required, group.NATIVE_QUERIES.required + group.GLOBAL_QUERIES.required)
+        targets = tuple("GlobalArgumentQueries/" + case + "_" + str(rows)
+                        for rows in (1, 256) for case in ("count", "sum", "mixed"))
+        self.assertEqual(gate.SQL_AGGREGATE_ARGUMENT_FIELD_TARGETS, frozenset(targets))
+        self.check_writer_limits(group, targets, plan)
+        self.check_writer_order(plan, "field", 693, 363)
+        with patch.dict(gate.os.environ, SQL_GROUP_QUERY_PROFILE="1"):
+            self.check_writer_rejection(group, "field", plan)
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            group.timing(plan)
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, group.aggregate_arguments_overlay)
+
+    def test_aggregate_argument_fields_preflight(self):
+        import sql_group_field as group
+
+        plan = group.ARGUMENT_FIELDS
+        frames = (2120, 1192, 664)
+        base = {k: (64000, 200, 8) for k in plan.cells}
+        trial = {}
+        counts = {"GlobalArgumentQueries": {"count": 1, "sum": 1, "mixed": 5}}
+        for key in plan.cells:
+            path, label = key.split("/")
+            case, n = label.rsplit("_", 1)
+            saved = 16 * int(n) * counts.get(path, {}).get(case, 0)
+            trial[key] = (64000 - 112 * saved, 200 - saved, 8)
+        group.check_aggregate_arguments((frames, base), (frames, trial))
+        for key, cost in trial.items():
+            for i in range(3):
+                changed = list(cost)
+                changed[i] += 1
+                with self.assertRaisesRegex(ValueError, key):
+                    group.check_aggregate_arguments((frames, base), (frames, {**trial, key: tuple(changed)}))
+        with self.assertRaisesRegex(ValueError, "frame grew"):
+            group.check_aggregate_arguments((frames, base), ((2128, 1192, 664), trial))
+        with (patch.object(group, "aggregate_profile", return_value=(frames, base)),
+              patch.object(group, "aggregate_costs", return_value=(frames, {})),
+              self.assertRaisesRegex(ValueError, "controls disagree")):
+            group.verify_pair({"primary": Path("primary.test")}, {}, spec=plan)
+
     def test_native_argument_timing(self):
         import sql_group_field as group
 
@@ -2518,7 +2569,7 @@ class Controls(unittest.TestCase):
         self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-filter-fields-001/controls.jsonl"))
         self.assertEqual(plan.benchmark, "BenchmarkSQLAggregateFilterFields")
         self.assertEqual(len(set(plan.cells)), 33)
-        self.assertEqual(len(set(plan.required)), 16)
+        self.assertEqual(len(set(plan.required)), 17)
         targets = tuple("NativeArgumentQueries/" + k + "_256" for k in ("predicate", "conditional", "multiple"))
         self.assertTrue(set(targets) <= set(plan.cells))
         self.check_writer_limits(group, targets, plan)

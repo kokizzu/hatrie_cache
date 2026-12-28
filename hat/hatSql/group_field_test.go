@@ -555,6 +555,64 @@ func TestSQLNativeArgumentOwnership(t *testing.T) {
 	}
 }
 
+func TestSQLAggregateArgumentField(t *testing.T) {
+	rows := []sqlExecRow{
+		newSQLSingleSourceExecRow("src", SQLRow{"value": int64(3), "payload": "low", "score": int64(1)}),
+		newSQLSingleSourceExecRow("src", SQLRow{"value": int64(-2), "payload": "high", "score": int64(9)}),
+		newSQLSingleSourceExecRow("src", SQLRow{"value": nil, "payload": nil, "score": int64(4)}),
+		newSQLSingleSourceExecRow("src", SQLRow{"payload": "missing"}),
+	}
+	arg := sqlExpr{kind: "field", qualifier: "src", name: "value"}
+	sum := sqlStreamAggregate{name: "SUM", arg: &arg}
+	count := sqlStreamAggregate{name: "COUNT", arg: &arg}
+	for _, row := range rows {
+		if err := sum.add(row); err != nil {
+			t.Fatal(err)
+		}
+		if err := count.add(row); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if sum.result() != float64(1) || count.result() != int64(2) {
+		t.Fatalf("SUM=%v COUNT=%v", sum.result(), count.result())
+	}
+
+	payload := sqlExpr{kind: "field", qualifier: "src", name: "payload"}
+	score := sqlExpr{kind: "field", qualifier: "src", name: "score"}
+	extreme := sqlStreamAggregate{name: "ARGMAX", arg: &payload, order: &score}
+	if err := extreme.add(rows[0]); err != nil {
+		t.Fatal(err)
+	}
+	if err := extreme.add(rows[1]); err != nil {
+		t.Fatal(err)
+	}
+	if !extreme.seen || extreme.selected != "high" || extreme.extreme != int64(9) {
+		t.Fatalf("ARGMAX selected=%v extreme=%v seen=%v", extreme.selected, extreme.extreme, extreme.seen)
+	}
+
+	failure := sqlEvalError{err: fmt.Errorf("aggregate argument failed")}
+	badRow := newSQLSingleSourceExecRow("src", SQLRow{"bad": failure})
+	bad := sqlExpr{kind: "field", qualifier: "src", name: "bad"}
+	badAggregate := sqlStreamAggregate{name: "SUM", arg: &bad}
+	if err := badAggregate.add(badRow); !reflect.DeepEqual(err, failure) || badAggregate.seen {
+		t.Fatalf("lost field error: aggregate=%+v err=%v", badAggregate, err)
+	}
+
+	outer := newSQLSingleSourceExecRow("parent", SQLRow{"value": int64(5)})
+	inner := newSQLSingleSourceExecRow("src", SQLRow{})
+	inner.outer = &outer
+	outerArg := sqlExpr{kind: "field", qualifier: "parent", name: "value"}
+	outerCount := sqlStreamAggregate{name: "COUNT", arg: &outerArg}
+	if err := outerCount.add(inner); err != nil || outerCount.count != 1 {
+		t.Fatalf("outer field count=%d err=%v", outerCount.count, err)
+	}
+}
+
+func BenchmarkSQLAggregateArgumentFields(b *testing.B) {
+	benchmarkNativeArgumentQueries(b)
+	benchmarkGlobalArgumentQueries(b)
+}
+
 func TestSQLAggregateFilterField(t *testing.T) {
 	failure := sqlEvalError{err: fmt.Errorf("predicate failed"), token: sqlToken{line: 3, column: 7}}
 	outer := newSQLSingleSourceExecRow("parent", SQLRow{"flag": true})

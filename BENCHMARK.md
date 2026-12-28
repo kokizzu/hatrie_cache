@@ -63704,3 +63704,63 @@ and median paired ratio ≤0.90 for six planner cases that save
 copies (including late fallback) and ten non-star queries over
 zero or one row. Require ≤1.03 for COUNT(*), early FILTER rejection
 and remaining 256-row cases.
+
+## CP4774 — 2026-12-29 — Aggregate field argument allocation screen
+
+Run `inspect-sql-aggregate-argument-fields` on clean primary. The
+first test-only overlay changed evaluation inside addWithGroup. It
+failed with identical allocations at `NativeArgumentQueries/count_1`
+because the per-row slice had already been created by add. It gave
+no measurable byte or allocation savings across all 33 workloads.
+Do not use that overlay.
+
+The corrected overlay changes only add's wrapper. A direct field
+argument passes no group slice because field lookup does not use
+group rows. Non-field expressions retain the original one-row
+slice and evaluator. On 2e999e574, two independent primary profiles
+matched. All 495 batches passed exact deltas and all three frames
+stayed 2120/1192/664 bytes. Eighteen native workloads were unchanged.
+Streaming savings per execution were 112 B/one allocation for
+COUNT and SUM at one row, 560 B/five allocations for five mixed
+aggregates, 28672 B/256 allocations for COUNT and SUM at 256 rows,
+and 143360 B/1280 allocations for five mixed aggregates at 256 rows.
+The other 27 workloads were identical. Both race builds passed.
+The focused test verifies sum, count, nil and missing inputs, outer
+qualification, ARGMAX and expression errors. No CPU timing or
+production change.
+
+## CP4775 — 2026-12-29 — Aggregate field argument paired gate
+
+The first normal-entry-point check failed with `No rule to make
+target: test-sql-aggregate-argument-fields-pair`. Added the parity
+and paired benchmark Make targets. The parity target then built
+primary and field arms in 38.76 s total, verified all 33 workloads,
+16 extra checks and unchanged 2120/1192/664-byte frames. It ran no
+CPU timing. After adding the plan to the shared control catalog, a
+final parity rerun passed in 37.07 s; primary and field compilation
+took 4.20 and 9.89 s. It again verified all 33 workloads, 16 extra
+checks and the same frames. `make -n
+benchmark-sql-aggregate-argument-fields-paired` prints the intended
+paired runner command.
+
+The first test-first controls run exposed a bad target set: it
+required gains for three native workloads even though native dataflow
+calls `addWithGroup` directly and does not use this candidate's
+`add` wrapper. It failed only at
+`NativeArgumentQueries/count_256` after 334 tests. The corrected
+strict targets are the six streaming workloads
+`GlobalArgumentQueries/{count,sum,mixed}_{1,256}`. Require both ratio
+of median time and median paired ratio ≤0.90 there and ≤1.03 on the
+other 27 workloads. Keep ten unchanged pairs stable within 5%, then
+ten alternating candidate pairs with max/min ≤1.05 for each arm and
+paired ratios. Require unchanged allocation profiles and no median
+heap growth. The corrected controls suite passed all 334 tests in
+88.09 s.
+
+Do not run CPU timing until FTS-205 controls are published and each
+host load average is ≤8. The required
+`recovery-artifacts/fts205-001/controls.jsonl` is currently absent;
+observed load was 13.62/14.33/15.87. No argument-field timing
+receipt was created and no production code changed. After the tests,
+no `/tmp/fts073-test-*`, `/tmp/sql-argument-fields-001-*`, or
+`/tmp/sql-group-field-*` task scratch directories remained.
