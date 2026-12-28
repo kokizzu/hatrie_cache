@@ -4791,8 +4791,9 @@ def compare_costs(spec, overlay, variable, label, test, resources, *, inspect_bi
             print(arm, cell, *(f"{size}/{count}" for size, count in rows), flush=True)
 
     paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
-    failed = [cell for cell in spec.cells
-              if not resources(cell, samples[spec.baseline, cell], samples[spec.candidate, cell])]
+    arms = tuple(CALL_VARIANTS) if spec.benchmark == "BenchmarkFTS087Call" else (spec.candidate,)
+    failed = [(arm, cell) for arm in arms for cell in spec.cells
+              if not resources(cell, samples[spec.baseline, cell], samples[arm, cell])]
     if failed:
         raise RuntimeError(f"{label} heap gate failed: {failed}")
 
@@ -5136,6 +5137,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    "BenchmarkFTS087Call",
     RPD101.benchmark, RPD101_ENTRY.benchmark, RPD066.benchmark, RPD061.benchmark, SEGMENTS.benchmark,
     SQL_COMPOSITE.benchmark,
     SQL_POSTING.benchmark, SQL_POSITION.benchmark, SQL_UNION.benchmark,
@@ -5185,6 +5187,11 @@ def check_sql_growth_timing(spec):
             raise RuntimeError(f"{checkpoint} closed {plan.candidate} timing for posting growth stack regression")
 
 
+def check_call_timing(spec):
+    if spec.benchmark == "BenchmarkFTS087Call" and spec.candidate in ("prepared", "bound", "combined"):
+        raise RuntimeError(f"CP4619 closed CALL {spec.candidate} timing for suggestion stack growth")
+
+
 def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *, inspect_binary=None):
     if inspect_binary is not None and (not parity_only or race or heap):
         raise ValueError("binary inspection requires ordinary parity builds")
@@ -5196,6 +5203,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         check_sql_growth_timing(spec)
+        check_call_timing(spec)
         layout = (spec.benchmark, spec.candidate)
         if layout == (FTS082.benchmark, "reuse"):
             raise RuntimeError("CP4615 closed FTS-082 eight-probe timing for 32 B materializer stack growth")

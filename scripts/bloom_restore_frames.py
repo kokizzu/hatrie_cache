@@ -7,6 +7,7 @@ import subprocess
 from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
+                             CALL_VARIANTS, call_overlay,
                              FTS081, FTS081BYTE, parser_parity, cost_samples,
                              FTS082, FTS082FOUR, trigram_overlay, trigram_four_overlay, compare_costs, no_heap_growth,
                              RPD102, compact_prefix_overlay,
@@ -80,6 +81,37 @@ TRIGRAM_ROOT = "sqlColumnarStringNGramMaterialize"
 
 PARSER_PATHS = {"primary": ("fts081Original", "sqlEditDistance"),
                 "bounded": ("fts081Nearest", "fts081Distance")}
+
+
+CALL_PACKAGE = "hatrie_cache/hat/hatCache."
+CALL_PATH = ("compileSQLNamedCall", "fts087Suggest", "nearestSQLName", "sqlEditDistance")
+
+
+def call_frames(assembly):
+    root, wrapper, nearest, distance = CALL_PATH
+    wrapped = "CALL " + CALL_PACKAGE + wrapper + "(SB)" in symbol_body(assembly, root, CALL_PACKAGE)
+    return (frame_size(assembly, root, wrapper if wrapped else nearest, package=CALL_PACKAGE),
+            frame_size(assembly, wrapper, nearest, package=CALL_PACKAGE) if wrapped else 0,
+            frame_size(assembly, nearest, distance, package=CALL_PACKAGE),
+            frame_size(assembly, distance, package=CALL_PACKAGE))
+
+
+def compare_call_costs():
+    totals = {}
+
+    def inspect(arm, binary, env):
+        selector = "^(" + "|".join(re.escape(CALL_PACKAGE + name) for name in CALL_PATH) + ")$"
+        assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
+        sizes = call_frames(assembly)
+        totals[arm] = sum(sizes)
+        print(f"{arm} frames={sizes} combined={totals[arm]}", flush=True)
+
+    spec = CALL_VARIANTS["prepared"]
+    compare_costs(spec, call_overlay, "FTS087_COST", "call", "TestFTS087Costs",
+                  no_heap_growth, inspect_binary=inspect)
+    failed = [arm for arm in CALL_VARIANTS if totals[arm] > totals[spec.baseline]]
+    if failed:
+        raise RuntimeError(f"CALL suggestion frames grew: {failed}")
 
 
 def parser_frames(assembly, arm):
@@ -613,12 +645,15 @@ def main():
     group.add_argument("--compact-frames", action="store_true")
     group.add_argument("--tail-memory", action="store_true")
     group.add_argument("--tail-snapshot", action="store_true")
+    group.add_argument("--call-costs", action="store_true")
     group.add_argument("--parser-byte-costs", action="store_true")
     group.add_argument("--parser-costs", action="store_true")
     group.add_argument("--trigram-four", action="store_true")
     group.add_argument("--trigram-costs", action="store_true")
     group.add_argument("--tail-paths", action="store_true")
     args = parser.parse_args()
+    if args.call_costs:
+        return compare_call_costs()
     if args.parser_byte_costs:
         return parser_parity(inspect_parser, spec=FTS081BYTE)
     if args.parser_costs:

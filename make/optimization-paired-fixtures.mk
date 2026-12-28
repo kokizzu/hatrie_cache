@@ -3,6 +3,10 @@
 test-fts087-call:
 	bash scripts/test_primary_fixtures.sh fts087
 
+.PHONY: inspect-call-costs
+inspect-call-costs:
+	python3 -B scripts/bloom_restore_frames.py --call-costs
+
 .PHONY: test-call-variants race-call-variants
 test-call-variants:
 	python3 -B scripts/fts073_controls.py --call-parity

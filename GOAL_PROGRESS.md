@@ -70242,7 +70242,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Both Go runs shared their respective private build cache across variants
   with zero queue delay. Scratch removal verified and temporary audits
   empty after each run.
-- [ ] Run all three CP4263 timing schedules when host limits pass.
+- [x] CP4619 superseded all three CP4263 schedules for stack growth.
   Load 17.22/23.33/25.24 with eight runnable exceeded the load limit.
   No receipts created. Production remains unchanged.
 
@@ -75708,3 +75708,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   of all three scratch directories. No production edit.
 - [ ] Load 22.81/22.32/21.22 exceeds 8. Keep schedule 002 unused
   until benchmark-fts081-byte-paired qualifies. Schedule 001 closed.
+
+## CP4619 — 2026-12-28 08:22 SGT — CALL suggestion regressions
+
+- [x] test-fts073-controls failed on missing frame analysis (15.04s),
+  then passed 231 tests in 16.21s. inspect-call-costs via heavy
+  rejected all three variants in 128.16s (27.39/31.16/34.53/25.88s
+  builds). Each build passed eleven cases and concurrent checks.
+  Reused CP4264 race coverage for unchanged implementations. All 440
+  samples met median heap limits. BENCHMARK.md records 88/8/88 B
+  combined frame growth. Verified scratch removal.
+- [x] All three retirement tests reached the mocked host check before
+  the guard (15.07s). All 232 passed in 18.22s afterward. Prepared,
+  bound and combined commands refused timing before setup in
+  0.28/0.23/0.26s. No receipts or production changes.
+- [ ] Evaluate a dedicated field matcher without a wrapper before
+  considering new schedules. Preserve CP4263 independent comparisons.

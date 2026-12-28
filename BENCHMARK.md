@@ -58763,3 +58763,43 @@ unchanged controls must pass first. Require max/min at most 1.05 on
 each arm and paired ratios in both phases. Require median time and
 paired ratio at most 90% on long and short, 105% elsewhere and no
 median heap growth. Keep CP4617 schedule 001 closed.
+
+## CP4619 — CALL suggestion stack regressions — 2026-12-28
+
+`make -s inspect-call-costs` compared 1c19f6260 and the three CP4264
+overlays on Go 1.26.11 linux/amd64. Each CompileSQL case ran in a fresh
+single-P process per build with GOGC and GOMEMLIMIT off. Two warmups
+preceded ten MemStats deltas covering compilation and the benchmark
+result check. Reject collections during a call. All ten samples agreed
+in each cell. Values are bytes/allocations per call, excluding startup.
+
+| Case | Primary | Prepared | Bound | Combined |
+| --- | ---: | ---: | ---: | ---: |
+| first | 12864/35 | 12784/27 | 12864/35 | 12784/27 |
+| short | 12864/35 | 12784/27 | 12864/35 | 12784/27 |
+| mixed | 12336/34 | 12256/26 | 12336/34 | 12256/26 |
+| tie | 12976/34 | 12896/26 | 12976/34 | 12896/26 |
+| transpose | 12976/34 | 12896/26 | 12976/34 | 12896/26 |
+| deleteReplace | 12976/34 | 12896/26 | 12976/34 | 12896/26 |
+| threeEdits | 12320/33 | 12240/25 | 12320/33 | 12240/25 |
+| boundary | 12400/33 | 12320/25 | 12400/33 | 12320/25 |
+| outside | 12400/33 | 12320/25 | 11280/10 | 11280/10 |
+| long | 13376/35 | 13296/27 | 12208/12 | 12208/12 |
+| valid | 11552/9 | 11552/9 | 11552/9 | 11552/9 |
+
+The same binaries yielded these local frame sizes including saved BP.
+Each block represents eight extra bytes on an invalid field that reaches
+the distance routine. The overlong cutoff bypasses that routine. These
+totals exclude other callees and do not measure peak stack use.
+
+| Build | Named CALL | Wrapper | Nearest | Distance | Total | Growth |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Primary | 808 | 0 | 120 | 136 | 1064 | 0 |
+| Prepared | 808 | 88 | 120 | 136 | 1152 | ███████████ 88 |
+| Bound | 816 | 0 | 120 | 136 | 1072 | █ 8 |
+| Combined | 808 | 88 | 120 | 136 | 1152 | ███████████ 88 |
+
+Close all three 001 schedules before timing. Keep the original CPU
+criteria for independently qualified replacements. A dedicated
+field matcher could fold normalization and length checks into the
+search itself, preserving tie handling and original spellings.

@@ -1,7 +1,9 @@
 package hatCache
 
 import (
+	"os"
 	"reflect"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -67,6 +69,50 @@ func TestFTS087Concurrent(t *testing.T) {
 		}()
 	}
 	workers.Wait()
+}
+
+func TestFTS087Costs(t *testing.T) {
+	name := os.Getenv("FTS087_COST")
+	if name == "" {
+		t.Skip("run make inspect-call-costs")
+	}
+	if runtime.GOMAXPROCS(0) != 1 || os.Getenv("GOGC") != "off" || os.Getenv("GOMEMLIMIT") != "off" {
+		t.Fatal("need one P with automatic GC disabled")
+	}
+	for _, tc := range fts087Calls {
+		if name != tc.name {
+			continue
+		}
+		source := "CALL GET(" + tc.field + " => 'item')"
+		run := func() {
+			got, err := CompileSQL(source)
+			if tc.name == "valid" {
+				if err != nil || got.Command != "GET" || got.Key != "item" {
+					t.Fatal(err)
+				}
+			} else if d, ok := err.(*SQLDiagnostic); !ok || d.Suggestion != tc.suggestion {
+				t.Fatalf("unexpected diagnostic %v", err)
+			}
+		}
+		run()
+		run()
+		var samples [10][2]uint64
+		var before, after runtime.MemStats
+		for i := range samples {
+			runtime.ReadMemStats(&before)
+			run()
+			runtime.ReadMemStats(&after)
+			if before.NumGC != after.NumGC {
+				t.Fatal("collection during CompileSQL")
+			}
+			samples[i] = [2]uint64{after.TotalAlloc - before.TotalAlloc, after.Mallocs - before.Mallocs}
+		}
+		for i, sample := range samples {
+			t.Logf("call-cost %s %d %d %d", name, i, sample[0], sample[1])
+		}
+		return
+	}
+	t.Fatalf("unknown CALL case %q", name)
 }
 
 func BenchmarkFTS087Call(b *testing.B) {

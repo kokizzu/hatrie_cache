@@ -2091,6 +2091,19 @@ class Controls(unittest.TestCase):
                 pairs = [((100, 20000, 3), (ns, 20000 - saved, total))] * 10
                 self.assertEqual(gate.stable(pairs, cell, gate.SEGMENTS), want, cell)
 
+    def test_call_frames(self):
+        def section(name, callee):
+            return (f"TEXT hatrie_cache/hat/hatCache.{name}(SB) sql.go\n"
+                    "PUSHQ BP\n MOVQ SP, BP\n SUBQ $0x40, SP\n"
+                    f"CALL hatrie_cache/hat/hatCache.{callee}(SB)\n")
+        tail = section("nearestSQLName", "sqlEditDistance") + section("sqlEditDistance", "other")
+        direct = section("compileSQLNamedCall", "nearestSQLName") + tail
+        wrapped = section("compileSQLNamedCall", "fts087Suggest") + section("fts087Suggest", "nearestSQLName") + tail
+        self.assertEqual(frames.call_frames(direct), (72, 0, 72, 72))
+        self.assertEqual(frames.call_frames(wrapped), (72, 72, 72, 72))
+        with self.assertRaises(ValueError):
+            frames.call_frames(section("compileSQLNamedCall", "fts087Suggest") + tail)
+
     def test_call_variant_contracts(self):
         targets = {"prepared": {"first", "mixed"}, "bound": {"outside", "long"},
                    "combined": {"first", "mixed", "outside", "long"}}
@@ -2248,12 +2261,20 @@ class Controls(unittest.TestCase):
     def test_audit_end_to_end_synthetic(self):
         self.check_pair(gate.RPD061, gate.audit_overlay)
 
-    def test_call_end_to_end_synthetic(self):
+    def test_call_retired_schedules(self):
         for spec in gate.CALL_VARIANTS.values():
-            with self.subTest(candidate=spec.candidate):
+            with (self.subTest(arm=spec.candidate),
+                  patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing")),
+                  self.assertRaisesRegex(RuntimeError, "CP4619 closed")):
+                gate.paired_binaries(spec, gate.call_overlay)
+
+    def test_call_end_to_end_synthetic(self):
+        # Keep exercising the scheduler with mocked builds and measurements.
+        for spec in gate.CALL_VARIANTS.values():
+            with self.subTest(candidate=spec.candidate), patch.object(gate, "check_call_timing"):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (phrase.EDGES, phrase.MISS, phrase.QUERY, gate.RPD061, gate.SEGMENTS, gate.FTS104, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
+    cached_pairs = (*gate.CALL_VARIANTS.values(), phrase.EDGES, phrase.MISS, phrase.QUERY, gate.RPD061, gate.SEGMENTS, gate.FTS104, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
                     gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS147PLAN, gate.FTS147GROUPPLAN, gate.FTS148, gate.FTS148PLAN, gate.FTS149, gate.FTS151, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.RPD101_SNAPSHOT, gate.RPD101_ENTRY, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
