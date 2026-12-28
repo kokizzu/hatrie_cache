@@ -63396,3 +63396,32 @@ projection frame fell from 1344 to 1328 B. The four aggregate and
 execution frames matched. Both race builds passed. No CPU timing.
 These allocation fixtures use aliases. Check implicit names and
 unsupported projections separately before deciding on paired timing.
+
+## CP4764 — 2026-12-28 — Implicit projection names and fallback costs
+
+On 2f70e2e60 with this fixture run `inspect-sql-projection-name-costs`
+using the CP4763 overlay alone. Parse once outside the measured
+loop. Call sqlOrderedGroupProjections on the same parsed query.
+Implicit uses region and COUNT(*). Mixed adds four numeric aggregates
+with one alias. Literal selects 42 beside the group field. Early and
+late put a non-group field first or last among six projections.
+Filtered applies a predicate to COUNT(*). The last four cases must
+return nil and false, leaving execution to the fallback.
+
+Two unchanged builds agreed. All 90 batches passed using CP4752
+accounting. Costs are bytes/allocations per 16 planner calls, five
+batches per build per row. Each block represents 8 bytes per call.
+
+| Case | Primary | Direct names | Allocs saved/call | B saved/call |
+|---|---:|---:|---:|---:|
+| implicit | 7808/64 | 7296/48 | 1 | 32 ████ |
+| mixed | 35840/176 | 34304/160 | 1 | 96 ████████████ |
+| literal | 1664/48 | 1024/16 | 2 | 40 █████ |
+| late | 29696/160 | 28160/144 | 1 | 96 ████████████ |
+| early | 5120/96 | 3072/16 | 5 | 128 ████████████████ |
+| filtered | 1664/48 | 1152/32 | 1 | 32 ████ |
+
+Early rejection avoids computing names for subsequent aggregates.
+The projection frame fell from 1344 to 1328 B. Spill and dictionary
+planner frames stayed at 648 and 1456 B. The allocation results
+cover recognition only. No CPU timing or production change.

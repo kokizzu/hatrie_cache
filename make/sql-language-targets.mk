@@ -111,6 +111,13 @@ test-sql-ordered-aggregate-small:
 inspect-sql-ordered-aggregate-small:
 	python3 -B scripts/sql_group_field.py --small
 
+.PHONY: test-sql-projection-name-costs inspect-sql-projection-name-costs
+test-sql-projection-name-costs:
+	python3 -B scripts/sql_group_field.py --name-costs-check
+
+inspect-sql-projection-name-costs:
+	python3 -B scripts/sql_group_field.py --name-costs
+
 .PHONY: test-sql-ordered-projection-names inspect-sql-ordered-projection-names
 test-sql-ordered-projection-names:
 	python3 -B scripts/sql_group_field.py --names-check

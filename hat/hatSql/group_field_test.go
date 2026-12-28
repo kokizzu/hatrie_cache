@@ -234,6 +234,68 @@ func (key *countedGroupKey) GoString() string {
 	return "101"
 }
 
+func TestSQLProjectionNameCallers(t *testing.T) {
+	const sql = "SELECT region, COUNT(*), SUM(score) FROM CACHE('items') GROUP BY region"
+	q, err := parseSQLQueryWithCache(sql, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"region", "count", "sum"}
+	spill, _, ok := sqlSpilledGroupAggregateProjections(q)
+	if !ok || len(spill) != len(want) {
+		t.Fatal("spill plan rejected")
+	}
+	q, err = parseSQLQueryWithCache(sql+" ORDER BY sum DESC LIMIT 2", nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, dict, _, _, desc, ok := sqlColumnarDictionaryGroupAggregatePlan(q, nil)
+	if !ok || !desc || len(dict) != len(want) {
+		t.Fatal("dictionary plan rejected")
+	}
+	for i, name := range want {
+		if spill[i].column != name || dict[i].column != name || dict[i].order != (i == 2) {
+			t.Fatalf("column %d spill=%q dictionary=%q order=%v", i, spill[i].column, dict[i].column, dict[i].order)
+		}
+	}
+}
+
+func TestSQLProjectionNameCosts(t *testing.T) {
+	profile := groupFieldProfile(t)
+	for _, tc := range []struct {
+		label, selects string
+		want           []string
+	}{
+		{"implicit", "region, COUNT(*)", []string{"region", "count"}},
+		{"mixed", "region, SUM(score), AVG(score) AS Mean, MIN(score), MAX(score), COUNT(*)", []string{"region", "sum", "Mean", "min", "max", "count"}},
+		{"literal", "region, 42", nil},
+		{"late", "region, SUM(score), AVG(score), MIN(score), MAX(score), score", nil},
+		{"early", "score, SUM(score), AVG(score), MIN(score), MAX(score), region", nil},
+		{"filtered", "region, COUNT(*) FILTER (WHERE score > 0)", nil},
+	} {
+		q, err := parseSQLQueryWithCache("SELECT "+tc.selects+" FROM CACHE('items') GROUP BY region", nil, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		run := func(t *testing.T) {
+			got, ok := sqlOrderedGroupProjections(q)
+			if ok != (tc.want != nil) || (got == nil) != (tc.want == nil) || len(got) != len(tc.want) {
+				t.Fatalf("%s eligibility=%v length=%d", tc.label, ok, len(got))
+			}
+			for i, name := range tc.want {
+				if got[i].column != name {
+					t.Fatalf("%s column %d=%q", tc.label, i, got[i].column)
+				}
+			}
+		}
+		if profile {
+			profileSQLQueryBatches(t, tc.label, true, func() { run(t) })
+		} else {
+			t.Run(tc.label, run)
+		}
+	}
+}
+
 func TestSQLOrderedProjectionNames(t *testing.T) {
 	group := sqlExpr{kind: "field", qualifier: "s", name: "Region"}
 	field := sqlExpr{kind: "field", qualifier: "s", name: "score"}

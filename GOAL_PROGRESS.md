@@ -77975,6 +77975,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed. The candidate saved one allocation per query in all 24 cases.
   See BENCHMARK.md. Verified both scratch paths absent. No production
   change.
-- [ ] Check implicit names and fallback costs and cover spill and
+- [x] Check implicit names and fallback costs and cover spill and
   dictionary callers before qualifying projection timing. CPU runs
   await FTS-205 and host recovery (24.02/23.29/19.99 > 8).
+
+## CP4764 — 2026-12-28 22:43 SGT — Projection fallback and caller checks
+
+- [x] On 2f70e2e60 test-sql-projection-name-costs passed before
+  comparison (26.20 s, build 25.76 s). The 13 checks cover implicit
+  names, dictionary ordering by aggregate name, row parity, packed
+  codes, materialized and streaming spills, disk failure cleanup
+  and six recognition cases.
+- [x] inspect-sql-projection-name-costs passed in 133.61 s.
+  Primary/control/names builds took 4.38/4.27/22.92 s and profiles
+  0.20/0.21/0.20 s. Both race checks passed (builds 47.16/49.09 s).
+  Both waits were zero. Verified both scratch directories absent.
+  All 90 batches passed. See BENCHMARK.md. Production unchanged.
+- [ ] Prepare paired projection timing with separate recognition
+  and whole-query workloads from CP4764 and CP4763. CPU runs await
+  FTS-205 and host recovery (21.63/23.74/21.39 > 8).

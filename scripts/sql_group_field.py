@@ -131,6 +131,17 @@ PROJECTION_NAMES = replace(
     test_pattern=STATE_PAIR.test_pattern + "|^Test(SQLOrderedProjectionNames|CH042ColumnarDictionaryGroupTwoLevelUsesCodes)$")
 
 
+NAME_CALLERS = (
+    "SQLOrderedProjectionNames", "SQLProjectionNameCallers",
+    "CH042ColumnarDictionaryGroupMatchesRowSemantics", "CH042ColumnarDictionaryGroupSupportsPackedCodes",
+    "CHG01GroupByWithoutOrderUsesExternalSpill", "CHG01CacheStreamGroupByWithoutOrderUsesExternalSpill",
+    "CHG01GroupBySpillCleansFilesAfterDiskBudgetFailure")
+NAME_COSTS = replace(
+    PROJECTION_NAMES, cells=("implicit", "mixed", "literal", "late", "early", "filtered"),
+    required=NAME_CALLERS, parity_prefix="SQLProjectionNameCosts/",
+    test_pattern="^Test(" + "|".join(NAME_CALLERS) + "|SQLProjectionNameCosts)$")
+
+
 def projection_names_overlay(tmp):
     source = Path("hat/hatSql/query.go").resolve()
     text = replace_once(source.read_text(),
@@ -330,6 +341,11 @@ def aggregate_costs(tmp, arm, flags, spec):
 
 
 def aggregate_profile(binary, env, arm, spec):
+    if spec == NAME_COSTS:
+        frames = tuple(group_frame(binary, env, arm, name) for name in (
+            "sqlOrderedGroupProjections", "sqlSpilledGroupAggregateProjections",
+            "sqlColumnarDictionaryGroupAggregatePlan"))
+        return frames, profile(binary, env, arm, spec)
     names = ["(*sqlOrderedAggregate).add", "executeSQLOrderedGroupAggregate"]
     if spec == PROJECTION_NAMES:
         names.append("sqlOrderedGroupProjections")
@@ -392,8 +408,7 @@ def check_decimal(primary, candidate):
             raise ValueError("unexpected decimal cost " + key)
 
 
-def compare_projection_names(tmp):
-    spec = PROJECTION_NAMES
+def compare_projection_names(tmp, spec):
     primary = aggregate_costs(tmp, "primary", [], spec)
     if aggregate_costs(tmp, "control", [], spec) != primary:
         raise ValueError("unchanged projection controls disagree")
@@ -402,6 +417,12 @@ def compare_projection_names(tmp):
     if any(b > a for a, b in zip(primary[0], frames, strict=True)):
         raise ValueError("projection frame grew")
     for key, (size, count, tiny) in primary[1].items():
+        if spec == NAME_COSTS:
+            width = 96 if key in ("mixed", "early", "late") else 32
+            new_size, new_count, new_tiny = trial[key]
+            if size - new_size < 16 * width or count - new_count < 16 or new_tiny > tiny:
+                raise ValueError("insufficient projection savings " + key)
+            continue
         width = 96 if "/multi_" in key else 32
         if trial[key] != (size - 16 * width, count - 16, tiny):
             raise ValueError("unexpected projection savings " + key)
@@ -533,6 +554,8 @@ if __name__ == "__main__":
     modes.add_argument("--int-key-check", action="store_true")
     modes.add_argument("--key-range-check", action="store_true")
     modes.add_argument("--names-check", action="store_true")
+    modes.add_argument("--name-costs-check", action="store_true")
+    modes.add_argument("--name-costs", action="store_true")
     modes.add_argument("--names", action="store_true")
     modes.add_argument("--key-range", action="store_true")
     modes.add_argument("--decimal-pair-check", action="store_true")
@@ -573,10 +596,12 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.names_check:
+            if args.name_costs_check:
+                build(tmp, "primary", [], NAME_COSTS)
+            elif args.names_check:
                 build(tmp, "primary", [], PROJECTION_NAMES)
-            elif args.names:
-                compare_projection_names(tmp)
+            elif args.names or args.name_costs:
+                compare_projection_names(tmp, NAME_COSTS if args.name_costs else PROJECTION_NAMES)
             elif args.key_range_check:
                 build(tmp, "primary", [], KEY_RANGE)
             elif args.int_key_check:
