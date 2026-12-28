@@ -23,6 +23,18 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
+## Current audit snapshot — 2026-12-29 00:35 SGT
+
+`make -s verify-catalog-adoption` reconciled 1,038 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 208/208, and supplementary FTS 209/209. It found zero unmapped
+IDs, 1,315 source-to-mechanism edges, and 1,043 distinct mechanisms:
+584 represented, 236 excluded, 223 held, zero unresolved, and zero
+eligible. The current ledger-derived eligible count is zero; held rows
+still require their recorded evidence, controls, or caller conditions.
+See CP4776 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
+held mechanism into an eligible optimization.
+
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
 | final-read | CH-004 | represented | CP4183 | Explicit FINAL exists. Native pushdown lacks a production resolver. |

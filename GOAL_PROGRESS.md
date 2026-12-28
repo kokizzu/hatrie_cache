@@ -78187,3 +78187,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   controls are absent and current load averages 13.62/14.33/15.87
   exceed the 8.0 host limit. No receipt or production changes.
   `/tmp` verification found no task-owned test scratch directories.
+
+## CP4776 — 2026-12-29 00:35 SGT — Global catalog adoption audit
+
+- [x] A fresh `make -s verify-catalog-adoption` run reconciled all
+  1,038 unique IDs: Product 153/153, Engine 151/151, Backlog 163/163,
+  Round 2 154/154, Redpanda 208/208, and supplementary FTS 209/209.
+  The ledger has 1,315 source edges across 1,043 mechanisms, with
+  zero unmapped IDs, zero unresolved mechanisms, and zero eligible
+  mechanisms: 584 represented, 236 excluded, 223 held. `make -s
+  test-catalog-adoption` passed all 8 tests. The immediate owned-temp
+  audit reported 0 remaining. Current eligible count is zero under
+  the ledger definition; held work remains open. No production code
+  or timing changed.
