@@ -4,6 +4,7 @@ import argparse
 import base64
 import re
 import subprocess
+from dataclasses import replace
 from pathlib import Path
 
 import fts073_controls as gate
@@ -17,6 +18,11 @@ SPEC = gate.Protocol(
     ("ParquetText", "ParquetTextErrors", "ExternalTablesWriteArrowAndParquet"),
     test_pattern="^Test(ParquetText(Errors)?|ExternalTablesWriteArrowAndParquet)$",
     parity_prefix="ParquetText/", candidate="direct", quiet_core=True, core_intervals=12, wait_after_build=True)
+
+
+BLOCK = replace(SPEC, benchmark="BenchmarkParquetBlock", candidate="block",
+                cells=("below", "block", "above", "single", "eight", "nine", *SPEC.cells),
+                receipt=Path("recovery-artifacts/parquet-block-001/controls.jsonl"))
 
 
 def overlay(tmp):
@@ -41,8 +47,33 @@ def verify_pair(commands, env):
     inspect(commands, env)
 
 
-def inspect(commands=None, settings=None):
-    wire_only = commands is not None
+def block_overlay(tmp):
+    source = Path("hat/hatSql/external.go").resolve()
+    original = """rows := make([]parquet.Row, 0, end-start)
+\t\tfor _, row := range table.Rows[start:end] {
+\t\t\tparquetRow := make(parquet.Row, len(columns))"""
+    trial = replace_once(source.read_text(), original, """rows := make([]parquet.Row, end-start)
+        const blockRows = 2048
+        if len(columns) <= 8 {
+            for first := 0; first+blockRows <= len(rows); first += blockRows {
+                values := make(parquet.Row, blockRows*len(columns))
+                for i := range blockRows {
+                    rows[first+i] = values[:len(columns):len(columns)]
+                    values = values[len(columns):]
+                }
+            }
+        }
+        for i, row := range table.Rows[start:end] {
+            parquetRow := rows[i]
+            if parquetRow == nil {
+                parquetRow = make(parquet.Row, len(columns))
+            }""")
+    trial = replace_once(trial, "rows = append(rows, parquetRow)", "rows[i] = parquetRow")
+    return gate.write_position_overlay(tmp, source, trial)
+
+
+def inspect(commands=None, settings=None, *, spec=SPEC, wire=False):
+    wire_only = wire or commands is not None
     frames, streams, costs = {}, {}, {}
 
     def check(arm, binary, env):
@@ -51,8 +82,9 @@ def inspect(commands=None, settings=None):
         asm = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
         frames[arm] = frame_size(asm, name, package=TRIGRAM_PACKAGE)
         print(arm, "frame", frames[arm], flush=True)
-        for cell in SPEC.cells:
+        for cell in spec.cells:
             child = dict(env, GOMAXPROCS="1", GOGC="100", GOMEMLIMIT="off", HATRIE_PARQUET_TEXT=cell,
+                         HATRIE_PARQUET_BLOCK_COST="1" if spec == BLOCK else "0",
                          HATRIE_PARQUET_WIRE_ONLY="1" if wire_only else "0")
             output = subprocess.check_output([binary, "-test.v", "-test.run=^TestParquetTextCost$"],
                                              cwd=binary.parent, env=child, text=True)
@@ -71,25 +103,36 @@ def inspect(commands=None, settings=None):
             costs[arm, cell] = rows[0]
             print(arm, cell, len(data), *rows[0], flush=True)
 
-    if wire_only:
-        for arm in (SPEC.baseline, SPEC.candidate):
+    if commands is not None:
+        for arm in (spec.baseline, spec.candidate):
             check(arm, commands[arm], settings)
     else:
-        gate.paired_binaries(SPEC, overlay, parity_only=True, inspect_binary=check)
-    if frames[SPEC.candidate] > frames[SPEC.baseline]:
+        trial = block_overlay if spec == BLOCK else overlay
+        gate.paired_binaries(spec, trial, parity_only=True, inspect_binary=check)
+    if frames[spec.candidate] > frames[spec.baseline]:
         raise RuntimeError("WriteParquet frame growth")
     if wire_only:
         return
-    for cell in SPEC.cells:
-        old, new = costs[SPEC.baseline, cell], costs[SPEC.candidate, cell]
-        if new[0] > old[0] or new[1] > old[1] or (cell in ("full", "transfer") and new[1] == old[1]):
+    targets = (("block", "above", "single", "eight", "partial", "full", "tail", "transfer", "nulls")
+               if spec == BLOCK else ("full", "transfer"))
+    for cell in spec.cells:
+        old, new = costs[spec.baseline, cell], costs[spec.candidate, cell]
+        if new[0] > old[0] or new[1] > old[1] or (cell in targets and new[1] == old[1]):
             raise RuntimeError(f"{cell}: missed allocation budget")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("primary", "inspect", "race", "wire", "paired"))
+    parser.add_argument("mode", choices=("primary", "inspect", "race", "wire", "paired",
+                                         "block-primary", "block-wire", "block-inspect", "block-race"))
     mode = parser.parse_args().mode
+    if mode == "block-primary":
+        raise SystemExit(0 if gate.run(BLOCK, parity_only=True) else 1)
+    if mode == "block-race":
+        raise SystemExit(0 if gate.paired_binaries(BLOCK, block_overlay, parity_only=True, race=True) else 1)
+    if mode in ("block-wire", "block-inspect"):
+        inspect(spec=BLOCK, wire=mode == "block-wire")
+        raise SystemExit(0)
     if mode == "paired":
         try:
             raise SystemExit(0 if timing() else 1)

@@ -20,20 +20,43 @@ type parquetNamedText string
 
 func (v parquetNamedText) String() string { return "named:" + string(v) }
 
-var parquetTextCases = []struct {
+type parquetExportCase struct {
 	name string
 	rows int
-}{
+}
+
+var parquetTextCases = []parquetExportCase{
 	{"empty", 0}, {"one", 1}, {"mixed", 32}, {"numbers", 128}, {"partial", 8191},
 	{"full", 8192}, {"tail", 8193}, {"transfer", 10000}, {"nulls", 8192},
 }
+
+var parquetBlockCases = append([]parquetExportCase{
+	{"below", 2047}, {"block", 2048}, {"above", 2049},
+	{"single", 2048}, {"eight", 2048}, {"nine", 2048},
+}, parquetTextCases...)
 
 func parquetTextTable(t testing.TB, name string, n int) (*ExternalTables, ExternalTable) {
 	t.Helper()
 	table := ExternalTable{Columns: []string{"name", "id"}, Rows: make([]Row, n)}
 	want := ExternalTable{Columns: []string{"id", "name"}, Rows: make([]Row, n)}
+	width := map[string]int{"single": 1, "eight": 8, "nine": 9}[name]
+	if width != 0 {
+		want.Columns = nil
+		for i := range width {
+			want.Columns = append(want.Columns, fmt.Sprintf("c%d", i))
+		}
+		table.Columns = want.Columns
+	}
 	for i := range table.Rows {
 		row := Row{"id": int64(i), "name": "benchmark"}
+		if width != 0 {
+			row = Row{}
+			for j, column := range table.Columns {
+				if (i+j)%7 != 0 {
+					row[column] = i*width + j
+				}
+			}
+		}
 		switch name {
 		case "numbers":
 			row["name"] = i%2 == 0
@@ -60,7 +83,7 @@ func parquetTextTable(t testing.TB, name string, n int) (*ExternalTables, Extern
 }
 
 func TestParquetText(t *testing.T) {
-	for _, c := range parquetTextCases {
+	for _, c := range parquetBlockCases {
 		t.Run(c.name, func(t *testing.T) {
 			tables, want := parquetTextTable(t, c.name, c.rows)
 			data, err := tables.ExportParquet(" t ")
@@ -127,7 +150,7 @@ func TestParquetTextCost(t *testing.T) {
 		t.Fatal("expected isolated heap process")
 	}
 	fts135IsolateTimer(t)
-	for _, c := range parquetTextCases {
+	for _, c := range parquetBlockCases {
 		if c.name != name {
 			continue
 		}
@@ -150,7 +173,12 @@ func TestParquetTextCost(t *testing.T) {
 		runtime.GC()
 		defer debug.SetGCPercent(debug.SetGCPercent(-1))
 		var samples [10][2]uint64
-		for i := -4; i < len(samples); i++ {
+		warmups := 4
+		if os.Getenv("HATRIE_PARQUET_BLOCK_COST") == "1" {
+			// Nine-column writes still changed allocation counts after seven calls.
+			warmups = 32
+		}
+		for i := -warmups; i < len(samples); i++ {
 			var before, after runtime.MemStats
 			runtime.ReadMemStats(&before)
 			if err := tables.WriteParquet("t", io.Discard); err != nil {
@@ -173,7 +201,15 @@ func TestParquetTextCost(t *testing.T) {
 }
 
 func BenchmarkParquetText(b *testing.B) {
-	for _, c := range parquetTextCases {
+	benchmarkParquetExport(b, parquetTextCases)
+}
+
+func BenchmarkParquetBlock(b *testing.B) {
+	benchmarkParquetExport(b, parquetBlockCases)
+}
+
+func benchmarkParquetExport(b *testing.B, cases []parquetExportCase) {
+	for _, c := range cases {
 		b.Run(c.name, func(b *testing.B) {
 			tables, _ := parquetTextTable(b, c.name, c.rows)
 			b.ReportAllocs()

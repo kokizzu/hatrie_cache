@@ -77122,3 +77122,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   No receipt or scratch directory remains. No production change.
 - [ ] Time Parquet writes after FTS-205 and host recovery.
   Loads 21.18/19.70/20.81 still exceed 8.
+
+## CP4710 — 2026-12-28 17:06 SGT — Parquet block allocation
+
+- [x] Tested 15 primary cases and three extra checks on 91e649743
+  before implementing the overlay. `test-sql-parquet-block-primary`
+  passed in 28.40 s (27.06 s build). Added 2047/2048/2049-row and
+  sparse 1/8/9-column cases. Retained CP4708 empty-schema check.
+- [x] `test-sql-parquet-block-wire` passed in 29.77 s (3.69/20.00 s
+  builds). Byte-identical files, stack frame 904 → 896 bytes.
+- [x] `inspect-sql-parquet-block` stopped on variable nine-column
+  primary costs in 28.18 s (4.00 s build). Retired four full warmups
+  for this method. With 32, all 300 samples passed in 131.21 s
+  (24.70/28.95 s builds). See BENCHMARK.md for all 15 comparisons.
+  Full batches saved 8188 allocations with no change in bytes.
+- [x] `race-sql-parquet-block` passed in 132.38 s (68.77/54.60 s
+  builds). `test-fts073-controls` passed 276 in 34.53 s. Verified
+  scratch removal. No production edits or CPU samples.
+- [ ] Prepare block timing separately from CP4708. Require FTS-205
+  and host recovery before measuring. Loads 22.51/19.52/19.79 exceed 8.

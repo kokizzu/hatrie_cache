@@ -61746,3 +61746,55 @@ each arm and for paired ratios in both phases. Only after all nine
 controls pass, warm both builds and compare ten alternating pairs
 per case. Apply CP4708's median limits to both measures of time.
 Reject growth in median bytes or allocations. No CPU samples yet.
+
+## CP4710 — 2026-12-28 17:06 SGT — Parquet block allocation experiment
+
+On 91e649743, Go 1.26.11 linux/amd64, compare WriteParquet with
+a test overlay grouping 2048 complete rows per backing allocation
+for one through eight columns. Each row has independent storage
+within the block and capacity capped at its width. Short remainders
+and wider tables allocate per row. Keep WriteRows calls, the 8192-row
+batch limit and fmt.Sprint unchanged. This is separate from CP4708.
+
+Use `test-sql-parquet-block-wire` and `inspect-sql-parquet-block`.
+Require byte identity, no frame growth or heap increase and fewer
+allocations for every case with a complete eligible block. Frames
+measured 904 → 896 bytes. All 15 serialized files matched.
+
+Retire the four full-size warmups for this expanded workload.
+Unchanged nine-column output varied from 1093248 B / 34131 allocations
+to 1087104 B / 34130 after seven calls. Cause unconfirmed. Keep
+CP4708's 32768 short warmups, collect once and disable GC, then use
+32 full-size warmups for both builds. Each result below repeated
+exactly ten times in a single-P process with the timer stopped.
+No GC occurred during sampling.
+
+Below, block and above use two columns and 2047, 2048 and 2049 rows.
+Single, eight and nine use 2048 sparse rows at those widths. Other
+fixtures follow CP4708. Costs show allocated bytes / allocations per
+write. Bars show allocation reductions rounded to five-point steps.
+
+| Case | File bytes | Primary | Blocks | Calls saved | Reduction |
+|---|---:|---:|---:|---:|---:|
+| below | 26322 | 329760 / 10364 | 329760 / 10364 | 0 | 0.0% |
+| block | 26331 | 342144 / 10370 | 342144 / 8323 | 2047 | 19.7% ████ |
+| above | 26236 | 362720 / 10376 | 362720 / 8329 | 2047 | 19.7% ████ |
+| single | 6725 | 189120 / 5637 | 189120 / 3590 | 2047 | 36.3% ███████ |
+| eight | 65459 | 959456 / 30555 | 959456 / 28508 | 2047 | 6.7% █ |
+| nine | 74848 | 1087104 / 34130 | 1087104 / 34130 | 0 | 0.0% |
+| empty | 110 | 41424 / 57 | 41424 / 57 | 0 | 0.0% |
+| one | 496 | 54800 / 125 | 54800 / 125 | 0 | 0.0% |
+| mixed | 650 | 69632 / 265 | 69632 / 265 | 0 | 0.0% |
+| numbers | 1429 | 84160 / 767 | 84160 / 767 | 0 | 0.0% |
+| partial | 157006 | 1261664 / 41096 | 1261664 / 34955 | 6141 | 14.9% ███ |
+| full | 157034 | 1372368 / 41104 | 1372368 / 32916 | 8188 | 19.9% ████ |
+| tail | 156930 | 1372464 / 41109 | 1372464 / 32921 | 8188 | 19.9% ████ |
+| transfer | 130279 | 1463920 / 50133 | 1463920 / 41945 | 8188 | 16.3% ███ |
+| nulls | 419 | 749600 / 8324 | 749600 / 136 | 8188 | 98.4% ████████████████████ |
+
+The reduction is 2047 allocations per complete eligible block with
+no change in allocated bytes. No CPU result. Before adoption check
+exact bytes again, stable unchanged controls, no median heap growth,
+at least 10% less time on partial, full, tail, transfer and nulls and
+at most 3% slower elsewhere. Apply to median paired ratios and ratios
+of medians. Keep separate from any combined trial.

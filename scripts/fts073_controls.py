@@ -5723,6 +5723,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    "BenchmarkParquetBlock",
     "BenchmarkParquetText",
     "BenchmarkArrowReserve",
     "BenchmarkCombinedCSV",
