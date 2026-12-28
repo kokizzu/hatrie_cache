@@ -77374,3 +77374,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] `benchmark-sql-scope-cte-paired` stopped at FTS-205 (exit 2,
   0.37 s). No receipt. Run after FTS-205 and host recovery. Loads
   14.69/15.17/15.66 exceed 8. Production unchanged.
+
+## CP4725 — 2026-12-28 18:43 SGT — FTS-205 allocation checks before timing
+
+- [x] On 3b0ecd2cd, `test-fts073-controls` first failed on the missing
+  verifier (27.58 s), then passed 299 tests (26.70 s). Before warmup,
+  compare both non-race binaries against CP4480's expected savings per
+  workload. Reject missing, duplicate, malformed or mismatched samples.
+- [x] `fts205-parity` passed in 1.76 s. Both builds passed eight workloads
+  and eight extra checks. All CP4480 allocation pairs reproduced, including
+  4140 to 44 for large and 2 to 2 for miss. Verified scratch cleanup.
+  Reused CP4718 race coverage on unchanged Go code.
+- [ ] FTS-205 timing still awaits host recovery. Loads 14.93/14.99/15.47
+  exceed 8. No CPU result, threshold change or production change.

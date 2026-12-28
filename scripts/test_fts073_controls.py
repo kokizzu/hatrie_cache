@@ -2080,6 +2080,30 @@ class Controls(unittest.TestCase):
             self.assertIn("if k1 == DefaultTokenPostingsRankK1", trial)
             self.assertIn("heap.Push(&top, candidate)", trial)
 
+    @staticmethod
+    def ranked_allocations(arm):
+        counts = {"primary": (4140, 8241, 89, 136, 28, 44, 136, 2),
+                  "typed": (44, 47, 24, 36, 27, 34, 36, 2)}
+        return "".join(f"\n    fts113_heap_test.go:66: FTS113 {cell} allocs={count}"
+                       for cell, count in zip(gate.FTS205.cells, counts[arm], strict=True))
+
+    def test_ranked_allocation_evidence(self):
+        primary, typed = map(self.ranked_allocations, ("primary", "typed"))
+        gate.verify_ranked_allocations(primary, typed + "\nFTS113 improving K1=0 allocs=17")
+        gate.verify_ranked_allocations(primary.replace("4140", "4141"), typed.replace("44", "45"))
+        for bad in (typed.rsplit("\n", 1)[0], typed + typed, typed.replace("47", "48"),
+                    typed.replace("miss allocs=2", "miss allocs=3"), typed.replace("44", "44.5"), primary):
+            with self.assertRaises(ValueError):
+                gate.verify_ranked_allocations(primary, bad)
+        with self.assertRaises(ValueError):
+            gate.verify_ranked_allocations(primary + primary, typed)
+
+    def test_ranked_missing_savings_stop_before_warmup(self):
+        with (patch.object(self, "ranked_allocations", return_value=self.ranked_allocations("primary")),
+              patch.object(gate, "select_quiet_core", side_effect=AssertionError("early core selection")),
+              self.assertRaisesRegex(ValueError, "FTS-205 large")):
+            self.check_pair(gate.FTS205, gate.ranked_incremental_overlay)
+
     def test_ranked_incremental_insertion(self):
         spec = gate.FTS205
         self.assertEqual(spec, replace(gate.RANKED_BASE, candidate="typed",
@@ -3208,6 +3232,8 @@ class Controls(unittest.TestCase):
                     checks = "\n".join(f"--- PASS: {spec.test}{name} (0s)" for name in names)
                     if spec.benchmark == gate.RPD207BOOL.benchmark:
                         checks += "".join(f"\nbool {cell} allocs=1" for cell in spec.cells)
+                    if protocol == gate.FTS205:
+                        checks += self.ranked_allocations(args[0].stem)
                     return checks
                 if args[1].startswith("-test.list="):
                     return spec.benchmark

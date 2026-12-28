@@ -5933,6 +5933,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 metadata["build_cache"] = "private" if cache == env["GOCACHE"] else "configured"
                 print(f"build cache: {metadata['build_cache']}", flush=True)
             commands = {}
+            ranked_checks = {}
             # Share the build cache across all parity checks.
             # A timed schedule always has exactly one selected candidate.
             arms = (spec.candidate,)
@@ -5981,6 +5982,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
+                if not race and (spec.benchmark, spec.candidate) == (FTS205.benchmark, FTS205.candidate):
+                    ranked_checks[arm] = checks
+                    if arm == spec.candidate:
+                        verify_ranked_allocations(ranked_checks[spec.baseline], checks)
                 if spec == FTS082FOUR and arm == spec.candidate and "--- PASS: TestFTS082Packed " not in checks:
                     raise RuntimeError("missing packed probe parity")
                 if spec in (FTS109MIXED, FTS109DISJOINT) and parity_only and not race:
@@ -6251,6 +6256,25 @@ def run(spec=FTS073, *, parity_only=False):
             return scheduler(spec.receipt, measure, check, metadata, spec)
         finally:
             print(f"cleanup_preview={tmp}")
+
+
+def verify_ranked_allocations(primary, typed):
+    """CP4480 eliminates one interface box per initial heap insertion."""
+    pushes = {"large": 4096, "all": 8194, "exact": 65, "replace": 100,
+              "one": 1, "repeated": 10, "custom": 100, "miss": 0}
+
+    def counts(output):
+        rows = re.findall(r"\bFTS113 (\w+) allocs=(\S+)$", output, re.M)
+        if (len(rows) != len(pushes) or {name for name, _ in rows} != set(pushes)
+                or any(not value.isdecimal() for _, value in rows)):
+            raise ValueError("invalid FTS-205 allocation evidence")
+        return {name: int(value) for name, value in rows}
+
+    before, after = counts(primary), counts(typed)
+    for cell, expected in pushes.items():
+        saved = before[cell] - after[cell]
+        if saved != expected:
+            raise ValueError(f"FTS-205 {cell}: expected {expected} fewer allocations, observed {saved}")
 
 
 def verify_bool_allocations(output):
