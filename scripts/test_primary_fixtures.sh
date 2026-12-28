@@ -40,7 +40,7 @@ case ${1:-restore-multiset} in
     csv-import|csv-import-race) fixtures=(hat/hatSql/external_csv_recovery_test.go) ;;
     csv-export) fixtures=(hat/hatSql/external_csv_export_test.go) ;;
     entries-json) fixtures=(hat/hatMonitoring/entries_json_test.go) ;;
-    ip-json) fixtures=(hat/hatSql/ip_json_test.go) ;;
+    ip-json) fixtures=(hat/hatSql/ip_json_test.go hat/hatSql/ip_json_profile_test.go) ;;
     fill-clone) fixtures=(hat/hatSql/with_fill_clone_test.go) ;;
     bitmap-json) fixtures=(hat/hatSql/bitmap_json_test.go) ;;
     tr31) fixtures=(hat/hatSql/tr31_adaptive_key_test.go
@@ -311,6 +311,12 @@ if [[ ${1:-} == ip-json ]]; then
     for name in SQLIPTypesParseFormatAndOrder SQLIPJSONParity SQLIPJSONAllocations SQLRowBinaryIPRoundTrip SQLRowBinaryIPBitmapAndStats SQLRowBinaryIPStreamRoundTrip; do
         grep -Fq -- "--- PASS: Test$name " checks.log
     done
+    if [[ ${IP_JSON_PROFILE:-0} == 1 ]]; then
+        go test -c -o ip-profile.test ./hat/hatSql
+        GOMAXPROCS=1 GODEBUG=memprofilerate=1 GOGC=off HATRIE_IP_PROFILE=1 \
+            ./ip-profile.test -test.v -test.run '^TestSQLIPJSONProfile$' | tee profile.log
+        grep -Fq -- '--- PASS: TestSQLIPJSONProfile ' profile.log
+    fi
     exit 0
 fi
 if [[ ${1:-} == fill-clone ]]; then

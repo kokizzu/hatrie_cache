@@ -75880,3 +75880,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   directories absent and a clean tree after removing the experiment.
 - [ ] CH-34 still needs stable time and heap evidence. No candidate
   heap comparison, production edit or timing. FTS-205 remains first.
+
+## CP4631 — 2026-12-28 09:55 SGT — CH-34 stack allocation profiles
+
+- [x] Reused CP4630 parity baseline after confirming only docs changed.
+  test-sql-ip-json-primary IP_JSON_PROFILE=1 passed parity, allocation,
+  ownership and RowBinary checks. First profile failed v6loop stability
+  at 09:54 after 569.07s queued and 54.04s running (8.11s profile).
+  With pre-batch GC, 24 unchanged and 24 alternating pairs passed
+  at 09:55 in 55.20s (9.46s profile). Saved 8–160 B/call. Both
+  scratch directories verified absent. See BENCHMARK.md for all inputs.
+- [ ] CH-34 remains test-only pending CP4406. Load 21.85/17.88/16.65
+  exceeds eight. Keep FTS-205 first for timing.

@@ -59201,3 +59201,39 @@ after parity and deferred logging until all comparisons finished.
 Process-wide counts still drifted. Retire both methods. Do not infer
 candidate B/op or speed from these controls. Removed the probes and
 restored the runner. CP4406 schedule 002 remains gated on a quiet host.
+
+## CP4631 — CH-34 typed IP JSON allocation profiles — 2026-12-28
+
+Run `make -s test-sql-ip-json-primary IP_JSON_PROFILE=1` on 937247c51
+plus the fixture, Go 1.26.11 linux/amd64. After existing parity and
+allocation checks, use one P, automatic GC off and memprofilerate=1.
+Reuse the FTS194 profile reader. Subtract successive cumulative allocated
+bytes on the batch stack, including freed objects. Verify canonical JSON
+on every call. Run three primary pairs on every input before comparing
+three alternating primary/append pairs per input. Require exact repeats,
+unchanged primary, positive totals and no increase.
+
+The first method passed all controls but v6loop append changed from
+5,472 to 5,456 bytes in the second pair. Retire that setup. The 16-byte
+difference is consistent with sharing a tiny block with profile parsing.
+Following CP4604, force GC immediately before each batch after parsing,
+reject collections during it and count the entire final block. Keep
+the same 1,024 calls and all original gates. All 24 controls and 24
+comparisons passed. The three v6loop append totals were each 5,472 B.
+
+Each row uses the three identical comparisons. One block represents
+approximately eight saved bytes per call, rounded to the nearest block.
+
+| Input | Primary B/call | Append B/call | Saved B/call |
+| --- | ---: | ---: | ---: |
+| v4zero | 24 | 16 | █ 8 |
+| v4mixed | 32 | 16 | ██ 16 |
+| v4max | 40 | 24 | ██ 16 |
+| v6zero | 24 | 4 | ███ 20 |
+| v6loop | 24 | 5.34375 | ██ 18.65625 |
+| v6tie | 40 | 24 | ██ 16 |
+| v6max | 208 | 48 | ████████████████████ 160 |
+| v6mapped | 40 | 24 | ██ 16 |
+
+These are allocation profiles. The CPU and paired benchmark gates from
+CP4406 still apply before promotion. No production code changed.
