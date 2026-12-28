@@ -1990,8 +1990,8 @@ def functional_lookup_overlay(tmp, *, indexed=False):
 		}
 		dst[0] = index.entries[posting.first].value
 		dst[1] = index.entries[posting.rest.first].value
-		for i, id := range posting.rest.rest {
-			dst[i+2] = index.entries[id].value
+		for i := 2; i < len(dst); i++ {
+			dst[i] = index.entries[posting.rest.rest[i-2]].value
 		}
 		return dst
 	}

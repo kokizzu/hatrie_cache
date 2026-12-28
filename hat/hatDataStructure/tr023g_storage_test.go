@@ -14,6 +14,69 @@ type tr023gWide struct {
 	payload [160]byte
 }
 
+func TestTR023GCutoff(t *testing.T) {
+	t.Run("127", tr023gCutoff[[127]byte])
+	t.Run("128", tr023gCutoff[[128]byte])
+	t.Run("129", tr023gCutoff[[129]byte])
+}
+
+func tr023gCutoff[T [127]byte | [128]byte | [129]byte](t *testing.T) {
+	index, err := NewFunctionalIndex(func(row T) byte { return row[0] }, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want []T
+	check := func() {
+		t.Helper()
+		n := len(want)
+		for _, capacity := range []int{0, max(0, n-1), n, n + 3} {
+			backing := make([]T, capacity+2)
+			var sentinel T
+			sentinel[0] = 255
+			for i := range backing {
+				backing[i] = sentinel
+			}
+			dst := backing[1 : 1 : 1+capacity]
+			got := index.LookupInto(1, dst)
+			if !slices.Equal(got, want) || cap(got) != max(n, capacity) ||
+				(n > 0 && (&got[0] == &backing[1]) != (capacity >= n)) {
+				t.Fatalf("hits=%d capacity=%d wrong result or backing", n, capacity)
+			}
+			for i, row := range backing {
+				if (capacity < n || i == 0 || i > n) && row != sentinel {
+					t.Fatalf("hits=%d capacity=%d changed backing[%d]", n, capacity, i)
+				}
+			}
+			allocs := testing.AllocsPerRun(16, func() { index.LookupInto(1, dst) })
+			expected := 0.0
+			if n > capacity {
+				expected = 1
+			}
+			if allocs != expected {
+				t.Fatalf("hits=%d capacity=%d allocs=%v want %v", n, capacity, allocs, expected)
+			}
+		}
+	}
+	check()
+	for i := range 9 {
+		var row T
+		row[0], row[len(row)-1] = 1, byte(i+1)
+		if err := index.Upsert(uint64(i), row); err != nil {
+			t.Fatal(err)
+		}
+		want = append(want, row)
+		check()
+	}
+	for len(want) > 0 {
+		i := len(want) / 2
+		if !index.Delete(uint64(want[i][len(want[i])-1] - 1)) {
+			t.Fatal("missing delete")
+		}
+		want = slices.Delete(want, i, i+1)
+		check()
+	}
+}
+
 func TestTR023GWideDestination(t *testing.T) {
 	index, err := NewFunctionalIndex(func(row tr023gWide) string { return row.key }, 0)
 	if err != nil {

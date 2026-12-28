@@ -51,6 +51,17 @@ class RetentionTests(unittest.TestCase):
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_functional_cutoff_dispatch(self):
+        def lookup(width, calls):
+            return (f"TEXT {frames.PACKAGE}(*FunctionalIndex[go.shape.[{width}]uint8,go.shape.uint8]).LookupInto(SB) source.go\n"
+                    + " CALL runtime.growslice(SB)\n" * calls)
+        small = lookup(127, 4) + lookup(128, 4)
+        frames.check_functional_cutoff(small + lookup(129, 1), True)
+        frames.check_functional_cutoff(small + lookup(129, 4), False)
+        for invalid in (small, small + lookup(129, 4), lookup(127, 4) + lookup(128, 1) + lookup(129, 1)):
+            with self.assertRaises(ValueError):
+                frames.check_functional_cutoff(invalid, True)
+
     def test_functional_indexed_overlay(self):
         with tempfile.TemporaryDirectory() as tmp:
             config = frames.functional_lookup_overlay(tmp, indexed=True).removeprefix("-overlay=")
@@ -62,7 +73,8 @@ class BloomFrameTests(unittest.TestCase):
             self.assertIn("dst = dst[:n]", lookup)
             self.assertIn("dst[1] = index.entries[posting.rest.first].value", lookup)
             self.assertIn("if unsafe.Sizeof(*new(T)) > 128 {", lookup)
-            self.assertIn("dst[i+2] = index.entries[id].value", lookup)
+            self.assertIn("for i := 2; i < len(dst); i++ {", lookup)
+            self.assertIn("dst[i] = index.entries[posting.rest.rest[i-2]].value", lookup)
             self.assertEqual(lookup.count("dst = append("), 4)
 
     def test_functional_lookup_shapes(self):

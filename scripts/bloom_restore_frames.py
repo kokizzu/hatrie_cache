@@ -363,6 +363,18 @@ def functional_frames(assembly):
     return {name: frame_size(assembly, name) for name in names}
 
 
+def check_functional_cutoff(assembly, indexed):
+    for width in (127, 128, 129):
+        name = f"(*FunctionalIndex[go.shape.[{width}]uint8,go.shape.uint8]).LookupInto"
+        body = symbol_body(assembly, name, PACKAGE)
+        # All shapes retain singleton append. The indexed multi-hit
+        # path removes two leading appends and the loop append.
+        calls = body.count("CALL runtime.growslice(SB)")
+        expected = 1 if indexed and width > 128 else 4
+        if calls != expected:
+            raise ValueError(f"{width} bytes: {calls} growslice sites, expected {expected}")
+
+
 def compare_functional_storage(indexed=False, race=False):
     sizes = {}
 
@@ -371,10 +383,12 @@ def compare_functional_storage(indexed=False, race=False):
             ["go", "tool", "objdump", "-s", r"FunctionalIndex.*\.LookupInto$", binary],
             env=env, text=True)
         sizes[arm] = functional_frames(assembly)
+        check_functional_cutoff(assembly, arm == "indexed")
         for name, size in sorted(sizes[arm].items()):
             print(arm, name, size, flush=True)
 
-    spec = replace(TR023G, required=TR023G.required + ("TR023GWideDestination",))
+    cutoff = tuple(f"TR023GCutoff/{width}" for width in (127, 128, 129))
+    spec = replace(TR023G, required=TR023G.required + ("TR023GWideDestination",) + cutoff)
     if indexed:
         spec = replace(spec, candidate="indexed")
 

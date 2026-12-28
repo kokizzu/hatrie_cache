@@ -61246,3 +61246,41 @@ No production or CPU result. CP4423 remains closed. Before considering
 adoption require direct lookup qualification with the original 10%
 eight-hit gate, independent wide timing versus primary and direct, and
 checks on both sides of the 128-byte cutoff.
+
+## CP4695 — 2026-12-28 15:12 SGT — TR-23 cutoff and loop direction
+
+On 617f9f1bc with Go 1.26.11 linux/amd64, the CP4694 source-indexed
+loop passed the comparison with primary but grew the 129-byte frame
+by 8 B against CP4397 direct append. Reject that loop. Iterate over
+destination positions from 2 to len(dst) instead and read the posting
+at i-2. Keep singleton append and the strict greater-than-128 cutoff.
+
+LookupInto frame bytes including saved BP. Savings are relative to
+direct append, one block per 64 bytes rounded up.
+
+| Value | Primary | Direct | CP4694 | Revised | Saved B |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 127 bytes | 448 | 312 | 312 | 312 | 0 · |
+| 128 bytes | 456 | 328 | 328 | 328 | 0 · |
+| 129 bytes | 456 | 328 | 336 | 320 | 8 █ |
+| int | 200 | 200 | 200 | 200 | 0 · |
+| ID, Key, Value | 296 | 200 | 200 | 200 | 0 · |
+| Name, Age | 280 | 200 | 200 | 200 | 0 · |
+| Tenant, Active, Score | 296 | 200 | 200 | 200 | 0 · |
+| id, key, version | 208 | 208 | 208 | 208 | 0 · |
+| string, pointer, 160-byte payload | 1376 | 968 | 408 | 392 | 576 █████████ |
+
+The disassembly check requires four runtime.growslice sites for each
+primary and direct array shape. Both indexed builds retained four
+sites at 127 and 128 bytes and only the singleton site at 129 bytes.
+These are static call sites. The test separately checks allocations
+with testing.AllocsPerRun(16) at each width during insertion and middle
+deletion. All three widths passed 19 states and four buffer layouts
+each. Growth allocated once, reuse allocated zero. Exact rows, backing
+identity, capacity and sentinels passed. All 16 compact and wide
+profiles matched CP4694 on each build.
+
+Use make inspect-tr023g-storage and make tr023g-indexed-storage.
+Compare the two outputs by shape as well as checking each against
+primary. No production change or CPU timing. Keep CP4423 closed and
+retain CP4694's direct and wide timing requirements.

@@ -76847,3 +76847,27 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Verify the cutoff before timing. Keep CP4423 closed and FTS-205
   first after host recovery. No production edits.
+
+## CP4695 — 2026-12-28 15:12 SGT — TR-23 cutoff verified
+
+- [x] On 617f9f1bc, 127/128/129-byte rows passed 228 destination
+  checks per build. The new objdump test failed before the inspector
+  (0.72s) then passed (0.64s). Reject CP4694 at 129 bytes against
+  direct append. The loop test failed before the change (0.57s)
+  then test-rpd197-frames passed 111 tests (0.53s). See BENCHMARK.md
+  for the nine frame comparisons and heap checks.
+- [x] Final storage and race runs each verified eight workloads and
+  nine extra checks per arm. test-fts073-controls passed 258 tests
+  in 25.00s. Verified build scratch and 282 controller paths absent.
+
+| Make target | Seconds | Build seconds primary/trial |
+| --- | ---: | --- |
+| tr023g-parity | 8.81 | 4.54/3.99 |
+| tr023g-indexed-storage CP4694 | 10.42 | 0.56/4.18 |
+| inspect-tr023g-storage | 6.62 | 0.51/0.49 |
+| tr023g-indexed-race CP4694 | 23.70 | 9.78/9.22 |
+| tr023g-indexed-storage revised | 9.34 | 0.48/3.65 |
+| tr023g-indexed-race revised | 14.26 | 0.61/8.97 |
+
+- [ ] Keep TR-23 timing deferred until new controls or controlled
+  hardware. FTS-205 remains first after host recovery.
