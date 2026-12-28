@@ -63765,3 +63765,48 @@ observed load was 13.62/14.33/15.87. No argument-field timing
 receipt was created and no production code changed. After the tests,
 no `/tmp/fts073-test-*`, `/tmp/sql-argument-fields-001-*`, or
 `/tmp/sql-group-field-*` task scratch directories remained.
+
+## CP4789 — 2026-12-29 SGT — Tantivy term-ordinal expression memoization screen
+
+Tantivy PR [#3225](https://github.com/quickwit-oss/tantivy/pull/3225) merged
+on 2026-12-07 as `7958860d275f0eb9dd91bf800f61c6d97ce77d4f`. It memoizes encoded
+results for one-text-input JIT expressions by fast-field term ordinal. The PR
+description says dictionaries up to 65,536 terms; the merged diff sets
+`TERM_ORD_RESULTS_MAX_NUM_TERMS` to 5,000,000. Preserve this source discrepancy
+in any later comparison. The PR's ad-hoc single-thread release benchmark uses
+2M documents in four 500k segments: 200-term `REGEXP_EXTRACT` 141.5 → 6.6 ms
+(21.5×), 200-term `UPPER` 238.0 → 6.6 ms (36.3×), 10k-term `REGEXP_EXTRACT`
+192.8 → 29.9 ms (6.5×), 2M-unique no-memo `REGEXP_EXTRACT` 316.8 → 321.2 ms,
+and the physical `service` case 1.02 → 1.00 ms. These are Tantivy results,
+not Hatrie measurements.
+
+Hatrie has a concrete transfer path: `TypedTable.columnarBatchLocked` calls
+`EncodeRepeatedStrings`; `DictionaryColumn.CodeAt` reads validated row codes;
+`executeSQLColumnarScan` passes rows to `evalSQLExprBatch`; and built-in
+`REGEXP_LIKE`/`REGEXP_EXTRACT` currently fall through to per-row
+`evalSQLRegexFunction`. `CH-051` prepares literal regex programs but does not
+cache their result by dictionary code. A local candidate can use only a
+batch-local memo for one dictionary field and literal pattern/capture, with no
+persistent state or public contract change.
+
+Deduplication: CH-U16, CH-51 and Round 2 C216 cover dictionary storage or
+layout selection, not expression-result reuse. FTS-035/065 cover nested
+cardinality, FTS-133 capture offsets, and FTS-134/146 literal/suffix matcher
+shortcuts; none is the same owner or cache key. The closed SQL-C76 static
+scalar-subquery cache has different scope and cache key; its broad resource and
+timing failures remain binding for that path and must not be retried unchanged.
+FTS-134 and FTS-146 unchanged-source control schedules also remain closed.
+CP4391/CP4660 show that fixed SQL regex query batches can still vary in exact
+process-wide byte/allocation counts; do not reuse that allocation-only method.
+No exact Hatrie per-dictionary-code regex-result memoization attempt was found.
+
+Disposition: record this as FTS-216 and keep it held. Before any production
+edit, add focused public-query characterization for repeated dictionary codes,
+plain-text fallback, NULLs, no matches, Unicode, optional/unavailable captures,
+invalid patterns, invalid dictionary codes, first-error order, and repeated
+result ownership. Then preregister and pass a new unchanged-source A/A on the
+same public SQL workload before timing any candidate. Compare repeated low-
+cardinality inputs, a higher-cardinality dictionary and a unique-value control;
+require exact SQL rows/errors/order and reject any measurable regression or
+unbounded temporary memory cost. No Hatrie test, benchmark, or production code
+was run or changed in this source screen.

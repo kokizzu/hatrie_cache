@@ -23,16 +23,16 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 02:58 SGT
+## Current audit snapshot — 2026-12-29 03:38 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,046 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,047 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 210/210, and supplementary FTS 215/215. It found zero unmapped
-IDs, 1,323 source-to-mechanism edges, and 1,050 distinct mechanisms:
-584 represented, 239 excluded, 227 held, zero unresolved, and zero
+Redpanda 210/210, and supplementary FTS 216/216. It found zero unmapped
+IDs, 1,324 source-to-mechanism edges, and 1,051 distinct mechanisms:
+584 represented, 239 excluded, 228 held, zero unresolved, and zero
 eligible. The current ledger-derived eligible count is zero; held rows
 still require their recorded evidence, controls, or caller conditions.
-See CP4786 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
+See CP4789 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
@@ -906,6 +906,7 @@ held mechanism into an eligible optimization.
 | compact-prefix-accumulation | RPD-148 | held | CP4313 | var_decoder::accept combines each seven-bit group. readCompactUvarint checks the full outer encoding for minimal width. |
 | sql-regex-capture-offsets | FTS-133 | held | CP4314 | Grok reads capture boundaries. SQL evalSQLRegexFunction builds all strings. Require paired time and byte checks for selective extraction. |
 | sql-regex-literal-match | FTS-134 | held | CP4390 | Use a byte search for plain literal boolean matches only. Anchored one-pass expressions can also report a complete prefix. Schedule 001 failed unchanged controls. |
+| sql-regex-dictionary-result-memo | FTS-216 | held | CP4789 | Candidate caches literal REGEXP_LIKE/EXTRACT results per validated dictionary code within one batch. No exact local attempt; SQL-C76 and FTS-134/146 failures remain closed. Require test-first parity and new stable controls. |
 | pebble-generation-read-window | RPD-149 | held | CP4317 | Reject CP4316 reuse. Four dirty saves held 256 KiB of buffers through ingestion in all eight pairs. Timing closed until ownership changes. |
 | pebble-replay-metadata | RPD-150 | held | CP4426 | CP4318 verified bounded scratch and heap retention. Two forced fallback generations passed parity and race. Require replay and fallback timing before adoption. |
 | journal-copy-body | RPD-151 | excluded | CP4319 | copy_helper::run writes a new header and the original body. Hatrie rewrites accepted records in the selected format. |

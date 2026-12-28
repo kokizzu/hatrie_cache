@@ -78616,3 +78616,36 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   `ef27b5e7e`; a fresh fetch verified `HEAD == FETCH_HEAD == origin/master`,
   zero ahead/behind, only primary `master`, and no staged, unstaged, or
   untracked paths.
+
+## CP4789 — 2026-12-29 SGT — worktree inventory and Tantivy term-ordinal memoization
+
+- [x] 2026-12-29 03:29 (0:07) Audited the full staged, unstaged, and untracked
+  inventory on verified primary `master` after fetching `origin master`.
+  `HEAD == FETCH_HEAD == origin/master`, ahead/behind was `0/0`, and all three
+  dirty-path inventories were empty. There are no stray paths to classify,
+  commit, ignore, or remove. No test ran and no test-owned temporary files
+  were created.
+- [x] 2026-12-29 03:33 (0:04) Screened Tantivy PR #3225 against its merged
+  diff, local SQL dictionary callers, existing FTS rows, and relevant failure
+  history. The merged diff sets a 5,000,000-term memo ceiling while the PR
+  description says 65,536; upstream timings are source-only. Hatrie has a
+  real repeated-string dictionary path and per-row REGEXP_LIKE/EXTRACT
+  fallback. No exact per-code result memo attempt was found. SQL-C76 scalar
+  query memoization and FTS-134/146 matcher schedules are adjacent, distinct
+  failures; their schedules stay closed. Keep this candidate held pending
+  test-first parity and new stable controls.
+- [x] 2026-12-29 03:34 (0:01) Added distinct source row FTS-216 and its
+  five-catalog identity crosswalk and held adoption mechanism
+  `sql-regex-dictionary-result-memo`. The canonical row keeps the candidate
+  separate from dictionary storage, regex compilation, capture-offset and
+  literal/suffix matcher optimizations. No production implementation or local
+  performance claim was added.
+- [x] 2026-12-29 03:38 (0:04) FTS parser self-test passed 15 cases; FTS audit
+  passed 216 sequential rows with local links; FTS crosswalk mapped 216/216;
+  inspiration self-test passed 12 cases; core owner checks stayed 61/61 and
+  56/56. Adoption tests passed 8 cases, and its audit reconciled 1,047 IDs,
+  zero unmapped, 1,324 edges, 1,051 mechanisms (584 represented, 239 excluded,
+  228 held), and zero eligible. Every immediate temp audit returned
+  `total: 0`, `remaining: []`; `git diff --check` passed.
+- [ ] Commit only the validated CP4789-owned paths, push normally to verified
+  `origin/master`, and confirm the published HEAD and final dirty inventory.
