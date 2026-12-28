@@ -815,10 +815,13 @@ class BloomFrameTests(unittest.TestCase):
                 spec, overlay, symbols, helper = sql.NUMERIC[name]
                 self.assertEqual((symbols, helper), (roots, None))
                 self.assertNotEqual(spec.receipt, base.receipt)
-                self.assertEqual((spec.cells, spec.required), (base.cells, base.required))
+                extra = ("bits24", "bits40", "bits48", "bits56") if name == "rpd204inline" else ()
+                self.assertEqual((spec.cells, spec.required), (base.cells + extra, base.required))
                 overlay(tmp)
                 trial = (Path(tmp) / "bitpacked_numeric.go").read_text()
                 self.assertNotIn("compactUint64EncodeBitPackedValues", trial)
+                for cell in extra:
+                    self.assertIn(f"case {cell[4:]}:", trial)
                 start = trial.index("\tswitch width {")
                 end = trial.index("\n\t}\n", start) + 4
                 self.assertEqual(trial[:start] + trial[end:], original)

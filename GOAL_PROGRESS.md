@@ -76477,3 +76477,25 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] FTS-205 insertion timing still first. Load 15.38/13.52/12.70
   exceeds 8. No production changes.
+
+## CP4676 — 2026-12-28 13:41 SGT — RPD-204 exact-width stores
+
+- [x] rpd204inline-parity passed before changes (1.40s, builds
+  0.31/0.68s) and with the expanded corpus before new stores
+  (1.59s, 0.62/0.58s). test-rpd197-frames caught the missing
+  24-bit case (0.63s) and passed 100 tests after implementation
+  (0.64s). test-fts073-controls passed 257 tests (15.54s).
+  Both arms passed the checks below. Verified temporary cleanup
+  and gofmt. BENCHMARK.md records the 002 plan.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | --- | --- |
+| inspect-rpd204inline-frames | 5.42 | 0.29/0.57 | 12 + 8 |
+| rpd204inline-parity | 0.89 | 0.26/0.24 | 12 + 8 |
+| rpd204inline-race | 6.72 | 1.06/1.04 | 12 + 8 |
+| rpd206-parity | 1.25 | 0.26/0.61 | 8 + 10 |
+| rpd203-parity | 1.20 | 0.27/0.57 | 8 + 9 |
+| rpd205shift-parity | 1.29 | 0.28/0.63 | 8 + 9 |
+
+- [ ] Time rpd204inline-002 after FTS-205. Load 14.08/13.99/13.08
+  exceeds 8. Production unchanged.

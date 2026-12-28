@@ -60670,3 +60670,33 @@ No incremental memory gain. Keep this as a parity and resource
 experiment. Only consider independent timing against typed insertion
 if FTS-205 qualifies and replacement is a measured CPU bottleneck.
 No change to its timing protocol or receipts.
+
+## CP4676 — 2026-12-28 13:41 SGT — RPD-204 all byte-aligned widths
+
+On ed79a2a58 extend CP4475 to the four remaining whole-byte widths.
+Write low bytes first with exact-size stores. For a stride s the last
+index is count*s - 1, bounded by the checked payload length. There is
+no overstore, padding or carry between values. This differs from
+RPD-207 carry packing, which also accepts partial-byte widths. Leave
+the original uint64 bit offsets intact for every unaligned fallback.
+Keep CP4473's shared-helper layout retired.
+
+Each added case has 1024 values, ends in the width mask and uses
+the independent CP4467 byte reference. Counts below describe source
+operations per value. One block represents one payload byte.
+Go 1.26.11 linux/amd64 reported 120 B for EncodeBitPackedUint64 in
+both builds. No timing or production result.
+
+| Case | Original bit tests | Trial store widths in bits | Payload |
+| --- | ---: | --- | --- |
+| bits24 | 24 | 16 + 8 | ███ |
+| bits40 | 40 | 32 + 8 | █████ |
+| bits48 | 48 | 32 + 16 | ██████ |
+| bits56 | 56 | 32 + 16 + 8 | ███████ |
+
+Supersede unrun rpd204inline-001 with 002. Use rpd204inline-paired
+after FTS-205 and host recovery. Require CP4467 unchanged controls
+on all 12 cases before comparison, eight alternating 500 ms pairs,
+at least 10% median savings on each of the eight aligned widths,
+at most 5% slowdown on zero, one, seven and sparse41 and no byte
+or allocation growth. Keep RPD-206's zero-only target unchanged.

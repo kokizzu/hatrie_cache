@@ -104,8 +104,25 @@ func rpd204Cases() []rpd204Case {
 	return cases
 }
 
+// Keep the shared selector and decoder corpus unchanged.
+func rpd204PackingCases() []rpd204Case {
+	cases := rpd204Cases()
+	for _, tc := range []rpd204Case{
+		{"bits24", 24, nil}, {"bits40", 40, nil}, {"bits48", 48, nil}, {"bits56", 56, nil},
+	} {
+		tc.values = make([]uint64, 1024)
+		mask := uint64(1)<<tc.width - 1
+		for i := range tc.values {
+			tc.values[i] = (uint64(i) * 0x9e3779b97f4a7c15) & mask
+		}
+		tc.values[len(tc.values)-1] = mask
+		cases = append(cases, tc)
+	}
+	return cases
+}
+
 func TestRPD204Packing(t *testing.T) {
-	for _, tc := range rpd204Cases() {
+	for _, tc := range rpd204PackingCases() {
 		t.Run(tc.name, func(t *testing.T) {
 			checkRPD204(t, tc.values, tc.width)
 		})
@@ -113,7 +130,7 @@ func TestRPD204Packing(t *testing.T) {
 }
 
 func BenchmarkRPD204Packing(b *testing.B) {
-	for _, tc := range rpd204Cases() {
+	for _, tc := range rpd204PackingCases() {
 		b.Run(tc.name, func(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {

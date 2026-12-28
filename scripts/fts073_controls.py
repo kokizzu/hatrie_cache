@@ -257,7 +257,8 @@ RPD204 = Protocol(
     test_pattern="^Test(RPD204|BitPackedUint64|DefaultValueSuppression)")
 
 RPD204INLINE = replace(RPD204, candidate="inline",
-                       receipt=Path("recovery-artifacts/rpd204inline-001/controls.jsonl"))
+                       cells=RPD204.cells + ("bits24", "bits40", "bits48", "bits56"),
+                       receipt=Path("recovery-artifacts/rpd204inline-002/controls.jsonl"))
 
 RPD203 = replace(RPD204, benchmark="BenchmarkRPD203Width",
                  cells=("selectbyte", "encodebyte", "selectword", "encodeword",
@@ -1006,7 +1007,7 @@ STRICT_TARGETS = {
     FTS207FLOOR.benchmark: ("selecttwo", "selectfour", "selectseven"),
     FTS207BOUND.benchmark: ("selectzero", "selectone", "selecttie"),
     RPD203.benchmark: ("selectbyte", "encodebyte", "selectword", "encodeword"),
-    RPD204.benchmark: ("byte", "word", "dword", "full"),
+    RPD204.benchmark: ("byte", "word", "dword", "full", "bits24", "bits40", "bits48", "bits56"),
     RPD207.benchmark: RPD207.cells[:7],
     RPD207BOOL.benchmark: ("fifth", "mixed"),
     RPD207CARRY.benchmark: RPD207CARRY.cells[:5],
@@ -3001,7 +3002,7 @@ def packing_source():
         source: "317e2c8daa6815cfba5205bce4031b300b0a4a130d8f86f37640b5579b5ec57c",
         source.with_name("default_value_suppression.go"): "ced9d1108aa1dd469e047ebbf0ba09cb30dac844146cd667cea456eb7b214713",
         source.with_name("default_value_suppression_benchmark_test.go"): "0cbd0c523626f90167e208a67aaaf4ed864b7715ccf245262091cf1078045c57",
-        source.with_name("rpd204_packing_test.go"): "e01915fd3533e727d80715fff17be809c448e74b405321fc12ee28d66092b99d",
+        source.with_name("rpd204_packing_test.go"): "279cca359b12abc399b528b3e5bf44dbce6c336acb3267a23645c5304ba2f825",
     }
     for path, expected in inputs.items():
         if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
@@ -3509,9 +3510,34 @@ def aligned_packing_overlay(tmp, *, inline=False):
 			binary.LittleEndian.PutUint16(payload[i*2:], uint16(v))
 		}
 		return encoded, nil
+	case 24:
+		for i, v := range values {
+			binary.LittleEndian.PutUint16(payload[i*3:], uint16(v))
+			payload[i*3+2] = byte(v >> 16)
+		}
+		return encoded, nil
 	case 32:
 		for i, v := range values {
 			binary.LittleEndian.PutUint32(payload[i*4:], uint32(v))
+		}
+		return encoded, nil
+	case 40:
+		for i, v := range values {
+			binary.LittleEndian.PutUint32(payload[i*5:], uint32(v))
+			payload[i*5+4] = byte(v >> 32)
+		}
+		return encoded, nil
+	case 48:
+		for i, v := range values {
+			binary.LittleEndian.PutUint32(payload[i*6:], uint32(v))
+			binary.LittleEndian.PutUint16(payload[i*6+4:], uint16(v >> 32))
+		}
+		return encoded, nil
+	case 56:
+		for i, v := range values {
+			binary.LittleEndian.PutUint32(payload[i*7:], uint32(v))
+			binary.LittleEndian.PutUint16(payload[i*7+4:], uint16(v >> 32))
+			payload[i*7+6] = byte(v >> 48)
 		}
 		return encoded, nil
 	case 64:

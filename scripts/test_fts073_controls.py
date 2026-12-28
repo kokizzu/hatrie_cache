@@ -1670,11 +1670,13 @@ class Controls(unittest.TestCase):
 
     def test_inline_numeric_packing(self):
         spec = gate.RPD204INLINE
+        extra = ("bits24", "bits40", "bits48", "bits56")
         self.assertEqual(spec, replace(gate.RPD204, candidate="inline",
-                                      receipt=Path("recovery-artifacts/rpd204inline-001/controls.jsonl")))
+                                      cells=gate.RPD204.cells + extra,
+                                      receipt=Path("recovery-artifacts/rpd204inline-002/controls.jsonl")))
         with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
               patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
-            self.check_position_gate(spec, gate.inline_packing_overlay, spec.cells[:4], "500ms")
+            self.check_position_gate(spec, gate.inline_packing_overlay, spec.cells[:4] + extra, "500ms", count=12)
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
