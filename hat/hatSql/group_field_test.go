@@ -227,13 +227,22 @@ type aggregateFormattedKey int64
 
 func (aggregateFormattedKey) GoString() string { return "100" }
 
+type countedGroupKey struct{ calls int }
+
+func (key *countedGroupKey) GoString() string {
+	key.calls++
+	return "101"
+}
+
 func TestSQLOrderedIntKey(t *testing.T) {
 	query, err := CompileSQLQuery("FROM CACHE('items') AS s SELECT s.id AS bucket, COUNT(*) AS n GROUP BY s.id ORDER BY s.id")
 	if err != nil {
 		t.Fatal(err)
 	}
-	keys := []any{nil, nil, int64(-1 << 63), int64(-1), int(-1), int64(0), int64(9), int64(10),
-		int64(99), int64(100), aggregateFormattedKey(8), int64(100), "100", int64(1<<63 - 1)}
+	custom := &countedGroupKey{}
+	keys := []any{nil, nil, int64(-1 << 63), int64(-1 << 63), int64(-1), int(-1), int64(0), int64(9), int64(10),
+		int64(99), int64(100), aggregateFormattedKey(8), int64(100), custom, custom, int64(101), int64(101),
+		"100", []byte("100"), []byte("100"), int64(1<<63 - 1), int64(1<<63 - 1)}
 	var rows, want []SQLRow
 	var previous string
 	for _, key := range keys {
@@ -246,17 +255,25 @@ func TestSQLOrderedIntKey(t *testing.T) {
 		last := want[len(want)-1]
 		last["n"] = last["n"].(int64) + 1
 	}
+	custom.calls = 0
 	src := &groupOrderSource{rows: rows, available: true}
 	got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{})
+	if custom.calls != 2 {
+		t.Fatalf("materialized formatter calls=%d", custom.calls)
+	}
 	if err != nil || src.ordered != 1 || src.scans != 0 || !reflect.DeepEqual(got.Rows, want) {
 		t.Fatalf("materialized rows=%v want=%v err=%v", got.Rows, want, err)
 	}
+	custom.calls = 0
 	stream := &aggregateStreamSource{groupOrderSource: groupOrderSource{rows: rows}}
 	var retained []SQLRow
 	err = query.ExecuteRows(context.Background(), stream, nil, SQLQueryOptions{}, func(_ []string, row SQLRow) error {
 		retained = append(retained, row)
 		return nil
 	})
+	if custom.calls != 2 {
+		t.Fatalf("stream formatter calls=%d", custom.calls)
+	}
 	if err != nil || stream.streams != 1 || stream.consumed != len(keys) || !reflect.DeepEqual(retained, want) {
 		t.Fatalf("stream rows=%v want=%v err=%v", retained, want, err)
 	}

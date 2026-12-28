@@ -63301,3 +63301,52 @@ median heap growth. Require ratio of median ns/op and median paired
 ratio ≤0.90 on all six dense 128-group cases and twelve signed range
 cases. Cap both ratios at 1.03 for the remaining 26 cases including
 all text and unsigned fallbacks.
+
+## CP4762 — 2026-12-28 — Rejected ordered key reuse for repeated int64 values
+
+On 193a6537c with Go 1.26.11 linux/amd64, run the CP4760 range
+comparison with the following overlay replacing both currentKey
+assignments in query.go. Keep the original grouping condition,
+argument evaluation, state allocation and group value unchanged.
+
+```go
+currentKey := key
+if id, ok := value.(int64); !ok || groupValue != id {
+    currentKey = fmt.Sprintf("%#v", value)
+}
+```
+
+Both unchanged builds reproduced CP4760. All three builds passed
+21 checks each. Recorded 300 batches using the same accounting and
+fixtures. Each row is per 16 queries, five batches per build.
+Each block represents up to 16384 bytes saved.
+
+| Path | Key | Groups | Primary B/allocs | Repeated B/allocs | Allocs saved | B saved |
+|---|---|---:|---:|---:|---:|---:|
+| fields | wide | 4 | 1187440/8804 | 1090672/4772 | 4032 | 96768 ██████ |
+| stream | wide | 4 | 216240/5033 | 119472/1001 | 4032 | 96768 ██████ |
+| fields | wide | 128 | 3411568/14836 | 3362416/12788 | 2048 | 49152 ███ |
+| stream | wide | 128 | 2787504/22889 | 2738352/20841 | 2048 | 49152 ███ |
+| fields | negative | 4 | 1187440/8804 | 1090672/4772 | 4032 | 96768 ██████ |
+| stream | negative | 4 | 216240/5033 | 119472/1001 | 4032 | 96768 ██████ |
+| fields | negative | 128 | 3411568/14836 | 3362416/12788 | 2048 | 49152 ███ |
+| stream | negative | 128 | 2787504/22889 | 2738352/20841 | 2048 | 49152 ███ |
+| fields | minus | 4 | 1105512/8804 | 1089384/4772 | 4032 | 16128 █ |
+| stream | minus | 4 | 132776/5033 | 116648/1001 | 4032 | 16128 █ |
+| fields | minus | 128 | 3326824/14836 | 3320040/12788 | 2048 | 6784 █ |
+| stream | minus | 128 | 2653608/22889 | 2646824/20841 | 2048 | 6784 █ |
+| fields | text | 4 | 1154664/8804 | 1154664/8804 | 0 | 0 |
+| stream | text | 4 | 182440/5033 | 182440/5033 | 0 | 0 |
+| fields | text | 128 | 3378792/14836 | 3378792/14836 | 0 | 0 |
+| stream | text | 128 | 2721960/22889 | 2721960/22889 | 0 | 0 |
+| fields | unsigned | 4 | 1102312/8804 | 1102312/8804 | 0 | 0 |
+| stream | unsigned | 4 | 129576/5033 | 129576/5033 | 0 | 0 |
+| fields | unsigned | 128 | 3329256/14836 | 3329256/14836 | 0 | 0 |
+| stream | unsigned | 128 | 2656040/22889 | 2656040/22889 | 0 | 0 |
+
+Reject despite one fewer allocation per repeated signed key.
+The materialized frame grew from 1536 to 1544 B and the stream
+consumer from 1056 to 1064 B. The other frames held at 888 and
+392 B. The frame check stopped the trial before race or CPU runs.
+Removed the overlay and its target. Do not retry this layout.
+CP4761 decimal formatting is independent and remains pending.

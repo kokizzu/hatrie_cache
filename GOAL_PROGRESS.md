@@ -77943,3 +77943,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run benchmark-sql-ordered-decimal-paired after FTS-205 and host
   recovery per BENCHMARK.md. Load 19.21/17.70/17.19 exceeded 8.
   No CPU timing or receipts.
+
+## CP4762 — 2026-12-28 22:28 SGT — Repeated ordered integer keys rejected
+
+- [x] On 193a6537c extended test-sql-ordered-key-range with repeated
+  limits, byte slices and a counted custom formatter whose output
+  collides with an integer. Both paths called it twice as expected.
+  Baseline passed (24.69 s queued, 21.00 s run, build 20.64 s).
+- [x] inspect-sql-ordered-repeated-key stopped at frame growth after
+  56.45 s. Primary/control/repeated builds took 4.41/4.25/22.36 s.
+  Profiles in CP4760 order took 1.70/1.54/1.26/1.54/1.27,
+  1.66/1.55/1.27/1.58/1.28 and 1.24/1.24/1.15/1.67/1.54 s.
+  See BENCHMARK.md for both 8 B regressions and all 300 batches.
+  Removed the experiment and retained the tests. After rollback
+  test-sql-ordered-key-range passed (4.92 s, build 4.51 s). Both
+  later waits were zero. All three scratch directories verified
+  absent. No production change. CP4761 still awaits FTS-205 and a
+  quiet host (19.83/18.21/17.44 > 8).
