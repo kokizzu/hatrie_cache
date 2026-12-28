@@ -76007,3 +76007,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Removed the overlay and verified zero script diff and no test
   scratch. No production change or timing. Keep CP4638–4641 closed.
 - [ ] FTS-205 still awaits host recovery. Load 13.47/13.33/12.88.
+
+## CP4642 — 2026-12-28 10:52 SGT — Verify FTS-205 core selection on replay
+
+- [x] At 10:50 test-sql-secondary-controls passed 23 tests in 2.09s.
+  At 10:51 two new tests exposed 18 accepted receipt mutations
+  (2.38s). Verify the physical core method, 12 intervals, 200ms
+  duration, CPU, siblings and selection statistics. Both phases
+  must identify the same selection. Preserve terminal interruptions.
+- [x] At 10:51 test-fts073-controls passed 246 tests in 13.33s.
+  At 10:52 an additional boundary test caught rejection of valid
+  rank_cores output when summing 24 equal 5% samples. Allow rounding
+  only in the mean versus peak comparison. Reject impossible means.
+  Keep the peak ceiling strict. All 26 SQL control tests passed in
+  2.65s. Verified 274 reported scratch paths absent.
+- [ ] No live receipts opened. FTS-205 remains first after host recovery.

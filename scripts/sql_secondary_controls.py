@@ -318,6 +318,28 @@ def verify_ranked_pairs(body, phase, summary):
             raise ValueError("FTS-205 summary disagrees with measurements")
 
 
+def ranked_selection(meta):
+    """Validate the recorded physical core screen without sampling the live host."""
+    spec = gate.FTS205
+    cpu, siblings = meta.get("cpu"), meta.get("siblings")
+    if (meta.get("method") != "physical-core-peak" or meta.get("duration") != spec.duration or
+            type(meta.get("core_intervals")) is not int or meta["core_intervals"] != spec.core_intervals or
+            type(cpu) is not int or cpu < 0 or not isinstance(siblings, list) or
+            any(type(s) is not int or s < 0 or s == cpu for s in siblings) or
+            len(set(siblings)) != len(siblings)):
+        raise ValueError("invalid FTS-205 core or workload")
+    selection = meta.get("selection")
+    if not isinstance(selection, dict):
+        raise ValueError("missing FTS-205 core screen")
+    peak, mean = selection.get("peak"), selection.get("mean")
+    # Summing equal busy fractions can round the mean just above the
+    # maximum. The runner applies the strict activity limit to peak.
+    if (type(peak) not in (int, float) or type(mean) not in (int, float) or
+            not 0 <= peak <= gate.SIBLING_BUSY_LIMIT or not 0 <= mean <= peak * (1 + 1e-13)):
+        raise ValueError("invalid FTS-205 core activity")
+    return cpu, tuple(siblings), peak, mean
+
+
 def ranked_phase(path, phase):
     rows = path.read_text(encoding="utf-8").splitlines()
     if not rows:
@@ -347,7 +369,7 @@ def ranked_phase(path, phase):
     if status in ("finished", "rejected"):
         verify_ranked_host(header.get("postwarm"))
         verify_ranked_pairs(rows[1:-1], phase, result["stable"])
-    return identity, status
+    return identity + ranked_selection(meta), status
 
 
 def require_fts205():
@@ -359,7 +381,7 @@ def require_fts205():
     if status == "finished":
         other, status = ranked_phase(comparison, "comparison")
         if other != identity:
-            raise ValueError("FTS-205 comparison used different binaries or revision")
+            raise ValueError("FTS-205 comparison used different binaries, revision or core selection")
     elif comparison.exists():
         raise ValueError("comparison exists without passing FTS-205 controls")
     return dict(head=identity[0], status=status)

@@ -17,6 +17,9 @@ class RankedDependency(unittest.TestCase):
         self.comparison = self.root / "comparison.jsonl"
         self.spec = replace(control.gate.FTS205, receipt=self.path)
         self.metadata = dict(head="1"*40, benchmark=self.spec.benchmark,
+                             cpu=3, siblings=[19], method="physical-core-peak",
+                             core_intervals=self.spec.core_intervals, duration=self.spec.duration,
+                             selection=dict(peak=0.05, mean=0.01),
                              primary_sha256="a"*64, typed_sha256="b"*64)
         self.enterContext(patch.object(control.gate, "FTS205", self.spec))
 
@@ -102,6 +105,46 @@ class RankedDependency(unittest.TestCase):
             self.comparison.write_text("\n".join([json.dumps(changed), *lines[1:]]) + "\n")
             with self.subTest(field=field), self.assertRaises(ValueError):
                 control.require_fts205()
+
+    def test_peak_boundary_from_runner(self):
+        samples = [{cpu: (i * 20, i * 19) for cpu in (3, 19)}
+                   for i in range(self.spec.core_intervals + 1)]
+        cpu, siblings, selection = control.gate.rank_cores({3: (3, 19)}, samples, self.spec.core_intervals)
+        self.metadata.update(cpu=cpu, siblings=siblings, selection=selection)
+        self.assertTrue(self.schedule(lambda key: (85 if key.endswith("/typed") else 100, 32, 1)))
+        self.assertEqual(control.require_fts205()["status"], "finished")
+
+    def test_same_core_and_workload_required(self):
+        self.assertTrue(self.schedule(lambda key: (85 if key.endswith("/typed") else 100, 32, 1)))
+        self.assertEqual(control.require_fts205()["status"], "finished")
+        for path in (self.path, self.comparison):
+            original = path.read_text()
+            lines = original.splitlines()
+            header = json.loads(lines[0])
+            for field, value in (("cpu", 4), ("siblings", [20]), ("duration", "1s"),
+                                 ("selection", dict(peak=0.04, mean=0.01))):
+                with self.subTest(path=path.name, field=field):
+                    changed = dict(header, metadata={**header["metadata"], field: value})
+                    path.write_text("\n".join([json.dumps(changed), *lines[1:]]) + "\n")
+                    with self.assertRaises(ValueError):
+                        control.require_fts205()
+            path.write_text(original)
+
+    def test_rejected_controls_require_valid_selection(self):
+        samples = [(100, 32, 1)] * len(self.spec.cells) + [(100, 32, 1), (110, 32, 1)] * self.spec.pairs
+        self.assertFalse(self.schedule(Mock(side_effect=samples)))
+        lines = self.path.read_text().splitlines()
+        header = json.loads(lines[0])
+        for field, value in (("cpu", True), ("cpu", -1), ("siblings", [3]), ("siblings", [19, 19]),
+                             ("method", "logical"), ("core_intervals", 3), ("duration", "1s"),
+                             ("selection", {}), ("selection", dict(peak=0.051, mean=0.01)),
+                             ("selection", dict(peak=0.01, mean=0.02)),
+                             ("selection", dict(peak=0.01, mean=float("nan")))):
+            with self.subTest(field=field, value=value):
+                changed = dict(header, metadata={**header["metadata"], field: value})
+                self.path.write_text("\n".join([json.dumps(changed), *lines[1:]]) + "\n")
+                with self.assertRaises(ValueError):
+                    control.require_fts205()
 
     def test_rejected_controls_need_no_comparison(self):
         samples = [(100, 32, 1)] * len(self.spec.cells) + [(100, 32, 1), (110, 32, 1)] * self.spec.pairs
