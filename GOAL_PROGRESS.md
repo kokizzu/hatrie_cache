@@ -78388,5 +78388,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   `optimization-tmp-current-status` with total 0 and no remaining paths;
   `git diff --check` passed. No Go tests or benchmarks ran because this is a
   source-evidence screen with no production change.
-- [ ] Validate the 213-row catalog update, publish its evidence and receipt,
-  then verify synchronized primary branch and classify any dirty paths.
+- [x] 2026-12-29 02:05 (0:12) Published the validated CP4782 evidence in
+  `1a439c636`; a fresh fetch confirmed `origin/master == HEAD`, 0/0
+  ahead/behind, and no dirty or untracked paths. The test-owned temp audit
+  returned zero remaining paths.
