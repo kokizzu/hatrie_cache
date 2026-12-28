@@ -94,12 +94,15 @@ test-sql-ordered-aggregate:
 inspect-sql-ordered-aggregate:
 	python3 -B scripts/sql_group_field.py --aggregate
 
-.PHONY: test-sql-ordered-aggregate-stream inspect-sql-ordered-aggregate-stream
+.PHONY: test-sql-ordered-aggregate-stream inspect-sql-ordered-aggregate-stream inspect-sql-ordered-aggregate-state
 test-sql-ordered-aggregate-stream:
 	python3 -B scripts/sql_group_field.py --stream-check
 
 inspect-sql-ordered-aggregate-stream:
 	python3 -B scripts/sql_group_field.py --stream
+
+inspect-sql-ordered-aggregate-state:
+	python3 -B scripts/sql_group_field.py --state
 
 .PHONY: test-sql-ordered-aggregate-pair benchmark-sql-ordered-aggregate-paired
 test-sql-ordered-aggregate-pair:

@@ -75,9 +75,10 @@ AGGREGATE = gate.Protocol(
 STREAM = replace(
     AGGREGATE, benchmark="BenchmarkSQLOrderedAggregateStream",
     receipt=Path("recovery-artifacts/sql-ordered-aggregate-stream-001/controls.jsonl"),
-    required=AGGREGATE.required + tuple("SQLAggregateStreamStop/" + k for k in ("limit", "visitor", "argument", "zero"))
+    required=AGGREGATE.required + ("SQLAggregateStateReset",)
+    + tuple("SQLAggregateStreamStop/" + k for k in ("limit", "visitor", "argument", "zero"))
     + tuple(AGGREGATE.parity_prefix + k for k in AGGREGATE.cells),
-    test_pattern="^TestSQL(AggregateArgument|AggregateStreamStop|OrderedAggregateFields|OrderedAggregateStream)$",
+    test_pattern="^TestSQL(AggregateArgument|AggregateStateReset|AggregateStreamStop|OrderedAggregateFields|OrderedAggregateStream)$",
     parity_prefix="SQLOrderedAggregateStream/")
 
 
@@ -86,6 +87,24 @@ AGGREGATE_PAIR = replace(
     cells=tuple(f"{path}/{cell}" for path in ("Fields", "Stream") for cell in AGGREGATE.cells),
     required=tuple(k for k in STREAM.required if not k.startswith(AGGREGATE.parity_prefix)),
     parity_prefix="SQLOrderedAggregate")
+
+
+def state_overlay(tmp):
+    source = Path("hat/hatSql/query.go").resolve()
+    text = source.read_text()
+    allocation = "aggregates = make([]sqlOrderedAggregate, len(projections))"
+    reset = allocation + """
+			for index, projection := range projections {
+				if projection.aggregate != nil {
+					aggregates[index] = *projection.aggregate
+				}
+			}"""
+    # Only reuse storage within this execution. Keep the full reset on
+    # every boundary, after the preceding group's result has been emitted.
+    for prefix in ("key, groupValue = currentKey, value", "groupValue = value"):
+        block = "\n\t\t\t" + prefix + "\n\t\t\t" + reset
+        text = replace_once(text, block, block.replace(allocation, "if aggregates == nil { " + allocation + " }"))
+    return gate.write_position_overlay(tmp, source, text)
 
 
 def aggregate_overlay(tmp):
@@ -226,6 +245,29 @@ def aggregate_profile(binary, env, arm, spec):
     return frames, costs
 
 
+def compare_state(tmp):
+    primary = aggregate_costs(tmp, "primary", [], STREAM)
+    if aggregate_costs(tmp, "control", [], STREAM) != primary:
+        raise ValueError("unchanged aggregate controls disagree")
+    flag = state_overlay(tmp)
+    frames, trial = aggregate_costs(tmp, "reuse", [flag], STREAM)
+    if any(b > a for a, b in zip(primary[0], frames, strict=True)):
+        raise ValueError("aggregate frame grew")
+    widths = {}
+    for key, (size, count, tiny) in primary[1].items():
+        name, groups = key.split("/")[1].split("_")
+        saved = 16 * (int(groups) - 1)
+        new_size, new_count, new_tiny = trial[key]
+        width, remainder = divmod(size - new_size, saved)
+        if new_count != count - saved or new_tiny != tiny or remainder or width <= 0:
+            raise ValueError("unexpected state savings " + key)
+        columns = 6 if name == "multi" else 2
+        if widths.setdefault(columns, width) != width:
+            raise ValueError("inconsistent state size " + key)
+    build(tmp, "primary-race", ["-race"], STREAM)
+    build(tmp, "reuse-race", ["-race", flag], STREAM)
+
+
 def compare_aggregate(tmp, spec):
     primary = aggregate_costs(tmp, "primary", [], spec)
     if aggregate_costs(tmp, "control", [], spec) != primary:
@@ -304,6 +346,7 @@ if __name__ == "__main__":
     modes.add_argument("--aggregate-check", action="store_true")
     modes.add_argument("--stream-check", action="store_true")
     modes.add_argument("--stream", action="store_true")
+    modes.add_argument("--state", action="store_true")
     modes.add_argument("--aggregate", action="store_true")
     modes.add_argument("--aggregate-pair-check", action="store_true")
     modes.add_argument("--aggregate-paired", action="store_true")
@@ -327,7 +370,9 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.stream_check:
+            if args.state:
+                compare_state(tmp)
+            elif args.stream_check:
                 build(tmp, "primary", [], STREAM)
             elif args.aggregate or args.stream:
                 compare_aggregate(tmp, STREAM if args.stream else AGGREGATE)

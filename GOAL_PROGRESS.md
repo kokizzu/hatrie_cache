@@ -77825,3 +77825,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run benchmark-sql-ordered-aggregate-paired per BENCHMARK.md
   after FTS-205 and host recovery (17.95/18.29/19.50 > 8).
   No CPU timing or production change.
+
+## CP4755 — 2026-12-28 21:44 SGT — Query-local aggregate state
+
+- [x] On e5213a986 test-sql-ordered-aggregate-stream passed before
+  the trial (20.51 s, build 20.17 s). Checked retained rows, changing
+  extrema, null and missing values, repeated execution, empty and
+  single-group inputs. CP4754 now requires 18 checks per build.
+- [x] inspect-sql-ordered-aggregate-state passed in 146.49 s. Both
+  queues took 0 s. Builds took 4.49/6.24/20.86 s, materialized
+  profiles 2.61/2.75/2.52 s and streaming profiles 3.58/3.69/3.90 s.
+  Both race builds passed (44.67/45.42 s). Verified both scratch
+  paths absent. All 180 batches passed. Five aggregates at 128 groups
+  saved 292608 B per query on both paths. See BENCHMARK.md.
+- [ ] Measure empty and single-group costs before preparing independent
+  paired timing for state reuse. CPU runs await FTS-205 and host
+  recovery (16.01/16.77/18.43 > 8). No production changes.

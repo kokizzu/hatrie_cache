@@ -223,6 +223,38 @@ func TestSQLAggregateStreamStop(t *testing.T) {
 	}
 }
 
+func TestSQLAggregateStateReset(t *testing.T) {
+	query, err := CompileSQLQuery("FROM CACHE('items') AS s SELECT s.id AS bucket, COUNT(*) AS n, COUNT(s.v) AS used, SUM(s.v) AS total, AVG(s.v) AS mean, MIN(s.v) AS lo, MAX(s.v) AS hi GROUP BY s.id ORDER BY s.id")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := []SQLRow{
+		{"id": 1, "v": -7}, {"id": 1, "v": 3}, {"id": 2, "v": nil},
+		{"id": 3, "v": 9}, {"id": 3}, {"id": 3, "v": 5},
+	}
+	want := []SQLRow{
+		{"bucket": 1, "n": int64(2), "used": int64(2), "total": -4.0, "mean": -2.0, "lo": -7.0, "hi": 3.0},
+		{"bucket": 2, "n": int64(1), "used": int64(0), "total": nil, "mean": nil, "lo": nil, "hi": nil},
+		{"bucket": 3, "n": int64(3), "used": int64(2), "total": 14.0, "mean": 7.0, "lo": 5.0, "hi": 9.0},
+	}
+	for _, tc := range []struct{ inputs, groups int }{{6, 3}, {0, 0}, {2, 1}, {6, 3}} {
+		src := &groupOrderSource{rows: rows[:tc.inputs], available: true}
+		got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{})
+		if err != nil || src.ordered != 1 || !reflect.DeepEqual(got.Rows, want[:tc.groups]) {
+			t.Fatalf("materialized input=%d rows=%v err=%v", tc.inputs, got.Rows, err)
+		}
+		stream := &aggregateStreamSource{groupOrderSource: groupOrderSource{rows: src.rows}}
+		retained := []SQLRow{}
+		err = query.ExecuteRows(context.Background(), stream, nil, SQLQueryOptions{}, func(_ []string, row SQLRow) error {
+			retained = append(retained, row)
+			return nil
+		})
+		if err != nil || stream.streams != 1 || stream.consumed != tc.inputs || !reflect.DeepEqual(retained, want[:tc.groups]) {
+			t.Fatalf("stream input=%d rows=%v err=%v", tc.inputs, retained, err)
+		}
+	}
+}
+
 func TestSQLOrderedAggregateStream(t *testing.T) {
 	orderedAggregateQueries(t, true)
 }

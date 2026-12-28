@@ -63075,3 +63075,39 @@ paired ratio on both paths.
 | COUNT(*) | 4 and 128 | 4 | 1.03 |
 
 No CPU timing or production change.
+
+## CP4755 — 2026-12-28 — Reusing ordered aggregate state within a query
+
+On e5213a986 with this harness run `inspect-sql-ordered-aggregate-state`.
+In the test overlay allocate the aggregate slice on the first group
+only. After emitting each group, copy all active aggregate definitions
+from the unchanged projections before consuming the next group.
+The slice stays local to each execution. No change to argument lookup
+or key generation. This is independent of CP4754.
+
+Use CP4752 and CP4753 fixtures and accounting. Both unchanged builds
+matched. Each cell passed five 16-query batches per build. Costs below
+are bytes/allocations per batch. Savings are per query. Each block
+represents up to 32768 bytes saved.
+
+| Path | Case | Groups | Primary | Reuse | Allocs saved | B saved |
+|---|---|---:|---:|---:|---:|---:|
+| Materialized | star | 4 | 1087848/4692 | 1050984/4644 | 3 | 2304 █ |
+| Materialized | sum | 4 | 1547368/8836 | 1510504/8788 | 3 | 2304 █ |
+| Materialized | multi | 4 | 3514728/25588 | 3404136/25540 | 3 | 6912 █ |
+| Materialized | star | 128 | 3320680/14500 | 1760104/12468 | 127 | 97536 ███ |
+| Materialized | sum | 128 | 3788776/19636 | 2228200/17604 | 127 | 97536 ███ |
+| Materialized | multi | 128 | 8827368/39364 | 4145640/37332 | 127 | 292608 █████████ |
+| Stream | star | 4 | 115752/921 | 78888/873 | 3 | 2304 █ |
+| Stream | sum | 4 | 575016/5049 | 538152/5001 | 3 | 2304 █ |
+| Stream | multi | 4 | 2559528/22105 | 2448936/22057 | 3 | 6912 █ |
+| Stream | star | 128 | 2648104/22553 | 1087528/20521 | 127 | 97536 ███ |
+| Stream | sum | 128 | 3124008/27673 | 1563432/25641 | 127 | 97536 ███ |
+| Stream | multi | 128 | 8826280/63578 | 4144552/61546 | 127 | 292608 █████████ |
+
+Each group after the first saved one allocation of 768 B for two
+columns or 2304 B for six. Materialized aggregate frame size dropped
+from 1536 to 1528 B. The add, stream and callback frames stayed at
+888, 392 and 1056 B. The new reset check also covers empty input and
+a single group for correctness. Check small-group costs before timing.
+No CPU timing or production changes.
