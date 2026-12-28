@@ -63810,3 +63810,126 @@ cardinality inputs, a higher-cardinality dictionary and a unique-value control;
 require exact SQL rows/errors/order and reject any measurable regression or
 unbounded temporary memory cost. No Hatrie test, benchmark, or production code
 was run or changed in this source screen.
+
+## CP4790 — FTS-216 test-first path correction — 2026-12-29 SGT
+
+Two `make -s test-sql-columnar-regexp` attempts passed the existing
+`hat/hatCache` `TestSQLColumnarScanUsesRegexpFilter` test but failed the new
+`hatSql` public-query fixtures. The first used regex function SELECT
+projections, which selected the row-source fallback. The second moved
+`REGEXP_LIKE`/`REGEXP_EXTRACT` into `WHERE` and used four or more rows, but the
+same fallback remained: `sqlCanColumnarScan` accepts only supported direct
+field/binary predicates and rejects function nodes. This closes the exact
+function-expression candidate and both fixture shapes; do not retry them
+unchanged. The second run lasted 20.6 seconds. Neither run changed production
+source, and the immediate `make -s optimization-tmp-current-status` audit
+returned `total: 0`, `remaining: []` after each.
+
+Source inspection identified a real existing path for direct binary
+`field REGEXP literal` and `field NOT REGEXP literal`: `sqlColumnarRegexpPredicate`
+validates it, then `executeSQLColumnarScan` evaluates the compiled matcher once
+per row. CP4790 now targets only a test-only memo keyed by validated dictionary
+code on that path. Missing dictionaries, NULL-containing batches, invalid
+codes, and invalid patterns must preserve the existing path. Public rows and
+errors must match the row-source baseline exactly. No Hatrie benchmark or
+production result exists; establish materially distinct stable same-source
+A/A controls before any candidate timing.
+
+The revised test-only binary `REGEXP` / `NOT REGEXP` candidate passed the
+focused `make -s test-sql-columnar-regexp` gate. The existing `hatCache` check
+was cached and the new `hatSql` tests completed in 0.010s. Four-term repeated
+dictionary cases matched `evalSQLExprBatch` for positive and negative regex;
+public columnar query rows matched the row-source baseline. NULL-containing,
+invalid-code, and invalid-pattern cases also preserved the existing public
+result/error behavior. Immediate owned-temp audit returned `total: 0`,
+`remaining: []`. This is test-only parity evidence; no candidate timing or
+production change has occurred.
+
+### CP4790 schedule FTS216-REGEXP-AA-001 — preregistered A/A controls
+
+No measurements exist yet. This schedule is distinct from CP4389/CP4390 and
+CP4660-CP4662: it benchmarks the actual columnar binary-regex predicate on
+dictionary-backed batches, excludes public-query result materialization and
+allocation-site accounting, and does not pause or subtract runtime costs.
+Both control arms execute the same unchanged per-row predicate implementation.
+
+Use one fixed 4,096-row `message` batch for each of three cardinalities:
+8 repeated terms, 512 repeated terms, and 4,096 unique terms (which must not
+be dictionary encoded). Half the terms match `^needle-[0-9]{4}$`; run both
+`REGEXP` and `NOT REGEXP`. Construct and validate batches before timing. Every
+sample must produce the precomputed match count, and both arms must report
+identical allocations and bytes per operation.
+
+Run eight paired A/A samples for each cardinality/operator combination. Each
+sample uses `-benchtime=200ms`; pair order alternates AB then BA, where A and B
+are the same source function. Use `GOMAXPROCS=1` and `go test -cpu=1`, one
+benchmark process at a time through the exclusive agent `bench` slot. The
+registered Make target is
+`benchmark-fts216-dictionary-regex-aa`, implemented by
+`scripts/benchmark-fts216-dictionary-regex-aa.sh`. Capture the Go version, CPU
+model, load and runnable count before/after the run. Require all eight pairs,
+per-arm spread no more than 5%, every paired ratio within 0.95–1.05, and median
+paired ratio within 0.98–1.02 for each workload. Any failed control closes this
+schedule without candidate timing; do not repeat the same schedule unchanged.
+Immediately run `make -s optimization-tmp-current-status` after the benchmark.
+
+Only after all A/A cells pass, run the same paired layout with A as the current
+per-row implementation and B as the test-only dictionary-code memo. Require
+exact match counts in every sample; require at least 10% median improvement
+for both dictionary cardinalities; require the unique-value fallback median
+to be no more than 5% slower and no pair to regress by more than 10%. Record
+ns/op, B/op, allocations/op, paired ratios and dispersion for every cell even
+when rejecting the candidate. Production changes remain gated on this result.
+
+### CP4790 A/A harness attempt 001 — invalid and closed
+
+The first run of the preregistered target was stopped after 23.45 seconds with
+exit 130. The nested `testing.B.Run` structure made Go time each grouping
+callback as an extra benchmark after its child samples. Those invalid parent
+measurements took 4.80–5.04 seconds and reported about 1.05–1.11 GB/op and
+66.1–69.3 million allocs/op while replaying child schedules. Early child rows
+were duplicated with `#01`; the 4,096-term cells did not finish. Do not use any
+rows from this run as A/A controls, and do not rerun this nested harness. No
+candidate arm or production code ran. The immediate owned-temp audit returned
+`total: 0`, `remaining: []`. Keep the preregistered workload and gates; repair
+the runner to use only flat leaf benchmarks, then validate it before timing.
+The attempted direct `sh -n` check was blocked by the command hook's shell
+launch rule; it was not retried. The Make target was inspected with `make -n`
+and the focused Make test target compiled the benchmark code successfully.
+The corrected runner now creates each of the 96 registered sample leaves
+directly under the top-level benchmark, with no timed parent callback. The
+focused `make -s test-sql-columnar-regexp` target passed again (`hatSql` 0.009s)
+and the immediate owned-temp audit was `total: 0`, `remaining: []`. This only
+validates compilation and parity; no A/A timing has run yet.
+
+### CP4790 A/A attempt 002 — completed, stability gate failed
+
+The flat runner completed all 96 preregistered leaves. `go test` took 29.796s;
+the exclusive benchmark wrapper took 32.73s. Host: Go 1.26.11 linux/amd64,
+AMD Ryzen 9 5950X; before load averages 11.88/12.51/12.73 with 14 runnable,
+after 11.40/12.12/12.56 with 12 runnable. No parent samples were present.
+
+The first cell, 8 terms with `REGEXP`, already failed the preregistered gate.
+Each arm reported 131,080 B/op and 8,192 allocs/op, but timing was unstable:
+
+| Pair | A ns/op | B ns/op | B/A |
+| ---: | ---: | ---: | ---: |
+| 1 | 592,321 | 583,294 | 0.9848 |
+| 2 | 583,963 | 590,179 | 1.0106 |
+| 3 | 580,536 | 693,286 | 1.1942 |
+| 4 | 572,874 | 693,618 | 1.2108 |
+| 5 | 616,176 | 601,887 | 0.9768 |
+| 6 | 693,573 | 655,205 | 0.9447 |
+| 7 | 645,855 | 680,259 | 1.0533 |
+| 8 | 565,492 | 574,912 | 1.0167 |
+
+Median B/A was 1.0137, ratio spread 28.17%, A spread 22.65%, and B spread
+20.65%; four pairs were outside the required 0.95–1.05 band. Close this
+schedule. The command had already completed when the stop input arrived, so
+all cells ran, but later-cell output was not needed to establish the gate
+failure and was not retained here. No candidate timing or production change
+occurred. The immediate owned-temp audit was `total: 0`, `remaining: []`.
+Reopen only with a materially different controlled runtime and a new
+preregistered schedule. The temporary A/A benchmark helper, Make target, and
+runner script were removed after this failure; the passing test-only parity
+coverage and this evidence remain.

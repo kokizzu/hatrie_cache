@@ -78651,3 +78651,91 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   `431cf143ea4ffda91caeff4e6ff95f79c354e93b`; a fresh fetch verified
   `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, only primary
   `master`, and no staged, unstaged, or untracked paths.
+
+## CP4790 — 2026-12-29 SGT — FTS-216 test-first dictionary regex parity
+
+- [x] 2026-12-29 03:43 (0:01) Started from the newly published CP4789 receipt.
+  A fresh `origin master` fetch verified clean primary `master` at
+  `61f637c4a339138dccd5c9dac219adb5bc21e64c`, zero ahead/behind, and no
+  staged, unstaged, or untracked paths.
+- [x] 2026-12-29 03:44 (0:01) Inspected the existing
+  `test-sql-columnar-regexp` Make target, SQL resolver fixtures and CH-051
+  regex tests. No Go test/benchmark process was active; the initial
+  task-owned temporary inventory was `total: 0`, `remaining: []`.
+- [x] 2026-12-29 03:50 (0:06) First `make -s test-sql-columnar-regexp` run
+  passed the existing `hatCache` regex scan test but failed the new `hatSql`
+  fixture: regex SELECT projections fell back to the row resolver, and the
+  three-row error fixture was below `EncodeRepeatedStrings`' four-row minimum.
+  No production code changed. Immediate temp audit returned `total: 0`,
+  `remaining: []`. Do not retry that fixture unchanged.
+- [x] 2026-12-29 04:02 (0:03) Closed the `REGEXP_LIKE`/`REGEXP_EXTRACT`
+  candidate after a second test attempt (20.6s) still hit the row-source
+  fallback even with functions in `WHERE` and four-plus rows. Source inspection
+  confirmed `sqlCanColumnarScan` rejects function nodes; neither function has
+  the presumed public columnar caller. Immediate temp audit was
+  `total: 0`, `remaining: []`. Do not retry either function fixture unchanged.
+- [x] 2026-12-29 04:06 (0:03) Added the test-only direct binary `REGEXP` /
+  `NOT REGEXP` dictionary-code candidate. `make -s test-sql-columnar-regexp`
+  passed: the existing `hatCache` check was cached and the new `hatSql` tests
+  passed in 0.010s. Repeated-value positive/negative parity and public
+  row-source parity passed; NULL, invalid-code and invalid-pattern cases
+  preserved fallback/error parity. Immediate temp audit was
+  `total: 0`, `remaining: []`. No production source changed.
+- [x] 2026-12-29 04:11 (0:09) Classified the nine dirty paths as CP4790-owned:
+  `BENCHMARK.md`, `CATALOG_ADOPTION.md`, `FTS_PRODUCT_IDEAS.md`,
+  `GOAL_PROGRESS.md`, `INSPIRATION_CROSSWALK.md`,
+  `make/sql-columnar-execution-targets.mk`,
+  `scripts/benchmark-fts216-dictionary-regex-aa.sh`,
+  `scripts/test-sql-columnar-regexp.sh`, and
+  `hat/hatSql/fts216_dictionary_regex_test.go`. They were active evidence/test
+  work, not unexplained residue, so no `.gitignore` entry or cleanup was
+  warranted.
+- [x] 2026-12-29 04:11 (0:05) Preregistered FTS216-REGEXP-AA-001 in
+  `BENCHMARK.md`: three cardinalities, REGEXP and NOT REGEXP, eight paired
+  alternating unchanged-source samples, explicit stability/parity/resource
+  gates, and a separate candidate comparison gate. The method measures the
+  current columnar predicate without timer isolation or allocation-site
+  adjustments. No timing ran during preregistration.
+- [x] 2026-12-29 04:17 (0:06) Started the preregistered A/A through the exclusive
+  benchmark slot. The nested `testing.B.Run` structure produced invalid parent
+  timings (4.80–5.04s with 1.05–1.11GB/op and 66.1–69.3M allocs/op) and repeated
+  child rows. Stopped at 23.45s, exit 130; the 4,096-term cells were incomplete,
+  so no A/A result is valid and no candidate ran. Immediate temp audit was
+  `total: 0`, `remaining: []`. Do not retry this nested harness unchanged.
+- [x] 2026-12-29 04:20 (0:03) Flattened the benchmark leaves directly under the
+  top-level benchmark and validated the revised code with
+  `make -s test-sql-columnar-regexp` (`hatSql` 0.009s). `make -n` resolves the
+  registered target to its script. Immediate temp audit was
+  `total: 0`, `remaining: []`. The following A/A run must confirm 96 leaf rows
+  without parent timings; no timing has run after this fix.
+- [x] 2026-12-29 04:23 (0:03) Completed all 96 flat A/A leaves through the
+  exclusive benchmark slot. The first 8-term REGEXP cell failed stability:
+  median B/A 1.0137, paired spread 28.17%, arm spreads 22.65%/20.65%, and four
+  pairs outside 0.95–1.05. Host was Go 1.26.11 on Ryzen 9 5950X, with
+  pre/post load averages 11.88/12.51/12.73 and 11.40/12.12/12.56. The run
+  finished naturally before the stop input; all cells ran, but the later-cell
+  output was not retained because the first cell closed the gate. Immediate
+  temp audit was `total: 0`, `remaining: []`. No candidate was timed.
+- [x] 2026-12-29 04:26 (0:03) Removed the failed A/A benchmark helper, its
+  Make target, and runner script after the control gate failed. Preserved the
+  test-only public parity characterization and the complete no-retry evidence.
+  The seven remaining dirty paths are all CP4790-owned; no unexplained local
+  file needs `.gitignore` or cleanup.
+- [x] 2026-12-29 04:29 (0:03) Revalidated after removing the benchmark helper:
+  `test-sql-columnar-regexp` passed (both packages cached); FTS audit and
+  crosswalk passed at 216 rows; core crosswalk owner records passed 61/61 and
+  56/56; Product Idea crosswalk passed 50/50, 50/50, and 53/53; catalog
+  adoption passed 1,047 IDs with zero unmapped and global eligible 0;
+  `verify-benchmark-md-update` and `git diff --check` passed. Immediate temp
+  audit after each test/validator was `total: 0`, `remaining: []`.
+- [ ] Fetch verified `origin/master`, stage explicit CP4790 paths, commit and
+  push the validated docs/test-only parity checkpoint, then verify zero
+  ahead/behind and a clean worktree.
+- [ ] Candidate comparison is blocked: FTS216-REGEXP-AA-001 failed its
+  unchanged-source controls. Reopen only with a materially different
+  controlled runtime and a new preregistered schedule; do not retry unchanged.
+- [ ] Change production only after the test-first and performance gates pass;
+  rerun focused coverage, roll back on regression, and immediately audit
+  test-owned temporary files after every run.
+- [ ] Continue the next distinct Redpanda/FTS/Tantivy inventory item after the
+  CP4790 publication checkpoint, preserving overlap and failure evidence.
