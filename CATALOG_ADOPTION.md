@@ -187,7 +187,7 @@ held mechanism into an eligible optimization.
 | phrase-direct-emit | FTS-020 | held | CP4250 | The two-token shortcut passed parity but did not clear controls. |
 | sorted-prefix-search | FTS-021 FTS-026 TT-024 | represented | CP3241 | Explicit CONTAINS_PREFIX searches sorted token keys. |
 | streaming-prefix-scan | FTS-026 | held | CP4472 | Race parity passed. Unindexed scans saved allocations in 64 comparisons and tied in eight. Require stable timing. |
-| source-reordering | FTS-022 | excluded | CP3241 | Physical clustering must preserve observable source order. |
+| source-reordering | FTS-022 | excluded | CP4784 | Tantivy restored field sorting, but Hatrie has no mapping-aware FTS segment path and physical clustering can change observable source order. |
 | combined-search-fields | FTS-023 | excluded | CP3241 | Combining fields changes phrase boundaries and positions. |
 | shard-pruning | FTS-024 CH-035 | represented | CP3241 | The distributed adapter must prove a shard cannot match. |
 | sticky-search-routing | FTS-025 | held | CP3241 | Region preference does not bind repeated searches to a cache. No measured caller. |

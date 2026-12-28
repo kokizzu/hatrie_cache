@@ -78425,3 +78425,38 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   `c805ac559`; a fresh fetch confirmed `origin/master == HEAD`, 0/0
   ahead/behind, only the primary branch, and no dirty or untracked paths.
   The final task-owned temp audit returned zero remaining paths.
+
+## CP4784 — 2026-12-29 SGT — Redpanda and Tantivy source deduplication
+
+- Rechecked Redpanda's v26.3.2 release note for the tiered-v2 reconciliation
+  interval. The exact interval/cadence mechanism is already RPD-048 and is
+  already deduplicated as `tier-reconcile-cadence`; no RPD-211 was added.
+- Rechecked the current Tantivy 0.27 performance and index-sorting entries.
+  Posting `rank()` (#2958) is already FTS-052. Restored `IndexSettings::sort_by_field`
+  (#2959/#3116/#3185) and caller-provided finalization order (#2978) overlap
+  FTS-022, now updated with the current source evidence. Tantivy issue #2352
+  previously reported little-to-no index-sorting benefit and added indexing
+  and merge complexity; its later restoration supports more field types and
+  correct merge NULL ordering but gives no Hatrie-comparable measurement.
+- Hatrie's TT-024 preserves source-row order and has no segment-backed FTS
+  writer/merger or mapping-aware physical-sort path. The existing 20k-row
+  phrase benchmark measures indexed lookup versus scan, not physical sorting;
+  no matching local sort attempt or caller workload was found. Keep FTS-022
+  excluded; exact row, NULL, tie, and update parity plus matched build/merge/
+  query timing would be required before reconsideration. No production code,
+  API, or behavior changed.
+- Baseline and post-edit documentation checks passed: Redpanda audit self-test
+  9 cases and 210 rows; FTS audit self-test 15 cases and 214 rows; crosswalk
+  self-test 12 cases and 214/214 FTS mapping; catalog-adoption tests 8 cases
+  and 1,045 IDs, 1,322 edges, 1,049 mechanisms (584 represented, 238 excluded,
+  227 held, zero unresolved, zero eligible). Each test or validator was
+  immediately followed by `optimization-tmp-current-status`, which reported
+  zero remaining task-owned files. No Go test or benchmark ran because this
+  was a source-evidence/documentation update with no implementation candidate.
+- The first post-edit adoption audit rejected a combined `CP3241/CP4784`
+  evidence cell because the ledger validator accepts one checkpoint token per
+  row. The row now cites CP4784 as its current review; the exact audit was
+  rerun successfully. This was a documentation validation failure, with no
+  code or catalog-ID changes.
+- [ ] Publish the validated CP4784 documentation and its receipt to verified
+  `origin/master`.

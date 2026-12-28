@@ -18,8 +18,8 @@ review evidence below.
 | [Engine Ideas](ENGINE_IDEAS.md) | 150 numbered rows | 50 each for ClickHouse, Materialize, and Tarantool; supplementary `CH-014b` makes 151 audited IDs. Product links cover 90/151; 61 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
-| [Redpanda Ideas](REDPANDA_IDEAS.md) | 210 | CP4496 checks sub-byte decoding; CP4777 screens Parquet delta encoding; CP4780 screens Iceberg file-pruning metadata. | Source rows include existing implementations, held candidates and exclusions. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 214 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; CP4778 screens node-local query batching, CP4779 doc-value skippers, CP4781 SIMD postings decode, CP4782 score vectorization, and CP4783 bitset posting iteration. `verify-fts-catalog-crosswalk` maps 214/214 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [Redpanda Ideas](REDPANDA_IDEAS.md) | 210 | CP4496 checks sub-byte decoding; CP4777 screens Parquet delta encoding; CP4780 screens Iceberg file-pruning metadata; CP4784 confirms the v26.3.2 tiered-v2 cadence is already RPD-048. | Source rows include existing implementations, held candidates and exclusions. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 214 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; CP4778 screens node-local query batching, CP4779 doc-value skippers, CP4781 SIMD postings decode, CP4782 score vectorization, CP4783 bitset posting iteration, and CP4784 updates the existing FTS-022 source-order screen with Tantivy sorting evidence. `verify-fts-catalog-crosswalk` maps 214/214 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
@@ -73,6 +73,14 @@ token postings are in-memory Roaring bitmap sets, with no compressed FTS
 posting stream to decode. FTS-012, FTS-013, and Redpanda RPD-205/208 are
 different data representations; the prior WAND and seek calibration closures
 do not measure this decoder. Exclude the direct transfer.
+CP4784 rechecked Redpanda v26.3.2 and Tantivy 0.27 against the complete
+existing source rows. The tiered_v2 reconciliation interval is already RPD-048;
+Tantivy posting `rank()` is already FTS-052. Tantivy's restored index sorting
+and caller-provided finalization order overlap FTS-022, now updated with those
+sources. Tantivy's earlier #2352 removal rationale cited little-to-no benefit
+and indexing/merge complexity. Hatrie has no mapping-aware FTS segment path or
+matched sort workload, and physical reordering conflicts with source-order
+parity. No new source ID or eligible mechanism was added.
 CP4154's current-source FTS screen also checked Tantivy's
 membership-only constant scoring and posting rank, plus Lucene's Hunspell
 loader, against TT-024 and the Go ASCII lowercase path; none had a matching
