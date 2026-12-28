@@ -493,6 +493,12 @@ FTS147FIND = replace(
     FTS147SEED, candidate="rankFind", receipt=Path("recovery-artifacts/fts147find-001/controls.jsonl"),
     required=(*FTS147SEED.required, "FTS147SeedAfterSparse"))
 
+FTS147BLOCKS = replace(
+    FTS147FIND, benchmark="BenchmarkFTS147Blocks", candidate="rankBlocks",
+    cells=("overlap", "insert", "retained", "mixed", "single", "oneBlock"),
+    receipt=Path("recovery-artifacts/fts147blocks-001/controls.jsonl"), parity_prefix="FTS147Blocks/",
+    test_pattern=FTS147FIND.test_pattern.replace("FTS147Seed|", "FTS147Blocks|FTS147Seed|"))
+
 FTS207 = replace(FTS147, candidate="cover", receipt=Path("recovery-artifacts/fts207-001/controls.jsonl"),
                  quiet_core=True, core_intervals=12, wait_after_build=True,
                  required=(*FTS147.required, "FTS207Coverage", "FTS207Wide"),
@@ -1004,6 +1010,7 @@ STRICT_TARGETS = {
     FTS149.benchmark: ("run", "alternating", "dense"),
     FTS148.benchmark: ("interleaved", "overlap", "separate"),
     FTS147PLAN.benchmark: ("three", "overlap", "eight", "pair", "mixed", "sparseFirst", "sparseLast"),
+    FTS147BLOCKS.benchmark: ("overlap", "insert"),
     FTS147GROUPPLAN.benchmark: ("three", "overlap", "eight", "pair", "mixed", "sparseFirst", "sparseLast",
                                 "twoSparse", *GROUP_CASES),
     FTS148PLAN.benchmark: ("separate", "tiny", "mixed", "many"),
@@ -3902,7 +3909,15 @@ def ranked_find_overlay(tmp):
     return ranked_seed_overlay(tmp, find=True)
 
 
-def ranked_seed_overlay(tmp, *, find=False):
+def ranked_blocks_overlay(tmp):
+    source, _ = ranked_sparse_source()
+    fixture = source.with_name("fts147_blocks_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "9d5c094563c119c24a9c664f7e04fa72b0103d3dae92a69915549969bfde26ba":
+        raise ValueError("review CP4648 block workloads")
+    return ranked_seed_overlay(tmp, blocks=True)
+
+
+def ranked_seed_overlay(tmp, *, find=False, blocks=False):
     source, raw = ranked_sparse_source()
     text = raw.decode()
     start = text.index("\tfor _, term := range terms {", text.index("candidates := NewRoaringBitmap()"))
@@ -3926,7 +3941,28 @@ func (index *TokenPostingsIndex) seedRanked(out *RoaringBitmap, terms []tokenPos
 	return terms[1:]
 }
 """
-    if find:
+    if blocks:
+        helper = helper[:helper.index("\tcs :=")] + """	first := index.postings[terms[0].termID]
+	if len(first.containers) < 2 {
+		return terms
+	}
+	for i := range first.containers {
+		c := &first.containers[i]
+		if c.bits == nil || c.cardinality <= roaringBitmapArrayMaxSize {
+			return terms
+		}
+	}
+	out.containers = make([]roaringBitmapContainer, len(first.containers))
+	for i := range first.containers {
+		c := &first.containers[i]
+		words := *c.bits
+		out.containers[i] = roaringBitmapContainer{key: c.key, bits: &words, cardinality: c.cardinality}
+	}
+	out.count = first.count
+	return terms[1:]
+}
+"""
+    elif find:
         helper = helper[:helper.index("\tcs :=")] + """	var key uint16
 	for i, term := range terms {
 		cs := index.postings[term.termID].containers
@@ -5404,7 +5440,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
     FTS150DELAY.benchmark,
-    *JOURNAL_SAVINGS,
+    FTS147BLOCKS.benchmark, *JOURNAL_SAVINGS,
     "BenchmarkFTS087Call",
     RPD101.benchmark, RPD101_ENTRY.benchmark, RPD066.benchmark, RPD061.benchmark, SEGMENTS.benchmark,
     SQL_COMPOSITE.benchmark,
@@ -5618,7 +5654,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                                       FTS123.benchmark, FTS142.benchmark, FTS127.benchmark, FTS128.benchmark, FTS143.benchmark, FTS129.benchmark, FTS153.benchmark,
                                       FTS031.benchmark, FTS031LONG.benchmark, FTS133.benchmark, FTS134.benchmark, FTS135.benchmark, FTS146.benchmark, RPD159.benchmark,
                                       RPD132.benchmark, RPD149.benchmark, RPD167.benchmark, RPD186.benchmark, RPD197.benchmark, SUB001.benchmark,
-                                      "BenchmarkCHU13Scratch", TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
+                                      FTS147BLOCKS.benchmark, "BenchmarkCHU13Scratch", TR023G.benchmark, FTS194.benchmark, FTS195.benchmark, RPD202.benchmark, RPD202D.benchmark,
                                       FTS150DELAY.benchmark, *JOURNAL_SAVINGS) and parity_only and not race:
                     label = spec.parity_prefix[:6] + " "
                     for line in checks.splitlines():
@@ -5891,6 +5927,7 @@ if __name__ == "__main__":
     group.add_argument("--fts147group", choices=("parity", "race", "paired"))
     group.add_argument("--fts147seed", choices=("parity", "race", "paired"))
     group.add_argument("--fts147find", choices=("parity", "race", "paired"))
+    group.add_argument("--fts147blocks", choices=("parity", "race", "paired"))
     group.add_argument("--fts147cursor", choices=("parity", "race", "paired"))
     group.add_argument("--fts147rank", choices=("parity", "race"))
     group.add_argument("--fts148ranges", choices=("parity", "race", "paired"))
@@ -6273,6 +6310,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts149:
             ok = search_run(FTS149, phrase_pair_overlay, args.fts149)
+            raise SystemExit(0 if ok else 1)
+        if args.fts147blocks:
+            mode = args.fts147blocks
+            ok = paired_binaries(FTS147BLOCKS, ranked_blocks_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts147find:
             mode = args.fts147find

@@ -851,6 +851,19 @@ class Controls(unittest.TestCase):
         self.assertIn("FTS149Concurrent", gate.FTS149.required)
         self.assertIn("FTS149Lifecycle", gate.FTS149.required)
 
+    def test_ranked_blocks_plan(self):
+        spec = gate.FTS147BLOCKS
+        self.assertEqual(spec.cells, ("overlap", "insert", "retained", "mixed", "single", "oneBlock"))
+        self.assertEqual(spec.receipt.parent.name, "fts147blocks-001")
+        self.assertIn("FTS147SeedAfterSparse", spec.required)
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_blocks_overlay(tmp)
+            trial = (Path(tmp) / gate.ranked_insertion_source().name).read_text()
+        self.assertLess(trial.index("c.cardinality <= roaringBitmapArrayMaxSize"),
+                        trial.index("out.containers = make("))
+        self.assertIn("words := *c.bits", trial)
+        self.check_position_gate(spec, gate.ranked_blocks_overlay, ("overlap", "insert"), count=6)
+
     def test_ranked_find_plan(self):
         spec = gate.FTS147FIND
         self.assertEqual(spec.cells, gate.FTS147SEED.cells)
@@ -1604,7 +1617,7 @@ class Controls(unittest.TestCase):
 
     pending_search = (gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS110MULTI, gate.FTS110CONTAINERS, gate.FTS205, gate.FTS206INIT, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
                       gate.FTS208, gate.FTS002IDS, gate.FTS208REFS, gate.FTS148PLAN, gate.FTS147GROUPPLAN, gate.FTS147SEED, gate.FTS147FIND,
-                      phrase.QUERY, phrase.MISS, phrase.READ_TOKENS, phrase.EDGES, phrase.RESULT)
+                      gate.FTS147BLOCKS, phrase.QUERY, phrase.MISS, phrase.READ_TOKENS, phrase.EDGES, phrase.RESULT)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (count, 8, duration))
@@ -2480,7 +2493,7 @@ class Controls(unittest.TestCase):
 
     cached_pairs = (gate.JRN001, gate.JRN002, gate.JRN003, *gate.CALL_VARIANTS.values(), phrase.EDGES, phrase.MISS, phrase.QUERY, gate.RPD061, gate.SEGMENTS, gate.FTS104, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
                     gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS147PLAN, gate.FTS147GROUPPLAN, gate.FTS148, gate.FTS148PLAN, gate.FTS149, gate.FTS151, gate.FTS159,
-                    gate.FTS150DELAY, gate.FTS147SEED, gate.FTS147FIND,
+                    gate.FTS150DELAY, gate.FTS147SEED, gate.FTS147FIND, gate.FTS147BLOCKS,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.RPD101_SNAPSHOT, gate.RPD101_ENTRY, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS031, gate.FTS031LONG, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
@@ -2647,7 +2660,7 @@ class Controls(unittest.TestCase):
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS153SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS146SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",
                                                 "BenchmarkTR023GLookup", "BenchmarkFTS194Tokens", "BenchmarkFTS195SQL", "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
                                                 "BenchmarkJRN002Payload", "BenchmarkJRN003Size", "BenchmarkRPD150VariableKeys",
-                                                "BenchmarkFTS150Delay",
+                                                "BenchmarkFTS150Delay", "BenchmarkFTS147Blocks",
                                                 "BenchmarkRPD150MergeFallback", "BenchmarkRPD203Width", "BenchmarkRPD204Packing", "BenchmarkRPD207Packing", "BenchmarkRPD207Bool", "BenchmarkRPD207Carry", "BenchmarkRPD208Decode", "BenchmarkRPD208Wide", "BenchmarkFTS209Decode",
                                                 "BenchmarkRPD205Decode", "BenchmarkRPD147Decode", "BenchmarkFTS204Decode", "BenchmarkSQLPrefixScan") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))

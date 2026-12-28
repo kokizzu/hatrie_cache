@@ -76084,3 +76084,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed in 3.67s. Verified scratch removal and paired dry run.
 - [ ] Time fts147find-001 per BENCHMARK.md after FTS-205. Host load
   11.89/10.73/9.78 exceeded eight. No live schedule opened.
+
+## CP4648 — 2026-12-28 11:23 SGT — Multiple dense containers
+
+- [x] At 11:19 ten baseline tests passed in 3.63s. At 11:20 frame
+  inspection passed in 10.55s and profiles in 4.53s. Two workloads
+  saved 71,712 B per query. See BENCHMARK.md for the four controls.
+- [x] At 11:21 race passed in 43.71s (8.84s and 8.91s builds).
+  Controller tests exposed missing timing targets (13.53s) and a
+  ten-pair test expectation for the eight-pair protocol (14.07s).
+  At 11:22 all 250 passed in 14.32s. Parity passed in 4.22s.
+  Scratch absent. Verified paired recipe by dry run.
+- [ ] Time fts147blocks-001 after FTS-205. Load 10.51/9.58/9.47
+  exceeded eight. Keep the experiment isolated.

@@ -59768,3 +59768,49 @@ lower median time and paired ratio on all twelve affected cases
 including multi. Allow at most 5% slowdown for single and sparse.
 No pair may grow bytes or allocations. Stop at the first failing
 case. Keep CP4646 separate. No latency result or production edit.
+
+## CP4648 — FTS-147 ranked union across dense containers — 2026-12-28
+
+On 5ad42c399, Go 1.26.11 linux/amd64, test a separate layout for
+multiple resolved terms. Require at least two containers in the
+first posting. Validate every container before allocating. Each
+must be dense and above 4,096 rows. Copy the headers and words to
+private storage, then add remaining postings normally. Keep scoring
+order unchanged. CP4555 found retained layout differences after
+deletion. The retained fixture keeps 2,049 rows in its second dense
+container and takes the original path. CP4646 and CP4647 target a
+single container and remain independent.
+
+Use make inspect-fts147blocks-frames, fts147blocks-memory,
+fts147blocks-parity and fts147blocks-race. Both builds passed six
+workloads and twelve extra checks. Compare full and top-ten output
+to the exhaustive reference and check the source posting snapshot.
+The caller and callback stayed at 736 and 248 B. The 104 B setup
+frame returns before traversal. CP4646 allocation and eight-call
+profile methods apply. All twelve profiles showed zero live query
+bytes. Each block represents ten percentage points saved, rounded.
+
+| Case | Allocs/call | Primary B/call | Blocks B/call | Difference | Fraction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| overlap | 56 → 27 | 89464 | 17752 | 71712 | ████████ |
+| insert | 58 → 29 | 89704 | 17992 | 71712 | ████████ |
+| retained | 53 → 53 | 62200 | 62200 | 0 | – |
+| mixed | 58 → 58 | 89664 | 89664 | 0 | – |
+| single | 56 → 56 | 89466 | 89464 | 2 | – |
+| oneBlock | 42 → 42 | 45448 | 45448 | 0 | – |
+
+The single-term fallback differed by 16 bytes over eight calls.
+Keep both measurements without attributing that variation to the
+shortcut. The two affected cases saved 71,712 B and 29 allocations
+each. No latency measurement or production change.
+
+After FTS-205 and host recovery use make fts147blocks-paired once
+on clean synchronized master. Apply CP4493 host and physical-core
+checks and eight alternating 200 ms pairs per workload per phase.
+Require identical control resources, each unchanged ratio within
+5% of one, and arm and ratio spreads at most 5% throughout. Finish
+unchanged controls before comparison. Require at least 10% lower
+median time and median paired ratio for overlap and insert. Allow
+at most 5% slowdown elsewhere. No pair may increase bytes or
+allocations. Stop at first failed workload. Keep separate
+fts147blocks-001 receipts.
