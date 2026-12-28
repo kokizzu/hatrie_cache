@@ -72,16 +72,38 @@ def scope_overlay(tmp, kind):
     return write_position_overlay(tmp, source, replace_once(source.read_text(), original, trial))
 
 
-def query_costs(binary, env, arm):
+LATERAL_CASES = ("empty", "values", "lookup", "shadow")
+
+
+def lateral_overlay(tmp):
+    source = Path("hat/hatSql/subquery.go").resolve()
+    original = """clonedCTEs := make(map[string][]SQLRow, len(ctes))
+\tfor name, rows := range ctes {
+\t\tclonedCTEs[name] = rows
+\t}"""
+    trial = """clonedCTEs := ctes
+    if q := source.query; q.from == nil || (q.from.kind != "VALUES" && q.from.kind != "CTE") ||
+        len(q.ctes) != 0 || len(q.joins) != 0 || len(q.unions) != 0 {
+        clonedCTEs = make(map[string][]SQLRow, len(ctes))
+        for name, rows := range ctes {
+            clonedCTEs[name] = rows
+        }
+    }"""
+    return write_position_overlay(tmp, source, replace_once(source.read_text(), original, trial))
+
+
+def query_costs(binary, env, arm, *, lateral=False):
     child = dict(env, SQL_SCOPE_HEAP="1", GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100")
-    expected = {(name, n, workers) for name in ("plain", "field", "correlated", "lookup", "exists")
+    test = "TestSQLLateralScopeQueries" if lateral else "TestSQLCorrelatedScopeQueries"
+    names = LATERAL_CASES if lateral else ("plain", "field", "correlated", "lookup", "exists")
+    expected = {(name, n, workers) for name in names
                 for n in (1, 256) for workers in (0, 4)}
     costs = {}
     for repeat in range(2):
-        out = subprocess.check_output([binary, "-test.v", "-test.cpu=1", "-test.run=^TestSQLCorrelatedScopeQueries$"],
+        out = subprocess.check_output([binary, "-test.v", "-test.cpu=1", f"-test.run=^{test}$"],
                                       cwd=binary.parent, env=child, text=True)
         rows = re.findall(r"scope-query (\w+) (\d+) (\d+) (.+)$", out, re.M)
-        if len(rows) != len(expected) or out.count("--- PASS: TestSQLCorrelatedScopeQueries ") != 1:
+        if len(rows) != len(expected) or out.count(f"--- PASS: {test} ") != 1:
             raise ValueError("missing whole-query checks")
         seen = set()
         for name, n, workers, samples in rows:
@@ -99,7 +121,7 @@ def query_costs(binary, env, arm):
     return costs
 
 
-def check(tmp, arm, race, queries=False):
+def check(tmp, arm, race, queries=False, *, lateral=False):
     env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOFLAGS="", GOWORK="off")
     env.pop("SQL76_SCREEN", None)
     env.pop("SQL_SCOPE_HEAP", None)
@@ -109,6 +131,8 @@ def check(tmp, arm, race, queries=False):
         flags.append(overlay(tmp))
     elif arm == "cte":
         flags.append(cte_overlay(tmp))
+    elif arm == "lateral" and lateral:
+        flags.append(lateral_overlay(tmp))
     elif arm != "primary":
         raise ValueError("unknown scope arm")
     start = time.monotonic()
@@ -117,18 +141,30 @@ def check(tmp, arm, race, queries=False):
                        env=env, check=True)
     finally:
         print(arm, "race", race, "build", round(time.monotonic()-start, 2), flush=True)
-    out = subprocess.check_output([binary, "-test.v", "-test.cpu=4", "-test.run=^TestSQLCorrelated"],
+    pattern = "^TestSQL(Correlated|Lateral)" if lateral else "^TestSQLCorrelated"
+    out = subprocess.check_output([binary, "-test.v", "-test.cpu=4", "-test.run=" + pattern],
                                   env=env, cwd=tmp, text=True)
     gate.verify_checks(out, SPEC)
+    if lateral:
+        required = ["JoinEvaluatesDerivedSourceForEachOuterRow", "ScopeQueries", "ScopeWriters"]
+        required.extend("ScopeWriters/" + name for name in ("local", "derived", "join", "union"))
+        required.extend(f"ScopeQueries/{name}_{n}_{w}" for name in LATERAL_CASES for n in (1, 256) for w in (0, 4))
+        for name in required:
+            if f"--- PASS: TestSQLLateral{name} " not in out:
+                raise RuntimeError(f"missing lateral check {name}")
+        print(arm, "passed", len(required), "lateral checks", flush=True)
     print(arm, "passed", len(SPEC.cells), "queries and", len(SPEC.required), "checks", flush=True)
     if race:
         return
-    return resources(binary, env, arm, out, queries)
+    return resources(binary, env, arm, out, queries, lateral=lateral)
 
 
-def resources(binary, env, arm, out, queries):
+def resources(binary, env, arm, out, queries, *, lateral=False):
     frames = {}
-    for name in ("executeSQLQueryWithMetricsOuter", "executeSQLExpressionSubquery"):
+    symbols = ["executeSQLQueryWithMetricsOuter", "executeSQLExpressionSubquery"]
+    if lateral:
+        symbols.append("executeSQLLateralSource")
+    for name in symbols:
         symbol = "^" + re.escape(TRIGRAM_PACKAGE + name) + "$"
         asm = subprocess.check_output(["go", "tool", "objdump", "-s", symbol, binary], env=env, text=True)
         frames[name] = frame_size(asm, name, package=TRIGRAM_PACKAGE)
@@ -137,16 +173,16 @@ def resources(binary, env, arm, out, queries):
     if set(costs) != {(s, h, w) for s in ("0", "1", "64") for h in ("false", "true") for w in ("0", "4")}:
         raise ValueError("missing allocation samples")
     print(arm, frames, costs, flush=True)
-    return frames, costs, query_costs(binary, env, arm) if queries else {}
+    return frames, costs, query_costs(binary, env, arm, lateral=lateral) if queries else {}
 
 
-def compare(primary, borrowed, spec=SPEC):
+def compare(primary, borrowed, spec=SPEC, *, lateral=False):
     frames, costs, whole = primary
     trial, new, changed = borrowed
     if any(trial[k] > v for k, v in frames.items()):
         raise ValueError("frame growth")
     for key, old in costs.items():
-        if spec == CTE:
+        if spec == CTE or lateral:
             if new[key] != old:
                 raise ValueError(f"VALUES worker changed {key}")
         elif new[key] > old or (key[1] == "false" and new[key] == old):
@@ -155,6 +191,8 @@ def compare(primary, borrowed, spec=SPEC):
         after = changed[key]
         print("query", *key, *before, *after, flush=True)
         target = key[0] == "lookup" if spec == CTE else key[0] in ("field", "correlated", "exists")
+        if lateral:
+            target = key[0] in ("empty", "values", "lookup")
         if not target:
             if before != after:
                 raise ValueError(f"fallback changed {key}")
@@ -185,6 +223,7 @@ if __name__ == "__main__":
     parser.add_argument("--cte", action="store_true")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--queries", action="store_true")
+    modes.add_argument("--lateral", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
@@ -199,7 +238,13 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-expression-scope-", dir="/tmp") as directory:
         try:
-            if args.cte:
+            if args.lateral and not args.cte:
+                primary = check(directory, "primary", False, True, lateral=True)
+                trial = check(directory, "lateral", False, True, lateral=True)
+                compare(primary, trial, lateral=True)
+                for arm in ("primary", "lateral"):
+                    check(directory, arm, True, lateral=True)
+            elif args.cte:
                 if not args.queries:
                     parser.error("--cte requires a whole-query mode")
                 # Reuse the paired resource checks before the race build.

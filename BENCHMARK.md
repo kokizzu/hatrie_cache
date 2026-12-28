@@ -62213,3 +62213,40 @@ heap checks using `recovery-artifacts/sql-scope-cte-001/`.
 Require ≥10% less time on lookup with 256 rows at both worker
 settings and ≤3% slowdown elsewhere. Keep the original VALUES
 plan separate. No speedup measured.
+
+## CP4726 — 2026-12-28 — LATERAL scope reads
+
+On 124daf27c, `inspect-sql-lateral-scope` compares primary with
+an isolated change to executeSQLLateralSource. Read the parent
+scope only for VALUES or direct CTE sources without local CTEs,
+joins or union branches. Keep the copy for all other shapes.
+The empty case uses VALUES without an outer CTE. The shadow case
+declares a local CTE with the same name as the outer one.
+
+CP4721 sampling produced 320 stable one-P samples across two builds.
+Each cell gives bytes / allocations per query. Each block represents
+up to 64 saved allocations.
+
+| Case | Rows | Workers | Primary | Trial | Bytes saved | Allocations saved |
+|---|---:|---:|---:|---:|---:|---:|
+| empty | 1 | 0 | 12216 / 68 | 12168 / 67 | 48 | 1 █|
+| empty | 1 | 4 | 12216 / 68 | 12168 / 67 | 48 | 1 █|
+| empty | 256 | 0 | 861408 / 7718 | 849120 / 7462 | 12288 | 256 ████|
+| empty | 256 | 4 | 877024 / 7733 | 864736 / 7477 | 12288 | 256 ████|
+| values | 1 | 0 | 17096 / 93 | 16696 / 91 | 400 | 2 █|
+| values | 1 | 4 | 17096 / 93 | 16696 / 91 | 400 | 2 █|
+| values | 256 | 0 | 956048 / 7998 | 853648 / 7486 | 102400 | 512 ████████|
+| values | 256 | 4 | 971664 / 8013 | 869264 / 7501 | 102400 | 512 ████████|
+| lookup | 1 | 0 | 16632 / 87 | 16232 / 85 | 400 | 2 █|
+| lookup | 1 | 4 | 16632 / 87 | 16232 / 85 | 400 | 2 █|
+| lookup | 256 | 0 | 867864 / 7227 | 765464 / 6715 | 102400 | 512 ████████|
+| lookup | 256 | 4 | 883480 / 7242 | 781080 / 6730 | 102400 | 512 ████████|
+| shadow | 1 | 0 | 19496 / 106 | 19496 / 106 | 0 | 0 |
+| shadow | 1 | 4 | 19496 / 106 | 19496 / 106 | 0 | 0 |
+| shadow | 256 | 0 | 1239968 / 11326 | 1239968 / 11326 | 0 | 0 |
+| shadow | 256 | 4 | 1255584 / 11341 | 1255584 / 11341 | 0 | 0 |
+
+At 256 rows, both populated read-only cases saved 100 KiB and
+512 allocations at both worker settings. The lateral frame stayed
+at 608 bytes. The other two frames and 12 expression controls
+matched primary. CPU timing remains pending behind FTS-205.

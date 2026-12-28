@@ -13,6 +13,14 @@ import (
 // Prove that a nested declaration actually writes to its incoming scope
 // before checking that the expression boundary isolates the caller.
 func TestSQLCorrelatedScopeWriters(t *testing.T) {
+	checkScopeWriters(t, false)
+}
+
+func TestSQLLateralScopeWriters(t *testing.T) {
+	checkScopeWriters(t, true)
+}
+
+func checkScopeWriters(t *testing.T, lateral bool) {
 	const inner = "WITH seed AS (FROM VALUES (42) AS v(n) SELECT v.n AS n) FROM seed SELECT n AS answer"
 	const outer = "FROM VALUES (7) AS src(id) "
 	for _, tc := range []struct {
@@ -44,6 +52,9 @@ func TestSQLCorrelatedScopeWriters(t *testing.T) {
 				if direct {
 					got, err = executeSQLQueryWithMetricsOuter(q, nil, scope, nil, control, &row)
 					want = 42
+				} else if lateral {
+					source := sqlSource{kind: "SUBQUERY", query: q, lateral: true}
+					got.Rows, err = executeSQLLateralSource(source, row, nil, scope, nil, control)
 				} else {
 					got, err = executeSQLExpressionSubquery(sqlExpr{query: q}, row)
 				}
@@ -85,6 +96,37 @@ func sqlScopeCases(visit func(label, name, sql string, n, workers int, want int6
 }
 
 func TestSQLCorrelatedScopeQueries(t *testing.T) {
+	checkScopeQueries(t, sqlScopeCases)
+}
+
+func sqlLateralCases(visit func(label, name, sql string, n, workers int, want int64)) {
+	const seed = "WITH seed AS (FROM VALUES (40) AS v(n) SELECT v.n AS n) "
+	for _, tc := range []struct {
+		name, prefix, inner string
+		want                int64
+	}{
+		{"empty", "", "FROM VALUES (40) AS v(n) SELECT v.n + src.id AS x", 47},
+		{"values", seed, "FROM VALUES (40) AS v(n) SELECT v.n + src.id AS x", 47},
+		{"lookup", seed, "FROM seed SELECT n + src.id AS x", 47},
+		{"shadow", seed, "WITH seed AS (FROM VALUES (42) AS v(n) SELECT v.n AS n) FROM seed SELECT n AS x", 42},
+	} {
+		for _, n := range []int{1, 256} {
+			sql := tc.prefix + "FROM VALUES " + strings.Repeat("(7),", n-1) + "(7) AS src(id) " +
+				"CROSS JOIN LATERAL (" + tc.inner + ") AS d SELECT d.x AS answer"
+			for _, workers := range []int{0, 4} {
+				visit(fmt.Sprintf("%s_%d_%d", tc.name, n, workers), tc.name, sql, n, workers, tc.want)
+			}
+		}
+	}
+}
+
+func TestSQLLateralScopeQueries(t *testing.T) {
+	checkScopeQueries(t, sqlLateralCases)
+}
+
+type scopeCases func(func(label, name, sql string, n, workers int, want int64))
+
+func checkScopeQueries(t *testing.T, cases scopeCases) {
 	measure := os.Getenv("SQL_SCOPE_HEAP") == "1"
 	if measure {
 		if runtime.GOMAXPROCS(0) != 1 {
@@ -93,7 +135,7 @@ func TestSQLCorrelatedScopeQueries(t *testing.T) {
 		fts135IsolateTimer(t)
 		defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	}
-	sqlScopeCases(func(label, name, sql string, n, workers int, want int64) {
+	cases(func(label, name, sql string, n, workers int, want int64) {
 		opts := SQLQueryOptions{Workers: workers}
 		run := func(t *testing.T) {
 			got, err := ExecuteSQLQueryContext(context.Background(), sql, nil, opts)

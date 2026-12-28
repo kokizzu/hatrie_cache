@@ -2437,6 +2437,21 @@ class Controls(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     scope.compare(*args)
 
+    def test_lateral_scope_costs(self):
+        import sql_subquery_scope as scope
+
+        base = {(name, 256, 4): (100, 10) for name in ("empty", "values", "lookup", "shadow")}
+        trial = {k: (100, 10) if k[0] == "shadow" else (90, 9) for k in base}
+        primary = ({"lateral": 608}, {"worker": 17}, base)
+        scope.compare(primary, (primary[0], primary[1], trial), lateral=True)
+        for key in base:
+            for cost in ((90, 10), (100, 9)):
+                with self.assertRaises(ValueError):
+                    scope.compare(primary, (primary[0], primary[1], {**trial, key: cost}), lateral=True)
+        for frame, worker in ((616, 17), (608, 16), (608, 18)):
+            with self.assertRaises(ValueError):
+                scope.compare(primary, ({"lateral": frame}, {"worker": worker}, trial), lateral=True)
+
     def test_sql_scope_timing(self):
         import sql_subquery_scope as scope
 

@@ -77387,3 +77387,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Reused CP4718 race coverage on unchanged Go code.
 - [ ] FTS-205 timing still awaits host recovery. Loads 14.93/14.99/15.47
   exceed 8. No CPU result, threshold change or production change.
+
+## CP4726 — 2026-12-28 18:49 SGT — LATERAL scope copies
+
+- [x] On 124daf27c, `test-sql-lateral` passed before (2.90 s) and
+  after adding characterization (19.13 s). Direct execution changed
+  the caller's seed for local, derived, join and union declarations.
+  Both lateral implementations kept the caller's seed intact.
+- [x] `inspect-sql-lateral-scope` passed in 118.69 s. Primary and
+  overlay builds took 4.02/20.20 s, race builds 43.36/45.41 s.
+  Each passed 23 lateral checks, 20 expression cases and 16 other
+  checks. All 12 read cases used fewer bytes and allocations. Four
+  shadow cases matched. See BENCHMARK.md for all 16 comparisons.
+  `test-fts073-controls` passed 300 tests (43.50 s). Markdown
+  verification passed (0.12 s). Verified scratch removal.
+- [ ] Preregister paired LATERAL timing before CPU evaluation.
+  Keep timing behind FTS-205 and host recovery (14.39/14.33/15.02
+  above 8). No production change.
