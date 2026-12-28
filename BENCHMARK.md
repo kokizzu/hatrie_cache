@@ -60573,3 +60573,37 @@ Supersede unrun fts206init-001 with 002. Run make fts206init-paired
 after FTS-205 and host recovery. Retain CP4559's eight unchanged
 controls, eight alternating 200 ms pairs, large and all targets,
 fallback and resource limits. Keep CP4523, CP4527 and CP4538 closed.
+
+## CP4673 — 2026-12-28 13:29 SGT — FTS-113 bounded bulk heap
+
+On 092c70248, rejected a guard-only change to CP4289. It saved
+100 custom allocations but retained CP4501's 256 B callback and
+one boxing site (inspect-fts113-frames, 9.04s). Do not repeat it.
+
+Schedule 002 shares the FTS-205 typed append. Within CP4671's
+finite-score bound, heapify once when full. Short results go to
+the final sort. Above the bound retain typed incremental sifting
+for unordered scores. Both frames match primary at 736/248 B and
+the callback has zero boxing and heap.Push sites. The original
+FTS-205 protocol remains independent.
+
+Eight-call profiles in B/call, primary → trial. Each block covers
+up to 8192 B saved. Savings match across destination capacities.
+
+| Case | Fresh | Reusable | One row short | Saved B/call |
+| --- | ---: | ---: | ---: | --- |
+| large | 500544 → 435008 | 435008 → 369472 | 525120 → 459584 | 65536 ████████ |
+| all | 959376 → 828272 | 820112 → 689008 | 992144 → 861040 | 131104 █████████████████ |
+| exact | 8072 → 7032 | 6920 → 5880 | 9224 → 8184 | 1040 █ |
+| replace | 53888 → 52288 | 52096 → 50496 | 55296 → 53696 | 1600 █ |
+| one | 44624 → 44608 | 44608 → 44592 | 44640 → 44624 | 16 █ |
+| repeated | 45656 → 45496 | 45496 → 45336 | 45816 → 45656 | 160 █ |
+| custom | 53888 → 52288 | 52096 → 50496 | 55296 → 53696 | 1600 █ |
+| miss | 132 → 132 | 132 → 132 | 132 → 132 | 0 |
+
+Custom allocations fell from 136 to 36. Fresh bytes tie CP4501's
+typed column. No CPU advantage established. Keep FTS-205 first.
+Use fts113-paired with fresh fts113-002 receipts after host recovery.
+Retain CP4289's gates including eight 200 ms pairs, at least 10%
+on large and all, at most 5% slowdown elsewhere and no resource
+regression. Retire 001.

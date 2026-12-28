@@ -541,7 +541,7 @@ FTS002IDS = replace(FTS208, candidate="refs", receipt=Path("recovery-artifacts/f
 FTS208REFS = replace(FTS002IDS, candidate="prunedRefs", cells=(*FTS208.cells, "mixedCoverage"),
                      receipt=Path("recovery-artifacts/fts208refs-001/controls.jsonl"))
 
-FTS113 = Protocol(
+RANKED_BASE = Protocol(
     "BenchmarkFTS113Heap", ("large", "all", "exact", "replace", "one", "repeated", "custom", "miss"),
     Path("recovery-artifacts/fts113-001/controls.jsonl"), "Test",
     ("FTS113Nonfinite", "FTS112Lifecycle", "FTS112Concurrent", "CHU48RankedTokenPostingsIndexScoreOrder",
@@ -549,9 +549,13 @@ FTS113 = Protocol(
     package="./hat/hatDataStructure", parity_prefix="FTS113Heap/", candidate="bulk", duration="200ms", pairs=8,
     test_pattern="^Test(FTS205|FTS113|FTS112|CHU48RankedTokenPostingsIndex)")
 
-FTS205 = replace(FTS113, candidate="typed", receipt=Path("recovery-artifacts/fts205-001/controls.jsonl"),
-                 required=FTS113.required + RANKED_DESTINATION,
-                 test_pattern=FTS113.test_pattern.replace("FTS205|", "FTS205|FTS194Destination|FTS194LocalBuffer|"),
+FTS113 = replace(RANKED_BASE, receipt=Path("recovery-artifacts/fts113-002/controls.jsonl"),
+                 required=(*RANKED_BASE.required, "FTS201QueueOrder"),
+                 test_pattern=RANKED_BASE.test_pattern.replace("FTS205|", "FTS201QueueOrder|FTS205|"))
+
+FTS205 = replace(RANKED_BASE, candidate="typed", receipt=Path("recovery-artifacts/fts205-001/controls.jsonl"),
+                 required=RANKED_BASE.required + RANKED_DESTINATION,
+                 test_pattern=RANKED_BASE.test_pattern.replace("FTS205|", "FTS205|FTS194Destination|FTS194LocalBuffer|"),
                  quiet_core=True, core_intervals=12, wait_after_build=True)
 
 FTS194SUFFIX = replace(FTS205, candidate="suffix", receipt=Path("recovery-artifacts/fts194suffix-001/controls.jsonl"),
@@ -4544,26 +4548,20 @@ def ranked_combined_overlay(tmp):
 
 
 def ranked_heap_overlay(tmp):
-    source = Path("hat/hatDataStructure/chu48_ranked_token_postings_index.go").resolve()
-    raw = source.read_bytes()
-    if hashlib.sha256(raw).hexdigest() != "9bdc65d04fae1cd83c49e21dad3d8f1658a006863e130a6d576e21a9374dc360":
-        raise RuntimeError("review ranked heap inputs against CP4289")
-    push = "\t\t\theap.Push(&top, candidate)"
-    if raw.decode().count(push) != 1:
-        raise RuntimeError("missing unique ranked heap push")
-    # Custom K1 can produce unordered scores. Preserve incremental insertion there.
-    branch = ("\t\t\tif k1 != DefaultTokenPostingsRankK1 {\n"
-              "\t\t\t\theap.Push(&top, candidate)\n"
-              "\t\t\t} else {\n"
-              "\t\t\t\ttop = append(top, candidate)\n"
-              "\t\t\t\tif len(top) == limit {\n"
-              "\t\t\t\t\theap.Init(&top)\n"
-              "\t\t\t\t}\n\t\t\t}")
-    modified = Path(tmp) / source.name
-    modified.write_text(raw.decode().replace(push, branch))
-    config = Path(tmp) / "overlay.json"
-    config.write_text(json.dumps({"Replace": {str(source): str(modified)}}))
-    return f"-overlay={config}"
+    source = bounded_ranked_source()
+    text = type_ranked_insertion(source.read_text())
+    marker = "\t\t\ttop = append(top, candidate)"
+    if text.count(marker) != 1:
+        raise ValueError("expected one typed ranked append")
+    # Keep the typed sift outside CP4671's finite-score bound.
+    bulk = """
+			if k1 <= math.MaxUint32 {
+				if len(top) == limit {
+					heap.Init(&top)
+				}
+				return true
+			}"""
+    return write_position_overlay(tmp, source, text.replace(marker, marker + bulk))
 
 
 def ranked_frequency_overlay(tmp):

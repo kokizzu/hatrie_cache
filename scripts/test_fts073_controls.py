@@ -2036,15 +2036,25 @@ class Controls(unittest.TestCase):
 
     def test_ranked_incremental_insertion(self):
         spec = gate.FTS205
-        self.assertEqual(spec, replace(gate.FTS113, candidate="typed",
-                                      required=gate.FTS113.required + gate.RANKED_DESTINATION,
-                                      test_pattern=gate.FTS113.test_pattern.replace("FTS205|", "FTS205|FTS194Destination|FTS194LocalBuffer|"),
+        self.assertEqual(spec, replace(gate.RANKED_BASE, candidate="typed",
+                                      required=gate.RANKED_BASE.required + gate.RANKED_DESTINATION,
+                                      test_pattern=gate.RANKED_BASE.test_pattern.replace("FTS205|", "FTS205|FTS194Destination|FTS194LocalBuffer|"),
                                       quiet_core=True, core_intervals=12, wait_after_build=True,
                                       receipt=Path("recovery-artifacts/fts205-001/controls.jsonl")))
         self.check_position_gate(spec, gate.ranked_incremental_overlay, ("large", "all"))
 
     def test_ranked_heap_initialization(self):
         spec = gate.FTS113
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/fts113-002/controls.jsonl"))
+        self.assertIn("FTS201QueueOrder", spec.required)
+        self.assertRegex("TestFTS201QueueOrder", spec.test_pattern)
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_heap_overlay(tmp)
+            trial = (Path(tmp) / gate.bounded_ranked_source().name).read_text()
+        self.assertIn("if k1 <= math.MaxUint32 {", trial)
+        self.assertIn("if len(top) == limit {\n\t\t\t\t\theap.Init(&top)", trial)
+        self.assertIn("return true\n\t\t\t}\n\t\t\tfor i > 0 {", trial)
+        self.assertNotIn("heap.Push(&top, candidate)", trial)
         self.assertEqual(spec.required.count("FTS205InsertionOrder"), 1)
         self.assertRegex("TestFTS205InsertionOrder", spec.test_pattern)
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (8, 8, "200ms"))

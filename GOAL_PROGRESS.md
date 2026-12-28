@@ -76413,3 +76413,25 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Time 002 after FTS-205. Load 13.02/12.07/12.14 exceeds 8.
   No production change.
+
+## CP4673 — 2026-12-28 13:29 SGT — FTS-113 bounded bulk heap
+
+- [x] Original fts113-parity passed (4.75s, builds 0.43/3.66s).
+  test-fts073-controls caught the old protocol (13.70s) and then
+  the boxed fallback (14.05s). After sharing the typed append,
+  257 controller and 98 test-rpd197-frames checks passed in
+  21.57s and 0.47s. Required FTS201QueueOrder covers CP4671's
+  boundary cases. All 002 runs passed. Scratch removal verified.
+  BENCHMARK.md records the rejected frame growth and byte profiles.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | --- | --- |
+| inspect-fts113-frames | 9.01 | 0.44/3.75 | 8 + 7 |
+| fts113-parity | 1.64 | 0.46/0.52 | 8 + 7 |
+| fts113-race | 16.71 | 0.54/9.23 | 8 + 7 |
+| fts113-memory | 2.69 | 0.50/0.49 | 8 + 7 |
+| fts113-reuse | 2.79 | 0.43/0.42 | 8 + 7 |
+| fts113-short | 2.80 | 0.45/0.45 | 8 + 7 |
+
+- [ ] Time 002 after FTS-205. Load 10.57/11.72/12.08 exceeds 8.
+  Production unchanged.
