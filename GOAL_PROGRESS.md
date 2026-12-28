@@ -78503,4 +78503,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-29 02:46 (0:02) Published the screened FTS-215 row as
   `853f337a3`; a fresh fetch verified `HEAD == FETCH_HEAD == origin/master`,
   zero ahead/behind, only primary `master`, and a clean worktree.
-- [ ] Publish the CP4785 receipt and verify the final clean primary state.
+- [x] 2026-12-29 02:48 (0:02) Published receipt `8f4417ab4`; a fresh fetch
+  verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, only
+  primary `master`, and no staged, unstaged, or untracked paths.
