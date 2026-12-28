@@ -23,16 +23,16 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 05:47 SGT
+## Current audit snapshot — 2026-12-29 06:33 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,049 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 210/210, and supplementary FTS 218/218. It found zero unmapped
 IDs, 1,326 source-to-mechanism edges, and 1,053 distinct mechanisms:
-584 represented, 239 excluded, 230 held, zero unresolved, and zero
+584 represented, 238 excluded, 231 held, zero unresolved, and zero
 eligible. The current ledger-derived eligible count is zero; held rows
 still require their recorded evidence, controls, or caller conditions.
-See CP4793 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
+See CP4795 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
@@ -177,7 +177,7 @@ held mechanism into an eligible optimization.
 | cancellable-point-bulk-visit | FTS-215 | excluded | CP4785 | No BKD point tree or wrapped point visitor exists; numeric min/max segment pruning is a different path. |
 | packed-field-unpacking | FTS-012 | held | CP3239 | No measured bit-packed search column. Decimal result masks are separate. |
 | arm-vector-filter | FTS-013 | held | CP3239 | Require an ARM workload and portable fallback parity. |
-| sparse-column-rank | FTS-014 | excluded | CP4794 | Tantivy PR #3159 ranks optional-column values; Hatrie's generic sparse index has no rank method. SQL segment min/max search is adjacent CH-U18 pruning, and its binary-versus-linear benchmark is not evidence for branchless rank. |
+| sparse-column-rank | FTS-014 | held | CP4795 | Open Tantivy PR #3396 suggests a private full-validity-byte shortcut in Hatrie's live `ColumnarPackedColumn.Value`; exact parity and stable target/non-full-byte controls are still required. SQL6 packed COUNT's closed A/A schedule is a different method and must not be retried unchanged. |
 | multivalue-range | FTS-015 | excluded | CP3239 | The array resolver handles equality. Range semantics would extend the API. |
 | lazy-automaton-stream | FTS-016 | excluded | CP4788 | Tantivy PR #3291's FST pruning, lazy values, zero-copy block reads, and decompressor reuse belong to a reader Hatrie delegates to Pebble; sorted prefix lookup is not this owner. |
 | segment-writer-copy | FTS-017 | excluded | CP3240 | Caller-owned text snapshots have no comparable segment flush path. |

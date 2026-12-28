@@ -63934,3 +63934,44 @@ Reopen only with a materially different controlled runtime and a new
 preregistered schedule. The temporary A/A benchmark helper, Make target, and
 runner script were removed after this failure; the passing test-only parity
 coverage and this evidence remain.
+
+### CP4795 candidate FTS014-PACKED-FULL-BYTE-001 — preregistration
+
+This candidate is a byte-level fast path for the current
+`ColumnarPackedColumn.Value` method. It does not add metadata, change packed
+layout, alter NULL semantics, or change any exported API. For an in-range row
+whose validity byte is `0xff`, the dense index is exactly
+`Ranks[byteIndex] + (row & 7)`. All malformed-metadata, bounds, NULL, and
+non-full-byte cases must retain current results and failure behavior.
+
+Before production edits, add focused parity coverage for a full byte after a
+nonzero prefix rank, the final partial byte, NULL and out-of-range rows, and
+malformed bitmap/rank metadata. Compare each case with the existing
+`ColumnarBatch.Value` behavior and preserve the current public-query and
+prepared-reader results. Run the unchanged-source baseline test first.
+
+Use three 4,096-row workloads with fixture construction outside the timed
+region: (1) a clustered 10% NULL prefix followed by full validity bytes, the
+target; (2) periodic 10% NULL, a non-full-byte control; and (3) the existing
+75% NULL repeating `0x11` pattern, a sparse control. Time direct packed-column
+lookups and a prepared-field-reader caller separately; report exact checksums,
+ns/op, bytes/op, and allocations/op. Keep workload order and row visit order
+identical between arms.
+
+The previous CP4790 FTS216 control schedule is closed. Do not reuse its flat
+96-leaf runner or retry its settings unchanged. A new control must use a
+materially different, preregistered paired schedule in an affinity-pinned,
+otherwise idle single-CPU runtime, and must record load, runnable count, Go
+version, CPU model, and affinity before and after the run. Collect at least 12
+alternating AB/BA pairs per workload with 1-second arm windows. Require all
+pairs, per-arm spread <=5%, every paired ratio within 0.95–1.05, and median
+paired ratio within 0.98–1.02. If the idle/affinity gate or any A/A stability
+condition fails, record the exact failure and stop before candidate timing;
+reopen only with a materially revised runtime or schedule.
+
+After controls pass, compare the frozen test-only baseline expression against
+the production method under the same matched schedule. Require exact parity,
+at least 10% lower target median latency, no more than 2% slowdown on either
+non-full-byte control, and no increase in bytes or allocations. Record all
+measurements even when rejecting the candidate. Keep production unchanged or
+roll it back if any gate fails. No timing has run for this candidate.

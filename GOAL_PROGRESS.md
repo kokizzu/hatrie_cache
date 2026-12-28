@@ -78846,3 +78846,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Continue the next distinct Redpanda or FTS/Tantivy source; record its
   source, current-primary overlap, transferability, and failed-attempt history
   before considering code changes.
+
+## CP4795 — 2026-12-29 SGT — Tantivy full optional-block follow-up
+
+- [ ] Complete and validate the source screen for open Tantivy PR #3396,
+  reconcile FTS-014 as held, and publish the evidence checkpoint. No production
+  code changed.
+- [ ] Add focused test-first parity coverage and run its unchanged-source
+  baseline, including a full byte after nonzero prefix rank, a final partial
+  byte, NULL/bounds, and malformed metadata.
+- [ ] Establish the materially different affinity-pinned A/A controls from
+  `BENCHMARK.md`. No candidate timing before all host and stability gates pass.
+- [ ] Compare the frozen baseline expression with the production method; record
+  exact parity, latency, bytes, allocations, ratios, and dispersion for every
+  workload, then retain or roll back according to the preregistered gates.
