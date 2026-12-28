@@ -66,9 +66,15 @@ benchmark-sql-correlated-subqueries-paired:
 	GO_TEST_BENCHMEM=1 \
 	sh ./scripts/test-sql-correlated-subqueries.sh
 
-.PHONY: inspect-sql-typed-hit
+.PHONY: inspect-sql-typed-hit test-sql-typed-hit-pair benchmark-sql-typed-hit-paired
 inspect-sql-typed-hit:
 	python3 -B scripts/sql_typed_hit.py
+
+test-sql-typed-hit-pair:
+	python3 -B scripts/sql_typed_hit.py --pair-check
+
+benchmark-sql-typed-hit-paired:
+	python3 -B scripts/sql_typed_hit.py --paired
 
 .PHONY: test-sql-recursive-scope inspect-sql-recursive-scope inspect-sql-recursive-seed
 test-sql-recursive-scope:

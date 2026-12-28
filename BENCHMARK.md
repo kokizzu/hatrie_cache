@@ -62429,3 +62429,25 @@ but the primary 256-row plain control varied from 679144 / 4151 to
 679192 / 4152. The uncompiled CTE single-copy one-row plain control
 varied from 10560 / 50 to 10608 / 51. Do not retry those schedules
 unchanged or infer uncompiled costs or CPU performance from this table.
+
+## CP4733 — 2026-12-28 — Compiled typed source timing
+
+Use `benchmark-sql-typed-hit-paired` after FTS-205 and host recovery
+on clean synchronized master. Reserve `recovery-artifacts/sql-typed-hit-001/`
+for this run. Refuse existing controls.jsonl or comparison.jsonl.
+Compile CP4732's 12 queries and build the integer source before the
+timed loop. Measure CompiledSQLQuery.Execute with the same row counts
+and worker settings. FINAL retains parity coverage only.
+
+Before warmup require all 15 checks per binary, one resolver call
+per execution, no resolver frame growth, unchanged cold and plain
+costs, and fewer bytes and allocations on typed hits. Apply CP4731's
+one-P, 12 quiet intervals, GOGC=100 and 500 ms schedule. Warm primary
+and require ten unchanged pairs per case with identical heap metrics
+and time ratios in [0.95, 1.05]. Only after every control passes,
+warm both arms and run ten alternating comparison pairs per case.
+Require max/min ≤1.05 on both arms and paired ratios in both phases.
+Reject median heap growth. Require ≥10% less time on typed hits at
+256 rows under both worker settings and ≤3% slowdown elsewhere.
+Check both median paired ratios and ratios of medians. Stop on the
+first failure.

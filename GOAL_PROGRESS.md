@@ -77498,6 +77498,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   matched across 240 samples. All 101 scope and typed checks passed
   (2.28 s), `test-sql-recursive-scope` passed (5.04 s), Markdown checks
   passed (0.14 s). Verified scratch removal.
-- [ ] Preregister compiled timing. `fts205-preflight` stopped before
+- [x] Preregister compiled timing (CP4733). `fts205-preflight` stopped before
   core selection at loads 14.18/15.52/15.30 (0.19 s). Require host
   recovery and FTS-205 before timing. Production unchanged.
+
+## CP4733 — 2026-12-28 19:29 SGT — Compiled typed source timing
+
+- [x] On 27c45e908, `test-fts073-controls` failed only on the missing
+  plan (32.04 s), then passed 306 tests (31.92 s). Agent-tools test
+  PKG=./hat/hatSql RUN=TestSQLTypedHit passed 15 tests (24.87 s).
+  Each case resolved once per execution through both APIs, including
+  two uses of the same compiled query. Checked every row and input.
+- [x] `test-sql-typed-hit-pair` passed in 49.56 s including builds
+  of 20.87/22.41 s. Both binaries passed 15 checks. All 12 CP4732
+  comparisons reproduced exactly. CP4732 race coverage applies to
+  the unchanged overlay. New assertions ran in ordinary builds.
+  Verified scratch removal and Markdown checks (0.28 s).
+- [ ] Run `benchmark-sql-typed-hit-paired` per BENCHMARK.md after
+  FTS-205 and host recovery. The prerequisite stopped the command
+  before timing (exit 2, 0.27 s). No receipt. Loads 17.55/15.71/15.36
+  exceed 8. No production changes.

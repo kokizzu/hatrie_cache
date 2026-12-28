@@ -79,6 +79,26 @@ func TestSQLTypedHitQueries(t *testing.T) {
 	checkScopeExecution(t, typedHitCases, typedHitResolver)
 }
 
+func BenchmarkSQLTypedHit(b *testing.B) {
+	typedHitCases(func(label, _, sql string, n, workers int, _ int64) {
+		b.Run(label, func(b *testing.B) {
+			compiled, err := CompileSQLQuery(sql)
+			if err != nil {
+				b.Fatal(err)
+			}
+			resolver := typedHitResolver(n)
+			opts := SQLQueryOptions{Workers: workers}
+			b.ReportAllocs()
+			for b.Loop() {
+				got, err := compiled.Execute(context.Background(), resolver, nil, opts)
+				if err != nil || len(got.Rows) != n {
+					b.Fatalf("rows=%d err=%v", len(got.Rows), err)
+				}
+			}
+		})
+	})
+}
+
 func TestSQLTypedHitResolutionCount(t *testing.T) {
 	typedHitCases(func(label, name, sql string, n, workers int, want int64) {
 		calls := 0
@@ -90,16 +110,31 @@ func TestSQLTypedHitResolutionCount(t *testing.T) {
 			calls++
 			return rows, nil
 		})
-		got, err := ExecuteSQLQueryContext(context.Background(), sql, resolver, SQLQueryOptions{Workers: workers})
-		if err != nil || calls != 1 || len(got.Rows) != n {
-			t.Fatalf("%s calls=%d rows=%d err=%v", label, calls, len(got.Rows), err)
+		compiled, err := CompileSQLQuery(sql)
+		if err != nil {
+			t.Fatal(err)
 		}
+		opts := SQLQueryOptions{Workers: workers}
 		var expected any = want
 		if name == "plain" {
 			expected = 7.0
 		}
-		if got.Rows[0]["answer"] != expected {
-			t.Fatalf("%s answer=%#v want %T", label, got.Rows, expected)
+		for pass := range 3 {
+			calls = 0
+			var got SQLQueryResult
+			if pass == 0 {
+				got, err = ExecuteSQLQueryContext(context.Background(), sql, resolver, opts)
+			} else {
+				got, err = compiled.Execute(context.Background(), resolver, nil, opts)
+			}
+			if err != nil || calls != 1 || len(got.Rows) != n {
+				t.Fatalf("%s pass=%d calls=%d rows=%d err=%v", label, pass, calls, len(got.Rows), err)
+			}
+			for i, row := range got.Rows {
+				if row["answer"] != expected || rows[i]["n"] != 7.0 {
+					t.Fatalf("%s pass=%d row=%d got=%v source=%v", label, pass, i, row, rows[i])
+				}
+			}
 		}
 	})
 }

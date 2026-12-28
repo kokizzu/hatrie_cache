@@ -2437,6 +2437,38 @@ class Controls(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     scope.compare(*args)
 
+    def test_typed_hit_timing(self):
+        import sql_typed_hit as hit
+
+        plan = hit.SPEC
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-typed-hit-001/controls.jsonl"))
+        self.assertEqual(plan.benchmark, "BenchmarkSQLTypedHit")
+        self.assertEqual(plan.cells, tuple(f"{name}_{n}_{w}" for n in (1, 256)
+                                          for name in ("cold", "plain", "hit") for w in (0, 4)))
+        self.assertEqual(plan.required, ("SQLTypedHitOwnership", "SQLTypedHitResolutionCount", "SQLTypedHitQueries"))
+        self.check_writer_limits(hit, ("hit_256_0", "hit_256_4"))
+        self.check_writer_order(plan, "single", 252, 132)
+        with patch.dict(gate.os.environ, SQL_SCOPE_HEAP="1", SQL76_SCREEN="heap"):
+            self.check_writer_rejection(hit, "single", plan)
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            hit.timing()
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, hit.overlay)
+
+    def test_typed_hit_resources(self):
+        import sql_typed_hit as hit
+
+        costs = {(name, 256, 4): (100, 10) for name in ("cold", "plain", "hit")}
+        trial = {**costs, ("hit", 256, 4): (90, 9)}
+        hit.compare((1112, costs), (1112, trial))
+        with self.assertRaises(ValueError):
+            hit.compare((1112, costs), (1120, trial))
+        for key in costs:
+            for cost in ((90, 10), (100, 9), (101, 11)):
+                with self.assertRaises(ValueError):
+                    hit.compare((1112, costs), (1112, {**trial, key: cost}))
+
     def test_recursive_seed_timing(self):
         import sql_recursive_scope as scope
 
@@ -2819,7 +2851,7 @@ class Controls(unittest.TestCase):
             verify.assert_called_once()
             commands, env = verify.call_args.args
             if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope",
-                                   "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed"):
+                                   "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed", "BenchmarkSQLTypedHit"):
                 self.assertNotIn("SQL_SCOPE_HEAP", env)
                 self.assertNotIn("SQL76_SCREEN", env)
             if plan is not None:

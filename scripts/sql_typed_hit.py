@@ -1,17 +1,38 @@
 """Compare one and two copies on typed source cache hits."""
 
+import argparse
 import re
 import subprocess
 import tempfile
 from pathlib import Path
 
 from bloom_restore_frames import TRIGRAM_PACKAGE, frame_size
-from fts073_controls import write_position_overlay
+import fts073_controls as gate
 from sql_recursive_scope import build_checked
 from sql_subquery_scope import sample_queries
 
 
 CASES = ("cold", "plain", "hit")
+SPEC = gate.Protocol(
+    "BenchmarkSQLTypedHit",
+    tuple(f"{name}_{n}_{w}" for n in (1, 256) for name in CASES for w in (0, 4)),
+    Path("recovery-artifacts/sql-typed-hit-001/controls.jsonl"), "Test",
+    ("SQLTypedHitOwnership", "SQLTypedHitResolutionCount", "SQLTypedHitQueries"),
+    test_pattern="^TestSQLTypedHit", parity_prefix="SQLTypedHitQueries/",
+    candidate="single", quiet_core=True, core_intervals=12, wait_after_build=True)
+
+
+def timing():
+    from sql_secondary_controls import require_fts205
+    require_fts205()
+    return gate.paired_binaries(SPEC, overlay)
+
+
+def verify_pair(commands, env, *, spec):
+    if spec != SPEC:
+        raise ValueError("unexpected typed hit plan")
+    compare(resources(commands[spec.baseline], env, spec.baseline),
+            resources(commands[spec.candidate], env, spec.candidate))
 
 
 def overlay(tmp):
@@ -25,7 +46,7 @@ def overlay(tmp):
                     rows = cloneSQLRows(rows)
                 }
                 validated, err := validateSQLSourceFieldTypes(source, rows)""")
-    return write_position_overlay(tmp, source, trial)
+    return gate.write_position_overlay(tmp, source, trial)
 
 
 def resources(binary, env, arm):
@@ -39,13 +60,9 @@ def resources(binary, env, arm):
 
 
 def check(tmp, arm, flags, race=False):
-    binary, env, output = build_checked(tmp, arm, flags, "^TestSQLTypedHit")
-    names = ["Ownership", "ResolutionCount", "Queries"]
-    names.extend(f"Queries/{case}_{n}_{w}" for case in CASES for n in (1, 256) for w in (0, 4))
-    for name in names:
-        if f"--- PASS: TestSQLTypedHit{name} " not in output:
-            raise ValueError(f"missing typed source check {name}")
-    print(arm, "passed", len(names), "checks", flush=True)
+    binary, env, output = build_checked(tmp, arm, flags, SPEC.test_pattern)
+    gate.verify_checks(output, SPEC)
+    print(arm, "passed", len(SPEC.cells) + len(SPEC.required), "checks", flush=True)
     if not race:
         return resources(binary, env, arm)
 
@@ -66,6 +83,18 @@ def compare(primary, trial):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--pair-check", action="store_true")
+    modes.add_argument("--paired", action="store_true")
+    args = parser.parse_args()
+    if args.pair_check:
+        raise SystemExit(0 if gate.paired_binaries(SPEC, overlay, parity_only=True) else 1)
+    if args.paired:
+        try:
+            raise SystemExit(0 if timing() else 1)
+        except (RuntimeError, FileExistsError, ValueError) as error:
+            raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-typed-hit-", dir="/tmp") as tmp:
         try:
             primary = check(tmp, "primary", [])
