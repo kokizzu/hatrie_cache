@@ -135,6 +135,8 @@ fts205-short fts206init-short fts194suffix-short fts205initsuffix-short:
 .PHONY: fts150byte-memory inspect-fts150byte-frames
 .PHONY: fts109-memory fts109mixed-memory fts109disjoint-memory fts110multi-memory fts111-memory
 .PHONY: fts109unary-memory
+.PHONY: fts112score-memory
+fts112score-memory \
 fts109unary-memory \
 fts109-memory fts109mixed-memory fts109disjoint-memory fts110multi-memory fts111-memory \
 fts208refs-memory \
@@ -163,7 +165,9 @@ inspect-fts002ids-frames inspect-fts208-frames inspect-fts207-frames inspect-fts
 .PHONY: inspect-fts205once-frames inspect-fts205first-frames
 .PHONY: inspect-fts206-frames
 .PHONY: inspect-fts205map-frames inspect-fts205grow-frames
+.PHONY: inspect-fts112score-frames
 .PHONY: inspect-fts205repair-frames
+inspect-fts112score-frames \
 inspect-fts206-frames \
 inspect-fts206single-frames \
 inspect-fts206grow-frames \
@@ -198,6 +202,8 @@ inspect-fts205-frames:
 .PHONY: fts205init-parity fts205init-race fts205initmap-parity fts205initmap-race
 .PHONY: fts205map-parity fts205map-race fts205grow-parity fts205grow-race
 .PHONY: fts205both-parity fts205both-race fts205both-paired
+.PHONY: fts112score-parity fts112score-race fts112score-paired
+fts112score-parity fts112score-race fts112score-paired \
 fts205map-parity fts205map-race fts205grow-parity fts205grow-race \
 fts207rank-parity fts207rank-race fts207rank-paired fts112cover-parity fts112cover-race \
 fts031rank-parity fts031rank-race fts031rank-paired \

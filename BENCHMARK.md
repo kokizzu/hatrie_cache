@@ -59013,3 +59013,49 @@ Both builds reported identical rounded allocation counts per scan
 Reject this layout. The file frame grew 8 bytes and the other four
 frames were unchanged. No production edit, race run or timing.
 Do not retry this layout. CP4624 residual variation remains unresolved.
+
+## CP4626 — Ranked scoring with one resolved term — 2026-12-28
+
+On fa45cec7d, specialize only the BM25 scoring call when exactly
+one term resolves. Compare each document term ID directly with the
+resolved ID. Keep the frequency check, accumulation order and query
+weight. This includes repeated queries and queries with unknown terms.
+Keep the original scorer for the exhaustive reference and multi-term
+fallback. CP4287 instead borrows the posting, CP4504 changes position
+storage and CP4480 changes heap insertion. None is combined here.
+
+Go 1.26.11 linux/amd64. inspect-fts112score-frames counts local
+frames including saved BP and static map lookup calls in the scorer.
+Each block is 8 bytes. The leaf writes two caller argument slots
+without adjusting SP. No peak stack or latency claim.
+
+| Arm | MatchRankedInto B | Callback B | Fallback B | Single B | Single map calls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Primary | 736 | 248 | 80 | ██████████ 80 | 1 |
+| singleScore | 736 | 248 | 80 | 0 | 0 |
+
+fts112score-memory profiled eight calls per case on CP4287's 8,194
+documents. No profiled bytes remained live. Allocation counts from
+the separate five-run check matched in both builds.
+
+| Query | Primary B/8 calls | singleScore B/8 calls | Both allocs/call |
+| --- | ---: | ---: | ---: |
+| dense | 364800 | 364800 | 43 |
+| repeated | 394176 | 394176 | 87 |
+| partial | 357696 | 357696 | 29 |
+| sparse | 12992 | 12992 | 31 |
+| unicode | 21056 | 21056 | 43 |
+| multi | 365184 | 365184 | 44 |
+| miss | 1056 | 1056 | 2 |
+| empty | 1024 | 1024 | 1 |
+
+After FTS-205 and host recovery run fts112score-paired once on clean
+synchronized master under the exclusive scheduler. Use fts112score-001
+independently of fts112-001. Preserve CP4287 limits including all
+load averages below eight, at most eight runnable and one pinned CPU.
+Require eight alternating 200 ms pairs per case per phase, each arm
+and paired ratios within 5% spread. Require identical resources
+and ratios within 5% of unity for all unchanged controls before
+comparison. Require at least 10% lower median time and median paired
+ratio for dense, repeated and partial, at most 5% slowdown elsewhere
+and no byte or allocation growth in any pair. Stop on failure.

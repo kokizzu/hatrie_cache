@@ -34,6 +34,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS147RANK, ranked_words_overlay,
                              FTS148RANGES, RANGE_SHAPES, ranked_ranges_overlay,
                              FTS112COVER, ranked_borrow_overlay,
+                             FTS112SCORE, ranked_single_score_overlay,
                              FTS207RANK, ranked_coverage_overlay,
                              FTS031RANK, ranked_frequency_overlay,
                              FTS112, ranked_posting_overlay,
@@ -391,6 +392,16 @@ def compare_boolean(spec, overlay, name):
     print("frame decision:", "pass" if fits(sizes["primary"], sizes[spec.candidate]) else "reject")
 
 
+def single_score_frame(assembly):
+    name = "rankedSingleScore"
+    body = symbol_body(assembly, name, PACKAGE)
+    # Go spills register arguments into caller slots without reserving a frame.
+    body = re.sub(r"\bMOVQ (?:AX, 0x8|SI, 0x28)\(SP\)", "", body)
+    if re.search(r"\bRET\b", body) and not re.search(r"\b(?:CALL|PUSHQ|POPQ|ENTER|LEAVE|SP)\b", body):
+        return 0
+    return frame_size(assembly, name)
+
+
 def ranked_frames(assembly, *, typed_repair=False, words=False):
     callback = RANKED + (".func1" if words else ".func2")
     section = symbol_body(assembly, callback, PACKAGE)
@@ -654,6 +665,7 @@ def main():
               "fts147rank": (FTS147RANK, ranked_words_overlay),
               "fts148ranges": (FTS148RANGES, ranked_ranges_overlay),
               "fts112cover": (FTS112COVER, ranked_borrow_overlay),
+              "fts112score": (FTS112SCORE, ranked_single_score_overlay),
               "fts207rank": (FTS207RANK, ranked_coverage_overlay),
               "fts031rank": (FTS031RANK, ranked_frequency_overlay),
               "fts112": (FTS112, ranked_posting_overlay),
@@ -772,6 +784,7 @@ def main():
                 compare_query_memory(spec, overlay, "cover")
         else:
             kind = {"fts147rank": "words", "fts147cursor": "words", "fts148ranges": "ranges",
+                    "fts112score": "single",
                     "fts112": "single", "fts112cover": "single", "fts207rank": "single", "fts031rank": "single",
                     "fts150": "positions", "fts150links": "positions",
                     "fts150map": "positions", "fts150byte": "positions"}.get(args.memory, "ranked")
@@ -803,6 +816,28 @@ def main():
             paired_binaries(*ranked[key], parity_only=True, inspect_binary=inspect_frames)
             if not fits(frames["primary"], frames[ranked[key][0].candidate]):
                 raise RuntimeError(f"{key} ranked frame growth")
+        elif key == "fts112score":
+            def inspect_score(arm, binary, env):
+                root, callback = inspect_ranked(arm, binary, env)
+                scoring = RANKED + ".func2"
+                original = "tokenPostingsBM25Score"
+                single = original if arm == "primary" else "rankedSingleScore"
+                selector = "^(" + "|".join(re.escape(PACKAGE + name)
+                                          for name in {scoring, original, single}) + ")$"
+                assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
+                                                   env=env, text=True)
+                for name in {original, single}:
+                    frame_size(assembly, scoring, name)
+                calls = symbol_body(assembly, single, PACKAGE).count("CALL runtime.mapaccess")
+                fallback = frame_size(assembly, original)
+                frames[arm] = root, callback, fallback, fallback if arm == "primary" else single_score_frame(assembly)
+                print(arm, "frames", frames[arm], "single map calls", calls, flush=True)
+                if calls != int(arm == "primary"):
+                    raise RuntimeError("unexpected single score map lookup")
+
+            paired_binaries(*ranked[key], parity_only=True, inspect_binary=inspect_score)
+            if not fits(frames["primary"], frames[FTS112SCORE.candidate]):
+                raise RuntimeError("single score frame growth")
         elif key == "fts031rank":
             def inspect_frequency(arm, binary, env):
                 inspect_ranked(arm, binary, env)

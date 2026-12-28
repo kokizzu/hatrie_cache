@@ -554,6 +554,12 @@ FTS112 = Protocol(
     package="./hat/hatDataStructure", parity_prefix="FTS112Ranked/", candidate="single", duration="200ms", pairs=8,
     test_pattern="^Test(FTS112|CHU48RankedTokenPostingsIndex)")
 
+FTS112SCORE = replace(
+    FTS112, candidate="singleScore", receipt=Path("recovery-artifacts/fts112score-001/controls.jsonl"),
+    required=(*FTS112.required, "FTS113Nonfinite", "FTS205InsertionOrder"),
+    test_pattern="^Test(FTS112|FTS113Nonfinite|FTS205InsertionOrder|CHU48RankedTokenPostingsIndex)")
+
+
 FTS207RANK = replace(
     FTS112, candidate="coverRank", receipt=Path("recovery-artifacts/fts207rank-001/controls.jsonl"),
     cells=(*FTS112.cells, "lateCover", "uncovered"),
@@ -4310,6 +4316,29 @@ def ranked_coverage_overlay(tmp):
 """)
 
 
+def ranked_single_score_overlay(tmp):
+    source = ranked_insertion_source()
+    fixture = source.with_name("fts112_ranked_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "a3bed685c46162e759d2404b4c4c614b46734f07c56d2cdb80f6639fbe534315":
+        raise ValueError("review CP4626 single score cases")
+    text = source.read_text()
+    # Keep the original scorer for multi-term queries and the exhaustive reference.
+    start = text.index("func tokenPostingsBM25Score(")
+    helper = text[start:text.index("\n}", start) + 2].replace("tokenPostingsBM25Score", "rankedSingleScore")
+    helper = helper.replace("terms []tokenPostingsRankTerm, queryPositions map[uint32]int", "term tokenPostingsRankTerm")
+    helper = helper.replace("queryIndex, exists := queryPositions[termID]\n\t\tif !exists ||",
+                            "if termID != term.termID ||").replace("\t\tterm := terms[queryIndex]\n", "")
+    call = "tokenPostingsBM25Score(index.rows[row], document, terms, queryPositions, averageLength, k1, b)"
+    branch = """var score float64
+		if len(terms) == 1 {
+			score = rankedSingleScore(index.rows[row], document, terms[0], averageLength, k1, b)
+		} else {
+			score = """ + call + """
+		}"""
+    text = text.replace("score := " + call, branch)
+    return write_position_overlay(tmp, source, text + "\n" + helper + "\n")
+
+
 def ranked_borrow_overlay(tmp):
     # The only resolved posting is already the union, even when sparse.
     return ranked_union_overlay(tmp, """	for _, term := range terms {
@@ -5770,6 +5799,7 @@ if __name__ == "__main__":
     group.add_argument("--fts205suffix", choices=("parity", "race"))
     group.add_argument("--fts205", choices=("parity", "race", "paired"))
     group.add_argument("--fts113", choices=("parity", "race", "paired"))
+    group.add_argument("--fts112score", choices=("parity", "race", "paired"))
     group.add_argument("--fts112cover", choices=("parity", "race"))
     group.add_argument("--fts207rank", choices=("parity", "race", "paired"))
     group.add_argument("--fts031rank", choices=("parity", "race", "paired"))
@@ -6171,6 +6201,10 @@ if __name__ == "__main__":
         if args.fts031rank:
             mode = args.fts031rank
             ok = paired_binaries(FTS031RANK, ranked_frequency_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts112score:
+            mode = args.fts112score
+            ok = paired_binaries(FTS112SCORE, ranked_single_score_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts112cover:
             ok = paired_binaries(FTS112COVER, ranked_borrow_overlay, True, args.fts112cover == "race")

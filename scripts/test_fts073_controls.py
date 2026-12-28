@@ -1887,6 +1887,33 @@ class Controls(unittest.TestCase):
         self.assertTrue(trial.endswith(original[original.index("func tokenPostingsUniqueTokenFrequencies"):]))
         self.assertIn("if queryFrequencies != nil", trial)
 
+    def test_single_score_leaf(self):
+        header = "TEXT " + frames.PACKAGE + "rankedSingleScore(SB) test.go\n"
+        self.assertEqual(frames.single_score_frame(header + "MOVQ AX, BX\nRET\n"), 0)
+        self.assertEqual(frames.single_score_frame(header + "MOVQ AX, 0x8(SP)\nRET\n"), 0)
+        for body in ("", "CALL helper(SB)\nRET", "PUSHQ BP\nRET", "SUBQ $0x10, SP\nRET"):
+            with self.assertRaises(ValueError):
+                frames.single_score_frame(header + body)
+
+    def test_single_score(self):
+        self.check_position_gate(gate.FTS112SCORE, gate.ranked_single_score_overlay,
+                                 ("dense", "repeated", "partial"))
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_single_score_overlay(tmp)
+            source = gate.ranked_insertion_source()
+            trial = (Path(tmp) / source.name).read_text()
+        old = source.read_text()
+        scorer = "func tokenPostingsBM25Score("
+        self.assertIn(old[old.index(scorer):], trial)
+        self.assertIn("if len(terms) == 1 {", trial)
+        self.assertIn("score = tokenPostingsBM25Score(index.rows[row]", trial)
+        self.assertIn("score = rankedSingleScore(index.rows[row]", trial)
+        helper = trial[trial.index("func rankedSingleScore("):]
+        self.assertIn("termID != term.termID", helper)
+        self.assertNotIn("queryPositions", helper)
+        self.assertEqual(trial.count("candidates.Add(row)"), 1)
+        self.assertEqual(trial.count("heap.Push(&top, candidate)"), 1)
+
     def test_ranked_borrow(self):
         spec = gate.FTS112COVER
         self.assertEqual(spec.cells, gate.FTS207RANK.cells)

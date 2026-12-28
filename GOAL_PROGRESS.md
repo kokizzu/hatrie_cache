@@ -75808,3 +75808,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] Rejected JRN004 before timing. Its regression test reached the
   mock host check before the guard (15.47s). All 240 passed in 15.26s
   afterward. No production change. Keep JRN001 and JRN003 on hold.
+
+## CP4626 — 2026-12-28 09:05 SGT — Single-term scoring
+
+- [x] Baseline 20 ranked tests passed in 0.51s. test-fts073-controls
+  caught the missing overlay in 17.84s, then 241 passed in 15.71s.
+  Frame inspection stopped on an unfamiliar prologue in 11.89s.
+  The leaf test failed then passed (15.60/16.31s), but inspection
+  still stopped in 7.52s. Diagnostic output in 7.88s showed writes
+  to 8(SP) and 40(SP). Reproduced in 17.41s. Allow only the observed
+  argument spills. All 242 passed in 38.28s.
+- [x] inspect-fts112score-frames passed in 7.06s (0.56/0.58s builds).
+  fts112score-memory passed in 3.47s (0.99/0.78s). fts112score-race
+  passed in 29.99s (13.61/10.49s). Both builds passed eight cases
+  plus six checks including nonfinite scores and insertion order.
+  Verified scratch absent. BENCHMARK.md records heap and frames.
+- [ ] fts112score-paired dry run selected the intended arm. Wait for
+  FTS-205 and host recovery. Load 23.19/22.09/21.31 exceeds eight.
+  No timing receipt or production change.
