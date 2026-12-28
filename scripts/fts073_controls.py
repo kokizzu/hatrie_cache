@@ -256,8 +256,9 @@ RPD204 = Protocol(
     quiet_core=True, core_intervals=12, wait_after_build=True,
     test_pattern="^Test(RPD204|BitPackedUint64|DefaultValueSuppression)")
 
+ALIGNED_EXTRA = ("bits24", "bits40", "bits48", "bits56")
 RPD204INLINE = replace(RPD204, candidate="inline",
-                       cells=RPD204.cells + ("bits24", "bits40", "bits48", "bits56"),
+                       cells=RPD204.cells + ALIGNED_EXTRA,
                        receipt=Path("recovery-artifacts/rpd204inline-002/controls.jsonl"))
 
 RPD203 = replace(RPD204, benchmark="BenchmarkRPD203Width",
@@ -305,8 +306,10 @@ RPD205 = replace(RPD204, benchmark="BenchmarkRPD205Decode",
                  parity_prefix="RPD205Decode/", candidate="loads",
                  test_pattern="^Test(RPD205|RPD204|BitPackedUint64|DefaultValueSuppression)")
 
+RPD205_EXTRA = tuple(api + cell for cell in ALIGNED_EXTRA for api in ("", "compact"))
 RPD205SHIFT = replace(RPD205, candidate="shift",
-                      receipt=Path("recovery-artifacts/rpd205shift-001/controls.jsonl"))
+                      cells=RPD205.cells + RPD205_EXTRA,
+                      receipt=Path("recovery-artifacts/rpd205shift-002/controls.jsonl"))
 
 FTS204 = replace(RPD205, benchmark="BenchmarkFTS204Decode", candidate="zeroRead",
                  cells=("zero1024", "compactzero1024", "zero4096", "compactzero4096",
@@ -1003,11 +1006,11 @@ SQL_INDEX_PLANS = (*RETIRED_SQL_PLANS, SQL_ROW, SQL_POSITION_ROW, SQL_CONSUME, S
 STRICT_TARGETS = {
     FTS204.benchmark: FTS204.cells[:4],
     PREFIX_SCAN.benchmark: ("early", "late", "miss", "repeat", "mixed"),
-    RPD205.benchmark: ("byte", "compactbyte", "word", "compactword", "dword", "full"),
+    RPD205.benchmark: ("byte", "compactbyte", "word", "compactword", "dword", "full", *RPD205_EXTRA),
     FTS207FLOOR.benchmark: ("selecttwo", "selectfour", "selectseven"),
     FTS207BOUND.benchmark: ("selectzero", "selectone", "selecttie"),
     RPD203.benchmark: ("selectbyte", "encodebyte", "selectword", "encodeword"),
-    RPD204.benchmark: ("byte", "word", "dword", "full", "bits24", "bits40", "bits48", "bits56"),
+    RPD204.benchmark: ("byte", "word", "dword", "full", *ALIGNED_EXTRA),
     RPD207.benchmark: RPD207.cells[:7],
     RPD207BOOL.benchmark: ("fifth", "mixed"),
     RPD207CARRY.benchmark: RPD207CARRY.cells[:5],
@@ -3193,8 +3196,8 @@ def compact_width_overlay(tmp):
 def decoder_source():
     source = packing_source()
     fixture = source.with_name("rpd205_decode_test.go")
-    if hashlib.sha256(fixture.read_bytes()).hexdigest() != "d24f0c9b327658160428d7608dbe94432cfca11ccb7dc98c3f27e9eb825ab02f":
-        raise ValueError("review CP4470 decoder fixture")
+    if hashlib.sha256(fixture.read_bytes()).hexdigest() != "d4938b2f0622b2de082bdf23c24f3ae561fcf6644c9cca1bf32330e7dbdc69ff":
+        raise ValueError("review CP4677 decoder fixture")
     return source
 
 
@@ -3362,10 +3365,13 @@ def aligned_decode_overlay(tmp, *, advance=False, shift=False):
 """
     if shift:
         # Keep the original payload slice live and use only byte indices.
-        for size in (2, 4, 8):
-            line = next(line for line in fast.splitlines() if f"payload[i*{size}:]" in line)
+        fast = fast[:fast.index("\tcase 16:")]
+        for size in range(2, 9):
             terms = [f"uint64(payload[i*{size}+{j}]) << {8*j}" for j in range(size)]
-            fast = fast.replace(line, "\t\t\tvalues[i] = " + " |\n\t\t\t\t".join(terms))
+            fast += (f"\tcase {size*8}:\n\t\tfor i := range values {{\n"
+                     "\t\t\tvalues[i] = " + " |\n\t\t\t\t".join(terms) +
+                     "\n\t\t}\n\t\treturn values, nil\n")
+        fast += "\t}\n"
     elif advance:
         for size in (2, 4, 8):
             offset = f"payload[i*{size}:]"

@@ -76499,3 +76499,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Time rpd204inline-002 after FTS-205. Load 14.08/13.99/13.08
   exceeds 8. Production unchanged.
+
+## CP4677 — 2026-12-28 13:44 SGT — RPD-205 fixed shifts
+
+- [x] Reused CP4676's rpd205shift-parity baseline. The expanded
+  corpus passed before changing the decoder (1.66s, 0.63/0.66s).
+  test-rpd197-frames caught the missing 24-bit path (0.60s), then
+  passed 100 tests (0.57s). test-fts073-controls passed 257 tests
+  (15.17s). Both builds passed below. Verified gofmt and temporary
+  cleanup. See BENCHMARK.md for the 002 gates.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | --- | --- |
+| inspect-rpd205shift-frames | 5.94 | 0.25/0.61 | 16 + 9 |
+| rpd205shift-parity | 0.99 | 0.30/0.30 | 16 + 9 |
+| rpd205shift-race | 6.62 | 0.96/1.01 | 16 + 9 |
+| rpd204inline-parity | 1.27 | 0.31/0.57 | 12 + 8 |
+| fts204-parity | 1.12 | 0.25/0.51 | 8 + 10 |
+| rpd208-parity | 1.39 | 0.30/0.63 | 8 + 10 |
+
+- [ ] Time rpd205shift-002 after FTS-205. Load 14.62/14.71/13.58
+  exceeds 8. Production unchanged.

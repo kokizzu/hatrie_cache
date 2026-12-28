@@ -816,16 +816,18 @@ class BloomFrameTests(unittest.TestCase):
                 self.assertEqual((symbols, helper), (roots, None))
                 self.assertNotEqual(spec.receipt, base.receipt)
                 extra = ("bits24", "bits40", "bits48", "bits56") if name == "rpd204inline" else ()
+                if name == "rpd205shift":
+                    extra = tuple(prefix + str(n) for n in (24, 40, 48, 56) for prefix in ("bits", "compactbits"))
                 self.assertEqual((spec.cells, spec.required), (base.cells + extra, base.required))
                 overlay(tmp)
                 trial = (Path(tmp) / "bitpacked_numeric.go").read_text()
                 self.assertNotIn("compactUint64EncodeBitPackedValues", trial)
                 for cell in extra:
-                    self.assertIn(f"case {cell[4:]}:", trial)
+                    self.assertIn(f"case {cell.split('bits')[-1]}:", trial)
                 start = trial.index("\tswitch width {")
                 end = trial.index("\n\t}\n", start) + 4
                 self.assertEqual(trial[:start] + trial[end:], original)
-                for size in (2, 4, 8):
+                for size in range(2, 9) if name == "rpd205shift" else (2, 4, 8):
                     if name == "rpd204inline":
                         self.assertIn(f"PutUint{size*8}(payload[i*{size}:]", trial)
                     elif name == "rpd205shift":

@@ -56,10 +56,13 @@ func TestRPD205Boundaries(t *testing.T) {
 		}
 	}
 	// Preserve accepted wider-than-needed encodings and extended count.
-	for _, width := range []int{8, 16, 32, 64} {
+	for width := 8; width <= 64; width += 8 {
 		values := []uint64{1, 0, 3}
 		wire := rpd204Reference(values, width)
-		checkRPD205(t, append([]byte{0x83, 0}, wire[1:]...), values, true)
+		extended := append([]byte{0x83, 0}, wire[1:]...)
+		checkRPD205(t, extended, values, true)
+		checkRPD205(t, extended[:len(extended)-1], nil, false)
+		checkRPD205(t, append(extended, 0), nil, false)
 	}
 }
 
@@ -72,13 +75,14 @@ type rpd205Case struct {
 
 func rpd205Cases() []rpd205Case {
 	var cases []rpd205Case
-	for _, tc := range rpd204Cases() {
+	for _, tc := range rpd204PackingCases() {
 		if tc.width == 0 || tc.width == 1 {
 			continue
 		}
 		wire := rpd204Reference(tc.values, tc.width)
 		cases = append(cases, rpd205Case{tc.name, wire, tc.values, DecodeBitPackedUint64})
-		if tc.width == 8 || tc.width == 16 {
+		switch tc.width {
+		case 8, 16, 24, 40, 48, 56:
 			compact := append([]byte("HCS1\x01"), wire...)
 			cases = append(cases, rpd205Case{"compact" + tc.name, compact, tc.values, DecodeCompactUint64})
 		}

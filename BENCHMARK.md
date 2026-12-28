@@ -60700,3 +60700,31 @@ on all 12 cases before comparison, eight alternating 500 ms pairs,
 at least 10% median savings on each of the eight aligned widths,
 at most 5% slowdown on zero, one, seven and sparse41 and no byte
 or allocation growth. Keep RPD-206's zero-only target unchanged.
+
+## CP4677 — 2026-12-28 13:44 SGT — RPD-205 byte-aligned decoding
+
+On 0c20f3e64 extend CP4476 to 24, 40, 48 and 56 bits. Use CP4676's
+1024-value inputs with independent rpd204Reference bytes through
+both DecodeBitPackedUint64 and the HCS1 compact wrapper. For each
+stride s, the validated length is count*s and the highest index is
+count*s - 1. Each byte is widened before shifting by at most 56 bits.
+Keep all checks, the one-byte path and unaligned fallback unchanged.
+Do not retry the indexed or advancing layouts from CP4473 and CP4474.
+
+TestRPD205Boundaries now covers extended counts and wider-than-needed
+values at all eight aligned widths, including truncation and trailing
+bytes. Verify distinct error identities, nil results on rejection,
+input preservation and output independence for both APIs.
+
+Go 1.26.11 linux/amd64 stack frames. One block represents eight bytes.
+
+| Decoder | Primary B | Fixed shifts B | Trial frame |
+| --- | ---: | ---: | --- |
+| DecodeBitPackedUint64 | 64 | 64 | ████████ |
+| DecodeCompactUint64 | 32 | 32 | ████ |
+
+Retire unrun rpd205shift-001. Use rpd205shift-paired with 002 after
+FTS-205 and host recovery. Apply CP4470 unchanged controls on all 16
+cases before comparison. Require at least 10% median savings for each
+of the 14 aligned cases, at most 5% regression on seven and sparse41,
+and no byte or allocation growth in any pair. No CPU result yet.

@@ -1579,11 +1579,13 @@ class Controls(unittest.TestCase):
 
     def test_shift_decode(self):
         spec = gate.RPD205SHIFT
+        extra = tuple(prefix + str(width) for width in (24, 40, 48, 56) for prefix in ("bits", "compactbits"))
         self.assertEqual(spec, replace(gate.RPD205, candidate="shift",
-                                      receipt=Path("recovery-artifacts/rpd205shift-001/controls.jsonl")))
+                                      cells=gate.RPD205.cells + extra,
+                                      receipt=Path("recovery-artifacts/rpd205shift-002/controls.jsonl")))
         with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
               patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
-            self.check_position_gate(spec, gate.shift_decode_overlay, spec.cells[:6], "500ms")
+            self.check_position_gate(spec, gate.shift_decode_overlay, spec.cells[:6] + extra, "500ms", count=16)
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
