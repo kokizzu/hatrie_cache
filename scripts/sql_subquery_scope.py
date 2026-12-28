@@ -32,14 +32,33 @@ SPEC = gate.Protocol(
 
 
 CTE = replace(SPEC, candidate="cte", receipt=Path("recovery-artifacts/sql-scope-cte-001/controls.jsonl"))
+LATERAL_CASES = ("empty", "values", "lookup", "shadow")
+LATERAL = replace(
+    SPEC, benchmark="BenchmarkSQLLateralScope", candidate="lateral",
+    receipt=Path("recovery-artifacts/sql-lateral-001/controls.jsonl"),
+    cells=tuple(f"{name}_{n}_{w}" for name in LATERAL_CASES for n in (1, 256) for w in (0, 4)),
+    test_pattern="^TestSQL(Correlated|Lateral)", parity_prefix="SQLLateralScopeQueries/",
+    required=SPEC.required + tuple(SPEC.parity_prefix + cell for cell in SPEC.cells) +
+    ("SQLLateralJoinEvaluatesDerivedSourceForEachOuterRow", "SQLLateralScopeQueries", "SQLLateralScopeWriters",
+     "SQLLateralScopeWriters/local", "SQLLateralScopeWriters/derived",
+     "SQLLateralScopeWriters/join", "SQLLateralScopeWriters/union"))
 
 
 def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205
-    if spec not in (SPEC, CTE):
-        raise ValueError("unexpected SQL scope plan")
+    trial = trial_overlay(spec)
     require_fts205()
-    return gate.paired_binaries(spec, cte_overlay if spec == CTE else overlay)
+    return gate.paired_binaries(spec, trial)
+
+
+def trial_overlay(spec):
+    if spec == LATERAL:
+        return lateral_overlay
+    if spec == CTE:
+        return cte_overlay
+    if spec == SPEC:
+        return overlay
+    raise ValueError("unexpected SQL scope plan")
 
 
 def overlay(tmp):
@@ -70,9 +89,6 @@ def scope_overlay(tmp, kind):
     elif kind != "VALUES":
         raise ValueError("unsupported scope source")
     return write_position_overlay(tmp, source, replace_once(source.read_text(), original, trial))
-
-
-LATERAL_CASES = ("empty", "values", "lookup", "shadow")
 
 
 def lateral_overlay(tmp):
@@ -141,19 +157,11 @@ def check(tmp, arm, race, queries=False, *, lateral=False):
                        env=env, check=True)
     finally:
         print(arm, "race", race, "build", round(time.monotonic()-start, 2), flush=True)
-    pattern = "^TestSQL(Correlated|Lateral)" if lateral else "^TestSQLCorrelated"
-    out = subprocess.check_output([binary, "-test.v", "-test.cpu=4", "-test.run=" + pattern],
+    plan = LATERAL if lateral else SPEC
+    out = subprocess.check_output([binary, "-test.v", "-test.cpu=4", "-test.run=" + plan.test_pattern],
                                   env=env, cwd=tmp, text=True)
-    gate.verify_checks(out, SPEC)
-    if lateral:
-        required = ["JoinEvaluatesDerivedSourceForEachOuterRow", "ScopeQueries", "ScopeWriters"]
-        required.extend("ScopeWriters/" + name for name in ("local", "derived", "join", "union"))
-        required.extend(f"ScopeQueries/{name}_{n}_{w}" for name in LATERAL_CASES for n in (1, 256) for w in (0, 4))
-        for name in required:
-            if f"--- PASS: TestSQLLateral{name} " not in out:
-                raise RuntimeError(f"missing lateral check {name}")
-        print(arm, "passed", len(required), "lateral checks", flush=True)
-    print(arm, "passed", len(SPEC.cells), "queries and", len(SPEC.required), "checks", flush=True)
+    gate.verify_checks(out, plan)
+    print(arm, "passed", len(plan.cells), "queries and", len(plan.required), "checks", flush=True)
     if race:
         return
     return resources(binary, env, arm, out, queries, lateral=lateral)
@@ -201,15 +209,16 @@ def compare(primary, borrowed, spec=SPEC, *, lateral=False):
 
 
 def verify_pair(commands, env, *, spec=SPEC):
-    if spec not in (SPEC, CTE):
+    if spec not in (SPEC, CTE, LATERAL):
         raise ValueError("unexpected SQL scope plan")
+    lateral = spec == LATERAL
     def inspect(arm):
         binary = commands[arm]
         out = subprocess.check_output([binary, "-test.v", "-test.cpu=4", "-test.run=^TestSQLCorrelatedScope$"],
                                       cwd=binary.parent, env=env, text=True)
-        return resources(binary, env, arm, out, True)
+        return resources(binary, env, arm, out, True, lateral=lateral)
 
-    compare(inspect(spec.baseline), inspect(spec.candidate), spec)
+    compare(inspect(spec.baseline), inspect(spec.candidate), spec, lateral=lateral)
 
 
 def screen(tmp, queries):
@@ -220,16 +229,17 @@ def screen(tmp, queries):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--cte", action="store_true")
+    variants = parser.add_mutually_exclusive_group()
+    variants.add_argument("--cte", action="store_true")
+    variants.add_argument("--lateral", action="store_true")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--queries", action="store_true")
-    modes.add_argument("--lateral", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
-    plan = CTE if args.cte else SPEC
+    plan = LATERAL if args.lateral else CTE if args.cte else SPEC
     if args.pair_check:
-        trial = cte_overlay if args.cte else overlay
+        trial = trial_overlay(plan)
         raise SystemExit(0 if gate.paired_binaries(plan, trial, parity_only=True) else 1)
     if args.paired:
         try:
@@ -238,7 +248,7 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-expression-scope-", dir="/tmp") as directory:
         try:
-            if args.lateral and not args.cte:
+            if args.lateral:
                 primary = check(directory, "primary", False, True, lateral=True)
                 trial = check(directory, "lateral", False, True, lateral=True)
                 compare(primary, trial, lateral=True)

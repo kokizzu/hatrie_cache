@@ -2437,6 +2437,28 @@ class Controls(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     scope.compare(*args)
 
+    def test_lateral_scope_timing(self):
+        import sql_subquery_scope as scope
+
+        plan = scope.LATERAL
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-lateral-001/controls.jsonl"))
+        self.assertEqual(plan.benchmark, "BenchmarkSQLLateralScope")
+        self.assertEqual(plan.cells, tuple(f"{name}_{rows}_{workers}"
+                                          for name in ("empty", "values", "lookup", "shadow")
+                                          for rows in (1, 256) for workers in (0, 4)))
+        self.assertTrue(set(scope.SPEC.required).issubset(plan.required))
+        for case in ("local", "derived", "join", "union"):
+            self.assertIn("SQLLateralScopeWriters/" + case, plan.required)
+        self.check_writer_limits(scope, ("values_256_0", "values_256_4", "lookup_256_0", "lookup_256_4"), plan)
+        self.check_writer_order(plan, "lateral", 336, 176)
+        with patch.dict(gate.os.environ, SQL_SCOPE_HEAP="1", SQL76_SCREEN="heap"):
+            self.check_writer_rejection(scope, "lateral", plan)
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            scope.timing(plan)
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, scope.lateral_overlay)
+
     def test_lateral_scope_costs(self):
         import sql_subquery_scope as scope
 
@@ -2741,7 +2763,7 @@ class Controls(unittest.TestCase):
                 gate.paired_binaries(spec, lambda tmp, arm=None: "-overlay=fixture")
             verify.assert_called_once()
             commands, env = verify.call_args.args
-            if spec.benchmark == "BenchmarkSQLScope":
+            if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope"):
                 self.assertNotIn("SQL_SCOPE_HEAP", env)
                 self.assertNotIn("SQL76_SCREEN", env)
             if plan is not None:

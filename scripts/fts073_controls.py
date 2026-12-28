@@ -1217,6 +1217,7 @@ def stable(pairs, cell=None, spec=BITMAP):
         if cell not in spec.cells:
             return False
         if spec.benchmark in ("BenchmarkRegisterLookup", "BenchmarkArrowReserve", "BenchmarkSQLScope",
+                              "BenchmarkSQLLateralScope",
                               "BenchmarkParquetText", "BenchmarkParquetBlock", "BenchmarkParquetCombined"):
             if spec.benchmark == "BenchmarkParquetCombined":
                 if spec.candidate == "ordinal":
@@ -1230,6 +1231,10 @@ def stable(pairs, cell=None, spec=BITMAP):
                 target = cell in ("partial", "full", "tail", "transfer", "nulls")
             elif spec.benchmark == "BenchmarkParquetText":
                 target = cell in ("partial", "full", "tail", "transfer")
+            elif spec.benchmark == "BenchmarkSQLLateralScope":
+                if spec.candidate != "lateral":
+                    return False
+                target = cell in ("values_256_0", "values_256_4", "lookup_256_0", "lookup_256_4")
             elif spec.benchmark == "BenchmarkSQLScope":
                 if spec.candidate == "cte":
                     target = cell in ("lookup_256_0", "lookup_256_4")
@@ -5746,6 +5751,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     "BenchmarkParquetText",
     "BenchmarkArrowReserve",
     "BenchmarkSQLScope",
+    "BenchmarkSQLLateralScope",
     "BenchmarkCombinedCSV",
     "BenchmarkRegisterLookup",
     CSV_SNAPSHOT.benchmark,
@@ -5919,7 +5925,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 env.pop("HATRIE_PARQUET_TEXT", None)
                 env.pop("HATRIE_PARQUET_WIRE_ONLY", None)
                 env["GOGC"] = "100"
-            if spec.benchmark == "BenchmarkSQLScope":
+            if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope"):
                 env.pop("SQL_SCOPE_HEAP", None)
                 env.pop("SQL76_SCREEN", None)
                 env["GOGC"] = "100"
@@ -6027,7 +6033,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     and not race and inspect_binary is None):
                 from external_parquet_text import verify_pair
                 verify_pair(commands, env, spec=spec)
-            if spec.benchmark == "BenchmarkSQLScope" and not race:
+            if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope") and not race:
                 from sql_subquery_scope import verify_pair
                 verify_pair(commands, env, spec=spec)
             if spec.benchmark == "BenchmarkArrowReserve" and not race and inspect_binary is None:

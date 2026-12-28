@@ -173,7 +173,15 @@ func checkScopeQueries(t *testing.T, cases scopeCases) {
 }
 
 func BenchmarkSQLScope(b *testing.B) {
-	sqlScopeCases(func(label, _, sql string, n, workers int, _ int64) {
+	benchmarkScopeQueries(b, sqlScopeCases)
+}
+
+func BenchmarkSQLLateralScope(b *testing.B) {
+	benchmarkScopeQueries(b, sqlLateralCases)
+}
+
+func benchmarkScopeQueries(b *testing.B, cases scopeCases) {
+	cases(func(label, _, sql string, n, workers int, _ int64) {
 		b.Run(label, func(b *testing.B) {
 			opts := SQLQueryOptions{Workers: workers}
 			b.ReportAllocs()

@@ -62250,3 +62250,23 @@ At 256 rows, both populated read-only cases saved 100 KiB and
 512 allocations at both worker settings. The lateral frame stayed
 at 608 bytes. The other two frames and 12 expression controls
 matched primary. CPU timing remains pending behind FTS-205.
+
+## CP4727 — 2026-12-28 — Paired LATERAL timing plan
+
+Run `benchmark-sql-lateral-paired` after FTS-205 on clean synchronized
+master with a recovered host. Reserve `recovery-artifacts/sql-lateral-001/`
+for this comparison. Refuse existing controls.jsonl or comparison.jsonl.
+Use CP4726's 16 queries and the same execution options for both binaries.
+Before warmup, require all 59 parity checks per build, no frame growth,
+unchanged expression allocations, stable whole-query samples, lower bytes
+and allocations on reads and identical shadow costs.
+
+Follow CP4722's one-P schedule with 12 quiet intervals, GOGC=100
+and 500 ms samples. Warm primary, then require ten unchanged pairs per
+case with identical heap metrics and time ratios in [0.95, 1.05].
+Only after all 16 cases pass, warm both arms and run ten alternating
+pairs per case. Require max/min ≤1.05 for each arm and paired ratios
+in both phases. Reject median heap growth. Require ≥10% less time for
+values and lookup at 256 rows with both worker settings. Allow ≤3%
+slowdown elsewhere. Apply both median paired ratios and ratios of
+medians. Stop on the first failure. No multicore inference.

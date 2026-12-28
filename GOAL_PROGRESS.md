@@ -77401,6 +77401,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   shadow cases matched. See BENCHMARK.md for all 16 comparisons.
   `test-fts073-controls` passed 300 tests (43.50 s). Markdown
   verification passed (0.12 s). Verified scratch removal.
-- [ ] Preregister paired LATERAL timing before CPU evaluation.
+- [x] Preregister paired LATERAL timing before CPU evaluation (CP4727).
   Keep timing behind FTS-205 and host recovery (14.39/14.33/15.02
   above 8). No production change.
+
+## CP4727 — 2026-12-28 18:54 SGT — LATERAL timing controls
+
+- [x] On 0a57a94da, `test-fts073-controls` failed only on the
+  missing LATERAL plan (27.98 s), then passed 301 tests (28.26 s).
+  Covered thresholds, order, unstable controls and early rejection.
+- [x] `test-sql-lateral-pair` passed in 50.39 s. Builds took
+  21.55/20.79 s. Both passed 16 workloads and 43 extra checks.
+  All 16 allocation comparisons matched CP4726 exactly. Reused its
+  race results on unchanged query and test workloads. Verified scratch
+  removal and benchmark Markdown checks (0.32 s).
+- [ ] `benchmark-sql-lateral-paired` stopped before timing at FTS-205
+  (exit 2, 0.21 s). No receipt. Run per BENCHMARK.md after FTS-205
+  and host recovery. Loads 18.36/15.44/15.21 exceed 8.

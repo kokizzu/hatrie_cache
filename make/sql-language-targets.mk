@@ -66,9 +66,15 @@ benchmark-sql-correlated-subqueries-paired:
 	GO_TEST_BENCHMEM=1 \
 	sh ./scripts/test-sql-correlated-subqueries.sh
 
-.PHONY: inspect-sql-lateral-scope
+.PHONY: inspect-sql-lateral-scope test-sql-lateral-pair benchmark-sql-lateral-paired
 inspect-sql-lateral-scope:
 	python3 -B scripts/sql_subquery_scope.py --lateral
+
+test-sql-lateral-pair:
+	python3 -B scripts/sql_subquery_scope.py --lateral --pair-check
+
+benchmark-sql-lateral-paired:
+	python3 -B scripts/sql_subquery_scope.py --lateral --paired
 
 test-sql-lateral:
 	sh ./scripts/test-sql-lateral.sh
