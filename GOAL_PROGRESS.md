@@ -78647,5 +78647,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   zero unmapped, 1,324 edges, 1,051 mechanisms (584 represented, 239 excluded,
   228 held), and zero eligible. Every immediate temp audit returned
   `total: 0`, `remaining: []`; `git diff --check` passed.
-- [ ] Commit only the validated CP4789-owned paths, push normally to verified
-  `origin/master`, and confirm the published HEAD and final dirty inventory.
+- [x] 2026-12-29 03:41 (0:03) Published the validated CP4789 evidence as
+  `431cf143ea4ffda91caeff4e6ff95f79c354e93b`; a fresh fetch verified
+  `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, only primary
+  `master`, and no staged, unstaged, or untracked paths.
