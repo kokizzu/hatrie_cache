@@ -78908,7 +78908,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   gate passes.
 ## CP4797 — 2026-12-29 SGT — Tantivy read-only bitset screen
 
-- [ ] Publish and verify the FTS-220 screen for open Tantivy PR #3376.
+- [x] 2026-12-29 07:27 (0:17) Published and verified the FTS-220 screen
+  for open Tantivy PR #3376 as `2b697ef8a0b2ab4c4481f3dcd843825fc45faf7f`;
+  a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master == origin/HEAD`,
+  0/0 ahead/behind, only local `master`, and a clean worktree.
   The PR reports a dedicated word-skipping read-only bitset iterator and
   wordwise AND intersection, with upstream gains of 1.50x/1.60x for dense/
   1%-sparse 1M-bit iteration and 2.97x/3.10x for 1M/64K-bit intersections.
@@ -78935,3 +78938,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   validator and `git diff --check` also passed. No production code or
   candidate benchmark ran. Keep CP4795 timing parked until its host gate
   passes.
+
+## CP4798 — 2026-12-29 SGT — next independent source screen
+
+- [ ] Screen the next distinct mechanism from the Redpanda or FTS/Tantivy
+  source inventories. Record source evidence, Hatrie overlap, transferability,
+  and failed-attempt history before proposing any test-first candidate. Keep
+  CP4795 timing parked until its host gate passes and do not reopen the closed
+  TR-026 schedule unchanged.
