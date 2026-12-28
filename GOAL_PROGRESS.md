@@ -77904,6 +77904,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   1.11/0.82/2.76/3.60 s. All 360 batches passed. Both race checks
   passed (builds 46.57/45.68 s). Verified both scratch paths absent.
   See BENCHMARK.md. Production unchanged.
-- [ ] Check wide, negative and fallback key costs before qualifying
+- [x] Check wide, negative and fallback key costs before qualifying
   decimal formatting for paired timing. CPU runs await FTS-205 and
   host recovery (17.23/17.06/17.29 > 8).
+
+## CP4760 — 2026-12-28 22:17 SGT — Ordered key range and fallback
+
+- [x] On 4eeb6f081 test-sql-ordered-key-range passed 21 checks
+  (21.52 s, build 21.16 s). inspect-sql-ordered-key-range stopped
+  on 80 B runtime.buildTypeAssertCache variation in primary (12.81 s,
+  build 4.02 s, profile 7.17 s), then decimal with isolated types
+  (71.73 s, builds 22.60/4.57/23.75 s). Do not repeat either method
+  unchanged. See BENCHMARK.md for raw and adjusted results.
+- [x] With separate accounting the comparison passed in 165.77 s.
+  Primary/control/decimal builds took 22.72/4.17/21.91 s. Profiles
+  in table order took 1.48/1.56/1.33/1.57/1.21, 1.40/1.58/1.17/1.50/1.25
+  and 1.53/1.58/1.19/1.52/1.23 s. Both race checks passed (builds
+  44.57/45.30 s). All four queue waits were zero. test-fts073-controls
+  passed 322 tests (57.11 s queued, 59.12 s run). Verified 307 scratch
+  paths absent. Production unchanged.
+- [ ] Prepare paired decimal key timing covering CP4759 and CP4760
+  separately. CPU runs await FTS-205 and host recovery (16.95/17.11/17.09 > 8).

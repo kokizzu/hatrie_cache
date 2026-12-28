@@ -262,6 +262,78 @@ func TestSQLOrderedIntKey(t *testing.T) {
 	}
 }
 
+func TestSQLOrderedKeyRange(t *testing.T) {
+	profile := groupFieldProfile(t)
+	query, err := CompileSQLQuery("FROM CACHE('items') AS s SELECT s.id AS bucket, COUNT(*) AS n GROUP BY s.id ORDER BY s.id")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, groups := range []int{4, 128} {
+		width := 256 / groups
+		for _, tc := range []struct {
+			name string
+			key  func(int64) any
+		}{
+			{"wide", func(i int64) any { return 1<<63 - 128 + i }},
+			{"negative", func(i int64) any { return -1<<63 + i }},
+			{"minus", func(i int64) any { return i - 128 }},
+			{"text", func(i int64) any { return fmt.Sprintf("group-%03d", i) }},
+			{"unsigned", func(i int64) any { return uint64(i) }},
+		} {
+			if profile && os.Getenv("SQL_ORDERED_KEY_KIND") != tc.name {
+				continue
+			}
+			rows := make([]SQLRow, 256)
+			keys := make([]any, groups)
+			for i := range keys {
+				keys[i] = tc.key(int64(i))
+				for j := range width {
+					rows[i*width+j] = SQLRow{"id": keys[i]}
+				}
+			}
+			for _, path := range []string{"fields", "stream"} {
+				label := fmt.Sprintf("%s_%s_%d", path, tc.name, groups)
+				src := &groupOrderSource{rows: rows, available: true}
+				input := &aggregateStreamSource{groupOrderSource: groupOrderSource{rows: rows}}
+				run := func(t *testing.T) {
+					check := func(i int, cols []string, row SQLRow) {
+						if i >= groups || len(cols) != 2 || cols[0] != "bucket" || cols[1] != "n" ||
+							len(row) != 2 || row["bucket"] != keys[i] || row["n"] != int64(width) {
+							t.Fatalf("%s group %d cols=%v row=%v", label, i, cols, row)
+						}
+					}
+					if path == "fields" {
+						src.ordered, src.scans = 0, 0
+						got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{})
+						if err != nil || src.ordered != 1 || src.scans != 0 || len(got.Rows) != groups {
+							t.Fatalf("%s rows=%d ordered=%d scans=%d err=%v", label, len(got.Rows), src.ordered, src.scans, err)
+						}
+						for i, row := range got.Rows {
+							check(i, got.Columns, row)
+						}
+						return
+					}
+					input.streams, input.consumed = 0, 0
+					i := 0
+					err := query.ExecuteRows(context.Background(), input, nil, SQLQueryOptions{}, func(cols []string, row SQLRow) error {
+						check(i, cols, row)
+						i++
+						return nil
+					})
+					if err != nil || i != groups || input.streams != 1 || input.consumed != len(rows) || input.scans != 0 || input.ordered != 0 {
+						t.Fatalf("%s groups=%d consumed=%d err=%v", label, i, input.consumed, err)
+					}
+				}
+				if profile {
+					profileSQLBatches(t, label, true, true, func() { run(t) })
+				} else {
+					t.Run(label, run)
+				}
+			}
+		}
+	}
+}
+
 func TestSQLAggregateStateReset(t *testing.T) {
 	query, err := CompileSQLQuery("FROM CACHE('items') AS s SELECT s.id AS bucket, COUNT(*) AS n, COUNT(s.v) AS used, SUM(s.v) AS total, AVG(s.v) AS mean, MIN(s.v) AS lo, MAX(s.v) AS hi GROUP BY s.id ORDER BY s.id")
 	if err != nil {

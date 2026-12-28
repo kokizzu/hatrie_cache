@@ -236,6 +236,10 @@ func TestSQLCompiledHitSites(t *testing.T) {
 }
 
 func profileSQLQueryBatches(t *testing.T, label string, grid bool, run func()) {
+	profileSQLBatches(t, label, grid, false, run)
+}
+
+func profileSQLBatches(t *testing.T, label string, grid, keyRange bool, run func()) {
 	run()
 	var first map[regexQuerySite]int64
 	batches := 32
@@ -277,9 +281,11 @@ func profileSQLQueryBatches(t *testing.T, label string, grid bool, run func()) {
 		}
 		var bytes, objects int64
 		cache := regexQuerySite{48, "runtime.buildTypeAssertCache"}
+		largerCache := regexQuerySite{80, "runtime.buildTypeAssertCache"}
 		switches := regexQuerySite{64, "runtime.buildInterfaceSwitchCache"}
 		for site, count := range sites {
-			if grid && (count < 0 || (first != nil && site != cache && site != switches && count != first[site])) {
+			runtimeCache := site == cache || site == switches || (keyRange && site == largerCache)
+			if grid && (count < 0 || (first != nil && !runtimeCache && count != first[site])) {
 				t.Errorf("%s batch=%d unexpected site=%v count=%d first=%d", label, batch, site, count, first[site])
 			}
 			bytes += site.size * count
@@ -295,8 +301,13 @@ func profileSQLQueryBatches(t *testing.T, label string, grid bool, run func()) {
 			first = sites
 		}
 		if grid {
-			t.Logf("grid %s %d %d %d %d %d %d", label, batch, after.TotalAlloc-before.TotalAlloc,
-				after.Mallocs-before.Mallocs, sites[cache], sites[switches], tiny)
+			if keyRange {
+				t.Logf("keygrid %s %d %d %d %d %d %d %d", label, batch, after.TotalAlloc-before.TotalAlloc,
+					after.Mallocs-before.Mallocs, sites[cache], sites[switches], tiny, sites[largerCache])
+			} else {
+				t.Logf("grid %s %d %d %d %d %d %d", label, batch, after.TotalAlloc-before.TotalAlloc,
+					after.Mallocs-before.Mallocs, sites[cache], sites[switches], tiny)
+			}
 			if uint64(bytes) != after.TotalAlloc-before.TotalAlloc || uint64(objects)+tiny != after.Mallocs-before.Mallocs {
 				t.Errorf("%s batch=%d incomplete attribution %d/%d", label, batch, bytes, objects)
 			}

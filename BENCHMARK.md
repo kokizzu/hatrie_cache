@@ -63223,3 +63223,54 @@ No change for empty input. At 128 groups, all six cases saved
 to 1528 B. The other three frames matched. The performance fixture
 uses dense IDs starting at zero. Check wider signed keys and fallback
 costs before timing. No CPU result or production change.
+
+## CP4760 — 2026-12-28 — Range and fallback costs for ordered integer keys
+
+On 4eeb6f081 with this fixture run `inspect-sql-ordered-key-range`.
+Use the CP4759 overlay alone. Count 256 rows grouped into 4 or 128
+equal runs. For group index i, wide starts at MaxInt64 minus 127,
+negative starts at MinInt64, minus starts at -128 and each adds i.
+Text uses group-%03d and unsigned uses uint64(i). Fields denotes
+materialized results. Check column names, key type, value, count,
+order, input consumption and resolver selection.
+
+The first primary run stopped on two 80 B runtime.buildTypeAssertCache
+events. Isolating each type in its own process still saw one on the
+negative candidate. Retain isolation and report that exact site and
+size separately for this grid only. Keep full attribution and reject
+other site drift. The final run had zero 80 B events. Per 100 batches,
+raw bytes/allocations and counts of the CP4752 48 B/64 B events were
+185396672/1289057 (6/1), 185396912/1289061 (7/4) and 185374864/1288824
+(12/2) for primary, control and decimal. Each included 130880 tiny
+allocations. Both unchanged builds matched after accounting.
+
+All 300 batches passed. Each row shows adjusted costs and savings
+per 16 queries, five batches per build. Each block is up to 64 B.
+
+| Path | Key | Groups | Primary B/allocs | Decimal B/allocs | Allocs saved | B saved |
+|---|---|---:|---:|---:|---:|---:|
+| fields | wide | 4 | 1187440/8804 | 1187072/8800 | 4 | 368 ██████ |
+| stream | wide | 4 | 216240/5033 | 215864/5029 | 4 | 376 ██████ |
+| fields | wide | 128 | 3411568/14836 | 3411200/14832 | 4 | 368 ██████ |
+| stream | wide | 128 | 2787504/22889 | 2787128/22885 | 4 | 376 ██████ |
+| fields | negative | 4 | 1187440/8804 | 1187072/8800 | 4 | 368 ██████ |
+| stream | negative | 4 | 216240/5033 | 215864/5029 | 4 | 376 ██████ |
+| fields | negative | 128 | 3411568/14836 | 3411200/14832 | 4 | 368 ██████ |
+| stream | negative | 128 | 2787504/22889 | 2787128/22885 | 4 | 376 ██████ |
+| fields | minus | 4 | 1105512/8804 | 1105152/8800 | 4 | 360 ██████ |
+| stream | minus | 4 | 132776/5033 | 132408/5029 | 4 | 368 ██████ |
+| fields | minus | 128 | 3326824/14836 | 3326464/14832 | 4 | 360 ██████ |
+| stream | minus | 128 | 2653608/22889 | 2653240/22885 | 4 | 368 ██████ |
+| fields | text | 4 | 1154664/8804 | 1154664/8804 | 0 | 0 |
+| stream | text | 4 | 182440/5033 | 182440/5033 | 0 | 0 |
+| fields | text | 128 | 3378792/14836 | 3378792/14836 | 0 | 0 |
+| stream | text | 128 | 2721960/22889 | 2721960/22889 | 0 | 0 |
+| fields | unsigned | 4 | 1102312/8804 | 1102312/8804 | 0 | 0 |
+| stream | unsigned | 4 | 129576/5033 | 129576/5033 | 0 | 0 |
+| fields | unsigned | 128 | 3329256/14836 | 3329256/14836 | 0 | 0 |
+| stream | unsigned | 128 | 2656040/22889 | 2656040/22889 | 0 | 0 |
+
+Only four allocations saved per signed batch, even at 128 groups.
+The CP4759 dense-key result does not generalize. Both fallback types
+matched exactly. Frames matched CP4759. No CPU timing or production
+change. Retain these separate cases in any paired comparison.

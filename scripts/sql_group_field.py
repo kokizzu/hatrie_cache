@@ -112,6 +112,13 @@ STATE_PAIR = replace(
 
 INT_KEY = replace(STATE_PAIR, required=STATE_PAIR.required + ("SQLOrderedIntKey",),
                   test_pattern=STATE_PAIR.test_pattern.replace("AggregateArgument", "OrderedIntKey|AggregateArgument"))
+KEY_KINDS = ("wide", "negative", "minus", "text", "unsigned")
+KEY_RANGE = replace(
+    INT_KEY, cells=tuple(f"{path}_{kind}_{n}" for n in (4, 128)
+                         for kind in KEY_KINDS
+                         for path in ("fields", "stream")),
+    parity_prefix="SQLOrderedKeyRange/", required=("SQLOrderedIntKey",),
+    test_pattern="^TestSQLOrdered(IntKey|KeyRange)$")
 
 
 def int_key_overlay(tmp):
@@ -246,13 +253,17 @@ def profile(binary, env, arm, spec=SPEC):
                             cwd=binary.parent, env=child, text=True, stdout=subprocess.PIPE, timeout=180)
     print(arm, result.stdout, flush=True)
     result.check_returncode()
-    rows = re.findall(r"\bgrid (\w+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)$", result.stdout, re.M)
+    key_range = spec.parity_prefix == KEY_RANGE.parity_prefix
+    pattern = r"(\w+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)"
+    pattern = r"\bkeygrid " + pattern + r" (\d+)$" if key_range else r"\bgrid " + pattern + "$"
+    rows = re.findall(pattern, result.stdout, re.M)
     if [(k, i) for k, i, *_ in rows] != [(k, str(i)) for k in spec.cells for i in range(5)]:
         raise ValueError("missing query batches")
     costs = {}
-    for key, _, size, count, assertions, switches, tiny in rows:
-        cost = (int(size) - 48 * int(assertions) - 64 * int(switches),
-                int(count) - int(assertions) - int(switches), int(tiny))
+    for key, _, size, count, assertions, switches, tiny, *extra in rows:
+        larger = int(extra[0]) if key_range else 0
+        cost = (int(size) - 48 * int(assertions) - 64 * int(switches) - 80 * larger,
+                int(count) - int(assertions) - int(switches) - larger, int(tiny))
         if min(cost[:2]) <= 0 or costs.setdefault(key, cost) != cost:
             raise ValueError("unstable query " + key)
     print(arm, costs, flush=True)
@@ -284,9 +295,18 @@ def aggregate_costs(tmp, arm, flags, spec):
 
 def aggregate_profile(binary, env, arm, spec):
     names = ["(*sqlOrderedAggregate).add", "executeSQLOrderedGroupAggregate"]
-    if spec in (STREAM, SMALL_STREAM, STATE_PAIR, INT_KEY):
+    if spec in (STREAM, SMALL_STREAM, STATE_PAIR, INT_KEY, KEY_RANGE):
         names.extend(("executeSQLIndexedGroupAggregateStream", "executeSQLIndexedGroupAggregateStream.func2"))
     frames = tuple(group_frame(binary, env, arm, name) for name in names)
+    if spec == KEY_RANGE:
+        # Isolate runtime type-assertion cache growth across key types.
+        costs = {}
+        for kind in KEY_KINDS:
+            part = replace(spec, cells=tuple(k for k in spec.cells if k.split("_")[1] == kind))
+            costs.update(profile(binary, dict(env, SQL_ORDERED_KEY_KIND=kind), arm, part))
+        if set(costs) != set(spec.cells):
+            raise ValueError("incomplete key range profiles")
+        return frames, costs
     if spec in (STATE_PAIR, INT_KEY):
         costs = {part.parity_prefix.removeprefix("SQL") + key: cost for part in STATE_PROFILES
                  for key, cost in profile(binary, env, arm, part).items()}
@@ -301,22 +321,24 @@ def aggregate_profile(binary, env, arm, spec):
     return frames, costs
 
 
-def compare_int_key(tmp):
-    primary = aggregate_costs(tmp, "primary", [], INT_KEY)
-    if aggregate_costs(tmp, "control", [], INT_KEY) != primary:
+def compare_int_key(tmp, spec):
+    primary = aggregate_costs(tmp, "primary", [], spec)
+    if aggregate_costs(tmp, "control", [], spec) != primary:
         raise ValueError("unchanged key controls disagree")
     flag = int_key_overlay(tmp)
-    frames, trial = aggregate_costs(tmp, "decimal", [flag], INT_KEY)
+    frames, trial = aggregate_costs(tmp, "decimal", [flag], spec)
     if any(b > a for a, b in zip(primary[0], frames, strict=True)):
         raise ValueError("ordered key frame grew")
     for key, (size, count, _) in primary[1].items():
         new_size, new_count, _ = trial[key]
         if new_size > size or new_count > count:
             raise ValueError("ordered key allocation regression " + key)
-        if key.endswith("_128") and (new_size == size or new_count == count):
+        if spec == KEY_RANGE and key.split("_")[1] in ("text", "unsigned") and trial[key] != primary[1][key]:
+            raise ValueError("ordered key fallback changed " + key)
+        if spec == INT_KEY and key.endswith("_128") and (new_size == size or new_count == count):
             raise ValueError("missing ordered key savings " + key)
-    build(tmp, "primary-race", ["-race"], INT_KEY)
-    build(tmp, "decimal-race", ["-race", flag], INT_KEY)
+    build(tmp, "primary-race", ["-race"], spec)
+    build(tmp, "decimal-race", ["-race", flag], spec)
 
 
 def compare_state(tmp, spec):
@@ -421,6 +443,8 @@ if __name__ == "__main__":
     modes.add_argument("--stream", action="store_true")
     modes.add_argument("--state", action="store_true")
     modes.add_argument("--int-key-check", action="store_true")
+    modes.add_argument("--key-range-check", action="store_true")
+    modes.add_argument("--key-range", action="store_true")
     modes.add_argument("--int-key", action="store_true")
     modes.add_argument("--state-pair-check", action="store_true")
     modes.add_argument("--state-paired", action="store_true")
@@ -453,10 +477,12 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.int_key_check:
+            if args.key_range_check:
+                build(tmp, "primary", [], KEY_RANGE)
+            elif args.int_key_check:
                 build(tmp, "primary", [], INT_KEY)
-            elif args.int_key:
-                compare_int_key(tmp)
+            elif args.int_key or args.key_range:
+                compare_int_key(tmp, KEY_RANGE if args.key_range else INT_KEY)
             elif args.small_check:
                 build(tmp, "primary", [], SMALL_STREAM)
             elif args.state or args.small:

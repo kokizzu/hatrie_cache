@@ -2464,6 +2464,26 @@ class Controls(unittest.TestCase):
             first.assert_called_once_with()
             run.assert_called_once_with(plan, hit.overlay)
 
+    def test_ordered_key_range_accounting(self):
+        import sql_group_field as group
+
+        def read(spec, lines):
+            with patch.object(group.subprocess, "run", return_value=Mock(stdout="\n".join(lines))):
+                return group.profile(Path("primary.test"), {}, "primary", replace(spec, cells=("probe",)))
+
+        normal = [f"grid probe {i} 1000 20 0 0 3" for i in range(5)]
+        special = ["key" + line + " 0" for line in normal]
+        special[3] = "keygrid probe 3 1080 21 0 0 3 1"
+        for spec, rows in ((group.KEY_RANGE, special), (group.INT_KEY, normal)):
+            self.assertEqual(read(spec, rows), {"probe": (1000, 20, 3)})
+        with self.assertRaisesRegex(ValueError, "missing query batches"):
+            read(group.INT_KEY, special)
+        with self.assertRaisesRegex(ValueError, "missing query batches"):
+            read(group.KEY_RANGE, normal)
+        for changed in ("1081 21", "1080 22"):
+            with self.assertRaisesRegex(ValueError, "unstable query"):
+                read(group.KEY_RANGE, [line.replace("1080 21", changed) for line in special])
+
     def test_ordered_aggregate_isolation_required(self):
         import sql_group_field as group
 
