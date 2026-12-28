@@ -35,6 +35,8 @@ var parquetBlockCases = append([]parquetExportCase{
 	{"single", 2048}, {"eight", 2048}, {"nine", 2048},
 }, parquetTextCases...)
 
+var parquetCombinedCases = append([]parquetExportCase{{"crossing", 8193}}, parquetBlockCases...)
+
 func parquetTextTable(t testing.TB, name string, n int) (*ExternalTables, ExternalTable) {
 	t.Helper()
 	table := ExternalTable{Columns: []string{"name", "id"}, Rows: make([]Row, n)}
@@ -58,6 +60,16 @@ func parquetTextTable(t testing.TB, name string, n int) (*ExternalTables, Extern
 			}
 		}
 		switch name {
+		case "crossing":
+			row["name"] = fmt.Sprintf("text-%d", i)
+			switch i % 2048 {
+			case 2046:
+				delete(row, "name")
+			case 2047:
+				row["name"] = parquetNamedText("before")
+			case 0:
+				row["name"] = "after\x00é"
+			}
 		case "numbers":
 			row["name"] = i%2 == 0
 		case "nulls":
@@ -83,7 +95,7 @@ func parquetTextTable(t testing.TB, name string, n int) (*ExternalTables, Extern
 }
 
 func TestParquetText(t *testing.T) {
-	for _, c := range parquetBlockCases {
+	for _, c := range parquetCombinedCases {
 		t.Run(c.name, func(t *testing.T) {
 			tables, want := parquetTextTable(t, c.name, c.rows)
 			data, err := tables.ExportParquet(" t ")
@@ -150,7 +162,7 @@ func TestParquetTextCost(t *testing.T) {
 		t.Fatal("expected isolated heap process")
 	}
 	fts135IsolateTimer(t)
-	for _, c := range parquetBlockCases {
+	for _, c := range parquetCombinedCases {
 		if c.name != name {
 			continue
 		}
@@ -206,6 +218,10 @@ func BenchmarkParquetText(b *testing.B) {
 
 func BenchmarkParquetBlock(b *testing.B) {
 	benchmarkParquetExport(b, parquetBlockCases)
+}
+
+func BenchmarkParquetCombined(b *testing.B) {
+	benchmarkParquetExport(b, parquetCombinedCases)
 }
 
 func benchmarkParquetExport(b *testing.B, cases []parquetExportCase) {

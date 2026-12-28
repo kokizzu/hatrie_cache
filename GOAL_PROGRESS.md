@@ -77159,3 +77159,25 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   scratch remains. No production edits.
 - [ ] Measure after FTS-205 and host recovery. The three loads
   28.30/22.96/21.02 exceed 8.
+
+## CP4712 — 2026-12-28 17:21 SGT — Combined Parquet writer
+
+- [x] Before composing the two overlays on b0c3d3101,
+  `test-sql-parquet-combined-primary` passed 16 workloads and three
+  checks in 27.20 s (25.20 s build). Added mixed fields at the
+  2048-row block boundaries and after an 8192-row writer batch.
+- [x] `test-fts073-controls` caught the missing combined allocation
+  check in 31.28 s. The first implementation used the number of
+  builds to choose overlay arguments, breaking three single-candidate
+  FTS087 CALL fixtures (38.69 s). Keep explicit dispatch by benchmark.
+  All 281 tests passed in 29.57 s after correction.
+- [x] `test-sql-parquet-combined-wire` passed in 89.53 s (builds
+  5.02/24.81/22.48/23.18 s). `inspect-sql-parquet-combined` repeated
+  exact comparison after the dispatch fix and passed 640 stable samples
+  in 171.24 s (builds 3.82/3.79/4.68/4.47 s). See BENCHMARK.md for
+  four-way evidence. Full batch saved 24572 allocations and 262144 B.
+- [x] `race-sql-parquet-combined` passed primary and combined in
+  105.56 s (45.93/51.62 s builds). Verified scratch removal after
+  each run. No production or timing changes.
+- [ ] Combined timing depends on FTS-205 and successful CP4709 and
+  CP4711 trials. Loads 21.59/19.61/19.99 exceed the limit of 8.

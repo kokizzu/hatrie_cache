@@ -61816,3 +61816,53 @@ with equal heap metrics and ratios within 0.95–1.05. Only after all
 per case. Require max/min ≤1.05 for each arm and the paired ratios
 in both phases. Enforce CP4710's time and heap limits, including the
 10% reduction on nulls. No measured speedup yet.
+
+## CP4712 — 2026-12-28 17:21 SGT — Combined Parquet export allocation check
+
+On b0c3d3101, Go 1.26.11 linux/amd64, compare primary with CP4708
+direct strings, CP4710 bounded row blocks and both together. Apply
+the same source transformations to all trials. Keep the independent
+CPU plans unchanged. The extra crossing case writes 8193 numbered
+rows. Each block ends with a missing field then a custom Stringer,
+followed by a plain string with NUL and Unicode in the next block.
+
+Run `test-sql-parquet-combined-wire` and
+`inspect-sql-parquet-combined`. Compare all files in memory, including
+empty schema and row metadata. All 16 files matched on all four builds.
+WriteParquet frames were 904, 904, 896 and 896 bytes respectively.
+Use CP4710's 32768 short and 32 full warmups, ten identical no-GC
+samples per build and workload, one P and the timer stopped.
+Require no increase in bytes or allocations over any reference,
+individual allocation savings on full, transfer and crossing and
+at least the sum of the two allocation reductions in every case.
+
+All 640 samples passed. Each cell is bytes / allocations per write.
+Reductions compare combined with primary. Blocks show allocation
+reductions in five-point steps rounded to the nearest step.
+
+| Case | Primary | Direct | Blocks | Combined | Bytes saved | Allocations saved |
+|---|---:|---:|---:|---:|---:|---:|
+| crossing | 1241136 / 41093 | 1142080 / 32908 | 1241136 / 32905 | 1142080 / 24720 | 7.98% | 39.8% ████████ |
+| below | 329760 / 10364 | 304256 / 8317 | 329760 / 10364 | 304256 / 8317 | 7.73% | 19.8% ████ |
+| block | 342144 / 10370 | 316624 / 8322 | 342144 / 8323 | 316624 / 6275 | 7.46% | 39.5% ████████ |
+| above | 362720 / 10376 | 337184 / 8327 | 362720 / 8329 | 337184 / 6280 | 7.04% | 39.5% ████████ |
+| single | 189120 / 5637 | 189120 / 5637 | 189120 / 3590 | 189120 / 3590 | 0.00% | 36.3% ███████ |
+| eight | 959456 / 30555 | 959456 / 30555 | 959456 / 28508 | 959456 / 28508 | 0.00% | 6.7% █ |
+| nine | 1087104 / 34130 | 1087104 / 34130 | 1087104 / 34130 | 1087104 / 34130 | 0.00% | 0.0% |
+| empty | 41424 / 57 | 41424 / 57 | 41424 / 57 | 41424 / 57 | 0.00% | 0.0% |
+| one | 54800 / 125 | 54784 / 124 | 54800 / 125 | 54784 / 124 | 0.03% | 0.8% |
+| mixed | 69632 / 265 | 69616 / 256 | 69632 / 265 | 69616 / 256 | 0.02% | 3.4% █ |
+| numbers | 84160 / 767 | 84160 / 767 | 84160 / 767 | 84160 / 767 | 0.00% | 0.0% |
+| partial | 1261664 / 41096 | 999552 / 24714 | 1261664 / 34955 | 999552 / 18573 | 20.78% | 54.8% ███████████ |
+| full | 1372368 / 41104 | 1110224 / 24720 | 1372368 / 32916 | 1110224 / 16532 | 19.10% | 59.8% ████████████ |
+| tail | 1372464 / 41109 | 1110304 / 24723 | 1372464 / 32921 | 1110304 / 16535 | 19.10% | 59.8% ████████████ |
+| transfer | 1463920 / 50133 | 1342992 / 40133 | 1463920 / 41945 | 1342992 / 31945 | 8.26% | 36.3% ███████ |
+| nulls | 749600 / 8324 | 749600 / 8324 | 749600 / 136 | 749600 / 136 | 0.00% | 98.4% ████████████████████ |
+
+The allocation reductions added exactly in every case. No throughput
+claim. Before combined timing require FTS-205, host recovery and
+successful CP4709 and CP4711 comparisons. Recheck identical files,
+stable unchanged controls, no median heap growth, at least 10% less
+time on crossing, partial, full, tail, transfer and nulls, and at
+most 3% slower elsewhere under normal GC. Apply to ratios of medians
+and median paired ratios.

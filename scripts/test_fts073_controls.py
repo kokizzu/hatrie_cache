@@ -2400,6 +2400,20 @@ class Controls(unittest.TestCase):
         self.assertEqual(parquet.SPEC.receipt, Path("recovery-artifacts/parquet-text-001/controls.jsonl"))
         self.check_writer_limits(parquet, ("partial", "full", "tail", "transfer"))
 
+    def test_parquet_combined_budget(self):
+        import external_parquet_text as parquet
+
+        for cell in ("full", "transfer", "crossing"):
+            for combined, passes in (((900, 70), True), ((901, 70), False), ((900, 71), False)):
+                costs = {("primary", cell): (1000, 100), ("direct", cell): (900, 90),
+                         ("block", cell): (1000, 80), ("combined", cell): combined}
+                self.assertEqual(parquet.combined_budget(costs, cell), passes)
+            costs["combined", cell] = costs["block", cell]
+            costs["direct", cell] = costs["primary", cell]
+            self.assertFalse(parquet.combined_budget(costs, cell))
+        with self.assertRaises(ValueError):
+            parquet.timing(parquet.COMBINED)
+
     def test_parquet_block_limits(self):
         import external_parquet_text as parquet
 

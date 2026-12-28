@@ -25,15 +25,23 @@ BLOCK = replace(SPEC, benchmark="BenchmarkParquetBlock", candidate="block",
                 receipt=Path("recovery-artifacts/parquet-block-001/controls.jsonl"))
 
 
+COMBINED = replace(BLOCK, benchmark="BenchmarkParquetCombined", candidate="combined",
+                   cells=("crossing", *BLOCK.cells),
+                   receipt=Path("recovery-artifacts/parquet-combined-001/controls.jsonl"))
+
+
 def overlay(tmp):
     source = Path("hat/hatSql/external.go").resolve()
+    return gate.write_position_overlay(tmp, source, direct_text(source.read_text()))
+
+
+def direct_text(text):
     original = "value = parquet.ValueOf(fmt.Sprint(source)).Level(0, 1, columnIndexes[name])"
-    trial = replace_once(source.read_text(), original, """text, ok := source.(string)
+    return replace_once(text, original, """text, ok := source.(string)
                     if !ok {
                         text = fmt.Sprint(source)
                     }
                     value = parquet.ValueOf(text).Level(0, 1, columnIndexes[name])""")
-    return gate.write_position_overlay(tmp, source, trial)
 
 
 def timing(spec=SPEC):
@@ -51,10 +59,14 @@ def verify_pair(commands, env, *, spec=SPEC):
 
 def block_overlay(tmp):
     source = Path("hat/hatSql/external.go").resolve()
+    return gate.write_position_overlay(tmp, source, block_rows(source.read_text()))
+
+
+def block_rows(text):
     original = """rows := make([]parquet.Row, 0, end-start)
 \t\tfor _, row := range table.Rows[start:end] {
 \t\t\tparquetRow := make(parquet.Row, len(columns))"""
-    trial = replace_once(source.read_text(), original, """rows := make([]parquet.Row, end-start)
+    trial = replace_once(text, original, """rows := make([]parquet.Row, end-start)
         const blockRows = 2048
         if len(columns) <= 8 {
             for first := 0; first+blockRows <= len(rows); first += blockRows {
@@ -70,12 +82,31 @@ def block_overlay(tmp):
             if parquetRow == nil {
                 parquetRow = make(parquet.Row, len(columns))
             }""")
-    trial = replace_once(trial, "rows = append(rows, parquetRow)", "rows[i] = parquetRow")
-    return gate.write_position_overlay(tmp, source, trial)
+    return replace_once(trial, "rows = append(rows, parquetRow)", "rows[i] = parquetRow")
 
 
-def inspect(commands=None, settings=None, *, spec=SPEC):
-    wire_only = commands is not None
+def combined_overlay(tmp, arm="combined"):
+    if arm == "direct":
+        return overlay(tmp)
+    if arm == "block":
+        return block_overlay(tmp)
+    if arm != "combined":
+        raise ValueError("unknown Parquet layout")
+    source = Path("hat/hatSql/external.go").resolve()
+    return gate.write_position_overlay(tmp, source, direct_text(block_rows(source.read_text())))
+
+
+def combined_budget(costs, cell):
+    base, direct, block, new = (costs[arm, cell] for arm in ("primary", "direct", "block", "combined"))
+    if any(new[i] > ref[i] for ref in (base, direct, block) for i in (0, 1)):
+        return False
+    if cell in ("full", "transfer", "crossing") and max(direct[1], block[1]) >= base[1]:
+        return False
+    return base[1] - new[1] >= (base[1] - direct[1]) + (base[1] - block[1])
+
+
+def inspect(commands=None, settings=None, *, spec=SPEC, wire_only=False):
+    wire_only = wire_only or commands is not None
     frames, streams, costs = {}, {}, {}
 
     def check(arm, binary, env):
@@ -86,7 +117,7 @@ def inspect(commands=None, settings=None, *, spec=SPEC):
         print(arm, "frame", frames[arm], flush=True)
         for cell in spec.cells:
             child = dict(env, GOMAXPROCS="1", GOGC="100", GOMEMLIMIT="off", HATRIE_PARQUET_TEXT=cell,
-                         HATRIE_PARQUET_BLOCK_COST="1" if spec == BLOCK else "0",
+                         HATRIE_PARQUET_BLOCK_COST="1" if spec in (BLOCK, COMBINED) else "0",
                          HATRIE_PARQUET_WIRE_ONLY="1" if wire_only else "0")
             output = subprocess.check_output([binary, "-test.v", "-test.run=^TestParquetTextCost$"],
                                              cwd=binary.parent, env=child, text=True)
@@ -109,15 +140,21 @@ def inspect(commands=None, settings=None, *, spec=SPEC):
         for arm in (spec.baseline, spec.candidate):
             check(arm, commands[arm], settings)
     else:
-        trial = block_overlay if spec == BLOCK else overlay
+        trial = {SPEC: overlay, BLOCK: block_overlay, COMBINED: combined_overlay}[spec]
         gate.paired_binaries(spec, trial, parity_only=True, inspect_binary=check)
-    if frames[spec.candidate] > frames[spec.baseline]:
+    if spec == COMBINED and set(frames) != {"primary", "direct", "block", "combined"}:
+        raise RuntimeError("missing Parquet reference build")
+    if max(frames.values()) > frames[spec.baseline]:
         raise RuntimeError("WriteParquet frame growth")
     if wire_only:
         return
     targets = (("block", "above", "single", "eight", "partial", "full", "tail", "transfer", "nulls")
                if spec == BLOCK else ("full", "transfer"))
     for cell in spec.cells:
+        if spec == COMBINED:
+            if not combined_budget(costs, cell):
+                raise RuntimeError(f"{cell}: missed combined allocation budget")
+            continue
         old, new = costs[spec.baseline, cell], costs[spec.candidate, cell]
         if new[0] > old[0] or new[1] > old[1] or (cell in targets and new[1] == old[1]):
             raise RuntimeError(f"{cell}: missed allocation budget")
@@ -126,8 +163,16 @@ def inspect(commands=None, settings=None, *, spec=SPEC):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=("primary", "inspect", "race", "wire", "paired",
-                                         "block-primary", "block-wire", "block-inspect", "block-race", "block-paired"))
+                                         "block-primary", "block-wire", "block-inspect", "block-race", "block-paired",
+                                         "combined-primary", "combined-wire", "combined-inspect", "combined-race"))
     mode = parser.parse_args().mode
+    if mode == "combined-race":
+        raise SystemExit(0 if gate.paired_binaries(COMBINED, combined_overlay, parity_only=True, race=True) else 1)
+    if mode in ("combined-wire", "combined-inspect"):
+        inspect(spec=COMBINED, wire_only=mode == "combined-wire")
+        raise SystemExit(0)
+    if mode == "combined-primary":
+        raise SystemExit(0 if gate.run(COMBINED, parity_only=True) else 1)
     if mode == "block-primary":
         raise SystemExit(0 if gate.run(BLOCK, parity_only=True) else 1)
     if mode == "block-race":

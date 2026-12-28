@@ -5726,6 +5726,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    "BenchmarkParquetCombined",
     "BenchmarkParquetBlock",
     "BenchmarkParquetText",
     "BenchmarkArrowReserve",
@@ -5897,7 +5898,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
             if spec.benchmark == "BenchmarkRegisterLookup":
                 env.pop("HATRIE_REGISTER_COST", None)
                 env["GOGC"] = "100"
-            if spec.benchmark in ("BenchmarkParquetText", "BenchmarkParquetBlock"):
+            if spec.benchmark in ("BenchmarkParquetText", "BenchmarkParquetBlock", "BenchmarkParquetCombined"):
                 env.pop("HATRIE_PARQUET_BLOCK_COST", None)
                 env.pop("HATRIE_PARQUET_TEXT", None)
                 env.pop("HATRIE_PARQUET_WIRE_ONLY", None)
@@ -5912,11 +5913,13 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 metadata["build_cache"] = "private" if cache == env["GOCACHE"] else "configured"
                 print(f"build cache: {metadata['build_cache']}", flush=True)
             commands = {}
-            # Share the private build cache across all CALL parity checks.
+            # Share the build cache across all parity checks.
             # A timed schedule always has exactly one selected candidate.
             arms = (spec.candidate,)
             if parity_only and spec.benchmark == "BenchmarkFTS087Call":
                 arms = tuple(CALL_VARIANTS)
+            if spec.benchmark == "BenchmarkParquetCombined" and inspect_binary is not None:
+                arms = ("direct", "block", spec.candidate)
             if spec.benchmark == KEY_PRIMARY.benchmark:
                 metadata.update(baseline=spec.baseline, candidate=spec.candidate)
             for arm in (spec.baseline, *arms):
@@ -5927,7 +5930,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                         raise ValueError("unsupported comparison baseline")
                     flags.append(metadata_overlay(tmp))
                 elif arm != "primary":
-                    flags.append(overlay(tmp, arm) if spec.benchmark == "BenchmarkFTS087Call" else overlay(tmp))
+                    if spec.benchmark in ("BenchmarkFTS087Call", "BenchmarkParquetCombined"):
+                        flags.append(overlay(tmp, arm))
+                    else:
+                        flags.append(overlay(tmp))
                 if race:
                     flags.append("-race")
                 started = time.monotonic()
