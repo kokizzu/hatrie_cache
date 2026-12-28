@@ -78941,7 +78941,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4798 — 2026-12-29 SGT — Redpanda queued transport memory credit
 
-- [ ] Publish and verify RPD-211's screen of open Redpanda PR #31594.
+- [x] 2026-12-29 07:48 (0:21) Published and verified RPD-211's screen
+  of open Redpanda PR #31594 as `913b47b34bc53e1b11e34c2f12ed1bf62aba5579`;
+  a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master == origin/HEAD`,
+  0/0 ahead/behind, only local `master`, and a clean worktree.
   The PR moves `ssx::semaphore_units` onto queued request entries so a caller
   timeout cannot release credit while the serialized buffer remains in the
   transport queue; credit ends on discard or after socket write. It adds a
