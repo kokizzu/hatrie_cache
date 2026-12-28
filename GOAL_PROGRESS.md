@@ -78790,3 +78790,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   rejected Markdown backticks around the canonical mechanism key; removed the
   formatting and reran successfully. Both failed runs were followed by an
   immediate owned-temp audit (zero paths); no production code or benchmark ran.
+
+## CP4792 — 2026-12-29 SGT — Tantivy union follow-up screen
+
+- [x] 2026-12-29 05:13 (0:05) Reviewed [Tantivy PR #3304](https://github.com/quickwit-oss/tantivy/pull/3304), which folded in #3224 and remains open. It combines density-selected Boolean union, adaptive buffering, and direct posting-block bitset fill. The PR reports zero mismatches and multi-architecture benchmark gains, but two review threads remain unresolved: a near-sentinel nontermination risk and a sparse wide-union case measured about 5x slower; another reviewed dense two-clause case was about 10% slower before its thread was resolved.
+- [x] 2026-12-29 05:13 (0:05) Confirmed local overlap and prior closures: FTS-039 owns density-aware union, FTS-147 covers windowed bit accumulation, and FTS-214 covers bitset-postings iteration. Hatrie has no scorer union or compressed posting stream; `MatchAnyInto` already unions in-memory Roaring postings. CP3942's distinct density candidate closed at unchanged-source A/A before candidate timing; FTS-147 has separate rejected or unstable trials. No new source ID or production candidate is justified by this overlapping, still-open PR.
+- [x] 2026-12-29 05:19 (0:06) Reconciled PR #3304 into FTS-039, the crosswalk, the adoption ledger, and the benchmark history. The source row count is unchanged; no new source ID, implementation, parity run, or candidate timing was warranted by this overlapping open PR.
+- [x] 2026-12-29 05:20 (0:01) Validation passed: FTS self-test 15 cases; product catalog 217/217; adoption ledger 1,048 IDs, 0 unmapped, 1,325 edges, 1,052 mechanisms (584 represented, 239 excluded, 229 held, 0 eligible); FTS crosswalk 217/217; benchmark Markdown check passed. Each Make target was immediately followed by `optimization-tmp-current-status`, all total 0; `git diff --check` passed.
+- [ ] Publish the validated CP4792 documentation change to verified `master` and confirm the remote and worktree inventory.

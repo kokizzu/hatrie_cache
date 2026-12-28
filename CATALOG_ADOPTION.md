@@ -205,7 +205,7 @@ held mechanism into an eligible optimization.
 | metric-accumulator-lanes | FTS-036 | held | CP4164 | No measured lane owner. Keep closed SQL ordinal 6 approaches separate. |
 | paged-term-map | FTS-037 | excluded | CP3349 | No nested high-cardinality term map. |
 | nested-memory-accounting | FTS-038 | excluded | CP3349 | SQL group limits do not traverse nested facet buckets. |
-| density-aware-union | FTS-039 | held | CP4787 | Tantivy PR #3224 closed unmerged; its upstream results are mixed and not Hatrie evidence. CP3942 closed unchanged-source controls before MatchAnyInto candidate timing; no non-test caller or matched local workload exists. |
+| density-aware-union | FTS-039 | held | CP4792 | PR #3224 closed and folded into open PR #3304, which adds adaptive buffering and posting-block bitset fill. Upstream review flags near-sentinel nontermination and about 5x slower wide sparse unions; local unchanged-source controls failed before candidate timing. No non-test caller or matched local workload exists. |
 | range-complement | FTS-040 | held | CP4150 | Initial NOT BETWEEN complement admitted NaN. Preserve NULL and ordering checks. |
 | lazy-query-graph | FTS-041 | excluded | CP4150 | Current query terms are flat. Graph traversal would require new semantics. |
 | score-cutoff | FTS-042 | excluded | CP4150 | Dropping low scorers changes exact top-K membership. |
