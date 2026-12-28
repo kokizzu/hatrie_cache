@@ -598,11 +598,17 @@ class Controls(unittest.TestCase):
                         gate.json_schedule(path, measure, dict, {}, spec)
                     self.assertEqual(len(calls), expected)
 
+    def test_journal_payload_retired(self):
+        with (patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing")),
+              self.assertRaisesRegex(RuntimeError, "CP4621 closed")):
+            gate.paired_binaries(gate.JRN002, gate.journal_payload_overlay)
+
     def test_journal_payload(self):
         spec = gate.JRN002
         self.assertEqual(spec.cells, gate.JRN001.cells)
         self.assertIn("JRN002RetainedEntries", spec.required)
-        self.check_pair(spec, gate.journal_payload_overlay)
+        with patch.object(gate, "check_journal_timing"):
+            self.check_pair(spec, gate.journal_payload_overlay)
         self.check_journal_savings(spec, 1088, 34)
 
     def test_journal_size(self):
@@ -2107,6 +2113,22 @@ class Controls(unittest.TestCase):
                 self.assertEqual("fts087Prepare = true" in helper, arm != "bound")
                 self.assertEqual("fts088Bound = true" in helper, arm != "prepared")
 
+    def test_journal_frames(self):
+        for shared in (False, True):
+            scan = "scanCommandJournalEntriesBuffered" if shared else "scanCommandJournalEntriesWithEncryption"
+            path = ("scanCommandJournalSetWithEncryption", scan, "readCommandJournalEntryBuffered",
+                    "readCommandJournalBinaryEntry", "readCommandJournalRecordSize")
+            assembly = "".join(
+                f"TEXT hatrie_cache/hat/hatCache.{name}(SB) journal.go\n"
+                "PUSHQ BP\n MOVQ SP, BP\n SUBQ $0x40, SP\n"
+                f"CALL hatrie_cache/hat/hatCache.{callee}(SB)\n"
+                for name, callee in zip(path, (*path[1:], "other"), strict=True))
+            self.assertEqual(frames.journal_frames(assembly, shared), (72,) * 5)
+            with self.assertRaises(ValueError):
+                frames.journal_frames(assembly.replace("CALL ", "JMP ", 1), shared)
+            with self.assertRaises(ValueError):
+                frames.journal_frames(assembly, not shared)
+
     def test_call_frames(self):
         def section(name, callee):
             return (f"TEXT hatrie_cache/hat/hatCache.{name}(SB) sql.go\n"
@@ -2294,7 +2316,7 @@ class Controls(unittest.TestCase):
             with self.subTest(candidate=spec.candidate), patch.object(gate, "check_call_timing"):
                 self.check_pair(spec, gate.call_overlay)
 
-    cached_pairs = (*gate.CALL_VARIANTS.values(), phrase.EDGES, phrase.MISS, phrase.QUERY, gate.RPD061, gate.SEGMENTS, gate.FTS104, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
+    cached_pairs = (gate.JRN001, gate.JRN002, gate.JRN003, *gate.CALL_VARIANTS.values(), phrase.EDGES, phrase.MISS, phrase.QUERY, gate.RPD061, gate.SEGMENTS, gate.FTS104, gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS109MIXED, gate.FTS110, gate.FTS111, phrase.PACKED, gate.RPD149, gate.RPD150, gate.RPD159, gate.RPD167, gate.MERGE_SAVE,
                     gate.FTS114, gate.FTS208, gate.FTS147, gate.FTS147PLAN, gate.FTS147GROUPPLAN, gate.FTS148, gate.FTS148PLAN, gate.FTS149, gate.FTS151, gate.FTS159,
                     gate.FTS112, gate.FTS113, gate.FTS150, gate.FTS122, gate.FTS123, gate.FTS142,
                     gate.RPD101_SNAPSHOT, gate.RPD101_ENTRY, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,

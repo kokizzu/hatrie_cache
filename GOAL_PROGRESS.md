@@ -75738,3 +75738,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   build. Verified both scratch roots absent. No production change.
 - [ ] Load 20.69/22.91/22.42 exceeds 8. Keep three 002 schedules
   unused until host recovery. All three 001 schedules stay closed.
+
+## CP4621 — 2026-12-28 08:39 SGT — Journal frame checks
+
+- [x] test-fts073-controls caught missing frame handling and three
+  cache expectations in 16.27s. All 234 passed in 18.44s.
+- [x] inspect-journal-frames via heavy took 122.71s. Build times
+  were 5.68/31.26s, 6.05/25.91s and 5.78/20.29s. Each pair passed
+  eight workloads plus 6, 9 and 11 extra checks respectively.
+  Verified all three temporary roots absent. See BENCHMARK.md.
+- [x] Retired JRN002 shared after 40 B combined frame growth.
+  The new test reached the mock host check in 15.29s before the
+  guard. All 235 passed in 16.01s afterward. jrn002-paired refused
+  before setup in 0.30s. No timing receipts or production edits.
+- [ ] JRN001 and JRN003 saved 96 and 48 B of frames respectively.
+  Load 21.21/21.60/21.83 exceeds eight. Hold both paired schedules.

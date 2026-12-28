@@ -5145,6 +5145,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    *JOURNAL_SAVINGS,
     "BenchmarkFTS087Call",
     RPD101.benchmark, RPD101_ENTRY.benchmark, RPD066.benchmark, RPD061.benchmark, SEGMENTS.benchmark,
     SQL_COMPOSITE.benchmark,
@@ -5195,6 +5196,11 @@ def check_sql_growth_timing(spec):
             raise RuntimeError(f"{checkpoint} closed {plan.candidate} timing for posting growth stack regression")
 
 
+def check_journal_timing(spec):
+    if (spec.benchmark, spec.candidate) == (JRN002.benchmark, JRN002.candidate):
+        raise RuntimeError("CP4621 closed JRN002 shared timing for 40 B segmented scan stack growth")
+
+
 def check_call_timing(spec, overlay):
     if spec in CALL_DIRECT.values() and overlay is call_direct_overlay:
         return
@@ -5213,6 +5219,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
     if not parity_only:
         # A missing or renamed receipt cannot reopen a rejected layout.
         check_sql_growth_timing(spec)
+        check_journal_timing(spec)
         check_call_timing(spec, overlay)
         layout = (spec.benchmark, spec.candidate)
         if layout == (FTS082.benchmark, "reuse"):

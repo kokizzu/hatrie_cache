@@ -58852,3 +58852,26 @@ CP4619 schedules 001 closed. No latency measurement yet.
 | benchmark-call-direct-prepared | first, mixed | call-prepared-002 |
 | benchmark-call-direct-bound | outside, long | call-bound-002 |
 | benchmark-call-direct-combined | first, mixed, outside, long | call-combined-002 |
+
+## CP4621 — Segmented binary journal frames — 2026-12-28
+
+On 6f39ecbce, make -s inspect-journal-frames built a separate primary
+for each CP4302–4304 overlay. All three primary measurements agreed.
+Each row sums amd64 local frames through the record size reader,
+including saved BP. The inspector requires all four direct calls.
+Each block represents 8 B of absolute change. These sums exclude
+return addresses and other callees and do not measure peak stack use.
+
+| Build | Set | File | Entry | Binary | Size | Total B | Change B |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| primary | 440 | 1008 | 584 | 648 | 128 | 2808 | 0  |
+| direct | 344 | 1008 | 584 | 648 | 128 | 2712 | -96 ████████████ |
+| shared | 504 | 984 | 584 | 648 | 128 | 2848 | +40 █████ |
+| fixed | 440 | 1008 | 584 | 648 | 80 | 2760 | -48 ██████ |
+
+Reject JRN002 shared payload reuse despite saving 63 allocations on
+many and late. The set frame grew 64 B and the file frame saved only
+24 B. Keep schedule 001 closed. A redesign must avoid this growth
+and preserve retained entries. JRN001 direct iteration and JRN003
+fixed decoding still require stable unchanged controls and their
+original byte and timing gates. No production change or latency claim.

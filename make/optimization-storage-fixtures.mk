@@ -61,6 +61,10 @@ benchmark-rpd102-pull-paired:
 	python3 -B scripts/fts073_controls.py --rpd102 paired
 
 # Segmented journal scans
+.PHONY: inspect-journal-frames
+inspect-journal-frames:
+	python3 -B scripts/bloom_restore_frames.py --journal-frames
+
 .PHONY: jrn001-parity jrn001-race jrn001-paired
 jrn001-parity jrn001-race jrn001-paired:
 	python3 -B scripts/fts073_controls.py --jrn001 $(patsubst jrn001-%,%,$@)
