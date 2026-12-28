@@ -62706,3 +62706,37 @@ and slice. Run with four logical processors under the race detector.
 On 57f039658, both ordinary and both race builds passed all 71
 checks. All 36 allocation comparisons matched CP4740 and CP4741
 exactly. No timing workloads, thresholds or production code changed.
+
+## CP4743 — 2026-12-28 — Parallel SQL projection storage
+
+On c5cdac62a, `inspect-sql-parallel-projection` reuses the executor's
+existing output capacity for indexed worker results in an isolated
+build. Workers keep separate slots. After all workers finish, compact
+included rows in input order and clear the unused tail. Keep the
+inclusion and error arrays. The write index never exceeds the read
+index. Neither the source wrapper nor the typed cache copy changes.
+
+Two unchanged builds agreed on all CP4737 residual costs before the
+trial. Across 180 batches, the executor frame fell from 13448 to
+13440 B. The resolver stayed at 1112 B. Build columns show raw
+bytes/Mallocs for 80 executions with counts of 48 B type assertion
+and 64 B interface switch events in parentheses. Savings are per
+execution after CP4737 accounting. Each block is one allocation.
+
+| Query_rows_workers | Primary | Control | Compact | Saved B/allocations |
+|---|---:|---:|---:|---:|
+| cold_1_0 | 170304/1041 (0,1) | 170240/1040 (0,0) | 170304/1041 (0,1) | 0/0  |
+| cold_1_4 | 251520/1920 (0,0) | 251568/1921 (1,0) | 251520/1920 (0,0) | 0/0  |
+| plain_1_0 | 382720/3200 (0,0) | 382720/3200 (0,0) | 382816/3202 (2,0) | 0/0  |
+| plain_1_4 | 382720/3200 (0,0) | 382720/3200 (0,0) | 382720/3200 (0,0) | 0/0  |
+| hit_1_0 | 410240/3440 (0,0) | 410240/3440 (0,0) | 410240/3440 (0,0) | 0/0  |
+| hit_1_4 | 410240/3440 (0,0) | 410240/3440 (0,0) | 410240/3440 (0,0) | 0/0  |
+| cold_256_0 | 14062720/82640 (0,0) | 14062720/82640 (0,0) | 14062720/82640 (0,0) | 0/0  |
+| cold_256_4 | 26503040/125520 (0,0) | 26503088/125521 (1,0) | 25745280/125440 (0,0) | 9472/1 █ |
+| plain_256_0 | 43349264/207203 (3,0) | 43349120/207200 (0,0) | 43349120/207200 (0,0) | 0/0  |
+| plain_256_4 | 45847680/209600 (0,0) | 45847680/209600 (0,0) | 44332160/209440 (0,0) | 18944/2 ██ |
+| hit_256_0 | 50414720/248240 (0,0) | 50414720/248240 (0,0) | 50414768/248241 (1,0) | 0/0  |
+| hit_256_4 | 52913280/250640 (0,0) | 52913280/250640 (0,0) | 51397760/250480 (0,0) | 18944/2 ██ |
+
+No CPU result. Measure grouped HAVING workloads separately before
+adoption because compaction and tail clearing depend on selectivity.

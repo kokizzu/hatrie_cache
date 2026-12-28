@@ -77644,3 +77644,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] CP4741 timing still awaits FTS-205 and host recovery. Load
   20.91/22.55/22.33 exceeds 8. Repeat race validation if the
   candidate, relevant production code or fixtures change.
+
+## CP4743 — 2026-12-28 20:28 SGT — Parallel SQL projection
+
+- [x] On c5cdac62a test-sql-parallel-projection passed before the
+  experiment (28.74 s, build 28.40 s). Compared serial output with
+  1/2/4/16 workers on all, none, gaps, ordered, distinct and window
+  cases, including caller mutation.
+- [x] inspect-sql-parallel-projection passed in 190.54 s. Ordinary
+  builds took 6.30/6.00/32.98 s and race builds 60.52/56.57 s.
+  Both controls agreed. All 180 batches passed. Four-worker cases
+  with 256 rows saved 9472 or 18944 B. See BENCHMARK.md.
+- [x] test-fts073-controls passed 311 tests (42.92 s). Verified
+  runner scratch removal. No production changes.
+- [ ] Check grouped HAVING selectivity and prepare independent
+  projection timing. Keep CPU work behind FTS-205 and host recovery.
+  Load 18.70/20.23/21.23 exceeds 8.

@@ -2464,6 +2464,27 @@ class Controls(unittest.TestCase):
             first.assert_called_once_with()
             run.assert_called_once_with(plan, hit.overlay)
 
+    def test_parallel_projection_controls(self):
+        import sql_parallel_projection as projection
+
+        frames = (13448, 1112)
+        baseline = {(name, n, w): (100, 10) for name in ("cold", "plain", "hit")
+                    for n in (1, 256) for w in (0, 4)}
+        trial = {key: (90, 9) if key[1:] == (256, 4) else cost for key, cost in baseline.items()}
+        projection.compare((frames, baseline), (frames, trial))
+        for key in baseline:
+            with self.assertRaises(ValueError):
+                bad = (90, 10) if key[1:] == (256, 4) else (90, 9)
+                projection.compare((frames, baseline), (frames, {**trial, key: bad}))
+        for changed in ((13456, 1112), (13448, 1120)):
+            with self.assertRaisesRegex(ValueError, "frame grew"):
+                projection.compare((frames, baseline), (changed, trial))
+        source = Path("hat/hatSql/query.go").read_text()
+        with (patch.object(Path, "read_text", return_value=source.replace("groupWait.Wait()", "")),
+              patch.object(gate, "write_position_overlay") as write, self.assertRaises(ValueError)):
+            projection.overlay(None)
+        write.assert_not_called()
+
     def test_typed_hit_grid(self):
         import sql_typed_hit as hit
 

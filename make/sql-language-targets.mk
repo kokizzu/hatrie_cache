@@ -70,6 +70,13 @@ benchmark-sql-correlated-subqueries-paired:
 test-sql-typed-row:
 	python3 -B scripts/sql_typed_hit.py --row-check
 
+.PHONY: test-sql-parallel-projection inspect-sql-parallel-projection
+test-sql-parallel-projection:
+	python3 -B scripts/sql_parallel_projection.py
+
+inspect-sql-parallel-projection:
+	python3 -B scripts/sql_parallel_projection.py --compare
+
 .PHONY: profile-sql-typed-hit test-sql-typed-hit-grid
 test-sql-typed-hit-grid:
 	python3 -B scripts/sql_typed_hit.py --grid
