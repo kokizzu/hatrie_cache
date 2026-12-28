@@ -2195,6 +2195,21 @@ class Controls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 frames.trigram_frame(invalid)
 
+    def test_four_probe_layout(self):
+        spec = gate.FTS082FOUR
+        self.assertEqual(spec.cells, gate.FTS082.cells)
+        self.assertEqual(spec.candidate, "packedFour")
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/fts082-002/controls.jsonl"))
+        with tempfile.TemporaryDirectory() as tmp:
+            config = gate.trigram_four_overlay(tmp)
+            paths = json.loads(Path(config.removeprefix("-overlay=")).read_text())["Replace"]
+            helper = next(Path(v) for k, v in paths.items() if k.endswith("/fts082_reuse.go"))
+            self.assertIn("type fts082Probes [4]uint32", helper.read_text())
+        for cell in spec.cells:
+            limit = 90 if cell == "events" else 105
+            self.assertTrue(gate.stable([((100, 64, 2), (limit, 64, 2))]*10, cell, spec))
+            self.assertFalse(gate.stable([((100, 64, 2), (limit+1, 64, 2))]*10, cell, spec))
+
     def test_fts082_retired_layout(self):
         with patch.object(gate, "check_host", side_effect=AssertionError("unexpected timing")):
             with self.assertRaisesRegex(RuntimeError, "CP4615 closed"):

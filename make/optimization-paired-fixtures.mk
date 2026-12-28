@@ -610,6 +610,16 @@ test-fts082-probes:
 test-fts082-public-primary:
 	bash scripts/test_primary_fixtures.sh fts082-public
 
+.PHONY: inspect-fts082-four race-fts082-four benchmark-fts082-four-paired
+inspect-fts082-four:
+	python3 -B scripts/bloom_restore_frames.py --trigram-four
+
+race-fts082-four:
+	python3 -B scripts/fts073_controls.py --fts082-four race
+
+benchmark-fts082-four-paired:
+	python3 -B scripts/fts073_controls.py --fts082-four paired
+
 .PHONY: inspect-fts082-costs
 inspect-fts082-costs:
 	python3 -B scripts/bloom_restore_frames.py --trigram-costs

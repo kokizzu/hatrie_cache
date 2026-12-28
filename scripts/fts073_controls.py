@@ -679,6 +679,10 @@ FTS082 = Protocol(
     duration="1s")
 
 
+FTS082FOUR = replace(FTS082, candidate="packedFour", receipt=Path("recovery-artifacts/fts082-002/controls.jsonl"),
+                     test_pattern=FTS082.test_pattern.replace("TestFTS082Public", "TestFTS082(Public|Packed)"))
+
+
 FTS081 = Protocol(
     "BenchmarkFTS081Parser", ("long", "short", "transposed", "missing", "explicit"),
     Path("recovery-artifacts/fts081-001/controls.jsonl"), "TestFTS081",
@@ -4801,7 +4805,11 @@ def audit_overlay(tmp):
     return f"-overlay={overlay}"
 
 
-def trigram_overlay(tmp):
+def trigram_four_overlay(tmp):
+    return trigram_overlay(tmp, packed=True)
+
+
+def trigram_overlay(tmp, *, packed=False):
     root = Path("hat/hatSql").resolve()
     source = root / "query.go"
     target = root / "fts082_reuse.go"
@@ -4817,9 +4825,14 @@ def trigram_overlay(tmp):
     modified.write_text(text[:pos] + "\n\tvar probes fts082Probes" +
                         text[pos:].replace(call, "probes.mayContain(&filters[segmentIndex], literal)"))
     overlay = Path(tmp) / "overlay.json"
-    overlay.write_text(json.dumps({"Replace": {
-        str(source): str(modified), str(target): str(root / "testdata" / target.name),
-    }}))
+    helper = "fts082_four.go" if packed else target.name
+    files = {str(source): str(modified), str(target): str(root / "testdata" / helper)}
+    if packed:
+        test = root / "fts082_four_test.go"
+        if test.exists():
+            raise RuntimeError("unexpected packed probe test")
+        files[str(test)] = str(root / "testdata" / test.name)
+    overlay.write_text(json.dumps({"Replace": files}))
     return f"-overlay={overlay}"
 
 
@@ -5274,6 +5287,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                     print(error.output)
                     raise
                 verify_checks(checks, spec)
+                if spec == FTS082FOUR and arm == spec.candidate and "--- PASS: TestFTS082Packed " not in checks:
+                    raise RuntimeError("missing packed probe parity")
                 if spec in (FTS109MIXED, FTS109DISJOINT) and parity_only and not race:
                     label = "mixed-union " if spec == FTS109MIXED else "disjoint-union "
                     for line in checks.splitlines():
@@ -5628,6 +5643,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd066-costs", action="store_true")
     group.add_argument("--rpd066-parity", action="store_true")
     group.add_argument("--rpd066-race", action="store_true")
+    group.add_argument("--fts082-four", choices=("race", "paired"))
     group.add_argument("--fts082", action="store_true")
     group.add_argument("--fts082-parity", action="store_true")
     group.add_argument("--fts082-race", action="store_true")
@@ -6052,6 +6068,10 @@ if __name__ == "__main__":
             raise SystemExit(0)
         if args.rpd066 or args.rpd066_parity or args.rpd066_race:
             ok = paired_binaries(RPD066, replay_overlay, not args.rpd066, args.rpd066_race)
+            raise SystemExit(0 if ok else 1)
+        if args.fts082_four:
+            race = args.fts082_four == "race"
+            ok = paired_binaries(FTS082FOUR, trigram_four_overlay, parity_only=race, race=race)
             raise SystemExit(0 if ok else 1)
         if args.fts082 or args.fts082_parity or args.fts082_race:
             ok = paired_binaries(FTS082, trigram_overlay, not args.fts082, args.fts082_race)

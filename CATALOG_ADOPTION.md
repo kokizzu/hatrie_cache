@@ -762,7 +762,7 @@ that each mapping covers the source's full scope and remains current.
 | label-aggregation | RPD-063 | excluded | CP4257 | Aggregation loses per-operator lag visibility. |
 | reserved-io-lanes | RPD-064 | held | CP4257 | Prefetch and upload do not share a measured worker pool. |
 | extent-commit | RPD-065 | excluded | CP4257 | Committing partial compaction output changes recovery boundaries. |
-| trigram-query-probes | FTS-082 | held | CP4615 | CP4260 parity and race passed. Nine heap ties. Eight probes grew the materializer frame 32 B. Schedule 001 closed. |
+| trigram-query-probes | FTS-082 | held | CP4616 | CP4615 closed eight probes for 32 B stack growth. Four packed probes passed parity and race, nine median heap ties, local frame down 8 B. Timing 002 pending. |
 | trigram-window | FTS-083 | represented | CP4259 | Add already walks fixed byte windows with no offset list. |
 | stop-word-omission | FTS-084 | excluded | CP4259 | Removing common terms would cause false negatives. |
 | token-length-filter | FTS-085 | excluded | CP4259 | Length filtering loses required long terms. |

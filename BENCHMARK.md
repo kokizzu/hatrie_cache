@@ -58662,3 +58662,44 @@ Close schedule 001 before timing. The frame grows even when the
 query has no filters. Retain CP4259 probe counts as diagnostic evidence.
 A smaller layout must pass the frame check, heap limits and public
 parity before separate timing controls. No production change.
+
+## CP4616 — FTS-082 packed four-probe layout — 2026-12-28
+
+`make -s inspect-fts082-four` compares 55c5d2f9c with an isolated
+16-byte cache. Each word holds three 10-bit positions and a validity
+bit. Four slots cover all trigrams in needle. Compute later offsets
+on demand. TestFTS082Packed checks the zero triple, round trips and
+single-bit omissions against MayContainSubstring on seven literals.
+
+Go 1.26.11 linux/amd64, CP4615 measurement method, ten calls per
+workload and build after two warmups. Medians include min–max in
+parentheses when samples vary. All nine median pairs tied.
+
+| Query | Primary B | Allocs | Packed B | Allocs |
+| --- | ---: | ---: | ---: | ---: |
+| firstMiss | 5880 (5880–5944) | 27 (27–28) | 5880 (5880–5944) | 27 (27–28) |
+| saturated | 5880 | 27 | 5880 (5880–5928) | 27 (27–28) |
+| utf8 | 5880 (5880–5928) | 27 (27–28) | 5880 (5880–5928) | 27 (27–28) |
+| long | 5960 | 27 | 5960 (5960–6024) | 27 (27–28) |
+| partial | 5880 | 27 | 5880 (5880–5944) | 27 (27–28) |
+| absent | 5880 | 27 | 5880 | 27 |
+| limit | 5912 | 27 | 5912 | 27 |
+| single | 5880 | 27 | 5880 | 27 |
+| events | 5880 | 27 | 5880 | 27 |
+
+Local frame of sqlColumnarStringNGramMaterialize including saved BP.
+Each block represents 8 bytes above 704. Excludes callees.
+
+| Build | Frame B | Above 704 B |
+| --- | ---: | --- |
+| Primary | 736 | ████ |
+| Packed four | 728 | ███ |
+
+Reserve `benchmark-fts082-four-paired` for schedule 002 in
+`recovery-artifacts/fts082-002` on clean synchronized master under
+the exclusive scheduler. Preserve CP4259 host limits and ten alternating
+one-second pairs per query on one pinned CPU. All nine unchanged
+controls must pass before comparison. Require max/min at most 1.05
+on both arms and ratios in both phases. Require median time and
+paired ratio at most 90% on events and 105% elsewhere, with no median
+heap growth. Keep schedule 001 closed. No timing result yet.

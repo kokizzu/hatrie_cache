@@ -7,7 +7,7 @@ import subprocess
 from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
-                             FTS082, trigram_overlay, compare_costs, no_heap_growth,
+                             FTS082, FTS082FOUR, trigram_overlay, trigram_four_overlay, compare_costs, no_heap_growth,
                              RPD102, compact_prefix_overlay,
                              RPD101, tail_reservation_overlay,
                              RPD101_SNAPSHOT, tail_snapshot_overlay,
@@ -81,7 +81,7 @@ def trigram_frame(assembly):
     return frame_size(assembly, TRIGRAM_ROOT, package=TRIGRAM_PACKAGE)
 
 
-def compare_trigram_costs():
+def compare_trigram_costs(spec=FTS082, overlay=trigram_overlay):
     sizes = {}
 
     def inspect(arm, binary, env):
@@ -90,9 +90,9 @@ def compare_trigram_costs():
         sizes[arm] = trigram_frame(assembly)
         print(f"{arm} {TRIGRAM_ROOT}={sizes[arm]}", flush=True)
 
-    compare_costs(FTS082, trigram_overlay, "FTS082_COST", "trigram", "TestFTS082Costs",
+    compare_costs(spec, overlay, "FTS082_COST", "trigram", "TestFTS082Costs",
                   no_heap_growth, inspect_binary=inspect)
-    if sizes[FTS082.candidate] > sizes[FTS082.baseline]:
+    if sizes[spec.candidate] > sizes[spec.baseline]:
         raise RuntimeError("FTS-082 materializer frame grew, review before timing")
 
 
@@ -577,9 +577,12 @@ def main():
     group.add_argument("--compact-frames", action="store_true")
     group.add_argument("--tail-memory", action="store_true")
     group.add_argument("--tail-snapshot", action="store_true")
+    group.add_argument("--trigram-four", action="store_true")
     group.add_argument("--trigram-costs", action="store_true")
     group.add_argument("--tail-paths", action="store_true")
     args = parser.parse_args()
+    if args.trigram_four:
+        return compare_trigram_costs(FTS082FOUR, trigram_four_overlay)
     if args.trigram_costs:
         return compare_trigram_costs()
     if args.tail_paths:

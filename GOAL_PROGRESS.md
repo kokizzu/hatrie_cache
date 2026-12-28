@@ -75664,5 +75664,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] A retirement test reached the mocked host gate in 15.31s before
   the guard. All 226 passed in 15.02s after it. The normal paired
   command refused schedule 001 in 0.19s before setup. No receipts.
-- [ ] Assess a smaller layout for the four trigrams of needle before
+- [x] CP4616 assessed a smaller layout for the four trigrams of needle before
   reconsidering timing. Keep the eight-probe schedule closed.
+
+## CP4616 — 2026-12-28 08:05 SGT — FTS-082 packed probes
+
+- [x] test-fts073-controls failed on the missing schedule (16.38s)
+  then passed 227 tests in 15.86s. inspect-fts082-four via heavy
+  took 40.31s (5.60/27.95s builds). All nine public heap medians
+  tied and the local frame fell from 736 to 728 B. BENCHMARK.md
+  includes the ranges from all 180 samples.
+- [x] race-fts082-four via heavy passed in 109.09s (52.91/51.38s
+  builds). Both runs checked eleven SQL cases per build plus the
+  packed probe differential test on the candidate. Both private
+  roots verified absent. No production edit.
+- [ ] Load 19.15/20.25/19.99 exceeds 8. Run schedule 002 via
+  benchmark-fts082-four-paired only after host recovery. No receipts.
+  CP4615 schedule 001 remains closed.
