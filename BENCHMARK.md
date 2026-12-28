@@ -59119,3 +59119,49 @@ unchanged controls on all 15 cases, identical resources and ratios
 within 5% of one before candidate timing. Require median time and
 median paired ratio at least 10% lower on the five new cases and
 at most 5% slower elsewhere. No pair may grow bytes or allocations.
+
+## CP4628 — Separate ranked query storage costs — 2026-12-28
+
+At cca09f3c1, inspect-fts150delay-components uses the CP4627 fixtures
+and eight-call allocation profile. Each of three fresh primary builds
+matched CP4627 in all 15 cells. No live query bytes remained. The cap
+limits both reservations to the smaller of vocabulary size and unique
+query length. Narrow uses CP4504 uint32 positions. Both applies these
+together. Full reuses CP4627, which also skips leading unknown terms.
+
+Bytes per query. The last column subtracts Full from Both to isolate
+prefix skipping. Each block represents about 512 bytes.
+
+| Query | Primary | Cap | Narrow | Both | Full | Prefix savings |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| wide | 9664 | 9664 | 9376 | 9376 | 9344 |  32 |
+| repeated | 12848 | 12848 | 12704 | 12704 | 12672 |  32 |
+| boundary | 7232 | 7232 | 6944 | 6944 | 6880 |  64 |
+| above | 7232 | 7232 | 6944 | 6944 | 6880 |  64 |
+| large | 3392 | 3392 | 3104 | 3104 | 3072 |  32 |
+| tiny | 496 | 496 | 496 | 496 | 496 |  0 |
+| single | 2336 | 2336 | 2336 | 2336 | 2336 |  0 |
+| missing | 132 | 132 | 132 | 132 | 132 |  0 |
+| spread | 19344 | 19344 | 19056 | 19056 | 19056 |  0 |
+| collision | 19344 | 19344 | 19056 | 19056 | 19056 |  0 |
+| absent128 | 12840 | 4912 | 10280 | 4912 | 4864 |  48 |
+| last128 | 13008 | 5080 | 10448 | 5080 | 5032 |  48 |
+| lastPair | 13256 | 13256 | 10696 | 10696 | 5328 | ██████████ 5368 |
+| first128 | 13008 | 5080 | 10448 | 5080 | 5080 |  0 |
+| lateRepeat | 13264 | 13264 | 10704 | 10704 | 5336 | ██████████ 5368 |
+
+The cap alone saves 7,928 B and three allocations on each of the
+three two-term vocabulary cases. The other twelve cases tie primary
+on both metrics. MatchRankedInto stays at 736 B with the cap and
+uses 672 B with either narrow layout. The callback stays at 248 B.
+For lastPair and lateRepeat the vocabulary exceeds the query length.
+Narrowing saves 2,560 B and prefix skipping saves a further 5,368 B.
+The savings overlap on smaller vocabularies and cannot be added there.
+
+After FTS-205 and host recovery, evaluate fts150cap-paired separately
+under fts150cap-001 on clean synchronized master. Preserve CP4627
+host, exclusive scheduling, unchanged controls, eight 200 ms pairs,
+spread and resource limits across all 15 workloads. Require at least
+10% lower median time and median paired ratio on absent128, last128
+and first128, with at most 5% slowdown elsewhere. Keep the five
+targets of fts150delay-001 unchanged. No latency result yet.

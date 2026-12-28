@@ -423,6 +423,7 @@ FTS150DELAY = replace(
     FTS150MAP, benchmark="BenchmarkFTS150Delay", candidate="delay", parity_prefix="FTS150Delay/",
     cells=(*FTS150MAP.cells, "absent128", "last128", "lastPair", "first128", "lateRepeat"),
     receipt=Path("recovery-artifacts/fts150delay-001/controls.jsonl"))
+FTS150CAP = replace(FTS150DELAY, candidate="cap", receipt=Path("recovery-artifacts/fts150cap-001/controls.jsonl"))
 
 FTS149 = Protocol(
     "BenchmarkFTS149Pairs", ("run", "alternating", "dense", "short", "distinct", "period3", "unicode", "single"),
@@ -1146,6 +1147,8 @@ def stable(pairs, cell=None, spec=BITMAP):
                 targets = ("appendcorpus", "appendnormalized", "freshcorpus", "freshnormalized")
             elif (spec.benchmark, spec.candidate) == ("BenchmarkCHU13MissPlan", "readTokens"):
                 targets = tuple(api + c for api in ("append", "visit") for c in ("nine", "first", "second", "last", "long"))
+            elif (spec.benchmark, spec.candidate) == (FTS150CAP.benchmark, FTS150CAP.candidate):
+                targets = ("absent128", "last128", "first128")
             elif (spec.benchmark, spec.candidate) == (FTS110CONTAINERS.benchmark, FTS110CONTAINERS.candidate):
                 targets = (*targets, *FTS110_CASES[12:15], *FTS110_CASES[18:21])
             if (spec.benchmark, spec.candidate) == (FTS110MULTI.benchmark, FTS110MULTI.candidate):
@@ -3678,11 +3681,24 @@ def ranked_narrow_source():
     return source, text + "\n" + narrow.replace("map[uint32]int", "map[uint32]uint32") + "\n"
 
 
-def ranked_delay_overlay(tmp):
-    source, text = ranked_narrow_source()
+def check_delay_fixture(source):
     fixture = source.with_name("fts150_delay_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "37ba9715dc73ca04628290c27cc7a35e6457766eeebbe5f91800249d5e9329fa":
         raise ValueError("review CP4627 delayed allocation cases")
+
+
+def ranked_cap_overlay(tmp, *, narrow=False):
+    source, text = ranked_narrow_source() if narrow else ranked_lookup_source()
+    check_delay_fixture(source)
+    start = text.index("terms := make([]tokenPostingsRankTerm")
+    end = text.index("documentCount :=", start)
+    storage = text[start:end].replace("len(queryTokens)", "min(len(index.termIDs), len(queryTokens))")
+    return write_position_overlay(tmp, source, text[:start] + storage + text[end:])
+
+
+def ranked_delay_overlay(tmp):
+    source, text = ranked_narrow_source()
+    check_delay_fixture(source)
     start = text.index("terms := make([]tokenPostingsRankTerm")
     end = text.index("documentCount :=", start)
     text = text[:start] + """if len(queryTokens) > 8 {
@@ -5774,6 +5790,7 @@ if __name__ == "__main__":
     group.add_argument("--fts160", choices=("parity", "race", "paired"))
     group.add_argument("--fts150byte", choices=("parity", "race", "paired"))
     group.add_argument("--fts150links", choices=("parity", "race", "paired"))
+    group.add_argument("--fts150cap", choices=("parity", "race", "paired"))
     group.add_argument("--fts150delay", choices=("parity", "race", "paired"))
     group.add_argument("--fts150map", choices=("parity", "race", "paired"))
     group.add_argument("--fts150", choices=("parity", "race", "paired"))
@@ -6137,6 +6154,10 @@ if __name__ == "__main__":
         if args.fts150byte:
             mode = args.fts150byte
             ok = paired_binaries(FTS150BYTE, ranked_byte_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts150cap:
+            mode = args.fts150cap
+            ok = paired_binaries(FTS150CAP, ranked_cap_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts150delay:
             mode = args.fts150delay

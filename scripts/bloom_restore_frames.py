@@ -26,7 +26,8 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS150BYTE, ranked_byte_overlay,
                              FTS205GROW, ranked_grow_overlay,
                              FTS205MAP, ranked_narrow_heap_overlay,
-                             FTS150DELAY, ranked_delay_overlay,
+                             FTS150DELAY, ranked_delay_overlay, ranked_cap_overlay,
+                             check_delay_fixture, ranked_insertion_source,
                              FTS150MAP, ranked_map_overlay,
                              FTS150LINKS, ranked_links_overlay,
                              FTS150, ranked_positions_overlay,
@@ -295,12 +296,14 @@ def audit_ranked_splits(arm, binary, env):
     return samples
 
 
-def compare_query_memory(spec, overlay, kind):
+def compare_query_memory(spec, overlay, kind, *, inspect_binary=None):
     samples = {}
     allocations = {}
     cells = spec.cells + RANGE_SHAPES if spec == FTS148RANGES else spec.cells
 
     def inspect(arm, binary, env):
+        if inspect_binary is not None:
+            inspect_binary(arm, binary, env)
         if spec == FTS109MIXED:
             audit_union_batches(arm, binary, env)
         settings = dict(env, GODEBUG="memprofilerate=1", GOMAXPROCS="1")
@@ -330,6 +333,20 @@ def compare_query_memory(spec, overlay, kind):
                      if allocations[spec.candidate, cell] > allocations["primary", cell])
     if worse:
         raise RuntimeError(f"{kind} allocation growth: {worse}")
+    return samples
+
+
+def compare_delay_components():
+    check_delay_fixture(ranked_insertion_source())
+    baseline = None
+    for name, overlay in (("cap", ranked_cap_overlay), ("narrow", ranked_map_overlay),
+                          ("capNarrow", lambda tmp: ranked_cap_overlay(tmp, narrow=True))):
+        spec = replace(FTS150DELAY, candidate=name)
+        samples = compare_query_memory(spec, overlay, "delay", inspect_binary=inspect_ranked)
+        current = [samples[spec.baseline, cell] for cell in spec.cells]
+        if baseline is not None and baseline != current:
+            raise RuntimeError(f"primary allocation drift in {name}")
+        baseline = current
 
 
 UNION_ROOT = "(*BitmapIndex[go.shape.int]).Union"
@@ -688,6 +705,7 @@ def main():
     group.add_argument("--group-extra", choices=(FTS147GROUP.candidate, FTS147CURSOR.candidate))
     group.add_argument("--cursor-extra", action="store_true")
     group.add_argument("--cursor-splits", action="store_true")
+    group.add_argument("--delay-components", action="store_true")
     group.add_argument("--ranked-splits", action="store_true")
     group.add_argument("--reuse", choices=destinations)
     group.add_argument("--short", choices=destinations)
@@ -752,6 +770,8 @@ def main():
         else:
             check_ranked_splits(samples)
         return
+    if args.delay_components:
+        return compare_delay_components()
     if args.reuse or args.short:
         compare_query_memory(*ranked[args.reuse or args.short], "reuse" if args.reuse else "short")
         return

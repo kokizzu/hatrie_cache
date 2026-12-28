@@ -57,8 +57,10 @@ fts151-parity fts151-race fts151-paired:
 
 .PHONY: fts150-parity fts150-race fts150-paired
 .PHONY: fts150links-parity fts150links-race fts150links-paired fts150map-parity fts150map-race fts150map-paired
+.PHONY: fts150cap-parity fts150cap-race fts150cap-paired
 .PHONY: fts150delay-parity fts150delay-race fts150delay-paired
 .PHONY: fts150byte-parity fts150byte-race fts150byte-paired
+fts150cap-parity fts150cap-race fts150cap-paired \
 fts150delay-parity fts150delay-race fts150delay-paired \
 fts150byte-parity fts150byte-race fts150byte-paired \
 fts150links-parity fts150links-race fts150links-paired fts150map-parity fts150map-race fts150map-paired \
@@ -133,6 +135,10 @@ fts205-short fts206init-short fts194suffix-short fts205initsuffix-short:
 .PHONY: fts112-memory inspect-fts112-frames fts113-memory inspect-fts113-frames
 .PHONY: fts150-memory inspect-fts150-frames
 .PHONY: fts150links-memory inspect-fts150links-frames
+.PHONY: inspect-fts150delay-components
+inspect-fts150delay-components:
+	python3 -B scripts/bloom_restore_frames.py --delay-components
+
 .PHONY: fts150delay-memory inspect-fts150delay-frames
 .PHONY: fts150map-memory inspect-fts150map-frames
 .PHONY: fts150byte-memory inspect-fts150byte-frames

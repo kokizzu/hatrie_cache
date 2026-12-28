@@ -75842,3 +75842,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] fts150delay-paired dry run selected the intended arm. Wait for
   FTS-205 and host recovery. Load 21.06/21.39/21.25 exceeds eight.
   No timing receipt or production edit.
+
+## CP4628 — 2026-12-28 09:20 SGT — Ranked query storage components
+
+- [x] test-fts073-controls caught the missing cap in 14.90s and all
+  244 passed in 18.62s. inspect-fts150delay-components via heavy took
+  45.13s (build pairs 0.73/4.47s, 0.60/5.48s and 0.55/6.74s).
+  All six builds passed 15 workloads plus nine extra checks.
+  BENCHMARK.md separates the three changes and records frame sizes.
+- [x] Missing cap schedule reproduced in 23.82s. All 246 controls
+  passed in 16.07s including a one-byte baseline drift check.
+  fts150cap-race passed both builds in 21.83s (1.16/10.35s).
+  Verified all four scratch roots absent.
+- [ ] fts150cap-paired dry run selected the independent schedule.
+  Load 22.45/22.26/21.72 exceeds eight. Wait for FTS-205 and quiet
+  host controls. No candidate timing or production edit.

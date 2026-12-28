@@ -784,6 +784,29 @@ class Controls(unittest.TestCase):
         self.check_position_gate(gate.FTS150BYTE, gate.ranked_byte_overlay, ("wide", "repeated", "boundary"), count=10)
         self.assertEqual(gate.FTS150BYTE.receipt, Path("recovery-artifacts/fts150byte-001/controls.jsonl"))
 
+    def test_ranked_cap_schedule(self):
+        spec = gate.FTS150CAP
+        self.assertEqual(spec.cells, gate.FTS150DELAY.cells)
+        self.assertEqual(spec.receipt.parent.name, "fts150cap-001")
+        self.check_position_gate(spec, gate.ranked_cap_overlay, ("absent128", "last128", "first128"), count=15)
+
+    def test_ranked_component_drift(self):
+        samples = [{("primary", cell): 100 for cell in gate.FTS150DELAY.cells} for _ in range(2)]
+        samples[1]["primary", "lastPair"] += 1
+        with patch.object(frames, "compare_query_memory", side_effect=samples), self.assertRaisesRegex(RuntimeError, "drift"):
+            frames.compare_delay_components()
+
+    def test_ranked_cap_components(self):
+        source = gate.ranked_insertion_source()
+        for narrow in (False, True):
+            with tempfile.TemporaryDirectory() as tmp:
+                gate.ranked_cap_overlay(tmp, narrow=narrow)
+                trial = (Path(tmp) / source.name).read_text()
+            original = gate.ranked_narrow_source()[1] if narrow else source.read_text()
+            bound = "min(len(index.termIDs), len(queryTokens))"
+            self.assertEqual(trial.count(bound), 2)
+            self.assertEqual(trial.replace(bound, "len(queryTokens)"), original)
+
     def test_ranked_delay(self):
         spec = gate.FTS150DELAY
         self.assertEqual(spec.cells[:10], gate.FTS150MAP.cells)
