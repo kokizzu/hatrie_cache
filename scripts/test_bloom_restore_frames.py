@@ -51,6 +51,20 @@ class RetentionTests(unittest.TestCase):
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_functional_indexed_overlay(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            config = frames.functional_lookup_overlay(tmp, indexed=True).removeprefix("-overlay=")
+            files = json.loads(Path(config).read_text())["Replace"]
+            source = Path("hat/hatDataStructure/functional_index.go").resolve()
+            self.assertEqual(set(files), {str(source)})
+            lookup = Path(files[str(source)]).read_text().split("// LookupIDs returns")[0]
+            self.assertIn("dst = append(dst, index.entries[posting.first].value)", lookup)
+            self.assertIn("dst = dst[:n]", lookup)
+            self.assertIn("dst[1] = index.entries[posting.rest.first].value", lookup)
+            self.assertIn("if unsafe.Sizeof(*new(T)) > 128 {", lookup)
+            self.assertIn("dst[i+2] = index.entries[id].value", lookup)
+            self.assertEqual(lookup.count("dst = append("), 4)
+
     def test_functional_lookup_shapes(self):
         def symbol(shape):
             return ("TEXT " + frames.PACKAGE + "(*FunctionalIndex[go.shape." + shape +
@@ -64,6 +78,11 @@ class BloomFrameTests(unittest.TestCase):
                                            "eight", "functional"), 0)
         with self.assertRaises(ValueError):
             frames.query_bytes("functional-memory fresh calls=8 allocated=0 live=0", "fresh", "functional")
+        self.assertEqual(frames.query_bytes("functional-memory wide-eight calls=8 allocated=0 live=0",
+                                           "wide-eight", "functional"), 0)
+        with self.assertRaises(ValueError):
+            frames.query_bytes("functional-memory wide-short calls=8 allocated=0 live=0",
+                               "wide-short", "functional")
 
     def test_compact_heap_covers_encoder_only_and_width_trials(self):
         stores = sql.RPD204COMPACT

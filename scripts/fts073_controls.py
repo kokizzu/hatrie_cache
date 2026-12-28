@@ -1958,7 +1958,7 @@ def buffered_row_imports(race, spec, overlay_fn):
             print(f"cleanup_preview={tmp}")
 
 
-def functional_lookup_overlay(tmp):
+def functional_lookup_overlay(tmp, *, indexed=False):
     source = Path("hat/hatDataStructure/functional_index.go").resolve()
     inputs = {
         source: "9ffe4ee0eb95a08ae93554ca57be1eee9d00a4e1eeed2b831f6fa0357152e90f",
@@ -1977,6 +1977,25 @@ def functional_lookup_overlay(tmp):
         if text.count(old) != 1:
             raise RuntimeError(f"unexpected lookup guard for {key}")
         text = text.replace(old, f"{indent}dst = append(dst, index.entries[{key}].value)")
+    if indexed:
+        # Keep the singleton append and its Go capacity growth unchanged.
+        text = text.replace('"sync"', '"sync"\n\t"unsafe"')
+        start = text.index("\tif cap(dst) < len(posting.rest.rest)+2 {")
+        text = text[:start] + """	if unsafe.Sizeof(*new(T)) > 128 {
+		n := len(posting.rest.rest) + 2
+		if cap(dst) < n {
+			dst = make([]T, n)
+		} else {
+			dst = dst[:n]
+		}
+		dst[0] = index.entries[posting.first].value
+		dst[1] = index.entries[posting.rest.first].value
+		for i, id := range posting.rest.rest {
+			dst[i+2] = index.entries[id].value
+		}
+		return dst
+	}
+""" + text[start:]
     return write_position_overlay(tmp, source, text)
 
 

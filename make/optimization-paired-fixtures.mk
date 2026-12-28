@@ -471,6 +471,10 @@ chu13tail-race chu13tail-paired chu13tail-memory:
 inspect-tr023g-storage:
 	python3 -B scripts/bloom_restore_frames.py --functional-storage
 
+.PHONY: tr023g-indexed-storage tr023g-indexed-race
+tr023g-indexed-storage tr023g-indexed-race:
+	python3 -B scripts/bloom_restore_frames.py --functional-indexed $(subst tr023g-indexed-,,$@)
+
 .PHONY: tr023g-parity tr023g-race tr023g-paired
 tr023g-parity tr023g-race tr023g-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)

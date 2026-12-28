@@ -223,7 +223,7 @@ def query_bytes(output, cell, kind):
     lines = [line for line in output.splitlines() if f"{kind}-memory " in line]
     allow_zero = kind in ("bitmap", "membership") or (kind == "miss" and cell in ("appendempty", "visitempty"))
     if kind == "functional":
-        allow_zero = cell not in ("fresh", "short")
+        allow_zero = cell.removeprefix("wide-") not in ("fresh", "short")
     amount = r"0|[1-9]\d*" if allow_zero else r"[1-9]\d*"
     pattern = rf".*{re.escape(kind)}-memory {re.escape(cell)} calls=8 allocated=({amount}) live=0"
     match = re.fullmatch(pattern, lines[0]) if output.count(f"{kind}-memory ") == 1 else None
@@ -316,6 +316,8 @@ def compare_query_memory(spec, overlay, kind, *, inspect_binary=None):
     samples = {}
     allocations = {}
     cells = spec.cells + RANGE_SHAPES if spec == FTS148RANGES else spec.cells
+    if kind == "functional":
+        cells = cells + tuple("wide-" + cell for cell in cells)
 
     def inspect(arm, binary, env):
         if inspect_binary is not None:
@@ -361,7 +363,7 @@ def functional_frames(assembly):
     return {name: frame_size(assembly, name) for name in names}
 
 
-def compare_functional_storage():
+def compare_functional_storage(indexed=False, race=False):
     sizes = {}
 
     def inspect(arm, binary, env):
@@ -373,7 +375,15 @@ def compare_functional_storage():
             print(arm, name, size, flush=True)
 
     spec = replace(TR023G, required=TR023G.required + ("TR023GWideDestination",))
-    compare_query_memory(spec, functional_lookup_overlay, "functional", inspect_binary=inspect)
+    if indexed:
+        spec = replace(spec, candidate="indexed")
+
+    def overlay(tmp):
+        return functional_lookup_overlay(tmp, indexed=indexed)
+
+    if race:
+        return paired_binaries(spec, overlay, parity_only=True, race=True)
+    compare_query_memory(spec, overlay, "functional", inspect_binary=inspect)
     base, trial = sizes[spec.baseline], sizes[spec.candidate]
     if base.keys() != trial.keys() or any(trial[name] > base[name] for name in base):
         raise RuntimeError("functional lookup shape mismatch or frame growth")
@@ -893,7 +903,10 @@ def main():
     group.add_argument("--trigram-costs", action="store_true")
     group.add_argument("--tail-paths", action="store_true")
     group.add_argument("--functional-storage", action="store_true")
+    group.add_argument("--functional-indexed", choices=("storage", "race"))
     args = parser.parse_args()
+    if args.functional_indexed:
+        return compare_functional_storage(indexed=True, race=args.functional_indexed == "race")
     if args.functional_storage:
         return compare_functional_storage()
     if args.call_direct:

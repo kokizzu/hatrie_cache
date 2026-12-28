@@ -61203,3 +61203,46 @@ zero. Every profile retained zero lookup bytes. Heap measurements do
 not cover the wide shape. Keep CP4423 schedule 001 closed. Require
 different controls or a controlled host and the original 10% eight-hit
 threshold before adoption. No CPU timing or production change.
+
+## CP4694 — 2026-12-28 15:07 SGT — TR-23 wide result writes
+
+On 6dfbedbdf, Go 1.26.11 linux/amd64, preserve the CP4397 read lock,
+miss and singleton append. For multiple hits, resize once to the known
+posting count or allocate exactly that length. Write the two leading
+values and index remaining entries from offset two. Reject this layout
+for all types (+8 B on int and the compact target). Reject the separate
+tail slice (+16 B on both). The retained test overlay applies offset
+writes only when unsafe.Sizeof reports a value larger than 128 bytes.
+Smaller values keep CP4397 direct append. No pointer conversions.
+
+LookupInto frame bytes including saved BP. Each block rounds savings
+against primary up to 64 B. Direct is CP4397. Offset and tail are the
+rejected versions. Wide-only is the retained experiment.
+
+| Value fields | Primary | Direct | Offset | Tail | Wide-only | Saved B |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| int | 200 | 200 | 208 | 216 | 200 | 0 · |
+| ID, Key, Value | 296 | 200 | 208 | 216 | 200 | 96 ██ |
+| Name, Age | 280 | 200 | 208 | 216 | 200 | 80 ██ |
+| Tenant, Active, Score | 296 | 200 | 208 | 216 | 200 | 96 ██ |
+| id, key, version | 208 | 208 | 216 | 224 | 208 | 0 · |
+| string, pointer, 160-byte payload | 1376 | 968 | 408 | 416 | 408 | 968 ████████████████ |
+
+All four comparisons used the same 1024-row, eight-call isolated
+profiles on compact and wide values. The wide fixture holds a string,
+an int pointer and a 160-byte payload. The first generic method
+expression missed fresh allocation stacks. Discard that run and pass
+concrete method expressions to the profile helper. Require positive
+bytes on both growing cases, exact rows and zero live lookup bytes.
+
+| Bytes per call, identical across builds | Compact | Wide |
+| --- | ---: | ---: |
+| One, two, three, eight, large, miss | 0 | 0 |
+| Fresh eight | 192 | 1536 |
+| Seven slots for eight hits | 192 | 1536 |
+
+Use make inspect-tr023g-storage and make tr023g-indexed-storage.
+No production or CPU result. CP4423 remains closed. Before considering
+adoption require direct lookup qualification with the original 10%
+eight-hit gate, independent wide timing versus primary and direct, and
+checks on both sides of the 128-byte cutoff.

@@ -76824,3 +76824,26 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   directory absent. BENCHMARK.md records six shapes and eight profiles.
 - [ ] CP4423 timing remains closed. The compact target frame matched
   primary. FTS-205 remains first once all three loads are below 8.
+
+## CP4694 — 2026-12-28 15:07 SGT — TR-23 wide storage
+
+- [x] On 6dfbedbdf, test-rpd197-frames caught missing wide short-buffer
+  validation (0.69s), then passed (0.69s). Discarded the incorrect
+  generic profile (8.58s, primary build 3.93s). Each indexed variant
+  failed its new source test first (0.71/0.66/0.64s), then passed
+  (0.58/0.57/0.56s, 110 tests). BENCHMARK.md records two rejected
+  layouts, all six frames and 16 heap comparisons per layout.
+  Both arms passed eight workloads and six checks including wide
+  destination identity. test-fts073-controls passed 258 tests in
+  16.14s. Verified each scratch path and 282 controller paths absent.
+
+| Make target and variant | Seconds | Build seconds primary/trial |
+| --- | ---: | --- |
+| inspect-tr023g-storage | 15.71 | 4.48/4.36 |
+| tr023g-indexed-storage offset rejected | 10.28 | 0.62/3.99 |
+| tr023g-indexed-storage tail rejected | 10.55 | 0.48/4.09 |
+| tr023g-indexed-storage wide only | 9.61 | 0.52/3.90 |
+| tr023g-indexed-race wide only | 22.81 | 9.01/9.14 |
+
+- [ ] Verify the cutoff before timing. Keep CP4423 closed and FTS-205
+  first after host recovery. No production edits.
