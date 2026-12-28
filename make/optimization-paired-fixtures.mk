@@ -503,6 +503,10 @@ fts135-parity fts135-race fts135-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
 # SQL regular expression predicates
+.PHONY: test-sql-regex-allocation-combined
+test-sql-regex-allocation-combined:
+	python3 -B scripts/fts073_controls.py --regex-combined
+
 .PHONY: test-sql-regex-allocation-batches
 test-sql-regex-allocation-batches:
 	python3 -B scripts/fts073_controls.py --regex-batches

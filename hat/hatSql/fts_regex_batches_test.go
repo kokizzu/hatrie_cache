@@ -21,6 +21,25 @@ func TestSQLRegexAllocationBatches(t *testing.T) {
 	if hit.name != "hit" || late.name != "late" {
 		t.Fatal("regex control workloads changed")
 	}
+	if os.Getenv("HATRIE_REGEX_COMBINED") == "1" {
+		if os.Getenv("GOGC") != "100" {
+			t.Fatal("combined regex diagnostic requires normal GC")
+		}
+		fts135IsolateTimer(t)
+		t.Log("isolated default timer")
+		run := fts134Runner(t, hit.pattern, hit.value)
+		for range 16384 {
+			run()
+		}
+		t.Log("resolver warmup complete")
+		for _, tc := range fts134Cases {
+			sqlAllocationBatches(t, "literal_"+tc.name, queries, fts134Runner(t, tc.pattern, tc.value))
+		}
+		for _, tc := range fts146Cases {
+			sqlAllocationBatches(t, "suffix_"+tc.name, queries, fts134Runner(t, tc.pattern, tc.text))
+		}
+		return
+	}
 	for _, tc := range []struct{ name, pattern, text string }{
 		{hit.name, hit.pattern, hit.value},
 		{late.name, late.pattern, late.text},

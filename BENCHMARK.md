@@ -60131,3 +60131,46 @@ bytes after collection. The default saving overlaps CP4539 and
 CP4650. Do not add it to either. Park separate timing unless a
 representative custom K1 limit-one workload justifies the added
 branch on replacements at larger limits. No production change.
+
+## CP4660 — SQL regex allocation controls with timer isolation — 2026-12-28
+
+On 15afb70e3 use make test-sql-regex-allocation-combined. Apply
+CP4464 preparation in two fresh primary processes to the 16 public
+queries from CP4315 and CP4331. Isolate and restore the timer,
+use one P and GOGC=100, and warm with 16,384 checked literal hits.
+Keep CP4391's eight alternating pairs of 256 queries per case per
+process. Check every projected row including NULL. Require exact
+agreement in raw bytes and mallocs across all 16 normal batches
+per case and zero collections in every paused batch.
+
+Ranges are per normal batch. The last two columns show distinct
+(bytes, mallocs) pairs for normal / paused batches, one block per
+distinct pair. No division by queries or subtraction of overhead.
+
+| Case | Bytes | Mallocs | Collections | Distinct | Normal / paused |
+| --- | ---: | ---: | ---: | ---: | --- |
+| literal_hit | 16409256–16409392 | 77834–77836 | 5–6 | 2 / 1 | ██ / █ |
+| literal_miss | 16409392 | 77836 | 5–6 | 1 / 1 | █ / █ |
+| literal_unicode | 16253608–16253744 | 76298–76300 | 5–6 | 2 / 1 | ██ / █ |
+| literal_anchor | 16642864 | 81932 | 5 | 1 / 1 | █ / █ |
+| literal_fold | 16249512–16249648 | 75786–75788 | 5–6 | 2 / 1 | ██ / █ |
+| literal_invalid | 16249512 | 75786 | 5 | 1 / 1 | █ / █ |
+| literal_empty | 16249512–16249648 | 75786–75788 | 5 | 2 / 1 | ██ / █ |
+| literal_complex | 17066816–17066832 | 86028 | 5–6 | 2 / 1 | ██ / █ |
+| suffix_late | 16413352–16413488 | 78090–78092 | 5 | 2 / 1 | ██ / █ |
+| suffix_absent | 16413352–16413488 | 78090–78092 | 5–6 | 2 / 1 | ██ / █ |
+| suffix_repeated | 16413488–16413760 | 78092–78096 | 6–8 | 3 / 1 | ███ / █ |
+| suffix_short | 16413352–16413488 | 78090–78092 | 5–6 | 2 / 1 | ██ / █ |
+| suffix_unicode | 16319144–16319280 | 77322–77324 | 5 | 2 / 1 | ██ / █ |
+| suffix_fold | 16315048–16315184 | 76810–76812 | 5 | 2 / 1 | ██ / █ |
+| suffix_alternate | 16495272–16495408 | 78346–78348 | 5 | 2 / 1 | ██ / █ |
+| suffix_plain | 16409256–16409392 | 77834–77836 | 5 | 2 / 1 | ██ / █ |
+
+Reject this preparation for both families. All 512 batches passed
+row checks. All 256 paused batches had zero collections and each
+case had one paused total. Only three literal cases and no suffix
+cases met the normal stability requirement. Even with exactly
+five collections, literal_hit varied by 136 bytes and two mallocs.
+Collection counts alone cannot explain or correct the differences.
+Keep CP4389 and CP4390 closed. No candidate timing or production
+change. Do not use paused totals as substitutes for normal controls.

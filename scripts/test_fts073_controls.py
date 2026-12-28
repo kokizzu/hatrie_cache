@@ -274,14 +274,25 @@ class Controls(unittest.TestCase):
         self.check_last_resource_mismatch(spec, 153)
 
     def test_contains_warm_batches(self):
+        self.check_warm_batches(gate.CONTAINS_BATCHES)
+
+    def test_regex_warm_batches(self):
+        batches = gate.REGEX_BATCHES
+        self.assertEqual(len(batches), 16)
+        self.assertEqual(batches["literal_unicode"], 256)
+        self.assertEqual(batches["suffix_unicode"], 256)
+        self.check_warm_batches(batches)
+
+    def check_warm_batches(self, batches):
         lines = [f"{cell} pair={pair} paused={str(pause).lower()} queries={count} bytes=6400 allocs=128 cycles={int(not pause)}"
-                 for cell, count in gate.CONTAINS_BATCHES.items() for pair in range(1, 9)
+                 for cell, count in batches.items() for pair in range(1, 9)
                  for pause in (pair % 2 == 0, pair % 2 != 0)]
         good = "\n".join(lines)
-        gate.check_contains_warm([good, good])
+        gate.check_warm_batches([good, good], batches)
         for bad in (good.replace("6400", "6401", 1), good.replace("128", "129"),
-                    "\n".join(lines[:-1]), good.replace("cycles=0", "cycles=1")):
-            self.assertRaises(ValueError, gate.check_contains_warm, [good, bad])
+                    "\n".join(lines[:-1]), good.replace("cycles=0", "cycles=1"),
+                    "\n".join(reversed(lines)), good.replace("queries=", "queries=1", 1)):
+            self.assertRaises(ValueError, gate.check_warm_batches, [good, bad], batches)
 
     def test_packed_phrase_gate(self):
         spec = phrase.PACKED

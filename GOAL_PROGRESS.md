@@ -76213,3 +76213,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   See BENCHMARK.md for overlap and custom K1 results.
 - [ ] Keep FTS-205 first. Host load 14.49/11.00/9.64 exceeds
   the timing gate. No schedule consumed.
+
+## CP4660 — 2026-12-28 12:23 SGT — FTS-134 and FTS-146 calibration
+
+- [x] Rejected combined preparation on primary. The isolated Go
+  processes both passed output checks (31.41s and 13.97s including
+  setup). The exact comparison correctly exited nonzero at
+  literal_hit after 45.69s. BENCHMARK.md records all 16 cases.
+  Skip this method unchanged. No timing schedule consumed.
+- [x] Focused SQL tests passed 20 before and after (2.09s and
+  2.02s). Controller tests first exposed missing batch definitions
+  (14.40s), then all 255 passed (14.11s). Verified scratch removal.
+- [ ] Keep both regex timing plans closed until a materially
+  different method passes unchanged controls. FTS-205 still first
+  for timing after host recovery.

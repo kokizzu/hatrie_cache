@@ -5832,10 +5832,11 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
 
 
 CONTAINS_BATCHES = dict(early=64, late=8, absent=8, eight=8, nine=64, single32=64, single256=8, unicode=64)
+REGEX_BATCHES = {f"{plan.candidate}_{cell}": 256 for plan in (FTS134, FTS146) for cell in plan.cells}
 
 
-def check_contains_warm(outputs):
-    expected = [(cell, pair, pause, count) for cell, count in CONTAINS_BATCHES.items()
+def check_warm_batches(outputs, batches):
+    expected = [(cell, pair, pause, count) for cell, count in batches.items()
                 for pair in range(1, 9) for pause in (pair % 2 == 0, pair % 2 != 0)]
     if len(outputs) != 2:
         raise ValueError("expected two fresh processes")
@@ -5865,6 +5866,10 @@ def sql_batches(contains, sites=False, warm=False, ledger=False, isolate=False):
         try:
             env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOWORK="off", GOFLAGS="")
             env["HATRIE_CONTAINS_ISOLATE"] = "1" if isolate else "0"
+            if not contains:
+                env["HATRIE_REGEX_COMBINED"] = "1" if warm and isolate else "0"
+                if warm:
+                    env["GOGC"] = "100"
             if ledger:
                 env["HATRIE_CONTAINS_LEDGER"] = "1"
             else:
@@ -5888,7 +5893,7 @@ def sql_batches(contains, sites=False, warm=False, ledger=False, isolate=False):
                     raise RuntimeError("timer isolation unverified")
                 outputs.append(output)
             if warm:
-                check_contains_warm(outputs)
+                check_warm_batches(outputs, CONTAINS_BATCHES if contains else REGEX_BATCHES)
         except subprocess.CalledProcessError as error:
             print(error.output)
             raise
@@ -6147,6 +6152,7 @@ if __name__ == "__main__":
         group.add_argument("--" + key, dest="spec", action="store_const", const=protocol)
     group.add_argument("--tr31", dest="spec", action="store_const", const=TR31)
     group.add_argument("--regex-batches", action="store_true")
+    group.add_argument("--regex-combined", action="store_true")
     group.add_argument("--contains-batches", action="store_true")
     group.add_argument("--contains-sites", action="store_true")
     group.add_argument("--contains-ledger", action="store_true")
@@ -6165,6 +6171,9 @@ if __name__ == "__main__":
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.regex_combined:
+            sql_batches(False, warm=True, isolate=True)
+            raise SystemExit(0)
         if args.contains_isolated or args.contains_combined:
             sql_batches(True, ledger=args.contains_isolated, warm=args.contains_combined, isolate=True)
             raise SystemExit(0)
