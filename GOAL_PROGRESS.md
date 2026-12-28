@@ -78506,3 +78506,36 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-29 02:48 (0:02) Published receipt `8f4417ab4`; a fresh fetch
   verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, only
   primary `master`, and no staged, unstaged, or untracked paths.
+
+## CP4786 — 2026-12-29 SGT — Tantivy plain-column writer and merge update
+
+- The existing FTS-056 row already covers Tantivy's PlainStr/PlainBytes
+  block-local fast-field codec from PR #3179. GitHub reports draft PR #3217
+  still open; its description adds writer methods, concatenated input buffers
+  without a term hash map, block cutting during serialization, document-ID
+  remapping, and merge support that can rebuild block dictionaries. The draft
+  reports no Hatrie-comparable performance result.
+- Current Hatrie `LowCardinalityStringColumn` and `ColumnarBatch` use
+  whole-column dictionary layouts. There is no matching segmented text
+  fast-field writer or merger, and no non-test block-backed caller. Existing
+  column tests cover sorted dictionary codes, NULLs, smallest code width,
+  binary round trips, and corruption rejection; they do not exercise this
+  different codec or a segmented merge.
+- CH-051 measured the 20,000-unique-string whole-column dictionary build at
+  1.888 ms versus 0.196 ms raw (9.65x slower), with 6.8x more bytes/op and
+  600 KB versus 560 KB retained. C216 generic dictionary reads were about
+  1.8x slower. These are adjacent whole-column results, not trials of the
+  proposed block-local codec. No FTS-056-specific Hatrie attempt or matched
+  caller benchmark was found.
+- Deduplicate the writer/merge extension into FTS-056; add no source ID. Keep
+  the item held until a matching column-backed FTS owner and workload exist.
+  Require exact null, Unicode, order, document-remap, merge, and serialization
+  parity plus bounded memory and stable encode/random/range-read controls.
+- [x] 2026-12-29 02:59 (0:03) FTS self-test passed 15 cases and audit passed
+  at 215 sequential rows; crosswalk self-test passed 12 cases and mapped
+  FTS 215/215; adoption tests passed 8 cases and audit reconciled 1,046 IDs,
+  1,323 edges, and 1,050 mechanisms (584 represented, 239 excluded, 227 held,
+  zero unresolved/eligible). Every immediate temp audit was empty and
+  `git diff --check` passed.
+- [ ] Publish the validated FTS-056 evidence and receipt to verified
+  `origin/master`.

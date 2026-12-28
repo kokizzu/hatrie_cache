@@ -23,7 +23,7 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 02:44 SGT
+## Current audit snapshot — 2026-12-29 02:58 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,046 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
@@ -32,7 +32,7 @@ IDs, 1,323 source-to-mechanism edges, and 1,050 distinct mechanisms:
 584 represented, 239 excluded, 227 held, zero unresolved, and zero
 eligible. The current ledger-derived eligible count is zero; held rows
 still require their recorded evidence, controls, or caller conditions.
-See CP4785 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
+See CP4786 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
@@ -225,7 +225,7 @@ held mechanism into an eligible optimization.
 | sql-composite-pair-concat | FTS-055 | excluded | CP4595 | Direct concatenation of two existing SQL JSON key parts grew refresh and lookup stack sums by 32 B. Removed the trial and kept encoding parity tests. |
 | sql-composite-refresh-scratch | RPD-150 FTS-055 | held | CP4597 | Reuse the field slice across one rebuild. Saved 479952 B on three fields and 2559744 B on sixteen with unchanged retention and frame sums. Mixed rows also saved 479952 B. Await schedule 002. |
 | sql-composite-encoded-parts | RPD-150 FTS-055 | excluded | CP4599 | Inline 001 grew the ready frame. Builder 002 grew the posting allocation path by 104 B. Timing closed despite heap savings. |
-| plain-string-blocks | FTS-056 | held | CP4161 | Need a compatible column-backed caller and encoding evidence. |
+| plain-string-blocks | FTS-056 | held | CP4786 | Tantivy draft writer/merge support has no matching segmented Hatrie fast-field owner or measured caller. |
 | generated-ranking-ties | FTS-057 | excluded | CP4162 | Generated segment order could replace deterministic row-ID ties. |
 | required-clause-construction | FTS-058 | excluded | CP4166 | No Boolean scorer builder to reorder before allocation. |
 | cross-block-posting-seek | FTS-059 | excluded | CP4168 | No matching linear block walk. Within-container lookup belongs to TR-58. |
