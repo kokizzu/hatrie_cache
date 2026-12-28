@@ -77016,3 +77016,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Check combined CSV stack costs. Require independent component
   timings before combined qualification. FTS-205 remains first.
   Loads 15.24/14.09/14.20 exceed 8.
+
+## CP4705 — 2026-12-28 16:17 SGT — combined CSV stack review
+
+- [x] On 57626469c, make test-fts073-controls failed on the missing
+  checker (15.78s), then passed 268 tests (17.09s). The new checks
+  reject missing calls, duplicate symbols and growth on each path.
+  make inspect-sql-csv-combined-frames passed (12.36s, builds 3.70s
+  and 3.77s). Both arms passed five workloads and five required
+  checks. Lookup saved 184 B. Export, format and write were unchanged.
+  Verified scratch removal. No production change.
+- [ ] Require FTS-205, CP4235 and CP4700 before combined CSV timing.
+  Host loads 13.88/13.87/14.09 exceed 8.

@@ -2519,6 +2519,30 @@ class Controls(unittest.TestCase):
                 self.assertEqual("fts087Prepare = true" in helper, arm != "bound")
                 self.assertEqual("fts088Bound = true" in helper, arm != "prepared")
 
+    def test_combined_csv_frames(self):
+        import external_csv_combined as csv
+
+        root = "hatrie_cache/hat/hatSql.(*ExternalTables)."
+        for arm, getter in (("primary", "Get"), ("combined", "exportTable")):
+            targets = (root + getter, "fmt.Sprint", "encoding/csv.(*Writer).Write")
+            prologue = "PUSHQ BP\n MOVQ SP, BP\n SUBQ $0x40, SP\n"
+            assembly = f"TEXT {root}ExportCSV(SB) external.go\n" + prologue
+            assembly += "".join(f"CALL {name}(SB)\n" for name in targets)
+            assembly += "".join(f"TEXT {name}(SB) source.go\n" + prologue for name in targets)
+            costs = csv.frame_costs(assembly, arm)
+            self.assertEqual(costs, (72, 144, 144, 144))
+            csv.check_frames(costs, costs)
+            for i in range(len(costs)):
+                trial = list(costs)
+                trial[i] += 8
+                with self.assertRaises(RuntimeError):
+                    csv.check_frames(costs, trial)
+            for target in targets:
+                with self.assertRaises(ValueError):
+                    csv.frame_costs(assembly.replace(f"CALL {target}", "CALL other"), arm)
+            with self.assertRaises(ValueError):
+                csv.frame_costs(assembly + assembly, arm)
+
     def test_journal_frames(self):
         for shared in (False, True):
             scan = "scanCommandJournalEntriesBuffered" if shared else "scanCommandJournalEntriesWithEncryption"

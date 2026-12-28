@@ -2,10 +2,12 @@
 
 import argparse
 import os
+import re
 import subprocess
 from pathlib import Path
 
 import fts073_controls as gate
+from bloom_restore_frames import TRIGRAM_PACKAGE, frame_size
 from sql_row50_probe_screen import replace_once
 
 
@@ -30,6 +32,43 @@ def overlay(tmp):
     start = text.index(signature)
     original = text[start:text.index("\n}", start) + 2]
     return gate.write_position_overlay(tmp, source, replace_once(text, original, record))
+
+
+EXPORT = TRIGRAM_PACKAGE + "(*ExternalTables).ExportCSV"
+
+
+def callees(arm):
+    lookup = {"primary": "Get", "combined": "exportTable"}[arm]
+    return (TRIGRAM_PACKAGE + "(*ExternalTables)." + lookup, "fmt.Sprint", "encoding/csv.(*Writer).Write")
+
+
+def frame_costs(assembly, arm):
+    caller = frame_size(assembly, EXPORT, package="")
+    paths = [caller]
+    for name in callees(arm):
+        frame_size(assembly, EXPORT, name, package="")
+        paths.append(caller + frame_size(assembly, name, package=""))
+    return tuple(paths)
+
+
+def check_frames(primary, trial):
+    for name, old, new in zip(("export", "lookup", "format", "write"), primary, trial, strict=True):
+        if new > old:
+            raise RuntimeError(f"CSV {name} frame growth: {old} -> {new}")
+
+
+def frames():
+    costs = {}
+
+    def inspect(arm, binary, env):
+        selector = "^(" + "|".join(map(re.escape, (EXPORT, *callees(arm)))) + ")$"
+        assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
+                                           env=env, text=True)
+        costs[arm] = frame_costs(assembly, arm)
+        print(arm, "export lookup format write", *costs[arm], flush=True)
+
+    gate.paired_binaries(SPEC, overlay, parity_only=True, inspect_binary=inspect)
+    check_frames(costs[SPEC.baseline], costs[SPEC.candidate])
 
 
 def heap():
@@ -63,8 +102,11 @@ def heap():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("primary", "heap", "race"))
+    parser.add_argument("mode", choices=("primary", "heap", "race", "frames"))
     mode = parser.parse_args().mode
+    if mode == "frames":
+        frames()
+        raise SystemExit(0)
     if mode == "heap":
         heap()
         raise SystemExit(0)

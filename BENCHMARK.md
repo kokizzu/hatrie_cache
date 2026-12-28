@@ -61571,3 +61571,25 @@ independent CP4235 and CP4700 qualification and stable normal-runtime
 controls. Require no median heap growth, at least 10% lower median
 time on each large input and at most 1.03× time on header and one.
 Check median paired ratios and ratios of medians.
+
+## CP4705 — 2026-12-28 16:17 SGT — combined CSV export stack
+
+On 57626469c, Go 1.26.11 linux/amd64, make inspect-sql-csv-combined-frames
+checked CP4704's uninstrumented public method in both parity binaries.
+Require a unique symbol, a recognized prologue including saved BP,
+and direct calls to the expected table lookup, formatter and writer.
+Reject growth in the caller alone or any caller-plus-callee sum.
+One block represents about 32 bytes of trial stack.
+
+| Static path | Primary B | Combined B | Saved B | Combined size |
+| --- | ---: | ---: | ---: | --- |
+| ExportCSV | 368 | 368 | 0 | ████████████ |
+| With Get or exportTable | 744 | 560 | 184 | ██████████████████ |
+| With fmt.Sprint | 432 | 432 | 0 | ██████████████ |
+| With csv.Writer.Write | 464 | 464 | 0 | ███████████████ |
+
+All four checks passed. Static sums stop at the named callee.
+They exclude deeper calls, user callbacks and runtime stack resizing.
+CP4704 covers reentrant formatting and replacement behavior. Keep
+normal-runtime timing deferred until the independent CP4235 and
+CP4700 trials qualify. No elapsed-time performance claim.
