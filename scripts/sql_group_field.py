@@ -1,4 +1,4 @@
-"""Isolate direct field lookup in unordered SQL grouping."""
+"""Isolate direct field lookup in ordered and unordered SQL grouping."""
 
 import argparse
 import re
@@ -13,9 +13,13 @@ from sql_row50_probe_screen import replace_once
 
 
 def overlay(tmp):
+    return field_overlay(tmp, "i")
+
+
+def field_overlay(tmp, index):
     source = Path("hat/hatSql/query.go").resolve()
     text = source.read_text()
-    loop = "for i, expr := range by {\n\t\t\t"
+    loop = "for " + index + ", expr := range by {\n\t\t\t"
     call = "value := evalSQLExpr(expr, []sqlExecRow{row}, row)"
     trial = replace_once(text, loop + call, loop + """var value interface{}
             if expr.kind == "field" {
@@ -26,9 +30,10 @@ def overlay(tmp):
     return gate.write_position_overlay(tmp, source, trial)
 
 
-def build(tmp, arm, flags):
-    binary, env, output = build_checked(tmp, arm, flags, SPEC.test_pattern)
-    gate.verify_checks(output, SPEC)
+def build(tmp, arm, flags, spec=None):
+    spec = spec or SPEC
+    binary, env, output = build_checked(tmp, arm, flags, spec.test_pattern)
+    gate.verify_checks(output, spec)
     print(arm, "group field parity passed", flush=True)
     return binary, env
 
@@ -44,6 +49,16 @@ SPEC = gate.Protocol(
      "SQLParallelProjection/half_256_4", "SQLParallelProjection/drop_256_4"),
     test_pattern="^TestSQL(GroupFieldParity|GroupKeyParts|GroupFieldQueries|ParallelProjection)$",
     parity_prefix="SQLGroupFieldQueries/", candidate="direct",
+    quiet_core=True, core_intervals=12, wait_after_build=True)
+
+
+ORDERED = gate.Protocol(
+    "BenchmarkSQLOrderedGroupField",
+    tuple(f"{path}_{n}_{w}" for n in (4, 256) for path in ("indexed", "fallback") for w in (0, 4)),
+    Path("recovery-artifacts/sql-ordered-group-field-001/controls.jsonl"), "Test",
+    ("SQLGroupFieldParity", "SQLGroupKeyParts"),
+    test_pattern="^TestSQL(GroupFieldParity|GroupKeyParts|OrderedGroupField)$",
+    parity_prefix="SQLOrderedGroupField/", candidate="direct",
     quiet_core=True, core_intervals=12, wait_after_build=True)
 
 
@@ -63,13 +78,17 @@ def verify_pair(commands, env, *, spec):
     check_savings(primary, profile(commands[spec.candidate], env, spec.candidate))
 
 
-def measure(tmp, arm, flags):
-    binary, env = build(tmp, arm, flags)
-    name = "groupSQLRowsWithLimit"
+def group_frame(binary, env, arm, name):
     symbol = "^" + re.escape(TRIGRAM_PACKAGE + name) + "$"
     asm = subprocess.check_output(["go", "tool", "objdump", "-s", symbol, binary], env=env, text=True)
     frame = frame_size(asm, name, package=TRIGRAM_PACKAGE)
     print(arm, "frame", frame, flush=True)
+    return frame
+
+
+def measure(tmp, arm, flags):
+    binary, env = build(tmp, arm, flags)
+    frame = group_frame(binary, env, arm, "groupSQLRowsWithLimit")
     child = dict(env, SQL_GROUP_FIELD_HEAP="1", GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100")
     output = subprocess.check_output([binary, "-test.v", "-test.cpu=1", "-test.run=^TestSQLGroupFieldHeap$"],
                                      cwd=tmp, env=child, text=True)
@@ -92,14 +111,15 @@ def queries(tmp, arm, flags):
     return profile(binary, env, arm)
 
 
-def profile(binary, env, arm):
+def profile(binary, env, arm, spec=SPEC):
+    name = spec.parity_prefix.rstrip("/")
     child = dict(env, SQL_GROUP_QUERY_PROFILE="1", GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100")
-    result = subprocess.run([binary, "-test.v", "-test.memprofilerate=1", "-test.run=^TestSQLGroupFieldQueries$"],
+    result = subprocess.run([binary, "-test.v", "-test.memprofilerate=1", "-test.run=^Test" + name + "$"],
                             cwd=binary.parent, env=child, text=True, stdout=subprocess.PIPE, timeout=180)
     print(arm, result.stdout, flush=True)
     result.check_returncode()
     rows = re.findall(r"\bgrid (\w+) (\d+) (\d+) (\d+) (\d+) (\d+) (\d+)$", result.stdout, re.M)
-    if [(k, i) for k, i, *_ in rows] != [(k, str(i)) for k in query_labels() for i in range(5)]:
+    if [(k, i) for k, i, *_ in rows] != [(k, str(i)) for k in spec.cells for i in range(5)]:
         raise ValueError("missing query batches")
     costs = {}
     for key, _, size, count, assertions, switches, tiny in rows:
@@ -129,6 +149,28 @@ def check_savings(primary, trial):
             raise ValueError("unexpected query savings " + key)
 
 
+def ordered_costs(tmp, arm, flags):
+    binary, env = build(tmp, arm, flags, ORDERED)
+    return (group_frame(binary, env, arm, "groupSQLRowsOrderedWithLimit"),
+            profile(binary, env, arm, ORDERED))
+
+
+def compare_ordered(tmp):
+    primary = ordered_costs(tmp, "primary", [])
+    if ordered_costs(tmp, "control", []) != primary:
+        raise ValueError("unchanged ordered grouping controls disagree")
+    flag = field_overlay(tmp, "expressionIndex")
+    frame, trial = ordered_costs(tmp, "direct", [flag])
+    if frame > primary[0]:
+        raise ValueError("ordered grouping frame grew")
+    for key, (size, count, tiny) in primary[1].items():
+        saved = 16 * 256 if key.startswith("indexed_") else 0
+        if trial[key] != (size - 112 * saved, count - saved, tiny):
+            raise ValueError("unexpected ordered query savings " + key)
+    build(tmp, "primary-race", ["-race"], ORDERED)
+    build(tmp, "direct-race", ["-race", flag], ORDERED)
+
+
 def compare(tmp):
     primary = measure(tmp, "primary", [])
     if measure(tmp, "control", []) != primary:
@@ -152,6 +194,8 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--compare", action="store_true")
     modes.add_argument("--queries", action="store_true")
+    modes.add_argument("--ordered-check", action="store_true")
+    modes.add_argument("--ordered", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
@@ -164,7 +208,11 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.queries:
+            if args.ordered:
+                compare_ordered(tmp)
+            elif args.ordered_check:
+                build(tmp, "primary", [], ORDERED)
+            elif args.queries:
                 compare_queries(tmp)
             elif args.compare:
                 compare(tmp)

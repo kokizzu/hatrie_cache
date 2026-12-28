@@ -58,15 +58,84 @@ func TestSQLGroupKeyParts(t *testing.T) {
 	}
 }
 
-func TestSQLGroupFieldQueries(t *testing.T) {
+type groupOrderSource struct {
+	rows      []SQLRow
+	available bool
+	ordered   int
+	scans     int
+}
+
+func (s *groupOrderSource) ResolveSQLSource(string, string) ([]SQLRow, error) {
+	s.scans++
+	return s.rows, nil
+}
+
+func (s *groupOrderSource) ResolveSQLOrderedSource(name, key, field string, desc, first, last bool) ([]SQLRow, bool, error) {
+	s.ordered++
+	if name != "CACHE" || key != "items" || field != "id" || desc || first || last {
+		return nil, false, fmt.Errorf("unexpected order request")
+	}
+	if !s.available {
+		return nil, false, nil
+	}
+	return s.rows, true, nil
+}
+
+func TestSQLOrderedGroupField(t *testing.T) {
+	profile := groupFieldProfile(t)
+	query, err := CompileSQLQuery("FROM CACHE('items') AS s SELECT s.id AS bucket, COUNT(*) AS total GROUP BY s.id HAVING COUNT(*) >= 1 ORDER BY s.id")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, distinct := range []int{4, 256} {
+		rows := make([]SQLRow, 256)
+		for i := range rows {
+			rows[i] = SQLRow{"id": int64(i * distinct / len(rows))}
+		}
+		for _, path := range []string{"indexed", "fallback"} {
+			for _, workers := range []int{0, 4} {
+				label := fmt.Sprintf("%s_%d_%d", path, distinct, workers)
+				src := &groupOrderSource{rows: rows, available: path == "indexed"}
+				run := func(t *testing.T) {
+					src.ordered, src.scans = 0, 0
+					got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{Workers: workers})
+					if err != nil || len(got.Rows) != distinct || len(got.Columns) != 2 || got.Columns[0] != "bucket" || got.Columns[1] != "total" {
+						t.Fatalf("rows=%d columns=%v err=%v", len(got.Rows), got.Columns, err)
+					}
+					if src.ordered != 1 || (src.available && src.scans != 0) || (!src.available && src.scans != 1) {
+						t.Fatalf("ordered=%d scans=%d", src.ordered, src.scans)
+					}
+					for i, row := range got.Rows {
+						if len(row) != 2 || row["bucket"] != int64(i) || row["total"] != int64(256/distinct) {
+							t.Fatalf("group %d: %v", i, row)
+						}
+					}
+				}
+				if profile {
+					profileSQLQueryBatches(t, label, true, func() { run(t) })
+				} else {
+					t.Run(label, run)
+				}
+			}
+		}
+	}
+}
+
+func groupFieldProfile(t *testing.T) bool {
 	profile := os.Getenv("SQL_GROUP_QUERY_PROFILE") == "1"
 	if profile {
 		if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
 			t.Fatal("requires full profiling on one P")
 		}
 		fts135IsolateTimer(t)
-		defer debug.SetGCPercent(debug.SetGCPercent(-1))
+		old := debug.SetGCPercent(-1)
+		t.Cleanup(func() { debug.SetGCPercent(old) })
 	}
+	return profile
+}
+
+func TestSQLGroupFieldQueries(t *testing.T) {
+	profile := groupFieldProfile(t)
 	groupFieldCases(t, func(label string, query *CompiledSQLQuery, src SQLSourceResolver, workers, distinct int) {
 		run := func(t *testing.T) {
 			got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{Workers: workers})

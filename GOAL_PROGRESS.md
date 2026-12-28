@@ -77747,3 +77747,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   test-sql-group-field passed again (6.87 s, build 6.45 s).
   All queue waits were zero. Verified all three scratch paths absent.
   Production unchanged. CP4748 remains pending behind FTS-205.
+
+## CP4750 — 2026-12-28 21:16 SGT — Index-ordered grouping with HAVING
+
+- [x] On 316fcf017 test-sql-ordered-group-field passed before the
+  trial (12.62 s queue, 26.27 s run, 25.90 s build). Checked both
+  resolver paths, group order and counts on eight workloads.
+- [x] inspect-sql-ordered-group-field passed (0 s queue, 175.75 s
+  run). Builds took 26.84/4.77/23.65 s and profiles 4.45/4.14/4.11 s.
+  Race builds took 50.20/53.99 s and both passed. All 120 batches
+  matched expectations. Indexed queries saved 28672 B and 256
+  allocations. Frame and fallback costs matched. See BENCHMARK.md.
+- [x] Rechecked shared profiling changes with test-sql-group-field-pair
+  (92.08 s queue, 79.47 s run). Builds took 6.69/33.88/7.25 s.
+  Profiles took 10.97/10.20/9.20 s. All 17 checks per paired build
+  and 180 batches passed. Verified three scratch paths and both
+  timing receipt directories absent.
+- [ ] Prepare separate paired timing for the ordered path. CPU runs
+  await FTS-205 and host recovery (24.76/23.13/22.26 > 8).
+  No production changes.

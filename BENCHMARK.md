@@ -62922,3 +62922,35 @@ the same runtime cache accounting. The stack frame increased from
 race checks or CPU timing. Do not repeat this layout unchanged.
 The separate CP4748 plan now requires 17 checks including composite
 key parity. Its timing thresholds remain unchanged.
+
+## CP4750 — 2026-12-28 — Direct field lookup in ordered grouping
+
+On 316fcf017 with this harness, run `inspect-sql-ordered-group-field`.
+Change only the field case in groupSQLRowsOrderedWithLimit via
+a temporary overlay. Use the same sqlField call as evalSQLExpr.
+Keep error, collation, key-limit and non-field handling in place.
+This is independent of CP4748 and CP4749.
+
+Use a compiled GROUP BY query on 256 sorted IDs with ORDER BY
+on the same field. HAVING COUNT(*) >= 1 excludes the specialized
+aggregate plans. Check every ID and count in order. Require one
+ordered request and zero ordinary scans when the index is available,
+one request and one scan otherwise. Use the one-P CP4747 profile
+method with five batches of 16 calls per cell and build. Two
+unchanged builds agreed. The frame was 1176 B on all three builds.
+Totals are bytes/allocations per batch after runtime cache accounting.
+Each block represents 4096 bytes saved per query.
+
+| Path | IDs | Workers | Primary | Direct | B saved/query |
+|---|---:|---:|---:|---:|---:|
+| indexed | 4 | 0 | 2204648/9076 | 1745896/4980 | 28672 ███████ |
+| indexed | 4 | 4 | 2224232/9316 | 1765480/5220 | 28672 ███████ |
+| fallback | 4 | 0 | 3527016/17428 | 3527016/17428 | 0 |
+| fallback | 4 | 4 | 3546600/17668 | 3546600/17668 | 0 |
+| indexed | 256 | 0 | 3190776/20789 | 2732024/16693 | 28672 ███████ |
+| indexed | 256 | 4 | 3440632/21029 | 2981880/16933 | 28672 ███████ |
+| fallback | 256 | 0 | 5774840/33477 | 5774840/33477 | 0 |
+| fallback | 256 | 4 | 6024696/33717 | 6024696/33717 | 0 |
+
+All indexed cases saved one allocation per row. All fallback
+measurements matched. No production change or CPU timing.

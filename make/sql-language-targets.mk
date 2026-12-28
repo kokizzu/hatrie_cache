@@ -80,6 +80,13 @@ inspect-sql-group-field:
 inspect-sql-group-queries:
 	python3 -B scripts/sql_group_field.py --queries
 
+.PHONY: test-sql-ordered-group-field inspect-sql-ordered-group-field
+test-sql-ordered-group-field:
+	python3 -B scripts/sql_group_field.py --ordered-check
+
+inspect-sql-ordered-group-field:
+	python3 -B scripts/sql_group_field.py --ordered
+
 .PHONY: test-sql-group-field-pair benchmark-sql-group-field-paired
 test-sql-group-field-pair:
 	python3 -B scripts/sql_group_field.py --pair-check
