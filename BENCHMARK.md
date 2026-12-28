@@ -63514,3 +63514,49 @@ case. Each block represents 320 bytes saved per execution.
 Savings matched CP4766 for every input size. COUNT(*) and tiny
 allocation counts were unchanged. The three frames reproduced
 CP4766. No CPU result or production change.
+
+## CP4768 — 2026-12-28 — Paired global aggregate arguments
+
+Run `benchmark-sql-global-arguments-paired` only after FTS-205 on
+quiet synchronized master. Reserve recovery-artifacts/sql-global-arguments-001/
+and refuse existing controls.jsonl or comparison.jsonl. Apply only
+the CP4766 overlay. Parse or compile before timing. Measure planning
+and ExecuteRows separately, including the visitor in ExecuteRows.
+
+On 4fc129bc6 with this harness, `test-sql-global-argument-pair`
+verified 21 workloads and five additional checks in each arm.
+Require identical independent primary profiles and no stack growth
+(observed 1512/664/2120 to 1496/664/2120 bytes). Require the exact
+CP4766 and CP4767 savings, including one copy before fallback and
+unchanged tiny counts. All 315 batches passed. The shared fixture
+used 512 fewer bytes per 16 streaming calls in both arms compared
+with CP4767. Planner costs matched CP4766. Streaming totals below
+show bytes/allocations per batch. Each block is 320 bytes per call.
+
+| Case | Rows | Primary | Borrow | Allocs saved/query | B saved/query |
+|---|---:|---:|---:|---:|---:|
+| star | 0 | 35768/389 | 35768/389 | 0 | 0 |
+| count | 0 | 40888/405 | 35768/389 | 1 | 320 █ |
+| sum | 0 | 41016/405 | 35896/389 | 1 | 320 █ |
+| mixed | 0 | 80696/597 | 55096/517 | 5 | 1600 █████ |
+| expression | 0 | 41144/405 | 36024/389 | 1 | 320 █ |
+| star | 1 | 37560/405 | 37560/405 | 0 | 0 |
+| count | 1 | 42680/421 | 37560/405 | 1 | 320 █ |
+| sum | 1 | 42936/437 | 37816/421 | 1 | 320 █ |
+| mixed | 1 | 89912/741 | 64312/661 | 5 | 1600 █████ |
+| expression | 1 | 44728/453 | 39608/437 | 1 | 320 █ |
+| star | 256 | 494776/4501 | 494776/4501 | 0 | 0 |
+| count | 256 | 499768/4501 | 494648/4485 | 1 | 320 █ |
+| sum | 256 | 499896/4517 | 494776/4501 | 1 | 320 █ |
+| mixed | 256 | 2374712/21141 | 2349112/21061 | 5 | 1600 █████ |
+| expression | 256 | 958648/8613 | 953528/8597 | 1 | 320 █ |
+
+Use one P, GOGC=100, 12 quiet intervals and 500 ms samples. Warm
+primary and require ten unchanged pairs per case with identical
+heap metrics and time ratios in [0.95, 1.05]. Only after all 21 pass,
+warm both arms and run ten alternating pairs per case. Require
+max/min ≤1.05 for each arm and paired ratios in both phases.
+Reject any median heap growth. Require both ratio of median ns/op
+and median paired ratio ≤0.90 for the five non-star planner cases
+and eight non-star queries over zero or one row. Require ≤1.03
+for all COUNT(*) cases and remaining 256-row cases. No CPU result.

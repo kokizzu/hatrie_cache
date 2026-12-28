@@ -2464,6 +2464,51 @@ class Controls(unittest.TestCase):
             first.assert_called_once_with()
             run.assert_called_once_with(plan, hit.overlay)
 
+    def test_global_argument_timing(self):
+        import sql_group_field as group
+
+        plan = group.GLOBAL_PAIR
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-global-arguments-001/controls.jsonl"))
+        cases = ("star", "count", "sum", "mixed", "expression")
+        planner = tuple("GlobalArgumentPlan/" + k for k in cases + ("fallback",))
+        queries = tuple(f"GlobalArgumentQueries/{k}_{n}" for n in (0, 1, 256) for k in cases)
+        self.assertEqual(plan.cells, planner + queries)
+        self.assertEqual(plan.required, group.GLOBAL_QUERIES.required)
+        targets = planner[1:] + queries[1:5] + queries[6:10]
+        self.check_writer_limits(group, targets, plan)
+        self.check_writer_order(plan, "borrow", 441, 231)
+        with patch.dict(gate.os.environ, SQL_GROUP_QUERY_PROFILE="1"):
+            self.check_writer_rejection(group, "borrow", plan)
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            group.timing(plan)
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, group.global_arguments_overlay)
+
+    def test_global_argument_preflight(self):
+        import sql_group_field as group
+
+        plan = group.GLOBAL_PAIR
+        frames = (512, 1024, 256)
+        base = {k: (32000, 100, 8) for k in plan.cells}
+        trial = {}
+        for key in plan.cells:
+            saved = 0 if "/star" in key else 80 if "/mixed" in key else 16
+            trial[key] = (32000 - 320 * saved, 100 - saved, 8)
+        group.check_global_arguments((frames, base), (frames, trial))
+        for key, cost in trial.items():
+            for i in range(3):
+                changed = list(cost)
+                changed[i] += 1
+                with self.assertRaisesRegex(ValueError, key):
+                    group.check_global_arguments((frames, base), (frames, {**trial, key: tuple(changed)}))
+        with self.assertRaisesRegex(ValueError, "frame grew"):
+            group.check_global_arguments((frames, base), ((512, 1024, 264), trial))
+        with (patch.object(group, "aggregate_profile", return_value=(frames, base)),
+              patch.object(group, "aggregate_costs", return_value=(frames, {})),
+              self.assertRaisesRegex(ValueError, "controls disagree")):
+            group.verify_pair({"primary": Path("primary.test")}, {}, spec=plan)
+
     def test_projection_names_timing(self):
         import sql_group_field as group
 

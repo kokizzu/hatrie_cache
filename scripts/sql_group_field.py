@@ -156,6 +156,12 @@ GLOBAL_QUERIES = replace(
     GLOBAL_ARGS, cells=tuple(f"{case}_{n}" for n in (0, 1, 256) for case in GLOBAL_ARGS.cells if case != "fallback"),
     required=GLOBAL_ARGS.required + ("SQLGlobalArgumentOwnership",),
     parity_prefix="SQLGlobalArgumentQueries/", test_pattern="^TestSQLGlobalArgument(Queries|Ownership|Isolation)$")
+GLOBAL_PAIR = replace(
+    GLOBAL_QUERIES, benchmark="BenchmarkSQLGlobalArguments", candidate="borrow",
+    receipt=Path("recovery-artifacts/sql-global-arguments-001/controls.jsonl"),
+    cells=tuple("GlobalArgumentPlan/" + k for k in GLOBAL_ARGS.cells)
+    + tuple("GlobalArgumentQueries/" + k for k in GLOBAL_QUERIES.cells),
+    parity_prefix="SQL", test_pattern="^TestSQLGlobalArgument(Plan|Queries|Ownership|Isolation)$")
 
 
 def global_arguments_overlay(tmp):
@@ -239,6 +245,8 @@ def ordered_overlay(tmp):
 def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205
     require_fts205()
+    if spec == GLOBAL_PAIR:
+        return gate.paired_binaries(spec, global_arguments_overlay)
     if spec == NAMES_PAIR:
         return gate.paired_binaries(spec, projection_names_overlay)
     if spec == DECIMAL_PAIR:
@@ -253,6 +261,13 @@ def timing(spec=SPEC):
 
 
 def verify_pair(commands, env, *, spec):
+    if spec == GLOBAL_PAIR:
+        binary = commands[spec.baseline]
+        primary = aggregate_profile(binary, env, spec.baseline, spec)
+        if aggregate_costs(binary.parent, "control", [], spec) != primary:
+            raise ValueError("unchanged global argument controls disagree")
+        check_global_arguments(primary, aggregate_profile(commands[spec.candidate], env, spec.candidate, spec))
+        return
     if spec == NAMES_PAIR:
         binary = commands[spec.baseline]
         primary = aggregate_profile(binary, env, spec.baseline, spec)
@@ -378,9 +393,16 @@ def aggregate_costs(tmp, arm, flags, spec):
 
 
 def aggregate_profile(binary, env, arm, spec):
-    if spec in (GLOBAL_ARGS, GLOBAL_QUERIES):
+    if spec in (GLOBAL_ARGS, GLOBAL_QUERIES, GLOBAL_PAIR):
         frames = tuple(group_frame(binary, env, arm, name) for name in (
             "sqlGlobalStreamAggregates", "executeSQLGlobalAggregateStream", "(*sqlStreamAggregate).addWithGroup"))
+        if spec == GLOBAL_PAIR:
+            costs = {part.parity_prefix.removeprefix("SQL") + key: cost
+                     for part in (GLOBAL_ARGS, GLOBAL_QUERIES)
+                     for key, cost in profile(binary, env, arm, part).items()}
+            if tuple(costs) != spec.cells:
+                raise ValueError("inconsistent global argument profiles")
+            return frames, costs
         return frames, profile(binary, env, arm, spec)
     if spec == NAMES_PAIR:
         frames, costs = aggregate_profile(binary, env, arm, PROJECTION_NAMES)
@@ -479,15 +501,19 @@ def compare_global_arguments(tmp, spec):
     if aggregate_costs(tmp, "control", [], spec) != primary:
         raise ValueError("unchanged global argument controls disagree")
     flag = global_arguments_overlay(tmp)
-    frames, trial = aggregate_costs(tmp, "borrow", [flag], spec)
+    check_global_arguments(primary, aggregate_costs(tmp, "borrow", [flag], spec))
+    build(tmp, "primary-race", ["-race"], spec)
+    build(tmp, "borrow-race", ["-race", flag], spec)
+
+
+def check_global_arguments(primary, candidate):
+    frames, trial = candidate
     if any(b > a for a, b in zip(primary[0], frames, strict=True)):
         raise ValueError("global argument frame grew")
     for key, (size, count, tiny) in primary[1].items():
-        copies = {"star": 0, "mixed": 5}.get(key.split("_")[0], 1)
+        copies = {"star": 0, "mixed": 5}.get(key.split("/")[-1].split("_")[0], 1)
         if trial[key] != (size - 16 * copies * 320, count - 16 * copies, tiny):
             raise ValueError("unexpected global argument savings " + key)
-    build(tmp, "primary-race", ["-race"], spec)
-    build(tmp, "borrow-race", ["-race", flag], spec)
 
 
 def compare_projection_names(tmp, spec):
@@ -639,6 +665,8 @@ if __name__ == "__main__":
     modes.add_argument("--global-args-check", action="store_true")
     modes.add_argument("--global-queries-check", action="store_true")
     modes.add_argument("--global-queries", action="store_true")
+    modes.add_argument("--global-pair-check", action="store_true")
+    modes.add_argument("--global-paired", action="store_true")
     modes.add_argument("--global-args", action="store_true")
     modes.add_argument("--names-pair-check", action="store_true")
     modes.add_argument("--names-paired", action="store_true")
@@ -674,9 +702,14 @@ if __name__ == "__main__":
         raise SystemExit(0 if gate.paired_binaries(DECIMAL_PAIR, int_key_overlay, parity_only=True) else 1)
     if args.names_pair_check:
         raise SystemExit(0 if gate.paired_binaries(NAMES_PAIR, projection_names_overlay, parity_only=True) else 1)
-    if args.paired or args.ordered_paired or args.aggregate_paired or args.state_paired or args.decimal_paired or args.names_paired:
+    if args.global_pair_check:
+        raise SystemExit(0 if gate.paired_binaries(GLOBAL_PAIR, global_arguments_overlay, parity_only=True) else 1)
+    if (args.paired or args.ordered_paired or args.aggregate_paired or args.state_paired
+            or args.decimal_paired or args.names_paired or args.global_paired):
         try:
             plan = ORDERED if args.ordered_paired else SPEC
+            if args.global_paired:
+                plan = GLOBAL_PAIR
             if args.names_paired:
                 plan = NAMES_PAIR
             if args.decimal_paired:

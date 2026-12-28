@@ -234,8 +234,7 @@ func (key *countedGroupKey) GoString() string {
 	return "101"
 }
 
-func TestSQLGlobalArgumentPlan(t *testing.T) {
-	profile := groupFieldProfile(t)
+func globalArgumentPlans(t testing.TB, visit func(string, *sqlQuery, int)) {
 	for _, tc := range []struct {
 		label, selects string
 		args           int
@@ -251,40 +250,47 @@ func TestSQLGlobalArgumentPlan(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		visit(tc.label, q, tc.args)
+	}
+}
+
+func TestSQLGlobalArgumentPlan(t *testing.T) {
+	profile := groupFieldProfile(t)
+	globalArgumentPlans(t, func(label string, q *sqlQuery, want int) {
 		run := func(t *testing.T) {
 			plan, ok := sqlGlobalStreamAggregates(q)
-			if tc.args < 0 {
+			if want < 0 {
 				if ok || plan != nil {
 					t.Fatal("mixed aggregate and field accepted")
 				}
 				return
 			}
 			if !ok || len(plan) != len(q.selects) {
-				t.Fatalf("%s plan length=%d ok=%v", tc.label, len(plan), ok)
+				t.Fatalf("%s plan length=%d ok=%v", label, len(plan), ok)
 			}
 			args := 0
 			for i, a := range plan {
 				expr := q.selects[i].expr
 				if a.name != expr.name || a.filter != expr.filter || a.count != 0 || a.seen {
-					t.Fatalf("%s invalid state %d", tc.label, i)
+					t.Fatalf("%s invalid state %d", label, i)
 				}
 				if a.arg != nil {
 					args++
 					if a.arg.kind != expr.args[0].kind || a.arg.name != expr.args[0].name {
-						t.Fatalf("%s invalid argument %d", tc.label, i)
+						t.Fatalf("%s invalid argument %d", label, i)
 					}
 				}
 			}
-			if args != tc.args {
-				t.Fatalf("%s argument count=%d", tc.label, args)
+			if args != want {
+				t.Fatalf("%s argument count=%d", label, args)
 			}
 		}
 		if profile {
-			profileSQLQueryBatches(t, tc.label, true, func() { run(t) })
+			profileSQLQueryBatches(t, label, true, func() { run(t) })
 		} else {
-			t.Run(tc.label, run)
+			t.Run(label, run)
 		}
-	}
+	})
 }
 
 func TestSQLGlobalArgumentOwnership(t *testing.T) {
@@ -328,8 +334,7 @@ func TestSQLGlobalArgumentOwnership(t *testing.T) {
 	}
 }
 
-func TestSQLGlobalArgumentQueries(t *testing.T) {
-	profile := groupFieldProfile(t)
+func globalArgumentQueries(t testing.TB, visit func(string, *CompiledSQLQuery, approximateAggregateStreamSource, []string, []any)) {
 	for _, n := range []int{0, 1, 256} {
 		rows := make([]SQLRow, n)
 		for i := range rows {
@@ -359,31 +364,74 @@ func TestSQLGlobalArgumentQueries(t *testing.T) {
 				t.Fatal(err)
 			}
 			src := approximateAggregateStreamSource{rows: rows}
-			run := func(t *testing.T) {
-				emitted := 0
-				err := query.ExecuteRows(context.Background(), src, nil, SQLQueryOptions{}, func(cols []string, row SQLRow) error {
-					emitted++
-					if len(cols) != len(tc.cols) || len(row) != len(cols) {
-						t.Fatalf("%s columns=%v row=%v", label, cols, row)
-					}
-					for i, name := range tc.cols {
-						if v, ok := row[name]; !ok || cols[i] != name || v != tc.values[i] {
-							t.Fatalf("%s column %s row=%v", label, name, row)
-						}
-					}
-					return nil
-				})
-				if err != nil || emitted != 1 {
-					t.Fatalf("%s emitted=%d err=%v", label, emitted, err)
-				}
-			}
-			if profile {
-				profileSQLQueryBatches(t, label, true, func() { run(t) })
-			} else {
-				t.Run(label, run)
-			}
+			visit(label, query, src, tc.cols, tc.values)
 		}
 	}
+}
+
+func TestSQLGlobalArgumentQueries(t *testing.T) {
+	profile := groupFieldProfile(t)
+	globalArgumentQueries(t, func(label string, query *CompiledSQLQuery, src approximateAggregateStreamSource, names []string, values []any) {
+		run := func(t *testing.T) {
+			emitted := 0
+			err := query.ExecuteRows(context.Background(), src, nil, SQLQueryOptions{}, func(cols []string, row SQLRow) error {
+				emitted++
+				if len(cols) != len(names) || len(row) != len(cols) {
+					t.Fatalf("%s columns=%v row=%v", label, cols, row)
+				}
+				for i, name := range names {
+					if v, ok := row[name]; !ok || cols[i] != name || v != values[i] {
+						t.Fatalf("%s column %s row=%v", label, name, row)
+					}
+				}
+				return nil
+			})
+			if err != nil || emitted != 1 {
+				t.Fatalf("%s emitted=%d err=%v", label, emitted, err)
+			}
+		}
+		if profile {
+			profileSQLQueryBatches(t, label, true, func() { run(t) })
+		} else {
+			t.Run(label, run)
+		}
+	})
+}
+
+func BenchmarkSQLGlobalArguments(b *testing.B) {
+	b.Run("GlobalArgumentPlan", func(b *testing.B) {
+		globalArgumentPlans(b, func(label string, q *sqlQuery, want int) {
+			b.Run(label, func(b *testing.B) {
+				b.ReportAllocs()
+				for b.Loop() {
+					plan, ok := sqlGlobalStreamAggregates(q)
+					if ok != (want >= 0) || (plan == nil) != (want < 0) {
+						b.Fatal("global aggregate eligibility changed")
+					}
+				}
+			})
+		})
+	})
+	b.Run("GlobalArgumentQueries", func(b *testing.B) {
+		globalArgumentQueries(b, func(label string, query *CompiledSQLQuery, src approximateAggregateStreamSource, names []string, _ []any) {
+			b.Run(label, func(b *testing.B) {
+				b.ReportAllocs()
+				for b.Loop() {
+					emitted := 0
+					err := query.ExecuteRows(context.Background(), src, nil, SQLQueryOptions{}, func(cols []string, row SQLRow) error {
+						emitted++
+						if len(cols) != len(names) || len(row) != len(names) {
+							b.Fatal("invalid global aggregate result")
+						}
+						return nil
+					})
+					if err != nil || emitted != 1 {
+						b.Fatalf("emitted=%d err=%v", emitted, err)
+					}
+				}
+			})
+		})
+	})
 }
 
 func TestSQLGlobalArgumentIsolation(t *testing.T) {

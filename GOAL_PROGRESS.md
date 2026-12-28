@@ -78041,6 +78041,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and template, parameter, source and retained result checks across
   visitor failure and reuse. All 225 batches matched the CP4766
   savings. See BENCHMARK.md. Production unchanged.
-- [ ] Prepare paired global argument timing with separate planner
+- [x] Prepare paired global argument timing with separate planner
   and streaming cases. CPU runs await FTS-205 and host recovery
   (17.24/18.27/19.87 > 8).
+
+## CP4768 — 2026-12-28 23:10 SGT — Global argument timing safeguards
+
+- [x] On 4fc129bc6 test-fts073-controls failed only the two new
+  checks for missing GLOBAL_PAIR (62.47 s), then passed all 328
+  tests (69.86 s). See BENCHMARK.md for the preregistered limits.
+- [x] test-sql-global-argument-pair passed in 69.95 s. Primary,
+  borrow and independent control builds took 23.05/29.80/4.14 s.
+  Planner and streaming profiles took 0.18/1.59, 0.18/1.53 and
+  0.20/1.57 s respectively. All queues took 0 s. Verified cleanup
+  of 305, 306 and one reported scratch paths across the three runs.
+  Both builds passed 21 workloads and five extra checks. All 315
+  batches preserved the savings. Production unchanged.
+- [ ] Run benchmark-sql-global-arguments-paired only after FTS-205
+  and host recovery (20.01/17.63/18.74 > 8).
