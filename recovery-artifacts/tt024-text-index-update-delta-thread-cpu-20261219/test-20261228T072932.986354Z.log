@@ -1,0 +1,22 @@
+=== RUN   TestTT024TextIndexUpdateDeltaThreadCPUCalibration
+    tt024_text_index_update_delta_thread_cpu_linux_test.go:38: thread-CPU calibration is opt-in through the host-gated Make target
+--- SKIP: TestTT024TextIndexUpdateDeltaThreadCPUCalibration (0.00s)
+=== RUN   TestTT024TextIndexUpdateDeltaThreadCPUAccounting
+--- PASS: TestTT024TextIndexUpdateDeltaThreadCPUAccounting (0.00s)
+=== RUN   TestTT024TextIndexUpdateDeltaThreadCPUReadsPinnedThread
+--- PASS: TestTT024TextIndexUpdateDeltaThreadCPUReadsPinnedThread (0.01s)
+=== RUN   TestTT024TextIndexUpdateDeltaThreadCPUScheduleAndHostGate
+--- PASS: TestTT024TextIndexUpdateDeltaThreadCPUScheduleAndHostGate (0.00s)
+=== RUN   TestTT024TextIndexUpdateDeltaThreadCPUControlAndCandidateGates
+=== RUN   TestTT024TextIndexUpdateDeltaThreadCPUControlAndCandidateGates/bytes
+    tt024_text_index_update_delta_thread_cpu_linux_test.go:204: control accepted one extra unit across the entire batch
+    tt024_text_index_update_delta_thread_cpu_linux_test.go:213: candidate accepted one extra unit per batch
+=== RUN   TestTT024TextIndexUpdateDeltaThreadCPUControlAndCandidateGates/allocations
+    tt024_text_index_update_delta_thread_cpu_linux_test.go:204: control accepted one extra unit across the entire batch
+    tt024_text_index_update_delta_thread_cpu_linux_test.go:213: candidate accepted one extra unit per batch
+--- FAIL: TestTT024TextIndexUpdateDeltaThreadCPUControlAndCandidateGates (0.00s)
+    --- FAIL: TestTT024TextIndexUpdateDeltaThreadCPUControlAndCandidateGates/bytes (0.00s)
+    --- FAIL: TestTT024TextIndexUpdateDeltaThreadCPUControlAndCandidateGates/allocations (0.00s)
+FAIL
+FAIL	hatrie_cache/hat/hatSchema	0.011s
+FAIL

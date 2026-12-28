@@ -61356,3 +61356,18 @@ The ordinary publisher must still copy caller input. The retained
 snapshot survived mutations through resolver data, snapshots, channel
 output, durable sink data and caller input. CP4374 stays closed.
 Require CP4404 controls and full-query costs before adoption.
+
+## CP4698 — 2026-12-28 15:33 SGT — TT-024 resource accounting
+
+The thread-CPU harness divided integer counter deltas by 131,072 before
+checking equality or median growth. With synthetic 64 B/op and 2 allocs/op,
+one additional byte or allocation in the last control arm passed unnoticed.
+The same increase in every candidate arm also passed. Both cases failed
+their regression tests on the old calculation.
+
+Subtract counters as integers, then divide in floating point. The fixed
+power-of-two batch size preserves a 1/131072 increment exactly at these
+magnitudes. Log both rates with %g. All four regressions are now detected.
+This check supplies no timing evidence. Retain exact parity, stable controls,
+at least 10% lower median update CPU, wall safeguards and no median growth
+in bytes or allocations. The previous schedule remains closed.

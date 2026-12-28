@@ -76909,3 +76909,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Run sub001-paired-002 after FTS-205 and host recovery. Loads
   15.87/15.51/14.58 exceed 8. No timing or production change.
+
+## CP4698 — 2026-12-28 15:35 SGT — TT-024 resource gate regression
+
+- [x] On 8e612b2da, make test-tt024-text-index-update-delta-thread-cpu-go-harness
+  reproduced four missed increases (103.34s). After the fix it passed
+  (96.79s). A fresh run verified the final log format changed during the
+  first rebuild (112.46s). The isolated Go cache rebuild dominates each
+  run, with 0.011s in package tests. Retained the red and final logs in
+  recovery-artifacts/tt024-text-index-update-delta-thread-cpu-20261219
+  and removed the byte-identical intermediate pass. Each run skipped
+  calibration and optimization-tmp-current-status reported zero leftovers.
+  make test-tt024-text-index-update-delta-aa-harness passed 13 tests (0.19s).
+- [ ] Keep TT-024 timing deferred pending a distinct preregistered method
+  or controlled runtime. No production change or new speedup claim.

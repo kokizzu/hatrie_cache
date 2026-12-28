@@ -26,8 +26,8 @@ type tt024AAThreadCPUArmResult struct {
 	side           string
 	threadCPUPerOp float64
 	wallNSPerOp    float64
-	bytesPerOp     uint64
-	allocsPerOp    uint64
+	bytesPerOp     float64
+	allocsPerOp    float64
 }
 
 type tt024AAThreadCPUIndexStrategy func(*materializedTextIndex, int, interface{}, interface{})
@@ -184,6 +184,35 @@ func TestTT024TextIndexUpdateDeltaThreadCPUControlAndCandidateGates(t *testing.T
 	}
 	if failures := tt024AAEvaluateThreadCPUComparison(candidate); len(failures) != 0 {
 		t.Fatalf("candidate meeting CPU and wall-time gates rejected: %v", failures)
+	}
+
+	for _, counter := range []string{"bytes", "allocations"} {
+		t.Run(counter, func(t *testing.T) {
+			before := runtime.MemStats{TotalAlloc: 1024, Mallocs: 32}
+			after := runtime.MemStats{
+				TotalAlloc: before.TotalAlloc + 64*tt024AAThreadCPUUpdateCount,
+				Mallocs:    before.Mallocs + 2*tt024AAThreadCPUUpdateCount,
+			}
+			if counter == "bytes" {
+				after.TotalAlloc++
+			} else {
+				after.Mallocs++
+			}
+			aa := append([]tt024AAThreadCPUArmResult(nil), control...)
+			aa[len(aa)-1].recordResources(&before, &after)
+			if len(tt024AAEvaluateThreadCPUControl(aa)) == 0 {
+				t.Error("control accepted one extra unit across the entire batch")
+			}
+			ab := append([]tt024AAThreadCPUArmResult(nil), candidate...)
+			for i := range ab {
+				if ab[i].side == "candidate" {
+					ab[i].recordResources(&before, &after)
+				}
+			}
+			if len(tt024AAEvaluateThreadCPUComparison(ab)) == 0 {
+				t.Error("candidate accepted one extra unit per batch")
+			}
+		})
 	}
 
 	resourceMismatch := append([]tt024AAThreadCPUArmResult(nil), control...)
@@ -393,11 +422,15 @@ func tt024AAThreadCPURunArm(t *testing.T, phase string, pair int, side string, i
 		phase: phase, pair: pair, side: side,
 		threadCPUPerOp: float64(cpuElapsed) / float64(tt024AAThreadCPUUpdateCount),
 		wallNSPerOp:    float64(wallElapsed.Nanoseconds()) / float64(tt024AAThreadCPUUpdateCount),
-		bytesPerOp:     (after.TotalAlloc - before.TotalAlloc) / tt024AAThreadCPUUpdateCount,
-		allocsPerOp:    (after.Mallocs - before.Mallocs) / tt024AAThreadCPUUpdateCount,
 	}
-	t.Logf("TT024_THREAD_CPU arm phase=%s pair=%d side=%s cpu_ns/op=%.2f wall_ns/op=%.2f B/op=%d allocs/op=%d", result.phase, result.pair, result.side, result.threadCPUPerOp, result.wallNSPerOp, result.bytesPerOp, result.allocsPerOp)
+	result.recordResources(&before, &after)
+	t.Logf("TT024_THREAD_CPU arm phase=%s pair=%d side=%s cpu_ns/op=%.2f wall_ns/op=%.2f B/op=%g allocs/op=%g", result.phase, result.pair, result.side, result.threadCPUPerOp, result.wallNSPerOp, result.bytesPerOp, result.allocsPerOp)
 	return result
+}
+
+func (arm *tt024AAThreadCPUArmResult) recordResources(before, after *runtime.MemStats) {
+	arm.bytesPerOp = float64(after.TotalAlloc-before.TotalAlloc) / tt024AAThreadCPUUpdateCount
+	arm.allocsPerOp = float64(after.Mallocs-before.Mallocs) / tt024AAThreadCPUUpdateCount
 }
 
 func tt024AAThreadCPURequireHostGate(t *testing.T, phase, stage string, pair int) {
@@ -432,7 +465,7 @@ func tt024AAEvaluateThreadCPUControl(results []tt024AAThreadCPUArmResult) []stri
 	}
 	aCPU, bCPU, cpuRatios := make([]float64, 0, tt024AAThreadCPUPairCount), make([]float64, 0, tt024AAThreadCPUPairCount), make([]float64, 0, tt024AAThreadCPUPairCount)
 	aWall, bWall, wallRatios := make([]float64, 0, tt024AAThreadCPUPairCount), make([]float64, 0, tt024AAThreadCPUPairCount), make([]float64, 0, tt024AAThreadCPUPairCount)
-	var expectedBytes, expectedAllocs uint64
+	var expectedBytes, expectedAllocs float64
 	resourceSet := false
 	for pair := 1; pair <= tt024AAThreadCPUPairCount; pair++ {
 		a, b := pairs[pair]["same_a"], pairs[pair]["same_b"]
@@ -446,7 +479,7 @@ func tt024AAEvaluateThreadCPUControl(results []tt024AAThreadCPUArmResult) []stri
 			if !resourceSet {
 				expectedBytes, expectedAllocs, resourceSet = arm.bytesPerOp, arm.allocsPerOp, true
 			} else if arm.bytesPerOp != expectedBytes || arm.allocsPerOp != expectedAllocs {
-				return []string{fmt.Sprintf("control resources differ: expected %d B/op %d allocs/op, saw %d B/op %d allocs/op", expectedBytes, expectedAllocs, arm.bytesPerOp, arm.allocsPerOp)}
+				return []string{fmt.Sprintf("control resources differ: expected %g B/op %g allocs/op, saw %g B/op %g allocs/op", expectedBytes, expectedAllocs, arm.bytesPerOp, arm.allocsPerOp)}
 			}
 		}
 	}
@@ -487,10 +520,10 @@ func tt024AAEvaluateThreadCPUComparison(results []tt024AAThreadCPUArmResult) []s
 		candidateWallRatios = append(candidateWallRatios, candidate.wallNSPerOp/baseline.wallNSPerOp)
 		baselineWall = append(baselineWall, baseline.wallNSPerOp)
 		candidateWall = append(candidateWall, candidate.wallNSPerOp)
-		baselineBytes = append(baselineBytes, float64(baseline.bytesPerOp))
-		candidateBytes = append(candidateBytes, float64(candidate.bytesPerOp))
-		baselineAllocs = append(baselineAllocs, float64(baseline.allocsPerOp))
-		candidateAllocs = append(candidateAllocs, float64(candidate.allocsPerOp))
+		baselineBytes = append(baselineBytes, baseline.bytesPerOp)
+		candidateBytes = append(candidateBytes, candidate.bytesPerOp)
+		baselineAllocs = append(baselineAllocs, baseline.allocsPerOp)
+		candidateAllocs = append(candidateAllocs, candidate.allocsPerOp)
 	}
 	baselineMedianCPU := tt024AAMedian(append([]float64(nil), baselineCPU...))
 	candidateMedianCPU := tt024AAMedian(append([]float64(nil), candidateCPU...))
