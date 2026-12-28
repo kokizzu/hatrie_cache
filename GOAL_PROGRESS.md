@@ -78092,7 +78092,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   The 256-row multiple case still uses 1034 allocations per call
   with CP4769. Check field, expression, error and fallback paths
   before attributing any cost to the one-row slice.
-- [ ] Prepare paired native argument timing separately from filter
+- [x] Prepare paired native argument timing separately from filter
   evaluation. Keep FTS-205 and host gates before CPU timing.
 
 ## CP4771 — 2026-12-28 23:28 SGT — Aggregate field predicates
@@ -78125,3 +78125,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   scratch and receipt directory absent. Production unchanged.
 - [ ] Run benchmark-sql-filter-fields-paired after FTS-205 and
   host recovery (26.54/21.72/19.16 > 8). See BENCHMARK.md.
+
+## CP4773 — 2026-12-28 23:42 SGT — Native argument timing safeguards
+
+- [x] On e17f98da8 test-fts073-controls failed only the two new
+  tests for missing NATIVE_PAIR (96.44 s). After adding the plan
+  all 332 passed (100.61 s). Verified 307 and 308 reported scratch
+  paths absent after the respective runs.
+- [x] test-sql-native-arguments-pair passed in 71.75 s. Primary,
+  borrow and independent control builds took 32.40/22.80/3.98 s.
+  Planner profiles took 0.26/0.25/0.26 s and native executions
+  1.28/1.17/1.21 s. All queues took 0 s. Verified scratch and
+  receipt directory absent. All 390 batches reproduced CP4769/70.
+  Production unchanged. See BENCHMARK.md for timing criteria.
+- [ ] Run benchmark-sql-native-arguments-paired after FTS-205
+  and host recovery (25.86/22.84/20.31 > 8).

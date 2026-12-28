@@ -125,6 +125,13 @@ test-sql-aggregate-filter-fields:
 inspect-sql-aggregate-filter-fields:
 	python3 -B scripts/sql_group_field.py --filter-fields
 
+.PHONY: test-sql-native-arguments-pair benchmark-sql-native-arguments-paired
+test-sql-native-arguments-pair:
+	python3 -B scripts/sql_group_field.py --native-pair-check
+
+benchmark-sql-native-arguments-paired:
+	python3 -B scripts/sql_group_field.py --native-paired
+
 .PHONY: test-sql-native-argument-queries inspect-sql-native-argument-queries
 test-sql-native-argument-queries:
 	python3 -B scripts/sql_group_field.py --native-queries-check

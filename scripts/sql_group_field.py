@@ -181,6 +181,14 @@ NATIVE_QUERIES = replace(
     test_pattern="^Test(" + "|".join(NATIVE_CHECKS) + "|SQLNativeArgument(Queries|Ownership))$")
 
 
+NATIVE_PAIR = replace(
+    NATIVE_QUERIES, parity_prefix="SQL", benchmark="BenchmarkSQLNativeArguments", candidate="borrow",
+    receipt=Path("recovery-artifacts/sql-native-arguments-001/controls.jsonl"),
+    cells=tuple(part.parity_prefix.removeprefix("SQL") + case
+                for part in (NATIVE_ARGS, NATIVE_QUERIES) for case in part.cells),
+    test_pattern=NATIVE_QUERIES.test_pattern + "|^TestSQLNativeArgumentPlan$")
+
+
 FILTER_FIELDS = replace(
     NATIVE_QUERIES, parity_prefix="SQL", benchmark="BenchmarkSQLAggregateFilterFields", candidate="field",
     receipt=Path("recovery-artifacts/sql-filter-fields-001/controls.jsonl"),
@@ -305,6 +313,8 @@ def ordered_overlay(tmp):
 def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205
     require_fts205()
+    if spec == NATIVE_PAIR:
+        return gate.paired_binaries(spec, native_arguments_overlay)
     if spec == FILTER_FIELDS:
         return gate.paired_binaries(spec, filter_fields_overlay)
     if spec == GLOBAL_PAIR:
@@ -323,6 +333,13 @@ def timing(spec=SPEC):
 
 
 def verify_pair(commands, env, *, spec):
+    if spec == NATIVE_PAIR:
+        binary = commands[spec.baseline]
+        primary = aggregate_profile(binary, env, spec.baseline, spec)
+        if aggregate_costs(binary.parent, "control", [], spec) != primary:
+            raise ValueError("unchanged native argument controls disagree")
+        check_native_arguments(primary, aggregate_profile(commands[spec.candidate], env, spec.candidate, spec))
+        return
     if spec == FILTER_FIELDS:
         binary = commands[spec.baseline]
         primary = aggregate_profile(binary, env, spec.baseline, spec)
@@ -472,10 +489,17 @@ def aggregate_profile(binary, env, arm, spec):
         if tuple(costs) != spec.cells:
             raise ValueError("inconsistent filter profiles")
         return frames, costs
-    if spec in (NATIVE_ARGS, NATIVE_QUERIES):
+    if spec in (NATIVE_ARGS, NATIVE_QUERIES, NATIVE_PAIR):
         frames = tuple(group_frame(binary, env, arm, name) for name in (
             "nativeSQLDataflowAggregateExpression", "nativeSQLDataflowAggregatePlan",
             "executeNativeSQLDataflowAggregates"))
+        if spec == NATIVE_PAIR:
+            costs = {part.parity_prefix.removeprefix("SQL") + key: cost
+                     for part in (NATIVE_ARGS, NATIVE_QUERIES)
+                     for key, cost in profile(binary, env, arm, part).items()}
+            if tuple(costs) != spec.cells:
+                raise ValueError("inconsistent native argument profiles")
+            return frames, costs
         return frames, profile(binary, env, arm, spec)
     if spec in (GLOBAL_ARGS, GLOBAL_QUERIES, GLOBAL_PAIR):
         frames = tuple(group_frame(binary, env, arm, name) for name in (
@@ -609,16 +633,21 @@ def compare_native_arguments(tmp, spec):
     if aggregate_costs(tmp, "control", [], spec) != (frames, costs):
         raise ValueError("unchanged native argument controls disagree")
     flag = native_arguments_overlay(tmp)
-    after, trial = aggregate_costs(tmp, "borrow", [flag], spec)
+    check_native_arguments((frames, costs), aggregate_costs(tmp, "borrow", [flag], spec))
+    build(tmp, "primary-race", ["-race"], spec)
+    build(tmp, "borrow-race", ["-race", flag], spec)
+
+
+def check_native_arguments(primary, candidate):
+    frames, costs = primary
+    after, trial = candidate
     if any(b > a for a, b in zip(frames, after, strict=True)):
         raise ValueError("native aggregate frame grew")
     copies = dict(star=0, count=1, mixed=5, predicate=1, conditional=2, multiple=8, filtered=0, fallback=1)
     for key, (size, count, tiny) in costs.items():
-        saved = 16 * copies[key.split("_")[0]]
+        saved = 16 * copies[key.split("/")[-1].split("_")[0]]
         if trial[key] != (size - 320 * saved, count - saved, tiny):
             raise ValueError("unexpected native argument savings " + key)
-    build(tmp, "primary-race", ["-race"], spec)
-    build(tmp, "borrow-race", ["-race", flag], spec)
 
 
 def compare_global_arguments(tmp, spec):
@@ -791,6 +820,8 @@ if __name__ == "__main__":
     modes.add_argument("--global-queries-check", action="store_true")
     modes.add_argument("--native-args-check", action="store_true")
     modes.add_argument("--native-queries-check", action="store_true")
+    modes.add_argument("--native-pair-check", action="store_true")
+    modes.add_argument("--native-paired", action="store_true")
     modes.add_argument("--filter-fields-check", action="store_true")
     modes.add_argument("--filter-fields", action="store_true")
     modes.add_argument("--filter-pair-check", action="store_true")
@@ -835,14 +866,19 @@ if __name__ == "__main__":
         raise SystemExit(0 if gate.paired_binaries(DECIMAL_PAIR, int_key_overlay, parity_only=True) else 1)
     if args.names_pair_check:
         raise SystemExit(0 if gate.paired_binaries(NAMES_PAIR, projection_names_overlay, parity_only=True) else 1)
+    if args.native_pair_check:
+        raise SystemExit(0 if gate.paired_binaries(NATIVE_PAIR, native_arguments_overlay, parity_only=True) else 1)
     if args.filter_pair_check:
         raise SystemExit(0 if gate.paired_binaries(FILTER_FIELDS, filter_fields_overlay, parity_only=True) else 1)
     if args.global_pair_check:
         raise SystemExit(0 if gate.paired_binaries(GLOBAL_PAIR, global_arguments_overlay, parity_only=True) else 1)
     if (args.paired or args.ordered_paired or args.aggregate_paired or args.state_paired
-            or args.decimal_paired or args.names_paired or args.global_paired or args.filter_paired):
+            or args.decimal_paired or args.names_paired or args.global_paired or args.filter_paired
+            or args.native_paired):
         try:
             plan = ORDERED if args.ordered_paired else SPEC
+            if args.native_paired:
+                plan = NATIVE_PAIR
             if args.filter_paired:
                 plan = FILTER_FIELDS
             if args.global_paired:

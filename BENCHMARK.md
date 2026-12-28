@@ -63681,3 +63681,26 @@ max/min ≤1.05 for each arm and paired ratios in both phases.
 Reject median heap growth. Require both ratio of median ns/op
 and median paired ratio ≤0.90 for native predicate, conditional
 and multiple at 256 rows and ≤1.03 for all 30 other cases.
+
+## CP4773 — 2026-12-28 — Paired native aggregate arguments
+
+Run `benchmark-sql-native-arguments-paired` after FTS-205 on quiet
+synchronized master. Reserve recovery-artifacts/sql-native-arguments-001/
+and refuse existing controls.jsonl or comparison.jsonl. Apply only
+CP4769 borrowing. Parse or compile before timing. Keep planning
+separate from native Execute. Require 26 cases and ten additional
+checks per build, identical unchanged controls, exact CP4769/70
+allocation deltas and no frame growth. On e17f98da8 with this
+harness `test-sql-native-arguments-pair` reproduced both sets of
+savings across 390 batches. No CPU result.
+
+Use one P, GOGC=100, 12 quiet intervals and 500 ms samples.
+Warm primary and require ten unchanged pairs per case with equal
+heap metrics and time ratios in [0.95, 1.05]. Only after all pass,
+warm both builds and run ten alternating pairs per case. Require
+max/min ≤1.05 for each arm and paired ratios in both phases.
+Reject median heap growth. Require both ratio of median ns/op
+and median paired ratio ≤0.90 for six planner cases that save
+copies (including late fallback) and ten non-star queries over
+zero or one row. Require ≤1.03 for COUNT(*), early FILTER rejection
+and remaining 256-row cases.

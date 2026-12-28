@@ -594,8 +594,7 @@ func TestSQLAggregateFilterField(t *testing.T) {
 	}
 }
 
-func TestSQLNativeArgumentPlan(t *testing.T) {
-	profile := groupFieldProfile(t)
+func nativeArgumentPlans(t testing.TB, visit func(string, *sqlQuery, int, int)) {
 	for _, tc := range []struct {
 		label, selects string
 		args, filters  int
@@ -613,16 +612,23 @@ func TestSQLNativeArgumentPlan(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		visit(tc.label, q, tc.args, tc.filters)
+	}
+}
+
+func TestSQLNativeArgumentPlan(t *testing.T) {
+	profile := groupFieldProfile(t)
+	nativeArgumentPlans(t, func(label string, q *sqlQuery, wantArgs, wantFilters int) {
 		run := func(t *testing.T) {
 			plan, ok := nativeSQLDataflowAggregatePlan(q)
-			if tc.args < 0 {
+			if wantArgs < 0 {
 				if ok || plan != nil {
-					t.Fatalf("%s unexpectedly accepted", tc.label)
+					t.Fatalf("%s unexpectedly accepted", label)
 				}
 				return
 			}
 			if !ok || len(plan) != len(q.selects) {
-				t.Fatalf("%s plan length=%d ok=%v", tc.label, len(plan), ok)
+				t.Fatalf("%s plan length=%d ok=%v", label, len(plan), ok)
 			}
 			args, filters := 0, 0
 			for i, agg := range plan {
@@ -644,16 +650,33 @@ func TestSQLNativeArgumentPlan(t *testing.T) {
 					}
 				}
 			}
-			if args != tc.args || filters != tc.filters {
-				t.Fatalf("%s args=%d filters=%d", tc.label, args, filters)
+			if args != wantArgs || filters != wantFilters {
+				t.Fatalf("%s args=%d filters=%d", label, args, filters)
 			}
 		}
 		if profile {
-			profileSQLQueryBatches(t, tc.label, true, func() { run(t) })
+			profileSQLQueryBatches(t, label, true, func() { run(t) })
 		} else {
-			t.Run(tc.label, run)
+			t.Run(label, run)
 		}
-	}
+	})
+}
+
+func BenchmarkSQLNativeArguments(b *testing.B) {
+	b.Run("NativeArgumentPlan", func(b *testing.B) {
+		nativeArgumentPlans(b, func(label string, q *sqlQuery, wantArgs, _ int) {
+			b.Run(label, func(b *testing.B) {
+				b.ReportAllocs()
+				for b.Loop() {
+					plan, ok := nativeSQLDataflowAggregatePlan(q)
+					if ok != (wantArgs >= 0) || (plan == nil) != (wantArgs < 0) {
+						b.Fatal("native aggregate eligibility changed")
+					}
+				}
+			})
+		})
+	})
+	benchmarkNativeArgumentQueries(b)
 }
 
 func TestSQLGlobalArgumentIsolation(t *testing.T) {
