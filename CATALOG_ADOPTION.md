@@ -23,16 +23,16 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 01:41 SGT
+## Current audit snapshot — 2026-12-29 01:51 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,042 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,043 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 210/210, and supplementary FTS 211/211. It found zero unmapped
-IDs, 1,319 source-to-mechanism edges, and 1,046 distinct mechanisms:
-584 represented, 237 excluded, 225 held, zero unresolved, and zero
+Redpanda 210/210, and supplementary FTS 212/212. It found zero unmapped
+IDs, 1,320 source-to-mechanism edges, and 1,047 distinct mechanisms:
+584 represented, 238 excluded, 225 held, zero unresolved, and zero
 eligible. The current ledger-derived eligible count is zero; held rows
 still require their recorded evidence, controls, or caller conditions.
-See CP4780 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
+See CP4781 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
@@ -171,6 +171,7 @@ held mechanism into an eligible optimization.
 | literal-regex-preparation | FTS-009 | represented | CP3238 | SQL prepares literal regexes. Phrase regexes would add query semantics. |
 | automaton-warmup | FTS-010 | excluded | CP3238 | No dictionary automaton warmup path. |
 | multipath-existence | FTS-011 | held | CP4250 | Preserve mixed predicates. The v5 resource mismatch and v6 runnable gate closed both schedules. |
+| lucene-postings-simd-decode | FTS-212 | excluded | CP4781 | No compressed Hatrie FTS postings stream or measured decode path. |
 | packed-field-unpacking | FTS-012 | held | CP3239 | No measured bit-packed search column. Decimal result masks are separate. |
 | arm-vector-filter | FTS-013 | held | CP3239 | Require an ARM workload and portable fallback parity. |
 | sparse-column-rank | FTS-014 | excluded | CP3239 | Sparse primary marks identify scan windows rather than optional values. |

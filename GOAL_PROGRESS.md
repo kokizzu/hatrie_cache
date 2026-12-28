@@ -78327,3 +78327,33 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-29 01:43 (0:12) Published the four validated CP4780
   evidence paths in `2a8e6a89b`; a fresh fetch confirmed
   `origin/master == HEAD`, 0/0 ahead/behind, and no dirty or untracked paths.
+
+## CP4781 — 2026-12-29 SGT — Lucene SIMD postings decode screen
+
+- Lucene 10.3.0's change log records interchanging `PostingsDecodingUtil`
+  loops to improve memory access and enable SIMD vectorization. It gives no
+  Hatrie-comparable workload result.
+- Hatrie's `TokenPostingsIndex` keeps each term's row membership in
+  `[]RoaringBitmap`; `MatchAllInto` intersects bitmap sets and does not decode
+  a compressed posting stream. CH-U48's optional term frequencies and document
+  lengths are separate score state. Existing CH-025 benchmarks measure bitmap
+  lookup/intersection, not a compressed decoder.
+- FTS-012's packed fast-field unpacking, FTS-013's ARM vector filters, and
+  Redpanda RPD-205/208's HCS1 wire decoding are adjacent but different
+  representations. FTS-001/005 WAND and seek calibration failures do not
+  establish a decoder regression or failure. No FTS-212-specific attempt was
+  found.
+- Exclude the direct transfer because there is no compatible compressed Hatrie
+  FTS posting stream or measured decode bottleneck. No production code,
+  behavior, or contract changed.
+- `make -s test-fts-product-ideas-audit` passed 15 cases and
+  `verify-fts-product-ideas` confirmed 212 sequential rows and local links.
+  `test-inspiration-crosswalk-audit` passed 12 cases;
+  `verify-fts-catalog-crosswalk` mapped 212/212. `test-catalog-adoption`
+  passed 8 cases; `verify-catalog-adoption` reconciled 1,043 IDs, 1,320
+  edges, and 1,047 mechanisms (584 represented, 238 excluded, 225 held,
+  zero unresolved, zero eligible). Every validation was immediately followed
+  by an owned-temp audit with total 0 and no remaining paths. `git diff
+  --check` passed. No Go tests or benchmarks ran for this source screen.
+- [ ] Publish the four validated CP4781 evidence paths to verified
+  `origin/master` and record a fresh-fetch receipt.
