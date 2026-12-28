@@ -7,6 +7,7 @@ import subprocess
 from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
+                             TR023G, functional_lookup_overlay,
                              CALL_VARIANTS, CALL_DIRECT, call_overlay, call_direct_overlay,
                              JRN001, JRN002, JRN003, journal_scan_overlay, journal_payload_overlay, journal_size_overlay,
                              JRN004, journal_physical_overlay, journal_plain_overlay,
@@ -221,6 +222,8 @@ def compare_trigram_costs(spec=FTS082, overlay=trigram_overlay):
 def query_bytes(output, cell, kind):
     lines = [line for line in output.splitlines() if f"{kind}-memory " in line]
     allow_zero = kind in ("bitmap", "membership") or (kind == "miss" and cell in ("appendempty", "visitempty"))
+    if kind == "functional":
+        allow_zero = cell not in ("fresh", "short")
     amount = r"0|[1-9]\d*" if allow_zero else r"[1-9]\d*"
     pattern = rf".*{re.escape(kind)}-memory {re.escape(cell)} calls=8 allocated=({amount}) live=0"
     match = re.fullmatch(pattern, lines[0]) if output.count(f"{kind}-memory ") == 1 else None
@@ -347,6 +350,33 @@ def compare_query_memory(spec, overlay, kind, *, inspect_binary=None):
     if worse:
         raise RuntimeError(f"{kind} allocation growth: {worse}")
     return samples
+
+
+def functional_frames(assembly):
+    pattern = (r"^TEXT " + re.escape(PACKAGE) +
+               r"(\(\*FunctionalIndex\[go\.shape\..+\]\)\.LookupInto)\(SB\) ")
+    names = re.findall(pattern, assembly, re.M)
+    if not any("id uint64" in s for s in names) or not any("payload [160]uint8" in s for s in names):
+        raise ValueError(f"missing compact or wide lookup: {names}")
+    return {name: frame_size(assembly, name) for name in names}
+
+
+def compare_functional_storage():
+    sizes = {}
+
+    def inspect(arm, binary, env):
+        assembly = subprocess.check_output(
+            ["go", "tool", "objdump", "-s", r"FunctionalIndex.*\.LookupInto$", binary],
+            env=env, text=True)
+        sizes[arm] = functional_frames(assembly)
+        for name, size in sorted(sizes[arm].items()):
+            print(arm, name, size, flush=True)
+
+    spec = replace(TR023G, required=TR023G.required + ("TR023GWideDestination",))
+    compare_query_memory(spec, functional_lookup_overlay, "functional", inspect_binary=inspect)
+    base, trial = sizes[spec.baseline], sizes[spec.candidate]
+    if base.keys() != trial.keys() or any(trial[name] > base[name] for name in base):
+        raise RuntimeError("functional lookup shape mismatch or frame growth")
 
 
 def compare_delay_components():
@@ -862,7 +892,10 @@ def main():
     group.add_argument("--trigram-four", action="store_true")
     group.add_argument("--trigram-costs", action="store_true")
     group.add_argument("--tail-paths", action="store_true")
+    group.add_argument("--functional-storage", action="store_true")
     args = parser.parse_args()
+    if args.functional_storage:
+        return compare_functional_storage()
     if args.call_direct:
         return compare_call_costs(dedicated=True)
     if args.journal_physical:

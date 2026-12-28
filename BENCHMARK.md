@@ -61173,3 +61173,33 @@ and every increase. One block per 128 KiB saved, rounded up.
 Keep SQL-C76-STATIC-SCALAR-CACHE-001 and this second-group branch closed.
 A different design must preserve the shared executor frame and isolate
 worker allocation noise before any timing. No production change.
+
+## CP4693 — 2026-12-28 15:00 SGT — TR-23 generic lookup storage
+
+On 9e2f91366 with Go 1.26.11 linux/amd64, make inspect-tr023g-storage
+compares CP4397 direct value reads with primary under the same RLock.
+Each row measures one linked LookupInto shape in go tool objdump,
+including saved BP. Each block rounds savings up to 32 bytes.
+
+| Value fields | Primary B | Direct B | Frame bytes saved |
+| --- | ---: | ---: | --- |
+| int | 200 | 200 | 0 · |
+| ID, Key, Value | 296 | 200 | 96 ███ |
+| Name, Age | 280 | 200 | 80 ███ |
+| Tenant, Active, Score | 296 | 200 | 96 ███ |
+| id, key, version | 208 | 208 | 0 · |
+| string, pointer, 160-byte payload | 1376 | 968 | 408 █████████████ |
+
+The target three-uint64 row has no frame savings. All four string-key
+shapes use smaller frames. For the wide shape, check exact results
+and pointer identity at 0 through 9 hits. Verify zero, short, exact
+and spare capacities, backing identity and untouched storage.
+
+For the CP4397 uint64 fixture, eight calls per isolated process with
+full heap profiling and one logical processor gave identical totals.
+Fresh and short each allocated 1536 B per eight calls (192 B and one
+allocation per call). One, two, three, eight, large and miss allocated
+zero. Every profile retained zero lookup bytes. Heap measurements do
+not cover the wide shape. Keep CP4423 schedule 001 closed. Require
+different controls or a controlled host and the original 10% eight-hit
+threshold before adoption. No CPU timing or production change.

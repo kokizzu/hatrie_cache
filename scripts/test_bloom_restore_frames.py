@@ -51,6 +51,20 @@ class RetentionTests(unittest.TestCase):
 
 
 class BloomFrameTests(unittest.TestCase):
+    def test_functional_lookup_shapes(self):
+        def symbol(shape):
+            return ("TEXT " + frames.PACKAGE + "(*FunctionalIndex[go.shape." + shape +
+                    ",go.shape.uint64]).LookupInto(SB) source.go\n"
+                    " PUSHQ BP\n MOVQ SP, BP\n SUBQ $0x38, SP\n")
+        sample = symbol("struct { id uint64 }") + symbol("struct { payload [160]uint8 }")
+        self.assertEqual(list(frames.functional_frames(sample).values()), [64, 64])
+        with self.assertRaises(ValueError):
+            frames.functional_frames(symbol("uint64"))
+        self.assertEqual(frames.query_bytes("functional-memory eight calls=8 allocated=0 live=0",
+                                           "eight", "functional"), 0)
+        with self.assertRaises(ValueError):
+            frames.query_bytes("functional-memory fresh calls=8 allocated=0 live=0", "fresh", "functional")
+
     def test_compact_heap_covers_encoder_only_and_width_trials(self):
         stores = sql.RPD204COMPACT
         rows = [f"compact-heap encode{cell} wire=1032 bytes=1152" for cell in stores.cells]

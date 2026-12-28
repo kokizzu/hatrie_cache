@@ -76812,3 +76812,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Keep both SQL 76 designs closed. Reopen only for a materially
   different design with unchanged executor frame and reliable worker
   controls. FTS-205 remains first after host recovery.
+
+## CP4693 — 2026-12-28 15:00 SGT — TR-23 generic storage
+
+- [x] On 9e2f91366 added wide destination tests before frame inspection.
+  make tr023g-parity passed in 8.27s (builds 3.92/4.08s).
+  test-rpd197-frames failed before the new inspector (0.61s), then
+  passed 109 tests in 0.54s. inspect-tr023g-storage passed in 5.85s
+  (builds 0.58/0.45s), eight workloads and six extra checks per arm.
+  tr023g-race passed in 23.55s (9.49/9.46s). Verified each scratch
+  directory absent. BENCHMARK.md records six shapes and eight profiles.
+- [ ] CP4423 timing remains closed. The compact target frame matched
+  primary. FTS-205 remains first once all three loads are below 8.
