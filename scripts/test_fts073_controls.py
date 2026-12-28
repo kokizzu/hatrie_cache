@@ -1957,7 +1957,8 @@ class Controls(unittest.TestCase):
                 return (Path(tmp) / gate.ranked_insertion_source().name).read_text()
 
         base = gate.ranked_insertion_source().read_text()
-        initialized = read(gate.ranked_init_overlay)
+        initialized = gate.initialize_ranked_capacity(base)
+        self.assertIn("if k1 == DefaultTokenPostingsRankK1 {", initialized)
         for spec, build, original in (
             (gate.FTS205INIT, gate.ranked_typed_init_overlay, base),
             (gate.FTS205INITMAP, gate.ranked_typed_init_map_overlay, read(gate.ranked_map_overlay)),
@@ -1974,8 +1975,11 @@ class Controls(unittest.TestCase):
     def test_ranked_heap_initializer(self):
         spec = gate.FTS206INIT
         self.check_position_gate(spec, gate.ranked_init_overlay, ("large", "all"))
-        self.assertEqual(spec, replace(gate.FTS205, candidate="initCapacity",
-                                      receipt=Path("recovery-artifacts/fts206init-001/controls.jsonl")))
+        self.assertEqual(spec, replace(
+            gate.FTS205, candidate="initCapacity",
+            required=(*gate.FTS205.required, "FTS201QueueOrder"),
+            test_pattern=gate.FTS205.test_pattern.replace("FTS205|", "FTS201QueueOrder|FTS205|"),
+            receipt=Path("recovery-artifacts/fts206init-002/controls.jsonl")))
         source = gate.ranked_insertion_source()
         with tempfile.TemporaryDirectory() as tmp:
             gate.ranked_init_overlay(tmp)
@@ -1983,7 +1987,8 @@ class Controls(unittest.TestCase):
         original = source.read_text()
         self.assertTrue(trial.startswith(original.replace("heap.Init(&top)",
                                                          "top.initCapacity(k1, limit, candidates.Count())")))
-        self.assertIn("if k1 == DefaultTokenPostingsRankK1 {", trial)
+        self.assertEqual(trial, gate.initialize_ranked_capacity(original).replace(
+            "if k1 == DefaultTokenPostingsRankK1 {", "if k1 <= math.MaxUint32 {"))
         self.assertIn("make(rankedTokenPostingsHeap, 0, min(uint64(limit), count))", trial)
         self.assertIn("heap.Init(top)", trial)
         self.assertIn("//go:noinline\nfunc (top *rankedTokenPostingsHeap) initCapacity", trial)

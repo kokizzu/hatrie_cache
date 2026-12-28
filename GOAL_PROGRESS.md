@@ -76391,3 +76391,25 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Time 002 after FTS-205. Host load 13.24/12.13/12.24 exceeded
   8. Keep the extreme K1 fallback and CP4650 timing thresholds.
+
+## CP4672 — 2026-12-28 13:23 SGT — FTS-206 custom capacity
+
+- [x] make fts206init-parity on 001 passed (4.79s, builds 0.42/3.55s).
+  test-fts073-controls caught missing K1 coverage (13.73s), passed
+  257 tests after implementation (23.74s) and again with full protocol
+  assertions (13.81s). test-rpd197-frames passed 98 tests (0.25s).
+  The standalone trial now requires CP4671's 540 boundary comparisons.
+  Shared fixture recheck fts201-parity passed (1.71s, 0.40/0.44s).
+  All 002 checks below passed. Verified scratch removal. See BENCHMARK.md.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | --- | --- |
+| inspect-fts206init-frames | 8.96 | 0.43/3.58 | 8 + 9 |
+| fts206init-parity | 1.64 | 0.44/0.41 | 8 + 9 |
+| fts206init-race | 18.11 | 0.61/9.18 | 8 + 9 |
+| fts206init-memory | 3.06 | 0.45/0.47 | 8 + 9 |
+| fts206init-reuse | 3.42 | 0.45/0.53 | 8 + 9 |
+| fts206init-short | 3.16 | 0.44/0.44 | 8 + 9 |
+
+- [ ] Time 002 after FTS-205. Load 13.02/12.07/12.14 exceeds 8.
+  No production change.

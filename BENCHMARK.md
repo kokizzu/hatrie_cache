@@ -60535,3 +60535,41 @@ Use make fts201-paired under the CP4650 and CP4493 gates. Keep all
 eight unchanged controls first, eight alternating 200 ms pairs,
 10% targets on large and all, 5% fallback limits and no per-pair
 resource growth. No CPU result or production change.
+
+## CP4672 — 2026-12-28 13:23 SGT — bounded custom heap capacity
+
+Apply CP4671's conservative K1 cutoff to the standalone CP4559
+initializer. Reserve at most min(limit, candidate count) slots.
+For valid postings and positive frequencies, CP4671 rules out
+overflow below the cutoff. Even a term present in every document
+has IDF at least log1p(0.5 / (2^32 + 0.5)). Its contribution stays
+positive with normalization below 2^98. Keep the original growth
+path above the cutoff where scoring can filter hits. Reservation
+changes capacity only. All scoring and heap operations are unchanged.
+The combined trials retain the original default-only condition.
+
+On b77045057 compare primary → initializer B/call using CP4484,
+CP4561 and CP4562 eight-call batches. Each block rounds up to
+32 KiB of savings. The absolute differences agree in all layouts.
+
+| Case | Fresh | Reusable | One row short | Saved B/call |
+| --- | ---: | ---: | ---: | --- |
+| large | 500544 → 306768 | 435008 → 241232 | 525120 → 331344 | 193776 ██████ |
+| all | 959376 → 593568 | 820112 → 454304 | 992144 → 626336 | 365808 ████████████ |
+| exact | 8072 → 5144 | 6920 → 3992 | 9224 → 6296 | 2928 █ |
+| replace | 53888 → 51600 | 52096 → 49808 | 55296 → 53008 | 2288 █ |
+| one | 44624 → 44624 | 44608 → 44608 | 44640 → 44640 | 0 |
+| repeated | 45656 → 45320 | 45496 → 45160 | 45816 → 45480 | 336 █ |
+| custom | 53888 → 51600 | 52096 → 49808 | 55296 → 53008 | 2288 █ |
+| miss | 132 → 132 | 132 → 132 | 132 → 132 | 0 |
+
+Only custom changed from the prior initializer. K1=2 saves 2,288
+bytes and seven allocations (136 to 129) per call. The public and
+callback frames remained 736 and 248 B, with 40 B for the helper
+and 56 B for heap.Init before scoring. No CPU result. Do not add
+the independent CP4671 savings without a combined measurement.
+
+Supersede unrun fts206init-001 with 002. Run make fts206init-paired
+after FTS-205 and host recovery. Retain CP4559's eight unchanged
+controls, eight alternating 200 ms pairs, large and all targets,
+fallback and resource limits. Keep CP4523, CP4527 and CP4538 closed.

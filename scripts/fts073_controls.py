@@ -575,7 +575,9 @@ FTS205GROW = replace(FTS205MAP, candidate="grow", receipt=Path("recovery-artifac
 FTS206 = replace(FTS205, candidate="reserve", receipt=Path("recovery-artifacts/fts206-001/controls.jsonl"))
 FTS206SINGLE = replace(FTS205, candidate="singleReserve", receipt=Path("recovery-artifacts/fts206single-001/controls.jsonl"))
 FTS206GROW = replace(FTS205, candidate="growEmpty", receipt=Path("recovery-artifacts/fts206grow-001/controls.jsonl"))
-FTS206INIT = replace(FTS205, candidate="initCapacity", receipt=Path("recovery-artifacts/fts206init-001/controls.jsonl"))
+FTS206INIT = replace(FTS205, candidate="initCapacity", receipt=Path("recovery-artifacts/fts206init-002/controls.jsonl"),
+                     required=(*FTS205.required, "FTS201QueueOrder"),
+                     test_pattern=FTS205.test_pattern.replace("FTS205|", "FTS201QueueOrder|FTS205|"))
 FTS205INITSUFFIX = replace(FTS205SUFFIX, candidate="typedInitSuffix",
                            receipt=Path("recovery-artifacts/fts205initsuffix-001/controls.jsonl"))
 FTS205INIT = replace(FTS205, candidate="typedInit", receipt=Path("recovery-artifacts/fts205init-001/controls.jsonl"))
@@ -4348,11 +4350,16 @@ def ranked_suffix_source():
     return source, text.replace(anchor, suffix + anchor)
 
 
-def ranked_drain_overlay(tmp):
+def bounded_ranked_source():
     source = ranked_insertion_source()
     fixture = source.with_name("fts201_queue_test.go")
     if hashlib.sha256(fixture.read_bytes()).hexdigest() != "74a17aba52f5dbd8f4a785ebeb21b45ec83342583c2ad29edcc9a4775e902a8f":
         raise ValueError("review CP4671 custom K1 boundary cases")
+    return source
+
+
+def ranked_drain_overlay(tmp):
+    source = bounded_ranked_source()
     text = source.read_text()
     anchor = "\tresults := make([]TokenPostingsRankedRow, top.Len())"
     if text.count(anchor) != 1:
@@ -4427,26 +4434,28 @@ def ranked_single_capacity_overlay(tmp):
     return write_position_overlay(tmp, source, text)
 
 
-def initialize_ranked_capacity(text):
+def initialize_ranked_capacity(text, *, bounded=False):
     anchor = "heap.Init(&top)"
     if text.count(anchor) != 1:
         raise ValueError("expected one ranked initializer")
+    # Keep previous combination trials on their original default-only guard.
+    condition = "k1 <= math.MaxUint32" if bounded else "k1 == DefaultTokenPostingsRankK1"
     helper = """
 //go:noinline
 func (top *rankedTokenPostingsHeap) initCapacity(k1 float64, limit int, count uint64) {
-	if k1 == DefaultTokenPostingsRankK1 {
+	if %s {
 		*top = make(rankedTokenPostingsHeap, 0, min(uint64(limit), count))
 	}
 	heap.Init(top)
 }
-"""
+""" % condition
     dispatch = "top.initCapacity(k1, limit, candidates.Count())"
     return text.replace(anchor, dispatch) + helper
 
 
 def ranked_init_overlay(tmp):
-    source = ranked_insertion_source()
-    return write_position_overlay(tmp, source, initialize_ranked_capacity(source.read_text()))
+    source = bounded_ranked_source()
+    return write_position_overlay(tmp, source, initialize_ranked_capacity(source.read_text(), bounded=True))
 
 
 def ranked_typed_init_overlay(tmp):
