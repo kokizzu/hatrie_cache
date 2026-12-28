@@ -77271,3 +77271,17 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   entry stopped before sampling at FTS-205 (exit 2 in 0.31 s).
 - [ ] Run `benchmark-sql-parquet-ordinal-paired` after FTS-205 and
   host recovery (14.59/16.66/17.83 exceeds 8). Production unchanged.
+
+## CP4718 — 2026-12-28 18:01 SGT — FTS-205 repeated ranked replacements
+
+- [x] Extended TestFTS205InsertionOrder on ad33cf987. The 195 equal-length
+  documents force 65 decreasing scores then 130 increasing scores across
+  row 65536. Verified strict order and exact winners for default K1 and
+  K1=2 at limits 31–33 and 63–65. Compared four caller capacities per
+  case with the frozen reference including score bits and backing storage.
+- [x] `make -s fts205-parity` passed in 8.56 s (3.80/3.85 s builds).
+  All eight CP4480 allocation pairs reproduced. `make -s fts205-race`
+  passed in 26.06 s (9.14/9.04 s builds). Each primary and typed build
+  passed eight workloads and eight extra checks. Verified scratch removal.
+- [ ] FTS-205 timing remains first under CP4289. Loads 14.00/15.41/17.07
+  exceed 8. No timing receipt or production change.

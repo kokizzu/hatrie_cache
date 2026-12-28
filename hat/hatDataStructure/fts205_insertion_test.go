@@ -158,6 +158,47 @@ func TestFTS205InsertionOrder(t *testing.T) {
 	}
 	t.Run("fullHeap", checkFullRankedHeap)
 	t.Run("singleWinner", checkSingleRankedWinner)
+	t.Run("levelBoundaries", checkRankedLevelBoundaries)
+}
+
+// The first 65 scores decrease, so each initial insertion rises to the
+// root. The next 130 increase above every initial score, forcing repeated
+// root repairs even when the last level has just one child.
+func checkRankedLevelBoundaries(t *testing.T) {
+	const width = 65
+	const boundary = 1 << 16
+	idx := NewRankedTokenPostingsIndex()
+	for i := 3*width - 1; i >= 0; i-- {
+		frequency := i + 1
+		if i < width {
+			frequency = width - i
+		}
+		idx.Upsert(uint32(boundary-width+i), strings.Repeat("x ", frequency)+strings.Repeat("y ", 3*width-frequency))
+	}
+	for _, k1 := range []float64{0, 2} {
+		opts := TokenPostingsRankOptions{Limit: 3 * width, K1: k1}
+		all, err := idx.MatchRanked("x", opts)
+		if err != nil || len(all) != opts.Limit {
+			t.Fatalf("K1=%g hits=%d error=%v", k1, len(all), err)
+		}
+		for rank, hit := range all {
+			row := boundary + 2*width - 1 - rank
+			if rank >= 2*width {
+				row = boundary - width + rank - 2*width
+			}
+			if hit.Row != uint32(row) || !(hit.Score > 0) || (rank > 0 && !(hit.Score < all[rank-1].Score)) {
+				t.Fatalf("K1=%g rank=%d expected row %d in strict order, got %v", k1, rank, row, hit)
+			}
+		}
+		for _, limit := range []int{31, 32, 33, 63, 64, 65} {
+			opts.Limit = limit
+			got, err := idx.MatchRanked("x", opts)
+			if err != nil || !sameCHU48RankedRows(got, all[:limit]) {
+				t.Fatalf("K1=%g limit=%d incorrect winners, error=%v", k1, limit, err)
+			}
+			checkRankedDestination(t, idx, "x", opts)
+		}
+	}
 }
 
 // Keep lengths constant while each successive document beats the previous
