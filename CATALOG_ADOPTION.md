@@ -23,16 +23,16 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 01:15 SGT
+## Current audit snapshot — 2026-12-29 01:26 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,040 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,041 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 209/209, and supplementary FTS 210/210. It found zero unmapped
-IDs, 1,317 source-to-mechanism edges, and 1,045 distinct mechanisms:
+Redpanda 209/209, and supplementary FTS 211/211. It found zero unmapped
+IDs, 1,318 source-to-mechanism edges, and 1,045 distinct mechanisms:
 584 represented, 237 excluded, 224 held, zero unresolved, and zero
 eligible. The current ledger-derived eligible count is zero; held rows
 still require their recorded evidence, controls, or caller conditions.
-See CP4778 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
+See CP4779 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
@@ -248,7 +248,7 @@ held mechanism into an eligible optimization.
 | selective-bigrams | FTS-077 | held | CP4230 | Need exact all-rare fallback and unchanged phrase metadata. |
 | reverse-wildcard-index | FTS-078 | held | CP4230 | No reverse dictionary with matching collation, escape and update semantics. |
 | prewhere-stream | CH-001 CH-U19 | represented | CP4252 | Single-source streaming supports PREWHERE. Specialized plans can combine predicates. |
-| ordered-mark-pruning | CH-002 | represented | CP4251 | Ordered JSON and typed columnar marks prune literal ranges. |
+| ordered-mark-pruning | CH-002 FTS-211 | represented | CP4779 | Typed columnar min/max sidecars skip disjoint range segments; FTS-211 maps to this existing path. |
 | physical-part-pruning | CH-002 | represented | CP4251 | Validated parts permit a single-part fast path. Preserve multi-part fallback. |
 | partition-predicate-forwarding | CH-003 | represented | CP4251 | Optional CACHE and KEYS resolver retains WHERE evaluation. CP3300 found no concrete backend. |
 | composite-mark-index | CH-U18 | represented | CP4251 | Caller-owned packed bounds support explicit NULL order and unsorted fallback. |

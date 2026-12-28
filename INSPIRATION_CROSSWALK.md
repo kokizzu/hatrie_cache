@@ -19,14 +19,14 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 209 | CP4496 checks sub-byte decoding; CP4777 screens Parquet delta encoding. | Source rows include existing implementations, held candidates and exclusions. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 210 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; CP4778 screens Elasticsearch node-local query batching. `verify-fts-catalog-crosswalk` maps 210/210 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 211 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; CP4778 screens node-local query batching and CP4779 reconciles doc-value skippers. `verify-fts-catalog-crosswalk` maps 211/211 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
 (`CH-014b` and `C223a`–`C223d`) are included. The five-source convention
 counts the Round 2 variants and omits the extra Engine entry.
 The primary gross total is 829 rows. Including CH-014b gives 830 IDs.
-Adding 210 supplementary FTS IDs gives 1040 audited IDs.
+Adding 211 supplementary FTS IDs gives 1041 audited IDs.
 These conventions count source rows,
 not unique ideas. The Product Idea Gaps audit leaves 151 unreferenced IDs
 across the other three core catalogs (`61 + 56 + 34`); those are link gaps,
@@ -38,11 +38,11 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 210 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 211 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the primary gross total and are included in the adoption ledger
-audit. Its catalog crosswalk validator maps all 210 rows. The 2026-12-20,
+audit. Its catalog crosswalk validator maps all 211 rows. The 2026-12-20,
 2026-12-25, and 2026-12-26 current-source screens found no additional ready
 behavior-preserving owner;
 CP4152 added two screened patterns, CP4153 added two Lucene 10.6 patterns,
@@ -232,7 +232,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-210)
+## FTS primary-catalog deduplication (FTS-001 through FTS-211)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -457,6 +457,7 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-208 | CH-U48 ranks hits. | TT-024 indexes positions. | CH-25 owns required postings. | No term pruning. | No posting intersection. | MatchAllInto can omit universal membership probes after complete term resolution. | CP4491 hold for timing. FTS-002 chooses a seed, FTS-114 handles misses and FTS-207 handles OR. CP4530 separately filters universal SQL AND postings after complete resolution. Hold for resolver timing. |
 | FTS-209 | No suppressed cursor. | TT-024 indexes positions. | CH-25 visits postings. | No HCS1 bitmap seek. | RPD-208 handles packed values. | Seek set bits in the existing default suppression reader. | CP4497 holds the flat loop for timing. FTS-106 changes storage. Nested iteration grew the frame. |
 | FTS-210 | No exact node-local batching row; Product `CH-U33` is quorum part publication, not query fanout. | Engine `CH-033` is adjacent per-shard distributed query fanout, but has no data-node grouping or batch resolver. | `CH-45` broadcasts small global-join inputs; it does not batch same-node shard requests. | `M240` explains exchange topology, not query execution. | `RPD-019` schedules partitions, not search requests. | `ExecuteSQLDistributedQuery` runs one resolver call per shard with bounded concurrency and shard-order merge. Its tests cover order, concurrency, limits, validation, and cancellation. No non-test application caller exists. The synthetic eight-shard/1 ms benchmark compares serial and concurrent fanout, not node-local batching. | Hold this distinct batching extension until a real caller and a compatible per-node resolver contract exist. CP2200's CH-033 base was deferred before candidate timing for no caller; do not retry that API unchanged. No exact FTS-210 attempt or performance comparison exists. |
+| FTS-211 | `CH-U18` prunes local primary-key marks, an adjacent storage layer. | Engine `CH-002` is physical mark pruning; `ColumnarNumericSegments` already applies min/max range skips. | Backlog `CH-06` caches sparse marks, not columnar doc-value bounds. | No exact Round 2 row. | `RPD-043` covers Parquet page indexes in a different format and without a selective Hatrie reader. | Elasticsearch 9.5.0's columnar mode is a technical preview; doc-value skippers use numeric min/max bounds to skip blocks. Hatrie's `ColumnarNumericSegments` stores per-batch min/max and skips disjoint predicate segments. `TestSQLColumnarNumericFilterSkipsDisjointSegments` verifies exact results and skip counts. `BenchmarkSQLColumnarMinMaxMetadata` measures aggregate MIN/MAX, not range-filter pruning. | Represented by existing numeric-segment range pruning; no new implementation candidate. No same-workload timing or exact failure was found. FTS-054's histogram bulk-count path and T-U55's unintegrated generic ZoneMapIndex are separate. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
@@ -484,7 +485,7 @@ the local gain is unknown; it remains test-first and unmeasured. FTS-074 has
 no distributed search owner. The current source screen adds no
 implementation-ready FTS change.
 
-The supplementary FTS inventory now has 210 rows and maps 210/210 to the five
+The supplementary FTS inventory now has 211 rows and maps 211/211 to the five
 primary catalogs. The global deduplicated
 eligible count is zero under the current adoption criteria. FTS-081, FTS-082, FTS-087 and FTS-088 need
 stable timing controls.

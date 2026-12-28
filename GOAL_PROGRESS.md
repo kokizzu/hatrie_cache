@@ -78259,3 +78259,32 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] 2026-12-29 01:17 (0:17) Published the four validated CP4778
   documentation paths in `b8008dec8`; a fresh fetch confirmed
   `origin/master == HEAD`, 0/0 ahead/behind, and a clean worktree.
+
+## CP4779 — 2026-12-29 SGT — FTS-211 Elasticsearch doc-value skipper screen
+
+- Elasticsearch 9.5.0's technical-preview columnar mode adds doc-value
+  skippers with numeric min/max bounds that let readers skip blocks. The
+  release note gives no comparable range-query timing.
+- Hatrie's `ColumnarNumericSegments` already stores per-batch numeric min/max
+  sidecars. SQL range predicates skip disjoint segments, and
+  `TestSQLColumnarNumericFilterSkipsDisjointSegments` checks exact result rows
+  plus skipped, scanned, matched, and residual-false-positive counts.
+  `BenchmarkSQLColumnarMinMaxMetadata` compares aggregate MIN/MAX with a row
+  scan; it does not time numeric range-segment skipping.
+- Treat this as represented by the existing Engine CH-002 ordered-mark pruning
+  mechanism. FTS-054's histogram bucket bulk-count path is separate. T-U55's
+  generic `ZoneMapIndex` is not integrated with current SQL range execution;
+  its old generic-API measurements are not a failure of the live sidecar path.
+  No exact doc-value-skipper implementation attempt or matching range timing
+  was found. No production code, behavior, or contract changed.
+- `make -s test-fts-product-ideas-audit` passed 15 cases;
+  `verify-fts-product-ideas` confirmed 211 sequential rows and local links;
+  `test-inspiration-crosswalk-audit` passed 12 cases;
+  `verify-fts-catalog-crosswalk` mapped 211/211; `test-catalog-adoption`
+  passed 8 cases; `verify-catalog-adoption` reconciled 1,041 IDs, 1,318
+  edges, and 1,045 mechanisms (584 represented, 237 excluded, 224 held,
+  zero unresolved, zero eligible). Every validation was immediately followed
+  by an owned-temp audit with total 0 and no remaining paths. `git diff
+  --check` passed. No Go test or benchmark ran for this documentation screen.
+- [ ] Publish the four validated CP4779 documentation paths to verified
+  `origin/master`, then record the upstream receipt.

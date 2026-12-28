@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Supplementary seed map with 210 patterns reconciled on 2026-12-29.
+Supplementary seed map with 211 patterns reconciled on 2026-12-29.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -225,6 +225,7 @@ are not Hatrie measurements.
 | FTS-208 | [Lucene BooleanWeight.reqCount ignores required clauses matching all documents](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/BooleanWeight.java#L205-L230) | MatchAllInto must resolve every term first. Exclude universal postings from membership checks under the read lock. Keep one to enumerate all rows if no partial term remains. | CP4491 saves one allocation in three cases. FTS-207 returns the union, FTS-114 stops at missing terms and FTS-002 orders intersections. Leave unstable CH-U13 stack controls closed. CP4512 and CP4513 reject layouts 001–003 for stack growth. Hold 004 for timing. CP4530 separately filters universal SQL AND postings after complete resolution. Hold for resolver timing. |
 | FTS-209 | [Lucene FixedBitSet seeks the next set bit by counting trailing zeros](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/util/FixedBitSet.java#L411-L431) | DecodeCompactUint64 can skip empty runs of the suppressed presence bitmap before decoding canonical varints. TestFTS209Decode reproduces the existing sparse fixture. | CP4497 rejects nested enumeration for 40 B stack growth. Hold the single-index version for timing. FTS-106 changes storage and RPD-208 decodes packed data. CP4578 scans a short phrase transition mask with the same bit primitive. Corpus parity passed. CP4579 measured twelve further byte reductions and three ties. Hold for CPU. |
 | FTS-210 | [Elasticsearch 9.5.0 batches query-phase requests for multiple shards on one data node](https://www.elastic.co/docs/release-notes/elasticsearch) and performs partial reductions there. | Hatrie's `hatSql.ExecuteSQLDistributedQuery` launches one `ExecuteSQLQueryParameters` call per supplied shard resolver with bounded concurrency, then merges results in shard order. It has no data-node identity, per-node batch resolver, or partial reduction. No non-test application caller was found. | Hold as a distinct extension to Engine CH-033. Its synthetic eight-resolver, 1 ms benchmark compares serial and concurrent fanout; it does not measure transport batching or node-local reduction. CP2200 deferred the exact CH-033 base before candidate testing for its missing caller and synthetic-only workload. No FTS-210-specific attempt was found. Require a real multi-shard caller, exact ordering/cancellation/error/limit/merge parity, and stable same-source per-node request, latency, and resource controls before timing. Do not retry CH-033 unchanged. |
+| FTS-211 | [Elasticsearch 9.5.0 columnar mode enables doc-value skippers with numeric min/max block bounds](https://www.elastic.co/docs/release-notes/elasticsearch). Columnar mode is a technical preview. | Hatrie's immutable `ColumnarNumericSegments` sidecars already carry numeric min/max metadata, and SQL range predicates skip disjoint segments. `TestSQLColumnarNumericFilterSkipsDisjointSegments` checks exact results and skip counts. `BenchmarkSQLColumnarMinMaxMetadata` measures MIN/MAX aggregation against a row scan, not range-filter skipping. | Represented by existing numeric-segment range pruning. No same-workload timing or exact implementation failure was found. FTS-054's date-histogram bulk-count path and T-U55's unintegrated generic ZoneMapIndex are adjacent but distinct. Preserve exact residual checks and fallback; no new candidate is selected. |
 
 ## Screen result
 
@@ -514,7 +515,8 @@ CP4466 adds three Lucene priority queue screens for 203 rows. CP4477 adds consta
 CP4480 adds typed incremental insertion for 205. CP4483 adds bounded reservation for 206.
 CP4488 adds full posting coverage for 207. CP4491 adds universal required clauses for 208.
 CP4497 adds suppressed bitmap traversal for 209. CP4778 adds Elasticsearch
-node-local query batching for 210 rows total.
+node-local query batching for 210. CP4779 screens Elastic doc-value skippers
+for 211 rows total.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,
