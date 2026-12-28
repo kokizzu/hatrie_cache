@@ -39,7 +39,7 @@ case ${1:-restore-multiset} in
     json-import|json-import-race) fixtures=(hat/hatSql/external_json_import_recovery_test.go) ;;
     csv-import|csv-import-race) fixtures=(hat/hatSql/external_csv_recovery_test.go) ;;
     csv-export) fixtures=(hat/hatSql/external_csv_export_test.go) ;;
-    entries-json) fixtures=(hat/hatMonitoring/entries_json_test.go
+    entries-json) fixtures=(hat/hatMonitoring/entries_json_test.go hat/hatMonitoring/entries_sites_test.go
                             hat/hatCache/entries_route_test.go hat/hatCache/testdata/entries_direct.go) ;;
     ip-json) fixtures=(hat/hatSql/ip_json_test.go hat/hatSql/ip_json_profile_test.go hat/hatSql/json_profile_test.go) ;;
     fill-clone) fixtures=(hat/hatSql/with_fill_clone_test.go) ;;
@@ -305,6 +305,12 @@ if [[ ${1:-} == entries-json ]]; then
     for name in EntriesJSONWire EntriesJSONEscapes EntriesJSONAllocations ClientFetchesHealthAndEntries; do
         grep -Fq -- "--- PASS: Test$name " checks.log
     done
+    if [[ ${ENTRIES_SITE_CHECK:-0} == 1 ]]; then
+        go test -c -o entries-sites.test ./hat/hatMonitoring
+        GOMAXPROCS=1 GODEBUG=memprofilerate=1 GOGC=off HATRIE_ENTRIES_SITES=1 \
+            ./entries-sites.test -test.v -test.run '^TestEntriesPrimarySites$' | tee sites.log
+        grep -Fq -- '--- PASS: TestEntriesPrimarySites ' sites.log
+    fi
     if [[ ${ENTRIES_ROUTE_CHECK:-0} == 1 ]]; then
         cd hat/hatCache
         call='handler.trie.monitoringEntriesPage(prefix, afterKey, hasAfterKey, limit)'

@@ -75927,3 +75927,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   42 prior pairs. Verified scratch absent and clean tree on rollback.
 - [ ] Monitoring entries remains test-only. No timing or promotion.
   Load 12.72/14.25/14.85 exceeded eight. Keep FTS-205 first.
+
+## CP4635 — 2026-12-28 10:16 SGT — Entries allocation drift located
+
+- [x] Reused CP4634 baseline. test-monitoring-entries-json-primary
+  ENTRIES_SITE_CHECK=1 passed client, escape, parity and allocation
+  checks in 31.58s including 16.00s for 96 primary-only batches.
+  One 48-byte runtime.buildTypeAssertCache allocation explained the
+  first batch difference. All 95 others used 34,560 B. Scratch absent.
+- [ ] Verify cache initialization before steady-state controls.
+  CP4634 remains closed. No production change or timing. Load
+  13.86/13.80/14.53 exceeds eight. FTS-205 stays first.

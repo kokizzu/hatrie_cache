@@ -59333,3 +59333,34 @@ Do not use the instrumented result for promotion or subtract a noise
 allowance. Removed the experimental fixtures and shared helper changes.
 Require site evidence for the drift or independent controlled measurement.
 CP4380 remains closed and CP4406 CPU and byte gates still apply.
+
+## CP4635 — Monitoring entries allocation site — 2026-12-28
+
+Run `make -s test-monitoring-entries-json-primary ENTRIES_SITE_CHECK=1`.
+On 7733811c9 with the diagnostic, Go 1.26.11 linux/amd64 and
+goccy/go-json v0.10.6, collect 96 consecutive primary-only nil-page
+batches of 120 calls. Use one P, full memory profiling, automatic GC
+off and one warmup outside the batch after explicit GC. Check every
+body including its newline and reject collections during encoding.
+Difference cumulative allocation records by stack after three GCs,
+including freed objects. Keep all batches. Blocks show five batches
+each, rounded with a minimum of one.
+
+| Batches | Objects/batch | B/batch | Frequency |
+| ---: | ---: | ---: | --- |
+| 95 | 720 | 34560 | ███████████████████ |
+| 1 | 721 | 34608 | █ |
+
+Batch one included one extra 48-byte object. Its stack runs from
+entriesWire through jsonwire.Marshal to AppendMarshalJSON at
+internal/encoder/encoder.go:431, the json.Marshaler assertion.
+Go runtime/iface.go:505 calls buildTypeAssertCache, which allocates
+at line 534. The runtime samples cache updates via cheaprand before
+building the table. A fixed short warmup cannot ensure it is populated.
+
+This reproduces the CP4634 difference with site evidence in this run.
+The earlier runs lack stack records. Keep them rejected. For a new
+steady-state screen, first establish the cache build outside measurement
+and report its cost separately. Require identical unadjusted totals
+throughout controls and comparisons. No direct encoder byte or CPU
+qualification here.
