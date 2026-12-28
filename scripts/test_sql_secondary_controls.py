@@ -54,6 +54,12 @@ class RankedDependency(unittest.TestCase):
             cwd=self.root, text=True)
         self.assertEqual(output.count("| -32 | -2 | −15.0% ███ |"), len(spec.cells))
 
+    def test_same_binary_cannot_qualify_as_typed_insertion(self):
+        self.metadata["typed_sha256"] = self.metadata["primary_sha256"]
+        self.assertTrue(self.schedule(lambda key: (85 if key.endswith("/typed") else 100, 32, 1)))
+        with self.assertRaisesRegex(ValueError, "identical binaries"):
+            control.ranked_report()
+
     def test_report_uses_verified_pairs_only(self):
         self.assertTrue(self.schedule(lambda key: (85 if key.endswith("/typed") else 100, 32, 1)))
         before = [path.read_bytes() for path in (self.path, self.comparison)]

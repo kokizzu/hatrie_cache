@@ -379,6 +379,10 @@ def ranked_phase(path, phase, report=None):
     if not re.fullmatch("[0-9a-f]{40}", identity[0]) or any(
             not re.fullmatch("[0-9a-f]{64}", value) for value in identity[1:]):
         raise ValueError("missing FTS-205 source or binary identity")
+    # Controls deliberately run primary twice. Only the comparison
+    # attributes a difference to the typed insertion build.
+    if phase == "comparison" and identity[1] == identity[2]:
+        raise ValueError("FTS-205 comparison used identical binaries")
     result = json.loads(rows[-1])
     status = result.get("status")
     if status == "finished":

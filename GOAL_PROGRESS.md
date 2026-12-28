@@ -76179,3 +76179,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   outside its runner. Verified scratch removal.
 - [ ] Require representative traffic before considering size classes.
   FTS-205 preflight stopped at 11 runnable (0.17s). No timing run.
+
+## CP4657 — 2026-12-28 12:06 SGT — FTS-205 comparison identity
+
+- [x] On dc87a37c6, make test-sql-secondary-controls passed 31 tests
+  (4.92s). A fixture with identical binary digests and a simulated
+  15% gain reached the report (one expected failure in 4.67s).
+  Reject identical binaries in comparison replay, including the
+  SQL prerequisite. Preserve same-binary controls. All 32 passed
+  (4.64s). Fixture scratch absent and temporary audit zero.
+- [ ] FTS-205 timing remains first. Load 12.88/10.20/8.81 exceeds
+  the host gate. No live receipts or production changes.
