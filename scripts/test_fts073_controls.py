@@ -1591,6 +1591,17 @@ class Controls(unittest.TestCase):
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
+    def test_suppressed_floor(self):
+        spec = gate.FTS207FLOOR
+        self.assertIn("FTS207Floor", spec.required)
+        self.assertEqual(spec.receipt.parent.name, "fts207floor-001")
+        with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
+              patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
+            self.check_position_gate(spec, gate.suppressed_floor_overlay,
+                                     ("selecttwo", "selectfour", "selectseven"), "500ms", count=14)
+            select.assert_called_once_with(12)
+            monitor.assert_called_once_with((20,), unittest.mock.ANY)
+
     def test_suppressed_bound(self):
         spec = gate.FTS207BOUND
         self.assertIn("FTS207BoundEdges", spec.required)
@@ -2547,7 +2558,7 @@ class Controls(unittest.TestCase):
                     gate.RPD101_SNAPSHOT, gate.RPD101_ENTRY, gate.FTS127, gate.FTS128, gate.FTS129, gate.FTS133,
                     gate.FTS031, gate.FTS031LONG, gate.FTS134, gate.FTS135, gate.FTS143, gate.FTS146,
                     gate.FTS153, gate.FTS160, gate.FTS173, gate.FTS179, gate.TR023G, gate.FTS194, gate.FTS195,
-                    gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD197PLAN, gate.RPD147SIZE, gate.FTS207COUNT, gate.FTS207BOUND, gate.FTS167WIDTH, gate.RPD204, gate.RPD204INLINE, gate.RPD205, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD207BOOL, gate.RPD207CARRY, gate.RPD147HEADER, gate.RPD208, gate.RPD208WIDE, gate.FTS209, gate.RPD147TERMINAL, gate.SUB001, prefix.SCAN)
+                    gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD197PLAN, gate.RPD147SIZE, gate.FTS207COUNT, gate.FTS207BOUND, gate.FTS207FLOOR, gate.FTS167WIDTH, gate.RPD204, gate.RPD204INLINE, gate.RPD205, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD207BOOL, gate.RPD207CARRY, gate.RPD147HEADER, gate.RPD208, gate.RPD208WIDE, gate.FTS209, gate.RPD147TERMINAL, gate.SUB001, prefix.SCAN)
 
     def test_build_cache_fallback(self):
         protocols = self.cached_pairs + (gate.BITMAP, gate.TR31)
@@ -2607,7 +2618,7 @@ class Controls(unittest.TestCase):
                 if args[1].startswith("-test.list="):
                     return spec.benchmark
                 self.assertEqual(args[:3], ["taskset", "-c", "4"])
-                if protocol in (gate.RPD203, gate.RPD197PLAN, gate.RPD147SIZE, gate.FTS207COUNT, gate.FTS207BOUND, gate.FTS167WIDTH, gate.RPD204, gate.RPD204INLINE, gate.RPD205, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD207BOOL, gate.RPD207CARRY, gate.RPD147HEADER, gate.RPD208, gate.RPD208WIDE, gate.FTS209, gate.RPD147TERMINAL):
+                if protocol in (gate.RPD203, gate.RPD197PLAN, gate.RPD147SIZE, gate.FTS207COUNT, gate.FTS207BOUND, gate.FTS207FLOOR, gate.FTS167WIDTH, gate.RPD204, gate.RPD204INLINE, gate.RPD205, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD207BOOL, gate.RPD207CARRY, gate.RPD147HEADER, gate.RPD208, gate.RPD208WIDE, gate.FTS209, gate.RPD147TERMINAL):
                     self.assertEqual(kwargs["env"]["GOGC"], "100")
                 if protocol.benchmark == gate.FTS135.benchmark and protocol.iterations:
                     self.assertEqual(kwargs["env"]["HATRIE_FTS135_002"], "1")
@@ -2659,7 +2670,7 @@ class Controls(unittest.TestCase):
                   patch.object(gate.subprocess, "run", side_effect=build),
                   patch.object(gate.subprocess, "check_output", side_effect=output)):
                 needs_settle = protocol.benchmark == gate.RPD167.benchmark or protocol in self.pending_search or protocol in (
-                    gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD197PLAN, gate.RPD147SIZE, gate.FTS207COUNT, gate.FTS207BOUND, gate.FTS167WIDTH, gate.RPD204INLINE, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD207BOOL, gate.RPD207CARRY, gate.RPD147HEADER, gate.RPD208, gate.RPD208WIDE, gate.FTS209, gate.RPD147TERMINAL,
+                    gate.FTS179, gate.FTS195LEFT, gate.RPD202, gate.RPD202D, gate.RPD203, gate.RPD197PLAN, gate.RPD147SIZE, gate.FTS207COUNT, gate.FTS207BOUND, gate.FTS207FLOOR, gate.FTS167WIDTH, gate.RPD204INLINE, gate.RPD205SHIFT, gate.FTS204, gate.RPD206, gate.RPD207, gate.RPD207BOOL, gate.RPD207CARRY, gate.RPD147HEADER, gate.RPD208, gate.RPD208WIDE, gate.FTS209, gate.RPD147TERMINAL,
                     gate.KEY_PRIMARY, gate.KEY_EXACT, prefix.SCAN,
                     gate.RPD150, gate.MERGE_SAVE, gate.TR023G, phrase.PACKED, phrase.TAIL) or (
                     protocol.benchmark in (gate.FTS031.benchmark, gate.FTS031LONG.benchmark, gate.FTS194.benchmark, gate.FTS195.benchmark,
@@ -2709,7 +2720,7 @@ class Controls(unittest.TestCase):
                                                 "BenchmarkFTS123Alignment", "BenchmarkFTS127SQL", "BenchmarkFTS128SQL", "BenchmarkFTS143SQL", "BenchmarkFTS129SQL", "BenchmarkFTS153SQL", "BenchmarkFTS133SQL", "BenchmarkFTS134SQL", "BenchmarkFTS146SQL", "BenchmarkFTS135SQL", "BenchmarkRPD159Stream",
                                                 "BenchmarkTR023GLookup", "BenchmarkFTS194Tokens", "BenchmarkFTS195SQL", "BenchmarkSUB001Transfer", "BenchmarkJRN001Scan",
                                                 "BenchmarkJRN002Payload", "BenchmarkJRN003Size", "BenchmarkRPD150VariableKeys",
-                                                "BenchmarkFTS150Delay", "BenchmarkFTS147Blocks",
+                                                "BenchmarkFTS150Delay", "BenchmarkFTS147Blocks", "BenchmarkFTS207Floor",
                                                 "BenchmarkRPD150MergeFallback", "BenchmarkFTS207Bound", "BenchmarkRPD203Width", "BenchmarkRPD204Packing", "BenchmarkRPD207Packing", "BenchmarkRPD207Bool", "BenchmarkRPD207Carry", "BenchmarkRPD208Decode", "BenchmarkRPD208Wide", "BenchmarkFTS209Decode",
                                                 "BenchmarkRPD205Decode", "BenchmarkRPD147Decode", "BenchmarkFTS204Decode", "BenchmarkSQLPrefixScan") else 10
             self.assertEqual(len(runs), (4*pairs + 3) * len(spec.cells))

@@ -278,6 +278,7 @@ rpd202-paired-002 rpd202d-paired-002:
 .PHONY: inspect-rpd197plan-frames
 .PHONY: inspect-fts167width-frames
 .PHONY: inspect-fts207bound-frames
+.PHONY: inspect-fts207floor-frames
 .PHONY: inspect-fts207count-frames
 .PHONY: inspect-rpd147header-frames
 .PHONY: inspect-rpd207carry-frames
@@ -287,6 +288,7 @@ inspect-rpd147header-frames \
 inspect-rpd207carry-frames \
 inspect-fts167width-frames \
 inspect-fts207bound-frames \
+inspect-fts207floor-frames \
 inspect-fts207count-frames \
 inspect-rpd197plan-frames \
 inspect-rpd147size-frames inspect-rpd147terminal-frames \
@@ -311,6 +313,7 @@ inspect-rpd204inline-frames inspect-rpd205advance-frames inspect-rpd205shift-fra
 .PHONY: rpd147terminal-parity rpd147terminal-race rpd147terminal-paired
 .PHONY: rpd197plan-parity rpd197plan-race rpd197plan-paired
 .PHONY: fts167width-parity fts167width-race fts167width-paired
+.PHONY: fts207floor-parity fts207floor-race fts207floor-paired
 .PHONY: fts207bound-parity fts207bound-race fts207bound-paired
 .PHONY: fts207count-parity fts207count-race fts207count-paired
 .PHONY: rpd147header-parity rpd147header-race rpd147header-paired
@@ -320,6 +323,7 @@ rpd207bool-parity rpd207bool-race rpd207bool-paired \
 rpd147header-parity rpd147header-race rpd147header-paired \
 rpd207carry-parity rpd207carry-race rpd207carry-paired \
 fts167width-parity fts167width-race fts167width-paired \
+fts207floor-parity fts207floor-race fts207floor-paired \
 fts207bound-parity fts207bound-race fts207bound-paired \
 fts207count-parity fts207count-race fts207count-paired \
 rpd197plan-parity rpd197plan-race rpd197plan-paired \

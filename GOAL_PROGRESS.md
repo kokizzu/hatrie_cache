@@ -76190,3 +76190,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   (4.64s). Fixture scratch absent and temporary audit zero.
 - [ ] FTS-205 timing remains first. Load 12.88/10.20/8.81 exceeds
   the host gate. No live receipts or production changes.
+
+## CP4658 — 2026-12-28 12:13 SGT — HCS1 nonzero size bound
+
+- [x] Codec baseline 0.43s, boundary matrix 0.74s, final fixture
+  0.77s. Reject three larger selector frames (5.65/5.06/5.92s).
+  Helper comparison matched primary (5.29s, confirmed in 6.87s).
+  Parity 0.95s and race 7.88s each passed 14 workloads and 12
+  extra checks per build. Controller test expected ten pairs by
+  default (14.96s). Registered eight in the test. All 254 passed
+  (14.72s). Verified scratch removal. See BENCHMARK.md.
+- [ ] Time fts207floor-001 after FTS-205 and host recovery.
+  No production edits. Keep CP4653 separate.

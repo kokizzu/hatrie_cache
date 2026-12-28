@@ -60052,3 +60052,44 @@ not estimate traffic frequency, concurrent heap use or a leak.
 Keep RPD-016 held until representative sizes and interarrival data
 justify a matched comparison. A split pool might require additional
 buffers. No production or latency change.
+
+## CP4658 — HCS1 minimum size after counting zeros — 2026-12-28
+
+On e03c04edb, Go 1.26.11 linux/amd64, use the existing exact zero
+count. Each nonzero needs at least one varint byte. Add that count
+to the bitmap and count prefix. If this sum reaches the smaller
+raw or packed size, skip the varint scan. Unlike CP4653 this also
+handles widths above one. It needs the full count, so do not combine
+with CP4500's early stop. Keep raw and packed tie precedence. At most
+2^27 values take at most 10 bytes each plus bitmap and count, below
+MaxInt32. The encoder still gets the exact size with a MaxInt limit.
+
+Use make inspect-fts207floor-frames. Each block is eight selector
+frame bytes. Reject the first three layouts. Only the last overlay
+is retained. All passed the 168 selector, wire, decode and input
+checks at widths 2–8, including one extra varint byte at width 8.
+
+| Layout | Selector B | Encoder B | Sizing helper B | Selector |
+| --- | ---: | ---: | ---: | --- |
+| Primary | 56 | 104 | 8 | ███████ |
+| Pass minimum before choosing | 64 | 104 | 8 | ████████ |
+| Choose first, keep validity flags | 64 | 104 | 8 | ████████ |
+| Omit flags, compare in selector | 64 | 104 | 8 | ████████ |
+| Compare exact size inside helper | 56 | 104 | 8 | ███████ |
+
+For 4,096 values excluding the common count prefix, seven-bit
+packing takes 3,585 bytes. With 3,073 nonzeros the minimum ties
+and the selector can skip sizing. With 3,072 it must check the
+exact size. The eight-bit extra case has minimum 4,096 but costs
+4,097, tying packed. Both builds passed make fts207floor-parity
+and make fts207floor-race. No CPU measurement or production change.
+
+After FTS-205 on clean synchronized master run make fts207floor-paired
+once with fts207floor-001 receipts under CP4493. Use one P, GOGC=100,
+eight alternating 500 ms pairs per case per phase. Pass all 14
+unchanged controls first with equal resources and ratios within
+5% of unity. Require arm and ratio spreads at most 5% throughout.
+Require at least 10% lower median time and median paired ratio on
+selecttwo, selectfour and selectseven. Limit all seven encodes and
+the winner, extra, full and sparse41 selectors to 5% slowdown by
+both measures. No pair may grow bytes or allocations. Stop on failure.

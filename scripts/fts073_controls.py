@@ -282,6 +282,13 @@ FTS207BOUND = replace(
     test_pattern=FTS207COUNT.test_pattern.replace("FTS207Count|", "FTS207|"),
     receipt=Path("recovery-artifacts/fts207bound-001/controls.jsonl"))
 
+FTS207FLOOR = replace(
+    FTS207BOUND, benchmark="BenchmarkFTS207Floor", candidate="floor",
+    cells=tuple(api + case for case in ("two", "four", "seven", "winner", "extra", "full", "sparse41")
+                for api in ("select", "encode")),
+    required=("FTS207Floor", *FTS207BOUND.required), parity_prefix="FTS207FloorCases/",
+    receipt=Path("recovery-artifacts/fts207floor-001/controls.jsonl"))
+
 FTS167WIDTH = replace(RPD203, candidate="widthCount", required=("FTS167Width", "RPD197Plan", *FTS207COUNT.required),
                       receipt=Path("recovery-artifacts/fts167width-003/controls.jsonl"),
                       test_pattern=FTS207COUNT.test_pattern.replace("FTS207Count|", "FTS167Width|RPD197Plan|FTS207Count|"))
@@ -988,6 +995,7 @@ STRICT_TARGETS = {
     FTS204.benchmark: FTS204.cells[:4],
     PREFIX_SCAN.benchmark: ("early", "late", "miss", "repeat", "mixed"),
     RPD205.benchmark: ("byte", "compactbyte", "word", "compactword", "dword", "full"),
+    FTS207FLOOR.benchmark: ("selecttwo", "selectfour", "selectseven"),
     FTS207BOUND.benchmark: ("selectzero", "selectone", "selecttie"),
     RPD203.benchmark: ("selectbyte", "encodebyte", "selectword", "encodeword"),
     RPD204.benchmark: ("byte", "word", "dword", "full"),
@@ -3071,6 +3079,47 @@ def width_count_overlay(tmp):
 	}
 	return bestEncoding"""
     return write_position_overlay(tmp, source, text[:start] + scan + text[end:])
+
+
+def suppressed_floor_overlay(tmp):
+    source = compact_width_source()
+    fixture = source.with_name("fts207_floor_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "5ec9bd88ac13be4ecbf3cc7dc746522d443d903c1d3ea78102a5caad142f67c9":
+        raise ValueError("review HCS1 floor cases")
+    raw = source.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "ced9d1108aa1dd469e047ebbf0ba09cb30dac844146cd667cea456eb7b214713":
+        raise ValueError("review HCS1 size helper and selector")
+    text = raw.decode()
+    start = text.index("\trawBytes, rawOK :=")
+    end = text.index("\n}", start)
+    # The checked nonempty count guarantees both sizes fit even on 32-bit hosts.
+    text = text[:start] + """	bestBytes, _ := compactUint64RawPayloadSize(len(values))
+	bestEncoding := CompactUint64EncodingRaw
+	if packed, _ := compactUint64BitPackedPayloadSize(values); packed < bestBytes {
+		bestBytes = packed
+		bestEncoding = CompactUint64EncodingBitPacked
+	}
+	if _, smaller := compactUint64DefaultBelow(values, bestBytes); smaller {
+		return CompactUint64EncodingDefaultSuppressed
+	}
+	return bestEncoding""" + text[end:]
+    signature = "func compactUint64DefaultPayloadSize(values []uint64) (int, bool) {"
+    text = text.replace(signature, signature + """
+	return compactUint64DefaultBelow(values, int(^uint(0)>>1))
+}
+
+func compactUint64DefaultBelow(values []uint64, limit int) (int, bool) {""")
+    marker = "total += uint64((len(values) + 7) / 8)"
+    text = text.replace(marker, marker + """
+	// At most 2^27 values. Even 64-bit packing fits a signed 32-bit int.
+	// A tie cannot beat the existing raw or packed choice.
+	if int(total)+len(values)-defaultCount >= limit {
+		return 0, false
+	}""")
+    start = text.index("func compactUint64DefaultBelow(")
+    end = text.index("\n}", start)
+    body = text[start:end].replace("return int(total), true", "return int(total), int(total) < limit")
+    return write_position_overlay(tmp, source, text[:start] + body + text[end:])
 
 
 def suppressed_bound_overlay(tmp):
@@ -5516,7 +5565,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     FTS110.benchmark, FTS111.benchmark,
     RPD207BOOL.benchmark,
     PREFIX_SCAN.benchmark, RPD159.benchmark,
-    FTS207BOUND.benchmark, RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark,
+    FTS207FLOOR.benchmark, FTS207BOUND.benchmark, RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark,
     "BenchmarkCHU13Scratch", "BenchmarkCHU13QueryPlan", "BenchmarkCHU13MissPlan", "BenchmarkCHU13EdgePlan",
     RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS147RANK.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
@@ -5658,7 +5707,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                        GOWORK="off", GOFLAGS="")
             if spec.benchmark == FTS135.benchmark and spec.iterations:
                 env.update(HATRIE_FTS135_002="1", GOGC="100")
-            if spec.benchmark in (FTS207BOUND.benchmark, RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207BOOL.benchmark,
+            if spec.benchmark in (FTS207FLOOR.benchmark, FTS207BOUND.benchmark, RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207BOOL.benchmark,
                                   RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark,
                                   FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark):
                 env["GOGC"] = "100"
@@ -5975,6 +6024,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd205shift", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197plan", choices=("parity", "race", "paired"))
     group.add_argument("--fts167width", choices=("parity", "race", "paired"))
+    group.add_argument("--fts207floor", choices=("parity", "race", "paired"))
     group.add_argument("--fts207bound", choices=("parity", "race", "paired"))
     group.add_argument("--fts207count", choices=("parity", "race", "paired"))
     group.add_argument("--rpd147size", choices=("parity", "race", "paired"))
@@ -6296,6 +6346,10 @@ if __name__ == "__main__":
         if args.fts167width:
             mode = args.fts167width
             ok = paired_binaries(FTS167WIDTH, width_count_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts207floor:
+            mode = args.fts207floor
+            ok = paired_binaries(FTS207FLOOR, suppressed_floor_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts207bound:
             mode = args.fts207bound

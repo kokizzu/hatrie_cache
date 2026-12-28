@@ -9,6 +9,7 @@ from functools import partial
 from pathlib import Path
 
 from bloom_restore_frames import frame_size
+from fts073_controls import FTS207FLOOR, suppressed_floor_overlay
 from fts073_controls import (ZERO_WIDTH, RPD203, RPD204, RPD204INLINE, RPD205, compact_width_overlay, inline_packing_overlay,
                              RPD207, residual_packing_overlay,
                              RPD207BOOL, bool_packing_overlay,
@@ -36,6 +37,7 @@ from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202
 PACKAGE = "hatrie_cache/hat/hatSql."
 CODEC = "hatrie_cache/hat/hatCodec."
 NUMERIC = {
+    "fts207floor": (FTS207FLOOR, suppressed_floor_overlay, ("SelectCompactUint64Encoding", "EncodeCompactUint64"), None),
     "rpd197plan": (RPD197PLAN, compact_plan_overlay, ("EncodeCompactUint64",), "compactUint64Plan"),
     "fts167width": (FTS167WIDTH, width_count_overlay, ("SelectCompactUint64Encoding", "EncodeCompactUint64"), None),
     "fts207bound": (FTS207BOUND, suppressed_bound_overlay, ("SelectCompactUint64Encoding", "EncodeCompactUint64"), None),
@@ -133,10 +135,14 @@ def inspect_codec(spec, overlay, roots, added_helper):
         if spec == RPD197PLAN and arm == spec.baseline:
             helper = "SelectCompactUint64Encoding"
         names = roots + ((helper,) if helper else ())
+        if overlay is suppressed_floor_overlay:
+            names += ("compactUint64DefaultBelow" if arm == spec.candidate else "compactUint64DefaultPayloadSize",)
         selector = "^" + re.escape(CODEC) + "(" + "|".join(names) + ")$"
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary],
                                            env=env, text=True)
         sizes = codec_frames(assembly, roots, helper)
+        if overlay is suppressed_floor_overlay:
+            sizes += (codec_helper_size(assembly, names[-1]),)
         print(arm, dict(zip(names, sizes, strict=True)), flush=True)
 
     paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect)
