@@ -60759,3 +60759,32 @@ and resource gates. Require all 20 unchanged controls before timing
 the trial. Require 10% lower median time and median paired ratio on
 selecttwo, selectfour, selectseven, selectsparse41 and selectbelow.
 Limit regression elsewhere to 5%.
+
+## CP4679 — 2026-12-28 13:51 SGT — HCS1 width-sensitive upper bound
+
+On 18f07a648 accumulate the bitwise OR during CP4678's zero count.
+Its highest bit gives the maximum unsigned varint length with one
+calculation per block. CP4498 sizes individual nonzeros. The added
+OR costs work even on dense inputs, so keep all fallback checks.
+
+After the existing lower bound rejects ties and losses, zero or one
+byte per nonzero gives an exact size even for the encoder. Otherwise
+only the selector may use a strict upper-bound win. If inconclusive,
+retain the exact scan. All arithmetic stays within CP4678's bounds.
+
+Calculated bytes excluding the count for 4096 values, 3072 nonzeros.
+One block per full sizing scan avoided in EncodeCompactUint64 versus
+002, including selection. No measured speedup yet.
+
+| Case | Packed | Upper bound | Actual suppressed | Scans avoided |
+| --- | ---: | ---: | ---: | --- |
+| winner | 3585 | 3584 | 3584 | 2 ██ |
+| double | 7169 | 6656 | 3585 | 1 █ |
+| mixed | 7681 | 9728 | 3586 | 0 |
+
+Selector, encoder and helper frames remain 56/104/8 B on Go 1.26.11
+linux/amd64. Supersede unrun 002 with fts207floor-003. Require all
+24 unchanged controls under CP4658 before comparison. Keep CP4678's
+five targets and add selectwinner, encodewinner and selectdouble
+at the same 10% median time and paired ratio improvement. Retain
+5% maximum slowdown elsewhere and no allocation or byte growth.

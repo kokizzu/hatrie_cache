@@ -22,6 +22,7 @@ func floorCases() []rpd204Case {
 	}{
 		{"two", 2, 2048}, {"four", 4, 2048}, {"seven", 7, 3073},
 		{"winner", 7, 3072}, {"extra", 8, 3584},
+		{"double", 14, 3072}, {"mixed", 15, 3072},
 	} {
 		values := make([]uint64, 4096)
 		for i := range tc.count {
@@ -47,7 +48,7 @@ func TestFTS207FloorCases(t *testing.T) {
 		t.Run("select"+tc.name, func(t *testing.T) {
 			want := CompactUint64EncodingBitPacked
 			switch tc.name {
-			case "winner", "sparse41", "below", "shorter":
+			case "winner", "sparse41", "below", "shorter", "double", "mixed":
 				want = CompactUint64EncodingDefaultSuppressed
 			case "full", "tie":
 				want = CompactUint64EncodingRaw
@@ -78,6 +79,31 @@ func BenchmarkFTS207Floor(b *testing.B) {
 				defaultValueSuppressionBenchmarkBytesSink = wire
 			}
 		})
+	}
+}
+
+// At each varint transition the largest value appears last. Check
+// both uniform and mixed lengths on either side of the size bound.
+func TestFTS207FloorVarints(t *testing.T) {
+	for _, n := range []int{129, 1280} {
+		for bits := 7; bits <= 63; bits += 7 {
+			for _, width := range []int{bits, bits + 1} {
+				best := min(8*n, 1+(n*width+7)/8)
+				threshold := (best - (n+7)/8) / ((width + 6) / 7)
+				for delta := -1; delta <= 1; delta++ {
+					count := min(threshold+delta, n-8)
+					high := uint64(1) << (width - 1)
+					for _, value := range []uint64{1, high} {
+						values := make([]uint64, n)
+						for i := range count - 1 {
+							values[i] = value
+						}
+						values[n-1] = high
+						checkRPD203(t, values)
+					}
+				}
+			}
+		}
 	}
 }
 

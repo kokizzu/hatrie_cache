@@ -76540,3 +76540,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Time fts207floor-002 after FTS-205. Load 14.48/13.80/13.36
   exceeds 8. Production unchanged.
+
+## CP4679 — 2026-12-28 13:51 SGT — HCS1 varint transitions
+
+- [x] Reused CP4678 parity. The expanded fts207floor-parity baseline
+  passed before the change (1.75s, 0.58/0.59s). Added 216 wire,
+  selector, round-trip and input comparisons across nine varint
+  transitions. test-rpd197-frames detected the missing OR (0.54s)
+  then passed 101 tests (0.55s). test-fts073-controls passed 257
+  tests (16.19s). Verified gofmt and scratch removal. See BENCHMARK.md.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | --- | --- |
+| inspect-fts207floor-frames | 5.07 | 0.23/0.56 | 24 + 14 |
+| fts207floor-parity | 1.00 | 0.25/0.24 | 24 + 14 |
+| fts207floor-race | 8.28 | 0.95/1.03 | 24 + 14 |
+| fts207bound-parity | 1.31 | 0.25/0.52 | 10 + 11 |
+
+- [ ] Time fts207floor-003 after FTS-205. Load 11.81/13.24/13.27
+  exceeds 8. Production unchanged.

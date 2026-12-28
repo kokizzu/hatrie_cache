@@ -1624,12 +1624,14 @@ class Controls(unittest.TestCase):
         spec = gate.FTS207FLOOR
         self.assertIn("FTS207Floor", spec.required)
         self.assertIn("FTS207FloorWide", spec.required)
-        self.assertEqual(spec.receipt.parent.name, "fts207floor-002")
+        self.assertIn("FTS207FloorVarints", spec.required)
+        self.assertEqual(spec.receipt.parent.name, "fts207floor-003")
         with (patch.object(gate, "select_quiet_core", return_value=(4, (20,), {})) as select,
               patch.object(gate, "sibling_monitor", return_value=lambda: {}) as monitor):
             self.check_position_gate(spec, gate.suppressed_floor_overlay,
-                                     ("selecttwo", "selectfour", "selectseven", "selectsparse41", "selectbelow"),
-                                     "500ms", count=20)
+                                     ("selecttwo", "selectfour", "selectseven", "selectsparse41", "selectbelow",
+                                      "selectwinner", "encodewinner", "selectdouble"),
+                                     "500ms", count=24)
             select.assert_called_once_with(12)
             monitor.assert_called_once_with((20,), unittest.mock.ANY)
 
