@@ -77330,3 +77330,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   improved and eight controls matched. See BENCHMARK.md for results.
 - [ ] Paired timing and resource qualification remain pending after
   FTS-205. Load 17.68/16.40/16.28 exceeds 8. No production change.
+
+## CP4722 — 2026-12-28 18:27 SGT — Paired SQL scope controls
+
+- [x] On c37cc6682, `test-fts073-controls` failed only the new
+  missing plan (27.39 s), then passed all 295 tests (25.81 s).
+  The simulated schedule rejects a bad final control before
+  candidate warmup and prevents receipt reuse.
+- [x] `test-sql-scope-pair` reproduced CP4721's full table in
+  47.41 s (20.14/20.46 s builds). After sharing the query generator,
+  `inspect-sql-expression-scope` verified 20 cases and 11 additional
+  checks per build in 107.72 s (6.22/6.29 s normal, 46.01/43.96 s
+  race). Scratch verified absent. Production unchanged.
+- [ ] `benchmark-sql-scope-paired` stopped before setup at FTS-205
+  (exit 2, 0.32 s). No receipts. Run after FTS-205 and sustained
+  host recovery per BENCHMARK.md. Loads 16.12/16.30/16.21 exceed 8.

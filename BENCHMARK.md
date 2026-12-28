@@ -62156,3 +62156,29 @@ The field projection saved 48 B and one allocation per outer row.
 With one outer CTE the correlated and EXISTS cases saved 400 B and
 two allocations per row. Both controls remained unchanged. Retain
 the independent timing and heap gates before any production edit.
+
+## CP4722 — 2026-12-28 — SQL scope timing plan 001
+
+On c37cc6682, use the same 20 CP4721 SQL strings, worker settings
+and row counts in tests and BenchmarkSQLScope. Include parsing and
+execution on every call. Check the row count during timing and exact
+output before timing. Do not enable the allocation probes in timed
+processes. Both builds reproduced the entire CP4721 table in
+`test-sql-scope-pair`. No CPU measurement yet.
+
+Run `benchmark-sql-scope-paired` exclusively after FTS-205 on clean
+synchronized master. Stop if either controls.jsonl or comparison.jsonl
+exists in `recovery-artifacts/sql-scope-001/`. Recheck the two actual
+binaries for parity, stack frames and CP4720/CP4721 resource limits.
+Require host recovery after building and 12 quiet core intervals.
+Pin one P and use GOGC=100 with 500 ms samples. The four-worker cases
+measure dispatch and scheduling on one P. Multicore scaling remains unmeasured.
+
+Warm primary and require ten unchanged pairs per case with identical
+heap metrics per pair and time ratios of 0.95–1.05. Only after all
+controls pass, warm both and compare ten alternating pairs per case.
+Require max/min ≤1.05 for each arm and paired ratios in both phases.
+Require no median heap growth. Require at least 10% lower ns/op for
+correlated and EXISTS with 256 rows under both worker settings and
+at most 3% slower elsewhere. Apply both the median of paired ratios
+and the ratio of medians. Stop on the first failing case.

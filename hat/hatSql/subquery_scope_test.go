@@ -10,15 +10,7 @@ import (
 	"testing"
 )
 
-func TestSQLCorrelatedScopeQueries(t *testing.T) {
-	measure := os.Getenv("SQL_SCOPE_HEAP") == "1"
-	if measure {
-		if runtime.GOMAXPROCS(0) != 1 {
-			t.Fatal("scope counters require one P")
-		}
-		fts135IsolateTimer(t)
-		defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	}
+func sqlScopeCases(visit func(label, name, sql string, n, workers int, want int64)) {
 	const seed = "WITH seed AS (FROM VALUES (40) AS v(n) SELECT v.n AS n) "
 	for _, tc := range []struct {
 		name, prefix, projection string
@@ -37,41 +29,71 @@ func TestSQLCorrelatedScopeQueries(t *testing.T) {
 			}
 			sql += "SELECT " + tc.projection + " AS answer"
 			for _, workers := range []int{0, 4} {
-				opts := SQLQueryOptions{Workers: workers}
-				run := func() {
-					got, err := ExecuteSQLQueryContext(context.Background(), sql, nil, opts)
-					if err != nil || len(got.Rows) != n || len(got.Columns) != 1 || got.Columns[0] != "answer" {
-						t.Fatalf("%s rows=%d workers=%d: got %d rows, %v", tc.name, n, workers, len(got.Rows), err)
-					}
-					for _, row := range got.Rows {
-						if len(row) != 1 || row["answer"] != tc.want {
-							t.Fatalf("%s unexpected row %v", tc.name, row)
-						}
-					}
-				}
-				run()
-				if !measure {
-					continue
-				}
-				runtime.GC()
-				for range 8 {
-					run()
-				}
-				var samples [5][2]uint64
-				for i := range samples {
-					var before, after runtime.MemStats
-					runtime.ReadMemStats(&before)
-					run()
-					runtime.ReadMemStats(&after)
-					if before.NumGC != after.NumGC {
-						t.Fatal("collection during query")
-					}
-					samples[i] = [2]uint64{after.TotalAlloc - before.TotalAlloc, after.Mallocs - before.Mallocs}
-				}
-				t.Logf("scope-query %s %d %d %v", tc.name, n, workers, samples)
+				visit(fmt.Sprintf("%s_%d_%d", tc.name, n, workers), tc.name, sql, n, workers, tc.want)
 			}
 		}
 	}
+}
+
+func TestSQLCorrelatedScopeQueries(t *testing.T) {
+	measure := os.Getenv("SQL_SCOPE_HEAP") == "1"
+	if measure {
+		if runtime.GOMAXPROCS(0) != 1 {
+			t.Fatal("scope counters require one P")
+		}
+		fts135IsolateTimer(t)
+		defer debug.SetGCPercent(debug.SetGCPercent(-1))
+	}
+	sqlScopeCases(func(label, name, sql string, n, workers int, want int64) {
+		opts := SQLQueryOptions{Workers: workers}
+		run := func(t *testing.T) {
+			got, err := ExecuteSQLQueryContext(context.Background(), sql, nil, opts)
+			if err != nil || len(got.Rows) != n || len(got.Columns) != 1 || got.Columns[0] != "answer" {
+				t.Fatalf("%s rows=%d workers=%d: got %d rows, %v", name, n, workers, len(got.Rows), err)
+			}
+			for _, row := range got.Rows {
+				if len(row) != 1 || row["answer"] != want {
+					t.Fatalf("%s unexpected row %v", name, row)
+				}
+			}
+		}
+		if !measure {
+			t.Run(label, func(t *testing.T) { run(t) })
+			return
+		}
+		run(t)
+		runtime.GC()
+		for range 8 {
+			run(t)
+		}
+		var samples [5][2]uint64
+		for i := range samples {
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			run(t)
+			runtime.ReadMemStats(&after)
+			if before.NumGC != after.NumGC {
+				t.Fatal("collection during query")
+			}
+			samples[i] = [2]uint64{after.TotalAlloc - before.TotalAlloc, after.Mallocs - before.Mallocs}
+		}
+		t.Logf("scope-query %s %d %d %v", name, n, workers, samples)
+	})
+}
+
+func BenchmarkSQLScope(b *testing.B) {
+	sqlScopeCases(func(label, _, sql string, n, workers int, _ int64) {
+		b.Run(label, func(b *testing.B) {
+			opts := SQLQueryOptions{Workers: workers}
+			b.ReportAllocs()
+			for b.Loop() {
+				got, err := ExecuteSQLQueryContext(context.Background(), sql, nil, opts)
+				if err != nil || len(got.Rows) != n {
+					b.Fatalf("rows=%d err=%v", len(got.Rows), err)
+				}
+			}
+		})
+	})
 }
 
 // Run the expression worker directly so scheduling and parsing do not

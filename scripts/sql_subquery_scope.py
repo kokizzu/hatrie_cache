@@ -8,9 +8,30 @@ import tempfile
 import time
 from pathlib import Path
 
+import fts073_controls as gate
 from bloom_restore_frames import TRIGRAM_PACKAGE, frame_size
 from fts073_controls import write_position_overlay
 from sql_row50_probe_screen import replace_once
+
+
+SPEC = gate.Protocol(
+    "BenchmarkSQLScope",
+    tuple(f"{name}_{rows}_{workers}" for name in ("plain", "field", "correlated", "lookup", "exists")
+          for rows in (1, 256) for workers in (0, 4)),
+    Path("recovery-artifacts/sql-scope-001/controls.jsonl"), "Test",
+    ("SQLCorrelatedScope", "SQLCorrelatedScopeQueries", "SQLCorrelatedProjectionMatrix",
+     "SQLCorrelatedStaticProjection", "SQLCorrelatedProjectionControls", "SQLCorrelatedProjectionCTEScope",
+     "SQLCorrelatedExistsNotExistsAndScalarSubqueries", "SQLCorrelatedScalarValuesPreserveMatchMissRepeatedAndNullKeys",
+     "SQLCorrelatedScalarValuesIgnoresUnrequestedDuplicateKey", "SQLCorrelatedScalarValuesPreservesDuplicateMatchError",
+     "SQLCorrelatedScalarValuesPreservesFallbackShapes"),
+    test_pattern="^TestSQLCorrelated", parity_prefix="SQLCorrelatedScopeQueries/", candidate="borrow",
+    quiet_core=True, core_intervals=12, wait_after_build=True)
+
+
+def timing():
+    from sql_secondary_controls import require_fts205
+    require_fts205()
+    return gate.paired_binaries(SPEC, overlay)
 
 
 def overlay(tmp):
@@ -74,13 +95,14 @@ def check(tmp, arm, race, queries=False):
         print(arm, "race", race, "build", round(time.monotonic()-start, 2), flush=True)
     out = subprocess.check_output([binary, "-test.v", "-test.cpu=4", "-test.run=^TestSQLCorrelated"],
                                   env=env, cwd=tmp, text=True)
-    passed = re.findall(r"^--- PASS: (TestSQLCorrelated\w+) ", out, re.M)
-    required = {"TestSQLCorrelatedScope", "TestSQLCorrelatedProjectionMatrix", "TestSQLCorrelatedScopeQueries"}
-    if len(set(passed)) < 11 or not required <= set(passed):
-        raise ValueError("missing SQL scope tests")
-    print(arm, "passed", len(passed), flush=True)
+    gate.verify_checks(out, SPEC)
+    print(arm, "passed", len(SPEC.cells), "queries and", len(SPEC.required), "checks", flush=True)
     if race:
         return
+    return resources(binary, env, arm, out, queries)
+
+
+def resources(binary, env, arm, out, queries):
     frames = {}
     for name in ("executeSQLQueryWithMetricsOuter", "executeSQLExpressionSubquery"):
         symbol = "^" + re.escape(TRIGRAM_PACKAGE + name) + "$"
@@ -94,9 +116,9 @@ def check(tmp, arm, race, queries=False):
     return frames, costs, query_costs(binary, env, arm) if queries else {}
 
 
-def screen(tmp, queries):
-    frames, costs, whole = check(tmp, "primary", False, queries)
-    trial, new, changed = check(tmp, "borrow", False, queries)
+def compare(primary, borrowed):
+    frames, costs, whole = primary
+    trial, new, changed = borrowed
     if any(trial[k] > v for k, v in frames.items()):
         raise ValueError("frame growth")
     for key, old in costs.items():
@@ -110,14 +132,38 @@ def screen(tmp, queries):
                 raise ValueError(f"fallback changed {key}")
         elif not all(b < a for a, b in zip(before, after, strict=True)):
             raise ValueError(f"missing whole-query savings {key}")
+
+
+def verify_pair(commands, env):
+    def inspect(arm):
+        binary = commands[arm]
+        out = subprocess.check_output([binary, "-test.v", "-test.cpu=4", "-test.run=^TestSQLCorrelatedScope$"],
+                                      cwd=binary.parent, env=env, text=True)
+        return resources(binary, env, arm, out, True)
+
+    compare(inspect(SPEC.baseline), inspect(SPEC.candidate))
+
+
+def screen(tmp, queries):
+    compare(check(tmp, "primary", False, queries), check(tmp, "borrow", False, queries))
     for arm in ("primary", "borrow"):
         check(tmp, arm, True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--queries", action="store_true")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--queries", action="store_true")
+    modes.add_argument("--pair-check", action="store_true")
+    modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
+    if args.pair_check:
+        raise SystemExit(0 if gate.paired_binaries(SPEC, overlay, parity_only=True) else 1)
+    if args.paired:
+        try:
+            raise SystemExit(0 if timing() else 1)
+        except (RuntimeError, FileExistsError, ValueError) as error:
+            raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-expression-scope-", dir="/tmp") as directory:
         try:
             screen(directory, args.queries)

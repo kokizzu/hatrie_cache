@@ -2383,6 +2383,24 @@ class Controls(unittest.TestCase):
             self.assertTrue(all(name.endswith("/primary") for name in calls))
             self.assertFalse(path.with_name("comparison.jsonl").exists())
 
+    def test_sql_scope_timing(self):
+        import sql_subquery_scope as scope
+
+        plan = scope.SPEC
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-scope-001/controls.jsonl"))
+        self.assertEqual(plan.cells, tuple(f"{case}_{rows}_{workers}"
+                                          for case in ("plain", "field", "correlated", "lookup", "exists")
+                                          for rows in (1, 256) for workers in (0, 4)))
+        self.check_writer_limits(scope, ("correlated_256_0", "correlated_256_4", "exists_256_0", "exists_256_4"))
+        self.check_writer_order(plan, "borrow", 420, 220)
+        with patch.dict(gate.os.environ, SQL_SCOPE_HEAP="1", SQL76_SCREEN="heap"):
+            self.check_writer_rejection(scope, "borrow")
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            scope.timing()
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, scope.overlay)
+
     def test_arrow_timing_limits(self):
         import external_arrow_reserve as arrow
 
@@ -2654,6 +2672,9 @@ class Controls(unittest.TestCase):
                 gate.paired_binaries(spec, lambda tmp, arm=None: "-overlay=fixture")
             verify.assert_called_once()
             commands, env = verify.call_args.args
+            if spec.benchmark == "BenchmarkSQLScope":
+                self.assertNotIn("SQL_SCOPE_HEAP", env)
+                self.assertNotIn("SQL76_SCREEN", env)
             if plan is not None:
                 self.assertEqual(verify.call_args.kwargs["spec"], spec)
                 for key in ("HATRIE_PARQUET_BLOCK_COST", "HATRIE_PARQUET_TEXT", "HATRIE_PARQUET_WIRE_ONLY"):
