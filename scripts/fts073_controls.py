@@ -5713,6 +5713,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    "BenchmarkRegisterLookup",
     CSV_SNAPSHOT.benchmark,
     FTS150DELAY.benchmark,
     FTS147BLOCKS.benchmark, *JOURNAL_SAVINGS,

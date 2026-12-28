@@ -807,6 +807,20 @@ race-sql-csv-import-recovery:
 test-sql-csv-export-primary:
 	bash scripts/test_primary_fixtures.sh csv-export
 
+.PHONY: inspect-sql-register-work
+inspect-sql-register-work:
+	python3 -B scripts/external_register_lookup.py work
+
+.PHONY: test-sql-register-primary inspect-sql-register-frames race-sql-register-lookup
+test-sql-register-primary:
+	python3 -B scripts/external_register_lookup.py primary
+
+inspect-sql-register-frames:
+	python3 -B scripts/external_register_lookup.py frames
+
+race-sql-register-lookup:
+	python3 -B scripts/external_register_lookup.py race
+
 .PHONY: test-sql-csv-snapshot race-sql-csv-snapshot
 test-sql-csv-snapshot:
 	bash scripts/test_primary_fixtures.sh csv-snapshot

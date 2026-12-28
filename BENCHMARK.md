@@ -61432,3 +61432,49 @@ Only then warm both arms and run ten alternating primary/snapshot pairs
 per case. Apply the same spread limits and CP4699 budgets to each case,
 checking both median paired time ratio and ratio of median times.
 No timing receipt or performance result was produced at registration.
+
+## CP4701 — 2026-12-28 15:59 SGT — external registration column membership
+
+Transfer TR-019's repeated field lookup idea from columnar offsets to
+ExternalTables.Register. Reuse the normalized duplicate detector for
+membership until validation ends. Keep the row loop and failure order.
+No persistent cache. CP4235 and CP4699 concern export. CP4238 changes
+row ownership during import. This overlay leaves clone selection intact.
+
+On 8f189634e, Go 1.26.11 linux/amd64, inspect-sql-register-work
+instrumented only successful membership checks. Both copied and
+owned rows matched the independent fixture counts. There are 32 rows
+except for empty. Dense uses 64 columns, wide uses 256 and sparse
+contains only the first and last of 256. Small uses three columns.
+One block is eight linear comparisons per map lookup, rounded.
+These different operations do not establish a time ratio.
+
+| Case | Primary string comparisons | Trial map lookups | Comparisons per lookup | Count ratio |
+| --- | ---: | ---: | ---: | --- |
+| empty | 0 | 0 | — |  |
+| small | 192 | 96 | 2.0 |  |
+| eight | 1152 | 256 | 4.5 | █ |
+| nine | 1440 | 288 | 5.0 | █ |
+| dense | 66560 | 2048 | 32.5 | ████ |
+| wide | 1052672 | 8192 | 128.5 | ████████████████ |
+| sparse | 8224 | 64 | 128.5 | ████████████████ |
+
+inspect-sql-register-frames uses separate uninstrumented builds.
+Require no growth on either call path. Sum amd64 frame sizes through
+column validation and separately through publication before shared
+callees. These are static sizes in bytes.
+
+| Layout | Caller | Validation helper | Combined validation | Publication path | Decision |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Primary | 344 | 376 | 720 | 344 | Reference |
+| Pass columns, rows and name | 248 | 544 | 792 | 248 | Reject validation growth |
+| Caller owns set | 592 | 120 | 712 | 592 | Reject publication growth |
+| Pass table pointer | 224 | 576 | 800 | 224 | Reject validation growth |
+| Table pointer, separate publication | 104 | 576 | 680 | 304 | Keep test-only |
+
+Do not repeat the first three layouts. Before adoption require normal
+GC and timer, stable unchanged controls after FTS-205 and host recovery,
+no median byte or allocation growth, at least 10% lower median time
+on dense and wide and at most 1.03× elsewhere. Check both median
+paired ratios and ratios of medians. Include the owned ingestion path
+in qualification. No CPU or heap result yet.

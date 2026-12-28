@@ -76951,3 +76951,28 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] benchmark-sql-csv-snapshot-paired stopped at the missing FTS-205
   prerequisite in 0.31s without setup or receipts. Loads 12.67/14.78/14.62
   exceed 8. Keep CP4700 unclaimed until FTS-205 and host recovery.
+
+## CP4701 — 2026-12-28 15:59 SGT — external registration lookup
+
+- [x] Tested primary first on 8f189634e. Both builds passed seven
+  workloads and six required checks, including snapshot replacement,
+  caller ownership and import coverage. Checked schema-before-row
+  errors, exact undeclared-key errors and failure atomicity for both
+  ownership modes. BENCHMARK.md records three rejected layouts,
+  separate race checks and operation counts. Ten scratch directories
+  verified absent. No production change.
+
+| Make target or layout | Seconds | Build seconds primary/trial |
+| --- | ---: | ---: |
+| test-sql-register-primary | 21.09 | 20.28 |
+| inspect-sql-register-frames separate arguments | 28.54 | 3.57/19.91 |
+| Caller owns set | 29.42 | 4.11/19.71 |
+| Table pointer | 29.28 | 3.71/19.70 |
+| Separate publication | 27.77 | 3.75/18.89 |
+| race-sql-register-lookup | 95.33 | 43.00/46.88 |
+| inspect-sql-register-work | 40.16 | 20.26/18.54 including tests |
+| Final frames after extracting shared overlay generator | 42.90 including 30.06 waiting | 3.67/3.76 |
+| Final primary CLI verification | 5.05 | 4.20 |
+
+- [ ] Qualify heap and time separately for the split layout only.
+  FTS-205 still precedes timing. Loads 14.12/14.58/14.47 exceed 8.
