@@ -36,6 +36,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS147RANK, ranked_words_overlay,
                              FTS148RANGES, RANGE_SHAPES, ranked_ranges_overlay,
                              FTS112COVER, ranked_borrow_overlay, FTS147SEED, ranked_seed_overlay,
+                             FTS147FIND, ranked_find_overlay,
                              FTS112SCORE, ranked_single_score_overlay,
                              FTS207RANK, ranked_coverage_overlay,
                              FTS031RANK, ranked_frequency_overlay,
@@ -459,7 +460,7 @@ def inspect_ranked(arm, binary, env):
         selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func1)?$|^" + re.escape(PACKAGE + helper) + "$"
     typed_init = arm in (FTS205INIT.candidate, FTS205INITMAP.candidate, FTS205INITSUFFIX.candidate)
     seed = "(*TokenPostingsIndex).seedRanked"
-    if arm == FTS147SEED.candidate:
+    if arm in (FTS147SEED.candidate, FTS147FIND.candidate):
         selector += "|^" + re.escape(PACKAGE + seed) + "$"
     if typed_init or arm == FTS206INIT.candidate:
         selector += "|^" + re.escape(PACKAGE + INIT_HEAP) + r"$|^container/heap\.Init$"
@@ -469,7 +470,7 @@ def inspect_ranked(arm, binary, env):
         frame_size(assembly, RANKED, helper)
         print(f"{arm} traversal={frame_size(assembly, helper)}", flush=True)
     print(f"{arm} MatchRankedInto={root} callback={callback} convTnoptr={boxes} Push={pushes}", flush=True)
-    if arm == FTS147SEED.candidate:
+    if arm in (FTS147SEED.candidate, FTS147FIND.candidate):
         frame_size(assembly, RANKED, seed)
         setup = frame_size(assembly, seed)
         print(f"{arm} setup={setup}", flush=True)
@@ -702,6 +703,7 @@ def main():
               "fts147cursor": (FTS147CURSOR, ranked_cursor_overlay),
               "fts147rank": (FTS147RANK, ranked_words_overlay),
               "fts147seed": (FTS147SEED, ranked_seed_overlay),
+              "fts147find": (FTS147FIND, ranked_find_overlay),
               "fts148ranges": (FTS148RANGES, ranked_ranges_overlay),
               "fts112cover": (FTS112COVER, ranked_borrow_overlay),
               "fts112score": (FTS112SCORE, ranked_single_score_overlay),
@@ -822,6 +824,9 @@ def main():
             compare_query_memory(RPD159WIDTH, row_width_overlay, "rowbinary")
         elif args.memory == "rpd159":
             compare_query_memory(RPD159, buffered_row_overlay, "rowbinary")
+        elif args.memory == "fts147find":
+            for kind, cases in (("words", FTS147RANK.cells), ("cursor", CURSOR_CASES), ("group", GROUP_CASES)):
+                compare_query_memory(replace(FTS147FIND, cells=cases), ranked_find_overlay, kind)
         elif args.memory == "fts147seed":
             compare_query_memory(replace(FTS147SEED, cells=FTS147RANK.cells), ranked_seed_overlay, "words")
         elif args.memory == "fts147group":
@@ -862,7 +867,7 @@ def main():
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
         if key in ("fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
-                   "fts150delay", "fts148ranges", "fts147rank", "fts147seed", "fts147cursor", "fts147group"):
+                   "fts150delay", "fts148ranges", "fts147rank", "fts147seed", "fts147find", "fts147cursor", "fts147group"):
             def inspect_frames(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)
 

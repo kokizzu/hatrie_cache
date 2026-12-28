@@ -59714,3 +59714,57 @@ time and median paired ratio on the nine cases with savings above.
 Allow at most 5% slowdown on the other five and no increase in bytes
 or allocations in any pair. Stop at the first failing workload.
 Use independent fts147seed-001 receipts. No live timing or adoption.
+
+## CP4647 — FTS-147 dense posting after sparse terms — 2026-12-28
+
+On a4429da8c, Go 1.26.11 linux/amd64, search a prefix of resolved
+postings with one container each and the same high key. At the first
+dense container, copy the words and fold preceding sparse offsets
+into the private copy, incrementing cardinality only on a new bit.
+Return the remaining terms for normal union. On a key mismatch,
+multiple containers or no dense input, leave the entire union to
+the original path. Preserve term order for scoring in every case.
+
+Reject the version returning a seed index to the caller. It passed
+parity but enlarged MatchRankedInto from 736 to 752 B. The prefix
+version kept the caller and callback at 736 and 248 B. Its separate
+64 B setup frame returns before traversal. TestFTS147SeedAfterSparse
+checks exact output, nonfinite scores, cross-key fallback and posting
+ownership at 4,097, 2,049 and 2,048 rows, including demotion.
+
+Use make inspect-fts147find-frames, fts147find-memory,
+fts147find-parity and fts147find-race. Both builds passed 14 cases
+and 12 extra checks. CP4646's five-call allocation counts and
+eight-call profiles apply. All 28 profiles had zero live query
+bytes. Each block represents about ten percentage points saved.
+
+| Case | Allocs/call | Primary B/call | Prefix B/call | Saved B/call | Fraction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| three | 40 → 26 | 45384 | 9552 | 35832 | ████████ |
+| overlap | 41 → 27 | 45416 | 9584 | 35832 | ████████ |
+| eight | 40 → 26 | 45512 | 9680 | 35832 | ████████ |
+| pair | 40 → 26 | 45344 | 9512 | 35832 | ████████ |
+| single | 40 → 40 | 45344 | 45344 | 0 | – |
+| mixed | 40 → 26 | 45384 | 9552 | 35832 | ████████ |
+| multi | 42 → 28 | 45488 | 9656 | 35832 | ████████ |
+| sparse | 17 → 17 | 648 | 648 | 0 | – |
+| sparseFirst | 40 → 26 | 45344 | 9512 | 35832 | ████████ |
+| sparseLast | 40 → 26 | 45344 | 9512 | 35832 | ████████ |
+| twoSparse | 40 → 26 | 45384 | 9552 | 35832 | ████████ |
+| distinctPair | 40 → 26 | 45384 | 9552 | 35832 | ████████ |
+| seven | 40 → 26 | 45512 | 9680 | 35832 | ████████ |
+| sevenLate | 40 → 26 | 45514 | 9680 | 35834 | ████████ |
+
+The sevenLate baseline varied by 16 bytes over eight calls from
+CP4646. Keep the measured total. CP4567 showed similar tiny-object
+variation elsewhere. The cause here was not measured.
+
+After FTS-205 and host recovery run make fts147find-paired once on
+clean synchronized master with separate fts147find-001 receipts.
+Use CP4646's 14 workloads, CP4493 physical-core checks, eight
+alternating 200 ms pairs, exact control resources, 5% spreads and
+unchanged ratios within 5% before comparison. Require at least 10%
+lower median time and paired ratio on all twelve affected cases
+including multi. Allow at most 5% slowdown for single and sparse.
+No pair may grow bytes or allocations. Stop at the first failing
+case. Keep CP4646 separate. No latency result or production edit.

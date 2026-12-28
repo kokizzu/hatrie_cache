@@ -76071,3 +76071,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   absent. Verified paired recipe by dry run only.
 - [ ] Run fts147seed-paired under CP4646 after FTS-205 and stable
   controls. Load 7.70/8.18/9.00 exceeded eight. No production change.
+
+## CP4647 — 2026-12-28 11:17 SGT — Dense seed after sparse terms
+
+- [x] At 11:14 rejected the index-return design after 3.72s baseline
+  and 10.92s inspection (+16 B caller). Extended cross-key checks
+  passed on primary in 4.16s. At 11:15 the prefix design passed
+  frame inspection in 11.17s and heap checks in 14.27s.
+- [x] At 11:16 both race builds passed in 45.80s (10.53s and 9.21s
+  compilation). The controller suite caught the multi threshold
+  in 33.39s. At 11:17 all 249 tests passed in 14.75s. Final parity
+  passed in 3.67s. Verified scratch removal and paired dry run.
+- [ ] Time fts147find-001 per BENCHMARK.md after FTS-205. Host load
+  11.89/10.73/9.78 exceeded eight. No live schedule opened.

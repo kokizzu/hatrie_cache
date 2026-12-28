@@ -93,6 +93,7 @@ fts147rank-splits:
 	python3 -B scripts/bloom_restore_frames.py --ranked-splits
 
 .PHONY: fts147rank-parity fts147rank-race fts147rank-memory inspect-fts147rank-frames
+.PHONY: inspect-fts147find-frames fts147find-memory fts147find-parity fts147find-race fts147find-paired
 .PHONY: fts147seed-memory inspect-fts147seed-frames fts147seed-parity fts147seed-race fts147seed-extra-memory fts147seed-paired
 fts147seed-extra-memory:
 	python3 -B scripts/bloom_restore_frames.py --seed-extra
@@ -101,6 +102,7 @@ fts147seed-extra-memory:
 .PHONY: fts148-parity fts148-race fts148-paired
 fts148-parity fts148-race fts148-paired fts148ranges-parity fts148ranges-race fts148ranges-paired \
 fts147rank-parity fts147rank-race fts147cursor-parity fts147cursor-race fts147cursor-paired \
+fts147find-parity fts147find-race fts147find-paired \
 fts147seed-parity fts147seed-race fts147seed-paired fts147group-parity fts147group-race fts147group-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)
 
@@ -158,7 +160,7 @@ fts150byte-memory \
 fts150delay-memory \
 fts150links-memory fts150map-memory \
 fts207rank-memory fts112cover-memory fts148ranges-memory fts147rank-memory fts147cursor-memory fts147group-memory \
-fts031rank-memory fts147seed-memory \
+fts031rank-memory fts147seed-memory fts147find-memory \
 fts112-memory fts113-memory fts150-memory \
 fts205map-memory fts205grow-memory \
 fts206single-memory fts206init-memory \
@@ -195,7 +197,7 @@ inspect-fts150delay-frames \
 inspect-fts150links-frames inspect-fts150map-frames \
 inspect-fts207rank-frames inspect-fts112cover-frames inspect-fts148ranges-frames \
 inspect-fts147rank-frames inspect-fts147cursor-frames inspect-fts147group-frames \
-inspect-fts031rank-frames inspect-fts147seed-frames \
+inspect-fts031rank-frames inspect-fts147seed-frames inspect-fts147find-frames \
 inspect-fts112-frames inspect-fts113-frames inspect-fts150-frames \
 inspect-fts205repair-frames \
 inspect-fts205once-frames inspect-fts205first-frames:
