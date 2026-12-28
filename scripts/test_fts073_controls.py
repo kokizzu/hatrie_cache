@@ -2400,8 +2400,29 @@ class Controls(unittest.TestCase):
         self.assertEqual(parquet.SPEC.receipt, Path("recovery-artifacts/parquet-text-001/controls.jsonl"))
         self.check_writer_limits(parquet, ("partial", "full", "tail", "transfer"))
 
-    def check_writer_limits(self, writer, targets):
-        spec = writer.SPEC
+    def test_parquet_block_limits(self):
+        import external_parquet_text as parquet
+
+        self.assertEqual(parquet.BLOCK.cells, ("below", "block", "above", "single", "eight", "nine",
+                                               *parquet.SPEC.cells))
+        self.assertEqual(parquet.BLOCK.receipt, Path("recovery-artifacts/parquet-block-001/controls.jsonl"))
+        self.check_writer_limits(parquet, ("partial", "full", "tail", "transfer", "nulls"), parquet.BLOCK)
+
+    def test_parquet_block_selection(self):
+        import external_parquet_text as parquet
+
+        with (patch.object(sql_secondary_controls, "require_fts205") as required,
+              patch.object(gate, "paired_binaries") as run):
+            parquet.timing(parquet.BLOCK)
+            required.assert_called_once_with()
+            run.assert_called_once_with(parquet.BLOCK, parquet.block_overlay)
+            run.reset_mock()
+            with self.assertRaises(ValueError):
+                parquet.timing(replace(parquet.BLOCK, receipt=parquet.SPEC.receipt))
+            run.assert_not_called()
+
+    def check_writer_limits(self, writer, targets, plan=None):
+        spec = plan or writer.SPEC
         self.assertEqual(spec.pairs, 10)
         self.assertEqual(spec.duration, "500ms")
         self.assertEqual(spec.core_intervals, 12)
@@ -2414,7 +2435,10 @@ class Controls(unittest.TestCase):
                 self.assertEqual(gate.stable(pairs, cell, spec), good, cell)
         with (patch.object(sql_secondary_controls, "require_fts205", side_effect=RuntimeError("pending")),
               patch.object(gate, "paired_binaries") as run, self.assertRaisesRegex(RuntimeError, "pending")):
-            writer.timing()
+            if plan is None:
+                writer.timing()
+            else:
+                writer.timing(plan)
         run.assert_not_called()
 
     def test_arrow_rejected_wire_prevents_warmup(self):
@@ -2427,7 +2451,14 @@ class Controls(unittest.TestCase):
 
         self.check_writer_rejection(parquet, "direct")
 
-    def check_writer_rejection(self, writer, candidate):
+    def test_parquet_block_wire_prevents_warmup(self):
+        import external_parquet_text as parquet
+
+        with patch.dict(gate.os.environ, HATRIE_PARQUET_BLOCK_COST="1", HATRIE_PARQUET_TEXT="nine",
+                        HATRIE_PARQUET_WIRE_ONLY="1", GOGC="off"):
+            self.check_writer_rejection(parquet, "block", parquet.BLOCK)
+
+    def check_writer_rejection(self, writer, candidate, plan=None):
         def build(args, **kwargs):
             Path(args[args.index("-o") + 1]).write_bytes(b"fixture")
 
@@ -2439,7 +2470,7 @@ class Controls(unittest.TestCase):
               patch.object(gate.subprocess, "check_output") as output,
               patch.object(writer, "verify_pair", side_effect=ValueError("IPC mismatch")) as verify,
               patch.object(gate, "postbuild_ready_samples", side_effect=AssertionError("early warmup"))):
-            spec = replace(writer.SPEC, receipt=Path(tmp) / "controls.jsonl")
+            spec = replace(plan or writer.SPEC, receipt=Path(tmp) / "controls.jsonl")
             names = list(spec.required) + [spec.parity_prefix + cell for cell in spec.cells]
             checks = "\n".join(f"--- PASS: Test{name} (0s)" for name in names)
             output.side_effect = ["go fixture", checks, spec.benchmark, checks, spec.benchmark]
@@ -2447,6 +2478,10 @@ class Controls(unittest.TestCase):
                 gate.paired_binaries(spec, lambda _: "-overlay=fixture")
             verify.assert_called_once()
             commands, env = verify.call_args.args
+            if plan is not None:
+                self.assertEqual(verify.call_args.kwargs["spec"], spec)
+                for key in ("HATRIE_PARQUET_BLOCK_COST", "HATRIE_PARQUET_TEXT", "HATRIE_PARQUET_WIRE_ONLY"):
+                    self.assertNotIn(key, env)
             self.assertEqual(set(commands), {"primary", candidate})
             self.assertEqual(env["GOGC"], "100")
             self.assertFalse(spec.receipt.exists())
@@ -2460,6 +2495,11 @@ class Controls(unittest.TestCase):
         import external_parquet_text as parquet
 
         self.check_writer_order(parquet.SPEC, "direct", 189, 99)
+
+    def test_parquet_block_order(self):
+        import external_parquet_text as parquet
+
+        self.check_writer_order(parquet.BLOCK, "block", 315, 165)
 
     def check_writer_order(self, spec, candidate, controls, comparisons):
         for unstable in (True, False):

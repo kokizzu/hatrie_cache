@@ -36,15 +36,17 @@ def overlay(tmp):
     return gate.write_position_overlay(tmp, source, trial)
 
 
-def timing():
+def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205
+    if spec not in (SPEC, BLOCK):
+        raise ValueError("unexpected Parquet timing plan")
     require_fts205()
-    return gate.paired_binaries(SPEC, overlay)
+    return gate.paired_binaries(spec, block_overlay if spec == BLOCK else overlay)
 
 
-def verify_pair(commands, env):
+def verify_pair(commands, env, *, spec=SPEC):
     """Check the exact executables that will be timed, before warmup."""
-    inspect(commands, env)
+    inspect(commands, env, spec=spec)
 
 
 def block_overlay(tmp):
@@ -72,8 +74,8 @@ def block_overlay(tmp):
     return gate.write_position_overlay(tmp, source, trial)
 
 
-def inspect(commands=None, settings=None, *, spec=SPEC, wire=False):
-    wire_only = wire or commands is not None
+def inspect(commands=None, settings=None, *, spec=SPEC):
+    wire_only = commands is not None
     frames, streams, costs = {}, {}, {}
 
     def check(arm, binary, env):
@@ -124,18 +126,20 @@ def inspect(commands=None, settings=None, *, spec=SPEC, wire=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=("primary", "inspect", "race", "wire", "paired",
-                                         "block-primary", "block-wire", "block-inspect", "block-race"))
+                                         "block-primary", "block-wire", "block-inspect", "block-race", "block-paired"))
     mode = parser.parse_args().mode
     if mode == "block-primary":
         raise SystemExit(0 if gate.run(BLOCK, parity_only=True) else 1)
     if mode == "block-race":
         raise SystemExit(0 if gate.paired_binaries(BLOCK, block_overlay, parity_only=True, race=True) else 1)
-    if mode in ("block-wire", "block-inspect"):
-        inspect(spec=BLOCK, wire=mode == "block-wire")
+    if mode == "block-wire":
+        raise SystemExit(0 if gate.paired_binaries(BLOCK, block_overlay, parity_only=True) else 1)
+    if mode == "block-inspect":
+        inspect(spec=BLOCK)
         raise SystemExit(0)
-    if mode == "paired":
+    if mode in ("paired", "block-paired"):
         try:
-            raise SystemExit(0 if timing() else 1)
+            raise SystemExit(0 if timing(BLOCK if mode == "block-paired" else SPEC) else 1)
         except (RuntimeError, FileExistsError, ValueError) as error:
             raise SystemExit(str(error)) from None
     elif mode == "wire":

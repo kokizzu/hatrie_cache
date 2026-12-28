@@ -829,6 +829,10 @@ inspect-sql-register-frames:
 race-sql-register-lookup:
 	python3 -B scripts/external_register_lookup.py race
 
+.PHONY: benchmark-sql-parquet-block-paired
+benchmark-sql-parquet-block-paired:
+	python3 -B scripts/external_parquet_text.py block-paired
+
 .PHONY: test-sql-parquet-block-primary test-sql-parquet-block-wire inspect-sql-parquet-block race-sql-parquet-block
 test-sql-parquet-block-primary:
 	python3 -B scripts/external_parquet_text.py block-primary

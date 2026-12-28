@@ -1216,8 +1216,11 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec.benchmark in ("BenchmarkRegisterLookup", "BenchmarkArrowReserve", "BenchmarkParquetText"):
-            if spec.benchmark == "BenchmarkParquetText":
+        if spec.benchmark in ("BenchmarkRegisterLookup", "BenchmarkArrowReserve",
+                              "BenchmarkParquetText", "BenchmarkParquetBlock"):
+            if spec.benchmark == "BenchmarkParquetBlock":
+                target = cell in ("partial", "full", "tail", "transfer", "nulls")
+            elif spec.benchmark == "BenchmarkParquetText":
                 target = cell in ("partial", "full", "tail", "transfer")
             elif spec.benchmark == "BenchmarkArrowReserve":
                 target = cell in ("full", "tail", "transfer", "nulls")
@@ -5894,7 +5897,8 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
             if spec.benchmark == "BenchmarkRegisterLookup":
                 env.pop("HATRIE_REGISTER_COST", None)
                 env["GOGC"] = "100"
-            if spec.benchmark == "BenchmarkParquetText":
+            if spec.benchmark in ("BenchmarkParquetText", "BenchmarkParquetBlock"):
+                env.pop("HATRIE_PARQUET_BLOCK_COST", None)
                 env.pop("HATRIE_PARQUET_TEXT", None)
                 env.pop("HATRIE_PARQUET_WIRE_ONLY", None)
                 env["GOGC"] = "100"
@@ -5985,9 +5989,10 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 if inspect_binary is not None:
                     inspect_binary(arm, binary, env)
                 print(f"{arm}: verified {len(spec.cells)} workloads and {len(spec.required)} extra checks")
-            if spec.benchmark == "BenchmarkParquetText" and not race and inspect_binary is None:
+            if (spec.benchmark in ("BenchmarkParquetText", "BenchmarkParquetBlock")
+                    and not race and inspect_binary is None):
                 from external_parquet_text import verify_pair
-                verify_pair(commands, env)
+                verify_pair(commands, env, spec=spec)
             if spec.benchmark == "BenchmarkArrowReserve" and not race and inspect_binary is None:
                 from external_arrow_reserve import verify_pair
                 verify_pair(commands, env)

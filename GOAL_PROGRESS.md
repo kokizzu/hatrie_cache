@@ -77139,5 +77139,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] `race-sql-parquet-block` passed in 132.38 s (68.77/54.60 s
   builds). `test-fts073-controls` passed 276 in 34.53 s. Verified
   scratch removal. No production edits or CPU samples.
-- [ ] Prepare block timing separately from CP4708. Require FTS-205
+- [x] Prepare block timing separately from CP4708. Require FTS-205
   and host recovery before measuring. Loads 22.51/19.52/19.79 exceed 8.
+
+## CP4711 — 2026-12-28 17:10 SGT — Independent Parquet block timing
+
+- [x] Prepared plan 001 on 627c1fb46. Three new checks failed on
+  the original runner (53.43 s). All 280 passed after implementation
+  via `test-fts073-controls` (31.61 s). Fixtures enforce 315 initial
+  primary samples, no comparison after a final control mismatch,
+  distinct receipts and verification before warmup.
+- [x] `test-sql-parquet-block-wire` passed all 15 file comparisons
+  in 16.69 s (builds 4.65/4.51 s, frames 904/896 bytes). The shared
+  runner also passed `test-sql-parquet-text-wire` on nine files
+  in 33.48 s (builds 4.50/22.15 s, frames 904/904). Reuse CP4710
+  heap and race results for the unchanged block overlay.
+- [x] Exclusive `benchmark-sql-parquet-block-paired` stopped at the
+  FTS-205 prerequisite as expected (exit 2, 0.39 s). No receipt or
+  scratch remains. No production edits.
+- [ ] Measure after FTS-205 and host recovery. The three loads
+  28.30/22.96/21.02 exceed 8.

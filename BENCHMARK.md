@@ -61798,3 +61798,21 @@ exact bytes again, stable unchanged controls, no median heap growth,
 at least 10% less time on partial, full, tail, transfer and nulls and
 at most 3% slower elsewhere. Apply to median paired ratios and ratios
 of medians. Keep separate from any combined trial.
+
+## CP4711 — 2026-12-28 17:10 SGT — Parquet block timing plan 001
+
+Run `benchmark-sql-parquet-block-paired` exclusively on clean,
+synchronized master after FTS-205 and host recovery. Use only the
+CP4710 block overlay. Either controls.jsonl or comparison.jsonl under
+`recovery-artifacts/parquet-block-001/` prevents replay. Keep CP4709's
+direct-string plan separate.
+
+Check all 15 files byte for byte and reject stack growth on the
+executables selected for timing. After post-build recovery, screen
+a quiet core over 12 intervals and pin one P with GOGC=100 and 500 ms
+samples. Warm the primary, then require ten unchanged pairs per case
+with equal heap metrics and ratios within 0.95–1.05. Only after all
+15 cases pass, warm both builds and compare ten alternating pairs
+per case. Require max/min ≤1.05 for each arm and the paired ratios
+in both phases. Enforce CP4710's time and heap limits, including the
+10% reduction on nulls. No measured speedup yet.
