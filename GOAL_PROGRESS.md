@@ -75868,3 +75868,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed 246 tests in 13.41s. Verified dependency scratch absent.
 - [ ] FTS-205 remains first for timing. Load 12.13/17.86/20.13
   exceeded eight. No live receipt, production edit or timing claim.
+
+## CP4630 — 2026-12-28 09:41 SGT — CH-34 heap calibration
+
+- [x] Baseline TestSQLIPJSONParity passed nine checks in 17.61s.
+  Experimental test-sql-ip-json-primary ran for 38.82s at 09:29
+  and 40.97s at 09:40 after 620.93s queued for the second run.
+  Parity, ownership, allocation and RowBinary checks passed.
+  Unchanged v6mapped batches drifted by 24 B and 56 B respectively.
+  BENCHMARK.md records both rejected methods. Verified both scratch
+  directories absent and a clean tree after removing the experiment.
+- [ ] CH-34 still needs stable time and heap evidence. No candidate
+  heap comparison, production edit or timing. FTS-205 remains first.

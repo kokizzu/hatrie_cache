@@ -59178,3 +59178,26 @@ metrics. Use recorded samples without reading the current host.
 
 Preserve CP4532 interruption handling. A stopped run still cannot count
 as a performance win. No timing receipt was generated or consumed.
+
+## CP4630 — CH-34 IP JSON heap controls rejected — 2026-12-28
+
+On a49034288 with Go 1.26.11 linux/amd64, test-only probes used
+runtime.ReadMemStats deltas for TotalAlloc and Mallocs around 1,024
+MarshalJSON calls after 32 warmups, one P and automatic GC disabled.
+Require identical unchanged batches across three pairs per input on all
+eight CP4381 inputs before three alternating comparisons. Require exact
+bytes, one append allocation per call and no increase in heap bytes.
+
+Both runs stopped on unchanged v6mapped. Each block shows eight extra
+bytes in the second arm of the failing pair. Values are batch totals.
+
+| Setup | Pair | Bytes A / B | Allocations A / B | Extra bytes |
+| --- | ---: | ---: | ---: | --- |
+| Shared process | 2 | 40960 / 40984 | 2048 / 2049 | ███ +24 |
+| Separate process | 3 | 40960 / 41016 | 2048 / 2050 | ███████ +56 |
+
+The second run started a separate heap-only process with GOMAXPROCS=1
+after parity and deferred logging until all comparisons finished.
+Process-wide counts still drifted. Retire both methods. Do not infer
+candidate B/op or speed from these controls. Removed the probes and
+restored the runner. CP4406 schedule 002 remains gated on a quiet host.
