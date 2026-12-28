@@ -1216,6 +1216,10 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
+        if spec.benchmark == "BenchmarkRegisterLookup":
+            limit = 0.90 if cell.startswith(("dense/", "wide/")) else 1.03
+            return (median(b) <= limit * median(a) and median(ratios) <= limit
+                    and no_heap_growth(cell, [row[1:] for row in left], [row[1:] for row in right]))
         if spec.benchmark in STRICT_TARGETS:
             targets = STRICT_TARGETS[spec.benchmark]
             if (spec.benchmark, spec.candidate) == (FTS147FIND.benchmark, FTS147FIND.candidate):
@@ -5877,6 +5881,9 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                 env["GOGC"] = "100"
             if spec.benchmark == PREFIX_SCAN.benchmark:
                 env.update(SQL_PREFIX_PAIRED="1", SQL_PREFIX_BYTES="0", GOGC="100")
+            if spec.benchmark == "BenchmarkRegisterLookup":
+                env.pop("HATRIE_REGISTER_COST", None)
+                env["GOGC"] = "100"
             cache = build_cache(spec, env["GOCACHE"])
             compile_env = dict(env, GOCACHE=cache)
             if spec.benchmark in CONFIGURED_CACHE_BENCHMARKS:

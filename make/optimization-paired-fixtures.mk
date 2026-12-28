@@ -807,6 +807,10 @@ race-sql-csv-import-recovery:
 test-sql-csv-export-primary:
 	bash scripts/test_primary_fixtures.sh csv-export
 
+.PHONY: benchmark-sql-register-paired
+benchmark-sql-register-paired:
+	python3 -B scripts/external_register_lookup.py paired
+
 .PHONY: inspect-sql-register-heap
 inspect-sql-register-heap:
 	python3 -B scripts/external_register_lookup.py heap

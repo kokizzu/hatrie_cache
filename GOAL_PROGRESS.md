@@ -76989,3 +76989,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Prepare normal-runtime registration timing controls for both
   ownership modes under CP4701. FTS-205 must run before timing.
   Loads 16.26/15.45/14.81 exceed 8.
+
+## CP4703 — 2026-12-28 16:08 SGT — registration timing controls
+
+- [x] On 29865e685, make test-fts073-controls failed on two missing
+  protocol checks (14.72s), then passed 267 tests (19.04s). Synthetic
+  failure on the final unchanged sample prevented candidate warmup.
+  make inspect-sql-register-frames passed 14 workloads and six related
+  checks on each arm (46.61s, builds 21.15s and 19.89s). The CP4701
+  stack results held. Confirmed scratch removal.
+- [ ] benchmark-sql-register-paired stopped before setup at the missing
+  FTS-205 receipt (0.25s). Rechecked the concise error path (0.27s).
+  No receipt created. Loads 14.47/14.56/14.55 exceed 8. Keep timing
+  deferred and production unchanged.

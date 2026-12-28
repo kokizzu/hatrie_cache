@@ -6,6 +6,7 @@ import re
 import subprocess
 import tempfile
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import fts073_controls as gate
@@ -21,6 +22,15 @@ SPEC = gate.Protocol(
      "ExternalTablesImportJSONEachRowReaderIsAtomicAndBounded",
      "ExternalTablesImportExportAndScanCSVAndJSON", "ExternalTablesImportJSONConcurrentSnapshots"),
     test_pattern="^Test(RegisterLookup|ExternalTables)", parity_prefix="RegisterLookup/", candidate="lookup")
+
+TIMING = replace(SPEC, cells=tuple(f"{name}/{mode}" for name in SPEC.cells for mode in ("copied", "owned")),
+                 quiet_core=True, core_intervals=12, wait_after_build=True)
+
+
+def timing():
+    from sql_secondary_controls import require_fts205
+    require_fts205()
+    return gate.paired_binaries(TIMING, overlay)
 
 
 def lookup_source(text):
@@ -162,7 +172,7 @@ def compare(race):
         print(f"{arm} registration={outer} validation={inner} combined={totals[arm]} "
               f"publication={callers[arm]}", flush=True)
 
-    gate.paired_binaries(SPEC, overlay, parity_only=True, race=race,
+    gate.paired_binaries(TIMING, overlay, parity_only=True, race=race,
                          inspect_binary=None if race else inspect)
     if not race and any(cost["lookup"] > cost["primary"] for cost in (callers, totals)):
         raise RuntimeError("registration frame growth")
@@ -170,8 +180,13 @@ def compare(race):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("primary", "frames", "race", "work", "heap"))
+    parser.add_argument("mode", choices=("primary", "frames", "race", "work", "heap", "paired"))
     mode = parser.parse_args().mode
+    if mode == "paired":
+        try:
+            raise SystemExit(0 if timing() else 1)
+        except (RuntimeError, FileExistsError, ValueError) as error:
+            raise SystemExit(str(error)) from None
     if mode == "heap":
         heap()
         raise SystemExit(0)

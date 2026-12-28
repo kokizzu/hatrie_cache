@@ -61509,3 +61509,26 @@ builds. One block is 32 KiB of copied-path allocations, rounded.
 No heap savings or growth observed. Keep CP4701 time and heap gates
 for the normal runtime. These isolated counters do not qualify CPU
 performance or establish a reason to change public row ownership.
+
+## CP4703 — 2026-12-28 16:08 SGT — registration timing plan 001
+
+Run benchmark-sql-register-paired in the exclusive benchmark slot only
+after FTS-205 and host recovery. Require clean synchronized master.
+Either controls.jsonl or comparison.jsonl in recovery-artifacts/register-lookup-001
+prevents reuse. Use CP4701 split publication only. Keep copies and
+owned rows separate for each of the seven CP4702 cases. Both arms
+call registerExternalTable with identical prepared input. Ownership
+transfer excludes parsing and the copying path retains row cloning.
+
+Require both builds to pass 14 case checks and six related tests.
+Use the ordinary timer, GOGC=100, one P, post-build host checks and
+a core screened over 12 intervals. Warm each primary case, then run
+ten alternating unchanged pairs per case with 500 ms targets. Require
+equal heap counters and ratios within 0.95–1.05 on every control pair.
+In both phases require max/min at most 1.05 for each time series and
+paired ratios. Only after all controls pass, warm both builds and
+compare ten alternating pairs per case. For each ownership mode require
+at least 10% lower median elapsed time on dense and wide, at most
+1.03× elsewhere, and no median B/op or allocs/op growth. Apply both
+time limits to median paired ratios and ratios of medians. No timing
+result at registration.

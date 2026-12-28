@@ -43,38 +43,41 @@ func lookupTable(width, rows int, sparse bool) ExternalTable {
 func TestRegisterLookup(t *testing.T) {
 	for _, c := range registerCases {
 		t.Run(c.name, func(t *testing.T) {
-			for _, clone := range []bool{true, false} {
-				tables := NewExternalTables()
-				table := lookupTable(c.width, c.rows, c.sparse)
-				want := lookupTable(c.width, c.rows, c.sparse)
-				table.Columns[0] = " column_000 "
-				if err := tables.registerExternalTable(" events ", table, clone); err != nil {
-					t.Fatal(err)
-				}
-				table.Columns[0] = "changed"
-				if clone && c.rows > 0 {
-					table.Rows[0]["column_000"] = -1
-				}
-				check := func() {
-					got, ok := tables.Get("events")
-					if !ok || !reflect.DeepEqual(got, want) {
-						t.Fatal("registered snapshot changed")
+			for _, owner := range []string{"copied", "owned"} {
+				t.Run(owner, func(t *testing.T) {
+					clone := owner == "copied"
+					tables := NewExternalTables()
+					table := lookupTable(c.width, c.rows, c.sparse)
+					want := lookupTable(c.width, c.rows, c.sparse)
+					table.Columns[0] = " column_000 "
+					if err := tables.registerExternalTable(" events ", table, clone); err != nil {
+						t.Fatal(err)
 					}
-				}
-				check()
-				invalid := ExternalTable{Columns: want.Columns, Rows: []Row{nil, {"column_000": nil}, {" Column_000": 1}}}
-				err := tables.registerExternalTable(" events ", invalid, clone)
-				if err == nil || err.Error() != `external table "events" row 3 has undeclared column " Column_000"` {
-					t.Fatalf("row error = %v", err)
-				}
-				check()
-				invalid.Columns = append([]string(nil), want.Columns...)
-				invalid.Columns[c.width-1] = " column_000 "
-				err = tables.registerExternalTable("events", invalid, clone)
-				if err == nil || err.Error() != `external table column "column_000" is duplicated` {
-					t.Fatalf("schema error = %v", err)
-				}
-				check()
+					table.Columns[0] = "changed"
+					if clone && c.rows > 0 {
+						table.Rows[0]["column_000"] = -1
+					}
+					check := func() {
+						got, ok := tables.Get("events")
+						if !ok || !reflect.DeepEqual(got, want) {
+							t.Fatal("registered snapshot changed")
+						}
+					}
+					check()
+					invalid := ExternalTable{Columns: want.Columns, Rows: []Row{nil, {"column_000": nil}, {" Column_000": 1}}}
+					err := tables.registerExternalTable(" events ", invalid, clone)
+					if err == nil || err.Error() != `external table "events" row 3 has undeclared column " Column_000"` {
+						t.Fatalf("row error = %v", err)
+					}
+					check()
+					invalid.Columns = append([]string(nil), want.Columns...)
+					invalid.Columns[c.width-1] = " column_000 "
+					err = tables.registerExternalTable("events", invalid, clone)
+					if err == nil || err.Error() != `external table column "column_000" is duplicated` {
+						t.Fatalf("schema error = %v", err)
+					}
+					check()
+				})
 			}
 		})
 	}
@@ -129,15 +132,18 @@ func TestRegisterCosts(t *testing.T) {
 
 func BenchmarkRegisterLookup(b *testing.B) {
 	for _, c := range registerCases {
-		b.Run(c.name, func(b *testing.B) {
-			table := lookupTable(c.width, c.rows, c.sparse)
-			tables := NewExternalTables()
-			b.ReportAllocs()
-			for b.Loop() {
-				if err := tables.Register("events", table); err != nil {
-					b.Fatal(err)
+		for _, owner := range []string{"copied", "owned"} {
+			b.Run(c.name+"/"+owner, func(b *testing.B) {
+				table := lookupTable(c.width, c.rows, c.sparse)
+				tables := NewExternalTables()
+				clone := owner == "copied"
+				b.ReportAllocs()
+				for b.Loop() {
+					if err := tables.registerExternalTable("events", table, clone); err != nil {
+						b.Fatal(err)
+					}
 				}
-			}
-		})
+			})
+		}
 	}
 }

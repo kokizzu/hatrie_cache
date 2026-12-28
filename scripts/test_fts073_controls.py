@@ -2383,6 +2383,55 @@ class Controls(unittest.TestCase):
             self.assertTrue(all(name.endswith("/primary") for name in calls))
             self.assertFalse(path.with_name("comparison.jsonl").exists())
 
+    def test_registration_timing(self):
+        import external_register_lookup as lookup
+
+        spec = lookup.TIMING
+        cases = ("empty", "small", "eight", "nine", "dense", "wide", "sparse")
+        self.assertEqual(spec.cells, tuple(f"{case}/{owner}" for case in cases for owner in ("copied", "owned")))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/register-lookup-001/controls.jsonl"))
+        self.assertEqual(spec.pairs, 10)
+        names = list(spec.required) + ["RegisterLookup/" + cell for cell in spec.cells]
+        output = "\n".join(f"--- PASS: Test{name} (0s)" for name in names)
+        gate.verify_checks(output, spec)
+        for cell in spec.cells:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks(output.replace(f"PASS: TestRegisterLookup/{cell} ", "SKIP "), spec)
+            limit = 90 if cell.startswith(("dense/", "wide/")) else 103
+            for time, size, count, ok in ((limit, 100, 10, True), (limit + 1, 100, 10, False),
+                                          (limit, 101, 10, False), (limit, 100, 11, False)):
+                pairs = [((100, 100, 10), (time, size, count))] * 10
+                self.assertEqual(gate.stable(pairs, cell, spec), ok, cell)
+        with (patch.object(sql_secondary_controls, "require_fts205", side_effect=RuntimeError("pending")),
+              patch.object(gate, "paired_binaries") as run, self.assertRaisesRegex(RuntimeError, "pending")):
+            lookup.timing()
+        run.assert_not_called()
+
+    def test_registration_schedule(self):
+        import external_register_lookup as lookup
+
+        spec = lookup.TIMING
+        for unstable in (True, False):
+            calls = []
+
+            def sample(name):
+                arm, cell = gate.audit_arm(name, {"primary": "primary", "lookup": "lookup"})
+                calls.append(arm)
+                self.assertIn(cell, spec.cells)
+                self.assertEqual(gate.selector(spec, cell), "^BenchmarkRegisterLookup$/^" + cell.replace("/", "$/^") + "$")
+                if unstable and len(calls) == 294:
+                    return 110, 100, 10
+                return (90, 100, 10) if arm == "lookup" else (100, 100, 10)
+
+            with tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
+                path = Path(tmp) / "controls.jsonl"
+                self.assertEqual(gate.json_schedule(path, sample, dict, {}, spec), not unstable)
+                self.assertEqual(calls[:294], ["primary"] * 294)
+                self.assertEqual(calls.count("lookup"), 0 if unstable else 154)
+                self.assertEqual(path.with_name("comparison.jsonl").exists(), not unstable)
+                with self.assertRaises(FileExistsError):
+                    gate.json_schedule(path, sample, dict, {}, spec)
+
     def test_register_heap_controls(self):
         import external_register_lookup as lookup
 
