@@ -88,3 +88,66 @@ func TestSQLRecursiveScopeQueries(t *testing.T) {
 func BenchmarkSQLRecursiveScope(b *testing.B) {
 	benchmarkScopeQueries(b, sqlRecursiveCases)
 }
+
+const (
+	seedSearch = "SEARCH BREADTH FIRST BY n SET seq "
+	seedCycle  = "CYCLE n SET cy "
+)
+
+func TestSQLRecursiveScopeSeedIsolation(t *testing.T) {
+	const seed = "WITH RECURSIVE walk(n) AS (FROM VALUES (3), (1), (2) AS v(n) SELECT n " +
+		"UNION ALL FROM walk WHERE n < 0 SELECT n) "
+	for _, clause := range []string{"", seedSearch, seedCycle, seedSearch + seedCycle} {
+		q, err := parseSQLQuery(seed + clause + "FROM walk SELECT n")
+		if err != nil {
+			t.Fatal(err)
+		}
+		control, cancel, err := newSQLExecutionControl(context.Background(), SQLQueryOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		scope := map[string][]SQLRow{}
+		rows, err := executeSQLRecursiveCTE(q.ctes[0], nil, scope, nil, control, 10)
+		cancel()
+		last := scope[q.ctes[0].name]
+		if err != nil || len(rows) != 3 || !reflect.DeepEqual(rows, last) {
+			t.Fatalf("%s rows=%v working table=%v err=%v", clause, rows, last, err)
+		}
+		for i, row := range rows {
+			want := SQLRow{"n": []int64{3, 1, 2}[i]}
+			if strings.Contains(clause, seedSearch) {
+				want["n"], want["seq"] = int64(i+1), int64(i+1)
+			}
+			if strings.Contains(clause, seedCycle) {
+				want["cy"] = false
+			}
+			last[i]["n"] = int64(-1)
+			last[i] = nil
+			if !reflect.DeepEqual(row, want) || !reflect.DeepEqual(rows[i], want) {
+				t.Fatalf("%s row %d got %v want %v", clause, i, rows[i], want)
+			}
+		}
+	}
+}
+
+func sqlSeedCases(visit func(label, name, sql string, n, workers int, want int64)) {
+	for _, n := range []int{1, 256} {
+		values := "FROM VALUES " + strings.Repeat("(7),", n-1) + "(7) AS v(n) SELECT n"
+		base := "WITH RECURSIVE walk(n) AS (" + values + " UNION ALL FROM walk WHERE n < 0 SELECT n) "
+		for _, tc := range []struct{ name, sql string }{
+			{"plain", values + " AS answer"},
+			{"wide", base + "FROM walk SELECT n AS answer"},
+			{"search", base + seedSearch + "FROM walk SELECT n AS answer"},
+			{"cycle", base + seedCycle + "FROM walk SELECT n AS answer"},
+			{"both", base + seedSearch + seedCycle + "FROM walk SELECT n AS answer"},
+		} {
+			for _, workers := range []int{0, 4} {
+				visit(fmt.Sprintf("%s_%d_%d", tc.name, n, workers), tc.name, tc.sql, n, workers, 7)
+			}
+		}
+	}
+}
+
+func TestSQLRecursiveScopeSeedQueries(t *testing.T) {
+	checkScopeQueries(t, sqlSeedCases)
+}

@@ -15,6 +15,7 @@ from sql_subquery_scope import sample_queries
 
 
 CASES = ("plain", "wide", "deep")
+SEED_CASES = ("plain", "wide", "search", "cycle", "both")
 SPEC = gate.Protocol(
     "BenchmarkSQLRecursiveScope",
     tuple(f"{name}_{n}_{w}" for n in (1, 256) for name in CASES for w in (0, 4)),
@@ -48,7 +49,21 @@ def transfer_overlay(tmp):
     return gate.write_position_overlay(tmp, source, trial)
 
 
-def resources(binary, env, arm):
+def seed_overlay(tmp):
+    source = Path("hat/hatSql/query.go").resolve()
+    original = source.read_text()
+    # Mutually exclusive with transfer_overlay. The working table must
+    # still clone the first batch before exposing it to the recursive term.
+    refresh = "\t\tfrontier = cloneSQLRows(total)\n"
+    if original.count(refresh) != 2 or original.count("ctes[cte.name] = cloneSQLRows(frontier)") != 1:
+        raise ValueError("review recursive seed isolation")
+    trial = replace_once(original, "\tfrontier := cloneSQLRows(seedRows)\n", "")
+    loop = "\tfor len(frontier) > 0 {"
+    trial = replace_once(trial.replace(refresh, ""), loop, "\tfrontier := total\n" + loop)
+    return gate.write_position_overlay(tmp, source, trial)
+
+
+def resources(binary, env, arm, *, seed=False):
     frames = {}
     for name in ("executeSQLRecursiveCTE", "executeSQLQueryWithMetricsOuter"):
         symbol = "^" + re.escape(TRIGRAM_PACKAGE + name) + "$"
@@ -56,6 +71,8 @@ def resources(binary, env, arm):
         frames[name] = frame_size(asm, name, package=TRIGRAM_PACKAGE)
     print(arm, frames, flush=True)
     child = dict(env, SQL_SCOPE_HEAP="1", GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100")
+    if seed:
+        return frames, sample_queries(binary, child, arm, "TestSQLRecursiveScopeSeedQueries", SEED_CASES)
     return frames, sample_queries(binary, child, arm, "TestSQLRecursiveScopeQueries", CASES)
 
 
@@ -74,7 +91,7 @@ def compare(primary, trial):
             raise ValueError(f"recursive savings missing {key}")
 
 
-def check(tmp, arm, flags, measure=False):
+def check(tmp, arm, flags, measure=False, *, seed=False):
     env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOFLAGS="", GOWORK="off")
     env.pop("SQL_SCOPE_HEAP", None)
     env.pop("SQL76_SCREEN", None)
@@ -91,15 +108,22 @@ def check(tmp, arm, flags, measure=False):
         print(output.stdout)
         output.check_returncode()
     gate.verify_checks(output.stdout, SPEC)
+    if seed:
+        names = ["Isolation", "Queries"]
+        names.extend(f"Queries/{case}_{n}_{w}" for case in SEED_CASES for n in (1, 256) for w in (0, 4))
+        for name in names:
+            if f"--- PASS: TestSQLRecursiveScopeSeed{name} " not in output.stdout:
+                raise RuntimeError(f"missing seed check {name}")
     print(arm, "recursive scope parity passed", flush=True)
     if measure:
-        return resources(binary, env, arm)
+        return resources(binary, env, arm, seed=seed)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--compare", action="store_true")
+    modes.add_argument("--seed", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
@@ -112,11 +136,12 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-recursive-scope-", dir="/tmp") as tmp:
         try:
-            primary = check(tmp, "primary", [], args.compare)
-            if args.compare:
-                overlay = transfer_overlay(tmp)
-                compare(primary, check(tmp, "transfer", [overlay], True))
-                check(tmp, "primary-race", ["-race"])
-                check(tmp, "transfer-race", ["-race", overlay])
+            primary = check(tmp, "primary", [], args.compare or args.seed, seed=args.seed)
+            if args.compare or args.seed:
+                arm = "seed" if args.seed else "transfer"
+                overlay = seed_overlay(tmp) if args.seed else transfer_overlay(tmp)
+                compare(primary, check(tmp, arm, [overlay], True, seed=args.seed))
+                check(tmp, "primary-race", ["-race"], seed=args.seed)
+                check(tmp, arm + "-race", ["-race", overlay], seed=args.seed)
         finally:
             print("cleanup_preview=" + tmp, flush=True)

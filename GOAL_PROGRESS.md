@@ -77450,3 +77450,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   FTS-205 and host recovery. The prerequisite stopped the command
   before timing (exit 2, 0.22 s). No receipt. Loads 20.06/16.50/15.55
   exceed 8. No production change.
+
+## CP4730 — 2026-12-28 19:09 SGT — Recursive seed copies
+
+- [x] On 21fd59298, `test-sql-recursive-scope` passed on primary
+  before the overlay (19.60 s including 19.25 s build). Verified
+  unsorted seed order, SEARCH order, CYCLE flags and row and slice
+  isolation with neither, either and both clauses.
+- [x] `inspect-sql-recursive-seed` passed in 117.22 s. Primary and
+  seed builds took 4.08/21.14 s, race builds 44.10/43.52 s.
+  Each passed CP4728's 15 checks and 22 seed checks. Sixteen recursive
+  workloads saved bytes and allocations. Four plain controls matched.
+  Verified BENCHMARK.md against all 20 comparisons, Markdown checks
+  (0.12 s) and scratch removal. Keep the working-table copy intact.
+  Combining this with CP4728 would break result isolation.
+- [ ] Preregister independent seed timing after the allocation screen.
+  Require FTS-205 and host recovery before timing. Loads 16.18/15.28/15.17
+  exceed 8. Production unchanged.

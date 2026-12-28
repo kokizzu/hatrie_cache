@@ -62324,3 +62324,47 @@ on each arm and the paired ratios. Stop on the first failure.
 Reject median heap growth. Require ≥10% lower ns/op on wide and deep
 at 256 rows with both worker settings, and ≤3% slowdown elsewhere,
 using both median paired ratios and ratios of medians.
+
+## CP4730 — 2026-12-28 — Recursive seed copies
+
+On 21fd59298, `inspect-sql-recursive-seed` postpones selecting the
+initial batch until SEARCH and CYCLE finish updating the seed rows.
+Use those rows directly as the first input to cloneSQLRows. Keep the
+copy into the working table and the later batch copies. **Do not
+combine with CP4728.** Removing both copies would expose result rows
+to the recursive term.
+
+CP4728's wide and plain workloads are unchanged. The `search` case adds
+breadth-first order, `cycle` tracks the seed column and `both` uses both.
+All seeds in the allocation fixture have the same key. A separate
+unsorted three-key test checks row order, flags and mutation isolation.
+The two builds produced 400 stable one-P samples. Cells give bytes /
+allocations per query. One block covers up to 128 saved allocations.
+
+| Case | Rows | Workers | Primary | Seed | Bytes saved | Allocations saved |
+|---|---:|---:|---:|---:|---:|---:|
+| plain | 1 | 0 | 5216 / 27 | 5216 / 27 | 0 | 0 |
+| plain | 1 | 4 | 5216 / 27 | 5216 / 27 | 0 | 0 |
+| wide | 1 | 0 | 16424 / 71 | 16088 / 69 | 336 | 2 █ |
+| wide | 1 | 4 | 16424 / 71 | 16088 / 69 | 336 | 2 █ |
+| search | 1 | 0 | 16952 / 76 | 16280 / 72 | 672 | 4 █ |
+| search | 1 | 4 | 16952 / 76 | 16280 / 72 | 672 | 4 █ |
+| cycle | 1 | 0 | 17272 / 81 | 16600 / 77 | 672 | 4 █ |
+| cycle | 1 | 4 | 17272 / 81 | 16600 / 77 | 672 | 4 █ |
+| both | 1 | 0 | 17800 / 86 | 16792 / 80 | 1008 | 6 █ |
+| both | 1 | 4 | 17800 / 86 | 16792 / 80 | 1008 | 6 █ |
+| plain | 256 | 0 | 240352 / 1302 | 240352 / 1302 | 0 | 0 |
+| plain | 256 | 4 | 255968 / 1317 | 255968 / 1317 | 0 | 0 |
+| wide | 256 | 0 | 772704 / 3897 | 684384 / 3384 | 88320 | 513 █████ |
+| wide | 256 | 4 | 804384 / 3933 | 716064 / 3420 | 88320 | 513 █████ |
+| search | 256 | 0 | 861264 / 4415 | 684624 / 3389 | 176640 | 1026 █████████ |
+| search | 256 | 4 | 892944 / 4451 | 716304 / 3425 | 176640 | 1026 █████████ |
+| cycle | 256 | 0 | 971696 / 6203 | 795056 / 5177 | 176640 | 1026 █████████ |
+| cycle | 256 | 4 | 1003376 / 6239 | 826736 / 5213 | 176640 | 1026 █████████ |
+| both | 256 | 0 | 1060256 / 6721 | 795296 / 5182 | 264960 | 1539 █████████████ |
+| both | 256 | 4 | 1091936 / 6757 | 826976 / 5218 | 264960 | 1539 █████████████ |
+
+The recursive frame shrank from 2440 to 2208 bytes. The outer frame
+stayed at 13448 bytes. At 256 rows, the combined clauses saved
+264960 bytes and 1539 allocations at both worker settings. Wide
+matched CP4728's savings. No inference about CPU time or scaling.
