@@ -31,21 +31,36 @@ SEED = replace(
     parity_prefix="SQLRecursiveScopeSeedQueries/",
     required=SPEC.required + tuple(SPEC.parity_prefix + cell for cell in SPEC.cells) +
     ("SQLRecursiveScopeSeedIsolation", "SQLRecursiveScopeSeedQueries"))
+MAPPED_CASES = SEED_CASES + tuple("borrowed" + name for name in SEED_CASES[1:])
+MAPPED = replace(
+    SEED, benchmark="BenchmarkSQLRecursiveMapped", candidate="mapped",
+    receipt=Path("recovery-artifacts/sql-mapped-001/controls.jsonl"),
+    cells=tuple(f"{name}_{n}_{w}" for n in (1, 256) for name in MAPPED_CASES for w in (0, 4)),
+    parity_prefix="SQLRecursiveScopeMappedQueries/",
+    required=SEED.required + ("SQLRecursiveScopeMappedOwnership", "SQLRecursiveScopeMappedQueries"))
+
+
+def layout_for(spec):
+    if spec == MAPPED:
+        return mapped_overlay
+    if spec == SEED:
+        return seed_overlay
+    if spec == SPEC:
+        return transfer_overlay
+    raise ValueError("unexpected recursive scope plan")
 
 
 def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205
-    if spec not in (SPEC, SEED):
-        raise ValueError("unexpected recursive scope plan")
+    layout = layout_for(spec)
     require_fts205()
-    return gate.paired_binaries(spec, seed_overlay if spec == SEED else transfer_overlay)
+    return gate.paired_binaries(spec, layout)
 
 
 def verify_pair(commands, env, *, spec):
-    if spec not in (SPEC, SEED):
-        raise ValueError("unexpected recursive scope plan")
-    compare(resources(commands[spec.baseline], env, spec.baseline, seed=spec == SEED),
-            resources(commands[spec.candidate], env, spec.candidate, seed=spec == SEED))
+    layout_for(spec)
+    compare(resources(commands[spec.baseline], env, spec.baseline, spec=spec),
+            resources(commands[spec.candidate], env, spec.candidate, spec=spec))
 
 
 def transfer_overlay(tmp):
@@ -89,7 +104,7 @@ def mapped_overlay(tmp):
     return gate.write_position_overlay(tmp, source, trial)
 
 
-def resources(binary, env, arm, *, seed=False):
+def resources(binary, env, arm, *, spec):
     frames = {}
     for name in ("executeSQLRecursiveCTE", "executeSQLQueryWithMetricsOuter"):
         symbol = "^" + re.escape(TRIGRAM_PACKAGE + name) + "$"
@@ -97,7 +112,9 @@ def resources(binary, env, arm, *, seed=False):
         frames[name] = frame_size(asm, name, package=TRIGRAM_PACKAGE)
     print(arm, frames, flush=True)
     child = dict(env, SQL_SCOPE_HEAP="1", GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100")
-    if seed:
+    if spec == MAPPED:
+        return frames, sample_queries(binary, child, arm, "TestSQLRecursiveScopeMappedQueries", MAPPED_CASES)
+    if spec == SEED:
         return frames, sample_queries(binary, child, arm, "TestSQLRecursiveScopeSeedQueries", SEED_CASES)
     return frames, sample_queries(binary, child, arm, "TestSQLRecursiveScopeQueries", CASES)
 
@@ -110,9 +127,9 @@ def compare(primary, trial):
     for key, before in costs.items():
         after = new[key]
         print("query", *key, *before, *after, flush=True)
-        if key[0] == "plain":
+        if key[0] == "plain" or key[0].startswith("borrowed"):
             if before != after:
-                raise ValueError(f"nonrecursive costs changed {key}")
+                raise ValueError(f"control costs changed {key}")
         elif not all(b < a for a, b in zip(before, after, strict=True)):
             raise ValueError(f"recursive savings missing {key}")
 
@@ -136,29 +153,30 @@ def build_checked(tmp, arm, flags, pattern):
     return binary, env, output.stdout
 
 
-def check(tmp, arm, flags, measure=False, *, seed=False):
+def check(tmp, arm, flags, measure=False, *, spec):
     binary, env, output = build_checked(tmp, arm, flags, SPEC.test_pattern)
-    plan = SEED if seed else SPEC
-    gate.verify_checks(output, replace(plan, required=plan.required + ("SQLRecursiveScopeMappedOwnership",)))
+    required = tuple(dict.fromkeys((*spec.required, "SQLRecursiveScopeMappedOwnership")))
+    gate.verify_checks(output, replace(spec, required=required))
     print(arm, "recursive scope parity passed", flush=True)
     if measure:
-        return resources(binary, env, arm, seed=seed)
+        return resources(binary, env, arm, spec=spec)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--compare", action="store_true")
-    modes.add_argument("--mapped", action="store_true")
-    parser.add_argument("--seed", action="store_true")
+    layouts = parser.add_mutually_exclusive_group()
+    layouts.add_argument("--mapped", action="store_true")
+    layouts.add_argument("--seed", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
-    if args.seed and (args.compare or args.mapped):
+    if args.compare and (args.seed or args.mapped):
         parser.error("choose one recursive layout")
-    plan = SEED if args.seed else SPEC
+    plan = MAPPED if args.mapped else SEED if args.seed else SPEC
     if args.pair_check:
-        trial = seed_overlay if args.seed else transfer_overlay
+        trial = layout_for(plan)
         raise SystemExit(0 if gate.paired_binaries(plan, trial, parity_only=True) else 1)
     if args.paired:
         try:
@@ -167,17 +185,12 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-recursive-scope-", dir="/tmp") as tmp:
         try:
-            seed_cases = args.seed or args.mapped
-            primary = check(tmp, "primary", [], args.compare or seed_cases, seed=seed_cases)
-            if args.compare or seed_cases:
-                arm, layout = ("transfer", transfer_overlay)
-                if args.seed:
-                    arm, layout = "seed", seed_overlay
-                if args.mapped:
-                    arm, layout = "mapped", mapped_overlay
-                overlay = layout(tmp)
-                compare(primary, check(tmp, arm, [overlay], True, seed=seed_cases))
-                check(tmp, "primary-race", ["-race"], seed=seed_cases)
-                check(tmp, arm + "-race", ["-race", overlay], seed=seed_cases)
+            measure = args.compare or plan != SPEC
+            primary = check(tmp, "primary", [], measure, spec=plan)
+            if measure:
+                overlay = layout_for(plan)(tmp)
+                compare(primary, check(tmp, plan.candidate, [overlay], True, spec=plan))
+                check(tmp, "primary-race", ["-race"], spec=plan)
+                check(tmp, plan.candidate + "-race", ["-race", overlay], spec=plan)
         finally:
             print("cleanup_preview=" + tmp, flush=True)

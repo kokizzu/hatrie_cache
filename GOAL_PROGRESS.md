@@ -77614,6 +77614,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   at 256 rows. See BENCHMARK.md. No production changes.
 - [x] test-fts073-controls passed 309 tests in 40.20 s including
   ownership safeguards. Verified all runner scratch paths absent.
-- [ ] Add undeclared-column allocation controls and an independent
+- [x] Add undeclared-column allocation controls and an independent
   paired plan. Keep timing behind FTS-205 and host recovery. Load
   24.99/23.47/21.83 exceeds 8.
+
+## CP4741 — 2026-12-28 20:15 SGT — Mapped seed controls
+
+- [x] On 929694440 test-sql-recursive-scope passed (39.38 s,
+  build 38.91 s). test-fts073-controls failed on the missing plan
+  (56.68 s), then passed 310 tests (48.74 s).
+- [x] test-sql-mapped-pair passed 55 checks per build and 720
+  allocation samples (52.39 s, builds 5.53/35.78 s). All 16 new
+  controls matched. See BENCHMARK.md. Verified scratch removal.
+  CP4740 race results cover the unchanged overlay. Repeat with the
+  expanded fixtures before promotion.
+- [ ] Run benchmark-sql-mapped-paired after FTS-205 and host recovery.
+  Confirmed expected prerequisite failure in 0.33 s without receipts.
+  Load 25.02/24.13/22.48 exceeds 8. No production changes.

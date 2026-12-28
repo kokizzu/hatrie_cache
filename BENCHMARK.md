@@ -62650,3 +62650,47 @@ Cells show bytes/allocations per query. Each block represents up to
 
 Before adoption, require a separate paired schedule including
 undeclared columns as a negative control. No CPU result yet.
+
+## CP4741 — 2026-12-28 — Paired mapped seed plan
+
+On 929694440, `test-sql-mapped-pair` reproduced CP4740's 20 rows
+exactly. Removing only the column list added 16 controls. Both
+binaries gave identical bytes and allocations on each control.
+All 720 one-P samples were stable. The recursive frame changed
+from 2440 to 2424 B and the outer frame stayed at 13448 B.
+
+| Undeclared case | Rows | Workers | Bytes per query | Allocations per query | Bytes saved |
+|---|---:|---:|---:|---:|---:|
+| wide | 1 | 0 | 16064 | 67 | 0 |
+| wide | 1 | 4 | 16064 | 67 | 0 |
+| search | 1 | 0 | 16592 | 72 | 0 |
+| search | 1 | 4 | 16592 | 72 | 0 |
+| cycle | 1 | 0 | 16912 | 77 | 0 |
+| cycle | 1 | 4 | 16912 | 77 | 0 |
+| both | 1 | 0 | 17440 | 82 | 0 |
+| both | 1 | 4 | 17440 | 82 | 0 |
+| wide | 256 | 0 | 684368 | 3383 | 0 |
+| wide | 256 | 4 | 716048 | 3419 | 0 |
+| search | 256 | 0 | 772928 | 3901 | 0 |
+| search | 256 | 4 | 804608 | 3937 | 0 |
+| cycle | 256 | 0 | 883360 | 5689 | 0 |
+| cycle | 256 | 4 | 915040 | 5725 | 0 |
+| both | 256 | 0 | 971920 | 6207 | 0 |
+| both | 256 | 4 | 1003600 | 6243 | 0 |
+
+Run `benchmark-sql-mapped-paired` on clean synchronized master
+after FTS-205 and host recovery. Use only the mapped overlay.
+Reserve recovery-artifacts/sql-mapped-001/ and refuse existing
+controls.jsonl or comparison.jsonl. Require 55 parity checks per
+binary, no frame growth, stable allocations, exact plain and borrowed
+costs and lower bytes and allocations on every declared recursive case.
+
+Use CP4731's one-P schedule with 12 quiet intervals, GOGC=100 and
+500 ms samples. Warm primary, then require ten unchanged pairs per
+case with equal heap metrics and time ratios in [0.95, 1.05].
+After all 36 pass, warm both builds and run ten alternating pairs
+per case. Require max/min ≤1.05 for both arms and paired ratios
+in both phases. Reject median heap growth. Require ≥10% faster
+median ns/op and median paired ratio ≤0.90 on all eight declared
+256-row recursive cases. Allow at most 3% slowdown on both metrics
+elsewhere. No timing ran.

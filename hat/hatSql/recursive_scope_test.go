@@ -214,3 +214,21 @@ func TestSQLRecursiveScopeSeedQueries(t *testing.T) {
 func BenchmarkSQLRecursiveSeed(b *testing.B) {
 	benchmarkScopeQueries(b, sqlSeedCases)
 }
+
+func sqlMappedCases(visit func(label, name, sql string, n, workers int, want int64)) {
+	sqlSeedCases(func(label, name, sql string, n, workers int, want int64) {
+		visit(label, name, sql, n, workers, want)
+		if name != "plain" {
+			// Keep all other SQL identical so only the column declaration differs.
+			visit("borrowed"+label, "borrowed"+name, strings.Replace(sql, "walk(n) AS", "walk AS", 1), n, workers, want)
+		}
+	})
+}
+
+func TestSQLRecursiveScopeMappedQueries(t *testing.T) {
+	checkScopeQueries(t, sqlMappedCases)
+}
+
+func BenchmarkSQLRecursiveMapped(b *testing.B) {
+	benchmarkScopeQueries(b, sqlMappedCases)
+}

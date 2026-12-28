@@ -2555,6 +2555,34 @@ class Controls(unittest.TestCase):
             scope.seed_overlay(None)
         write.assert_not_called()
 
+    def test_recursive_mapped_timing(self):
+        import sql_recursive_scope as scope
+
+        plan = scope.MAPPED
+        self.assertEqual(plan.receipt, Path("recovery-artifacts/sql-mapped-001/controls.jsonl"))
+        self.assertEqual(plan.benchmark, "BenchmarkSQLRecursiveMapped")
+        names = ("wide", "search", "cycle", "both")
+        cases = ("plain", *names, *("borrowed" + name for name in names))
+        self.assertEqual(plan.cells, tuple(f"{name}_{n}_{w}" for n in (1, 256) for name in cases for w in (0, 4)))
+        self.assertIn("SQLRecursiveScopeMappedOwnership", plan.required)
+        self.assertTrue(set(scope.SEED.required).issubset(plan.required))
+        self.check_writer_limits(scope, tuple(f"{name}_256_{w}" for name in names for w in (0, 4)), plan)
+        self.check_writer_order(plan, "mapped", 756, 396)
+        with patch.dict(gate.os.environ, SQL_SCOPE_HEAP="1", SQL76_SCREEN="heap"):
+            self.check_writer_rejection(scope, "mapped", plan)
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(gate, "paired_binaries") as run):
+            scope.timing(plan)
+            first.assert_called_once_with()
+            run.assert_called_once_with(plan, scope.mapped_overlay)
+            with self.assertRaises(ValueError):
+                scope.timing(replace(plan, candidate="seed"))
+            run.assert_called_once()
+        for name in cases[5:]:
+            key = name, 256, 0
+            with self.assertRaises(ValueError):
+                scope.compare(({}, {key: (100, 10)}), ({}, {key: (90, 9)}))
+
     def test_recursive_mapped_requires_private_rows(self):
         import sql_recursive_scope as scope
 
@@ -2914,7 +2942,8 @@ class Controls(unittest.TestCase):
             verify.assert_called_once()
             commands, env = verify.call_args.args
             if spec.benchmark in ("BenchmarkSQLScope", "BenchmarkSQLLateralScope",
-                                   "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed", "BenchmarkSQLTypedHit"):
+                                   "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed",
+                                   "BenchmarkSQLRecursiveMapped", "BenchmarkSQLTypedHit"):
                 self.assertNotIn("SQL_SCOPE_HEAP", env)
                 self.assertNotIn("SQL76_SCREEN", env)
             if plan is not None:
