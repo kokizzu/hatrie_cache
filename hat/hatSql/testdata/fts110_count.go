@@ -16,10 +16,10 @@ func fts110Count(child sqlExpr, group []sqlExecRow, row sqlExecRow) (any, error)
 	if ln || rn {
 		return nil, nil
 	}
-	if !fts110Consistent(left) || !fts110Consistent(right) {
-		return int64(sqlCombineBitmaps(child.name, left, right).Count()), nil
-	}
-	if left.bitmap.ContainerCount() == 1 && right.bitmap.ContainerCount() == 1 {
+	// Unsupported shapes already use the original operation. Only scan
+	// payloads when we might use the cardinality shortcut.
+	eligible := left.bitmap.ContainerCount() == 1 && right.bitmap.ContainerCount() == 1
+	if eligible && fts110Consistent(left) && fts110Consistent(right) {
 		var common int64
 		matched := false
 		left.bitmap.VisitContainers(func(k uint16, _ uint32, _ []uint16, a []uint64) bool {

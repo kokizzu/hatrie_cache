@@ -60312,3 +60312,24 @@ overlays across 36 additional comparisons per build.
 Only the parity fixture and its controller digest changed. Reuse
 CP4545 race and heap evidence for unchanged evaluators. Repeat
 those checks on evaluator changes. No CPU measurements or promotion.
+
+## CP4665 — 2026-12-28 12:53 SGT — skip unsupported FTS-110 scans
+
+CP4545 validated both payloads even when the container counts
+already required sqlCombineBitmaps. The three trial builds now
+check shape first. In the multiCount fallback fixture (four and
+five containers), each operation skips two consistency walks over
+nine containers. This is a source-level work count. The fallback
+still materializes the result. Supported shapes retain both payload
+guards and the CP4664 copied-operand checks.
+
+On 1e18c0c09 with these overlays, make fts110multi-memory matched
+all 78 measurements in the CP4544 table and chart as amended by
+CP4545 (eight calls per batch). The fallback still used 57728,
+146168 and 145776 bytes per AND, OR and XOR call respectively.
+No incremental allocation benefit. CPU impact remains unmeasured.
+
+Retire the unrun fts110-001, fts110containers-001 and fts110multi-002
+schedules. Use fts110-002, fts110containers-002 and fts110multi-003
+respectively after FTS-205 and host recovery. Keep CP4277, CP4541
+and CP4543 workloads, target sets, controls and resource gates intact.

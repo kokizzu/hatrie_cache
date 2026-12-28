@@ -2216,7 +2216,7 @@ class Controls(unittest.TestCase):
         extra = tuple(shape + op for shape in ("four", "late", "alias", "mixed", "fallback")
                       for op in ("AND", "OR", "XOR"))
         self.assertEqual(spec.cells, gate.FTS110.cells + extra)
-        self.assertEqual(spec.receipt.parent.name, "fts110multi-002")
+        self.assertEqual(spec.receipt.parent.name, "fts110multi-003")
         self.assertIn("FTS110Multi", spec.required)
         self.check_position_gate(spec, gate.multi_count_overlay, gate.FTS110_CASES[:21] + extra[:12], count=47)
 
@@ -2228,6 +2228,21 @@ class Controls(unittest.TestCase):
         targets = tuple(c for c in spec.cells if c.startswith(
             ("overlap", "same", "disjoint", "maximum", "differentHigh", "sparse")))
         self.check_position_gate(spec, gate.container_count_overlay, targets, count=32)
+
+    def test_sql_count_shape_before_payload(self):
+        for spec, build, schedule in (
+                (gate.FTS110, gate.bitmap_count_overlay, "fts110-002"),
+                (gate.FTS110CONTAINERS, gate.container_count_overlay, "fts110containers-002"),
+                (gate.FTS110MULTI, gate.multi_count_overlay, "fts110multi-003")):
+            with self.subTest(schedule=schedule), tempfile.TemporaryDirectory() as tmp:
+                config = Path(build(tmp).removeprefix("-overlay="))
+                target = Path("hat/hatSql/fts110_count.go").resolve()
+                source = Path(json.loads(config.read_text())["Replace"][str(target)]).read_text()
+                body = source.split("func fts110Count(", 1)[1].split("func fts110Consistent(", 1)[0]
+                self.assertLess(body.index("left.bitmap.ContainerCount()"), body.index("fts110Consistent(left)"))
+                self.assertIn("if eligible && fts110Consistent(left) && fts110Consistent(right) {", body)
+                self.assertEqual(body.count("sqlCombineBitmaps("), 1)
+                self.assertEqual(spec.receipt.parent.name, schedule)
 
     def test_sql_bitmap_count(self):
         spec = gate.FTS110

@@ -76273,3 +76273,24 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed 256 tests in 16.02s. Verified scratch removal. See BENCHMARK.md.
 - [ ] Keep FTS-205 first. Load 16.55/16.14/13.83 exceeded the limit
   of 8. All three count candidates still require paired timing.
+
+## CP4665 — 2026-12-28 12:53 SGT — FTS-110 shape checks first
+
+- [x] Reused CP4664 baseline. New controller test caught all three
+  unconditional scans, plus the old schedule assertion (13.12s).
+  make test-fts073-controls passed 257 tests after the change
+  (13.76s). All checks below passed. Verified scratch removal.
+  BENCHMARK.md records the unchanged heap profile and new schedules.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | --- | --- |
+| test-fts110-count | 22.29 | 3.47/18.26 | 32 + 5 |
+| fts110containers-parity | 22.98 | 3.74/18.70 | 32 + 6 |
+| fts110multi-parity | 24.35 | 3.82/19.95 | 47 + 8 |
+| race-fts110-count | 89.09 | 41.81/41.73 | 32 + 5 |
+| fts110containers-race | 51.36 | 3.85/41.90 | 32 + 6 |
+| fts110multi-race | 52.56 | 3.92/42.59 | 47 + 8 |
+| fts110multi-memory | 27.41 | 3.69/3.64 | 39 + 8 |
+
+- [ ] Paired CPU checks await FTS-205. Load 10.66/12.41/12.89
+  exceeds 8. Experimental builds only, no production changes.

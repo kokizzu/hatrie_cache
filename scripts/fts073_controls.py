@@ -632,21 +632,21 @@ FTS110_CASES = tuple(shape + op for shape in ("overlap", "same", "disjoint", "ma
 FTS110 = Protocol(
     "BenchmarkFTS110Count", FTS110_CASES + ("mixed", "reverse", "nested", "plain", "filter",
                                             "null", "diagnostic", "leftError"),
-    Path("recovery-artifacts/fts110-001/controls.jsonl"), "Test",
+    Path("recovery-artifacts/fts110-002/controls.jsonl"), "Test",
     ("FTS110CopiedOperands", "FTS110Count", "FTS110CountErrors", "SQLBitmapAggregateAndSetFunctions",
      "SQLBitmapFunctionsRejectInvalidValues"),
     parity_prefix="FTS110Public/", candidate="fused", duration="200ms", pairs=8,
     test_pattern="^Test(FTS110CopiedOperands|FTS110Public|FTS110Count|FTS110CountErrors|SQLBitmapAggregateAndSetFunctions|SQLBitmapFunctionsRejectInvalidValues)$")
 
 FTS110CONTAINERS = replace(
-    FTS110, candidate="containers", receipt=Path("recovery-artifacts/fts110containers-001/controls.jsonl"),
+    FTS110, candidate="containers", receipt=Path("recovery-artifacts/fts110containers-002/controls.jsonl"),
     required=(*FTS110.required, "FTS110Containers"), quiet_core=True, core_intervals=12, wait_after_build=True,
     test_pattern=FTS110.test_pattern.replace("FTS110Public|", "FTS110Containers|FTS110Public|"))
 
 FTS110_MULTI_CASES = tuple(shape + op for shape in ("four", "late", "alias", "mixed", "fallback")
                            for op in ("AND", "OR", "XOR"))
 FTS110MULTI = replace(
-    FTS110CONTAINERS, candidate="multiCount", receipt=Path("recovery-artifacts/fts110multi-002/controls.jsonl"),
+    FTS110CONTAINERS, candidate="multiCount", receipt=Path("recovery-artifacts/fts110multi-003/controls.jsonl"),
     cells=FTS110.cells + FTS110_MULTI_CASES,
     required=(*FTS110CONTAINERS.required, "FTS110Multi", "FTS110MultiPublicCounts"),
     test_pattern=FTS110CONTAINERS.test_pattern.replace(
@@ -4838,9 +4838,9 @@ def multi_count_overlay(tmp):
             ("At most one side spans multiple containers.", "Both sides may have up to four containers."),
             ("count = fts110EqualKey", "count += fts110EqualKey"),
             ("return count == 0", "return count == 0 || right.bitmap.ContainerCount() > 1"),
-            ("right.bitmap.ContainerCount() <= 1 {",
+            ("right.bitmap.ContainerCount() <= 1\n",
              "right.bitmap.ContainerCount() <= 1 ||\n"
-             "\t\t(left.bitmap.ContainerCount() <= 4 && right.bitmap.ContainerCount() <= 4) {")):
+             "\t\t(left.bitmap.ContainerCount() <= 4 && right.bitmap.ContainerCount() <= 4)\n")):
         if source.count(old) != 1:
             raise RuntimeError("review CP4541 overlay before extending it")
         source = source.replace(old, new)
@@ -4856,9 +4856,9 @@ def bitmap_count_overlay(tmp, *, containers=False):
     raw = source.read_bytes()
     if (target.exists()
             or hashlib.sha256(raw).hexdigest() != "79aedf9750a68790bdec4df0d4e884ac3494f5a9e6155ac60d5a09703f8929e1"
-            or hashlib.sha256(helper.read_bytes()).hexdigest() != "e1671f816f94c272f415a6a10f17f31ddfdbe9cf9a8cd2a68e0fc3377378ca56"
+            or hashlib.sha256(helper.read_bytes()).hexdigest() != "77851ef7df564482e77b841ef26ea7b374e139a341028a0cad4b871b550b832e"
             or hashlib.sha256((root / "fts110_copy_test.go").read_bytes()).hexdigest() != "b043e6f08fd255eeef7aa3d6d43d83b09a8b6c13c8c25391a5ba5b94ea101c0d"):
-        raise RuntimeError("review count inputs against CP4545 before timing")
+        raise RuntimeError("review count inputs against CP4665 before timing")
     if containers:
         extra = root / "testdata/fts110_containers.go"
         fixture = root / "fts110_containers_test.go"
@@ -4868,13 +4868,14 @@ def bitmap_count_overlay(tmp, *, containers=False):
             raise RuntimeError("review SQL container inputs against CP4541")
         # Reuse the checked operand evaluation and cardinality formulas.
         original = helper.read_text()
-        prefix = original[original.index("func fts110Count"):original.index("\tif left.bitmap.ContainerCount()")]
+        prefix = original[original.index("func fts110Count"):original.index("\t\tvar common")]
+        prefix = prefix.replace("left.bitmap.ContainerCount() == 1 && right.bitmap.ContainerCount() == 1",
+                                "left.bitmap.ContainerCount() <= 1 || right.bitmap.ContainerCount() <= 1")
         formulas = original[original.index("\t\t\tsum :="):original.index("\n\t\t}\n\t}\n\treturn int64(sqlCombine")]
         fallback = original[original.rindex("\treturn int64(sqlCombine"):]
         helper = Path(tmp) / target.name
-        helper.write_text(extra.read_text() + "\n" + prefix + """	if left.bitmap.ContainerCount() <= 1 || right.bitmap.ContainerCount() <= 1 {
-		common := fts110Common(left, right)
-""" + formulas + "\n\t}\n" + fallback)
+        helper.write_text(extra.read_text() + "\n" + prefix + "\t\tcommon := fts110Common(left, right)\n"
+                          + formulas + "\n\t}\n" + fallback)
     anchor = "\t\tbitmap, null, err := evalSQLBitmapArgument(expr.args[0], group, row)"
     guard = ('\t\tif child := expr.args[0]; child.kind == "func" && len(child.args) == 2 {\n'
              '\t\t\tswitch child.name {\n'
