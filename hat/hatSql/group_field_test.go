@@ -287,6 +287,105 @@ func TestSQLGlobalArgumentPlan(t *testing.T) {
 	}
 }
 
+func TestSQLGlobalArgumentOwnership(t *testing.T) {
+	for _, add := range []string{"1", "$1"} {
+		query, err := CompileSQLQuery("SELECT COUNT(v) AS n, SUM(v+" + add + ") AS total FROM CACHE('items')")
+		if err != nil {
+			t.Fatal(err)
+		}
+		// cloneSQLExprs turns nil argument lists into empty slices.
+		// Compare two independent compilations to preserve that distinction.
+		before, err := CompileSQLQuery(query.source)
+		if err != nil || !reflect.DeepEqual(query.template.selects, before.template.selects) ||
+			&query.template.selects[1].expr.args[0] == &before.template.selects[1].expr.args[0] {
+			t.Fatalf("invalid template reference: %v", err)
+		}
+		src := approximateAggregateStreamSource{rows: []SQLRow{{"v": int64(3)}}}
+		stop := fmt.Errorf("stop after first aggregate")
+		var retained []SQLRow
+		for i, delta := range []int64{1, 5, -2} {
+			var args []any
+			if add == "$1" {
+				args = []any{delta}
+			} else {
+				delta = 1
+			}
+			var wantErr error
+			if i == 1 {
+				wantErr = stop
+			}
+			err := query.ExecuteRows(context.Background(), src, args, SQLQueryOptions{}, func(_ []string, row SQLRow) error {
+				retained = append(retained, row)
+				return wantErr
+			})
+			if err != wantErr || len(retained) != i+1 || retained[i]["total"] != float64(3+delta) || retained[i]["n"] != int64(1) {
+				t.Fatalf("operand=%s rows=%v err=%v", add, retained, err)
+			}
+			if !reflect.DeepEqual(query.template.selects, before.template.selects) || retained[0]["total"] != 4.0 || src.rows[0]["v"] != int64(3) {
+				t.Fatal("execution changed an argument, earlier result or source row")
+			}
+		}
+	}
+}
+
+func TestSQLGlobalArgumentQueries(t *testing.T) {
+	profile := groupFieldProfile(t)
+	for _, n := range []int{0, 1, 256} {
+		rows := make([]SQLRow, n)
+		for i := range rows {
+			rows[i] = []SQLRow{{"v": 2}, {"v": -4}, {"v": nil}, {}}[i%4]
+		}
+		var sum, mean, lo, hi, positive any
+		var used int64
+		if n == 1 {
+			sum, mean, lo, hi, positive, used = 2.0, 2.0, 2.0, 2.0, 3.0, 1
+		} else if n == 256 {
+			sum, mean, lo, hi, positive, used = -128.0, -1.0, -4.0, 2.0, 192.0, 128
+		}
+		for _, tc := range []struct {
+			name, selects string
+			cols          []string
+			values        []any
+		}{
+			{"star", "COUNT(*) AS n", []string{"n"}, []any{int64(n)}},
+			{"count", "COUNT(v) AS n", []string{"n"}, []any{used}},
+			{"sum", "SUM(v) AS total", []string{"total"}, []any{sum}},
+			{"mixed", "COUNT(v) AS n, SUM(v) AS total, AVG(v) AS mean, MIN(v) AS lo, MAX(v) AS hi", []string{"n", "total", "mean", "lo", "hi"}, []any{used, sum, mean, lo, hi}},
+			{"expression", "SUM(v+1) FILTER (WHERE v > 0) AS positive", []string{"positive"}, []any{positive}},
+		} {
+			label := fmt.Sprintf("%s_%d", tc.name, n)
+			query, err := CompileSQLQuery("SELECT " + tc.selects + " FROM CACHE('items')")
+			if err != nil {
+				t.Fatal(err)
+			}
+			src := approximateAggregateStreamSource{rows: rows}
+			run := func(t *testing.T) {
+				emitted := 0
+				err := query.ExecuteRows(context.Background(), src, nil, SQLQueryOptions{}, func(cols []string, row SQLRow) error {
+					emitted++
+					if len(cols) != len(tc.cols) || len(row) != len(cols) {
+						t.Fatalf("%s columns=%v row=%v", label, cols, row)
+					}
+					for i, name := range tc.cols {
+						if v, ok := row[name]; !ok || cols[i] != name || v != tc.values[i] {
+							t.Fatalf("%s column %s row=%v", label, name, row)
+						}
+					}
+					return nil
+				})
+				if err != nil || emitted != 1 {
+					t.Fatalf("%s emitted=%d err=%v", label, emitted, err)
+				}
+			}
+			if profile {
+				profileSQLQueryBatches(t, label, true, func() { run(t) })
+			} else {
+				t.Run(label, run)
+			}
+		}
+	}
+}
+
 func TestSQLGlobalArgumentIsolation(t *testing.T) {
 	q, err := CompileSQLQuery("SELECT COUNT(*) AS n, COUNT(v) AS used, SUM(v) AS total, AVG(v) AS mean, MIN(v) AS lo, MAX(v) AS hi, SUM(v+1) FILTER (WHERE v > 0) AS positive FROM CACHE('items')")
 	if err != nil {

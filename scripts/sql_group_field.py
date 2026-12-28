@@ -152,6 +152,10 @@ GLOBAL_ARGS = replace(
     NAME_COSTS, cells=("star", "count", "sum", "mixed", "expression", "fallback"),
     required=tuple(f"SQLGlobalArgumentIsolation/{i}" for i in range(1, 5)),
     parity_prefix="SQLGlobalArgumentPlan/", test_pattern="^TestSQLGlobalArgument(Plan|Isolation)$")
+GLOBAL_QUERIES = replace(
+    GLOBAL_ARGS, cells=tuple(f"{case}_{n}" for n in (0, 1, 256) for case in GLOBAL_ARGS.cells if case != "fallback"),
+    required=GLOBAL_ARGS.required + ("SQLGlobalArgumentOwnership",),
+    parity_prefix="SQLGlobalArgumentQueries/", test_pattern="^TestSQLGlobalArgument(Queries|Ownership|Isolation)$")
 
 
 def global_arguments_overlay(tmp):
@@ -374,7 +378,7 @@ def aggregate_costs(tmp, arm, flags, spec):
 
 
 def aggregate_profile(binary, env, arm, spec):
-    if spec == GLOBAL_ARGS:
+    if spec in (GLOBAL_ARGS, GLOBAL_QUERIES):
         frames = tuple(group_frame(binary, env, arm, name) for name in (
             "sqlGlobalStreamAggregates", "executeSQLGlobalAggregateStream", "(*sqlStreamAggregate).addWithGroup"))
         return frames, profile(binary, env, arm, spec)
@@ -470,23 +474,20 @@ def check_projection_names(primary, candidate):
             raise ValueError("unexpected projection savings " + key)
 
 
-def compare_global_arguments(tmp):
-    primary = aggregate_costs(tmp, "primary", [], GLOBAL_ARGS)
-    if aggregate_costs(tmp, "control", [], GLOBAL_ARGS) != primary:
+def compare_global_arguments(tmp, spec):
+    primary = aggregate_costs(tmp, "primary", [], spec)
+    if aggregate_costs(tmp, "control", [], spec) != primary:
         raise ValueError("unchanged global argument controls disagree")
     flag = global_arguments_overlay(tmp)
-    frames, trial = aggregate_costs(tmp, "borrow", [flag], GLOBAL_ARGS)
+    frames, trial = aggregate_costs(tmp, "borrow", [flag], spec)
     if any(b > a for a, b in zip(primary[0], frames, strict=True)):
         raise ValueError("global argument frame grew")
-    width = primary[1]["count"][0] - trial["count"][0]
-    if width <= 0 or width % 16:
-        raise ValueError("missing per-argument byte savings")
     for key, (size, count, tiny) in primary[1].items():
-        copies = {"star": 0, "mixed": 5}.get(key, 1)
-        if trial[key] != (size - copies * width, count - 16 * copies, tiny):
+        copies = {"star": 0, "mixed": 5}.get(key.split("_")[0], 1)
+        if trial[key] != (size - 16 * copies * 320, count - 16 * copies, tiny):
             raise ValueError("unexpected global argument savings " + key)
-    build(tmp, "primary-race", ["-race"], GLOBAL_ARGS)
-    build(tmp, "borrow-race", ["-race", flag], GLOBAL_ARGS)
+    build(tmp, "primary-race", ["-race"], spec)
+    build(tmp, "borrow-race", ["-race", flag], spec)
 
 
 def compare_projection_names(tmp, spec):
@@ -636,6 +637,8 @@ if __name__ == "__main__":
     modes.add_argument("--key-range-check", action="store_true")
     modes.add_argument("--names-check", action="store_true")
     modes.add_argument("--global-args-check", action="store_true")
+    modes.add_argument("--global-queries-check", action="store_true")
+    modes.add_argument("--global-queries", action="store_true")
     modes.add_argument("--global-args", action="store_true")
     modes.add_argument("--names-pair-check", action="store_true")
     modes.add_argument("--names-paired", action="store_true")
@@ -685,10 +688,12 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.global_args_check:
+            if args.global_queries_check:
+                build(tmp, "primary", [], GLOBAL_QUERIES)
+            elif args.global_args_check:
                 build(tmp, "primary", [], GLOBAL_ARGS)
-            elif args.global_args:
-                compare_global_arguments(tmp)
+            elif args.global_args or args.global_queries:
+                compare_global_arguments(tmp, GLOBAL_QUERIES if args.global_queries else GLOBAL_ARGS)
             elif args.name_costs_check:
                 build(tmp, "primary", [], NAME_COSTS)
             elif args.names_check:

@@ -63479,3 +63479,38 @@ One block represents 320 bytes saved per plan.
 The planner frame fell from 1512 to 1496 B. The streaming executor
 and addWithGroup frames stayed at 664 and 2120 B. Both race builds
 passed. These are planner savings only. No CPU timing.
+
+## CP4767 — 2026-12-28 — Streaming query costs with borrowed arguments
+
+On b16e33b01 with this fixture run `inspect-sql-global-argument-queries`.
+Use only the CP4766 overlay. Compile each accepted case once.
+Measure ExecuteRows, including the result visitor, against a source
+that refuses materialization. Cycle through 2, -4, null and a missing
+field. Require exactly one row with the expected names, order and
+values even for empty input. Reuse CP4752 accounting.
+
+Both unchanged builds agreed. All 225 batches passed. Costs are
+bytes/allocations per 16 executions, five batches per build per
+case. Each block represents 320 bytes saved per execution.
+
+| Case | Rows | Primary | Borrow | Allocs saved/query | B saved/query |
+|---|---:|---:|---:|---:|---:|
+| star | 0 | 36280/389 | 36280/389 | 0 | 0 |
+| count | 0 | 41400/405 | 36280/389 | 1 | 320 █ |
+| sum | 0 | 41528/405 | 36408/389 | 1 | 320 █ |
+| mixed | 0 | 81208/597 | 55608/517 | 5 | 1600 █████ |
+| expression | 0 | 41656/405 | 36536/389 | 1 | 320 █ |
+| star | 1 | 38072/405 | 38072/405 | 0 | 0 |
+| count | 1 | 43192/421 | 38072/405 | 1 | 320 █ |
+| sum | 1 | 43448/437 | 38328/421 | 1 | 320 █ |
+| mixed | 1 | 90424/741 | 64824/661 | 5 | 1600 █████ |
+| expression | 1 | 45240/453 | 40120/437 | 1 | 320 █ |
+| star | 256 | 495288/4501 | 495288/4501 | 0 | 0 |
+| count | 256 | 500280/4501 | 495160/4485 | 1 | 320 █ |
+| sum | 256 | 500408/4517 | 495288/4501 | 1 | 320 █ |
+| mixed | 256 | 2375224/21141 | 2349624/21061 | 5 | 1600 █████ |
+| expression | 256 | 959160/8613 | 954040/8597 | 1 | 320 █ |
+
+Savings matched CP4766 for every input size. COUNT(*) and tiny
+allocation counts were unchanged. The three frames reproduced
+CP4766. No CPU result or production change.

@@ -111,6 +111,13 @@ test-sql-ordered-aggregate-small:
 inspect-sql-ordered-aggregate-small:
 	python3 -B scripts/sql_group_field.py --small
 
+.PHONY: test-sql-global-argument-queries inspect-sql-global-argument-queries
+test-sql-global-argument-queries:
+	python3 -B scripts/sql_group_field.py --global-queries-check
+
+inspect-sql-global-argument-queries:
+	python3 -B scripts/sql_group_field.py --global-queries
+
 .PHONY: test-sql-global-arguments inspect-sql-global-arguments
 test-sql-global-arguments:
 	python3 -B scripts/sql_group_field.py --global-args-check

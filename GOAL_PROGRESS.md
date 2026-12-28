@@ -78022,6 +78022,25 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and profiles 0.18 s each. Both race checks passed (builds
   44.89/43.98 s). Verified both scratch directories absent.
   All 90 batches passed. See BENCHMARK.md. Production unchanged.
-- [ ] Verify whole-query costs and ownership for CP4766 before
+- [x] Verify whole-query costs and ownership for CP4766 before
   paired timing. CPU runs await FTS-205 and host recovery
   (16.33/19.53/20.93 > 8).
+
+## CP4767 — 2026-12-28 23:01 SGT — Streaming argument ownership and costs
+
+- [x] On b16e33b01 test-sql-global-argument-queries failed on the
+  unchanged ownership fixture (23.03 s, build 22.64 s). cloneSQLExprs
+  converts nil slices to empty slices. Use a separate compilation,
+  verify independent argument storage and compare before and after.
+  The corrected baseline passed (22.30 s, build 21.93 s).
+- [x] inspect-sql-global-argument-queries passed in 136.72 s.
+  Primary/control/borrow builds took 4.48/4.27/21.81 s and profiles
+  1.65/1.68/1.72 s. Both race checks passed (builds 48.87/47.13 s).
+  All queues took 0 s. Verified three scratch directories absent.
+  The 20 checks include 15 streaming cases, four parallel workers
+  and template, parameter, source and retained result checks across
+  visitor failure and reuse. All 225 batches matched the CP4766
+  savings. See BENCHMARK.md. Production unchanged.
+- [ ] Prepare paired global argument timing with separate planner
+  and streaming cases. CPU runs await FTS-205 and host recovery
+  (17.24/18.27/19.87 > 8).
