@@ -59615,3 +59615,18 @@ savings. No evidence of the JRN003 requirement of 64 fewer allocations
 on many and late. Park this standalone layout. Do not consume JRN003
 timing or infer a CPU win. Reconsider only with representative evidence
 that the inner check costs significant CPU, including fallback costs.
+
+## CP4644 — FTS-205 reporting procedure — 2026-12-28
+
+After the one-shot run, use `make -s fts205-report` to generate
+Markdown from the local receipts. Review the output and publish the
+table and chart together. The report uses the same validated pairs
+as the SQL prerequisite and never launches a benchmark. A control
+row compares two unchanged arms. Only comparison rows measure typed
+insertion. A rejected phase includes its failing cell and omits
+unmeasured cells. An interrupted phase has no validated summary.
+
+Use the recorded verdict. Displayed medians and spreads are rounded.
+Equal arm medians can conceal unstable paired ratios when the order
+alternates. A positive resource delta means at least one pair grew.
+CP4289 and CP4493 remain binding. No live figures are available yet.

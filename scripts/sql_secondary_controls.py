@@ -294,6 +294,7 @@ def verify_ranked_pairs(body, phase, summary):
     if len(body) != len(summary) * spec.pairs * 3:
         raise ValueError("wrong FTS-205 record count")
     records = iter(body)
+    verified = {}
     for cell in spec.cells[:len(summary)]:
         pairs = []
         for pair in range(1, spec.pairs + 1):
@@ -316,6 +317,8 @@ def verify_ranked_pairs(body, phase, summary):
             pairs.append((values["A"], values["B"]))
         if gate.stable(pairs, cell if phase == "comparison" else None, spec) is not summary[cell]:
             raise ValueError("FTS-205 summary disagrees with measurements")
+        verified[cell] = pairs
+    return verified
 
 
 def ranked_selection(meta):
@@ -340,7 +343,7 @@ def ranked_selection(meta):
     return cpu, tuple(siblings), peak, mean
 
 
-def ranked_phase(path, phase):
+def ranked_phase(path, phase, report=None):
     rows = path.read_text(encoding="utf-8").splitlines()
     if not rows:
         raise RuntimeError("FTS-205 still in progress")
@@ -366,20 +369,23 @@ def ranked_phase(path, phase):
             raise ValueError("invalid FTS-205 rejection")
     elif status != "incomplete" or "reason" not in result:
         raise RuntimeError("FTS-205 still in progress")
+    verified = {}
     if status in ("finished", "rejected"):
         verify_ranked_host(header.get("postwarm"))
-        verify_ranked_pairs(rows[1:-1], phase, result["stable"])
+        verified = verify_ranked_pairs(rows[1:-1], phase, result["stable"])
+    if report is not None:
+        report.append((phase, status, verified))
     return identity + ranked_selection(meta), status
 
 
-def require_fts205():
+def require_fts205(report=None):
     path = gate.FTS205.receipt
     if not path.is_file():
         raise RuntimeError("FTS-205 must run first")
-    identity, status = ranked_phase(path, "controls")
+    identity, status = ranked_phase(path, "controls", report)
     comparison = path.with_name("comparison.jsonl")
     if status == "finished":
-        other, status = ranked_phase(comparison, "comparison")
+        other, status = ranked_phase(comparison, "comparison", report)
         if other != identity:
             raise ValueError("FTS-205 comparison used different binaries, revision or core selection")
     elif comparison.exists():
@@ -387,7 +393,43 @@ def require_fts205():
     return dict(head=identity[0], status=status)
 
 
+def ranked_report():
+    """Render exactly the samples replayed by the SQL prerequisite."""
+    phases = []
+    result = require_fts205(phases)
+    lines = [f"FTS-205 at `{result['head']}` with {gate.FTS205.pairs} pairs per measured case.",
+             "A is primary. B is primary for controls and typed insertion for comparison.",
+             "Times and paired B/A ratios are medians. Spread is max/min minus one.",
+             "Resource deltas are the largest paired B minus A. Each block is 5% of paired time change, capped at 20 blocks."]
+    for phase, status, cells in phases:
+        lines.extend(["", f"### FTS-205 {phase} ({status})", ""])
+        if not cells:
+            lines.append("Interrupted phase. No validated summary.")
+            continue
+        lines.extend(["| Case | A ns/op | B ns/op | B/A | Spread A/B/ratio | Δ B/op | Δ allocs/op | Change |",
+                      "| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |"])
+        for cell, pairs in cells.items():
+            a = [x[0] for x, _ in pairs]
+            b = [y[0] for _, y in pairs]
+            ratios = [y / x for x, y in zip(a, b)]
+            spread = " / ".join(f"{max(v) / min(v) - 1:.2%}" for v in (a, b, ratios))
+            size, count = (max(y[i] - x[i] for x, y in pairs) for i in (1, 2))
+            ratio = median(ratios)
+            change = ratio - 1
+            bar = "█" * min(20, round(abs(change) * 20))
+            label = f"{change:+.1%}".replace("-", "−")
+            lines.append(f"| {cell} | {median(a):.12g} | {median(b):.12g} | {ratio:.4f} | {spread} | "
+                         f"{size} | {count} | {label} {bar or '·'} |")
+    return "\n".join(lines)
+
+
 def main(mode):
+    if mode == "fts205-report":
+        try:
+            print(ranked_report())
+        except (RuntimeError, ValueError, OSError) as exc:
+            raise SystemExit(f"FTS-205 report unavailable. {exc}") from None
+        return
     os.umask(0o077)
     head = None
     log = None
@@ -429,6 +471,6 @@ def main(mode):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("verify", "race", "paired", "union-verify", "union-race", "union-paired",
+    parser.add_argument("mode", choices=("fts205-report", "verify", "race", "paired", "union-verify", "union-race", "union-paired",
                                          "single-verify", "single-race", "single-paired"))
     main(parser.parse_args().mode)

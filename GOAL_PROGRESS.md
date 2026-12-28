@@ -76033,3 +76033,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and 33.06s builds). Both scratch roots absent. Same frames and
   rounded allocations. No production edit. See BENCHMARK.md.
 - [ ] FTS-205 timing still held at load 6.72/8.15/10.32.
+
+## CP4644 — 2026-12-28 11:01 SGT — FTS-205 results reporting
+
+- [x] At 11:00 three checks failed on the missing report (11.91s).
+  Corrected a fixture expectation for alternating AB/BA pairs.
+  At 11:01 test-sql-secondary-controls passed 29 tests in 3.62s.
+  Covered finished, rejected, interrupted and inconsistent receipts
+  and the command entry point on isolated synthetic data. Scratch
+  removed. The live fts205-report target refused absent receipts
+  in 0.19s as expected.
+- [ ] Run fts205-paired after host recovery and publish verified
+  results using fts205-report. Load 10.72/7.91/9.63 exceeded eight.

@@ -1,6 +1,8 @@
 import json
 from dataclasses import replace
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -37,6 +39,43 @@ class RankedDependency(unittest.TestCase):
             check = self.quiet
         return control.gate.json_schedule(self.path, measure, check, self.metadata, self.spec)
 
+    def test_report_entry_point(self):
+        # Use the live relative receipt layout only inside the fixture.
+        path = self.root / "recovery-artifacts/fts205-001/controls.jsonl"
+        spec = replace(self.spec, receipt=path)
+        def measure(key):
+            return (85, 16, 1) if key.endswith("/typed") else (100, 48, 3)
+
+        self.assertTrue(control.gate.json_schedule(path, measure, self.quiet, self.metadata, spec))
+        output = subprocess.check_output(
+            [sys.executable, "-B", str(Path(control.__file__).resolve()), "fts205-report"],
+            cwd=self.root, text=True)
+        self.assertEqual(output.count("| -32 | -2 | −15.0% ███ |"), len(spec.cells))
+
+    def test_report_uses_verified_pairs_only(self):
+        self.assertTrue(self.schedule(lambda key: (85 if key.endswith("/typed") else 100, 32, 1)))
+        before = [path.read_bytes() for path in (self.path, self.comparison)]
+        report = control.ranked_report()
+        self.assertIn("FTS-205 comparison (finished)", report)
+        self.assertEqual(report.count("| large |"), 2)
+        self.assertEqual(report.count("−15.0% ███"), len(self.spec.cells))
+        self.assertIn("| large | 100 | 85 | 0.8500 |", report)
+        self.assertEqual(before, [path.read_bytes() for path in (self.path, self.comparison)])
+        self.comparison.write_text(self.comparison.read_text().replace("[85, 32, 1]", "[125, 32, 1]"))
+        with self.assertRaises(ValueError):
+            control.ranked_report()
+
+    def test_report_stops_at_failed_control(self):
+        samples = [(100, 32, 1)] * len(self.spec.cells) + [(100, 32, 1), (110, 32, 1)] * self.spec.pairs
+        self.assertFalse(self.schedule(Mock(side_effect=samples)))
+        report = control.ranked_report()
+        self.assertIn("FTS-205 controls (rejected)", report)
+        # Alternating AB/BA puts each arm first four times. Equal arm
+        # medians conceal the 110/100 and 100/110 ratio spread.
+        self.assertIn("| large | 105 | 105 | 1.0045 | 10.00% / 10.00% / 21.00% |", report)
+        self.assertNotIn("| all |", report)
+        self.assertNotIn("FTS-205 comparison", report)
+
     def test_warmup_failure_is_terminal_but_not_a_win(self):
         def measure(key):
             if key.endswith("/typed"):
@@ -50,6 +89,9 @@ class RankedDependency(unittest.TestCase):
         self.assertEqual(result["stage"], "warmup")
         self.assertNotIn("stable", result)
         control.require_fts205()
+        report = control.ranked_report()
+        self.assertIn("FTS-205 comparison (incomplete)", report)
+        self.assertEqual(report.count("| large |"), 1)
         with self.assertRaises(FileExistsError):
             self.schedule(self.fail)
 
@@ -200,6 +242,9 @@ class RankedDependency(unittest.TestCase):
     def test_measured_comparison_rejection_unblocks_queue(self):
         self.assertFalse(self.schedule(lambda key: (100.5, 32, 1)))
         self.assertEqual(control.require_fts205()["status"], "rejected")
+        report = control.ranked_report()
+        self.assertIn("FTS-205 comparison (rejected)", report)
+        self.assertEqual(report.count("| all |"), 1)
         records = self.comparison.read_text().splitlines()
         records[-2] = json.dumps(dict(json.loads(records[-2]), host={}))
         self.comparison.write_text("\n".join(records) + "\n")
