@@ -10,6 +10,7 @@ from pathlib import Path
 
 from bloom_restore_frames import frame_size
 from fts073_controls import FTS207FLOOR, suppressed_floor_overlay
+from fts073_controls import RPD204COMPACT, compact_stores_overlay
 from fts073_controls import (ZERO_WIDTH, RPD203, RPD204, RPD204INLINE, RPD205, compact_width_overlay, inline_packing_overlay,
                              RPD207, residual_packing_overlay,
                              RPD207BOOL, bool_packing_overlay,
@@ -37,6 +38,8 @@ from fts073_controls import (FTS031, FTS194, FTS194COUNT, FTS195, RPD202, RPD202
 PACKAGE = "hatrie_cache/hat/hatSql."
 CODEC = "hatrie_cache/hat/hatCodec."
 NUMERIC = {
+    "rpd204compact": (RPD204COMPACT, compact_stores_overlay,
+                      ("EncodeCompactUint64",), "compactUint64EncodeBitPackedValues"),
     "fts207floor": (FTS207FLOOR, suppressed_floor_overlay, ("SelectCompactUint64Encoding", "EncodeCompactUint64"), None),
     "rpd197plan": (RPD197PLAN, compact_plan_overlay, ("EncodeCompactUint64",), "compactUint64Plan"),
     "fts167width": (FTS167WIDTH, width_count_overlay, ("SelectCompactUint64Encoding", "EncodeCompactUint64"), None),
@@ -146,7 +149,7 @@ def inspect_codec(spec, overlay, roots, added_helper):
     profiles = {}
 
     def inspect(arm, binary, env):
-        helper = added_helper if arm == spec.candidate else None
+        helper = added_helper if arm == spec.candidate or spec == RPD204COMPACT else None
         if spec == RPD197PLAN and arm == spec.baseline:
             helper = "SelectCompactUint64Encoding"
         names = roots + ((helper,) if helper else ())

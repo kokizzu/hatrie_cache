@@ -1011,7 +1011,7 @@ that each mapping covers the source's full scope and remains current.
 | ranked-sentinel-fill | FTS-202 | excluded | CP4466 | Comparing every hit to a sentinel loses an unordered hit during initial fill. |
 | ranked-root-repair | FTS-203 | represented | CP4466 | A competitive hit already replaces the root in place with one heap repair. |
 | numeric-union-width | RPD-203 | held | CP4469 | Isolated width reduction passed selector and encoder parity and race. Require stable timing for both APIs. |
-| numeric-aligned-stores | RPD-204 | held | CP4676 | CP4473 helper grew the frame. Hold inline 002 for all eight aligned widths with 12 controls. |
+| numeric-aligned-stores | RPD-204 | held | CP4685 | CP4473 helper grew the frame. CP4676 holds inline 002 for all eight aligned widths with 12 controls. CP4685 separately holds compact 001 for HCS1 stores at 24, 40, 48 and 56 bits. |
 | numeric-aligned-loads | RPD-205 | held | CP4677 | Keep CP4473 and CP4474 frame regressions closed. Fixed shifts matched both frames. Hold 002 for 16 controls. |
 | numeric-zero-pack | RPD-206 | held | CP4479 | Public writer parity, race and frame passed. Require stable timing on RPD204Packing/zero. No internal production caller found. |
 | numeric-zero-unpack | FTS-204 | held | CP4479 | Both APIs passed parity, race and frame checks. Require stable controls and timing on both sizes. |

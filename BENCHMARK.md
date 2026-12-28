@@ -60873,3 +60873,33 @@ on every row. Each block represents 1024 heap bytes rounded up.
 The wire format and allocator size classes explain the difference
 between output length and allocated bytes. No measured heap savings.
 Keep the paired timing and resource requirements unchanged.
+
+## CP4685 — 2026-12-28 14:18 SGT — RPD-204 compact payload stores
+
+On de22e9b04 the HCS1 writer already specializes 8, 16, 32 and
+64 bits. Other byte multiples still enter the per-byte loop. Use
+the existing compact writer with exact little-endian stores inside
+four new cases. The last byte is count × stride minus one, within
+the selected packed payload. Keep the public CP4676 trial separate.
+CP4473's extra helper call and larger frame stay rejected.
+
+Calculated work per value when HCS1 chooses packing. Each block is
+one explicit store in the overlay, independent of compiler lowering.
+
+| Width | Primary loop iterations | Trial store widths | Stores |
+| ---: | ---: | --- | --- |
+| 24 | 3 | 16 + 8 | ██ |
+| 40 | 5 | 32 + 8 | ██ |
+| 48 | 6 | 32 + 16 | ██ |
+| 56 | 7 | 32 + 16 + 8 | ███ |
+
+On Go 1.26.11 linux/amd64 both builds used 104 B for EncodeCompactUint64
+and 8 B for compactUint64EncodeBitPackedValues. All 12 encoder cases
+reported one allocation each with exact output capacity.
+
+Run rpd204compact-paired 001 after FTS-205 under CP4467 host rules.
+Require all 12 unchanged controls first and eight pinned alternating
+500 ms pairs per case. Require 10% lower median time and paired ratio
+on bits24, bits40, bits48 and bits56. Limit slowdown to 5% elsewhere,
+including raw and suppressed fallbacks. No byte or allocation growth.
+No latency claim.

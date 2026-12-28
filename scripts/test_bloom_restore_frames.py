@@ -827,6 +827,17 @@ class BloomFrameTests(unittest.TestCase):
         self.assertIn("int(total)+nonzero+max(0, perValue-1) >= limit", trial)
         self.assertIn("perValue <= 1 || (limit != int(^uint(0)>>1) && upper < limit)", trial)
 
+    def test_compact_stores_only_extend_the_writer(self):
+        original = Path("hat/hatCodec/default_value_suppression.go").read_text()
+        with tempfile.TemporaryDirectory() as tmp:
+            sql.NUMERIC["rpd204compact"][1](tmp)
+            trial = (Path(tmp) / "default_value_suppression.go").read_text()
+        start = trial.index("\tcase 24:", trial.index("func compactUint64EncodeBitPackedValues("))
+        end = trial.index("\tdefault:", start)
+        self.assertEqual(trial[:start] + trial[end:], original)
+        for width in (24, 40, 48, 56):
+            self.assertIn(f"case {width}:", trial[start:end])
+
     def test_numeric_alternatives(self):
         original = Path("hat/hatCodec/bitpacked_numeric.go").read_text()
         for name in ("rpd204inline", "rpd205advance", "rpd205shift"):

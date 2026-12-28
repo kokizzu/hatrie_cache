@@ -76646,3 +76646,23 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [ ] Load 13.86/12.02/12.17 exceeds 8. FTS-205 remains first.
   No timing receipts or production changes.
+
+## CP4685 — 2026-12-28 14:18 SGT — RPD-204 compact encoder
+
+- [x] rpd204inline-parity passed before changes in 1.15s and with
+  new compact cases in 1.39s. test-rpd197-frames detected the missing
+  overlay in 0.48s. The first frame inspection stopped after 14.18s
+  (13.07s primary build). The writer saves only BP. Use the existing
+  direct-call helper check and configured build cache. Final frame
+  and control suites passed 103 and 258 tests in 0.58s and 23.38s.
+  Verified gofmt and removal of build directories and 282 controller
+  paths. BENCHMARK.md records the isolated schedule and frame results.
+
+| Make target | Seconds | Build seconds primary/trial | Cases + checks per arm |
+| --- | ---: | ---: | --- |
+| inspect-rpd204compact-frames | 5.20 | 0.27/0.62 | 12 + 8 |
+| rpd204compact-parity | 0.86 | 0.27/0.27 | 12 + 8 |
+| rpd204compact-race | 6.87 | 1.06/1.21 | 12 + 8 |
+
+- [ ] Time compact 001 separately after FTS-205 and host recovery.
+  Load 14.45/12.74/12.40 exceeds 8. Production unchanged.

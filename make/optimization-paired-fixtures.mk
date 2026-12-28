@@ -283,6 +283,7 @@ rpd202-paired-002 rpd202d-paired-002:
 # Compact and bit-packed numeric codecs
 .PHONY: inspect-rpd203-frames inspect-rpd204-frames inspect-rpd205-frames
 .PHONY: inspect-rpd204inline-frames inspect-rpd205advance-frames inspect-rpd205shift-frames
+.PHONY: inspect-rpd204compact-frames
 .PHONY: inspect-fts204-frames inspect-rpd206-frames inspect-rpd207-frames
 .PHONY: inspect-rpd208wide-frames
 .PHONY: inspect-rpd208-frames inspect-fts209-frames
@@ -308,6 +309,7 @@ inspect-rpd208wide-frames \
 inspect-rpd208-frames inspect-fts209-frames \
 inspect-fts204-frames inspect-rpd206-frames inspect-rpd207-frames \
 inspect-rpd203-frames inspect-rpd204-frames inspect-rpd205-frames \
+inspect-rpd204compact-frames \
 inspect-rpd204inline-frames inspect-rpd205advance-frames inspect-rpd205shift-frames:
 	python3 -B scripts/delta_history_frames.py --codec $(word 2,$(subst -, ,$@))
 
@@ -315,6 +317,7 @@ inspect-rpd204inline-frames inspect-rpd205advance-frames inspect-rpd205shift-fra
 .PHONY: rpd204-parity rpd204-race rpd204-paired
 .PHONY: rpd205-parity rpd205-race rpd205-paired
 .PHONY: rpd204inline-parity rpd204inline-race rpd204inline-paired
+.PHONY: rpd204compact-parity rpd204compact-race rpd204compact-paired
 .PHONY: rpd205shift-parity rpd205shift-race rpd205shift-paired
 .PHONY: fts204-parity fts204-race fts204-paired rpd206-parity rpd206-race rpd206-paired
 .PHONY: rpd207-parity rpd207-race rpd207-paired
@@ -347,6 +350,7 @@ rpd208-parity rpd208-race rpd208-paired \
 rpd207-parity rpd207-race rpd207-paired \
 fts204-parity fts204-race fts204-paired rpd206-parity rpd206-race rpd206-paired \
 rpd203-parity rpd203-race rpd203-paired rpd204-parity rpd204-race rpd204-paired \
+rpd204compact-parity rpd204compact-race rpd204compact-paired \
 rpd204inline-parity rpd204inline-race rpd204inline-paired rpd205-parity rpd205-race rpd205-paired \
 rpd205shift-parity rpd205shift-race rpd205shift-paired:
 	python3 -B scripts/fts073_controls.py --$(subst -, ,$@)

@@ -261,6 +261,10 @@ RPD204INLINE = replace(RPD204, candidate="inline",
                        cells=RPD204.cells + ALIGNED_EXTRA,
                        receipt=Path("recovery-artifacts/rpd204inline-002/controls.jsonl"))
 
+RPD204COMPACT = replace(RPD204INLINE, benchmark="BenchmarkRPD204Compact", candidate="compact",
+                        parity_prefix="RPD204Compact/",
+                        receipt=Path("recovery-artifacts/rpd204compact-001/controls.jsonl"))
+
 RPD203 = replace(RPD204, benchmark="BenchmarkRPD203Width",
                  cells=("selectbyte", "encodebyte", "selectword", "encodeword",
                         "selectfull", "encodefull", "selectsparse41", "encodesparse41"),
@@ -1017,6 +1021,7 @@ STRICT_TARGETS = {
     FTS207BOUND.benchmark: ("selectzero", "selectone", "selecttie"),
     RPD203.benchmark: ("selectbyte", "encodebyte", "selectword", "encodeword"),
     RPD204.benchmark: ("byte", "word", "dword", "full", *ALIGNED_EXTRA),
+    RPD204COMPACT.benchmark: ALIGNED_EXTRA,
     RPD207.benchmark: RPD207.cells[:7],
     RPD207BOOL.benchmark: ("fifth", "mixed"),
     RPD207CARRY.benchmark: RPD207CARRY.cells[:5],
@@ -3587,6 +3592,33 @@ def inline_packing_overlay(tmp):
     return aligned_packing_overlay(tmp, inline=True)
 
 
+def compact_stores_overlay(tmp):
+    source = compact_width_source()
+    fixture = source.with_name("rpd204_compact_test.go").read_bytes()
+    if hashlib.sha256(fixture).hexdigest() != "05a7b178da1e2fabada064cd69c272df7722453b2bd772fcbaa7e4b9d7d13312":
+        raise ValueError("review compact store cases")
+    text = source.read_text()
+    start = text.index("func compactUint64EncodeBitPackedValues(")
+    fallback = text.index("\tdefault:", start)
+    # Emit each whole-byte stride as exact little-endian stores, largest first.
+    cases = []
+    for stride in (3, 5, 6, 7):
+        cases.extend([f"\tcase {8*stride}:", "\t\tfor i, v := range values {"])
+        offset = 0
+        for size in (4, 2, 1):
+            if not stride & size:
+                continue
+            index = f"i*{stride}" + (f"+{offset}" if offset else "")
+            value = f"v >> {8*offset}" if offset else "v"
+            if size == 1:
+                cases.append(f"\t\t\tdestination[{index}] = byte({value})")
+            else:
+                cases.append(f"\t\t\tbinary.LittleEndian.PutUint{8*size}(destination[{index}:], uint{8*size}({value}))")
+            offset += size
+        cases.append("\t\t}")
+    return write_position_overlay(tmp, source, text[:fallback] + "\n".join(cases) + "\n" + text[fallback:])
+
+
 def bloom_restore_overlay(tmp):
     source = Path("hat/hatDataStructure/bloom_filter.go").resolve()
     fixture = source.with_name("rpd197_restore_test.go")
@@ -5647,7 +5679,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     FTS110.benchmark, FTS111.benchmark,
     RPD207BOOL.benchmark,
     PREFIX_SCAN.benchmark, RPD159.benchmark,
-    FTS207FLOOR.benchmark, FTS207BOUND.benchmark, RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark,
+    FTS207FLOOR.benchmark, FTS207BOUND.benchmark, RPD203.benchmark, RPD204.benchmark, RPD204COMPACT.benchmark, RPD207.benchmark, RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark, FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark,
     "BenchmarkCHU13Scratch", "BenchmarkCHU13QueryPlan", "BenchmarkCHU13MissPlan", "BenchmarkCHU13EdgePlan",
     RPD149.benchmark, RPD167.benchmark, KEY_PRIMARY.benchmark, MERGE_SAVE.benchmark,
     FTS114.benchmark, FTS208.benchmark, FTS147.benchmark, FTS147RANK.benchmark, FTS148.benchmark, FTS149.benchmark, FTS151.benchmark, FTS159.benchmark,
@@ -5789,7 +5821,7 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
                        GOWORK="off", GOFLAGS="")
             if spec.benchmark == FTS135.benchmark and spec.iterations:
                 env.update(HATRIE_FTS135_002="1", GOGC="100")
-            if spec.benchmark in (FTS207FLOOR.benchmark, FTS207BOUND.benchmark, RPD203.benchmark, RPD204.benchmark, RPD207.benchmark, RPD207BOOL.benchmark,
+            if spec.benchmark in (FTS207FLOOR.benchmark, FTS207BOUND.benchmark, RPD203.benchmark, RPD204.benchmark, RPD204COMPACT.benchmark, RPD207.benchmark, RPD207BOOL.benchmark,
                                   RPD207CARRY.benchmark, RPD208.benchmark, RPD208WIDE.benchmark,
                                   FTS209.benchmark, RPD147TERMINAL.benchmark, RPD205.benchmark, FTS204.benchmark):
                 env["GOGC"] = "100"
@@ -6153,6 +6185,7 @@ if __name__ == "__main__":
     group.add_argument("--rpd147header", choices=("parity", "race", "paired"))
     group.add_argument("--rpd207carry", choices=("parity", "race", "paired"))
     group.add_argument("--rpd204inline", choices=("parity", "race", "paired"))
+    group.add_argument("--rpd204compact", choices=("parity", "race", "paired"))
     group.add_argument("--rpd197", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts151", choices=("parity", "race", "paired", "paired-002"))
     group.add_argument("--fts159", choices=("parity", "race", "paired", "paired-002"))
@@ -6520,6 +6553,10 @@ if __name__ == "__main__":
         if args.rpd207:
             mode = args.rpd207
             ok = paired_binaries(RPD207, residual_packing_overlay, mode != "paired", mode == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.rpd204compact:
+            mode = args.rpd204compact
+            ok = paired_binaries(RPD204COMPACT, compact_stores_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.rpd204inline:
             mode = args.rpd204inline
