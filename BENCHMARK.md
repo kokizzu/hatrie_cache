@@ -59506,3 +59506,39 @@ comparisons and callbacks, full package parity, the six public
 workloads and C26 public SELECT controls. Use independent stable
 unchanged controls before matched timing after FTS-205. Preserve
 CP4406 for the separate adaptive key guard.
+
+## CP4640 — Reject TR-31 two-pass equality on nested stack use — 2026-12-28
+
+At 41a2eb623 the new callback test passed on primary first. Each
+worker reenters field equality through String and waits at the
+requested depth. All 108 fresh processes returned true at every
+level with exact callback counts. Each cell repeated identically
+three times with GOMAXPROCS=1 and GC off on amd64. The table shows
+the increase in process StackInuse from before launching 32 workers
+to holding all 32 at depth, in KiB. This includes stack span slack.
+Each block shows 1 MiB of extra stack memory.
+
+| Depth | Primary KiB | Helper KiB | Change |
+| --- | ---: | ---: | --- |
+| 1 | 512 | 288 | −224 |
+| 2 | 512 | 512 | 0 |
+| 3, 4, 5 | 1024 | 1024 | 0 |
+| 6, 7, 8, 9, 10 | 2048 | 2048 | 0 |
+| 11 | 2048 | 4096 | +██ |
+| 12, 13, 14, 15, 16 | 4096 | 4096 | 0 |
+| 24 | 4096 | 8192 | +████ |
+| 32 | 8192 | 8192 | 0 |
+
+The preregistered no-growth condition failed at 11 and 24.
+The extra 2 and 4 MiB outweigh the reason to advance this design
+despite CP4639's shallow allocation savings. Retain only the isolated
+fixture. Skip C26 controls and timing for this variant. Reopen only
+with a design that removes helper frames across callbacks. The
+separate adaptive key guard remains pending.
+
+Reproduce with make -s test-tr31-primary-fixtures and
+TR31_EQUALITY_CHECK=stack or TR31_EQUALITY_CHECK=full. The first
+combined run completed stack sampling but failed CH030 and CH037
+on both builds because direct package execution omitted CPU pinning.
+The full mode now delegates to verify-sql-package.py for parallel
+and pinned checks separately. Both stages passed on both builds.

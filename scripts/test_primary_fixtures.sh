@@ -375,7 +375,7 @@ if [[ ${1:-} == bitmap-json ]]; then
     exit 0
 fi
 if [[ ${1:-} == tr31 ]]; then
-    if [[ ${TR31_EQUALITY_CHECK:-0} == 1 || ${TR31_EQUALITY_CHECK:-0} == race ]]; then
+    if [[ ${TR31_EQUALITY_CHECK:-0} =~ ^(1|race|full|stack)$ ]]; then
         cd hat/hatSql
         checks='^Test(TR31|SQLLogicalBatchShortCircuit|SQLBatchLeafPredicate|AdaptivePlanner|SQLIndexHint|ExplainAnalyzePublishesRejectedOptimizerAlternatives|ExplainAnalyzeMarksSelectedOptimizerAlternative)'
         for arm in primary equality; do
@@ -392,7 +392,22 @@ if [[ ${1:-} == tr31 ]]; then
                 grep -Fq -- '--- PASS: TestTR31AdaptiveKeyWorkloads ' "$scratch/$arm.race"
                 continue
             fi
+            if [[ $TR31_EQUALITY_CHECK == full ]]; then
+                (cd "$scratch" && python3 "$repo/scripts/verify-sql-package.py")
+                continue
+            fi
             go test -c -o "$scratch/$arm.test" .
+            if [[ $TR31_EQUALITY_CHECK == stack ]]; then
+                for depth in {1..16} 24 32; do
+                    for trial in 1 2 3; do
+                        GOMAXPROCS=1 GOGC=off HATRIE_TR31_DEPTH=$depth \
+                            "$scratch/$arm.test" -test.v -test.run '^TestTR31EqualityCallbackStack$' > "$scratch/$arm.stack"
+                        grep -Fq -- '--- PASS: TestTR31EqualityCallbackStack ' "$scratch/$arm.stack"
+                        grep -F "depth=$depth workers=32 " "$scratch/$arm.stack"
+                    done
+                done
+                continue
+            fi
             go tool objdump -s 'hatSql\.(evalSQLExprBatch|tr31FieldEquality)$' "$scratch/$arm.test" > "$scratch/$arm.asm"
             grep -E '^TEXT |SUBQ .* SP' "$scratch/$arm.asm"
             HATRIE_TR31_ALLOC_CONTROL=1 "$scratch/$arm.test" -test.v -test.run "$checks" | tee "$scratch/$arm.log"

@@ -2,7 +2,10 @@ package hatSql
 
 import (
 	"errors"
+	"os"
 	"reflect"
+	"runtime"
+	"strconv"
 	"testing"
 )
 
@@ -11,6 +14,66 @@ type tr31ComparisonHook func()
 func (hook tr31ComparisonHook) String() string {
 	hook()
 	return "open"
+}
+
+// Hold all workers inside the deepest String call so StackInuse includes
+// live recursive comparisons. Compare only in fresh, isolated processes.
+func TestTR31EqualityCallbackStack(t *testing.T) {
+	depth := 4
+	if raw := os.Getenv("HATRIE_TR31_DEPTH"); raw != "" {
+		n, err := strconv.Atoi(raw)
+		if err != nil || n < 1 || n > 32 {
+			t.Fatal("invalid callback depth")
+		}
+		depth = n
+	}
+	const workers = 32
+	ready := make(chan struct{}, workers)
+	release := make(chan struct{})
+	done := make(chan bool, workers)
+	var before, held runtime.MemStats
+	runtime.ReadMemStats(&before)
+	for i := 0; i < workers; i++ {
+		go func() {
+			field := sqlExpr{kind: "field", name: "v", qualifier: "o"}
+			literal := sqlExpr{kind: "literal", value: "open"}
+			expr := sqlExpr{kind: "binary", op: "=", left: &field, right: &literal}
+			var rows []sqlExecRow
+			calls, valid := 0, true
+			evaluate := func() {
+				got, err := evalSQLExprBatch(expr, rows, nil)
+				if err != nil || len(got) != 1 || got[0] != true {
+					valid = false
+				}
+			}
+			hook := tr31ComparisonHook(func() {
+				calls++
+				if calls < depth {
+					evaluate()
+				} else if calls == depth {
+					ready <- struct{}{}
+					<-release
+				}
+			})
+			rows = []sqlExecRow{newSQLSingleSourceExecRow("o", SQLRow{"v": hook})}
+			evaluate()
+			if calls < depth {
+				ready <- struct{}{}
+			}
+			done <- valid && calls == depth
+		}()
+	}
+	for i := 0; i < workers; i++ {
+		<-ready
+	}
+	runtime.ReadMemStats(&held)
+	close(release)
+	for i := 0; i < workers; i++ {
+		if !<-done {
+			t.Errorf("incorrect comparison or callback count at depth %d", depth)
+		}
+	}
+	t.Logf("depth=%d workers=%d before=%d held=%d", depth, workers, before.StackInuse, held.StackInuse)
 }
 
 func TestTR31EqualityResultSnapshot(t *testing.T) {

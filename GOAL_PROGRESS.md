@@ -75981,3 +75981,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Check the additional 848 B frame during comparisons, full SQL
   parity and independent paired costs before adoption. Load
   12.78/13.30/12.79 exceeded eight. No timing or production edit.
+
+## CP4640 — 2026-12-28 10:44 SGT — Close CP4639 without promotion
+
+- [x] Baseline TestTR31EqualityCallbackStack passed in 17.48s.
+  At 10:42 the isolated test-tr31-primary-fixtures run (78.93s)
+  passed 108 callback checks. Both direct SQL suites failed only
+  the CH030 and CH037 runner requirements. Reused the stack data.
+- [x] At 10:44 TR31_EQUALITY_CHECK=full passed via the package
+  runner in 82.35s. Parallel and pinned stages took 49.03/2.74s
+  on primary and 27.17/2.68s on the helper including builds.
+  Scratch removed. These durations measure verification only.
+- [x] Reject the isolated helper. Stack span growth doubled at
+  depths 11 and 24 in every repetition. See BENCHMARK.md.
+  No production edits or candidate timing. This supersedes the
+  CP4639 follow-up for this design.
+- [ ] Keep FTS-205 first for timing once load permits.
