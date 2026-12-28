@@ -78882,7 +78882,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   exact parity, latency, bytes, allocations, ratios, and dispersion for every
   workload, then retain or roll back according to the preregistered gates.
 
-## CP4796 — 2026-12-29 SGT — next independent source screen
+## CP4796 — 2026-12-29 SGT — Tantivy term ordinal screen
 
 - [x] 2026-12-29 07:10 (0:20) Screened and published the FTS-219 source
   review for Tantivy PR #3219 as `2ce74a0d33043e8f3f9e08dbf563e9b028094126`;
@@ -78906,7 +78906,32 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and no stray staged, modified, or untracked paths to classify. No production
   code or candidate timing changed. Keep CP4795 timing parked until its host
   gate passes.
-- [ ] Screen the next distinct mechanism from the reconciled Redpanda or
-  FTS/Tantivy source catalogs; record overlap, transferability, and failure
-  history before considering a test-first candidate. Keep CP4795 timing parked
-  until its host gate passes.
+## CP4797 — 2026-12-29 SGT — Tantivy read-only bitset screen
+
+- [ ] Publish and verify the FTS-220 screen for open Tantivy PR #3376.
+  The PR reports a dedicated word-skipping read-only bitset iterator and
+  wordwise AND intersection, with upstream gains of 1.50x/1.60x for dense/
+  1%-sparse 1M-bit iteration and 2.97x/3.10x for 1M/64K-bit intersections.
+  Hatrie's dense Roaring iterator already scans words with trailing-zero
+  extraction. `TokenPostingsIndex.MatchAllInto` uses the smallest posting plus
+  `Contains` checks; its current benchmark is sparse, not a dense/dense FTS
+  case. The separate TR-026 wordwise `BitmapIndex.Intersect` prototype passed
+  exact parity, but unchanged-source A/A spreads 11.32%, 13.77%, 3.98%, and
+  11.88% failed the 5% gate before candidate timing. Keep that schedule closed;
+  any FTS adaptation needs separate order/lifecycle parity and fresh stable
+  same-source controls. Full counts: 1,051 IDs, zero unmapped, 1,329 edges,
+  1,056 mechanisms (586 represented, 238 excluded, 232 held), zero eligible.
+  The resume preflight fetched `origin/master` and verified synced `master`
+  at `1edf7b8`, 0/0 ahead/behind. The five modified tracked paths are all
+  CP4797 inventory/checkpoint docs; there are no unrelated or untracked paths
+  to classify or ignore. Product and FTS audits, crosswalk audit, adoption
+  tests, crosswalk self-test, and benchmark Markdown validation passed, each
+  with an immediate `/tmp` audit of zero. The first
+  `verify-catalog-adoption` exited 2 because this checkpoint heading was
+  missing (`unknown checkpoint CP4797`); its immediate `/tmp` audit found
+  zero leftovers. After adding the heading, the same verifier passed with
+  1,051 IDs, zero unmapped, 1,329 edges, 1,056 mechanisms, and zero eligible;
+  the catalog snapshot was refreshed at 07:24 SGT. The benchmark Markdown
+  validator and `git diff --check` also passed. No production code or
+  candidate benchmark ran. Keep CP4795 timing parked until its host gate
+  passes.

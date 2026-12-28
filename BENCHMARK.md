@@ -64009,3 +64009,29 @@ current owner, so this direct-access mechanism is already represented. There
 is no Hatrie candidate or local timing to run; no FTS-219-specific attempt or
 failure was found. CH-051/C216 whole-column dictionary results and FTS-061
 term-block encoding belong to different paths. Do not retry or conflate them.
+
+### CP4797 source screen FTS-220 — Tantivy read-only bitsets
+
+Open Tantivy PR #3376 changes two mechanisms in `common/src/bitset.rs`:
+`ReadOnlyBitSet::iter` gets a dedicated word-skipping set-bit iterator, and
+`intersect_bitsets` becomes a single-pass wordwise AND with exact collection.
+The PR reports 1.50x and 1.60x iteration gains for dense and 1%-sparse 1M-bit
+sets, plus 2.97x and 3.10x intersection gains at 1M and 64K bits. These are
+upstream measurements only.
+
+Hatrie's `roaringBitmapContainer.appendValues` already scans dense words and
+extracts set bits with `bits.TrailingZeros64`; there is no iterator-combinator
+chain to remove. `TokenPostingsIndex.MatchAllInto` selects the smallest term
+posting and checks each other posting with `Contains`, so a dense wordwise AND
+is a distinct possible FTS path. Its existing `match_all` subbenchmark in
+`BenchmarkCH025TokenPostings` uses `common` and the approximately 1%-dense
+`needle`, not matched dense postings.
+
+The related TR-026 test-only `BitmapIndex.Intersect` prototype passed exact
+value/cardinality/info/snapshot parity. Its unchanged-source A/A spreads were
+11.32%, 13.77%, 3.98%, and 11.88%; the 5% control gate failed before candidate
+timing, and the schedule was closed. This is a different owner and is not FTS
+performance evidence. Keep that schedule closed. Any `MatchAllInto`
+adaptation requires test-first exact result/order/lifecycle parity, a matched
+dense workload, and a fresh preregistered stable same-source schedule. No
+Hatrie candidate timing or production change has occurred.

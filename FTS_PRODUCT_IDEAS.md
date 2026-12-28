@@ -1,6 +1,6 @@
 # Full-Text Search Product Idea Map
 
-Supplementary seed map with 219 patterns reconciled on 2026-12-29.
+Supplementary seed map with 220 patterns reconciled on 2026-12-29.
 
 This is a supplementary seed, not an additional primary catalog. Its patterns
 overlap one another and the five existing source catalogs, so they are not
@@ -235,6 +235,7 @@ are not Hatrie measurements.
 | FTS-218 | Open Tantivy PR [#3188](https://github.com/quickwit-oss/tantivy/pull/3188) stores fixed-size block records so opening a blockwise-linear fast field avoids decoding every block header, and adds batch `get_range` decoding. Its V2 writer uses codec 3 and bumps the columnar format from V2 to V3 and the index format from 7 to 8; older readers reject newly written files. The PR is unmerged, last updated 2026-10-14, and reports unit tests plus a benchmark smoke run but no release-mode performance numbers. A review comment says mapped `i64`/`f64`/`DateTime` wrappers do not forward `get_range`, so those benchmark cases fall back to per-value decoding. | Hatrie's `ColumnarBatch.PackNumericColumns` stores fixed-width little-endian `int64`/`float64` bytes in memory; `ColumnarNumericColumn.Value` decodes one row, and `columnarDecompressedBlockCache` caches blocks of existing in-memory representations. Hatrie has no persistent numeric fast-field codec or column-file open path. `BenchmarkColumnarNumericPackedLookup` and SQL numeric-filter benchmarks measure current fixed-width lookup/query work, not blockwise compression or cold column opening. | Hold only as a possible private in-memory representation idea. Do not adopt Tantivy's file/index version changes. Any Hatrie candidate needs a design that preserves the exported `ColumnarNumericColumn.Kind`/`Data` contract and exact int64, float64-bit, NULL, bounds, and error behavior, then test-first parity and stable matched build, size, random-lookup, and range-read controls on correlated and adversarial data. FTS-012 bit unpacking, FTS-056 string blocks, and FTS-211 min/max pruning are adjacent, different owners. No FTS-218-specific implementation or failure exists; keep unrelated string-dictionary and wire-codec failures separate. |
 
 | FTS-219 | Tantivy PR [#3219](https://github.com/quickwit-oss/tantivy/pull/3219) exposes `TermDictionary::term_info_from_ord`, reading `TermInfo` by ordinal instead of converting the ordinal to term bytes and calling `get`. Its PR body reports 358 wildcard bodies over 21,149 candidate ordinals at 21–25 ms through `get` versus 0.8–1.7 ms through direct ordinal lookup; these are Tantivy results, not Hatrie measurements. | Hatrie's `TokenPostingsIndex` resolves token strings to a term ID, then indexes aligned `terms`, `postings`, and `termRefRows` arrays directly. It has no `TermInfo` object or serialized FST/SSTable term dictionary. `LowCardinalityStringColumn` and SQL `DictionaryColumn` also map row codes directly to dictionary values. | Represented by current term-ID-to-array access: Hatrie has no ordinal-to-key-to-ordinal round trip in this path. No FTS-219-specific attempt or Hatrie timing exists. CH-051/C216 whole-column dictionary results and FTS-061's on-disk term-block encoding are adjacent, different mechanisms. No new candidate is selected. |
+| FTS-220 | Open Tantivy PR [#3376](https://github.com/quickwit-oss/tantivy/pull/3376) replaces an iterator chain for read-only bitsets with a dedicated word-skipping set-bit iterator, and changes bitset intersection to a single-pass wordwise AND and exact collection. Its reported 1M-bit iteration improves 1.50x dense and 1.60x 1%-sparse in default release; dense intersection improves 2.97x at 1M bits and 3.10x at 64K bits. These are upstream figures, not Hatrie measurements. | Hatrie's dense Roaring `appendValues` already scans words and skips set bits with `bits.TrailingZeros64`. `TokenPostingsIndex.MatchAllInto` seeds from the smallest posting and checks each other posting with `Contains`; there is no general bitmap `And` API. Existing `BenchmarkCH025TokenPostings/match_all` uses a common term and a ~1% needle posting, not a dense/dense workload. | Split the source mechanisms in the adoption ledger: wordwise dense iteration is represented; dense FTS posting intersection is held as a possible `MatchAllInto` path. TR-026's separate `BitmapIndex.Intersect` wordwise prototype passed exact parity, but its unchanged-source A/A spreads were 11.32%, 13.77%, 3.98%, and 11.88%, exceeding the 5% gate before candidate timing. Do not retry that schedule unchanged or treat it as FTS timing. Reconsider a distinct FTS path only with test-first order/lifecycle parity and fresh stable same-source controls; no Hatrie FTS candidate timing exists. |
 
 ## Screen result
 
@@ -541,7 +542,13 @@ CP4796 adds FTS-219 for Tantivy PR #3219's direct ordinal-to-`TermInfo`
 lookup. Hatrie's token index already keeps the term ID and directly indexes
 its aligned posting and metadata arrays, so there is no reverse key lookup to
 remove; the source mechanism is represented and adds no implementation or
-local performance claim.
+local performance claim. CP4797 adds FTS-220 for Tantivy PR #3376's read-only
+bitset iteration and wordwise intersection. Dense Roaring iteration is already
+implemented with trailing-zero scans. `MatchAllInto` still uses a smallest
+posting plus membership probes, but the only wordwise-AND prototype is the
+separate TR-026 `BitmapIndex.Intersect` candidate whose unchanged-source
+controls failed the 5% stability gate before candidate timing. Keep that exact
+schedule closed; any FTS adaptation needs its own parity and stable controls.
 
 Run `make test-fts-product-ideas-audit` for the parser's in-memory regression
 cases and `make verify-fts-product-ideas` to check IDs, required scope notes,

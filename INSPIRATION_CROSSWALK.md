@@ -19,14 +19,14 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 210 | CP4496 checks sub-byte decoding; CP4777 screens Parquet delta encoding; CP4780 screens Iceberg file-pruning metadata; CP4784 confirms the v26.3.2 tiered-v2 cadence is already RPD-048. | Source rows include existing implementations, held candidates and exclusions. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 219 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; CP4778 screens node-local query batching, CP4779 doc-value skippers, CP4781 SIMD postings decode, CP4782 score vectorization, CP4783 bitset posting iteration, CP4784 updates FTS-022 with Tantivy sorting evidence, CP4785 screens OpenSearch's cancellable point visitor, CP4787 updates FTS-039, CP4788 updates FTS-016, CP4789 screens Tantivy term-ordinal expression memoization, CP4791 screens asynchronous posting-range batch reads, CP4793 screens numeric fast fields, CP4794 refreshes FTS-014 with Tantivy #3159, CP4795 screens full optional-index blocks, and CP4796 screens direct ordinal-to-TermInfo lookup. `verify-fts-catalog-crosswalk` maps 219/219 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 220 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; CP4778 screens node-local query batching, CP4779 doc-value skippers, CP4781 SIMD postings decode, CP4782 score vectorization, CP4783 bitset posting iteration, CP4784 updates FTS-022 with Tantivy sorting evidence, CP4785 screens OpenSearch's cancellable point visitor, CP4787 updates FTS-039, CP4788 updates FTS-016, CP4789 screens Tantivy term-ordinal expression memoization, CP4791 screens asynchronous posting-range batch reads, CP4793 screens numeric fast fields, CP4794 refreshes FTS-014 with Tantivy #3159, CP4795 screens full optional-index blocks, CP4796 screens direct ordinal-to-TermInfo lookup, and CP4797 screens bitset iteration and dense intersection. `verify-fts-catalog-crosswalk` maps 220/220 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
 (`CH-014b` and `C223a`–`C223d`) are included. The five-source convention
 counts the Round 2 variants and omits the extra Engine entry.
 The primary gross total is 830 rows. Including CH-014b gives 831 IDs.
-Adding 219 supplementary FTS IDs gives 1050 audited IDs.
+Adding 220 supplementary FTS IDs gives 1051 audited IDs.
 These conventions count source rows,
 not unique ideas. The Product Idea Gaps audit leaves 151 unreferenced IDs
 across the other three core catalogs (`61 + 56 + 34`); those are link gaps,
@@ -38,7 +38,7 @@ not another source catalog. `ADOPTED_QUERY_ENGINE_IDEAS.md` records adoption
 evidence and is not added to the source-row total.
 
 The repository has no primary Tantivy idea catalog. The supplementary
-[full-text search product map](FTS_PRODUCT_IDEAS.md) records 219 patterns from
+[full-text search product map](FTS_PRODUCT_IDEAS.md) records 220 patterns from
 Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa. Those
 patterns overlap the primary catalogs and one another; they are not added to
 the primary gross total and are included in the adoption ledger
@@ -165,6 +165,19 @@ source's 358 wildcard-body / 21,149-ordinal timings (21–25 ms through `get`,
 from FTS-061's persistent term-block encoding and FTS-216's expression-result
 memoization. No exact local attempt or Hatrie benchmark exists; the mechanism
 is already represented by direct term-ID access, with no new candidate.
+
+CP4797 adds FTS-220 for open Tantivy PR #3376's read-only bitset iterator and
+wordwise intersection. Hatrie's dense Roaring `appendValues` already scans
+words with `bits.TrailingZeros64`, so the iterator half is represented. Its
+`TokenPostingsIndex.MatchAllInto` still seeds from the smallest posting and
+checks other postings row by row; this is a possible distinct dense path, but
+the existing `BenchmarkCH025TokenPostings/match_all` is sparse, not a matched
+dense workload. The related TR-026 test-only wordwise `BitmapIndex.Intersect`
+prototype passed exact parity, while unchanged-source A/A spreads of 11.32%,
+13.77%, 3.98%, and 11.88% failed the 5% gate before candidate timing. Keep
+that schedule closed and do not count it as FTS performance evidence. Any
+adaptation to token postings needs its own exact order/lifecycle parity and
+fresh stable same-source controls.
 
 CP4154's current-source FTS screen also checked Tantivy's
 membership-only constant scoring and posting rank, plus Lucene's Hunspell
@@ -335,7 +348,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-219)
+## FTS primary-catalog deduplication (FTS-001 through FTS-220)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -570,6 +583,8 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-218 | No exact Product row; CH-U18 prunes numeric ranges but does not encode persistent fast fields. | CH-046 owns native wire framing/compression and CH-048 consumes packed numeric columns for predicates; neither owns a persistent search column codec. | CH-07 caches decoded column blocks; it does not define a numeric fast-field representation. | C216 selects dictionary layouts, not blockwise numeric fast fields. | RPD-202/RPD-204 cover RowBinary wire codec history and aligned stores; RPD-209 changes Parquet output schema and is not a persistent search fast field. | Open Tantivy PR #3188 proposes fixed-size block records for blockwise-linear numeric columns and batched `get_range`; it is unmerged, bumps codec/columnar/index versions, and reports no release-mode performance numbers. A review comment says mapped numeric types fall back to per-value decoding. Hatrie has fixed-width in-memory `PackNumericColumns`, `ColumnarNumericColumn.Value`, and a decoded-block cache, but no persistent numeric fast-field reader or writer. Existing packed lookup/filter benchmarks do not measure cold open or blockwise codec size. FTS-012/056 and FTS-211 are different bit-unpack, string-block, and min/max owners. No FTS-218-specific implementation or failure was found. RPD-202's encoder/decoder controls failed stability and RPD-204's helper grew the stack, but those are separate wire paths and are not fast-field evidence. | Hold only as a possible private representation. Preserve exported Kind/Data and exact int64/float64 bits, NULL, bounds, and errors; require test-first parity and stable matched build, size, random-lookup, and range-read controls on correlated and adversarial data. Do not adopt the upstream format-version changes. |
 
 | FTS-219 | No exact Product row; CH-U48 uses token postings but exposes no term-metadata lookup API. | Engine `CH-25` owns the in-memory token-to-row index, not a serialized `TermInfo` reader. | Backlog `CH-25` covers the same token-postings owner, with no ordinal-to-key round trip. | `T221` covers bitmap membership, not term metadata lookup. | No Redpanda term-dictionary owner. | Open Tantivy PR #3219 exposes `term_info_from_ord` to avoid turning a known ordinal back into a key and walking the FST again. Its PR body reports 358 wildcard bodies over 21,149 candidate ordinals at 21–25 ms through `get` versus 0.8–1.7 ms through direct lookup; these are Tantivy figures. Hatrie's `lookupTermIDsLocked` resolves keys once, and `TokenPostingsIndex` directly indexes its aligned `terms`, `postings`, and `termRefRows` arrays by term ID. `LowCardinalityStringColumn` and SQL `DictionaryColumn` also use direct code-to-array access. Hatrie has no Tantivy `TermInfo` object or serialized FST/SSTable term dictionary. No FTS-219-specific attempt or Hatrie timing exists; CH-051/C216 whole-column dictionary results and FTS-061's persistent block encoding are different mechanisms. | Represented by the existing direct term-ID-to-array path. No contract or production change is needed; do not add a second ordinal lookup candidate or conflate it with FTS-061 term-block packing or FTS-216 expression memoization. |
+
+| FTS-220 | No exact Product row; CH-U48 owns token postings, not a flat read-only bitset. | Engine `CH-25` owns TokenPostingsIndex; `TR-026` owns BitmapIndex.Intersect as a separate membership-index path. | Backlog `CH-25` owns token postings; it has no general bitset-intersection API. | `T221` covers bitmap membership, not the combined FTS set-intersection caller. | RPD-205/208 handle packed wire values, not FTS read-only bitsets. | Open Tantivy PR #3376 replaces a read-only iterator chain with a dedicated word-skipping iterator and changes bitset intersection to a single-pass wordwise AND. Its PR reports 1.50x/1.60x faster dense/1%-sparse 1M-bit iteration and 2.97x/3.10x faster 1M/64K-bit intersection; these are upstream results. Hatrie's dense Roaring `appendValues` already uses word scans and trailing-zero iteration. `TokenPostingsIndex.MatchAllInto` chooses the smallest posting then applies `Contains` probes; no dense FTS AND benchmark exists. The separate TR-026 wordwise BitmapIndex prototype passed exact parity, but its unchanged-source A/A spreads (11.32%, 13.77%, 3.98%, 11.88%) failed the 5% gate before candidate timing; do not retry that schedule unchanged. | Split into two mechanisms: read-only word iteration is represented by dense Roaring traversal; dense posting intersection is held as a possible `MatchAllInto` path, pending focused test-first order/lifecycle parity and fresh stable same-source controls. No Hatrie candidate measurement exists. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 
