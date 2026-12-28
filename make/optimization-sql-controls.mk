@@ -23,6 +23,13 @@ benchmark-sql-json-import-paired:
 benchmark-sql-csv-import-paired:
 	python3 -B scripts/fts073_controls.py --csv-import
 
+.PHONY: test-sql-csv-snapshot-controls benchmark-sql-csv-snapshot-paired
+test-sql-csv-snapshot-controls:
+	python3 -B scripts/fts073_controls.py --csv-snapshot-parity
+
+benchmark-sql-csv-snapshot-paired:
+	python3 -B scripts/fts073_controls.py --csv-snapshot
+
 .PHONY: benchmark-sql-csv-export-paired
 benchmark-sql-csv-export-paired:
 	python3 -B scripts/fts073_controls.py --csv-export

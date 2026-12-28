@@ -76939,3 +76939,15 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   intentionally separate. Verified all five fixture directories absent.
 - [ ] Prepare independent CSV snapshot timing controls under CP4699
   and run only after FTS-205 and host recovery. No production edit.
+
+## CP4700 — 2026-12-28 15:48 SGT — CSV snapshot controls
+
+- [x] Prepared CP4699 timing on 735c0aa83. make test-fts073-controls
+  failed on three missing protocol tests (14.77s), then passed 264
+  tests (14.79s), including runtime isolation and receipt protection.
+  make test-sql-csv-snapshot-controls passed five workloads and ten
+  required checks (21.34s, configured cache build 19.66s). Confirmed
+  fixture cleanup. No production change.
+- [ ] benchmark-sql-csv-snapshot-paired stopped at the missing FTS-205
+  prerequisite in 0.31s without setup or receipts. Loads 12.67/14.78/14.62
+  exceed 8. Keep CP4700 unclaimed until FTS-205 and host recovery.

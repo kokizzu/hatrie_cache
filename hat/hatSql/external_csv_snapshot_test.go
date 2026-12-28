@@ -130,6 +130,26 @@ func TestSnapshotCSVConcurrent(t *testing.T) {
 	}
 }
 
+func BenchmarkSnapshotCSV(b *testing.B) {
+	for _, name := range csvExportCases {
+		b.Run(name, func(b *testing.B) {
+			tables := csvExportFixture(b, name)
+			run := func(export csvExportMethod) func(*testing.B) {
+				return func(b *testing.B) {
+					b.ReportAllocs()
+					for b.Loop() {
+						if _, err := export(tables, "events"); err != nil {
+							b.Fatal(err)
+						}
+					}
+				}
+			}
+			b.Run("primary", run((*ExternalTables).ExportCSV))
+			b.Run("snapshot", run(snapshotCSV))
+		})
+	}
+}
+
 func TestSnapshotCSVAllocations(t *testing.T) {
 	if os.Getenv("HATRIE_CSV_SNAPSHOT_ALLOC") != "1" {
 		t.Skip("use make test-sql-csv-snapshot")

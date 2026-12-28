@@ -3151,6 +3151,95 @@ class Controls(unittest.TestCase):
                 with self.assertRaises(FileExistsError):
                     gate.json_schedule(path, sample, dict, {}, spec)
 
+    def test_csv_snapshot_checks(self):
+        spec = gate.CSV_SNAPSHOT
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/csv-snapshot-001/controls.jsonl"))
+        self.assertEqual(spec.cells, ("header", "one", "text", "mixed", "sparse"))
+        self.assertEqual(gate.selector(spec, "mixed/snapshot"), "^BenchmarkSnapshotCSV$/^mixed$/^snapshot$")
+        names = ["SnapshotCSVPrimary", "SnapshotCSVCandidate", "SnapshotCSVConcurrent",
+                 "SnapshotCSVAllocations", "ExternalTablesImportExportAndScanCSVAndJSON"]
+        names.extend(arm + "/" + cell for arm in ("SnapshotCSVPrimary", "SnapshotCSVCandidate")
+                     for cell in spec.cells)
+        output = "\n".join(f"--- PASS: Test{name} (0s)" for name in names)
+        gate.verify_checks(output, spec)
+        for name in names:
+            with self.assertRaises(RuntimeError):
+                gate.verify_checks(output.replace(f"PASS: Test{name} ", f"SKIP: Test{name} "), spec)
+        with (patch.object(sql_secondary_controls, "require_fts205", side_effect=RuntimeError("pending")),
+              patch.object(gate, "check_host", side_effect=AssertionError("premature setup")),
+              self.assertRaisesRegex(RuntimeError, "pending")):
+            gate.run(spec)
+
+    def test_csv_snapshot_runtime_isolation(self):
+        spec = gate.CSV_SNAPSHOT
+
+        def build(args, **kwargs):
+            Path(args[args.index("-o") + 1]).write_bytes(b"fixture")
+
+        def schedule(path, measure, check, metadata, plan):
+            self.assertEqual(measure("text/snapshot"), (90, 100, 244))
+            return True
+
+        with (tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp,
+              patch.dict(gate.os.environ, {"GOGC": "off", spec.allocation_env: "1"}),
+              patch.object(sql_secondary_controls, "require_fts205"),
+              patch.object(gate, "check_host", return_value={}),
+              patch.object(gate, "primary", return_value="fixture"),
+              patch.object(gate, "pin_to_least_busy_cpu", return_value=(0, "fixture")),
+              patch.object(gate, "json_schedule", side_effect=schedule),
+              patch.object(gate.subprocess, "run", side_effect=build),
+              patch.object(gate.subprocess, "check_output") as output):
+            spec = replace(spec, receipt=Path(tmp) / "controls.jsonl")
+            spec.receipt.with_name("comparison.jsonl").touch()
+            with self.assertRaises(FileExistsError):
+                gate.run(spec)
+            output.assert_not_called()
+            spec = replace(spec, receipt=Path(tmp) / "fresh" / "controls.jsonl")
+            names = list(spec.required) + [spec.parity_prefix + cell for cell in spec.cells]
+            output.side_effect = [tmp, "\n".join(f"--- PASS: Test{name} (0s)" for name in names),
+                                  "go fixture", "BenchmarkSnapshotCSV/text/snapshot 10 90 ns/op 100 B/op 244 allocs/op"]
+            self.assertTrue(gate.run(spec))
+            checks = output.call_args_list[1].kwargs["env"]
+            timing = output.call_args_list[-1].kwargs["env"]
+            self.assertEqual(checks["GOGC"], "off")
+            self.assertEqual(checks[spec.allocation_env], "1")
+            self.assertNotIn("GOGC", timing)
+            self.assertNotIn(spec.allocation_env, timing)
+
+    def test_csv_snapshot_limits(self):
+        spec = gate.CSV_SNAPSHOT
+        for cell in spec.cells:
+            small = cell in ("header", "one")
+            ns, count = (103, 500) if small else (90, 244)
+
+            def passes(time, size, allocations):
+                return gate.stable([((100, 100, 500), (time, size, allocations))] * 10, cell, spec)
+
+            self.assertTrue(passes(ns, 100, count))
+            self.assertFalse(passes(ns + 1, 100, count))
+            self.assertFalse(passes(ns, 101, count))
+            self.assertFalse(passes(ns, 100, count + 1))
+
+    def test_csv_snapshot_control_order(self):
+        for unstable in (True, False):
+            with tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
+                path = Path(tmp) / "controls.jsonl"
+                calls = []
+
+                def sample(cell):
+                    calls.append(cell)
+                    if unstable and len(calls) == 105:
+                        return 110, 100, 500
+                    return (90, 100, 244) if cell.endswith("/snapshot") else (100, 100, 500)
+
+                spec = gate.CSV_SNAPSHOT
+                self.assertEqual(gate.json_schedule(path, sample, dict, {}, spec), not unstable)
+                self.assertTrue(all(c.endswith("/primary") for c in calls[:105]))
+                self.assertEqual(len(calls), 105 if unstable else 215)
+                self.assertEqual(path.with_name("comparison.jsonl").exists(), not unstable)
+                with self.assertRaises(FileExistsError):
+                    gate.json_schedule(path, sample, dict, {}, spec)
+
     def test_csv_export_checks(self):
         spec = gate.CSV_EXPORT
         self.assertEqual(spec.package, "./hat/hatSql")

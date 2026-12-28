@@ -61411,3 +61411,24 @@ host and ten-pair stability rules on all five cases before comparison,
 no median heap growth, at least 256 fewer allocations per large export,
 at most 1.03× time on header and one, and at least 10% lower median
 time on text, mixed and sparse. Keep CP4235 and its receipt separate.
+
+## CP4700 — 2026-12-28 15:48 SGT — CSV snapshot timing plan 001
+
+Use make test-sql-csv-snapshot-controls for checks without timing.
+After FTS-205 and host recovery, use benchmark-sql-csv-snapshot-paired
+in the exclusive benchmark slot on clean synchronized master. The runner
+validates the FTS-205 receipt first. The separate csv-snapshot-001
+directory under recovery-artifacts holds controls.jsonl and comparison.jsonl.
+Either existing file prevents a repeat. CP4235 keeps its own schedule.
+
+Use one pinned binary. Require both arms' five parity cases, both parent
+tests, concurrent replacement, import/export and CP4699 allocation checks.
+Only the check process disables GC. Each timed process uses default GC,
+the normal timer, one P and a 500 ms benchmark target. Warm the five
+primary cases, then run ten alternating primary/primary pairs per case.
+Require both time series and paired ratios within 5% spread, control
+median ratio within 0.95–1.05 and identical median bytes and allocations.
+Only then warm both arms and run ten alternating primary/snapshot pairs
+per case. Apply the same spread limits and CP4699 budgets to each case,
+checking both median paired time ratio and ratio of median times.
+No timing receipt or performance result was produced at registration.

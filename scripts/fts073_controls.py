@@ -815,6 +815,15 @@ CSV_EXPORT = Protocol("BenchmarkCSVExport",
                       allocation_env="HATRIE_CSV_EXPORT_ALLOC",
                       test_pattern="^Test(CSVExport|ExternalTablesImportExportAndScanCSVAndJSON)",
                       parity_prefix="CSVExportReuse/", candidate="reuse")
+CSV_SNAPSHOT = Protocol(
+    "BenchmarkSnapshotCSV", CSV_EXPORT.cells,
+    Path("recovery-artifacts/csv-snapshot-001/controls.jsonl"), "Test",
+    ("SnapshotCSVPrimary", "SnapshotCSVCandidate", "SnapshotCSVConcurrent",
+     "SnapshotCSVAllocations", "ExternalTablesImportExportAndScanCSVAndJSON",
+     *("SnapshotCSVPrimary/" + cell for cell in CSV_EXPORT.cells)),
+    allocation_env="HATRIE_CSV_SNAPSHOT_ALLOC",
+    test_pattern="^Test(SnapshotCSV|ExternalTablesImportExportAndScanCSVAndJSON)",
+    parity_prefix="SnapshotCSVCandidate/", candidate="snapshot")
 CSV_IMPORT = Protocol(
     "BenchmarkCSVImportRecovery", ("16/primary", "8192/primary", "8192/reader"),
     Path("recovery-artifacts/csv-import-001/controls.jsonl"), "Test",
@@ -1288,10 +1297,10 @@ def stable(pairs, cell=None, spec=BITMAP):
             limit = 0.90 if cell in targets else 1.05
             return (median(b) <= limit * median(a) and median(ratios) <= limit
                     and no_heap_growth(cell, [row[1:] for row in left], [row[1:] for row in right]))
-        if spec.benchmark in (CH031_PATH.benchmark, JSON_EXPORT.benchmark):
-            small = cell.rsplit("/", 1)[-1] in ("one", "empty")
+        if spec.benchmark in (CH031_PATH.benchmark, JSON_EXPORT.benchmark, CSV_SNAPSHOT.benchmark):
+            small = cell.rsplit("/", 1)[-1] in ("one", "empty", "header")
             limit = 1.03 if small else 0.90
-            batch_saving = 256 if spec.benchmark == JSON_EXPORT.benchmark else 4095
+            batch_saving = 4095 if spec.benchmark == CH031_PATH.benchmark else 256
             saving = 0 if small else batch_saving
             return (median(ratios) <= limit and median(b) <= limit * median(a)
                     and median(row[1] for row in right) <= median(row[1] for row in left)
@@ -5704,6 +5713,7 @@ def spool_heap(commands, tmp, env, spec=RPD149):
 
 
 CONFIGURED_CACHE_BENCHMARKS = frozenset((
+    CSV_SNAPSHOT.benchmark,
     FTS150DELAY.benchmark,
     FTS147BLOCKS.benchmark, *JOURNAL_SAVINGS,
     "BenchmarkFTS087Call",
@@ -6082,6 +6092,12 @@ def sql_batches(contains, sites=False, warm=False, ledger=False, isolate=False, 
 
 
 def run(spec=FTS073, *, parity_only=False):
+    if spec.benchmark == CSV_SNAPSHOT.benchmark and not parity_only:
+        from sql_secondary_controls import require_fts205
+        require_fts205()
+        comparison = spec.receipt.with_name("comparison.jsonl")
+        if comparison.exists():
+            raise FileExistsError(comparison)
     if spec.benchmark == FTS081.benchmark and spec != FTS081BYTE and not parity_only:
         raise RuntimeError("CP4617 closed FTS-081 integer rows for 64 B combined stack growth")
     if spec == TR31 and not parity_only:
@@ -6126,6 +6142,11 @@ def run(spec=FTS073, *, parity_only=False):
             env["GOMAXPROCS"] = "1"
             command = ["taskset", "-c", str(cpu), binary]
             check_env = env.copy()
+            if spec.benchmark == CSV_SNAPSHOT.benchmark:
+                # CP4699 isolates allocation counters only in the check process.
+                check_env["GOGC"] = "off"
+                env.pop("GOGC", None)
+                env.pop(spec.allocation_env, None)
             if spec.allocation_env:
                 check_env[spec.allocation_env] = "1"
             test_pattern = spec.test_pattern or "^" + spec.test
@@ -6348,12 +6369,16 @@ if __name__ == "__main__":
     group.add_argument("--ip-json", dest="spec", action="store_const", const=IP_JSON)
     group.add_argument("--entries-json", dest="spec", action="store_const", const=ENTRIES)
     group.add_argument("--csv-export", dest="spec", action="store_const", const=CSV_EXPORT)
+    group.add_argument("--csv-snapshot", dest="spec", action="store_const", const=CSV_SNAPSHOT)
+    group.add_argument("--csv-snapshot-parity", action="store_true")
     group.add_argument("--csv-import", dest="spec", action="store_const", const=CSV_IMPORT)
     group.add_argument("--json-import", dest="spec", action="store_const", const=JSON_IMPORT)
     group.add_argument("--ch031-path", dest="spec", action="store_const", const=CH031_PATH)
     group.add_argument("--json-export", dest="spec", action="store_const", const=JSON_EXPORT)
     args = parser.parse_args()
     try:
+        if args.csv_snapshot_parity:
+            raise SystemExit(0 if run(CSV_SNAPSHOT, parity_only=True) else 1)
         if args.regex_pool:
             sql_batches(False, isolate=True, pool=True)
             raise SystemExit(0)
