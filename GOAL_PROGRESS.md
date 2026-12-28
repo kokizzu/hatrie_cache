@@ -77285,3 +77285,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed eight workloads and eight extra checks. Verified scratch removal.
 - [ ] FTS-205 timing remains first under CP4289. Loads 14.00/15.41/17.07
   exceed 8. No timing receipt or production change.
+
+## CP4719 — 2026-12-28 18:08 SGT — Arrow import reservation rejected
+
+- [x] On 8e6c45578 the agent-tools test target passed 17 focused SQL
+  tests before (20.25 s) and after rollback (17.95 s). The new
+  TestArrowImportReplacement checks an 8192-row input, mutation
+  after import and truncated replacement. All 17 passed again in
+  18.57 s with a separate destination to detect a no-op import.
+  The experimental control
+  suite first failed only the new missing plan (28.21 s).
+- [x] Temporary test-sql-arrow-import-rows-wire stopped on frame
+  growth after exact parity in 29.84/29.97/31.47 s. Primary builds
+  took 3.99/3.97/3.98 s and trials took 19.55/19.75/21.22 s.
+  See BENCHMARK.md for the three rejected layouts. Removed the
+  overlays, timing fixtures and temporary control test. No race,
+  heap or timing run after rejection. Verified scratch removal.
+  Production unchanged. FTS-205 remains first for timing.

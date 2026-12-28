@@ -62054,3 +62054,26 @@ Require ≥10% less time on eight, nine, full and transfer and ≤3%
 slowdown elsewhere on both median metrics. Use a separate
 `recovery-artifacts/parquet-ordinal-001/` directory. Never replay
 after a controls or comparison receipt. No speedup measured yet.
+
+## CP4719 — 2026-12-28 18:08 SGT — Reject Arrow import slice reservation
+
+On 8e6c45578, reserve row pointers in ImportArrow for records of
+2–8192 rows. Keep Register and its snapshot copy unchanged. This
+experiment excludes the closed Arrow/Parquet ownership transfer.
+
+Compare isolated Go builds with go tool objdump on ImportArrow.
+All three trials passed 13 CP4706 round trips and five extra checks,
+including failed replacement. Re-exported IPC matched byte for byte.
+All three exceeded the no-growth limit. One block represents 8 bytes.
+
+| Reservation site | Primary frame B | Trial frame B | Growth B |
+|---|---:|---:|---:|
+| Before row loop | 480 | 488 | +8 █ |
+| At schema validation | 480 | 488 | +8 █ |
+| Cached loop bound | 480 | 504 | +24 ███ |
+
+The first and third reserve when no rows have been appended. The
+second reserves only alongside the first schema. The third also
+reuses the count as the loop bound. Retire all three layouts.
+No heap or CPU comparison ran. Frame size alone establishes neither
+latency nor peak memory. Keep only the input and snapshot regression.

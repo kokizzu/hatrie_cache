@@ -111,6 +111,26 @@ func TestArrowReserveErrors(t *testing.T) {
 	}
 }
 
+func TestArrowImportReplacement(t *testing.T) {
+	tables, want := arrowReserveTable(t, "full", 8192)
+	data, err := tables.ExportArrow("t")
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := bytes.Clone(data)
+	if err := tables.ImportArrow(" loaded ", data); err != nil || !bytes.Equal(original, data) {
+		t.Fatalf("import failed or modified input: %v", err)
+	}
+	clear(data)
+	if err := tables.ImportArrow("loaded", original[:len(original)/2]); err == nil {
+		t.Fatal("truncated IPC accepted")
+	}
+	got, ok := tables.Get("loaded")
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Fatal("input mutation or failed replacement changed the snapshot")
+	}
+}
+
 func TestArrowBatchCost(t *testing.T) {
 	name := os.Getenv("HATRIE_ARROW_BATCH_COST")
 	if name == "" {
