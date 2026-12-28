@@ -66,6 +66,13 @@ benchmark-sql-correlated-subqueries-paired:
 	GO_TEST_BENCHMEM=1 \
 	sh ./scripts/test-sql-correlated-subqueries.sh
 
+.PHONY: test-sql-recursive-scope inspect-sql-recursive-scope
+test-sql-recursive-scope:
+	python3 -B scripts/sql_recursive_scope.py
+
+inspect-sql-recursive-scope:
+	python3 -B scripts/sql_recursive_scope.py --compare
+
 .PHONY: inspect-sql-lateral-scope test-sql-lateral-pair benchmark-sql-lateral-paired
 inspect-sql-lateral-scope:
 	python3 -B scripts/sql_subquery_scope.py --lateral

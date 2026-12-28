@@ -77418,3 +77418,20 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] `benchmark-sql-lateral-paired` stopped before timing at FTS-205
   (exit 2, 0.21 s). No receipt. Run per BENCHMARK.md after FTS-205
   and host recovery. Loads 18.36/15.44/15.21 exceed 8.
+
+## CP4728 — 2026-12-28 19:00 SGT — Recursive CTE ownership
+
+- [x] On 564f01bce, `test-sql-recursive-scope` passed before the
+  overlay (27.58 s including 27.37 s build). Checked final working
+  table isolation, DISTINCT, SEARCH/CYCLE, recursion depth, row
+  limits and cycle detection. The duplicate clone in the recursive
+  loop is independent of the expression and LATERAL scope copies.
+- [x] `inspect-sql-recursive-scope` passed in 117.48 s. Primary
+  and transfer builds took 4.36/20.43 s, race builds 43.73/44.78 s.
+  All four builds passed 12 workloads and three top-level checks.
+  Eight recursive cases saved bytes and allocations. Four plain
+  controls matched. See BENCHMARK.md for the table and frames.
+  Markdown verification passed (0.14 s). Verified scratch removal.
+- [ ] Preregister paired timing for the recursive transfer. Require
+  host recovery and FTS-205 before timing. Loads 17.51/15.82/15.28
+  exceed 8. No production changes.

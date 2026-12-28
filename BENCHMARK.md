@@ -62270,3 +62270,37 @@ in both phases. Reject median heap growth. Require ≥10% less time for
 values and lookup at 256 rows with both worker settings. Allow ≤3%
 slowdown elsewhere. Apply both median paired ratios and ratios of
 medians. Stop on the first failure. No multicore inference.
+
+## CP4728 — 2026-12-28 — Recursive CTE working table
+
+On 564f01bce, `inspect-sql-recursive-scope` changes only the working
+table assignment in executeSQLRecursiveCTE in an isolated build.
+The seed and each later batch already own copies of the accumulated
+rows. Pass this private batch to the next iteration without cloning
+it again. The final working table must remain independent of output.
+The CP4720 expression and CP4726 lateral experiments are separate.
+
+Wide starts with all rows and produces no more. Deep starts with
+one row and increments to the limit. Plain reads VALUES directly.
+CP4721's one-P sampling gave 240 stable observations. Each result
+shows bytes / allocations per query. Each block covers up to 64
+saved allocations.
+
+| Case | Rows | Workers | Primary | Transfer | Bytes saved | Allocations saved |
+|---|---:|---:|---:|---:|---:|---:|
+| plain | 1 | 0 | 5216 / 27 | 5216 / 27 | 0 | 0 |
+| plain | 1 | 4 | 5216 / 27 | 5216 / 27 | 0 | 0 |
+| wide | 1 | 0 | 16424 / 71 | 16088 / 69 | 336 | 2 █ |
+| wide | 1 | 4 | 16424 / 71 | 16088 / 69 | 336 | 2 █ |
+| deep | 1 | 0 | 17768 / 75 | 17432 / 73 | 336 | 2 █ |
+| deep | 1 | 4 | 17768 / 75 | 17432 / 73 | 336 | 2 █ |
+| plain | 256 | 0 | 240352 / 1302 | 240352 / 1302 | 0 | 0 |
+| plain | 256 | 4 | 255968 / 1317 | 255968 / 1317 | 0 | 0 |
+| wide | 256 | 0 | 772704 / 3897 | 684384 / 3384 | 88320 | 513 █████████ |
+| wide | 256 | 4 | 804384 / 3933 | 716064 / 3420 | 88320 | 513 █████████ |
+| deep | 256 | 0 | 662704 / 5949 | 574648 / 5182 | 88056 | 767 ████████████ |
+| deep | 256 | 4 | 678320 / 5964 | 590264 / 5197 | 88056 | 767 ████████████ |
+
+The recursive stack frame fell from 2440 to 2280 bytes. The
+outer executor stayed at 13448 bytes. No CPU timing or production
+adoption. Require stable unchanged controls before timing.

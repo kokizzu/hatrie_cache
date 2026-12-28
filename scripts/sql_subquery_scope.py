@@ -112,6 +112,10 @@ def query_costs(binary, env, arm, *, lateral=False):
     child = dict(env, SQL_SCOPE_HEAP="1", GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100")
     test = "TestSQLLateralScopeQueries" if lateral else "TestSQLCorrelatedScopeQueries"
     names = LATERAL_CASES if lateral else ("plain", "field", "correlated", "lookup", "exists")
+    return sample_queries(binary, child, arm, test, names)
+
+
+def sample_queries(binary, child, arm, test, names):
     expected = {(name, n, workers) for name in names
                 for n in (1, 256) for workers in (0, 4)}
     costs = {}
