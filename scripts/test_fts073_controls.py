@@ -2482,6 +2482,31 @@ class Controls(unittest.TestCase):
                 hit.grid("tmp")
             trial.assert_not_called()
 
+    def test_typed_hit_paired_grid(self):
+        import sql_typed_hit as hit
+
+        commands = {"primary": Path("pair/primary.test"), "single": Path("pair/single.test")}
+        env = {"GOGC": "100"}
+        key = ("hit", 256, 0)
+        primary = (1112, {key: (100, 10)})
+        trial = (1112, {key: (90, 9)})
+        with (patch.object(hit, "profile_binary", side_effect=[primary, trial]) as run,
+              patch.object(hit, "profile", return_value=primary) as control):
+            hit.verify_pair(commands, env, spec=hit.SPEC)
+            self.assertEqual([c.args for c in run.call_args_list],
+                             [(commands[arm], env, arm) for arm in ("primary", "single")])
+            self.assertEqual([c.kwargs for c in run.call_args_list], [{"full": True}] * 2)
+            control.assert_called_once_with(Path("pair"), "control", [], full=True)
+        with (patch.object(hit, "profile_binary", return_value=primary) as run,
+              patch.object(hit, "profile", return_value=trial)):
+            with self.assertRaisesRegex(ValueError, "controls disagree"):
+                hit.verify_pair(commands, env, spec=hit.SPEC)
+            self.assertEqual(run.call_count, 1)
+        with (patch.object(hit, "profile_binary", return_value=primary),
+              patch.object(hit, "profile", return_value=primary)):
+            with self.assertRaisesRegex(ValueError, "missing typed savings"):
+                hit.verify_pair(commands, env, spec=hit.SPEC)
+
     def test_typed_hit_resources(self):
         import sql_typed_hit as hit
 

@@ -77571,6 +77571,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   25.78/4.33/26.59 s and profiles 7.23/6.93/7.78 s. Both controls
   agreed before candidate execution. Verified all 180 batches and
   test-sql-regex-pool-sites (5.04 s). Verified scratch removal.
-- [ ] Integrate verified allocation accounting into the CP4733
+- [x] Integrate verified allocation accounting into the CP4733
   preflight before paired timing. Keep timing behind FTS-205 and
   host recovery (24.74/22.86/20.42 above 8). No production change.
+
+## CP4738 — 2026-12-28 19:59 SGT — Paired typed hit preflight
+
+- [x] On fc51e155f test-fts073-controls failed on missing paired
+  profile support (35.12 s), then passed 308 tests (52.32 s).
+  Covered control disagreement and rejected missing savings.
+- [x] test-sql-typed-hit-pair passed (46.02 s). Primary and single
+  builds took 6.16/8.17 s and passed 21 checks each. Unchanged
+  control build took 4.46 s. Profiles took 6.47/6.77/6.26 s.
+  All 180 batches reproduced CP4737 costs. See BENCHMARK.md.
+- [x] test-sql-typed-hit-race passed 21 checks per build (110.68 s,
+  builds 54.46/53.63 s). Verified scratch removal and absent timing
+  directory. No production edit.
+- [ ] Run CP4733 after FTS-205 and sustained host recovery. Load
+  22.95/22.76/21.11 exceeds 8. Do not infer CPU gains from bytes.

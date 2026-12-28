@@ -62569,3 +62569,24 @@ samples do not reflect tiny block sharing over 16 calls.
 | plain_256_4 | 45847680/209600 (+0) | 45847728/209601 (+1) | 45847728/209601 (+1) | 0/0  |
 | hit_256_0 | 50414720/248240 (+0) | 50414720/248240 (+0) | 43349120/207200 (+0) | 88320/513 █████████ |
 | hit_256_4 | 52913280/250640 (+0) | 52913280/250640 (+0) | 45847680/209600 (+0) | 88320/513 █████████ |
+
+## CP4738 — 2026-12-28 — Paired typed hit preflight
+
+Use CP4737 in both `inspect-sql-typed-hit` and the CP4733 paired
+runner. Retire the failed single-call heap screen. Profile the
+actual primary binary, require agreement with a separate unchanged
+build, then profile the actual candidate binary. Use fresh processes
+for profiles. No profile settings carry into timing.
+
+On fc51e155f, `test-sql-typed-hit-pair` reproduced every CP4737
+per-call result across 180 batches. Raw totals below include 80 tiny
+allocations per build and the listed 48-byte type assertion events.
+No interface switch events occurred. All resolver frames were 1112 B.
+
+| Build | Raw bytes | Mallocs | Type assertion events |
+|---|---:|---:|---:|
+| Primary | 235098576 | 1140087 | 7 |
+| Unchanged control | 235098528 | 1140086 | 6 |
+| Single copy | 220912192 | 1057524 | 4 |
+
+CP4733 timing thresholds and order remain unchanged. No CPU result.

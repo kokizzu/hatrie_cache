@@ -9,7 +9,6 @@ from pathlib import Path
 from bloom_restore_frames import TRIGRAM_PACKAGE, frame_size
 import fts073_controls as gate
 from sql_recursive_scope import build_checked
-from sql_subquery_scope import sample_queries
 
 
 CASES = ("cold", "plain", "hit")
@@ -33,8 +32,10 @@ def timing():
 def verify_pair(commands, env, *, spec):
     if spec != SPEC:
         raise ValueError("unexpected typed hit plan")
-    compare(resources(commands[spec.baseline], env, spec.baseline),
-            resources(commands[spec.candidate], env, spec.candidate))
+    binary = commands[spec.baseline]
+    primary = profile_binary(binary, env, spec.baseline, full=True)
+    check_control(binary.parent, primary)
+    compare(primary, profile_binary(commands[spec.candidate], env, spec.candidate, full=True))
 
 
 def overlay(tmp):
@@ -60,18 +61,10 @@ def resolver_frame(binary, env, arm):
     return frame
 
 
-def resources(binary, env, arm):
-    frame = resolver_frame(binary, env, arm)
-    child = dict(env, SQL_SCOPE_HEAP="1", GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100")
-    return frame, sample_queries(binary, child, arm, "TestSQLTypedHitQueries", CASES)
-
-
-def check(tmp, arm, flags, race=False):
-    binary, env, output = build_checked(tmp, arm, flags, SPEC.test_pattern)
+def check_race(tmp, arm, flags):
+    _, _, output = build_checked(tmp, arm, ["-race", *flags], SPEC.test_pattern)
     gate.verify_checks(output, SPEC)
     print(arm, "passed", len(SPEC.cells) + len(SPEC.required), "checks", flush=True)
-    if not race:
-        return resources(binary, env, arm)
 
 
 def grid_costs(output):
@@ -93,22 +86,32 @@ def grid_costs(output):
     return {key: cost[:2] for key, cost in costs.items()}
 
 
-def grid(tmp):
-    primary = profile(tmp, "primary", [], full=True)
+def check_control(tmp, primary):
     if profile(tmp, "control", [], full=True) != primary:
         raise ValueError("identical-source controls disagree")
-    compare(primary, profile(tmp, "single", [overlay(tmp)], full=True))
+
+
+def grid(tmp):
+    primary = profile(tmp, "primary", [], full=True)
+    check_control(tmp, primary)
+    flag = overlay(tmp)
+    compare(primary, profile(tmp, "single", [flag], full=True))
+    return flag
 
 
 def profile(tmp, arm, flags, *, full=False):
     binary, env, output = build_checked(tmp, arm, flags, SPEC.test_pattern)
     gate.verify_checks(output, SPEC)
+    return profile_binary(binary, env, arm, full=full)
+
+
+def profile_binary(binary, env, arm, *, full):
     child = dict(env, SQL_TYPED_PROFILE="1", GOMAXPROCS="1", GOMEMLIMIT="off", GOGC="100")
     if full:
         child["SQL_TYPED_PROFILE"] = "grid"
     name = "TestSQLCompiledHitSites"
     result = subprocess.run([binary, "-test.v", "-test.memprofilerate=1", "-test.run=^" + name + "$"],
-                            cwd=tmp, env=child, text=True, stdout=subprocess.PIPE, timeout=120)
+                            cwd=binary.parent, env=child, text=True, stdout=subprocess.PIPE, timeout=120)
     print(arm, result.stdout, flush=True)
     result.check_returncode()
     if "--- PASS: " + name + " (" not in result.stdout:
@@ -163,13 +166,8 @@ if __name__ == "__main__":
                 gate.verify_checks(out, SPEC)
                 print(out, flush=True)
                 raise SystemExit(0)
-            if not args.race_only:
-                primary = check(tmp, "primary", [])
-                flag = overlay(tmp)
-                compare(primary, check(tmp, "single", [flag]))
-            else:
-                flag = overlay(tmp)
-            check(tmp, "primary-race", ["-race"], race=True)
-            check(tmp, "single-race", ["-race", flag], race=True)
+            flag = overlay(tmp) if args.race_only else grid(tmp)
+            check_race(tmp, "primary-race", [])
+            check_race(tmp, "single-race", [flag])
         finally:
             print("cleanup_preview=" + tmp, flush=True)
