@@ -61937,3 +61937,22 @@ unchanged controls across all 16 workloads, no median heap growth,
 at least 10% less time on crossing, partial, full, tail and transfer
 and at most 3% slower elsewhere. Apply to median paired ratios and
 ratios of medians at normal GC.
+
+## CP4715 — 2026-12-28 17:41 SGT — Parquet forwarding timing plan 001
+
+Run `benchmark-sql-parquet-forward-paired` exclusively on clean
+synchronized master after FTS-205 and host recovery. Use CP4714's
+forwarding overlay alone against primary. Either controls.jsonl or
+comparison.jsonl under `recovery-artifacts/parquet-forward-001/`
+prevents replay. The three-build heap check remains independent.
+
+Check the two timing executables for formatter behavior, exact bytes
+on all 16 files and no stack growth before warmup. Use GOGC=100,
+one P, a quiet core screened over 12 intervals after build recovery
+and 500 ms samples. Warm primary and require ten unchanged pairs
+per case with equal heap metrics and ratios in [0.95, 1.05].
+After all controls pass, warm both builds and compare ten alternating
+pairs per case. Require max/min ≤1.05 for each arm and for the paired
+ratios in both phases. Apply CP4714's five time targets and median
+heap limits. Nulls use the 1.03 ceiling because forwarding cannot
+skip formatting on an all-null table. CP4713 retains its 0.90 limit.

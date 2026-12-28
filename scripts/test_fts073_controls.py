@@ -2403,14 +2403,58 @@ class Controls(unittest.TestCase):
     def test_parquet_forward_budget(self):
         import external_parquet_text as parquet
 
-        with self.assertRaises(ValueError):
-            parquet.timing(parquet.FORWARD)
         for cell in parquet.FORWARD.cells:
             strict = cell in ("crossing", "full", "transfer")
             for new, expected in (((89, 8), True), ((90, 8), not strict), ((89, 9), not strict),
                                   ((91, 8), False), ((89, 10), False)):
                 costs = {("primary", cell): (100, 10), ("direct", cell): (90, 9), ("forward", cell): new}
                 self.assertEqual(parquet.forward_budget(costs, cell), expected, cell)
+
+    def test_parquet_forward_limits(self):
+        import external_parquet_text as parquet
+
+        self.assertEqual(parquet.FORWARD.cells, parquet.COMBINED.cells)
+        self.assertEqual(parquet.FORWARD.receipt, Path("recovery-artifacts/parquet-forward-001/controls.jsonl"))
+        self.check_writer_limits(parquet, ("crossing", "partial", "full", "tail", "transfer"), parquet.FORWARD)
+        self.assertFalse(gate.stable([((100, 10, 1), (90, 10, 1))] * 10, "full",
+                                     replace(parquet.FORWARD, candidate="unknown")))
+
+    def test_parquet_forward_selection(self):
+        import external_parquet_text as parquet
+
+        with (patch.object(sql_secondary_controls, "require_fts205") as first,
+              patch.object(sql_secondary_controls, "require_passing_trial") as dependency,
+              patch.object(gate, "paired_binaries") as run):
+            for other in (parquet.SPEC, parquet.BLOCK, parquet.COMBINED):
+                with self.assertRaises(ValueError):
+                    parquet.timing(replace(parquet.FORWARD, receipt=other.receipt))
+            parquet.timing(parquet.FORWARD)
+            first.assert_called_once_with()
+            dependency.assert_not_called()
+            run.assert_called_once_with(parquet.FORWARD, parquet.forward_overlay)
+
+    def test_parquet_forward_order(self):
+        import external_parquet_text as parquet
+
+        self.check_writer_order(parquet.FORWARD, "forward", 336, 176)
+        self.check_writer_rejection(parquet, "forward", parquet.FORWARD)
+
+    def test_parquet_forward_pair(self):
+        import external_parquet_text as parquet
+
+        calls = []
+
+        def sample(args, **kwargs):
+            if args[0] == "go":
+                return ""
+            calls.append((args[0].name, kwargs["env"]["HATRIE_PARQUET_TEXT"]))
+            return "parquet-wire YQ==\n--- PASS: TestParquetTextCost (0s)\n"
+
+        commands = {arm: Path(arm) for arm in ("primary", "forward")}
+        with (patch.object(parquet.subprocess, "check_output", side_effect=sample),
+              patch.object(parquet, "frame_size", return_value=904)):
+            parquet.verify_pair(commands, {}, spec=parquet.FORWARD)
+        self.assertEqual(calls, [(arm, cell) for arm in commands for cell in parquet.FORWARD.cells])
 
     def test_parquet_combined_budget(self):
         import external_parquet_text as parquet

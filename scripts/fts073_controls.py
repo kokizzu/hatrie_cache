@@ -1219,7 +1219,10 @@ def stable(pairs, cell=None, spec=BITMAP):
         if spec.benchmark in ("BenchmarkRegisterLookup", "BenchmarkArrowReserve",
                               "BenchmarkParquetText", "BenchmarkParquetBlock", "BenchmarkParquetCombined"):
             if spec.benchmark == "BenchmarkParquetCombined":
-                target = cell in ("crossing", "partial", "full", "tail", "transfer", "nulls")
+                if spec.candidate not in ("forward", "combined"):
+                    return False
+                target = (cell in ("crossing", "partial", "full", "tail", "transfer")
+                          or (spec.candidate == "combined" and cell == "nulls"))
             elif spec.benchmark == "BenchmarkParquetBlock":
                 target = cell in ("partial", "full", "tail", "transfer", "nulls")
             elif spec.benchmark == "BenchmarkParquetText":

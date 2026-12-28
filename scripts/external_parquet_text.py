@@ -52,9 +52,11 @@ def direct_text(text):
 
 def timing(spec=SPEC):
     from sql_secondary_controls import require_fts205, require_passing_trial
-    if spec not in (SPEC, BLOCK, COMBINED):
+    if spec not in (SPEC, BLOCK, COMBINED, FORWARD):
         raise ValueError("unexpected Parquet timing plan")
     require_fts205()
+    if spec == FORWARD:
+        return gate.paired_binaries(spec, forward_overlay)
     if spec == COMBINED:
         require_passing_trial(SPEC)
         require_passing_trial(BLOCK)
@@ -175,7 +177,7 @@ def inspect(commands=None, settings=None, *, spec=SPEC, wire_only=False):
     else:
         trial = {SPEC: overlay, BLOCK: block_overlay, COMBINED: combined_overlay, FORWARD: forward_overlay}[spec]
         gate.paired_binaries(spec, trial, parity_only=True, inspect_binary=check)
-    if spec == FORWARD and set(frames) != {"primary", "direct", "forward"}:
+    if spec == FORWARD and commands is None and set(frames) != {"primary", "direct", "forward"}:
         raise RuntimeError("missing Parquet forwarding reference")
     if spec == COMBINED and commands is None and set(frames) != {"primary", "direct", "block", "combined"}:
         raise RuntimeError("missing Parquet reference build")
@@ -205,8 +207,11 @@ if __name__ == "__main__":
                                          "block-primary", "block-wire", "block-inspect", "block-race", "block-paired",
                                          "combined-primary", "combined-wire", "combined-inspect", "combined-race",
                                          "combined-pair-wire", "combined-paired",
-                                         "forward-primary", "forward-wire", "forward-inspect", "forward-race"))
+                                         "forward-primary", "forward-wire", "forward-inspect", "forward-race",
+                                         "forward-pair-wire", "forward-paired"))
     mode = parser.parse_args().mode
+    if mode == "forward-pair-wire":
+        raise SystemExit(0 if gate.paired_binaries(FORWARD, forward_overlay, parity_only=True) else 1)
     if mode == "forward-race":
         raise SystemExit(0 if gate.paired_binaries(FORWARD, forward_overlay, parity_only=True, race=True) else 1)
     if mode in ("forward-wire", "forward-inspect"):
@@ -232,7 +237,7 @@ if __name__ == "__main__":
     if mode == "block-inspect":
         inspect(spec=BLOCK)
         raise SystemExit(0)
-    plans = {"paired": SPEC, "block-paired": BLOCK, "combined-paired": COMBINED}
+    plans = {"paired": SPEC, "block-paired": BLOCK, "combined-paired": COMBINED, "forward-paired": FORWARD}
     if mode in plans:
         try:
             raise SystemExit(0 if timing(plans[mode]) else 1)

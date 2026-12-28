@@ -77217,5 +77217,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [x] `race-sql-parquet-forward` passed primary and forwarding
   in 100.54 s (47.33/45.19 s builds). Verified scratch removal
   after each run. Production unchanged.
-- [ ] Prepare independent forwarding controls and measure only
+- [x] Prepare independent forwarding controls. Measure only
   after FTS-205 and host recovery. Loads 17.74/19.76/19.59 exceed 8.
+
+## CP4715 — 2026-12-28 17:41 SGT — Parquet forwarding timing controls
+
+- [x] On 539458662, three new tests exposed the unsupported plan,
+  three-build requirement on the two-build path, and inherited
+  all-null speedup threshold (33.65 s). `test-fts073-controls` then
+  passed all 290 tests in 72.44 s. The fixtures require 336 primary
+  samples before comparison and reject shared receipt paths.
+- [x] `test-sql-parquet-forward-pair-wire` passed in 29.53 s
+  (3.86/18.05 s builds). Both passed 16 workloads and four checks,
+  all files matched and both frames measured 904 bytes. Reuse CP4714
+  heap and race evidence for the unchanged candidate.
+- [x] Exclusive `benchmark-sql-parquet-forward-paired` stopped
+  at FTS-205 as expected (exit 2, 0.32 s). No receipt or temporary
+  directory remains. Production unchanged.
+- [ ] Time only after FTS-205 and host recovery. Loads of
+  20.26/19.21/19.28 exceed 8.
