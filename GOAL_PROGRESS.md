@@ -75997,3 +75997,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   No production edits or candidate timing. This supersedes the
   CP4639 follow-up for this design.
 - [ ] Keep FTS-205 first for timing once load permits.
+
+## CP4641 — 2026-12-28 10:48 SGT — Reject inline literal snapshot
+
+- [x] At 10:47 test-tr31-primary-fixtures with TR31_EQUALITY_CHECK=1
+  and the temporary snapshot variant passed focused checks on primary
+  then candidate in 66.85s. Four fewer allocations on four workloads,
+  but +536 B per recursive evaluator frame. See BENCHMARK.md.
+- [x] Removed the overlay and verified zero script diff and no test
+  scratch. No production change or timing. Keep CP4638–4641 closed.
+- [ ] FTS-205 still awaits host recovery. Load 13.47/13.33/12.88.

@@ -59542,3 +59542,36 @@ combined run completed stack sampling but failed CH030 and CH037
 on both builds because direct package execution omitted CPU pinning.
 The full mode now delegates to verify-sql-package.py for parallel
 and pinned checks separately. Both stages passed on both builds.
+
+## CP4641 — Reject post-field literal snapshot — 2026-12-28
+
+On 6d2a6c436 use CP4639's isolated test-tr31-primary-fixtures
+allocation and profile protocol with the CP4640 callback test.
+Replace the helper overlay with a branch immediately before right
+operand recursion in evalSQLExprBatch. For field = literal only,
+keep the original recursive field evaluation, snapshot the literal
+into a local interface once, then overwrite the fresh left vector
+in place. Check left errors before literal errors, otherwise call
+sqlBinaryValueWithCollation inline. Return the left vector. This
+avoids the repeated literal vector in CP4638 and the extra helper
+during comparisons in CP4639.
+
+Both builds passed focused parity including snapshot mutation,
+callback recursion and six public workloads. Batches contain 240
+queries. Ranges cover six observations per build. Each block shows
+one allocation saved per query across three pairs of 100 calls.
+
+| Case | Primary B/batch | Snapshot B/batch | Allocs/query | Saved |
+| --- | ---: | ---: | ---: | --- |
+| integer | 2684160–2684304 | 2668800–2668992 | 58 → 54 | ████ 4 |
+| string | 2691840–2691888 | 2676480 | 60 → 56 | ████ 4 |
+| retry | 15290880 | 12948480 | 71 → 67 | ████ 4 |
+| reversed | 2691840 | 2691840 | 60 → 60 |  0 |
+| adaptive | 3386880 | 3371520 | 116 → 112 | ████ 4 |
+| single | 1484160 | 1484160 | 28 → 28 |  0 |
+
+Reject this layout. The amd64 recursive evaluator's SUBQ reservation
+grew from 0xce8 to 0xf00 (3,304 to 3,840 B, +536 B excluding saved
+BP). This affects unrelated expressions too. Stop at the first
+failed gate. No stack cohort sweep, full package run, race or timing
+for this variant. Removed the overlay. Keep this schedule closed.
