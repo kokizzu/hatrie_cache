@@ -75904,3 +75904,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   roots absent. BENCHMARK.md records each input and the warmup boundary.
 - [ ] No production change. Load 19.31/17.92/16.82 exceeded eight.
   FTS-205 stays first for timing. Keep bitmap-json-003 pending.
+
+## CP4633 — 2026-12-28 10:05 SGT — Monitoring entries HTTP
+
+- [x] At 10:02 three existing handler tests passed in 2.06s. At 10:03
+  TestMonitoringEntriesRouteWire passed all ten cases on primary in
+  14.09s. At 10:04 test-monitoring-entries-json-primary with
+  ENTRIES_ROUTE_CHECK=1 passed in 54.54s. Both isolated builds
+  returned identical statuses, headers and bodies. Client, escape
+  and allocation tests passed. Verified scratch removed.
+- [ ] Direct writer stays in testdata. Load 17.69/15.01/15.65 exceeds
+  eight. Keep FTS-205 first and entries-json-002 pending.

@@ -39,7 +39,8 @@ case ${1:-restore-multiset} in
     json-import|json-import-race) fixtures=(hat/hatSql/external_json_import_recovery_test.go) ;;
     csv-import|csv-import-race) fixtures=(hat/hatSql/external_csv_recovery_test.go) ;;
     csv-export) fixtures=(hat/hatSql/external_csv_export_test.go) ;;
-    entries-json) fixtures=(hat/hatMonitoring/entries_json_test.go) ;;
+    entries-json) fixtures=(hat/hatMonitoring/entries_json_test.go
+                            hat/hatCache/entries_route_test.go hat/hatCache/testdata/entries_direct.go) ;;
     ip-json) fixtures=(hat/hatSql/ip_json_test.go hat/hatSql/ip_json_profile_test.go hat/hatSql/json_profile_test.go) ;;
     fill-clone) fixtures=(hat/hatSql/with_fill_clone_test.go) ;;
     bitmap-json) fixtures=(hat/hatSql/bitmap_json_test.go hat/hatSql/json_profile_test.go hat/hatSql/ip_json_profile_test.go) ;;
@@ -304,6 +305,25 @@ if [[ ${1:-} == entries-json ]]; then
     for name in EntriesJSONWire EntriesJSONEscapes EntriesJSONAllocations ClientFetchesHealthAndEntries; do
         grep -Fq -- "--- PASS: Test$name " checks.log
     done
+    if [[ ${ENTRIES_ROUTE_CHECK:-0} == 1 ]]; then
+        cd hat/hatCache
+        call='handler.trie.monitoringEntriesPage(prefix, afterKey, hasAfterKey, limit)'
+        test "$(grep -Fc "writeJSON(w, $call)" monitoring.go)" -eq 1
+        for arm in primary direct; do
+            if [[ $arm == direct ]]; then
+                cp testdata/entries_direct.go .
+                sed -i 's/writeJSON(w, handler\.trie\.monitoringEntriesPage(/writeEntriesDirect(w, handler.trie.monitoringEntriesPage(/' monitoring.go
+                test "$(grep -Fc "writeEntriesDirect(w, $call)" monitoring.go)" -eq 1
+            fi
+            HATRIE_ENTRIES_CAPTURE=1 go test -count=1 -v \
+                -run '^TestMonitoring(EntriesRouteWire|Handler(LimitsEntries|PagesAfterEmptyKey|RejectsInvalidEntriesLimit))$' . \
+                > "$scratch/$arm.log" || { grep -v 'entries-wire=' "$scratch/$arm.log" >&2; exit 1; }
+            sed -n 's/^.*entries-wire=//p' "$scratch/$arm.log" > "$scratch/$arm.wire"
+            test "$(wc -l < "$scratch/$arm.wire")" -eq 10
+        done
+        cmp "$scratch/primary.wire" "$scratch/direct.wire"
+        printf 'entries route: 10 identical responses\n'
+    fi
     exit 0
 fi
 run_json_profile() {

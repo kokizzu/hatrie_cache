@@ -59270,3 +59270,23 @@ lacked completed samples. The shared helper also reproduced every CP4631
 IP batch total with `make -s test-sql-ip-json-primary IP_JSON_PROFILE=1`.
 These profiles exclude CPU timing. Keep CP4406 paired requirements,
 including dense and mixed median time ratios at or below 0.95.
+
+## CP4633 — Monitoring entries HTTP parity — 2026-12-28
+
+Run `make -s test-monitoring-entries-json-primary ENTRIES_ROUTE_CHECK=1`.
+On 4d270b0a9 with the fixture, compare two isolated builds through
+MonitoringHandler.Handler and /api/entries. In the second build only,
+replace the success writer with a direct EntriesResponse.MarshalJSON
+call. Compare each status, complete recorded header map and raw body
+including its newline. Sort header keys through JSON encoding and
+preserve body bytes as base64. Require all ten records from both builds.
+
+Six successful pages matched, including an absent prefix, empty next
+and after cursors, escaped data, 256 rows and the final row. Invalid
+limit and cursor (400), canceled request (408) and wrong method (405)
+also matched. These errors precede serialization. The concrete page
+contains no injectable marshal error. No writer failure was simulated.
+
+The seven body fixtures reproduced screen 001 allocation counts.
+Keep CP4380 closed. Require CP4406 matched CPU and byte measurements
+before production changes, then recheck the route on production.
