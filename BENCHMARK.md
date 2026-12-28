@@ -59992,3 +59992,33 @@ A busy entry at 10.12/8.04/8.11 returned in 0.18s. A successful
 screen is advisory only. Use the exclusive scheduler for the
 actual run on clean synchronized master. Keep all postbuild checks,
 the original schedule and CP4644 reporting unchanged.
+
+## CP4655 — RPD-016 serialized protobuf response capacity
+
+On 546f54b44, Go 1.26.11 linux/amd64, make profile-wire-response-capacity
+runs TestRPD016ResponseCapacity in six fresh processes with one P,
+three each at GOGC=100 and off. Replay the existing nested response
+fixtures through WriteResponseWire. Observe len and cap only during
+Write, verify bytes against proto.Marshal, status and headers. All six
+sequences agreed. One block is 128 KiB of capacity rounded to nearest,
+with a dot below half a block.
+
+| Step | Value B | Wire B | Capacity B | Unused B | Capacity |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 0 | 64 | 129 | 4096 | 3967 | · |
+| 1 | 1048832 | 1048899 | 1048899 | 0 | ████████ |
+| 2 | 64 | 129 | 4096 | 3967 | · |
+| 3 | 1048320 | 1048387 | 1048387 | 0 | ████████ |
+| 4 | 64 | 129 | 1048387 | 1048258 | ████████ |
+| 5 | 0 | 63 | 1048387 | 1048324 | ████████ |
+| 6 | 1048832 | 1048899 | 1048899 | 0 | ████████ |
+| 7 | 64 | 129 | 1048387 | 1048258 | ████████ |
+
+The first oversized write bypassed the pool. After the near-limit
+write, three smaller writes had 1,048,387 B capacity each. The last
+oversized write did not reset that capacity. Never sum these capacities
+as live memory. This serialized fixture can reuse one backing array.
+A second size class could keep both buffers live. No pool redesign
+until representative traffic and a retained-heap profile establish
+a benefit. Preserve the oversized bypass and the closed inbound and
+response serialization controls. No latency or allocator claim.

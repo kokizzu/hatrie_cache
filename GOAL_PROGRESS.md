@@ -76159,3 +76159,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   fts205-preflight rejected high load in 0.18s without compiling.
 - [ ] Resume FTS-205 after host and core recovery. No controls
   consumed. Keep CP4493 thresholds and CP4644 reporting.
+
+## CP4655 — 2026-12-28 12:00 SGT — RPD-016 response capacity
+
+- [x] At 11:58 FTS-205 preflight found no quiet core (6.19s), then
+  36 runnable (1.19s). No schedule consumed. Wire baseline passed
+  13 checks (0.61s), then 14 (0.59s). Six profiles agreed across
+  48 writes (0.96s). All 77 command tests passed (0.49s). Scratch
+  removal verified. See BENCHMARK.md for sizes and limitations.
+- [ ] Keep size classes held pending representative traffic and
+  retained heap evidence. FTS-205 remains first for timing.
