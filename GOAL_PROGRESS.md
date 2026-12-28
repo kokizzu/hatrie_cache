@@ -78739,8 +78739,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Change production only after the test-first and performance gates pass;
   rerun focused coverage, roll back on regression, and immediately audit
   test-owned temporary files after every run.
-- [ ] Continue the next distinct Redpanda/FTS/Tantivy inventory item after the
-  CP4790 publication checkpoint, preserving overlap and failure evidence.
+- [x] 2026-12-29 05:06 (0:03) Continued the Redpanda/FTS/Tantivy screen in
+  CP4791 with merged Tantivy PR #3261, added FTS-217 and its five-catalog
+  disposition, and recorded the no-candidate result with overlap and failure
+  evidence. No production change was selected.
 
 ## CP4791 — 2026-12-29 SGT — Tantivy batch-read source screen
 
@@ -78772,8 +78774,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   0 unmapped, 1,325 edges, 1,052 mechanisms, 0 eligible), and Markdown
   validation all passed. The immediate owned-temp audit after every Make run
   returned `total: 0`; `git diff --check` passed.
-- [ ] Publish only the validated CP4791-owned paths to verified master, fetch
-  again, and confirm the published commit and clean-path inventory.
+- [x] 2026-12-29 05:06 (0:03) Published the four validated CP4791 Markdown
+  paths as `abd2e4ab1ea6390f57b4b569a12462ce93efc9e6`. A fresh post-push fetch
+  verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, 0/0
+  ahead/behind on `master`, and no staged, modified, or untracked repo paths.
 - [ ] Remove `/tmp/hatrie-cp4791-fts216-row.txt` (1,776 bytes). The direct
   `rm` was blocked by the command hook; existing cleanup targets accept
   directories or `.patch` files, not an exact regular `.txt` path. Preserve
