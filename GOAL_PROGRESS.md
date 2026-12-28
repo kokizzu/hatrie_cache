@@ -78838,6 +78838,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   explicit-anchor validator; replaced it with a file-level reference and the
   rerun passed. Every Make run was immediately followed by an owned-temp audit
   with total 0. No Go tests or benchmark timing ran; this is documentation only.
-- [ ] Publish the validated CP4794 docs to verified `origin/master`, then
-  confirm the primary branch and worktree inventory. Continue the next
-  distinct Redpanda or FTS/Tantivy source after the published checkpoint.
+- [x] 2026-12-29 06:11 (0:02) Published the four validated CP4794 docs as
+  `0ce575e239e4aa86fedf02302132036f5b1b044b` (`docs: update CP4794 sparse
+  rank screen`). A post-push fetch verified `HEAD == FETCH_HEAD == origin/master
+  == origin/HEAD`, 0/0 ahead/behind on the only local branch `master`, and no
+  staged, modified, or untracked repository paths.
+- [ ] Continue the next distinct Redpanda or FTS/Tantivy source; record its
+  source, current-primary overlap, transferability, and failed-attempt history
+  before considering code changes.
