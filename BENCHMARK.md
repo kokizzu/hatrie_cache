@@ -61682,3 +61682,49 @@ Require no median bytes or allocation growth and apply CP4706's
 limits to both median paired time ratios and ratios of median times.
 Full, tail, transfer and nulls require ≤0.90, all others ≤1.03.
 No live timing or production adoption in this checkpoint.
+
+## CP4708 — 2026-12-28 16:52 SGT — Parquet text export allocation screen 001
+
+On 42c7e01aa, Go 1.26.11 linux/amd64, pass exact Go strings directly
+to parquet.ValueOf and keep fmt.Sprint for every other non-null type.
+This test-only overlay changes neither column lookup nor row grouping.
+It is separate from import ownership and RPD-042/043 metadata work.
+
+Use `inspect-sql-parquet-text`. Require exact serialized bytes, no
+WriteParquet frame or heap growth and fewer allocations on full and
+transfer. Both frames were 904 bytes. Each row uses ten identical
+raw deltas per build in isolated single-P processes with the timer
+stopped. After 32768 short same-schema writes at normal GC, collect
+once, disable GC, run four full-workload warmups and measure ten writes
+to io.Discard. No collection occurred during sampling. Exported bytes
+are compared separately in memory. Costs are bytes / allocations per
+write. Each block represents five percentage points, rounded.
+
+| Workload | File bytes | Primary | Direct | Bytes saved | Allocations saved |
+|---|---:|---:|---:|---:|---:|
+| empty | 110 | 41424 / 57 | 41424 / 57 | 0.00% | 0.0%  |
+| one | 496 | 54800 / 125 | 54784 / 124 | 0.03% | 0.8%  |
+| mixed | 650 | 69632 / 265 | 69616 / 256 | 0.02% | 3.4% █ |
+| numbers | 1429 | 84160 / 767 | 84160 / 767 | 0.00% | 0.0%  |
+| partial | 157006 | 1261664 / 41096 | 999552 / 24714 | 20.78% | 39.9% ████████ |
+| full | 157034 | 1372368 / 41104 | 1110224 / 24720 | 19.10% | 39.9% ████████ |
+| tail | 156930 | 1372464 / 41109 | 1110304 / 24723 | 19.10% | 39.9% ████████ |
+| transfer | 130279 | 1463920 / 50133 | 1342992 / 40133 | 8.26% | 19.9% ████ |
+| nulls | 419 | 749600 / 8324 | 749600 / 8324 | 0.00% | 0.0%  |
+
+Partial, full and tail have two text fields and 8191, 8192 and 8193
+rows. Transfer matches BenchmarkExternalTablesExportTransfer with a
+numeric ID and text name in 10000 rows. Mixed includes a named string
+with a custom String method, byte slices, malformed UTF-8 and nulls.
+
+Do not repeat the two failed no-GC startup methods. Four warmups
+gave 84224 / 768 then 84160 / 767 on unchanged numeric input.
+Sixteen warmups with deferred logging gave 54800 / 125 through
+54864 / 126 on unchanged one-row input. Neither qualified for a
+comparison. The source of that variability is unconfirmed.
+
+No CPU result. Before adoption require exact file comparison again,
+stable unchanged-source controls on all nine cases, no median heap
+growth, at least 10% faster partial, full, tail and transfer writes
+and at most 3% slower elsewhere under normal GC. Apply the time limits
+to both paired median ratios and ratios of medians.

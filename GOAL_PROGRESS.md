@@ -77076,3 +77076,31 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   No Arrow receipt directory or production changes.
 - [ ] Measure only after FTS-205 and host recovery. Loads of
   14.94/20.65/21.07 still exceed the limit of 8.
+
+## CP4708 — 2026-12-28 16:52 SGT — Parquet exact string export
+
+- [x] On 42c7e01aa the original baseline stalled inside ImportParquet
+  at external.go line 424 on a 110-byte empty export. The Go stack
+  showed rowGroupRows.ReadRows. With zero groups parquet-go v0.32.0
+  builds a reader with zero columns and returns zero rows without EOF.
+  Stopped that test at 234.28 s. The private 599 MB tree was removed.
+  Keep the importer issue separate from this writer-only experiment.
+  Validate empty output via file schema, zero groups and row count.
+  All eight nonempty cases round-trip through the public importer.
+- [x] Before the overlay, test-sql-parquet-text-primary passed in
+  23.01 s (configured cache build 21.50 s). Check snapshot replacement,
+  error propagation, custom formatting and the existing transfer path.
+- [x] inspect-sql-parquet-text stopped twice on variable primary
+  counters in 19.29 and 44.48 s (builds 13.58 and 38.63 s).
+  CP4706 warmup passed in 102.97 s (36.36/32.13 s builds).
+  All 180 samples stable, all nine files identical, frames unchanged.
+  Full and transfer saved 16384 and 10000 allocations respectively.
+  See BENCHMARK.md for the complete table and closed methods.
+- [x] race-sql-parquet-text passed both builds in 119.65 s
+  (53.99/59.22 s builds). test-fts073-controls passed 272 in 39.06 s.
+  Verified removal of each run directory. Production unchanged.
+- [ ] Qualify Parquet export CPU after FTS-205 and host recovery.
+  Loads 20.39/22.88/22.15 exceed 8. No timing claim.
+- [ ] Separate correctness issue pending scope approval for changing
+  empty-file import behavior. Use a bounded subprocess regression
+  before correcting the existing nonterminating read.
