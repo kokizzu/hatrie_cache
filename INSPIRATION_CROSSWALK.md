@@ -19,14 +19,14 @@ review evidence below.
 | [Inspiration Backlog](INSPIRATION_BACKLOG.md) | 163 | 51 ClickHouse, 50 Materialize, 58 numbered Tarantool, four lettered Tarantool variants; no duplicate IDs. Current markers: 160 checked, one unchecked, two deferred. Product links cover 107/163; 56 have no Product Idea Gaps link. | Checkboxes record adoption, not unique eligibility across catalogs. |
 | [Inspiration Round 2](INSPIRATION_ROUND2.md) | 150 primary rows | Four supplementary `C223a`–`C223d` IDs make 154 audited IDs; 111 `[x]`, 42 `[ ]`, one `[-]`. Product links cover 120/154; 34 have no Product Idea Gaps link. | CP4254 reconciled the catalog. |
 | [Redpanda Ideas](REDPANDA_IDEAS.md) | 210 | CP4496 checks sub-byte decoding; CP4777 screens Parquet delta encoding; CP4780 screens Iceberg file-pruning metadata; CP4784 confirms the v26.3.2 tiered-v2 cadence is already RPD-048. | Source rows include existing implementations, held candidates and exclusions. |
-| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 214 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; CP4778 screens node-local query batching, CP4779 doc-value skippers, CP4781 SIMD postings decode, CP4782 score vectorization, CP4783 bitset posting iteration, and CP4784 updates the existing FTS-022 source-order screen with Tantivy sorting evidence. `verify-fts-catalog-crosswalk` maps 214/214 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
+| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 215 | Tantivy, Lucene, Solr, Elastic, Typesense, Meilisearch, OpenSearch, Quickwit, and Vespa patterns; CP4778 screens node-local query batching, CP4779 doc-value skippers, CP4781 SIMD postings decode, CP4782 score vectorization, CP4783 bitset posting iteration, CP4784 updates FTS-022 with Tantivy sorting evidence, and CP4785 screens OpenSearch's cancellable point visitor. `verify-fts-catalog-crosswalk` maps 215/215 across the four core catalogs and Redpanda. | Per-row overlap and dedup dispositions are recorded; not added to the primary source total. |
 | Materialize I/O screen (supplementary) | 2 | `MIO-001` buffer residency and `MIO-002` initial-source snapshots are documented below. | Both overlap existing owners and are excluded from a separate eligible count. |
 
 The four core catalogs contain 621 audited IDs when both supplementary groups
 (`CH-014b` and `C223a`–`C223d`) are included. The five-source convention
 counts the Round 2 variants and omits the extra Engine entry.
 The primary gross total is 830 rows. Including CH-014b gives 831 IDs.
-Adding 214 supplementary FTS IDs gives 1045 audited IDs.
+Adding 215 supplementary FTS IDs gives 1046 audited IDs.
 These conventions count source rows,
 not unique ideas. The Product Idea Gaps audit leaves 151 unreferenced IDs
 across the other three core catalogs (`61 + 56 + 34`); those are link gaps,
@@ -81,6 +81,13 @@ sources. Tantivy's earlier #2352 removal rationale cited little-to-no benefit
 and indexing/merge complexity. Hatrie has no mapping-aware FTS segment path or
 matched sort workload, and physical reordering conflicts with source-order
 parity. No new source ID or eligible mechanism was added.
+CP4785 adds FTS-215 for OpenSearch 3.10's forwarding of bulk visit methods
+through `ExitableIntersectVisitor` for cancellable point queries. Hatrie has
+columnar numeric min/max segment pruning followed by exact row kernels, but no
+BKD point tree or wrapped point visitor. FTS-069 collector batching and
+FTS-214 bitset posting iteration are adjacent, different interfaces. No
+comparable Hatrie workload or exact local attempt exists; the direct transfer
+is excluded and no implementation candidate is selected.
 CP4154's current-source FTS screen also checked Tantivy's
 membership-only constant scoring and posting rank, plus Lucene's Hunspell
 loader, against TT-024 and the Go ASCII lowercase path; none had a matching
@@ -250,7 +257,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-214)
+## FTS primary-catalog deduplication (FTS-001 through FTS-215)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -479,6 +486,7 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 | FTS-212 | `CH-U48` is the optional ranked owner, not a compressed postings decoder. | Engine `CH-25` stores exact token membership; `CH-26` has positional phrase data. Neither adds a compressed postings stream. | Backlog `CH-25` covers token postings and `CH-26` phrases, not SIMD decoding. | No exact Round 2 row; `C216` dictionary layout and `C222` aggregate top-K are adjacent. | `RPD-205`/`RPD-208` decode HCS1 wire payloads, not Lucene-style term postings. | Lucene 10.3.0 interchanges `PostingsDecodingUtil` loops for memory access and SIMD. Hatrie's `TokenPostingsIndex` stores per-term membership in `[]RoaringBitmap`; `MatchAllInto` intersects bitmap sets. CH-U48 stores optional frequencies/document lengths separately. Existing CH-025 benchmarks cover bitmap lookup/intersection, not compressed postings decode. | Exclude the direct transfer because Hatrie has no compatible compressed FTS posting stream or measured decode bottleneck. FTS-012 packed fast fields and FTS-013 ARM vector filters are adjacent but distinct. No FTS-212-specific attempt exists; FTS-001/005 WAND and seek calibration failures are not decoder evidence. |
 | FTS-213 | CH-U48 is the ranked scoring owner; no other Product row owns this score loop. | Engine `CH-25` stores exact token membership and `CH-26` stores phrase positions; neither supplies a batch scorer. | Backlog `CH-25` covers postings and `CH-26` phrase search, not vectorized score computation. | `C222` is aggregate top-K and `C216` selects dictionary layouts; both are adjacent, not term scoring. | None: no Redpanda lexical score owner. | Lucene 10.3.0 GITHUB#15039 says score computations are more reliably vectorized. Hatrie scores one candidate at a time over variable sparse row terms and query-position lookups. CH-U48's 224,278 ns/op limit-10 benchmark includes union and heap work, so it does not isolate scoring. CP4267's FTS-095/096 reassociations changed finite score bits; the earlier direct-ID scorer failed NaN parity. No vectorized scoring attempt or score-only profile was found. | Hold pending a measured scoring bottleneck and a distinct batch design that preserves exact score bits, order, ties, lifecycle, and errors. Require stable same-source controls before candidate timing; do not retry the score reassociations or WAND closures as vectorization evidence. |
 | FTS-214 | No exact Product row; CH-U48 and CH-U13 both depend on token postings but own ranked and positional work separately. | Engine `CH-25` exposes postings visitation; its dense bitmap path emits row IDs, not batched document/frequency records. | Backlog `CH-25` owns token postings; no batch frequency buffer is listed. | `T221` bitmap membership is adjacent, not a ranked postings cursor. | No Redpanda lexical-postings owner. | Lucene 10.3.0 GITHUB#14935 speeds `PostingsEnum#nextPostings` for bitset blocks; its internal API fills a document/frequency buffer. Hatrie's `visitTokenPostingRows` already scans dense words and emits set bits with `bits.TrailingZeros64`. Dense 5,000-row visit order is tested, but the saved 100k `visit_token` benchmark has ~1% sparse `needle` rows (1,645–1,920 ns/op, 0 B/op, zero allocs). No dense single-token timing was found. | Hold the batch transfer because the Hatrie buffer shape and workload are absent; preserve callback order and early stop. FTS-147 dense union/replay work is adjacent. CP4348 closed before timing on controls; CP4566/CP4567 recorded dense ranked allocation savings but rejected frame or mixed-byte results. Do not retry those schedules unchanged. No FTS-214-specific attempt was found. |
+| FTS-215 | `CH-U18` supplies numeric range pruning, not a point visitor. | Engine `CH-002` is physical mark/min-max pruning, not BKD traversal. | Backlog `CH-06` is sparse-mark caching, not point-query visitation. | No exact Round 2 point-visitor row. | `RPD-043` concerns Parquet page indexes, a different format. | OpenSearch 3.10 PR #23201 forwards `ExitableIntersectVisitor` bulk visit methods for cancellable point queries. Hatrie's `ColumnarNumericSegments` rejects disjoint ranges before `sqlColumnarNumericMaterialize` runs exact row kernels. `TestSQLColumnarNumericFilterSkipsDisjointSegments` covers this existing path; there is no BKD tree, visitor wrapper, matched caller, or comparable benchmark. FTS-069 aggregation collection and FTS-214 posting iteration are different interfaces. No exact local attempt was found. | Exclude the direct transfer: Hatrie has no compatible point visitor owner or behavior-preserving candidate. If a current point-query path appears, require exact NULL, membership, order, error, and cancellation parity with stable same-path controls. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 

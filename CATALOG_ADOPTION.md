@@ -23,16 +23,16 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 02:14 SGT
+## Current audit snapshot — 2026-12-29 02:44 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,045 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,046 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 210/210, and supplementary FTS 214/214. It found zero unmapped
-IDs, 1,322 source-to-mechanism edges, and 1,049 distinct mechanisms:
-584 represented, 238 excluded, 227 held, zero unresolved, and zero
+Redpanda 210/210, and supplementary FTS 215/215. It found zero unmapped
+IDs, 1,323 source-to-mechanism edges, and 1,050 distinct mechanisms:
+584 represented, 239 excluded, 227 held, zero unresolved, and zero
 eligible. The current ledger-derived eligible count is zero; held rows
 still require their recorded evidence, controls, or caller conditions.
-See CP4783 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
+See CP4785 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
@@ -174,6 +174,7 @@ held mechanism into an eligible optimization.
 | lucene-postings-simd-decode | FTS-212 | excluded | CP4781 | No compressed Hatrie FTS postings stream or measured decode path. |
 | ranked-score-vectorization | FTS-213 | held | CP4782 | CH-U48 has no batch score input or score-only profile; exact float64 score bits constrain arithmetic changes. |
 | lucene-postings-batch-iteration | FTS-214 | held | CP4783 | Dense set-bit iteration exists, but there is no matching document/frequency batch buffer or dense single-term timing. |
+| cancellable-point-bulk-visit | FTS-215 | excluded | CP4785 | No BKD point tree or wrapped point visitor exists; numeric min/max segment pruning is a different path. |
 | packed-field-unpacking | FTS-012 | held | CP3239 | No measured bit-packed search column. Decimal result masks are separate. |
 | arm-vector-filter | FTS-013 | held | CP3239 | Require an ARM workload and portable fallback parity. |
 | sparse-column-rank | FTS-014 | excluded | CP3239 | Sparse primary marks identify scan windows rather than optional values. |

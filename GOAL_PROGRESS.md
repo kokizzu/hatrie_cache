@@ -78463,3 +78463,41 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, only primary
   `master`, and no dirty or untracked paths. The final task-owned temp audit
   returned zero remaining paths.
+
+## CP4785 — 2026-12-29 SGT — OpenSearch cancellable point-visitor screen
+
+- OpenSearch 3.10 release notes identify PR #23201, which forwards bulk visit
+  methods through `ExitableIntersectVisitor` for faster point queries while
+  cancellation is enabled. The point-visitor wrapper is a distinct owner from
+  FTS-069's aggregation collector batching and FTS-214's bitmap-posting batch
+  iteration.
+- Current Hatrie numeric SQL execution uses `ColumnarNumericSegments` to skip
+  disjoint segments, then runs exact row-level predicate kernels. There is no
+  BKD point tree or wrapped point visitor. The focused
+  `TestSQLColumnarNumericFilterSkipsDisjointSegments` passed before the catalog
+  edit; it covers the existing min/max path, not OpenSearch's visitor method.
+- No #23201-specific local attempt, point-visitor caller, or matched Hatrie
+  performance measurement was found. Exclude this direct transfer; adding a
+  point tree or visitor API would introduce a new owner and cannot be called a
+  behavior-preserving optimization. Keep NULL, membership, ordering, errors,
+  and cancellation parity as gates if such a current owner appears.
+- Baseline FTS audit passed 15 self-test cases and 214 sequential rows;
+  inspiration crosswalk self-test passed 12 cases and mapped FTS 214/214;
+  catalog-adoption tests passed 8 cases and reconciled 1,045 IDs, 1,322 edges,
+  and 1,049 mechanisms (584 represented, 238 excluded, 227 held, zero
+  unresolved/eligible). Every test or validator was immediately followed by
+  `optimization-tmp-current-status` with zero remaining task-owned files.
+- The first post-edit FTS crosswalk run still reported 214 rows because its
+  explicit primary-catalog dedup table ended at FTS-214. Added the FTS-215
+  mapping and advanced that table's checked range to FTS-215. The final FTS
+  audit passed 15 self-test cases and 215 sequential rows; the inspiration
+  crosswalk self-test passed 12 cases and mapped FTS 215/215; catalog-adoption
+  tests passed 8 cases and the audit reconciled 1,046 IDs, 1,323 edges, and
+  1,050 mechanisms (584 represented, 239 excluded, 227 held, zero
+  unresolved/eligible). The read-only core crosswalk audit retained 61/61 and
+  56/56 owner records. Each validation was immediately followed by the
+  task-owned temp audit, which returned zero remaining paths; `git diff
+  --check` passed.
+- [x] 2026-12-29 02:44 (0:02) Final post-edit FTS, crosswalk, adoption, and
+  Markdown validations passed; the task-owned temp audit was empty.
+- [ ] Publish the screened row and receipt to verified `origin/master`.
