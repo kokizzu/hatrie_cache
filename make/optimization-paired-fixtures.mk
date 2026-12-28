@@ -807,6 +807,13 @@ race-sql-csv-import-recovery:
 test-sql-csv-export-primary:
 	bash scripts/test_primary_fixtures.sh csv-export
 
+.PHONY: test-sql-csv-snapshot race-sql-csv-snapshot
+test-sql-csv-snapshot:
+	bash scripts/test_primary_fixtures.sh csv-snapshot
+
+race-sql-csv-snapshot:
+	bash scripts/test_primary_fixtures.sh csv-snapshot-race
+
 .PHONY: test-monitoring-entries-json-primary
 test-monitoring-entries-json-primary:
 	bash scripts/test_primary_fixtures.sh entries-json

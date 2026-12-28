@@ -38,6 +38,7 @@ case ${1:-restore-multiset} in
     json-export|json-export-race) fixtures=(hat/hatSql/external_json_export_test.go) ;;
     json-import|json-import-race) fixtures=(hat/hatSql/external_json_import_recovery_test.go) ;;
     csv-import|csv-import-race) fixtures=(hat/hatSql/external_csv_recovery_test.go) ;;
+    csv-snapshot|csv-snapshot-race) fixtures=(hat/hatSql/external_csv_export_test.go hat/hatSql/external_csv_snapshot_test.go) ;;
     csv-export) fixtures=(hat/hatSql/external_csv_export_test.go) ;;
     entries-json) fixtures=(hat/hatMonitoring/entries_json_test.go hat/hatMonitoring/entries_sites_test.go
                             hat/hatCache/entries_route_test.go hat/hatCache/testdata/entries_direct.go) ;;
@@ -289,6 +290,26 @@ if [[ ${1:-} == json-export || ${1:-} == json-export-race ]]; then
     fi
     HATRIE_JSON_EXPORT_ALLOC=$alloc go test "${flags[@]}" -count=1 -v -run '^Test(JSONExport|ExternalTablesImportExport)' ./hat/hatSql | tee checks.log
     for name in JSONExport{Contract,ConcurrentReplacement}/{json,ndjson} JSONExportWorkloads/{json,ndjson}/{empty,one,scalar,nested}; do
+        grep -Fq -- "--- PASS: Test$name " checks.log
+    done
+    exit 0
+fi
+if [[ $1 == csv-snapshot || $1 == csv-snapshot-race ]]; then
+    flags=()
+    checks=(SnapshotCSVPrimary SnapshotCSVCandidate SnapshotCSVConcurrent ExternalTablesImportExportAndScanCSVAndJSON)
+    export HATRIE_CSV_SNAPSHOT_ALLOC=0
+    if [[ $1 == csv-snapshot-race ]]; then
+        flags=(-race)
+    else
+        export HATRIE_CSV_SNAPSHOT_ALLOC=1
+        checks+=(SnapshotCSVAllocations)
+    fi
+    go test "${flags[@]}" -c -o snapshot.test ./hat/hatSql
+    if [[ $1 == csv-snapshot ]]; then
+        export GOMAXPROCS=1 GOGC=off
+    fi
+    ./snapshot.test -test.v -test.run '^Test(SnapshotCSV|ExternalTablesImportExportAndScanCSVAndJSON)' | tee checks.log
+    for name in "${checks[@]}"; do
         grep -Fq -- "--- PASS: Test$name " checks.log
     done
     exit 0

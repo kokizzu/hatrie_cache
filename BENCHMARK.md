@@ -61371,3 +61371,43 @@ magnitudes. Log both rates with %g. All four regressions are now detected.
 This check supplies no timing evidence. Retain exact parity, stable controls,
 at least 10% lower median update CPU, wall safeguards and no median growth
 in bytes or allocations. The previous schedule remains closed.
+
+## CP4699 — 2026-12-28 15:43 SGT — CSV export snapshot isolation
+
+Apply the JSON export snapshot idea to SQL ExportCSV independently
+of CP4235 record reuse. The test-only copy changes Get to exportTable,
+as in WriteArrow. Registration replaces the table under lock. Neither
+path deep-copies cell values. Formatting reads the pinned row maps
+after unlocking and still allocates each record and calls fmt.Sprint.
+Public Get must continue returning independent maps and columns.
+
+On e230645a5, Go 1.26.11 linux/amd64, make test-sql-csv-snapshot
+first failed unchanged text controls at 30840 vs 30841 allocations
+in 20 calls. Starting with one P and GC off still gave 2505600 vs
+2505624 bytes and the same one-allocation gap. Both methods are
+closed. No attribution of those samples or overhead subtraction.
+
+For clock-independent allocation checks only, additionally stop
+the background fastime timer with fts135IsolateTimer and restore it
+in cleanup. Warm 20 calls per arm before measuring 20. Require
+identical raw byte and allocation deltas across three primary pairs
+per case, no collections and all five controls before comparison.
+Require no output capacity, allocation or byte growth and at least
+256 allocations saved per large export. All three alternating pairs
+agreed in every case. Values below are per export. Each block is
+about five percentage points of allocated bytes saved.
+
+| Rows | Primary B | Snapshot B | Primary allocs | Snapshot allocs | Saved | Bytes saved |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| header | 4256 | 4208 | 4 | 3 | 1.1% |  |
+| one | 4680 | 4288 | 11 | 7 | 8.4% | ██ |
+| text | 125280 | 36912 | 1542 | 1028 | 70.5% | ██████████████ |
+| mixed | 122496 | 34128 | 1532 | 1018 | 72.1% | ██████████████ |
+| sparse | 121184 | 32816 | 1158 | 644 | 72.9% | ███████████████ |
+
+Keep test-only. Require a separate paired timing protocol under normal
+runtime settings after FTS-205 and host recovery. Use the bitmap JSON
+host and ten-pair stability rules on all five cases before comparison,
+no median heap growth, at least 256 fewer allocations per large export,
+at most 1.03× time on header and one, and at least 10% lower median
+time on text, mixed and sparse. Keep CP4235 and its receipt separate.

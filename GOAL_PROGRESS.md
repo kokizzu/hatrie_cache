@@ -76923,3 +76923,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   make test-tt024-text-index-update-delta-aa-harness passed 13 tests (0.19s).
 - [ ] Keep TT-024 timing deferred pending a distinct preregistered method
   or controlled runtime. No production change or new speedup claim.
+
+## CP4699 — 2026-12-28 15:44 SGT — CSV snapshot without record reuse
+
+- [x] On e230645a5, make test-sql-csv-snapshot characterized primary
+  first (38.01s). Both arms passed exact output, error, detached buffer,
+  reentrant replacement during formatting, concurrent replacement,
+  mutation of caller and Get rows, and the existing import/export test.
+  Two unstable controls stopped at 44.61s and 39.74s. BENCHMARK.md
+  records both and the timer-isolated pass (47.31s). All 15 unchanged
+  and 15 alternating allocation pairs agreed. Each 256-row case saved
+  88368 B and 514 allocations per export. Only 0.24s of the final run
+  was allocation testing. The fresh build dominated the check.
+  make race-sql-csv-snapshot passed in 76.54s with allocation checks
+  intentionally separate. Verified all five fixture directories absent.
+- [ ] Prepare independent CSV snapshot timing controls under CP4699
+  and run only after FTS-205 and host recovery. No production edit.
