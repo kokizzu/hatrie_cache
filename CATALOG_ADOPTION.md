@@ -23,16 +23,16 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 03:38 SGT
+## Current audit snapshot — 2026-12-29 05:03 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,047 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,048 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 210/210, and supplementary FTS 216/216. It found zero unmapped
-IDs, 1,324 source-to-mechanism edges, and 1,051 distinct mechanisms:
-584 represented, 239 excluded, 228 held, zero unresolved, and zero
+Redpanda 210/210, and supplementary FTS 217/217. It found zero unmapped
+IDs, 1,325 source-to-mechanism edges, and 1,052 distinct mechanisms:
+584 represented, 239 excluded, 229 held, zero unresolved, and zero
 eligible. The current ledger-derived eligible count is zero; held rows
 still require their recorded evidence, controls, or caller conditions.
-See CP4789 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
+See CP4791 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
@@ -1088,3 +1088,4 @@ held mechanism into an eligible optimization.
 | compact-suppression-bounds | FTS-207 RPD-147 RPD-203 | held | CP4682 | CP4658 and CP4678 bound suppression after counting zeros. OR reduction tightens the varint bound and allows exact one-byte sizing. CP4682 charges one widest varint in the minimum. Hold 004 for 24 controls. |
 | ranked-typed-drain | FTS-205 FTS-201 FTS-206 | held | CP4688 | CP4687 typed insertion and bounded drain saved bytes on 21 of 24 cases. CP4688 reservation saved more on 18. Await all three independent timings. Keep CP4466 closed. |
 | ranked-spare-storage | FTS-206 FTS-150 FTS-205 FTS-203 FTS-201 | held | CP4690 | CP4689 reused sufficient output. Grow once when short and fall back for fewer hits. Reject the wide map for 56 B caller growth. Require separate timing with reusable and short destinations. |
+| tantivy-batched-posting-range-read | FTS-217 | held | CP4791 | Hatrie has no file-backed FTS posting reader or current multi-range caller. SpillableArrangement has only cold single-key reads and no in-tree caller; the old disk-resident MZ-029 branch is absent from primary and measured 15.1x slower. Upstream PR review also flagged batch-byte retention and lost synchronous coalescing risks. |

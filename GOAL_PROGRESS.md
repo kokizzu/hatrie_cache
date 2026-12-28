@@ -78741,3 +78741,48 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   test-owned temporary files after every run.
 - [ ] Continue the next distinct Redpanda/FTS/Tantivy inventory item after the
   CP4790 publication checkpoint, preserving overlap and failure evidence.
+
+## CP4791 — 2026-12-29 SGT — Tantivy batch-read source screen
+
+- [x] 2026-12-29 04:44 (0:08) Rechecked the verified origin/master workflow:
+  local master is clean, FETCH_HEAD matches HEAD, and the ahead/behind count is
+  0/0. There are no stray staged, modified, or untracked paths to classify.
+- [x] Read the merged Tantivy PR #3261 diff. It adds bounded-concurrency batch
+  reads for automaton-selected posting ranges and removes the prior hole
+  coalescing path. The upstream review raised possible full-result memory
+  retention and lost synchronous adjacent-block coalescing; these are source
+  risks, not Hatrie measurements.
+- [x] Screened local overlap and failure history. Hatrie has no file-backed FTS
+  posting reader or current multi-range caller. SpillableArrangement performs
+  one cold ReadAt per key and has no in-tree caller. The existing parallel
+  replica-range helper is a different opt-in path with no caller. The old
+  disk-resident MZ-029 branch is missing its base and reports 15.1x slower
+  repeated reads; do not retry it unchanged. No FTS-217-specific local attempt
+  was found.
+- [x] Rechecked Redpanda v26.3.2 notes: the local timequery and high-segment
+  disk-management headlines do not give a transferable algorithm and were
+  screened in CP4154. No distinct Redpanda row is selected in this pass.
+- [x] 2026-12-29 04:56 (0:12) Added FTS-217 with the five-catalog
+  crosswalk and held adoption disposition. FTS catalog and crosswalk audits
+  pass at 217/217; adoption audit reconciles 1,048 IDs, 1,325 edges, 1,052
+  mechanisms, zero unmapped IDs, and zero eligible candidates.
+- [x] 2026-12-29 05:03 (0:07) Completed the scoped audit suite: FTS parser
+  self-test (15), catalog-adoption tests (8), crosswalk self-test (12), FTS
+  sequential audit and 217/217 crosswalk, global adoption audit (1,048 IDs,
+  0 unmapped, 1,325 edges, 1,052 mechanisms, 0 eligible), and Markdown
+  validation all passed. The immediate owned-temp audit after every Make run
+  returned `total: 0`; `git diff --check` passed.
+- [ ] Publish only the validated CP4791-owned paths to verified master, fetch
+  again, and confirm the published commit and clean-path inventory.
+- [ ] Remove `/tmp/hatrie-cp4791-fts216-row.txt` (1,776 bytes). The direct
+  `rm` was blocked by the command hook; existing cleanup targets accept
+  directories or `.patch` files, not an exact regular `.txt` path. Preserve
+  it until an exact-path script-backed cleanup target is available; do not
+  sweep shared `/tmp`.
+
+- Validation corrections: the first FTS product verification caught FTS-216
+  missing after the FTS-217 insertion; restored FTS-216 exactly from the
+  committed source and verified sequential IDs. The first adoption audit
+  rejected Markdown backticks around the canonical mechanism key; removed the
+  formatting and reran successfully. Both failed runs were followed by an
+  immediate owned-temp audit (zero paths); no production code or benchmark ran.
