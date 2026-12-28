@@ -76107,3 +76107,14 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   each. Verified scratch removal. See BENCHMARK.md for the tie.
 - [ ] Keep FTS-205 first. Load 6.94/7.78/8.69 exceeded the 15-minute
   limit. No timing receipt opened.
+
+## CP4650 — 2026-12-28 11:34 SGT — Default K1 heap drain
+
+- [x] Four baseline tests passed (0.42s). Controller failed before
+  implementation (13.91s). Frame inspection rejected the unfamiliar
+  prologue (8.77s, diagnostic 5.75s). Verified the exact saved BP
+  sequence (5.46s). Memory passed (2.71s), race (18.16s), all 251
+  controller tests (13.74s) and parity (1.55s). Scratch absent.
+  Six savings match CP4539 and two cases tied primary.
+- [ ] Time fts201-001 after FTS-205 per BENCHMARK.md. Load
+  9.64/8.31/8.60 exceeded eight. Verified recipe by dry run only.

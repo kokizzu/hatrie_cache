@@ -59831,3 +59831,42 @@ bits to the frozen reference with nil and prefixed destinations.
 Both builds passed make fts205-parity and make fts205-race. All
 eight CP4480 allocation pairs reproduced. Keep CP4289 and CP4493
 timing criteria unchanged. No production edit or timing result.
+
+## CP4650 — FTS-201 default K1 heap drain — 2026-12-28
+
+On be7e0a723, Go 1.26.11 linux/amd64, move the least competitive
+row into the final slot and sift the displaced last row down in
+the shrinking private heap. Append once after ordering. Only use
+this when normalized K1 equals the default. Keep the entire custom
+sort path because CP4466 demonstrated reordered NaN scores. Keep
+heap construction and replacement unchanged. CP4539 sorts a caller
+suffix instead. Both save the same bytes here, so do not sum them.
+
+Use make inspect-fts201-frames, fts201-memory, fts201-parity and
+fts201-race. Both arms passed eight cases and ten required checks,
+including CP4649 and destination reuse. Caller and scoring callback
+stayed at 736 and 248 B. The drain saved BP only (8 B), spilling AX
+to a caller argument slot. CP4484 eight-call profiles and five-run
+allocation counts apply. One block per percentage point of bytes
+saved, rounded with a minimum of one for a reduction.
+
+| Query | Allocations/call | Primary B/call | Drain B/call | Saved B/call | Reduction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| large | 4140 → 4136 | 500544 | 434920 | 65624 | █████████████ |
+| all | 8241 → 8237 | 959376 | 820024 | 139352 | ███████████████ |
+| exact | 89 → 85 | 8072 | 6832 | 1240 | ███████████████ |
+| replace | 136 → 132 | 53888 | 52008 | 1880 | ███ |
+| one | 28 → 26 | 44624 | 44584 | 40 | █ |
+| repeated | 44 → 40 | 45656 | 45408 | 248 | █ |
+| custom | 136 → 136 | 53888 | 53888 | 0 | – |
+| miss | 2 → 2 | 132 | 132 | 0 | – |
+
+After FTS-205 and host recovery use make fts201-paired on clean
+synchronized master with separate fts201-001 receipts. Apply CP4493
+core checks and CP4289 workload order. Eight alternating 200 ms
+pairs per case per phase. Require unchanged resources and every
+control ratio within 5% of unity before comparison. Limit arm and
+ratio spreads to 5% throughout. Require at least 10% lower median
+time and median ratio on large and all, at most 5% slowdown on
+others and no pair with increased bytes or allocations. Stop at
+first failure. No production or latency claim.

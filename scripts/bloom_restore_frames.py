@@ -51,6 +51,7 @@ from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, blo
                              FTS206GROW, ranked_empty_growth_overlay,
                              FTS206INIT, ranked_init_overlay,
                              FTS205INIT, ranked_typed_init_overlay, FTS205INITMAP, ranked_typed_init_map_overlay,
+                             FTS201, ranked_drain_overlay,
                              FTS194SUFFIX, ranked_suffix_overlay,
                              FTS205INITSUFFIX, ranked_init_suffix_overlay,
                              FTS205SUFFIX, ranked_typed_suffix_overlay,
@@ -460,6 +461,9 @@ def inspect_ranked(arm, binary, env):
         helper = "(*TokenPostingsIndex).visitRankedWords"
         selector = "^" + re.escape(PACKAGE + RANKED) + r"(\.func1)?$|^" + re.escape(PACKAGE + helper) + "$"
     typed_init = arm in (FTS205INIT.candidate, FTS205INITMAP.candidate, FTS205INITSUFFIX.candidate)
+    drain = "rankedTokenPostingsHeap.drainRanked"
+    if arm == FTS201.candidate:
+        selector += "|^" + re.escape(PACKAGE + drain) + "$"
     seed = "(*TokenPostingsIndex).seedRanked"
     seeded = arm in (FTS147SEED.candidate, FTS147FIND.candidate, FTS147BLOCKS.candidate)
     if seeded:
@@ -472,6 +476,20 @@ def inspect_ranked(arm, binary, env):
         frame_size(assembly, RANKED, helper)
         print(f"{arm} traversal={frame_size(assembly, helper)}", flush=True)
     print(f"{arm} MatchRankedInto={root} callback={callback} convTnoptr={boxes} Push={pushes}", flush=True)
+    if arm == FTS201.candidate:
+        frame_size(assembly, RANKED, drain)
+        body = symbol_body(assembly, drain, PACKAGE)
+        # The only spill is to the caller's argument slot above saved BP and PC.
+        ops = [line.split(None, 3)[-1].strip() for line in body.splitlines()[1:]
+               if re.search(r"\b(?:SP|BP|CALL|RET|PUSH\w*|POP\w*|ENTER|LEAVE)\b", line)]
+        if ops[:5] == ["PUSHQ BP", "MOVQ SP, BP", "MOVQ AX, 0x10(SP)", "POPQ BP", "RET"] and all(
+                op == "CALL runtime.panicBounds(SB)" for op in ops[5:]):
+            size = 8
+        else:
+            size = frame_size(assembly, drain)
+        print(f"{arm} drain={size}", flush=True)
+        if size > callback:
+            raise RuntimeError("ranked drain exceeds callback frame")
     if seeded:
         frame_size(assembly, RANKED, seed)
         setup = frame_size(assembly, seed)
@@ -693,6 +711,7 @@ def main():
               "fts206init": (FTS206INIT, ranked_init_overlay),
               "fts205init": (FTS205INIT, ranked_typed_init_overlay),
               "fts205initmap": (FTS205INITMAP, ranked_typed_init_map_overlay),
+              "fts201": (FTS201, ranked_drain_overlay),
               "fts194suffix": (FTS194SUFFIX, ranked_suffix_overlay),
               "fts205initsuffix": (FTS205INITSUFFIX, ranked_init_suffix_overlay),
               "fts205suffix": (FTS205SUFFIX, ranked_typed_suffix_overlay),
@@ -869,7 +888,7 @@ def main():
         return
     if args.ranked or args.combined_frames or args.frames:
         key = args.frames or ("fts205both" if args.combined_frames else "fts205")
-        if key in ("fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
+        if key in ("fts201", "fts206init", "fts205init", "fts205initmap", "fts205initsuffix", "fts112cover",
                    "fts150delay", "fts148ranges", "fts147rank", "fts147seed", "fts147find", "fts147blocks", "fts147cursor", "fts147group"):
             def inspect_frames(arm, binary, env):
                 frames[arm] = inspect_ranked(arm, binary, env)

@@ -544,6 +544,10 @@ FTS194SUFFIX = replace(FTS205, candidate="suffix", receipt=Path("recovery-artifa
                        required=(*FTS205.required, "FTS194SuffixOrder"),
                        test_pattern=FTS205.test_pattern.replace("FTS205|", "FTS194SuffixOrder|FTS205|"))
 
+FTS201 = replace(FTS194SUFFIX, candidate="drain", receipt=Path("recovery-artifacts/fts201-001/controls.jsonl"),
+                 required=(*FTS194SUFFIX.required, "FTS201QueueOrder"),
+                 test_pattern=FTS194SUFFIX.test_pattern.replace("FTS205|", "FTS201QueueOrder|FTS205|"))
+
 FTS205SUFFIX = replace(FTS194SUFFIX, candidate="typedSuffix",
                        receipt=Path("recovery-artifacts/fts205suffix-001/controls.jsonl"))
 
@@ -4260,6 +4264,42 @@ def ranked_suffix_source():
     return source, text.replace(anchor, suffix + anchor)
 
 
+def ranked_drain_overlay(tmp):
+    source = ranked_insertion_source()
+    text = source.read_text()
+    anchor = "\tresults := make([]TokenPostingsRankedRow, top.Len())"
+    if text.count(anchor) != 1:
+        raise ValueError("review ranked result copy")
+    # Custom K1 can produce unordered scores. Keep its original sort.
+    drain = """	if k1 == DefaultTokenPostingsRankK1 {
+		top.drainRanked()
+		return append(dst, top...), nil
+	}
+"""
+    helper = """
+// Move each worst row into the sorted suffix of the private heap.
+func (top rankedTokenPostingsHeap) drainRanked() {
+	for end := len(top) - 1; end > 0; end-- {
+		last := top[end]
+		top[end] = top[0]
+		i := 0
+		for child := 1; child < end; child = 2*i + 1 {
+			if child+1 < end && top.Less(child+1, child) {
+				child++
+			}
+			if !rankedTokenPostingsBetter(last, top[child]) {
+				break
+			}
+			top[i] = top[child]
+			i = child
+		}
+		top[i] = last
+	}
+}
+"""
+    return write_position_overlay(tmp, source, text.replace(anchor, drain + anchor) + helper)
+
+
 def ranked_suffix_overlay(tmp):
     return write_position_overlay(tmp, *ranked_suffix_source())
 
@@ -5974,6 +6014,7 @@ if __name__ == "__main__":
     group.add_argument("--fts206", choices=("parity", "race", "paired"))
     group.add_argument("--fts206init", choices=("parity", "race", "paired"))
     group.add_argument("--fts206single", choices=("parity", "race"))
+    group.add_argument("--fts201", choices=("parity", "race", "paired"))
     group.add_argument("--fts194suffix", choices=("parity", "race", "paired"))
     group.add_argument("--fts205initsuffix", choices=("parity", "race"))
     group.add_argument("--fts205suffix", choices=("parity", "race"))
@@ -6381,6 +6422,10 @@ if __name__ == "__main__":
             raise SystemExit(0 if ok else 1)
         if args.fts205suffix:
             ok = paired_binaries(FTS205SUFFIX, ranked_typed_suffix_overlay, True, args.fts205suffix == "race")
+            raise SystemExit(0 if ok else 1)
+        if args.fts201:
+            mode = args.fts201
+            ok = paired_binaries(FTS201, ranked_drain_overlay, mode != "paired", mode == "race")
             raise SystemExit(0 if ok else 1)
         if args.fts194suffix:
             mode = args.fts194suffix

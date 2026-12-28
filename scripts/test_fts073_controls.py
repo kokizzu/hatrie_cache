@@ -1617,7 +1617,7 @@ class Controls(unittest.TestCase):
 
     pending_search = (gate.FTS109UNARY, gate.FTS109DISJOINT, gate.FTS110MULTI, gate.FTS110CONTAINERS, gate.FTS205, gate.FTS206INIT, gate.FTS194SUFFIX, gate.FTS207, gate.FTS207RANK, gate.FTS031RANK,
                       gate.FTS208, gate.FTS002IDS, gate.FTS208REFS, gate.FTS148PLAN, gate.FTS147GROUPPLAN, gate.FTS147SEED, gate.FTS147FIND,
-                      gate.FTS147BLOCKS, phrase.QUERY, phrase.MISS, phrase.READ_TOKENS, phrase.EDGES, phrase.RESULT)
+                      gate.FTS147BLOCKS, gate.FTS201, phrase.QUERY, phrase.MISS, phrase.READ_TOKENS, phrase.EDGES, phrase.RESULT)
 
     def check_position_gate(self, spec, overlay, targets, duration="200ms", count=8, retired=None):
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration), (count, 8, duration))
@@ -1771,6 +1771,22 @@ class Controls(unittest.TestCase):
         self.assertIn("min(uint64(limit), candidates.Count())", trial)
         self.assertNotIn("heap.Push(&top, candidate)", trial)
         self.assertIn("heap.Fix(&top, 0)", trial)
+
+    def test_default_ranked_drain(self):
+        spec = gate.FTS201
+        self.assertEqual(spec.receipt.parent.name, "fts201-001")
+        self.check_position_gate(spec, gate.ranked_drain_overlay, ("large", "all"))
+        self.assertIn("FTS201QueueOrder", spec.required)
+        self.assertRegex("TestFTS201QueueOrder", spec.test_pattern)
+        source = gate.ranked_insertion_source()
+        with tempfile.TemporaryDirectory() as tmp:
+            gate.ranked_drain_overlay(tmp)
+            trial = (Path(tmp) / source.name).read_text()
+        marker = "\tresults := make([]TokenPostingsRankedRow, top.Len())"
+        before, after = source.read_text().split(marker)
+        self.assertTrue(trial.startswith(before + "\tif k1 == DefaultTokenPostingsRankK1 {"))
+        self.assertIn(marker + after, trial)
+        self.assertIn("top.drainRanked()", trial)
 
     def test_typed_ranked_suffix(self):
         spec = gate.FTS194SUFFIX

@@ -1007,6 +1007,7 @@ that each mapping covers the source's full scope and remains current.
 | retained-term-reset | FTS-199 | excluded | CP4401 | Clear already releases all term tables. Avoid new retention. |
 | token-span-probe | FTS-200 | represented | CP4401 | Probe normalized input slices before cloning new resident keys. |
 | ranked-reverse-drain | FTS-201 | excluded | CP4466 | Reversing heap pops changes public order with unordered scores. |
+| ranked-default-drain | FTS-201 | held | CP4650 | Default K1 only. Reorder the private heap before append. CP4466 remains excluded. Compare timing separately from CP4539. |
 | ranked-sentinel-fill | FTS-202 | excluded | CP4466 | Comparing every hit to a sentinel loses an unordered hit during initial fill. |
 | ranked-root-repair | FTS-203 | represented | CP4466 | A competitive hit already replaces the root in place with one heap repair. |
 | numeric-union-width | RPD-203 | held | CP4469 | Isolated width reduction passed selector and encoder parity and race. Require stable timing for both APIs. |
