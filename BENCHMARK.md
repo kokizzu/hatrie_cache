@@ -62984,3 +62984,34 @@ of median ns/op and the median paired ratio.
 | Fallback | 4 and 256 | 0 and 4 | 1.03 |
 
 CPU timing remains pending. No production changes.
+
+## CP4752 — 2026-12-28 — Ordered aggregate arguments
+
+On 41872e2fc with this harness, run `inspect-sql-ordered-aggregate`.
+The overlay uses sqlField only for field arguments in
+sqlOrderedAggregate.add. It retains expression evaluation otherwise.
+Group key evaluation stays unchanged. This tests the specialized
+materialized aggregate path without HAVING, separate from CP4750.
+
+Execute compiled queries over 256 ordered rows in 4 or 128 groups.
+Even groups alternate 2 and 4. Odd groups contain only nulls. Check
+the ordered resolver, IDs and results for COUNT(*) (star), SUM(v)
+(sum) and COUNT(v), SUM(v), AVG(v), MIN(v), MAX(v) together (multi).
+Use the CP4747 one-P method with five 16-query batches per cell per
+build. Both unchanged builds agreed before applying the overlay.
+Totals are bytes/allocations per batch after runtime cache accounting.
+Savings are per query. Each block represents 256 allocations saved.
+
+| Projection | Groups | Primary | Direct | B saved | Allocations saved |
+|---|---:|---:|---:|---:|---:|
+| star | 4 | 1087848/4692 | 1087848/4692 | 0 | 0 |
+| sum | 4 | 1547368/8836 | 1088616/4740 | 28672 | 256 █ |
+| multi | 4 | 3514728/25588 | 1220968/5108 | 143360 | 1280 █████ |
+| star | 128 | 3320680/14500 | 3320680/14500 | 0 | 0 |
+| sum | 128 | 3788776/19636 | 3330024/15540 | 28672 | 256 █ |
+| multi | 128 | 8827368/39364 | 6533608/18884 | 143360 | 1280 █████ |
+
+All three builds had 888 B frames for add and 1536 B frames for
+executeSQLOrderedGroupAggregate. COUNT(*) costs matched. Check the
+streaming caller independently before timing. No CPU timing or
+production change.

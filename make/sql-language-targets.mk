@@ -87,6 +87,13 @@ test-sql-ordered-group-field:
 inspect-sql-ordered-group-field:
 	python3 -B scripts/sql_group_field.py --ordered
 
+.PHONY: test-sql-ordered-aggregate inspect-sql-ordered-aggregate
+test-sql-ordered-aggregate:
+	python3 -B scripts/sql_group_field.py --aggregate-check
+
+inspect-sql-ordered-aggregate:
+	python3 -B scripts/sql_group_field.py --aggregate
+
 .PHONY: test-sql-ordered-group-field-pair benchmark-sql-ordered-group-field-paired
 test-sql-ordered-group-field-pair:
 	python3 -B scripts/sql_group_field.py --ordered-pair-check

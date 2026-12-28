@@ -62,6 +62,27 @@ ORDERED = gate.Protocol(
     quiet_core=True, core_intervals=12, wait_after_build=True)
 
 
+AGGREGATE = gate.Protocol(
+    "BenchmarkSQLOrderedAggregateFields",
+    tuple(f"{path}_{n}" for n in (4, 128) for path in ("star", "sum", "multi")),
+    Path("recovery-artifacts/sql-ordered-aggregate-001/controls.jsonl"), "Test",
+    ("SQLAggregateArgument",), test_pattern="^TestSQL(AggregateArgument|OrderedAggregateFields)$",
+    parity_prefix="SQLOrderedAggregateFields/", candidate="direct",
+    quiet_core=True, core_intervals=12, wait_after_build=True)
+
+
+def aggregate_overlay(tmp):
+    source = Path("hat/hatSql/query.go").resolve()
+    call = "value := evalSQLExpr(aggregate.field, []sqlExecRow{row}, row)"
+    trial = replace_once(source.read_text(), call, """var value interface{}
+    if aggregate.field.kind == "field" {
+        value = sqlField(row, aggregate.field.qualifier, aggregate.field.name)
+    } else {
+        value = evalSQLExpr(aggregate.field, []sqlExecRow{row}, row)
+    }""")
+    return gate.write_position_overlay(tmp, source, trial)
+
+
 def ordered_overlay(tmp):
     return field_overlay(tmp, "expressionIndex")
 
@@ -162,6 +183,29 @@ def check_savings(primary, trial):
             raise ValueError("unexpected query savings " + key)
 
 
+def aggregate_costs(tmp, arm, flags):
+    binary, env = build(tmp, arm, flags, AGGREGATE)
+    frames = tuple(group_frame(binary, env, arm, name)
+                   for name in ("(*sqlOrderedAggregate).add", "executeSQLOrderedGroupAggregate"))
+    return frames, profile(binary, env, arm, AGGREGATE)
+
+
+def compare_aggregate(tmp):
+    primary = aggregate_costs(tmp, "primary", [])
+    if aggregate_costs(tmp, "control", []) != primary:
+        raise ValueError("unchanged aggregate controls disagree")
+    flag = aggregate_overlay(tmp)
+    frames, trial = aggregate_costs(tmp, "direct", [flag])
+    if any(b > a for a, b in zip(primary[0], frames, strict=True)):
+        raise ValueError("aggregate frame grew")
+    for key, (size, count, tiny) in primary[1].items():
+        saved = 16 * 256 * {"star": 0, "sum": 1, "multi": 5}[key.split("_")[0]]
+        if trial[key] != (size - 112 * saved, count - saved, tiny):
+            raise ValueError("unexpected aggregate query savings " + key)
+    build(tmp, "primary-race", ["-race"], AGGREGATE)
+    build(tmp, "direct-race", ["-race", flag], AGGREGATE)
+
+
 def ordered_costs(tmp, arm, flags):
     binary, env = build(tmp, arm, flags, ORDERED)
     return ordered_profile(binary, env, arm)
@@ -216,6 +260,8 @@ if __name__ == "__main__":
     modes.add_argument("--compare", action="store_true")
     modes.add_argument("--queries", action="store_true")
     modes.add_argument("--ordered-check", action="store_true")
+    modes.add_argument("--aggregate-check", action="store_true")
+    modes.add_argument("--aggregate", action="store_true")
     modes.add_argument("--ordered", action="store_true")
     modes.add_argument("--ordered-pair-check", action="store_true")
     modes.add_argument("--ordered-paired", action="store_true")
@@ -233,7 +279,11 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-group-field-", dir="/tmp") as tmp:
         try:
-            if args.ordered:
+            if args.aggregate:
+                compare_aggregate(tmp)
+            elif args.aggregate_check:
+                build(tmp, "primary", [], AGGREGATE)
+            elif args.ordered:
                 compare_ordered(tmp)
             elif args.ordered_check:
                 build(tmp, "primary", [], ORDERED)

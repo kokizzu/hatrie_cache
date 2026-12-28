@@ -77780,3 +77780,18 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 - [ ] Run benchmark-sql-ordered-group-field-paired per BENCHMARK.md
   after FTS-205 and host recovery. Load 25.82/23.18/22.38 exceeds 8.
   No CPU timing or production changes.
+
+## CP4752 — 2026-12-28 21:27 SGT — Ordered aggregate arguments
+
+- [x] On 41872e2fc test-sql-ordered-aggregate passed before the
+  experiment (24.96 s, build 24.55 s). Covered nulls, zero values,
+  field error state, literal fallback and six compiled workloads.
+- [x] inspect-sql-ordered-aggregate passed in 140.72 s. Both queue
+  waits were zero. Builds took 4.60/4.90/22.28 s and profiles took
+  2.70/2.48/1.64 s. Race builds took 50.63/47.07 s and both passed.
+  Verified both scratch paths absent. Across 90 batches the five
+  field aggregates saved 143360 B per query and SUM saved 28672 B.
+  COUNT(*) and stack frames matched. See BENCHMARK.md.
+- [ ] Verify the indexed stream caller independently before paired
+  timing. CPU runs await FTS-205 and quiet load (17.36/19.92/21.09
+  exceeds 8). No production changes.

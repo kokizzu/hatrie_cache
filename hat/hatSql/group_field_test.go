@@ -146,6 +146,88 @@ func orderedGroupCases(t testing.TB, visit func(string, *CompiledSQLQuery, *grou
 	}
 }
 
+func TestSQLAggregateArgument(t *testing.T) {
+	field := sqlExpr{kind: "field", qualifier: "s", name: "v"}
+	agg := sqlOrderedAggregate{name: "COUNT", field: field, orNull: true}
+	row := newSQLSingleSourceExecRowAt("s", SQLRow{"v": nil}, 0)
+	if err := agg.add(row); err != nil || agg.value() != nil {
+		t.Fatalf("null count %v err=%v", agg.value(), err)
+	}
+	row.singleRow["v"] = int64(0)
+	if err := agg.add(row); err != nil || agg.value() != int64(1) {
+		t.Fatalf("zero count %v err=%v", agg.value(), err)
+	}
+	failure := sqlEvalError{err: fmt.Errorf("aggregate argument failed")}
+	row.singleRow["v"] = failure
+	if err := agg.add(row); !reflect.DeepEqual(err, failure) || agg.value() != int64(1) {
+		t.Fatalf("state after failure %v err=%v", agg.value(), err)
+	}
+	agg = sqlOrderedAggregate{name: "SUM", field: sqlExpr{kind: "literal", value: int64(7)}}
+	if err := agg.add(row); err != nil || agg.value() != float64(7) {
+		t.Fatalf("literal fallback %v err=%v", agg.value(), err)
+	}
+}
+
+func TestSQLOrderedAggregateFields(t *testing.T) {
+	profile := groupFieldProfile(t)
+	for _, distinct := range []int{4, 128} {
+		width := 256 / distinct
+		rows := make([]SQLRow, 256)
+		for i := range rows {
+			id := i / width
+			var v any
+			if id%2 == 0 {
+				v = int64(2 + 2*(i%2))
+			}
+			rows[i] = SQLRow{"id": int64(id), "v": v}
+		}
+		for _, tc := range []struct{ name, projection string }{
+			{"star", "COUNT(*) AS n"},
+			{"sum", "SUM(s.v) AS total"},
+			{"multi", "COUNT(s.v) AS n, SUM(s.v) AS total, AVG(s.v) AS mean, MIN(s.v) AS lo, MAX(s.v) AS hi"},
+		} {
+			label := fmt.Sprintf("%s_%d", tc.name, distinct)
+			query, err := CompileSQLQuery("FROM CACHE('items') AS s SELECT s.id AS bucket, " + tc.projection + " GROUP BY s.id ORDER BY s.id")
+			if err != nil {
+				t.Fatal(err)
+			}
+			src := &groupOrderSource{rows: rows, available: true}
+			run := func(t *testing.T) {
+				src.ordered, src.scans = 0, 0
+				got, err := query.Execute(context.Background(), src, nil, SQLQueryOptions{})
+				if err != nil || src.ordered != 1 || src.scans != 0 || len(got.Rows) != distinct {
+					t.Fatalf("%s rows=%d ordered=%d scans=%d err=%v", label, len(got.Rows), src.ordered, src.scans, err)
+				}
+				for i, row := range got.Rows {
+					var total, mean, lo, hi any
+					var n int64
+					if i%2 == 0 {
+						total, mean, lo, hi, n = float64(width*3), 3.0, 2.0, 4.0, int64(width)
+					}
+					ok := row["bucket"] == int64(i)
+					switch tc.name {
+					case "star":
+						ok = ok && len(row) == 2 && row["n"] == int64(width)
+					case "sum":
+						ok = ok && len(row) == 2 && row["total"] == total
+					case "multi":
+						ok = ok && len(row) == 6 && row["n"] == n && row["total"] == total &&
+							row["mean"] == mean && row["lo"] == lo && row["hi"] == hi
+					}
+					if !ok {
+						t.Fatalf("%s group %d: %v", label, i, row)
+					}
+				}
+			}
+			if profile {
+				profileSQLQueryBatches(t, label, true, func() { run(t) })
+			} else {
+				t.Run(label, run)
+			}
+		}
+	}
+}
+
 func groupFieldProfile(t *testing.T) bool {
 	profile := os.Getenv("SQL_GROUP_QUERY_PROFILE") == "1"
 	if profile {
