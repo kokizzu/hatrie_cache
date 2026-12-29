@@ -79260,8 +79260,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4810 — next source-inventory screen
 
-- [ ] Select the next distinct open Redpanda or leading FTS/Tantivy source
-  mechanism from current source listings. Screen transferability, local owner
-  and caller, performance evidence, and failed-attempt history before adding
-  a source row or proposing implementation; keep closed calibrations
-  unchanged.
+- [ ] CP4810 source row prepared: Lucene PR #17191 adds FTS-228 as a held
+  internal Roaring container candidate. Hatrie's public snapshot and visitor
+  views expose only arrays and bitsets; the PR has no comparative benchmark
+  figures, and no matched Hatrie run-container workload exists. No production
+  code or candidate timing ran. Baseline Roaring transition/range tests and
+  the 227-row catalog gates passed, with zero owned temporary files. Keep the
+  item open until the source commit is published and verified.

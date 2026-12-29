@@ -26,7 +26,7 @@ The four core catalogs contain 621 audited IDs when both supplementary groups
 (`CH-014b` and `C223a`–`C223d`) are included. The five-source convention
 counts the Round 2 variants and omits the extra Engine entry.
 The primary gross total is 831 rows. Including CH-014b gives 832 IDs.
-Adding 227 supplementary FTS IDs gives 1059 audited IDs.
+Adding 228 supplementary FTS IDs gives 1060 audited IDs.
 These conventions count source rows,
 not unique ideas. The Product Idea Gaps audit leaves 151 unreferenced IDs
 across the other three core catalogs (`61 + 56 + 34`); those are link gaps,
@@ -360,7 +360,7 @@ rows form two capability clusters with distinct residuals:
 2. Ranked token-OR retrieval: `CH-U48` is adopted. Tantivy-style WAND is an
    unqualified implementation candidate nested under this cluster.
 
-## FTS primary-catalog deduplication (FTS-001 through FTS-227)
+## FTS primary-catalog deduplication (FTS-001 through FTS-228)
 
 This mapped prefix crosswalks supplementary FTS source ideas against each of
 the five primary catalogs. `None` means the catalog has no matching FTS
@@ -605,6 +605,7 @@ calibrations so a later screen does not reopen a closed attempt unchanged.
 
 | FTS-226 | No exact Product Idea row; CH-U18 concerns sparse primary-key marks, not packed value-range normalization. | CH-002 is the direct numeric min/max segment-skip owner, not a bitpacked fast-field range transform. | CH-06 caches sparse marks; it does not normalize numeric fast-field bounds relative to a column minimum. | None: no matching bitpacked range-bound transform. | RPD-043 covers persisted Parquet page indexes, a different storage layer. | Open Tantivy PR #3385 fixes a false positive when a query range lies wholly below a bitpacked column minimum by checked-subtracting the upper bound. Hatrie stores direct numeric min/max sidecars and compares predicate values directly; admitted rows still pass through exact SQL matching. `TestSQLColumnarNumericFilterSkipsDisjointSegments` checks exact rows and skip/residual counts but is not this packed-range property test. No FTS-226-specific Hatrie attempt or matched timing was found. | Exclude the distinct encoding-side correctness rule because Hatrie has no matching transform or performance candidate. Keep its relationship to FTS-211 explicit; FTS-211 represents direct segment skipping, not upper-bound normalization. |
 | FTS-227 | No Product Idea row; `CH-U48` scores ranked output but is not Boolean-intersection scorer storage. | `CH-25` owns `TokenPostingsIndex`, but it stores Roaring posting values rather than boxed scorer objects. | `CH-25` is the same posting-index owner; its query-local posting descriptors do not retain an empty scorer buffer. | None: no Boolean term-scorer storage mechanism. | None: no matching Redpanda FTS scorer owner. | Tantivy PR #3352 retains boxed `TermScorer`s through ordinary intersection construction to avoid retaining an oversized concrete-scorer vector for Block-WAND. Hatrie's `MatchAllInto` allocates a query-local slice of `RoaringBitmap` descriptors and checks each candidate with `Contains`; the existing 100,000-row `match_all` benchmark does not measure retained heap. No non-test in-repository constructor or MatchAll caller was found. FTS-002's smallest-posting seed, FTS-058's clause-construction ordering, and FTS-220's dense wordwise intersection are distinct. The CH-U13 scratch A/A schedule failed stability before candidate timing and is not retained-scorer evidence. No exact FTS-227 attempt or matched Hatrie measurement exists. | Exclude the direct memory-layout transfer: Hatrie has no scorer-buffer owner or matched caller. A local allocation candidate would need separate specification, parity, and stable same-source controls. |
+| FTS-228 | No exact Product Idea row; CH-U17 is query-side membership encoding, not clustered posting storage. | TT-022 is the typed Roaring bitmap-index owner, not a run-container layout. | TR-58 optimizes sorted array membership and mutation, not container encoding. | T221 is the same opt-in BITSET membership index, not run storage. | RPD-205/207/208 optimize packed delta bits, not Roaring membership sets. | Open Lucene PR #17191 adds a per-65,536-document-block run representation, plus bulk DocIdStream construction and specialized complement-to-bitset materialization. Its description gives no comparative performance numbers. Hatrie uses `RoaringBitmap` in token postings, `BitmapIndex`, and SQL bitmaps; its public snapshot and visitor contracts expose array/bitset payloads only. Existing tests cover array/bitset transitions and range insertion; current benchmarks do not isolate clustered multiple runs. FTS-101/103/104/105/108 are related but distinct; the PR bulk builder maps to FTS-104/108, and complement materialization to FTS-105/109. No FTS-228 attempt or candidate timing exists. | Hold only a private container candidate after exact behavior/view parity and stable same-source clustered, fragmented, and random controls; no implementation timing yet. |
 
 ## FTS/OpenSearch and Quickwit screen disposition
 

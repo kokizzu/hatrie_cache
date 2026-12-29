@@ -23,19 +23,21 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 11:00 SGT
+## Current audit snapshot — 2026-12-29 11:38 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,059 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,060 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 211/211, and supplementary FTS 227/227. It found zero unmapped
-IDs, 1,338 source-to-mechanism edges, and 1,064 distinct mechanisms:
-586 represented, 245 excluded, 233 held, zero unresolved, and zero
-eligible. CP4809 adds FTS-227 for Tantivy's retained Boolean intersection
-scorer heap; Hatrie has no boxed scorer-buffer owner, so the direct transfer
-is excluded and the ledger-derived eligible count remains zero.
-Held rows still require their recorded evidence, controls,
+Redpanda 211/211, and supplementary FTS 228/228. It found zero unmapped
+IDs, 1,339 source-to-mechanism edges, and 1,065 distinct mechanisms:
+586 represented, 245 excluded, 234 held, zero unresolved, and zero
+eligible. CP4810 adds FTS-228 for Lucene's clustered Roaring run containers.
+Hatrie's current `RoaringBitmap` owner is relevant, but its public snapshot
+and visitor APIs expose only array and bitset views, and no matched local
+benchmark exists. Keep the mechanism held pending private-representation
+parity and stable same-source controls. The ledger-derived eligible count
+remains zero. Held rows still require their recorded evidence, controls,
 or caller conditions.
-See CP4809 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
+See CP4810 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
@@ -246,6 +248,7 @@ held mechanism into an eligible optimization.
 | same-position-ngram-token-filter | FTS-225 | excluded | CP4803 | Hatrie has no n-gram token stream with multiple token texts at one position; set-style term dedup and byte-trigram LIKE pruning are different owners. |
 | bitpacked-range-bound-normalization | FTS-226 | excluded | CP4804 | Tantivy fixes upper-bound saturation below a bitpacked column minimum; Hatrie has no min-relative bitpacked fast-field transform. FTS-211 covers adjacent direct min/max segment skipping. |
 | boolean-intersection-scorer-retention | FTS-227 | excluded | CP4809 | Tantivy avoids retaining an oversized scorer vector during Boolean intersection construction. Hatrie has no boxed scorer objects or retained empty-intersection buffer; its query-local Roaring posting descriptors are a different allocation. |
+| roaring-run-container | FTS-228 | held | CP4810 | Lucene's per-block RunDocIdSet may fit Hatrie's internal RoaringBitmap owner, but public snapshot/visitor views expose array and bitset payloads only. Hold for exact Add/Remove/clone/restore/view parity and stable clustered, fragmented, and random controls; no local candidate timing exists. |
 | unordered-segment-top-k | FTS-067 | held | CP4185 | No segment merger. Preserve score bits and equal-score tie order. |
 | competitive-top-n | FTS-068 | represented | CP4186 | The current columnar SQL path already uses the evolving threshold. |
 | bulk-aggregation-collection | FTS-069 | held | CP4187 | Block traversal exists on the screened path. No matching dispatch cost shown. |

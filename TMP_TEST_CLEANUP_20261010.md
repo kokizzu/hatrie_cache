@@ -36127,6 +36127,12 @@ M052ae/controller/Go-test paths. The retained output is
 - Post-edit the final combined command passed in 1.27 s: FTS self-test 15/15, FTS map/crosswalk 227/227, inspiration self-test 12/12, adoption tests 8/8, 1,059 IDs, zero unmapped, 1,338 edges, 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. `git diff --check` passed. Immediate owned-temp status at 11:00 SGT returned exit `0`, total `0`, `remaining: []`.
 - PR #3352's parity tests and retained-heap/timing results are source-reported evidence only. No Hatrie code changed, and no Hatrie test or candidate timing ran because there is no boxed scorer-buffer owner or local implementation candidate.
 
+## CP4810 source-inventory validation — 2026-12-29
+
+- Baseline catalog validators passed before source-document edits: FTS self-test 15, FTS map/crosswalk 227/227, inspiration self-test 12, adoption tests 8, 1,059 IDs, zero unmapped, 1,338 edges, and 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible). The immediate owned-temp audit returned total 0, `remaining: []`.
+- Baseline `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatDataStructure RUN='^(TestRoaringBitmapFixedBitmapBackingPreservesTransitions|TestFTS104DenseRange)$'` passed; the runner reported 11 tests in 0.73 s. Its immediate owned-temp audit returned total 0, `remaining: []`.
+- Post-edit catalog validation pending.
+- Lucene PR #17191 is source-only evidence and reports no comparative benchmark figures. No Hatrie run-container code or candidate timing ran; the candidate remains held pending public-view parity and stable matched controls.
 ## CP4808 source-inventory validation — 2026-12-29
 
 - Baseline combined command `make -s test-fts-product-ideas-audit verify-fts-product-ideas verify-fts-catalog-crosswalk test-inspiration-crosswalk-audit inspect-core-catalog-crosswalk test-catalog-adoption verify-catalog-adoption verify-benchmark-md-update` passed before the documentation edit: FTS self-test 15/15, FTS map/crosswalk 226/226, inspiration self-test 12/12, adoption tests 8/8, 1,058 IDs, zero unmapped, 1,337 edges, 1,063 mechanisms (586 represented, 244 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.

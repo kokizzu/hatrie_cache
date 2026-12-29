@@ -64355,3 +64355,39 @@ retained-heap measurement exists. Exclude the direct transfer because Hatrie
 has no compatible scorer-buffer owner. No local allocation candidate is
 selected; a separately defined local method would need its own parity and
 stable same-source controls before timing.
+
+## CP4810 source screen: Lucene PR #17191 RoaringDocIdSet run containers — 2026-12-29
+
+Open [Lucene PR #17191](https://github.com/apache/lucene/pull/17191) adds a
+`RunDocIdSet` representation for each 65,536-document block. It stores
+clustered document IDs as range endpoints, alongside sorted-short arrays and
+fixed bitsets. The same PR adds bulk construction from `DocIdStream` and a
+specialized `NotDocIdSet.intoBitSet` path. The source description claims lower
+memory use and faster build/output for clustered data, but reports no
+comparative benchmark numbers. These claims are not Hatrie measurements.
+
+Hatrie has a direct current owner in `hat/hatDataStructure/roaring.go`:
+`RoaringBitmap` uses sorted `[]uint16` containers through 4,096 values and
+1,024-word dense bitsets above that, shrinking back at 2,048. Token postings,
+`BitmapIndex`, and SQL bitmaps use this representation. The public
+`RoaringBitmapSnapshot` kind and `VisitContainers` callback expose only array
+and bitset payloads. A third exposed representation would change those
+contracts; a private run container would need to preserve their exact views
+without introducing per-visit materialization on hot paths.
+
+`TestRoaringBitmapFixedBitmapBackingPreservesTransitions` and
+`TestFTS104DenseRange` cover existing array/bitset transitions and range
+insertion. `BenchmarkRoaringBitmapFixedBitmapBacking`,
+`BenchmarkRoaringBitmapContainerRetained50k`, `BenchmarkTR026BitmapBuild`,
+and `BenchmarkCH025TokenPostings` do not isolate clustered multi-run
+containers. The focused baseline tests passed, but no Hatrie run-container
+candidate or benchmark ran.
+
+Keep the run representation held for test-first exact Add/Remove, duplicate,
+Clone, snapshot/restore, and visitor parity; then require stable same-source
+clustered, fragmented, and random controls before candidate timing. The PR's
+bulk builder maps to FTS-104/108, and complement materialization is adjacent
+to FTS-105/109. FTS-101's array/bitset thresholds and FTS-103's single
+continuous range remain separate. Preserve the FTS-103 snapshot constraint
+and FTS-108 failed append calibrations. No FTS-228-specific Hatrie attempt or
+candidate timing exists.

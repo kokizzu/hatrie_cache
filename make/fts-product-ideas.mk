@@ -1,5 +1,6 @@
 # Full-text search source map validation
 .PHONY: test-fts-product-ideas-audit verify-fts-product-ideas verify-fts-catalog-crosswalk
+.PHONY: test-fts-source-catalog-update plan-fts-source-catalog-update apply-fts-source-catalog-update verify-fts-source-catalog-update record-fts-source-catalog-receipt
 
 test-fts-product-ideas-audit:
 	python3 ./scripts/audit_fts_product_ideas.py --self-test
@@ -9,3 +10,19 @@ verify-fts-product-ideas:
 
 verify-fts-catalog-crosswalk:
 	python3 ./scripts/audit_fts_product_ideas.py --crosswalk-only
+
+# Reviewed multi-document source inventory updates
+test-fts-source-catalog-update:
+	python3 -B ./scripts/update_fts_source_catalog.py --self-test
+
+plan-fts-source-catalog-update:
+	python3 -B ./scripts/update_fts_source_catalog.py plan --snapshot-at '$(SNAPSHOT_AT)'
+
+apply-fts-source-catalog-update:
+	python3 -B ./scripts/update_fts_source_catalog.py apply --snapshot-at '$(SNAPSHOT_AT)'
+
+verify-fts-source-catalog-update:
+	python3 -B ./scripts/update_fts_source_catalog.py verify --snapshot-at '$(SNAPSHOT_AT)'
+
+record-fts-source-catalog-receipt:
+	python3 -B ./scripts/update_fts_source_catalog.py receipt --source-commit '$(SOURCE_COMMIT)' --completed-at '$(COMPLETED_AT)' --elapsed '$(ELAPSED)'
