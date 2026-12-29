@@ -65814,3 +65814,14 @@ behavior, parity test, or candidate benchmark changed. Reconsider only if a
 profile identifies a Hatrie path with the same per-query/per-term buffer
 lifetime; require exact parity and stable same-workload controls before timing
 or implementation.
+
+<a id="cp4855-source-screen-meilisearch-pr-6807-lazy-roaring-materialization-2026-12-30"></a>
+## CP4855 source screen: Meilisearch PR #6807 lazy Roaring materialization — 2026-12-30
+
+Saved 2026-12-30 PR metadata records [Meilisearch #6807](https://github.com/meilisearch/meilisearch/pull/6807) as open and non-draft at head `4cce3b26c525778d0638451e36306947620b0c7b`, with 41 files (+522/-470), updated 2026-12-17. The focused `crates/milli/src/search/new/db_cache.rs` change keeps entries as borrowed serialized bytes or materialized Roaring bitmaps. It avoids full decode for cardinality and can intersect serialized bytes when a universe is supplied; other accesses materialize as needed. The broader PR also changes `MaxMemory` typing and several call sites. One saved review was approved subject to satisfactory benchmarks, while two database-cache review threads remain unresolved and discuss whether the entry is used and whether a wrapper can avoid an extra clone. The combined status list was empty in the saved metadata. A fresh GitHub API read failed to connect, so the PR status and head were not refreshed.
+
+The PR body reports no numeric comparison. A benchmark bot lists six workloads (movie subsets with embeddings, filterable movies, geosort 1M, hackernews 1M, movies, and sortable movies) with links to `bench.meilisearch.dev`; that report was inaccessible during this screen. No upstream numeric gain is recorded here, and none would count as a Hatrie result.
+
+Hatrie's `SQLQueryConditionCache` caches bounded, source-versioned row-position selections, mapped to FTS-030/CH-013/C207; it does not cache serialized database values. A separate adjacent path exists in HatCache snapshot and LevelDB restoration: the decoder produces a `roaringBitmapSnapshot`, and `applySnapshotEntryLocked` calls `newRoaringBitmapDataFromSnapshot` to create each mutable resident bitmap. Meilisearch's repeatedly used query-local cache and Hatrie's cold restore therefore have different owners and lifetimes. FTS-254 concerns postings-enum scratch buffers and is distinct.
+
+Hold only a separately scoped cold-restore study. It needs evidence that a representative workload restores many bitmap values that remain unused, a matched baseline, and exact parity including unchanged load-time rejection of malformed snapshots. There is no exact FTS-255 attempt, candidate test, or matched local timing; no Hatrie implementation or behavior changed. Do not reuse FTS-030, FTS-039, or upstream Meilisearch benchmark numbers as evidence for this path.

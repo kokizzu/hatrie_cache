@@ -2820,6 +2820,54 @@ FTS_254_CROSSWALK_ROW_CP4854 = """| FTS-254 | No exact Product Idea Gap owner fo
 
 ADOPTION_LAZY_POSTINGS_ENUM_CP4854 = """| lazy-postings-enum-buffers | FTS-254 | excluded | CP4854 | Lucene #17024 removes unconditional per-`BlockPostingsEnum` allocation of the dense block bitset and shares the all-ones frequency array when frequencies are unused. Hatrie's mutable in-memory Roaring postings have no matching block enum or frequency buffer; the only non-test in-repository call constructs an index from `NewTokenPostingsIndexWithPhrases`, with no higher-level application call site found. FTS-039 and FTS-214 are adjacent but different. Lucene's JMH and luceneutil results are not Hatrie evidence; no exact local attempt or matched timing exists. |"""
 
+PENDING_CP4855 = """## CP4855 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+
+CP4855_CLEANUP_PENDING = """## CP4855 source-inventory validation — 2026-12-30
+
+- Resume preflight verified only local `master`, tracking `origin/master`; no staged, modified, or nonignored untracked paths remain. The 27 ignored paths are the already classified branch-review helpers, recovery evidence, and generated Svelte output/dependencies. Preserve those paths; no cleanup or ignore-rule change is warranted.
+- Baseline `make -s test-fts-source-catalog-update` passed. Its immediate `make -s optimization-tmp-current-status` audit returned total 0 and `remaining: []`.
+- Saved Meilisearch PR #6807 metadata records the query-cache patch at head `4cce3b26c525778d0638451e36306947620b0c7b`, with 41 changed files and broader `MaxMemory` typing changes. A fresh `gh pr view` failed to connect to `api.github.com`, and the direct PR page was inaccessible; the saved status/head were not refreshed, so no claim is made about later PR state. The PR body provides no numeric benchmark result; its six benchmark links point to `bench.meilisearch.dev`, which was inaccessible. Review asks whether the entry is used and whether a wrapper can avoid an extra clone; those threads were unresolved in the saved review.
+- The test-first updater run failed as expected with `NameError: source_edits_cp4855 not defined`, before catalog writes. Immediate `optimization-tmp-current-status` returned total 0 and `find /tmp -maxdepth 1 -name 'hatrie-fts-source-*' -print` returned no paths.
+- Six post-implementation updater self-tests failed before repository catalog writes. The first two FTS-255 source-row assertions searched for lowercase `held` while the row's disposition was capitalized; the third benchmark assertion expected the phrase `no Hatrie timing`, while the evidence says no result would count as a Hatrie measurement. The next two receipt checks found no source-commit text because the pending-cleanup sentence was embedded in the preceding bullet and did not match the receipt replacement anchor. After applying CP4855, a rerun hit the historical CP4854 full-plan fixture against the now-255-row source map and failed on its obsolete 253-row anchor. Each immediate owned-temp audit returned total 0 and each exact source-prefix scan was empty. The current CP4855 fixture verifies apply/receipt/verify; the stale CP4854 full-plan replay is replaced with receipt-recognition checks.
+- Local owner review found query-local `SQLQueryConditionCache` stores bounded versioned row-position selections (FTS-030/CH-013/C207), not serialized database values. Separately, snapshot and LevelDB restore decode Roaring snapshots and `applySnapshotEntryLocked` calls `newRoaringBitmapDataFromSnapshot`, producing mutable resident bitmaps. This restore-time owner is adjacent but not Meilisearch's repeated query-cache materialization path. No exact PR #6807 Hatrie attempt, matched workload, or local timing exists. Keep the restore adaptation held pending usage and cost evidence; any future candidate must retain load-time corruption validation and exact bitmap behavior.
+- No Hatrie implementation, contract, behavior, parity test, or candidate benchmark changed.
+- Final catalog and benchmark-Markdown validation, exact temp cleanup, publication, and completion receipt remain pending."""
+
+FTS_255_LAZY_ROARING_MATERIALIZATION_CP4855 = """| FTS-255 | Saved 2026-12-30 metadata for Meilisearch PR [#6807](https://github.com/meilisearch/meilisearch/pull/6807) records an open, non-draft change at head `4cce3b26c525778d0638451e36306947620b0c7b` (41 files, +522/-470; updated 2026-12-17). The `db_cache` change stores entries as borrowed serialized bytes or decoded Roaring bitmaps, avoids full materialization for cardinality, and can intersect serialized bytes when a universe is supplied. The bundled PR also changes `MaxMemory` typing and other call sites. A fresh API refresh failed to connect, so the saved head/status were not revalidated. | Hatrie's `SQLQueryConditionCache` stores bounded, source-versioned row-position selections under FTS-030/CH-013/C207; that is adjacent, not a serialized database-value cache. HatCache snapshot and LevelDB restore paths decode Roaring snapshots, and `applySnapshotEntryLocked` calls `newRoaringBitmapDataFromSnapshot` to create mutable resident bitmaps. This is a cold-restore lifecycle, not a query-local Meilisearch cache. | Held for a distinct restore-time lazy-materialization follow-up. First establish that representative restores contain many bitmaps that remain unused and measure their restore cost. Preserve the current load-time rejection of malformed snapshots and exact mutable bitmap behavior. No exact FTS-255 Hatrie attempt or matched timing exists. The PR body gives no numeric comparison; its six linked benchmark reports were inaccessible, and saved review threads question entry use and clone overhead. No upstream figure is Hatrie evidence."""
+
+FTS_255_CROSSWALK_ROW_CP4855 = """| FTS-255 | No exact Product Idea Gap owner; SQL predicate-selection caching is adjacent but stores row positions. | No exact Engine owner for Meilisearch's query-local serialized-value cache. | No exact Backlog owner for deferred materialization of a cached bitmap value. | C242 concerns parallel selective restore work, not lazy per-value decode; no exact Round 2 owner. | No exact Redpanda query-cache owner. | Meilisearch #6807 keeps query-cache entries as bytes until an operation needs a materialized bitmap, and uses encoded cardinality when possible. Hatrie has a different local path: snapshot and LevelDB restore materialize each Roaring value through `applySnapshotEntryLocked` and `newRoaringBitmapDataFromSnapshot`. FTS-030/CH-013/C207 caches versioned predicate row positions, not serialized values; FTS-254 is per-postings-enum buffer allocation. The current PR page/API refresh failed, and its linked benchmark report was inaccessible. | Hold a separate cold-restore adaptation until a representative use-rate/cost profile and a parity-preserving load-time validation design exist. No exact local attempt or Hatrie measurement exists. |"""
+
+ADOPTION_LAZY_ROARING_MATERIALIZATION_CP4855 = """| cold-roaring-restore-materialization | FTS-255 | held | CP4855 | Meilisearch #6807 keeps serialized query-cache values unmaterialized until needed. Hatrie's distinct adjacent owner is snapshot/LevelDB restore through `applySnapshotEntryLocked` and `newRoaringBitmapDataFromSnapshot`; SQLQueryConditionCache is a separate row-position cache. Hold a restore-time adaptation until usage/cost evidence and a design preserving eager corruption rejection and exact mutable bitmap behavior are available. No exact local attempt or matched timing exists; the linked upstream report was inaccessible. |"""
+
+
+def adoption_snapshot_cp4855(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,089 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 255/255. It found zero unmapped
+IDs, 1,368 source-to-mechanism edges, and 1,094 distinct mechanisms:
+589 represented, 266 excluded, 239 held, zero unresolved, and zero
+eligible. CP4855 adds held FTS-255 for Meilisearch PR #6807's lazy query-cache
+bitmap materialization. Hatrie's adjacent path is eager Roaring snapshot and
+LevelDB restore into mutable bitmaps, a different lifecycle. Preserve that
+candidate as a restore-time follow-up pending usage/cost and parity evidence.
+See CP4855 in `GOAL_PROGRESS.md`."""
+
+BENCHMARK_SECTION_CP4855 = """<a id="cp4855-source-screen-meilisearch-pr-6807-lazy-roaring-materialization-2026-12-30"></a>
+## CP4855 source screen: Meilisearch PR #6807 lazy Roaring materialization — 2026-12-30
+
+Saved 2026-12-30 PR metadata records [Meilisearch #6807](https://github.com/meilisearch/meilisearch/pull/6807) as open and non-draft at head `4cce3b26c525778d0638451e36306947620b0c7b`, with 41 files (+522/-470), updated 2026-12-17. The focused `crates/milli/src/search/new/db_cache.rs` change keeps entries as borrowed serialized bytes or materialized Roaring bitmaps. It avoids full decode for cardinality and can intersect serialized bytes when a universe is supplied; other accesses materialize as needed. The broader PR also changes `MaxMemory` typing and several call sites. One saved review was approved subject to satisfactory benchmarks, while two database-cache review threads remain unresolved and discuss whether the entry is used and whether a wrapper can avoid an extra clone. The combined status list was empty in the saved metadata. A fresh GitHub API read failed to connect, so the PR status and head were not refreshed.
+
+The PR body reports no numeric comparison. A benchmark bot lists six workloads (movie subsets with embeddings, filterable movies, geosort 1M, hackernews 1M, movies, and sortable movies) with links to `bench.meilisearch.dev`; that report was inaccessible during this screen. No upstream numeric gain is recorded here, and none would count as a Hatrie result.
+
+Hatrie's `SQLQueryConditionCache` caches bounded, source-versioned row-position selections, mapped to FTS-030/CH-013/C207; it does not cache serialized database values. A separate adjacent path exists in HatCache snapshot and LevelDB restoration: the decoder produces a `roaringBitmapSnapshot`, and `applySnapshotEntryLocked` calls `newRoaringBitmapDataFromSnapshot` to create each mutable resident bitmap. Meilisearch's repeatedly used query-local cache and Hatrie's cold restore therefore have different owners and lifetimes. FTS-254 concerns postings-enum scratch buffers and is distinct.
+
+Hold only a separately scoped cold-restore study. It needs evidence that a representative workload restores many bitmap values that remain unused, a matched baseline, and exact parity including unchanged load-time rejection of malformed snapshots. There is no exact FTS-255 attempt, candidate test, or matched local timing; no Hatrie implementation or behavior changed. Do not reuse FTS-030, FTS-039, or upstream Meilisearch benchmark numbers as evidence for this path.
+"""
+
 
 def adoption_snapshot_cp4854(snapshot_at: str) -> str:
     return f"""## Current audit snapshot — {snapshot_at} SGT
@@ -2907,6 +2955,26 @@ def source_edits_cp4854(snapshot_at: str) -> list[Edit]:
         Edit("BENCHMARK.md", "replace", "A repository-wide Go-source search found no non-test constructor\ncaller.", "The sole non-test in-repository constructor call is inside\n`NewTokenPostingsIndexWithPhrases`; no higher-level application call site was\nfound."),
         Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4854 source-inventory validation — 2026-12-30", CP4854_CLEANUP_PENDING, end_marker="## CP4853 source-inventory validation — 2026-12-30"),
         Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4854", old="FTS_SOURCE_SCREEN ?= cp4852"),
+    ]
+
+
+def source_edits_cp4855(snapshot_at: str) -> list[Edit]:
+    old_summary = "CP4854 adds excluded FTS-254 for Lucene PR #17024's per-postings-enum bitset and shared frequency-buffer allocation, with no matching Hatrie block-postings owner; `verify-fts-catalog-crosswalk` maps 254/254 across the four core catalogs and Redpanda."
+    new_summary = "CP4854 adds excluded FTS-254 for Lucene PR #17024's per-postings-enum bitset and shared frequency-buffer allocation, with no matching Hatrie block-postings owner; CP4855 adds held FTS-255 for Meilisearch PR #6807's lazy query-cache bitmap materialization, pending a distinct cold-restore use/cost and parity screen; `verify-fts-catalog-crosswalk` maps 255/255 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 254 patterns reconciled on 2026-12-30.", "Supplementary seed map with 255 patterns reconciled on 2026-12-30."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-254 |", FTS_255_LAZY_ROARING_MATERIALIZATION_CP4855),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 255 |", "| 254 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", old_summary, new_summary),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 254 supplementary FTS IDs gives 1088 audited IDs.", "Adding 255 supplementary FTS IDs gives 1089 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "records 227 patterns from\nTantivy, Lucene", "records 255 patterns from\nTantivy, Lucene"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-254)", "## FTS primary-catalog deduplication (FTS-001 through FTS-255)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-254 |", FTS_255_CROSSWALK_ROW_CP4855),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4855(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| lazy-postings-enum-buffers |", ADOPTION_LAZY_ROARING_MATERIALIZATION_CP4855),
+        Edit("BENCHMARK.md", "append", "## CP4855 source screen:", BENCHMARK_SECTION_CP4855),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4854 source-inventory validation — 2026-12-30", CP4855_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4855", old="FTS_SOURCE_SCREEN ?= cp4854"),
     ]
 
 
@@ -3450,6 +3518,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810", skip_pending_cleanup
         edits_for_screen = source_edits_cp4852(snapshot_at)
     elif screen == "cp4854":
         edits_for_screen = source_edits_cp4854(snapshot_at)
+    elif screen == "cp4855":
+        edits_for_screen = source_edits_cp4855(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -5693,6 +5763,72 @@ def receipt_cp4854(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4854 publication receipt and final validation")
 
 
+def receipt_cp4855(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4855 — Meilisearch PR #6807 lazy Roaring materialization screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened saved Meilisearch PR #6807 metadata at head `4cce3b26c525778d0638451e36306947620b0c7b`, covering lazy serialized-byte/materialized-Roaring query-cache entries, cardinality without full decode, and bitmap intersection against a supplied universe. A fresh API refresh failed to connect, so the saved head/status were not revalidated; the PR body has no numeric benchmark result and its six linked reports were inaccessible. Saved review threads question cache-entry use and clone overhead. Hatrie's SQLQueryConditionCache is a different row-position cache. HatCache snapshot and LevelDB restore do eagerly materialize Roaring values via `applySnapshotEntryLocked` and `newRoaringBitmapDataFromSnapshot`, making cold restore a possible but distinct owner. Added FTS-255 as held for a separate restore-time screen pending evidence of unused restored bitmaps, a matched baseline, exact parity, and unchanged load-time corruption rejection. No exact Hatrie attempt or matched timing exists. No Hatrie code, contract, behavior, parity test, or candidate benchmark changed. Final validation passed at FTS 255/255, 1,089 IDs, zero unmapped, 1,368 edges, 1,094 mechanisms (589 represented, 266 excluded, 239 held), zero unresolved, and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        if PENDING_CP4855 in goal_text:
+            goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4855, done))
+        else:
+            goal_text = apply_edit(
+                goal_text,
+                Edit(
+                    "GOAL_PROGRESS.md",
+                    "section-replace",
+                    "## CP4855 — next distinct Redpanda or FTS/Tantivy source screen",
+                    done,
+                    end_marker="## CP4856 — next distinct Redpanda or FTS/Tantivy source screen",
+                ),
+            )
+    next_item = """## CP4856 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4856 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = CP4855_CLEANUP_PENDING.replace(
+        "- Final catalog and benchmark-Markdown validation, exact temp cleanup, publication, and completion receipt remain pending.",
+        f"- Final FTS/source/crosswalk/adoption and benchmark-Markdown validation passed at FTS 255/255, 1,089 IDs, zero unmapped, 1,368 edges, 1,094 mechanisms (589 represented, 266 excluded, 239 held), zero unresolved, and zero eligible. Immediate owned-temp audits returned total 0 and `remaining: []`; exact `hatrie-fts-source-*` scans were empty. No Hatrie implementation, behavior, parity test, or candidate timing ran.\n- Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4855 is complete and CP4856 remains open.",
+    )
+    cleanup_text = apply_edit(
+        cleanup_text,
+        Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP4855 source-inventory validation — 2026-12-30",
+            cleanup_done,
+            end_marker="## CP4854 source-inventory validation — 2026-12-30",
+        ),
+    )
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4855 publication receipt and final validation")
+
+
 def self_test() -> None:
     global ROOT
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
@@ -6112,6 +6248,56 @@ def self_test() -> None:
         raise AssertionError("CP4854 duplicate FTS ID self-test failed")
     if any(edit.path == "GOAL_PROGRESS.md" for edit in cp4854_edits):
         raise AssertionError("CP4854 must keep progress open until publication receipt")
+    cp4855_edits = source_edits_cp4855("2026-12-30 08:00")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "insert-after" and edit.anchor == "| FTS-254 |" and "#6807" in edit.replacement and "FTS-255" in edit.replacement and "Held" in edit.replacement for edit in cp4855_edits):
+        raise AssertionError("CP4855 FTS-255 source row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and edit.anchor == "| FTS-254 |" and "newRoaringBitmapDataFromSnapshot" in edit.replacement for edit in cp4855_edits):
+        raise AssertionError("CP4855 FTS-255 crosswalk row self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.operation == "insert-after" and edit.anchor == "| lazy-postings-enum-buffers |" and "FTS-255" in edit.replacement and "held" in edit.replacement for edit in cp4855_edits):
+        raise AssertionError("CP4855 adoption row self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "Meilisearch PR #6807" in edit.replacement and "bench.meilisearch.dev" in edit.replacement and "none would count as a Hatrie result" in edit.replacement for edit in cp4855_edits):
+        raise AssertionError("CP4855 upstream and local benchmark limits self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "replace" and "255 patterns" in edit.replacement for edit in cp4855_edits):
+        raise AssertionError("CP4855 current FTS map total self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "insert-before" and edit.anchor == "## CP4854 source-inventory validation — 2026-12-30" and "CP4855" in edit.replacement for edit in cp4855_edits):
+        raise AssertionError("CP4855 cleanup and failed-attempt evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4855" in edit.replacement for edit in cp4855_edits):
+        raise AssertionError("CP4855 Makefile default self-test failed")
+    if any(edit.path == "GOAL_PROGRESS.md" for edit in cp4855_edits):
+        raise AssertionError("CP4855 must keep progress open until publication receipt")
+    completed_receipt_cp4855 = "## CP4855 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4855 is complete and CP4856 remains open."
+    if not source_update_receipt_is_complete(completed_receipt_cp4855, "cp4855"):
+        raise AssertionError("CP4855 completed receipt recognition self-test failed")
+    if source_update_receipt_is_complete(CP4855_CLEANUP_PENDING, "cp4855"):
+        raise AssertionError("CP4855 pending cleanup was mistaken for a completed receipt")
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4855-verify-test-") as scratch:
+        fixture_root = Path(scratch)
+        source_paths = {edit.path for edit in cp4855_edits} | {"GOAL_PROGRESS.md"}
+        for relative in source_paths:
+            source_path = ROOT / relative
+            fixture_path = fixture_root / relative
+            fixture_path.parent.mkdir(parents=True, exist_ok=True)
+            atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4855 + "\n").encode("utf-8"), 0o600)
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            plan("2026-12-30 08:00", True, "cp4855")
+            verify_source_update("2026-12-30 08:00", "cp4855")
+            receipt_cp4855("abcdef1234567890", "2026-12-30 08:10", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "Screened saved Meilisearch PR #6807 metadata" not in goal_result:
+                raise AssertionError("CP4855 receipt completion self-test failed")
+            if "## CP4856 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4856 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result:
+                raise AssertionError("CP4855 cleanup receipt source commit self-test failed")
+            if "CP4854 source-inventory validation" not in cleanup_result:
+                raise AssertionError("CP4855 cleanup receipt historical evidence self-test failed")
+            verify_source_update("2026-12-30 08:00", "cp4855")
+        finally:
+            ROOT = original_root
     completed_receipt_cp4851 = "## CP4851 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4851 is complete and CP4852 remains open."
     if not source_update_receipt_is_complete(completed_receipt_cp4851, "cp4851"):
         raise AssertionError("CP4851 completed receipt recognition self-test failed")
@@ -6262,27 +6448,14 @@ def self_test() -> None:
                 raise AssertionError("CP4851 receipt refresh self-test failed")
         finally:
             ROOT = original_root
-    # CP4852's full-plan replay used pre-CP4853 catalog anchors. Its source-row,
-    # receipt, and completion checks above remain covered; don't replay that
-    # superseded plan against the current published catalog state.
-    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4854-verify-test-") as scratch:
-        fixture_root = Path(scratch)
-        source_paths = {edit.path for edit in cp4854_edits} | {"GOAL_PROGRESS.md"}
-        for relative in source_paths:
-            source_path = ROOT / relative
-            fixture_path = fixture_root / relative
-            fixture_path.parent.mkdir(parents=True, exist_ok=True)
-            atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
-        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4854 + "\n").encode("utf-8"), 0o600)
-        original_root = ROOT
-        ROOT = fixture_root
-        try:
-            plan("2026-12-30 07:00", True, "cp4854")
-            verify_source_update("2026-12-30 07:00", "cp4854")
-            receipt_cp4854("abcdef1234567890", "2026-12-30 07:20", "0:10")
-            verify_source_update("2026-12-30 07:00", "cp4854")
-        finally:
-            ROOT = original_root
+    # CP4854's full-plan replay is historical now that the current map has
+    # 255 rows. Its source-row assertions above remain covered; don't replay
+    # that superseded 253-row anchor against the current published catalog.
+    completed_receipt_cp4854 = "## CP4854 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4854 is complete and CP4855 remains open."
+    if not source_update_receipt_is_complete(completed_receipt_cp4854, "cp4854"):
+        raise AssertionError("CP4854 completed receipt recognition self-test failed")
+    if source_update_receipt_is_complete(CP4854_CLEANUP_PENDING, "cp4854"):
+        raise AssertionError("CP4854 pending cleanup was mistaken for a completed receipt")
     cp4837_edits = source_edits_cp4837("2026-12-29 22:40")
     if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "line-replace" and edit.anchor == "| FTS-184 |" and "#16811" in edit.replacement for edit in cp4837_edits):
         raise AssertionError("CP4837 existing FTS-184 source update self-test failed")
@@ -6814,7 +6987,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854"), default="cp4854")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855"), default="cp4855")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -6899,6 +7072,8 @@ def main() -> int:
             receipt_cp4852(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4854":
             receipt_cp4854(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4855":
+            receipt_cp4855(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
