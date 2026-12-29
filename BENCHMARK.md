@@ -65130,3 +65130,32 @@ FTS-069 CH-042 resource mismatch and unstable per-query A/A closures (CP3491
 and CP3513) are different methods and remain no-retry boundaries. No exact
 FTS-241 attempt or matched Hatrie timing exists. Exclude direct transfer;
 no Hatrie code or behavior changed.
+
+## CP4835 source screen: Lucene PR #17150 excluded-run scoring — 2026-12-29
+
+Open, non-draft [Lucene PR #17150](https://github.com/apache/lucene/pull/17150),
+updated 2026-12-25 00:23 UTC and carrying a stale label when checked, changes
+`ReqExclBulkScorer` so an exclusion iterator can skip a run that covers at
+least one 4,096-document score window. It gets the run end from
+`DocIdSetIterator.docIDRunEnd()` or the two-phase iterator's run end. Short
+excluded runs keep the existing window path because testing them one by one
+can be slower. The PR adds long-run, short-run, random-run, and two-phase
+coverage; fetched metadata has no review submissions or inline threads and
+the PR description does not report a passing test run.
+
+In the upstream JMH comparison on 2M docs and 3 terms, the `runs` distribution
+at 65,536-doc intervals rises from 12,590 ± 788 to 31,972 ± 1,187 ops/s. At
+interval 128 it moves from 9,231 ± 591 to 9,121 ± 512 ops/s. Dense results
+stay within 1% for 3, 7, and 11 terms on 10M docs. These are Lucene results;
+there is no Hatrie measurement.
+
+Hatrie's `TokenPostingsIndex.MatchRankedInto` builds candidates by unioning
+postings for positive query terms and then computes exact BM25-like scores.
+It exposes no negative query clause, required/excluded scorer, segment-window
+bulk-scoring path, or `docIDRunEnd` equivalent. Roaring traversal collects
+positive candidates. FTS-001 top-K score-bound pruning, FTS-004 positive
+DocId-range seeking, FTS-005 bitmap seeking, and FTS-069 SQL aggregation
+collection are adjacent but distinct paths. No FTS-242-specific Hatrie attempt
+or matched timing exists. Existing FTS-001/005 WAND A/A closures remain closed;
+do not retry those schedules unchanged. Exclude direct transfer because it
+would add unsupported negative-query behavior. No Hatrie code changed.

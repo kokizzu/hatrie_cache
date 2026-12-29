@@ -36127,6 +36127,13 @@ M052ae/controller/Go-test paths. The retained output is
 - Post-edit the final combined command passed in 1.27 s: FTS self-test 15/15, FTS map/crosswalk 227/227, inspiration self-test 12/12, adoption tests 8/8, 1,059 IDs, zero unmapped, 1,338 edges, 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. `git diff --check` passed. Immediate owned-temp status at 11:00 SGT returned exit `0`, total `0`, `remaining: []`.
 - PR #3352's parity tests and retained-heap/timing results are source-reported evidence only. No Hatrie code changed, and no Hatrie test or candidate timing ran because there is no boxed scorer-buffer owner or local implementation candidate.
 
+## CP4835 source-inventory validation — 2026-12-29
+
+- Baseline updater, FTS map/self-test, FTS crosswalk, inspiration audit, catalog adoption, global catalog, and benchmark Markdown checks passed before edits. The test-first CP4835 updater assertion failed as expected while `source_edits_cp4835` was undefined; its immediate owned-temp audit returned total 0 and no `hatrie-fts-source-*` paths.
+- The first dry run failed before catalog writes with `ValueError: unknown source screen 'cp4835'` because `planned_files` lacked the new dispatch. Added the explicit CP4835 dispatch, reran the dry-run plan, and reviewed all planned paths. The failed plan produced no source-document changes.
+- Open, non-draft Lucene PR #17150 is labeled stale and was updated 2026-12-25 00:23 UTC. It skips a `MUST_NOT` run only when its end covers a 4,096-doc scoring window; short runs stay on the existing path. Its 2M-doc, 3-term `runs` benchmark improves at interval 65,536 and is slightly slower at interval 128; dense cases stay within 1%. The PR adds parity and two-phase run tests but reports no test execution result.
+- Hatrie's `TokenPostingsIndex.MatchRankedInto` unions positive-term postings and has no negative clause or segment-window scorer. FTS-001 top-K bounds, FTS-004 positive ranges, FTS-005 bitmap seeking, and FTS-069 SQL collection are adjacent but distinct. No exact FTS-242 attempt or matched Hatrie timing exists; closed WAND A/A schedules remain no-retry boundaries.
+- Catalog validation and publication are pending. No Hatrie code or behavior changed. Preserve the existing ignored local helpers, recovery evidence, and generated Svelte output.
 ## CP4834 source-inventory validation — 2026-12-29
 
 - Baseline FTS updater, source-map, crosswalk, adoption, inspiration, and benchmark Markdown checks passed before edits. The test-first updater assertion failed because `source_edits_cp4834` was not yet implemented; its immediate owned-temp audit returned total 0 and no `hatrie-fts-source-*` paths.

@@ -1884,6 +1884,52 @@ CP4834_CLEANUP_PENDING = """## CP4834 source-inventory validation — 2026-12-29
 - Hatrie's SQL worker group-aggregation code merges aggregate summaries by key, not per-leaf facet document sets. FTS-069 is a different per-row collection stage. Its resource mismatch and unstable A/A closures remain closed; no exact FTS-241 attempt or local timing exists.
 - Catalog validation and publication are pending. No Hatrie code or behavior changed. Preserve existing ignored local helpers, recovery evidence, and generated Svelte output."""
 
+OLD_CP4835 = """## CP4835 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4835 = """## CP4835 — Lucene PR #17150 excluded-run scoring screen
+
+- [ ] Screened open, non-draft Lucene PR #17150 and added excluded FTS-242 for skipping long runs rejected by a MUST_NOT clause. Its Lucene benchmark improves the 65,536-document run case but is slightly slower at interval 128; dense results stay within 1%. Hatrie's ranked token postings form a union of positive-term rows and expose no negative-clause or segment-window scorer. FTS-001 score-bound pruning and FTS-004 positive DocId ranges are adjacent but distinct; their closed WAND controls remain closed. No exact FTS-242 attempt or matched Hatrie timing exists. No Hatrie code or behavior changed. Catalog validation and publication are pending."""
+FTS_242_PRODUCT_ROW_CP4835 = """| FTS-242 | Open, non-draft Lucene PR [#17150](https://github.com/apache/lucene/pull/17150), updated 2026-12-25 00:23 UTC, skips long excluded runs in `ReqExclBulkScorer`: when the current prohibited doc starts a run at least one 4,096-doc scoring window long, it advances to `docIDRunEnd()` (including a two-phase iterator's run end). Short runs remain window-scored. Lucene reports 2M docs/3 terms, `runs` interval 65,536 throughput 12,590 ± 788 to 31,972 ± 1,187 ops/s; interval 128 is 9,231 ± 591 to 9,121 ± 512 ops/s. Dense runs on 10M docs stay within 1% for 3, 7, and 11 terms. These are Lucene results, not Hatrie measurements. | Hatrie's `TokenPostingsIndex.MatchRankedInto` unions postings for positive query terms and ranks those candidates. It has no MUST_NOT clause, segment-window `BulkScorer`, or `docIDRunEnd` exclusion owner. `RoaringBitmap` traversal is positive candidate collection, not a rejected-run scorer. | Exclude direct transfer because it would require a negative-query/scorer path absent from Hatrie and would expand query behavior. FTS-001's top-K score-bound pruning and FTS-004's positive DocId-range seeking are adjacent but different; FTS-005 bitmap seeking and FTS-069 aggregation collection are also distinct. No exact FTS-242 attempt or matched local timing exists. Existing FTS-001/005 WAND A/A closures remain closed and must not be retried unchanged. No Hatrie code or behavior changed. |"""
+CROSSWALK_FTS_242_CP4835 = """| FTS-242 | No exact Product row for skipping long runs excluded by a Boolean MUST_NOT scorer. | No exact Engine row for `ReqExclBulkScorer` run-end skipping. | No exact Backlog row for score-window skipping across long prohibited DocId runs. | No exact Round 2 row for two-phase prohibited-run scoring. | No Redpanda required/excluded document scorer or segment-window owner. | Open Lucene PR #17150 skips a prohibited run when `docIDRunEnd()` covers at least one 4,096-doc score window, including two-phase runs. Lucene reports 12,590 ± 788 to 31,972 ± 1,187 ops/s at 65,536-doc intervals, 9,231 ± 591 to 9,121 ± 512 at interval 128, and dense cases within 1%. Hatrie's `MatchRankedInto` unions positive-term postings and has no negative-clause scoring path. FTS-001 score-bound pruning and FTS-004 positive range seeking are adjacent but distinct. No exact attempt or local timing exists. | Exclude: there is no Hatrie `MUST_NOT` scorer or matched long-run workload, and adopting it would add query behavior. |"""
+ADOPTION_EXCLUDED_RUN_SKIP_CP4835 = """| long-excluded-run-score-skip | FTS-242 | excluded | CP4835 | Lucene #17150 jumps over long `MUST_NOT` runs before scoring required docs and retains window scoring for short runs. Hatrie's `MatchRankedInto` only unions positive-term postings; it has no negative-clause or segment-window scorer. FTS-001/004/005 are adjacent but distinct; the closed WAND A/A schedules remain closed. No matched local timing exists. |"""
+BENCHMARK_SECTION_CP4835 = """## CP4835 source screen: Lucene PR #17150 excluded-run scoring — 2026-12-29
+
+Open, non-draft [Lucene PR #17150](https://github.com/apache/lucene/pull/17150),
+updated 2026-12-25 00:23 UTC and carrying a stale label when checked, changes
+`ReqExclBulkScorer` so an exclusion iterator can skip a run that covers at
+least one 4,096-document score window. It gets the run end from
+`DocIdSetIterator.docIDRunEnd()` or the two-phase iterator's run end. Short
+excluded runs keep the existing window path because testing them one by one
+can be slower. The PR adds long-run, short-run, random-run, and two-phase
+coverage; fetched metadata has no review submissions or inline threads and
+the PR description does not report a passing test run.
+
+In the upstream JMH comparison on 2M docs and 3 terms, the `runs` distribution
+at 65,536-doc intervals rises from 12,590 ± 788 to 31,972 ± 1,187 ops/s. At
+interval 128 it moves from 9,231 ± 591 to 9,121 ± 512 ops/s. Dense results
+stay within 1% for 3, 7, and 11 terms on 10M docs. These are Lucene results;
+there is no Hatrie measurement.
+
+Hatrie's `TokenPostingsIndex.MatchRankedInto` builds candidates by unioning
+postings for positive query terms and then computes exact BM25-like scores.
+It exposes no negative query clause, required/excluded scorer, segment-window
+bulk-scoring path, or `docIDRunEnd` equivalent. Roaring traversal collects
+positive candidates. FTS-001 top-K score-bound pruning, FTS-004 positive
+DocId-range seeking, FTS-005 bitmap seeking, and FTS-069 SQL aggregation
+collection are adjacent but distinct paths. No FTS-242-specific Hatrie attempt
+or matched timing exists. Existing FTS-001/005 WAND A/A closures remain closed;
+do not retry those schedules unchanged. Exclude direct transfer because it
+would add unsupported negative-query behavior. No Hatrie code changed.
+"""
+CP4835_CLEANUP_PENDING = """## CP4835 source-inventory validation — 2026-12-29
+
+- Baseline updater, FTS map/self-test, FTS crosswalk, inspiration audit, catalog adoption, global catalog, and benchmark Markdown checks passed before edits. The test-first CP4835 updater assertion failed as expected while `source_edits_cp4835` was undefined; its immediate owned-temp audit returned total 0 and no `hatrie-fts-source-*` paths.
+- The first dry run failed before catalog writes with `ValueError: unknown source screen 'cp4835'` because `planned_files` lacked the new dispatch. Added the explicit CP4835 dispatch, reran the dry-run plan, and reviewed all planned paths. The failed plan produced no source-document changes.
+- Open, non-draft Lucene PR #17150 is labeled stale and was updated 2026-12-25 00:23 UTC. It skips a `MUST_NOT` run only when its end covers a 4,096-doc scoring window; short runs stay on the existing path. Its 2M-doc, 3-term `runs` benchmark improves at interval 65,536 and is slightly slower at interval 128; dense cases stay within 1%. The PR adds parity and two-phase run tests but reports no test execution result.
+- Hatrie's `TokenPostingsIndex.MatchRankedInto` unions positive-term postings and has no negative clause or segment-window scorer. FTS-001 top-K bounds, FTS-004 positive ranges, FTS-005 bitmap seeking, and FTS-069 SQL collection are adjacent but distinct. No exact FTS-242 attempt or matched Hatrie timing exists; closed WAND A/A schedules remain no-retry boundaries.
+- Catalog validation and publication are pending. No Hatrie code or behavior changed. Preserve the existing ignored local helpers, recovery evidence, and generated Svelte output."""
+
 
 def adoption_snapshot_cp4834(snapshot_at: str) -> str:
     return f"""## Current audit snapshot — {snapshot_at} SGT
@@ -1901,6 +1947,25 @@ different method. Its CH-042 control closures remain closed. No FTS-241
 Hatrie attempt or matched timing exists. The ledger-derived eligible count
 remains zero. See CP4834 in `GOAL_PROGRESS.md`. A complete ID map does not
 make this source mechanism behavior-preserving or eligible."""
+
+
+def adoption_snapshot_cp4835(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,076 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 242/242. It found zero unmapped
+IDs, 1,355 source-to-mechanism edges, and 1,081 distinct mechanisms:
+588 represented, 258 excluded, 235 held, zero unresolved, and zero
+eligible. CP4835 adds excluded FTS-242 for Lucene PR #17150's long
+`MUST_NOT`-run scoring skip. Hatrie's ranked token-postings path unions
+positive terms and has no negative-clause or segment-window scorer. FTS-001
+score-bound pruning, FTS-004 positive range seeking, and FTS-005 bitmap
+seeking are adjacent but distinct; their closed WAND A/A schedules remain
+closed. No exact FTS-242 Hatrie attempt or matched timing exists. The
+ledger-derived eligible count remains zero. See CP4835 in `GOAL_PROGRESS.md`.
+A complete ID map does not make this source mechanism behavior-preserving or
+eligible."""
 
 
 def adoption_snapshot_cp4833(snapshot_at: str) -> str:
@@ -2017,6 +2082,26 @@ def source_edits_cp4834(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4835(snapshot_at: str) -> list[Edit]:
+    crosswalk_old = "maps 241/241 across the four core catalogs and Redpanda."
+    crosswalk_new = "CP4835 adds excluded FTS-242 for Lucene PR #17150's long excluded-run skip; `verify-fts-catalog-crosswalk` maps 242/242 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 241 patterns reconciled on 2026-12-29.", "Supplementary seed map with 242 patterns reconciled on 2026-12-29."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-241 |", FTS_242_PRODUCT_ROW_CP4835),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 242 |", old="| 241 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", crosswalk_new, old=crosswalk_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 241 supplementary FTS IDs gives 1075 audited IDs.", "Adding 242 supplementary FTS IDs gives 1076 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-241)", "## FTS primary-catalog deduplication (FTS-001 through FTS-242)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-241 |", CROSSWALK_FTS_242_CP4835),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4835(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| facets-partition-reduction | FTS-241 |", ADOPTION_EXCLUDED_RUN_SKIP_CP4835),
+        Edit("BENCHMARK.md", "append", "## CP4835 source screen:", BENCHMARK_SECTION_CP4835),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4835, PENDING_CP4835),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4834 source-inventory validation — 2026-12-29", CP4835_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4835", old="FTS_SOURCE_SCREEN ?= cp4834"),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -2086,6 +2171,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4833(snapshot_at)
     elif screen == "cp4834":
         edits_for_screen = source_edits_cp4834(snapshot_at)
+    elif screen == "cp4835":
+        edits_for_screen = source_edits_cp4835(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -3205,6 +3292,55 @@ def receipt_cp4834(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4834 publication receipt and final validation")
 
 
+def receipt_cp4835(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4835 — Lucene PR #17150 excluded-run scoring screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Lucene PR #17150 and added excluded FTS-242 for skipping long `MUST_NOT` runs before a 4,096-doc scorer window. Its 2M-doc/3-term Lucene benchmark reports 12,590 ± 788 to 31,972 ± 1,187 ops/s at 65,536-doc intervals, 9,231 ± 591 to 9,121 ± 512 at interval 128, and dense cases within 1%. These are Lucene results, not Hatrie measurements. Hatrie's `TokenPostingsIndex.MatchRankedInto` unions positive-term postings and has no negative-clause or segment-window scorer. FTS-001 top-K bounds, FTS-004 positive ranges, FTS-005 bitmap seeking, and FTS-069 SQL collection are adjacent but distinct. Existing WAND A/A closures remain closed; no exact FTS-242 attempt or matched local timing exists. Catalog validation passed at 1,076 unique IDs, zero unmapped, 1,355 edges, and 1,081 mechanisms (588 represented, 258 excluded, 235 held), zero unresolved, and zero eligible. No Hatrie code or behavior changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4835, done))
+    next_item = """## CP4836 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4836 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4835 source-inventory validation — 2026-12-29
+
+- Baseline updater self-test, FTS product-map test/verification, FTS crosswalk, inspiration audit, adoption tests/audit, primary inspiration catalog, and benchmark Markdown validation passed before edits. The test-first assertion failed with the expected `NameError` because `source_edits_cp4835` was not defined; its immediate owned-temp audit returned total 0 and no `hatrie-fts-source-*` paths.
+- The first dry run failed before catalog writes because `planned_files` lacked the CP4835 dispatch (`ValueError: unknown source screen 'cp4835'`). Added the explicit dispatch and reviewed the regenerated plan; the failed plan changed no source documents.
+- Open, non-draft Lucene PR #17150 is labeled stale and was updated 2026-12-25 00:23 UTC. Its scorer jumps over a prohibited run only when `docIDRunEnd` covers a 4,096-doc window. The 2M-doc/3-term `runs` benchmark improves from 12,590 ± 788 to 31,972 ± 1,187 ops/s at interval 65,536; at interval 128 it moves 9,231 ± 591 to 9,121 ± 512, and dense cases stay within 1%. Added upstream long-run, short-run, random-run, and two-phase tests are visible in the diff; the PR body reports no test-run result.
+- Hatrie's ranked token index unions positive-term postings and has no `MUST_NOT` or segment-window scorer. FTS-001, FTS-004, FTS-005, and FTS-069 are adjacent but distinct. Closed WAND A/A schedules remain no-retry boundaries; no exact FTS-242 attempt or matched local timing exists. No Hatrie code or contract changed.
+- After apply, updater self-test and source verification, FTS map and crosswalk (242 rows), catalog adoption (1,076 IDs, 1,355 edges, 1,081 mechanisms; zero unresolved or eligible), inspiration crosswalk (652 primary IDs), and benchmark Markdown validation passed. Every immediate owned-temp audit returned total 0; no Go test or local candidate benchmark ran.
+- No nonignored untracked paths were present. The 27 ignored local helpers, recovery evidence, and generated Svelte paths remain preserved. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4835 is complete and CP4836 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4835 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4834 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4835 publication receipt and final validation")
+
+
 def self_test() -> None:
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
@@ -3341,6 +3477,19 @@ def self_test() -> None:
         raise AssertionError("CP4834 source benchmark evidence self-test failed")
     if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4834" in edit.replacement for edit in cp4834_edits):
         raise AssertionError("CP4834 Makefile default self-test failed")
+    cp4835_edits = source_edits_cp4835("2026-12-29 22:05")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and "FTS-242" in edit.replacement and "#17150" in edit.replacement for edit in cp4835_edits):
+        raise AssertionError("CP4835 FTS-242 row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and "FTS-242" in edit.replacement for edit in cp4835_edits):
+        raise AssertionError("CP4835 source crosswalk self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "long-excluded-run-score-skip" in edit.replacement and "CP4835" in edit.replacement for edit in cp4835_edits):
+        raise AssertionError("CP4835 adoption row self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "1,076 unique IDs" in edit.replacement and "258 excluded" in edit.replacement for edit in cp4835_edits):
+        raise AssertionError("CP4835 catalog-count self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "ReqExclBulkScorer" in edit.replacement for edit in cp4835_edits):
+        raise AssertionError("CP4835 benchmark evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4835" in edit.replacement for edit in cp4835_edits):
+        raise AssertionError("CP4835 Makefile default self-test failed")
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
     changed = apply_edit(sample, edit)
@@ -3393,6 +3542,24 @@ def self_test() -> None:
                 raise AssertionError("CP4816 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
                 raise AssertionError("CP4815 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4835 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4835_CLEANUP_PENDING + "\n\n## CP4834 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4835("abcdef1234567890", "2026-12-29 22:05", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 22:05 (0:10) Screened open, non-draft Lucene PR #17150" not in goal_result:
+                raise AssertionError("CP4835 receipt completion self-test failed")
+            if "## CP4836 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4836 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4835 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
@@ -3701,7 +3868,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834"), default="cp4834")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835"), default="cp4835")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -3754,6 +3921,8 @@ def main() -> int:
             receipt_cp4833(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4834":
             receipt_cp4834(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4835":
+            receipt_cp4835(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
