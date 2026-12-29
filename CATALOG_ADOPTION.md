@@ -23,18 +23,19 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 12:11 SGT
+## Current audit snapshot — 2026-12-29 12:56 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,061 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 211/211, and supplementary FTS 229/229. It found zero unmapped
 IDs, 1,340 source-to-mechanism edges, and 1,066 distinct mechanisms:
 586 represented, 246 excluded, 234 held, zero unresolved, and zero
-eligible. CP4811 adds FTS-229 for Lucene's multi-valued sorted-set DocValues
-ordinal adapter. Hatrie has no persistent DocValues writer or merge consumer,
-so the direct transfer is excluded. The ledger-derived eligible count remains
-zero. See CP4811 in `GOAL_PROGRESS.md`. A complete ID map does not convert an
-excluded or held mechanism into an eligible optimization.
+eligible. CP4812 screened open Tantivy PR #3283 and deduplicated its
+positional-delta merge reuse under existing FTS-017. Hatrie has no
+segment-merge writer or caller; no new source ID or mechanism was added.
+The ledger-derived eligible count remains zero. See CP4812 in
+`GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
+mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -181,7 +182,7 @@ excluded or held mechanism into an eligible optimization.
 | sparse-column-rank | FTS-014 | held | CP4795 | Open Tantivy PR #3396 suggests a private full-validity-byte shortcut in Hatrie's live `ColumnarPackedColumn.Value`; exact parity and stable target/non-full-byte controls are still required. SQL6 packed COUNT's closed A/A schedule is a different method and must not be retried unchanged. |
 | multivalue-range | FTS-015 | excluded | CP3239 | The array resolver handles equality. Range semantics would extend the API. |
 | lazy-automaton-stream | FTS-016 | excluded | CP4788 | Tantivy PR #3291's FST pruning, lazy values, zero-copy block reads, and decompressor reuse belong to a reader Hatrie delegates to Pebble; sorted prefix lookup is not this owner. |
-| segment-writer-copy | FTS-017 | excluded | CP3240 | Caller-owned text snapshots have no comparable segment flush path. |
+| segment-writer-copy | FTS-017 | excluded | CP4812 | CP3240 initially excluded caller-owned snapshots without a comparable segment flush path. Tantivy #3283 reuses stored positional deltas during segment merges. Hatrie TT-024 stores absolute positions in memory and writes one whole-index HTI1 snapshot; no positional-segment merge writer or caller exists. |
 | facet-ordinal-counts | FTS-018 | excluded | CP3240 | No terms facet collector for direct counts or low-cardinality lanes. |
 | facet-bucket-selection | FTS-018 | excluded | CP3240 | No facet bucket IDs or segment-local selection operator. |
 | token-membership | FTS-019 CH-25 | represented | CP3240 | TokenPostingsIndex stores row membership independently of scoring and positions. |

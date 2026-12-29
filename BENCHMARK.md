@@ -64421,3 +64421,39 @@ Exclude this source mechanism because Hatrie has no compatible writer, merge
 consumer, or representative workload. Do not add a persistent DocValues path
 or use the unrelated tuple, bitmap, or nullable-column measurements as
 evidence for this change.
+
+## CP4812 source screen: Tantivy PR #3283 positional-delta merge reuse — 2026-12-29
+
+Open [Tantivy PR #3283](https://github.com/quickwit-oss/tantivy/pull/3283)
+adds crate-private access to already delta-encoded term positions and reuses
+those deltas while merging both plain and sorted postings. The previous merge
+path decoded each position to an absolute integer and rebuilt its delta, even
+though a zero offset makes that round trip the identity. The PR says merged
+files are byte-identical to main.
+
+The PR's merge_segments benchmark alternated six baseline and five PR runs
+from clean checkouts on Apple M1 with rustc 1.99.0. Median times were
+216.7→190.7 ms (-12.0%), 438.8→381.6 ms (-13.0%), and 870.6→766.7 ms
+(-11.9%) for three low-cardinality unsorted workloads. Sorted workloads were
+394.3→366.9 ms (-7.0%), 808.1→753.6 ms (-6.7%), and 1,620.7→1,511.6 ms
+(-6.7%). Unique-term controls were 3,754→3,762 ms unsorted and 4,239→4,150 ms
+sorted, both described as noise. These are upstream results only.
+
+Hatrie has no corresponding segment-merge path. TT-024's
+materializedTextPosting stores each row and its absolute []int positions in
+memory. MarshalTextIndex sorts tokens and writes row and position deltas
+directly into one deterministic, bounded HTI1 snapshot; restore reconstructs
+the in-memory postings. No function merges positional HTI1 segments. The
+existing 20,000-row index-build, marshal, and restore measurements include
+different whole-index work and are not comparable to Tantivy's merge
+benchmark. A search found no non-test in-repository BuildTextIndex caller.
+
+Deduplicate #3283 under existing FTS-017, alongside the segment-writer-copy
+pattern; do not add a new source ID. FTS-019 records positional-postings
+capability, FTS-229 is a distinct sorted-set DocValues ordinal adapter, and
+FTS-056 is block-local plain string/byte fast-field storage. None supplies a
+local merge owner. The TT-024 cursor A/A failure measures lookup, while its
+token-update candidate covers incremental maintenance; neither tested a
+segment writer. No #3283-specific Hatrie failure, implementation, parity run,
+or candidate timing exists. Exclude direct transfer because the optimized
+decode/re-encode merge is absent; keep HTI1 bytes and validation unchanged.

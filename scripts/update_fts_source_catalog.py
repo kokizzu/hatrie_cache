@@ -33,6 +33,8 @@ PENDING_CP4811 = """- [ ] CP4811 source row prepared: Open Lucene PR #17219 adds
   and column offsets are distinct. The PR reports upstream merge/flush gains,
   but no matched Hatrie owner or workload exists. No local attempt or timing
   ran. Keep this item open until catalog gates and publication pass."""
+OLD_CP4812 = "- [ ] Select one unreviewed mechanism from current Redpanda or leading FTS/Tantivy sources; check source status, local owner/caller, overlap, evidence, and prior failures before proposing an implementation."
+PENDING_CP4812 = """- [ ] CP4812 source screen prepared under existing FTS-017: open Tantivy PR #3283 copies stored positional deltas directly during term-postings segment merges. It reports 6.7–13.0% faster low-cardinality merge cases on an Apple M1, with unique-term cases at noise. Hatrie's TT-024 stores absolute positions in memory and emits deltas into one deterministic HTI1 snapshot; it has no segment-merge writer or in-repository non-test BuildTextIndex caller. Deduplicate under FTS-017 and add no ID. No Hatrie candidate timing or production edit ran. Keep open until catalog gates and publication pass."""
 
 
 FTS_228_ROW = """| FTS-228 | Open Lucene PR [#17191](https://github.com/apache/lucene/pull/17191) adds `RunDocIdSet` per 65,536-document block to store clustered document IDs as range endpoints, alongside sparse short arrays and dense bitsets. It also adds bulk `DocIdStream` construction and a specialized `NotDocIdSet`-to-`FixedBitSet` path. The PR claims lower memory and faster build/output for clustered data but gives no comparative benchmark figures. | Hatrie `RoaringBitmap` is a current shared owner used by `TokenPostingsIndex`, `BitmapIndex`, and SQL bitmaps. Its 16-bit containers use sorted `[]uint16` arrays through 4,096 values and 1,024-word bitsets above that, shrinking at 2,048. Public `RoaringBitmapSnapshot` and `VisitContainers` expose only `array` and `bits` representations. Existing Roaring/bitmap benchmarks do not isolate clustered multi-run containers. | Hold an internal run-container candidate only if test-first parity preserves Add/Remove, duplicate, clone/restore, snapshot, and visitor semantics without adding hot-path materialization. Require stable same-source clustered, fragmented, and random controls before candidate timing. No FTS-228 Hatrie attempt or timing exists. Distinguish FTS-101's array/bitset thresholds and FTS-103's single continuous range. Map the PR's bulk builder to FTS-104/108 and complement-to-bitset path to FTS-105/109; keep their prior dispositions and failed schedules unchanged. |"""
@@ -105,6 +107,51 @@ consumer, or representative workload. Do not add a persistent DocValues path
 or use the unrelated tuple, bitmap, or nullable-column measurements as
 evidence for this change.
 """
+BENCHMARK_SECTION_CP4812 = """## CP4812 source screen: Tantivy PR #3283 positional-delta merge reuse — 2026-12-29
+
+Open [Tantivy PR #3283](https://github.com/quickwit-oss/tantivy/pull/3283)
+adds crate-private access to already delta-encoded term positions and reuses
+those deltas while merging both plain and sorted postings. The previous merge
+path decoded each position to an absolute integer and rebuilt its delta, even
+though a zero offset makes that round trip the identity. The PR says merged
+files are byte-identical to main.
+
+The PR's merge_segments benchmark alternated six baseline and five PR runs
+from clean checkouts on Apple M1 with rustc 1.99.0. Median times were
+216.7→190.7 ms (-12.0%), 438.8→381.6 ms (-13.0%), and 870.6→766.7 ms
+(-11.9%) for three low-cardinality unsorted workloads. Sorted workloads were
+394.3→366.9 ms (-7.0%), 808.1→753.6 ms (-6.7%), and 1,620.7→1,511.6 ms
+(-6.7%). Unique-term controls were 3,754→3,762 ms unsorted and 4,239→4,150 ms
+sorted, both described as noise. These are upstream results only.
+
+Hatrie has no corresponding segment-merge path. TT-024's
+materializedTextPosting stores each row and its absolute []int positions in
+memory. MarshalTextIndex sorts tokens and writes row and position deltas
+directly into one deterministic, bounded HTI1 snapshot; restore reconstructs
+the in-memory postings. No function merges positional HTI1 segments. The
+existing 20,000-row index-build, marshal, and restore measurements include
+different whole-index work and are not comparable to Tantivy's merge
+benchmark. A search found no non-test in-repository BuildTextIndex caller.
+
+Deduplicate #3283 under existing FTS-017, alongside the segment-writer-copy
+pattern; do not add a new source ID. FTS-019 records positional-postings
+capability, FTS-229 is a distinct sorted-set DocValues ordinal adapter, and
+FTS-056 is block-local plain string/byte fast-field storage. None supplies a
+local merge owner. The TT-024 cursor A/A failure measures lookup, while its
+token-update candidate covers incremental maintenance; neither tested a
+segment writer. No #3283-specific Hatrie failure, implementation, parity run,
+or candidate timing exists. Exclude direct transfer because the optimized
+decode/re-encode merge is absent; keep HTI1 bytes and validation unchanged.
+"""
+FTS_017_PRODUCT_ROW_CP4812 = """| FTS-017 | Tantivy's segment writers avoid redundant copies and unnecessary flushes. Open PR [#3283](https://github.com/quickwit-oss/tantivy/pull/3283) reuses already delta-encoded term positions during plain and sorted postings merges instead of decoding them to absolute positions and rebuilding deltas. On Apple M1, alternating six baseline and five PR merge_segments runs report 6.7–13.0% lower medians for low-cardinality terms; unique-term controls are at noise. These are Tantivy measurements, not Hatrie results. | Hatrie has no FTS segment writer. \x60TT-024\x60 stores absolute positions in memory and exports one bounded deterministic \x60HTI1\x60 snapshot, writing row and position deltas directly. No positional-segment merge writer or non-test in-repository \x60BuildTextIndex\x60 caller exists. Existing build/marshal/restore measurements cover whole-index work, not segment copying. | Exclude direct transfer because Hatrie has no decode/re-encode merge path. Deduplicate under this existing FTS-017 row; preserve exact \x60HTI1\x60 bytes and validation. No matching merge attempt or candidate timing exists; \x60TT-024\x60 cursor A/A failures concern query lookup. |"""
+CROSSWALK_017_ROW_CP4812 = """| FTS-017 | \x60CH-U09\x60 persists versioned SQL cache snapshots, not FTS segments; \x60CH-U13\x60/\x60CH-U48\x60 are in-memory FTS owners. | \x60TT-024\x60 exports one deterministic \x60HTI1\x60 text-index frame; it has no segment writer or merge pipeline. | \x60CH-25\x60/\x60CH-26\x60 cover postings and phrase behavior; \x60TR-21a\x60 builds a secondary index online, not FTS segments. | \x60C216\x60 selects dictionary layouts, not segment output. | \x60RPD-017\x60 covers lifetime-bounded buffer borrowing in wire/replication, while \x60RPD-031\x60/\x60RPD-032\x60 cover compaction memory/scheduling; neither owns an FTS segment writer. | Open Tantivy PR #3283 reuses stored position deltas in plain and sorted term-postings segment merges. Hatrie's \x60materializedTextPosting\x60 keeps absolute position integers in memory, and \x60MarshalTextIndex\x60 emits deltas once into a whole-index \x60HTI1\x60 frame; no merge of positional segments exists. Existing \x60TT-024\x60 build/marshal/restore timings do not isolate merge work. No non-test in-repository \x60BuildTextIndex\x60 caller, exact merge attempt, or local candidate timing was found. The \x60TT-024\x60 cursor A/A closure concerns query lookup, not this writer path. | Deduplicate #3283 under FTS-017 and exclude direct transfer because Hatrie has no segment-merge writer or caller. Preserve snapshot bytes and validation. |"""
+ADOPTION_SEGMENT_COPY_OLD = """| segment-writer-copy | FTS-017 | excluded | CP3240 CP4812 | Tantivy #3283 reuses stored positional deltas during segment merges. Hatrie TT-024 stores absolute positions in memory and writes one whole-index HTI1 snapshot; no positional-segment merge writer or caller exists. |"""
+ADOPTION_SEGMENT_COPY_CP4812 = """| segment-writer-copy | FTS-017 | excluded | CP4812 | CP3240 initially excluded caller-owned snapshots without a comparable segment flush path. Tantivy #3283 reuses stored positional deltas during segment merges. Hatrie TT-024 stores absolute positions in memory and writes one whole-index HTI1 snapshot; no positional-segment merge writer or caller exists. |"""
+CLEANUP_FAILURE_OLD = """The first CP4812 idempotent source verification failed because line replacements retained old anchor text and proposed duplicate evidence in FTS_PRODUCT_IDEAS.md and INSPIRATION_CROSSWALK.md; catalog gates did not run, and the immediate owned-temp audit was 0. After those anchors were corrected, the first full catalog chain reached verify-catalog-adoption and failed because segment-writer-copy named two checkpoints, which the audit does not accept. Earlier gates in that chain passed; benchmark Markdown validation and diff check were skipped. Its immediate owned-temp audit was 0. The evidence row now uses CP4812 alone and names CP3240 in its prose."""
+CLEANUP_FAILURE_CP4812 = """The first idempotent verification kept proposing duplicate source text because its substring replacement retained the matched anchor; no catalog gates ran and the temp audit was 0. The first full catalog chain later stopped at verify-catalog-adoption because its evidence row contained two checkpoint IDs; earlier stages passed, later benchmark and diff checks were skipped, and the temp audit was 0. After fixing the checkpoint field, the complete validator sequence passed. Final diff review then found duplicated #3283 details in the FTS-017 rows because the source verifier accepted partial substring updates. No Hatrie code changed. The helper now replaces each complete FTS-017 row canonically, has a line-set idempotence check, and will rerun the source verifier and full catalog gates."""
+CP4812_CLEANUP_PENDING = "- CP4812 is deduplicated under existing FTS-017, so the supplementary FTS denominator and global mechanism counts do not increase. Post-edit catalog validation pending."
+CP4812_CLEANUP_VALIDATED = "- CP4812 is deduplicated under existing FTS-017; no source ID or mechanism was added. Post-edit gates passed: FTS 229/229; 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), global eligible 0; FTS self-test 15, inspiration self-test 12, adoption tests 8, source-updater self-test, benchmark Markdown validation, and diff check. No Go candidate test or timing ran because Hatrie has no matching segment-merge owner. Every immediate owned-temp audit returned total 0, remaining: []. Source publication pending."
+CLEANUP_RECEIPT_OLD = CP4812_CLEANUP_VALIDATED
 
 
 @dataclass(frozen=True)
@@ -156,6 +203,18 @@ def apply_edit(text: str, edit: Edit) -> str:
         if lines[index].count(edit.old) != 1:
             raise ValueError(f"line text is not unique in {edit.path}: {edit.old!r}")
         lines[index] = lines[index].replace(edit.old, edit.replacement, 1)
+        return "".join(lines)
+
+    if edit.operation == "line-set":
+        lines = text.splitlines(keepends=True)
+        matches = [idx for idx, line in enumerate(lines) if line.startswith(edit.anchor)]
+        if len(matches) != 1:
+            raise ValueError(f"line anchor is not unique in {edit.path}: {edit.anchor!r}")
+        index = matches[0]
+        if lines[index].rstrip("\r\n") == edit.replacement.rstrip("\r\n"):
+            return text
+        ending = "\n" if lines[index].endswith("\n") else ""
+        lines[index] = edit.replacement.rstrip("\r\n") + ending
         return "".join(lines)
 
     if edit.operation == "section-replace":
@@ -213,6 +272,22 @@ zero. See CP4811 in `GOAL_PROGRESS.md`. A complete ID map does not convert an
 excluded or held mechanism into an eligible optimization."""
 
 
+def adoption_snapshot_cp4812(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+\x60make -s verify-catalog-adoption\x60 reconciled 1,061 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 211/211, and supplementary FTS 229/229. It found zero unmapped
+IDs, 1,340 source-to-mechanism edges, and 1,066 distinct mechanisms:
+586 represented, 246 excluded, 234 held, zero unresolved, and zero
+eligible. CP4812 screened open Tantivy PR #3283 and deduplicated its
+positional-delta merge reuse under existing FTS-017. Hatrie has no
+segment-merge writer or caller; no new source ID or mechanism was added.
+The ledger-derived eligible count remains zero. See CP4812 in
+\x60GOAL_PROGRESS.md\x60. A complete ID map does not convert an excluded or held
+mechanism into an eligible optimization."""
+
+
 def source_edits(snapshot_at: str) -> list[Edit]:
     fts_map_row = "| FTS-228 | " + FTS_228_ROW.split("| FTS-228 | ", 1)[1]
     crosswalk_row = "| FTS-228 | " + CROSSWALK_228_ROW.split("| FTS-228 | ", 1)[1]
@@ -267,6 +342,30 @@ def source_edits_cp4811(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4812(snapshot_at: str) -> list[Edit]:
+    progress = """- [ ] CP4812 source screen prepared under existing FTS-017: open Tantivy PR #3283 copies stored positional deltas directly during term-postings segment merges. It reports 6.7–13.0% faster low-cardinality merge cases on an Apple M1, with unique-term cases at noise. Hatrie's TT-024 stores absolute positions in memory and emits deltas into one deterministic HTI1 snapshot; it has no segment-merge writer or in-repository non-test BuildTextIndex caller. Deduplicate under FTS-017 and add no ID. No Hatrie candidate timing or production edit ran. Keep open until catalog gates and publication pass."""
+    cleanup_section = """## CP4812 source-inventory validation — 2026-12-29
+
+- Baseline catalog validators passed before source-document edits: FTS self-test 15, FTS map/crosswalk 229/229, inspiration self-test 12, adoption tests 8, 1,061 IDs, zero unmapped, 1,340 edges, and 1,066 mechanisms (586 represented, 246 excluded, 234 held, zero unresolved, zero eligible). The immediate owned-temp audit returned total 0, remaining: [].
+- Tantivy PR #3283 is open and reports upstream-only merge-time improvements. Hatrie's positional index stores absolute positions and emits deltas directly into one HTI1 snapshot; it has no segment-merge writer or non-test BuildTextIndex caller. No Hatrie implementation or candidate timing ran.
+- The first CP4812 idempotent source verification failed because line replacements retained old anchor text and proposed duplicate evidence in FTS_PRODUCT_IDEAS.md and INSPIRATION_CROSSWALK.md; catalog gates did not run, and the immediate owned-temp audit was 0. After those anchors were corrected, the first full catalog chain reached verify-catalog-adoption and failed because segment-writer-copy named two checkpoints, which the audit does not accept. Earlier gates in that chain passed; benchmark Markdown validation and diff check were skipped. Its immediate owned-temp audit was 0. The evidence row now uses CP4812 alone and names CP3240 in its prose.
+- CP4812 is deduplicated under existing FTS-017; no source ID or mechanism was added. Post-edit gates passed: FTS 229/229; 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), global eligible 0; FTS self-test 15, inspiration self-test 12, adoption tests 8, source-updater self-test, benchmark Markdown validation, and diff check. No Go candidate test or timing ran because Hatrie has no matching segment-merge owner. Every immediate owned-temp audit returned total 0, remaining: []. Source publication pending."""
+    summary_old = "CP4811 screens Lucene PR #17219 multi-valued DocValues ordinal buffering under FTS-229. \x60verify-fts-catalog-crosswalk\x60 maps 229/229"
+    summary_new = "CP4811 screens Lucene PR #17219 multi-valued DocValues ordinal buffering under FTS-229; CP4812 screens Tantivy PR #3283 under existing FTS-017 and adds no ID. \x60verify-fts-catalog-crosswalk\x60 maps 229/229"
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "line-set", "| FTS-017 |", FTS_017_PRODUCT_ROW_CP4812),
+        Edit("INSPIRATION_CROSSWALK.md", "line-set", "| FTS-017 |", CROSSWALK_017_ROW_CP4812),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", summary_new, old=summary_old),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4812(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "replace", ADOPTION_SEGMENT_COPY_OLD, ADOPTION_SEGMENT_COPY_CP4812),
+        Edit("BENCHMARK.md", "append", "## CP4812 source screen:", BENCHMARK_SECTION_CP4812),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4812, progress),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4811 source-inventory validation —", cleanup_section),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "replace", CLEANUP_FAILURE_OLD, CLEANUP_FAILURE_CP4812),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "replace", CP4812_CLEANUP_PENDING, CP4812_CLEANUP_VALIDATED),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -296,6 +395,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits(snapshot_at)
     elif screen == "cp4811":
         edits_for_screen = source_edits_cp4811(snapshot_at)
+    elif screen == "cp4812":
+        edits_for_screen = source_edits_cp4812(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -433,6 +534,45 @@ def receipt_cp4811(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4811 publication receipt and final validation")
 
 
+def receipt_cp4812(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    done = (
+        f"- [x] {completed_at} ({elapsed}) CP4812 screened open Tantivy PR #3283 and deduplicated its positional-delta merge reuse under existing FTS-017; no new FTS ID was added. Upstream low-cardinality merge cases report 6.7–13.0% lower medians, while unique-term controls are at noise. Hatrie's TT-024 stores absolute positions in memory and emits deltas directly into one HTI1 snapshot; it has no segment-merge writer or in-repository non-test BuildTextIndex caller. No Hatrie candidate timing or production edit ran. Full catalog gates passed at 229/229 FTS rows, 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), and zero eligible. Benchmark Markdown validation and git diff check passed; owned-temp audit total was 0. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4812, done))
+    next_item = """## CP4813 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen one distinct mechanism from current Redpanda or leading FTS/Tantivy sources; check source status, local owner/caller, overlap, performance evidence, and prior failures before proposing implementation."""
+    if "## CP4813 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    new = f"- CP4812 is deduplicated under existing FTS-017; no source ID or mechanism was added. Post-edit gates passed: FTS 229/229; 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), global eligible 0; FTS self-test 15, inspiration self-test 12, adoption tests 8, source-updater self-test, benchmark Markdown validation, and diff check. No Go candidate test or timing ran because Hatrie has no matching segment-merge owner. Every immediate owned-temp audit returned total 0, remaining: []. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "replace", CLEANUP_RECEIPT_OLD, new))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4812 publication receipt and final validation")
+
+
 def self_test() -> None:
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
@@ -450,6 +590,10 @@ def self_test() -> None:
     replaced = apply_edit(sample, replace_edit)
     if "old row" in replaced or apply_edit(replaced, replace_edit) != replaced:
         raise AssertionError("replace self-test failed")
+    line_set_edit = Edit("fixture.md", "line-set", "| FTS-227 |", "| FTS-227 | canonical row |")
+    line_set = apply_edit(sample, line_set_edit)
+    if line_set != "before\n| FTS-227 | canonical row |\nafter\n" or apply_edit(line_set, line_set_edit) != line_set:
+        raise AssertionError("line-set idempotence self-test failed")
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-update-test-") as scratch:
         path = Path(scratch) / "fixture.md"
         atomic_write(path, changed.encode("utf-8"), 0o600)
@@ -461,7 +605,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811"), default="cp4810")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812"), default="cp4812")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -474,8 +618,10 @@ def main() -> int:
     if args.stage == "receipt":
         if args.screen == "cp4810":
             receipt(args.source_commit, args.completed_at, args.elapsed)
-        else:
+        elif args.screen == "cp4811":
             receipt_cp4811(args.source_commit, args.completed_at, args.elapsed)
+        else:
+            receipt_cp4812(args.source_commit, args.completed_at, args.elapsed)
         return 0
     if not args.snapshot_at or not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", args.snapshot_at):
         parser.error("--snapshot-at must be 2026-12-29 HH:MM in Asia/Singapore")

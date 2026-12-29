@@ -79269,4 +79269,4 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4812 — next distinct Redpanda or FTS/Tantivy source screen
 
-- [ ] Select one unreviewed mechanism from current Redpanda or leading FTS/Tantivy sources; check source status, local owner/caller, overlap, evidence, and prior failures before proposing an implementation.
+- [ ] CP4812 source screen prepared under existing FTS-017: open Tantivy PR #3283 copies stored positional deltas directly during term-postings segment merges. It reports 6.7–13.0% faster low-cardinality merge cases on an Apple M1, with unique-term cases at noise. Hatrie's TT-024 stores absolute positions in memory and emits deltas into one deterministic HTI1 snapshot; it has no segment-merge writer or in-repository non-test BuildTextIndex caller. Deduplicate under FTS-017 and add no ID. No Hatrie candidate timing or production edit ran. Keep open until catalog gates and publication pass.
