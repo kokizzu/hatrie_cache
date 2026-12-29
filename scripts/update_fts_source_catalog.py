@@ -2141,6 +2141,25 @@ context, not a matched measurement. The global eligible count remains zero.
 See CP4846 in `GOAL_PROGRESS.md`."""
 
 
+def adoption_snapshot_cp4847(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,082 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 248/248. It found zero unmapped
+IDs, 1,361 source-to-mechanism edges, and 1,087 distinct mechanisms:
+588 represented, 262 excluded, 237 held, zero unresolved, and zero
+eligible. CP4847 adds held FTS-248 for Tantivy PR #3403's AVX-512
+`filter_vec_in_place` backend. Tantivy reports 17.5–19.7% faster end-to-end
+filtering and 2.06–2.43x isolated filtering versus AVX2 on a Ryzen 9 7950X3D;
+these are upstream measurements. Hatrie's closest owner is C015's AVX2
+`MatchInt64SIMD`, which writes an int64 equality/inequality selection mask,
+not compacted IDs from an inclusive u32 range. The current Ryzen 9 5950X host
+does not expose AVX-512 and no non-test in-repository caller exists. The
+candidate remains held for exact parity and matched timing on capable hardware;
+global eligible count remains zero. See CP4847 in `GOAL_PROGRESS.md`."""
+
+
 def adoption_snapshot_cp4833(snapshot_at: str) -> str:
     return f"""## Current audit snapshot — {snapshot_at} SGT
 
@@ -2468,6 +2487,25 @@ def source_edits_cp4846(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4847(snapshot_at: str) -> list[Edit]:
+    summary_old = "CP4845 screens Tantivy PR #3231 conjunction score and pruning-bound corrections under existing FTS-001 without adding an ID; CP4846 adds excluded FTS-247 for OpenSearch PR #23768's per-parent terms-result sizing; `verify-fts-catalog-crosswalk` maps 247/247 across the four core catalogs and Redpanda."
+    summary_new = "CP4845 screens Tantivy PR #3231 conjunction score and pruning-bound corrections under existing FTS-001 without adding an ID; CP4846 adds excluded FTS-247 for OpenSearch PR #23768's per-parent terms-result sizing; CP4847 adds held FTS-248 for Tantivy PR #3403's AVX-512 filter-vector backend pending capable-host parity and timing; `verify-fts-catalog-crosswalk` maps 248/248 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 247 patterns reconciled on 2026-12-30.", "Supplementary seed map with 248 patterns reconciled on 2026-12-30."),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-set", "| FTS-248 |", FTS_248_AVX512_FILTER_CP4847),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 248 |", "| 247 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", summary_new, old=summary_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 247 supplementary FTS IDs gives 1081 audited IDs.", "Adding 248 supplementary FTS IDs gives 1082 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-247)", "## FTS primary-catalog deduplication (FTS-001 through FTS-248)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-247 |", FTS_248_CROSSWALK_ROW_CP4847),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4847(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| parent-bucket-term-result-sizing |", ADOPTION_AVX512_FILTER_CP4847),
+        Edit("BENCHMARK.md", "replace", "passing. Hatrie's checkpoint CP3403 is an unrelated M235 host-gate deferral dated 2026-12-14; the matching digits do not indicate a prior attempt at Tantivy PR #3403.", "passing. Hatrie's checkpoint CP3403 is an unrelated M235 host-gate deferral\ndated 2026-12-14; the matching digits do not indicate a prior attempt at\nTantivy PR #3403."),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4847 source-inventory validation — 2026-12-30", CP4847_CLEANUP_PENDING, end_marker="## CP4846 source-inventory validation — 2026-12-30"),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4847", old="FTS_SOURCE_SCREEN ?= cp4846"),
+    ]
+
+
 PENDING_CP4841 = """## CP4841 — Tantivy PR #3303 numeric fast-field range-to-ID scan
 
 - [ ] Screened open draft Tantivy PR #3303 and added excluded FTS-246 for its high-level full-range short-circuit and chunked `get_ids_for_value_range` scan. The PR reports upstream fast-field and end-to-end range/aggregation improvements, with four successful GitHub checks, but those are not Hatrie measurements. Hatrie numeric columns are fixed-width 64-bit values with segment min/max pruning and per-row exact predicates; it has no compressed fast-field range-to-ID reader. FTS-012 covers the lower-level `get_range` decoder; RPD-204/205 cover packed codec write/full-block decode. Their earlier frame-growth rejections and unmeasured held schedules remain unchanged. No exact PR-3303 local attempt, Hatrie parity test, or candidate timing exists. Direct transfer needs a new compressed fast-field/range-ID owner outside the no-contract-change scope. Catalog validation passed at FTS 246/246, 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved, and zero eligible; source publication and receipt remain pending."""
@@ -2535,9 +2573,15 @@ CP4841_CLEANUP_PENDING = """## CP4841 source-inventory validation — 2026-12-30
 PENDING_CP4846 = """## CP4846 — next distinct Redpanda or FTS/Tantivy source screen
 
 - [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4847 = """## CP4847 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
 FTS_247_PARENT_BUCKET_TERM_RESULT_SIZING_CP4846 = """| FTS-247 | Open, non-draft OpenSearch PR [#23768](https://github.com/opensearch-project/OpenSearch/pull/23768), updated 2026-12-29 13:05 UTC, sizes per-parent terms result structures from the buckets collected for that owning bucket when `min_doc_count` is positive. It retains global-ordinal sizing when zero-count buckets must be enumerated. The PR adds `CollectionStrategy.bucketsInOrd` and sizes the selection threshold and quick-select array from that bound. Its 1,000-parent reproduction with 50 terms per parent reports 1,001 outside-TLAB allocation events/4,800 MB before and zero events after, with identical response SHA-256; the PR's focused test covers 3 collected terms out of 100. These are OpenSearch results, not Hatrie measurements. | Hatrie has flat SQL grouping. `executeSQLColumnarVectorGroupAggregateBatch` and `executeSQLColumnarDictionaryGroupStates` allocate a group state when a matched key first appears; there is no nested per-parent terms result array or global-ordinal selection strategy. | Exclude direct transfer because the overallocated per-parent terms structure and matching nested aggregation owner are absent. Engine MZ-026's code-keyed group path is related context with different ownership and benchmark scope. No exact FTS-247 Hatrie attempt or matched timing exists. |"""
 FTS_247_CROSSWALK_ROW_CP4846 = """| FTS-247 | CH-U44 covers aggregate functions, not per-parent terms result selection; CH-U16 covers dictionary representation, not nested bucket sizing. | No exact Engine row for per-parent terms-selection arrays; current columnar group paths create state only for matched keys. | MZ-026's code-keyed group path is related, but it is flat grouping rather than nested parent-bucket selection. No exact Backlog owner was found. | C223 covers mergeable aggregate states, not parent-bucket result arrays. | No Redpanda nested terms aggregator or per-parent result-selection owner was found. | OpenSearch PR #23768 adds `bucketsInOrd` and sizes per-parent selection/quick-select structures by collected child buckets when `min_doc_count > 0`; its reproduction reports identical response hashes and 4,800 MB of outside-TLAB allocations before versus zero events after for 1,000 parents and 50 terms each. Hatrie's columnar SQL group-state maps add state on the first matched key and do not allocate a global-ordinal array per parent. The MZ-026 benchmark (20,000 rows/64 values; 4.54 ms to 2.57 ms) is existing code-keyed flat grouping, not this candidate. No exact local attempt or matched timing exists. | Exclude: Hatrie lacks the nested per-parent terms selection structure. Preserve current SQL grouping and output behavior; do not infer the OpenSearch allocation result as a Hatrie gain. |"""
 ADOPTION_PARENT_BUCKET_TERM_RESULT_SIZING_CP4846 = """| parent-bucket-term-result-sizing | FTS-247 | excluded | CP4846 | OpenSearch #23768 sizes per-parent terms result structures by the owning bucket's collected child count when `min_doc_count` is positive, while retaining global-ordinal sizing when zero-count buckets must be emitted. The source reproduction reports equal response hashes and 4,800 MB of outside-TLAB allocations before versus zero after for 1,000 parents with 50 terms each. Hatrie's current columnar group paths grow states only as matched keys appear and have no nested parent-bucket terms array. MZ-026's code-keyed flat grouping is a separate mechanism. No exact local attempt or matched timing exists. |"""
+FTS_248_AVX512_FILTER_CP4847 = """| FTS-248 | Tantivy PR [#3403](https://github.com/quickwit-oss/tantivy/pull/3403) adds runtime-dispatched AVX-512F plus POPCNT filtering to `tantivy-bitpacker`'s `filter_vec_in_place`: it selects u32 values in an inclusive range and compacts their row IDs in place with `vpcompressd`. On a Ryzen 9 7950X3D, the PR reports 17.5–19.7% faster end-to-end `filter_vec` and 2.06–2.43x isolated filtering versus AVX2; it reports 25/25 bitpacker tests, clippy, and nightly rustfmt passing. These are upstream results. Hatrie's checkpoint CP3403 is an unrelated M235 host-gate deferral dated 2026-12-14; the matching digits do not indicate a prior attempt at Tantivy PR #3403. | Hatrie's closest owner is C015's `hatPredicate.MatchInt64SIMD`, an AVX2 backend for signed int64 equality/inequality that emits a reusable selection mask. Its saved 100,000-value equality benchmark on a Ryzen 9 5950X is 39.0–42.0 µs/op versus 92.6–103.7 µs/op for the portable path, at zero allocations. It is not an inclusive u32 range-to-ID compactor and has no in-repository non-test caller. The current host is a Ryzen 9 5950X and exposes no AVX-512 feature. | Hold a possible AVX-512 backend for the existing public selection-mask helper; do not port the different u32 compaction contract directly. Require exact parity and a matched same-workload AVX2-versus-AVX-512 benchmark on capable hardware before considering implementation. No exact Hatrie AVX-512 attempt or failed candidate exists; C015's rejected word-at-a-time string loop is a different owner. FTS-012 bit unpacking and FTS-246 range-ID scanning are adjacent, distinct mechanisms. |"""
+FTS_248_CROSSWALK_ROW_CP4847 = """| FTS-248 | CH-U15's packed predicate words are result masks, not an AVX-512 range-to-ID compactor. | CH-048 has numeric predicate kernels; C015's AVX2 helper handles signed int64 equality/inequality and writes reusable masks, not the source's inclusive u32 range/compaction operation. | No exact Backlog owner for an AVX-512 filter-vector backend. | No exact Round 2 SIMD filter-vector owner. | RPD-204/205 cover packed codec writes and whole-block decode, not runtime-dispatched predicate filtering. | Tantivy PR #3403 adds a runtime AVX-512F/POPCNT `filter_vec_in_place` path for inclusive u32 ranges, compacting matching IDs. It reports 17.5–19.7% end-to-end and 2.06–2.43x isolated gains versus AVX2 on a Ryzen 9 7950X3D. Hatrie's C015 SIMD owner is signed int64 equality/inequality to a reusable bitmask; its 5950X baseline is 39.0–42.0 µs/op versus 92.6–103.7 µs/op portable at zero allocations. Current host has no AVX-512 and the helper has no in-repo production caller. No exact local attempt or comparable AVX-512 timing exists. | Hold: require exact output-mask parity and matched same-workload timing on AVX-512 hardware before implementation; upstream u32 compaction numbers do not establish an Hatrie gain. Preserve current predicate results and API. |"""
+ADOPTION_AVX512_FILTER_CP4847 = """| avx512-filter-vec-backend | FTS-248 | held | CP4847 | Tantivy #3403's AVX-512F/POPCNT `filter_vec_in_place` compacts matching u32 range row IDs; Hatrie's closest C015 owner is AVX2 int64 equality/inequality into a selection mask. The host Ryzen 9 5950X lacks AVX-512, and no in-repo production caller or exact local attempt exists. Hold for parity and matched timing on capable hardware. |"""
 BENCHMARK_SECTION_CP4846 = """<a id="cp4846-source-screen-opensearch-pr-23768-parent-bucket-term-result-sizing-2026-12-30"></a>
 ## CP4846 source screen: OpenSearch PR #23768 per-parent terms-result sizing — 2026-12-30
 
@@ -2577,6 +2621,59 @@ Exclude direct transfer because the source's overallocated per-parent terms
 structure has no Hatrie counterpart. No Go test or candidate timing ran because
 there is no matching local implementation path to exercise. Hatrie's API,
 SQL semantics, and production behavior remain unchanged.
+"""
+BENCHMARK_SECTION_CP4847 = """<a id="cp4847-source-screen-tantivy-pr-3403-avx512-filter-vec-backend-2026-12-30"></a>
+## CP4847 source screen: Tantivy PR #3403 AVX-512 filter-vector backend — 2026-12-30
+
+As checked 2026-12-30, [Tantivy PR #3403](https://github.com/quickwit-oss/tantivy/pull/3403)
+is open, non-draft, and mergeable at head `dfdc8a8f55c346920b6e773f4c49255f7244b4b3`.
+It has one commit and two changed files. The change adds a runtime-dispatched
+x86_64 AVX-512F plus POPCNT backend for `filter_vec_in_place`. It filters
+decoded u32 values against an inclusive range, builds matching row IDs, and
+compacts them in place with `_mm512_maskz_compress_epi32`/`vpcompressd`; its
+loop processes two 16-lane vectors before a scalar tail. The PR reports 25/25
+`tantivy-bitpacker` tests, clippy with warnings denied, and nightly rustfmt
+passing. Hatrie's checkpoint CP3403 is an unrelated M235 host-gate deferral
+dated 2026-12-14; the matching digits do not indicate a prior attempt at
+Tantivy PR #3403.
+
+On an AMD Ryzen 9 7950X3D, the PR reports end-to-end `filter_vec` timings of
+0.0339 to 0.0278 ms (18.0% faster) for dense, 0.0349 to 0.0288 ms (17.5%) for
+sparse, and 0.0330 to 0.0265 ms (19.7%) for full selection. Its isolated
+65,536-u32 filter reports 2.06–2.43x versus AVX2 across the listed
+selectivities. These are upstream numbers; they are not Hatrie measurements.
+
+Hatrie's closest owner is C015's `hatPredicate.MatchInt64SIMD`: an AVX2
+assembly path for signed int64 equality/inequality that writes a reusable
+selection mask, with portable fallback for other operators and shapes. The
+existing 100,000-value equality benchmark on a Ryzen 9 5950X reports
+39.0–42.0 µs/op versus 92.6–103.7 µs/op portable, with zero allocations.
+`MatchInt64` is exported, but no non-test in-repository caller was found. The
+current host is a Ryzen 9 5950X and exposes no AVX-512 feature. The source's
+inclusive u32 range-to-ID compaction contract is different from Hatrie's int64
+equality-to-mask contract. FTS-012 covers lower-level bit unpacking, FTS-246
+covers a high-level compressed range-to-ID scan, and RPD-204/205 cover packed
+codec writes/full-block decoding; these remain distinct. No exact Hatrie
+AVX-512 attempt or failed candidate exists. C015's rejected word-at-a-time
+string loop is unrelated.
+
+Hold an exploratory AVX-512 backend only for the existing public selection-mask
+helper. Require exact parity across operators, lengths, mask boundaries and
+tails, then stable matched same-workload AVX2 and AVX-512 measurements on a
+capable host before implementation. No local candidate test or timing ran
+because this host cannot execute AVX-512 and upstream's compaction benchmark
+does not match the Hatrie output contract. No Hatrie API or behavior changed.
+"""
+CP4847_CLEANUP_PENDING = """## CP4847 source-inventory validation — 2026-12-30
+
+- The baseline source-catalog updater self-test passed before edits. Its immediate task-owned temp audit was zero; exact `hatrie-fts-source-*` and `hatrie-catalog-adoption-*` scans were empty.
+- The CP4847 test-first assertions were added before the updater implementation. The self-test then failed as expected with `NameError: source_edits_cp4847 not defined`, before catalog writes. The immediate owned-temp audit was total 0 and exact FTS/catalog source-prefix scans were empty.
+- While refreshing the evidence note, two new assertions failed before any catalog write: one expected the source-evidence replacement fragment itself to contain the separate 5950X benchmark text, and another expected a summary percentage range not used by the detailed per-selectivity table. They now check the CP3403 collision in its replacement and the 5950X plus isolated-speedup evidence in the full benchmark section. A later plan also rejected a stale pre-refresh benchmark anchor before writes; it was corrected to the current collision sentence. The immediate owned-temp audits were total 0 and exact source-prefix scans were empty.
+- Tantivy PR #3403 is open, non-draft, and mergeable at head `dfdc8a8f55c346920b6e773f4c49255f7244b4b3`, with one commit and two files. It adds runtime-dispatched AVX-512F/POPCNT `filter_vec_in_place` for inclusive u32 ranges and in-place row-ID compaction. The PR reports 17.5–19.7% faster end-to-end filtering and 2.06–2.43x isolated filtering versus AVX2 on a Ryzen 9 7950X3D; 25/25 tests, clippy, and nightly formatting pass upstream.
+- Hatrie's CP3403 is an unrelated M235 host-gate deferral dated 2026-12-14; its number is a collision, not a prior attempt at Tantivy PR #3403.
+- Hatrie's closest owner is C015's AVX2 signed-int64 equality/inequality selection-mask helper, whose 5950X benchmark is 39.0–42.0 µs/op versus 92.6–103.7 µs/op portable at zero allocations. Its input/output contract differs from Tantivy's u32 inclusive-range compactor, it has no in-repo non-test caller, and the current 5950X host exposes no AVX-512. No exact local AVX-512 attempt or failure exists; the older C015 string-loop rejection is a different owner.
+- FTS-248 is held for a possible AVX-512 backend to the existing public selection-mask helper. Require exact parity and stable same-workload timing on capable hardware before implementation. FTS-012 bit unpacking, FTS-246 range-ID scanning, CH-048/C015 typed predicate paths, and RPD-204/205 codec paths are adjacent or different owners.
+- Final FTS/crosswalk/adoption and Markdown validation, exact temporary cleanup, publication, and completion receipt remain pending. No Hatrie implementation, API, or behavior change ran.
 """
 CP4846_CLEANUP_PENDING = """## CP4846 source-inventory validation — 2026-12-30
 
@@ -2751,6 +2848,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4845(snapshot_at)
     elif screen == "cp4846":
         edits_for_screen = source_edits_cp4846(snapshot_at)
+    elif screen == "cp4847":
+        edits_for_screen = source_edits_cp4847(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -4537,6 +4636,54 @@ def receipt_cp4846(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4846 publication receipt and final validation")
 
 
+def receipt_cp4847(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4847 — Tantivy PR #3403 AVX-512 filter-vector backend screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Tantivy PR #3403 at head `dfdc8a8f55c346920b6e773f4c49255f7244b4b3`. It adds runtime-dispatched AVX-512F/POPCNT filtering and in-place row-ID compaction for inclusive u32 ranges; upstream reports 17.5–19.7% faster end-to-end and 2.06–2.43x isolated filtering versus AVX2 on a Ryzen 9 7950X3D, with 25/25 tests, clippy, and nightly rustfmt passing. Hatrie's closest C015 owner is AVX2 signed-int64 equality/inequality into a reusable selection mask, not the source's u32 range compactor. The public helper has no in-repo non-test caller, and this Ryzen 9 5950X host exposes no AVX-512. No exact Hatrie AVX-512 attempt or failed candidate exists. Added FTS-248 as held; require exact parity and matched same-workload timing on capable hardware before implementation. No Hatrie code, API, or behavior changed. Catalog validation passed at FTS 248/248, 1,082 IDs, zero unmapped, 1,361 edges, 1,087 mechanisms (588 represented, 262 excluded, 237 held), zero unresolved and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4847, done))
+    next_item = """## CP4848 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4848 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4847 source-inventory validation — 2026-12-30
+
+- The baseline source-updater self-test passed; after the test-first CP4847 assertions were added, it failed as expected with `NameError: source_edits_cp4847 not defined` before catalog writes. Each immediate owned-temp audit was zero and exact FTS/catalog temp-prefix scans were empty.
+- Tantivy PR #3403 is open, non-draft, mergeable, and at head `dfdc8a8f55c346920b6e773f4c49255f7244b4b3`; it has one commit and two changed files. Its AVX-512F/POPCNT `filter_vec_in_place` uses an inclusive u32 range and compacts matching row IDs. Upstream reports 17.5–19.7% end-to-end and 2.06–2.43x isolated gains versus AVX2 on a Ryzen 9 7950X3D; its 25/25 tests, clippy, and nightly rustfmt pass are upstream evidence.
+- Hatrie's closest owner is C015's AVX2 signed-int64 equality/inequality selection-mask helper (100,000 values: 39.0–42.0 µs/op versus 92.6–103.7 µs/op portable, zero allocations, Ryzen 9 5950X). The contracts differ, no non-test in-repo caller was found, and the current host has no AVX-512. No exact local AVX-512 attempt or failed candidate exists; C015's old string-loop rejection is unrelated.
+- FTS-248 is held pending exact parity and matched same-workload AVX2/AVX-512 timing on capable hardware. FTS-012 and FTS-246 are adjacent bit-unpack/range-ID paths; CH-048/C015 and RPD-204/205 have distinct predicate/codec owners. No Hatrie implementation or behavior change ran.
+- Final validation passed at FTS 248/248, 1,082 IDs, zero unmapped, 1,361 edges, 1,087 mechanisms (588 represented, 262 excluded, 237 held), zero unresolved and zero eligible. Immediate temporary inventories were empty. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4847 is complete and CP4848 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4847 source-inventory validation — 2026-12-30", cleanup_done, end_marker="## CP4846 source-inventory validation — 2026-12-30"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4847 publication receipt and final validation")
+
+
 def self_test() -> None:
     global ROOT
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
@@ -4805,6 +4952,42 @@ def self_test() -> None:
                 raise AssertionError("CP4847 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
                 raise AssertionError("CP4846 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
+    cp4847_edits = source_edits_cp4847("2026-12-30 02:24")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "line-set" and edit.anchor == "| FTS-248 |" and "#3403" in edit.replacement for edit in cp4847_edits):
+        raise AssertionError("CP4847 FTS-248 source row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and "FTS-248" in edit.replacement for edit in cp4847_edits):
+        raise AssertionError("CP4847 FTS-248 crosswalk self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "avx512-filter-vec-backend" in edit.replacement and "CP4847" in edit.replacement for edit in cp4847_edits):
+        raise AssertionError("CP4847 adoption row self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "replace" and "CP3403" in edit.replacement and "unrelated M235 host-gate deferral" in edit.replacement for edit in cp4847_edits):
+        raise AssertionError("CP4847 checkpoint-number collision self-test failed")
+    if "Tantivy PR #3403" not in BENCHMARK_SECTION_CP4847 or "5950X" not in BENCHMARK_SECTION_CP4847 or "2.06–2.43x" not in BENCHMARK_SECTION_CP4847:
+        raise AssertionError("CP4847 source and local capability evidence self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "section-replace" and "CP4847" in edit.replacement for edit in cp4847_edits):
+        raise AssertionError("CP4847 cleanup evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4847" in edit.replacement for edit in cp4847_edits):
+        raise AssertionError("CP4847 Makefile default self-test failed")
+    if any("FTS-249" in edit.replacement for edit in cp4847_edits):
+        raise AssertionError("CP4847 duplicate FTS ID self-test failed")
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4847-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4847 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4847_CLEANUP_PENDING + "\n\n## CP4846 source-inventory validation — 2026-12-30\nolder receipt\n"
+        atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            receipt_cp4847("abcdef1234567890", "2026-12-30 02:24", "0:05")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "Screened open, non-draft Tantivy PR #3403" not in goal_result:
+                raise AssertionError("CP4847 receipt completion self-test failed")
+            if "## CP4848 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4848 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4847 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
     cp4837_edits = source_edits_cp4837("2026-12-29 22:40")
@@ -5338,7 +5521,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846"), default="cp4846")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847"), default="cp4847")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -5409,6 +5592,8 @@ def main() -> int:
             receipt_cp4845(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4846":
             receipt_cp4846(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4847":
+            receipt_cp4847(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

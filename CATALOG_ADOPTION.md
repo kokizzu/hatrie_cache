@@ -23,22 +23,22 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-30 02:03 SGT
+## Current audit snapshot — 2026-12-30 02:28 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,081 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,082 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 213/213, and supplementary FTS 247/247. It found zero unmapped
-IDs, 1,360 source-to-mechanism edges, and 1,086 distinct mechanisms:
-588 represented, 262 excluded, 236 held, zero unresolved, and zero
-eligible. CP4846 adds excluded FTS-247 for OpenSearch PR #23768's sizing of
-nested term-result structures by each parent bucket's observed term count.
-The OpenSearch reproduction reports identical response hashes and 4,800 MB
-of outside-TLAB allocation events before versus none after for 1,000 parents
-and 50,000 returned terms. Hatrie's columnar SQL group paths create state only
-when a matched key first appears and have no nested per-parent terms collector
-or global-ordinal result array. MZ-026's code-keyed group benchmark is related
-context, not a matched measurement. The global eligible count remains zero.
-See CP4846 in `GOAL_PROGRESS.md`.
+Redpanda 213/213, and supplementary FTS 248/248. It found zero unmapped
+IDs, 1,361 source-to-mechanism edges, and 1,087 distinct mechanisms:
+588 represented, 262 excluded, 237 held, zero unresolved, and zero
+eligible. CP4847 adds held FTS-248 for Tantivy PR #3403's AVX-512
+`filter_vec_in_place` backend. Tantivy reports 17.5–19.7% faster end-to-end
+filtering and 2.06–2.43x isolated filtering versus AVX2 on a Ryzen 9 7950X3D;
+these are upstream measurements. Hatrie's closest owner is C015's AVX2
+`MatchInt64SIMD`, which writes an int64 equality/inequality selection mask,
+not compacted IDs from an inclusive u32 range. The current Ryzen 9 5950X host
+does not expose AVX-512 and no non-test in-repository caller exists. The
+candidate remains held for exact parity and matched timing on capable hardware;
+global eligible count remains zero. See CP4847 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -248,6 +248,7 @@ See CP4846 in `GOAL_PROGRESS.md`.
 | unique-id-fastfield-term-lookup | FTS-245 | excluded | CP4840 | Tantivy #3400 reads generated UniqueId TermQuery/TermSetQuery values from `.fast` and avoids `.term`/`.idx` storage. Full source library tests and all-feature check pass, but no comparative benchmark is reported. Hatrie has SQL UUID strings, not generated unique-ID semantics or a direct fast-field term lookup owner. FTS-057 and FTS-223/224 are adjacent. New field/uniqueness/query behavior is outside scope; no local timing. |
 | packed-fastfield-range-id-scan | FTS-246 | excluded | CP4841 | Tantivy #3303 adds a full-range short-circuit and chunked high-level numeric fast-field range-to-ID scan. Hatrie stores fixed-width 64-bit numeric columns, with segment min/max metadata and exact row predicates; no compressed fast-field range-ID owner exists. FTS-012 is low-level range decoding, FTS-211 is segment pruning, and RPD-204/205 are codec write/full-block decode. No exact local attempt or matched timing; direct transfer needs a new query/index path. |
 | parent-bucket-term-result-sizing | FTS-247 | excluded | CP4846 | OpenSearch #23768 sizes per-parent terms result structures by the owning bucket's collected child count when `min_doc_count` is positive, while retaining global-ordinal sizing when zero-count buckets must be emitted. The source reproduction reports equal response hashes and 4,800 MB of outside-TLAB allocations before versus zero after for 1,000 parents with 50 terms each. Hatrie's current columnar group paths grow states only as matched keys appear and have no nested parent-bucket terms array. MZ-026's code-keyed flat grouping is a separate mechanism. No exact local attempt or matched timing exists. |
+| avx512-filter-vec-backend | FTS-248 | held | CP4847 | Tantivy #3403's AVX-512F/POPCNT `filter_vec_in_place` compacts matching u32 range row IDs; Hatrie's closest C015 owner is AVX2 int64 equality/inequality into a selection mask. The host Ryzen 9 5950X lacks AVX-512, and no in-repo production caller or exact local attempt exists. Hold for parity and matched timing on capable hardware. |
 | same-position-ngram-token-filter | FTS-225 | excluded | CP4803 | Hatrie has no n-gram token stream with multiple token texts at one position; set-style term dedup and byte-trigram LIKE pruning are different owners. |
 | bitpacked-range-bound-normalization | FTS-226 | excluded | CP4804 | Tantivy fixes upper-bound saturation below a bitpacked column minimum; Hatrie has no min-relative bitpacked fast-field transform. FTS-211 covers adjacent direct min/max segment skipping. |
 | boolean-intersection-scorer-retention | FTS-227 | excluded | CP4809 | Tantivy avoids retaining an oversized scorer vector during Boolean intersection construction. Hatrie has no boxed scorer objects or retained empty-intersection buffer; its query-local Roaring posting descriptors are a different allocation. |

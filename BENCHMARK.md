@@ -65508,3 +65508,45 @@ Exclude direct transfer because the source's overallocated per-parent terms
 structure has no Hatrie counterpart. No Go test or candidate timing ran because
 there is no matching local implementation path to exercise. Hatrie's API,
 SQL semantics, and production behavior remain unchanged.
+
+<a id="cp4847-source-screen-tantivy-pr-3403-avx512-filter-vec-backend-2026-12-30"></a>
+## CP4847 source screen: Tantivy PR #3403 AVX-512 filter-vector backend — 2026-12-30
+
+As checked 2026-12-30, [Tantivy PR #3403](https://github.com/quickwit-oss/tantivy/pull/3403)
+is open, non-draft, and mergeable at head `dfdc8a8f55c346920b6e773f4c49255f7244b4b3`.
+It has one commit and two changed files. The change adds a runtime-dispatched
+x86_64 AVX-512F plus POPCNT backend for `filter_vec_in_place`. It filters
+decoded u32 values against an inclusive range, builds matching row IDs, and
+compacts them in place with `_mm512_maskz_compress_epi32`/`vpcompressd`; its
+loop processes two 16-lane vectors before a scalar tail. The PR reports 25/25
+`tantivy-bitpacker` tests, clippy with warnings denied, and nightly rustfmt
+passing. Hatrie's checkpoint CP3403 is an unrelated M235 host-gate deferral
+dated 2026-12-14; the matching digits do not indicate a prior attempt at
+Tantivy PR #3403.
+
+On an AMD Ryzen 9 7950X3D, the PR reports end-to-end `filter_vec` timings of
+0.0339 to 0.0278 ms (18.0% faster) for dense, 0.0349 to 0.0288 ms (17.5%) for
+sparse, and 0.0330 to 0.0265 ms (19.7%) for full selection. Its isolated
+65,536-u32 filter reports 2.06–2.43x versus AVX2 across the listed
+selectivities. These are upstream numbers; they are not Hatrie measurements.
+
+Hatrie's closest owner is C015's `hatPredicate.MatchInt64SIMD`: an AVX2
+assembly path for signed int64 equality/inequality that writes a reusable
+selection mask, with portable fallback for other operators and shapes. The
+existing 100,000-value equality benchmark on a Ryzen 9 5950X reports
+39.0–42.0 µs/op versus 92.6–103.7 µs/op portable, with zero allocations.
+`MatchInt64` is exported, but no non-test in-repository caller was found. The
+current host is a Ryzen 9 5950X and exposes no AVX-512 feature. The source's
+inclusive u32 range-to-ID compaction contract is different from Hatrie's int64
+equality-to-mask contract. FTS-012 covers lower-level bit unpacking, FTS-246
+covers a high-level compressed range-to-ID scan, and RPD-204/205 cover packed
+codec writes/full-block decoding; these remain distinct. No exact Hatrie
+AVX-512 attempt or failed candidate exists. C015's rejected word-at-a-time
+string loop is unrelated.
+
+Hold an exploratory AVX-512 backend only for the existing public selection-mask
+helper. Require exact parity across operators, lengths, mask boundaries and
+tails, then stable matched same-workload AVX2 and AVX-512 measurements on a
+capable host before implementation. No local candidate test or timing ran
+because this host cannot execute AVX-512 and upstream's compaction benchmark
+does not match the Hatrie output contract. No Hatrie API or behavior changed.

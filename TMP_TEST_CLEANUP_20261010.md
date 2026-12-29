@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4847 source-inventory validation — 2026-12-30
+
+- The baseline source-catalog updater self-test passed before edits. Its immediate task-owned temp audit was zero; exact `hatrie-fts-source-*` and `hatrie-catalog-adoption-*` scans were empty.
+- The CP4847 test-first assertions were added before the updater implementation. The self-test then failed as expected with `NameError: source_edits_cp4847 not defined`, before catalog writes. The immediate owned-temp audit was total 0 and exact FTS/catalog source-prefix scans were empty.
+- While refreshing the evidence note, two new assertions failed before any catalog write: one expected the source-evidence replacement fragment itself to contain the separate 5950X benchmark text, and another expected a summary percentage range not used by the detailed per-selectivity table. They now check the CP3403 collision in its replacement and the 5950X plus isolated-speedup evidence in the full benchmark section. A later plan also rejected a stale pre-refresh benchmark anchor before writes; it was corrected to the current collision sentence. The immediate owned-temp audits were total 0 and exact source-prefix scans were empty.
+- Tantivy PR #3403 is open, non-draft, and mergeable at head `dfdc8a8f55c346920b6e773f4c49255f7244b4b3`, with one commit and two files. It adds runtime-dispatched AVX-512F/POPCNT `filter_vec_in_place` for inclusive u32 ranges and in-place row-ID compaction. The PR reports 17.5–19.7% faster end-to-end filtering and 2.06–2.43x isolated filtering versus AVX2 on a Ryzen 9 7950X3D; 25/25 tests, clippy, and nightly formatting pass upstream.
+- Hatrie's CP3403 is an unrelated M235 host-gate deferral dated 2026-12-14; its number is a collision, not a prior attempt at Tantivy PR #3403.
+- Hatrie's closest owner is C015's AVX2 signed-int64 equality/inequality selection-mask helper, whose 5950X benchmark is 39.0–42.0 µs/op versus 92.6–103.7 µs/op portable at zero allocations. Its input/output contract differs from Tantivy's u32 inclusive-range compactor, it has no in-repo non-test caller, and the current 5950X host exposes no AVX-512. No exact local AVX-512 attempt or failure exists; the older C015 string-loop rejection is a different owner.
+- FTS-248 is held for a possible AVX-512 backend to the existing public selection-mask helper. Require exact parity and stable same-workload timing on capable hardware before implementation. FTS-012 bit unpacking, FTS-246 range-ID scanning, CH-048/C015 typed predicate paths, and RPD-204/205 codec paths are adjacent or different owners.
+- Final FTS/crosswalk/adoption and Markdown validation, exact temporary cleanup, publication, and completion receipt remain pending. No Hatrie implementation, API, or behavior change ran.
+
 ## CP4846 source-inventory validation — 2026-12-30
 
 - Baseline updater self-test and pre-edit FTS/adoption validators passed: FTS 246/246; 1,080 IDs, zero unmapped, 1,359 edges, and 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved/eligible. Immediate task-owned temp audits and exact source-prefix scans were empty.
