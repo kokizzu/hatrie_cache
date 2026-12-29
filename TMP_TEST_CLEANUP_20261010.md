@@ -36129,11 +36129,11 @@ M052ae/controller/Go-test paths. The retained output is
 
 ## CP4831 source-inventory validation — 2026-12-29
 
-- Baseline `make -s test-fts-source-catalog-update` passed. After adding the CP4831 test-first assertions, the expected-red run failed because `source_edits_cp4831` was not implemented. The immediate `optimization-tmp-current-status` audit returned total 0, and no `/tmp/hatrie-fts-source-*` directory remained.
-- The first post-implementation updater self-test failed because the benchmark assertion searched for `overlapping buckets`, while the heading says `overlapping range buckets`; no catalog documents had been applied. The assertion was corrected to match the complete phrase, and the passing rerun is recorded below.
-- Tantivy PR #3397 is open and non-draft, updated 2026-12-29 12:21 UTC. It adds overlapping range-bucket request semantics and a prefix-max scan; its body reports correctness tests but no comparative timings.
-- Hatrie has equal-width `TypedTable.Histogram` snapshots and contiguous `BucketTimeSeries` buckets, with no matching non-test aggregation caller. FTS-054, FTS-069, FTS-230, and FTS-015 remain distinct. The histogram-guided SQL planner's selective/control failure is documented and rolled back; do not retry that method.
-- Catalog validation and publication are pending. Existing ignored local helpers, recovery evidence, and generated Svelte paths remain preserved under their verified ignore rules. No tracked or nonignored untracked paths were present at preflight.
+- Baseline updater self-test passed. The test-first CP4831 assertion then failed as expected because `source_edits_cp4831` was absent; after implementation the updater self-test passed. Immediate owned-temp audits returned total 0 and no `hatrie-fts-source-*` directories remained.
+- FTS product map and crosswalk passed at 239/239. Catalog adoption passed at 1,072 unique IDs, zero unmapped, 1,351 edges, and 1,077 mechanisms (588 represented, 254 excluded, 235 held), zero unresolved, and zero eligible. Inspiration crosswalk and benchmark Markdown validation passed. No Hatrie code or contract changed.
+- Tantivy PR #3397 is an additive overlapping range-aggregation request with no comparative source timing. Hatrie's equal-width histogram snapshots and contiguous time buckets have no matching caller. The older histogram-guided SQL planner regression remains rolled back and closed; no unchanged retry was made.
+- Tracked files and nonignored untracked paths were clean at preflight. Existing ignored branch helpers, recovery evidence, and generated Svelte paths remain preserved under their ignore rules. Source commit 9d80b645a17a0f985bff1ee708d573c289ba6cec is verified on `origin/master` with zero ahead/behind; CP4831 is complete and CP4832 remains open.
+
 ## CP4830 source-inventory validation — 2026-12-29
 
 - The updater self-test baseline passed before CP4830. The test-first assertion then failed as expected because `source_edits_cp4830` was absent; after implementation the updater self-test passed. Immediate `optimization-tmp-current-status` audits returned total 0 and no `hatrie-fts-source-*` directories remained.
