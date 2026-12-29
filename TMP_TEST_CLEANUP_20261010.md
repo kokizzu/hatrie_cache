@@ -36129,12 +36129,13 @@ M052ae/controller/Go-test paths. The retained output is
 
 ## CP4814 source-inventory validation — 2026-12-29
 
-- Baseline catalog gates passed before edits: FTS source map 229/229, crosswalk 229/229, 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), and zero eligible. The immediate owned-temp audit returned total 0, `remaining: []`.
-- OpenSearch PR #24161 is open and non-draft. It unwraps `BoostQuery` around a date range under `bool.filter`, and guards the existing points-index histogram rewrite for positive `min_score` and score-dependent subaggregations. Its `big5` figures are source-product measurements.
-- Hatrie has no points index, SQL date-histogram caller, or compatible aggregation rewrite. `TypedTable.Histogram` is a separate exact snapshot with no SQL executor caller. FTS-054 interval skipping and FTS-069 bulk collection are adjacent but distinct; the prior range-histogram planner regression is a different method.
-- No FTS-230-specific Hatrie attempt or candidate timing was found. No production code or behavior changed. The source row is excluded for lack of a compatible owner and caller.
-- The pre-edit Git inventory had no staged, modified, or nonignored untracked paths. Twenty-seven existing ignored paths remain classified and preserved: 18 local branch-review/recovery helpers, seven recovery-evidence paths, and two generated Svelte output/dependency directories. No task-owned temporary paths remain.
-- CP4814 source and receipt publication are pending catalog gates and the primary-branch push.
+- Baseline gates passed before edits: FTS 229/229, 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), zero eligible; owned-temp inventory was empty.
+- OpenSearch PR #24161 remains open and non-draft. It recognizes a range under `bool.filter` for an existing points-index date-histogram path and skips that path for positive `min_score` or score-dependent subaggregations. Upstream reports 53x hourly and 18x minute bool-filter cases on the first 10M `big5` documents; top-level range was already optimized, one minute aggregate was 5% slower in one comparison, and avg had no consistent gain.
+- Hatrie has no compatible points-index/date-aggregation owner or SQL caller. `TypedTable.Histogram` is a separate exact snapshot API. FTS-054 interval skipping and FTS-069 bulk collection are adjacent, distinct mechanisms; the earlier range-histogram planner regression is a different method. No exact local attempt or Hatrie candidate timing exists. No production code or behavior changed.
+- Post-edit gates passed at FTS 230/230, 1,062 IDs, zero unmapped, 1,341 edges, 1,067 mechanisms (586 represented, 247 excluded, 234 held), zero eligible; FTS self-test 15, crosswalk, inspiration self-test 12, adoption tests 8, updater verification, benchmark Markdown, and diff checks passed. Immediate owned-temp audits returned total 0, `remaining: []`.
+- Git inventory: only local `master` and `origin/master`, synchronized 0/0. No staged, modified, or nonignored untracked paths. The 27 pre-existing ignored paths remain classified and preserved: 18 local branch-review/recovery helpers, seven recovery-evidence paths, and two generated Svelte output/dependency directories.
+- Source commit b90790af28a2c55263ef8ccbb335211b49b41721 is verified on origin/master with zero ahead/behind. CP4814 is complete; the next source screen is CP4815.
+
 ## CP4813 source-inventory validation — 2026-12-29
 
 - Baseline catalog validators passed before source-document edits: FTS self-test 15, FTS map/crosswalk 229/229, inspiration self-test 12, adoption tests 8, 1,061 IDs, zero unmapped, 1,340 edges, and 1,066 mechanisms (586 represented, 246 excluded, 234 held, zero unresolved, zero eligible). The immediate owned-temp audit returned total 0, `remaining: []`.
