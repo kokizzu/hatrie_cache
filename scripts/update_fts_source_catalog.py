@@ -2122,6 +2122,25 @@ low-level packed decoding, not this high-level range selection. The global
 eligible count remains zero. See CP4841 in `GOAL_PROGRESS.md`."""
 
 
+def adoption_snapshot_cp4846(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,081 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 247/247. It found zero unmapped
+IDs, 1,360 source-to-mechanism edges, and 1,086 distinct mechanisms:
+588 represented, 262 excluded, 236 held, zero unresolved, and zero
+eligible. CP4846 adds excluded FTS-247 for OpenSearch PR #23768's sizing of
+nested term-result structures by each parent bucket's observed term count.
+The OpenSearch reproduction reports identical response hashes and 4,800 MB
+of outside-TLAB allocation events before versus none after for 1,000 parents
+and 50,000 returned terms. Hatrie's columnar SQL group paths create state only
+when a matched key first appears and have no nested per-parent terms collector
+or global-ordinal result array. MZ-026's code-keyed group benchmark is related
+context, not a matched measurement. The global eligible count remains zero.
+See CP4846 in `GOAL_PROGRESS.md`."""
+
+
 def adoption_snapshot_cp4833(snapshot_at: str) -> str:
     return f"""## Current audit snapshot — {snapshot_at} SGT
 
@@ -2430,6 +2449,25 @@ def source_edits_cp4845(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4846(snapshot_at: str) -> list[Edit]:
+    summary_old = "CP4845 screens Tantivy PR #3231 conjunction score and pruning-bound corrections under existing FTS-001 without adding an ID; `verify-fts-catalog-crosswalk` maps 246/246 across the four core catalogs and Redpanda."
+    summary_new = "CP4845 screens Tantivy PR #3231 conjunction score and pruning-bound corrections under existing FTS-001 without adding an ID; CP4846 adds excluded FTS-247 for OpenSearch PR #23768's per-parent terms-result sizing; `verify-fts-catalog-crosswalk` maps 247/247 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 246 patterns reconciled on 2026-12-30.", "Supplementary seed map with 247 patterns reconciled on 2026-12-30."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-246 |", FTS_247_PARENT_BUCKET_TERM_RESULT_SIZING_CP4846),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 247 |", "| 246 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", summary_new, old=summary_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 246 supplementary FTS IDs gives 1080 audited IDs.", "Adding 247 supplementary FTS IDs gives 1081 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-246)", "## FTS primary-catalog deduplication (FTS-001 through FTS-247)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-246 |", FTS_247_CROSSWALK_ROW_CP4846),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4846(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| packed-fastfield-range-id-scan |", ADOPTION_PARENT_BUCKET_TERM_RESULT_SIZING_CP4846),
+        Edit("BENCHMARK.md", "append", "## CP4846 source screen:", BENCHMARK_SECTION_CP4846),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4845 source-inventory validation — 2026-12-30", CP4846_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4846", old="FTS_SOURCE_SCREEN ?= cp4845"),
+    ]
+
+
 PENDING_CP4841 = """## CP4841 — Tantivy PR #3303 numeric fast-field range-to-ID scan
 
 - [ ] Screened open draft Tantivy PR #3303 and added excluded FTS-246 for its high-level full-range short-circuit and chunked `get_ids_for_value_range` scan. The PR reports upstream fast-field and end-to-end range/aggregation improvements, with four successful GitHub checks, but those are not Hatrie measurements. Hatrie numeric columns are fixed-width 64-bit values with segment min/max pruning and per-row exact predicates; it has no compressed fast-field range-to-ID reader. FTS-012 covers the lower-level `get_range` decoder; RPD-204/205 cover packed codec write/full-block decode. Their earlier frame-growth rejections and unmeasured held schedules remain unchanged. No exact PR-3303 local attempt, Hatrie parity test, or candidate timing exists. Direct transfer needs a new compressed fast-field/range-ID owner outside the no-contract-change scope. Catalog validation passed at FTS 246/246, 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved, and zero eligible; source publication and receipt remain pending."""
@@ -2493,6 +2531,62 @@ CP4841_CLEANUP_PENDING = """## CP4841 source-inventory validation — 2026-12-30
 - Hatrie numeric columns are fixed-width little-endian 64-bit values with optional validity bits. Segment min/max metadata orders or prunes work, then exact numeric predicates check rows. No compressed fast-field range-to-ID reader exists. Related RPD-204/205 helper-frame and no-timing records remain closed or gated; no exact PR-3303 attempt or matched Hatrie timing exists. No implementation or candidate benchmark ran.
 - The local code-lookup helper's fresh build failed after AST extraction because its cache path was treated as a home-directory index; its exact temporary directory was already absent at inspection. Fallback source and caller review used `rg` and direct reads. No repo file or `/tmp` artifact resulted from that failure.
 - Catalog validation passed at FTS 246/246, 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved or eligible; source publication and receipt remain pending. Preflight found zero staged/modified tracked paths and zero nonignored untracked paths. The 27 ignored paths remain the previously classified local recovery helpers/evidence and generated Svelte output/dependencies; they were preserved.
+"""
+PENDING_CP4846 = """## CP4846 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+FTS_247_PARENT_BUCKET_TERM_RESULT_SIZING_CP4846 = """| FTS-247 | Open, non-draft OpenSearch PR [#23768](https://github.com/opensearch-project/OpenSearch/pull/23768), updated 2026-12-29 13:05 UTC, sizes per-parent terms result structures from the buckets collected for that owning bucket when `min_doc_count` is positive. It retains global-ordinal sizing when zero-count buckets must be enumerated. The PR adds `CollectionStrategy.bucketsInOrd` and sizes the selection threshold and quick-select array from that bound. Its 1,000-parent reproduction with 50 terms per parent reports 1,001 outside-TLAB allocation events/4,800 MB before and zero events after, with identical response SHA-256; the PR's focused test covers 3 collected terms out of 100. These are OpenSearch results, not Hatrie measurements. | Hatrie has flat SQL grouping. `executeSQLColumnarVectorGroupAggregateBatch` and `executeSQLColumnarDictionaryGroupStates` allocate a group state when a matched key first appears; there is no nested per-parent terms result array or global-ordinal selection strategy. | Exclude direct transfer because the overallocated per-parent terms structure and matching nested aggregation owner are absent. Engine MZ-026's code-keyed group path is related context with different ownership and benchmark scope. No exact FTS-247 Hatrie attempt or matched timing exists. |"""
+FTS_247_CROSSWALK_ROW_CP4846 = """| FTS-247 | CH-U44 covers aggregate functions, not per-parent terms result selection; CH-U16 covers dictionary representation, not nested bucket sizing. | No exact Engine row for per-parent terms-selection arrays; current columnar group paths create state only for matched keys. | MZ-026's code-keyed group path is related, but it is flat grouping rather than nested parent-bucket selection. No exact Backlog owner was found. | C223 covers mergeable aggregate states, not parent-bucket result arrays. | No Redpanda nested terms aggregator or per-parent result-selection owner was found. | OpenSearch PR #23768 adds `bucketsInOrd` and sizes per-parent selection/quick-select structures by collected child buckets when `min_doc_count > 0`; its reproduction reports identical response hashes and 4,800 MB of outside-TLAB allocations before versus zero events after for 1,000 parents and 50 terms each. Hatrie's columnar SQL group-state maps add state on the first matched key and do not allocate a global-ordinal array per parent. The MZ-026 benchmark (20,000 rows/64 values; 4.54 ms to 2.57 ms) is existing code-keyed flat grouping, not this candidate. No exact local attempt or matched timing exists. | Exclude: Hatrie lacks the nested per-parent terms selection structure. Preserve current SQL grouping and output behavior; do not infer the OpenSearch allocation result as a Hatrie gain. |"""
+ADOPTION_PARENT_BUCKET_TERM_RESULT_SIZING_CP4846 = """| parent-bucket-term-result-sizing | FTS-247 | excluded | CP4846 | OpenSearch #23768 sizes per-parent terms result structures by the owning bucket's collected child count when `min_doc_count` is positive, while retaining global-ordinal sizing when zero-count buckets must be emitted. The source reproduction reports equal response hashes and 4,800 MB of outside-TLAB allocations before versus zero after for 1,000 parents with 50 terms each. Hatrie's current columnar group paths grow states only as matched keys appear and have no nested parent-bucket terms array. MZ-026's code-keyed flat grouping is a separate mechanism. No exact local attempt or matched timing exists. |"""
+BENCHMARK_SECTION_CP4846 = """<a id="cp4846-source-screen-opensearch-pr-23768-parent-bucket-term-result-sizing-2026-12-30"></a>
+## CP4846 source screen: OpenSearch PR #23768 per-parent terms-result sizing — 2026-12-30
+
+As checked 2026-12-30, [OpenSearch PR #23768](https://github.com/opensearch-project/OpenSearch/pull/23768)
+is open, non-draft, and mergeable at head `06442d58bcaf7b4251659fa498942562e5655508`.
+It has one commit and two changed files. The production change adds
+`CollectionStrategy.bucketsInOrd(owningBucketOrd)` and uses the owning bucket's
+collected child count to size both the result-selection decision and its
+quick-select array when `min_doc_count > 0`. Dense global ordinals keep the
+whole ordinal count, and the remapped strategy also keeps that bound when
+zero-count buckets must be enumerated.
+
+The PR's focused regression test collects three terms from a 100-term global
+ordinal set with `shard_size: 10`; the smaller owning-bucket count selects all
+three results instead of the priority-queue path. The author reports the other
+302 terms-aggregation tests passing. In the issue reproduction, 1,000 parent
+buckets each have 50 terms but the shard has 1.2 million ordinals. The old
+per-parent `Object[]` allocation produced 1,001 outside-TLAB events totaling
+4,800 MB; the change reports zero such events. The response still contains
+1,000 parents and 50,000 codes with an identical aggregation SHA-256. This is
+upstream evidence, not a Hatrie measurement.
+
+Hatrie's `executeSQLColumnarVectorGroupAggregateBatch` and
+`executeSQLColumnarDictionaryGroupStates` build flat SQL `GROUP BY` state.
+Their state slices and indexes grow when a matched group key first appears;
+they do not allocate one global-ordinal selection array per parent bucket.
+There is no nested terms aggregation collector or per-parent top-bucket
+selection owner in the current primary code. Engine MZ-026 is a related but
+different code-keyed flat-group path: its saved 20,000-row/64-value benchmark
+reports 4.54 ms before and 2.57 ms after, not a measurement of nested terms
+result sizing. No exact FTS-247 Hatrie attempt, failed candidate, or matched
+performance timing exists. FTS-037 nested collector/map work, FTS-066 composite
+aggregation, and FTS-069 bulk collection are adjacent mechanisms with distinct
+owners and histories.
+
+Exclude direct transfer because the source's overallocated per-parent terms
+structure has no Hatrie counterpart. No Go test or candidate timing ran because
+there is no matching local implementation path to exercise. Hatrie's API,
+SQL semantics, and production behavior remain unchanged.
+"""
+CP4846_CLEANUP_PENDING = """## CP4846 source-inventory validation — 2026-12-30
+
+- The baseline FTS source-updater self-test and the FTS map/crosswalk and catalog-adoption validators passed before edits at 246/246 FTS rows, 1,080 IDs, zero unmapped, 1,359 edges, and 1,085 mechanisms (588 represented, 261 excluded, 236 held), with zero unresolved or eligible. Each immediate owned-temp audit was zero and exact `hatrie-fts-source-*` and `hatrie-catalog-adoption-*` scans were empty.
+- The CP4846 source-updater test-first assertion was added first. The updater self-test then failed as expected with `NameError: source_edits_cp4846 not defined` before catalog writes. Immediate owned-temp status was total 0 and the exact `hatrie-fts-source-*` scan was empty.
+- After implementation, one updater self-test invocation hit a Python `SyntaxError` because the new receipt fixture assigned `ROOT` before the existing function-level `global ROOT`; moving the declaration to the start of `self_test` fixed it. The next self-test caught a fixture phrase mismatch (`4.8 GB` versus the recorded `4,800 MB`); the assertion was corrected. Both failed runs were before any catalog write and each immediate owned-temp audit was zero.
+- The completed updater self-test and CP4846 receipt fixture passed after those fixes; its private temporary fixture directory was removed on return.
+- OpenSearch PR #23768 is open, non-draft, and mergeable at head `06442d58bcaf7b4251659fa498942562e5655508`, with one commit and two changed files. It sizes per-parent terms result structures from the owning bucket's collected term count when `min_doc_count > 0`, preserving global ordinals when zero-count buckets must be emitted. The author reports identical response SHA-256 and 4,800 MB of outside-TLAB allocations before versus zero events after for 1,000 parents and 50 terms each; these are upstream, not Hatrie measurements.
+- Hatrie's columnar SQL aggregate owners create states only when matched keys appear and have no nested per-parent terms result array. MZ-026's 20,000-row code-keyed grouping benchmark is a different flat-group mechanism. No exact local attempt, failed candidate, or matched timing exists. No Go test, implementation, or Hatrie behavior change ran.
+- CP4846 adds excluded FTS-247. Final catalog and Markdown validation, exact temporary cleanup, publication, and completion receipt remain pending. The preflight worktree had no staged, modified, or nonignored untracked paths; the 27 classified ignored helper, recovery, and generated Svelte paths remain preserved.
 """
 PENDING_CP4845 = """## CP4845 — Tantivy PR #3231 conjunction scoring and bounds screen
 
@@ -2655,6 +2749,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4841(snapshot_at)
     elif screen == "cp4845":
         edits_for_screen = source_edits_cp4845(snapshot_at)
+    elif screen == "cp4846":
+        edits_for_screen = source_edits_cp4846(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -4392,7 +4488,57 @@ def receipt_cp4845(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4845 publication receipt and final validation")
 
 
+def receipt_cp4846(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4846 — OpenSearch PR #23768 per-parent terms-result sizing screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft OpenSearch PR #23768 and added excluded FTS-247. The change sizes per-parent terms result-selection and quick-select structures by the owning bucket's collected child count when `min_doc_count` is positive, preserving global-ordinal sizing when zero-count buckets must be emitted. The PR reports identical response SHA-256 and 4,800 MB of outside-TLAB allocations before versus zero events after for 1,000 parents and 50 terms each; these are OpenSearch results, not Hatrie measurements. Hatrie's columnar SQL group paths allocate group state only when matched keys appear and have no nested per-parent terms result array. Engine MZ-026's 20,000-row code-keyed flat-group benchmark (4.54 ms to 2.57 ms) is related context, not an equivalent method. No exact FTS-247 attempt, failed candidate, or matched timing exists. FTS-037, FTS-066, and FTS-069 are adjacent owners with distinct prior histories. No Go test, implementation, or Hatrie behavior change ran. Catalog validation passed at FTS 247/247, 1,081 IDs, zero unmapped, 1,360 edges, 1,086 mechanisms (588 represented, 262 excluded, 236 held), zero unresolved, and zero eligible. No staged, modified, or nonignored untracked paths remained; the 27 previously classified ignored paths remain preserved. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4846, done))
+    next_item = """## CP4847 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4847 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4846 source-inventory validation — 2026-12-30
+
+- Baseline updater self-test and pre-edit FTS/adoption validators passed: FTS 246/246; 1,080 IDs, zero unmapped, 1,359 edges, and 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved/eligible. Immediate task-owned temp audits and exact source-prefix scans were empty.
+- The test-first CP4846 assertion failed before writes with the expected `NameError: source_edits_cp4846 not defined`; the immediate owned-temp audit was 0 and exact source-prefix scan was empty. The source updater was then implemented through its existing Makefile workflow.
+- OpenSearch PR #23768 is open, non-draft, and mergeable at head `06442d58bcaf7b4251659fa498942562e5655508`, with one commit/two files. It sizes nested terms selection arrays by each owning bucket's collected child count when `min_doc_count > 0`. The upstream reproduction kept identical response hashes and reduced outside-TLAB allocations from 4,800 MB to zero for 1,000 parents and 50 terms each.
+- Hatrie's columnar group maps create state only as matched keys appear; no nested per-parent terms-selection array exists. MZ-026 code-keyed flat grouping is different evidence. No exact local attempt, candidate regression, or matched Hatrie timing exists; no Go test or code change ran.
+- Final source-updater, FTS product/crosswalk, adoption, benchmark Markdown, and diff validation passed at FTS 247/247; 1,081 IDs, zero unmapped, 1,360 edges, 1,086 mechanisms (588 represented, 262 excluded, 236 held), zero unresolved/eligible. Immediate owned-temp inventories were zero and exact CP4846 test-prefix scans were empty.
+- The worktree had no nonignored stray paths. The 27 previously classified ignored local helpers, recovery evidence, and generated Svelte paths remain preserved. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4846 is complete and CP4847 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4846 source-inventory validation — 2026-12-30", cleanup_done, end_marker="## CP4845 source-inventory validation — 2026-12-30"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4846 publication receipt and final validation")
+
+
 def self_test() -> None:
+    global ROOT
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
         edit.path == "FTS_PRODUCT_IDEAS.md"
@@ -4627,6 +4773,40 @@ def self_test() -> None:
         raise AssertionError("CP4845 Makefile default self-test failed")
     if any("FTS-247" in edit.replacement for edit in cp4845_edits):
         raise AssertionError("CP4845 duplicate FTS ID self-test failed")
+    cp4846_edits = source_edits_cp4846("2026-12-30 01:50")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "insert-after" and "FTS-247" in edit.replacement and "#23768" in edit.replacement for edit in cp4846_edits):
+        raise AssertionError("CP4846 FTS-247 source row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and "FTS-247" in edit.replacement for edit in cp4846_edits):
+        raise AssertionError("CP4846 FTS-247 crosswalk self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "parent-bucket-term-result-sizing" in edit.replacement and "CP4846" in edit.replacement for edit in cp4846_edits):
+        raise AssertionError("CP4846 adoption row self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "OpenSearch PR #23768" in edit.replacement and "4,800 MB" in edit.replacement for edit in cp4846_edits):
+        raise AssertionError("CP4846 source evidence self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "insert-before" and "CP4846" in edit.replacement for edit in cp4846_edits):
+        raise AssertionError("CP4846 cleanup evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4846" in edit.replacement for edit in cp4846_edits):
+        raise AssertionError("CP4846 Makefile default self-test failed")
+    if any("FTS-248" in edit.replacement for edit in cp4846_edits):
+        raise AssertionError("CP4846 duplicate FTS ID self-test failed")
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4846-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4846 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4846_CLEANUP_PENDING + "\n\n## CP4845 source-inventory validation — 2026-12-30\nolder receipt\n"
+        atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            receipt_cp4846("abcdef1234567890", "2026-12-30 01:50", "0:05")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "Screened open, non-draft OpenSearch PR #23768" not in goal_result:
+                raise AssertionError("CP4846 receipt completion self-test failed")
+            if "## CP4847 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4847 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4846 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
     cp4837_edits = source_edits_cp4837("2026-12-29 22:40")
     if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "line-replace" and edit.anchor == "| FTS-184 |" and "#16811" in edit.replacement for edit in cp4837_edits):
         raise AssertionError("CP4837 existing FTS-184 source update self-test failed")
@@ -4672,7 +4852,6 @@ def self_test() -> None:
         atomic_write(path, changed.encode("utf-8"), 0o600)
         if read_text(path) != changed or stat.S_IMODE(path.stat().st_mode) != 0o600:
             raise AssertionError("atomic-write self-test failed")
-    global ROOT
     original_root = ROOT
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
         fixture_root = Path(scratch)
@@ -5159,7 +5338,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845"), default="cp4845")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846"), default="cp4846")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -5228,6 +5407,8 @@ def main() -> int:
             receipt_cp4841(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4845":
             receipt_cp4845(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4846":
+            receipt_cp4846(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

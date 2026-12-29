@@ -65468,3 +65468,43 @@ PR-3231 Hatrie implementation attempt or matched local timing exists. Keep
 #3231 nested under existing FTS-001 with no new source ID. Direct transfer is
 not eligible without a matching production conjunction owner; no Hatrie code,
 contract, or behavior changed.
+
+<a id="cp4846-source-screen-opensearch-pr-23768-parent-bucket-term-result-sizing-2026-12-30"></a>
+## CP4846 source screen: OpenSearch PR #23768 per-parent terms-result sizing — 2026-12-30
+
+As checked 2026-12-30, [OpenSearch PR #23768](https://github.com/opensearch-project/OpenSearch/pull/23768)
+is open, non-draft, and mergeable at head `06442d58bcaf7b4251659fa498942562e5655508`.
+It has one commit and two changed files. The production change adds
+`CollectionStrategy.bucketsInOrd(owningBucketOrd)` and uses the owning bucket's
+collected child count to size both the result-selection decision and its
+quick-select array when `min_doc_count > 0`. Dense global ordinals keep the
+whole ordinal count, and the remapped strategy also keeps that bound when
+zero-count buckets must be enumerated.
+
+The PR's focused regression test collects three terms from a 100-term global
+ordinal set with `shard_size: 10`; the smaller owning-bucket count selects all
+three results instead of the priority-queue path. The author reports the other
+302 terms-aggregation tests passing. In the issue reproduction, 1,000 parent
+buckets each have 50 terms but the shard has 1.2 million ordinals. The old
+per-parent `Object[]` allocation produced 1,001 outside-TLAB events totaling
+4,800 MB; the change reports zero such events. The response still contains
+1,000 parents and 50,000 codes with an identical aggregation SHA-256. This is
+upstream evidence, not a Hatrie measurement.
+
+Hatrie's `executeSQLColumnarVectorGroupAggregateBatch` and
+`executeSQLColumnarDictionaryGroupStates` build flat SQL `GROUP BY` state.
+Their state slices and indexes grow when a matched group key first appears;
+they do not allocate one global-ordinal selection array per parent bucket.
+There is no nested terms aggregation collector or per-parent top-bucket
+selection owner in the current primary code. Engine MZ-026 is a related but
+different code-keyed flat-group path: its saved 20,000-row/64-value benchmark
+reports 4.54 ms before and 2.57 ms after, not a measurement of nested terms
+result sizing. No exact FTS-247 Hatrie attempt, failed candidate, or matched
+performance timing exists. FTS-037 nested collector/map work, FTS-066 composite
+aggregation, and FTS-069 bulk collection are adjacent mechanisms with distinct
+owners and histories.
+
+Exclude direct transfer because the source's overallocated per-parent terms
+structure has no Hatrie counterpart. No Go test or candidate timing ran because
+there is no matching local implementation path to exercise. Hatrie's API,
+SQL semantics, and production behavior remain unchanged.
