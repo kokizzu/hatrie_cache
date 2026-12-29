@@ -1332,11 +1332,15 @@ def receipt_cp4818(source_commit: str, completed_at: str, elapsed: str) -> None:
 
     elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
     done = (
+        "## CP4818 — Tantivy PR #3368 dictionary-block decode and term-ordinal memoization\n\n"
         f"- [x] {completed_at} ({elapsed_display}) CP4818 screened open draft Tantivy PR #3368 under existing FTS-016 and FTS-216; no new source ID or Hatrie candidate was added. It adds internal SSTable dictionary-block iteration and a 16 MB raw-byte cache, plus eager per-term-ordinal JIT evaluation after 16 distinct terms and 2-bit Bool memo pages. The PR reports tests, clippy, and rustfmt passing, but no comparative latency/allocation results; full workspace CI and live high-cardinality-output validation remain in progress. Hatrie stores dictionary values in memory and delegates SSTable internals to Pebble. Its nearby FTS-216 regex-by-code test passed parity but failed unchanged-source controls at 28.17% paired spread before candidate timing; that failure does not measure block decoding. No Hatrie test, benchmark, or production change ran. Catalog gates passed at FTS 232/232, 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), and zero eligible. Updater self-test/source verification, FTS/crosswalk, inspiration, adoption, benchmark Markdown, and diff checks passed; every owned-temp audit returned total 0. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
     )
     goal_path = ROOT / "GOAL_PROGRESS.md"
     goal_text = read_text(goal_path)
-    goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4818, done))
+    legacy_done = done.split("\n\n", 1)[1]
+    if done not in goal_text:
+        goal_anchor = PENDING_CP4818 if PENDING_CP4818 in goal_text else legacy_done
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", goal_anchor, done))
     next_item = """## CP4819 — next distinct Redpanda or FTS/Tantivy source screen
 
 - [ ] Screen one distinct current source mechanism; inspect source status, Hatrie owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."""
@@ -1348,6 +1352,9 @@ def receipt_cp4818(source_commit: str, completed_at: str, elapsed: str) -> None:
     cleanup_done = f"""## CP4818 source-inventory validation — 2026-12-29
 
 - Baseline validators passed at FTS 232/232, 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), and zero globally eligible. Every immediate owned-temp audit returned total 0, `remaining: []`.
+- After the CP4818 receipt, the adoption audit failed because the receipt replacement removed the CP4818 checkpoint heading that its ledger row cites. The helper now preserves that heading and its self-test checks it; the post-fix adoption audit passed with 1,064 IDs, zero unmapped, 1,343 edges, and zero eligible.
+- The first patch attempt to extend the receipt self-test used an outdated fixture anchor and changed no files. After rereading the current test block, the corrected patch applied and the helper self-test passed.
+- The first corrective receipt attempt stopped because the updater still expected the pending checklist text while the published file contained the old completed bullet. It wrote no project documents; the immediate owned-temp audit returned total 0. The helper now repairs both pending and legacy completed forms, and its self-test covers both.
 - The initial CP4818 receipt self-test failed on an assertion capitalization mismatch (`Source commit` versus `source commit`); the fixture changed no project documents and its immediate owned-temp audit was empty. The assertion now matches the receipt text.
 - The next self-test failed because that capitalization edit matched the CP4815 assertion rather than CP4818. It changed no project documents and its immediate owned-temp audit was empty. Each receipt fixture now checks its own exact capitalization.
 - The first CP4818 plan failed because the FTS-216 product row does not contain a standalone upstream-results sentence; it is present only in the crosswalk. No document was written and the immediate temp audit was empty. The product and crosswalk now use separate exact anchors.
@@ -1471,12 +1478,24 @@ def self_test() -> None:
             receipt_cp4818("abcdef1234567890", "2026-12-29 15:00", "0:10")
             goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
             cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "## CP4818 — Tantivy PR #3368 dictionary-block decode and term-ordinal memoization" not in goal_result:
+                raise AssertionError("CP4818 receipt checkpoint heading was not preserved")
             if "- [x] 2026-12-29 15:00 (0:10) CP4818 screened" not in goal_result:
                 raise AssertionError("CP4818 receipt completion self-test failed")
             if "## CP4819 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
                 raise AssertionError("CP4819 receipt handoff self-test failed")
             if "source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
                 raise AssertionError("CP4818 cleanup receipt self-test failed")
+            legacy_result = goal_result.replace(
+                "## CP4818 — Tantivy PR #3368 dictionary-block decode and term-ordinal memoization\n\n",
+                "",
+                1,
+            )
+            atomic_write((fixture_root / "GOAL_PROGRESS.md"), legacy_result.encode("utf-8"), 0o600)
+            receipt_cp4818("abcdef1234567890", "2026-12-29 15:00", "0:10")
+            repaired_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            if "## CP4818 — Tantivy PR #3368 dictionary-block decode and term-ordinal memoization" not in repaired_result:
+                raise AssertionError("CP4818 receipt did not repair a legacy completed bullet")
         finally:
             ROOT = original_root
     print("FTS source update helper self-test: passed")
