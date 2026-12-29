@@ -36093,6 +36093,18 @@ M052ae/controller/Go-test paths. The retained output is
 - `make -s verify-benchmark-md-update`: passed. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
 - No Go test or benchmark ran for this documentation-only source screen. All owned temporary-file audits were empty; no test-owned paths needed removal.
 
+## CP4805 source-inventory validation — 2026-12-29
+
+- Baseline before the documentation edit: FTS self-test 15/15; FTS map and crosswalk 226/226; inspiration-crosswalk self-test 12/12; catalog adoption tests 8/8; full audit 1,058 IDs, zero unmapped, 1,337 edges, and 1,063 mechanisms (586 represented, 244 excluded, 233 held, zero eligible); benchmark Markdown validation passed. Every immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, and `remaining: []`.
+- `make -s test-fts-product-ideas-audit`: passed 15 self-test cases. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
+- `make -s verify-fts-product-ideas`: passed with 226 sequential rows and resolved local links. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
+- `make -s test-inspiration-crosswalk-audit`: passed 12 self-test cases. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
+- `make -s verify-fts-catalog-crosswalk`: mapped 226/226. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
+- `make -s test-catalog-adoption`: passed 8/8. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
+- `make -s verify-catalog-adoption`: reconciled 1,058 IDs, zero unmapped, 1,337 edges, and 1,063 mechanisms (586 represented, 244 excluded, 233 held, zero eligible). Immediate temp audit: exit `0`, total `0`, `remaining: []`.
+- `make -s verify-benchmark-md-update`: passed. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
+- No Go test or Hatrie candidate benchmark ran for this documentation-only screen. All owned temporary-file audits were empty; no task-owned path required cleanup.
+
 ## CP4803 source-inventory validation — 2026-12-29
 
 - Baseline before the documentation edit: FTS self-test 15/15; FTS map and crosswalk 224/224; inspiration-crosswalk self-test 12/12; catalog adoption tests 8/8; full audit 1,056 IDs, zero unmapped, 1,335 edges, and 1,061 mechanisms; benchmark Markdown validation passed. Every immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, and `remaining: []`.

@@ -64223,3 +64223,36 @@ implement the bound-normalization rule. No exact Hatrie attempt or matched
 performance measurement exists. Exclude FTS-226 as a distinct encoding-side
 correctness mechanism without a compatible Hatrie owner. No Hatrie code,
 contract, behavior, or benchmark changed.
+
+### CP4805 source screen — FTS-004 range-docset seeking
+
+Open Tantivy PR [#3386](https://github.com/quickwit-oss/tantivy/pull/3386)
+adds object-safe `Weight::for_each_pruning_in_range` for a half-open,
+segment-local DocId interval. The default implementation seeks and stops at
+the exclusive end; term and boolean weights retain their specialized
+Block-WAND paths. The release microbenchmark uses one synthetic 200,000-doc
+segment and collects `[190000, 191000)`: single-term median 375→6.3 µs,
+two-term union 1,916→16.8 µs, tied three-term union 3,208→2,955 µs because
+score-order safety retains prefix traversal, and two-term intersection
+710→10.9 µs. These are upstream results with weight construction excluded.
+The PR reports exact ordered IDs and score-bit parity across block boundaries,
+fixed/increasing thresholds, and bounded ranges. Its author reports
+`cargo test -p tantivy --lib` passing with 1,362 tests and 8 ignored, plus
+Clippy and nightly rustfmt; these checks were run upstream, not in Hatrie.
+
+Stacked Tantivy PR [#3387](https://github.com/quickwit-oss/tantivy/pull/3387)
+extends the same range-limited collection family to sorted disjoint intervals,
+reusing one scorer set and threshold. Treat it as an extension of FTS-004,
+not a separate source ID. Hatrie's `TokenPostingsIndex.MatchRankedInto`
+accepts a query and ranking options but no segment-local DocId interval. It
+has no range-docset or segment-collector owner; existing CH-U48 parity tests
+and ranked benchmarks cover whole-index results. A compatible local method
+would add query behavior rather than optimize a current range caller.
+
+Exclude the source family under the behavior-preserving goal. Preserve exact
+score bits and tie order; Tantivy falls back to prefix traversal when seeking
+could reorder floating-point additions for some three-plus-term unions.
+FTS-001/005 WAND A/A schedules already closed on unstable unchanged-source
+controls before candidate timing; do not retry them unchanged as evidence for
+this range path. No FTS-004-specific Hatrie attempt or matched local timing
+exists. No Hatrie code, contract, behavior, or benchmark changed.

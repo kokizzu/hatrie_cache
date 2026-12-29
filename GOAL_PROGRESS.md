@@ -79113,8 +79113,28 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   host-gated timing parked and do not reopen the closed TR-026 schedule
   unchanged.
 
-## CP4805 — next distinct Redpanda or FTS/Tantivy source screen
+## CP4805 — Tantivy range-limited ranked collection screen
 
-- [ ] Screen one distinct source mechanism against current Hatrie ownership,
-  transferability, catalog overlap, and exact failed-attempt history. Record
-  source evidence and disposition before considering implementation.
+- [ ] Screened open Tantivy PRs #3386 and #3387 under existing FTS-004;
+  publication and post-push verification remain pending. PR #3386 adds
+  segment-local `Weight::for_each_pruning_in_range` with specialized
+  Block-WAND and a default seek/stop implementation. Its synthetic upstream
+  medians improve single term 375→6.3 µs, two-term union 1,916→16.8 µs, and
+  two-term intersection 710→10.9 µs; a tied three-term union falls back from
+  3,208 to 2,955 µs to preserve score order. PR #3387 stacks multi-range
+  scorer reuse on the same owner, so no duplicate source ID was added.
+  Hatrie's `TokenPostingsIndex.MatchRankedInto` has no DocId range parameter
+  or segment collector; CH-U48 tests and timing cover whole-index results.
+  The method would add query behavior without a current range caller.
+  Exclude the FTS-004 family for this behavior-preserving optimization goal.
+  FTS-001/005 WAND A/A controls remain closed and are not an FTS-004 attempt.
+  No Hatrie code or candidate timing ran. Baseline and post-edit validators
+  passed: FTS self-test 15/15, map and crosswalk 226/226,
+  inspiration-crosswalk self-test 12/12, adoption tests 8/8, ledger audit
+  1,058 IDs, zero unmapped, 1,337 edges, 1,063 mechanisms (586 represented,
+  244 excluded, 233 held, zero eligible), and benchmark Markdown validation.
+  Every immediate owned-temp audit returned total zero and no paths. The
+  pre-edit worktree was clean on synced `master`; no stray files needed
+  classification or ignore rules. The six current modified paths are all
+  CP4805 inventory/checkpoint/cleanup documents and are the only pending
+  worktree changes. Publication and post-push verification remain pending.
