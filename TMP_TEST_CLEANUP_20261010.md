@@ -36127,6 +36127,17 @@ M052ae/controller/Go-test paths. The retained output is
 - Post-edit the final combined command passed in 1.27 s: FTS self-test 15/15, FTS map/crosswalk 227/227, inspiration self-test 12/12, adoption tests 8/8, 1,059 IDs, zero unmapped, 1,338 edges, 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. `git diff --check` passed. Immediate owned-temp status at 11:00 SGT returned exit `0`, total `0`, `remaining: []`.
 - PR #3352's parity tests and retained-heap/timing results are source-reported evidence only. No Hatrie code changed, and no Hatrie test or candidate timing ran because there is no boxed scorer-buffer owner or local implementation candidate.
 
+## CP4821 source-inventory validation — 2026-12-29
+
+- Baseline gates passed at FTS 233/233; 1,065 IDs, zero unmapped, 1,344 edges, 1,070 mechanisms (587 represented, 249 excluded, 234 held), and zero eligible. Task-owned temp inventory was empty.
+- First updater self-test failed because the CP4821 receipt fixture expected lowercase `source commit`, while the receipt writes `Source commit`. The fixture ran only in an isolated temporary directory; no catalog file was changed, and the immediate owned-temp audit returned total 0. The assertion now matches the receipt capitalization.
+- First CP4821 source plan failed because the FTS-030 source anchor omitted the Markdown link around Lucene's `LRUQueryCache`; no file was written and the immediate owned-temp audit returned total 0. The updater now uses the exact linked source text.
+- Lucene PR #17173 was verified open, non-draft, updated 2026-12-28. It switches admission sizing to segment `maxDoc` and caps each query's accumulated entries at 20% of one partition's RAM. Its patch adds tests for dense/sparse cost estimates, actual versus estimated size, and per-query retention. No comparative performance numbers are reported; GitHub returned no combined status entries for the head commit.
+- The concurrent updated-PR inventory found Tantivy #3396, already mapped by CP4795 under FTS-014, so it was not counted again. The same search for open Redpanda PRs updated since 2026-12-28 returned no results.
+- The PR also makes two cache methods final and copies a payload-check query's payload list. Record this API/immutability scope change; it is not a behavior-preserving Hatrie optimization.
+- Hatrie's SQLQueryConditionCache is bounded by entry count and matched rows, version-scoped, opt-in, and lacks a segment/partition owner or non-test constructor caller. Reused CP4291's seven normal and race tests because the local cache file has not changed since that evidence. Reused the C207 warm/cold benchmark only as existing cache evidence, not as a measurement of Lucene's byte cap.
+- Failure history: CP4291 fixed an earlier `[1 2]` vs `[0 2]` reader mismatch and a race from rewriting a published slice; no exact local per-query RAM cap attempt exists. M248's separate stale-result publication race remains deferred. No implementation or candidate timing ran.
+- Catalog validation and publication are pending. Preserve existing ignored helper, recovery-evidence, and generated Svelte paths. No task-owned `/tmp` artifacts remain.
 ## CP4820 source-inventory validation — 2026-12-29
 
 - Baseline and post-edit catalog gates passed at FTS 233/233; 1,065 unique IDs, zero unmapped, 1,344 source-to-mechanism edges, and 1,070 mechanisms (587 represented, 249 excluded, 234 held), with zero eligible. The owned-temp audit returned total 0 after each run.

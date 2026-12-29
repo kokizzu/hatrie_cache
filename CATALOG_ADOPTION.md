@@ -23,27 +23,27 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 16:24 SGT
+## Current audit snapshot — 2026-12-29 16:43 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,065 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 211/211, and supplementary FTS 233/233. It found zero unmapped
 IDs, 1,344 source-to-mechanism edges, and 1,070 distinct mechanisms:
 587 represented, 249 excluded, 234 held, zero unresolved, and zero
-eligible. CP4820 screens Tantivy issue #3389 under existing FTS-001. It
-reports a correctness failure in segment-local BM25 block bounds when
-segment and searcher-wide average field lengths differ; Hatrie has no
-segmented ranked index or segment-local bound cache. No source ID or
-eligible mechanism was added. The ledger-derived eligible count remains
-zero. See CP4820 in `GOAL_PROGRESS.md`. A complete ID map does not convert
-an excluded or held mechanism into an eligible optimization.
+eligible. CP4821 screens Lucene PR #17173 under existing FTS-030, already
+deduplicated with CH-013/C207. Lucene's per-segment admission and per-query
+partition budget have no matching Hatrie segment owner. Hatrie's existing
+predicate cache remains source-version scoped, opt-in, and unchanged. The
+ledger-derived eligible count remains zero. See CP4821 in
+`GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
+mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
 | final-read | CH-004 | represented | CP4183 | Explicit FINAL exists. Native pushdown lacks a production resolver. |
 | generated-defaults | CH-010 | represented | CP4183 | GeneratedMode is opt-in. No application or SQL DDL caller found. |
 | projection-ddl | CH-011 | represented | CP4183 | Session-local projection management exists. Snapshot hits exclude build cost. |
-| predicate-cache | CH-013 C207 FTS-030 | represented | CP4183 | One versioned SQLQueryConditionCache. No application constructor caller. |
+| predicate-cache | CH-013 C207 FTS-030 | represented | CP4821 | One versioned SQLQueryConditionCache, already deduplicated under CH-013/C207/FTS-030. Lucene #17173's per-segment maxDoc admission and 20%-per-query partition cap have no matching segment owner; no Hatrie behavior or admission policy changed. Preserve CP4291 reader-isolation and race fixes. |
 | decompressed-block-cache | CH-014 CH-07 | represented | CP4183 | Default-off repeated projection cache. No configured production caller. |
 | mutation-dependency-queue | CH-006 CH-014b CH-14 | represented | CP4251 | Ready heap already landed. No production constructor caller. |
 | fill-gaps | CH-043 C217 | represented | CP4226 | Ordered SQL gap generation. Preserve the sparse clone rejection. |

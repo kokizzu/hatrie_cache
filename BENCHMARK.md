@@ -64698,3 +64698,45 @@ schedules both closed on unstable controls before candidate timing. They are
 not evidence about issue #3389 and remain closed; do not retry them unchanged.
 Keep issue #3389 under existing FTS-001 with no new ID. No Hatrie code,
 behavior, or candidate timing changed. Global eligible remains zero.
+
+## CP4821 source screen: Lucene PR #17173 partitioned LRU query-cache accounting — 2026-12-29
+The same updated-PR scan returned Tantivy PR #3396, but CP4795 already records its full optional-index-block path under FTS-014. It was not counted again. The matching search for open Redpanda PRs updated since 2026-12-28 returned no results.
+
+Lucene PR #17173 is open, non-draft, and was updated 2026-12-28. It fixes two
+partitioned `LRUQueryCache` issues: large indexes can be rejected because an
+entry is sized from whole-index `maxDoc` even though each cache entry holds one
+segment, and entries from one query can flush their shared partition. The PR
+uses the segment's `maxDoc` for admission and caps a query's accumulated cache
+entries at 20% of its partition's RAM. It checks an estimated entry size before
+building and actual retained bytes afterward. The patch adds dense/sparse
+estimate, too-large entry, per-query cap, and cache-correctness tests. The PR
+description reports no comparative performance measurements, and no combined
+status entries were returned for its head commit.
+
+The patch also makes `get` and `putIfAbsent` final so subclasses cannot bypass
+accounting, and snapshots `SpanPayloadCheckQuery`'s payload list. That is an
+additional API/immutability change beyond cache sizing.
+
+Hatrie's `SQLQueryConditionCache` stores versioned predicate-match row
+positions, uses a total entry-count limit plus a per-entry matched-row limit,
+and has no immutable segment or partition owner. No non-test constructor caller
+was found. The separate `ResultCache` caches whole SQL query results under a
+caller-provided epoch with one global entry-count LRU; it is not an intermediate
+filter DocIdSet cache. The existing C207 benchmark reports 355.27 us uncached,
+11.21 us warm (31.69x faster), and 441.37 us cold (0.80x); these data do not
+measure a per-query RAM budget.
+
+Reuse CP4291's seven focused `SQLQueryConditionCache` tests in normal and race
+modes; the source has not changed since that verification. Earlier reader
+coverage caught a `[1 2]` versus `[0 2]` mismatch, and race detection found
+`slicecopy` against a live reader. The fix copies differing values into fresh
+storage and never rewrites a published slice. M248's distinct check-to-
+publication stale-result race remains deferred. No exact local per-query cap
+attempt exists.
+
+Keep PR #17173 under FTS-030 and its CH-013/C207 owner; add no ID. The
+per-segment mechanism has no Hatrie owner. Applying a per-query byte share to
+the existing global entry-count caches would change admission, eviction and
+observable cache counters without a matched current caller workload. No Hatrie
+code or behavior changed, no candidate timing ran, and global eligible remains
+zero.

@@ -644,6 +644,23 @@ zero. See CP4820 in `GOAL_PROGRESS.md`. A complete ID map does not convert
 an excluded or held mechanism into an eligible optimization."""
 
 
+def adoption_snapshot_cp4821(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,065 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 211/211, and supplementary FTS 233/233. It found zero unmapped
+IDs, 1,344 source-to-mechanism edges, and 1,070 distinct mechanisms:
+587 represented, 249 excluded, 234 held, zero unresolved, and zero
+eligible. CP4821 screens Lucene PR #17173 under existing FTS-030, already
+deduplicated with CH-013/C207. Lucene's per-segment admission and per-query
+partition budget have no matching Hatrie segment owner. Hatrie's existing
+predicate cache remains source-version scoped, opt-in, and unchanged. The
+ledger-derived eligible count remains zero. See CP4821 in
+`GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
+mechanism into an eligible optimization."""
+
+
 CP4815_CLEANUP_PENDING = """## CP4815 source-inventory validation — 2026-12-29
 
 - Baseline gates passed before edits: FTS 230/230, 1,062 IDs, zero unmapped, 1,341 edges, 1,067 mechanisms (586 represented, 247 excluded, 234 held), zero eligible; owned-temp inventory was empty.
@@ -788,6 +805,74 @@ CP4820_CLEANUP_PENDING = """## CP4820 source-inventory validation — 2026-12-29
 - Hatrie's ranked owner is one flat `TokenPostingsIndex`; it has no segment-local BM25 bounds. The test-only WAND candidate uses one global average for exact scoring and a length-independent `idf * queryWeight * (k1 + 1)` term bound. `TestCHU48WANDCandidate` passed 12 cases in 3.42s; immediate owned-temp audit total 0.
 - CP4806/CP4807 already cover adjacent Tantivy #3390/#3388 under FTS-001/004. Both prior CHU48 unchanged-source A/A schedules failed stability before candidate timing and remain closed; no candidate timing is authorized or needed. Issue #3389 adds no ID and no Hatrie implementation. The Redpanda repository is archived; no new live Redpanda PR was selected.
 - Catalog validation and publication are pending. Preserve existing ignored helper, recovery, and generated Svelte paths; no uncommitted nonignored paths or task-owned `/tmp` artifacts were present at baseline."""
+
+OLD_CP4821 = """## CP4821 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen one distinct current source mechanism; inspect source status, Hatrie owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."""
+PENDING_CP4821 = """## CP4821 — Lucene PR #17173 partitioned LRU query-cache accounting
+
+- [ ] Screened open, non-draft Lucene PR #17173 under existing FTS-030. It fixes large-segment admission checks by using segment `maxDoc`, and caps one query's entries at 20% of its cache partition's RAM, checking estimates before build and actual bytes before retention. The patch adds admission/accounting tests but reports no performance measurements; no combined status checks were returned. It also makes `get` and `putIfAbsent` final and copies `SpanPayloadCheckQuery`'s payload list, so the PR includes a source-level API/immutability change. Hatrie's `SQLQueryConditionCache` is opt-in, source-version scoped, bounded by entry count and matched rows, and has no segment/partition owner or non-test constructor caller. Its recent focused normal/race evidence and C207 benchmark are already recorded. CP4291's reader-isolation mismatch and race are fixed and binding; no exact per-query byte-cap attempt exists. Keep this as FTS-030/CH-013/C207 overlap with no new ID or Hatrie change. No candidate timing; global eligible remains zero. Catalog and publication receipt are pending."""
+LUCENE_17173_SOURCE_CP4821 = """Lucene [PR #17173](https://github.com/apache/lucene/pull/17173) is open and non-draft (updated 2026-12-28). Its partitioned `LRUQueryCache` changes eligibility sizing from whole-index `maxDoc` to per-segment `maxDoc`, since each entry stores one segment's docs; it caps each query's accumulated entries at 20% of its partition RAM and checks the estimate before building a DocIdSet. Its patch adds dense/sparse estimates, per-query cap, accounting, and cache-hit tests, but the PR body includes no performance measurements and the head commit has no combined status entries. The patch also makes `get`/`putIfAbsent` final and snapshots `SpanPayloadCheckQuery`'s payload list."""
+LUCENE_17173_LOCAL_CP4821 = """Hatrie's `SQLQueryConditionCache` is opt-in and caches immutable row-position selections by source/version/predicate/collation/row count. It is bounded by total entry count and a per-entry matched-row limit, not segment or query-partition RAM; no non-test constructor caller exists. `ResultCache` stores whole query results under caller-provided epochs and a global entry-count LRU, a distinct owner. CP4291 reused seven focused cache tests normally and under race after fixing an earlier reader-isolation mismatch (`[1 2]` versus `[0 2]`) and a `slicecopy` race; C207's saved benchmark is warm 31.69x and cold 0.80x, but does not measure Lucene's per-query partition cap."""
+LUCENE_17173_DISPOSITION_CP4821 = """Keep PR #17173 under existing FTS-030, deduplicated with CH-013/C207; do not add an ID. A per-segment DocIdSet admission rule has no Hatrie segment owner. A per-query byte share is only an architectural analogy to Hatrie's global entry-count caches; changing admission or eviction would change cache hits, evictions, and visible counters, without a matched current caller workload. Preserve the C207 reader-isolation fix and M248 stale-publication no-retry boundary. No Hatrie implementation or candidate timing."""
+CROSSWALK_030_CP4821 = """| FTS-030 | `CH-U09` persists complete SQL results, not intermediate filter matches. | `CH-013` is the same bounded, source-versioned SQL predicate-match cache. | `CH-25` exposes term postings but no reusable query-filter cache. | `C207` is the same condition-cache owner; M248's retired full-result coalescing changed resolver-call behavior. | None: remote-part cache/prefetch owners are unrelated. | Lucene PR #17173 uses per-segment `maxDoc` for cache-entry admission and caps one query to 20% of partition RAM. Its patch adds dense/sparse estimate, actual-size, and per-query-cap tests, but has no reported performance numbers or combined status entries. Hatrie's `SQLQueryConditionCache` is opt-in and keyed by source version, predicate, collation, and row count; it has an entry-count cap and a per-entry row limit, with no segment partition or non-test constructor caller. Existing C207 evidence is a 31.69x warm hit and 0.80x cold cost, not a per-query byte-budget measurement. CP4291 fixed an earlier `[1 2]`/`[0 2]` reader mismatch and a race from rewriting a published slice. M248's separate stale-result publication race remains deferred ([C207](C207_QUERY_CONDITION_CACHE.md), [benchmark](BENCHMARK.md#versioned-columnar-condition-cache), [M248 disposition](BENCHMARK.md#m248-maintained-result-sharing-deferred)). | Deduplicate under `CH-013`/`C207`; the current cache is source-version scoped, not segment scoped. A query-share byte cap has no matching owner or measured repeated-filter caller, and would change cache admission/eviction counters. Do not add it. M248 remains deferred for correctness and strict behavior-preservation reasons. |"""
+ADOPTION_PREDICATE_CACHE_CP4821 = """| predicate-cache | CH-013 C207 FTS-030 | represented | CP4821 | One versioned SQLQueryConditionCache, already deduplicated under CH-013/C207/FTS-030. Lucene #17173's per-segment maxDoc admission and 20%-per-query partition cap have no matching segment owner; no Hatrie behavior or admission policy changed. Preserve CP4291 reader-isolation and race fixes. |"""
+BENCHMARK_SECTION_CP4821 = """## CP4821 source screen: Lucene PR #17173 partitioned LRU query-cache accounting — 2026-12-29
+
+Lucene PR #17173 is open, non-draft, and was updated 2026-12-28. It fixes two
+partitioned `LRUQueryCache` issues: large indexes can be rejected because an
+entry is sized from whole-index `maxDoc` even though each cache entry holds one
+segment, and entries from one query can flush their shared partition. The PR
+uses the segment's `maxDoc` for admission and caps a query's accumulated cache
+entries at 20% of its partition's RAM. It checks an estimated entry size before
+building and actual retained bytes afterward. The patch adds dense/sparse
+estimate, too-large entry, per-query cap, and cache-correctness tests. The PR
+description reports no comparative performance measurements, and no combined
+status entries were returned for its head commit.
+
+The same updated-PR scan returned Tantivy PR #3396, but CP4795 already records
+its full optional-index-block path under FTS-014. It was not counted again. The
+matching search for open Redpanda PRs updated since 2026-12-28 returned no
+results.
+
+The patch also makes `get` and `putIfAbsent` final so subclasses cannot bypass
+accounting, and snapshots `SpanPayloadCheckQuery`'s payload list. That is an
+additional API/immutability change beyond cache sizing.
+
+Hatrie's `SQLQueryConditionCache` stores versioned predicate-match row
+positions, uses a total entry-count limit plus a per-entry matched-row limit,
+and has no immutable segment or partition owner. No non-test constructor caller
+was found. The separate `ResultCache` caches whole SQL query results under a
+caller-provided epoch with one global entry-count LRU; it is not an intermediate
+filter DocIdSet cache. The existing C207 benchmark reports 355.27 us uncached,
+11.21 us warm (31.69x faster), and 441.37 us cold (0.80x); these data do not
+measure a per-query RAM budget.
+
+Reuse CP4291's seven focused `SQLQueryConditionCache` tests in normal and race
+modes; the source has not changed since that verification. Earlier reader
+coverage caught a `[1 2]` versus `[0 2]` mismatch, and race detection found
+`slicecopy` against a live reader. The fix copies differing values into fresh
+storage and never rewrites a published slice. M248's distinct check-to-
+publication stale-result race remains deferred. No exact local per-query cap
+attempt exists.
+
+Keep PR #17173 under FTS-030 and its CH-013/C207 owner; add no ID. The
+per-segment mechanism has no Hatrie owner. Applying a per-query byte share to
+the existing global entry-count caches would change admission, eviction and
+observable cache counters without a matched current caller workload. No Hatrie
+code or behavior changed, no candidate timing ran, and global eligible remains
+zero."""
+CP4821_CLEANUP_PENDING = """## CP4821 source-inventory validation — 2026-12-29
+
+- Baseline gates passed at FTS 233/233; 1,065 IDs, zero unmapped, 1,344 edges, 1,070 mechanisms (587 represented, 249 excluded, 234 held), and zero eligible. Task-owned temp inventory was empty.
+- First updater self-test failed because the CP4821 receipt fixture expected lowercase `source commit`, while the receipt writes `Source commit`. The fixture ran only in an isolated temporary directory; no catalog file was changed, and the immediate owned-temp audit returned total 0. The assertion now matches the receipt capitalization.
+- First CP4821 source plan failed because the FTS-030 source anchor omitted the Markdown link around Lucene's `LRUQueryCache`; no file was written and the immediate owned-temp audit returned total 0. The updater now uses the exact linked source text.
+- Lucene PR #17173 was verified open, non-draft, updated 2026-12-28. It switches admission sizing to segment `maxDoc` and caps each query's accumulated entries at 20% of one partition's RAM. Its patch adds tests for dense/sparse cost estimates, actual versus estimated size, and per-query retention. No comparative performance numbers are reported; GitHub returned no combined status entries for the head commit.
+- The concurrent updated-PR inventory found Tantivy #3396, already mapped by CP4795 under FTS-014, so it was not counted again. The same search for open Redpanda PRs updated since 2026-12-28 returned no results.
+- The PR also makes two cache methods final and copies a payload-check query's payload list. Record this API/immutability scope change; it is not a behavior-preserving Hatrie optimization.
+- Hatrie's SQLQueryConditionCache is bounded by entry count and matched rows, version-scoped, opt-in, and lacks a segment/partition owner or non-test constructor caller. Reused CP4291's seven normal and race tests because the local cache file has not changed since that evidence. Reused the C207 warm/cold benchmark only as existing cache evidence, not as a measurement of Lucene's byte cap.
+- Failure history: CP4291 fixed an earlier `[1 2]` vs `[0 2]` reader mismatch and a race from rewriting a published slice; no exact local per-query RAM cap attempt exists. M248's separate stale-result publication race remains deferred. No implementation or candidate timing ran.
+- Catalog validation and publication are pending. Preserve existing ignored helper, recovery-evidence, and generated Svelte paths. No task-owned `/tmp` artifacts remain."""
 
 FTS_016_PR3368_OLD = "These are Tantivy results, not Hatrie measurements."
 FTS_016_PR3368_NEW = "These are Tantivy results, not Hatrie measurements. Open draft PR #3368 adds whole-dictionary-block decode and a bounded raw-byte cache with lazy UTF-8 validation, but reports no comparative performance result; its full workspace and live high-cardinality validation were still in progress."
@@ -1040,6 +1125,29 @@ def source_edits_cp4820(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4821(snapshot_at: str) -> list[Edit]:
+    source_old = "[Lucene's `LRUQueryCache`](https://lucene.apache.org/core/9_12_2/core/org/apache/lucene/search/LRUQueryCache.html) exposes hit, miss, and eviction accounting."
+    local_old = "no non-test constructor caller was found."
+    disposition_old = "Deduplicate under Engine `CH-013` and Round 2 `C207`; the existing cache is not per-segment. Do not add another cache without an immutable segment owner and a measured repeated-query caller workload."
+    crosswalk_summary_old = "CP4820 screens Tantivy issue #3389 under existing FTS-001; no ID."
+    crosswalk_summary_new = crosswalk_summary_old + " CP4821 screens Lucene PR #17173 under existing FTS-030; no ID."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-030 |", source_old + " " + LUCENE_17173_SOURCE_CP4821, old=source_old),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-030 |", local_old + " Lucene #17173 adds a segment-size admission check and a per-query 20% partition-RAM cap, which has no matching Hatrie segment/partition owner.", old=local_old),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-030 |", LUCENE_17173_DISPOSITION_CP4821, old=disposition_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", crosswalk_summary_new, old=crosswalk_summary_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-set", "| FTS-030 |", CROSSWALK_030_CP4821),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4821(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "line-set", "| predicate-cache |", ADOPTION_PREDICATE_CACHE_CP4821),
+        Edit("BENCHMARK.md", "append", "## CP4821 source screen:", BENCHMARK_SECTION_CP4821),
+        Edit("BENCHMARK.md", "insert-after", "## CP4821 source screen:", "The same updated-PR scan returned Tantivy PR #3396, but CP4795 already records its full optional-index-block path under FTS-014. It was not counted again. The matching search for open Redpanda PRs updated since 2026-12-28 returned no results.\n"),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4821, PENDING_CP4821),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4820 source-inventory validation — 2026-12-29", CP4821_CLEANUP_PENDING),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "- The PR also makes two cache methods final", "- The concurrent updated-PR inventory found Tantivy #3396, already mapped by CP4795 under FTS-014, so it was not counted again. The same search for open Redpanda PRs updated since 2026-12-28 returned no results.\n"),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4821", old="FTS_SOURCE_SCREEN ?= cp4820"),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -1087,6 +1195,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4819(snapshot_at)
     elif screen == "cp4820":
         edits_for_screen = source_edits_cp4820(snapshot_at)
+    elif screen == "cp4821":
+        edits_for_screen = source_edits_cp4821(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -1668,6 +1778,63 @@ def receipt_cp4820(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4820 publication receipt and final validation")
 
 
+def receipt_cp4821(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4821 — Lucene PR #17173 partitioned LRU query-cache accounting\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Lucene PR #17173 under existing FTS-030/CH-013/C207; no ID was added. The PR uses segment `maxDoc` for entry admission and caps one query's accumulated cache entries at 20% of its partition RAM, with estimate-before-build and actual-size retention checks. It adds dense/sparse estimate, per-query cap, accounting and cache-correctness tests, but its description has no comparative performance results and the head has no combined status entries. It also makes `get`/`putIfAbsent` final and snapshots `SpanPayloadCheckQuery`'s payload list, an API/immutability change. Hatrie's source-versioned `SQLQueryConditionCache` is bounded by entry count and matched rows and has no segment/partition owner or non-test constructor caller. Reused CP4291's seven focused normal/race checks and C207 measurements; no exact local per-query byte-cap attempt exists. Its earlier reader mismatch and `slicecopy` race remain fixed, and M248's distinct stale-publication finding stays deferred. Catalog gates passed at FTS 233/233, 1,065 IDs, zero unmapped, 1,344 edges, 1,070 mechanisms (587 represented, 249 excluded, 234 held), and zero eligible. Updater self-test/source verification, FTS/crosswalk, inspiration, adoption, benchmark Markdown, and diff checks passed; owned-temp audits returned total 0. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        if PENDING_CP4821 in goal_text:
+            goal_anchor = PENDING_CP4821
+        elif OLD_CP4821 in goal_text:
+            goal_anchor = OLD_CP4821
+        else:
+            goal_anchor = done.split("\n\n", 1)[1]
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", goal_anchor, done))
+    next_item = """## CP4822 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen one distinct current source mechanism; inspect source status, Hatrie owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."""
+    if "## CP4822 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4821 source-inventory validation — 2026-12-29
+
+- Baseline and post-edit catalog gates passed at FTS 233/233; 1,065 unique IDs, zero unmapped, 1,344 source-to-mechanism edges, and 1,070 mechanisms (587 represented, 249 excluded, 234 held), with zero eligible. The owned-temp inventory returned total 0 after each run.
+- Lucene PR #17173 was open and non-draft when checked 2026-12-29; updated 2026-12-28. It switches LRUQueryCache admission sizing to segment maxDoc and caps each query's accumulated entries at 20% of partition RAM. Its patch adds dense/sparse estimate, actual-size, and per-query retention tests, but the description gives no performance measurements and no combined status entries were returned.
+- The same patch makes get/putIfAbsent final and snapshots SpanPayloadCheckQuery's payload list. This API/immutability change is part of the upstream PR scope and was recorded as a reason not to port the PR wholesale.
+- Hatrie's SQLQueryConditionCache is source-version scoped, opt-in, bounded by entry count and matched rows, and has no segment/partition owner or non-test constructor caller. Reused CP4291's seven focused normal and race tests; the file has not changed since that verification. The C207 warm/cold figures are existing condition-cache evidence, not a measurement of Lucene's query RAM share.
+- CP4291's earlier reader mismatch and race were fixed by preserving published slices; no exact per-query byte-cap attempt exists. M248's separate stale-result publication race remains deferred. No Hatrie implementation or candidate timing ran.
+- Updater self-test/source verification, FTS/crosswalk, inspiration, adoption, benchmark Markdown, and diff checks passed. Source commit {source_commit} is verified on origin/master with zero ahead/behind.
+- The item began on synchronized master with no dirty or nonignored untracked paths. CP4821's FTS map, crosswalk, adoption ledger, benchmark, progress, cleanup, Makefile, and updater paths were reviewed and published. Classified ignored helper, recovery-evidence and generated Svelte paths remain preserved. No task-owned `/tmp` artifacts remain.
+- CP4821 is complete; CP4822 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4821 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4820 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4821 publication receipt and final validation")
+
+
 def self_test() -> None:
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
@@ -1683,6 +1850,13 @@ def self_test() -> None:
         raise AssertionError("CP4820 benchmark source screen self-test failed")
     if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4820" in edit.replacement for edit in cp4820_edits):
         raise AssertionError("CP4820 Makefile default self-test failed")
+    cp4821_edits = source_edits_cp4821("2026-12-29 16:35")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "line-set" and "FTS-030" in edit.replacement for edit in cp4821_edits):
+        raise AssertionError("CP4821 FTS-030 crosswalk self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "insert-after" and "Redpanda PRs" in edit.replacement for edit in cp4821_edits):
+        raise AssertionError("CP4821 source-inventory boundary self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4821" in edit.replacement for edit in cp4821_edits):
+        raise AssertionError("CP4821 Makefile default self-test failed")
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
     changed = apply_edit(sample, edit)
@@ -1839,13 +2013,31 @@ def self_test() -> None:
                 raise AssertionError("CP4820 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4821 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4821_CLEANUP_PENDING + "\n\n## CP4820 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4821("abcdef1234567890", "2026-12-29 16:40", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 16:40 (0:10) Screened open, non-draft Lucene PR #17173" not in goal_result:
+                raise AssertionError("CP4821 receipt completion self-test failed")
+            if "## CP4822 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4822 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4821 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
     print("FTS source update helper self-test: passed")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820"), default="cp4820")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821"), default="cp4821")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -1876,6 +2068,8 @@ def main() -> int:
             receipt_cp4819(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4820":
             receipt_cp4820(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4821":
+            receipt_cp4821(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
