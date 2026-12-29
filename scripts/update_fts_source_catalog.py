@@ -2899,8 +2899,23 @@ def plan(snapshot_at: str, apply: bool, screen: str = "cp4810") -> None:
     print(f"Applied {screen.upper()} source inventory update to {len(files)} files")
 
 
+def source_update_receipt_is_complete(text: str, screen: str) -> bool:
+    if screen != "cp4847":
+        return False
+    marker = "## CP4847 source-inventory validation — 2026-12-30"
+    if text.count(marker) != 1:
+        return False
+    start = text.index(marker)
+    end = text.find("\n## ", start + len(marker))
+    section = text[start:] if end < 0 else text[start:end]
+    return "Source commit " in section and "CP4847 is complete and CP4848 remains open." in section
+
+
 def verify_source_update(snapshot_at: str, screen: str = "cp4810") -> None:
     pending = planned_files(snapshot_at, screen)
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    if screen == "cp4847" and source_update_receipt_is_complete(read_text(cleanup_path), screen):
+        pending = [item for item in pending if item[0] != cleanup_path]
     if pending:
         paths = ", ".join(str(path.relative_to(ROOT)) for path, *_ in pending)
         raise ValueError(f"{screen.upper()} source update is incomplete: {paths}")
@@ -4664,6 +4679,7 @@ def receipt_cp4847(source_commit: str, completed_at: str, elapsed: str) -> None:
     cleanup_done = f"""## CP4847 source-inventory validation — 2026-12-30
 
 - The baseline source-updater self-test passed; after the test-first CP4847 assertions were added, it failed as expected with `NameError: source_edits_cp4847 not defined` before catalog writes. Each immediate owned-temp audit was zero and exact FTS/catalog temp-prefix scans were empty.
+- After source publication, a post-receipt verification first rejected only this completed cleanup note because it expected the pending evidence block verbatim. A test-first receipt-recognition assertion then failed with the expected `NameError: source_update_receipt_is_complete not defined`; no catalog writes occurred and the immediate owned-temp audit was zero. The verifier now accepts the completed receipt form and still rejects a pending section.
 - Tantivy PR #3403 is open, non-draft, mergeable, and at head `dfdc8a8f55c346920b6e773f4c49255f7244b4b3`; it has one commit and two changed files. Its AVX-512F/POPCNT `filter_vec_in_place` uses an inclusive u32 range and compacts matching row IDs. Upstream reports 17.5–19.7% end-to-end and 2.06–2.43x isolated gains versus AVX2 on a Ryzen 9 7950X3D; its 25/25 tests, clippy, and nightly rustfmt pass are upstream evidence.
 - Hatrie's closest owner is C015's AVX2 signed-int64 equality/inequality selection-mask helper (100,000 values: 39.0–42.0 µs/op versus 92.6–103.7 µs/op portable, zero allocations, Ryzen 9 5950X). The contracts differ, no non-test in-repo caller was found, and the current host has no AVX-512. No exact local AVX-512 attempt or failed candidate exists; C015's old string-loop rejection is unrelated.
 - FTS-248 is held pending exact parity and matched same-workload AVX2/AVX-512 timing on capable hardware. FTS-012 and FTS-246 are adjacent bit-unpack/range-ID paths; CH-048/C015 and RPD-204/205 have distinct predicate/codec owners. No Hatrie implementation or behavior change ran.
@@ -4971,6 +4987,11 @@ def self_test() -> None:
         raise AssertionError("CP4847 Makefile default self-test failed")
     if any("FTS-249" in edit.replacement for edit in cp4847_edits):
         raise AssertionError("CP4847 duplicate FTS ID self-test failed")
+    completed_receipt = "## CP4847 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4847 is complete and CP4848 remains open."
+    if not source_update_receipt_is_complete(completed_receipt, "cp4847"):
+        raise AssertionError("CP4847 completed receipt recognition self-test failed")
+    if source_update_receipt_is_complete(CP4847_CLEANUP_PENDING, "cp4847"):
+        raise AssertionError("CP4847 pending cleanup was mistaken for a completed receipt")
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4847-receipt-test-") as scratch:
         fixture_root = Path(scratch)
         atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4847 + "\n").encode("utf-8"), 0o600)
