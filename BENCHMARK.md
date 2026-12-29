@@ -64561,3 +64561,29 @@ caching; TT-024 cursor and sparse-union failures concern query lookup. Those
 failures are not retries of this writer mechanism. Exclude direct transfer
 because Hatrie has no compatible current writer or caller; adding a batch
 indexing surface would introduce new API behavior. No Hatrie code changed.
+
+## CP4816 source screen: Tantivy PR #3190 sparse regex-phrase postings reuse — 2026-12-29
+
+Open, non-draft [Tantivy PR #3190](https://github.com/quickwit-oss/tantivy/pull/3190)
+changes sparse regex-phrase handling. For a term with fewer than 100 matching
+documents, the current path reads postings once to fill a bucket bitset and
+again in `LoadedPostings::load`. The PR adds a small `doc_ids()` accessor and
+fills the bitset from the already-loaded document IDs. Non-sparse terms keep a
+lazy `SegmentPostings` and the separate doc-only read. The PR changes two
+files (+35/-1), was last updated 2026-10-26, and remains open as checked on
+2026-12-29. Its description reports focused parity tests but no quantified
+performance or allocation benchmark.
+
+Hatrie's opt-in `TokenPostingsIndex` phrase path is different: it tokenizes an
+exact phrase, selects the least-populated bigram `RoaringBitmap`, and verifies
+the stored token sequence for each candidate row. It has no regex phrase term
+expansion, `LoadedPostings` abstraction, or separate postings-to-bitset pass.
+SQL regex filtering evaluates string values and does not enumerate phrase
+terms into postings. FTS-149 skips redundant writes to the same pair bitmap;
+FTS-147 and FTS-148 cover separate dense and ranked posting unions.
+
+No FTS-232-specific Hatrie attempt or candidate timing exists. FTS-147's
+unchanged-window controls, FTS-148's sparse ranked-union controls, and
+FTS-149's interrupted pair-write controls concern different methods. Exclude
+direct transfer because there is no matching regex-phrase owner or caller.
+No Hatrie code or behavior changed.

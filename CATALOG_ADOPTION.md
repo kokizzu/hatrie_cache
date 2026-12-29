@@ -23,20 +23,19 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 14:14 SGT
+## Current audit snapshot — 2026-12-29 14:28 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,063 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,064 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 211/211, and supplementary FTS 231/231. It found zero unmapped
-IDs, 1,342 source-to-mechanism edges, and 1,068 distinct mechanisms:
-586 represented, 248 excluded, 234 held, zero unresolved, and zero
-eligible. CP4815 adds FTS-231 for Lucene PR #17140's per-batch mapping from
-dictionary ordinals to inverted-index term IDs. Hatrie has no matching
-columnar inverted-index writer; `TokenPostingsIndex.Upsert` takes raw text,
-and `MaterializedSource.BuildTextIndex` has no non-test in-repository caller.
-The ledger-derived eligible count remains zero. See CP4815 in
-`GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
-mechanism into an eligible optimization.
+Redpanda 211/211, and supplementary FTS 232/232. It found zero unmapped
+IDs, 1,343 source-to-mechanism edges, and 1,069 distinct mechanisms:
+586 represented, 249 excluded, 234 held, zero unresolved, and zero
+eligible. CP4816 adds FTS-232 for Tantivy PR #3190's reuse of already-loaded
+doc IDs when filling a sparse regex-phrase bitset. Hatrie has no regex-phrase
+query owner or caller; its exact-token phrase index uses pair bitmaps and
+sequence verification. The ledger-derived eligible count remains zero. See
+CP4816 in `GOAL_PROGRESS.md`. A complete ID map does not convert an excluded
+or held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -1110,3 +1109,5 @@ mechanism into an eligible optimization.
 | date-histogram-bool-filter-rewrite | FTS-230 | excluded | CP4814 | OpenSearch #24161 recognizes a date range under `bool.filter` for an existing points-index histogram fast path, with `min_score` and score-dependent subaggregation guards. Hatrie has no points index or SQL date-histogram caller; `TypedTable.Histogram` is a separate snapshot API. FTS-054 interval skipping and FTS-069 collection batching are distinct. |
 
 | dictionary-ordinal-inversion-term-id | FTS-231 | excluded | CP4815 | Lucene #17140 caches dictionary ordinals as term IDs during batched DOCS-only indexing. Hatrie has no matching columnar inverted-index writer; `TokenPostingsIndex.Upsert` takes raw text, and `MaterializedSource.BuildTextIndex` reads generic rows without a non-test caller. FTS-216 expression-result memoization and FTS-219 direct term-ID array access are distinct. |
+
+| sparse-regex-phrase-postings-reuse | FTS-232 | excluded | CP4816 | Tantivy #3190 reuses loaded sparse regex-phrase doc IDs while filling a bitset. Hatrie's phrase index handles exact token sequences through pair bitmaps and row verification; SQL regex works on values. FTS-147/148/149 are adjacent but distinct. |

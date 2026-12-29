@@ -36127,6 +36127,13 @@ M052ae/controller/Go-test paths. The retained output is
 - Post-edit the final combined command passed in 1.27 s: FTS self-test 15/15, FTS map/crosswalk 227/227, inspiration self-test 12/12, adoption tests 8/8, 1,059 IDs, zero unmapped, 1,338 edges, 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. `git diff --check` passed. Immediate owned-temp status at 11:00 SGT returned exit `0`, total `0`, `remaining: []`.
 - PR #3352's parity tests and retained-heap/timing results are source-reported evidence only. No Hatrie code changed, and no Hatrie test or candidate timing ran because there is no boxed scorer-buffer owner or local implementation candidate.
 
+## CP4816 source-inventory validation — 2026-12-29
+
+- Baseline catalog gates passed before edits at FTS 231/231, 1,063 IDs, zero unmapped, 1,342 edges, 1,068 mechanisms (586 represented, 248 excluded, 234 held), and zero eligible. The owned-temp inventory was empty.
+- Tantivy PR #3190 was checked on 2026-12-29: open, non-draft, last updated 2026-10-26, two files (+35/-1). Its description reports parity tests but no quantified performance or allocation benchmark.
+- Hatrie's exact phrase index uses pair bitmaps plus sequence verification; it has no regex phrase expansion or separate loaded-postings bitset path. SQL regex filters evaluate values. FTS-147/148/149 are adjacent but distinct. No candidate test or Hatrie timing ran; no production behavior changed.
+- No FTS-232-specific local failed attempt exists. Earlier FTS-147/148/149 controls concern different methods and were not retried.
+- Pre-edit Git inventory was clean on synchronized `master`; no staged or nonignored untracked paths. The 28 intentionally ignored status entries remain classified and preserved: 18 local review/recovery helper files, eight recovery-evidence files across seven directories, and two generated Svelte output/dependency directories. `.gitignore` rules were verified for each class.
 ## CP4815 source-inventory validation — 2026-12-29
 
 - Baseline gates passed before edits: FTS 230/230, 1,062 IDs, zero unmapped, 1,341 edges, 1,067 mechanisms (586 represented, 247 excluded, 234 held), zero eligible; owned-temp inventory was empty.

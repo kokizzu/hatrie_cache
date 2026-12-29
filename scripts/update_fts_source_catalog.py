@@ -84,6 +84,37 @@ failures are not retries of this writer mechanism. Exclude direct transfer
 because Hatrie has no compatible current writer or caller; adding a batch
 indexing surface would introduce new API behavior. No Hatrie code changed.
 """
+OLD_CP4816 = "- [ ] Screen a distinct current source mechanism; check source status, local owner/caller, catalog overlap, performance evidence, and failed-attempt history before proposing implementation."
+PENDING_CP4816 = """- [ ] CP4816 source screen prepared as FTS-232: open Tantivy PR #3190 reuses `LoadedPostings.doc_ids()` when filling the bitset for a sparse regex-phrase term, avoiding a second decode of the same postings. As checked 2026-12-29, the non-draft PR remains open and was last updated 2026-10-26; it changes two files (+35/-1). Its description reports parity tests but no quantified benchmark. Hatrie's `TokenPostingsIndex.MatchPhraseInto` uses exact tokens, selects a rarest bigram posting, then verifies stored token sequences; it has no regex-phrase expansion or separate `LoadedPostings`-to-bitset path. SQL regex filtering operates on string values, not regex-expanded phrase postings. FTS-149 deduplicates writes to pair bitmaps, while FTS-147/148 cover other posting-union methods; these are distinct stages. Exclude direct transfer for lack of a matching owner/caller. No exact FTS-232 attempt or local timing exists; the held FTS-147/148/149 controls concern different methods and remain closed or deferred. Keep open until catalog gates and publication pass."""
+FTS_232_PRODUCT_ROW_CP4816 = """| FTS-232 | Open Tantivy PR [#3190](https://github.com/quickwit-oss/tantivy/pull/3190) avoids decoding sparse regex-phrase postings twice: `RegexPhraseWeight` now fills the bucket bitset from doc IDs already loaded by `LoadedPostings::load`, via a small `doc_ids()` accessor. Non-sparse terms keep their lazy `SegmentPostings` path and are still read separately. The PR's description gives two focused parity tests and no quantified performance or allocation results. As checked 2026-12-29, the non-draft PR remains open; it was last updated 2026-10-26 and changes two files (+35/-1). These are upstream source facts, not Hatrie measurements. | Hatrie's opt-in phrase index stores exact token sequences and bigram `RoaringBitmap`s. `MatchPhraseInto` chooses a rarest pair bitmap, visits those rows, then verifies each stored sequence. Hatrie has no regex-phrase term expansion or separate loaded-postings/bitset path. SQL regex filters evaluate string values, not regex-expanded phrase postings. | Exclude direct transfer because the compatible regex-phrase query owner and caller are absent. FTS-149 deduplicates writes to phrase-pair bitmaps; FTS-147 and FTS-148 cover different posting-union approaches. No FTS-232-specific Hatrie attempt or candidate timing exists; their prior blocked/closed schedules do not measure this method. |"""
+CROSSWALK_232_ROW_CP4816 = """| FTS-232 | CH-U13 owns exact contiguous phrases and CH-U48 owns ranked term postings; neither expands regex phrase terms into a sparse bucket bitset. | CH-25 token postings, CH-26 phrase matching, and TT-024 positional postings are exact-token paths; no regex-phrase loaded-postings bitset owner. | CH-25/26 describe exact postings and phrase matching, not regex-expanded phrase queries. | None: no matching regex-phrase postings/bitset mechanism. | None: no Redpanda regex-phrase postings owner. | Tantivy PR #3190 reuses already-loaded doc IDs when filling a bitset for sparse terms in `RegexPhraseWeight`; its description reports correctness tests but no quantified benchmark. Hatrie's `MatchPhraseInto` selects a rarest exact bigram bitmap, then verifies stored token sequences. SQL regex filters operate on values, not regex-expanded postings. FTS-149 is write-side pair-posting deduplication; FTS-147/148 are distinct union methods. No exact local attempt or candidate timing exists. | Exclude direct transfer because Hatrie has no matching regex-phrase query owner or caller. Do not infer a Hatrie gain from the upstream description. |"""
+ADOPTION_SPARSE_REGEX_PHRASE_CP4816 = """| sparse-regex-phrase-postings-reuse | FTS-232 | excluded | CP4816 | Tantivy #3190 reuses loaded sparse regex-phrase doc IDs while filling a bitset. Hatrie's phrase index handles exact token sequences through pair bitmaps and row verification; SQL regex works on values. FTS-147/148/149 are adjacent but distinct. |"""
+BENCHMARK_SECTION_CP4816 = """## CP4816 source screen: Tantivy PR #3190 sparse regex-phrase postings reuse — 2026-12-29
+
+Open, non-draft [Tantivy PR #3190](https://github.com/quickwit-oss/tantivy/pull/3190)
+changes sparse regex-phrase handling. For a term with fewer than 100 matching
+documents, the current path reads postings once to fill a bucket bitset and
+again in `LoadedPostings::load`. The PR adds a small `doc_ids()` accessor and
+fills the bitset from the already-loaded document IDs. Non-sparse terms keep a
+lazy `SegmentPostings` and the separate doc-only read. The PR changes two
+files (+35/-1), was last updated 2026-10-26, and remains open as checked on
+2026-12-29. Its description reports focused parity tests but no quantified
+performance or allocation benchmark.
+
+Hatrie's opt-in `TokenPostingsIndex` phrase path is different: it tokenizes an
+exact phrase, selects the least-populated bigram `RoaringBitmap`, and verifies
+the stored token sequence for each candidate row. It has no regex phrase term
+expansion, `LoadedPostings` abstraction, or separate postings-to-bitset pass.
+SQL regex filtering evaluates string values and does not enumerate phrase
+terms into postings. FTS-149 skips redundant writes to the same pair bitmap;
+FTS-147 and FTS-148 cover separate dense and ranked posting unions.
+
+No FTS-232-specific Hatrie attempt or candidate timing exists. FTS-147's
+unchanged-window controls, FTS-148's sparse ranked-union controls, and
+FTS-149's interrupted pair-write controls concern different methods. Exclude
+direct transfer because there is no matching regex-phrase owner or caller.
+No Hatrie code or behavior changed.
+"""
 FTS_228_ROW = """| FTS-228 | Open Lucene PR [#17191](https://github.com/apache/lucene/pull/17191) adds `RunDocIdSet` per 65,536-document block to store clustered document IDs as range endpoints, alongside sparse short arrays and dense bitsets. It also adds bulk `DocIdStream` construction and a specialized `NotDocIdSet`-to-`FixedBitSet` path. The PR claims lower memory and faster build/output for clustered data but gives no comparative benchmark figures. | Hatrie `RoaringBitmap` is a current shared owner used by `TokenPostingsIndex`, `BitmapIndex`, and SQL bitmaps. Its 16-bit containers use sorted `[]uint16` arrays through 4,096 values and 1,024-word bitsets above that, shrinking at 2,048. Public `RoaringBitmapSnapshot` and `VisitContainers` expose only `array` and `bits` representations. Existing Roaring/bitmap benchmarks do not isolate clustered multi-run containers. | Hold an internal run-container candidate only if test-first parity preserves Add/Remove, duplicate, clone/restore, snapshot, and visitor semantics without adding hot-path materialization. Require stable same-source clustered, fragmented, and random controls before candidate timing. No FTS-228 Hatrie attempt or timing exists. Distinguish FTS-101's array/bitset thresholds and FTS-103's single continuous range. Map the PR's bulk builder to FTS-104/108 and complement-to-bitset path to FTS-105/109; keep their prior dispositions and failed schedules unchanged. |"""
 CROSSWALK_228_ROW = """| FTS-228 | No exact Product Idea row; CH-U17 is query-side membership encoding, not clustered posting storage. | TT-022 is the typed Roaring bitmap-index owner, not a run-container layout. | TR-58 optimizes sorted array membership and mutation, not container encoding. | T221 is the same opt-in BITSET membership index, not run storage. | RPD-205/207/208 optimize packed delta bits, not Roaring membership sets. | Open Lucene PR #17191 adds a per-65,536-document-block run representation, plus bulk DocIdStream construction and specialized complement-to-bitset materialization. Its description gives no comparative performance numbers. Hatrie uses `RoaringBitmap` in token postings, `BitmapIndex`, and SQL bitmaps; its public snapshot and visitor contracts expose array/bitset payloads only. Existing tests cover array/bitset transitions and range insertion; current benchmarks do not isolate clustered multiple runs. FTS-101/103/104/105/108 are related but distinct; the PR bulk builder maps to FTS-104/108, and complement materialization to FTS-105/109. No FTS-228 attempt or candidate timing exists. | Hold only a private container candidate after exact behavior/view parity and stable same-source clustered, fragmented, and random controls; no implementation timing yet. |"""
 BENCHMARK_SECTION = """## CP4810 source screen: Lucene PR #17191 RoaringDocIdSet run containers — 2026-12-29
@@ -584,6 +615,13 @@ CP4815_CLEANUP_PENDING = """## CP4815 source-inventory validation — 2026-12-29
 - Hatrie's `TokenPostingsIndex.Upsert` accepts raw text and has no dictionary-ordinal batch writer. `MaterializedSource.BuildTextIndex` uses generic rows and has no non-test repository caller. SQL dictionary columns feed query/grouping paths only. FTS-216 caches expression results, FTS-219 indexes existing term IDs, and TT-024 build measurements concern distinct work.
 - No FTS-231-specific local attempt or candidate timing was found. FTS-216's failed A/A concerns query-result caching and is not the same method. No Hatrie code or behavior changed; direct transfer is excluded because a matching writer/caller is absent.
 - The pre-edit Git inventory had no staged, modified, or nonignored untracked paths. The ignored inventory is classified and preserved: 18 local review/recovery helper files, eight recovery-evidence files across seven directories, and two generated Svelte output/dependency directories (28 `git status --ignored=matching` entries). The earlier compact count of 27 counted the two MZ-025 log files as one directory; no path was added or deleted during CP4815."""
+CP4816_CLEANUP_PENDING = """## CP4816 source-inventory validation — 2026-12-29
+
+- Baseline catalog gates passed before edits at FTS 231/231, 1,063 IDs, zero unmapped, 1,342 edges, 1,068 mechanisms (586 represented, 248 excluded, 234 held), and zero eligible. The owned-temp inventory was empty.
+- Tantivy PR #3190 was checked on 2026-12-29: open, non-draft, last updated 2026-10-26, two files (+35/-1). Its description reports parity tests but no quantified performance or allocation benchmark.
+- Hatrie's exact phrase index uses pair bitmaps plus sequence verification; it has no regex phrase expansion or separate loaded-postings bitset path. SQL regex filters evaluate values. FTS-147/148/149 are adjacent but distinct. No candidate test or Hatrie timing ran; no production behavior changed.
+- No FTS-232-specific local failed attempt exists. Earlier FTS-147/148/149 controls concern different methods and were not retried.
+- Pre-edit Git inventory was clean on synchronized `master`; no staged or nonignored untracked paths. The 28 intentionally ignored status entries remain classified and preserved: 18 local review/recovery helper files, eight recovery-evidence files across seven directories, and two generated Svelte output/dependency directories. `.gitignore` rules were verified for each class."""
 
 
 def source_edits_cp4815(snapshot_at: str) -> list[Edit]:
@@ -617,6 +655,39 @@ mechanism into an eligible optimization."""
         Edit("BENCHMARK.md", "append", "## CP4815 source screen:", BENCHMARK_SECTION_CP4815),
         Edit("GOAL_PROGRESS.md", "replace", OLD_CP4815, PENDING_CP4815),
         Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4814 source-inventory validation — 2026-12-29", CP4815_CLEANUP_PENDING),
+    ]
+
+
+def source_edits_cp4816(snapshot_at: str) -> list[Edit]:
+    adoption_snapshot = f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,064 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 211/211, and supplementary FTS 232/232. It found zero unmapped
+IDs, 1,343 source-to-mechanism edges, and 1,069 distinct mechanisms:
+586 represented, 249 excluded, 234 held, zero unresolved, and zero
+eligible. CP4816 adds FTS-232 for Tantivy PR #3190's reuse of already-loaded
+doc IDs when filling a sparse regex-phrase bitset. Hatrie has no regex-phrase
+query owner or caller; its exact-token phrase index uses pair bitmaps and
+sequence verification. The ledger-derived eligible count remains zero. See
+CP4816 in `GOAL_PROGRESS.md`. A complete ID map does not convert an excluded
+or held mechanism into an eligible optimization."""
+    summary_old = "CP4814 adds FTS-230 for OpenSearch PR #24161's date-histogram bool-filter rewrite. CP4815 adds FTS-231 for Lucene PR #17140's dictionary-ordinal term-ID reuse."
+    summary_new = summary_old + " CP4816 screens Tantivy PR #3190's sparse regex-phrase postings reuse."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 231 patterns reconciled on 2026-12-29.", "Supplementary seed map with 232 patterns reconciled on 2026-12-29."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-231 |", FTS_232_PRODUCT_ROW_CP4816),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 232 |", "| 231 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", summary_new, old=summary_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "maps 232/232", "maps 231/231"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 231 supplementary FTS IDs gives 1063 audited IDs.", "Adding 232 supplementary FTS IDs gives 1064 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-231)", "## FTS primary-catalog deduplication (FTS-001 through FTS-232)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-231 |", CROSSWALK_232_ROW_CP4816),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot, end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "append", "| sparse-regex-phrase-postings-reuse |", ADOPTION_SPARSE_REGEX_PHRASE_CP4816),
+        Edit("BENCHMARK.md", "append", "## CP4816 source screen:", BENCHMARK_SECTION_CP4816),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4816, PENDING_CP4816),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4815 source-inventory validation — 2026-12-29", CP4816_CLEANUP_PENDING),
     ]
 
 
@@ -657,6 +728,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4814(snapshot_at)
     elif screen == "cp4815":
         edits_for_screen = source_edits_cp4815(snapshot_at)
+    elif screen == "cp4816":
+        edits_for_screen = source_edits_cp4816(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -967,6 +1040,54 @@ def receipt_cp4815(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4815 publication receipt and final validation")
 
 
+def receipt_cp4816(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        f"- [x] {completed_at} ({elapsed_display}) CP4816 screened open Tantivy PR #3190 and added FTS-232 as excluded. The PR reuses already-loaded sparse regex-phrase doc IDs while filling its bucket bitset; its description has parity tests but no quantified timing or allocation results. Hatrie's exact phrase index uses rarest-pair bitmaps plus stored-sequence verification and has no regex-phrase owner or caller. SQL regex filters work on values. FTS-147/148/149 are adjacent but distinct, with their prior blocked or closed controls left unchanged. No Hatrie implementation, candidate test, or timing ran. Catalog gates passed at FTS 232/232, 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), and zero eligible. Updater self-test, FTS/crosswalk, inspiration, adoption, benchmark Markdown, and diff checks passed; owned-temp audit was empty. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4816, done))
+    next_item = """## CP4817 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen another current source mechanism; compare its exact owner and caller with existing catalogs, benchmark evidence, and failed-attempt history before proposing implementation."""
+    if "## CP4817 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4816 source-inventory validation — 2026-12-29
+
+- Baseline catalog gates passed before edits at FTS 231/231, 1,063 IDs, zero unmapped, 1,342 edges, 1,068 mechanisms (586 represented, 248 excluded, 234 held), zero eligible; owned-temp inventory was empty.
+- Tantivy PR #3190 was checked on 2026-12-29: open, non-draft, last updated 2026-10-26, two files (+35/-1). Its description reports focused parity tests, but no quantified performance or allocation benchmark.
+- Hatrie's exact phrase index selects the least-populated bigram bitmap and verifies stored token sequences. It has no regex-phrase expansion or separate loaded-postings bitset path; SQL regex works on values. FTS-147/148/149 are adjacent but distinct. No Hatrie candidate test or timing ran; production behavior did not change.
+- No FTS-232-specific local failed attempt exists. FTS-147 unchanged-window controls, FTS-148 sparse-ranked-union controls, and FTS-149 pair-write controls were not retried because they test different methods.
+- Post-edit catalog gates passed at FTS 232/232, 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), zero eligible. Updater self-test, FTS/crosswalk, inspiration, adoption, benchmark Markdown, and diff checks passed; immediate owned-temp audits returned total 0, `remaining: []`.
+- Git inventory was clean before this item; only the CP4816-owned updater and six inventory/checkpoint files were changed. No unrelated modified or nonignored untracked paths exist. The 28 previously classified ignored entries remain unchanged and are covered by verified `.gitignore` rules.
+- Source commit {source_commit} is verified on origin/master with zero ahead/behind. CP4816 is complete; CP4817 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4816 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4815 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4816 publication receipt and final validation")
+
+
 def self_test() -> None:
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
@@ -1017,13 +1138,31 @@ def self_test() -> None:
                 raise AssertionError("CP4815 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4816 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4816_CLEANUP_PENDING + "\n\n## CP4815 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4816("abcdef1234567890", "2026-12-29 14:25", "00:47")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 14:25 (00:47) CP4816 screened" not in goal_result:
+                raise AssertionError("CP4816 receipt completion self-test failed")
+            if "## CP4817 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4817 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4816 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
     print("FTS source update helper self-test: passed")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815"), default="cp4815")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816"), default="cp4816")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -1044,6 +1183,8 @@ def main() -> int:
             receipt_cp4814(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4815":
             receipt_cp4815(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4816":
+            receipt_cp4816(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
