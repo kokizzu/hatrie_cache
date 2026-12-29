@@ -79309,4 +79309,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 ## CP4822 — Redpanda `--output-script` source screen
 
 - [x] 2026-12-29 17:18 (0:09) Added and published the exact `/tmp` cleanup helper in 814748b7e. Its focused Make target passed for files and directories and refused changed, symlink, and outside-root targets. Removed and verified the two known CP4822-owned scratch paths; the test-owned temp audit returned total 0.
-- [ ] Publish the completed RPD-212 source screen after the passing catalog and Markdown validators; then verify the receipt on origin/master.
+- [x] 2026-12-29 17:38 (0:20) Screened Redpanda #31670 and open PR #31674 as excluded RPD-212: the issue is a host-tuning dry-run correctness bug with no Hatrie host-command owner or performance result. Confirmed Tantivy #3324 was already screened as FTS-062/CP4171, so added no duplicate. Redpanda, FTS, crosswalk, adoption, and benchmark Markdown validators passed; the catalog reconciled 1,066 IDs, 1,345 edges, 1,071 mechanisms, and zero eligible. Commit 597e9af81 is verified on origin/master, zero ahead/behind, and the worktree has no nonignored untracked paths.
+
+## CP4823 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen a distinct current source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation.
