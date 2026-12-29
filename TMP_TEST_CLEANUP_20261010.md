@@ -36119,6 +36119,7 @@ M052ae/controller/Go-test paths. The retained output is
 - The post-edit command `make -s test-fts-product-ideas-audit verify-fts-product-ideas verify-fts-catalog-crosswalk test-inspiration-crosswalk-audit inspect-core-catalog-crosswalk test-catalog-adoption verify-catalog-adoption verify-benchmark-md-update` passed the same gates and reconciled the same complete catalog counts. Its immediate temporary-file audit returned exit `0`, total `0`, `remaining: []`.
 - `git diff --check` passed. This was a source-only documentation screen; no Go test or Hatrie candidate benchmark ran. All six modified tracked docs belong to CP4807, no nonignored untracked files were present, and the ignored recovery/local-tool/frontend paths were preserved. No task-owned `/tmp` files remain.
 - After the source commit was confirmed upstream, the CP4807 publication receipt update passed `make -s verify-benchmark-md-update`; its immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, `remaining: []`. No additional test-owned temporary files were created.
+- After the final Git inventory corrected the ignored-path count to 27 (18 local tools, 7 recovery-evidence paths, 2 frontend outputs), `make -s verify-benchmark-md-update` passed again. Its immediate owned-temp audit returned exit `0`, total `0`, `remaining: []`.
 
 ## CP4803 source-inventory validation — 2026-12-29
 

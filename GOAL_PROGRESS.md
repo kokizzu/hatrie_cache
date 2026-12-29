@@ -79171,9 +79171,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   origin/master == origin/HEAD` at the commit with zero ahead/behind. The
   worktree and index are clean, and only local `master` exists.
 - The pre-edit Git worktree had no staged, modified or nonignored untracked
-  paths. The existing 28 ignored paths remain those previously classified as
-  local tools, recovery evidence, and frontend build/dependency output; preserve
-  them. Local `master` was the only branch, synced to upstream 0/0.
+  paths. The latest ignored-path inventory has 27 entries: 18 local tools,
+  seven recovery-evidence paths, and two frontend build/dependency outputs.
+  They are ignored by the project rules and were preserved. Local `master` was
+  the only branch, synced to upstream 0/0.
 
 ## CP4807 — Tantivy Block-WAND clause order and range-gap source screen
 
