@@ -78975,19 +78975,27 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4799 — 2026-12-29 SGT — Tantivy FTS-221 empty stored-document offsets
 
-- [ ] Publish and verify this independently validated source screen on
-  `origin/master`. Open Tantivy PR #3393 saves four bytes per empty stored
-  document by using zero-length checkpoints, while keeping V2 for all-payload
-  segments. Hatrie has no persistent full-text document store or per-document
-  payload-offset writer; `TupleFieldOffsetCache` and
-  `ColumnarBatch.PrepareFieldOffsets` are in-memory indexes with different
-  owners. No exact local attempt or matched workload exists, so FTS-221 is
-  excluded and no production candidate was proposed. The initial catalog test
-  failed because the crosswalk's global summary still said 220 FTS IDs; the
-  count was corrected to 221. FTS self-test 15/15, FTS and crosswalk 221/221,
-  inspiration-crosswalk self-test 12/12, catalog tests 8/8, catalog audit
-  1,053 IDs/0 unmapped/1,331 edges/1,058 mechanisms (586 represented, 239
-  excluded, 233 held, zero eligible), and benchmark Markdown validation all
-  passed. Every immediate `/tmp` audit was zero. Keep CP4795 timing parked
-  until its host gate passes and do not reopen the closed TR-026 schedule
+- [x] 2026-12-29 08:02 (0:14) Screened and published Tantivy FTS-221 as
+  `dbc1e3472c6625cce68842a7c2d436f5eebf67c2`; a fresh fetch verified `HEAD ==
+  FETCH_HEAD == origin/master == origin/HEAD`, 0/0 ahead/behind, only local
+  `master`, and a clean worktree. Open PR #3393 saves four bytes per empty
+  stored document with zero-length checkpoints while retaining V2 for
+  all-payload segments. Hatrie has no persistent full-text document store or
+  per-document payload-offset writer; its tuple and column field-offset caches
+  are in-memory indexes with different owners. No exact local attempt or
+  matched workload exists, so the source mechanism is excluded and no
+  production candidate was proposed. The first catalog test failed because
+  the crosswalk's global summary still said 220 FTS IDs; after correction, the
+  FTS self-test passed 15 cases, FTS map and crosswalk verified 221/221,
+  inspiration-crosswalk self-test passed 12 cases, catalog tests passed 8/8,
+  catalog audit found 1,053 IDs/0 unmapped/1,331 edges/1,058 mechanisms (586
+  represented, 239 excluded, 233 held, zero eligible), and benchmark Markdown
+  validation passed. Every immediate `/tmp` audit was zero.
+
+## CP4800 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Review the next distinct source mechanism for transferability, current
+  Hatrie ownership, local overlap, and exact failed-attempt history. Record a
+  source and adoption disposition before any candidate timing. Keep CP4795's
+  host-gated timing parked and do not retry the closed TR-026 schedule
   unchanged.
