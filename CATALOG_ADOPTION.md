@@ -23,20 +23,22 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 20:56 SGT
+## Current audit snapshot — 2026-12-29 21:31 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,073 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,074 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 213/213, and supplementary FTS 239/239. It found zero unmapped
-IDs, 1,352 source-to-mechanism edges, and 1,078 distinct mechanisms:
-588 represented, 255 excluded, 235 held, zero unresolved, and zero
-eligible. CP4832 adds excluded RPD-213 for ENA IRQ queue-index parsing in
-Redpanda's `rpk tune net`. The source fixes an ENA name-recognition bug but
-reports no comparative performance result. Hatrie has no host IRQ/RPS tuner
-or NIC queue-ordering owner. RPD-212 concerns side effects while generating
-a host script and remains a distinct adjacent issue. The ledger-derived
-eligible count remains zero. See CP4832 in `GOAL_PROGRESS.md`. A complete ID
-map does not make a source mechanism behavior-preserving or eligible.
+Redpanda 213/213, and supplementary FTS 240/240. It found zero unmapped
+IDs, 1,353 source-to-mechanism edges, and 1,079 distinct mechanisms:
+588 represented, 256 excluded, 235 held, zero unresolved, and zero
+eligible. CP4833 adds excluded FTS-240 for Lucene PR #16843's Binary Fuse
+membership prefilter. Hatrie has no immutable segment term dictionary or
+postings-format writer; the mutable token postings map and existing Bloom
+filters own different paths. The upstream absent-lookup result is not matched
+to a Hatrie workload, and its construction comparison uses different hashing
+implementations. CP2940's fused-FNV control is a separate unstable schedule
+and remains closed. The ledger-derived eligible count remains zero. See CP4833
+in `GOAL_PROGRESS.md`. A complete ID map does not make this source mechanism
+behavior-preserving or eligible.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -1113,6 +1115,7 @@ map does not make a source mechanism behavior-preserving or eligible.
 | typed-fast-field-empty-array-distinction | FTS-237 | excluded | CP4828 | Tantivy #3371 preserves typed fast-field empty arrays separately from NULL; Hatrie has no matching fast-field or `ExistsQuery` owner. SQL LEFT ARRAY JOIN intentionally returns NULL for both empty and NULL arrays. The source reports `ExistsQuery` regressions and has unresolved old-reader format, deleted-only numeric inference, and JSON-parser findings. No behavior-preserving candidate or local timing exists. |
 | orphan-segment-delete-file-recovery | FTS-238 | excluded | CP4829 | Tantivy #3367 adopts only a committed-live or exact footer-validated orphan `.del` file and never unlinks collisions; its latest review still requires syncing the adopted file before metadata publication. Hatrie already stages Pebble generation rows before a synced active pointer and removes unactivated generations on reopen, but that is a distinct owner and no recovery-path performance result exists. |
 | overlapping-range-bucket-aggregation | FTS-239 | excluded | CP4831 | Tantivy #3397 introduces overlapping range-bucket semantics and prefix-max skipping but reports no comparative timing. Hatrie has only equal-width histogram snapshots and contiguous time buckets, with no matching collector or caller; adding this API would change behavior. The older histogram-guided SQL planner is a separate rejected method. |
+| binary-fuse-term-membership-filter | FTS-240 | excluded | CP4833 | Lucene #16843 places a static Binary Fuse filter ahead of absent term-dictionary lookups in an immutable postings format. Hatrie has no matching segment writer: `TokenPostingsIndex` supports mutations and uses an in-memory term map; existing Bloom filters own different paths. The upstream build comparison hashes differently and no local matched timing exists. CP2940's unstable fused-FNV control is a distinct method; do not retry it unchanged. |
 
 | date-histogram-bool-filter-rewrite | FTS-230 | excluded | CP4814 | OpenSearch #24161 recognizes a date range under `bool.filter` for an existing points-index histogram fast path, with `min_score` and score-dependent subaggregation guards. Hatrie has no points index or SQL date-histogram caller; `TypedTable.Histogram` is a separate snapshot API. FTS-054 interval skipping and FTS-069 collection batching are distinct. |
 

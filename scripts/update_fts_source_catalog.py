@@ -1788,6 +1788,72 @@ CP4831_CLEANUP_PENDING = """## CP4831 source-inventory validation — 2026-12-29
 - Catalog validation and publication are pending. Existing ignored local helpers, recovery evidence, and generated Svelte paths remain preserved under their verified ignore rules. No tracked or nonignored untracked paths were present at preflight."""
 
 
+OLD_CP4833 = """## CP4833 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4833 = """## CP4833 — Lucene PR #16843 Binary Fuse filter screen
+
+- [ ] Screened open, non-draft Lucene PR #16843 and added excluded FTS-240 for Binary Fuse term-membership filtering. The PR reports about 2.5x faster absent lookup than Bloom on its JDK 27 Apple Silicon microbenchmark, but about 1.8x slower construction; its build arms hash differently, so the build comparison is not apples-to-apples. Hatrie has no immutable segment term dictionary or postings-format writer. `TokenPostingsIndex` is mutable and resolves terms through an in-memory map; existing Bloom and n-gram filters own different paths. No exact FTS-240 attempt or matched local timing exists. The prior fused-FNV Bloom A/A was unstable in five of six cells before candidate timing; it is a distinct closed schedule and must not be retried unchanged or used as Binary Fuse evidence. No Hatrie behavior changed. Catalog validation and publication are pending."""
+FTS_240_PRODUCT_ROW_CP4833 = """| FTS-240 | Open, non-draft Lucene PR [#16843](https://github.com/apache/lucene/pull/16843), updated 2026-12-29 10:54 UTC, adds Binary Fuse 8/16 filters to a new postings format so absent terms can fail before term-dictionary lookup on immutable segments. It reports about 2.5x faster absent lookup than Bloom at 1K and 1M terms, but about 1.8x slower construction; the build arms use different hashing implementations, so those construction figures are not apples-to-apples. These are Lucene results, not Hatrie measurements. | Hatrie has no immutable term dictionary, persisted postings segments, or postings-format writer. `TokenPostingsIndex` supports Upsert/Delete and resolves token strings through an in-memory `termIDs` map before accessing Roaring postings. `TokenBloomFilter`, SQL JSON path skips, spill/runtime Bloom filters, and persistent-store filters have different owners and update/query paths. | Exclude direct transfer because a static Fuse filter cannot follow the current mutable term/posting lifecycle without rebuilding, and an extra membership check before Hatrie's map lookup has no matched workload. The PR introduces a new postings format and reports transient construction memory around 33 bytes per unique term. No exact FTS-240 Hatrie attempt or matched timing exists. CP2940's fused-FNV Bloom unchanged-source control failed stability in five of six cells before candidate timing; it tested a different hash-pair method and is not Binary Fuse evidence. Do not retry that closed schedule unchanged. |"""
+CROSSWALK_FTS_240_CP4833 = """| FTS-240 | No exact Product row for a static term-membership filter ahead of an immutable segment dictionary. | CH-25 owns a mutable token-to-Roaring-postings index, not a persisted term dictionary or postings-format writer. | No exact Backlog row for a static Fuse filter in an immutable FTS term dictionary. | No exact Round 2 row for a static Fuse filter in a postings format. | No Redpanda immutable FTS segment term-dictionary owner. | Open Lucene PR #16843 adds Binary Fuse 8/16 membership filters to a new postings format. The PR reports about 2.5x faster absent lookups and about 1.8x slower construction on its microbenchmark; its build arms use different hashing code, so construction is not a matched comparison. Hatrie's `TokenPostingsIndex` supports Upsert/Delete and checks an in-memory `termIDs` map; current token Bloom, SQL JSON path, spill/runtime, and persistent-store filters are different owners. No exact Hatrie attempt or comparable timing exists. CP2940's fused-FNV Bloom A/A failed its stability gate in five of six cells before candidate timing; it is a distinct hash-combination experiment, not Binary Fuse evidence. | Exclude: no immutable segment dictionary owner or matched workload exists, and adding a new postings format would expand Hatrie's API/storage surface. Keep the CP2940 schedule closed and do not infer local performance from Lucene. |"""
+ADOPTION_BINARY_FUSE_CP4833 = """| binary-fuse-term-membership-filter | FTS-240 | excluded | CP4833 | Lucene #16843 places a static Binary Fuse filter ahead of absent term-dictionary lookups in an immutable postings format. Hatrie has no matching segment writer: `TokenPostingsIndex` supports mutations and uses an in-memory term map; existing Bloom filters own different paths. The upstream build comparison hashes differently and no local matched timing exists. CP2940's unstable fused-FNV control is a distinct method; do not retry it unchanged. |"""
+BENCHMARK_SECTION_CP4833 = """## CP4833 source screen: Lucene PR #16843 Binary Fuse membership filters — 2026-12-29
+
+Open, non-draft [Lucene PR #16843](https://github.com/apache/lucene/pull/16843),
+updated at 2026-12-29 10:54 UTC, adds Binary Fuse 8/16 membership filters and
+a new postings format. For immutable Lucene segments, the filter can reject
+an absent term before touching the term dictionary. The PR reports about
+2.5x faster absent lookup than a Bloom filter at 1,000 and 1,000,000 terms.
+Construction is reported about 1.8x slower, but the benchmark's build path
+uses allocating `StringHelper` hashing while the production format uses an
+allocation-free `FuseHash`; the construction numbers are therefore not an
+apples-to-apples comparison. Filter memory is about 1.1 or 2.2 bytes per key,
+while construction temporarily buffers about 33 bytes per unique term. These
+are Lucene PR results, not Hatrie measurements.
+
+Hatrie has no immutable FTS segment term dictionary or postings-format writer.
+`hat/hatDataStructure/ch025_token_postings_index.go` stores term IDs in an
+in-memory map and supports row `Upsert` and `Delete`; a static Fuse filter would
+need rebuilds to track that lifecycle, and Hatrie's absent-term check is already
+a map lookup. `TokenBloomFilter` is a separately mutable token sidecar, while
+SQL JSON path, spill/runtime, and persistent-store Bloom filters serve other
+owners. No matching FTS-240 workload or non-test call supports an extra static
+membership check.
+
+No exact FTS-240 Hatrie attempt or matched candidate timing exists. CP2940's
+fused-FNV Bloom experiment is a distinct method: its unchanged-source A/A
+failed the 5% stability gate in five of six cells before candidate timing.
+Keep that schedule closed and do not reuse its numbers for Binary Fuse.
+Exclude direct transfer because the immutable segment writer is absent and
+adding a postings format would expand Hatrie's API/storage surface. No Hatrie
+code or behavior changed.
+"""
+CP4833_CLEANUP_PENDING = """## CP4833 source-inventory validation — 2026-12-29
+
+- Baseline source updater, FTS map/self-test, adoption, crosswalk, inspiration, and benchmark Markdown gates passed before edits. The test-first CP4833 updater assertion failed as expected because `source_edits_cp4833` was not defined; immediate owned-temp audit returned total 0 and no `/tmp/hatrie-fts-source-*` directory remained. The first dry-run plan stopped before writes because its crosswalk count anchor used 1,072 where the file says 1,073. The second stopped before writes because an incomplete adoption summary duplicated the ledger-row insertion anchor. Both preview defects were corrected before apply. After apply, the owned-temp status remained zero; a broad `/tmp` traversal raced with an unrelated disappearing scratch directory, and a targeted repeat with `-ignore_readdir_race` found no `hatrie-fts-source-*` directories.
+- Lucene PR #16843 is open and non-draft, last updated 2026-12-29 10:54 UTC. Its JDK 27 Apple Silicon benchmark reports about 2.5x faster absent lookup and about 1.8x slower construction, with a hashing mismatch between build arms. Hatrie lacks an immutable segment term dictionary; the mutable `TokenPostingsIndex` map is not a matching owner. CP2940's five-of-six unstable fused-FNV A/A cells are recorded as a distinct no-retry boundary.
+- After apply, updater self-test, source-update verification, FTS map (240 rows), FTS crosswalk (240 rows), global adoption (1,074 IDs, 1,353 edges, 1,079 mechanisms; zero unresolved or eligible), inspiration crosswalk (652 primary IDs), and benchmark Markdown verification passed. Each immediate owned-temp audit returned total 0. Publication is pending. Existing ignored local helpers, recovery evidence, and generated Svelte paths remain preserved. No tracked or nonignored untracked paths were present at preflight."""
+
+
+def adoption_snapshot_cp4833(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,074 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 240/240. It found zero unmapped
+IDs, 1,353 source-to-mechanism edges, and 1,079 distinct mechanisms:
+588 represented, 256 excluded, 235 held, zero unresolved, and zero
+eligible. CP4833 adds excluded FTS-240 for Lucene PR #16843's Binary Fuse
+membership prefilter. Hatrie has no immutable segment term dictionary or
+postings-format writer; the mutable token postings map and existing Bloom
+filters own different paths. The upstream absent-lookup result is not matched
+to a Hatrie workload, and its construction comparison uses different hashing
+implementations. CP2940's fused-FNV control is a separate unstable schedule
+and remains closed. The ledger-derived eligible count remains zero. See CP4833
+in `GOAL_PROGRESS.md`. A complete ID map does not make this source mechanism
+behavior-preserving or eligible."""
+
+
 def adoption_snapshot_cp4831(snapshot_at: str) -> str:
     return f"""## Current audit snapshot — {snapshot_at} SGT
 
@@ -1840,6 +1906,26 @@ def source_edits_cp4831(snapshot_at: str) -> list[Edit]:
         Edit("GOAL_PROGRESS.md", "replace", OLD_CP4831, PENDING_CP4831),
         Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4830 source-inventory validation — 2026-12-29", CP4831_CLEANUP_PENDING),
         Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4831", old="FTS_SOURCE_SCREEN ?= cp4830"),
+    ]
+
+
+def source_edits_cp4833(snapshot_at: str) -> list[Edit]:
+    crosswalk_old = "CP4823 adds held FTS-234 for Tantivy issue #3375; CP4824 refreshes existing FTS-221 with issue #3245 and two unresolved PR #3393 review findings, without adding an ID; CP4825 adds excluded FTS-235 for Tantivy PR #3215's scored/unscored sloppy-phrase correction; CP4827 adds represented FTS-236 for Tantivy PR #3383's reopened-writer opstamp high-water invariant; CP4828 adds excluded FTS-237 for Tantivy PR #3371's empty-array fast-field distinction; CP4829 adds excluded FTS-238 for Tantivy PR #3367's orphan segment-delete recovery; CP4830 refreshes existing FTS-012 with draft Tantivy PR #3336 range-unpacking evidence without adding an ID; CP4831 adds excluded FTS-239 for Tantivy PR #3397's overlapping range-bucket request semantics; `verify-fts-catalog-crosswalk` maps 239/239 across the four core catalogs and Redpanda."
+    crosswalk_new = "CP4823 adds held FTS-234 for Tantivy issue #3375; CP4824 refreshes existing FTS-221 with issue #3245 and two unresolved PR #3393 review findings, without adding an ID; CP4825 adds excluded FTS-235 for Tantivy PR #3215's scored/unscored sloppy-phrase correction; CP4827 adds represented FTS-236 for Tantivy PR #3383's reopened-writer opstamp high-water invariant; CP4828 adds excluded FTS-237 for Tantivy PR #3371's empty-array fast-field distinction; CP4829 adds excluded FTS-238 for Tantivy PR #3367's orphan segment-delete recovery; CP4830 refreshes existing FTS-012 with draft Tantivy PR #3336 range-unpacking evidence without adding an ID; CP4831 adds excluded FTS-239 for Tantivy PR #3397's overlapping range-bucket request semantics; CP4833 adds excluded FTS-240 for Lucene PR #16843's Binary Fuse membership prefilter; `verify-fts-catalog-crosswalk` maps 240/240 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 239 patterns reconciled on 2026-12-29.", "Supplementary seed map with 240 patterns reconciled on 2026-12-29."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-239 |", FTS_240_PRODUCT_ROW_CP4833),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "(supplementary) | 240 |", old="(supplementary) | 239 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", crosswalk_new, old=crosswalk_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 239 supplementary FTS IDs gives 1073 audited IDs.", "Adding 240 supplementary FTS IDs gives 1074 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-239)", "## FTS primary-catalog deduplication (FTS-001 through FTS-240)"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-set", "| FTS-240 |", CROSSWALK_FTS_240_CP4833),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4833(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| overlapping-range-bucket-aggregation |", ADOPTION_BINARY_FUSE_CP4833),
+        Edit("BENCHMARK.md", "append", "## CP4833 source screen:", BENCHMARK_SECTION_CP4833),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4833, PENDING_CP4833),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4832 source-inventory validation — 2026-12-29", CP4833_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4833", old="FTS_SOURCE_SCREEN ?= cp4831"),
     ]
 
 
@@ -1908,6 +1994,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4830(snapshot_at)
     elif screen == "cp4831":
         edits_for_screen = source_edits_cp4831(snapshot_at)
+    elif screen == "cp4833":
+        edits_for_screen = source_edits_cp4833(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -2932,6 +3020,53 @@ def receipt_cp4831(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4831 publication receipt and final validation")
 
 
+def receipt_cp4833(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4833 — Lucene PR #16843 Binary Fuse filter screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Lucene PR #16843 and added excluded FTS-240 for Binary Fuse term-membership filtering. The PR reports about 2.5x faster absent lookup than Bloom and about 1.8x slower construction, but its build arms hash differently and the upstream results are not Hatrie measurements. Hatrie has no immutable segment term dictionary or postings-format writer; mutable `TokenPostingsIndex` resolves terms through an in-memory map, and current Bloom filters own different paths. No exact FTS-240 attempt or matched local timing exists. CP2940's fused-FNV Bloom A/A failed stability in five of six cells before candidate timing; it is a distinct method and remains closed. Catalog validation passed at 1,074 unique IDs, zero unmapped, 1,353 edges, and 1,079 mechanisms (588 represented, 256 excluded, 235 held), zero unresolved, and zero eligible. No Hatrie code or behavior changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4833, done))
+    next_item = """## CP4834 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4834 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4833 source-inventory validation — 2026-12-29
+
+- Baseline source updater, FTS map/self-test, adoption, crosswalk, inspiration, and benchmark Markdown gates passed before edits. The test-first CP4833 updater assertion failed because `source_edits_cp4833` was not yet implemented; its immediate owned-temp audit returned total 0 and found no `/tmp/hatrie-fts-source-*` directory. The first plan stopped before writes on a stale count anchor; the second stopped before writes on a duplicated ledger-row anchor. Both preview defects were corrected. After implementation, the updater self-test and all catalog gates passed; each immediate temp audit returned total 0. One broad `/tmp` find raced with an unrelated disappearing scratch directory; a targeted repeat with `-ignore_readdir_race` found no task-owned paths.
+- Lucene PR #16843 is open and non-draft, updated 2026-12-29 10:54 UTC. Its JDK 27 Apple Silicon benchmark reports about 2.5x faster absent lookup and about 1.8x slower construction; build arms use different hashing. Hatrie has no immutable segment term dictionary. CP2940's five-of-six unstable fused-FNV A/A cells are a different method and remain a no-retry boundary.
+- FTS map and crosswalk pass at 240/240; adoption reconciles 1,074 IDs, zero unmapped, 1,353 edges, and 1,079 mechanisms (588 represented, 256 excluded, 235 held), zero unresolved, and zero eligible. No Hatrie code or contract changed.
+- Tracked and nonignored untracked paths were clean at preflight. The 27 already-ignored local helper, recovery-evidence, and generated Svelte paths remain preserved. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4833 is complete and CP4834 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4833 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4832 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4833 publication receipt and final validation")
+
+
 def self_test() -> None:
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
@@ -3042,6 +3177,19 @@ def self_test() -> None:
         raise AssertionError("CP4831 source benchmark evidence self-test failed")
     if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4831" in edit.replacement for edit in cp4831_edits):
         raise AssertionError("CP4831 Makefile default self-test failed")
+    cp4833_edits = source_edits_cp4833("2026-12-29 21:30")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and "FTS-240" in edit.replacement and "#16843" in edit.replacement for edit in cp4833_edits):
+        raise AssertionError("CP4833 FTS-240 row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "line-set" and "FTS-240" in edit.replacement for edit in cp4833_edits):
+        raise AssertionError("CP4833 source crosswalk self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "binary-fuse-term-membership-filter" in edit.replacement and "CP4833" in edit.replacement for edit in cp4833_edits):
+        raise AssertionError("CP4833 adoption row self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "1,074 unique IDs" in edit.replacement and "256 excluded" in edit.replacement for edit in cp4833_edits):
+        raise AssertionError("CP4833 catalog-count self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "Binary Fuse" in edit.replacement for edit in cp4833_edits):
+        raise AssertionError("CP4833 source benchmark evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4833" in edit.replacement for edit in cp4833_edits):
+        raise AssertionError("CP4833 Makefile default self-test failed")
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
     changed = apply_edit(sample, edit)
@@ -3206,6 +3354,24 @@ def self_test() -> None:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
         fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4833 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4833_CLEANUP_PENDING + "\n\n## CP4832 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4833("abcdef1234567890", "2026-12-29 21:30", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 21:30 (0:10) Screened open, non-draft Lucene PR #16843" not in goal_result:
+                raise AssertionError("CP4833 receipt completion self-test failed")
+            if "## CP4834 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4834 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4833 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
         atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4823 + "\n").encode("utf-8"), 0o600)
         cleanup_fixture = CP4823_CLEANUP_PENDING + "\n\n## CP4822 exact temporary cleanup helper — 2026-12-29\nolder receipt\n"
         atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
@@ -3366,7 +3532,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831"), default="cp4831")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833"), default="cp4833")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -3415,6 +3581,8 @@ def main() -> int:
             receipt_cp4830(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4831":
             receipt_cp4831(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4833":
+            receipt_cp4833(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

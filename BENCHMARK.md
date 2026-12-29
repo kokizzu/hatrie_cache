@@ -65066,3 +65066,34 @@ No RPD-213-specific Hatrie attempt or candidate timing exists.
 
 Exclude this host-configuration fix from Hatrie's behavior-preserving
 optimization scope. No Hatrie code, contract, test, or benchmark changed.
+
+## CP4833 source screen: Lucene PR #16843 Binary Fuse membership filters — 2026-12-29
+
+Open, non-draft [Lucene PR #16843](https://github.com/apache/lucene/pull/16843),
+updated at 2026-12-29 10:54 UTC, adds Binary Fuse 8/16 membership filters and
+a new postings format. For immutable Lucene segments, the filter can reject
+an absent term before touching the term dictionary. The PR reports about
+2.5x faster absent lookup than a Bloom filter at 1,000 and 1,000,000 terms.
+Construction is reported about 1.8x slower, but the benchmark's build path
+uses allocating `StringHelper` hashing while the production format uses an
+allocation-free `FuseHash`; the construction numbers are therefore not an
+apples-to-apples comparison. Filter memory is about 1.1 or 2.2 bytes per key,
+while construction temporarily buffers about 33 bytes per unique term. These
+are Lucene PR results, not Hatrie measurements.
+
+Hatrie has no immutable FTS segment term dictionary or postings-format writer.
+`hat/hatDataStructure/ch025_token_postings_index.go` stores term IDs in an
+in-memory map and supports row `Upsert` and `Delete`; a static Fuse filter would
+need rebuilds to track that lifecycle, and Hatrie's absent-term check is already
+a map lookup. `TokenBloomFilter` is a separately mutable token sidecar, while
+SQL JSON path, spill/runtime, and persistent-store Bloom filters serve other
+owners. No matching FTS-240 workload or non-test call supports an extra static
+membership check.
+
+No exact FTS-240 Hatrie attempt or matched candidate timing exists. CP2940's
+fused-FNV Bloom experiment is a distinct method: its unchanged-source A/A
+failed the 5% stability gate in five of six cells before candidate timing.
+Keep that schedule closed and do not reuse its numbers for Binary Fuse.
+Exclude direct transfer because the immutable segment writer is absent and
+adding a postings format would expand Hatrie's API/storage surface. No Hatrie
+code or behavior changed.
