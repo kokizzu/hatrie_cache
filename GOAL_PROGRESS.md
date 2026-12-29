@@ -79264,9 +79264,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4811 — next distinct Redpanda or FTS/Tantivy source screen
 
-- [ ] CP4811 source row prepared: Open Lucene PR #17219 adds FTS-229 for
-  demand-driven multi-valued SortedSetDocValues ordinal reads. Hatrie has no
-  persistent DocValues writer or segment-merge consumer; its in-memory tuple
-  and column offsets are distinct. The PR reports upstream merge/flush gains,
-  but no matched Hatrie owner or workload exists. No local attempt or timing
-  ran. Keep this item open until catalog gates and publication pass.
+- [x] 2026-12-29 12:20 (0:36) CP4811 screened open Lucene PR #17219 and added FTS-229 as excluded. The upstream CPU results do not measure Hatrie, which has no persistent multi-valued DocValues writer or segment-merge consumer; in-memory tuple/column offsets are different. No Hatrie code or candidate timing ran. Three read-only planning failures and two post-apply source-verification failures were recorded and corrected before idempotent source and full catalog gates passed: 229/229 FTS rows, 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), and zero eligible. Owned-temp audit total was 0. Source commit 3693482e1b9696dd64ffb824ec7470902fbfe73a is verified on origin/master with zero ahead/behind.
+- CP4811 source-commit inventory: before writing the completion receipt, only local `master` was present and matched `origin/master` at `3693482e1`, zero ahead/behind; no tracked modifications or non-ignored untracked paths remained. The 27 ignored entries were preserved and classified: 18 local branch-review/recovery support files, 7 recovery-artifact entries, and 2 generated Svelte output/dependency directories.
+
+## CP4812 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Select one unreviewed mechanism from current Redpanda or leading FTS/Tantivy sources; check source status, local owner/caller, overlap, evidence, and prior failures before proposing an implementation.

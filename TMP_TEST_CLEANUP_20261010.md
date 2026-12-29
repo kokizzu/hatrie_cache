@@ -36134,7 +36134,7 @@ M052ae/controller/Go-test paths. The retained output is
 - The first post-apply source-update verification failed because it replayed intermediate 227→228→229 edits against the already-final 229 row. The next verification failed because a blank-line normalization edit matched its own replacement and planned a second blank; that edit was removed, preserving the one-empty-line Markdown separator. Catalog gates were skipped by both stopped commands; each immediate owned-temp audit returned total 0. The source plan now writes directly to final counts/history and verifies idempotently.
 - Open Lucene PR #17219 reports upstream CPU reductions of 23.6% for one multi-valued field merge, 17.7% for that field's flush, and 4.4% for merging all 24 DocValues fields on a 33.3M-document index. These results do not measure Hatrie.
 - No Hatrie production code, parity test, candidate timing, or persistent DocValues writer change ran; the direct transfer is excluded for lack of a current owner and matched workload.
-- Post-edit catalog validation pending.
+- The three read-only planning failures and two post-apply source-verification failures above were corrected; idempotent CP4811 source verification then passed. Final combined catalog validation passed: FTS self-test 15, FTS map/crosswalk 229/229, inspiration self-test 12, adoption tests 8, 1,061 IDs, zero unmapped, 1,340 edges, and 1,066 mechanisms (586 represented, 246 excluded, 234 held, zero unresolved, zero eligible). Benchmark Markdown validation and `git diff --check` passed. Immediate owned-temp audit returned total 0, `remaining: []`.
 
 ## CP4810 source-inventory validation — 2026-12-29
 
