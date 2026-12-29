@@ -4823,7 +4823,19 @@ def receipt_cp4848(source_commit: str, completed_at: str, elapsed: str) -> None:
     goal_path = ROOT / "GOAL_PROGRESS.md"
     goal_text = read_text(goal_path)
     if done not in goal_text:
-        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4848, done))
+        if PENDING_CP4848 in goal_text:
+            goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4848, done))
+        else:
+            goal_text = apply_edit(
+                goal_text,
+                Edit(
+                    "GOAL_PROGRESS.md",
+                    "section-replace",
+                    "## CP4848 — OpenSearch PR #24147 nested rewrite permit-sharing screen",
+                    done,
+                    end_marker="## CP4849 — next distinct Redpanda or FTS/Tantivy source screen",
+                ),
+            )
     next_item = """## CP4849 — next distinct Redpanda or FTS/Tantivy source screen
 
 - [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
@@ -4834,10 +4846,14 @@ def receipt_cp4848(source_commit: str, completed_at: str, elapsed: str) -> None:
     cleanup_text = read_text(cleanup_path)
     cleanup_done = f"""## CP4848 source-inventory validation — 2026-12-30
 
-- Baseline source-updater, FTS map/crosswalk, adoption, and benchmark-Markdown checks passed before edits at FTS 248/248, 1,082 IDs, zero unmapped, 1,361 edges, 1,087 mechanisms (588 represented, 262 excluded, 237 held), zero unresolved/eligible. Test-first updater assertions initially failed before writes as expected; immediate owned-temp inventories and exact source-prefix scans were empty.
+- Baseline source-updater, FTS map/crosswalk, adoption, and benchmark-Markdown checks passed before edits at FTS 248/248, 1,082 IDs, zero unmapped, 1,361 edges, 1,087 mechanisms (588 represented, 262 excluded, 237 held), zero unresolved/eligible. After test-first assertions were added, the updater self-test failed as expected with `NameError: source_edits_cp4848 not defined` before writes. The immediate owned-temp audit was 0 and exact source-prefix scans were empty.
+- A receipt refresh with an updated completion time first failed before writes because the helper only matched the pending progress section. The source and prior receipt remained intact; the helper now replaces an existing completed section too.
+- The first receipt draft omitted the updater's failed-plan history and said tests had not run; before receipt publication, its template was corrected to preserve failure notes and distinguish catalog tests from candidate tests.
+- A follow-up evidence-wording plan preview showed that insertion edits would duplicate the already-applied FTS-249, crosswalk, and adoption rows; the plan was not applied. Those edits now use idempotent line-set replacements and the focused self-test checks their operations.
+- Diff review corrected two overstatements: the C231 wrapper does consume the controller API, but no caller wires it to a nested rewrite/task-parent path; source and catalog tests did run, while no Hatrie candidate parity test or candidate benchmark ran.
 - OpenSearch PR #24147 remains open, non-draft, and mergeable at `b86add3fe6b501abc2f44a500970cd3bab176ee9`. It shares a counted parent permit across nested rewrite callbacks only for the same group and principal. Its upstream integration and 27 admission-unit results pass, but it reports no comparative timing. Automated review flags a local-task lookup mismatch in the test stub and possible async context propagation; the maintainer discusses callback-context restoration. No formal review or inline review thread is recorded.
 - Hatrie has no query rewrite callback or task-parent context. The opt-in C231 workload controller APIs have no caller wiring them to nested rewrite/task-parent context, and SQL memory admission is a different query-level reservation. Prior C231 memory-admission timing is adjacent evidence (2.35x latency and 2x bytes/allocations versus basic admission), not a local attempt at nested permit sharing. No exact Hatrie attempt or matched timing exists.
-- FTS-249 is excluded because transfer changes nested-search admission and has no matching Hatrie path. No Hatrie implementation, test, or candidate benchmark ran. Final source/catalog/benchmark validations passed at FTS 249/249, 1,083 IDs, zero unmapped, 1,362 edges, 1,088 mechanisms (588 represented, 263 excluded, 237 held), zero unresolved, and zero eligible. Immediate owned-temp inventories and exact source-prefix scans were empty. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4848 is complete and CP4849 remains open."""
+- FTS-249 is excluded because transfer changes nested-search admission and has no matching Hatrie path. Final source, FTS/crosswalk, adoption, benchmark-Markdown, and eight adoption-test checks passed at FTS 249/249, 1,083 IDs, zero unmapped, 1,362 edges, 1,088 mechanisms (588 represented, 263 excluded, 237 held), zero unresolved, and zero eligible. Immediate owned-temp inventories and exact source-prefix scans were empty. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4848 is complete and CP4849 remains open."""
     cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4848 source-inventory validation — 2026-12-30", cleanup_done, end_marker="## CP4847 source-inventory validation — 2026-12-30"))
 
     changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
@@ -5208,6 +5224,15 @@ def self_test() -> None:
                 raise AssertionError("CP4849 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
                 raise AssertionError("CP4848 cleanup receipt self-test failed")
+            if "the plan was not applied" not in cleanup_result or "candidate parity test" not in cleanup_result:
+                raise AssertionError("CP4848 failure and candidate-test receipt evidence self-test failed")
+            receipt_cp4848("abcdef1234567890", "2026-12-30 02:51", "0:06")
+            refreshed_goal = read_text(fixture_root / "GOAL_PROGRESS.md")
+            refreshed_cleanup = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if refreshed_goal.count("## CP4848 — OpenSearch PR #24147 nested rewrite permit-sharing screen") != 1:
+                raise AssertionError("CP4848 receipt refresh duplicated its progress section")
+            if "2026-12-30 02:51 (0:06)" not in refreshed_goal or "receipt refresh with an updated completion time" not in refreshed_cleanup:
+                raise AssertionError("CP4848 receipt refresh self-test failed")
         finally:
             ROOT = original_root
     cp4837_edits = source_edits_cp4837("2026-12-29 22:40")
