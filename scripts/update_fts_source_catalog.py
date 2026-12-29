@@ -640,6 +640,84 @@ CP4817_CLEANUP_PENDING = """## CP4817 source-inventory validation — 2026-12-29
 - No source ID, local candidate test, benchmark, or production code was added. The source is reconciled under FTS-039. Post-edit updater self-test and source verification, FTS map/crosswalk, inspiration audit, adoption audit, benchmark Markdown, and `git diff --check` passed; all immediate owned-temp audits returned total 0, `remaining: []`. Publication is pending.
 - Pre-edit Git inventory was clean on synchronized master with no staged, modified, or nonignored untracked paths. The 28 ignored entries remain classified and preserved: 18 local review/recovery helpers, eight recovery-evidence files across seven directories, and two generated Svelte output/dependency directories."""
 
+OLD_CP4818 = """## CP4818 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen one distinct current source mechanism; inspect source status, Hatrie owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."""
+PENDING_CP4818 = """## CP4818 — Tantivy PR #3368 dictionary-block decode and term-ordinal memoization
+
+- [ ] Screened open draft Tantivy PR #3368 under existing FTS-016 and FTS-216; no new source ID or Hatrie candidate was added. The PR adds whole-SSTable-dictionary-block decoding, a bounded FIFO decoded-byte cache, eager block evaluation after 16 distinct ordinals, and compact Bool memo pages. It reports unit tests, clippy, and formatting passes but no comparable performance measurements; full workspace CI and live high-cardinality-output validation remain in progress. Hatrie stores string dictionaries in memory and delegates SSTable internals to Pebble, so it has no matching block-decoder owner. FTS-216's local regex-by-code test passed parity but its unchanged-source controls failed at 28.17% paired spread; that failure is adjacent, not a measurement of the SSTable block cache. Post-edit catalog gates and publication are pending."""
+CP4818_CLEANUP_PENDING = """## CP4818 source-inventory validation — 2026-12-29
+
+- Baseline validators passed before edits: FTS map 232/232, 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), and zero globally eligible. Every immediate owned-temp audit returned total 0, `remaining: []`.
+- The first CP4818 receipt self-test failed because its assertion expected capitalized `Source commit`, while the receipt writes lowercase `source commit`. The temp fixture verified no project document changed and the immediate owned-temp audit returned total 0. The assertion now matches the receipt text.
+- A follow-up self-test exposed that the capitalization fix initially matched the older CP4815 fixture instead of CP4818, making CP4815's assertion fail. No project document changed and the immediate owned-temp audit was empty. The CP4815 uppercase assertion and CP4818 lowercase assertion are now scoped to their respective fixtures.
+- The first CP4818 source plan stopped because the FTS-216 product row has no standalone `These are upstream results only.` sentence; that wording belongs to its crosswalk row. No document was written and the immediate temp audit was empty. The updater now uses the exact product-row ceiling sentence and a separate crosswalk anchor.
+- Review caught that the first applied FTS-016 crosswalk edit inserted PR #3368 between the PR #3291 introduction and its evidence, leaving a broken sentence. The row was restored and the PR #3368 note now appends after the complete sentence. No source IDs or counts changed; the immediate owned-temp audit was empty.
+- Review found that the initial FTS-216 crosswalk plan left a duplicate PR #3368 summary after its timing note. The duplicate was removed, leaving one mechanism description and one no-comparable-timing note; no source IDs or counts changed.
+- The first post-edit adoption audit rejected comma-separated evidence checkpoints (`CP4788, CP4818`) as one unknown checkpoint value. No temp files remained. The evidence column now names the current CP4818 screen; prior checkpoint history stays in the row text.
+- Open draft Tantivy PR #3368 was fetched on 2026-12-29. It changes 17 files (+2,887/-265) and adds block-location/iteration APIs to `tantivy-sstable` dictionaries. For one-text-input JIT expressions, it switches to eager full-block evaluation after more than 16 distinct ordinals and adds 2-bit Bool memo pages; for multi-field/unmemoized expressions it uses a FIFO raw block cache capped at 16 MB with lazy UTF-8 validation. The description says query results and the on-disk format are unchanged.
+- The PR description reports sstable unit/doc tests, 83 JIT expression/doc-predicate tests, clippy, and rustfmt passing. Full workspace CI and live high-cardinality string-output aggregation validation were still in progress; no comparative latency/allocation measurements were reported. No GitHub review threads, review submissions, or comments were returned at this screen.
+- Hatrie's `DictionaryColumn` and `LowCardinalityStringColumn` expose in-memory full strings or one packed byte blob plus offsets; they are not compressed SSTable term blocks. `hatCache` uses Pebble's public `DB.Get`/`NewIter` and `sstable.Writer`, so Hatrie does not own Pebble's block dictionary/decompressor. Deduplicate the block-reader portion under FTS-016; the per-term-ordinal expression result portion is adjacent to FTS-216. FTS-056 and FTS-063 cover distinct block-local storage and random-access fast-field questions.
+- Failure history: CP4790's test-only direct binary REGEXP/NOT REGEXP result-by-code candidate passed exact parity, but its unchanged-source A/A failed with 28.17% paired spread before candidate timing; do not retry that schedule. This is not a test of PR #3368's SSTable block cache. CH-051's 20,000-unique whole-column dictionary build was 9.65x slower and used 6.8x more bytes/op; C216 generic dictionary reads were about 1.8x slower. Those are adverse adjacent dictionary measurements, not results for this block decoder. No exact Hatrie SSTable dictionary block-cache attempt or matched performance measurement exists.
+- Disposition: no new ID and no implementation candidate. Keep FTS-016 excluded because Hatrie delegates SSTable internals; keep FTS-216 held with its existing parity/control gate unchanged. No Hatrie code, test, or benchmark was changed or run for this upstream-only screen.
+- Git inventory at start: verified synchronized `master` at `93beb7d44`, no staged/modified/nonignored untracked paths. The 28 classified ignored assets remain preserved (18 branch-review helper files, eight recovery-evidence files, and two generated Svelte roots). Full-file status expands to 16,522 ignored paths, including 16,496 under `svelte-mpa/dist` and `svelte-mpa/node_modules`; no nonignored untracked files remain."""
+
+FTS_016_PR3368_OLD = "These are Tantivy results, not Hatrie measurements."
+FTS_016_PR3368_NEW = "These are Tantivy results, not Hatrie measurements. Open draft PR #3368 adds whole-dictionary-block decode and a bounded raw-byte cache with lazy UTF-8 validation, but reports no comparative performance result; its full workspace and live high-cardinality validation were still in progress."
+FTS_016_LOCAL_PR3368_OLD = "or Zstd decompressor lifecycle."
+FTS_016_LOCAL_PR3368_NEW = "or Zstd decompressor lifecycle. Draft PR #3368 also depends on internal compressed term-block iteration and cache ownership that Hatrie delegates to Pebble."
+FTS_216_PR3368_OLD = "These are upstream results only."
+FTS_216_PR3368_NEW = "These are upstream results only. PR #3368 reports no comparable benchmark."
+FTS_216_PRODUCT_PR3368_OLD = "The PR body says the ceiling is 65,536 terms; the merged diff sets `TERM_ORD_RESULTS_MAX_NUM_TERMS` to 5,000,000."
+FTS_216_PRODUCT_PR3368_NEW = FTS_216_PRODUCT_PR3368_OLD + " Open draft PR #3368 adds eager full-block evaluation after 16 distinct ordinals and 2-bit Bool memo pages, but reports no comparable performance measurement."
+FTS_216_LOCAL_PR3368_OLD = "CH-051 prepares literal patterns but does not memoize results by dictionary code."
+FTS_216_LOCAL_PR3368_NEW = "CH-051 prepares literal patterns but does not memoize results by dictionary code. Hatrie's dictionaries are in-memory strings or packed bytes with offsets; it has no compressed SSTable dictionary-block owner."
+FTS_216_DISPOSITION_PR3368_OLD = "The Tantivy benchmark is not a Hatrie result."
+FTS_216_DISPOSITION_PR3368_NEW = "The Tantivy benchmark is not a Hatrie result. PR #3368's block cache has no matched Hatrie path; CP4790's failed A/A is only adjacent result-memo evidence and does not measure block decoding."
+
+ADOPTION_FTS016_CP4818 = "| lazy-automaton-stream | FTS-016 | excluded | CP4818 | Merged PR #3291's FST/lazy-value/zero-copy/decompressor methods and draft PR #3368's dictionary-block iteration/cache are internal SSTable-reader work; Hatrie delegates that layer to Pebble. Its sorted prefix sidecar is a separate owner. No direct Hatrie block-decoder caller or matched performance workload exists. |"
+ADOPTION_FTS216_CP4818 = "| sql-regex-dictionary-result-memo | FTS-216 | held | CP4818 | PR #3368 extends Tantivy's per-term-ordinal JIT memo with block-eager evaluation and compact Bool pages, but has no comparable benchmark and no Hatrie segment/JIT owner. CP4790's direct regex-by-code parity passed; its unchanged-source A/A failed at 28.17% paired spread before candidate timing. Keep that schedule closed and the result-memo candidate held; do not treat the A/A failure as a block-cache measurement. |"
+
+BENCHMARK_SECTION_CP4818 = """## CP4818 source screen: Tantivy PR #3368 dictionary blocks and term-ordinal memoization — 2026-12-29
+
+Open draft [Tantivy PR #3368](https://github.com/quickwit-oss/tantivy/pull/3368)
+changes 17 files (+2,887/-265). It adds dictionary block-location and iteration
+methods to `tantivy-sstable`, decodes each touched term block sequentially, and
+adds a bounded 16 MB raw-block cache with lazy UTF-8 validation. Its JIT
+expression path switches to eager whole-block evaluation after more than 16
+distinct input ordinals; Bool memo results use two-bit pages. The PR says query
+results and on-disk format remain unchanged.
+
+The PR description reports passing `tantivy-sstable` unit/doc tests, 83 core
+JIT/doc-predicate tests, clippy, and rustfmt. Full workspace CI and live
+high-cardinality string-output aggregation validation were still in progress
+when fetched. It reports no comparative latency, allocation, or throughput
+measurements, and no review threads or review comments were returned. The 16 MB
+cache and eager threshold therefore have no published Hatrie-equivalent
+resource/performance validation.
+
+Hatrie keeps `DictionaryColumn` and `LowCardinalityStringColumn` values in
+memory, as full strings or packed bytes with offsets. `hatCache` writes SSTables
+through Pebble's writer and reads through public `DB.Get`/`NewIter`; it does not
+own Pebble's compressed dictionary blocks or decompressor lifecycle. Deduplicate
+the reader/block-cache portion under FTS-016. The per-term-ordinal JIT result
+memo overlaps FTS-216; FTS-056's block-local writer and FTS-063's random-value
+decode are adjacent but distinct. CP4790's test-only binary-regex-by-code
+candidate passed exact parity, but unchanged-source controls failed at 28.17%
+paired spread before candidate timing. That failure is not a measurement of
+PR #3368's block cache. CH-051 and C216's adverse whole-column dictionary
+results are also adjacent and not measurements of this source. No exact
+Hatrie block-cache attempt or matched workload exists. Add no source ID or
+implementation candidate; keep FTS-016 excluded and FTS-216 held."""
+
+CP4818_CROSSWALK = """CP4818 screens open draft Tantivy PR #3368 under existing FTS-016/216, with
+no new source ID. Its SSTable dictionary-block reader/cache is not owned by
+Hatrie, which delegates that layer to Pebble. Its JIT term-ordinal memo is
+adjacent to FTS-216, whose local direct-regex candidate still has a failed
+unchanged-source control; that failure is not block-cache evidence. The PR has
+no comparable performance result and full workspace/live validation remains
+in progress. FTS-056/063 are neighboring but distinct string-storage methods."""
+
 FTS_039_UPSTREAM_3228_OLD = """Current Tantivy main's `scorer_union` has no density estimator or eight-clause dispatch from the PR. PR #3224 closed after folding into open PR #3304, which adds adaptive buffering and direct posting-block bitset fill. #3304 reports zero mismatches and cross-architecture gains, but two review threads remain unresolved: near-sentinel nontermination and about 5x slower wide sparse unions; a resolved thread had reported about 10% slower dense two-clause traversal. These are upstream findings only."""
 FTS_039_UPSTREAM_3228_NEW = """Current Tantivy main's `scorer_union` has no density estimator or eight-clause dispatch from the PR. PR #3224 closed after folding into open PR #3304, which adds adaptive buffering and direct posting-block bitset fill. #3304 reports zero mismatches and cross-architecture gains, but two review threads remain unresolved: near-sentinel nontermination and about 5x slower wide sparse unions; a resolved thread had reported about 10% slower dense two-clause traversal. Open, non-draft PR #3228 separately replaces `TermSetQuery` with `BooleanQuery::union` and uses a whole-segment bitset for wider sparse-to-moderate all-term unions during Count and unscored bulk collection. Its 5M-document Apple M4 Max fixture reports 53-term sparse Count improving from 250 to 92 microseconds while peak allocation rises from 276 to 544 KB; two/four-term cases are comparable, broader runs include slower cases, and x86/other segment sizes remain unvalidated. The PR adds about `max_doc / 8` bytes per active segment. Its latest upstream review summary still has correctness findings on preserving the sole-MustNot Count short-circuit and consuming only remaining BitSetDocSet documents. These are upstream findings only."""
 CP4817_CROSSWALK = """CP4817 reconciles open Tantivy PR #3228 into existing FTS-039, with no new
@@ -768,6 +846,30 @@ def source_edits_cp4817(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4818(snapshot_at: str) -> list[Edit]:
+    del snapshot_at
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-016 |", FTS_016_PR3368_NEW, old=FTS_016_PR3368_OLD),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-016 |", FTS_016_LOCAL_PR3368_NEW, old=FTS_016_LOCAL_PR3368_OLD),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-016 |", "Keep the merged source methods screened out until Hatrie owns the relevant reader or a caller workload isolates a transferable layer; do not claim the upstream speedups locally. Keep PR #3368 parked under the same owner; do not claim its block-cache performance without a matched Hatrie reader.", old="Keep the merged source methods screened out until Hatrie owns the relevant reader or a caller workload isolates a transferable layer; do not claim the upstream speedups locally."),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-216 |", FTS_216_PRODUCT_PR3368_NEW, old=FTS_216_PRODUCT_PR3368_OLD),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-216 |", FTS_216_LOCAL_PR3368_NEW, old=FTS_216_LOCAL_PR3368_OLD),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-216 |", FTS_216_DISPOSITION_PR3368_NEW, old=FTS_216_DISPOSITION_PR3368_OLD),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "CP4818 screens open draft Tantivy PR #3368 under existing FTS-016/216 without adding an ID.", old="CP4817 screens open Tantivy PR #3228 under existing FTS-039 without adding an ID."),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| FTS-016 |", "these are not Hatrie results. Open draft PR #3368 adds SSTable dictionary-block iteration and a bounded decoded-byte cache with lazy UTF-8 validation, without a comparative benchmark.", old="these are not Hatrie results."),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| FTS-016 |", "it does not own the block-index FST, value reader, decompressor, or term-block dictionary/cache internals.", old="it does not own the block-index FST, value reader, or decompressor internals."),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| FTS-016 |", "Keep the merged reader cluster and open draft #3368 screened under FTS-016; do not add a duplicate row or claim their upstream results as Hatrie evidence.", old="Keep the merged source cluster screened out; do not add a duplicate row or claim its speedups as Hatrie evidence."),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| FTS-216 |", "Tantivy PR #3225 memoizes one-text-input JIT expression results by term ordinal; open draft PR #3368 adds eager block evaluation after 16 distinct ordinals and compact Bool memo pages, with no comparative timing.", old="Tantivy PR #3225 memoizes one-text-input JIT expression results by term ordinal."),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| FTS-216 |", FTS_216_PR3368_NEW, old=FTS_216_PR3368_OLD),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| FTS-216 |", "CP4790's test-only direct binary REGEXP/NOT REGEXP-by-code candidate passed parity, but its unchanged-source A/A failed at 28.17% paired spread before candidate timing; this is adjacent evidence and not a test of PR #3368's SSTable-block cache.", old="no exact per-code result-cache attempt was found."),
+        Edit("CATALOG_ADOPTION.md", "line-set", "| lazy-automaton-stream |", ADOPTION_FTS016_CP4818),
+        Edit("CATALOG_ADOPTION.md", "line-set", "| sql-regex-dictionary-result-memo |", ADOPTION_FTS216_CP4818),
+        Edit("BENCHMARK.md", "append", "## CP4818 source screen:", BENCHMARK_SECTION_CP4818),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4818, PENDING_CP4818),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4817 source-inventory validation — 2026-12-29", CP4818_CLEANUP_PENDING),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -809,6 +911,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4816(snapshot_at)
     elif screen == "cp4817":
         edits_for_screen = source_edits_cp4817(snapshot_at)
+    elif screen == "cp4818":
+        edits_for_screen = source_edits_cp4818(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -1218,6 +1322,59 @@ def receipt_cp4817(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4817 publication receipt and final validation")
 
 
+def receipt_cp4818(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        f"- [x] {completed_at} ({elapsed_display}) CP4818 screened open draft Tantivy PR #3368 under existing FTS-016 and FTS-216; no new source ID or Hatrie candidate was added. It adds internal SSTable dictionary-block iteration and a 16 MB raw-byte cache, plus eager per-term-ordinal JIT evaluation after 16 distinct terms and 2-bit Bool memo pages. The PR reports tests, clippy, and rustfmt passing, but no comparative latency/allocation results; full workspace CI and live high-cardinality-output validation remain in progress. Hatrie stores dictionary values in memory and delegates SSTable internals to Pebble. Its nearby FTS-216 regex-by-code test passed parity but failed unchanged-source controls at 28.17% paired spread before candidate timing; that failure does not measure block decoding. No Hatrie test, benchmark, or production change ran. Catalog gates passed at FTS 232/232, 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), and zero eligible. Updater self-test/source verification, FTS/crosswalk, inspiration, adoption, benchmark Markdown, and diff checks passed; every owned-temp audit returned total 0. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4818, done))
+    next_item = """## CP4819 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen one distinct current source mechanism; inspect source status, Hatrie owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."""
+    if "## CP4819 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4818 source-inventory validation — 2026-12-29
+
+- Baseline validators passed at FTS 232/232, 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), and zero globally eligible. Every immediate owned-temp audit returned total 0, `remaining: []`.
+- The initial CP4818 receipt self-test failed on an assertion capitalization mismatch (`Source commit` versus `source commit`); the fixture changed no project documents and its immediate owned-temp audit was empty. The assertion now matches the receipt text.
+- The next self-test failed because that capitalization edit matched the CP4815 assertion rather than CP4818. It changed no project documents and its immediate owned-temp audit was empty. Each receipt fixture now checks its own exact capitalization.
+- The first CP4818 plan failed because the FTS-216 product row does not contain a standalone upstream-results sentence; it is present only in the crosswalk. No document was written and the immediate temp audit was empty. The product and crosswalk now use separate exact anchors.
+- Review caught that the first applied FTS-016 crosswalk edit inserted PR #3368 before the end of the PR #3291 evidence sentence. The row was restored and the PR #3368 note now appends at the sentence boundary; no catalog IDs/counts changed and the immediate owned-temp audit was empty.
+- Review found that the initial FTS-216 crosswalk update left a duplicate PR #3368 description after its no-timing note. The duplicate was removed so the source appears once in that row; no catalog IDs/counts changed.
+- The first post-edit adoption validator rejected `CP4788, CP4818` as one unknown evidence checkpoint. No temp files remained; the adoption evidence fields now contain one valid checkpoint ID each, while earlier checkpoint evidence stays in the row text.
+- Open draft PR #3368 changes 17 files (+2,887/-265) and adds dictionary block-location/iteration APIs, bounded 16 MB raw-block caching with lazy UTF-8 validation, eager block evaluation after 16 distinct ordinals for one-text-input JIT expressions, and 2-bit Bool memo pages. It says query results/on-disk format are unchanged. The PR reports SSTable unit/doc tests, 83 JIT/doc-predicate tests, clippy, and rustfmt passing, but no comparative latency/allocation results; full workspace CI and live high-cardinality-output validation remain in progress. No GitHub review threads, reviews, or comments were returned.
+- Hatrie dictionaries are in-memory full strings or packed bytes plus offsets. `hatCache` uses Pebble's public reader/writer APIs and does not own SSTable dictionary block decoding. Deduplicate the reader path under FTS-016 and the ordinal-result memo under FTS-216; FTS-056 and FTS-063 remain adjacent distinct methods. CP4790's test-only binary-regex-by-code parity passed, but A/A failed at 28.17% paired spread before timing; do not retry that schedule, and do not treat it as a block-cache result. CH-051's 9.65x slower whole-column high-cardinality dictionary build and C216's 1.8x slower generic dictionary reads are adjacent evidence, not this method. No exact Hatrie block-cache attempt or matched performance result exists.
+- No Hatrie source, test, or benchmark changed or ran. Post-edit FTS/crosswalk, inspiration, adoption, benchmark Markdown, updater self-test/source verification, and diff checks passed. Catalog totals stayed unchanged and eligible count remained zero. Immediate owned-temp audits were empty.
+- Git inventory: source commit {source_commit} is verified on `origin/master`. No nonignored untracked files exist. The 28 classified ignored assets are preserved: 18 branch-review helpers, eight recovery-evidence files, and two generated Svelte roots; expanded full-file status reports 16,522 ignored paths, 16,496 under generated Svelte output/dependency trees.
+- CP4818 is complete; CP4819 is the next source screen."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4818 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4817 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4818 publication receipt and final validation")
+
+
 def self_test() -> None:
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
@@ -1304,13 +1461,31 @@ def self_test() -> None:
                 raise AssertionError("CP4817 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4818 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4818_CLEANUP_PENDING + "\n\n## CP4817 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4818("abcdef1234567890", "2026-12-29 15:00", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 15:00 (0:10) CP4818 screened" not in goal_result:
+                raise AssertionError("CP4818 receipt completion self-test failed")
+            if "## CP4819 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4819 receipt handoff self-test failed")
+            if "source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4818 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
     print("FTS source update helper self-test: passed")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817"), default="cp4817")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818"), default="cp4818")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -1335,6 +1510,8 @@ def main() -> int:
             receipt_cp4816(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4817":
             receipt_cp4817(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4818":
+            receipt_cp4818(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

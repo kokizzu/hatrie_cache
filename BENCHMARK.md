@@ -64614,3 +64614,35 @@ existing FTS-039 test-only density candidate passed parity, but its registered
 unchanged-source controls failed their stability gate before candidate timing.
 Do not retry that schedule unchanged. No new source ID, Hatrie implementation,
 candidate test, or timing was added for this overlapping source.
+
+## CP4818 source screen: Tantivy PR #3368 dictionary blocks and term-ordinal memoization — 2026-12-29
+
+Open draft [Tantivy PR #3368](https://github.com/quickwit-oss/tantivy/pull/3368)
+changes 17 files (+2,887/-265). It adds dictionary block-location and iteration
+methods to `tantivy-sstable`, decodes each touched term block sequentially, and
+adds a bounded 16 MB raw-block cache with lazy UTF-8 validation. Its JIT
+expression path switches to eager whole-block evaluation after more than 16
+distinct input ordinals; Bool memo results use two-bit pages. The PR says query
+results and on-disk format remain unchanged.
+
+The PR description reports passing `tantivy-sstable` unit/doc tests, 83 core
+JIT/doc-predicate tests, clippy, and rustfmt. Full workspace CI and live
+high-cardinality string-output aggregation validation were still in progress
+when fetched. It reports no comparative latency, allocation, or throughput
+measurements, and no review threads or review comments were returned. The 16 MB
+cache and eager threshold therefore have no published Hatrie-equivalent
+resource/performance validation.
+
+Hatrie keeps `DictionaryColumn` and `LowCardinalityStringColumn` values in
+memory, as full strings or packed bytes with offsets. `hatCache` writes SSTables
+through Pebble's writer and reads through public `DB.Get`/`NewIter`; it does not
+own Pebble's compressed dictionary blocks or decompressor lifecycle. Deduplicate
+the reader/block-cache portion under FTS-016. The per-term-ordinal JIT result
+memo overlaps FTS-216; FTS-056's block-local writer and FTS-063's random-value
+decode are adjacent but distinct. CP4790's test-only binary-regex-by-code
+candidate passed exact parity, but unchanged-source controls failed at 28.17%
+paired spread before candidate timing. That failure is not a measurement of
+PR #3368's block cache. CH-051 and C216's adverse whole-column dictionary
+results are also adjacent and not measurements of this source. No exact
+Hatrie block-cache attempt or matched workload exists. Add no source ID or
+implementation candidate; keep FTS-016 excluded and FTS-216 held.
