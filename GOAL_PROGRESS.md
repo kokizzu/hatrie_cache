@@ -79011,10 +79011,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4801 — 2026-12-29 SGT — Tantivy `u128` linear-runs fast-field
 
-- [ ] Screened open Tantivy PR #3391 and added FTS-223; source/catalog/
-  benchmark evidence is in the working tree and validated. Keep CP4801 open
-  until its source commit and publication receipt both reach verified
-  `origin/master`.
+- [x] 2026-12-29 08:35 (0:18) Screened open Tantivy PR #3391 and added
+  FTS-223. Source commit `a33303fa7` is published on verified `origin/master`;
+  a fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master`, 0/0
+  ahead/behind, only local `master`, and a clean worktree.
   Its `LinearRuns` codec stores consecutive `+1` `u128` values as
   `(offset, count)` pairs and reports 1.5 MB versus 1,085 B, 88.3 ms versus
   2.73 ms serialization, 1.32 ms versus 222 ns for one lookup, and 128.5 ms
@@ -79031,8 +79031,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   1,060 mechanisms (586 represented, 241 excluded, 233 held, zero eligible),
   and benchmark Markdown validation. Every immediate owned-`/tmp` audit was
   zero. The initial Git inventory was clean on `master` at verified upstream,
-  so there were no pre-existing stray files to classify; these six CP4801
-  documentation paths are the only pending changes.
+  so there were no pre-existing stray files to classify; all six CP4801
+  documentation paths are included in the published source commit.
 
 ## CP4802 — next distinct Redpanda or FTS/Tantivy source screen
 
