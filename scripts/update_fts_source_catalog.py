@@ -2583,6 +2583,41 @@ def source_edits_cp4849(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def adoption_snapshot_cp4850(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,085 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 251/251. It found zero unmapped
+IDs, 1,364 source-to-mechanism edges, and 1,090 distinct mechanisms:
+588 represented, 264 excluded, 238 held, zero unresolved, and zero
+eligible. CP4850 adds excluded FTS-251 for Tantivy PR #3205's computed-text
+aggregation dictionary memory accounting. Hatrie has caller-supplied memory
+reservations and narrower table/spill budgets, but no per-source dynamic
+dictionary accounting path; direct enforcement would add resource-limit
+behavior rather than a behavior-preserving optimization. The PR reports no
+comparative performance result. See CP4850 in `GOAL_PROGRESS.md`."""
+
+
+def source_edits_cp4850(snapshot_at: str) -> list[Edit]:
+    summary_old = "CP4845 screens Tantivy PR #3231 conjunction score and pruning-bound corrections under existing FTS-001 without adding an ID; CP4846 adds excluded FTS-247 for OpenSearch PR #23768's per-parent terms-result sizing; CP4847 adds held FTS-248 for Tantivy PR #3403's AVX-512 filter-vector backend pending capable-host parity and timing; CP4848 adds excluded FTS-249 for OpenSearch PR #24147's nested rewrite permit sharing; CP4849 adds held FTS-250 for Lucene PR #17215's live-document word-rank remapping pending distinct stable controls; `verify-fts-catalog-crosswalk` maps 250/250 across the four core catalogs and Redpanda."
+    summary_new = "CP4845 screens Tantivy PR #3231 conjunction score and pruning-bound corrections under existing FTS-001 without adding an ID; CP4846 adds excluded FTS-247 for OpenSearch PR #23768's per-parent terms-result sizing; CP4847 adds held FTS-248 for Tantivy PR #3403's AVX-512 filter-vector backend pending capable-host parity and timing; CP4848 adds excluded FTS-249 for OpenSearch PR #24147's nested rewrite permit sharing; CP4849 adds held FTS-250 for Lucene PR #17215's live-document word-rank remapping pending distinct stable controls; CP4850 adds excluded FTS-251 for Tantivy PR #3205's computed-text aggregation memory accounting; `verify-fts-catalog-crosswalk` maps 251/251 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 250 patterns reconciled on 2026-12-30.", "Supplementary seed map with 251 patterns reconciled on 2026-12-30."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-250 |", FTS_251_COMPUTED_TEXT_MEMORY_ACCOUNTING_CP4850),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 251 |", "| 250 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", summary_new, old=summary_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 250 supplementary FTS IDs gives 1084 audited IDs.", "Adding 251 supplementary FTS IDs gives 1085 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-250)", "## FTS primary-catalog deduplication (FTS-001 through FTS-251)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-250 |", FTS_251_CROSSWALK_ROW_CP4850),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4850(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| nested-memory-accounting |", ADOPTION_COMPUTED_TEXT_MEMORY_ACCOUNTING_CP4850),
+        Edit("BENCHMARK.md", "append", "## CP4850 source screen:", BENCHMARK_SECTION_CP4850),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4849 source-inventory validation — 2026-12-30", CP4850_CLEANUP_PENDING, end_marker="## CP4847 source-inventory validation — 2026-12-30"),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4850", old="FTS_SOURCE_SCREEN ?= cp4849"),
+    ]
+
+
 PENDING_CP4841 = """## CP4841 — Tantivy PR #3303 numeric fast-field range-to-ID scan
 
 - [ ] Screened open draft Tantivy PR #3303 and added excluded FTS-246 for its high-level full-range short-circuit and chunked `get_ids_for_value_range` scan. The PR reports upstream fast-field and end-to-end range/aggregation improvements, with four successful GitHub checks, but those are not Hatrie measurements. Hatrie numeric columns are fixed-width 64-bit values with segment min/max pruning and per-row exact predicates; it has no compressed fast-field range-to-ID reader. FTS-012 covers the lower-level `get_range` decoder; RPD-204/205 cover packed codec write/full-block decode. Their earlier frame-growth rejections and unmeasured held schedules remain unchanged. No exact PR-3303 local attempt, Hatrie parity test, or candidate timing exists. Direct transfer needs a new compressed fast-field/range-ID owner outside the no-contract-change scope. Catalog validation passed at FTS 246/246, 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved, and zero eligible; source publication and receipt remain pending."""
@@ -2816,6 +2851,52 @@ CP4848_CLEANUP_PENDING = """## CP4848 source-inventory validation — 2026-12-30
 PENDING_CP4849 = """## CP4849 — next distinct Redpanda or FTS/Tantivy source screen
 
 - [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4850 = """## CP4850 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+FTS_251_COMPUTED_TEXT_MEMORY_ACCOUNTING_CP4850 = """| FTS-251 | Open, non-draft Tantivy PR [#3205](https://github.com/quickwit-oss/tantivy/pull/3205), checked 2026-12-30 at head `770008310034e6c27076f508bc2a1c9aea9c0256` (two commits, ten files; last updated 2026-12-18 UTC), accounts for request-owned text dictionaries created by computed value sources. It includes term-buffer, offset, and hash-table capacities; existing constant-source dictionaries; and per-block dictionary growth in terms, cardinality, stats, and value-count aggregation collectors. Its regression case expects 2,000 unique computed terms to return `MemoryExceeded` under a 1,024-byte limit. The PR reports no comparative performance benchmark; the measured result is a correctness/error-boundary check, not a speedup. | Hatrie's `executeSQLColumnarDictionaryGroupStates` consumes existing dictionary codes and does not build a per-request computed-text term dictionary. `SQLMemoryAdmission` reserves caller-supplied bytes, `TypedTableMemoryBudget` covers logical persistent rows and explicitly excludes query working memory, and `MaxGroupMergeBytes` bounds the decoded spill-merge frontier. None tracks source-owned dynamic dictionary growth inside an aggregate. | Exclude direct transfer from the behavior-preserving performance goal: it changes enforcement and error outcomes for queries that exceed an existing aggregation limit, and Hatrie has no matching computed-source dictionary owner or caller. FTS-038 covers nested parent-bucket accounting; FTS-035 covers nested-cardinality structures. CH-U26 memory profiling, CH-U24 table admission, C227 spill-merge budgeting, and C231 caller reservations are adjacent, different scopes. No FTS-251-specific Hatrie attempt, failed implementation, or matched timing exists. No production change or local candidate timing is justified. |"""
+FTS_251_CROSSWALK_ROW_CP4850 = """| FTS-251 | CH-U26 reports caller-supplied per-query/operator memory figures, and CH-U24 bounds logical typed-table resident data; neither tracks dynamically interned text terms inside aggregation sources. | No exact Engine row: C227 bounds decoded spill-merge memory and C231 queues caller-supplied reservations, not source-owned dictionary growth. | CH-51 owns whole-column low-cardinality dictionaries, not per-request computed aggregation dictionaries. | C227's external group-merge budget is a separate post-spill frontier bound. | RPD-031 bounds a persistent compaction index/key map, not computed-text aggregation state. | Tantivy #3205 accounts for computed-source term dictionary capacities and per-block growth under existing aggregation limits. Hatrie's grouped SQL consumes existing dictionary codes; it has no matching computed-text term source or per-source memory ledger. The PR's 2,000-term/1,024-byte regression expects `MemoryExceeded`; it reports no comparative performance measurement. FTS-038 nested parent-bucket accounting and FTS-035 nested cardinality are adjacent but distinct. No exact Hatrie attempt or matched timing exists. | Exclude direct transfer from this behavior-preserving performance goal because it adds limit enforcement/error behavior and has no matching Hatrie owner. Do not infer a performance gain from the correctness-only regression. |"""
+ADOPTION_COMPUTED_TEXT_MEMORY_ACCOUNTING_CP4850 = """| computed-text-aggregation-memory-accounting | FTS-251 | excluded | CP4850 | Tantivy #3205 charges computed-source term dictionary allocations to aggregation limits. Hatrie has caller-supplied reservations and narrower persistent-table/spill budgets, but no per-source dynamic aggregation dictionary owner. The PR reports no comparative performance benchmark; direct transfer changes resource-limit/error behavior. |"""
+BENCHMARK_SECTION_CP4850 = """<a id="cp4850-source-screen-tantivy-pr-3205-computed-text-aggregation-memory-accounting-2026-12-30"></a>
+## CP4850 source screen: Tantivy PR #3205 computed-text aggregation memory accounting — 2026-12-30
+
+As checked 2026-12-30, [Tantivy PR #3205](https://github.com/quickwit-oss/tantivy/pull/3205)
+is open, non-draft, and mergeable at head
+`770008310034e6c27076f508bc2a1c9aea9c0256`; it has two commits and ten changed
+files. The patch reports memory for dynamically interned computed text sources,
+includes constant dictionaries already populated before collection, charges
+per-block growth in aggregation collectors, and accounts for term-buffer,
+offset, and hash-table capacities. The PR's regression case expects a 2,000-
+unique-term computed-text cardinality aggregation to return `MemoryExceeded`
+under a 1,024-byte limit. The PR body reports no comparative performance
+benchmark. The failure boundary is upstream correctness evidence, not a local
+performance result.
+
+Hatrie's `executeSQLColumnarDictionaryGroupStates` reads existing dictionary
+codes and has no query-local computed-text term dictionary. `SQLMemoryAdmission`
+reserves caller-provided bytes; `TypedTableMemoryBudget` bounds logical
+persistent table data and explicitly excludes query working memory; and
+`MaxGroupMergeBytes` bounds decoded spill-reader frontier memory. These are
+adjacent limits with different ownership. FTS-038 targets nested parent-bucket
+accounting, while FTS-035 targets nested-cardinality structures. No exact
+Product, Engine, Backlog, Round 2, or Redpanda row supplies the same owner.
+
+No exact Hatrie implementation attempt or matched timing exists. Directly
+enforcing the limit on a new path would change resource-limit and query-error
+behavior without offering a measured optimization. FTS-251 is excluded from
+the behavior-preserving performance scope. No Hatrie code, parity test, or
+candidate benchmark ran; no local measurement table or chart applies.
+"""
+CP4850_CLEANUP_PENDING = """## CP4850 source-inventory validation — 2026-12-30
+
+- Baseline updater and catalog gates passed before edits at FTS 250/250, 1,084 unique IDs, zero unmapped, 1,363 edges, 1,089 mechanisms (588 represented, 263 excluded, 238 held), zero unresolved, and zero eligible. The source updater self-test passed; the FTS source map, source crosswalk, core crosswalk, adoption, and benchmark-Markdown validators passed. Immediate owned-temp audits returned total 0.
+- The CP4850 test-first assertion was added before the updater function. The first `make -s test-fts-source-catalog-update` failed as expected with `NameError: source_edits_cp4850 not defined`, before catalog writes. Its immediate owned-temp audit returned total 0 and remaining [].
+- The first completed self-test found a fixture-order error: it recorded the receipt before `verify_source_update`, which then tried to apply the old pending-progress anchor. Only the private fixture changed; no real catalog write occurred. Immediate owned-temp status was zero. The source update no longer replaces progress before its receipt, and the complete apply/receipt/verify fixture now passes.
+- A later self-test attempt failed in the obsolete CP4849 full-plan fixture: it copied the current 251-row catalog, then replayed CP4849's 249-to-250 anchor. The error occurred in the private fixture before repository writes; immediate owned-temp status returned total 0. The historical replay is removed, and CP4850's fixture now resets its pending receipt files while exercising the current source update.
+- The first current-tree source verification failed before writes because the live CP4850 cleanup section did not exactly match the updater's pending block, so the old CP4849 section anchor was absent. Immediate owned-temp status returned total 0. The live section is being reconciled to the updater block before rerunning verification.
+- Tantivy PR #3205 is open, non-draft, and mergeable at head `770008310034e6c27076f508bc2a1c9aea9c0256`, with two commits and ten files. It accounts for computed text-source term dictionaries and growth in existing aggregation limits. Its 2,000-term/1,024-byte regression expects `MemoryExceeded`; the PR reports no comparative performance benchmark.
+- Hatrie grouped SQL consumes pre-existing dictionary codes; caller-supplied SQL reservations, the typed-table logical resident-data budget, and the external group-merge budget do not account for dynamic computed-text dictionary growth. No matching owner/caller, exact local attempt, failed implementation, or matched timing was found. Direct transfer is excluded because it adds limit enforcement/error behavior rather than a behavior-preserving optimization.
+- FTS-251 is excluded; no Hatrie implementation, parity test, or candidate timing ran. Final catalog/Markdown validation, temp cleanup, publication, and completion receipt remain pending."""
 FTS_250_LIVE_DOC_RANK_REMAP_CP4849 = """| FTS-250 | Open, non-draft Lucene PR [#17215](https://github.com/apache/lucene/pull/17215), checked 2026-12-30 at head `d7f228d4a627ad5318c8197103f64323abced46e`, replaces the per-document packed DocMap used during merges with live-document rank information: a word-level prefix count plus a popcount within the current bitmap word. It also avoids building a map for contiguous deletion runs and retains a fallback for unsupported live-doc bitsets. PR-attached merge results for a 33-million-document Wikipedia index with 27 segments report 8.9–18.2% lower merge CPU and 86.0–91.8% less DocMap heap across 1–99% deletions. The initial no-deletion run reported a 7.3% CPU regression and was not consistently reproduced. OpenSearch shard-split results report 5.9% lower CPU and 4.0% lower elapsed time. These are upstream results; the PR reports `./gradlew check` passing. | Hatrie's adjacent owner is `hat/hatCache/memory_compaction.go`: `compactStorageSlice` builds a per-slot `[]int32` remap from `reusableIndexes.bits`, and `remapCompactedRoot` applies it while `CompactMemory` rebuilds the in-memory typed backing stores. Hatrie compacts reusable backing slots, not Lucene live-document ordinals during segment merges. | Hold as a possible remap representation for the existing compaction path, not a direct port. The existing `HATCACHE-MEMORY-COMPACTION-KNOWN-LIVE-REMAP-001` same-owner unchanged-source A/A closed on 2026-11-26: five of six cells failed spread gates, including sparse and dense 100,000-slot cases. Do not retry that schedule or candidate timing unchanged. Require a materially different preregistered control method or controlled runtime with stable controls, then exact parity before candidate timing. No exact Lucene-rank Hatrie attempt or candidate timing exists. |"""
 FTS_250_CROSSWALK_ROW_CP4849 = """| FTS-250 | No exact Product row for Lucene live-document rank-to-DocMap translation; CH-U15's packed predicate-result words are query masks, not merge document maps. | No exact Engine row; MZ-032's remap sidecar translates late-data frontiers, not document ordinals. | No exact Backlog owner for the Lucene segment-merge DocMap representation. | C245's persistent TTL deletion bitmap is adjacent storage reuse, but it reads deletion masks and key columns rather than remapping merge document IDs. | RPD-031's per-shard compaction index/key-map memory budget is adjacent capacity control; Hatrie has no matching persistent segment index writer. | Lucene #17215 replaces per-document merge DocMap values with live-document rank counts, skips maps for contiguous deletion runs, and falls back for unsupported bitsets. Upstream reports 8.9–18.2% lower merge CPU and 86.0–91.8% lower DocMap heap on a 33M-document, 27-segment Wikipedia index across 1–99% deletions; the initial no-deletion result regressed CPU by 7.3%. Hatrie's `CompactMemory` already maps reusable-slot bitmaps into dense backing positions, but its unit is in-memory backing slots rather than segment document ordinals. The same-owner known-live-remap A/A failed stability in five of six cells in 2026-11; no rank-remap candidate attempt or timing exists. | Hold for a materially different stable control method or controlled runtime and exact parity; do not replay the closed known-live-remap schedule unchanged. Preserve memory-compaction results, errors, and behavior. |"""
 ADOPTION_LIVE_DOC_RANK_REMAP_CP4849 = """| live-doc-rank-remap | FTS-250 | held | CP4849 | Lucene #17215 uses live-doc word-prefix ranks plus popcount to map merge document IDs and reports lower merge CPU/DocMap heap upstream. Hatrie's existing CompactMemory remaps reusable backing slots, but its known-live same-owner A/A failed stability in five of six cells. Reopen only with materially different stable controls or a controlled runtime, then exact parity. No local rank-remap timing exists. |"""
@@ -3043,6 +3124,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4848(snapshot_at)
     elif screen == "cp4849":
         edits_for_screen = source_edits_cp4849(snapshot_at)
+    elif screen == "cp4850":
+        edits_for_screen = source_edits_cp4850(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -5022,6 +5105,69 @@ def receipt_cp4849(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4849 publication receipt and final validation")
 
 
+def receipt_cp4850(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4850 — Tantivy PR #3205 computed-text aggregation memory accounting screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Tantivy PR #3205 at head `770008310034e6c27076f508bc2a1c9aea9c0256`. It accounts for request-owned computed-text term dictionary capacities and per-block growth under aggregation limits; its 2,000-term/1,024-byte regression expects `MemoryExceeded`, and the PR reports no comparative performance benchmark. Hatrie's grouped SQL uses existing dictionary codes; SQLMemoryAdmission is caller-reservation based, TypedTableMemoryBudget excludes query working memory, and MaxGroupMergeBytes only bounds the decoded spill-merge frontier. No matching per-source dynamic dictionary owner or caller exists. FTS-038 nested-bucket accounting and FTS-035 nested cardinality are adjacent, distinct mechanisms; CH-U26/CH-U24/C227/C231 have different ownership. Added FTS-251 as excluded because direct transfer would add resource-limit/error behavior rather than a behavior-preserving optimization. No exact Hatrie attempt, failed implementation, or matched timing exists. No Hatrie implementation, parity test, or candidate benchmark ran. Catalog validation passed at FTS 251/251, 1,085 IDs, zero unmapped, 1,364 edges, 1,090 mechanisms (588 represented, 264 excluded, 238 held), zero unresolved, and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        if PENDING_CP4850 in goal_text:
+            goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4850, done))
+        else:
+            goal_text = apply_edit(
+                goal_text,
+                Edit(
+                    "GOAL_PROGRESS.md",
+                    "section-replace",
+                    "## CP4850 — Tantivy PR #3205 computed-text aggregation memory accounting screen",
+                    done,
+                    end_marker="## CP4851 — next distinct Redpanda or FTS/Tantivy source screen",
+                ),
+            )
+    next_item = """## CP4851 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4851 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4850 source-inventory validation — 2026-12-30
+
+- Baseline source updater and catalog checks passed at FTS 250/250, 1,084 IDs, zero unmapped, 1,363 edges, and 1,089 mechanisms (588 represented, 263 excluded, 238 held), with zero unresolved/eligible. The first test-first updater run failed before writes with `NameError: source_edits_cp4850 not defined`; its immediate owned-temp audit was zero. The completed updater test and final catalog validators passed; immediate owned-temp status returned `remaining: []`.
+- The first completed updater test exposed a receipt-order fixture error: verification ran after the receipt replaced CP4850's pending checklist anchor. Only the private temporary fixture changed; no repository catalog files were changed by that failed test. The progress edit was removed from the source stage; the revised apply/receipt/verify fixture passes.
+- A subsequent self-test failed before catalog writes because a legacy CP4849 full-plan fixture replayed a 249-to-250 update against the current 251-row source map. Its immediate owned-temp audit was zero. The obsolete historical replay was removed; the CP4850 fixture now seeds pending progress and cleanup receipts and verifies the current update path.
+- The first current-tree source verification failed before writes because the live CP4850 cleanup section did not exactly match the updater's pending block, leaving no CP4849 anchor. Its immediate owned-temp audit was zero; the pending block and live note are reconciled for the rerun.
+- Tantivy PR #3205 is open, non-draft, and mergeable at head `770008310034e6c27076f508bc2a1c9aea9c0256`. It tracks computed-text dictionary memory in existing aggregation limits. Its 2,000-term/1,024-byte regression expects `MemoryExceeded`; it reports no comparative performance benchmark.
+- Hatrie's grouped SQL uses pre-existing dictionary codes; caller-provided SQL reservation, persistent typed-table logical budget, and spill-merge frontier budget have different scopes. No matching per-source dynamic dictionary owner, exact local attempt, failed implementation, or matched timing exists. FTS-251 is excluded because direct transfer would add resource-limit and query-error behavior, not a behavior-preserving optimization. No Hatrie implementation, parity test, or candidate benchmark ran.
+- Final FTS/source/crosswalk/adoption and benchmark-Markdown checks passed at FTS 251/251, 1,085 IDs, zero unmapped, 1,364 edges, 1,090 mechanisms (588 represented, 264 excluded, 238 held), zero unresolved, and zero eligible. Exact owned-temp audits were empty.
+- Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4850 is complete and CP4851 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4850 source-inventory validation — 2026-12-30", cleanup_done, end_marker="## CP4847 source-inventory validation — 2026-12-30"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4850 publication receipt and final validation")
+
+
 def self_test() -> None:
     global ROOT
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
@@ -5369,6 +5515,21 @@ def self_test() -> None:
         raise AssertionError("CP4849 Makefile default self-test failed")
     if any("FTS-251" in edit.replacement for edit in cp4849_edits):
         raise AssertionError("CP4849 duplicate FTS ID self-test failed")
+    cp4850_edits = source_edits_cp4850("2026-12-30 04:20")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "insert-after" and edit.anchor == "| FTS-250 |" and "#3205" in edit.replacement for edit in cp4850_edits):
+        raise AssertionError("CP4850 FTS-251 source row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and edit.anchor == "| FTS-250 |" and "#3205" in edit.replacement for edit in cp4850_edits):
+        raise AssertionError("CP4850 FTS-251 crosswalk row self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.operation == "insert-after" and edit.anchor == "| nested-memory-accounting |" and "FTS-251" in edit.replacement for edit in cp4850_edits):
+        raise AssertionError("CP4850 adoption row self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "Tantivy PR #3205" in edit.replacement and "reports no comparative performance" in edit.replacement for edit in cp4850_edits):
+        raise AssertionError("CP4850 source and missing-performance evidence self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "section-replace" and edit.anchor.startswith("## CP4849") and "CP4850" in edit.replacement for edit in cp4850_edits):
+        raise AssertionError("CP4850 cleanup evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4850" in edit.replacement for edit in cp4850_edits):
+        raise AssertionError("CP4850 Makefile default self-test failed")
+    if any("FTS-252" in edit.replacement for edit in cp4850_edits):
+        raise AssertionError("CP4850 duplicate FTS ID self-test failed")
     completed_receipt = "## CP4848 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4848 is complete and CP4849 remains open."
     if not source_update_receipt_is_complete(completed_receipt, "cp4848"):
         raise AssertionError("CP4848 completed receipt recognition self-test failed")
@@ -5433,23 +5594,54 @@ def self_test() -> None:
                 raise AssertionError("CP4849 receipt refresh self-test failed")
         finally:
             ROOT = original_root
-    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4849-verify-test-") as scratch:
+    completed_receipt_cp4850 = "## CP4850 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4850 is complete and CP4851 remains open."
+    if not source_update_receipt_is_complete(completed_receipt_cp4850, "cp4850"):
+        raise AssertionError("CP4850 completed receipt recognition self-test failed")
+    if source_update_receipt_is_complete(CP4850_CLEANUP_PENDING, "cp4850"):
+        raise AssertionError("CP4850 pending cleanup was mistaken for a completed receipt")
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4850-receipt-test-") as scratch:
         fixture_root = Path(scratch)
-        source_paths = {edit.path for edit in cp4849_edits} | {"GOAL_PROGRESS.md"}
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4850 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4850_CLEANUP_PENDING + "\n\n## CP4847 source-inventory validation — 2026-12-30\nolder receipt\n"
+        atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            receipt_cp4850("abcdef1234567890", "2026-12-30 04:25", "0:05")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "Screened open, non-draft Tantivy PR #3205" not in goal_result:
+                raise AssertionError("CP4850 receipt completion self-test failed")
+            if "## CP4851 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4851 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4850 cleanup receipt self-test failed")
+            receipt_cp4850("abcdef1234567890", "2026-12-30 04:26", "0:06")
+            refreshed_goal = read_text(fixture_root / "GOAL_PROGRESS.md")
+            refreshed_cleanup = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if refreshed_goal.count("## CP4850 — Tantivy PR #3205 computed-text aggregation memory accounting screen") != 1:
+                raise AssertionError("CP4850 receipt refresh duplicated its progress section")
+            if "2026-12-30 04:26 (0:06)" not in refreshed_goal or "CP4850 is complete" not in refreshed_cleanup:
+                raise AssertionError("CP4850 receipt refresh self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4850-verify-test-") as scratch:
+        fixture_root = Path(scratch)
+        source_paths = {edit.path for edit in cp4850_edits} | {"GOAL_PROGRESS.md"}
         for relative in source_paths:
             source_path = ROOT / relative
             fixture_path = fixture_root / relative
             fixture_path.parent.mkdir(parents=True, exist_ok=True)
             atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
-        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4849 + "\n").encode("utf-8"), 0o600)
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4850 + "\n").encode("utf-8"), 0o600)
         cleanup_fixture = CP4849_CLEANUP_PENDING + "\n\n## CP4847 source-inventory validation — 2026-12-30\nolder receipt\n"
         atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
         original_root = ROOT
         ROOT = fixture_root
         try:
-            plan("2026-12-30 03:59", True, "cp4849")
-            receipt_cp4849("abcdef1234567890", "2026-12-30 03:50", "0:05")
-            verify_source_update("2026-12-30 03:59", "cp4849")
+            plan("2026-12-30 04:20", True, "cp4850")
+            receipt_cp4850("abcdef1234567890", "2026-12-30 04:25", "0:05")
+            verify_source_update("2026-12-30 04:20", "cp4850")
         finally:
             ROOT = original_root
     cp4837_edits = source_edits_cp4837("2026-12-29 22:40")
@@ -5983,7 +6175,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849"), default="cp4849")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850"), default="cp4850")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -6060,6 +6252,8 @@ def main() -> int:
             receipt_cp4848(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4849":
             receipt_cp4849(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4850":
+            receipt_cp4850(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

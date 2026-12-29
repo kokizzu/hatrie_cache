@@ -65628,3 +65628,33 @@ Hatrie attempt or candidate timing exists. The existing memory-compaction
 benchmark's full cycle and CPU/alloc results are adjacent context, not a
 measurement of this rank-remap candidate. No Go test, implementation, API, or
 behavior change ran.
+
+<a id="cp4850-source-screen-tantivy-pr-3205-computed-text-aggregation-memory-accounting-2026-12-30"></a>
+## CP4850 source screen: Tantivy PR #3205 computed-text aggregation memory accounting — 2026-12-30
+
+As checked 2026-12-30, [Tantivy PR #3205](https://github.com/quickwit-oss/tantivy/pull/3205)
+is open, non-draft, and mergeable at head
+`770008310034e6c27076f508bc2a1c9aea9c0256`; it has two commits and ten changed
+files. The patch reports memory for dynamically interned computed text sources,
+includes constant dictionaries already populated before collection, charges
+per-block growth in aggregation collectors, and accounts for term-buffer,
+offset, and hash-table capacities. The PR's regression case expects a 2,000-
+unique-term computed-text cardinality aggregation to return `MemoryExceeded`
+under a 1,024-byte limit. The PR body reports no comparative performance
+benchmark. The failure boundary is upstream correctness evidence, not a local
+performance result.
+
+Hatrie's `executeSQLColumnarDictionaryGroupStates` reads existing dictionary
+codes and has no query-local computed-text term dictionary. `SQLMemoryAdmission`
+reserves caller-provided bytes; `TypedTableMemoryBudget` bounds logical
+persistent table data and explicitly excludes query working memory; and
+`MaxGroupMergeBytes` bounds decoded spill-reader frontier memory. These are
+adjacent limits with different ownership. FTS-038 targets nested parent-bucket
+accounting, while FTS-035 targets nested-cardinality structures. No exact
+Product, Engine, Backlog, Round 2, or Redpanda row supplies the same owner.
+
+No exact Hatrie implementation attempt or matched timing exists. Directly
+enforcing the limit on a new path would change resource-limit and query-error
+behavior without offering a measured optimization. FTS-251 is excluded from
+the behavior-preserving performance scope. No Hatrie code, parity test, or
+candidate benchmark ran; no local measurement table or chart applies.
