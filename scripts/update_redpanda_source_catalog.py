@@ -134,7 +134,7 @@ def apply_edit(text: str, edit: Edit) -> str:
     raise ValueError(f"unsupported operation: {edit.operation}")
 
 
-def source_edits(snapshot_at: str) -> list[Edit]:
+def source_edits(snapshot_at: str, include_progress: bool = True) -> list[Edit]:
     summary_old = "CP4822 screens rpk --output-script NIC channel mutation under RPD-212."
     summary_new = summary_old + " CP4832 screens ENA IRQ queue-index parsing under RPD-213."
     section_new = (
@@ -155,7 +155,7 @@ def source_edits(snapshot_at: str) -> list[Edit]:
         "the inventory to 213 rows total; it is a host-tuning correctness fix without a\n"
         "matching Hatrie owner or comparative performance result."
     )
-    return [
+    edits = [
         Edit("REDPANDA_IDEAS.md", "replace", redpanda_old, redpanda_new),
         Edit("REDPANDA_IDEAS.md", "insert-after", "| RPD-212 |", RPD_213_ROW),
         Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [Redpanda Ideas]", "| 213 |", old="| 212 |"),
@@ -166,9 +166,15 @@ def source_edits(snapshot_at: str) -> list[Edit]:
         Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
         Edit("CATALOG_ADOPTION.md", "insert-after", "| host-tuner-script-isolation |", ADOPTION_RPD_213),
         Edit("BENCHMARK.md", "append", "## CP4832 source screen:", BENCHMARK_CP4832),
-        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4832, PENDING_CP4832),
-        Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4832 source-inventory validation — 2026-12-29", CP4832_CLEANUP_PENDING, end_marker="## CP4831 source-inventory validation — 2026-12-29"),
     ]
+    if include_progress:
+        edits.extend(
+            [
+                Edit("GOAL_PROGRESS.md", "replace", OLD_CP4832, PENDING_CP4832),
+                Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4832 source-inventory validation — 2026-12-29", CP4832_CLEANUP_PENDING, end_marker="## CP4831 source-inventory validation — 2026-12-29"),
+            ]
+        )
+    return edits
 
 
 def read_text(path: Path) -> str:
@@ -194,9 +200,9 @@ def atomic_write(path: Path, content: bytes, mode: int) -> None:
         raise
 
 
-def planned_files(root: Path, snapshot_at: str) -> list[tuple[Path, bytes, bytes, int]]:
+def planned_files(root: Path, snapshot_at: str, include_progress: bool = True) -> list[tuple[Path, bytes, bytes, int]]:
     grouped: dict[str, list[Edit]] = {}
-    for edit in source_edits(snapshot_at):
+    for edit in source_edits(snapshot_at, include_progress):
         grouped.setdefault(edit.path, []).append(edit)
     result = []
     for relative, edits in grouped.items():
@@ -209,6 +215,11 @@ def planned_files(root: Path, snapshot_at: str) -> list[tuple[Path, bytes, bytes
         if updated != original:
             result.append((path, original, updated, stat.S_IMODE(path.stat().st_mode)))
     return result
+
+
+def has_receipt(root: Path) -> bool:
+    goal_text = read_text(root / "GOAL_PROGRESS.md")
+    return "## CP4832 — Redpanda PR #31672 ENA IRQ queue-index screen" in goal_text and "- [x] 2026-12-29" in goal_text
 
 
 def format_diff(path: Path, old: bytes, new: bytes, root: Path) -> str:
@@ -224,7 +235,8 @@ def format_diff(path: Path, old: bytes, new: bytes, root: Path) -> str:
 
 
 def run_stage(stage: str, snapshot_at: str, root: Path = ROOT) -> None:
-    changes = planned_files(root, snapshot_at)
+    include_progress = not (stage == "verify" and has_receipt(root))
+    changes = planned_files(root, snapshot_at, include_progress)
     if stage == "verify":
         if changes:
             raise SystemExit(f"RPD source update is not verified: {len(changes)} file(s) differ")
@@ -266,7 +278,19 @@ def record_receipt(root: Path, source_commit: str, completed_at: str, elapsed: s
     goal_path = root / "GOAL_PROGRESS.md"
     goal_text = read_text(goal_path)
     if done not in goal_text:
-        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4832, done))
+        if PENDING_CP4832 in goal_text:
+            goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4832, done))
+        else:
+            goal_text = apply_edit(
+                goal_text,
+                Edit(
+                    "GOAL_PROGRESS.md",
+                    "section-replace",
+                    "## CP4832 — Redpanda PR #31672 ENA IRQ queue-index screen",
+                    done,
+                    end_marker="## CP4833 — next distinct Redpanda or FTS/Tantivy source screen",
+                ),
+            )
     next_item = """## CP4833 — next distinct Redpanda or FTS/Tantivy source screen
 
 - [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
@@ -279,6 +303,9 @@ def record_receipt(root: Path, source_commit: str, completed_at: str, elapsed: s
 
 - The baseline Redpanda audit self-test passed 9 cases and the map validator passed at 212 rows. Updater bring-up found and corrected a syntax error in its plan printer, a receipt assertion capitalization mismatch, missing append support, an append implementation that incorrectly required a pre-existing heading, and missing `insert-before` support. Each failed run stopped before catalog edits; owned-temp audits stayed empty. Preview review also caught and removed a duplicate CP4822 paragraph before apply. A first duplicate-guard assertion was overbroad and falsely rejected a legitimate summary reference; it was narrowed before apply. Post-apply verification found a non-idempotent replace whose new text contains the old text as a prefix; the helper now recognizes the already-applied full replacement and no second apply was performed. Follow-up preview found that the cleanup note would be duplicated; its edit was changed to replace the CP4832 section in place. A code review fixed the diff formatter before it ran. The updater self-test covers receipt, diff formatting, idempotent replace and row insertion, append, insertion before an anchor, section replacement, and duplicate protection.
 - The CP4832 updater self-test, Redpanda map, adoption ledger, inspiration crosswalk, and benchmark Markdown checks passed; immediate owned-temp audits returned total 0 and no `hatrie-rpd-source-*` directories remained.
+- The first updater verify after the receipt treated the finished progress and cleanup sections as pending and stopped before writing. Verification now excludes only those receipt-mutated checkpoint sections after a completed receipt and still checks every catalog file; a self-test covers this state.
+- Refreshing the receipt timestamp then found the recorder could not replace an already-complete CP4832 block. It now updates the existing section through its CP4833 boundary; repeated receipt recording is covered by the self-test.
+- The first receipt-aware self-test found the progress edit was still present in the catalog-only edit list. It was removed from that list so completed-receipt verification can leave both checkpoint sections untouched.
 - The first Redpanda map validation rejected the stale 212-row declaration. The document now distinguishes that CP4822 historical checkpoint from CP4832's current 213-row total.
 - A verification pass after that count update exposed the updater's stale summary anchor. The current text is aligned to the final count wording, and the updater now uses that canonical text for idempotent verification.
 - Catalog-adoption tests initially rejected stale gross source totals. The crosswalk summary now distinguishes 833 gross rows, 834 IDs with CH-014b, and 1,073 total IDs with supplementary FTS.
@@ -343,10 +370,13 @@ def self_test() -> None:
             encoding="utf-8",
         )
         record_receipt(root, "abcdef1234567890", "2026-12-29 20:45", "0:10")
+        record_receipt(root, "abcdef1234567890", "2026-12-29 20:46", "0:11")
         goal = read_text(root / "GOAL_PROGRESS.md")
         cleanup = read_text(root / "TMP_TEST_CLEANUP_20261010.md")
-        if "CP4833 — next distinct Redpanda" not in goal or "Source commit abcdef1234567890" not in cleanup:
+        if "CP4833 — next distinct Redpanda" not in goal or "2026-12-29 20:46 (0:11)" not in goal or "Source commit abcdef1234567890" not in cleanup:
             raise AssertionError("CP4832 receipt self-test failed")
+        if not has_receipt(root) or any(edit.path in {"GOAL_PROGRESS.md", "TMP_TEST_CLEANUP_20261010.md"} for edit in source_edits("2026-12-29 20:45", include_progress=False)):
+            raise AssertionError("CP4832 receipt-aware verification self-test failed")
     print("Redpanda source update helper self-test: passed")
 
 
