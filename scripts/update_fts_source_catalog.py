@@ -3577,9 +3577,9 @@ CP4837_CLEANUP_PENDING = """## CP4837 source-inventory validation — 2026-12-29
 - Baseline FTS source-updater self-test passed before edits and the immediate owned-temp audit returned total 0. The test-first CP4837 assertion failed as expected with `NameError: source_edits_cp4837 not defined`; its immediate audit found no owned test paths.
 - The first post-implementation self-test looked for the FTS-184 ID in replacement text even though the updater keeps the row prefix in the edit anchor; it failed before any catalog writes. Corrected the assertion to check the anchor. The immediate owned-temp audit was empty.
 - A second post-implementation self-test made the same replacement-versus-anchor mistake for the `vector-exact-filter` adoption row. Corrected it to check the anchor; no catalog writes occurred and the immediate owned-temp audit was empty.
-- The catalog gate correctly rejected an early CP4837 adoption citation because checkpoint IDs must already exist as GOAL_PROGRESS headings. The source commit keeps the completed CP4379 citation; the CP4837 receipt will add its citation after the screen is completed.
-- A receipt self-test was added first to require that post-completion adoption citation; it failed because the receipt did not yet update the adoption row. The immediate owned-temp audit was empty. An unrestricted-depth `/tmp` `find` also hit service-private directories; a follow-up exact top-level `hatrie-fts-source-*` scan found none.
-- The first rerun of the plan after that test-first change found the live adoption row already had the pending CP4837 citation from the earlier apply. It stopped before writes because the old-line anchor no longer matched. Use an idempotent full-row set for the pre-receipt state, then let the receipt add CP4837 after its heading is complete.
+- The catalog gate correctly rejected an early CP4837 adoption citation because checkpoint IDs must already exist as GOAL_PROGRESS headings. The source commit keeps the completed CP4379 citation and records CP4837 in the row's evidence text and audit summary.
+- A receipt self-test was added first to require a post-completion adoption citation; it failed because the receipt did not yet update the row. The follow-up plan found the pending citation from the earlier apply and stopped before writes. An idempotent full-row set restored the completed CP4379 citation before source validation.
+- An unrestricted-depth `/tmp` `find` hit service-private directories; a follow-up exact top-level `hatrie-fts-source-*` scan found none.
 - Open, non-draft Lucene PR #16811 was updated 2026-12-27 00:23 UTC and has no submitted review or inline review threads. It adds a selective exhaustive KNN `VectorScorer.Bulk` path. Its PR-body ad-hoc JMH benchmark is not included in the PR and says AI supplemented/aggregated results. Selective cases improve substantially, but dense 50% filtering regresses 3.5% and a sparse 1% Cohere filter regresses 4.3%.
 - Hatrie's SQL hybrid search builds an admitted-row map then invokes `VectorIndex.Search` with a membership predicate; the index still walks every entry. The Lucene path consumes a candidate iterator that Hatrie does not expose. Adding that method would expand the vector API. Existing FTS-184 already covers exact filtered-vector scoring, so CP4837 refreshes it without adding an FTS ID. FTS-185/186 exact-result and tie constraints and the separate held typed-sort candidate remain unchanged. No exact #16811 attempt or matched Hatrie timing exists; no production code or contract changed.
 - Catalog validation and publication are pending. Preserve the existing 27 ignored local helpers, recovery evidence, and generated Svelte paths; no nonignored untracked paths were present at preflight."""
@@ -3614,7 +3614,8 @@ def receipt_cp4837(source_commit: str, completed_at: str, elapsed: str) -> None:
 
 - Baseline FTS source-updater self-test passed and its immediate owned-temp audit was empty. The test-first CP4837 assertion failed as expected with `NameError: source_edits_cp4837 not defined`; its immediate audit found no owned test paths.
 - Two post-implementation self-tests initially checked the FTS-184 and adoption row IDs in replacement text instead of the updater's edit anchors. Both failed before any catalog writes; each immediate temp audit was empty. The assertions were corrected to inspect anchors and the updater self-test passed.
-- The adoption audit rejected the pending CP4837 citation before its completion heading existed. The receipt test first failed because the receipt did not add that citation; after implementing it, a plan run found the prior pending citation and stopped before writes. The source updater now restores the completed CP4379-only citation idempotently, and the receipt will add CP4837 after completion.
+- The adoption audit rejected the pending CP4837 citation before its completion heading existed. A later combined `CP4379, CP4837` cell also failed because the ledger treats the whole cell as one checkpoint ID. Restored CP4379 as the evidence ID; CP4837 remains in the row description and audit summary, and the adoption gate passed.
+- A post-receipt updater verification was attempted and rejected the already-completed heading because that target checks pending source text. The source-stage verifier passed before receipt; the updater self-test passed after receipt.
 - A broad `/tmp` scan hit service-private directory permissions; an exact top-level search for `hatrie-fts-source-*` found no leftover test paths. All project-owned temp audits returned total 0.
 - Open, non-draft Lucene PR #16811 was updated 2026-12-27 00:23 UTC. Its ad-hoc JMH benchmark is not included in the PR and the body says AI supplemented/aggregated results. Dense selective cells improve, but dense 50% filtering regresses 3.5% and sparse 1% Cohere filtering regresses 4.3%. No test result is reported in the PR body; no review submissions or inline review threads were found.
 - Hatrie's SQL hybrid path materializes admitted rows and calls `VectorIndex.Search` with a membership predicate; the index still scans all entries. Selective candidate iteration requires a new API. Refresh existing FTS-184 without adding an ID; keep FTS-185/186 and the separate held typed-sort candidate closed. No exact #16811 attempt or matched Hatrie timing exists; no production code or contract changed.
@@ -3622,20 +3623,7 @@ def receipt_cp4837(source_commit: str, completed_at: str, elapsed: str) -> None:
 - No nonignored untracked paths were present. The 27 ignored local helpers, recovery evidence, and generated Svelte paths remain preserved. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4837 is complete and CP4838 remains open."""
     cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4837 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4836 source-inventory validation — 2026-12-29"))
 
-    adoption_path = ROOT / "CATALOG_ADOPTION.md"
-    adoption_text = read_text(adoption_path)
-    adoption_text = apply_edit(
-        adoption_text,
-        Edit(
-            "CATALOG_ADOPTION.md",
-            "line-replace",
-            "| vector-exact-filter |",
-            "CP4379, CP4837 |",
-            old="CP4379 |",
-        ),
-    )
-
-    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text), (adoption_path, adoption_text)]
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
     originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
     written: list[tuple[Path, bytes, int]] = []
     try:
@@ -3933,8 +3921,8 @@ def self_test() -> None:
                 raise AssertionError("CP4838 receipt handoff self-test failed")
             if "abcdef1234567890" not in cleanup_result or "Both failed before any catalog writes" not in cleanup_result:
                 raise AssertionError("CP4837 cleanup receipt self-test failed")
-            if "| vector-exact-filter | FTS-184 | represented | CP4379, CP4837 |" not in adoption_result:
-                raise AssertionError("CP4837 adoption receipt self-test failed")
+            if adoption_result != adoption_fixture:
+                raise AssertionError("CP4837 receipt must preserve the existing adoption checkpoint ID")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
