@@ -23,20 +23,21 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 22:29 SGT
+## Current audit snapshot — 2026-12-29 22:52 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,077 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 213/213, and supplementary FTS 243/243. It found zero unmapped
 IDs, 1,356 source-to-mechanism edges, and 1,082 distinct mechanisms:
 588 represented, 259 excluded, 235 held, zero unresolved, and zero
-eligible. CP4836 adds excluded FTS-243 for Lucene PR #17210's adaptive exact
-scan for dense vector-similarity thresholds. Hatrie's `VectorIndex.Search`
-already scores all admitted vectors exactly and has no ANN graph or threshold
-query. FTS-184's exact filtered-vector scoring and FTS-185/186 result
-completeness constraints are adjacent but distinct. The ledger-derived
-eligible count remains zero. See CP4836 in `GOAL_PROGRESS.md`. A complete ID
-map does not make this source mechanism behavior-preserving or eligible.
+eligible. CP4837 refreshes represented FTS-184 with Lucene PR #16811's
+selective exhaustive-KNN bulk-scorer evidence; it adds no source ID or
+mechanism. Hatrie's SQL hybrid path passes a membership predicate to an exact
+full-map vector scan, not a candidate iterator. The Lucene path would require
+an expanded vector API to lead scoring from selective SQL candidates. The
+global eligible count remains zero. See CP4837 in `GOAL_PROGRESS.md`. A
+complete ID map does not make this source method transferable under the
+no-contract-change requirement.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -1024,7 +1025,7 @@ map does not make this source mechanism behavior-preserving or eligible.
 | vector-unit-dot | FTS-181 | excluded | CP4379 | Normalizing (3,4) into float32 gives a first coordinate of 0.6000000238418579. The public float64 score is 0.6. |
 | vector-squared-distance | FTS-182 | excluded | CP4379 | For query (1,0), (0,1) is closer than (10,0) by distance but ranks below it by cosine. |
 | vector-max-inner | FTS-183 | excluded | CP4379 | For query (1,0), (30,40) beats (10,0) by inner product but loses by cosine. |
-| vector-exact-filter | FTS-184 | represented | CP4379 | SearchVectorHybrid admits SQL row IDs before scoring. VectorIndex.Search checks the filter before the dot product. |
+| vector-exact-filter | FTS-184 | represented | CP4379 | `SearchVectorHybrid` materializes admitted SQL rows, then `VectorIndex.Search` scans every index entry and calls its membership predicate before exact cosine scoring. Lucene #16811's selective bulk scorer consumes a candidate iterator, which Hatrie's vector API does not expose. Keep existing exact behavior; no new API or matched local timing. |
 | vector-approx-switch | FTS-185 | excluded | CP4379 | Skipping entries can lose exact boundary ties. The public filter also runs once per ID. |
 | vector-hit-queue | FTS-186 | excluded | CP4379 | A caller can reslice a two-hit result to recover all five sorted matches including the third-place tie. |
 | ip-mapped-storage | FTS-188 | excluded | CP4384 | RowBinary uses four bytes for IPv4. Both typed parsers reject IPv4-mapped IPv6 input. |

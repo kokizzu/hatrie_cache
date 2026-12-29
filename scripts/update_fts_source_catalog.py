@@ -2036,6 +2036,24 @@ eligible count remains zero. See CP4836 in `GOAL_PROGRESS.md`. A complete ID
 map does not make this source mechanism behavior-preserving or eligible."""
 
 
+def adoption_snapshot_cp4837(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,077 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 243/243. It found zero unmapped
+IDs, 1,356 source-to-mechanism edges, and 1,082 distinct mechanisms:
+588 represented, 259 excluded, 235 held, zero unresolved, and zero
+eligible. CP4837 refreshes represented FTS-184 with Lucene PR #16811's
+selective exhaustive-KNN bulk-scorer evidence; it adds no source ID or
+mechanism. Hatrie's SQL hybrid path passes a membership predicate to an exact
+full-map vector scan, not a candidate iterator. The Lucene path would require
+an expanded vector API to lead scoring from selective SQL candidates. The
+global eligible count remains zero. See CP4837 in `GOAL_PROGRESS.md`. A
+complete ID map does not make this source method transferable under the
+no-contract-change requirement."""
+
+
 def adoption_snapshot_cp4833(snapshot_at: str) -> str:
     return f"""## Current audit snapshot — {snapshot_at} SGT
 
@@ -2190,6 +2208,30 @@ def source_edits_cp4836(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4837(snapshot_at: str) -> list[Edit]:
+    fts_source_old = "[Score filtered vectors exactly](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/AbstractKnnVectorQuery.java)"
+    fts_local_old = "SearchVectorHybrid admits SQL row IDs before scoring. VectorIndex.Search checks the filter before the dot product."
+    fts_state_old = "Represented. TestSearchSQLVectorHybridFiltersBeforeRanking covers SQL admission."
+    crosswalk_local_old = "TestVectorIndexExactCosineAndTruncatedOrder checks the public results. SearchVectorHybrid admits SQL row IDs before scoring. VectorIndex.Search checks the filter before the dot product."
+    crosswalk_state_old = "Represented. TestSearchSQLVectorHybridFiltersBeforeRanking covers SQL admission."
+    summary_old = "CP4836 adds excluded FTS-243 for Lucene PR #17210's adaptive vector exact-scan threshold; `verify-fts-catalog-crosswalk` maps 243/243 across the four core catalogs and Redpanda."
+    summary_new = "CP4836 adds excluded FTS-243 for Lucene PR #17210's adaptive vector exact-scan threshold; CP4837 refreshes represented FTS-184 with Lucene PR #16811 selective exhaustive-KNN evidence without adding an ID; `verify-fts-catalog-crosswalk` maps 243/243 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-184 |", FTS_184_SOURCE_CP4837, old=fts_source_old),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-184 |", FTS_184_IMPLEMENTATION_CP4837, old=fts_local_old),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-184 |", FTS_184_DISPOSITION_CP4837, old=fts_state_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", summary_new, old=summary_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| FTS-184 |", FTS_184_CROSSWALK_IMPL_CP4837, old=crosswalk_local_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| FTS-184 |", FTS_184_CROSSWALK_STATE_CP4837, old=crosswalk_state_old),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4837(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "line-set", "| vector-exact-filter |", ADOPTION_VECTOR_EXACT_FILTER_CP4837),
+        Edit("BENCHMARK.md", "append", "## CP4837 source screen:", BENCHMARK_SECTION_CP4837),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4837, PENDING_CP4837),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4836 source-inventory validation — 2026-12-29", CP4837_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4837", old="FTS_SOURCE_SCREEN ?= cp4836"),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -2263,6 +2305,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4835(snapshot_at)
     elif screen == "cp4836":
         edits_for_screen = source_edits_cp4836(snapshot_at)
+    elif screen == "cp4837":
+        edits_for_screen = source_edits_cp4837(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -3464,6 +3508,7 @@ def receipt_cp4836(source_commit: str, completed_at: str, elapsed: str) -> None:
 - Hatrie's `VectorIndex.Search` already scores every admitted vector exactly and has no HNSW or threshold-query path. FTS-184 exact filtered scoring and FTS-185/186 completeness requirements are adjacent. The prior typed-sort candidate remains held under a different recursive-stack/API gate. No exact FTS-243 attempt or matched local timing exists. No Hatrie code or contract changed.
 - After apply, updater self-test and source verification, FTS map and crosswalk (243 rows), catalog adoption (1,077 IDs, 1,356 edges, 1,082 mechanisms; zero unresolved or eligible), inspiration crosswalk, and benchmark Markdown validation passed. Every immediate owned-temp audit returned total 0; no Go test or local candidate benchmark ran.
 - No nonignored untracked paths were present. The 27 ignored local helpers, recovery evidence, and generated Svelte paths remain preserved. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4836 is complete and CP4837 remains open."""
+
     cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4836 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4835 source-inventory validation — 2026-12-29"))
 
     changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
@@ -3478,6 +3523,130 @@ def receipt_cp4836(source_commit: str, completed_at: str, elapsed: str) -> None:
             atomic_write(path, before, mode)
         raise
     print("Recorded CP4836 publication receipt and final validation")
+
+OLD_CP4837 = """## CP4837 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4837 = """## CP4837 — Lucene PR #16811 selective exhaustive-KNN scorer screen
+
+- [ ] Screened open, non-draft Lucene PR #16811 and refreshed existing FTS-184 with its selective exhaustive-KNN bulk-scorer evidence; no new source ID was added. The ad-hoc upstream benchmark reports large gains for selective filters and regressions in some dense/no-filter cells; the benchmark is not included in the PR. Hatrie's `SearchVectorHybrid` materializes SQL-admitted IDs, then `VectorIndex.Search` scans the complete vector map using a membership predicate. Driving exact scoring from candidate IDs would require a new vector-index API, outside the no-contract-change scope. The bounded-result sorter candidate remains held under its separate recursive-stack/API gate. No exact #16811 Hatrie attempt or matched timing exists. No Hatrie code or behavior changed. Catalog validation and publication are pending."""
+FTS_184_SOURCE_CP4837 = """[Score filtered vectors exactly](https://raw.githubusercontent.com/apache/lucene/main/lucene/core/src/java/org/apache/lucene/search/AbstractKnnVectorQuery.java); [Lucene PR #16811](https://github.com/apache/lucene/pull/16811) adds a selective exhaustive-KNN `VectorScorer.Bulk` path"""
+FTS_184_IMPLEMENTATION_CP4837 = """`SearchVectorHybrid` materializes SQL-admitted rows, then `VectorIndex.Search` walks every index entry and uses an ID-membership predicate before exact cosine scoring. The callback API cannot consume the SQL candidate iterator or choose it as the leading scorer."""
+FTS_184_DISPOSITION_CP4837 = """Represented for exact filtered scoring. Do not transfer the bulk candidate-iterator strategy without expanding the vector-index API; no Hatrie matched timing exists. CP4837 adds Lucene #16811 evidence without adding an FTS ID."""
+FTS_184_CROSSWALK_IMPL_CP4837 = """TestVectorIndexExactCosineAndTruncatedOrder checks public result and tie behavior. `SearchVectorHybrid` materializes admitted SQL IDs, but `VectorIndex.Search` still scans every vector entry and checks membership; there is no candidate-iterator API."""
+FTS_184_CROSSWALK_STATE_CP4837 = """Represented. Keep exact scoring. Lucene #16811's filtered exhaustive bulk scorer would need a candidate-iterator API; CP4837 records it as adjacent evidence without adding a source ID."""
+ADOPTION_VECTOR_EXACT_FILTER_CP4837 = """| vector-exact-filter | FTS-184 | represented | CP4379 | `SearchVectorHybrid` materializes admitted SQL rows, then `VectorIndex.Search` scans every index entry and calls its membership predicate before exact cosine scoring. Lucene #16811's selective bulk scorer consumes a candidate iterator, which Hatrie's vector API does not expose. Keep existing exact behavior; no new API or matched local timing. |"""
+BENCHMARK_SECTION_CP4837 = """## CP4837 source screen: Lucene PR #16811 filtered exhaustive KNN scorer — 2026-12-29
+
+Open, non-draft [Lucene PR #16811](https://github.com/apache/lucene/pull/16811),
+updated 2026-12-27 00:23 UTC, adds a `VectorScorer.Bulk` exhaustive path for
+selective filters. Lucene's PR description reports production profiles where
+virtual dispatch consumed 25% of CPU in exhaustive search on sparse vector
+values; it says one percent of missing vector values was enough to reproduce
+the issue. The filtered path lets `ConjunctionUtils` choose a selective lead
+iterator. Unfiltered queries retain the ordinal bulk scorer with an added
+minimum-score check.
+
+The PR body reports ad-hoc JMH measurements from a benchmark not included in
+the PR and says AI was used to supplement and aggregate results. For dense
+vectors, a 1% filter moves 158.1 to 73.3 µs (-53.6%) and a 10% filter moves
+1,347.3 to 1,208.7 µs (-10.3%); an unfiltered cell moves 8,273.9 to 8,144.9
+µs (-1.6%). Dense 50% filtering regresses 2.473 to 2.559 ms (+3.5%). At 90%
+vector density, a 1% filter moves 611.9 to 79.0 µs (-87.1%). In the separate
+500K-document Cohere segment table, dense 0.1% filtering moves 0.260 to
+0.064 ms (-75.4%); sparse 0.1% moves 2.047 to 0.065 ms (-96.8%), while sparse
+1% moves 3.866 to 4.033 ms (+4.3%). These are Lucene source-reported results,
+not Hatrie measurements. The PR body does not report a test run; fetched
+metadata has no submitted review or inline review threads.
+
+Hatrie's `SearchVectorHybrid` executes the SQL filter and materializes its
+admitted rows in a map. It then calls `VectorIndex.Search` with an ID
+membership predicate; that method scans every vector entry and computes exact
+cosine scores for admitted IDs. It accepts no candidate iterator or bulk
+scorer. Reusing the Lucene approach to visit only candidate IDs would require
+a new `VectorIndex` API, outside this no-contract-change task. Existing
+FTS-184 already represents exact filtered vector scoring. FTS-185's
+approximate switch and FTS-186's bounded queue are distinct and remain closed
+under their exact-result and tie/backing-slice constraints. The held typed
+sorter attempt is also a different method; do not substitute or retry it.
+No exact #16811 Hatrie attempt or matched local timing exists. Refresh FTS-184
+with this evidence; add no source ID and change no Hatrie behavior.
+"""
+CP4837_CLEANUP_PENDING = """## CP4837 source-inventory validation — 2026-12-29
+
+- Baseline FTS source-updater self-test passed before edits and the immediate owned-temp audit returned total 0. The test-first CP4837 assertion failed as expected with `NameError: source_edits_cp4837 not defined`; its immediate audit found no owned test paths.
+- The first post-implementation self-test looked for the FTS-184 ID in replacement text even though the updater keeps the row prefix in the edit anchor; it failed before any catalog writes. Corrected the assertion to check the anchor. The immediate owned-temp audit was empty.
+- A second post-implementation self-test made the same replacement-versus-anchor mistake for the `vector-exact-filter` adoption row. Corrected it to check the anchor; no catalog writes occurred and the immediate owned-temp audit was empty.
+- The catalog gate correctly rejected an early CP4837 adoption citation because checkpoint IDs must already exist as GOAL_PROGRESS headings. The source commit keeps the completed CP4379 citation; the CP4837 receipt will add its citation after the screen is completed.
+- A receipt self-test was added first to require that post-completion adoption citation; it failed because the receipt did not yet update the adoption row. The immediate owned-temp audit was empty. An unrestricted-depth `/tmp` `find` also hit service-private directories; a follow-up exact top-level `hatrie-fts-source-*` scan found none.
+- The first rerun of the plan after that test-first change found the live adoption row already had the pending CP4837 citation from the earlier apply. It stopped before writes because the old-line anchor no longer matched. Use an idempotent full-row set for the pre-receipt state, then let the receipt add CP4837 after its heading is complete.
+- Open, non-draft Lucene PR #16811 was updated 2026-12-27 00:23 UTC and has no submitted review or inline review threads. It adds a selective exhaustive KNN `VectorScorer.Bulk` path. Its PR-body ad-hoc JMH benchmark is not included in the PR and says AI supplemented/aggregated results. Selective cases improve substantially, but dense 50% filtering regresses 3.5% and a sparse 1% Cohere filter regresses 4.3%.
+- Hatrie's SQL hybrid search builds an admitted-row map then invokes `VectorIndex.Search` with a membership predicate; the index still walks every entry. The Lucene path consumes a candidate iterator that Hatrie does not expose. Adding that method would expand the vector API. Existing FTS-184 already covers exact filtered-vector scoring, so CP4837 refreshes it without adding an FTS ID. FTS-185/186 exact-result and tie constraints and the separate held typed-sort candidate remain unchanged. No exact #16811 attempt or matched Hatrie timing exists; no production code or contract changed.
+- Catalog validation and publication are pending. Preserve the existing 27 ignored local helpers, recovery evidence, and generated Svelte paths; no nonignored untracked paths were present at preflight."""
+
+
+def receipt_cp4837(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4837 — Lucene PR #16811 selective exhaustive-KNN scorer screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Lucene PR #16811 and refreshed existing FTS-184 with selective exhaustive-KNN bulk-scorer evidence; no new source ID was added. Its ad-hoc upstream JMH benchmark is not included in the PR: dense 1% filtering improves 158.1 to 73.3 µs (-53.6%), dense 10% improves 1,347.3 to 1,208.7 µs (-10.3%), and dense 50% regresses 2.473 to 2.559 ms (+3.5%); a sparse 1% Cohere filter regresses 3.866 to 4.033 ms (+4.3%). These are source-reported results, not Hatrie measurements. Hatrie's `SearchVectorHybrid` materializes SQL-admitted IDs, then `VectorIndex.Search` scans the whole map using a membership predicate. A selective candidate iterator would require a new vector API, outside the no-contract-change scope. FTS-185/186 and the separate held typed-sort candidate remain unchanged. No exact #16811 Hatrie attempt or matched timing exists. Catalog validation remains 1,077 IDs, 1,356 edges, 1,082 mechanisms (588 represented, 259 excluded, 235 held), zero unresolved, and zero eligible. No Hatrie code or behavior changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4837, done))
+    next_item = """## CP4838 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4838 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4837 source-inventory validation — 2026-12-29
+
+- Baseline FTS source-updater self-test passed and its immediate owned-temp audit was empty. The test-first CP4837 assertion failed as expected with `NameError: source_edits_cp4837 not defined`; its immediate audit found no owned test paths.
+- Two post-implementation self-tests initially checked the FTS-184 and adoption row IDs in replacement text instead of the updater's edit anchors. Both failed before any catalog writes; each immediate temp audit was empty. The assertions were corrected to inspect anchors and the updater self-test passed.
+- The adoption audit rejected the pending CP4837 citation before its completion heading existed. The receipt test first failed because the receipt did not add that citation; after implementing it, a plan run found the prior pending citation and stopped before writes. The source updater now restores the completed CP4379-only citation idempotently, and the receipt will add CP4837 after completion.
+- A broad `/tmp` scan hit service-private directory permissions; an exact top-level search for `hatrie-fts-source-*` found no leftover test paths. All project-owned temp audits returned total 0.
+- Open, non-draft Lucene PR #16811 was updated 2026-12-27 00:23 UTC. Its ad-hoc JMH benchmark is not included in the PR and the body says AI supplemented/aggregated results. Dense selective cells improve, but dense 50% filtering regresses 3.5% and sparse 1% Cohere filtering regresses 4.3%. No test result is reported in the PR body; no review submissions or inline review threads were found.
+- Hatrie's SQL hybrid path materializes admitted rows and calls `VectorIndex.Search` with a membership predicate; the index still scans all entries. Selective candidate iteration requires a new API. Refresh existing FTS-184 without adding an ID; keep FTS-185/186 and the separate held typed-sort candidate closed. No exact #16811 attempt or matched Hatrie timing exists; no production code or contract changed.
+- After apply, updater self-test and source verification, FTS map and crosswalk (243 rows), catalog adoption (1,077 IDs, 1,356 edges, 1,082 mechanisms; zero unresolved or eligible), inspiration crosswalk, and benchmark Markdown validation passed. Every immediate owned-temp audit returned total 0; no Go test or local candidate benchmark ran.
+- No nonignored untracked paths were present. The 27 ignored local helpers, recovery evidence, and generated Svelte paths remain preserved. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4837 is complete and CP4838 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4837 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4836 source-inventory validation — 2026-12-29"))
+
+    adoption_path = ROOT / "CATALOG_ADOPTION.md"
+    adoption_text = read_text(adoption_path)
+    adoption_text = apply_edit(
+        adoption_text,
+        Edit(
+            "CATALOG_ADOPTION.md",
+            "line-replace",
+            "| vector-exact-filter |",
+            "CP4379, CP4837 |",
+            old="CP4379 |",
+        ),
+    )
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text), (adoption_path, adoption_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4837 publication receipt and final validation")
 
 
 def self_test() -> None:
@@ -3642,6 +3811,17 @@ def self_test() -> None:
         raise AssertionError("CP4836 benchmark evidence self-test failed")
     if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4836" in edit.replacement for edit in cp4836_edits):
         raise AssertionError("CP4836 Makefile default self-test failed")
+    cp4837_edits = source_edits_cp4837("2026-12-29 22:40")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "line-replace" and edit.anchor == "| FTS-184 |" and "#16811" in edit.replacement for edit in cp4837_edits):
+        raise AssertionError("CP4837 existing FTS-184 source update self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "line-replace" and edit.anchor == "| FTS-184 |" and "#16811" in edit.replacement for edit in cp4837_edits):
+        raise AssertionError("CP4837 FTS-184 crosswalk update self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.operation == "line-set" and edit.anchor == "| vector-exact-filter |" and "CP4379 |" in edit.replacement for edit in cp4837_edits):
+        raise AssertionError("CP4837 adoption evidence self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "Lucene PR #16811" in edit.replacement for edit in cp4837_edits):
+        raise AssertionError("CP4837 source benchmark evidence self-test failed")
+    if any("FTS-244" in edit.replacement for edit in cp4837_edits):
+        raise AssertionError("CP4837 duplicate FTS ID self-test failed")
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
     changed = apply_edit(sample, edit)
@@ -3732,6 +3912,29 @@ def self_test() -> None:
                 raise AssertionError("CP4836 cleanup receipt self-test failed")
             if "Both failures occurred before catalog writes" not in cleanup_result:
                 raise AssertionError("CP4836 failed-attempt receipt self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4837 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4837_CLEANUP_PENDING + "\n\n## CP4836 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        adoption_fixture = "| vector-exact-filter | FTS-184 | represented | CP4379 | updated filtered vector evidence.\n"
+        atomic_write((fixture_root / "CATALOG_ADOPTION.md"), adoption_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4837("abcdef1234567890", "2026-12-29 22:45", "0:12")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            adoption_result = read_text(fixture_root / "CATALOG_ADOPTION.md")
+            if "- [x] 2026-12-29 22:45 (0:12) Screened open, non-draft Lucene PR #16811" not in goal_result:
+                raise AssertionError("CP4837 receipt completion self-test failed")
+            if "## CP4838 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4838 receipt handoff self-test failed")
+            if "abcdef1234567890" not in cleanup_result or "Both failed before any catalog writes" not in cleanup_result:
+                raise AssertionError("CP4837 cleanup receipt self-test failed")
+            if "| vector-exact-filter | FTS-184 | represented | CP4379, CP4837 |" not in adoption_result:
+                raise AssertionError("CP4837 adoption receipt self-test failed")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
@@ -4040,7 +4243,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836"), default="cp4836")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837"), default="cp4837")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -4097,6 +4300,8 @@ def main() -> int:
             receipt_cp4835(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4836":
             receipt_cp4836(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4837":
+            receipt_cp4837(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

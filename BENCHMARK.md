@@ -65192,3 +65192,39 @@ No exact FTS-243 attempt or matched local timing exists. Exclude direct
 transfer: the exact scan is already the only local vector path, and importing
 approximate or threshold behavior would change the contract. No Hatrie code
 or behavior changed.
+
+## CP4837 source screen: Lucene PR #16811 filtered exhaustive KNN scorer — 2026-12-29
+
+Open, non-draft [Lucene PR #16811](https://github.com/apache/lucene/pull/16811),
+updated 2026-12-27 00:23 UTC, adds a `VectorScorer.Bulk` exhaustive path for
+selective filters. Lucene's PR description reports production profiles where
+virtual dispatch consumed 25% of CPU in exhaustive search on sparse vector
+values; it says one percent of missing vector values was enough to reproduce
+the issue. The filtered path lets `ConjunctionUtils` choose a selective lead
+iterator. Unfiltered queries retain the ordinal bulk scorer with an added
+minimum-score check.
+
+The PR body reports ad-hoc JMH measurements from a benchmark not included in
+the PR and says AI was used to supplement and aggregate results. For dense
+vectors, a 1% filter moves 158.1 to 73.3 µs (-53.6%) and a 10% filter moves
+1,347.3 to 1,208.7 µs (-10.3%); an unfiltered cell moves 8,273.9 to 8,144.9
+µs (-1.6%). Dense 50% filtering regresses 2.473 to 2.559 ms (+3.5%). At 90%
+vector density, a 1% filter moves 611.9 to 79.0 µs (-87.1%). In the separate
+500K-document Cohere segment table, dense 0.1% filtering moves 0.260 to
+0.064 ms (-75.4%); sparse 0.1% moves 2.047 to 0.065 ms (-96.8%), while sparse
+1% moves 3.866 to 4.033 ms (+4.3%). These are Lucene source-reported results,
+not Hatrie measurements. The PR body does not report a test run; fetched
+metadata has no submitted review or inline review threads.
+
+Hatrie's `SearchVectorHybrid` executes the SQL filter and materializes its
+admitted rows in a map. It then calls `VectorIndex.Search` with an ID
+membership predicate; that method scans every vector entry and computes exact
+cosine scores for admitted IDs. It accepts no candidate iterator or bulk
+scorer. Reusing the Lucene approach to visit only candidate IDs would require
+a new `VectorIndex` API, outside this no-contract-change task. Existing
+FTS-184 already represents exact filtered vector scoring. FTS-185's
+approximate switch and FTS-186's bounded queue are distinct and remain closed
+under their exact-result and tie/backing-slice constraints. The held typed
+sorter attempt is also a different method; do not substitute or retry it.
+No exact #16811 Hatrie attempt or matched local timing exists. Refresh FTS-184
+with this evidence; add no source ID and change no Hatrie behavior.
