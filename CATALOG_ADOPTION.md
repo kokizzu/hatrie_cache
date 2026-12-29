@@ -23,14 +23,16 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 16:43 SGT
+## Current audit snapshot — 2026-12-29 17:34 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,065 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,066 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 211/211, and supplementary FTS 233/233. It found zero unmapped
-IDs, 1,344 source-to-mechanism edges, and 1,070 distinct mechanisms:
-587 represented, 249 excluded, 234 held, zero unresolved, and zero
-eligible. CP4821 screens Lucene PR #17173 under existing FTS-030, already
+Redpanda 212/212, and supplementary FTS 233/233. It found zero unmapped
+IDs, 1,345 source-to-mechanism edges, and 1,071 distinct mechanisms:
+587 represented, 250 excluded, 234 held, zero unresolved, and zero
+eligible. CP4822 adds excluded RPD-212 for Redpanda issue #31670's
+`--output-script` NIC mutation: Hatrie has no host-tuning owner or matching
+performance path. CP4821 screens Lucene PR #17173 under existing FTS-030, already
 deduplicated with CH-013/C207. Lucene's per-segment admission and per-query
 partition budget have no matching Hatrie segment owner. Hatrie's existing
 predicate cache remains source-version scoped, opt-in, and unchanged. The
@@ -734,6 +736,7 @@ mechanism into an eligible optimization.
 | queue-cutover | TR-49 | represented | CP4254 | Fenced ownership protects online partition migration. |
 | replication-byte-limit | TR-50 | represented | CP4254 | Estimated resident bytes bound async replication with durable outbox fallback. |
 | queued-transport-memory-credit | RPD-211 | held | CP4798 | Hatrie's HTTPReplicator tracks estimated pending and in-flight job bytes, but no current test proves an underlying HTTP request buffer cannot outlive job accounting after timeout. `TestHTTPReplicatorAsyncReportsFullQueue` covers a blocked destination; `TestTR050ReplicationByteBudgetIncludesInFlightBytes` covers admission. Keep the exact transport-lifetime residual held pending cancellation/lifetime parity; RPD-017 buffer-transfer failures are a different path. |
+| host-tuner-script-isolation | RPD-212 | excluded | CP4822 | Redpanda #31670 reports `rpk --output-script` applying a NIC channel change live while omitting it from the script. Hatrie has no host tuner or generated host-command path, and the source reports no performance benefit. No local implementation or timing exists. |
 | peer-compression-features | TR-51 | represented | CP4254 | Listener sessions check shared compression support. |
 | small-ordered-index | TR-52 | represented | CP4254 | Linear storage promotes above 32 entries. |
 | inline-postings | TR-53 | represented | CP4254 | Shared u64PostingList handles inline values. Keep wider layout rejection. |

@@ -36136,6 +36136,16 @@ M052ae/controller/Go-test paths. The retained output is
 - `make -s test-cleanup-exact-tmp-path` passed in 4.8 s. Coverage exercised directory and regular-file cleanup, exact-plan verification, a changed-after-preview refusal, top-level symlink refusal, and an outside-`/tmp` refusal. Immediate `make -s optimization-tmp-current-status` returned total 0; a path scan found no test fixtures, plan files, or manifests.
 - Reviewed previews named the two paths above. The exact apply and verify targets removed each path and confirmed it absent. No other `/tmp` paths or ignored repository files were changed.
 
+## CP4822 Redpanda and catalog screen validation — 2026-12-29
+
+- `gh`'s initial GitHub API scan failed to connect. The official Redpanda issue #31670, open PR #31674, and repository archive state were then checked through their source pages. No further API retries were made.
+- The first `make -s verify-redpanda-ideas` run failed because its row-count parser matched an older history sentence ending in “211 rows total.” That historical line was made checkpoint-specific; the validator then passed with 212 sequential IDs and resolved local links. The catalog is 212/212.
+- The initial `make -s test-catalog-adoption` run failed because the crosswalk source-inventory paragraph still said 831 rows, 832 IDs, and 1,065 audited IDs. Updated it to 832 rows, 833 IDs, and 1,066 audited IDs. The rerun passed all 8 tests.
+- Final gates passed: Redpanda audit self-test 9/9 and source verification; FTS audit self-test 15/15, product verification at 233 rows, and primary-catalog crosswalk at 233/233; inspiration crosswalk self-test 12/12 and core inventory check; adoption tests 8/8 and catalog reconciliation at 1,066 unique IDs, zero unmapped IDs, 1,345 edges, 1,071 mechanisms (587 represented, 250 excluded, 234 held), and zero globally eligible candidates; benchmark Markdown verification and `git diff --check`.
+- `make -s optimization-tmp-current-status` followed every test/verification command, including both failed first attempts and all reruns; every audit returned exit 0 with `total: 0` and no remaining owned paths. The latest scan also returned total 0.
+- Tantivy issue #3324 was already mapped and screened under FTS-062/CP4171. It was not duplicated. RPD-212 records Redpanda #31670 as a host-tuning dry-run correctness issue with no Hatrie owner or reported performance data; it is excluded, with no Hatrie implementation or candidate timing.
+- The six current modified paths are the CP4822-owned benchmark, adoption ledger, progress checkpoint, crosswalk, Redpanda inventory, and this cleanup/validation note. They remain unpublished pending final staged review and primary-branch publication. No nonignored untracked paths were present in the resume inventory.
+
 ## CP4821 source-inventory validation — 2026-12-29
 
 - Baseline and post-edit catalog gates passed at FTS 233/233; 1,065 unique IDs, zero unmapped, 1,344 source-to-mechanism edges, and 1,070 mechanisms (587 represented, 249 excluded, 234 held), with zero eligible. The owned-temp inventory returned total 0 after each run.

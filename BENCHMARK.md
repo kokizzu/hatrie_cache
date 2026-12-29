@@ -64740,3 +64740,22 @@ the existing global entry-count caches would change admission, eviction and
 observable cache counters without a matched current caller workload. No Hatrie
 code or behavior changed, no candidate timing ran, and global eligible remains
 zero.
+
+## CP4822 source screen: Redpanda `rpk --output-script` NIC mutation — 2026-12-29
+
+Redpanda issue #31670 reports that `rpk redpanda tune net --output-script`
+calls `ethtool.SetChannels` directly. It can change the live NIC while the
+generated script omits the channel-count mutation. The issue also notes that
+IRQ/RPS discovery reads current NIC topology, so deferring only the channel
+change would render later commands from stale topology. Open PR #31674 routes
+the channel change through the executor. The [Redpanda repository](https://github.com/redpanda-data/redpanda) is archived, and its
+open-PR listing still includes #31674. Neither issue nor PR reports comparative
+performance measurements.
+
+This is a host-tuning dry-run correctness problem, not an optimization for
+Hatrie's data structures. Hatrie has no NIC tuner, ethtool executor, or host
+command renderer, so there is no compatible local owner or workload. RPD-212 is
+excluded from implementation; no Hatrie behavior or code changed and no
+candidate timing ran. No exact Hatrie attempt exists. The pre-screened Tantivy
+issue #3324 was already mapped and screened under FTS-062/CP4171, so it was
+not repeated or counted as a new ID. Global eligible remains zero.
