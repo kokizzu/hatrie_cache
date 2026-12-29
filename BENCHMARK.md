@@ -65338,3 +65338,51 @@ No exact Hatrie attempt or candidate timing exists. CP4813/CP4839 generated-ID
 screens and the CP4801/CP4802 U128 dependency screens remain separate. This
 is a distinct source mechanism worth recording as FTS-245, with no Hatrie code
 or behavior change.
+
+## CP4841 source screen: Tantivy PR #3303 fast-field range-to-ID scan — 2026-12-30
+
+As checked 2026-12-30, [Tantivy PR #3303](https://github.com/quickwit-oss/tantivy/pull/3303)
+is open and draft, with head `43bbf0b967d2384f09c1014eedca0e73c0110867`, two
+changed files, no submitted reviews, and no issue or inline comments. GitHub
+shows all four checks (`check`, `test-all`, `test-none`, `test-quickwit`)
+completed successfully on 2026-11-29. Its body says the candidate uses no new
+`unsafe` code and preserves bit-for-bit on-disk output.
+
+This row screens only the high-level `get_ids_for_value_range` path: it returns
+early when the requested interval covers the whole encoded domain and decodes
+widths above 32 bits in 128-element chunks via `get_range`. The same PR also
+changes writer branch/call-site layout, single-value reads, and lower-level
+range reads; FTS-012 already tracks the low-level `get_range` mechanism, while
+RPD-204/205 track Hatrie's separate packed codec write and whole-block decode.
+
+The PR reports three interleaved Apple Silicon rounds. Existing 17-bit fullscan
+falls from 144.2 to 112.9 µs (-21.7%); the hit-all fast-field range benchmark
+falls from 124.8 to 12.9 µs (-89.7%). Its 7-bit 50%-hit range case falls from
+120.1 to 116.9 µs (-2.7%). On a 500k-document single-segment index, RangeQuery
+cases improve 6.8%, 15.6%, and 13.6% at widths 40, 48, and 64; selected `avg`
+and histogram aggregation cases improve 5.9% to 18.3%. Dedicated Graviton4 and
+AMD EPYC microbench tables report additional width-dependent results. These
+are upstream measurements, not Hatrie results.
+
+Hatrie's `ColumnarNumericColumn` stores fixed-width little-endian 64-bit values
+plus optional validity bits. `ColumnarNumericSegments` carries segment
+min/max; `sqlColumnarOrderNumericPredicates` uses that metadata to order
+predicates, while query paths still apply exact per-row numeric comparisons.
+There is no compressed fast-field reader that produces IDs for a numeric range.
+`DecodeBitPackedUint64` is a whole-block codec used by default-value
+suppression, not a fast-field range API.
+
+The prior codec work remains separate and closed or gated on its recorded terms.
+CP4473 rejected shared RPD-204/205 helper frames that grew 24/16 bytes;
+CP4474's direct writer kept its frame but the advancing decoder grew 8 bytes.
+CP4476's fixed-shift reader matched the primary frame and passed parity/race,
+but had no timing. CP4676's RPD-204 aligned stores and CP4685's compact stores
+also have no latency result. Their registered paired timings remain gated by
+the unchanged controls, host, and resource requirements; they were not retried.
+No PR-3303-specific Hatrie attempt or matched timing exists.
+
+Exclude the high-level source method from direct transfer because Hatrie has no
+compatible compressed fast-field range-to-ID owner; creating one would add a
+new storage/query path. Keep FTS-012's low-level decode, FTS-211's segment
+pruning, and RPD-204/205's codec work distinct. No Hatrie code or contract
+changed, and no local candidate benchmark ran.

@@ -2106,6 +2106,22 @@ and FTS-223/224's codec/type dependencies are adjacent, distinct mechanisms.
 The global eligible count remains zero. See CP4840 in `GOAL_PROGRESS.md`."""
 
 
+def adoption_snapshot_cp4841(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,080 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 246/246. It found zero unmapped
+IDs, 1,359 source-to-mechanism edges, and 1,085 distinct mechanisms:
+588 represented, 261 excluded, 236 held, zero unresolved, and zero
+eligible. CP4841 adds excluded FTS-246 for Tantivy PR #3303's full-range
+short-circuit and chunked fast-field range-ID scan. Hatrie stores numeric
+columns as fixed-width 64-bit values and has segment min/max pruning, but no
+compressed fast-field range-to-ID reader. FTS-012 and RPD-205 cover adjacent
+low-level packed decoding, not this high-level range selection. The global
+eligible count remains zero. See CP4841 in `GOAL_PROGRESS.md`."""
+
+
 def adoption_snapshot_cp4833(snapshot_at: str) -> str:
     return f"""## Current audit snapshot — {snapshot_at} SGT
 
@@ -2339,6 +2355,115 @@ def source_edits_cp4840(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4841(snapshot_at: str) -> list[Edit]:
+    summary_old = "CP4839 refreshes excluded FTS-057 with Tantivy PR #3401 DenseUuid generated document-ID evidence without adding an ID; CP4840 adds excluded FTS-245 for Tantivy PR #3400's direct UniqueId fast-field term/set lookup; `verify-fts-catalog-crosswalk` maps 245/245 across the four core catalogs and Redpanda."
+    summary_new = "CP4839 refreshes excluded FTS-057 with Tantivy PR #3401 DenseUuid generated document-ID evidence without adding an ID; CP4840 adds excluded FTS-245 for Tantivy PR #3400's direct UniqueId fast-field term/set lookup; CP4841 adds excluded FTS-246 for Tantivy PR #3303's full-range short-circuit and chunked fast-field range-ID scan; `verify-fts-catalog-crosswalk` maps 246/246 across the four core catalogs and Redpanda."
+    goal_text = read_text(ROOT / "GOAL_PROGRESS.md")
+    goal_start = goal_text.find("## CP4841 — ")
+    if goal_start < 0:
+        raise ValueError("missing CP4841 progress section")
+    goal_end = goal_text.find("\n## ", goal_start + 1)
+    if goal_end < 0:
+        goal_end = len(goal_text)
+    current_goal_section = goal_text[goal_start:goal_end].rstrip()
+    goal_replacement = current_goal_section if "- [x] " in current_goal_section else PENDING_CP4841
+    progress_edit = Edit("GOAL_PROGRESS.md", "replace", current_goal_section, goal_replacement)
+
+    cleanup_text = read_text(ROOT / "TMP_TEST_CLEANUP_20261010.md")
+    cleanup_heading = "## CP4841 source-inventory validation — 2026-12-30"
+    cleanup_start = cleanup_text.find(cleanup_heading)
+    if cleanup_start < 0:
+        cleanup_edit = Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4840 source-inventory validation — 2026-12-29", CP4841_CLEANUP_PENDING)
+    else:
+        cleanup_end = cleanup_text.find("\n## CP4840 source-inventory validation — 2026-12-29", cleanup_start + 1)
+        if cleanup_end < 0:
+            raise ValueError("missing CP4840 cleanup section after CP4841")
+        current_cleanup_section = cleanup_text[cleanup_start:cleanup_end].rstrip()
+        cleanup_replacement = current_cleanup_section if "Source commit " in current_cleanup_section else CP4841_CLEANUP_PENDING.rstrip()
+        cleanup_edit = Edit("TMP_TEST_CLEANUP_20261010.md", "replace", current_cleanup_section, cleanup_replacement)
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 245 patterns reconciled on 2026-12-29.", "Supplementary seed map with 246 patterns reconciled on 2026-12-30."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-245 |", FTS_246_PACKED_RANGE_ID_SCAN_CP4841),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 246 |", "| 245 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", summary_new, old=summary_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 245 supplementary FTS IDs gives 1079 audited IDs.", "Adding 246 supplementary FTS IDs gives 1080 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-245)", "## FTS primary-catalog deduplication (FTS-001 through FTS-246)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-245 |", FTS_246_CROSSWALK_ROW_CP4841),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4841(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| unique-id-fastfield-term-lookup |", ADOPTION_PACKED_FASTFIELD_RANGE_ID_SCAN_CP4841),
+        Edit("BENCHMARK.md", "append", "## CP4841 source screen:", BENCHMARK_SECTION_CP4841),
+        progress_edit,
+        cleanup_edit,
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4841", old="FTS_SOURCE_SCREEN ?= cp4840"),
+    ]
+
+
+PENDING_CP4841 = """## CP4841 — Tantivy PR #3303 numeric fast-field range-to-ID scan
+
+- [ ] Screened open draft Tantivy PR #3303 and added excluded FTS-246 for its high-level full-range short-circuit and chunked `get_ids_for_value_range` scan. The PR reports upstream fast-field and end-to-end range/aggregation improvements, with four successful GitHub checks, but those are not Hatrie measurements. Hatrie numeric columns are fixed-width 64-bit values with segment min/max pruning and per-row exact predicates; it has no compressed fast-field range-to-ID reader. FTS-012 covers the lower-level `get_range` decoder; RPD-204/205 cover packed codec write/full-block decode. Their earlier frame-growth rejections and unmeasured held schedules remain unchanged. No exact PR-3303 local attempt, Hatrie parity test, or candidate timing exists. Direct transfer needs a new compressed fast-field/range-ID owner outside the no-contract-change scope. Catalog validation passed at FTS 246/246, 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved, and zero eligible; source publication and receipt remain pending."""
+FTS_246_PACKED_RANGE_ID_SCAN_CP4841 = """| FTS-246 | Open draft Tantivy PR [#3303](https://github.com/quickwit-oss/tantivy/pull/3303), updated 2026-11-29 09:41 UTC, optimizes several `tantivy-bitpacker` paths. This row is limited to the high-level `get_ids_for_value_range` scan: it returns early when the requested range covers `0..=mask` and decodes widths above 32 bits in 128-value chunks through `get_range`. The PR reports 3× interleaved Apple Silicon fullscan, hit-all range, RangeQuery, and aggregation improvements, plus selected Graviton4/EPYC microbench gains; it also reports 4/4 GitHub checks passing. | Hatrie `ColumnarNumericColumn` stores fixed-width little-endian 64-bit values and validity bits; `ColumnarNumericSegments` supplies min/max metadata, and query predicates still apply exact per-row numeric checks. There is no compressed fast-field range-to-ID reader. RPD-205's `DecodeBitPackedUint64` is a whole-block codec used by default-value suppression, not an FTS range reader. | Exclude direct transfer because the compatible compressed fast-field range-to-ID owner is absent; adding one would introduce a new representation/query path. FTS-012 covers the lower-level `get_range` decode, FTS-211 covers direct segment min/max skipping, and RPD-204/205 cover codec payload writes/full-block reads. No PR-3303-specific Hatrie attempt or matched local timing exists. |"""
+FTS_246_CROSSWALK_ROW_CP4841 = """| FTS-246 | `CH-U15` writes packed predicate results to bitmap words and `CH-048` owns typed numeric predicates; neither scans a compressed fast-field range into row IDs. | `CH-048` has direct typed numeric predicate kernels, but no bitpacked fast-field range-ID iterator. | No exact row: MZ-026 dictionary codes feed grouping and are not numeric fast-field row-ID selection. | No exact row: C216 selects column layouts but does not decode an indexed numeric range into matching document IDs. | RPD-204 writes packed values and RPD-205 decodes a whole uint64 block; neither owns a high-level fast-field range scan. | Tantivy #3303's `get_ids_for_value_range` has a full-domain early-out and decodes wide values in 128-element chunks. Hatrie has fixed-width numeric columns, per-row exact predicates, and segment min/max pruning, but no compressed fast-field range-to-ID reader. FTS-012 tracks the lower-level `get_range` decoder; FTS-211 tracks direct segment min/max pruning. Related RPD-204/205 frame and timing gates are recorded separately. No exact local attempt or matched Hatrie timing exists. | Exclude direct transfer because a compatible compressed fast-field range-ID owner is absent; preserve the existing SQL numeric and row-selection behavior. |"""
+ADOPTION_PACKED_FASTFIELD_RANGE_ID_SCAN_CP4841 = """| packed-fastfield-range-id-scan | FTS-246 | excluded | CP4841 | Tantivy #3303 adds a full-range short-circuit and chunked high-level numeric fast-field range-to-ID scan. Hatrie stores fixed-width 64-bit numeric columns, with segment min/max metadata and exact row predicates; no compressed fast-field range-ID owner exists. FTS-012 is low-level range decoding, FTS-211 is segment pruning, and RPD-204/205 are codec write/full-block decode. No exact local attempt or matched timing; direct transfer needs a new query/index path. |"""
+BENCHMARK_SECTION_CP4841 = """## CP4841 source screen: Tantivy PR #3303 fast-field range-to-ID scan — 2026-12-30
+
+As checked 2026-12-30, [Tantivy PR #3303](https://github.com/quickwit-oss/tantivy/pull/3303)
+is open and draft, with head `43bbf0b967d2384f09c1014eedca0e73c0110867`, two
+changed files, no submitted reviews, and no issue or inline comments. GitHub
+shows all four checks (`check`, `test-all`, `test-none`, `test-quickwit`)
+completed successfully on 2026-11-29. Its body says the candidate uses no new
+`unsafe` code and preserves bit-for-bit on-disk output.
+
+This row screens only the high-level `get_ids_for_value_range` path: it returns
+early when the requested interval covers the whole encoded domain and decodes
+widths above 32 bits in 128-element chunks via `get_range`. The same PR also
+changes writer branch/call-site layout, single-value reads, and lower-level
+range reads; FTS-012 already tracks the low-level `get_range` mechanism, while
+RPD-204/205 track Hatrie's separate packed codec write and whole-block decode.
+
+The PR reports three interleaved Apple Silicon rounds. Existing 17-bit fullscan
+falls from 144.2 to 112.9 µs (-21.7%); the hit-all fast-field range benchmark
+falls from 124.8 to 12.9 µs (-89.7%). Its 7-bit 50%-hit range case falls from
+120.1 to 116.9 µs (-2.7%). On a 500k-document single-segment index, RangeQuery
+cases improve 6.8%, 15.6%, and 13.6% at widths 40, 48, and 64; selected `avg`
+and histogram aggregation cases improve 5.9% to 18.3%. Dedicated Graviton4 and
+AMD EPYC microbench tables report additional width-dependent results. These
+are upstream measurements, not Hatrie results.
+
+Hatrie's `ColumnarNumericColumn` stores fixed-width little-endian 64-bit values
+plus optional validity bits. `ColumnarNumericSegments` carries segment
+min/max; `sqlColumnarOrderNumericPredicates` uses that metadata to order
+predicates, while query paths still apply exact per-row numeric comparisons.
+There is no compressed fast-field reader that produces IDs for a numeric range.
+`DecodeBitPackedUint64` is a whole-block codec used by default-value
+suppression, not a fast-field range API.
+
+The prior codec work remains separate and closed or gated on its recorded terms.
+CP4473 rejected shared RPD-204/205 helper frames that grew 24/16 bytes;
+CP4474's direct writer kept its frame but the advancing decoder grew 8 bytes.
+CP4476's fixed-shift reader matched the primary frame and passed parity/race,
+but had no timing. CP4676's RPD-204 aligned stores and CP4685's compact stores
+also have no latency result. Their registered paired timings remain gated by
+the unchanged controls, host, and resource requirements; they were not retried.
+No PR-3303-specific Hatrie attempt or matched timing exists.
+
+Exclude the high-level source method from direct transfer because Hatrie has no
+compatible compressed fast-field range-to-ID owner; creating one would add a
+new storage/query path. Keep FTS-012's low-level decode, FTS-211's segment
+pruning, and RPD-204/205's codec work distinct. No Hatrie code or contract
+changed, and no local candidate benchmark ran.
+"""
+CP4841_CLEANUP_PENDING = """## CP4841 source-inventory validation — 2026-12-30
+
+- The test-first updater assertion was added first. `make -s test-fts-source-catalog-update` then failed with the expected `NameError: source_edits_cp4841 not defined` before catalog writes; the immediate project-owned temporary audit returned total 0 and the exact top-level `hatrie-fts-source-*` scan found no leftovers. After implementation, the self-test caught a receipt fixture assertion-text mismatch; it was corrected, and the self-test passed. Both fixture runs made no catalog writes and cleaned their temporary directories.
+- A follow-up plan failed before writes because its generic progress anchor had already been replaced by the CP4841 pending section. The updater now selects the current section and can update its validation receipt idempotently; the failed plan changed no file.
+- Tantivy PR #3303 is open and draft, last updated 2026-11-29 09:41 UTC, with two changed files, no reviews, and no comments. GitHub reports four successful checks. Its body reports interleaved Apple Silicon fast-field/range/aggregation results and selected Graviton4/AMD EPYC microbench results.
+- CP4841 scopes FTS-246 to the high-level `get_ids_for_value_range` full-domain shortcut and wide-value chunk scan. FTS-012 already tracks low-level `get_range`; RPD-204/205 track separate packed codec write/full-block decode; FTS-211 tracks segment min/max pruning.
+- Hatrie numeric columns are fixed-width little-endian 64-bit values with optional validity bits. Segment min/max metadata orders or prunes work, then exact numeric predicates check rows. No compressed fast-field range-to-ID reader exists. Related RPD-204/205 helper-frame and no-timing records remain closed or gated; no exact PR-3303 attempt or matched Hatrie timing exists. No implementation or candidate benchmark ran.
+- The local code-lookup helper's fresh build failed after AST extraction because its cache path was treated as a home-directory index; its exact temporary directory was already absent at inspection. Fallback source and caller review used `rg` and direct reads. No repo file or `/tmp` artifact resulted from that failure.
+- Catalog validation passed at FTS 246/246, 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved or eligible; source publication and receipt remain pending. Preflight found zero staged/modified tracked paths and zero nonignored untracked paths. The 27 ignored paths remain the previously classified local recovery helpers/evidence and generated Svelte output/dependencies; they were preserved.
+"""
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -2420,6 +2545,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4839(snapshot_at)
     elif screen == "cp4840":
         edits_for_screen = source_edits_cp4840(snapshot_at)
+    elif screen == "cp4841":
+        edits_for_screen = source_edits_cp4841(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -4057,6 +4184,56 @@ def receipt_cp4840(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4840 publication receipt and final validation")
 
 
+def receipt_cp4841(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4841 — Tantivy PR #3303 numeric fast-field range-to-ID scan\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open draft Tantivy PR #3303 and added excluded FTS-246 for its high-level full-range short-circuit and chunked `get_ids_for_value_range` scan. GitHub shows four successful checks, but the Apple Silicon and Graviton4/AMD EPYC results are upstream measurements, not Hatrie results. Hatrie's numeric columns are fixed-width 64-bit values with optional validity bits; segment min/max metadata orders or prunes work, then exact per-row numeric predicates check rows. There is no compressed fast-field range-to-ID reader. FTS-012 covers low-level `get_range`, FTS-211 covers segment min/max pruning, and RPD-204/205 cover codec writes/full-block decode. CP4473's helper-frame growth and later RPD-204/205 no-timing gates remain separate and were not retried. No exact PR-3303 Hatrie attempt or matched local timing exists; direct transfer would add a new storage/query path. Catalog validation passed at FTS 246/246, 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved, and zero eligible. No Hatrie code or behavior changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4841, done))
+    next_item = """## CP4842 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4842 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4841 source-inventory validation — 2026-12-30
+
+- Test-first updater assertion failed as expected with `NameError: source_edits_cp4841 not defined` before catalog writes. Afterward, `make -s optimization-tmp-current-status` reported total 0 and `find /tmp -maxdepth 1 -name 'hatrie-fts-source-*' -print` returned no paths. After implementation, the updater self-test caught a fixture assertion-text mismatch, then passed after the expected text was corrected. A later plan failed before writes because the source updater expected a generic progress anchor that had already been replaced; the updater was made section-aware. No failed stage wrote catalog files, and immediate owned-temp audits returned total 0.
+- Tantivy PR #3303 remained open and draft at head `43bbf0b967d2384f09c1014eedca0e73c0110867`, last updated 2026-11-29 09:41 UTC, with two changed files, no reviews, and no comments. Its four GitHub checks succeeded on 2026-11-29. The PR body reports 3× interleaved Apple Silicon results plus selected Graviton4 and AMD EPYC results.
+- FTS-246 scopes only the high-level full-range short-circuit and chunked `get_ids_for_value_range` scan. FTS-012 tracks low-level range reads; RPD-204/205 track packed codec writes and whole-block decode; FTS-211 tracks direct segment min/max skipping. Hatrie has fixed-width numeric columns and no compressed fast-field range-to-ID reader, so the method is excluded without a local candidate test or timing.
+- Prior RPD-204/205 helper-frame and no-latency records were reviewed and left unchanged. No exact PR-3303 Hatrie attempt or matched timing exists. No Hatrie production code or contract changed.
+- The local code-lookup build failed after AST extraction because its cache path was treated as a home-directory index. The exact temporary directory was already absent at inspection; fallback `rg` and source reads established the local owners and callers. No repo file or `/tmp` artifact resulted.
+- Catalog validation passed: FTS map/crosswalk 246/246; adoption 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved or eligible; updater verification, benchmark Markdown validation, and `git diff --check` passed. Immediate task-owned temp audits returned total 0.
+- Preflight and post-publication inventories found no nonignored stray paths. The 27 ignored local helpers, recovery evidence, and generated Svelte paths remain classified and preserved. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4841 is complete and CP4842 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4841 source-inventory validation — 2026-12-30", cleanup_done, end_marker="## CP4840 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4841 publication receipt and final validation")
+
+
 def self_test() -> None:
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
@@ -4268,6 +4445,15 @@ def self_test() -> None:
         raise AssertionError("CP4840 Makefile default self-test failed")
     if any("FTS-246" in edit.replacement for edit in cp4840_edits):
         raise AssertionError("CP4840 duplicate FTS ID self-test failed")
+    cp4841_edits = source_edits_cp4841("2026-12-30 10:00")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "insert-after" and "FTS-246" in edit.replacement and "#3303" in edit.replacement for edit in cp4841_edits):
+        raise AssertionError("CP4841 FTS-246 source row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and "FTS-246" in edit.replacement for edit in cp4841_edits):
+        raise AssertionError("CP4841 FTS-246 crosswalk self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "packed-fastfield-range-id-scan" in edit.replacement and "CP4841" in edit.replacement for edit in cp4841_edits):
+        raise AssertionError("CP4841 adoption row self-test failed")
+    if any("FTS-247" in edit.replacement for edit in cp4841_edits):
+        raise AssertionError("CP4841 duplicate FTS ID self-test failed")
     cp4837_edits = source_edits_cp4837("2026-12-29 22:40")
     if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "line-replace" and edit.anchor == "| FTS-184 |" and "#16811" in edit.replacement for edit in cp4837_edits):
         raise AssertionError("CP4837 existing FTS-184 source update self-test failed")
@@ -4452,6 +4638,26 @@ def self_test() -> None:
                 raise AssertionError("CP4840 cleanup receipt self-test failed")
             if "first `make -s test-fts-source-catalog-update` failed" not in cleanup_result:
                 raise AssertionError("CP4840 failed-attempt receipt self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4841 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4841_CLEANUP_PENDING + "\n\n## CP4840 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4841("abcdef1234567890", "2026-12-30 10:10", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-30 10:10 (0:10) Screened open draft Tantivy PR #3303" not in goal_result:
+                raise AssertionError("CP4841 receipt completion self-test failed")
+            if "## CP4842 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4842 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4841 cleanup receipt self-test failed")
+            if "local code-lookup build failed after AST extraction" not in cleanup_result:
+                raise AssertionError("CP4841 failed-attempt receipt self-test failed")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
@@ -4760,7 +4966,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840"), default="cp4840")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841"), default="cp4841")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -4825,11 +5031,13 @@ def main() -> int:
             receipt_cp4839(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4840":
             receipt_cp4840(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4841":
+            receipt_cp4841(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
-    if not args.snapshot_at or not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", args.snapshot_at):
-        parser.error("--snapshot-at must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not args.snapshot_at or not re.fullmatch(r"2026-12-(?:29|30) [0-2][0-9]:[0-5][0-9]", args.snapshot_at):
+        parser.error("--snapshot-at must be 2026-12-29 or 2026-12-30 HH:MM in Asia/Singapore")
     if args.stage == "plan":
         plan(args.snapshot_at, False, args.screen)
     elif args.stage == "apply":
