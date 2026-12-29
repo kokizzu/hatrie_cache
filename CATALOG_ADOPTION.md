@@ -23,16 +23,16 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 09:03 SGT
+## Current audit snapshot — 2026-12-29 09:19 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,057 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,058 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 211/211, and supplementary FTS 225/225. It found zero unmapped
-IDs, 1,336 source-to-mechanism edges, and 1,062 distinct mechanisms:
-586 represented, 243 excluded, 233 held, zero unresolved, and zero
+Redpanda 211/211, and supplementary FTS 226/226. It found zero unmapped
+IDs, 1,337 source-to-mechanism edges, and 1,063 distinct mechanisms:
+586 represented, 244 excluded, 233 held, zero unresolved, and zero
 eligible. The current ledger-derived eligible count is zero; held rows
 still require their recorded evidence, controls, or caller conditions.
-See CP4803 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
+See CP4804 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
@@ -241,6 +241,7 @@ held mechanism into an eligible optimization.
 | numeric-u128-linear-run-fastfield | FTS-223 | excluded | CP4801 | No persistent u128 fast-field owner: Hatrie's packed numeric columns are int64/float64, and SQLDecimal128 is a RowBinary/arithmetic type. |
 | first-class-u128-column-api | FTS-224 | excluded | CP4802 | Adds new public numeric type, term, query, and aggregation behavior; Hatrie has no generic unsigned U128 column owner. |
 | same-position-ngram-token-filter | FTS-225 | excluded | CP4803 | Hatrie has no n-gram token stream with multiple token texts at one position; set-style term dedup and byte-trigram LIKE pruning are different owners. |
+| bitpacked-range-bound-normalization | FTS-226 | excluded | CP4804 | Tantivy fixes upper-bound saturation below a bitpacked column minimum; Hatrie has no min-relative bitpacked fast-field transform. FTS-211 covers adjacent direct min/max segment skipping. |
 | unordered-segment-top-k | FTS-067 | held | CP4185 | No segment merger. Preserve score bits and equal-score tie order. |
 | competitive-top-n | FTS-068 | represented | CP4186 | The current columnar SQL path already uses the evolving threshold. |
 | bulk-aggregation-collection | FTS-069 | held | CP4187 | Block traversal exists on the screened path. No matching dispatch cost shown. |

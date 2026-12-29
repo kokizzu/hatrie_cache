@@ -64198,3 +64198,28 @@ are adjacent, different owners. No FTS-225-specific attempt or Hatrie timing
 exists. Exclude this new filter API because there is no compatible current
 owner or demonstrated duplicate-emission work; no Hatrie code or behavior
 changed.
+
+### CP4804 source screen FTS-226 — Tantivy bitpacked range bounds
+
+Open Tantivy PR [#3385](https://github.com/quickwit-oss/tantivy/pull/3385)
+fixes a false positive in `get_docids_for_value_range` when the requested
+range is entirely below a bitpacked column's minimum. Subtracting the minimum
+with saturating arithmetic clamped both bounds to zero, which could match the
+minimum value. The change preserves lower-bound clamping and uses checked
+subtraction for the upper bound, returning no matches when that bound is below
+the minimum. The PR reports 10,000 generated examples and 26,892 independent
+range/window comparisons plus debug/release columnar tests; it reports no
+comparative performance result.
+
+Hatrie's `ColumnarNumericSegments` keeps direct numeric min/max sidecars.
+`sqlColumnarNumericSegmentMatches` compares predicate values directly with
+those bounds; row-level filtering still calls `sqlColumnarNumericMatches`.
+The packed numeric columns store fixed-width int64/float64 values and do not
+subtract a segment minimum to normalize a bitpacked range. Existing
+`TestSQLColumnarNumericFilterSkipsDisjointSegments` covers exact rows and
+skip/residual counts, but is not the upstream packed-range property test.
+FTS-211 represents the direct min/max skip path; it is related but does not
+implement the bound-normalization rule. No exact Hatrie attempt or matched
+performance measurement exists. Exclude FTS-226 as a distinct encoding-side
+correctness mechanism without a compatible Hatrie owner. No Hatrie code,
+contract, behavior, or benchmark changed.

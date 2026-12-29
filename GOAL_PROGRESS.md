@@ -79084,10 +79084,28 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   source commit; no untracked paths were present. The receipt update is the
   only pending path.
 
-## CP4804 — next distinct Redpanda or FTS/Tantivy source screen
+## CP4804 — Tantivy packed-column range-bound screen
 
-- [ ] Screen another source mechanism against current Hatrie ownership,
-  transferability, catalog overlap, and exact failed-attempt history. Record
-  source evidence and disposition before candidate timing. Keep CP4795
-  host-gated timing parked and do not reopen the closed TR-026 schedule
+- [ ] Screened open Tantivy PR #3385 as FTS-226; publication and post-push
+  verification remain pending. The PR fixes a false positive when a query
+  range is wholly below a bitpacked column minimum by preserving lower-bound
+  clamping and checked-subtracting the upper bound. Its body reports 10,000
+  generated examples and 26,892 range/window comparisons, with no comparative
+  performance result. Hatrie stores direct numeric min/max sidecars and
+  compares bounds without a min-relative bitpacked transform; row-level
+  predicates remain exact. FTS-211 maps the adjacent direct segment-skip path.
+  No exact local attempt or timing exists. Exclude the distinct upstream
+  correctness mechanism because Hatrie has no matching transform. No
+  production code, contract, or behavior changed. Baseline catalog validators
+  passed before edits and all immediate owned-temp audits were empty. Post-edit
+  validation passed: FTS self-test 15/15, map and crosswalk 226/226,
+  inspiration-crosswalk self-test 12/12, adoption tests 8/8, and ledger audit
+  1,058 IDs, zero unmapped, 1,337 edges, 1,063 mechanisms (586 represented,
+  244 excluded, 233 held, zero eligible); benchmark Markdown validation
+  passed. Every immediate owned-temp audit returned total zero and no paths.
+  No Go test or benchmark ran for this documentation-only source screen. The
+  pre-edit Git inventory was clean on verified master at upstream: no stray
+  staged, modified, or untracked paths needed classification or ignore rules.
+  Publication and post-push verification remain before completion. Keep
+  CP4795 host-gated timing parked and do not reopen the closed TR-026 schedule
   unchanged.

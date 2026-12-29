@@ -242,7 +242,7 @@ are not Hatrie measurements.
 | FTS-224 | Open Tantivy PR [#3392](https://github.com/quickwit-oss/tantivy/pull/3392) adds first-class `ColumnType::U128`, `Type::U128`, `OwnedValue::U128`, numeric terms, fast-field access/range queries, and U128 aggregation support. It appends new enum variants to preserve existing postcard wire discriminants and serializes U128 JSON values as decimal strings. The PR does not yet add `FieldType::U128`; its described schema consumer is follow-up PR #3395. It reports no comparative performance numbers; the lazy writer map is intended to avoid a 1 MiB arena allocation when indexes have no U128 columns. | Hatrie's `SQLDecimal128` is a signed, scaled two's-complement coefficient used by decimal arithmetic and RowBinary. `ColumnarNumericColumn` supports only `int64` and `float64`; there is no generic unsigned `u128` column, term, fast-field, or aggregation owner. | Exclude as new type/API functionality with no compatible current owner or behavior-preserving optimization candidate. FTS-223 is a distinct value-run codec; CH-U15/CH-32 cover decimal kernels and RowBinary codecs, not generic U128 columns. No FTS-224-specific Hatrie attempt or comparative timing exists. |
 | FTS-225 | Open Tantivy PR [#3384](https://github.com/quickwit-oss/tantivy/pull/3384) adds the public `RemoveDuplicatesFilter`, retaining the first copy of each token text at each position. It removes repeated bigrams emitted at one position by `NgramTokenizer` (`banana` becomes `ba`, `an`, `na`) while keeping repeated words at different positions. The PR reports 45 tokenizer tests passing and two Windows mmap tests failing on both the PR branch and clean `main`; it provides no comparative performance measurement. | Hatrie's `TextTokenPositions` splits Unicode letter/number runs and assigns one sequential position to each token, so the current tokenizer cannot emit different tokens at one position. `TextTokens` already deduplicates set-style membership terms, while phrase/proximity retains ordered repeated tokens. `ColumnarStringNGramBloomSegment` builds byte trigrams for SQL `LIKE` pruning; it is not an n-gram tokenizer. | Exclude as new tokenizer-filter API behavior with no compatible Hatrie owner or measured duplicate-emission cost. FTS-031 covers set-style query-term deduplication and FTS-083 covers n-gram tokenizer boundary storage; both are adjacent, different mechanisms. No FTS-225-specific Hatrie attempt or comparative timing exists. |
 
-## Screen result
+| FTS-226 | Open Tantivy PR [#3385](https://github.com/quickwit-oss/tantivy/pull/3385) fixes a false positive in bitpacked fast-field range queries when the entire requested range is below the column minimum. It keeps lower-bound clamping but uses checked subtraction for the upper bound, returning no matches when that bound is below the minimum. The PR reports 10,000 generated examples and 26,892 range/window comparisons plus debug/release columnar tests; it reports no comparative performance result. | Hatrie's `ColumnarNumericSegments` stores direct numeric min/max values. `sqlColumnarNumericSegmentMatches` compares predicate bounds directly, then admitted rows use the exact `sqlColumnarNumericMatches` predicate. Hatrie's packed numeric columns are fixed-width int64/float64, with no min-relative bitpacked fast-field range transform. | Exclude this distinct encoding-side correctness rule because there is no matching Hatrie transform or measured candidate. FTS-211 already represents direct segment min/max skipping; the bound-normalization bug is adjacent, not the same local operation. No FTS-226-specific Hatrie attempt or timing exists. |
 
 The first pass added 31 external technique patterns. The 2026-12-14 Tantivy
 changelog screen added FTS-032 through FTS-038, bringing the supplementary map
@@ -654,3 +654,24 @@ the existing RPD-024 bounded remote-read concurrency row; it reports level
 warm ClickBench results excluding one regex GROUP BY case and 20–30% greater
 peak memory. The R2 blog supplies no new distinct mechanism for Hatrie, so this
 screen adds no Redpanda ID or candidate.
+
+## 2026-12-29 CP4804 Tantivy packed-column range-bound screen
+
+Open Tantivy PR [#3385](https://github.com/quickwit-oss/tantivy/pull/3385)
+fixes a false positive when a query range lies entirely below a bitpacked
+column's minimum. Both bounds previously saturated to zero after subtracting
+the minimum, so the column minimum could match. The fix clamps only the lower
+bound and uses checked subtraction for the upper bound. The PR body reports
+10,000 generated examples and 26,892 range/window comparisons, along with
+debug and release columnar tests; it gives no comparative performance result.
+
+Hatrie's `ColumnarNumericSegments` stores direct min/max values and
+`sqlColumnarNumericSegmentMatches` compares them directly to each predicate.
+Admitted rows still pass through `sqlColumnarNumericMatches`. The packed
+numeric columns are fixed-width int64/float64 and have no min-relative
+bitpacked fast-field range transform. FTS-211 already maps direct numeric
+segment skipping to Engine CH-002; this PR's bound-normalization rule is
+adjacent but not implemented by that owner. The source and test search found
+no FTS-226-specific local attempt or performance measurement. Exclude it as a
+distinct upstream correctness mechanism with no matching Hatrie transform;
+no code, contract, or behavior changed.
