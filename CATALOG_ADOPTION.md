@@ -23,20 +23,20 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 15:52 SGT
+## Current audit snapshot — 2026-12-29 16:24 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,065 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 211/211, and supplementary FTS 233/233. It found zero unmapped
 IDs, 1,344 source-to-mechanism edges, and 1,070 distinct mechanisms:
 587 represented, 249 excluded, 234 held, zero unresolved, and zero
-eligible. CP4819 adds FTS-233 for Tantivy PR #3378's bounded decode
-preallocation and checked VInt/offset handling. Hatrie's binary readers
-already reject malformed varints and impossible collection counts before
-allocation, so the source is represented by existing safeguards. The
-ledger-derived eligible count remains zero. See CP4819 in
-`GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
-mechanism into an eligible optimization.
+eligible. CP4820 screens Tantivy issue #3389 under existing FTS-001. It
+reports a correctness failure in segment-local BM25 block bounds when
+segment and searcher-wide average field lengths differ; Hatrie has no
+segmented ranked index or segment-local bound cache. No source ID or
+eligible mechanism was added. The ledger-derived eligible count remains
+zero. See CP4820 in `GOAL_PROGRESS.md`. A complete ID map does not convert
+an excluded or held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -162,7 +162,7 @@ mechanism into an eligible optimization.
 | sparse-offset-linger | RPD-057 RPD-098 | held | CP4273 | Interarrival gaps differ from queue pressure. Preserve the C201 regression. |
 | queue-pressure-commit | RPD-057 RPD-098 TR-07 | represented | CP4273 | Adaptive group commit preserves the configured window for an idle queue. |
 | ranked-postings | CH-U48 FTS-001 FTS-019 FTS-097 FTS-098 FTS-100 | represented | CP4267 | CP3237 ranking already shares corpus statistics and bounded query weights without explanation trees. |
-| block-max-pruning | FTS-001 | held | CP4807 | Exact test-only WAND parity passed; both unchanged-source A/A schedules failed stability before candidate timing. Tantivy PR #3390's cache has no Hatrie segment owner. PR #3388 changes multi-term Block-WAND addition to clause order; score low bits and top-K tie membership may change. Hatrie's exact scorer retains row stored-term order, and the test-only WAND candidate delegates accepted scores to that scorer. Keep #3388 within FTS-001/004, not a new ID; direct score-order adoption changes behavior. Do not retry either closed WAND schedule unchanged. |
+| block-max-pruning | FTS-001 | held | CP4820 | Tantivy issue #3389 reports a segment/global BM25 average mismatch that can skip the exhaustive top hit; it gives no comparative performance result. Hatrie has one flat ranked index, one global average, and a test-only WAND bound independent of document length, so no corresponding segment-local mechanism exists. The 12-case parity/lifecycle test passed. Keep the issue under FTS-001 with no new ID. Prior CHU48 unchanged-source A/A schedules failed stability before candidate timing; leave closed and do not retry unchanged. |
 | minimum-posting-seed | FTS-002 FTS-058 CH-25 | represented | CP3237 | MatchAllInto starts with the smallest bitmap. No scorer object is built. |
 | intersection-cardinality | FTS-003 FTS-110 CH-38 | held | CP4277 | SQL count fusion passed public and race checks. Timing and bytes remain open. No token search speed claim. CP4545 rejects unchecked counts on value copies. Require guarded builds. CP4665 tests container shape first and retains CP4664 copied-operand checks. |
 | range-docset-seek | FTS-004 | excluded | CP4807 | Tantivy #3386/#3387 add range APIs and scorer reuse; #3388 seeks across disjoint gaps but also changes multi-term score order. Its large synthetic speedup applies to 64 sparse ranges; the unrestricted four-term path regresses. Hatrie has no DocId-range API or caller. FTS-001/005 WAND A/A closures remain closed and separate. |

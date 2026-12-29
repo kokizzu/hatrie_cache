@@ -627,6 +627,23 @@ ledger-derived eligible count remains zero. See CP4819 in
 mechanism into an eligible optimization."""
 
 
+def adoption_snapshot_cp4820(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,065 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 211/211, and supplementary FTS 233/233. It found zero unmapped
+IDs, 1,344 source-to-mechanism edges, and 1,070 distinct mechanisms:
+587 represented, 249 excluded, 234 held, zero unresolved, and zero
+eligible. CP4820 screens Tantivy issue #3389 under existing FTS-001. It
+reports a correctness failure in segment-local BM25 block bounds when
+segment and searcher-wide average field lengths differ; Hatrie has no
+segmented ranked index or segment-local bound cache. No source ID or
+eligible mechanism was added. The ledger-derived eligible count remains
+zero. See CP4820 in `GOAL_PROGRESS.md`. A complete ID map does not convert
+an excluded or held mechanism into an eligible optimization."""
+
+
 CP4815_CLEANUP_PENDING = """## CP4815 source-inventory validation — 2026-12-29
 
 - Baseline gates passed before edits: FTS 230/230, 1,062 IDs, zero unmapped, 1,341 edges, 1,067 mechanisms (586 represented, 247 excluded, 234 held), zero eligible; owned-temp inventory was empty.
@@ -726,6 +743,51 @@ CP4819_CLEANUP_PENDING = """## CP4819 source-inventory validation — 2026-12-29
 - Prior history: CP4209 removed a metadata-only snapshot scan because it changed corruption-error precedence. No exact Hatrie attempt at the PR #3378 generic serializer or checked-offset change exists. No Hatrie candidate timing ran because the current paths already have the relevant safeguards and the upstream PR gives no speed measurements.
 - CP4819 adds FTS-233 as represented by existing code; no Hatrie source behavior changed. Post-edit catalog validation and publication are pending.
 - Git inventory before source edits: master was synchronized with origin/master; no staged, modified, or nonignored untracked paths. The ignored helper, recovery-evidence, and Svelte generated paths remain classified and preserved. No task-owned `/tmp` artifacts remain."""
+OLD_CP4820 = """## CP4820 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen one distinct current source mechanism; inspect source status, Hatrie owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."""
+PENDING_CP4820 = """## CP4820 — Tantivy issue #3389 segment statistics and Block-WAND bounds
+
+- [ ] Screened open Tantivy issue #3389 under existing FTS-001. Its two-segment reproducer reports an exhaustive winner at document 129 (score 1.2761093), while pruning selects document 0 (1.2479262) when one segment's average field length is about 1.09 and the searcher's global average is about 100. This is a correctness report, not comparative performance evidence. Hatrie ranks one flat `TokenPostingsIndex` with a single global average; its test-only WAND prototype uses a length-independent per-term upper bound and has no segment-local maxima or cache. The relevant `TestCHU48WANDCandidate*` tests passed 12 cases. No direct transfer, source ID, Hatrie code change, or candidate timing is justified. Both prior unchanged-source WAND A/A schedules remain closed before candidate timing and must not be retried. The Redpanda repository is archived; this screen uses current Tantivy issue evidence. The global eligible count remains zero. Catalog and publication receipt are pending."""
+FTS_001_ISSUE_3389_SOURCE_CP4820 = """Open Tantivy issue [#3389](https://github.com/quickwit-oss/tantivy/issues/3389) reports that a single-term Block-WAND query can skip the true top hit when two segments have different average field lengths. Its no-merge reproducer reports an exhaustive winner at document 129 (1.2761093), but pruning returns document 0 (1.2479262); only the first segment matches. The local first-segment average is about 1.09 while searcher-wide average is about 100. The issue proposes using the searcher's actual statistics for block maxima or a more conservative bound; it gives no comparative performance result. It remained open when checked 2026-12-29."""
+FTS_001_ISSUE_3389_LOCAL_CP4820 = """Hatrie `TokenPostingsIndex.MatchRankedInto` owns one flat in-memory index and computes a single corpus-wide average length. There are no ranked segments or segment-local block maxima. The test-only WAND candidate uses row-ordered cursors and a per-term bound `idf * queryWeight * (k1 + 1)` with outward rounding, independent of document length and average length; accepted rows go through the exact scorer in stored-term order. `TestCHU48WANDCandidate` passed 12 parity/lifecycle cases. The source reproducer does not map to a current Hatrie production path."""
+FTS_001_ISSUE_3389_DISPOSITION_CP4820 = """Keep issue #3389 under existing FTS-001 with no new source ID. It is an upstream correctness failure in segment-local bound construction, not a Hatrie speedup. Do not add segment-local statistics or change ranking behavior without a matching owner and exact parity tests. Both prior CHU48 unchanged-source A/A schedules failed stability before candidate timing; leave them closed and do not retry unchanged. No Hatrie candidate timing exists."""
+CROSSWALK_001_ISSUE_3389_CP4820 = """| FTS-001 | `CH-U48` is the ranked owner; `CH-U13` is the separate phrase path. | None: no ranked token-search row. | `CH-25` covers postings and `CH-26` phrase/proximity, not ranked top-K. | `C222` aggregate top-K and `M216` incremental arrangement top-K have different owners and result contracts. | None: no full-text ranking pattern. | Owner: `TokenPostingsIndex.MatchRankedInto`. Hatrie computes one corpus-wide average length and has no segment-local Block-WAND maxima. Its test-only WAND candidate uses row-ordered cursors and a length-independent per-term upper bound, then delegates accepted scores to the exact scorer. Tantivy issue #3389 reports a correctness miss when segment-local and searcher-wide averages differ. `TestCHU48WANDCandidate` passed 12 parity/lifecycle cases. The [ranked baseline](BENCHMARK.md#chu48-ranked-full-text) exists; both unchanged-source WAND A/A schedules closed on unstable controls before candidate timing ([original](BENCHMARK.md#defer-chu48-bm25-wand-exact-topk-001), [expanded](BENCHMARK.md#defer-chu48-bm25-wand-expanded-aa-001)). Tantivy PR #3390's cache and #3388's clause-order change remain recorded in their [source screens](BENCHMARK.md#fts-001-source-screen-tantivy-pr-3390-global-stat-block-maxima-2026-12-29) and [here](BENCHMARK.md#fts-001-004-source-screen-tantivy-pr-3388-clause-order-block-wand-2026-12-29). No non-test Hatrie FTS caller was found. | Nested under CH-U48; #3390 is a cache variant and #3388 is a WAND scoring/range variant, not a second ranked-search feature. Issue #3389 is a correctness finding in segment-local bound construction, not evidence of a transferable Hatrie speedup. Hatrie has no equivalent segment/range owner. Keep both closed A/A schedules closed; no candidate timing exists. |"""
+ADOPTION_BLOCK_MAX_CP4820 = """| block-max-pruning | FTS-001 | held | CP4820 | Tantivy issue #3389 reports a segment/global BM25 average mismatch that can skip the exhaustive top hit; it gives no comparative performance result. Hatrie has one flat ranked index, one global average, and a test-only WAND bound independent of document length, so no corresponding segment-local mechanism exists. The 12-case parity/lifecycle test passed. Keep the issue under FTS-001 with no new ID. Prior CHU48 unchanged-source A/A schedules failed stability before candidate timing; leave closed and do not retry unchanged. |"""
+BENCHMARK_SECTION_CP4820 = """## CP4820 source screen: Tantivy issue #3389 segment/global BM25 bounds — 2026-12-29
+
+Open Tantivy issue #3389 reports a Block-WAND correctness failure. Its
+no-merge reproducer has two segments with different average document lengths.
+Only the first segment contains matches. Exhaustive scoring selects document
+129 at 1.2761093, while pruning returns document 0 at 1.2479262. The first
+segment's average is about 1.09; the searcher-wide average is about 100. The
+issue attributes the miss to segment-local block maxima computed with local
+statistics even though scoring uses searcher-wide statistics. It proposes
+using the actual searcher statistics for maxima or a more conservative bound.
+The report contains no comparative performance measurement.
+
+Hatrie's `TokenPostingsIndex.MatchRankedInto` is one flat in-memory derived
+index. It computes one global average length and has no segment-local posting
+blocks or maximum-score cache. The test-only CHU48 WAND prototype computes a
+per-term upper bound `idf * queryWeight * (k1 + 1)` with outward rounding; the
+bound does not depend on document length or the average. Accepted candidates
+go through Hatrie's exact scorer in stored-term order. `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatDataStructure RUN=TestCHU48WANDCandidate` passed 12 parity/lifecycle cases. This validates
+the existing flat-index prototype, not the Tantivy two-segment reproducer.
+
+CP4806/CP4807 already record Tantivy's block-max cache and clause-order
+changes under FTS-001/004. The two preregistered CHU48 unchanged-source A/A
+schedules both closed on unstable controls before candidate timing. They are
+not evidence about issue #3389 and remain closed; do not retry them unchanged.
+Keep issue #3389 under existing FTS-001 with no new ID. No Hatrie code,
+behavior, or candidate timing changed. Global eligible remains zero."""
+CP4820_CLEANUP_PENDING = """## CP4820 source-inventory validation — 2026-12-29
+
+- Baseline gates passed at FTS 233/233; 1,065 IDs, zero unmapped, 1,344 edges, 1,070 mechanisms (587 represented, 249 excluded, 234 held), and zero eligible. The owned-temp audit returned total 0.
+- GitHub checked Tantivy issue #3389 as open on 2026-12-29; it was updated 2026-12-27. Its two-segment reproduction reports exhaustive document 129 at 1.2761093 versus pruned document 0 at 1.2479262, with local average field length about 1.09 and global average about 100. It reports a correctness bug, not comparative performance data.
+- A read-only `rg` call was stopped by the pre-execution parser because a double-quoted pattern contained a literal backtick and was interpreted as shell substitution. No process ran. The same search was reissued with single quotes and succeeded; no hook or policy changed.
+- Hatrie's ranked owner is one flat `TokenPostingsIndex`; it has no segment-local BM25 bounds. The test-only WAND candidate uses one global average for exact scoring and a length-independent `idf * queryWeight * (k1 + 1)` term bound. `TestCHU48WANDCandidate` passed 12 cases in 3.42s; immediate owned-temp audit total 0.
+- CP4806/CP4807 already cover adjacent Tantivy #3390/#3388 under FTS-001/004. Both prior CHU48 unchanged-source A/A schedules failed stability before candidate timing and remain closed; no candidate timing is authorized or needed. Issue #3389 adds no ID and no Hatrie implementation. The Redpanda repository is archived; no new live Redpanda PR was selected.
+- Catalog validation and publication are pending. Preserve existing ignored helper, recovery, and generated Svelte paths; no uncommitted nonignored paths or task-owned `/tmp` artifacts were present at baseline."""
 
 FTS_016_PR3368_OLD = "These are Tantivy results, not Hatrie measurements."
 FTS_016_PR3368_NEW = "These are Tantivy results, not Hatrie measurements. Open draft PR #3368 adds whole-dictionary-block decode and a bounded raw-byte cache with lazy UTF-8 validation, but reports no comparative performance result; its full workspace and live high-cardinality validation were still in progress."
@@ -954,6 +1016,30 @@ def source_edits_cp4819(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4820(snapshot_at: str) -> list[Edit]:
+    source_old = "PR [#3388](https://github.com/quickwit-oss/tantivy/pull/3388) changes multi-term Block-WAND union accumulation to clause order and seeks across disjoint ranges; it explicitly allows low score bits and top-K tie membership to change."
+    source_new = source_old + " " + FTS_001_ISSUE_3389_SOURCE_CP4820
+    local_old = "Its exact BM25 scorer sums terms in each row's stored-term order; the test-only WAND candidate uses row-ordered cursors for conservative pivot bounds, then delegates accepted scores to that exact scorer."
+    local_new = local_old + " It computes one global average length; the candidate's term bound is independent of document and average length, so it has no segment-local maximum cache."
+    disposition_old = "Keep #3390 and #3388 within existing FTS-001/004 owners; do not add an ID."
+    disposition_new = "Keep #3390 and #3388 within existing FTS-001/004 owners, and issue #3389 within existing FTS-001; do not add an ID."
+    crosswalk_summary_old = "CP4819 adds FTS-233 for PR #3378's bounds, already represented in Hatrie."
+    crosswalk_summary_new = crosswalk_summary_old + " CP4820 screens Tantivy issue #3389 under existing FTS-001; no ID."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-001 |", source_new, old=source_old),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-001 |", local_new, old=local_old),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-001 |", disposition_new, old=disposition_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", crosswalk_summary_new, old=crosswalk_summary_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-set", "| FTS-001 |", CROSSWALK_001_ISSUE_3389_CP4820),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4820(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "line-set", "| block-max-pruning |", ADOPTION_BLOCK_MAX_CP4820),
+        Edit("BENCHMARK.md", "append", "## CP4820 source screen:", BENCHMARK_SECTION_CP4820),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4820, PENDING_CP4820),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4819 source-inventory validation — 2026-12-29", CP4820_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4820", old="FTS_SOURCE_SCREEN ?= cp4819"),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -999,6 +1085,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4818(snapshot_at)
     elif screen == "cp4819":
         edits_for_screen = source_edits_cp4819(snapshot_at)
+    elif screen == "cp4820":
+        edits_for_screen = source_edits_cp4820(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -1524,6 +1612,62 @@ def receipt_cp4819(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4819 publication receipt and final validation")
 
 
+def receipt_cp4820(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4820 — Tantivy issue #3389 segment statistics and Block-WAND bounds\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open Tantivy issue #3389 under existing FTS-001. Its two-segment reproducer reports exhaustive document 129 at 1.2761093, while pruning returns document 0 at 1.2479262 when the segment average field length is about 1.09 and the searcher-wide average is about 100. This is an upstream correctness report without comparative performance evidence. Hatrie has one flat `TokenPostingsIndex` with one global average and no segment-local block maxima; the test-only WAND candidate uses a length-independent per-term upper bound and exact scoring for accepted rows. Its 12 parity/lifecycle cases passed. No Hatrie behavior, source ID, or candidate timing was added. The two prior unchanged-source WAND A/A schedules remain closed before candidate timing and were not retried. Catalog gates passed at FTS 233/233, 1,065 IDs, zero unmapped, 1,344 edges, 1,070 mechanisms (587 represented, 249 excluded, 234 held), and zero eligible. Updater self-test/source verification, FTS/crosswalk, inspiration, adoption, benchmark Markdown, focused WAND test, and diff checks passed; owned-temp audits returned total 0. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        if PENDING_CP4820 in goal_text:
+            goal_anchor = PENDING_CP4820
+        elif OLD_CP4820 in goal_text:
+            goal_anchor = OLD_CP4820
+        else:
+            goal_anchor = done.split("\n\n", 1)[1]
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", goal_anchor, done))
+    next_item = """## CP4821 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen one distinct current source mechanism; inspect source status, Hatrie owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."""
+    if "## CP4821 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4820 source-inventory validation — 2026-12-29
+
+- Baseline and post-edit catalog gates passed at FTS 233/233; 1,065 unique IDs, zero unmapped, 1,344 source-to-mechanism edges, and 1,070 mechanisms (587 represented, 249 excluded, 234 held), with zero eligible. The owned-temp audit returned total 0 after each run.
+- Open Tantivy issue #3389 reports a two-segment Block-WAND correctness failure: exhaustive document 129 scores 1.2761093, while pruning returns document 0 at 1.2479262. The segment average field length is about 1.09 versus a searcher-wide average about 100. It gives no comparative performance result.
+- Hatrie has a flat ranked index with one global average and no segment-local bound cache. `TestCHU48WANDCandidate` passed 12 parity/lifecycle cases. It does not reproduce the upstream segment bug. The issue stays under FTS-001 with no new ID, no Hatrie code change, and no candidate timing.
+- The two prior unchanged-source WAND A/A schedules failed stability before candidate timing. They remain closed and were not retried. The earlier read-only `rg` parser rejection and successful single-quoted retry are recorded above and remain preserved.
+- Updater self-test/source verification, FTS and crosswalk gates, inspiration audit, adoption reconciliation, benchmark Markdown validation, and `git diff --check` passed. The source screen and its evidence are published; source commit {source_commit} is verified on `origin/master` with zero ahead/behind.
+- Git inventory at resume had one modified, task-owned updater path and no staged or nonignored untracked paths. CP4820's explicit source, crosswalk, adoption, benchmark, progress, cleanup, Makefile, and updater paths were reviewed and published. Existing classified ignored helper, recovery-evidence, and generated Svelte paths remain preserved. No task-owned `/tmp` artifacts remain.
+- CP4820 is complete; CP4821 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4820 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4819 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4820 publication receipt and final validation")
+
+
 def self_test() -> None:
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
@@ -1534,6 +1678,11 @@ def self_test() -> None:
     )
     if not has_cp4814_row:
         raise AssertionError("CP4814 source-update dispatch self-test failed")
+    cp4820_edits = source_edits_cp4820("2026-12-29 16:20")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" for edit in cp4820_edits):
+        raise AssertionError("CP4820 benchmark source screen self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4820" in edit.replacement for edit in cp4820_edits):
+        raise AssertionError("CP4820 Makefile default self-test failed")
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
     changed = apply_edit(sample, edit)
@@ -1672,13 +1821,31 @@ def self_test() -> None:
                 raise AssertionError("CP4819 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4820 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4820_CLEANUP_PENDING + "\n\n## CP4819 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4820("abcdef1234567890", "2026-12-29 16:25", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 16:25 (0:10) Screened open Tantivy issue #3389" not in goal_result:
+                raise AssertionError("CP4820 receipt completion self-test failed")
+            if "## CP4821 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4821 receipt handoff self-test failed")
+            if "source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4820 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
     print("FTS source update helper self-test: passed")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819"), default="cp4819")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820"), default="cp4820")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -1707,6 +1874,8 @@ def main() -> int:
             receipt_cp4818(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4819":
             receipt_cp4819(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4820":
+            receipt_cp4820(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

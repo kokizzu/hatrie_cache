@@ -36127,6 +36127,14 @@ M052ae/controller/Go-test paths. The retained output is
 - Post-edit the final combined command passed in 1.27 s: FTS self-test 15/15, FTS map/crosswalk 227/227, inspiration self-test 12/12, adoption tests 8/8, 1,059 IDs, zero unmapped, 1,338 edges, 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. `git diff --check` passed. Immediate owned-temp status at 11:00 SGT returned exit `0`, total `0`, `remaining: []`.
 - PR #3352's parity tests and retained-heap/timing results are source-reported evidence only. No Hatrie code changed, and no Hatrie test or candidate timing ran because there is no boxed scorer-buffer owner or local implementation candidate.
 
+## CP4820 source-inventory validation — 2026-12-29
+
+- Baseline gates passed at FTS 233/233; 1,065 IDs, zero unmapped, 1,344 edges, 1,070 mechanisms (587 represented, 249 excluded, 234 held), and zero eligible. The owned-temp audit returned total 0.
+- GitHub checked Tantivy issue #3389 as open on 2026-12-29; it was updated 2026-12-27. Its two-segment reproduction reports exhaustive document 129 at 1.2761093 versus pruned document 0 at 1.2479262, with local average field length about 1.09 and global average about 100. It reports a correctness bug, not comparative performance data.
+- A read-only `rg` call was stopped by the pre-execution parser because a double-quoted pattern contained a literal backtick and was interpreted as shell substitution. No process ran. The same search was reissued with single quotes and succeeded; no hook or policy changed.
+- Hatrie's ranked owner is one flat `TokenPostingsIndex`; it has no segment-local BM25 bounds. The test-only WAND candidate uses one global average for exact scoring and a length-independent `idf * queryWeight * (k1 + 1)` term bound. `TestCHU48WANDCandidate` passed 12 cases in 3.42s; immediate owned-temp audit total 0.
+- CP4806/CP4807 already cover adjacent Tantivy #3390/#3388 under FTS-001/004. Both prior CHU48 unchanged-source A/A schedules failed stability before candidate timing and remain closed; no candidate timing is authorized or needed. Issue #3389 adds no ID and no Hatrie implementation. The Redpanda repository is archived; no new live Redpanda PR was selected.
+- Catalog validation and publication are pending. Preserve existing ignored helper, recovery, and generated Svelte paths; no uncommitted nonignored paths or task-owned `/tmp` artifacts were present at baseline.
 ## CP4819 source-inventory validation — 2026-12-29
 
 - Baseline catalog gates passed at FTS 232/232, 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), and zero eligible.

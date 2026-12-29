@@ -64671,3 +64671,30 @@ metadata-only snapshot shortcut because it changed corruption-error
 precedence; preserve that lesson. No exact local implementation attempt for
 PR #3378's generic serializer exists. Map the source as represented under
 FTS-233; leave the global eligible count at zero.
+
+## CP4820 source screen: Tantivy issue #3389 segment/global BM25 bounds — 2026-12-29
+
+Open Tantivy issue #3389 reports a Block-WAND correctness failure. Its
+no-merge reproducer has two segments with different average document lengths.
+Only the first segment contains matches. Exhaustive scoring selects document
+129 at 1.2761093, while pruning returns document 0 at 1.2479262. The first
+segment's average is about 1.09; the searcher-wide average is about 100. The
+issue attributes the miss to segment-local block maxima computed with local
+statistics even though scoring uses searcher-wide statistics. It proposes
+using the actual searcher statistics for maxima or a more conservative bound.
+The report contains no comparative performance measurement.
+
+Hatrie's `TokenPostingsIndex.MatchRankedInto` is one flat in-memory derived
+index. It computes one global average length and has no segment-local posting
+blocks or maximum-score cache. The test-only CHU48 WAND prototype computes a
+per-term upper bound `idf * queryWeight * (k1 + 1)` with outward rounding; the
+bound does not depend on document length or the average. Accepted candidates
+go through Hatrie's exact scorer in stored-term order. `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatDataStructure RUN=TestCHU48WANDCandidate` passed 12 parity/lifecycle cases. This validates
+the existing flat-index prototype, not the Tantivy two-segment reproducer.
+
+CP4806/CP4807 already record Tantivy's block-max cache and clause-order
+changes under FTS-001/004. The two preregistered CHU48 unchanged-source A/A
+schedules both closed on unstable controls before candidate timing. They are
+not evidence about issue #3389 and remain closed; do not retry them unchanged.
+Keep issue #3389 under existing FTS-001 with no new ID. No Hatrie code,
+behavior, or candidate timing changed. Global eligible remains zero.
