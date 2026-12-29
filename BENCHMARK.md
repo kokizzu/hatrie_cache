@@ -64808,3 +64808,42 @@ build, random lookup, equality/grouping, and broad-range workloads before
 candidate timing. Do not reuse threshold 12, infer a local gain from the
 upstream ratios, or change production column contracts. No Hatrie code,
 candidate test, or candidate timing ran; global eligible remains zero.
+
+## CP4824 source evidence refresh: Tantivy issue #3245 / PR #3393 review findings — 2026-12-29
+
+Tantivy issue [#3245](https://github.com/quickwit-oss/tantivy/issues/3245)
+remains open and was updated 2026-12-28. It reports that a schema with no
+`STORED` fields still writes about 4.02 bytes per document into `.store`:
+4,024,031 bytes for 1M documents (62.8% of the index), 40,239,942 bytes for
+10M (63.5%), and 471 MB in a 117M-document production index. Those are source
+and reporter figures, not Hatrie measurements.
+
+The linked Tantivy [PR #3393](https://github.com/quickwit-oss/tantivy/pull/3393)
+was open and non-draft when checked 2026-12-29. It skips empty-document
+offsets, groups contiguous empty documents in zero-length checkpoints, and
+keeps store format V2 for all-payload segments while using V3 when an empty
+checkpoint is written. Its tests cover a 10M-document no-stored-field segment
+under 500 bytes, merging empty-store segments, and mixed empty/stored
+round-trips. The PR gives no comparative latency result.
+
+Two inline review threads remain unresolved. One reports that alternating
+stored and empty documents with the default 16 KiB block size flushes every
+payload: 10,000 documents produce 5,000 one-document payload blocks plus
+5,000 empty checkpoints, compared with 9 payload blocks before the change.
+The reviewer identifies lost cross-document compression and more compression
+operations and compressor-thread messages. The other reports that stacking
+10,000 one-document no-store segments preserves 10,000 checkpoints (about
+28 KiB) instead of coalescing to one; subsequent merges preserve them. These
+review figures describe risks in the upstream patch, not measured Hatrie
+performance.
+
+Hatrie has no persistent full-text document store or per-document stored
+payload-offset writer. `TupleFieldOffsetCache` and
+`ColumnarBatch.PrepareFieldOffsets` cache in-memory tuple boundaries and
+column slots; they do not persist document-store checkpoints. CP4799 already
+checked this owner boundary, and FTS-217/218 cover different storage paths.
+No FTS-221-specific Hatrie attempt, failure, matched workload, or candidate
+timing exists. Keep FTS-221 excluded and do not add a source ID, document-store
+format, or persistence behavior. The six-catalog totals remain 1,067 unique
+IDs, 1,346 edges, 1,072 mechanisms, and zero eligible. No production code or
+contract changed.

@@ -23,21 +23,20 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 18:04 SGT
+## Current audit snapshot — 2026-12-29 18:24 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,067 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 212/212, and supplementary FTS 234/234. It found zero unmapped
 IDs, 1,346 source-to-mechanism edges, and 1,072 distinct mechanisms:
 587 represented, 250 excluded, 235 held, zero unresolved, and zero
-eligible. CP4823 adds held FTS-234 for per-segment plain/dictionary string
-codec selection. Hatrie has whole-column dictionary encoding and segment
-membership masks over one global dictionary, not mixed segment codecs.
-Existing C216/CH-051 measurements show adverse memory/build/read tradeoffs
-but do not measure this candidate. Keep it held pending exact parity and
-stable same-source controls. The ledger-derived eligible count remains zero.
-See CP4823 in `GOAL_PROGRESS.md`. A complete ID map does not convert an
-excluded or held mechanism into an eligible optimization.
+eligible. CP4824 refreshes existing FTS-221 with issue #3245 and two
+unresolved review findings on PR #3393; it adds no source ID. Hatrie has no
+persistent full-text document store or matched workload, and the review
+findings are upstream risks rather than Hatrie measurements. Keep FTS-221
+excluded. The ledger-derived eligible count remains zero. See CP4824 in
+`GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
+mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -1107,7 +1106,7 @@ excluded or held mechanism into an eligible optimization.
 | term-ordinal-direct-access | FTS-219 | represented | CP4796 | TokenPostingsIndex resolves token keys to term IDs once, then indexes aligned term, posting, and reference-count arrays directly; no ordinal-to-key round trip exists. |
 | readonly-bitset-set-iteration | FTS-220 | represented | CP4797 | Dense Roaring appendValues already scans bitset words and extracts set bits with trailing-zero instructions; there is no iterator-chain state machine to remove. |
 | dense-fts-posting-intersection | FTS-220 | held | CP4797 | MatchAllInto still uses the smallest posting plus per-row Contains probes. A separate TR-026 wordwise prototype passed parity, but unchanged-source A/A controls failed 5% stability before candidate timing. Any FTS adaptation needs separate parity and fresh stable controls; do not retry the TR-026 schedule unchanged. |
-| empty-docstore-offset-suppression | FTS-221 | excluded | CP4799 | Hatrie has no persistent full-text document store or per-document stored-payload offset table; in-memory tuple and column field offsets are different owners. |
+| empty-docstore-offset-suppression | FTS-221 | excluded | CP4824 | Issue #3245 reports 4.02 `.store` bytes per no-STORED document and 471 MB at 117M docs. Open PR #3393 has two unresolved review findings: alternating stored/empty docs fragment payload blocks (5,000 one-doc blocks plus 5,000 checkpoints versus 9 payload blocks), and 10,000 single-doc segments retain 10,000 checkpoints (~28 KiB) after merge. Hatrie has no persistent document-store owner or caller; tuple/column field offsets are in-memory. No local attempt or candidate timing exists. |
 
 | date-histogram-bool-filter-rewrite | FTS-230 | excluded | CP4814 | OpenSearch #24161 recognizes a date range under `bool.filter` for an existing points-index histogram fast path, with `min_score` and score-dependent subaggregation guards. Hatrie has no points index or SQL date-histogram caller; `TypedTable.Histogram` is a separate snapshot API. FTS-054 interval skipping and FTS-069 collection batching are distinct. |
 
