@@ -591,21 +591,6 @@ A complete ID map does not convert an excluded or held mechanism into an
 eligible optimization."""
 
 
-def adoption_snapshot_cp4819(snapshot_at: str) -> str:
-    return f"""## Current audit snapshot — {snapshot_at} SGT
-
-`make -s verify-catalog-adoption` reconciled 1,065 unique IDs across
-Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 211/211, and supplementary FTS 233/233. It found zero unmapped
-IDs, 1,344 source-to-mechanism edges, and 1,070 distinct mechanisms:
-587 represented, 249 excluded, 234 held, zero unresolved, and zero
-eligible. CP4819 adds FTS-233 for Tantivy PR #3378's bounded decode
-preallocation and checked VInt/offset handling. Hatrie's binary readers
-already reject malformed varints and impossible collection counts before
-allocation, so the source is represented by existing safeguards. The
-ledger-derived eligible count remains zero. See CP4819 in
-`GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
-mechanism into an eligible optimization."""
     crosswalk_summary_old = "CP4813 screens draft Tantivy PR #3395 under existing FTS-057 and adds no ID."
     crosswalk_summary_new = crosswalk_summary_old + " CP4814 adds FTS-230 for OpenSearch PR #24161's date-histogram bool-filter rewrite."
     return [
@@ -623,6 +608,23 @@ mechanism into an eligible optimization."""
         Edit("GOAL_PROGRESS.md", "replace", OLD_CP4814, PENDING_CP4814),
         Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4813 source-inventory validation — 2026-12-29", CP4814_CLEANUP_PENDING),
     ]
+
+
+def adoption_snapshot_cp4819(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,065 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 211/211, and supplementary FTS 233/233. It found zero unmapped
+IDs, 1,344 source-to-mechanism edges, and 1,070 distinct mechanisms:
+587 represented, 249 excluded, 234 held, zero unresolved, and zero
+eligible. CP4819 adds FTS-233 for Tantivy PR #3378's bounded decode
+preallocation and checked VInt/offset handling. Hatrie's binary readers
+already reject malformed varints and impossible collection counts before
+allocation, so the source is represented by existing safeguards. The
+ledger-derived eligible count remains zero. See CP4819 in
+`GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
+mechanism into an eligible optimization."""
 
 
 CP4815_CLEANUP_PENDING = """## CP4815 source-inventory validation — 2026-12-29
@@ -1523,6 +1525,15 @@ def receipt_cp4819(source_commit: str, completed_at: str, elapsed: str) -> None:
 
 
 def self_test() -> None:
+    cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
+    has_cp4814_row = any(
+        edit.path == "FTS_PRODUCT_IDEAS.md"
+        and edit.operation == "insert-after"
+        and "FTS-230" in edit.replacement
+        for edit in cp4814_edits
+    )
+    if not has_cp4814_row:
+        raise AssertionError("CP4814 source-update dispatch self-test failed")
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
     changed = apply_edit(sample, edit)
