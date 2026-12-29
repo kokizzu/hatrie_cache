@@ -180,7 +180,7 @@ A complete ID map does not make a source mechanism an eligible optimization.
 | ranked-score-vectorization | FTS-213 | held | CP4782 | CH-U48 has no batch score input or score-only profile; exact float64 score bits constrain arithmetic changes. |
 | lucene-postings-batch-iteration | FTS-214 | held | CP4783 | Dense set-bit iteration exists, but there is no matching document/frequency batch buffer or dense single-term timing. |
 | cancellable-point-bulk-visit | FTS-215 | excluded | CP4785 | No BKD point tree or wrapped point visitor exists; numeric min/max segment pruning is a different path. |
-| packed-field-unpacking | FTS-012 | held | CP3239 | No measured bit-packed search column. Decimal result masks are separate. |
+| packed-field-unpacking | FTS-012 | held | CP3239 | CP4830: Tantivy #3336 has no comparative timings and optimizes fast-field range access. Hatrie's RPD-205 codec decodes whole numeric blocks and has a separate pending timing gate; no matching FTS range owner or caller exists. |
 | arm-vector-filter | FTS-013 | held | CP3239 | Require an ARM workload and portable fallback parity. |
 | sparse-column-rank | FTS-014 | held | CP4795 | Open Tantivy PR #3396 suggests a private full-validity-byte shortcut in Hatrie's live `ColumnarPackedColumn.Value`; exact parity and stable target/non-full-byte controls are still required. SQL6 packed COUNT's closed A/A schedule is a different method and must not be retried unchanged. |
 | multivalue-range | FTS-015 | excluded | CP3239 | The array resolver handles equality. Range semantics would extend the API. |

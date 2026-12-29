@@ -1689,6 +1689,73 @@ def source_edits_cp4829(snapshot_at: str) -> list[Edit]:
     ]
 
 
+OLD_CP4830 = """## CP4830 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4830 = """## CP4830 — Tantivy PR #3336 SIMD bit-unpacking screen
+
+- [ ] Screened draft Tantivy PR #3336 under existing FTS-012; no new source ID is needed. The PR specializes byte-aligned widths and constant-width 1–56 unpacking and adds runtime AVX2 dispatch for `BitUnpacker::get_range`, but reports no comparative timing and retains an unresolved review question about AVX2 dispatch. Hatrie's `DecodeBitPackedUint64` decodes an entire validated numeric block and exposes no fast-field range reader or FTS column owner. Its adjacent RPD-205 decode work has its own pending stable-control schedule: indexed and advancing read variants were rejected before timing for 16/8-byte stack growth; fixed-shift parity passed, but timing remains gated on FTS-205 and host recovery. No #3336-specific Hatrie attempt or matched timing exists. Keep FTS-012 held; no Hatrie code or behavior changed. Catalog validation and publication are pending."""
+FTS_012_PRODUCT_ROW_CP4830 = """| FTS-012 | Tantivy batches bit unpacking for fast-field column access. Draft PR [#3336](https://github.com/quickwit-oss/tantivy/pull/3336) specializes byte-aligned widths and constant-width 1–56 unpacking in `BitUnpacker::get_range`, with runtime AVX2 dispatch on x86_64; it reports tests but no comparative timings. | Hatrie's `DecodeBitPackedUint64` validates and decodes a whole numeric block; it has no ranged search fast-field reader or FTS column owner. Its closest code overlap is the separate RPD-205 compact uint64 codec, not an FTS fast field. | Keep held under this existing ID. Do not add a range-unpack path without a compatible Hatrie search column, caller, and measured decode bottleneck. No #3336-specific local attempt or matched performance result exists. |"""
+CROSSWALK_FTS_012_CP4830 = """| FTS-012 | `CH-U15` writes packed decimal predicate results to caller-owned bitmap words; `CH-U22` is columnar ingestion, not an FTS decoder. | `CH-048` has packed numeric and dictionary predicate kernels; `MZ-026` consumes dictionary codes for grouping. Neither owns FTS fast-field range decoding. | `TR-19a` dispatches existing column layouts; `CH-51` encodes low-cardinality strings. Neither is an FTS bit-unpack path. | `T217` proposes columnar storage and `C216` chooses dictionary layouts; neither supplies an FTS range decoder. | `RPD-205` owns Hatrie's whole-block bit-packed uint64 decode, not a search fast-field range reader. | Draft Tantivy PR #3336 specializes `BitUnpacker::get_range` for aligned and constant bit widths and adds runtime AVX2 dispatch. It has no comparative timing and an unresolved review question about dispatch. Hatrie's `DecodeBitPackedUint64` validates then materializes a full `[]uint64`; no Hatrie FTS fast-field/range caller exists. RPD-205's existing decode schedule is adjacent and still gated; earlier indexed/advancing variants were rejected before timing for stack-frame growth. No exact PR #3336 local attempt or matched timing exists. | Keep held under existing FTS-012; require a matching search-column range caller and measured decode cost. Do not count the unrelated full-block codec or decimal result masks as an FTS owner. |"""
+ADOPTION_PACKED_FIELD_CP4830 = """| packed-field-unpacking | FTS-012 | held | CP3239 | CP4830: Tantivy #3336 has no comparative timings and optimizes fast-field range access. Hatrie's RPD-205 codec decodes whole numeric blocks and has a separate pending timing gate; no matching FTS range owner or caller exists. |"""
+BENCHMARK_SECTION_CP4830 = """## CP4830 source screen: Tantivy PR #3336 SIMD bit unpacking — 2026-12-29
+
+Open draft [Tantivy PR #3336](https://github.com/quickwit-oss/tantivy/pull/3336)
+reworks `BitUnpacker::get_range`. Its description adds byte-aligned unpackers
+for widths 8, 16, 32, and 64; const-generic unpacking for widths 1–56; shared
+unaligned-head/tail handling; and runtime AVX2 dispatch on x86_64. It also
+adds tests spanning widths, alignments, lengths, and exact buffer tails. The
+PR page shows one commit and an unresolved reviewer question about placing
+AVX2 targeting in `target_feature` versus the runtime check. The PR is still
+draft and supplies no comparative performance figures. These are upstream
+source facts, not Hatrie measurements.
+
+Hatrie's `hat/hatCodec/bitpacked_numeric.go` validates the header, count,
+width, exact payload length, and padding, then materializes the entire
+`[]uint64` block. `DecodeCompactUint64` delegates to that full-block decoder
+for its bit-packed representation. There is no `get_range` equivalent,
+segment-backed search fast field, or non-test FTS range caller. The closest
+local code overlap is the separate Redpanda RPD-205 numeric codec. FTS-218
+covers Tantivy's block-recorded fast-field format and range access; it is a
+different storage/open path and also has no Hatrie persistent search-column
+owner.
+
+RPD-205 already has direct-word and fixed-shift decode work. CP4473's indexed
+layout and CP4474's advancing layout were rejected before timing for 16 B and
+8 B of frame growth. CP4476 and CP4677 retained fixed-shift parity, but the
+paired timing schedule remains gated on FTS-205 and host recovery; do not
+retry its unchanged controls here. No Hatrie implementation, parity run, or
+matched candidate timing specific to PR #3336 exists. No upstream or local
+performance result supports adopting this range-unpack method now.
+
+Keep the mechanism under existing FTS-012 and add no FTS ID. Leave FTS-012
+held: the Hatrie full-block codec is not a search fast-field range owner, and
+RPD-205's pending decode measurement is a separate workload. No Hatrie
+production code or behavior changed.
+"""
+CP4830_CLEANUP_PENDING = """## CP4830 source-inventory validation — 2026-12-29
+
+- Baseline `make -s test-fts-source-catalog-update` passed before the new CP4830 assertion. The expected-red test then failed because `source_edits_cp4830` was not implemented. Immediate `make -s optimization-tmp-current-status` returned total 0; a targeted check found no `hatrie-fts-source-*` directories.
+- The first post-edit `verify-catalog-adoption` attempt rejected two checkpoint IDs in one row. Keep CP3239 as the single checkpoint value and place CP4830 in the evidence cell; rerun the adoption audit after correction.
+- Git preflight was clean on `master` and synchronized with `origin/master` at `6df29642391c01e1c9f03222216f11abceba5436` (zero ahead/behind). No staged, modified, or nonignored untracked paths exist. A fresh ignored-path inventory shows 28 paths: 17 local branch-review/recovery helper scripts, eight recovery-artifact files, one ignored local Makefile, and generated Svelte `dist/` plus `node_modules/`. The earlier 27-path note was one short; all 28 are ignored and preserved, with no deletion or broad staging.
+- Tantivy PR #3336 remains a draft and has no comparative timings. Hatrie's bit-packed codec reads whole numeric blocks, while RPD-205 owns separate full-block decode work with parity established but a pending timing gate. Keep the source under FTS-012 and do not start another candidate timing run.
+- Catalog gates passed; publication is pending."""
+def source_edits_cp4830(snapshot_at: str) -> list[Edit]:
+    crosswalk_old = "CP4829 adds excluded FTS-238 for Tantivy PR #3367's orphan segment-delete recovery; `verify-fts-catalog-crosswalk` maps 238/238 across the four core catalogs and Redpanda."
+    crosswalk_new = "CP4829 adds excluded FTS-238 for Tantivy PR #3367's orphan segment-delete recovery; CP4830 refreshes existing FTS-012 with draft Tantivy PR #3336 range-unpacking evidence without adding an ID; `verify-fts-catalog-crosswalk` maps 238/238 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "line-set", "| FTS-012 |", FTS_012_PRODUCT_ROW_CP4830),
+        Edit("INSPIRATION_CROSSWALK.md", "line-set", "| FTS-012 |", CROSSWALK_FTS_012_CP4830),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", crosswalk_new, old=crosswalk_old),
+        Edit("CATALOG_ADOPTION.md", "line-set", "| packed-field-unpacking |", ADOPTION_PACKED_FIELD_CP4830),
+        Edit("BENCHMARK.md", "append", "## CP4830 source screen:", BENCHMARK_SECTION_CP4830),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4830, PENDING_CP4830),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4829 source-inventory validation — 2026-12-29", CP4830_CLEANUP_PENDING),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4830 source-inventory validation — 2026-12-29", CP4830_CLEANUP_PENDING, end_marker="## CP4829 source-inventory validation — 2026-12-29"),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4830", old="FTS_SOURCE_SCREEN ?= cp4829"),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -1750,6 +1817,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4828(snapshot_at)
     elif screen == "cp4829":
         edits_for_screen = source_edits_cp4829(snapshot_at)
+    elif screen == "cp4830":
+        edits_for_screen = source_edits_cp4830(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -2680,6 +2749,53 @@ def receipt_cp4829(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4829 publication receipt and final validation")
 
 
+def receipt_cp4830(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4830 — Tantivy PR #3336 SIMD bit-unpacking screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened draft Tantivy PR #3336 under existing FTS-012 and added no source ID. It specializes byte-aligned widths and constant-width 1–56 unpacking for `BitUnpacker::get_range`, adds runtime AVX2 dispatch, and reports no comparative timings; the PR remains draft with an unresolved review question about dispatch. Hatrie's `DecodeBitPackedUint64` decodes whole validated numeric blocks and has no search fast-field range owner or non-test FTS range caller. RPD-205 is adjacent full-block codec work; CP4473/4474 indexed/advancing layouts were rejected before timing for 16/8-byte frame growth, while CP4476/4677 fixed-shift parity passed and timing remains gated on FTS-205 and host recovery. No PR #3336-specific Hatrie attempt or matched timing exists. Existing FTS-012 remains held; the FTS catalog is 238/238, 1,071 unique IDs, 1,350 edges, 1,076 mechanisms (588 represented, 253 excluded, 235 held), zero unmapped, zero unresolved, and zero eligible. No production code or behavior changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4830, done))
+    next_item = """## CP4831 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4831 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4830 source-inventory validation — 2026-12-29
+
+- The updater self-test baseline passed before CP4830. The test-first assertion then failed as expected because `source_edits_cp4830` was absent; after implementation the updater self-test passed. Immediate `optimization-tmp-current-status` audits returned total 0 and no `hatrie-fts-source-*` directories remained.
+- The first post-edit adoption audit rejected two checkpoint IDs in one ledger cell. Retain CP3239 as the checkpoint and name CP4830 in the evidence text; the corrected adoption audit passed.
+- Source and catalog validation passed with the FTS map at 238/238, 1,071 unique IDs, zero unmapped, 1,350 source-to-mechanism edges, and 1,076 mechanisms (588 represented, 253 excluded, 235 held), zero unresolved and zero eligible. No new ID was added: the source is deduplicated under held FTS-012. No Hatrie production code or behavior changed.
+- Git was clean on synchronized `master` before edits. No staged, modified, or nonignored untracked paths were present. A fresh exact inventory contains 28 ignored paths (17 local helper scripts, eight recovery-artifact files, one local Makefile, and two generated Svelte paths); the earlier 27-path note was one short. All 28 remain preserved and ignored. Source commit {source_commit} was verified on `origin/master` with zero ahead/behind; CP4830 is complete and CP4831 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4830 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4829 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4830 publication receipt and final validation")
+
+
 def self_test() -> None:
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
@@ -2764,6 +2880,19 @@ def self_test() -> None:
         raise AssertionError("CP4829 benchmark evidence self-test failed")
     if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4829" in edit.replacement for edit in cp4829_edits):
         raise AssertionError("CP4829 Makefile default self-test failed")
+    cp4830_edits = source_edits_cp4830("2026-12-29 20:00")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "line-set" and "FTS-012" in edit.replacement and "#3336" in edit.replacement for edit in cp4830_edits):
+        raise AssertionError("CP4830 existing FTS-012 row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "line-set" and "FTS-012" in edit.replacement and "RPD-205" in edit.replacement for edit in cp4830_edits):
+        raise AssertionError("CP4830 FTS-012 crosswalk self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.operation == "line-set" and "packed-field-unpacking" in edit.replacement and "CP4830" in edit.replacement for edit in cp4830_edits):
+        raise AssertionError("CP4830 adoption-row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "line-replace" and "without adding an ID" in edit.replacement for edit in cp4830_edits):
+        raise AssertionError("CP4830 catalog-count self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "BitUnpacker::get_range" in edit.replacement for edit in cp4830_edits):
+        raise AssertionError("CP4830 source benchmark evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4830" in edit.replacement for edit in cp4830_edits):
+        raise AssertionError("CP4830 Makefile default self-test failed")
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
     changed = apply_edit(sample, edit)
@@ -2888,6 +3017,24 @@ def self_test() -> None:
                 raise AssertionError("CP4830 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
                 raise AssertionError("CP4829 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4830 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4830_CLEANUP_PENDING + "\n\n## CP4829 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4830("abcdef1234567890", "2026-12-29 20:00", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 20:00 (0:10) Screened draft Tantivy PR #3336" not in goal_result:
+                raise AssertionError("CP4830 receipt completion self-test failed")
+            if "## CP4831 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4831 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4830 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
@@ -3052,7 +3199,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829"), default="cp4829")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830"), default="cp4830")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -3097,6 +3244,8 @@ def main() -> int:
             receipt_cp4828(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4829":
             receipt_cp4829(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4830":
+            receipt_cp4830(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

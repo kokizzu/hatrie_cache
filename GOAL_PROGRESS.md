@@ -79342,6 +79342,6 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - Post-receipt `verify-fts-source-catalog-update` stopped on the missing pending CP4829 anchor because the receipt had replaced it. The source-update verifier passed before receipt; this post-receipt result does not invalidate the completed catalog gates.
 
-## CP4830 — next distinct Redpanda or FTS/Tantivy source screen
+## CP4830 — Tantivy PR #3336 SIMD bit-unpacking screen
 
-- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation.
+- [ ] Screened draft Tantivy PR #3336 under existing FTS-012; no new source ID is needed. The PR specializes byte-aligned widths and constant-width 1–56 unpacking and adds runtime AVX2 dispatch for `BitUnpacker::get_range`, but reports no comparative timing and retains an unresolved review question about AVX2 dispatch. Hatrie's `DecodeBitPackedUint64` decodes an entire validated numeric block and exposes no fast-field range reader or FTS column owner. Its adjacent RPD-205 decode work has its own pending stable-control schedule: indexed and advancing read variants were rejected before timing for 16/8-byte stack growth; fixed-shift parity passed, but timing remains gated on FTS-205 and host recovery. No #3336-specific Hatrie attempt or matched timing exists. Keep FTS-012 held; no Hatrie code or behavior changed. Catalog validation and publication are pending.

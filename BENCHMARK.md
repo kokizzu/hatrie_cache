@@ -64981,3 +64981,38 @@ repository. No FTS-238-specific attempt exists. Exclude the source from
 implementation: it is correctness/recovery work, has no measured speedup,
 and carries an unresolved durability finding. No Hatrie code or behavior
 changed.
+
+## CP4830 source screen: Tantivy PR #3336 SIMD bit unpacking — 2026-12-29
+
+Open draft [Tantivy PR #3336](https://github.com/quickwit-oss/tantivy/pull/3336)
+reworks `BitUnpacker::get_range`. Its description adds byte-aligned unpackers
+for widths 8, 16, 32, and 64; const-generic unpacking for widths 1–56; shared
+unaligned-head/tail handling; and runtime AVX2 dispatch on x86_64. It also
+adds tests spanning widths, alignments, lengths, and exact buffer tails. The
+PR page shows one commit and an unresolved reviewer question about placing
+AVX2 targeting in `target_feature` versus the runtime check. The PR is still
+draft and supplies no comparative performance figures. These are upstream
+source facts, not Hatrie measurements.
+
+Hatrie's `hat/hatCodec/bitpacked_numeric.go` validates the header, count,
+width, exact payload length, and padding, then materializes the entire
+`[]uint64` block. `DecodeCompactUint64` delegates to that full-block decoder
+for its bit-packed representation. There is no `get_range` equivalent,
+segment-backed search fast field, or non-test FTS range caller. The closest
+local code overlap is the separate Redpanda RPD-205 numeric codec. FTS-218
+covers Tantivy's block-recorded fast-field format and range access; it is a
+different storage/open path and also has no Hatrie persistent search-column
+owner.
+
+RPD-205 already has direct-word and fixed-shift decode work. CP4473's indexed
+layout and CP4474's advancing layout were rejected before timing for 16 B and
+8 B of frame growth. CP4476 and CP4677 retained fixed-shift parity, but the
+paired timing schedule remains gated on FTS-205 and host recovery; do not
+retry its unchanged controls here. No Hatrie implementation, parity run, or
+matched candidate timing specific to PR #3336 exists. No upstream or local
+performance result supports adopting this range-unpack method now.
+
+Keep the mechanism under existing FTS-012 and add no FTS ID. Leave FTS-012
+held: the Hatrie full-block codec is not a search fast-field range owner, and
+RPD-205's pending decode measurement is a separate workload. No Hatrie
+production code or behavior changed.
