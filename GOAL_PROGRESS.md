@@ -79063,8 +79063,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4803 — 2026-12-29 SGT — Tantivy same-position n-gram token filter
 
-- [ ] Screened open Tantivy PR #3384 and added FTS-225; source evidence and
-  post-edit validation pass, with publication pending. The PR adds a
+- [x] 2026-12-29 09:06 (0:18) Screened open Tantivy PR #3384 and added
+  FTS-225. Source commit `53abdef5ad3feba4275399151ca5e4b0cab9bc24` was
+  pushed; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master ==
+  origin/HEAD` at that commit with zero ahead/behind. The PR adds a
   public `RemoveDuplicatesFilter` to retain one copy of each token text at
   each position for `NgramTokenizer`; repeated words at distinct positions
   remain. Hatrie's `TextTokenPositions` emits one token at each sequential
@@ -79078,8 +79080,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   and crosswalk validators pass at 225 rows; adoption reports 1,057 IDs,
   zero unmapped, 1,336 edges, and 1,062 mechanisms (586 represented, 243
   excluded, 233 held, zero eligible). All immediate owned-`/tmp` audits were
-  zero. The six modified files are the CP4803 source/progress/cleanup docs;
-  no untracked paths were present.
+  zero. All six CP4803 source/progress/cleanup paths are in the published
+  source commit; no untracked paths were present. The receipt update is the
+  only pending path.
 
 ## CP4804 — next distinct Redpanda or FTS/Tantivy source screen
 
