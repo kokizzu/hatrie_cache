@@ -2859,6 +2859,7 @@ CP4849_CLEANUP_PENDING = """## CP4849 source-inventory validation — 2026-12-30
 - Existing catalog gates passed before the CP4849 updater edit: 249/249 FTS rows, 1,083 unique IDs, zero unmapped, 1,362 edges, 1,088 mechanisms (588 represented, 263 excluded, 237 held), zero unresolved, and zero eligible.
 - CP4849 test-first assertions were added before `source_edits_cp4849`; the first updater self-test failed as expected with `NameError: source_edits_cp4849 not defined` before catalog writes. Its immediate owned-temp audit was total 0 and the exact FTS-source prefix scan was empty.
 - After the updater implementation, a self-test assertion expected lowercase `do not retry` while the benchmark evidence used `Do not retry`; the fixture failed before catalog writes. Its immediate owned-temp audit returned total 0 and remaining []. The assertion now matches the saved evidence wording.
+- After the receipt was recorded, `verify-fts-source-catalog-update` failed before writes because it tried to regenerate the cleanup section before recognizing the completed receipt. Its immediate owned-temp audit returned total 0 and remaining []. `planned_files` now skips only the receipt-complete cleanup path before applying the remaining comparisons; a fixture exercises apply, receipt, and verification in order.
 - The reviewed source and local path are distinct: Lucene ranks live document IDs for persistent segment merges; Hatrie `CompactMemory` remaps reusable in-memory backing slots. The same-owner known-live-remap A/A remains closed after five of six unstable controls. No candidate timing or code change ran.
 - Final catalog/Markdown validation, exact temporary cleanup, publication, and completion receipt remain pending. The existing `HATCACHE-MEMORY-COMPACTION-KNOWN-LIVE-REMAP-001` evidence under `recovery-artifacts/memory-compaction-known-live-remap-20261126/` is retained.
 """
@@ -3046,8 +3047,12 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
     grouped: dict[str, list[Edit]] = {}
     for edit in edits_for_screen:
         grouped.setdefault(edit.path, []).append(edit)
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    completed_receipt = cleanup_path.exists() and source_update_receipt_is_complete(read_text(cleanup_path), screen)
     result: list[tuple[Path, bytes, bytes, int]] = []
     for relative, edits in grouped.items():
+        if completed_receipt and relative == "TMP_TEST_CLEANUP_20261010.md":
+            continue
         path = ROOT / relative
         original = path.read_bytes()
         content = original.decode("utf-8")
@@ -3107,9 +3112,6 @@ def source_update_receipt_is_complete(text: str, screen: str) -> bool:
 
 def verify_source_update(snapshot_at: str, screen: str = "cp4810") -> None:
     pending = planned_files(snapshot_at, screen)
-    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
-    if source_update_receipt_is_complete(read_text(cleanup_path), screen):
-        pending = [item for item in pending if item[0] != cleanup_path]
     if pending:
         paths = ", ".join(str(path.relative_to(ROOT)) for path, *_ in pending)
         raise ValueError(f"{screen.upper()} source update is incomplete: {paths}")
@@ -4985,6 +4987,7 @@ def receipt_cp4849(source_commit: str, completed_at: str, elapsed: str) -> None:
     cleanup_done = f"""## CP4849 source-inventory validation — 2026-12-30
 
 - The updater's CP4849 assertions and receipt fixture passed. A pre-implementation test-first failure (`NameError: source_edits_cp4849 not defined`) occurred before catalog writes; its immediate owned-temp audit was total 0 and the exact source-prefix scan was empty. The updater and receipt fixture use a temporary test directory that is removed on return.
+- The first post-source-receipt updater verification failed before writes because `planned_files` tried to regenerate the replaced CP4848 cleanup section before checking the CP4849 receipt. Immediate owned-temp status was total 0 and remaining []. `planned_files` now recognizes the completed receipt first and skips only that cleanup path; the fixture verifies apply, receipt, and verification in order, and both the updater self-test and source verification pass.
 - Lucene #17215 uses live-doc rank counts for persistent segment-merge DocMaps. Hatrie's adjacent `CompactMemory` maps reusable in-memory backing slots. Upstream merge results report 8.9–18.2% lower CPU and 86.0–91.8% lower DocMap heap for 33M documents/27 segments at 1–99% deletes, plus an initial 7.3% no-delete CPU regression. No Hatrie candidate timing exists.
 - The same-owner known-live-remap A/A is closed: five of six cells exceeded spread limits, including sparse and dense 100,000-slot cells. Candidate timing and production edits were skipped. Do not retry that schedule unchanged; require materially different stable controls or a controlled runtime before exact parity and timing.
 - Final FTS/source/crosswalk/adoption and benchmark-Markdown validations passed at FTS 250/250, 1,084 IDs, zero unmapped, 1,363 edges, 1,089 mechanisms (588 represented, 263 excluded, 238 held), zero unresolved and zero eligible. Immediate owned-temp audit was zero and exact source-prefix scans were empty. No Go test or implementation ran.
@@ -5407,6 +5410,25 @@ def self_test() -> None:
                 raise AssertionError("CP4850 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
                 raise AssertionError("CP4849 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4849-verify-test-") as scratch:
+        fixture_root = Path(scratch)
+        source_paths = {edit.path for edit in cp4849_edits} | {"GOAL_PROGRESS.md"}
+        for relative in source_paths:
+            source_path = ROOT / relative
+            fixture_path = fixture_root / relative
+            fixture_path.parent.mkdir(parents=True, exist_ok=True)
+            atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4849 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4849_CLEANUP_PENDING + "\n\n## CP4847 source-inventory validation — 2026-12-30\nolder receipt\n"
+        atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            plan("2026-12-30 03:59", True, "cp4849")
+            receipt_cp4849("abcdef1234567890", "2026-12-30 03:50", "0:05")
+            verify_source_update("2026-12-30 03:59", "cp4849")
         finally:
             ROOT = original_root
     cp4837_edits = source_edits_cp4837("2026-12-29 22:40")
