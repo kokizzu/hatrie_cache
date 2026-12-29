@@ -36080,3 +36080,15 @@ M052ae/controller/Go-test paths. The retained output is
 - `make -s verify-catalog-adoption`: reconciled 1,055 IDs, zero unmapped, 1,334 edges and 1,060 mechanisms (586 represented, 241 excluded, 233 held, zero eligible). Immediate temp audit: exit `0`, total `0`, `remaining: []`.
 - `make -s verify-benchmark-md-update`: passed. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
 - All owned temporary-file audits were empty; no test-owned temporary paths needed removal.
+
+## CP4802 source-inventory validation — 2026-12-29
+
+- `make -s test-fts-product-ideas-audit`: passed 15 self-test cases. Immediate `make -s optimization-tmp-current-status`: exit `0`, total `0`, `remaining: []`.
+- `make -s verify-fts-product-ideas`: passed with 224 sequential rows and resolved local links. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
+- `make -s verify-fts-catalog-crosswalk`: mapped 224/224. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
+- `make -s test-inspiration-crosswalk-audit`: passed 12 self-test cases. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
+- `make -s inspect-core-catalog-crosswalk`: reported Engine 90/151, Backlog 107/163, Round 2 120/154 references and explicit owner records 61/61 and 56/56. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
+- `make -s test-catalog-adoption`: passed 8/8. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
+- `make -s verify-catalog-adoption`: reconciled 1,056 IDs, zero unmapped, 1,335 edges and 1,061 mechanisms (586 represented, 242 excluded, 233 held, zero eligible). Immediate temp audit: exit `0`, total `0`, `remaining: []`.
+- `make -s verify-benchmark-md-update`: passed. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
+- All owned temporary-file audits were empty; no test-owned temporary paths needed removal.

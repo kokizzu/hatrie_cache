@@ -64157,3 +64157,23 @@ single-decode A/A measures restore cost and does not qualify this encoding idea.
 Exclude FTS-223 for lack of a compatible current owner or matched workload.
 No Hatrie correctness test, candidate timing, production edit, or format change
 ran for this screen.
+
+### CP4802 source screen FTS-224 — Tantivy first-class unsigned `u128` columns
+
+Open Tantivy PR #3392 adds `ColumnType::U128`, `Type::U128`,
+`OwnedValue::U128`, reference values, numeric term access, fast-field range
+queries, and aggregation support. It appends enum variants to preserve
+existing postcard wire discriminants and represents U128 JSON values as
+decimal strings. This PR does not add `FieldType::U128`; its described schema
+consumer is follow-up PR #3395. The PR reports no comparative performance
+numbers. Its lazy writer map is intended to avoid a 1 MiB arena allocation in
+indexes with no U128 columns; that is a design claim, not a measured result.
+
+Hatrie has no generic unsigned U128 column or fast-field owner. `SQLDecimal128`
+is a signed scaled decimal coefficient used by RowBinary and arithmetic,
+while `ColumnarNumericColumn` supports only `int64` and `float64`. FTS-223's
+linear-runs codec is distinct from this new type/API substrate. CH-U15 and
+CH-32 are decimal arithmetic and RowBinary paths, not generic U128 columns.
+The source search found no FTS-224-specific local attempt or timing. Exclude
+this source as new API functionality outside the behavior-preserving
+optimization scope; no Hatrie source, public contract, or benchmark changed.

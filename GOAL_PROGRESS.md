@@ -79034,10 +79034,34 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   so there were no pre-existing stray files to classify; all six CP4801
   documentation paths are included in the published source commit.
 
-## CP4802 — next distinct Redpanda or FTS/Tantivy source screen
+## CP4802 — 2026-12-29 SGT — Tantivy first-class unsigned `u128` columns
+
+- [ ] Screened open Tantivy PR #3392 and added FTS-224; evidence is in the
+  working tree and validated. Keep CP4802 open until its source commit and
+  publication receipt reach verified `origin/master`.
+  The PR adds `ColumnType::U128`, `Type::U128`, `OwnedValue::U128`, term
+  access, fast-field range queries, and aggregations; it appends enum variants
+  to preserve postcard wire discriminants and emits U128 JSON as decimal
+  strings. It does not yet add `FieldType::U128`; its described field consumer
+  is follow-up #3395. The PR reports no comparative performance results; its
+  lazy map's 1 MiB arena avoidance is an upstream design claim. Hatrie has no
+  generic unsigned U128 column owner: `SQLDecimal128` is signed and scaled,
+  while packed `ColumnarNumericColumn` supports only int64/float64. FTS-223 is
+  a separate value-run codec. Exclude this source as new API functionality,
+  outside the behavior-preserving optimization scope; no local implementation
+  or candidate timing ran.
+  Validation passed: FTS self-test 15/15, FTS map 224 sequential rows with
+  local links resolved, FTS crosswalk 224/224, inspiration-crosswalk self-test
+  12/12, adoption tests 8/8, full audit 1,056 IDs/0 unmapped/1,335 edges/
+  1,061 mechanisms (586 represented, 242 excluded, 233 held, zero eligible),
+  and benchmark Markdown validation. Every immediate owned-`/tmp` audit was
+  zero. The checkout was clean on verified `master` at CP4802 preflight; these
+  six CP4802 documentation files are the only pending paths.
+
+## CP4803 — next distinct Redpanda or FTS/Tantivy source screen
 
 - [ ] Screen another source mechanism against current Hatrie ownership,
   transferability, catalog overlap, and exact failed-attempt history. Record
-  the disposition and measured source evidence before candidate timing. Keep
-  CP4795 host-gated timing parked and do not reopen the closed TR-026 schedule
+  source evidence and disposition before candidate timing. Keep CP4795
+  host-gated timing parked and do not reopen the closed TR-026 schedule
   unchanged.
