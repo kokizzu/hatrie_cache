@@ -65268,3 +65268,38 @@ from #3394 are adjacent but different mechanisms. No exact FTS-244 Hatrie
 attempt or matched local timing exists. Keep FTS-244 held; do not transfer the
 draft API or infer a local gain from the upstream comparison. No Hatrie code,
 public contract, or behavior changed.
+
+## CP4839 source screen: Tantivy PR #3401 DenseUuid generated document IDs — 2026-12-29
+
+Open draft [Tantivy PR #3401](https://github.com/quickwit-oss/tantivy/pull/3401),
+updated 2026-12-29 15:26 UTC, adds `FieldType::DenseUuid`: each generated
+document ID is `id_start + doc_id`. At segment finalization, a provider picks
+the start ID; the default starts from a random UUIDv4. One optional `.uuid`
+segment component stores `(id_start, num_docs)` ranges per field. The PR adds
+fast-field reads, term/set/range/existence queries, document-frequency checks,
+query-parser support, sorting, document-store synthesis, and merge support.
+Index sorting by DenseUuid is rejected, and user-supplied document values are
+ignored. The PR description gives no comparative performance measurements or
+test-run record; the 37-file diff spans schema, query, sorting, storage, and
+merge paths. GitHub reports no submitted reviews, inline threads, or comments.
+
+The nearest local record is FTS-057: Tantivy 0.27 already has generated
+per-segment tie-breaker fields, and draft #3395 generalizes that API to
+32/128-bit SequentialId. PR #3401 is a different DenseUuid implementation
+with broader generated-field readers and query semantics, but both add a
+generated per-document identifier. FTS-223 covers #3391's U128 LinearRuns
+codec and FTS-224 covers #3392's U128 column type; neither is Hatrie support
+for a generated document ID. Hatrie's `TokenPostingsIndex.MatchRankedInto`
+orders equal scores by ascending row ID and has no non-test ranked-index
+caller. `SQLDecimal128` is signed scaled decimal arithmetic/RowBinary, not a
+generic U128 fast field. Hatrie has no segment-backed FTS store or generated
+segment ID. Using generated IDs as ranking ties would change established
+ordering; adding the field and its queries would introduce new schema and
+behavior. Exclude direct transfer from the behavior-preserving goal.
+
+No exact FTS-057 Hatrie implementation attempt or matched timing exists.
+FTS-223's upstream codec results are not #3401 performance evidence; CP4813's
+#3395 screen and the closed CH-U48 WAND A/A schedules remain distinct. The
+initial Redpanda search found PR #31594, but CP4798 already screened it under
+RPD-211, so it was not repeated. Refresh FTS-057 with #3401; add no FTS ID
+and change no Hatrie behavior.
