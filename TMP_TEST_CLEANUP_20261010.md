@@ -36127,6 +36127,14 @@ M052ae/controller/Go-test paths. The retained output is
 - Post-edit the final combined command passed in 1.27 s: FTS self-test 15/15, FTS map/crosswalk 227/227, inspiration self-test 12/12, adoption tests 8/8, 1,059 IDs, zero unmapped, 1,338 edges, 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. `git diff --check` passed. Immediate owned-temp status at 11:00 SGT returned exit `0`, total `0`, `remaining: []`.
 - PR #3352's parity tests and retained-heap/timing results are source-reported evidence only. No Hatrie code changed, and no Hatrie test or candidate timing ran because there is no boxed scorer-buffer owner or local implementation candidate.
 
+## CP4814 source-inventory validation — 2026-12-29
+
+- Baseline catalog gates passed before edits: FTS source map 229/229, crosswalk 229/229, 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), and zero eligible. The immediate owned-temp audit returned total 0, `remaining: []`.
+- OpenSearch PR #24161 is open and non-draft. It unwraps `BoostQuery` around a date range under `bool.filter`, and guards the existing points-index histogram rewrite for positive `min_score` and score-dependent subaggregations. Its `big5` figures are source-product measurements.
+- Hatrie has no points index, SQL date-histogram caller, or compatible aggregation rewrite. `TypedTable.Histogram` is a separate exact snapshot with no SQL executor caller. FTS-054 interval skipping and FTS-069 bulk collection are adjacent but distinct; the prior range-histogram planner regression is a different method.
+- No FTS-230-specific Hatrie attempt or candidate timing was found. No production code or behavior changed. The source row is excluded for lack of a compatible owner and caller.
+- The pre-edit Git inventory had no staged, modified, or nonignored untracked paths. Twenty-seven existing ignored paths remain classified and preserved: 18 local branch-review/recovery helpers, seven recovery-evidence paths, and two generated Svelte output/dependency directories. No task-owned temporary paths remain.
+- CP4814 source and receipt publication are pending catalog gates and the primary-branch push.
 ## CP4813 source-inventory validation — 2026-12-29
 
 - Baseline catalog validators passed before source-document edits: FTS self-test 15, FTS map/crosswalk 229/229, inspiration self-test 12, adoption tests 8, 1,061 IDs, zero unmapped, 1,340 edges, and 1,066 mechanisms (586 represented, 246 excluded, 234 held, zero unresolved, zero eligible). The immediate owned-temp audit returned total 0, `remaining: []`.

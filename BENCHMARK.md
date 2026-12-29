@@ -64488,3 +64488,38 @@ No FTS-057-specific local implementation or timing attempt was found. The
 closed CH-U48 WAND A/A attempts cover pruning and are not tie-breaker evidence.
 Exclude direct transfer under FTS-057; keep FTS-223 and FTS-224 as separate
 dependency rows. No Hatrie code, correctness test, or candidate timing ran.
+
+## CP4814 source screen: OpenSearch PR #24161 date histograms under bool filters — 2026-12-29
+
+Open [OpenSearch PR #24161](https://github.com/opensearch-project/OpenSearch/pull/24161)
+unwraps a `BoostQuery` around a filter-only bool query so a date range inside
+`bool.filter` can use the existing points-index date-histogram rewrite. The
+path also covers auto-date and composite histogram sources. The PR skips this
+path when `min_score` is positive or a subaggregation needs scores, addressing
+cases where bypassing per-document collection would count below-threshold
+documents or leave score-dependent aggregations without a scorer.
+
+On the first 10M `big5` documents on Apple Silicon, the PR reports alternating
+two-run p50 service times of 66.9/64.8 ms to 1.25/1.23 ms for hourly buckets
+and 103.7/72.0 ms to 4.71/4.77 ms for minute buckets with the range in
+`bool.filter`. The same minute range as a top-level query was already fast
+(4.48/4.50 to 4.23/4.11 ms). One `date_histogram_minute_agg` comparison was
+5% slower (5.35/5.13 to 5.54/5.53 ms), but two other comparisons were level;
+`avg` subaggregation showed no consistent gain. The PR reports identical
+responses across 114 benchmark operations and passing integration, cluster,
+and precommit checks. These are source-author OpenSearch results; they are
+not verified Hatrie measurements.
+
+Hatrie has no points index, query-wrapper rewrite for date aggregation, or
+SQL `date_histogram` caller. `ColumnarNumericSegments` use min/max summaries
+to reject disjoint SQL predicate segments, not to bulk-collect matching rows
+into histogram buckets. `TypedTable.Histogram` is an independent exact
+snapshot API with no SQL executor caller. FTS-054 covers doc-value interval
+skipping during histogram collection; FTS-069 covers bulk aggregation
+collection. Both are adjacent to this PR but use distinct mechanisms.
+
+No exact FTS-230 local attempt or candidate timing was found. The earlier
+range-histogram planner regression (+59.3% broad and +17.0% selective latency)
+is a different planner method; the closed CH-U48 WAND schedules concern
+ranked-postings pruning and do not apply. Exclude direct transfer because the
+compatible owner and caller are absent. No Hatrie code or behavior changed.

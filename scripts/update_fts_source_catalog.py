@@ -37,6 +37,8 @@ OLD_CP4812 = "- [ ] Select one unreviewed mechanism from current Redpanda or lea
 PENDING_CP4812 = """- [ ] CP4812 source screen prepared under existing FTS-017: open Tantivy PR #3283 copies stored positional deltas directly during term-postings segment merges. It reports 6.7–13.0% faster low-cardinality merge cases on an Apple M1, with unique-term cases at noise. Hatrie's TT-024 stores absolute positions in memory and emits deltas into one deterministic HTI1 snapshot; it has no segment-merge writer or in-repository non-test BuildTextIndex caller. Deduplicate under FTS-017 and add no ID. No Hatrie candidate timing or production edit ran. Keep open until catalog gates and publication pass."""
 OLD_CP4813 = "- [ ] Screen one distinct mechanism from current Redpanda or leading FTS/Tantivy sources; check source status, local owner/caller, overlap, performance evidence, and prior failures before proposing implementation."
 PENDING_CP4813 = """- [ ] CP4813 source screen prepared under existing FTS-057: open draft Tantivy PR #3395 generalizes generated segment tie-breakers to opt-in 32/128-bit SequentialId fields. It depends on open PR #3392's U128 substrate and PR #3391's LinearRuns codec; their source rows are already FTS-224 and FTS-223. PR #3395 reports no comparative performance result. Hatrie has no segment-backed FTS fast-field owner or non-test ranked-index caller; MatchRankedInto preserves descending score then ascending row-ID ties. SQLDecimal128 is signed decimal arithmetic/RowBinary, not a generic U128 fast field. Exclude direct transfer because ranking order and schema/query behavior would change; keep the closed WAND failures separate. Add no ID; no Hatrie code or candidate timing ran. Keep open until catalog gates and publication pass."""
+OLD_CP4814 = "- [ ] Screen the next distinct mechanism from current Redpanda or leading FTS/Tantivy sources; check current source status, local owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."
+PENDING_CP4814 = """- [ ] CP4814 source screen prepared as FTS-230: open OpenSearch PR #24161 unwraps `BoostQuery` around a date range so the existing date-histogram points-index rewrite also handles `bool.filter`; it skips the fast path when `min_score > 0` or subaggregations need scores. The PR reports 53x hourly and 18x minute bool-filter gains on its 10M `big5` workload, but top-level range was already fast, one minute aggregation was 5% slower in one comparison, and `avg` showed no consistent gain. Hatrie has no point-index date aggregation or SQL date-histogram caller; its `TypedTable.Histogram` is an independent snapshot API. This is distinct from FTS-054 doc-value interval skipping and FTS-069 bulk collection. Exclude direct transfer; no exact local attempt or candidate timing exists, and the prior range-histogram planner regression is a different method. Keep open until catalog gates and publication pass."""
 
 
 FTS_228_ROW = """| FTS-228 | Open Lucene PR [#17191](https://github.com/apache/lucene/pull/17191) adds `RunDocIdSet` per 65,536-document block to store clustered document IDs as range endpoints, alongside sparse short arrays and dense bitsets. It also adds bulk `DocIdStream` construction and a specialized `NotDocIdSet`-to-`FixedBitSet` path. The PR claims lower memory and faster build/output for clustered data but gives no comparative benchmark figures. | Hatrie `RoaringBitmap` is a current shared owner used by `TokenPostingsIndex`, `BitmapIndex`, and SQL bitmaps. Its 16-bit containers use sorted `[]uint16` arrays through 4,096 values and 1,024-word bitsets above that, shrinking at 2,048. Public `RoaringBitmapSnapshot` and `VisitContainers` expose only `array` and `bits` representations. Existing Roaring/bitmap benchmarks do not isolate clustered multi-run containers. | Hold an internal run-container candidate only if test-first parity preserves Add/Remove, duplicate, clone/restore, snapshot, and visitor semantics without adding hot-path materialization. Require stable same-source clustered, fragmented, and random controls before candidate timing. No FTS-228 Hatrie attempt or timing exists. Distinguish FTS-101's array/bitset thresholds and FTS-103's single continuous range. Map the PR's bulk builder to FTS-104/108 and complement-to-bitset path to FTS-105/109; keep their prior dispositions and failed schedules unchanged. |"""
@@ -148,6 +150,46 @@ decode/re-encode merge is absent; keep HTI1 bytes and validation unchanged.
 FTS_017_PRODUCT_ROW_CP4812 = """| FTS-017 | Tantivy's segment writers avoid redundant copies and unnecessary flushes. Open PR [#3283](https://github.com/quickwit-oss/tantivy/pull/3283) reuses already delta-encoded term positions during plain and sorted postings merges instead of decoding them to absolute positions and rebuilding deltas. On Apple M1, alternating six baseline and five PR merge_segments runs report 6.7–13.0% lower medians for low-cardinality terms; unique-term controls are at noise. These are Tantivy measurements, not Hatrie results. | Hatrie has no FTS segment writer. \x60TT-024\x60 stores absolute positions in memory and exports one bounded deterministic \x60HTI1\x60 snapshot, writing row and position deltas directly. No positional-segment merge writer or non-test in-repository \x60BuildTextIndex\x60 caller exists. Existing build/marshal/restore measurements cover whole-index work, not segment copying. | Exclude direct transfer because Hatrie has no decode/re-encode merge path. Deduplicate under this existing FTS-017 row; preserve exact \x60HTI1\x60 bytes and validation. No matching merge attempt or candidate timing exists; \x60TT-024\x60 cursor A/A failures concern query lookup. |"""
 CROSSWALK_017_ROW_CP4812 = """| FTS-017 | \x60CH-U09\x60 persists versioned SQL cache snapshots, not FTS segments; \x60CH-U13\x60/\x60CH-U48\x60 are in-memory FTS owners. | \x60TT-024\x60 exports one deterministic \x60HTI1\x60 text-index frame; it has no segment writer or merge pipeline. | \x60CH-25\x60/\x60CH-26\x60 cover postings and phrase behavior; \x60TR-21a\x60 builds a secondary index online, not FTS segments. | \x60C216\x60 selects dictionary layouts, not segment output. | \x60RPD-017\x60 covers lifetime-bounded buffer borrowing in wire/replication, while \x60RPD-031\x60/\x60RPD-032\x60 cover compaction memory/scheduling; neither owns an FTS segment writer. | Open Tantivy PR #3283 reuses stored position deltas in plain and sorted term-postings segment merges. Hatrie's \x60materializedTextPosting\x60 keeps absolute position integers in memory, and \x60MarshalTextIndex\x60 emits deltas once into a whole-index \x60HTI1\x60 frame; no merge of positional segments exists. Existing \x60TT-024\x60 build/marshal/restore timings do not isolate merge work. No non-test in-repository \x60BuildTextIndex\x60 caller, exact merge attempt, or local candidate timing was found. The \x60TT-024\x60 cursor A/A closure concerns query lookup, not this writer path. | Deduplicate #3283 under FTS-017 and exclude direct transfer because Hatrie has no segment-merge writer or caller. Preserve snapshot bytes and validation. |"""
 FTS_057_PRODUCT_ROW_CP4813 = """| FTS-057 | Tantivy 0.27 generates per-segment tie-breaker fast fields with consecutive values from a random offset, preserved across merges. Open draft PR [#3395](https://github.com/quickwit-oss/tantivy/pull/3395) generalizes the 32-bit tie-breaker to opt-in 32/128-bit SequentialId fields. It is stacked on open PR [#3392](https://github.com/quickwit-oss/tantivy/pull/3392) for U128 columns and relies on open PR [#3391](https://github.com/quickwit-oss/tantivy/pull/3391) for LinearRuns compression. PR #3395 reports no comparative performance result; PR #3391's separate codec measurements remain under FTS-223. | Hatrie's \x60TokenPostingsIndex.MatchRankedInto\x60 orders by descending score and then ascending row ID. There is no segment-backed FTS fast-field or sort owner and no non-test ranked-index caller. The only local 128-bit type is signed \x60SQLDecimal128\x60 for decimal arithmetic and RowBinary; it is not a generic U128 fast field. FTS-223 and FTS-224 already cover the separate U128 codec and column-type dependencies. | Exclude direct transfer from the behavior-preserving goal: using a generated ID for ranking ties would replace the existing row-ID tie order, and the opt-in SequentialId adds schema/query behavior. No FTS-057-specific local implementation or timing exists; the closed WAND A/A attempts are a different pruning method. Do not treat FTS-223's codec benchmark as a PR #3395 result; add no new source ID. |"""
+CROSSWALK_230_ROW_CP4814 = """| FTS-230 | No exact Product row; `CH-U11`/`CH-U49` discuss skip-index selection, not query-wrapper recognition for a date-histogram points-index fast path. | `CH-002` and `CH-048` use numeric segment min/max for SQL predicate pruning, not point-index aggregation rewrites. | `CH-24` covers skip-index diagnostics and `CH-38` aggregate state; neither rewrites point queries. | `C210` exposes an exact `TypedTable.Histogram` snapshot, with no SQL executor caller. | None: no Redpanda point-index date-aggregation or query-rewrite owner. | OpenSearch PR #24161 unwraps `BoostQuery` so a date range inside `bool.filter` reaches an existing points-index date-histogram rewrite. It also skips that path for positive `min_score` and score-dependent subaggregations. Hatrie has no point index, SQL `date_histogram`, or compatible aggregation rewrite owner; its on-demand `TypedTable.Histogram` is separate. Upstream bool-filter gains do not measure Hatrie. No exact local attempt or candidate timing exists. | Exclude direct transfer because the compatible point-index/date-aggregation path is absent. FTS-054 doc-value interval skipping and FTS-069 bulk collection are related to histograms but use different mechanisms. The recorded range-histogram planner regression is also a different method. |"""
+FTS_230_PRODUCT_ROW_CP4814 = """| FTS-230 | OpenSearch PR [#24161](https://github.com/opensearch-project/OpenSearch/pull/24161) unwraps `BoostQuery` so a range inside `bool.filter` reaches the existing date-histogram points-index fast path; it also applies to auto-date and composite histograms. It skips the rewrite when `min_score > 0` or a subaggregation needs scores. On the first 10M `big5` documents, alternating two-run p50 service times report 53x for hourly and 18x for minute bool-filter ranges; top-level range was already optimized. One minute aggregation is 5% slower in one comparison (level in two others), and `avg` showed no consistent gain. These are OpenSearch results, not Hatrie measurements. | Hatrie has no points index or SQL date-histogram aggregation/rewrite. `TypedTable.Histogram` computes an on-demand exact snapshot and has no SQL executor caller. `ColumnarNumericSegments` prune SQL predicates by min/max, not by rewriting a range query into bucket collection. | Exclude direct transfer because Hatrie lacks the compatible point-index date-aggregation owner and caller. FTS-054 doc-value interval skipping and FTS-069 bulk collection are adjacent but distinct. No FTS-230-specific local attempt or timing exists; the earlier range-histogram planner regression is a different method. Keep query, score, and aggregation behavior unchanged. |"""
+CROSSWALK_057_ROW_CP4813 = """| FTS-057 | \x60CH-U48\x60 owns ranked FTS but has no segment-generated tie-breaker; \x60CH-U18\x60 is primary-key mark pruning, not a sort key. | \x60CH-048\x60 has typed predicate kernels, not per-segment FTS sort fields. | \x60CH-25\x60/\x60CH-26\x60 own token postings; neither adds a generated sort field. | \x60T218\x60 is an ordered TREE index, not a generated per-segment FTS tie-breaker. | None: Hatrie has no local FTS segment-sort owner. | Tantivy 0.27 generates consecutive per-segment tie-breaker fields from random offsets and preserves them across merges. Open draft PR #3395 generalizes the 32-bit field to opt-in 32/128-bit SequentialId; open #3392 supplies U128 columns and open #3391 supplies LinearRuns. Hatrie's \x60TokenPostingsIndex.MatchRankedInto\x60 keeps descending-score/ascending-row-ID order and has no non-test ranked-index caller. \x60SQLDecimal128\x60 is signed decimal arithmetic/RowBinary, not a U128 fast field. FTS-223/224 already cover the dependencies. PR #3395 has no comparative performance result; the #3391 codec result is separate. No direct local attempt was found. | Exclude from the behavior-preserving scope because generated tie IDs change existing ranking tie order and SequentialId adds schema/query behavior. Keep the closed CH-U48 WAND calibrations separate; no Hatrie candidate timing ran and no new FTS ID is needed. |"""
+CROSSWALK_230_ROW_CP4814 = """| FTS-230 | No exact Product row; `CH-U11`/`CH-U49` discuss skip-index selection, not query-wrapper recognition for a date-histogram points-index fast path. | `CH-002` and `CH-048` use numeric segment min/max for SQL predicate pruning, not point-index aggregation rewrites. | `CH-24` covers skip-index diagnostics and `CH-38` aggregate state; neither rewrites point queries. | `C210` exposes an exact `TypedTable.Histogram` snapshot, with no SQL executor caller. | None: no Redpanda point-index date-aggregation or query-rewrite owner. | OpenSearch PR #24161 unwraps `BoostQuery` so a date range inside `bool.filter` reaches an existing points-index date-histogram rewrite. It also skips that path for positive `min_score` and score-dependent subaggregations. Hatrie has no point index, SQL `date_histogram`, or compatible aggregation rewrite owner; its on-demand `TypedTable.Histogram` is separate. Upstream bool-filter gains do not measure Hatrie. No exact local attempt or candidate timing exists. | Exclude direct transfer because the compatible point-index/date-aggregation path is absent. FTS-054 doc-value interval skipping and FTS-069 bulk collection are related to histograms but use different mechanisms. The recorded range-histogram planner regression is also a different method. |"""
+ADOPTION_DATE_HISTOGRAM_FILTER_CP4814 = """| date-histogram-bool-filter-rewrite | FTS-230 | excluded | CP4814 | OpenSearch #24161 recognizes a date range under `bool.filter` for an existing points-index histogram fast path, with `min_score` and score-dependent subaggregation guards. Hatrie has no points index or SQL date-histogram caller; `TypedTable.Histogram` is a separate snapshot API. FTS-054 interval skipping and FTS-069 collection batching are distinct. |"""
+BENCHMARK_SECTION_CP4814 = """## CP4814 source screen: OpenSearch PR #24161 date histograms under bool filters — 2026-12-29
+
+Open [OpenSearch PR #24161](https://github.com/opensearch-project/OpenSearch/pull/24161)
+unwraps a `BoostQuery` around a filter-only bool query so a date range inside
+`bool.filter` can use the existing points-index date-histogram rewrite. The
+path also covers auto-date and composite histogram sources. The PR skips this
+path when `min_score` is positive or a subaggregation needs scores, addressing
+cases where bypassing per-document collection would count below-threshold
+documents or leave score-dependent aggregations without a scorer.
+
+On the first 10M `big5` documents on Apple Silicon, the PR reports alternating
+two-run p50 service times of 66.9/64.8 ms to 1.25/1.23 ms for hourly buckets
+and 103.7/72.0 ms to 4.71/4.77 ms for minute buckets with the range in
+`bool.filter`. The same minute range as a top-level query was already fast
+(4.48/4.50 to 4.23/4.11 ms). One `date_histogram_minute_agg` comparison was
+5% slower (5.35/5.13 to 5.54/5.53 ms), but two other comparisons were level;
+`avg` subaggregation showed no consistent gain. The PR reports identical
+responses across 114 benchmark operations and passing integration, cluster,
+and precommit checks. These are source-author OpenSearch results; they are
+not verified Hatrie measurements.
+
+Hatrie has no points index, query-wrapper rewrite for date aggregation, or
+SQL `date_histogram` caller. `ColumnarNumericSegments` use min/max summaries
+to reject disjoint SQL predicate segments, not to bulk-collect matching rows
+into histogram buckets. `TypedTable.Histogram` is an independent exact
+snapshot API with no SQL executor caller. FTS-054 covers doc-value interval
+skipping during histogram collection; FTS-069 covers bulk aggregation
+collection. Both are adjacent to this PR but use distinct mechanisms.
+
+No exact FTS-230 local attempt or candidate timing was found. The earlier
+range-histogram planner regression (+59.3% broad and +17.0% selective latency)
+is a different planner method; the closed CH-U48 WAND schedules concern
+ranked-postings pruning and do not apply. Exclude direct transfer because the
+compatible owner and caller are absent. No Hatrie code or behavior changed.
+"""
 CROSSWALK_057_ROW_CP4813 = """| FTS-057 | \x60CH-U48\x60 owns ranked FTS but has no segment-generated tie-breaker; \x60CH-U18\x60 is primary-key mark pruning, not a sort key. | \x60CH-048\x60 has typed predicate kernels, not per-segment FTS sort fields. | \x60CH-25\x60/\x60CH-26\x60 own token postings; neither adds a generated sort field. | \x60T218\x60 is an ordered TREE index, not a generated per-segment FTS tie-breaker. | None: Hatrie has no local FTS segment-sort owner. | Tantivy 0.27 generates consecutive per-segment tie-breaker fields from random offsets and preserves them across merges. Open draft PR #3395 generalizes the 32-bit field to opt-in 32/128-bit SequentialId; open #3392 supplies U128 columns and open #3391 supplies LinearRuns. Hatrie's \x60TokenPostingsIndex.MatchRankedInto\x60 keeps descending-score/ascending-row-ID order and has no non-test ranked-index caller. \x60SQLDecimal128\x60 is signed decimal arithmetic/RowBinary, not a U128 fast field. FTS-223/224 already cover the dependencies. PR #3395 has no comparative performance result; the #3391 codec result is separate. No direct local attempt was found. | Exclude from the behavior-preserving scope because generated tie IDs change existing ranking tie order and SequentialId adds schema/query behavior. Keep the closed CH-U48 WAND calibrations separate; no Hatrie candidate timing ran and no new FTS ID is needed. |"""
 ADOPTION_RANK_TIES_OLD_CP4813 = """| generated-ranking-ties | FTS-057 | excluded | CP4162 | Generated segment order could replace deterministic row-ID ties. |"""
 ADOPTION_RANK_TIES_CP4813 = """| generated-ranking-ties | FTS-057 | excluded | CP4813 | CP4162 established Hatrie's deterministic row-ID tie order. Draft Tantivy #3395 adds 32/128-bit SequentialId fields; FTS-223/224 already cover its U128 dependencies. Hatrie has no segment-backed FTS fast-field owner or non-test ranked caller. Using generated IDs would change ranking ties and add schema/query behavior; #3391 codec results are not #3395 performance evidence. |"""
@@ -236,9 +278,9 @@ def apply_edit(text: str, edit: Edit) -> str:
         if len(matches) != 1:
             raise ValueError(f"line anchor is not unique in {edit.path}: {edit.anchor!r}")
         index = matches[0]
+        if edit.replacement in lines[index]:
+            return text
         if edit.old not in lines[index]:
-            if edit.replacement in lines[index]:
-                return text
             raise ValueError(f"line text missing in {edit.path}: {edit.old!r}")
         if lines[index].count(edit.old) != 1:
             raise ValueError(f"line text is not unique in {edit.path}: {edit.old!r}")
@@ -446,6 +488,52 @@ def source_edits_cp4813(snapshot_at: str) -> list[Edit]:
     ]
 
 
+CP4814_CLEANUP_PENDING = """## CP4814 source-inventory validation — 2026-12-29
+
+- Baseline catalog gates passed before edits: FTS source map 229/229, crosswalk 229/229, 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), and zero eligible. The immediate owned-temp audit returned total 0, `remaining: []`.
+- OpenSearch PR #24161 is open and non-draft. It unwraps `BoostQuery` around a date range under `bool.filter`, and guards the existing points-index histogram rewrite for positive `min_score` and score-dependent subaggregations. Its `big5` figures are source-product measurements.
+- Hatrie has no points index, SQL date-histogram caller, or compatible aggregation rewrite. `TypedTable.Histogram` is a separate exact snapshot with no SQL executor caller. FTS-054 interval skipping and FTS-069 bulk collection are adjacent but distinct; the prior range-histogram planner regression is a different method.
+- No FTS-230-specific Hatrie attempt or candidate timing was found. No production code or behavior changed. The source row is excluded for lack of a compatible owner and caller.
+- The first post-apply updater verification stopped at `INSPIRATION_CROSSWALK.md`: a line-replace edit matched its old prefix even though the full appended replacement was already present. No later catalog checks ran. The helper now checks the complete replacement first, and its self-test covers this overlapping idempotence case.
+- The pre-edit Git inventory had no staged, modified, or nonignored untracked paths. Twenty-seven existing ignored paths remain classified and preserved: 18 local branch-review/recovery helpers, seven recovery-evidence paths, and two generated Svelte output/dependency directories. No task-owned temporary paths remain.
+- CP4814 source and receipt publication are pending catalog gates and the primary-branch push."""
+
+
+def source_edits_cp4814(snapshot_at: str) -> list[Edit]:
+    adoption_snapshot = f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,062 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 211/211, and supplementary FTS 230/230. It found zero unmapped
+IDs, 1,341 source-to-mechanism edges, and 1,067 distinct mechanisms:
+586 represented, 247 excluded, 234 held, zero unresolved, and zero
+eligible. CP4814 adds FTS-230 for OpenSearch PR #24161's `bool.filter`
+date-range recognition in the existing points-index histogram rewrite.
+Hatrie has no compatible point-index/date-aggregation owner or SQL caller;
+`TypedTable.Histogram` is an independent exact snapshot API. FTS-054 interval
+skipping and FTS-069 bulk collection are distinct adjacent methods. The
+ledger-derived eligible count remains zero. See CP4814 in `GOAL_PROGRESS.md`.
+A complete ID map does not convert an excluded or held mechanism into an
+eligible optimization."""
+    crosswalk_summary_old = "CP4813 screens draft Tantivy PR #3395 under existing FTS-057 and adds no ID."
+    crosswalk_summary_new = crosswalk_summary_old + " CP4814 adds FTS-230 for OpenSearch PR #24161's date-histogram bool-filter rewrite."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 229 patterns reconciled on 2026-12-29.", "Supplementary seed map with 230 patterns reconciled on 2026-12-29."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-229 |", FTS_230_PRODUCT_ROW_CP4814),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 230 |", "| 229 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", crosswalk_summary_new, old=crosswalk_summary_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "maps 230/230", "maps 229/229"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 229 supplementary FTS IDs gives 1061 audited IDs.", "Adding 230 supplementary FTS IDs gives 1062 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-229)", "## FTS primary-catalog deduplication (FTS-001 through FTS-230)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-229 |", CROSSWALK_230_ROW_CP4814),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot, end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "append", "| date-histogram-bool-filter-rewrite |", ADOPTION_DATE_HISTOGRAM_FILTER_CP4814),
+        Edit("BENCHMARK.md", "append", "## CP4814 source screen:", BENCHMARK_SECTION_CP4814),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4814, PENDING_CP4814),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4813 source-inventory validation — 2026-12-29", CP4814_CLEANUP_PENDING),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -479,6 +567,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4812(snapshot_at)
     elif screen == "cp4813":
         edits_for_screen = source_edits_cp4813(snapshot_at)
+    elif screen == "cp4814":
+        edits_for_screen = source_edits_cp4814(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -694,6 +784,52 @@ def receipt_cp4813(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4813 publication receipt and final validation")
 
 
+def receipt_cp4814(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    done = (
+        f"- [x] {completed_at} ({elapsed}) CP4814 screened open OpenSearch PR #24161 and added FTS-230 as excluded. The source unwraps BoostQuery so a date range under bool.filter reaches the existing points-index histogram rewrite, with guards for positive min_score and score-dependent subaggregations. Its 53x hourly and 18x minute results are OpenSearch measurements; top-level range was already optimized, one minute aggregation was 5% slower in one comparison, and avg showed no consistent gain. Hatrie has no points index or SQL date-histogram caller; TypedTable.Histogram is an independent snapshot API. FTS-054 interval skipping, FTS-069 bulk collection, and the old range-histogram planner regression are distinct. No exact local attempt or candidate timing exists; no production behavior changed. Full gates passed at 230/230 FTS rows, 1,062 IDs, zero unmapped, 1,341 edges, 1,067 mechanisms (586 represented, 247 excluded, 234 held), and zero eligible. FTS self-test 15, crosswalk, inspiration self-test 12, adoption tests 8, updater verification, benchmark Markdown, and diff checks passed; owned-temp audits were empty. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4814, done))
+    next_item = """## CP4815 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen one distinct current source mechanism; verify source status, local owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."""
+    if "## CP4815 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4814 source-inventory validation — 2026-12-29
+
+- Baseline gates passed before edits: FTS 229/229, 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), zero eligible; owned-temp inventory was empty.
+- OpenSearch PR #24161 remains open and non-draft. It recognizes a range under `bool.filter` for an existing points-index date-histogram path and skips that path for positive `min_score` or score-dependent subaggregations. Upstream reports 53x hourly and 18x minute bool-filter cases on the first 10M `big5` documents; top-level range was already optimized, one minute aggregate was 5% slower in one comparison, and avg had no consistent gain.
+- Hatrie has no compatible points-index/date-aggregation owner or SQL caller. `TypedTable.Histogram` is a separate exact snapshot API. FTS-054 interval skipping and FTS-069 bulk collection are adjacent, distinct mechanisms; the earlier range-histogram planner regression is a different method. No exact local attempt or Hatrie candidate timing exists. No production code or behavior changed.
+- Post-edit gates passed at FTS 230/230, 1,062 IDs, zero unmapped, 1,341 edges, 1,067 mechanisms (586 represented, 247 excluded, 234 held), zero eligible; FTS self-test 15, crosswalk, inspiration self-test 12, adoption tests 8, updater verification, benchmark Markdown, and diff checks passed. Immediate owned-temp audits returned total 0, `remaining: []`.
+- Git inventory: only local `master` and `origin/master`, synchronized 0/0. No staged, modified, or nonignored untracked paths. The 27 pre-existing ignored paths remain classified and preserved: 18 local branch-review/recovery helpers, seven recovery-evidence paths, and two generated Svelte output/dependency directories.
+- Source commit {source_commit} is verified on origin/master with zero ahead/behind. CP4814 is complete; the next source screen is CP4815."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4814 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4813 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4814 publication receipt and final validation")
+
+
 def self_test() -> None:
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
@@ -715,6 +851,10 @@ def self_test() -> None:
     line_set = apply_edit(sample, line_set_edit)
     if line_set != "before\n| FTS-227 | canonical row |\nafter\n" or apply_edit(line_set, line_set_edit) != line_set:
         raise AssertionError("line-set idempotence self-test failed")
+    overlapping_replace = Edit("fixture.md", "line-replace", "| FTS-227 |", "| FTS-227 | old row; evidence |", old="old row")
+    overlapping_text = "before\n| FTS-227 | old row; evidence |\nafter\n"
+    if apply_edit(overlapping_text, overlapping_replace) != overlapping_text:
+        raise AssertionError("overlapping line-replace idempotence self-test failed")
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-update-test-") as scratch:
         path = Path(scratch) / "fixture.md"
         atomic_write(path, changed.encode("utf-8"), 0o600)
@@ -726,7 +866,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813"), default="cp4813")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814"), default="cp4814")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -743,6 +883,8 @@ def main() -> int:
             receipt_cp4811(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4812":
             receipt_cp4812(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4814":
+            receipt_cp4814(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
