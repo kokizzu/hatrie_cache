@@ -65742,3 +65742,33 @@ stability gate, so the ratio is descriptive and not acceptance evidence.
 This benchmark does not measure COUNT. No Hatrie source implementation,
 candidate timing, contract, or behavior changed. FTS-253 records this method
 as represented; no implementation candidate is selected.
+
+## CP4853 source screen: Redpanda PR #31615 bounded Iceberg I/O fanout — 2026-12-30
+
+Open, non-draft [Redpanda PR #31615](https://github.com/redpanda-data/redpanda/pull/31615)
+was checked at head `194c148d4687933c9e82b2a765342c78857b5610` (updated
+2026-08-19 UTC). It bounds concurrent Iceberg manifest downloads at 8,
+partitioned Parquet writer finish/uploads at 10, and independent manifest-bin
+merges at 8. Downloaded manifests are then processed serially; parallel bin
+results are collected by bin index. The PR release note says parallel S3 work
+should hide latency but reports no comparative benchmark.
+
+Hatrie's `RemotePartCache.Prefetch` already provides caller-bounded remote
+reads and an optional cache-wide cap, mapped to RPD-002/RPD-024. Existing
+read-path measurements are latency-dependent: 1.49x slower with a zero-latency
+loader and 1.99x faster with modeled 100-us latency. They do not measure
+manifest downloads or upload/merge fanout. The upload owners are
+`ObjectStoreTarget.Backup` and `UploadRemotePartMultipart`; neither has an
+in-repository non-test caller. Backup uploads sorted paths sequentially and
+publishes its manifest after payload success; multipart upload persists each
+completed part in order. Unbounded or out-of-order parallel completion could
+change partial remote side effects, error selection, persisted progress, or
+resume boundaries. Hatrie has no Iceberg manifest-bin or Parquet writer owner.
+The separate T042 parallel journal-replay variants were 1.06x and 1.52x slower
+with 2.26x and 2.20x bytes; they are unrelated CPU/replay results, not evidence
+for or against this I/O path.
+
+Refresh RPD-002 with PR #31615 and add no new source ID: its bounded manifest
+read maps to the existing prefetch owner, its writer upload repeats the held
+backup residual, and its Iceberg manifest merge has no local counterpart. No
+Hatrie candidate test, timing, implementation, contract, or behavior changed.

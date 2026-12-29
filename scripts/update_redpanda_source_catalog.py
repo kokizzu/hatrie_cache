@@ -118,9 +118,12 @@ def apply_edit(text: str, edit: Edit) -> str:
         if len(matches) != 1:
             raise ValueError(f"line anchor is not unique in {edit.path}: {edit.anchor!r}")
         line = lines[matches[0]]
-        if edit.replacement in line:
+        old_count = line.count(edit.old)
+        if edit.replacement in line and (
+            old_count == 0 or (old_count == 1 and edit.old in edit.replacement)
+        ):
             return text
-        if line.count(edit.old) != 1:
+        if old_count != 1:
             raise ValueError(f"line text is not unique in {edit.path}: {edit.old!r}")
         lines[matches[0]] = line.replace(edit.old, edit.replacement, 1)
         return "".join(lines)
@@ -134,7 +137,51 @@ def apply_edit(text: str, edit: Edit) -> str:
     raise ValueError(f"unsupported operation: {edit.operation}")
 
 
-def source_edits(snapshot_at: str, include_progress: bool = True) -> list[Edit]:
+def source_edits_cp4853(snapshot_at: str, include_progress: bool = True) -> list[Edit]:
+    rpd002_old = "Size a bounded in-flight window for high-latency object-store work using measured latency and throughput. " + RPD_002_CP4853_SOURCE
+    crosswalk_old = """- `RPD-002`'s prefetch portion is the same owner and evidence as RPD-024, so it
+  is not counted as a second generic read-window candidate. Its upload/backup
+  owners are now identified, but there is no non-test in-repo caller, remote-
+  latency benchmark, or queue-depth profile. `ObjectStoreTarget.Backup` sorts
+  all paths, uploads sequentially, and writes its manifest only after payloads
+  succeed. `UploadRemotePartMultipart` persists each successful part in order.
+  Parallelizing either path could change partial remote side effects, error
+  order, persistence order, or resume boundaries. Park this residual under the
+  current no-contract/no-behavior-change scope; do not retry a concurrency
+  window unchanged. Reopen only with a named caller and workload evidence for a
+  behavior-preserving optimization."""
+    crosswalk_summary_old = "CP4852 adds represented FTS-253 for Tantivy PR #3077's whole-column aggregate metadata path, already present in Hatrie's SQL executor; `verify-fts-catalog-crosswalk` maps 253/253 across the four core catalogs and Redpanda."
+    crosswalk_summary_new = "CP4852 adds represented FTS-253 for Tantivy PR #3077's whole-column aggregate metadata path, already present in Hatrie's SQL executor; CP4853 refreshes existing RPD-002 with Redpanda PR #31615's bounded Iceberg I/O evidence and adds no ID; `verify-fts-catalog-crosswalk` maps 253/253 across the four core catalogs and Redpanda."
+    redpanda_crosswalk_old = "CP4832 screens ENA IRQ queue-index parsing under RPD-213."
+    redpanda_crosswalk_new = redpanda_crosswalk_old + " CP4853 refreshes RPD-002 with Redpanda PR #31615's bounded Iceberg I/O evidence; no ID is added."
+    redpanda_summary_old = "CP4832 adds RPD-213 for ENA IRQ queue-index parsing, bringing\nthe inventory to 213 rows total; it is a host-tuning correctness fix without a\nmatching Hatrie owner or comparative performance result."
+    redpanda_summary_new = redpanda_summary_old + " CP4853 refreshes RPD-002 with PR #31615's Iceberg I/O evidence; no source ID is added."
+    edits = [
+        Edit("REDPANDA_IDEAS.md", "line-replace", "| RPD-002 |", RPD_002_CP4853_SOURCE, old=rpd002_old),
+        Edit("REDPANDA_IDEAS.md", "replace", redpanda_summary_old, redpanda_summary_new),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", crosswalk_old, RPD_002_CP4853_CROSSWALK),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [Redpanda Ideas]", redpanda_crosswalk_new, old=redpanda_crosswalk_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", crosswalk_summary_old, crosswalk_summary_new),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4853(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "line-replace", "| remote-prefetch-window |", "CP4853 | One explicit bounded Prefetch path; #31615's eight-way manifest downloads map to this existing read owner. Raising defaults changes loader traffic.", old="CP3116/CP4853 | One explicit bounded Prefetch path; #31615's eight-way manifest downloads map to this existing read owner. Raising defaults changes loader traffic."),
+        Edit("CATALOG_ADOPTION.md", "line-replace", "| parallel-backup-objects |", "CP4853 | #31615's parallel partition-writer finish/uploads repeat the held backup residual; Hatrie has no non-test upload caller or remote-latency baseline, and fanout could change error order or leave extra objects before manifest publication.", old="CP3116/CP4853 | #31615's parallel partition-writer finish/uploads repeat the held backup residual; Hatrie has no non-test upload caller or remote-latency baseline, and fanout could change error order or leave extra objects before manifest publication."),
+        Edit("BENCHMARK.md", "append", "## CP4853 source screen:", BENCHMARK_CP4853),
+    ]
+    if include_progress:
+        edits.extend(
+            [
+                Edit("GOAL_PROGRESS.md", "replace", OLD_CP4853, PENDING_CP4853),
+                Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4853 source-inventory validation — 2026-12-30", CP4853_CLEANUP_PENDING, end_marker="## CP4852 source-inventory validation — 2026-12-30"),
+            ]
+        )
+    return edits
+
+
+def source_edits(snapshot_at: str, include_progress: bool = True, screen: str = "cp4832") -> list[Edit]:
+    if screen == "cp4853":
+        return source_edits_cp4853(snapshot_at, include_progress)
+    if screen != "cp4832":
+        raise ValueError(f"unknown Redpanda source screen {screen!r}")
     summary_old = "CP4822 screens rpk --output-script NIC channel mutation under RPD-212."
     summary_new = summary_old + " CP4832 screens ENA IRQ queue-index parsing under RPD-213."
     section_new = (
@@ -200,9 +247,9 @@ def atomic_write(path: Path, content: bytes, mode: int) -> None:
         raise
 
 
-def planned_files(root: Path, snapshot_at: str, include_progress: bool = True) -> list[tuple[Path, bytes, bytes, int]]:
+def planned_files(root: Path, snapshot_at: str, include_progress: bool = True, screen: str = "cp4832") -> list[tuple[Path, bytes, bytes, int]]:
     grouped: dict[str, list[Edit]] = {}
-    for edit in source_edits(snapshot_at, include_progress):
+    for edit in source_edits(snapshot_at, include_progress, screen):
         grouped.setdefault(edit.path, []).append(edit)
     result = []
     for relative, edits in grouped.items():
@@ -217,8 +264,10 @@ def planned_files(root: Path, snapshot_at: str, include_progress: bool = True) -
     return result
 
 
-def has_receipt(root: Path) -> bool:
+def has_receipt(root: Path, screen: str = "cp4832") -> bool:
     goal_text = read_text(root / "GOAL_PROGRESS.md")
+    if screen == "cp4853":
+        return "## CP4853 — Redpanda PR #31615 bounded Iceberg I/O screen" in goal_text and "- [x] 2026-12-30" in goal_text
     return "## CP4832 — Redpanda PR #31672 ENA IRQ queue-index screen" in goal_text and "- [x] 2026-12-29" in goal_text
 
 
@@ -234,19 +283,19 @@ def format_diff(path: Path, old: bytes, new: bytes, root: Path) -> str:
     )
 
 
-def run_stage(stage: str, snapshot_at: str, root: Path = ROOT) -> None:
-    include_progress = not (stage == "verify" and has_receipt(root))
-    changes = planned_files(root, snapshot_at, include_progress)
+def run_stage(stage: str, snapshot_at: str, root: Path = ROOT, screen: str = "cp4832") -> None:
+    include_progress = not (stage == "verify" and has_receipt(root, screen))
+    changes = planned_files(root, snapshot_at, include_progress, screen)
     if stage == "verify":
         if changes:
             raise SystemExit(f"RPD source update is not verified: {len(changes)} file(s) differ")
-        print("CP4832 Redpanda source inventory update: verified")
+        print(f"{screen.upper()} Redpanda source inventory update: verified")
         return
     if stage == "plan":
         for path, old, new, _ in changes:
             print(f"--- {path.relative_to(root)} ({len(old)} -> {len(new)} bytes)")
             print(format_diff(path, old, new, root), end="")
-        print(f"CP4832 plan: {len(changes)} file(s) would change")
+        print(f"{screen.upper()} plan: {len(changes)} file(s) would change")
         return
     if stage != "apply":
         raise ValueError(f"unknown stage {stage}")
@@ -260,10 +309,15 @@ def run_stage(stage: str, snapshot_at: str, root: Path = ROOT) -> None:
         for path, content, mode in reversed(written):
             atomic_write(path, content, mode)
         raise
-    print(f"Applied CP4832 source inventory update to {len(changes)} files")
+    print(f"Applied {screen.upper()} source inventory update to {len(changes)} files")
 
 
-def record_receipt(root: Path, source_commit: str, completed_at: str, elapsed: str) -> None:
+def record_receipt(root: Path, source_commit: str, completed_at: str, elapsed: str, screen: str = "cp4832") -> None:
+    if screen == "cp4853":
+        record_receipt_cp4853(root, source_commit, completed_at, elapsed)
+        return
+    if screen != "cp4832":
+        raise ValueError(f"unknown Redpanda source screen {screen!r}")
     if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
         raise ValueError("source commit must be a hexadecimal Git SHA")
     if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
@@ -318,18 +372,202 @@ def record_receipt(root: Path, source_commit: str, completed_at: str, elapsed: s
     originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
     written: list[tuple[Path, bytes, int]] = []
     try:
-        for (path, content), (_, _, mode) in zip(changed, originals):
+        for (path, content), (_, before, mode) in zip(changed, originals):
             atomic_write(path, content.encode("utf-8"), mode)
-            written.append(next(item for item in originals if item[0] == path))
+            written.append((path, before, mode))
     except Exception:
         for path, before, mode in reversed(written):
             atomic_write(path, before, mode)
         raise
     print("Recorded CP4832 publication receipt and final validation")
 
+OLD_CP4853 = """## CP4853 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4853 = """## CP4853 — Redpanda PR #31615 bounded Iceberg I/O screen
+
+- [ ] Screened open, non-draft Redpanda PR #31615 at head `194c148d4687933c9e82b2a765342c78857b5610` and refreshed existing RPD-002 rather than adding a duplicate ID. It bounds Iceberg manifest downloads (8), partitioned Parquet writer finish/uploads (10), and manifest-bin merges (8); results are gathered before later serial metadata processing or restored to bin order. The PR supplies no comparative timings. Hatrie's bounded `RemotePartCache.Prefetch` already owns the download-side pattern under RPD-002/RPD-024. Hatrie has no Iceberg manifest or Parquet writer; `ObjectStoreTarget.Backup` and `UploadRemotePartMultipart` have no non-test callers and preserve sequential side-effect/resume order. Existing prefetch timing is latency-dependent (1.49x slower at zero loader latency, 1.99x faster with 100-us latency); it is not an Iceberg or upload-fanout result. Keep the upload residual held and do not time a candidate without an in-scope caller. Final catalog validation and publication are pending."""
+
+RPD_002_CP4853_SOURCE = (
+    "Size a bounded in-flight window for high-latency object-store work using measured latency and throughput. "
+    "Open, non-draft Redpanda PR [#31615](https://github.com/redpanda-data/redpanda/pull/31615), "
+    "at head `194c148d4687933c9e82b2a765342c78857b5610` and updated 2026-08-19 UTC, "
+    "bounds Iceberg manifest downloads at 8, partitioned Parquet writer finish/uploads at 10, "
+    "and independent manifest-bin merges at 8. It collects downloaded manifests before serial "
+    "metadata processing and restores parallel merge results to bin order. The PR says the "
+    "parallel S3 operations should hide latency but supplies no comparative benchmark."
+)
+
+RPD_002_CP4853_CROSSWALK = """- `RPD-002`'s prefetch portion is the same owner and evidence as RPD-024, so it
+  is not counted as a second generic read-window candidate. CP4853 checked open,
+  non-draft Redpanda PR #31615 at head `194c148d4687933c9e82b2a765342c78857b5610`.
+  It bounds Iceberg manifest downloads at 8, partitioned Parquet writer
+  finish/uploads at 10, and manifest-bin merges at 8; downloaded manifests are
+  processed serially and merge results are restored to bin order. The PR says
+  parallel S3 operations should hide latency but publishes no comparative
+  timings. Its manifest-download portion matches the existing RPD-024
+  `RemotePartCache.Prefetch` owner. The writer fanout overlaps the held
+  `parallel-backup-objects` residual, where Hatrie has no non-test upload caller
+  or remote-latency baseline and parallel effects could change error order and
+  leave extra objects. The manifest-bin merge has no Hatrie Iceberg manifest
+  owner. Existing prefetch measurements (1.49x slower with a zero-latency
+  loader, 1.99x faster with modeled 100-us latency) are read-path results, not
+  upload or manifest-merge evidence. No new source ID or implementation
+  candidate is added; keep the upload residual held."""
+
+BENCHMARK_CP4853 = """## CP4853 source screen: Redpanda PR #31615 bounded Iceberg I/O fanout — 2026-12-30
+
+Open, non-draft [Redpanda PR #31615](https://github.com/redpanda-data/redpanda/pull/31615)
+was checked at head `194c148d4687933c9e82b2a765342c78857b5610` (updated
+2026-08-19 UTC). It bounds concurrent Iceberg manifest downloads at 8,
+partitioned Parquet writer finish/uploads at 10, and independent manifest-bin
+merges at 8. Downloaded manifests are then processed serially; parallel bin
+results are collected by bin index. The PR release note says parallel S3 work
+should hide latency but reports no comparative benchmark.
+
+Hatrie's `RemotePartCache.Prefetch` already provides caller-bounded remote
+reads and an optional cache-wide cap, mapped to RPD-002/RPD-024. Existing
+read-path measurements are latency-dependent: 1.49x slower with a zero-latency
+loader and 1.99x faster with modeled 100-us latency. They do not measure
+manifest downloads or upload/merge fanout. The upload owners are
+`ObjectStoreTarget.Backup` and `UploadRemotePartMultipart`; neither has an
+in-repository non-test caller. Backup uploads sorted paths sequentially and
+publishes its manifest after payload success; multipart upload persists each
+completed part in order. Unbounded or out-of-order parallel completion could
+change partial remote side effects, error selection, persisted progress, or
+resume boundaries. Hatrie has no Iceberg manifest-bin or Parquet writer owner.
+The separate T042 parallel journal-replay variants were 1.06x and 1.52x slower
+with 2.26x and 2.20x bytes; they are unrelated CPU/replay results, not evidence
+for or against this I/O path.
+
+Refresh RPD-002 with PR #31615 and add no new source ID: its bounded manifest
+read maps to the existing prefetch owner, its writer upload repeats the held
+backup residual, and its Iceberg manifest merge has no local counterpart. No
+Hatrie candidate test, timing, implementation, contract, or behavior changed.
+"""
+
+CP4853_CLEANUP_PENDING = """## CP4853 source-inventory validation — 2026-12-30
+
+- Resume preflight confirmed only local `master`, synced with `origin/master`; no staged, modified, or nonignored untracked paths were present. Existing ignored recovery helpers/evidence and generated Svelte output remain preserved.
+- Baseline Redpanda updater self-test, 213-row map audit, 9-case Redpanda self-test, 12-case inspiration crosswalk self-test, 8 adoption tests, catalog reconciliation, and benchmark Markdown validation passed. Each immediate owned-temp audit returned total 0 and `remaining: []`; global inventory was 1,087 IDs, zero unmapped, 1,366 edges, 1,092 mechanisms (589 represented, 265 excluded, 238 held), zero unresolved, and zero eligible.
+- Test-first CP4853 updater self-test failed as expected with `NameError: source_edits_cp4853 not defined`, before any catalog edit. The immediate owned-temp audit returned total 0 and `remaining: []`.
+- A subsequent helper self-test exposed that adding CP4853 had displaced CP4832's checkpoint write/rollback block; no fixture checkpoint was recorded. The block was restored inside its receipt function, debug prints were removed, and CP4832's repeated-receipt case now passes. The next self-test exposed the legacy generic CP4853 pending heading in the fixture; the receipt now replaces that heading and also supports repeated completion updates. Both failed runs used temporary fixtures only; immediate owned-temp audits returned total 0 and `remaining: []`.
+- A retry of the cleanup-note update inserted a second CP4853 section; the duplicate was found by heading count and the stale copy removed. The updater now replaces the single owned section by explicit start/end anchors and has a self-test for that edit path.
+- The first post-apply `verify-catalog-adoption` rejected `CP3116/CP4853` because ledger evidence accepts one checkpoint identifier per row. The follow-up apply left the cells unchanged because line-replace mistook the CP4853 suffix inside `CP3116/CP4853` for an already-applied replacement. That check now prioritizes an exact old-text match; its regression and the updater self-test pass. The single-checkpoint correction was applied, and the full audit passed with zero unmapped and zero eligible.
+- A subsequent preview showed an idempotence bug would duplicate CP4853's RPD-002 source sentence after the earlier partial apply. The plan was reviewed before apply, so no duplicate was written; the updater now recognizes the already-applied source row. Final source verification passed.
+- Final diff review found the Redpanda Ideas row in `INSPIRATION_CROSSWALK.md` lacked CP4853. It now points to refreshed RPD-002 evidence without adding an ID; the FTS crosswalk passed at 253/253, the 12-case crosswalk self-test passed, and the full 1,087-ID catalog audit passed with zero unmapped and zero eligible.
+- Redpanda PR #31615 is open, non-draft, at head `194c148d4687933c9e82b2a765342c78857b5610`, updated 2026-08-19 UTC. It parallelizes bounded Iceberg manifest downloads (8), partitioned Parquet writer finish/uploads (10), and manifest-bin merges (8), but supplies no comparative timings. Hatrie's `RemotePartCache.Prefetch` already owns bounded remote reads; Hatrie has no Iceberg manifest or Parquet writer. `ObjectStoreTarget.Backup` and `UploadRemotePartMultipart` have no non-test callers and preserve sequential effects/progress. Existing prefetch timings are latency-dependent and are not candidate evidence; T042 replay regressions are a separate CPU path.
+- Refresh existing RPD-002 and its crosswalk/adoption evidence; add no new ID because the read pattern is represented by RPD-024 and the upload residual is already held. No Hatrie code or behavior changed; no candidate timing ran.
+- Final CP4853 updater verification passed. `verify-redpanda-ideas` passed at 213 rows; Redpanda self-test passed 9 cases; inspiration crosswalk self-test passed 12 cases; catalog-adoption tests passed 8; `verify-fts-catalog-crosswalk` passed at 253/253; `verify-catalog-adoption` passed at 1,087 IDs, zero unmapped, 1,366 edges, 1,092 mechanisms (589 represented, 265 excluded, 238 held), zero unresolved, and zero eligible; and benchmark Markdown validation passed. Immediate owned-temp audits after each run returned total 0 and `remaining: []`. No Hatrie code, candidate timing, contract, or behavior changed. Source commit publication and the completion receipt remain pending."""
+
+
+def adoption_snapshot_cp4853(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,087 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 253/253. It found zero unmapped
+IDs, 1,366 source-to-mechanism edges, and 1,092 distinct mechanisms:
+589 represented, 265 excluded, 238 held, zero unresolved, and zero
+eligible. CP4853 refreshes RPD-002 with Redpanda PR #31615: its bounded
+manifest downloads map to the existing RPD-024 prefetch owner, its
+writer-upload fanout remains held under the existing backup-ordering guard,
+and its Iceberg manifest-bin merge has no Hatrie owner. The PR supplies no
+comparative timings. No ID or mechanism was added, and the global eligible
+count remains zero. See CP4853 in `GOAL_PROGRESS.md`."""
+
+
+def record_receipt_cp4853(root: Path, source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4853 — Redpanda PR #31615 bounded Iceberg I/O screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Redpanda PR #31615 at head `194c148d4687933c9e82b2a765342c78857b5610`; it bounds Iceberg manifest downloads at 8, partitioned Parquet writer finish/uploads at 10, and manifest-bin merges at 8. It restores serial manifest processing and bin result order but provides no comparative timing. Refreshed existing RPD-002 and added no source ID: the bounded read maps to the existing RPD-024 `RemotePartCache.Prefetch` owner, the writer-upload path repeats the held backup residual, and Hatrie has no Iceberg manifest/Parquet writer owner. Existing prefetch timing is latency-dependent (1.49x slower with a zero-latency loader, 1.99x faster with modeled 100-us latency); these are not upload/merge results. No non-test caller or candidate timing exists for Hatrie's backup upload owners; preserve sequential side effects and resume order. T042 replay regressions are a different CPU path. Catalog validation passed at 1,087 IDs, zero unmapped, 1,366 edges, 1,092 mechanisms (589 represented, 265 excluded, 238 held), zero unresolved, and zero eligible. No Hatrie code or behavior changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = root / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        if PENDING_CP4853 in goal_text:
+            goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4853, done))
+        elif OLD_CP4853 in goal_text:
+            goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", OLD_CP4853, done))
+        else:
+            goal_text = apply_edit(
+                goal_text,
+                Edit(
+                    "GOAL_PROGRESS.md",
+                    "section-replace",
+                    "## CP4853 — Redpanda PR #31615 bounded Iceberg I/O screen",
+                    done,
+                    end_marker="## CP4854 — next distinct Redpanda or FTS/Tantivy source screen",
+                ),
+            )
+    next_item = """## CP4854 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4854 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = root / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = CP4853_CLEANUP_PENDING.replace(
+        "- Final CP4853 updater verification passed. `verify-redpanda-ideas` passed at 213 rows; Redpanda self-test passed 9 cases; inspiration crosswalk self-test passed 12 cases; catalog-adoption tests passed 8; `verify-fts-catalog-crosswalk` passed at 253/253; `verify-catalog-adoption` passed at 1,087 IDs, zero unmapped, 1,366 edges, 1,092 mechanisms (589 represented, 265 excluded, 238 held), zero unresolved, and zero eligible; and benchmark Markdown validation passed. Immediate owned-temp audits after each run returned total 0 and `remaining: []`. No Hatrie code, candidate timing, contract, or behavior changed. Source commit publication and the completion receipt remain pending.",
+        f"- Final Redpanda/source/crosswalk/adoption and benchmark Markdown validation passed at 213 Redpanda rows, 253 FTS rows, 1,087 IDs, zero unmapped, 1,366 edges, 1,092 mechanisms (589 represented, 265 excluded, 238 held), zero unresolved, and zero eligible. Immediate owned-temp audits returned total 0 and `remaining: []`; no `hatrie-rpd-source-*` path remained. No Hatrie code or candidate timing ran. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4853 is complete and CP4854 remains open.",
+    )
+    cleanup_text = apply_edit(
+        cleanup_text,
+        Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP4853 source-inventory validation — 2026-12-30",
+            cleanup_done,
+            end_marker="## CP4852 source-inventory validation — 2026-12-30",
+        ),
+    )
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4853 publication receipt and final validation")
+
 
 def self_test() -> None:
     edits = source_edits("2026-12-29 20:45")
+    cp4853_edits = source_edits_cp4853("2026-12-30 06:10")
+    if not any(edit.path == "REDPANDA_IDEAS.md" and "#31615" in edit.replacement and "RPD-002" in edit.replacement for edit in cp4853_edits):
+        raise AssertionError("CP4853 existing RPD-002 screen self-test failed")
+    rpd002_edit = next(edit for edit in cp4853_edits if edit.path == "REDPANDA_IDEAS.md" and edit.anchor == "| RPD-002 |")
+    row_prefix, row_suffix = "| RPD-002 | ", " | local owner | held residual |\n"
+    normalized = apply_edit(row_prefix + rpd002_edit.old + row_suffix, rpd002_edit)
+    already_applied = row_prefix + RPD_002_CP4853_SOURCE + row_suffix
+    if normalized != already_applied or apply_edit(already_applied, rpd002_edit) != already_applied:
+        raise AssertionError("CP4853 RPD-002 source edit is not idempotent")
+    if any("RPD-214" in edit.replacement for edit in cp4853_edits):
+        raise AssertionError("CP4853 must not duplicate the existing RPD-002 mechanism")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "replace" and "manifest-bin merge has no Hatrie Iceberg manifest" in edit.replacement for edit in cp4853_edits):
+        raise AssertionError("CP4853 crosswalk disposition self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.anchor == "| [Redpanda Ideas]" and "CP4853 refreshes RPD-002" in edit.replacement for edit in cp4853_edits):
+        raise AssertionError("CP4853 Redpanda catalog crosswalk self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "1,087 unique IDs" in edit.replacement and "global eligible" in edit.replacement and "remains zero" in edit.replacement for edit in cp4853_edits):
+        raise AssertionError("CP4853 unchanged catalog-count self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.old.startswith("CP3116/CP4853 |") and edit.replacement.startswith("CP4853 |") for edit in cp4853_edits):
+        raise AssertionError("CP4853 ledger checkpoint self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "PR #31615" in edit.replacement and "no comparative benchmark" in edit.replacement for edit in cp4853_edits):
+        raise AssertionError("CP4853 benchmark evidence self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "section-replace" and "CP4853 source-inventory validation" in edit.replacement for edit in cp4853_edits):
+        raise AssertionError("CP4853 cleanup-plan self-test failed")
     if not any(edit.path == "REDPANDA_IDEAS.md" and "RPD-213" in edit.replacement for edit in edits):
         raise AssertionError("CP4832 Redpanda row self-test failed")
     if not any(edit.path == "REDPANDA_IDEAS.md" and "inventory to 212 rows at that checkpoint." in edit.replacement and "inventory to 213 rows total;" in edit.replacement for edit in edits):
@@ -338,6 +576,14 @@ def self_test() -> None:
     replaced = apply_edit("old text\n", replacement)
     if replaced != "old text plus new text\n" or apply_edit(replaced, replacement) != replaced:
         raise AssertionError("CP4832 idempotent replacement self-test failed")
+    row_edit = Edit("fixture.md", "line-replace", "| row |", "CP4853 | detail", old="CP3116/CP4853 | detail")
+    row = apply_edit("| row | CP3116/CP4853 | detail\n", row_edit)
+    if row != "| row | CP4853 | detail\n" or apply_edit(row, row_edit) != row:
+        raise AssertionError("line replacement with contained replacement self-test failed")
+    summary_edit = Edit("fixture.md", "line-replace", "| row |", "old text plus new text", old="old text")
+    summary = "| row | old text plus new text\n"
+    if apply_edit(summary, summary_edit) != summary:
+        raise AssertionError("line replacement with expanded replacement self-test failed")
     if not any(edit.path == "CATALOG_ADOPTION.md" and "1,073 unique IDs" in edit.replacement and "255 excluded" in edit.replacement for edit in edits):
         raise AssertionError("CP4832 adoption-count self-test failed")
     if not any(edit.path == "INSPIRATION_CROSSWALK.md" and "1073 audited IDs" in edit.replacement for edit in edits):
@@ -377,13 +623,30 @@ def self_test() -> None:
             raise AssertionError("CP4832 receipt self-test failed")
         if not has_receipt(root) or any(edit.path in {"GOAL_PROGRESS.md", "TMP_TEST_CLEANUP_20261010.md"} for edit in source_edits("2026-12-29 20:45", include_progress=False)):
             raise AssertionError("CP4832 receipt-aware verification self-test failed")
+    with tempfile.TemporaryDirectory(prefix="hatrie-rpd-source-cp4853-test-") as scratch:
+        root = Path(scratch)
+        (root / "GOAL_PROGRESS.md").write_text(OLD_CP4853 + "\n", encoding="utf-8")
+        (root / "TMP_TEST_CLEANUP_20261010.md").write_text(
+            "## CP4852 source-inventory validation — 2026-12-30\nprevious checkpoint\n\n## CP4847 source-inventory validation — 2026-12-30\nolder checkpoint\n",
+            encoding="utf-8",
+        )
+        receipt_text = CP4853_CLEANUP_PENDING + "\n\n## CP4852 source-inventory validation — 2026-12-30\nprevious checkpoint\n"
+        (root / "TMP_TEST_CLEANUP_20261010.md").write_text(receipt_text, encoding="utf-8")
+        record_receipt(root, "abcdef1234567890", "2026-12-30 06:10", "0:12", screen="cp4853")
+        record_receipt(root, "abcdef1234567890", "2026-12-30 06:11", "0:13", screen="cp4853")
+        goal = read_text(root / "GOAL_PROGRESS.md")
+        cleanup = read_text(root / "TMP_TEST_CLEANUP_20261010.md")
+        if "CP4854 — next distinct Redpanda" not in goal or "2026-12-30 06:11 (0:13)" not in goal or "CP4853 is complete" not in cleanup:
+            raise AssertionError("CP4853 publication receipt self-test failed")
+        if not has_receipt(root, "cp4853") or any(edit.path in {"GOAL_PROGRESS.md", "TMP_TEST_CLEANUP_20261010.md"} for edit in source_edits_cp4853("2026-12-30 06:10", include_progress=False)):
+            raise AssertionError("CP4853 receipt-aware verification self-test failed")
     print("Redpanda source update helper self-test: passed")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4832",), default="cp4832")
+    parser.add_argument("--screen", choices=("cp4832", "cp4853"), default="cp4832")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -393,16 +656,15 @@ def main() -> int:
     if args.self_test:
         self_test()
         return 0
-    if args.screen != "cp4832":
-        parser.error("unsupported screen")
     if args.stage == "receipt":
-        record_receipt(ROOT, args.source_commit, args.completed_at, args.elapsed)
+        record_receipt(ROOT, args.source_commit, args.completed_at, args.elapsed, screen=args.screen)
         return 0
-    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", args.snapshot_at):
-        parser.error("--snapshot-at must be 2026-12-29 HH:MM in Asia/Singapore")
+    expected_day = "2026-12-30" if args.screen == "cp4853" else "2026-12-29"
+    if not re.fullmatch(re.escape(expected_day) + r" [0-2][0-9]:[0-5][0-9]", args.snapshot_at):
+        parser.error(f"--snapshot-at must be {expected_day} HH:MM in Asia/Singapore")
     if args.stage not in {"plan", "apply", "verify"}:
         parser.error("a stage is required")
-    run_stage(args.stage, args.snapshot_at)
+    run_stage(args.stage, args.snapshot_at, screen=args.screen)
     return 0
 
 

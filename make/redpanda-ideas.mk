@@ -9,7 +9,7 @@ verify-redpanda-ideas:
 
 # Reviewed multi-document Redpanda source inventory updates
 .PHONY: test-redpanda-source-catalog-update plan-redpanda-source-catalog-update apply-redpanda-source-catalog-update verify-redpanda-source-catalog-update record-redpanda-source-catalog-receipt
-RPD_SOURCE_SCREEN ?= cp4832
+RPD_SOURCE_SCREEN ?= cp4853
 
 test-redpanda-source-catalog-update:
 	python3 -B ./scripts/update_redpanda_source_catalog.py --self-test

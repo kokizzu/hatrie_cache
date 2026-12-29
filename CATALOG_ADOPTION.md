@@ -23,18 +23,19 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-30 05:48 SGT
+## Current audit snapshot — 2026-12-30 06:41 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,087 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 213/213, and supplementary FTS 253/253. It found zero unmapped
 IDs, 1,366 source-to-mechanism edges, and 1,092 distinct mechanisms:
 589 represented, 265 excluded, 238 held, zero unresolved, and zero
-eligible. CP4852 adds represented FTS-253 for Tantivy PR #3077's whole-column
-min/max/count metadata fast path. Hatrie's compatible SQL metadata aggregate
-route already exists and has focused parity coverage; its latest descriptive
-MIN/MAX benchmark exceeded the 5% sample-spread gate, so it is not candidate
-acceptance evidence. See CP4852 in `GOAL_PROGRESS.md`.
+eligible. CP4853 refreshes RPD-002 with Redpanda PR #31615: its bounded
+manifest downloads map to the existing RPD-024 prefetch owner, its
+writer-upload fanout remains held under the existing backup-ordering guard,
+and its Iceberg manifest-bin merge has no Hatrie owner. The PR supplies no
+comparative timings. No ID or mechanism was added, and the global eligible
+count remains zero. See CP4853 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -87,9 +88,9 @@ acceptance evidence. See CP4852 in `GOAL_PROGRESS.md`.
 | async-insert-buffer | RPD-001 CH-016 CH-09 | represented | CP3244 | AsyncInsertBuffer batches journal writes. Keep bounded visibility and durability semantics. |
 | partition-batching | RPD-001 C202 | represented | CP3244 | PartitionedAsyncBatcher has explicit caller-selected affinity. |
 | adaptive-insert-timeout | C201 | held | CP4230 | Adaptive flush cost 2.8–3.0× the static worker. Do not repeat unchanged. |
-| remote-prefetch-window | RPD-002 RPD-024 RPD-067 CH-U30 CH-16 | represented | CP3116 | One explicit bounded Prefetch path. Raising defaults changes loader traffic. |
+| remote-prefetch-window | RPD-002 RPD-024 RPD-067 CH-U30 CH-16 | represented | CP4853 | One explicit bounded Prefetch path; #31615's eight-way manifest downloads map to this existing read owner. Raising defaults changes loader traffic. |
 | cache-wide-prefetch-limit | RPD-002 RPD-024 TT-015 | represented | CP3114 | MaxPrefetchConcurrency separately limits workers across simultaneous calls. |
-| parallel-backup-objects | RPD-002 | held | CP3116 | Parallel files could change error order and leave extra objects before manifest publication. |
+| parallel-backup-objects | RPD-002 | held | CP4853 | #31615's parallel partition-writer finish/uploads repeat the held backup residual; Hatrie has no non-test upload caller or remote-latency baseline, and fanout could change error order or leave extra objects before manifest publication. |
 | upload-window | RPD-002 RPD-023 | excluded | CP3116 | Unordered completion changes persisted resume state and failure effects. |
 | multipart-resume | RPD-023 RPD-034 CH-U31 | represented | CP3244 | Sequential whole-input upload persists progress per part. |
 | replication-ack-window | RPD-003 RPD-092 TR-05 | represented | CP4273 | Live gRPC replication already pipelines sequenced flights with ordered application. |
