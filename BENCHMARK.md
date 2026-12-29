@@ -64759,3 +64759,52 @@ excluded from implementation; no Hatrie behavior or code changed and no
 candidate timing ran. No exact Hatrie attempt exists. The pre-screened Tantivy
 issue #3324 was already mapped and screened under FTS-062/CP4171, so it was
 not repeated or counted as a new ID. Global eligible remains zero.
+
+## CP4823 source screen: Tantivy #3375 per-segment string codec — 2026-12-29
+
+Open Tantivy issue [#3375](https://github.com/quickwit-oss/tantivy/issues/3375)
+proposes `StrColumnCodec::Auto`: choose plain or dictionary string encoding
+independently per segment using rows per distinct value. Its example uses
+16-byte keys and suggests a threshold of 12, then revisiting the choice during
+merge with a memory budget. It asks whether threshold and value size should
+change the decision. Draft ParadeDB
+[PR #8171](https://github.com/paradedb/paradedb/pull/8171) implements an
+analogous UUID codec on a fork; it was still open and draft when checked
+2026-12-29.
+
+At threshold 12, the PR reports p50 ratios for 100k/1m/20m rows: BM25
+.77/.63/.88, vector-by-join-key .85/.90/.77, vector-by-embedding .80/.86/.63,
+and unpartitioned .74/.77/.62. Its `badges_idx` grows from 1,240 to 1,359 MB
+at 20m. The same PR reports plain-segment query regressions: top-K is 1.4x
+slower, keyset pages 1.7–1.85x slower, broad ranges 1.8–3.7x slower, and full
+range 17x slower; some CI builds are over 5% slower. These are upstream
+results on that fork, not Hatrie measurements, and the report does not
+establish merge-time behavior under the proposed memory budget.
+
+Hatrie's `DictionaryColumn` contains one dictionary plus row-aligned codes;
+`ColumnarBatch` chooses a representation for a complete field. The production
+`TypedTable.columnarBatchLocked` builds the full batch before automatic
+whole-column encoding. `ColumnarNumericSegments.DictionaryCodeSets` records
+which global dictionary codes occur in each row segment; it does not store a
+mixed plain/dictionary representation per segment. The exported columnar
+shapes and generic `Value` access make exact representation and read parity
+part of any candidate's test burden. C216's lookup-shape selector and CH-051's
+low-cardinality dictionary are adjacent whole-column owners; FTS-056's
+block-local PlainStr/PlainBytes writer is a different write-stage mechanism.
+
+Hatrie's existing C216 fixture has 1,024 rows and 768 unique four-byte strings.
+Dictionary admission reduces estimated retained bytes from 20,480 to 19,456
+(1.05x smaller), but construction uses 113,464 versus 112,312 B/op and 32
+versus 31 allocations; generic `ColumnarBatch.Value` reads are about 1.8x
+slower. CH-051's 20k/20k high-cardinality dictionary build is 9.65x slower
+(0.196 versus 1.888 ms), retains 560 versus 600 KB, and reports 6.8x more
+B/op. These adverse adjacent results are not measurements of per-segment
+codec selection. No exact Hatrie per-segment attempt or failure was found.
+
+Keep FTS-234 held. Any test-only representation must first preserve NULL,
+Unicode, value ordering, equality, grouping, ordering, rebuild/merge, and
+memory-budget behavior. Then require stable same-source controls and matched
+build, random lookup, equality/grouping, and broad-range workloads before
+candidate timing. Do not reuse threshold 12, infer a local gain from the
+upstream ratios, or change production column contracts. No Hatrie code,
+candidate test, or candidate timing ran; global eligible remains zero.

@@ -661,6 +661,24 @@ ledger-derived eligible count remains zero. See CP4821 in
 mechanism into an eligible optimization."""
 
 
+def adoption_snapshot_cp4823(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,067 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 212/212, and supplementary FTS 234/234. It found zero unmapped
+IDs, 1,346 source-to-mechanism edges, and 1,072 distinct mechanisms:
+587 represented, 250 excluded, 235 held, zero unresolved, and zero
+eligible. CP4823 adds held FTS-234 for per-segment plain/dictionary string
+codec selection. Hatrie has whole-column dictionary encoding and segment
+membership masks over one global dictionary, not mixed segment codecs.
+Existing C216/CH-051 measurements show adverse memory/build/read tradeoffs
+but do not measure this candidate. Keep it held pending exact parity and
+stable same-source controls. The ledger-derived eligible count remains zero.
+See CP4823 in `GOAL_PROGRESS.md`. A complete ID map does not convert an
+excluded or held mechanism into an eligible optimization."""
+
+
 CP4815_CLEANUP_PENDING = """## CP4815 source-inventory validation — 2026-12-29
 
 - Baseline gates passed before edits: FTS 230/230, 1,062 IDs, zero unmapped, 1,341 edges, 1,067 mechanisms (586 represented, 247 excluded, 234 held), zero eligible; owned-temp inventory was empty.
@@ -817,6 +835,72 @@ LUCENE_17173_LOCAL_CP4821 = """Hatrie's `SQLQueryConditionCache` is opt-in and c
 LUCENE_17173_DISPOSITION_CP4821 = """Keep PR #17173 under existing FTS-030, deduplicated with CH-013/C207; do not add an ID. A per-segment DocIdSet admission rule has no Hatrie segment owner. A per-query byte share is only an architectural analogy to Hatrie's global entry-count caches; changing admission or eviction would change cache hits, evictions, and visible counters, without a matched current caller workload. Preserve the C207 reader-isolation fix and M248 stale-publication no-retry boundary. No Hatrie implementation or candidate timing."""
 CROSSWALK_030_CP4821 = """| FTS-030 | `CH-U09` persists complete SQL results, not intermediate filter matches. | `CH-013` is the same bounded, source-versioned SQL predicate-match cache. | `CH-25` exposes term postings but no reusable query-filter cache. | `C207` is the same condition-cache owner; M248's retired full-result coalescing changed resolver-call behavior. | None: remote-part cache/prefetch owners are unrelated. | Lucene PR #17173 uses per-segment `maxDoc` for cache-entry admission and caps one query to 20% of partition RAM. Its patch adds dense/sparse estimate, actual-size, and per-query-cap tests, but has no reported performance numbers or combined status entries. Hatrie's `SQLQueryConditionCache` is opt-in and keyed by source version, predicate, collation, and row count; it has an entry-count cap and a per-entry row limit, with no segment partition or non-test constructor caller. Existing C207 evidence is a 31.69x warm hit and 0.80x cold cost, not a per-query byte-budget measurement. CP4291 fixed an earlier `[1 2]`/`[0 2]` reader mismatch and a race from rewriting a published slice. M248's separate stale-result publication race remains deferred ([C207](C207_QUERY_CONDITION_CACHE.md), [benchmark](BENCHMARK.md#versioned-columnar-condition-cache), [M248 disposition](BENCHMARK.md#m248-maintained-result-sharing-deferred)). | Deduplicate under `CH-013`/`C207`; the current cache is source-version scoped, not segment scoped. A query-share byte cap has no matching owner or measured repeated-filter caller, and would change cache admission/eviction counters. Do not add it. M248 remains deferred for correctness and strict behavior-preservation reasons. |"""
 ADOPTION_PREDICATE_CACHE_CP4821 = """| predicate-cache | CH-013 C207 FTS-030 | represented | CP4821 | One versioned SQLQueryConditionCache, already deduplicated under CH-013/C207/FTS-030. Lucene #17173's per-segment maxDoc admission and 20%-per-query partition cap have no matching segment owner; no Hatrie behavior or admission policy changed. Preserve CP4291 reader-isolation and race fixes. |"""
+OLD_CP4823 = """## CP4823 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen a distinct current source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4823 = """## CP4823 — Tantivy per-segment string codec selection
+
+- [ ] Screened open Tantivy issue #3375 and draft ParadeDB PR #8171; added held FTS-234. The proposal chooses plain or dictionary string encoding per segment. Hatrie has whole-column dictionaries and per-segment masks over one global dictionary, not mixed per-segment codecs. C216 shows only a small retained-memory reduction with higher construction cost and slower generic reads; CH-051 high-cardinality dictionary build is 9.65x slower. No exact local attempt or Hatrie candidate timing exists. Keep held pending exact parity and stable same-source controls; catalog validation and publication are pending."""
+FTS_234_PRODUCT_ROW_CP4823 = """| FTS-234 | Open Tantivy issue [#3375](https://github.com/quickwit-oss/tantivy/issues/3375) proposes `StrColumnCodec::Auto`, selecting plain or dictionary encoding per segment using rows per distinct value; it uses 16-byte keys and suggests threshold 12, with reconsideration during merge under a memory budget. Open draft ParadeDB PR [#8171](https://github.com/paradedb/paradedb/pull/8171) applies an analogous UUID codec. Its source-reported p50 ratios at threshold 12 (100k/1m/20m rows) are BM25 .77/.63/.88, vector-by-join-key .85/.90/.77, vector-by-embedding .80/.86/.63, and unpartitioned .74/.77/.62. `badges_idx` grows from 1,240 to 1,359 MB at 20m. Plain-segment query costs regress: top-K 1.4x slower, keyset 1.7–1.85x, broad ranges 1.8–3.7x, and full range 17x; some CI builds are over 5% slower. These are upstream results, not Hatrie measurements. | Hatrie's `DictionaryColumn` stores one dictionary and row codes; `ColumnarBatch` chooses plain or dictionary storage for a whole field. `TypedTable.columnarBatchLocked` encodes the complete batch, while `ColumnarNumericSegments.DictionaryCodeSets` stores per-row-segment presence masks over that same global dictionary, not mixed segment codecs. C216 covers whole-column lookup-shape selection; CH-051 covers whole-column low-cardinality encoding. | Hold a distinct test-only per-segment codec candidate only after exact parity for NULLs, Unicode, value order, equality/grouping/ordering, rebuild/merge, and memory limits; require stable same-source controls and include broad-range regressions in the gate. Do not copy the upstream threshold or infer a Hatrie gain. C216 measured only 1.05x smaller retained layout while dictionary construction used 1,152 more B/op and one more allocation; generic dictionary reads were about 1.8x slower. CH-051's 20k/20k high-cardinality build was 9.65x slower, retained 560→600 KB, and 6.8x more B/op. No exact Hatrie per-segment attempt or candidate timing exists. |"""
+CROSSWALK_FTS_234_CP4823 = """| FTS-234 | No exact Product Idea row; C216 is whole-column layout selection, not per-segment codec mixing. | `CH-U16`/CH-051 cover whole-column dictionary storage; neither selects segment-local codecs. | CH-51 covers low-cardinality dictionary encoding for a whole column; no per-segment codec selector. | C216 selects whole-column layout from lookup shape and cardinality; it is adjacent, not the same representation. | None: no Redpanda string-column segment codec owner. | Open Tantivy issue #3375 proposes per-segment plain/dictionary choice, while draft ParadeDB PR #8171 reports UUID-oriented upstream ratios with severe query regressions for some plain segments. Hatrie's `DictionaryColumn` has one global dictionary and row codes; `DictionaryCodeSets` are per-segment masks over that dictionary. C216 and CH-051 supply adverse adjacent whole-column measurements, not this candidate's result. | Hold pending exact mixed-segment parity, stable same-source controls, representative read/build workloads, and a bounded-memory rule. Do not copy threshold 12 or infer local performance from upstream numbers. |"""
+ADOPTION_SEGMENT_CODEC_CP4823 = """| per-segment-string-codec | FTS-234 | held | CP4823 | Tantivy #3375 proposes plain/dictionary selection per segment; Hatrie has whole-column `DictionaryColumn` encoding and per-segment masks over one global dictionary. C216's 1.05x retained-memory reduction came with 1,152 more B/op, one more allocation, and about 1.8x slower generic reads; CH-051's 20k/20k dictionary build was 9.65x slower. Keep held until exact mixed-segment parity and stable same-source controls pass, including broad-range reads and memory limits. No candidate timing exists. |"""
+BENCHMARK_SECTION_CP4823 = """## CP4823 source screen: Tantivy #3375 per-segment string codec — 2026-12-29
+
+Open Tantivy issue [#3375](https://github.com/quickwit-oss/tantivy/issues/3375)
+proposes `StrColumnCodec::Auto`: choose plain or dictionary string encoding
+independently per segment using rows per distinct value. Its example uses
+16-byte keys and suggests a threshold of 12, then revisiting the choice during
+merge with a memory budget. It asks whether threshold and value size should
+change the decision. Draft ParadeDB
+[PR #8171](https://github.com/paradedb/paradedb/pull/8171) implements an
+analogous UUID codec on a fork; it was still open and draft when checked
+2026-12-29.
+
+At threshold 12, the PR reports p50 ratios for 100k/1m/20m rows: BM25
+.77/.63/.88, vector-by-join-key .85/.90/.77, vector-by-embedding .80/.86/.63,
+and unpartitioned .74/.77/.62. Its `badges_idx` grows from 1,240 to 1,359 MB
+at 20m. The same PR reports plain-segment query regressions: top-K is 1.4x
+slower, keyset pages 1.7–1.85x slower, broad ranges 1.8–3.7x slower, and full
+range 17x slower; some CI builds are over 5% slower. These are upstream
+results on that fork, not Hatrie measurements, and the report does not
+establish merge-time behavior under the proposed memory budget.
+
+Hatrie's `DictionaryColumn` contains one dictionary plus row-aligned codes;
+`ColumnarBatch` chooses a representation for a complete field. The production
+`TypedTable.columnarBatchLocked` builds the full batch before automatic
+whole-column encoding. `ColumnarNumericSegments.DictionaryCodeSets` records
+which global dictionary codes occur in each row segment; it does not store a
+mixed plain/dictionary representation per segment. The exported columnar
+shapes and generic `Value` access make exact representation and read parity
+part of any candidate's test burden. C216's lookup-shape selector and CH-051's
+low-cardinality dictionary are adjacent whole-column owners; FTS-056's
+block-local PlainStr/PlainBytes writer is a different write-stage mechanism.
+
+Hatrie's existing C216 fixture has 1,024 rows and 768 unique four-byte strings.
+Dictionary admission reduces estimated retained bytes from 20,480 to 19,456
+(1.05x smaller), but construction uses 113,464 versus 112,312 B/op and 32
+versus 31 allocations; generic `ColumnarBatch.Value` reads are about 1.8x
+slower. CH-051's 20k/20k high-cardinality dictionary build is 9.65x slower
+(0.196 versus 1.888 ms), retains 560 versus 600 KB, and reports 6.8x more
+B/op. These adverse adjacent results are not measurements of per-segment
+codec selection. No exact Hatrie per-segment attempt or failure was found.
+
+Keep FTS-234 held. Any test-only representation must first preserve NULL,
+Unicode, value ordering, equality, grouping, ordering, rebuild/merge, and
+memory-budget behavior. Then require stable same-source controls and matched
+build, random lookup, equality/grouping, and broad-range workloads before
+candidate timing. Do not reuse threshold 12, infer a local gain from the
+upstream ratios, or change production column contracts. No Hatrie code,
+candidate test, or candidate timing ran; global eligible remains zero."""
+CP4823_CLEANUP_PENDING = """## CP4823 source-inventory validation — 2026-12-29
+
+- Baseline source/catalog gates passed before edits: FTS 233/233, 1,066 unique IDs, zero unmapped, 1,345 edges, 1,071 mechanisms (587 represented, 250 excluded, 234 held), and zero eligible. The Make target returned exit 0; its immediate owned-temp audit returned total 0.
+- The first CP4823 updater self-test failed only in its isolated receipt fixture: the assertion expected lowercase `source commit`, but the receipt writes `Source commit`. No project document changed; the immediate owned-temp audit returned total 0. The assertion now checks the emitted capitalization.
+- The first post-edit full catalog chain stopped at `verify-fts-catalog-crosswalk`: the new row was present, but its section heading still ended at FTS-233. Earlier Redpanda and FTS map checks passed; later gates were skipped. The immediate owned-temp audit returned total 0. The updater now advances that heading to FTS-234.
+- Tantivy issue #3375 was open, updated 2026-12-26; draft ParadeDB PR #8171 remained open as checked 2026-12-29. Their per-segment plain/dictionary proposal, threshold-12 upstream ratios, 20m `badges_idx` size increase, and plain-segment query regressions are recorded in `BENCHMARK.md` as source-reported evidence only.
+- Local code lookup confirmed that production `TypedTable.columnarBatchLocked` encodes a whole field, `DictionaryColumn` has one global dictionary, and `DictionaryCodeSets` are segment membership masks. The code-lookup index status first reported no built index; its first build was denied at the sandbox cache lock. Retrying the exact build with host access succeeded in 73.21 seconds over 3,624 tracked source files (one vendored C parse warning and 22 files with no symbols). No watcher or process remains; this persistent index is retained. Lookup queries confirmed the source paths. This indexing run created no test-owned `/tmp` files.
+- Adjacent existing results are adverse: C216's 1,024-row/768-unique fixture retains 20,480 versus 19,456 bytes, but dictionary construction uses 113,464 versus 112,312 B/op, 32 versus 31 allocations, and generic reads are about 1.8x slower. CH-051's 20k/20k high-cardinality dictionary build is 9.65x slower and retains 560 versus 600 KB. No exact Hatrie per-segment attempt or candidate timing exists.
+- Post-edit catalog validation and publication are pending. No production code or behavior changed. Preserve the already classified ignored helper, recovery-evidence, and generated Svelte paths; no nonignored untracked paths were present."""
 BENCHMARK_SECTION_CP4821 = """## CP4821 source screen: Lucene PR #17173 partitioned LRU query-cache accounting — 2026-12-29
 
 Lucene PR #17173 is open, non-draft, and was updated 2026-12-28. It fixes two
@@ -1148,6 +1232,26 @@ def source_edits_cp4821(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4823(snapshot_at: str) -> list[Edit]:
+    crosswalk_old = "CP4821 screens Lucene PR #17173 under existing FTS-030; no ID. `verify-fts-catalog-crosswalk` maps 233/233"
+    crosswalk_new = "CP4821 screens Lucene PR #17173 under existing FTS-030; no ID. CP4823 adds held FTS-234 for Tantivy issue #3375; `verify-fts-catalog-crosswalk` maps 234/234"
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 233 patterns reconciled on 2026-12-29.", "Supplementary seed map with 234 patterns reconciled on 2026-12-29."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-233 |", FTS_234_PRODUCT_ROW_CP4823),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "(supplementary) | 234 |", old="(supplementary) | 233 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", crosswalk_new, old=crosswalk_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 233 supplementary FTS IDs gives 1066 audited IDs.", "Adding 234 supplementary FTS IDs gives 1067 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-233)", "## FTS primary-catalog deduplication (FTS-001 through FTS-234)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-233 |", CROSSWALK_FTS_234_CP4823),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4823(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| bounded-binary-decode-preallocation |", ADOPTION_SEGMENT_CODEC_CP4823),
+        Edit("BENCHMARK.md", "append", "## CP4823 source screen:", BENCHMARK_SECTION_CP4823),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4823, PENDING_CP4823),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4822 exact temporary cleanup helper — 2026-12-29", CP4823_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4823", old="FTS_SOURCE_SCREEN ?= cp4821"),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -1197,6 +1301,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4820(snapshot_at)
     elif screen == "cp4821":
         edits_for_screen = source_edits_cp4821(snapshot_at)
+    elif screen == "cp4823":
+        edits_for_screen = source_edits_cp4823(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -1835,6 +1941,56 @@ def receipt_cp4821(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4821 publication receipt and final validation")
 
 
+def receipt_cp4823(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4823 — Tantivy per-segment string codec selection\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open Tantivy issue #3375 and open draft ParadeDB PR #8171; added held FTS-234 for per-segment plain/dictionary selection. Hatrie has whole-column dictionary storage and per-segment code-presence masks over one global dictionary, not mixed per-segment codecs. Source-reported ParadeDB ratios are offset by up to 17x slower full-range queries and an index-size increase; these are not Hatrie results. C216 and CH-051 supply adverse adjacent measurements (1.05x retained-memory reduction but 1,152 more B/op and about 1.8x slower generic reads; 9.65x slower high-cardinality dictionary build). No exact local attempt or candidate timing exists. Keep held pending exact parity and stable same-source controls; no production code or behavior changed. Catalog gates passed at FTS 234/234, 1,067 IDs, zero unmapped, 1,346 edges, 1,072 mechanisms (587 represented, 250 excluded, 235 held), and zero eligible. Source-updater self-test, FTS/crosswalk, inspiration, adoption, benchmark Markdown, and diff checks passed; each immediate owned-temp audit returned total 0. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4823, done))
+    next_item = """## CP4824 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen a distinct current source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4824 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4823 source-inventory validation — 2026-12-29
+
+- Baseline and post-edit gates passed: FTS 234/234; 1,067 unique IDs, zero unmapped, 1,346 source-to-mechanism edges, and 1,072 mechanisms (587 represented, 250 excluded, 235 held), with zero eligible. Each Make test/verification command was followed by an owned-temp audit returning total 0 and no remaining paths.
+- Tantivy issue #3375 was open and updated 2026-12-26. Draft ParadeDB PR #8171 remained open as checked 2026-12-29. Both source evidence and the PR's positive and negative results are recorded in `BENCHMARK.md`; they remain upstream-only.
+- Hatrie has a whole-column dictionary owner and global dictionary codes, with per-segment membership masks rather than mixed segment representations. C216 and CH-051 are adverse adjacent measurements, not evidence for a per-segment candidate. No exact local attempt, implementation, candidate parity test, or candidate timing exists. FTS-234 remains held; no threshold was adopted and no contract/behavior changed.
+- The local code-lookup index was built once in 73.21 seconds after its status check reported no index and the first build hit the sandbox cache lock. The exact build completed over 3,624 tracked source files; one vendored C parser warning and 22 files with no symbols were reported. The persistent index is retained and no watcher remains.
+- `git diff --check`, the source updater self-test, FTS map/crosswalk, inspiration, adoption, and benchmark Markdown validation passed. Source commit {source_commit} is verified on `origin/master` with zero ahead/behind.
+- Git inventory began clean on synchronized `master`: no staged, modified, or nonignored untracked paths. The existing classified ignored local tools, recovery evidence, and generated Svelte outputs remain preserved; no path was ignored or deleted to hide project work. No task-owned `/tmp` artifacts remain.
+- CP4823 is complete; CP4824 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4823 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4822 exact temporary cleanup helper — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4823 publication receipt and final validation")
+
+
 def self_test() -> None:
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
@@ -1857,6 +2013,13 @@ def self_test() -> None:
         raise AssertionError("CP4821 source-inventory boundary self-test failed")
     if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4821" in edit.replacement for edit in cp4821_edits):
         raise AssertionError("CP4821 Makefile default self-test failed")
+    cp4823_edits = source_edits_cp4823("2026-12-29 17:59")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and "FTS-234" in edit.replacement for edit in cp4823_edits):
+        raise AssertionError("CP4823 source-row self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "1,067 unique IDs" in edit.replacement for edit in cp4823_edits):
+        raise AssertionError("CP4823 adoption-snapshot self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4823" in edit.replacement for edit in cp4823_edits):
+        raise AssertionError("CP4823 Makefile default self-test failed")
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
     changed = apply_edit(sample, edit)
@@ -1909,6 +2072,24 @@ def self_test() -> None:
                 raise AssertionError("CP4816 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
                 raise AssertionError("CP4815 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4823 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4823_CLEANUP_PENDING + "\n\n## CP4822 exact temporary cleanup helper — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4823("abcdef1234567890", "2026-12-29 18:00", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 18:00 (0:10) Screened open Tantivy issue #3375" not in goal_result:
+                raise AssertionError("CP4823 receipt completion self-test failed")
+            if "## CP4824 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4824 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4823 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
@@ -2037,7 +2218,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821"), default="cp4821")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823"), default="cp4823")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -2070,6 +2251,8 @@ def main() -> int:
             receipt_cp4820(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4821":
             receipt_cp4821(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4823":
+            receipt_cp4823(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

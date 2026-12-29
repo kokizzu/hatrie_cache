@@ -23,22 +23,21 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 17:34 SGT
+## Current audit snapshot — 2026-12-29 18:04 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,066 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,067 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 212/212, and supplementary FTS 233/233. It found zero unmapped
-IDs, 1,345 source-to-mechanism edges, and 1,071 distinct mechanisms:
-587 represented, 250 excluded, 234 held, zero unresolved, and zero
-eligible. CP4822 adds excluded RPD-212 for Redpanda issue #31670's
-`--output-script` NIC mutation: Hatrie has no host-tuning owner or matching
-performance path. CP4821 screens Lucene PR #17173 under existing FTS-030, already
-deduplicated with CH-013/C207. Lucene's per-segment admission and per-query
-partition budget have no matching Hatrie segment owner. Hatrie's existing
-predicate cache remains source-version scoped, opt-in, and unchanged. The
-ledger-derived eligible count remains zero. See CP4821 in
-`GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
-mechanism into an eligible optimization.
+Redpanda 212/212, and supplementary FTS 234/234. It found zero unmapped
+IDs, 1,346 source-to-mechanism edges, and 1,072 distinct mechanisms:
+587 represented, 250 excluded, 235 held, zero unresolved, and zero
+eligible. CP4823 adds held FTS-234 for per-segment plain/dictionary string
+codec selection. Hatrie has whole-column dictionary encoding and segment
+membership masks over one global dictionary, not mixed segment codecs.
+Existing C216/CH-051 measurements show adverse memory/build/read tradeoffs
+but do not measure this candidate. Keep it held pending exact parity and
+stable same-source controls. The ledger-derived eligible count remains zero.
+See CP4823 in `GOAL_PROGRESS.md`. A complete ID map does not convert an
+excluded or held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -1116,3 +1115,4 @@ mechanism into an eligible optimization.
 
 | sparse-regex-phrase-postings-reuse | FTS-232 | excluded | CP4816 | Tantivy #3190 reuses loaded sparse regex-phrase doc IDs while filling a bitset. Hatrie's phrase index handles exact token sequences through pair bitmaps and row verification; SQL regex works on values. FTS-147/148/149 are adjacent but distinct. |
 | bounded-binary-decode-preallocation | FTS-233 | represented | CP4819 | Hatrie binary readers reject truncated/overflowing Uvarints and lengths beyond remaining payload; snapshot collection preallocation validates representability and minimum encoded bytes before applying its cap. The focused impossible-count test passes; no new performance candidate is selected. |
+| per-segment-string-codec | FTS-234 | held | CP4823 | Tantivy #3375 proposes plain/dictionary selection per segment; Hatrie has whole-column `DictionaryColumn` encoding and per-segment masks over one global dictionary. C216's 1.05x retained-memory reduction came with 1,152 more B/op, one more allocation, and about 1.8x slower generic reads; CH-051's 20k/20k dictionary build was 9.65x slower. Keep held until exact mixed-segment parity and stable same-source controls pass, including broad-range reads and memory limits. No candidate timing exists. |
