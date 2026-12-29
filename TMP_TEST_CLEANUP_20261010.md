@@ -36127,6 +36127,26 @@ M052ae/controller/Go-test paths. The retained output is
 - Post-edit the final combined command passed in 1.27 s: FTS self-test 15/15, FTS map/crosswalk 227/227, inspiration self-test 12/12, adoption tests 8/8, 1,059 IDs, zero unmapped, 1,338 edges, 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. `git diff --check` passed. Immediate owned-temp status at 11:00 SGT returned exit `0`, total `0`, `remaining: []`.
 - PR #3352's parity tests and retained-heap/timing results are source-reported evidence only. No Hatrie code changed, and no Hatrie test or candidate timing ran because there is no boxed scorer-buffer owner or local implementation candidate.
 
+## CP4832 source-inventory validation — 2026-12-29
+
+- Baseline `make -s test-redpanda-ideas-audit` passed 9 cases and `make -s verify-redpanda-ideas` passed at 212 rows. Immediate owned-temp audits returned total 0; no `/tmp/hatrie-rpd-source-*` directory remained.
+- The first updater-helper check stopped at a Python syntax error in the plan diff printer (missing closing parenthesis); no catalog document was applied. The scratch audit returned total 0, and the corrected helper's passing self-test is recorded below.
+- The next self-test failed because its receipt assertion used lowercase `source commit` while the receipt writes `Source commit`; the temporary fixture was removed. The assertion was corrected and its rerun must pass before applying the catalog update.
+- The first source-plan run found that the reusable edit helper lacked the `append` operation used for `BENCHMARK.md`; no document was written and the owned-temp audit remained empty. The helper was extended to handle append idempotently; rerun the plan before apply.
+- The next source-plan run stopped before writing because append handling incorrectly required an existing unique anchor for a new benchmark section. No document was written and the owned-temp audit remained empty; append is now idempotent by section content and the helper self-test covers it.
+- The following plan preview stopped before writing because `insert-before` was used for the cleanup receipt but was not implemented. The helper now supports it with a focused self-test; the owned-temp audit was empty.
+- Review of the first complete preview caught a crosswalk insertion that repeated the existing CP4822 paragraph. The insertion was narrowed to the new CP4832 paragraph before any apply; a helper assertion now guards against repeating CP4822.
+- The first duplicate-guard self-test was overbroad and rejected a legitimate CP4822 reference in the inventory summary. It is narrowed to the inserted paragraph; the failed check wrote no project documents and its temp audit was empty.
+- Post-apply verification found that the Redpanda summary replacement contains its old text as a prefix, so the helper would append the suffix again on a later plan. The six-file apply itself wrote one correct suffix; no second apply occurred. The replace helper now checks the full replacement first, with a regression assertion for repeat application.
+- Follow-up preview showed the cleanup edit would insert a second CP4832 block because its first apply already landed. The edit now replaces the existing CP4832 section in place; no second apply occurred.
+- The Redpanda map validator rejected the applied map because its first `rows total` declaration still said 212. The CP4822 count remains a historical checkpoint, and CP4832 will provide the current 213-row declaration; no code or behavior is affected.
+- Verification after the count fix found the main summary edit still anchored to the old 212-row wording. The current summary is correct; the updater anchor has now been aligned to that exact current text and verification is pending.
+- Catalog-adoption tests then found that the global source-total sentence had not been incremented for RPD-213. The source-ID audit expects 833 gross rows, 834 IDs with CH-014b, and 1,073 audited IDs with FTS; these will be updated in the crosswalk summary.
+- The first global-total update plan used an anchor that ignored the existing Markdown line break, so it stopped before writing. The anchor now matches the exact two-line text; its owned-temp audit was empty.
+- Redpanda PR #31672 is open and non-draft, updated 2026-09-27 22:37 UTC. Its author reports the focused network-tuner unit test and diff check passing; the patch adds no comparative performance data.
+- Hatrie has no host IRQ/RPS tuner or NIC queue-ordering caller. RPD-212 is a distinct generated-script side-effect fix in the same upstream subsystem. No local candidate test or timing was run.
+- Catalog validation and publication are pending. Existing ignored local helpers, recovery evidence, and generated Svelte paths remain preserved under their verified ignore rules; no unrelated dirty path is included.
+
 ## CP4831 source-inventory validation — 2026-12-29
 
 - Baseline updater self-test passed. The test-first CP4831 assertion then failed as expected because `source_edits_cp4831` was absent; after implementation the updater self-test passed. Immediate owned-temp audits returned total 0 and no `hatrie-fts-source-*` directories remained.

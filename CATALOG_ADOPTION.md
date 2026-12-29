@@ -23,22 +23,20 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 20:32 SGT
+## Current audit snapshot — 2026-12-29 20:56 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,072 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,073 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 212/212, and supplementary FTS 239/239. It found zero unmapped
-IDs, 1,351 source-to-mechanism edges, and 1,077 distinct mechanisms:
-588 represented, 254 excluded, 235 held, zero unresolved, and zero
-eligible. CP4831 adds excluded FTS-239 for Tantivy PR #3397's overlapping
-range-bucket collection. Hatrie has no matching aggregation collector:
-`TypedTable.Histogram` creates equal-width snapshots and `BucketTimeSeries`
-creates contiguous fixed-duration buckets. The source adds observable request
-semantics and has no comparative performance result. The earlier
-histogram-guided SQL planner is a different method, failed its selective and
-control gates, and remains rolled back. The ledger-derived eligible count
-remains zero. See CP4831 in `GOAL_PROGRESS.md`. A complete ID map does not
-make a source mechanism behavior-preserving or eligible.
+Redpanda 213/213, and supplementary FTS 239/239. It found zero unmapped
+IDs, 1,352 source-to-mechanism edges, and 1,078 distinct mechanisms:
+588 represented, 255 excluded, 235 held, zero unresolved, and zero
+eligible. CP4832 adds excluded RPD-213 for ENA IRQ queue-index parsing in
+Redpanda's `rpk tune net`. The source fixes an ENA name-recognition bug but
+reports no comparative performance result. Hatrie has no host IRQ/RPS tuner
+or NIC queue-ordering owner. RPD-212 concerns side effects while generating
+a host script and remains a distinct adjacent issue. The ledger-derived
+eligible count remains zero. See CP4832 in `GOAL_PROGRESS.md`. A complete ID
+map does not make a source mechanism behavior-preserving or eligible.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -737,6 +735,7 @@ make a source mechanism behavior-preserving or eligible.
 | replication-byte-limit | TR-50 | represented | CP4254 | Estimated resident bytes bound async replication with durable outbox fallback. |
 | queued-transport-memory-credit | RPD-211 | held | CP4798 | Hatrie's HTTPReplicator tracks estimated pending and in-flight job bytes, but no current test proves an underlying HTTP request buffer cannot outlive job accounting after timeout. `TestHTTPReplicatorAsyncReportsFullQueue` covers a blocked destination; `TestTR050ReplicationByteBudgetIncludesInFlightBytes` covers admission. Keep the exact transport-lifetime residual held pending cancellation/lifetime parity; RPD-017 buffer-transfer failures are a different path. |
 | host-tuner-script-isolation | RPD-212 | excluded | CP4822 | Redpanda #31670 reports `rpk --output-script` applying a NIC channel change live while omitting it from the script. Hatrie has no host tuner or generated host-command path, and the source reports no performance benefit. No local implementation or timing exists. |
+| ena-irq-queue-index-parsing | RPD-213 | excluded | CP4832 | Redpanda #31672 accepts ENA `-Tx-Rx-N` names when parsing IRQ queue indexes. Hatrie has no host IRQ/RPS tuner or caller; RPD-212's generated-script side-effect fix is adjacent but distinct. No Hatrie performance result or exact attempt exists. |
 | peer-compression-features | TR-51 | represented | CP4254 | Listener sessions check shared compression support. |
 | small-ordered-index | TR-52 | represented | CP4254 | Linear storage promotes above 32 entries. |
 | inline-postings | TR-53 | represented | CP4254 | Shared u64PostingList handles inline values. Keep wider layout rejection. |

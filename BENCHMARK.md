@@ -65046,3 +65046,23 @@ collection. Keep it closed and do not reuse its candidate or controls here.
 No exact FTS-239 Hatrie attempt or candidate timing exists. Exclude direct
 transfer because it would add observable request semantics without a matching
 owner or a measured speedup. No Hatrie code or behavior changed.
+
+## CP4832 source screen: Redpanda PR #31672 ENA IRQ queue parsing — 2026-12-29
+
+Open, non-draft [Redpanda PR #31672](https://github.com/redpanda-data/redpanda/pull/31672)
+accepts ENA interrupt names in the `-Tx-Rx-N` form when extracting a queue
+index. The previous expression recognized only `-TxRx-N`, so matching ENA
+IRQs fell through to `MaxInt` and could be ordered after the intended queues.
+The PR adds a regression case whose IRQ numbers are reversed from queue
+indexes. Its description reports `go test ./pkg/tuners/network -count=1` and
+`git diff --check` passing; no comparative performance result is reported.
+
+Hatrie has no `rpk` host tuner, `ethtool` API, IRQ/RPS discovery, or NIC queue
+ordering caller. `HTTPReplicator` and peer transports make application network
+requests without inspecting host interrupt topology. RPD-212 is nearby in the
+same Redpanda tuning subsystem, but it prevents live NIC mutation while
+rendering `--output-script`; IRQ-name parsing is a separate correctness path.
+No RPD-213-specific Hatrie attempt or candidate timing exists.
+
+Exclude this host-configuration fix from Hatrie's behavior-preserving
+optimization scope. No Hatrie code, contract, test, or benchmark changed.
