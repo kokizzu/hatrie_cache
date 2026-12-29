@@ -79061,7 +79061,27 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   CP4802 documentation paths are accounted for in the published commit, and
   there are no staged, modified, or untracked stray paths.
 
-## CP4803 — next distinct Redpanda or FTS/Tantivy source screen
+## CP4803 — 2026-12-29 SGT — Tantivy same-position n-gram token filter
+
+- [ ] Screened open Tantivy PR #3384 and added FTS-225; source evidence and
+  post-edit validation pass, with publication pending. The PR adds a
+  public `RemoveDuplicatesFilter` to retain one copy of each token text at
+  each position for `NgramTokenizer`; repeated words at distinct positions
+  remain. Hatrie's `TextTokenPositions` emits one token at each sequential
+  position, `TextTokens` already deduplicates set-style terms, and the byte-
+  trigram Bloom sidecar is only used for SQL `LIKE` pruning. FTS-031 and
+  FTS-083 are adjacent, different mechanisms. The PR reports 45 tokenizer
+  tests passing, two Windows mmap failures also seen on clean `main`, and no
+  comparative performance results. No exact FTS-225 attempt or local timing
+  exists. Exclude as new API behavior without a compatible current owner or
+  demonstrated duplicate-emission work; no Hatrie code changed. The FTS map
+  and crosswalk validators pass at 225 rows; adoption reports 1,057 IDs,
+  zero unmapped, 1,336 edges, and 1,062 mechanisms (586 represented, 243
+  excluded, 233 held, zero eligible). All immediate owned-`/tmp` audits were
+  zero. The six modified files are the CP4803 source/progress/cleanup docs;
+  no untracked paths were present.
+
+## CP4804 — next distinct Redpanda or FTS/Tantivy source screen
 
 - [ ] Screen another source mechanism against current Hatrie ownership,
   transferability, catalog overlap, and exact failed-attempt history. Record

@@ -64177,3 +64177,24 @@ CH-32 are decimal arithmetic and RowBinary paths, not generic U128 columns.
 The source search found no FTS-224-specific local attempt or timing. Exclude
 this source as new API functionality outside the behavior-preserving
 optimization scope; no Hatrie source, public contract, or benchmark changed.
+
+### CP4803 source screen FTS-225 — Tantivy same-position n-gram token filter
+
+Open Tantivy PR [#3384](https://github.com/quickwit-oss/tantivy/pull/3384)
+adds the public `RemoveDuplicatesFilter`, which keeps the first copy of each
+token text at each position. Its example removes repeated bigrams generated
+at position zero for `banana` while keeping repeated words at different
+positions. The PR reports 45 tokenizer tests passing and two Windows mmap
+tests failing on both the PR branch and clean `main`; it reports no
+comparative performance result.
+
+Hatrie's `TextTokenPositions` emits one Unicode letter/number token at each
+sequential position, so no current tokenizer can emit distinct terms at the
+same position. `TextTokens` already deduplicates set-style terms, and phrase
+matching preserves ordered repeats. `ColumnarStringNGramBloomSegment` builds
+byte trigrams for SQL `LIKE` pruning; it is not an n-gram tokenizer. FTS-031's
+set-style query-term deduplication and FTS-083's tokenizer boundary storage
+are adjacent, different owners. No FTS-225-specific attempt or Hatrie timing
+exists. Exclude this new filter API because there is no compatible current
+owner or demonstrated duplicate-emission work; no Hatrie code or behavior
+changed.
