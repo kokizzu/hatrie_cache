@@ -45598,6 +45598,24 @@ timing qualified.
 - Failed attempts: `DEFER-CHU48-BM25-WAND-EXACT-TOPK-001` closed its eight-pair, 300 ms unchanged-source A/A on instability across six cells. `DEFER-CHU48-BM25-WAND-EXPANDED-AA-001` also closed its materially expanded 12-pair, 1 s unchanged-source A/A on instability in all six cells. Both stopped before candidate timing. Do not retry either schedule unchanged; the closed controls are not evidence about #3390's cache.
 - Decision: keep #3390 nested under FTS-001 and the existing held block-max row. No new source ID, production edit or Hatrie candidate timing. Reconsider only with a matching local block owner and workload, exact parity, and a materially different preregistered stable-control method or controlled runtime.
 
+<a id="fts-001-004-source-screen-tantivy-pr-3388-clause-order-block-wand-2026-12-29"></a>
+### FTS-001/004 source screen: Tantivy PR #3388 clause-order Block-WAND (2026-12-29)
+
+- Source: [Tantivy PR #3388](https://github.com/quickwit-oss/tantivy/pull/3388), stacked on #3387. For unions with three or more matching term scorers, it orders equal-document contributions by original clause ordinal and seeks directly across disjoint range gaps. The new score accumulation order also applies to unrestricted Block-WAND unions. The PR explicitly says low score bits can change and a tie can move a document across the top-K boundary; direct adoption therefore changes observable ranking behavior.
+- Upstream verification: the PR reports 1,369 library tests passed and 8 ignored; the ignored three-term union property test passed separately. Release union and range tests and nightly rustfmt passed. Clippy reported the existing `segment_component.rs` warning.
+- Upstream-only synthetic timing: a 0.27 backport used one 135,168-document segment, prebuilt weights and top 10. The disjoint case used 64 ranges of 32 documents separated by 2,048-document gaps starting at DocId 2,000. Medians are from three runs of 21 measured iterations after three warmups:
+
+| Query | Traversal | Parent (µs) | Clause order (µs) |
+| --- | --- | ---: | ---: |
+| 3 terms | 64 ranges | 1,389.4 | 39.1 |
+| 4 terms | 64 ranges | 2,111.4 | 57.5 |
+| 3 terms | Global | 1,619.9 | 1,634.1 |
+| 4 terms | Global | 2,286.6 | 2,425.9 |
+
+- Hatrie transferability: `TokenPostingsIndex.MatchRankedInto` has no disjoint DocId-range API or segment/block scorer. Its exhaustive BM25 scorer accumulates matching contributions in each row's stored-term order. The test-only WAND candidate uses row-ordered cursors only for conservative pivot bounds and calls the exact scorer for accepted rows; it does not score partial terms in cursor order. Keep exact local score bits and top-K ties.
+- Failed-attempt history: the original eight-pair 300 ms and expanded 12-pair 1 s unchanged-source WAND A/A schedules both failed stability before candidate timing across the registered cells. Their closures are not #3388 measurements; do not rerun either unchanged. No #3388-specific local attempt or Hatrie timing exists.
+- Decision: keep #3388 under existing FTS-001/004 rows, with no new source ID. Exclude its score-order change because it can alter results, and exclude the range API because Hatrie has no matching owner or caller. The large sparse-range result does not qualify a Hatrie candidate; the unrestricted four-term source path is slower. Do not reopen either closed WAND A/A schedule unchanged.
+
 ### DEFER-MZ025-ACTIVE-DEFINITION-COUNT-LONG-AA-001 — closed at unstable unchanged-source A/A — 2026-12-07
 
 - Affected code: `hat/hatSql/typed_table_arrangements.go:TypedTableAggregateArrangements.Active`. The proposed integer counter was not implemented; production remains unchanged.

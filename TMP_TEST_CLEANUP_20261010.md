@@ -36113,6 +36113,12 @@ M052ae/controller/Go-test paths. The retained output is
 - The final combined command passed all baseline gates: FTS self-test 15/15, FTS map and crosswalk 226/226, inspiration self-test 12/12, catalog adoption tests 8/8, 1,058 IDs, zero unmapped, 1,337 edges, 1,063 mechanisms (586 represented, 244 excluded, 233 held, zero eligible), and benchmark Markdown validation. Its immediate temp audit returned exit `0`, total `0`, `remaining: []`.
 - No Go tests or Hatrie candidate benchmark ran because this was a source-only documentation screen. The private checklist-update scratch directory was removed and verified absent; no task-owned `/tmp` files remain.
 
+## CP4807 source-inventory validation — 2026-12-29
+
+- Baseline combined command `make -s test-fts-product-ideas-audit verify-fts-product-ideas verify-fts-catalog-crosswalk test-inspiration-crosswalk-audit inspect-core-catalog-crosswalk test-catalog-adoption verify-catalog-adoption verify-benchmark-md-update` passed: FTS self-test 15/15, FTS map and crosswalk 226/226, inspiration-crosswalk self-test 12/12, catalog adoption tests 8/8, 1,058 IDs, zero unmapped, 1,337 edges, 1,063 mechanisms (586 represented, 244 excluded, 233 held, zero eligible), and benchmark Markdown validation. Its immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, `remaining: []`.
+- The post-edit command `make -s test-fts-product-ideas-audit verify-fts-product-ideas verify-fts-catalog-crosswalk test-inspiration-crosswalk-audit inspect-core-catalog-crosswalk test-catalog-adoption verify-catalog-adoption verify-benchmark-md-update` passed the same gates and reconciled the same complete catalog counts. Its immediate temporary-file audit returned exit `0`, total `0`, `remaining: []`.
+- `git diff --check` passed. This was a source-only documentation screen; no Go test or Hatrie candidate benchmark ran. All six modified tracked docs belong to CP4807, no nonignored untracked files were present, and the ignored recovery/local-tool/frontend paths were preserved. No task-owned `/tmp` files remain.
+
 ## CP4803 source-inventory validation — 2026-12-29
 
 - Baseline before the documentation edit: FTS self-test 15/15; FTS map and crosswalk 224/224; inspiration-crosswalk self-test 12/12; catalog adoption tests 8/8; full audit 1,056 IDs, zero unmapped, 1,335 edges, and 1,061 mechanisms; benchmark Markdown validation passed. Every immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, and `remaining: []`.

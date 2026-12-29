@@ -79175,10 +79175,38 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   local tools, recovery evidence, and frontend build/dependency output; preserve
   them. Local `master` was the only branch, synced to upstream 0/0.
 
-## CP4807 — next source-inventory screen
+## CP4807 — Tantivy Block-WAND clause order and range-gap source screen
+
+- [ ] Publish and verify the validated CP4807 source screen on `origin/master`;
+  keep this item open until its checkpoint commit is confirmed upstream.
+  Screened open Tantivy PR #3388, stacked on #3387. It sorts equal-document
+  Block-WAND union contributions by query-clause order and directly seeks
+  across disjoint ranges. That score-order change also affects unrestricted
+  unions with three or more terms; the PR explicitly permits low score bits
+  and top-K tie membership to change. Hatrie's `MatchRankedInto` has no range
+  or segment-block scorer; its exact scorer sums matching terms in row
+  stored-term order. The test-only WAND candidate uses row-ordered cursors for
+  conservative pivot bounds and delegates accepted scores to the exact local
+  scorer. Keep exact local scoring and tie behavior. Upstream fixture results
+  are 1,389.4→39.1 µs (3-term, 64 sparse ranges), 2,111.4→57.5 µs (4-term,
+  ranges), but 1,619.9→1,634.1 µs (3-term global) and 2,286.6→2,425.9 µs
+  (4-term global). These are Tantivy backport measurements, not Hatrie results.
+  Both existing WAND A/A schedules closed before candidate timing and must not
+  be retried unchanged. No new FTS ID or local attempt. The source is recorded
+  under existing FTS-001/004 in `BENCHMARK.md`, `FTS_PRODUCT_IDEAS.md`,
+  `INSPIRATION_CROSSWALK.md` and `CATALOG_ADOPTION.md`.
+  Baseline and post-edit documentation gates passed: FTS audit 15/15, 226/226
+  FTS rows mapped, inspiration audit 12/12, adoption tests 8/8, and adoption
+  totals 1,058 IDs, zero unmapped, 1,337 edges, 1,063 mechanisms, and zero
+  eligible. Benchmark Markdown validation passed. Each test-owned temp audit
+  returned zero paths. No Go test or local candidate benchmark was applicable
+  to this source-only screen. Six modified tracked docs are CP4807-owned;
+  there are no nonignored untracked files.
+
+## CP4808 — next source-inventory screen
 
 - [ ] Select the next distinct open Redpanda or leading FTS/Tantivy source
   mechanism from current source listings. Screen transferability, local owner
   and caller, performance evidence, and failed-attempt history before adding
-  a source row or proposing any implementation. Keep all closed calibrations
+  a source row or proposing implementation; keep closed calibrations
   unchanged.
