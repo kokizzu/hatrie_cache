@@ -79208,8 +79208,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4808 — Tantivy #3227 required-input presence screen
 
-- [ ] Publish and verify the validated CP4808 source screen on `origin/master`;
-  keep this item open until its checkpoint commit is confirmed upstream.
+- [x] 2026-12-29 10:42 (0:26) Publish and verify CP4808 source screen on origin/master (commit 16cb39b; fresh fetch confirmed HEAD == FETCH_HEAD == origin/master, 0 ahead/behind).
   Screened open Tantivy PR #3227: segment-level required-input planning turns
   an empty required input into an `AlwaysNull` source, and each 64-document
   block filters against sparse required optional indexes before loading inputs
