@@ -64311,3 +64311,47 @@ FTS-001/005 WAND A/A schedules already closed on unstable unchanged-source
 controls before candidate timing; do not retry them unchanged as evidence for
 this range path. No FTS-004-specific Hatrie attempt or matched local timing
 exists. No Hatrie code, contract, behavior, or benchmark changed.
+
+## CP4809 source screen: Tantivy PR #3352 retained intersection-scorer heap — 2026-12-29
+
+Open [Tantivy PR #3352](https://github.com/quickwit-oss/tantivy/pull/3352)
+keeps boxed term scorers through ordinary Boolean intersection construction.
+The previous path unboxed term scorers for Block-WAND and boxed them again for
+ordinary intersections; an empty `Intersection::others` could retain the
+oversized `Vec<TermScorer>` allocation. The PR checks frequency options by
+reference and only collects concrete scorers in the Block-WAND path. Ordinary
+intersections still use `intersect_scorers`, including its two-cheapest-scorer
+specialization. The PR reports no public API or query-result changes.
+
+On ten one-document segments, the PR reports retained heap falling from
+84,096 B to 44,576 B, peak heap from 88,080 B to 48,560 B, cumulative
+allocation from 164,288 B to 84,608 B, and allocations from 113 to 83. A
+separate destination-vector variant had the same retained heap as this PR but
+164,608 cumulative B and 123 allocations. In a timing sanity check with ten
+1,000-document in-memory segments, one pinned CPU, warm weights, and nine
+rounds, building and draining a scored two-term AND fell from 41,484 to
+37,873 ns/query (1,760 hits); the OR control was 47,867 versus 47,985 ns.
+These are upstream synthetic measurements, not Hatrie results. The PR reports
+exact ordered document IDs and score bits across two-, three-, and four-term
+queries and scored/unscored/Block-WAND paths. Its upstream default suite passed
+1,362 tests with eight ignored, with additional feature configurations,
+doctests, build, Clippy, and formatting checks.
+
+Hatrie's nearest current data owner is `TokenPostingsIndex.MatchAllInto` in
+`hat/hatDataStructure/ch025_token_postings_index.go`. It chooses the smallest
+Roaring posting, allocates a query-local `[]RoaringBitmap` of the other posting
+descriptors, and checks those with `Contains`. It has no `TermScorer`, boxed
+dynamic scorer, Block-WAND intersection object, or retained empty scorer
+buffer. `BenchmarkCH025TokenPostings/match_all` measures a 100,000-row
+`common needle` query's time and allocations, not retained scorer memory. The
+repository search found no non-test constructor or `MatchAll` caller.
+
+Keep this distinct from FTS-002's smallest-posting seed, FTS-058's
+clause-construction order, and FTS-220's dense wordwise intersection. The
+CH-U13 scratch-allocation A/A closure (26.98% and 37.12% arm spreads and
+34.42% paired spread) is adjacent but does not measure scorer retention; keep
+that failed schedule closed. No FTS-227-specific Hatrie attempt or matched
+retained-heap measurement exists. Exclude the direct transfer because Hatrie
+has no compatible scorer-buffer owner. No local allocation candidate is
+selected; a separately defined local method would need its own parity and
+stable same-source controls before timing.

@@ -79230,7 +79230,31 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   gates passed at 226/226 FTS rows, 1,058 IDs, zero unmapped, 1,337 edges,
   1,063 mechanisms, and zero eligible.
 
-## CP4809 — next source-inventory screen
+## CP4809 — Tantivy PR #3352 retained intersection-scorer heap
+
+- [ ] Publish and verify the validated CP4809 source screen on `origin/master`;
+  keep the item open until its source commit is confirmed upstream. Open
+  Tantivy PR #3352 retains boxed term scorers through ordinary Boolean
+  intersection construction, avoiding a large `Vec<TermScorer>` allocation
+  retained by an empty `Intersection::others`. Upstream's ten one-document
+  segment memory fixture reports 84,096→44,576 retained B, 164,288→84,608
+  cumulative B, and 113→83 allocations; its scored two-term AND timing is
+  41,484→37,873 ns/query, with a neutral OR control. These are upstream-only
+  measurements. Hatrie's `TokenPostingsIndex.MatchAllInto` stores no boxed
+  scorer or persistent empty intersection; it holds a query-local slice of
+  Roaring posting descriptors and has no in-repository production caller.
+  Keep this distinct from FTS-002's smallest-posting seed, FTS-058's clause
+  construction order, and FTS-220's dense intersection. CH-U13 scratch A/A
+  instability is adjacent but not scorer-retention evidence; do not retry it.
+  No FTS-227 Hatrie timing or implementation candidate exists. Add FTS-227 as
+  excluded from direct transfer, with no contract or behavior changes.
+  Baseline full-catalog gates passed at 226/226 FTS rows, 1,058 IDs, zero
+  unmapped, 1,337 edges, 1,063 mechanisms, and zero eligible. Post-edit gates
+  passed at 227/227 FTS rows, 1,059 IDs, zero unmapped, 1,338 edges, 1,064
+  mechanisms (586 represented, 245 excluded, 233 held), and zero eligible;
+  immediate owned-temp status was zero.
+
+## CP4810 — next source-inventory screen
 
 - [ ] Select the next distinct open Redpanda or leading FTS/Tantivy source
   mechanism from current source listings. Screen transferability, local owner
