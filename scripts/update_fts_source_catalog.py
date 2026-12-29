@@ -2618,6 +2618,120 @@ def source_edits_cp4850(snapshot_at: str) -> list[Edit]:
     ]
 
 
+PENDING_CP4851 = """## CP4851 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+
+FTS_252_BLOCKWISE_U64_ENCODING_CP4851 = """| FTS-252 | Open, non-draft Tantivy PR [#3331](https://github.com/quickwit-oss/tantivy/pull/3331), checked 2026-12-30 at head `5042a68822fd0139b657b9355f8183c7f4fed0ca` (one commit, 14 files; last updated 2026-12-06 UTC), adds block iteration for u64 column stats, line and blockwise-linear codec fitting, and bitpacking. Merged columns decode stacked and shuffled row ranges in blocks; bitpacking uses `write_batch`, and stats use a portable eight-lane min/max kernel. Upstream fixed/property tests compare serialized bytes with scalar reference implementations across codecs, boundary lengths, row remaps and merges. Its interleaved five-round Ryzen 9 8945HX results report 2.4–5.4x faster codec serialization/merges with identical merged sizes; end-to-end index build is 3% faster only for fast-field-only builds and within noise for other builds. The PR says bytes remain unchanged on ordinary 64-bit paths; it notes a 32-bit bit-cursor overflow fixed separately in #3328 can make the corrected merged output differ from the old incorrect scalar result. | Hatrie's adjacent `ColumnarBatch.PackNumericColumns` validates homogeneous `[]interface{}` values, then writes each non-null `int64`/`float64` once with `binary.LittleEndian.PutUint64` into transient in-memory data plus an optional validity bitmap. It has no multi-pass u64 codec fitting, persistent fast-field serializer, or columnar merge writer corresponding to Tantivy's block pipeline. | Exclude direct transfer from the current behavior-preserving optimization catalog: the main source owner and repeated codec/merge passes do not exist in Hatrie. A separate block-oriented `PackNumericColumns` candidate would require its own exact parity and representative benchmark; no such candidate is preregistered or measured here. FTS-056's block-backed string columns, FTS-223's `u128` LinearRuns, FTS-012 unpacking, and RPD-204/205 packed-value codec paths are adjacent but distinct. No FTS-252-specific Hatrie attempt or matched timing exists. Historical CH-U61/U62/U64 numeric-column prerequisite failures concern different candidates and are not evidence about this encoding method. No production change or local candidate timing is justified. |"""
+
+FTS_252_CROSSWALK_ROW_CP4851 = """| FTS-252 | CH-U15 decimal kernels and Backlog CH-32 fixed-width decimal RowBinary codecs are typed numeric work with different owners and representations; neither supplies a u64 fast-field writer. | CH-048 owns numeric predicate kernels, not serialized column encoding or merge. | No exact Backlog owner for block-wise u64 fast-field codec fitting and columnar merge. | C247's numeric stream codec is adjacent but encodes a different persistent stream contract. | RPD-204 packs values and RPD-205 decodes full blocks in a wire codec; neither owns Tantivy's multi-pass u64 column statistics, codec fitting, and merge writer. | Tantivy #3331 batches u64 column statistics, codec fitting, bitpacking, and stacked/shuffled column merges. Hatrie's `PackNumericColumns` has one validation pass and one scalar fixed-width in-memory conversion pass, not that serializer/merge pipeline. Upstream microbenchmarks report 2.4–5.4x faster serialization/merges, but only 3% on fast-field-only index builds and noise elsewhere; no matched Hatrie timing exists. | Exclude direct transfer because Hatrie has no matching codec writer or columnar merge owner. Any separate batch-conversion candidate must pass its own parity and benchmark gates; preserve current packed bytes, null bitmap, and SQL results. |"""
+
+ADOPTION_BLOCKWISE_U64_ENCODING_CP4851 = """| blockwise-u64-column-encoding | FTS-252 | excluded | CP4851 | Tantivy #3331 batches stats, codec fitting, bitpacking and columnar merges; Hatrie's optional `PackNumericColumns` only converts homogeneous SQL values to transient fixed-width bytes and a validity bitmap. No matching fast-field codec writer or merge owner exists. Upstream codec gains are 2.4–5.4x, while end-to-end index builds are mostly within noise; there is no matched Hatrie timing or exact local attempt. |"""
+
+def adoption_snapshot_cp4851(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,086 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 252/252. It found zero unmapped
+IDs, 1,365 source-to-mechanism edges, and 1,091 distinct mechanisms:
+588 represented, 265 excluded, 238 held, zero unresolved, and zero
+eligible. CP4851 adds excluded FTS-252 for Tantivy PR #3331's block-wise u64
+column encoding. Hatrie has no matching fast-field codec writer or columnar
+merge owner; its optional numeric batch conversion has a distinct one-pass
+writer after type validation. The upstream microbenchmarks do not establish
+a local gain, and end-to-end index builds are mostly within noise. See CP4851
+in `GOAL_PROGRESS.md`."""
+
+
+BENCHMARK_SECTION_CP4851 = """<a id="cp4851-source-screen-tantivy-pr-3331-block-wise-u64-column-encoding-2026-12-30"></a>
+## CP4851 source screen: Tantivy PR #3331 block-wise u64 column encoding — 2026-12-30
+
+As checked 2026-12-30, [Tantivy PR #3331](https://github.com/quickwit-oss/tantivy/pull/3331)
+is open, non-draft, and mergeable at head
+`5042a68822fd0139b657b9355f8183c7f4fed0ca`; it has one commit and 14 changed
+files. Its `Iterable::try_for_each_block` feeds bounded value blocks to stats
+collection, line and blockwise-linear fitting, and `BitPacker::write_batch`.
+Merged columns use range decoding for stacked columns and shuffled rows, while
+the default stages at most 1,024 values and 16 KiB. A portable eight-lane
+min/max kernel handles stats. Upstream parity tests compare codecs and merged
+bytes with scalar references across codec choices, block boundaries, row
+remaps, stacked/shuffled merges, and bit widths 0 through 64. The PR also
+tests error stopping and bounded stack staging.
+
+On a Ryzen 9 8945HX, five interleaved rounds per arm pinned to one core report
+2.4–5.4x faster serialization and merges across the listed u64/i64 cases,
+with identical merged column sizes. End-to-end index builds improve 3% for a
+fast-field-only build; the other index builds are within noise. An AVX-512
+variant was measured but not proposed because gains were small or within noise.
+The PR states serialized bytes remain unchanged on ordinary 64-bit paths. It
+also identifies a 32-bit bit-cursor overflow fixed separately by #3328; after
+that fix, merged output can differ from the prior incorrect scalar result for
+large bitpacked columns. These are upstream results, not Hatrie measurements.
+
+Hatrie's adjacent `hat/hatSql/contracts.go` owner is
+`ColumnarBatch.PackNumericColumns`: it checks that each source `[]interface{}`
+contains one numeric type plus optional NULLs, allocates fixed-width little-
+endian bytes and an optional validity bitmap, then writes each non-null word
+once with `binary.LittleEndian.PutUint64`. This is explicit opt-in transient
+SQL batch storage. Hatrie has no matching fast-field codec writer or
+columnar merge writer, nor a repeated stats/codec-fitting pipeline. `FTS-056`'s
+block-backed string columns and `FTS-223`'s `u128` run codec are different
+representations; FTS-012 and RPD-204/205 cover other decoder/wire-codec paths.
+No exact Product, Engine, Backlog, Round 2, or Redpanda row owns this source
+pipeline. CH-U15/CH-32, CH-048 and C247 are adjacent numeric mechanisms with
+different contracts.
+
+No FTS-252-specific Hatrie attempt, failure, or matched timing exists.
+Historical CH-U61/U62/U64 numeric-column prerequisite failures concern
+different candidates; they are not a failed blockwise-encoding attempt.
+`FTS-252` excludes direct transfer because Hatrie lacks the codec writer and
+merge owner that benefit upstream. A separate `PackNumericColumns` block candidate
+would need its own preregistered parity and representative performance test;
+none was proposed or measured here. No Hatrie code, API, or behavior changed,
+and no local candidate test or benchmark ran.
+"""
+
+
+CP4851_CLEANUP_PENDING = """## CP4851 source-inventory validation — 2026-12-30
+
+- On resume, standalone `git fetch origin master` succeeded. Verified checkout is the only local branch `master`, `HEAD == FETCH_HEAD == origin/master` at `381475397e1583c8acef5ca649e86e110abbe8f8`, with zero ahead/behind and no staged, modified, or nonignored untracked paths.
+- The baseline `make -s test-fts-source-catalog-update` passed in 0.62 seconds. Its immediate `make -s optimization-tmp-current-status` audit returned total 0 and remaining [].
+- The CP4851 test-first assertions were added before `source_edits_cp4851`. The first `make -s test-fts-source-catalog-update` then failed as expected with `NameError: source_edits_cp4851 not defined`, before catalog writes. The immediate owned-temp audit returned total 0 and remaining [].
+- The first updater run after implementation failed in the self-test because its expected phrase omitted `fast-field` from the source row's `no matching fast-field codec writer` evidence. The next run still failed because the assertion checked the benchmark section, which used a different phrase. Both failures happened before catalog writes; each immediate owned-temp audit returned total 0 and remaining []. The benchmark wording and assertion now use the same transferability phrase.
+- After the CP4851 source update, the updater self-test replayed the completed CP4850 full-plan fixture against the now-252-row catalog. It failed before repository writes because the old 250-row seed anchor no longer exists; the immediate owned-temp audit returned total 0. The obsolete CP4850 replay fixture was removed; CP4851 now has the active full apply/receipt/verify fixture.
+- The first post-apply source verification failed because the planner looked for the replaced CP4850 cleanup heading even though the new CP4851 pending section was already present. A first fix checked the newly generated full section, but the live cleanup entry came from the earlier apply and had different pending notes; verification therefore failed once more before writes. Each immediate owned-temp audit returned total 0. `planned_files` now skips the cleanup path only when the active screen's heading and pending marker are present; the CP4851 fixture verifies both pre-receipt and post-receipt states.
+- Tantivy PR #3331 is open, non-draft, and mergeable at head `5042a68822fd0139b657b9355f8183c7f4fed0ca`, with one commit and 14 files. Upstream reports 2.4–5.4x faster codec serialization/merges over five interleaved rounds on a Ryzen 9 8945HX, identical merged sizes, and 3% improvement only for fast-field-only index builds; other end-to-end builds are within noise. Extensive upstream scalar parity/property tests are reported. The PR notes the separate #3328 32-bit bit-cursor correction can change large-column merge output from the old incorrect result.
+- Hatrie's nearby `PackNumericColumns` validates `[]interface{}` values and writes transient fixed-width SQL batch bytes once per numeric value. It has no repeated codec fitting, fast-field serializer, or columnar merge owner. FTS-056, FTS-223, FTS-012, RPD-204/205, and CH-U15/CH-32/CH-048/C247 are adjacent or different representations. No exact Hatrie attempt or matched timing exists; historical CH-U61/U62/U64 prerequisite failures concern different candidates. FTS-252 excludes direct transfer, and no code or candidate timing ran.
+- Final catalog and benchmark-Markdown validation, exact temp cleanup, publication, and completion receipt remain pending."""
+
+
+def source_edits_cp4851(snapshot_at: str) -> list[Edit]:
+    old_summary = "CP4850 adds excluded FTS-251 for Tantivy PR #3205's computed-text aggregation memory accounting; `verify-fts-catalog-crosswalk` maps 251/251 across the four core catalogs and Redpanda."
+    new_summary = "CP4850 adds excluded FTS-251 for Tantivy PR #3205's computed-text aggregation memory accounting; CP4851 adds excluded FTS-252 for Tantivy PR #3331's block-wise u64 column encoding, which has no matching Hatrie codec writer or columnar merge owner; `verify-fts-catalog-crosswalk` maps 252/252 across the four core catalogs and Redpanda."
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_anchor = (
+        "## CP4851 source-inventory validation — 2026-12-30"
+        if "## CP4851 source-inventory validation — 2026-12-30" in cleanup_text
+        else "## CP4850 source-inventory validation — 2026-12-30"
+    )
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 251 patterns reconciled on 2026-12-30.", "Supplementary seed map with 252 patterns reconciled on 2026-12-30."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-251 |", FTS_252_BLOCKWISE_U64_ENCODING_CP4851),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 252 |", "| 251 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", old_summary, new_summary),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 251 supplementary FTS IDs gives 1085 audited IDs.", "Adding 252 supplementary FTS IDs gives 1086 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-251)", "## FTS primary-catalog deduplication (FTS-001 through FTS-252)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-251 |", FTS_252_CROSSWALK_ROW_CP4851),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4851(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| computed-text-aggregation-memory-accounting |", ADOPTION_BLOCKWISE_U64_ENCODING_CP4851),
+        Edit("BENCHMARK.md", "append", "## CP4851 source screen:", BENCHMARK_SECTION_CP4851),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", cleanup_anchor, CP4851_CLEANUP_PENDING, end_marker="## CP4847 source-inventory validation — 2026-12-30"),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4851", old="FTS_SOURCE_SCREEN ?= cp4850"),
+    ]
+
+
 PENDING_CP4841 = """## CP4841 — Tantivy PR #3303 numeric fast-field range-to-ID scan
 
 - [ ] Screened open draft Tantivy PR #3303 and added excluded FTS-246 for its high-level full-range short-circuit and chunked `get_ids_for_value_range` scan. The PR reports upstream fast-field and end-to-end range/aggregation improvements, with four successful GitHub checks, but those are not Hatrie measurements. Hatrie numeric columns are fixed-width 64-bit values with segment min/max pruning and per-row exact predicates; it has no compressed fast-field range-to-ID reader. FTS-012 covers the lower-level `get_range` decoder; RPD-204/205 cover packed codec write/full-block decode. Their earlier frame-growth rejections and unmeasured held schedules remain unchanged. No exact PR-3303 local attempt, Hatrie parity test, or candidate timing exists. Direct transfer needs a new compressed fast-field/range-ID owner outside the no-contract-change scope. Catalog validation passed at FTS 246/246, 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved, and zero eligible; source publication and receipt remain pending."""
@@ -3055,7 +3169,7 @@ def atomic_write(path: Path, content: bytes, mode: int) -> None:
             temp_path.unlink()
 
 
-def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, bytes, bytes, int]]:
+def planned_files(snapshot_at: str, screen: str = "cp4810", skip_pending_cleanup: bool = False) -> list[tuple[Path, bytes, bytes, int]]:
     if screen == "cp4810":
         edits_for_screen = source_edits(snapshot_at)
     elif screen == "cp4811":
@@ -3126,16 +3240,21 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4849(snapshot_at)
     elif screen == "cp4850":
         edits_for_screen = source_edits_cp4850(snapshot_at)
+    elif screen == "cp4851":
+        edits_for_screen = source_edits_cp4851(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
     for edit in edits_for_screen:
         grouped.setdefault(edit.path, []).append(edit)
     cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
-    completed_receipt = cleanup_path.exists() and source_update_receipt_is_complete(read_text(cleanup_path), screen)
+    cleanup_text = read_text(cleanup_path) if cleanup_path.exists() else ""
+    completed_receipt = cleanup_path.exists() and source_update_receipt_is_complete(cleanup_text, screen)
+    pending_heading = f"## {screen.upper()} source-inventory validation — 2026-12-30"
+    cleanup_pending = pending_heading in cleanup_text and "completion receipt remain pending." in cleanup_text
     result: list[tuple[Path, bytes, bytes, int]] = []
     for relative, edits in grouped.items():
-        if completed_receipt and relative == "TMP_TEST_CLEANUP_20261010.md":
+        if (completed_receipt or (skip_pending_cleanup and cleanup_pending)) and relative == "TMP_TEST_CLEANUP_20261010.md":
             continue
         path = ROOT / relative
         original = path.read_bytes()
@@ -3195,7 +3314,7 @@ def source_update_receipt_is_complete(text: str, screen: str) -> bool:
 
 
 def verify_source_update(snapshot_at: str, screen: str = "cp4810") -> None:
-    pending = planned_files(snapshot_at, screen)
+    pending = planned_files(snapshot_at, screen, skip_pending_cleanup=True)
     if pending:
         paths = ", ".join(str(path.relative_to(ROOT)) for path, *_ in pending)
         raise ValueError(f"{screen.upper()} source update is incomplete: {paths}")
@@ -5168,6 +5287,72 @@ def receipt_cp4850(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4850 publication receipt and final validation")
 
 
+def receipt_cp4851(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4851 — Tantivy PR #3331 block-wise u64 column encoding screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Tantivy PR #3331 at head `5042a68822fd0139b657b9355f8183c7f4fed0ca`. Its block iteration speeds u64 codec serialization and columnar merges upstream by 2.4–5.4x with identical merged sizes, while end-to-end builds are mostly within noise. Hatrie's `PackNumericColumns` is a transient SQL batch conversion with a distinct owner and no matching codec writer or merge path. FTS-056, FTS-223, FTS-012, RPD-204/205, and CH-U15/CH-32/CH-048/C247 are adjacent or different representations. No exact local attempt or matched timing exists; historical CH-U61/U62/U64 prerequisite failures are unrelated. Added FTS-252 as excluded for direct transfer. No Hatrie implementation, parity test, or candidate benchmark ran. Catalog validation passed at FTS 252/252, 1,086 IDs, zero unmapped, 1,365 edges, 1,091 mechanisms (588 represented, 265 excluded, 238 held), zero unresolved, and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        if PENDING_CP4851 in goal_text:
+            goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4851, done))
+        else:
+            goal_text = apply_edit(
+                goal_text,
+                Edit(
+                    "GOAL_PROGRESS.md",
+                    "section-replace",
+                    "## CP4851 — Tantivy PR #3331 block-wise u64 column encoding screen",
+                    done,
+                    end_marker="## CP4852 — next distinct Redpanda or FTS/Tantivy source screen",
+                ),
+            )
+    next_item = """## CP4852 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4852 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = CP4851_CLEANUP_PENDING.replace(
+        "- Final catalog and benchmark-Markdown validation, exact temp cleanup, publication, and completion receipt remain pending.",
+        f"- Final FTS/source/crosswalk/adoption and benchmark-Markdown validation passed at FTS 252/252, 1,086 IDs, zero unmapped, 1,365 edges, 1,091 mechanisms (588 represented, 265 excluded, 238 held), zero unresolved, and zero eligible. Immediate owned-temp audits returned total 0 and remaining []. No Hatrie code, candidate parity test, or candidate benchmark ran.\n- Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4851 is complete and CP4852 remains open.",
+    )
+    cleanup_text = apply_edit(
+        cleanup_text,
+        Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP4851 source-inventory validation — 2026-12-30",
+            cleanup_done,
+            end_marker="## CP4847 source-inventory validation — 2026-12-30",
+        ),
+    )
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4851 publication receipt and final validation")
+
+
 def self_test() -> None:
     global ROOT
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
@@ -5530,6 +5715,26 @@ def self_test() -> None:
         raise AssertionError("CP4850 Makefile default self-test failed")
     if any("FTS-252" in edit.replacement for edit in cp4850_edits):
         raise AssertionError("CP4850 duplicate FTS ID self-test failed")
+    cp4851_edits = source_edits_cp4851("2026-12-30 05:00")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "insert-after" and edit.anchor == "| FTS-251 |" and "#3331" in edit.replacement for edit in cp4851_edits):
+        raise AssertionError("CP4851 FTS-252 source row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and edit.anchor == "| FTS-251 |" and "#3331" in edit.replacement for edit in cp4851_edits):
+        raise AssertionError("CP4851 FTS-252 crosswalk row self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.operation == "insert-after" and edit.anchor == "| computed-text-aggregation-memory-accounting |" and "FTS-252" in edit.replacement for edit in cp4851_edits):
+        raise AssertionError("CP4851 adoption row self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "Tantivy PR #3331" in edit.replacement and "no matching fast-field codec writer" in edit.replacement for edit in cp4851_edits):
+        raise AssertionError("CP4851 source and transferability evidence self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "section-replace" and edit.anchor in {"## CP4850 source-inventory validation — 2026-12-30", "## CP4851 source-inventory validation — 2026-12-30"} and "CP4851" in edit.replacement for edit in cp4851_edits):
+        raise AssertionError("CP4851 cleanup evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4851" in edit.replacement for edit in cp4851_edits):
+        raise AssertionError("CP4851 Makefile default self-test failed")
+    if any("FTS-253" in edit.replacement for edit in cp4851_edits):
+        raise AssertionError("CP4851 duplicate FTS ID self-test failed")
+    completed_receipt_cp4851 = "## CP4851 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4851 is complete and CP4852 remains open."
+    if not source_update_receipt_is_complete(completed_receipt_cp4851, "cp4851"):
+        raise AssertionError("CP4851 completed receipt recognition self-test failed")
+    if source_update_receipt_is_complete(CP4851_CLEANUP_PENDING, "cp4851"):
+        raise AssertionError("CP4851 pending cleanup was mistaken for a completed receipt")
     completed_receipt = "## CP4848 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4848 is complete and CP4849 remains open."
     if not source_update_receipt_is_complete(completed_receipt, "cp4848"):
         raise AssertionError("CP4848 completed receipt recognition self-test failed")
@@ -5625,23 +5830,50 @@ def self_test() -> None:
                 raise AssertionError("CP4850 receipt refresh self-test failed")
         finally:
             ROOT = original_root
-    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4850-verify-test-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4851-receipt-test-") as scratch:
         fixture_root = Path(scratch)
-        source_paths = {edit.path for edit in cp4850_edits} | {"GOAL_PROGRESS.md"}
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4851 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4851_CLEANUP_PENDING + "\n\n## CP4847 source-inventory validation — 2026-12-30\nolder receipt\n"
+        atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            receipt_cp4851("abcdef1234567890", "2026-12-30 05:15", "0:05")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "Screened open, non-draft Tantivy PR #3331" not in goal_result:
+                raise AssertionError("CP4851 receipt completion self-test failed")
+            if "## CP4852 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4852 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4851 cleanup receipt self-test failed")
+            receipt_cp4851("abcdef1234567890", "2026-12-30 05:16", "0:06")
+            refreshed_goal = read_text(fixture_root / "GOAL_PROGRESS.md")
+            refreshed_cleanup = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if refreshed_goal.count("## CP4851 — Tantivy PR #3331 block-wise u64 column encoding screen") != 1:
+                raise AssertionError("CP4851 receipt refresh duplicated its progress section")
+            if "2026-12-30 05:16 (0:06)" not in refreshed_goal or "CP4851 is complete" not in refreshed_cleanup:
+                raise AssertionError("CP4851 receipt refresh self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4851-verify-test-") as scratch:
+        fixture_root = Path(scratch)
+        source_paths = {edit.path for edit in cp4851_edits} | {"GOAL_PROGRESS.md"}
         for relative in source_paths:
             source_path = ROOT / relative
             fixture_path = fixture_root / relative
             fixture_path.parent.mkdir(parents=True, exist_ok=True)
             atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
-        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4850 + "\n").encode("utf-8"), 0o600)
-        cleanup_fixture = CP4849_CLEANUP_PENDING + "\n\n## CP4847 source-inventory validation — 2026-12-30\nolder receipt\n"
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4851 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4850_CLEANUP_PENDING + "\n\n## CP4847 source-inventory validation — 2026-12-30\nolder receipt\n"
         atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
         original_root = ROOT
         ROOT = fixture_root
         try:
-            plan("2026-12-30 04:20", True, "cp4850")
-            receipt_cp4850("abcdef1234567890", "2026-12-30 04:25", "0:05")
-            verify_source_update("2026-12-30 04:20", "cp4850")
+            plan("2026-12-30 05:00", True, "cp4851")
+            verify_source_update("2026-12-30 05:00", "cp4851")
+            receipt_cp4851("abcdef1234567890", "2026-12-30 05:15", "0:15")
+            verify_source_update("2026-12-30 05:00", "cp4851")
         finally:
             ROOT = original_root
     cp4837_edits = source_edits_cp4837("2026-12-29 22:40")
@@ -6175,7 +6407,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850"), default="cp4850")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851"), default="cp4851")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -6254,6 +6486,8 @@ def main() -> int:
             receipt_cp4849(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4850":
             receipt_cp4850(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4851":
+            receipt_cp4851(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

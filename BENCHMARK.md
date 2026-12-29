@@ -65658,3 +65658,50 @@ enforcing the limit on a new path would change resource-limit and query-error
 behavior without offering a measured optimization. FTS-251 is excluded from
 the behavior-preserving performance scope. No Hatrie code, parity test, or
 candidate benchmark ran; no local measurement table or chart applies.
+
+<a id="cp4851-source-screen-tantivy-pr-3331-block-wise-u64-column-encoding-2026-12-30"></a>
+## CP4851 source screen: Tantivy PR #3331 block-wise u64 column encoding — 2026-12-30
+
+As checked 2026-12-30, [Tantivy PR #3331](https://github.com/quickwit-oss/tantivy/pull/3331)
+is open, non-draft, and mergeable at head
+`5042a68822fd0139b657b9355f8183c7f4fed0ca`; it has one commit and 14 changed
+files. Its `Iterable::try_for_each_block` feeds bounded value blocks to stats
+collection, line and blockwise-linear fitting, and `BitPacker::write_batch`.
+Merged columns use range decoding for stacked columns and shuffled rows, while
+the default stages at most 1,024 values and 16 KiB. A portable eight-lane
+min/max kernel handles stats. Upstream parity tests compare codecs and merged
+bytes with scalar references across codec choices, block boundaries, row
+remaps, stacked/shuffled merges, and bit widths 0 through 64. The PR also
+tests error stopping and bounded stack staging.
+
+On a Ryzen 9 8945HX, five interleaved rounds per arm pinned to one core report
+2.4–5.4x faster serialization and merges across the listed u64/i64 cases,
+with identical merged column sizes. End-to-end index builds improve 3% for a
+fast-field-only build; the other index builds are within noise. An AVX-512
+variant was measured but not proposed because gains were small or within noise.
+The PR states serialized bytes remain unchanged on ordinary 64-bit paths. It
+also identifies a 32-bit bit-cursor overflow fixed separately by #3328; after
+that fix, merged output can differ from the prior incorrect scalar result for
+large bitpacked columns. These are upstream results, not Hatrie measurements.
+
+Hatrie's adjacent `hat/hatSql/contracts.go` owner is
+`ColumnarBatch.PackNumericColumns`: it checks that each source `[]interface{}`
+contains one numeric type plus optional NULLs, allocates fixed-width little-
+endian bytes and an optional validity bitmap, then writes each non-null word
+once with `binary.LittleEndian.PutUint64`. This is explicit opt-in transient
+SQL batch storage. Hatrie has no matching fast-field codec writer or
+columnar merge writer, nor a repeated stats/codec-fitting pipeline. `FTS-056`'s
+block-backed string columns and `FTS-223`'s `u128` run codec are different
+representations; FTS-012 and RPD-204/205 cover other decoder/wire-codec paths.
+No exact Product, Engine, Backlog, Round 2, or Redpanda row owns this source
+pipeline. CH-U15/CH-32, CH-048 and C247 are adjacent numeric mechanisms with
+different contracts.
+
+No FTS-252-specific Hatrie attempt, failure, or matched timing exists.
+Historical CH-U61/U62/U64 numeric-column prerequisite failures concern
+different candidates; they are not a failed blockwise-encoding attempt.
+`FTS-252` excludes direct transfer because Hatrie lacks the codec writer and
+merge owner that benefit upstream. A separate `PackNumericColumns` block candidate
+would need its own preregistered parity and representative performance test;
+none was proposed or measured here. No Hatrie code, API, or behavior changed,
+and no local candidate test or benchmark ran.
