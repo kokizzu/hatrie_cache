@@ -79177,8 +79177,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4807 — Tantivy Block-WAND clause order and range-gap source screen
 
-- [ ] Publish and verify the validated CP4807 source screen on `origin/master`;
-  keep this item open until its checkpoint commit is confirmed upstream.
+- [x] 2026-12-29 10:16 (0:15) Published CP4807 source screen commit
+  `650a943c01e4ced95b80941b5148fbdd74000944` to `origin/master`; a fresh fetch
+  confirmed `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, zero
+  ahead/behind, a clean nonignored worktree, and only local `master`.
   Screened open Tantivy PR #3388, stacked on #3387. It sorts equal-document
   Block-WAND union contributions by query-clause order and directly seeks
   across disjoint ranges. That score-order change also affects unrestricted
