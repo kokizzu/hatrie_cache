@@ -36127,6 +36127,11 @@ M052ae/controller/Go-test paths. The retained output is
 - Post-edit the final combined command passed in 1.27 s: FTS self-test 15/15, FTS map/crosswalk 227/227, inspiration self-test 12/12, adoption tests 8/8, 1,059 IDs, zero unmapped, 1,338 edges, 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. `git diff --check` passed. Immediate owned-temp status at 11:00 SGT returned exit `0`, total `0`, `remaining: []`.
 - PR #3352's parity tests and retained-heap/timing results are source-reported evidence only. No Hatrie code changed, and no Hatrie test or candidate timing ran because there is no boxed scorer-buffer owner or local implementation candidate.
 
+## CP4842 source screen — 2026-12-30
+
+- Tantivy PR #3398 adds panic containment to its one-thread `segment_updater` Rayon pool. The source test checks an error return and that a later task runs; no performance result or commit status check is reported. Hatrie `SQLIndexRebuildQueue.worker` already recovers task panics and continues; `CompactionScheduler.executeTask` has no recovery. This source changes exceptional failure behavior and has no speedup claim, so it is outside the behavior-preserving optimization scope. No FTS ID, Hatrie code, Go test, or benchmark was added or run. No task-owned `/tmp` files were created.
+- No exact PR #3398 Hatrie attempt or prior failed schedule exists. Catalog totals remain those recorded in CP4841; the screen has no catalog changes.
+
 ## CP4841 source-inventory validation — 2026-12-30
 
 - Test-first updater assertion failed as expected with `NameError: source_edits_cp4841 not defined` before catalog writes. Afterward, `make -s optimization-tmp-current-status` reported total 0 and `find /tmp -maxdepth 1 -name 'hatrie-fts-source-*' -print` returned no paths. After implementation, the updater self-test caught a fixture assertion-text mismatch, then passed after the expected text was corrected. A later plan failed before writes because the source updater expected a generic progress anchor that had already been replaced; the updater was made section-aware. No failed stage wrote catalog files, and immediate owned-temp audits returned total 0.
