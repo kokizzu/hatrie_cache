@@ -78994,8 +78994,16 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4800 — next distinct Redpanda or FTS/Tantivy source screen
 
-- [ ] Review the next distinct source mechanism for transferability, current
-  Hatrie ownership, local overlap, and exact failed-attempt history. Record a
-  source and adoption disposition before any candidate timing. Keep CP4795's
-  host-gated timing parked and do not retry the closed TR-026 schedule
-  unchanged.
+- [ ] Publish and verify the FTS-222 screen for open Tantivy PR #3394. Its
+  composite per-bucket duplicate correction overlaps FTS-066 and changes
+  `doc_count`, so it is attached to that existing mechanism rather than
+  counted twice. The new `SortedAndDistinctU32Ref`/`Vec` type changes public
+  callback signatures and has no reported performance result. Hatrie has flat
+  `GROUP BY` and sorted-unique Roaring match results, but no matching invariant
+  type or local performance candidate. FTS self-test passed 15 cases; FTS and
+  crosswalk verified 222/222; inspiration-crosswalk self-test passed 12;
+  catalog tests passed 8/8; adoption audit reconciled 1,054 IDs/0 unmapped/
+  1,333 edges/1,059 mechanisms (586 represented, 240 excluded, 233 held, zero
+  eligible); and benchmark Markdown validation passed. Every immediate `/tmp`
+  audit was zero. Keep CP4795 host-gated timing parked and do not reopen the
+  closed TR-026 schedule unchanged; publication is pending.

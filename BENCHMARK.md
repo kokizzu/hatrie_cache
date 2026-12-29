@@ -64094,3 +64094,41 @@ mechanisms (586 represented, 239 excluded, 233 held, zero eligible), and
 benchmark Markdown validation all passed. Every immediate owned-`/tmp` audit
 reported zero. No Hatrie code tests or candidate timings ran because the source
 has no compatible local owner.
+
+### CP4800 source screen FTS-222 — Tantivy sorted-distinct `u32` type
+
+Open Tantivy PR #3394 fixes repeated-document accounting in composite
+aggregation buckets: when a multivalued document yields the same key several
+times, the collector now counts it once and calls sub-aggregations once. This
+lowers `doc_count` for affected buckets, so it changes observable results. The
+fix overlaps the composite collector mechanism already cataloged as FTS-066;
+do not count it as a second composite optimization. Hatrie has flat SQL
+`GROUP BY` and no composite-aggregation/page-cursor collector.
+
+The PR also exports `SortedAndDistinctU32Ref` and `SortedAndDistinctU32Vec` to
+encode strictly increasing document IDs. Safe reference construction scans
+and validates order; `assume_sorted` and owned insertion validate only in
+debug builds. `SegmentCollector::collect_block`, the `Weight::for_each_no_score`
+callback, and `ValueSource::load_block` change public signatures. The PR adds
+order checks and a composite regression test but reports no comparative
+performance result.
+
+Hatrie's `TokenPostingsIndex` stores postings in Roaring bitmaps and emits
+sorted, unique row IDs from `MatchAll` and `MatchAny`; the `Into` variants
+append to a caller-owned `[]uint32` prefix. Hatrie has no equivalent invariant
+type, and the complete-return versus append-to-prefix contracts are distinct.
+No local sorted-distinct wrapper attempt or measured workload was found.
+FTS-066's separate Tantivy #3221 collector comparison reported a 5.17% median
+regression and 844% more memory in one multivalue/deletion/sum-child case; this
+is upstream, adjacent evidence, not a measurement of #3394 or Hatrie. Keep
+FTS-220's TR-026 wordwise-intersection A/A closure separate and unchanged.
+Exclude the behavior-changing composite fix and the public type/API pattern;
+no Hatrie code or behavior changed.
+
+FTS self-test passed 15 cases; the FTS product map and primary-catalog
+crosswalk each verified 222/222; the inspiration-crosswalk self-test passed
+12 cases; the catalog tests passed 8/8; and the full audit reconciled 1,054
+IDs, zero unmapped, 1,333 edges, and 1,059 mechanisms (586 represented, 240
+excluded, 233 held, zero eligible). Benchmark Markdown validation passed.
+Every immediate owned-`/tmp` audit reported zero. No Go test or candidate
+benchmark ran because this screen selected no Hatrie implementation candidate.
