@@ -65405,3 +65405,66 @@ compatible compressed fast-field range-to-ID owner; creating one would add a
 new storage/query path. Keep FTS-012's low-level decode, FTS-211's segment
 pruning, and RPD-204/205's codec work distinct. No Hatrie code or contract
 changed, and no local candidate benchmark ran.
+
+<a id="fts-001-source-screen-tantivy-pr-3231-conjunction-score-and-pruning-bounds-2026-12-30"></a>
+## FTS-001 source screen: Tantivy PR #3231 conjunction score and pruning bounds — 2026-12-30
+
+As checked 2026-12-30, [Tantivy PR #3231](https://github.com/quickwit-oss/tantivy/pull/3231)
+is open, non-draft, mergeable, and at head `9770817a8f4176047660fb34f864d80ab60b8444`.
+It has seven commits and seven changed files. The review API returned no
+submitted reviews. The comment timeline contains an automated review summary
+with no findings and an author request for maintainer approval of fork CI.
+The PR body reports 2,147/2,129/2,039 passing tests across main, Quickwit, and
+no-default-feature matrices, plus clippy, nightly formatting, all-feature
+build, both doctest matrices, and benchmark compilation.
+
+The PR fixes three correctness failures in conjunction Block-WAND. At an
+adjacent `next_down()` cutoff, four-term pruning omitted a qualifying document;
+with fieldnorms disabled it selected the wrong top hit; and a frequency
+quantized to 255 then decoded as `u32::MAX` could underestimate the canonical
+score by one ULP. The fix keeps emitted-score addition in the same grouping as
+`Intersection::score`, reconstructs serializer statistics consistently,
+outward-corrects bounds when query averages differ, and falls back to global
+or canonical scoring for unsupported norms, weights, quantized frequencies,
+and unavailable blocks. No public API, dependency, or index-format change is
+reported.
+
+The author reports three quiet release-process pairs in old/new, new/old,
+old/new order. Each row has five warm pairs followed by 100 alternating native
+and generic samples. Across all three runs, the fixed build matched canonical
+top-10 addresses/order and score bits on all 27 fixtures. The table gives
+selected four-segment p50 ranges in milliseconds; limit 10. These are source
+results, not Hatrie measurements.
+
+| Corpus | Terms | Main native | Fixed native | Canonical generic | Main matched canonical? |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Independent | 2 | 0.179–0.181 | 0.185–0.190 | 0.563–0.575 | yes |
+| Independent | 3 | 0.560–0.641 | 0.483–0.562 | 0.892–0.904 | yes |
+| Correlated | 2 | 0.140–0.140 | 0.148–0.153 | 0.347–0.357 | yes |
+| Correlated | 3 | 0.408–0.420 | 0.323–0.343 | 0.510–0.512 | yes |
+| Skewed averages | 2 | 0.152–0.154 | 0.251–0.273 | 0.571–0.586 | no |
+| Skewed averages | 3 | 0.357–0.386 | 0.555–0.585 | 0.910–0.914 | yes |
+| Skewed averages | 4 | 0.799–0.825 | 0.936–0.960 | 1.083–1.099 | no |
+| Independent, high arity | 16 | 1.115–1.147 | 1.098–1.109 | 0.914–0.924 | no |
+| Correlated, high arity | 16 | 1.439–1.462 | 0.998–1.034 | 1.521–1.536 | no |
+
+The results are mixed: several 2-term and skewed 3-term fixed cases are slower,
+while some 3-term and correlated high-arity cases improve. Main is incorrect on
+four displayed cases, so those timing differences are not equivalent-correctness
+speedups. The PR makes no universal zero-regression claim.
+
+Hatrie's production `TokenPostingsIndex.MatchRankedInto` unions term postings
+and scores matching rows using a corpus-wide average. It has no conjunction
+intersection scorer, per-segment posting blocks, quantized block maxima, or
+serialized skip metadata. The test-only CHU48 WAND candidate also handles a
+posting union: it uses outward-rounded global per-term bounds and recomputes
+accepted scores through the exact Hatrie scorer in stored-term order. Existing
+`TestCHU48WANDCandidate` parity/lifecycle evidence covers that candidate, not
+Tantivy's intersection implementation or the PR's adjacent-cutoff fixtures.
+
+Both registered unchanged-source CHU48 WAND A/A schedules remain closed on
+instability before candidate timing; do not retry them unchanged. No exact
+PR-3231 Hatrie implementation attempt or matched local timing exists. Keep
+#3231 nested under existing FTS-001 with no new source ID. Direct transfer is
+not eligible without a matching production conjunction owner; no Hatrie code,
+contract, or behavior changed.

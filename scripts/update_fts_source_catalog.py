@@ -2398,6 +2398,38 @@ def source_edits_cp4841(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4845(snapshot_at: str) -> list[Edit]:
+    summary_old = "CP4844 screens PR #3236 fieldnorm-aware Block-WAND corrections under existing FTS-001 without adding an ID; `verify-fts-catalog-crosswalk` maps 246/246 across the four core catalogs and Redpanda."
+    summary_new = "CP4844 screens PR #3236 fieldnorm-aware Block-WAND corrections under existing FTS-001 without adding an ID; CP4845 screens Tantivy PR #3231 conjunction score and pruning-bound corrections under existing FTS-001 without adding an ID; `verify-fts-catalog-crosswalk` maps 246/246 across the four core catalogs and Redpanda."
+    fts_source_old = "Open [PR #3236](https://github.com/quickwit-oss/tantivy/pull/3236) fixes Block-WAND bounds for normless/implicit-frequency cases and segment-statistic drift, adds lazy per-field fieldnorm minima, and fixes a JSON conjunction panic. The author reports 1,409/1,391/1,308 passing library tests across three feature matrices, clippy, formatting, builds, doctests, and exact TopDocs parity on 27 fixtures; no GitHub commit status checks are available. Its source timings are mixed, and the old upstream path is incorrect in 11 of 12 normless WithFreqs cases, so those comparisons are not correctness-equivalent."
+    fts_source_new = "Open [PR #3236](https://github.com/quickwit-oss/tantivy/pull/3236) fixes Block-WAND bounds for normless/implicit-frequency cases and segment-statistic drift, adds lazy per-field fieldnorm minima, and fixes a JSON conjunction panic. Open [PR #3231](https://github.com/quickwit-oss/tantivy/pull/3231) fixes conjunction score/bound alignment, serializer-stat drift, and quantized-frequency underestimates while preserving canonical score order. Its 27 upstream fixtures match canonical top-10 results across three runs, with mixed speedups and regressions; several old-main comparisons are not correctness-equivalent."
+    fts_owner_old = "Hatrie has a flat in-memory derived index and no segment posting blocks, fieldnorm metadata, or range collector. Its exact BM25 scorer sums terms in each row's stored-term order; the test-only WAND candidate uses row-ordered cursors for conservative pivot bounds, then delegates accepted scores to that exact scorer."
+    fts_owner_new = "Hatrie has a flat in-memory derived index and no segment posting blocks, fieldnorm metadata, range collector, or ranked conjunction scorer. Its exact BM25 scorer sums terms in each row's stored-term order; the test-only WAND candidate handles a posting union with row-ordered cursor bounds, then recomputes accepted scores through that exact scorer; see the [PR #3231 source screen](BENCHMARK.md#fts-001-source-screen-tantivy-pr-3231-conjunction-score-and-pruning-bounds-2026-12-30)."
+    fts_disposition_old = "Keep #3357 and #3236 nested under existing FTS-001 with no new source ID. Their stored block-bound and fieldnorm-cache paths have no production Hatrie counterpart; the test-only candidate uses one global bound and exact score computation. Both unchanged-source WAND A/A schedules remain closed at instability before candidate timing; do not retry them unchanged. No exact #3236 Hatrie attempt or timing exists."
+    fts_disposition_new = "Keep #3357, #3236, and #3231 nested under existing FTS-001 with no new source ID. Their stored block-bound, fieldnorm-cache, and conjunction-intersection scoring paths have no production Hatrie counterpart; the test-only union candidate uses one global per-term bound and exact score recomputation. Both unchanged-source WAND A/A schedules remain closed at instability before candidate timing; do not retry them unchanged. No exact #3231 Hatrie attempt or matched timing exists."
+    crosswalk_owner_old = "Hatrie computes one corpus-wide average length and has no segment-local Block-WAND maxima, fieldnorm metadata, or encoded skip-metadata owner."
+    crosswalk_owner_new = "Hatrie computes one corpus-wide average length and has no segment-local Block-WAND maxima, fieldnorm metadata, encoded skip-metadata owner, or ranked conjunction scorer."
+    crosswalk_source_old = "Tantivy issue #3389 reports a correctness miss when segment-local and searcher-wide averages differ; open PR #3357 fixes a separate full-block bound under disabled fieldnorms, and open PR #3236 adds fieldnorm-aware bounds/cache corrections for normless and drifting-stat cases."
+    crosswalk_source_new = "Tantivy issue #3389 reports a correctness miss when segment-local and searcher-wide averages differ; open PR #3357 fixes a full-block bound under disabled fieldnorms, PR #3236 adds fieldnorm-aware bounds/cache corrections, and PR #3231 fixes conjunction score and pruning-bound alignment with canonical intersection scoring."
+    crosswalk_links_old = "and [here](BENCHMARK.md#fts-001-source-screen-tantivy-pr-3236-fieldnorm-aware-block-wand-2026-12-30). No non-test Hatrie FTS caller was found."
+    crosswalk_links_new = "and [here](BENCHMARK.md#fts-001-source-screen-tantivy-pr-3236-fieldnorm-aware-block-wand-2026-12-30), plus the [PR #3231 screen](BENCHMARK.md#fts-001-source-screen-tantivy-pr-3231-conjunction-score-and-pruning-bounds-2026-12-30). No non-test Hatrie FTS caller was found."
+    crosswalk_disposition_old = "#3357/#3236 are stored block-bound correctness fixes, not second ranked-search features."
+    crosswalk_disposition_new = "#3357/#3236 are stored-bound corrections, and #3231 is a conjunction-specific score/bound correction; none has a matching production Hatrie owner."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-001 |", fts_source_new, old=fts_source_old),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-001 |", fts_owner_new, old=fts_owner_old),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-001 |", fts_disposition_new, old=fts_disposition_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", summary_new, old=summary_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| FTS-001 |", crosswalk_owner_new, old=crosswalk_owner_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| FTS-001 |", crosswalk_source_new, old=crosswalk_source_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| FTS-001 |", crosswalk_links_new, old=crosswalk_links_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| FTS-001 |", crosswalk_disposition_new, old=crosswalk_disposition_old),
+        Edit("BENCHMARK.md", "append", "## FTS-001 source screen: Tantivy PR #3231 conjunction score and pruning bounds — 2026-12-30", BENCHMARK_SECTION_CP4845),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4844 source screen — 2026-12-30", CP4845_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4845", old="FTS_SOURCE_SCREEN ?= cp4841"),
+    ]
+
+
 PENDING_CP4841 = """## CP4841 — Tantivy PR #3303 numeric fast-field range-to-ID scan
 
 - [ ] Screened open draft Tantivy PR #3303 and added excluded FTS-246 for its high-level full-range short-circuit and chunked `get_ids_for_value_range` scan. The PR reports upstream fast-field and end-to-end range/aggregation improvements, with four successful GitHub checks, but those are not Hatrie measurements. Hatrie numeric columns are fixed-width 64-bit values with segment min/max pruning and per-row exact predicates; it has no compressed fast-field range-to-ID reader. FTS-012 covers the lower-level `get_range` decoder; RPD-204/205 cover packed codec write/full-block decode. Their earlier frame-growth rejections and unmeasured held schedules remain unchanged. No exact PR-3303 local attempt, Hatrie parity test, or candidate timing exists. Direct transfer needs a new compressed fast-field/range-ID owner outside the no-contract-change scope. Catalog validation passed at FTS 246/246, 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved, and zero eligible; source publication and receipt remain pending."""
@@ -2461,6 +2493,80 @@ CP4841_CLEANUP_PENDING = """## CP4841 source-inventory validation — 2026-12-30
 - Hatrie numeric columns are fixed-width little-endian 64-bit values with optional validity bits. Segment min/max metadata orders or prunes work, then exact numeric predicates check rows. No compressed fast-field range-to-ID reader exists. Related RPD-204/205 helper-frame and no-timing records remain closed or gated; no exact PR-3303 attempt or matched Hatrie timing exists. No implementation or candidate benchmark ran.
 - The local code-lookup helper's fresh build failed after AST extraction because its cache path was treated as a home-directory index; its exact temporary directory was already absent at inspection. Fallback source and caller review used `rg` and direct reads. No repo file or `/tmp` artifact resulted from that failure.
 - Catalog validation passed at FTS 246/246, 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved or eligible; source publication and receipt remain pending. Preflight found zero staged/modified tracked paths and zero nonignored untracked paths. The 27 ignored paths remain the previously classified local recovery helpers/evidence and generated Svelte output/dependencies; they were preserved.
+"""
+PENDING_CP4845 = """## CP4845 — Tantivy PR #3231 conjunction scoring and bounds screen
+
+- [ ] Screen PR #3231 separately under existing FTS-001. Compare its exact-parity and source performance evidence against Hatrie's ranked scorer and closed WAND calibration history; do not assume it is transferable or retry unchanged unstable controls. Record the result before considering any implementation."""
+BENCHMARK_SECTION_CP4845 = """<a id="fts-001-source-screen-tantivy-pr-3231-conjunction-score-and-pruning-bounds-2026-12-30"></a>
+## FTS-001 source screen: Tantivy PR #3231 conjunction score and pruning bounds — 2026-12-30
+
+As checked 2026-12-30, [Tantivy PR #3231](https://github.com/quickwit-oss/tantivy/pull/3231)
+is open, non-draft, mergeable, and at head `9770817a8f4176047660fb34f864d80ab60b8444`.
+It has seven commits and seven changed files. The review API returned no
+submitted reviews. The comment timeline contains an automated review summary
+with no findings and an author request for maintainer approval of fork CI.
+The PR body reports 2,147/2,129/2,039 passing tests across main, Quickwit, and
+no-default-feature matrices, plus clippy, nightly formatting, all-feature
+build, both doctest matrices, and benchmark compilation.
+
+The PR fixes three correctness failures in conjunction Block-WAND. At an
+adjacent `next_down()` cutoff, four-term pruning omitted a qualifying document;
+with fieldnorms disabled it selected the wrong top hit; and a frequency
+quantized to 255 then decoded as `u32::MAX` could underestimate the canonical
+score by one ULP. The fix keeps emitted-score addition in the same grouping as
+`Intersection::score`, reconstructs serializer statistics consistently,
+outward-corrects bounds when query averages differ, and falls back to global
+or canonical scoring for unsupported norms, weights, quantized frequencies,
+and unavailable blocks. No public API, dependency, or index-format change is
+reported.
+
+The author reports three quiet release-process pairs in old/new, new/old,
+old/new order. Each row has five warm pairs followed by 100 alternating native
+and generic samples. Across all three runs, the fixed build matched canonical
+top-10 addresses/order and score bits on all 27 fixtures. The table gives
+selected four-segment p50 ranges in milliseconds; limit 10. These are source
+results, not Hatrie measurements.
+
+| Corpus | Terms | Main native | Fixed native | Canonical generic | Main matched canonical? |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Independent | 2 | 0.179–0.181 | 0.185–0.190 | 0.563–0.575 | yes |
+| Independent | 3 | 0.560–0.641 | 0.483–0.562 | 0.892–0.904 | yes |
+| Correlated | 2 | 0.140–0.140 | 0.148–0.153 | 0.347–0.357 | yes |
+| Correlated | 3 | 0.408–0.420 | 0.323–0.343 | 0.510–0.512 | yes |
+| Skewed averages | 2 | 0.152–0.154 | 0.251–0.273 | 0.571–0.586 | no |
+| Skewed averages | 3 | 0.357–0.386 | 0.555–0.585 | 0.910–0.914 | yes |
+| Skewed averages | 4 | 0.799–0.825 | 0.936–0.960 | 1.083–1.099 | no |
+| Independent, high arity | 16 | 1.115–1.147 | 1.098–1.109 | 0.914–0.924 | no |
+| Correlated, high arity | 16 | 1.439–1.462 | 0.998–1.034 | 1.521–1.536 | no |
+
+The results are mixed: several 2-term and skewed 3-term fixed cases are slower,
+while some 3-term and correlated high-arity cases improve. Main is incorrect on
+four displayed cases, so those timing differences are not equivalent-correctness
+speedups. The PR makes no universal zero-regression claim.
+
+Hatrie's production `TokenPostingsIndex.MatchRankedInto` unions term postings
+and scores matching rows using a corpus-wide average. It has no conjunction
+intersection scorer, per-segment posting blocks, quantized block maxima, or
+serialized skip metadata. The test-only CHU48 WAND candidate also handles a
+posting union: it uses outward-rounded global per-term bounds and recomputes
+accepted scores through the exact Hatrie scorer in stored-term order. Existing
+`TestCHU48WANDCandidate` parity/lifecycle evidence covers that candidate, not
+Tantivy's intersection implementation or the PR's adjacent-cutoff fixtures.
+
+Both registered unchanged-source CHU48 WAND A/A schedules remain closed on
+instability before candidate timing; do not retry them unchanged. No exact
+PR-3231 Hatrie implementation attempt or matched local timing exists. Keep
+#3231 nested under existing FTS-001 with no new source ID. Direct transfer is
+not eligible without a matching production conjunction owner; no Hatrie code,
+contract, or behavior changed.
+"""
+CP4845_CLEANUP_PENDING = """## CP4845 source-inventory validation — 2026-12-30
+
+- The existing FTS updater self-test passed before edits in 0.73 s; immediate owned-temp status was total 0 and the exact top-level `hatrie-fts-source-*` scan was empty.
+- The test-first CP4845 source assertion was added before its implementation. `make -s test-fts-source-catalog-update` then failed with the expected `NameError: source_edits_cp4845 not defined` before catalog writes. Immediate owned-temp status was total 0 and the exact top-level source-prefix scan found no paths.
+- The current-source review finds a behavior-correctness repair for Tantivy conjunction Block-WAND, with mixed source-only timing and no matching Hatrie conjunction owner. Existing Hatrie WAND parity evidence is for a test-only posting-union candidate; the closed unstable A/A schedules remain no-retry. No Hatrie test, candidate timing, or implementation ran.
+- Two post-apply `verify-fts-catalog-crosswalk` attempts failed without writing files: first the link slug differed from the heading; after correcting it, the validator still required an explicit HTML anchor. The matching named anchor was added and the self-test now checks it. Immediate owned-temp audits remained zero after both failures.
+- Source inventory updates and catalog/Markdown validation passed. Source commit and completion receipt remain pending. Preserve the 27 classified ignored local helpers, recovery evidence, and generated Svelte output/dependencies; no nonignored stray paths existed at preflight.
 """
 
 
@@ -2547,6 +2653,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4840(snapshot_at)
     elif screen == "cp4841":
         edits_for_screen = source_edits_cp4841(snapshot_at)
+    elif screen == "cp4845":
+        edits_for_screen = source_edits_cp4845(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -4234,6 +4342,56 @@ def receipt_cp4841(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4841 publication receipt and final validation")
 
 
+def receipt_cp4845(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4845 — Tantivy PR #3231 conjunction scoring and bounds screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Tantivy PR #3231 under existing FTS-001. The source reports exact canonical top-10 parity across 27 fixtures and three runs, with mixed native timing: selected four-segment p50s include independent two-term 0.179–0.181 ms main vs 0.185–0.190 ms fixed, correlated three-term 0.408–0.420 vs 0.323–0.343, skewed two-term 0.152–0.154 vs 0.251–0.273, and correlated 16-term 1.439–1.462 vs 0.998–1.034. Main is incorrect on four displayed cases, so those comparisons are not correctness-equivalent. Hatrie's production scorer unions term postings and has no conjunction-intersection owner, block maxima, fieldnorm metadata, or quantized skip metadata; the test-only WAND candidate uses global per-term bounds and exact score recomputation. Existing WAND A/A schedules remain closed on instability before candidate timing; no exact #3231 local attempt or matched timing exists. Kept the PR within FTS-001 without a new source ID. No Hatrie implementation or behavior changed. Catalog validation passed at FTS 246/246, 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved, and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4845, done))
+    next_item = """## CP4846 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4846 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4845 source-inventory validation — 2026-12-30
+
+- The baseline updater self-test passed in 0.73 s. The test-first CP4845 updater assertions then failed as expected before writes because `source_edits_cp4845` was not yet defined. Immediate owned-temp status was total 0 and the exact `hatrie-fts-source-*` scan was empty. Final updater self-tests and receipt fixtures passed; every immediate owned-temp audit was zero and every exact-prefix scan was empty.
+- Two post-apply `verify-fts-catalog-crosswalk` attempts failed without writing files: first the link slug differed from the heading; after correcting it, the validator still required an explicit HTML anchor. The matching named anchor was added, an exact-anchor assertion was added, and the rerun passed. Both immediate owned-temp audits were zero.
+- Tantivy PR #3231 is open and non-draft at head `9770817a8f4176047660fb34f864d80ab60b8444`, with seven commits and seven files. The review API returned no submitted reviews; an automated review summary reported no findings. The PR body reports three test matrices, clippy, formatting, builds, doctests, benchmark compilation, and exact canonical top-10 parity across 27 fixtures.
+- The PR repairs conjunction Block-WAND cutoff omission, disabled-fieldnorm ranking, and a quantized-frequency bound that could be low by one ULP. Its release-process p50 results are mixed; old main is incorrect in four displayed cases, so those comparisons are not correctness-equivalent. The complete table and source limitations are in BENCHMARK.md.
+- Hatrie's production ranked scorer unions postings and has no conjunction-intersection scorer, segment blocks, quantized maxima, or serialized skip metadata. Its test-only WAND candidate uses a posting union, global per-term bounds, and exact score recomputation. Existing WAND A/A schedules remain closed on instability before candidate timing; no PR-specific local implementation or matched timing exists. No Hatrie test, implementation, or behavior changed.
+- FTS-001 source and crosswalk evidence were refreshed without a new ID. FTS/catalog/adoption and Markdown validations passed: FTS 246/246; 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved or eligible. `git diff --check` passed.
+- Preflight and post-publication inventories found no nonignored stray paths. The 27 ignored local helpers, recovery evidence, and generated Svelte paths remain classified and preserved. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4845 is complete and CP4846 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4845 source-inventory validation — 2026-12-30", cleanup_done, end_marker="## CP4844 source screen — 2026-12-30"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4845 publication receipt and final validation")
+
+
 def self_test() -> None:
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
@@ -4454,6 +4612,21 @@ def self_test() -> None:
         raise AssertionError("CP4841 adoption row self-test failed")
     if any("FTS-247" in edit.replacement for edit in cp4841_edits):
         raise AssertionError("CP4841 duplicate FTS ID self-test failed")
+    cp4845_edits = source_edits_cp4845("2026-12-30 01:20")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "line-replace" and edit.anchor == "| FTS-001 |" and "#3231" in edit.replacement for edit in cp4845_edits):
+        raise AssertionError("CP4845 existing FTS-001 source update self-test failed")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "line-replace" and "fts-001-source-screen-tantivy-pr-3231-conjunction-score-and-pruning-bounds-2026-12-30" in edit.replacement for edit in cp4845_edits):
+        raise AssertionError("CP4845 benchmark evidence link self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "line-replace" and edit.anchor == "| FTS-001 |" and "fts-001-source-screen-tantivy-pr-3231-conjunction-score-and-pruning-bounds-2026-12-30" in edit.replacement for edit in cp4845_edits):
+        raise AssertionError("CP4845 FTS-001 crosswalk update self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and '<a id="fts-001-source-screen-tantivy-pr-3231-conjunction-score-and-pruning-bounds-2026-12-30"></a>' in edit.replacement and "## FTS-001 source screen: Tantivy PR #3231" in edit.replacement and "0.936–0.960" in edit.replacement for edit in cp4845_edits):
+        raise AssertionError("CP4845 source performance evidence self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "insert-before" and "CP4845" in edit.replacement for edit in cp4845_edits):
+        raise AssertionError("CP4845 cleanup evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4845" in edit.replacement for edit in cp4845_edits):
+        raise AssertionError("CP4845 Makefile default self-test failed")
+    if any("FTS-247" in edit.replacement for edit in cp4845_edits):
+        raise AssertionError("CP4845 duplicate FTS ID self-test failed")
     cp4837_edits = source_edits_cp4837("2026-12-29 22:40")
     if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "line-replace" and edit.anchor == "| FTS-184 |" and "#16811" in edit.replacement for edit in cp4837_edits):
         raise AssertionError("CP4837 existing FTS-184 source update self-test failed")
@@ -4658,6 +4831,26 @@ def self_test() -> None:
                 raise AssertionError("CP4841 cleanup receipt self-test failed")
             if "local code-lookup build failed after AST extraction" not in cleanup_result:
                 raise AssertionError("CP4841 failed-attempt receipt self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4845 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4845_CLEANUP_PENDING + "\n\n## CP4844 source screen — 2026-12-30\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4845("abcdef1234567890", "2026-12-30 12:30", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-30 12:30 (0:10) Screened open, non-draft Tantivy PR #3231" not in goal_result:
+                raise AssertionError("CP4845 receipt completion self-test failed")
+            if "## CP4846 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4846 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4845 cleanup receipt self-test failed")
+            if "27 ignored local helpers" not in cleanup_result:
+                raise AssertionError("CP4845 ignored-path classification self-test failed")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
@@ -4966,7 +5159,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841"), default="cp4841")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845"), default="cp4845")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -5033,6 +5226,8 @@ def main() -> int:
             receipt_cp4840(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4841":
             receipt_cp4841(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4845":
+            receipt_cp4845(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4845 source-inventory validation — 2026-12-30
+
+- The existing FTS updater self-test passed before edits in 0.73 s; immediate owned-temp status was total 0 and the exact top-level `hatrie-fts-source-*` scan was empty.
+- The test-first CP4845 source assertion was added before its implementation. `make -s test-fts-source-catalog-update` then failed with the expected `NameError: source_edits_cp4845 not defined` before catalog writes. Immediate owned-temp status was total 0 and the exact top-level source-prefix scan found no paths.
+- Two post-apply `verify-fts-catalog-crosswalk` attempts failed without writing files: first the link slug differed from the heading; after correcting it, the validator still required an explicit HTML anchor. The matching named anchor was added and the self-test now checks it. Immediate owned-temp audits remained zero after both failures.
+- The current-source review finds a behavior-correctness repair for Tantivy conjunction Block-WAND, with mixed source-only timing and no matching Hatrie conjunction owner. Existing Hatrie WAND parity evidence is for a test-only posting-union candidate; the closed unstable A/A schedules remain no-retry. No Hatrie test, candidate timing, or implementation ran.
+- Source inventory updates and catalog/Markdown validation passed. Source commit and completion receipt remain pending. Preserve the 27 classified ignored local helpers, recovery evidence, and generated Svelte output/dependencies; no nonignored stray paths existed at preflight.
 ## CP4844 source screen — 2026-12-30
 
 - Before editing, the FTS map/crosswalk and benchmark Markdown validators passed; `optimization-tmp-current-status` was total 0 and the exact top-level `hatrie-benchmark-md-test.*` and `hatrie-fts-source-*` scans were empty.
