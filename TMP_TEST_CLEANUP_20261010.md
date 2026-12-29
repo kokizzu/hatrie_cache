@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4844 source screen — 2026-12-30
+
+- Before editing, the FTS map/crosswalk and benchmark Markdown validators passed; `optimization-tmp-current-status` was total 0 and the exact top-level `hatrie-benchmark-md-test.*` and `hatrie-fts-source-*` scans were empty.
+- After the documentation edits, `make -s test-fts-product-ideas-audit` passed 15 cases; `verify-fts-product-ideas` validated 246 rows; `verify-fts-catalog-crosswalk` mapped 246/246; `test-inspiration-crosswalk-audit` passed 12 cases; `test-catalog-adoption` passed 8; `verify-catalog-adoption` found 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), and zero globally eligible; `verify-benchmark-md-update` passed. Every immediate `optimization-tmp-current-status` audit returned total 0, and the exact top-level temp scans remained empty. `git diff --check` passed.
+- No Hatrie Go test or benchmark ran: PR #3236's stored segment/fieldnorm metadata path has no production counterpart or local candidate. The prior unstable WAND A/A schedules were not retried. No task-owned temporary files remain.
+
 ## CP4841 source-inventory validation — 2026-12-30
 
 - Test-first updater assertion failed as expected with `NameError: source_edits_cp4841 not defined` before catalog writes. Afterward, `make -s optimization-tmp-current-status` reported total 0 and `find /tmp -maxdepth 1 -name 'hatrie-fts-source-*' -print` returned no paths. After implementation, the updater self-test caught a fixture assertion-text mismatch, then passed after the expected text was corrected. A later plan failed before writes because the source updater expected a generic progress anchor that had already been replaced; the updater was made section-aware. No failed stage wrote catalog files, and immediate owned-temp audits returned total 0.
