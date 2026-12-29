@@ -65550,3 +65550,46 @@ tails, then stable matched same-workload AVX2 and AVX-512 measurements on a
 capable host before implementation. No local candidate test or timing ran
 because this host cannot execute AVX-512 and upstream's compaction benchmark
 does not match the Hatrie output contract. No Hatrie API or behavior changed.
+
+<a id="cp4848-source-screen-opensearch-pr-24147-nested-rewrite-permit-sharing-2026-12-30"></a>
+## CP4848 source screen: OpenSearch PR #24147 nested rewrite permit sharing — 2026-12-30
+
+As checked 2026-12-30, [OpenSearch PR #24147](https://github.com/opensearch-project/OpenSearch/pull/24147)
+is open, non-draft, and mergeable at head `b86add3fe6b501abc2f44a500970cd3bab176ee9`;
+it has one commit and seven changed files. `ParentTaskQueryRewriteContext`
+places the counted outer search task ID in local thread context around
+asynchronous query-rewrite callbacks. A nested request with no explicit parent
+can avoid a second throttle charge only if its parent is local, still counted,
+not cancelled, and in the same workload group and throttle principal. Explicit
+parent handling remains in place. The PR's integration test reports that a
+same-scope plugin rewrite search no longer hits a 429 under a one-permit limit,
+while an independent search remains rejected. The author reports the focused
+integration test, all 27 admission unit tests, and `./gradlew precommit`
+passing. No comparative performance or allocation benchmark is reported.
+
+The PR has 15 issue comments, no formal review submissions, and no inline
+review threads. An automated reviewer flags that `parentAlreadyCounted` uses
+`getLocalTask` while the new unit tests stub `getTask`, and it raises possible
+transient-context propagation across asynchronous hops. A maintainer replies
+that the completion listener restores the pre-callback context and that nested
+rewrite scopes restore the outer parent; the PR remains open. These are upstream
+review observations, not Hatrie test results.
+
+Hatrie's nearest existing API is `hatWorkload.AdmissionController`, with the
+opt-in C231 `MemoryAdmissionController` adding a byte reservation. A repository
+search finds their factories only at their definitions and the C231 wrapper;
+no caller wires these APIs to a nested rewrite owner.
+`SQLQueryOptions.MemoryAdmission` is a separate caller-supplied
+query-level memory reservation, not a parent-search permit. Hatrie has no
+plugin query-rewrite callback, OpenSearch-style task tree,
+or parent context to propagate. C231's saved 64-byte acquire/release benchmark
+reports 63.11–77.12 ns/op, 4 B/op, one allocation for basic admission versus
+156.2–169.5 ns/op, 8 B/op, two allocations for memory admission (2.35x); this
+is adjacent opt-in API cost, not a measurement of nested permit sharing.
+No exact Hatrie PR #24147 attempt or matched performance timing exists.
+
+Exclude direct transfer because it changes same-scope nested-search admission
+from a separate rejection/charge to shared-permit acceptance, and Hatrie has
+no matching current execution path. The change would add task-parent context
+and alter admission behavior under the no-contract/behavior-change scope. No
+Hatrie implementation, candidate parity test, or candidate benchmark ran.

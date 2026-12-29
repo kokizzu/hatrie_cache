@@ -36140,6 +36140,18 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4848 source-inventory validation — 2026-12-30
+
+- The baseline FTS updater, map/crosswalk, adoption tests, and benchmark-Markdown validators passed at FTS 248/248, 1,082 IDs, zero unmapped, 1,361 edges, 1,087 mechanisms (588 represented, 262 excluded, 237 held), zero unresolved, and zero eligible. Each immediate owned-temp audit was zero, and exact FTS/catalog/benchmark prefix scans were empty.
+- CP4848 test-first assertions were added before the updater function. `make -s test-fts-source-catalog-update` then failed as expected with `NameError: source_edits_cp4848 not defined` before catalog writes. The immediate owned-temp audit was total 0 and exact source-prefix scans were empty.
+- A follow-up evidence-wording plan preview showed that insertion edits would duplicate the already-applied FTS-249, crosswalk, and adoption rows; the plan was not applied. The updater now uses idempotent line-set edits for those existing rows, and its focused self-test checks the exact edit operations.
+- Final diff review caught an overbroad statement that the workload-controller APIs had no non-test consumer; the C231 wrapper uses them. The corrected finding is that no caller wires those APIs to a nested rewrite/task-parent path.
+- Final evidence review clarified that source and catalog tests did run; only a Hatrie candidate parity test and candidate benchmark were not run.
+- OpenSearch PR #24147 is open, non-draft, and mergeable at head `b86add3fe6b501abc2f44a500970cd3bab176ee9`, with one commit and seven files. It propagates a counted parent search task through async rewrite callbacks and shares the permit only for a local, counted, non-cancelled parent in the same workload group and principal. Upstream reports integration and 27 unit tests plus precommit passing, but no comparative performance result.
+- The automated review notes a `getLocalTask`/`getTask` mismatch between production and a test stub, and a possible transient context propagation issue. A maintainer discusses callback-context restoration and nested-scope restoration. There are no formal reviews or inline review threads.
+- Hatrie's C231 controller is opt-in and no caller wires it to a nested rewrite/task-parent path; SQL memory admission is a different query-level reservation. The prior C231 guide records 2.35x latency and 2x bytes/allocations against the base controller for its 64-byte workload; that is adjacent evidence, not a #24147 attempt. No exact Hatrie attempt or matched timing exists.
+- FTS-249 is excluded because permit inheritance changes nested-search admission and no matching Hatrie rewrite/task-parent path exists. No Hatrie implementation, candidate parity test, or candidate benchmark ran. Final catalog validation, exact temp cleanup, publication, and completion receipt remain pending.
+
 ## CP4847 source-inventory validation — 2026-12-30
 
 - The baseline source-updater self-test passed; after the test-first CP4847 assertions were added, it failed as expected with `NameError: source_edits_cp4847 not defined` before catalog writes. Each immediate owned-temp audit was zero and exact FTS/catalog temp-prefix scans were empty.
