@@ -79144,10 +79144,39 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   CP4805 inventory/checkpoint/cleanup documents and are in the published
   source commit. The index and worktree are clean; only local `master` exists.
 
-## CP4806 — next Tantivy BM25 block-max source screen
+## CP4806 — Tantivy BM25 block-max source screen
 
-- [ ] Screen open PR #3390 against FTS-001 and the existing WAND calibration
-  history. Reconcile its global-stat block-max cache with current Hatrie
-  ownership, persistence, API behavior, and failed attempts before deciding
-  whether it is a distinct source mechanism. Keep closed WAND A/A schedules
-  closed unchanged.
+- [ ] Publish and verify the validated CP4806 source screen on `origin/master`;
+  keep this item open until the checkpoint commit is confirmed upstream.
+  Screened open Tantivy PR #3390 under existing
+  FTS-001. It adds an opt-in per-segment BM25 block-max cache computed with
+  global field statistics and persisted by the snapshot caller. Hatrie's
+  `TokenPostingsIndex.MatchRankedInto` is one flat in-memory derived index,
+  already computes a global average length, and has no segment blocks or
+  separate cache-persistence owner. Reproducing the public snapshot API would
+  add a persistence contract; an internal block-bound design has no current
+  block owner or representative caller workload. The PR's arm64 Rust release
+  p50s for 1–4 terms were 94.9→94.4, 575.2→575.9, 729.5→710.1 and
+  1,037.6→1,053.9 µs; its reported cache build/attach medians were 611/3 µs
+  and cache size 17,124 bytes. These mixed upstream synthetic results are not
+  Hatrie measurements. The original eight-pair 300 ms and expanded twelve-pair
+  1 s WAND A/A controls both failed stability before candidate timing; keep
+  both closed unchanged. No new FTS ID, local timing, production edit or
+  candidate is selected. Source evidence and validation are recorded in
+  `BENCHMARK.md`, `FTS_PRODUCT_IDEAS.md`, `INSPIRATION_CROSSWALK.md` and
+  `CATALOG_ADOPTION.md`. Baseline validators passed. The first post-edit FTS
+  link check caught a missing explicit anchor; after adding it, the failed
+  target and full post-edit validator set passed. All outcomes and zero-temp
+  audits are recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- The pre-edit Git worktree had no staged, modified or nonignored untracked
+  paths. The existing 28 ignored paths remain those previously classified as
+  local tools, recovery evidence, and frontend build/dependency output; preserve
+  them. Local `master` was the only branch, synced to upstream 0/0.
+
+## CP4807 — next source-inventory screen
+
+- [ ] Select the next distinct open Redpanda or leading FTS/Tantivy source
+  mechanism from current source listings. Screen transferability, local owner
+  and caller, performance evidence, and failed-attempt history before adding
+  a source row or proposing any implementation. Keep all closed calibrations
+  unchanged.

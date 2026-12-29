@@ -45580,6 +45580,24 @@ timing qualified.
 - Host eligibility recheck — 2026-12-07 07:57 SGT: `/proc/loadavg` was `21.68/17.66/13.38` with 10 runnable processes on the 16-core host. The 1-minute and 5-minute loads still exceed the preregistered limit; no A/A workload started, and no candidate timing or production edit occurred. Keep the changed control pending; do not rerun either closed calibration unchanged.
 - Host eligibility and result — 2026-12-07 08:21 SGT: `/proc/loadavg` was `5.70/9.85/11.47` with 5 runnable tasks on 16 cores, so `make benchmark-chu48-wand-expanded-aa` ran. The expanded A/A then closed at unstable controls in all six cells before candidate timing; full measurements and the no-retry condition are in `DEFER-CHU48-BM25-WAND-EXPANDED-AA-001` above. The runner removed its scratch and the immediate temp inventory returned zero.
 
+<a id="fts-001-source-screen-tantivy-pr-3390-global-stat-block-maxima-2026-12-29"></a>
+### FTS-001 source screen: Tantivy PR #3390 global-stat block maxima (2026-12-29)
+
+- Source: [Tantivy PR #3390](https://github.com/quickwit-oss/tantivy/pull/3390), an open opt-in path that builds per-segment, per-term BM25 block maxima using one global field average. The caller persists the versioned cache beside a snapshot and owns invalidation and rebuild; attaching it checks the field, segment IDs, collection statistics and checksum. It does not change the index format or document scores.
+- Upstream-only benchmark: an arm64 macOS Rust 1.101 release fixture used four 32,768-document segments, top 10, query-weight construction in the timed path, ten warmups and 100 alternating measurements per mode. The PR reports matching top-10 IDs and score bits for these timing queries. Its p50/p95 results are:
+
+| Terms | Standard p50 / p95 (µs) | Cached p50 / p95 (µs) |
+| ---: | ---: | ---: |
+| 1 | 94.9 / 101.5 | 94.4 / 103.3 |
+| 2 | 575.2 / 595.8 | 575.9 / 608.8 |
+| 3 | 729.5 / 751.4 | 710.1 / 735.4 |
+| 4 | 1,037.6 / 1,059.6 | 1,053.9 / 1,088.8 |
+
+  The same source reports median build and attach costs of 611 µs and 3 µs over 12 warm repetitions, with a 17,124-byte cache. The result is mixed and does not demonstrate a Hatrie speedup. The PR reports 1,363 library tests passed, 8 ignored, and a passing new doctest; Clippy had an existing warning.
+- Transferability: Hatrie's ranked owner is `TokenPostingsIndex.MatchRankedInto` over one flat in-memory index. It derives a single global average length for each query; there are no segment posting blocks, compressed block cursors or persisted snapshot cache. The token index is derived state and is rebuilt from source rows after restore. Reproducing #3390's snapshot API would add a new persistence contract without a current caller. A separate in-memory block-bound design would be a candidate under FTS-001, but no compatible block owner or representative caller workload was found.
+- Failed attempts: `DEFER-CHU48-BM25-WAND-EXACT-TOPK-001` closed its eight-pair, 300 ms unchanged-source A/A on instability across six cells. `DEFER-CHU48-BM25-WAND-EXPANDED-AA-001` also closed its materially expanded 12-pair, 1 s unchanged-source A/A on instability in all six cells. Both stopped before candidate timing. Do not retry either schedule unchanged; the closed controls are not evidence about #3390's cache.
+- Decision: keep #3390 nested under FTS-001 and the existing held block-max row. No new source ID, production edit or Hatrie candidate timing. Reconsider only with a matching local block owner and workload, exact parity, and a materially different preregistered stable-control method or controlled runtime.
+
 ### DEFER-MZ025-ACTIVE-DEFINITION-COUNT-LONG-AA-001 — closed at unstable unchanged-source A/A — 2026-12-07
 
 - Affected code: `hat/hatSql/typed_table_arrangements.go:TypedTableAggregateArrangements.Active`. The proposed integer counter was not implemented; production remains unchanged.

@@ -36105,6 +36105,14 @@ M052ae/controller/Go-test paths. The retained output is
 - `make -s verify-benchmark-md-update`: passed. Immediate temp audit: exit `0`, total `0`, `remaining: []`.
 - No Go test or Hatrie candidate benchmark ran for this documentation-only screen. All owned temporary-file audits were empty; no task-owned path required cleanup.
 
+## CP4806 source-inventory validation — 2026-12-29
+
+- Baseline combined command `make -s test-fts-product-ideas-audit verify-fts-product-ideas verify-fts-catalog-crosswalk test-inspiration-crosswalk-audit inspect-core-catalog-crosswalk test-catalog-adoption verify-catalog-adoption verify-benchmark-md-update` passed: FTS self-test 15/15, FTS map and crosswalk 226/226, inspiration self-test 12/12, catalog adoption tests 8/8, 1,058 IDs, zero unmapped, 1,337 edges, 1,063 mechanisms (586 represented, 244 excluded, 233 held, zero eligible), and benchmark Markdown validation. Its immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, `remaining: []`.
+- The first post-edit combined command passed the FTS self-test, then `verify-fts-product-ideas` stopped because its checker requires an explicit local benchmark anchor. The immediate temp audit returned exit `0`, total `0`, `remaining: []`. Added the explicit anchor; no test or production code changed.
+- Retried only `make -s verify-fts-product-ideas`: 226 rows passed with local links resolved. Its immediate temp audit returned exit `0`, total `0`, `remaining: []`.
+- The final combined command passed all baseline gates: FTS self-test 15/15, FTS map and crosswalk 226/226, inspiration self-test 12/12, catalog adoption tests 8/8, 1,058 IDs, zero unmapped, 1,337 edges, 1,063 mechanisms (586 represented, 244 excluded, 233 held, zero eligible), and benchmark Markdown validation. Its immediate temp audit returned exit `0`, total `0`, `remaining: []`.
+- No Go tests or Hatrie candidate benchmark ran because this was a source-only documentation screen. The private checklist-update scratch directory was removed and verified absent; no task-owned `/tmp` files remain.
+
 ## CP4803 source-inventory validation — 2026-12-29
 
 - Baseline before the documentation edit: FTS self-test 15/15; FTS map and crosswalk 224/224; inspiration-crosswalk self-test 12/12; catalog adoption tests 8/8; full audit 1,056 IDs, zero unmapped, 1,335 edges, and 1,061 mechanisms; benchmark Markdown validation passed. Every immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, and `remaining: []`.

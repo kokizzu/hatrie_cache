@@ -23,7 +23,7 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 09:33 SGT
+## Current audit snapshot — 2026-12-29 09:56 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,058 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
@@ -32,7 +32,7 @@ IDs, 1,337 source-to-mechanism edges, and 1,063 distinct mechanisms:
 586 represented, 244 excluded, 233 held, zero unresolved, and zero
 eligible. The current ledger-derived eligible count is zero; held rows
 still require their recorded evidence, controls, or caller conditions.
-See CP4805 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
+See CP4806 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
@@ -159,7 +159,7 @@ held mechanism into an eligible optimization.
 | sparse-offset-linger | RPD-057 RPD-098 | held | CP4273 | Interarrival gaps differ from queue pressure. Preserve the C201 regression. |
 | queue-pressure-commit | RPD-057 RPD-098 TR-07 | represented | CP4273 | Adaptive group commit preserves the configured window for an idle queue. |
 | ranked-postings | CH-U48 FTS-001 FTS-019 FTS-097 FTS-098 FTS-100 | represented | CP4267 | CP3237 ranking already shares corpus statistics and bounded query weights without explanation trees. |
-| block-max-pruning | FTS-001 | held | CP3237 | Exact WAND parity passed. Both unchanged controls failed before timing. |
+| block-max-pruning | FTS-001 | held | CP4806 | Exact test-only WAND parity passed; both unchanged-source A/A schedules failed stability before candidate timing. Tantivy PR #3390 adds an opt-in per-segment cache built with global statistics and persisted by snapshot callers. Hatrie already scores over one flat index with a global average and has no segment posting blocks or persistent-cache owner. Keep #3390 nested under FTS-001; upstream synthetic query medians are mixed and cache construction/storage costs remain, with no Hatrie gain measured. Do not retry either closed WAND schedule unchanged. |
 | minimum-posting-seed | FTS-002 FTS-058 CH-25 | represented | CP3237 | MatchAllInto starts with the smallest bitmap. No scorer object is built. |
 | intersection-cardinality | FTS-003 FTS-110 CH-38 | held | CP4277 | SQL count fusion passed public and race checks. Timing and bytes remain open. No token search speed claim. CP4545 rejects unchecked counts on value copies. Require guarded builds. CP4665 tests container shape first and retains CP4664 copied-operand checks. |
 | range-docset-seek | FTS-004 | excluded | CP4805 | Tantivy #3386 adds segment-local range pruning and #3387 stacks multi-range scorer reuse; Hatrie has no DocId-range search API or caller. FTS-001/005 WAND A/A closures remain closed and are separate evidence. |
