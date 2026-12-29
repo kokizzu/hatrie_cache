@@ -79115,8 +79115,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4805 — Tantivy range-limited ranked collection screen
 
-- [ ] Screened open Tantivy PRs #3386 and #3387 under existing FTS-004;
-  publication and post-push verification remain pending. PR #3386 adds
+- [x] 2026-12-29 09:35 (0:08) Screened open Tantivy PRs #3386 and #3387
+  under existing FTS-004. Source commit
+  `40454b08bf35be0a85747db6f937001231e309c7` was pushed; fresh fetch
+  verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD` at that
+  commit with zero ahead/behind. PR #3386 adds
   segment-local `Weight::for_each_pruning_in_range` with specialized
   Block-WAND and a default seek/stop implementation. Its synthetic upstream
   medians improve single term 375→6.3 µs, two-term union 1,916→16.8 µs, and
@@ -79136,5 +79139,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   Every immediate owned-temp audit returned total zero and no paths. The
   pre-edit worktree was clean on synced `master`; no stray files needed
   classification or ignore rules. The six current modified paths are all
-  CP4805 inventory/checkpoint/cleanup documents and are the only pending
-  worktree changes. Publication and post-push verification remain pending.
+  CP4805 inventory/checkpoint/cleanup documents and are in the published
+  source commit. The index and worktree are clean; only local `master` exists.
+
+## CP4806 — next Tantivy BM25 block-max source screen
+
+- [ ] Screen open PR #3390 against FTS-001 and the existing WAND calibration
+  history. Reconcile its global-stat block-max cache with current Hatrie
+  ownership, persistence, API behavior, and failed attempts before deciding
+  whether it is a distinct source mechanism. Keep closed WAND A/A schedules
+  closed unchanged.
