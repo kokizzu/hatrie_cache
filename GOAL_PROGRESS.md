@@ -79232,8 +79232,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4809 — Tantivy PR #3352 retained intersection-scorer heap
 
-- [ ] Publish and verify the validated CP4809 source screen on `origin/master`;
-  keep the item open until its source commit is confirmed upstream. Open
+- [x] 2026-12-29 11:02 (0:20) Publish and verify CP4809 source screen on origin/master (commit bb843723c; fresh fetch confirmed HEAD == FETCH_HEAD == origin/master, 0 ahead/behind).
   Tantivy PR #3352 retains boxed term scorers through ordinary Boolean
   intersection construction, avoiding a large `Vec<TermScorer>` allocation
   retained by an empty `Intersection::others`. Upstream's ten one-document
@@ -79253,6 +79252,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   passed at 227/227 FTS rows, 1,059 IDs, zero unmapped, 1,338 edges, 1,064
   mechanisms (586 represented, 245 excluded, 233 held), and zero eligible;
   immediate owned-temp status was zero.
+  Git inventory after source publication found no nonignored untracked paths.
+  The 27 remaining ignored paths are accounted for by `.gitignore`: 18 local
+  branch-recovery support files, seven preserved recovery-evidence paths, and
+  the two generated Svelte output/dependency directories. None was staged or
+  removed.
 
 ## CP4810 — next source-inventory screen
 
