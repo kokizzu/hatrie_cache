@@ -65303,3 +65303,38 @@ FTS-223's upstream codec results are not #3401 performance evidence; CP4813's
 initial Redpanda search found PR #31594, but CP4798 already screened it under
 RPD-211, so it was not repeated. Refresh FTS-057 with #3401; add no FTS ID
 and change no Hatrie behavior.
+
+## CP4840 source screen: Tantivy PR #3400 UniqueId fast-field term lookup — 2026-12-29
+
+Open draft [Tantivy PR #3400](https://github.com/quickwit-oss/tantivy/pull/3400),
+updated 2026-12-29 15:00 UTC, is stacked on #3399's generated `UniqueId(u128)`
+column/storage work. It adds a fast-only `FieldType::UniqueId` with a pluggable
+seed provider. Generated IDs use the field's seed and document ID; merge
+preserves those values. It is neither indexed nor stored. `TermQuery` looks
+up a specific ID through the fast field and supports scored and unscored
+collection, `count`, `for_each`, pruning, and explain. `TermSetQuery` handles
+batch IDs as sorted matches; the parser accepts exact IDs and ranges. The
+stated benefit is eliminating `.term`/`.idx` inverted-index work and storage,
+but the PR gives no comparative latency, allocation, or storage measurement.
+Its 18-file diff includes a 600-document, three-segment/merge integration
+test; the author reports the focused test, full Tantivy library suite, and
+`cargo check --lib --tests --all-features` passing. GitHub reports no reviews,
+inline threads, or comments.
+
+Hatrie has canonical `TypeUUID`/`SQLUUID` string values, but no generated
+unique-ID field or uniqueness owner. `ColumnarBatch.Value` is a per-row value
+read; it does not route an ID term query through a dedicated fast-field map or
+drop an inverted index. FTS-057 covers generated ranking IDs, while FTS-223
+and FTS-224 cover U128 run compression and a generic U128 column type. Those
+are adjacent dependencies, not this direct term/set lookup method. No
+current Hatrie owner or matched workload demonstrates avoidable FTS storage
+or query cost. Adding the `UniqueId` field, parser forms, uniqueness guarantee,
+and specialized query semantics would introduce new behavior outside the
+approved no-contract-change scope. Exclude direct transfer; do not infer a
+Hatrie speedup from the upstream test suite.
+
+The source tests establish Tantivy correctness, not comparative performance.
+No exact Hatrie attempt or candidate timing exists. CP4813/CP4839 generated-ID
+screens and the CP4801/CP4802 U128 dependency screens remain separate. This
+is a distinct source mechanism worth recording as FTS-245, with no Hatrie code
+or behavior change.

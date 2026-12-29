@@ -23,20 +23,20 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 23:35 SGT
+## Current audit snapshot — 2026-12-29 23:49 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,078 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,079 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 213/213, and supplementary FTS 244/244. It found zero unmapped
-IDs, 1,357 source-to-mechanism edges, and 1,083 distinct mechanisms:
-588 represented, 259 excluded, 236 held, zero unresolved, and zero
-eligible. CP4839 refreshes excluded FTS-057 with Tantivy PR #3401's DenseUuid
-generated document-ID evidence; it adds no source ID or mechanism. The PR
-introduces a generated 128-bit field and new query, sort, document-store,
-and merge behavior. Hatrie has no generated segment ID or generic U128
-fast-field owner; ranked FTS keeps score-descending, row-ID-ascending ties.
-FTS-223 and FTS-224 cover separate U128 codec and column dependencies. The
-global eligible count remains zero. See CP4839 in `GOAL_PROGRESS.md`.
+Redpanda 213/213, and supplementary FTS 245/245. It found zero unmapped
+IDs, 1,358 source-to-mechanism edges, and 1,084 distinct mechanisms:
+588 represented, 260 excluded, 236 held, zero unresolved, and zero
+eligible. CP4840 adds excluded FTS-245 for draft Tantivy PR #3400's direct
+UniqueId fast-field TermQuery/TermSetQuery lookup. The PR reports full
+Tantivy library tests passing but no comparative performance measurements.
+Hatrie supports UUID values as SQL strings, but has no generated unique-ID
+field or dedicated fast-field term lookup. FTS-057's generated ID records
+and FTS-223/224's codec/type dependencies are adjacent, distinct mechanisms.
+The global eligible count remains zero. See CP4840 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -243,6 +243,7 @@ global eligible count remains zero. See CP4839 in `GOAL_PROGRESS.md`.
 | sorted-distinct-u32-type | FTS-222 | excluded | CP4800 | Tantivy's exported wrappers change callback signatures; Hatrie has no equivalent type or measured performance improvement, and Into APIs append to caller-owned prefixes. |
 | numeric-u128-linear-run-fastfield | FTS-223 | excluded | CP4801 | No persistent u128 fast-field owner: Hatrie's packed numeric columns are int64/float64, and SQLDecimal128 is a RowBinary/arithmetic type. |
 | first-class-u128-column-api | FTS-224 | excluded | CP4802 | Adds new public numeric type, term, query, and aggregation behavior; Hatrie has no generic unsigned U128 column owner. |
+| unique-id-fastfield-term-lookup | FTS-245 | excluded | CP4840 | Tantivy #3400 reads generated UniqueId TermQuery/TermSetQuery values from `.fast` and avoids `.term`/`.idx` storage. Full source library tests and all-feature check pass, but no comparative benchmark is reported. Hatrie has SQL UUID strings, not generated unique-ID semantics or a direct fast-field term lookup owner. FTS-057 and FTS-223/224 are adjacent. New field/uniqueness/query behavior is outside scope; no local timing. |
 | same-position-ngram-token-filter | FTS-225 | excluded | CP4803 | Hatrie has no n-gram token stream with multiple token texts at one position; set-style term dedup and byte-trigram LIKE pruning are different owners. |
 | bitpacked-range-bound-normalization | FTS-226 | excluded | CP4804 | Tantivy fixes upper-bound saturation below a bitpacked column minimum; Hatrie has no min-relative bitpacked fast-field transform. FTS-211 covers adjacent direct min/max segment skipping. |
 | boolean-intersection-scorer-retention | FTS-227 | excluded | CP4809 | Tantivy avoids retaining an oversized scorer vector during Boolean intersection construction. Hatrie has no boxed scorer objects or retained empty-intersection buffer; its query-local Roaring posting descriptors are a different allocation. |

@@ -36127,6 +36127,13 @@ M052ae/controller/Go-test paths. The retained output is
 - Post-edit the final combined command passed in 1.27 s: FTS self-test 15/15, FTS map/crosswalk 227/227, inspiration self-test 12/12, adoption tests 8/8, 1,059 IDs, zero unmapped, 1,338 edges, 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. `git diff --check` passed. Immediate owned-temp status at 11:00 SGT returned exit `0`, total `0`, `remaining: []`.
 - PR #3352's parity tests and retained-heap/timing results are source-reported evidence only. No Hatrie code changed, and no Hatrie test or candidate timing ran because there is no boxed scorer-buffer owner or local implementation candidate.
 
+## CP4840 source-inventory validation — 2026-12-29
+
+- Test-first assertions were added before the CP4840 source function; the first `make -s test-fts-source-catalog-update` failed with `NameError: source_edits_cp4840 not defined`. It stopped before catalog writes; the immediate project-owned temp audit returned total 0 and the exact top-level `hatrie-fts-source-*` scan found no leftovers.
+- Tantivy PR #3400 was open and draft, updated 2026-12-29 15:00 UTC; it had no reviews, inline threads, or comments. The source adds UniqueId fast-field term/set lookups that skip `.term`/`.idx` inverted-index storage. It reports the focused merge/query test, full Tantivy library suite, and all-feature check passing, but no comparative benchmark.
+- Local review found `TypeUUID`/`SQLUUID` string support but no generated unique-ID field, unique-ID fast field, or direct term/set lookup owner. FTS-057 generated IDs and FTS-223/224 U128 dependencies are adjacent. No implementation or candidate timing ran because the PR adds new field, uniqueness, and query behavior outside scope.
+- Redpanda PR #31594 was not repeated because CP4798 already records it as RPD-211. The CP4840 catalog updater also replaces the stale FTS seed-map total 243 directly with 245 while adding FTS-245; no intermediate catalog count is published.
+- Catalog validation and publication are pending. Preserve the 27 previously classified ignored local helpers, recovery evidence, and generated Svelte paths; no nonignored untracked paths were present at preflight.
 ## CP4839 source-inventory validation — 2026-12-29
 
 - Test-first updater assertions were added before the CP4839 source function; the first `make -s test-fts-source-catalog-update` failed with the expected `NameError: source_edits_cp4839 not defined`. It stopped before catalog writes; the immediate project-owned temp audit returned total 0 and the exact top-level `hatrie-fts-source-*` scan found no leftovers.
