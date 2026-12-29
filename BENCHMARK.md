@@ -65016,3 +65016,33 @@ Keep the mechanism under existing FTS-012 and add no FTS ID. Leave FTS-012
 held: the Hatrie full-block codec is not a search fast-field range owner, and
 RPD-205's pending decode measurement is a separate workload. No Hatrie
 production code or behavior changed.
+
+## CP4831 source screen: Tantivy PR #3397 overlapping range buckets — 2026-12-29
+
+Open, non-draft [Tantivy PR #3397](https://github.com/quickwit-oss/tantivy/pull/3397)
+allows requested range-aggregation buckets to overlap. The collector counts a
+document once in every matching bucket, including child aggregations. It keeps
+one binary search for disjoint ranges; for overlaps it builds prefix maxima of
+upper bounds to skip expired ranges and fills gaps from the furthest covered
+end. The PR was updated at 2026-12-29 12:21 UTC and reports 1,364 passing
+library tests (8 ignored), 18 range tests without default features, clippy,
+and rustfmt. It provides no comparative timing. These results describe
+Tantivy, not Hatrie.
+
+Hatrie has no arbitrary-range FTS aggregation collector or non-test caller.
+`TypedTable.Histogram` scans an int64 or float64 column into equal-width
+snapshot bins; `BucketTimeSeries` emits contiguous fixed-duration buckets.
+Neither assigns query documents to overlapping user-specified ranges. FTS-054
+interval summaries, FTS-069 bulk collection, FTS-230 date-histogram rewriting,
+and FTS-015 multi-valued range search are adjacent but distinct.
+
+The older `SQL-RANGE-HISTOGRAM-PLAN-001` Hatrie attempt used histogram
+estimates to select a broad numeric query plan. Its broad case improved 59.3%,
+but selective latency regressed 17.0%, bytes 15.5%, allocations 5.6%, and the
+unaffected `BETWEEN` control exceeded its 3% drift gate at +3.50%; the planner
+was rolled back. That is query-plan selection, not overlapping bucket
+collection. Keep it closed and do not reuse its candidate or controls here.
+
+No exact FTS-239 Hatrie attempt or candidate timing exists. Exclude direct
+transfer because it would add observable request semantics without a matching
+owner or a measured speedup. No Hatrie code or behavior changed.

@@ -1740,6 +1740,73 @@ CP4830_CLEANUP_PENDING = """## CP4830 source-inventory validation — 2026-12-29
 - Git preflight was clean on `master` and synchronized with `origin/master` at `6df29642391c01e1c9f03222216f11abceba5436` (zero ahead/behind). No staged, modified, or nonignored untracked paths exist. A fresh ignored-path inventory shows 28 paths: 17 local branch-review/recovery helper scripts, eight recovery-artifact files, one ignored local Makefile, and generated Svelte `dist/` plus `node_modules/`. The earlier 27-path note was one short; all 28 are ignored and preserved, with no deletion or broad staging.
 - Tantivy PR #3336 remains a draft and has no comparative timings. Hatrie's bit-packed codec reads whole numeric blocks, while RPD-205 owns separate full-block decode work with parity established but a pending timing gate. Keep the source under FTS-012 and do not start another candidate timing run.
 - Catalog gates passed; publication is pending."""
+OLD_CP4831 = """## CP4831 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4831 = """## CP4831 — Tantivy PR #3397 overlapping range-bucket screen
+
+- [ ] Screened open, non-draft Tantivy PR #3397 and added excluded FTS-239 for overlapping range-bucket aggregation. The PR uses prefix-max upper bounds to skip expired ranges, keeps one binary search for disjoint ranges, and counts each document once in each matching bucket, including child aggregations. Its reported 1,364 passing library tests (8 ignored) and 18 range tests establish upstream correctness coverage; it supplies no comparative timing. Hatrie has no matching arbitrary-range aggregation owner or non-test caller: `TypedTable.Histogram` creates equal-width snapshots and `BucketTimeSeries` creates contiguous fixed-duration buckets. FTS-054 interval summaries, FTS-069 collection batching, FTS-230 date-histogram rewriting, and FTS-015 multi-valued search ranges are adjacent but distinct. The previous histogram-guided SQL planner failed its selective-range and BETWEEN-control gates and was rolled back; that is a different closed method, not a retry. No FTS-239-specific local attempt or candidate timing exists. Adding the upstream request semantics would change behavior, so no Hatrie code changed. Catalog validation and publication are pending."""
+FTS_239_PRODUCT_ROW_CP4831 = """| FTS-239 | Open, non-draft Tantivy PR [#3397](https://github.com/quickwit-oss/tantivy/pull/3397), updated 2026-12-29 12:21 UTC, allows requested range buckets to overlap. A document contributes once to every matching bucket, and each child aggregation sees it once per bucket. Disjoint ranges keep one binary search; overlapping ranges use prefix maxima of upper bounds to skip expired ranges, and gap filling tracks the furthest covered end. The author reports 1,364 passing `tantivy` library tests (8 ignored), 18 range tests without default features, clippy, and rustfmt; no comparative performance result is reported. | Hatrie has no arbitrary-range FTS aggregation owner or non-test caller. `TypedTable.Histogram` builds equal-width snapshot bins over numeric columns; `BucketTimeSeries` builds contiguous fixed-duration buckets. Neither accepts overlapping ranges or runs as a query collector. FTS-054's aggregate interval skipping, FTS-069's collection batching, FTS-230's date-histogram rewrite, and FTS-015's multi-valued search ranges are separate paths. | Exclude because supporting overlapping request buckets would add observable aggregation semantics and no matching Hatrie owner exists. No upstream comparative timing or FTS-239-specific local attempt/candidate timing exists. Hatrie's older histogram-guided SQL planner was rejected for selective-range and `BETWEEN`-control regressions; it is a distinct planner method and must not be retried unchanged. |"""
+CROSSWALK_FTS_239_CP4831 = """| FTS-239 | No exact Product Idea Gaps row for overlapping user-specified range aggregation buckets. | `CH-048` prunes disjoint numeric predicate segments but does not assign rows into overlapping aggregation buckets; `MZ-026` is flat dictionary `GROUP BY`. | No exact Backlog row for per-document overlapping range-bucket collection. | `C210` exposes an equal-width `TypedTable.Histogram` snapshot and `C236` reports pruning decisions; neither is a query aggregation collector. | None: no Redpanda range-bucket aggregation collector or matching interval ownership. | Open, non-draft Tantivy PR #3397 uses prefix maxima of range ends to skip expired ranges while assigning each document once to each matching bucket, including child aggregations. Hatrie's `TypedTable.Histogram` creates equal-width numeric snapshots and has no non-test caller; `BucketTimeSeries` emits contiguous fixed-duration buckets. FTS-054, FTS-069, FTS-230, and FTS-015 are adjacent but distinct. Tantivy reports correctness tests but no comparative timing. The old Hatrie histogram-guided SQL planner failed its selective-range and `BETWEEN`-control gates; that planner is not this collector and remains rolled back. No exact local attempt or candidate timing exists. | Exclude: this requires adding overlapping range-aggregation behavior, with no compatible Hatrie owner or source-backed speedup. Keep the old planner failure closed; do not retry it as this mechanism. |"""
+ADOPTION_OVERLAPPING_RANGE_BUCKETS_CP4831 = """| overlapping-range-bucket-aggregation | FTS-239 | excluded | CP4831 | Tantivy #3397 introduces overlapping range-bucket semantics and prefix-max skipping but reports no comparative timing. Hatrie has only equal-width histogram snapshots and contiguous time buckets, with no matching collector or caller; adding this API would change behavior. The older histogram-guided SQL planner is a separate rejected method. |"""
+BENCHMARK_SECTION_CP4831 = """## CP4831 source screen: Tantivy PR #3397 overlapping range buckets — 2026-12-29
+
+Open, non-draft [Tantivy PR #3397](https://github.com/quickwit-oss/tantivy/pull/3397)
+allows requested range-aggregation buckets to overlap. The collector counts a
+document once in every matching bucket, including child aggregations. It keeps
+one binary search for disjoint ranges; for overlaps it builds prefix maxima of
+upper bounds to skip expired ranges and fills gaps from the furthest covered
+end. The PR was updated at 2026-12-29 12:21 UTC and reports 1,364 passing
+library tests (8 ignored), 18 range tests without default features, clippy,
+and rustfmt. It provides no comparative timing. These results describe
+Tantivy, not Hatrie.
+
+Hatrie has no arbitrary-range FTS aggregation collector or non-test caller.
+`TypedTable.Histogram` scans an int64 or float64 column into equal-width
+snapshot bins; `BucketTimeSeries` emits contiguous fixed-duration buckets.
+Neither assigns query documents to overlapping user-specified ranges. FTS-054
+interval summaries, FTS-069 bulk collection, FTS-230 date-histogram rewriting,
+and FTS-015 multi-valued range search are adjacent but distinct.
+
+The older `SQL-RANGE-HISTOGRAM-PLAN-001` Hatrie attempt used histogram
+estimates to select a broad numeric query plan. Its broad case improved 59.3%,
+but selective latency regressed 17.0%, bytes 15.5%, allocations 5.6%, and the
+unaffected `BETWEEN` control exceeded its 3% drift gate at +3.50%; the planner
+was rolled back. That is query-plan selection, not overlapping bucket
+collection. Keep it closed and do not reuse its candidate or controls here.
+
+No exact FTS-239 Hatrie attempt or candidate timing exists. Exclude direct
+transfer because it would add observable request semantics without a matching
+owner or a measured speedup. No Hatrie code or behavior changed.
+"""
+CP4831_CLEANUP_PENDING = """## CP4831 source-inventory validation — 2026-12-29
+
+- Baseline `make -s test-fts-source-catalog-update` passed. After adding the CP4831 test-first assertions, the expected-red run failed because `source_edits_cp4831` was not implemented. The immediate `optimization-tmp-current-status` audit returned total 0, and no `/tmp/hatrie-fts-source-*` directory remained.
+- The first post-implementation updater self-test failed because the benchmark assertion searched for `overlapping buckets`, while the heading says `overlapping range buckets`; no catalog documents had been applied. The assertion was corrected to match the complete phrase, and the passing rerun is recorded below.
+- Tantivy PR #3397 is open and non-draft, updated 2026-12-29 12:21 UTC. It adds overlapping range-bucket request semantics and a prefix-max scan; its body reports correctness tests but no comparative timings.
+- Hatrie has equal-width `TypedTable.Histogram` snapshots and contiguous `BucketTimeSeries` buckets, with no matching non-test aggregation caller. FTS-054, FTS-069, FTS-230, and FTS-015 remain distinct. The histogram-guided SQL planner's selective/control failure is documented and rolled back; do not retry that method.
+- Catalog validation and publication are pending. Existing ignored local helpers, recovery evidence, and generated Svelte paths remain preserved under their verified ignore rules. No tracked or nonignored untracked paths were present at preflight."""
+
+
+def adoption_snapshot_cp4831(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,072 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 212/212, and supplementary FTS 239/239. It found zero unmapped
+IDs, 1,351 source-to-mechanism edges, and 1,077 distinct mechanisms:
+588 represented, 254 excluded, 235 held, zero unresolved, and zero
+eligible. CP4831 adds excluded FTS-239 for Tantivy PR #3397's overlapping
+range-bucket collection. Hatrie has no matching aggregation collector:
+`TypedTable.Histogram` creates equal-width snapshots and `BucketTimeSeries`
+creates contiguous fixed-duration buckets. The source adds observable request
+semantics and has no comparative performance result. The earlier
+histogram-guided SQL planner is a different method, failed its selective and
+control gates, and remains rolled back. The ledger-derived eligible count
+remains zero. See CP4831 in `GOAL_PROGRESS.md`. A complete ID map does not
+make a source mechanism behavior-preserving or eligible."""
+
+
 def source_edits_cp4830(snapshot_at: str) -> list[Edit]:
     crosswalk_old = "CP4829 adds excluded FTS-238 for Tantivy PR #3367's orphan segment-delete recovery; `verify-fts-catalog-crosswalk` maps 238/238 across the four core catalogs and Redpanda."
     crosswalk_new = "CP4829 adds excluded FTS-238 for Tantivy PR #3367's orphan segment-delete recovery; CP4830 refreshes existing FTS-012 with draft Tantivy PR #3336 range-unpacking evidence without adding an ID; `verify-fts-catalog-crosswalk` maps 238/238 across the four core catalogs and Redpanda."
@@ -1753,6 +1820,26 @@ def source_edits_cp4830(snapshot_at: str) -> list[Edit]:
         Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4829 source-inventory validation — 2026-12-29", CP4830_CLEANUP_PENDING),
         Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4830 source-inventory validation — 2026-12-29", CP4830_CLEANUP_PENDING, end_marker="## CP4829 source-inventory validation — 2026-12-29"),
         Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4830", old="FTS_SOURCE_SCREEN ?= cp4829"),
+    ]
+
+
+def source_edits_cp4831(snapshot_at: str) -> list[Edit]:
+    crosswalk_old = "CP4823 adds held FTS-234 for Tantivy issue #3375; CP4824 refreshes existing FTS-221 with issue #3245 and two unresolved PR #3393 review findings, without adding an ID; CP4825 adds excluded FTS-235 for Tantivy PR #3215's scored/unscored sloppy-phrase correction; CP4827 adds represented FTS-236 for Tantivy PR #3383's reopened-writer opstamp high-water invariant; CP4828 adds excluded FTS-237 for Tantivy PR #3371's empty-array fast-field distinction; CP4829 adds excluded FTS-238 for Tantivy PR #3367's orphan segment-delete recovery; CP4830 refreshes existing FTS-012 with draft Tantivy PR #3336 range-unpacking evidence without adding an ID; `verify-fts-catalog-crosswalk` maps 238/238 across the four core catalogs and Redpanda."
+    crosswalk_new = "CP4823 adds held FTS-234 for Tantivy issue #3375; CP4824 refreshes existing FTS-221 with issue #3245 and two unresolved PR #3393 review findings, without adding an ID; CP4825 adds excluded FTS-235 for Tantivy PR #3215's scored/unscored sloppy-phrase correction; CP4827 adds represented FTS-236 for Tantivy PR #3383's reopened-writer opstamp high-water invariant; CP4828 adds excluded FTS-237 for Tantivy PR #3371's empty-array fast-field distinction; CP4829 adds excluded FTS-238 for Tantivy PR #3367's orphan segment-delete recovery; CP4830 refreshes existing FTS-012 with draft Tantivy PR #3336 range-unpacking evidence without adding an ID; CP4831 adds excluded FTS-239 for Tantivy PR #3397's overlapping range-bucket request semantics; `verify-fts-catalog-crosswalk` maps 239/239 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 238 patterns reconciled on 2026-12-29.", "Supplementary seed map with 239 patterns reconciled on 2026-12-29."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-238 |", FTS_239_PRODUCT_ROW_CP4831),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "(supplementary) | 239 |", old="(supplementary) | 238 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", crosswalk_new, old=crosswalk_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 238 supplementary FTS IDs gives 1071 audited IDs.", "Adding 239 supplementary FTS IDs gives 1072 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-238)", "## FTS primary-catalog deduplication (FTS-001 through FTS-239)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-238 |", CROSSWALK_FTS_239_CP4831),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4831(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| orphan-segment-delete-file-recovery |", ADOPTION_OVERLAPPING_RANGE_BUCKETS_CP4831),
+        Edit("BENCHMARK.md", "append", "## CP4831 source screen:", BENCHMARK_SECTION_CP4831),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4831, PENDING_CP4831),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4830 source-inventory validation — 2026-12-29", CP4831_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4831", old="FTS_SOURCE_SCREEN ?= cp4830"),
     ]
 
 
@@ -1819,6 +1906,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4829(snapshot_at)
     elif screen == "cp4830":
         edits_for_screen = source_edits_cp4830(snapshot_at)
+    elif screen == "cp4831":
+        edits_for_screen = source_edits_cp4831(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -2796,6 +2885,53 @@ def receipt_cp4830(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4830 publication receipt and final validation")
 
 
+def receipt_cp4831(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4831 — Tantivy PR #3397 overlapping range-bucket screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Tantivy PR #3397 and added excluded FTS-239 for overlapping range-bucket aggregation. Its prefix-max upper-bound scan skips expired ranges while preserving one binary search for disjoint ranges; each document contributes once to each matching bucket and its child aggregations. The PR reports 1,364 passing library tests (8 ignored), 18 range tests without default features, clippy, and rustfmt, but no comparative timing. Hatrie has no matching arbitrary-range collector or non-test caller: `TypedTable.Histogram` creates equal-width snapshots and `BucketTimeSeries` creates contiguous fixed-duration buckets. FTS-054, FTS-069, FTS-230, and FTS-015 are adjacent but distinct. The older histogram-guided SQL planner failed selective latency (+17.0%), bytes (+15.5%), allocations (+5.6%), and the `BETWEEN` control (+3.50% beyond gate) and was rolled back; do not retry that different method. No FTS-239-specific local attempt or candidate timing exists. The ledger has 1,072 unique IDs, zero unmapped, 1,351 edges, 1,077 mechanisms (588 represented, 254 excluded, 235 held), zero unresolved, and zero eligible. No Hatrie production code or behavior changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4831, done))
+    next_item = """## CP4832 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4832 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4831 source-inventory validation — 2026-12-29
+
+- Baseline updater self-test passed. The test-first CP4831 assertion then failed as expected because `source_edits_cp4831` was absent; after implementation the updater self-test passed. Immediate owned-temp audits returned total 0 and no `hatrie-fts-source-*` directories remained.
+- FTS product map and crosswalk passed at 239/239. Catalog adoption passed at 1,072 unique IDs, zero unmapped, 1,351 edges, and 1,077 mechanisms (588 represented, 254 excluded, 235 held), zero unresolved, and zero eligible. Inspiration crosswalk and benchmark Markdown validation passed. No Hatrie code or contract changed.
+- Tantivy PR #3397 is an additive overlapping range-aggregation request with no comparative source timing. Hatrie's equal-width histogram snapshots and contiguous time buckets have no matching caller. The older histogram-guided SQL planner regression remains rolled back and closed; no unchanged retry was made.
+- Tracked files and nonignored untracked paths were clean at preflight. Existing ignored branch helpers, recovery evidence, and generated Svelte paths remain preserved under their ignore rules. Source commit {source_commit} is verified on `origin/master` with zero ahead/behind; CP4831 is complete and CP4832 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4831 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4830 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4831 publication receipt and final validation")
+
+
 def self_test() -> None:
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
@@ -2893,6 +3029,19 @@ def self_test() -> None:
         raise AssertionError("CP4830 source benchmark evidence self-test failed")
     if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4830" in edit.replacement for edit in cp4830_edits):
         raise AssertionError("CP4830 Makefile default self-test failed")
+    cp4831_edits = source_edits_cp4831("2026-12-29 20:40")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and "FTS-239" in edit.replacement and "#3397" in edit.replacement for edit in cp4831_edits):
+        raise AssertionError("CP4831 FTS-239 row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and "FTS-239" in edit.replacement for edit in cp4831_edits):
+        raise AssertionError("CP4831 source crosswalk self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "overlapping-range-bucket-aggregation" in edit.replacement and "CP4831" in edit.replacement for edit in cp4831_edits):
+        raise AssertionError("CP4831 adoption row self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "1,072 unique IDs" in edit.replacement and "254 excluded" in edit.replacement for edit in cp4831_edits):
+        raise AssertionError("CP4831 catalog-count self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "overlapping range buckets" in edit.replacement for edit in cp4831_edits):
+        raise AssertionError("CP4831 source benchmark evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4831" in edit.replacement for edit in cp4831_edits):
+        raise AssertionError("CP4831 Makefile default self-test failed")
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
     changed = apply_edit(sample, edit)
@@ -3035,6 +3184,24 @@ def self_test() -> None:
                 raise AssertionError("CP4831 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
                 raise AssertionError("CP4830 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4831 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4831_CLEANUP_PENDING + "\n\n## CP4830 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4831("abcdef1234567890", "2026-12-29 20:45", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 20:45 (0:10) Screened open, non-draft Tantivy PR #3397" not in goal_result:
+                raise AssertionError("CP4831 receipt completion self-test failed")
+            if "## CP4832 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4832 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4831 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
@@ -3199,7 +3366,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830"), default="cp4830")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831"), default="cp4831")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -3246,6 +3413,8 @@ def main() -> int:
             receipt_cp4829(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4830":
             receipt_cp4830(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4831":
+            receipt_cp4831(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

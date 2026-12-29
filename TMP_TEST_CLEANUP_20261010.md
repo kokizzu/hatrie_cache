@@ -36127,6 +36127,13 @@ M052ae/controller/Go-test paths. The retained output is
 - Post-edit the final combined command passed in 1.27 s: FTS self-test 15/15, FTS map/crosswalk 227/227, inspiration self-test 12/12, adoption tests 8/8, 1,059 IDs, zero unmapped, 1,338 edges, 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. `git diff --check` passed. Immediate owned-temp status at 11:00 SGT returned exit `0`, total `0`, `remaining: []`.
 - PR #3352's parity tests and retained-heap/timing results are source-reported evidence only. No Hatrie code changed, and no Hatrie test or candidate timing ran because there is no boxed scorer-buffer owner or local implementation candidate.
 
+## CP4831 source-inventory validation — 2026-12-29
+
+- Baseline `make -s test-fts-source-catalog-update` passed. After adding the CP4831 test-first assertions, the expected-red run failed because `source_edits_cp4831` was not implemented. The immediate `optimization-tmp-current-status` audit returned total 0, and no `/tmp/hatrie-fts-source-*` directory remained.
+- The first post-implementation updater self-test failed because the benchmark assertion searched for `overlapping buckets`, while the heading says `overlapping range buckets`; no catalog documents had been applied. The assertion was corrected to match the complete phrase, and the passing rerun is recorded below.
+- Tantivy PR #3397 is open and non-draft, updated 2026-12-29 12:21 UTC. It adds overlapping range-bucket request semantics and a prefix-max scan; its body reports correctness tests but no comparative timings.
+- Hatrie has equal-width `TypedTable.Histogram` snapshots and contiguous `BucketTimeSeries` buckets, with no matching non-test aggregation caller. FTS-054, FTS-069, FTS-230, and FTS-015 remain distinct. The histogram-guided SQL planner's selective/control failure is documented and rolled back; do not retry that method.
+- Catalog validation and publication are pending. Existing ignored local helpers, recovery evidence, and generated Svelte paths remain preserved under their verified ignore rules. No tracked or nonignored untracked paths were present at preflight.
 ## CP4830 source-inventory validation — 2026-12-29
 
 - The updater self-test baseline passed before CP4830. The test-first assertion then failed as expected because `source_edits_cp4830` was absent; after implementation the updater self-test passed. Immediate `optimization-tmp-current-status` audits returned total 0 and no `hatrie-fts-source-*` directories remained.
