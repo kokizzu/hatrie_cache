@@ -36129,12 +36129,14 @@ M052ae/controller/Go-test paths. The retained output is
 
 ## CP4820 source-inventory validation — 2026-12-29
 
-- Baseline gates passed at FTS 233/233; 1,065 IDs, zero unmapped, 1,344 edges, 1,070 mechanisms (587 represented, 249 excluded, 234 held), and zero eligible. The owned-temp audit returned total 0.
-- GitHub checked Tantivy issue #3389 as open on 2026-12-29; it was updated 2026-12-27. Its two-segment reproduction reports exhaustive document 129 at 1.2761093 versus pruned document 0 at 1.2479262, with local average field length about 1.09 and global average about 100. It reports a correctness bug, not comparative performance data.
-- A read-only `rg` call was stopped by the pre-execution parser because a double-quoted pattern contained a literal backtick and was interpreted as shell substitution. No process ran. The same search was reissued with single quotes and succeeded; no hook or policy changed.
-- Hatrie's ranked owner is one flat `TokenPostingsIndex`; it has no segment-local BM25 bounds. The test-only WAND candidate uses one global average for exact scoring and a length-independent `idf * queryWeight * (k1 + 1)` term bound. `TestCHU48WANDCandidate` passed 12 cases in 3.42s; immediate owned-temp audit total 0.
-- CP4806/CP4807 already cover adjacent Tantivy #3390/#3388 under FTS-001/004. Both prior CHU48 unchanged-source A/A schedules failed stability before candidate timing and remain closed; no candidate timing is authorized or needed. Issue #3389 adds no ID and no Hatrie implementation. The Redpanda repository is archived; no new live Redpanda PR was selected.
-- Catalog validation and publication are pending. Preserve existing ignored helper, recovery, and generated Svelte paths; no uncommitted nonignored paths or task-owned `/tmp` artifacts were present at baseline.
+- Baseline and post-edit catalog gates passed at FTS 233/233; 1,065 unique IDs, zero unmapped, 1,344 source-to-mechanism edges, and 1,070 mechanisms (587 represented, 249 excluded, 234 held), with zero eligible. The owned-temp audit returned total 0 after each run.
+- Open Tantivy issue #3389 reports a two-segment Block-WAND correctness failure: exhaustive document 129 scores 1.2761093, while pruning returns document 0 at 1.2479262. The segment average field length is about 1.09 versus a searcher-wide average about 100. It gives no comparative performance result.
+- Hatrie has a flat ranked index with one global average and no segment-local bound cache. `TestCHU48WANDCandidate` passed 12 parity/lifecycle cases. It does not reproduce the upstream segment bug. The issue stays under FTS-001 with no new ID, no Hatrie code change, and no candidate timing.
+- The two prior unchanged-source WAND A/A schedules failed stability before candidate timing. They remain closed and were not retried. The earlier read-only `rg` parser rejection and successful single-quoted retry are recorded above and remain preserved.
+- Updater self-test/source verification, FTS and crosswalk gates, inspiration audit, adoption reconciliation, benchmark Markdown validation, and `git diff --check` passed. The source screen and its evidence are published; source commit fc209b6ea17da1b776702a212efe64caed1d7a9e is verified on `origin/master` with zero ahead/behind.
+- Git inventory at resume had one modified, task-owned updater path and no staged or nonignored untracked paths. CP4820's explicit source, crosswalk, adoption, benchmark, progress, cleanup, Makefile, and updater paths were reviewed and published. Existing classified ignored helper, recovery-evidence, and generated Svelte paths remain preserved. No task-owned `/tmp` artifacts remain.
+- CP4820 is complete; CP4821 remains open.
+
 ## CP4819 source-inventory validation — 2026-12-29
 
 - Baseline catalog gates passed at FTS 232/232, 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), and zero eligible.
