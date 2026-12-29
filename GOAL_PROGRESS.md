@@ -79036,9 +79036,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4802 — 2026-12-29 SGT — Tantivy first-class unsigned `u128` columns
 
-- [ ] Screened open Tantivy PR #3392 and added FTS-224; evidence is in the
-  working tree and validated. Keep CP4802 open until its source commit and
-  publication receipt reach verified `origin/master`.
+- [x] 2026-12-29 08:47 (0:12) Screened open Tantivy PR #3392 and added
+  FTS-224. Source commit `7b8c0c3473c88c96aa7e92135aa824fdc0199627` was
+  pushed; a post-push fetch verified `HEAD == FETCH_HEAD == origin/master ==
+  origin/HEAD` at that commit with zero ahead/behind. No implementation or
+  candidate timing ran.
   The PR adds `ColumnType::U128`, `Type::U128`, `OwnedValue::U128`, term
   access, fast-field range queries, and aggregations; it appends enum variants
   to preserve postcard wire discriminants and emits U128 JSON as decimal
@@ -79055,8 +79057,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   12/12, adoption tests 8/8, full audit 1,056 IDs/0 unmapped/1,335 edges/
   1,061 mechanisms (586 represented, 242 excluded, 233 held, zero eligible),
   and benchmark Markdown validation. Every immediate owned-`/tmp` audit was
-  zero. The checkout was clean on verified `master` at CP4802 preflight; these
-  six CP4802 documentation files are the only pending paths.
+  zero. At closeout, the checkout is clean on verified `master`: all six
+  CP4802 documentation paths are accounted for in the published commit, and
+  there are no staged, modified, or untracked stray paths.
 
 ## CP4803 — next distinct Redpanda or FTS/Tantivy source screen
 
