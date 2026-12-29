@@ -36129,11 +36129,10 @@ M052ae/controller/Go-test paths. The retained output is
 
 ## CP4830 source-inventory validation — 2026-12-29
 
-- Baseline `make -s test-fts-source-catalog-update` passed before the new CP4830 assertion. The expected-red test then failed because `source_edits_cp4830` was not implemented. Immediate `make -s optimization-tmp-current-status` returned total 0; a targeted check found no `hatrie-fts-source-*` directories.
-- The first post-edit `verify-catalog-adoption` attempt rejected two checkpoint IDs in one row. Keep CP3239 as the single checkpoint value and place CP4830 in the evidence cell; rerun the adoption audit after correction.
-- Git preflight was clean on `master` and synchronized with `origin/master` at `6df29642391c01e1c9f03222216f11abceba5436` (zero ahead/behind). No staged, modified, or nonignored untracked paths exist. A fresh ignored-path inventory shows 28 paths: 17 local branch-review/recovery helper scripts, eight recovery-artifact files, one ignored local Makefile, and generated Svelte `dist/` plus `node_modules/`. The earlier 27-path note was one short; all 28 are ignored and preserved, with no deletion or broad staging.
-- Tantivy PR #3336 remains a draft and has no comparative timings. Hatrie's bit-packed codec reads whole numeric blocks, while RPD-205 owns separate full-block decode work with parity established but a pending timing gate. Keep the source under FTS-012 and do not start another candidate timing run.
-- Catalog gates passed; publication is pending.
+- The updater self-test baseline passed before CP4830. The test-first assertion then failed as expected because `source_edits_cp4830` was absent; after implementation the updater self-test passed. Immediate `optimization-tmp-current-status` audits returned total 0 and no `hatrie-fts-source-*` directories remained.
+- The first post-edit adoption audit rejected two checkpoint IDs in one ledger cell. Retain CP3239 as the checkpoint and name CP4830 in the evidence text; the corrected adoption audit passed.
+- Source and catalog validation passed with the FTS map at 238/238, 1,071 unique IDs, zero unmapped, 1,350 source-to-mechanism edges, and 1,076 mechanisms (588 represented, 253 excluded, 235 held), zero unresolved and zero eligible. No new ID was added: the source is deduplicated under held FTS-012. No Hatrie production code or behavior changed.
+- Git was clean on synchronized `master` before edits. No staged, modified, or nonignored untracked paths were present. A fresh exact inventory contains 28 ignored paths (17 local helper scripts, eight recovery-artifact files, one local Makefile, and two generated Svelte paths); the earlier 27-path note was one short. All 28 remain preserved and ignored. Source commit d37698a13756605d4184019189355208a4eb5809 was verified on `origin/master` with zero ahead/behind; CP4830 is complete and CP4831 remains open.
 
 ## CP4829 source-inventory validation — 2026-12-29
 
