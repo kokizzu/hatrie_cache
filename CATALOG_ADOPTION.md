@@ -23,15 +23,16 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 10:14 SGT
+## Current audit snapshot — 2026-12-29 10:35 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,058 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 211/211, and supplementary FTS 226/226. It found zero unmapped
 IDs, 1,337 source-to-mechanism edges, and 1,063 distinct mechanisms:
 586 represented, 244 excluded, 233 held, zero unresolved, and zero
-eligible. The CP4807 screen is included; the current ledger-derived eligible
-count remains zero. Held rows still require their recorded evidence, controls,
+eligible. CP4808 adds source evidence under existing FTS-053 without changing
+catalog identities or counts; the ledger-derived eligible count remains zero.
+Held rows still require their recorded evidence, controls,
 or caller conditions.
 See CP4807 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization.
@@ -220,7 +221,7 @@ held mechanism into an eligible optimization.
 | constant-score-elision | FTS-050 | held | CP4154 | Unranked membership already bypasses scoring. No redundant scorer wrapper found. |
 | hunspell-load | FTS-051 | excluded | CP4154 | Dimension dictionaries do not load analyzer lexicons. |
 | posting-rank | FTS-052 | held | CP4154 | No consumer asks for the count below a document ID. |
-| calculated-field-jit | FTS-053 | excluded | CP4156 | C213 keeps machine-code generation outside the execution contract. |
+| calculated-field-jit | FTS-053 | excluded | CP4808 | Tantivy #3227 is a JIT value-source path; Hatrie has no matching per-segment compiled value source, and C213 keeps machine-code JIT out of scope. Its optional-column batching is adjacent to FTS-014, not a new ID. |
 | bucket-skip-index | FTS-054 | held | CP4157 | Need a grouped time-bucket workload and safe aggregate skip bounds. |
 | map-entry-index | FTS-055 | held | CP4158 | Require a hot exact key and value predicate with measured maintenance cost. |
 | sql-composite-pair-concat | FTS-055 | excluded | CP4595 | Direct concatenation of two existing SQL JSON key parts grew refresh and lookup stack sums by 32 B. Removed the trial and kept encoding parity tests. |

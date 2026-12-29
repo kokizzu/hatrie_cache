@@ -79206,7 +79206,32 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   to this source-only screen. Six modified tracked docs are CP4807-owned;
   there are no nonignored untracked files.
 
-## CP4808 — next source-inventory screen
+## CP4808 — Tantivy #3227 required-input presence screen
+
+- [ ] Publish and verify the validated CP4808 source screen on `origin/master`;
+  keep this item open until its checkpoint commit is confirmed upstream.
+  Screened open Tantivy PR #3227: segment-level required-input planning turns
+  an empty required input into an `AlwaysNull` source, and each 64-document
+  block filters against sparse required optional indexes before loading inputs
+  or running the compiled aggregation expression. Its synthetic two-million-
+  document fixture reports 1.05–6.6x expression improvements across 5–95%
+  input densities, while physical reads are flat or slightly slower; 100%-full
+  expression cases are slightly slower. No Hatrie measurement exists.
+  `evalSQLExprBatch` is a current SQL tree evaluator, but Hatrie has no
+  per-segment JIT value source. General columnar filters and selected
+  custom-function projections call the batch evaluator; grouped aggregate
+  arguments use scalar evaluation. Existing safe `AND`/`OR` and `CASE` paths
+  already select rows. Required-input pruning cannot be generalized across
+  custom UDFs or errors without changing NULL, UDF, or error-order behavior.
+  Keep #3227 nested under FTS-053, adjacent to FTS-014's optional-column rank
+  work; no new ID or implementation is selected. C213 keeps machine-code JIT
+  out of scope. No exact local attempt exists. The recovered NULL fastpath
+  failure is from a different `IS NULL` vector candidate with missing source
+  and raw evidence; do not reuse it as #3227 evidence. Baseline full-catalog
+  gates passed at 226/226 FTS rows, 1,058 IDs, zero unmapped, 1,337 edges,
+  1,063 mechanisms, and zero eligible.
+
+## CP4809 — next source-inventory screen
 
 - [ ] Select the next distinct open Redpanda or leading FTS/Tantivy source
   mechanism from current source listings. Screen transferability, local owner

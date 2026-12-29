@@ -36121,6 +36121,12 @@ M052ae/controller/Go-test paths. The retained output is
 - After the source commit was confirmed upstream, the CP4807 publication receipt update passed `make -s verify-benchmark-md-update`; its immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, `remaining: []`. No additional test-owned temporary files were created.
 - After the final Git inventory corrected the ignored-path count to 27 (18 local tools, 7 recovery-evidence paths, 2 frontend outputs), `make -s verify-benchmark-md-update` passed again. Its immediate owned-temp audit returned exit `0`, total `0`, `remaining: []`.
 
+## CP4808 source-inventory validation — 2026-12-29
+
+- Baseline combined command `make -s test-fts-product-ideas-audit verify-fts-product-ideas verify-fts-catalog-crosswalk test-inspiration-crosswalk-audit inspect-core-catalog-crosswalk test-catalog-adoption verify-catalog-adoption verify-benchmark-md-update` passed before the documentation edit: FTS self-test 15/15, FTS map/crosswalk 226/226, inspiration self-test 12/12, adoption tests 8/8, 1,058 IDs, zero unmapped, 1,337 edges, 1,063 mechanisms (586 represented, 244 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. Immediate `make -s optimization-tmp-current-status` returned exit `0`, total `0`, `remaining: []`.
+- The post-edit combined command passed the same FTS, crosswalk, inspiration, adoption, catalog-count, and benchmark Markdown gates. The immediate owned-temp audit returned exit `0`, total `0`, `remaining: []`; `git diff --check` passed.
+- PR #3227's tests and benchmark are source-reported evidence only. No Hatrie candidate test, Go test, or candidate benchmark ran because no local implementation candidate cleared the owner and semantic screens.
+
 ## CP4803 source-inventory validation — 2026-12-29
 
 - Baseline before the documentation edit: FTS self-test 15/15; FTS map and crosswalk 224/224; inspiration-crosswalk self-test 12/12; catalog adoption tests 8/8; full audit 1,056 IDs, zero unmapped, 1,335 edges, and 1,061 mechanisms; benchmark Markdown validation passed. Every immediate `make -s optimization-tmp-current-status` audit returned exit `0`, total `0`, and `remaining: []`.

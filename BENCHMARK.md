@@ -45616,6 +45616,25 @@ timing qualified.
 - Failed-attempt history: the original eight-pair 300 ms and expanded 12-pair 1 s unchanged-source WAND A/A schedules both failed stability before candidate timing across the registered cells. Their closures are not #3388 measurements; do not rerun either unchanged. No #3388-specific local attempt or Hatrie timing exists.
 - Decision: keep #3388 under existing FTS-001/004 rows, with no new source ID. Exclude its score-order change because it can alter results, and exclude the range API because Hatrie has no matching owner or caller. The large sparse-range result does not qualify a Hatrie candidate; the unrestricted four-term source path is slower. Do not reopen either closed WAND A/A schedule unchanged.
 
+<a id="fts-053-source-screen-tantivy-pr-3227-required-input-presence-2026-12-29"></a>
+### FTS-053 source screen: Tantivy PR #3227 required-input presence (2026-12-29)
+
+- Source: open [Tantivy PR #3227](https://github.com/quickwit-oss/tantivy/pull/3227) moves required-input presence analysis into the calculated-field `jitexpr` value-source path. At segment open, an empty required input collapses the source to `AlwaysNull`; otherwise required inputs at or below 50% population are ordered sparsest-first. For each 64-document block, it intersects document IDs against those optional indexes before loading inputs or executing the compiled expression. Optional-column first-value reads are also batched. The on-disk format and predicate results are unchanged.
+- Upstream verification: the PR reports optional-index parity for sparse and dense blocks, duplicate and unsorted document IDs, empty input, and reused output buffers. `cargo test -p tantivy-columnar --all-features` passed 283 unit tests and one doc test; Clippy, nightly rustfmt, and `cargo bench -p tantivy-columnar --bench bench_optional_index` passed. These are PR-reported checks, not Hatrie test results.
+- Upstream synthetic benchmark: 2,000,000 documents across four in-memory segments, two `u64` fast fields, `terms` aggregation size 50, two warmups and median of seven runs. Values below are main → PR in milliseconds; they are upstream results, not Hatrie measurements.
+
+| Input density | Physical `a` | `ADD(a, 1)` | `DIVIDE(a, b)` |
+| ---: | ---: | ---: | ---: |
+| 5% | 2.63 → 2.66 | 19.20 → 3.79 | 36.49 → 5.50 |
+| 25% | 3.90 → 3.99 | 11.50 → 6.95 | 20.29 → 12.22 |
+| 45% | 4.31 → 4.46 | 12.17 → 9.54 | 22.23 → 18.33 |
+| 95% | 5.81 → 5.74 | 14.72 → 13.36 | 27.44 → 26.14 |
+| 100% | 1.21 → 1.21 | 9.30 → 9.40 | 17.26 → 17.32 |
+
+- Hatrie owner and callers: there is no per-segment JIT value source. `evalSQLExprBatch` in `hat/hatSql/query.go` evaluates the SQL expression tree for the general columnar-filter fallback and custom-function projections; `ColumnarBatch.Value` reads plain, packed nullable, dictionary, and numeric representations. Grouped aggregate arguments use scalar evaluation. The local batch evaluator already selects rows for safe `AND`/`OR` short-circuit and `CASE`, but it preserves custom-function and expression-error behavior. Arbitrarily skipping rows known to have a NULL input could change custom UDF results or which error is observed.
+- Overlap and failed attempts: #3227 consumes the same family of optional-column indexes as FTS-014 and #3396, but its principal mechanism is required-input pruning before a JIT expression aggregate, not the full-block rank/select shortcut. No #3227-specific Hatrie attempt or timing exists. C213 explicitly excludes machine-code JIT. `SQL-COLUMNAR-NULL-FASTPATH-REJ-001` is an unrelated recovered `IS NULL` vector candidate with missing source and raw samples; its reported resource/fallback costs are not #3227 evidence and must not be used as a direct rejection or timing comparison.
+- Decision: keep #3227 nested under existing FTS-053 and add no source ID. The JIT value-source path has no Hatrie owner. A native presence-pruning candidate remains unselected until a named current workload and a proven strict built-in expression subset pass exact NULL, UDF, error-order, and cancellation parity plus stable same-source controls. Do not introduce a JIT runtime or reuse the unrelated null-fastpath schedule.
+
 ### DEFER-MZ025-ACTIVE-DEFINITION-COUNT-LONG-AA-001 — closed at unstable unchanged-source A/A — 2026-12-07
 
 - Affected code: `hat/hatSql/typed_table_arrangements.go:TypedTableAggregateArrangements.Active`. The proposed integer counter was not implemented; production remains unchanged.
