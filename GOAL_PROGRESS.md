@@ -79119,7 +79119,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   under existing FTS-004. Source commit
   `40454b08bf35be0a85747db6f937001231e309c7` was pushed; fresh fetch
   verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD` at that
-  commit with zero ahead/behind. PR #3386 adds
+  commit with zero ahead/behind. The follow-up checkpoint receipt
+  `97e0aedb2f390e1dc8b02900e0cf2dc0b2130c7d` is also published; a fresh fetch
+  verified all four refs equal at the receipt with zero ahead/behind. PR #3386 adds
   segment-local `Weight::for_each_pruning_in_range` with specialized
   Block-WAND and a default seek/stop implementation. Its synthetic upstream
   medians improve single term 375→6.3 µs, two-term union 1,916→16.8 µs, and
