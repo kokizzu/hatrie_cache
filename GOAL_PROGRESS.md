@@ -79264,4 +79264,9 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4811 — next distinct Redpanda or FTS/Tantivy source screen
 
-- [ ] Select the next distinct open Redpanda or leading FTS/Tantivy mechanism; check current source status, local owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation.
+- [ ] CP4811 source row prepared: Open Lucene PR #17219 adds FTS-229 for
+  demand-driven multi-valued SortedSetDocValues ordinal reads. Hatrie has no
+  persistent DocValues writer or segment-merge consumer; its in-memory tuple
+  and column offsets are distinct. The PR reports upstream merge/flush gains,
+  but no matched Hatrie owner or workload exists. No local attempt or timing
+  ran. Keep this item open until catalog gates and publication pass.

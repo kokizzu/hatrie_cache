@@ -12,17 +12,19 @@ verify-fts-catalog-crosswalk:
 	python3 ./scripts/audit_fts_product_ideas.py --crosswalk-only
 
 # Reviewed multi-document source inventory updates
+FTS_SOURCE_SCREEN ?= cp4810
+
 test-fts-source-catalog-update:
 	python3 -B ./scripts/update_fts_source_catalog.py --self-test
 
 plan-fts-source-catalog-update:
-	python3 -B ./scripts/update_fts_source_catalog.py plan --snapshot-at '$(SNAPSHOT_AT)'
+	python3 -B ./scripts/update_fts_source_catalog.py plan --screen '$(FTS_SOURCE_SCREEN)' --snapshot-at '$(SNAPSHOT_AT)'
 
 apply-fts-source-catalog-update:
-	python3 -B ./scripts/update_fts_source_catalog.py apply --snapshot-at '$(SNAPSHOT_AT)'
+	python3 -B ./scripts/update_fts_source_catalog.py apply --screen '$(FTS_SOURCE_SCREEN)' --snapshot-at '$(SNAPSHOT_AT)'
 
 verify-fts-source-catalog-update:
-	python3 -B ./scripts/update_fts_source_catalog.py verify --snapshot-at '$(SNAPSHOT_AT)'
+	python3 -B ./scripts/update_fts_source_catalog.py verify --screen '$(FTS_SOURCE_SCREEN)' --snapshot-at '$(SNAPSHOT_AT)'
 
 record-fts-source-catalog-receipt:
-	python3 -B ./scripts/update_fts_source_catalog.py receipt --source-commit '$(SOURCE_COMMIT)' --completed-at '$(COMPLETED_AT)' --elapsed '$(ELAPSED)'
+	python3 -B ./scripts/update_fts_source_catalog.py receipt --screen '$(FTS_SOURCE_SCREEN)' --source-commit '$(SOURCE_COMMIT)' --completed-at '$(COMPLETED_AT)' --elapsed '$(ELAPSED)'

@@ -36127,6 +36127,15 @@ M052ae/controller/Go-test paths. The retained output is
 - Post-edit the final combined command passed in 1.27 s: FTS self-test 15/15, FTS map/crosswalk 227/227, inspiration self-test 12/12, adoption tests 8/8, 1,059 IDs, zero unmapped, 1,338 edges, 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. `git diff --check` passed. Immediate owned-temp status at 11:00 SGT returned exit `0`, total `0`, `remaining: []`.
 - PR #3352's parity tests and retained-heap/timing results are source-reported evidence only. No Hatrie code changed, and no Hatrie test or candidate timing ran because there is no boxed scorer-buffer owner or local implementation candidate.
 
+## CP4811 source-inventory validation — 2026-12-29
+
+- Baseline catalog validators passed before source-document edits: FTS self-test 15, FTS map/crosswalk 228/228, inspiration self-test 12, adoption tests 8, 1,060 IDs, zero unmapped, 1,339 edges, and 1,065 mechanisms (586 represented, 245 excluded, 234 held, zero unresolved, zero eligible). The immediate owned-temp audit returned total 0, `remaining: []`.
+- Three read-only CP4811 plans exposed missed update anchors: reversed line-replacement arguments left the displayed FTS count at 227 after CP4810 and omitted its history entry, then the pending checklist sentence differed by the word `open`. No plan changed files. The updater now sets the final 229 display and full CP4810/CP4811 history and matches the current progress sentence.
+- The first post-apply source-update verification failed because it replayed intermediate 227→228→229 edits against the already-final 229 row. The next verification failed because a blank-line normalization edit matched its own replacement and planned a second blank; that edit was removed, preserving the one-empty-line Markdown separator. Catalog gates were skipped by both stopped commands; each immediate owned-temp audit returned total 0. The source plan now writes directly to final counts/history and verifies idempotently.
+- Open Lucene PR #17219 reports upstream CPU reductions of 23.6% for one multi-valued field merge, 17.7% for that field's flush, and 4.4% for merging all 24 DocValues fields on a 33.3M-document index. These results do not measure Hatrie.
+- No Hatrie production code, parity test, candidate timing, or persistent DocValues writer change ran; the direct transfer is excluded for lack of a current owner and matched workload.
+- Post-edit catalog validation pending.
+
 ## CP4810 source-inventory validation — 2026-12-29
 
 - Baseline catalog validators passed before source-document edits: FTS self-test 15, FTS map/crosswalk 227/227, inspiration self-test 12, adoption tests 8, 1,059 IDs, zero unmapped, 1,338 edges, and 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible). The immediate owned-temp audit returned total 0, `remaining: []`.

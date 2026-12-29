@@ -64391,3 +64391,33 @@ to FTS-105/109. FTS-101's array/bitset thresholds and FTS-103's single
 continuous range remain separate. Preserve the FTS-103 snapshot constraint
 and FTS-108 failed append calibrations. No FTS-228-specific Hatrie attempt or
 candidate timing exists.
+
+## CP4811 source screen: Lucene PR #17219 multi-valued DocValues ordinal buffering — 2026-12-29
+
+Open [Lucene PR #17219](https://github.com/apache/lucene/pull/17219) changes
+the `SortedSetDocValues` adapter used by `Lucene90DocValuesConsumer`. The
+writer needs the per-document value count for its address table, but the old
+adapter read every ordinal into an array in `nextDoc()`. The PR delegates
+`docValueCount()` and obtains `nextOrd()` on demand, avoiding eager ordinal
+decoding and global-ordinal mapping during flush and merge. It reports no
+on-disk format change.
+
+The source reports four interleaved JDK 25 rounds on a Wikipedia index with
+33.3M documents across 27 segments and four `Date.sortedset` values per
+document. CPU time for that field's merge fell from 15.42 s to 11.78 s
+(23.6%); flush fell from 8.20 s to 6.75 s (17.7%). Merging all 24 DocValues
+fields fell from 100.47 s to 96.10 s (4.4%). These are upstream results only.
+
+Hatrie has no persistent multi-valued DocValues writer or segment merge
+consumer. `TupleFieldOffsetCache` stores in-memory positional field offsets,
+and `ColumnarBatch.PrepareFieldOffsets` caches in-memory column slots; neither
+materializes persisted per-document ordinal arrays. `TokenPostingsIndex`
+stores term-to-row Roaring postings rather than sorted-set DocValues. FTS-221
+covers empty stored-document checkpoints; FTS-223/224 cover a U128 codec and
+type; FTS-014 covers optional-column rank/select. Those owners and stages are
+distinct. No FTS-229 local attempt or matched benchmark exists.
+
+Exclude this source mechanism because Hatrie has no compatible writer, merge
+consumer, or representative workload. Do not add a persistent DocValues path
+or use the unrelated tuple, bitmap, or nullable-column measurements as
+evidence for this change.

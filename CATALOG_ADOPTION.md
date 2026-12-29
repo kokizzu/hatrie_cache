@@ -23,22 +23,18 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 11:38 SGT
+## Current audit snapshot — 2026-12-29 12:11 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,060 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,061 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 211/211, and supplementary FTS 228/228. It found zero unmapped
-IDs, 1,339 source-to-mechanism edges, and 1,065 distinct mechanisms:
-586 represented, 245 excluded, 234 held, zero unresolved, and zero
-eligible. CP4810 adds FTS-228 for Lucene's clustered Roaring run containers.
-Hatrie's current `RoaringBitmap` owner is relevant, but its public snapshot
-and visitor APIs expose only array and bitset views, and no matched local
-benchmark exists. Keep the mechanism held pending private-representation
-parity and stable same-source controls. The ledger-derived eligible count
-remains zero. Held rows still require their recorded evidence, controls,
-or caller conditions.
-See CP4810 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
-held mechanism into an eligible optimization.
+Redpanda 211/211, and supplementary FTS 229/229. It found zero unmapped
+IDs, 1,340 source-to-mechanism edges, and 1,066 distinct mechanisms:
+586 represented, 246 excluded, 234 held, zero unresolved, and zero
+eligible. CP4811 adds FTS-229 for Lucene's multi-valued sorted-set DocValues
+ordinal adapter. Hatrie has no persistent DocValues writer or merge consumer,
+so the direct transfer is excluded. The ledger-derived eligible count remains
+zero. See CP4811 in `GOAL_PROGRESS.md`. A complete ID map does not convert an
+excluded or held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -249,6 +245,7 @@ held mechanism into an eligible optimization.
 | bitpacked-range-bound-normalization | FTS-226 | excluded | CP4804 | Tantivy fixes upper-bound saturation below a bitpacked column minimum; Hatrie has no min-relative bitpacked fast-field transform. FTS-211 covers adjacent direct min/max segment skipping. |
 | boolean-intersection-scorer-retention | FTS-227 | excluded | CP4809 | Tantivy avoids retaining an oversized scorer vector during Boolean intersection construction. Hatrie has no boxed scorer objects or retained empty-intersection buffer; its query-local Roaring posting descriptors are a different allocation. |
 | roaring-run-container | FTS-228 | held | CP4810 | Lucene's per-block RunDocIdSet may fit Hatrie's internal RoaringBitmap owner, but public snapshot/visitor views expose array and bitset payloads only. Hold for exact Add/Remove/clone/restore/view parity and stable clustered, fragmented, and random controls; no local candidate timing exists. |
+| sortedset-ordinal-write-buffer | FTS-229 | excluded | CP4811 | Lucene avoids eager ordinal staging in its multi-valued DocValues writer. Hatrie has no persistent DocValues writer or segment merge consumer; in-memory tuple/column offsets are separate. |
 | unordered-segment-top-k | FTS-067 | held | CP4185 | No segment merger. Preserve score bits and equal-score tie order. |
 | competitive-top-n | FTS-068 | represented | CP4186 | The current columnar SQL path already uses the evolving threshold. |
 | bulk-aggregation-collection | FTS-069 | held | CP4187 | Block traversal exists on the screened path. No matching dispatch cost shown. |

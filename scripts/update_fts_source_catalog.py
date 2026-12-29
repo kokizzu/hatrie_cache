@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plan and apply the CP4810 FTS source-inventory documentation update."""
+"""Plan and apply reviewed FTS source-inventory documentation updates."""
 
 from __future__ import annotations
 
@@ -26,6 +26,13 @@ PENDING_CP4810 = """- [ ] CP4810 source row prepared: Lucene PR #17191 adds FTS-
   code or candidate timing ran. Baseline Roaring transition/range tests and
   the 227-row catalog gates passed, with zero owned temporary files. Keep the
   item open until the source commit is published and verified."""
+OLD_CP4811 = "- [ ] Select the next distinct open Redpanda or leading FTS/Tantivy mechanism; check current source status, local owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."
+PENDING_CP4811 = """- [ ] CP4811 source row prepared: Open Lucene PR #17219 adds FTS-229 for
+  demand-driven multi-valued SortedSetDocValues ordinal reads. Hatrie has no
+  persistent DocValues writer or segment-merge consumer; its in-memory tuple
+  and column offsets are distinct. The PR reports upstream merge/flush gains,
+  but no matched Hatrie owner or workload exists. No local attempt or timing
+  ran. Keep this item open until catalog gates and publication pass."""
 
 
 FTS_228_ROW = """| FTS-228 | Open Lucene PR [#17191](https://github.com/apache/lucene/pull/17191) adds `RunDocIdSet` per 65,536-document block to store clustered document IDs as range endpoints, alongside sparse short arrays and dense bitsets. It also adds bulk `DocIdStream` construction and a specialized `NotDocIdSet`-to-`FixedBitSet` path. The PR claims lower memory and faster build/output for clustered data but gives no comparative benchmark figures. | Hatrie `RoaringBitmap` is a current shared owner used by `TokenPostingsIndex`, `BitmapIndex`, and SQL bitmaps. Its 16-bit containers use sorted `[]uint16` arrays through 4,096 values and 1,024-word bitsets above that, shrinking at 2,048. Public `RoaringBitmapSnapshot` and `VisitContainers` expose only `array` and `bits` representations. Existing Roaring/bitmap benchmarks do not isolate clustered multi-run containers. | Hold an internal run-container candidate only if test-first parity preserves Add/Remove, duplicate, clone/restore, snapshot, and visitor semantics without adding hot-path materialization. Require stable same-source clustered, fragmented, and random controls before candidate timing. No FTS-228 Hatrie attempt or timing exists. Distinguish FTS-101's array/bitset thresholds and FTS-103's single continuous range. Map the PR's bulk builder to FTS-104/108 and complement-to-bitset path to FTS-105/109; keep their prior dispositions and failed schedules unchanged. |"""
@@ -66,6 +73,38 @@ continuous range remain separate. Preserve the FTS-103 snapshot constraint
 and FTS-108 failed append calibrations. No FTS-228-specific Hatrie attempt or
 candidate timing exists.
 """
+FTS_229_ROW = """| FTS-229 | Open Lucene PR [#17219](https://github.com/apache/lucene/pull/17219) avoids eagerly buffering every ordinal in the multi-valued `SortedSetDocValues` adapter: it delegates `docValueCount()` and requests `nextOrd()` as values are consumed, avoiding unnecessary ordinal reads and global-ordinal mapping during flush/merge while leaving the on-disk format unchanged. On a Wikipedia index with 33.3M documents across 27 segments and four values per document, four interleaved JDK 25 rounds reported `Date.sortedset` merge CPU 15.42→11.78 s (23.6% lower), flush 8.20→6.75 s (17.7%), and all 24 DocValues fields merge 100.47→96.10 s (4.4%). These are upstream PR results, not Hatrie measurements. | Hatrie has no persistent multi-valued SortedSetDocValues writer, index-segment merge consumer, or equivalent ordinal adapter. `TupleFieldOffsetCache` and `ColumnarBatch.PrepareFieldOffsets` hold in-memory field offsets/slots, not persisted DocValues ordinals. `TokenPostingsIndex` maps terms to Roaring row membership rather than feeding a DocValues consumer. | Exclude as non-transferable: no compatible current writer/merge owner or matched Hatrie workload exists. FTS-221's empty stored-document checkpoints, FTS-223/224's U128 codec/type, and FTS-014's optional-column rank/select are adjacent but distinct stages. No FTS-229 Hatrie attempt or timing exists; no prior local failure applies. Preserve existing behavior and storage contracts. |"""
+CROSSWALK_229_ROW = """| FTS-229 | None: no Product Idea row describes a multi-valued sorted-set DocValues writer. | None: no persistent DocValues ordinal writer or segment-merge consumer. | None: no equivalent sorted-set ordinal adapter. | None: no matching Round 2 DocValues write path. | None: no Redpanda multi-valued DocValues writer/merge owner. | Open Lucene PR #17219 delegates `docValueCount()` and lazy `nextOrd()` instead of eagerly buffering per-document ordinals in the sorted-set DocValues adapter. It leaves the disk format unchanged and reports upstream CPU reductions for one multi-valued field's merge (23.6%), its flush (17.7%), and all 24 DocValues fields' merge (4.4%) on a 33.3M-document Wikipedia index. Hatrie has no persistent DocValues writer or index merge consumer; its tuple and column offsets are in-memory structures. FTS-221, FTS-223/224, and FTS-014 have distinct owners. No exact Hatrie attempt or timing exists. | Exclude: no compatible current owner or matched workload; keep persistence and query behavior unchanged. |"""
+BENCHMARK_SECTION_CP4811 = """## CP4811 source screen: Lucene PR #17219 multi-valued DocValues ordinal buffering — 2026-12-29
+
+Open [Lucene PR #17219](https://github.com/apache/lucene/pull/17219) changes
+the `SortedSetDocValues` adapter used by `Lucene90DocValuesConsumer`. The
+writer needs the per-document value count for its address table, but the old
+adapter read every ordinal into an array in `nextDoc()`. The PR delegates
+`docValueCount()` and obtains `nextOrd()` on demand, avoiding eager ordinal
+decoding and global-ordinal mapping during flush and merge. It reports no
+on-disk format change.
+
+The source reports four interleaved JDK 25 rounds on a Wikipedia index with
+33.3M documents across 27 segments and four `Date.sortedset` values per
+document. CPU time for that field's merge fell from 15.42 s to 11.78 s
+(23.6%); flush fell from 8.20 s to 6.75 s (17.7%). Merging all 24 DocValues
+fields fell from 100.47 s to 96.10 s (4.4%). These are upstream results only.
+
+Hatrie has no persistent multi-valued DocValues writer or segment merge
+consumer. `TupleFieldOffsetCache` stores in-memory positional field offsets,
+and `ColumnarBatch.PrepareFieldOffsets` caches in-memory column slots; neither
+materializes persisted per-document ordinal arrays. `TokenPostingsIndex`
+stores term-to-row Roaring postings rather than sorted-set DocValues. FTS-221
+covers empty stored-document checkpoints; FTS-223/224 cover a U128 codec and
+type; FTS-014 covers optional-column rank/select. Those owners and stages are
+distinct. No FTS-229 local attempt or matched benchmark exists.
+
+Exclude this source mechanism because Hatrie has no compatible writer, merge
+consumer, or representative workload. Do not add a persistent DocValues path
+or use the unrelated tuple, bitmap, or nullable-column measurements as
+evidence for this change.
+"""
 
 
 @dataclass(frozen=True)
@@ -90,6 +129,9 @@ def apply_edit(text: str, edit: Edit) -> str:
 
     if edit.operation in {"insert-after", "insert-before"}:
         if edit.replacement.rstrip("\n") in text:
+            return text
+        first_line = edit.replacement.splitlines()[0] if edit.replacement.splitlines() else ""
+        if edit.operation == "insert-before" and first_line.startswith("## ") and text.count(first_line) == 1:
             return text
         lines = text.splitlines(keepends=True)
         matches = [idx for idx, line in enumerate(lines) if line.startswith(edit.anchor)]
@@ -156,15 +198,30 @@ See CP4810 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization."""
 
 
+def adoption_snapshot_cp4811(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,061 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 211/211, and supplementary FTS 229/229. It found zero unmapped
+IDs, 1,340 source-to-mechanism edges, and 1,066 distinct mechanisms:
+586 represented, 246 excluded, 234 held, zero unresolved, and zero
+eligible. CP4811 adds FTS-229 for Lucene's multi-valued sorted-set DocValues
+ordinal adapter. Hatrie has no persistent DocValues writer or merge consumer,
+so the direct transfer is excluded. The ledger-derived eligible count remains
+zero. See CP4811 in `GOAL_PROGRESS.md`. A complete ID map does not convert an
+excluded or held mechanism into an eligible optimization."""
+
+
 def source_edits(snapshot_at: str) -> list[Edit]:
     fts_map_row = "| FTS-228 | " + FTS_228_ROW.split("| FTS-228 | ", 1)[1]
     crosswalk_row = "| FTS-228 | " + CROSSWALK_228_ROW.split("| FTS-228 | ", 1)[1]
     return [
         Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 220 patterns reconciled on 2026-12-29.", "Supplementary seed map with 228 patterns reconciled on 2026-12-29."),
         Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-227 |", fts_map_row),
-        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 227 |", "| 228 |"),
-        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "CP4809 screens PR #3352 under FTS-227.", "CP4809 screens PR #3352 under FTS-227; CP4810 screens Lucene PR #17191 run containers under FTS-228."),
-        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "maps 227/227", "maps 228/228"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 228 |", "| 227 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "CP4809 screens PR #3352 under FTS-227; CP4810 screens Lucene PR #17191 run containers under FTS-228.", "CP4809 screens PR #3352 under FTS-227."),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "maps 228/228", "maps 227/227"),
         Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 227 supplementary FTS IDs gives 1059 audited IDs.", "Adding 228 supplementary FTS IDs gives 1060 audited IDs."),
         Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-227)", "## FTS primary-catalog deduplication (FTS-001 through FTS-228)"),
         Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-227 |", crosswalk_row),
@@ -178,6 +235,35 @@ def source_edits(snapshot_at: str) -> list[Edit]:
 - Baseline `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatDataStructure RUN='^(TestRoaringBitmapFixedBitmapBackingPreservesTransitions|TestFTS104DenseRange)$'` passed; the runner reported 11 tests in 0.73 s. Its immediate owned-temp audit returned total 0, `remaining: []`.
 - Post-edit catalog validation pending.
 - Lucene PR #17191 is source-only evidence and reports no comparative benchmark figures. No Hatrie run-container code or candidate timing ran; the candidate remains held pending public-view parity and stable matched controls."""),
+    ]
+
+
+def source_edits_cp4811(snapshot_at: str) -> list[Edit]:
+    fts_map_row = "| FTS-229 | " + FTS_229_ROW.split("| FTS-229 | ", 1)[1]
+    crosswalk_row = "| FTS-229 | " + CROSSWALK_229_ROW.split("| FTS-229 | ", 1)[1]
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 228 patterns reconciled on 2026-12-29.", "Supplementary seed map with 229 patterns reconciled on 2026-12-29."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-228 |", fts_map_row),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 229 |", "| 227 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "CP4809 screens PR #3352 under FTS-227; CP4810 screens Lucene PR #17191 run containers under FTS-228; CP4811 screens Lucene PR #17219 multi-valued DocValues ordinal buffering under FTS-229.", "CP4809 screens PR #3352 under FTS-227."),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "maps 229/229", "maps 227/227"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 228 supplementary FTS IDs gives 1060 audited IDs.", "Adding 229 supplementary FTS IDs gives 1061 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-228)", "## FTS primary-catalog deduplication (FTS-001 through FTS-229)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-228 |", crosswalk_row),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4811(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| roaring-run-container | FTS-228 |", "| sortedset-ordinal-write-buffer | FTS-229 | excluded | CP4811 | Lucene avoids eager ordinal staging in its multi-valued DocValues writer. Hatrie has no persistent DocValues writer or segment merge consumer; in-memory tuple/column offsets are separate. |"),
+        Edit("BENCHMARK.md", "append", "## CP4811 source screen:", BENCHMARK_SECTION_CP4811),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4811, PENDING_CP4811),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4810 source-inventory validation —", """## CP4811 source-inventory validation — 2026-12-29
+
+- Baseline catalog validators passed before source-document edits: FTS self-test 15, FTS map/crosswalk 228/228, inspiration self-test 12, adoption tests 8, 1,060 IDs, zero unmapped, 1,339 edges, and 1,065 mechanisms (586 represented, 245 excluded, 234 held, zero unresolved, zero eligible). The immediate owned-temp audit returned total 0, `remaining: []`.
+- Three read-only CP4811 plans exposed missed update anchors: reversed line-replacement arguments left the displayed FTS count at 227 after CP4810 and omitted its history entry, then the pending checklist sentence differed by the word `open`. No plan changed files. The source update now writes the reconciled final 229 count with the full CP4810/CP4811 history and uses the exact current progress sentence.
+- The first post-apply source-update verification failed because it replayed intermediate 227→228→229 edits against the already-final 229 row. The next verification failed because a blank-line normalization edit matched its own replacement and planned a second blank; that edit was removed, preserving the one-empty-line Markdown separator. Catalog gates were skipped by both stopped commands; each immediate owned-temp audit returned total 0. The source plan now writes directly to final counts/history and verifies idempotently.
+- Open Lucene PR #17219 reports upstream CPU reductions of 23.6% for one multi-valued field merge, 17.7% for that field's flush, and 4.4% for merging all 24 DocValues fields on a 33.3M-document index. These results do not measure Hatrie.
+- No Hatrie production code, parity test, candidate timing, or persistent DocValues writer change ran; the direct transfer is excluded for lack of a current owner and matched workload.
+- Post-edit catalog validation pending."""),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "line-replace", "- Three read-only CP4811 plans exposed missed update anchors:", "- Three read-only CP4811 plans exposed missed update anchors: reversed line-replacement arguments left the displayed FTS count at 227 after CP4810 and omitted its history entry, then the pending checklist sentence differed by the word `open`. No plan changed files. The updater now sets the final 229 display and full CP4810/CP4811 history and matches the current progress sentence.", "- Three read-only CP4811 plans exposed missed update anchors: reversed line-replacement arguments left the displayed FTS count at 227 after CP4810 and omitted its history entry, then the pending checklist sentence differed by the word `open`. No plan changed files. The updater now restores the 227→228 row/count and CP4810 history before applying CP4811's 228→229 update, and uses the exact current progress sentence; rerun the full gates."),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "line-replace", "- The first post-apply source-update verification failed because it replayed intermediate 227→228→229 edits against the already-final 229 row.", "- The first post-apply source-update verification failed because it replayed intermediate 227→228→229 edits against the already-final 229 row. The next verification failed because a blank-line normalization edit matched its own replacement and planned a second blank; that edit was removed, preserving the one-empty-line Markdown separator. Catalog gates were skipped by both stopped commands; each immediate owned-temp audit returned total 0. The source plan now writes directly to final counts/history and verifies idempotently.", "- The first post-apply source-update verification failed because it replayed intermediate 227→228→229 edits against the already-final 229 row. Catalog gates were skipped by that stopped command; the immediate owned-temp audit still returned total 0. The plan now writes directly to the reconciled final count and history and must verify idempotently before the catalog suite runs."),
     ]
 
 
@@ -205,9 +291,15 @@ def atomic_write(path: Path, content: bytes, mode: int) -> None:
             temp_path.unlink()
 
 
-def planned_files(snapshot_at: str) -> list[tuple[Path, bytes, bytes, int]]:
+def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, bytes, bytes, int]]:
+    if screen == "cp4810":
+        edits_for_screen = source_edits(snapshot_at)
+    elif screen == "cp4811":
+        edits_for_screen = source_edits_cp4811(snapshot_at)
+    else:
+        raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
-    for edit in source_edits(snapshot_at):
+    for edit in edits_for_screen:
         grouped.setdefault(edit.path, []).append(edit)
     result: list[tuple[Path, bytes, bytes, int]] = []
     for relative, edits in grouped.items():
@@ -221,8 +313,8 @@ def planned_files(snapshot_at: str) -> list[tuple[Path, bytes, bytes, int]]:
     return result
 
 
-def plan(snapshot_at: str, apply: bool) -> None:
-    files = planned_files(snapshot_at)
+def plan(snapshot_at: str, apply: bool, screen: str = "cp4810") -> None:
+    files = planned_files(snapshot_at, screen)
     if not files:
         print("FTS source update is already applied")
         return
@@ -250,15 +342,15 @@ def plan(snapshot_at: str, apply: bool) -> None:
         for path, before, mode in reversed(completed):
             atomic_write(path, before, mode)
         raise
-    print(f"Applied CP4810 source inventory update to {len(files)} files")
+    print(f"Applied {screen.upper()} source inventory update to {len(files)} files")
 
 
-def verify_source_update(snapshot_at: str) -> None:
-    pending = planned_files(snapshot_at)
+def verify_source_update(snapshot_at: str, screen: str = "cp4810") -> None:
+    pending = planned_files(snapshot_at, screen)
     if pending:
         paths = ", ".join(str(path.relative_to(ROOT)) for path, *_ in pending)
-        raise ValueError(f"CP4810 source update is incomplete: {paths}")
-    print("CP4810 source inventory update: verified")
+        raise ValueError(f"{screen.upper()} source update is incomplete: {paths}")
+    print(f"{screen.upper()} source inventory update: verified")
 
 
 def receipt(source_commit: str, completed_at: str, elapsed: str) -> None:
@@ -301,6 +393,46 @@ def receipt(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4810 publication receipt and final validation")
 
 
+def receipt_cp4811(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    done = (
+        f"- [x] {completed_at} ({elapsed}) CP4811 screened open Lucene PR #17219 and added FTS-229 as excluded. The upstream CPU results do not measure Hatrie, which has no persistent multi-valued DocValues writer or segment-merge consumer; in-memory tuple/column offsets are different. No Hatrie code or candidate timing ran. Three read-only planning failures and two post-apply source-verification failures were recorded and corrected before idempotent source and full catalog gates passed: 229/229 FTS rows, 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), and zero eligible. Owned-temp audit total was 0. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4811, done))
+    next_item = """## CP4812 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Select one unreviewed mechanism from current Redpanda or leading FTS/Tantivy sources; check source status, local owner/caller, overlap, evidence, and prior failures before proposing an implementation."""
+    if "## CP4812 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    old = "- Post-edit catalog validation pending."
+    new = "- The three read-only planning failures and two post-apply source-verification failures above were corrected; idempotent CP4811 source verification then passed. Final combined catalog validation passed: FTS self-test 15, FTS map/crosswalk 229/229, inspiration self-test 12, adoption tests 8, 1,061 IDs, zero unmapped, 1,340 edges, and 1,066 mechanisms (586 represented, 246 excluded, 234 held, zero unresolved, zero eligible). Benchmark Markdown validation and `git diff --check` passed. Immediate owned-temp audit returned total 0, `remaining: []`."
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "replace", old, new))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4811 publication receipt and final validation")
+
+
 def self_test() -> None:
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
@@ -309,6 +441,11 @@ def self_test() -> None:
         raise AssertionError("insert-after self-test failed")
     if apply_edit(changed, edit) != changed:
         raise AssertionError("idempotent insert self-test failed")
+    section_edit = Edit("fixture.md", "insert-before", "## CP4808", "## CP4811 source screen\nnew evidence\n")
+    section_text = apply_edit("## CP4808\nold evidence\n", section_edit)
+    section_text = section_text.replace("new evidence", "new evidence\nupdated note")
+    if apply_edit(section_text, section_edit) != section_text:
+        raise AssertionError("insert-before section idempotency self-test failed")
     replace_edit = Edit("fixture.md", "replace", "old row", "new row")
     replaced = apply_edit(sample, replace_edit)
     if "old row" in replaced or apply_edit(replaced, replace_edit) != replaced:
@@ -324,6 +461,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
+    parser.add_argument("--screen", choices=("cp4810", "cp4811"), default="cp4810")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -334,16 +472,19 @@ def main() -> int:
         self_test()
         return 0
     if args.stage == "receipt":
-        receipt(args.source_commit, args.completed_at, args.elapsed)
+        if args.screen == "cp4810":
+            receipt(args.source_commit, args.completed_at, args.elapsed)
+        else:
+            receipt_cp4811(args.source_commit, args.completed_at, args.elapsed)
         return 0
     if not args.snapshot_at or not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", args.snapshot_at):
         parser.error("--snapshot-at must be 2026-12-29 HH:MM in Asia/Singapore")
     if args.stage == "plan":
-        plan(args.snapshot_at, False)
+        plan(args.snapshot_at, False, args.screen)
     elif args.stage == "apply":
-        plan(args.snapshot_at, True)
+        plan(args.snapshot_at, True, args.screen)
     elif args.stage == "verify":
-        verify_source_update(args.snapshot_at)
+        verify_source_update(args.snapshot_at, args.screen)
     else:
         parser.error("a stage is required")
     return 0
