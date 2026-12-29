@@ -35,6 +35,8 @@ PENDING_CP4811 = """- [ ] CP4811 source row prepared: Open Lucene PR #17219 adds
   ran. Keep this item open until catalog gates and publication pass."""
 OLD_CP4812 = "- [ ] Select one unreviewed mechanism from current Redpanda or leading FTS/Tantivy sources; check source status, local owner/caller, overlap, evidence, and prior failures before proposing an implementation."
 PENDING_CP4812 = """- [ ] CP4812 source screen prepared under existing FTS-017: open Tantivy PR #3283 copies stored positional deltas directly during term-postings segment merges. It reports 6.7–13.0% faster low-cardinality merge cases on an Apple M1, with unique-term cases at noise. Hatrie's TT-024 stores absolute positions in memory and emits deltas into one deterministic HTI1 snapshot; it has no segment-merge writer or in-repository non-test BuildTextIndex caller. Deduplicate under FTS-017 and add no ID. No Hatrie candidate timing or production edit ran. Keep open until catalog gates and publication pass."""
+OLD_CP4813 = "- [ ] Screen one distinct mechanism from current Redpanda or leading FTS/Tantivy sources; check source status, local owner/caller, overlap, performance evidence, and prior failures before proposing implementation."
+PENDING_CP4813 = """- [ ] CP4813 source screen prepared under existing FTS-057: open draft Tantivy PR #3395 generalizes generated segment tie-breakers to opt-in 32/128-bit SequentialId fields. It depends on open PR #3392's U128 substrate and PR #3391's LinearRuns codec; their source rows are already FTS-224 and FTS-223. PR #3395 reports no comparative performance result. Hatrie has no segment-backed FTS fast-field owner or non-test ranked-index caller; MatchRankedInto preserves descending score then ascending row-ID ties. SQLDecimal128 is signed decimal arithmetic/RowBinary, not a generic U128 fast field. Exclude direct transfer because ranking order and schema/query behavior would change; keep the closed WAND failures separate. Add no ID; no Hatrie code or candidate timing ran. Keep open until catalog gates and publication pass."""
 
 
 FTS_228_ROW = """| FTS-228 | Open Lucene PR [#17191](https://github.com/apache/lucene/pull/17191) adds `RunDocIdSet` per 65,536-document block to store clustered document IDs as range endpoints, alongside sparse short arrays and dense bitsets. It also adds bulk `DocIdStream` construction and a specialized `NotDocIdSet`-to-`FixedBitSet` path. The PR claims lower memory and faster build/output for clustered data but gives no comparative benchmark figures. | Hatrie `RoaringBitmap` is a current shared owner used by `TokenPostingsIndex`, `BitmapIndex`, and SQL bitmaps. Its 16-bit containers use sorted `[]uint16` arrays through 4,096 values and 1,024-word bitsets above that, shrinking at 2,048. Public `RoaringBitmapSnapshot` and `VisitContainers` expose only `array` and `bits` representations. Existing Roaring/bitmap benchmarks do not isolate clustered multi-run containers. | Hold an internal run-container candidate only if test-first parity preserves Add/Remove, duplicate, clone/restore, snapshot, and visitor semantics without adding hot-path materialization. Require stable same-source clustered, fragmented, and random controls before candidate timing. No FTS-228 Hatrie attempt or timing exists. Distinguish FTS-101's array/bitset thresholds and FTS-103's single continuous range. Map the PR's bulk builder to FTS-104/108 and complement-to-bitset path to FTS-105/109; keep their prior dispositions and failed schedules unchanged. |"""
@@ -145,6 +147,41 @@ decode/re-encode merge is absent; keep HTI1 bytes and validation unchanged.
 """
 FTS_017_PRODUCT_ROW_CP4812 = """| FTS-017 | Tantivy's segment writers avoid redundant copies and unnecessary flushes. Open PR [#3283](https://github.com/quickwit-oss/tantivy/pull/3283) reuses already delta-encoded term positions during plain and sorted postings merges instead of decoding them to absolute positions and rebuilding deltas. On Apple M1, alternating six baseline and five PR merge_segments runs report 6.7–13.0% lower medians for low-cardinality terms; unique-term controls are at noise. These are Tantivy measurements, not Hatrie results. | Hatrie has no FTS segment writer. \x60TT-024\x60 stores absolute positions in memory and exports one bounded deterministic \x60HTI1\x60 snapshot, writing row and position deltas directly. No positional-segment merge writer or non-test in-repository \x60BuildTextIndex\x60 caller exists. Existing build/marshal/restore measurements cover whole-index work, not segment copying. | Exclude direct transfer because Hatrie has no decode/re-encode merge path. Deduplicate under this existing FTS-017 row; preserve exact \x60HTI1\x60 bytes and validation. No matching merge attempt or candidate timing exists; \x60TT-024\x60 cursor A/A failures concern query lookup. |"""
 CROSSWALK_017_ROW_CP4812 = """| FTS-017 | \x60CH-U09\x60 persists versioned SQL cache snapshots, not FTS segments; \x60CH-U13\x60/\x60CH-U48\x60 are in-memory FTS owners. | \x60TT-024\x60 exports one deterministic \x60HTI1\x60 text-index frame; it has no segment writer or merge pipeline. | \x60CH-25\x60/\x60CH-26\x60 cover postings and phrase behavior; \x60TR-21a\x60 builds a secondary index online, not FTS segments. | \x60C216\x60 selects dictionary layouts, not segment output. | \x60RPD-017\x60 covers lifetime-bounded buffer borrowing in wire/replication, while \x60RPD-031\x60/\x60RPD-032\x60 cover compaction memory/scheduling; neither owns an FTS segment writer. | Open Tantivy PR #3283 reuses stored position deltas in plain and sorted term-postings segment merges. Hatrie's \x60materializedTextPosting\x60 keeps absolute position integers in memory, and \x60MarshalTextIndex\x60 emits deltas once into a whole-index \x60HTI1\x60 frame; no merge of positional segments exists. Existing \x60TT-024\x60 build/marshal/restore timings do not isolate merge work. No non-test in-repository \x60BuildTextIndex\x60 caller, exact merge attempt, or local candidate timing was found. The \x60TT-024\x60 cursor A/A closure concerns query lookup, not this writer path. | Deduplicate #3283 under FTS-017 and exclude direct transfer because Hatrie has no segment-merge writer or caller. Preserve snapshot bytes and validation. |"""
+FTS_057_PRODUCT_ROW_CP4813 = """| FTS-057 | Tantivy 0.27 generates per-segment tie-breaker fast fields with consecutive values from a random offset, preserved across merges. Open draft PR [#3395](https://github.com/quickwit-oss/tantivy/pull/3395) generalizes the 32-bit tie-breaker to opt-in 32/128-bit SequentialId fields. It is stacked on open PR [#3392](https://github.com/quickwit-oss/tantivy/pull/3392) for U128 columns and relies on open PR [#3391](https://github.com/quickwit-oss/tantivy/pull/3391) for LinearRuns compression. PR #3395 reports no comparative performance result; PR #3391's separate codec measurements remain under FTS-223. | Hatrie's \x60TokenPostingsIndex.MatchRankedInto\x60 orders by descending score and then ascending row ID. There is no segment-backed FTS fast-field or sort owner and no non-test ranked-index caller. The only local 128-bit type is signed \x60SQLDecimal128\x60 for decimal arithmetic and RowBinary; it is not a generic U128 fast field. FTS-223 and FTS-224 already cover the separate U128 codec and column-type dependencies. | Exclude direct transfer from the behavior-preserving goal: using a generated ID for ranking ties would replace the existing row-ID tie order, and the opt-in SequentialId adds schema/query behavior. No FTS-057-specific local implementation or timing exists; the closed WAND A/A attempts are a different pruning method. Do not treat FTS-223's codec benchmark as a PR #3395 result; add no new source ID. |"""
+CROSSWALK_057_ROW_CP4813 = """| FTS-057 | \x60CH-U48\x60 owns ranked FTS but has no segment-generated tie-breaker; \x60CH-U18\x60 is primary-key mark pruning, not a sort key. | \x60CH-048\x60 has typed predicate kernels, not per-segment FTS sort fields. | \x60CH-25\x60/\x60CH-26\x60 own token postings; neither adds a generated sort field. | \x60T218\x60 is an ordered TREE index, not a generated per-segment FTS tie-breaker. | None: Hatrie has no local FTS segment-sort owner. | Tantivy 0.27 generates consecutive per-segment tie-breaker fields from random offsets and preserves them across merges. Open draft PR #3395 generalizes the 32-bit field to opt-in 32/128-bit SequentialId; open #3392 supplies U128 columns and open #3391 supplies LinearRuns. Hatrie's \x60TokenPostingsIndex.MatchRankedInto\x60 keeps descending-score/ascending-row-ID order and has no non-test ranked-index caller. \x60SQLDecimal128\x60 is signed decimal arithmetic/RowBinary, not a U128 fast field. FTS-223/224 already cover the dependencies. PR #3395 has no comparative performance result; the #3391 codec result is separate. No direct local attempt was found. | Exclude from the behavior-preserving scope because generated tie IDs change existing ranking tie order and SequentialId adds schema/query behavior. Keep the closed CH-U48 WAND calibrations separate; no Hatrie candidate timing ran and no new FTS ID is needed. |"""
+ADOPTION_RANK_TIES_OLD_CP4813 = """| generated-ranking-ties | FTS-057 | excluded | CP4162 | Generated segment order could replace deterministic row-ID ties. |"""
+ADOPTION_RANK_TIES_CP4813 = """| generated-ranking-ties | FTS-057 | excluded | CP4813 | CP4162 established Hatrie's deterministic row-ID tie order. Draft Tantivy #3395 adds 32/128-bit SequentialId fields; FTS-223/224 already cover its U128 dependencies. Hatrie has no segment-backed FTS fast-field owner or non-test ranked caller. Using generated IDs would change ranking ties and add schema/query behavior; #3391 codec results are not #3395 performance evidence. |"""
+BENCHMARK_SECTION_CP4813 = """## CP4813 source screen: Tantivy PR #3395 generated SequentialId fast fields — 2026-12-29
+
+Open draft [Tantivy PR #3395](https://github.com/quickwit-oss/tantivy/pull/3395)
+generalizes the existing 32-bit generated tie-breaker into opt-in 32/128-bit
+SequentialId fields. Generated values are consecutive within each segment,
+begin at a random offset, and remain stable through segment merges. The PR
+keeps the old 32-bit Rust aliases and JSON representation for rolling
+compatibility. Its 128-bit writer uses the U128 column substrate from open
+PR [#3392](https://github.com/quickwit-oss/tantivy/pull/3392) and the
+LinearRuns codec from open PR
+[#3391](https://github.com/quickwit-oss/tantivy/pull/3391).
+
+PR #3395 supplies tests but no comparative performance measurements. PR
+#3391 separately reports large synthetic codec gains for 600,000 sequential
+u128 values in 60 runs; those numbers remain under FTS-223 and do not measure
+the SequentialId schema or ranking path. FTS-224 already records the U128
+type/query/aggregation substrate. This screen adds no FTS ID.
+
+Hatrie's \x60TokenPostingsIndex.MatchRankedInto\x60 sorts by descending score and
+then ascending row ID. It has no segment-backed FTS fast-field or sort owner,
+and there is no non-test ranked-index caller. Hatrie's \x60SQLDecimal128\x60 is a
+signed decimal coefficient for arithmetic and RowBinary, not an unsigned
+128-bit fast field. Using generated sequential values for ranking ties would
+replace the existing row-ID order; adding a SequentialId field also introduces
+schema and query behavior outside the behavior-preserving optimization goal.
+
+No FTS-057-specific local implementation or timing attempt was found. The
+closed CH-U48 WAND A/A attempts cover pruning and are not tie-breaker evidence.
+Exclude direct transfer under FTS-057; keep FTS-223 and FTS-224 as separate
+dependency rows. No Hatrie code, correctness test, or candidate timing ran.
+"""
 ADOPTION_SEGMENT_COPY_OLD = """| segment-writer-copy | FTS-017 | excluded | CP3240 CP4812 | Tantivy #3283 reuses stored positional deltas during segment merges. Hatrie TT-024 stores absolute positions in memory and writes one whole-index HTI1 snapshot; no positional-segment merge writer or caller exists. |"""
 ADOPTION_SEGMENT_COPY_CP4812 = """| segment-writer-copy | FTS-017 | excluded | CP4812 | CP3240 initially excluded caller-owned snapshots without a comparable segment flush path. Tantivy #3283 reuses stored positional deltas during segment merges. Hatrie TT-024 stores absolute positions in memory and writes one whole-index HTI1 snapshot; no positional-segment merge writer or caller exists. |"""
 CLEANUP_FAILURE_OLD = """The first CP4812 idempotent source verification failed because line replacements retained old anchor text and proposed duplicate evidence in FTS_PRODUCT_IDEAS.md and INSPIRATION_CROSSWALK.md; catalog gates did not run, and the immediate owned-temp audit was 0. After those anchors were corrected, the first full catalog chain reached verify-catalog-adoption and failed because segment-writer-copy named two checkpoints, which the audit does not accept. Earlier gates in that chain passed; benchmark Markdown validation and diff check were skipped. Its immediate owned-temp audit was 0. The evidence row now uses CP4812 alone and names CP3240 in its prose."""
@@ -152,6 +189,9 @@ CLEANUP_FAILURE_CP4812 = """The first idempotent verification kept proposing dup
 CP4812_CLEANUP_PENDING = "- CP4812 is deduplicated under existing FTS-017, so the supplementary FTS denominator and global mechanism counts do not increase. Post-edit catalog validation pending."
 CP4812_CLEANUP_VALIDATED = "- CP4812 is deduplicated under existing FTS-017; no source ID or mechanism was added. Post-edit gates passed: FTS 229/229; 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), global eligible 0; FTS self-test 15, inspiration self-test 12, adoption tests 8, source-updater self-test, benchmark Markdown validation, and diff check. No Go candidate test or timing ran because Hatrie has no matching segment-merge owner. Every immediate owned-temp audit returned total 0, remaining: []. Source publication pending."
 CLEANUP_RECEIPT_OLD = CP4812_CLEANUP_VALIDATED
+CP4813_CLEANUP_PENDING = "- CP4813 deduplicates Tantivy PR #3395 under existing FTS-057; no source ID or mechanism was added. Post-edit catalog validation pending."
+CP4813_CLEANUP_GIT_INVENTORY = "- Git inventory review found eight task-owned modified paths, no staged changes, and no nonignored untracked paths. The 27 ignored entries match the prior inventory: 18 local branch-recovery helpers with no current callers, seven explicitly ignored recovery-evidence paths, and two generated Svelte build/dependency directories. Preserve recovery evidence; no extra ignore rule or cleanup is needed."
+CP4813_CLEANUP_PLAN_FAILURE = "- The first follow-up plan reported already applied because insert-before treats an existing heading as complete and missed the Git inventory note; no files changed and the immediate owned-temp audit was 0. A plain replace then duplicated that note because its old section remained a substring of the replacement; source verification caught it, and the immediate audit remained 0. The updater now uses a bounded section-replace from the unique CP4813 heading to CP4812 heading; rerun idempotent verification and the complete catalog gates."
 
 
 @dataclass(frozen=True)
@@ -288,6 +328,23 @@ The ledger-derived eligible count remains zero. See CP4812 in
 mechanism into an eligible optimization."""
 
 
+def adoption_snapshot_cp4813(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,061 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 211/211, and supplementary FTS 229/229. It found zero unmapped
+IDs, 1,340 source-to-mechanism edges, and 1,066 distinct mechanisms:
+586 represented, 246 excluded, 234 held, zero unresolved, and zero
+eligible. CP4813 screened draft Tantivy PR #3395 under existing FTS-057;
+no source ID or mechanism was added. The direct transfer is excluded because
+generated ranking IDs would change Hatrie's deterministic row-ID tie order
+and SequentialId adds schema/query behavior. FTS-223/224 already cover the
+separate codec and U128 dependencies. The ledger-derived eligible count
+remains zero. See CP4813 in `GOAL_PROGRESS.md`. A complete ID map does not
+convert an excluded or held mechanism into an eligible optimization."""
+
+
 def source_edits(snapshot_at: str) -> list[Edit]:
     fts_map_row = "| FTS-228 | " + FTS_228_ROW.split("| FTS-228 | ", 1)[1]
     crosswalk_row = "| FTS-228 | " + CROSSWALK_228_ROW.split("| FTS-228 | ", 1)[1]
@@ -366,6 +423,29 @@ def source_edits_cp4812(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4813(snapshot_at: str) -> list[Edit]:
+    cleanup_section = """## CP4813 source-inventory validation — 2026-12-29
+
+- Baseline catalog validators passed before source-document edits: FTS self-test 15, FTS map/crosswalk 229/229, inspiration self-test 12, adoption tests 8, 1,061 IDs, zero unmapped, 1,340 edges, and 1,066 mechanisms (586 represented, 246 excluded, 234 held, zero unresolved, zero eligible). The immediate owned-temp audit returned total 0, `remaining: []`.
+- Open draft Tantivy PR #3395 generalizes generated segment tie-breakers to opt-in 32/128-bit SequentialId fields. It depends on open #3392 U128 columns and #3391 LinearRuns; FTS-224 and FTS-223 already cover those dependencies. PR #3395 has tests but no comparative performance result; #3391's separate codec measurements are not evidence for #3395.
+- Hatrie `TokenPostingsIndex.MatchRankedInto` preserves descending-score then ascending-row-ID order, with no segment-backed FTS fast-field owner or non-test ranked caller. `SQLDecimal128` is signed decimal arithmetic/RowBinary, not a generic U128 fast field. Generated IDs would change ranking ties, and SequentialId adds schema/query behavior. No matching local implementation or attempt was found; closed CH-U48 WAND A/A attempts cover a different pruning method.
+- No Hatrie code, candidate parity test, or candidate timing ran because direct transfer fails the behavior-preservation and owner checks.
+- CP4813 deduplicates Tantivy PR #3395 under existing FTS-057; no source ID or mechanism was added. Post-edit catalog validation pending."""
+    cleanup_section += "\n" + CP4813_CLEANUP_GIT_INVENTORY + "\n" + CP4813_CLEANUP_PLAN_FAILURE
+    summary_old = "CP4811 screens Lucene PR #17219 multi-valued DocValues ordinal buffering under FTS-229; CP4812 screens Tantivy PR #3283 under existing FTS-017 and adds no ID. `verify-fts-catalog-crosswalk` maps 229/229"
+    summary_new = "CP4811 screens Lucene PR #17219 multi-valued DocValues ordinal buffering under FTS-229; CP4812 screens Tantivy PR #3283 under existing FTS-017 and adds no ID; CP4813 screens draft Tantivy PR #3395 under existing FTS-057 and adds no ID. `verify-fts-catalog-crosswalk` maps 229/229"
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "line-set", "| FTS-057 |", FTS_057_PRODUCT_ROW_CP4813),
+        Edit("INSPIRATION_CROSSWALK.md", "line-set", "| FTS-057 |", CROSSWALK_057_ROW_CP4813),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", summary_new, old=summary_old),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4813(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "replace", ADOPTION_RANK_TIES_OLD_CP4813, ADOPTION_RANK_TIES_CP4813),
+        Edit("BENCHMARK.md", "append", "## CP4813 source screen:", BENCHMARK_SECTION_CP4813),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4813, PENDING_CP4813),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4813 source-inventory validation — 2026-12-29", cleanup_section, end_marker="## CP4812 source-inventory validation — 2026-12-29"),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -397,6 +477,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4811(snapshot_at)
     elif screen == "cp4812":
         edits_for_screen = source_edits_cp4812(snapshot_at)
+    elif screen == "cp4813":
+        edits_for_screen = source_edits_cp4813(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -573,6 +655,45 @@ def receipt_cp4812(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4812 publication receipt and final validation")
 
 
+def receipt_cp4813(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    done = (
+        f"- [x] {completed_at} ({elapsed}) CP4813 screened draft Tantivy PR #3395 and deduplicated it under existing FTS-057; no FTS ID or mechanism was added. Its open #3392 U128 and #3391 LinearRuns dependencies are already covered by FTS-224/223, and #3395 has no comparative performance result. Hatrie has no segment-backed FTS fast-field owner or non-test ranked caller; generated IDs would change row-ID tie order and add schema/query behavior. Closed WAND A/A attempts are separate. No Hatrie code or candidate timing ran. Full catalog gates passed at 229/229 FTS rows, 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), and zero eligible. Source-updater, FTS, crosswalk, inspiration, adoption, benchmark Markdown, and diff checks passed; owned-temp audit total was 0. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4813, done))
+    next_item = """## CP4814 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next distinct mechanism from current Redpanda or leading FTS/Tantivy sources; check current source status, local owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."""
+    if "## CP4814 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"- CP4813 deduplicates draft Tantivy #3395 under FTS-057; no ID or mechanism was added. Post-edit gates passed: FTS 229/229; 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), global eligible 0; FTS self-test 15, inspiration self-test 12, adoption tests 8, updater verification, benchmark Markdown validation, and diff check. No Hatrie candidate code, parity test, or timing ran because the direct transfer changes ranking ties and adds schema/query behavior. Every immediate owned-temp audit returned total 0, remaining: []. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "replace", CP4813_CLEANUP_PENDING, cleanup_done))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4813 publication receipt and final validation")
+
+
 def self_test() -> None:
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
@@ -605,7 +726,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812"), default="cp4812")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813"), default="cp4813")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -620,8 +741,10 @@ def main() -> int:
             receipt(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4811":
             receipt_cp4811(args.source_commit, args.completed_at, args.elapsed)
-        else:
+        elif args.screen == "cp4812":
             receipt_cp4812(args.source_commit, args.completed_at, args.elapsed)
+        else:
+            receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
     if not args.snapshot_at or not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", args.snapshot_at):
         parser.error("--snapshot-at must be 2026-12-29 HH:MM in Asia/Singapore")

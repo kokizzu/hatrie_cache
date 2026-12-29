@@ -12,7 +12,7 @@ verify-fts-catalog-crosswalk:
 	python3 ./scripts/audit_fts_product_ideas.py --crosswalk-only
 
 # Reviewed multi-document source inventory updates
-FTS_SOURCE_SCREEN ?= cp4812
+FTS_SOURCE_SCREEN ?= cp4813
 
 test-fts-source-catalog-update:
 	python3 -B ./scripts/update_fts_source_catalog.py --self-test

@@ -64457,3 +64457,34 @@ token-update candidate covers incremental maintenance; neither tested a
 segment writer. No #3283-specific Hatrie failure, implementation, parity run,
 or candidate timing exists. Exclude direct transfer because the optimized
 decode/re-encode merge is absent; keep HTI1 bytes and validation unchanged.
+
+## CP4813 source screen: Tantivy PR #3395 generated SequentialId fast fields — 2026-12-29
+
+Open draft [Tantivy PR #3395](https://github.com/quickwit-oss/tantivy/pull/3395)
+generalizes the existing 32-bit generated tie-breaker into opt-in 32/128-bit
+SequentialId fields. Generated values are consecutive within each segment,
+begin at a random offset, and remain stable through segment merges. The PR
+keeps the old 32-bit Rust aliases and JSON representation for rolling
+compatibility. Its 128-bit writer uses the U128 column substrate from open
+PR [#3392](https://github.com/quickwit-oss/tantivy/pull/3392) and the
+LinearRuns codec from open PR
+[#3391](https://github.com/quickwit-oss/tantivy/pull/3391).
+
+PR #3395 supplies tests but no comparative performance measurements. PR
+#3391 separately reports large synthetic codec gains for 600,000 sequential
+u128 values in 60 runs; those numbers remain under FTS-223 and do not measure
+the SequentialId schema or ranking path. FTS-224 already records the U128
+type/query/aggregation substrate. This screen adds no FTS ID.
+
+Hatrie's `TokenPostingsIndex.MatchRankedInto` sorts by descending score and
+then ascending row ID. It has no segment-backed FTS fast-field or sort owner,
+and there is no non-test ranked-index caller. Hatrie's `SQLDecimal128` is a
+signed decimal coefficient for arithmetic and RowBinary, not an unsigned
+128-bit fast field. Using generated sequential values for ranking ties would
+replace the existing row-ID order; adding a SequentialId field also introduces
+schema and query behavior outside the behavior-preserving optimization goal.
+
+No FTS-057-specific local implementation or timing attempt was found. The
+closed CH-U48 WAND A/A attempts cover pruning and are not tie-breaker evidence.
+Exclude direct transfer under FTS-057; keep FTS-223 and FTS-224 as separate
+dependency rows. No Hatrie code, correctness test, or candidate timing ran.

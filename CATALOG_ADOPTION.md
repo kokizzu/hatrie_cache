@@ -23,19 +23,20 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 12:56 SGT
+## Current audit snapshot — 2026-12-29 13:19 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,061 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 211/211, and supplementary FTS 229/229. It found zero unmapped
 IDs, 1,340 source-to-mechanism edges, and 1,066 distinct mechanisms:
 586 represented, 246 excluded, 234 held, zero unresolved, and zero
-eligible. CP4812 screened open Tantivy PR #3283 and deduplicated its
-positional-delta merge reuse under existing FTS-017. Hatrie has no
-segment-merge writer or caller; no new source ID or mechanism was added.
-The ledger-derived eligible count remains zero. See CP4812 in
-`GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
-mechanism into an eligible optimization.
+eligible. CP4813 screened draft Tantivy PR #3395 under existing FTS-057;
+no source ID or mechanism was added. The direct transfer is excluded because
+generated ranking IDs would change Hatrie's deterministic row-ID tie order
+and SequentialId adds schema/query behavior. FTS-223/224 already cover the
+separate codec and U128 dependencies. The ledger-derived eligible count
+remains zero. See CP4813 in `GOAL_PROGRESS.md`. A complete ID map does not
+convert an excluded or held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -228,7 +229,7 @@ mechanism into an eligible optimization.
 | sql-composite-refresh-scratch | RPD-150 FTS-055 | held | CP4597 | Reuse the field slice across one rebuild. Saved 479952 B on three fields and 2559744 B on sixteen with unchanged retention and frame sums. Mixed rows also saved 479952 B. Await schedule 002. |
 | sql-composite-encoded-parts | RPD-150 FTS-055 | excluded | CP4599 | Inline 001 grew the ready frame. Builder 002 grew the posting allocation path by 104 B. Timing closed despite heap savings. |
 | plain-string-blocks | FTS-056 | held | CP4786 | Tantivy draft writer/merge support has no matching segmented Hatrie fast-field owner or measured caller. |
-| generated-ranking-ties | FTS-057 | excluded | CP4162 | Generated segment order could replace deterministic row-ID ties. |
+| generated-ranking-ties | FTS-057 | excluded | CP4813 | CP4162 established Hatrie's deterministic row-ID tie order. Draft Tantivy #3395 adds 32/128-bit SequentialId fields; FTS-223/224 already cover its U128 dependencies. Hatrie has no segment-backed FTS fast-field owner or non-test ranked caller. Using generated IDs would change ranking ties and add schema/query behavior; #3391 codec results are not #3395 performance evidence. |
 | required-clause-construction | FTS-058 | excluded | CP4166 | No Boolean scorer builder to reorder before allocation. |
 | cross-block-posting-seek | FTS-059 | excluded | CP4168 | No matching linear block walk. Within-container lookup belongs to TR-58. |
 | boxed-scorer-buffer | FTS-060 | excluded | CP4169 | No boxed AND scorer retaining term storage. |
