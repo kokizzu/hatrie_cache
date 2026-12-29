@@ -2860,6 +2860,7 @@ CP4849_CLEANUP_PENDING = """## CP4849 source-inventory validation — 2026-12-30
 - CP4849 test-first assertions were added before `source_edits_cp4849`; the first updater self-test failed as expected with `NameError: source_edits_cp4849 not defined` before catalog writes. Its immediate owned-temp audit was total 0 and the exact FTS-source prefix scan was empty.
 - After the updater implementation, a self-test assertion expected lowercase `do not retry` while the benchmark evidence used `Do not retry`; the fixture failed before catalog writes. Its immediate owned-temp audit returned total 0 and remaining []. The assertion now matches the saved evidence wording.
 - After the receipt was recorded, `verify-fts-source-catalog-update` failed before writes because it tried to regenerate the cleanup section before recognizing the completed receipt. Its immediate owned-temp audit returned total 0 and remaining []. `planned_files` now skips only the receipt-complete cleanup path before applying the remaining comparisons; a fixture exercises apply, receipt, and verification in order.
+- Refreshing the completion time after that verifier fix initially failed before writes because the CP4849 receipt helper matched only the pending checkbox. Its immediate owned-temp audit returned total 0 and remaining []. The helper now refreshes the completed CP4849 section in place; the fixture covers both initial recording and refresh.
 - The reviewed source and local path are distinct: Lucene ranks live document IDs for persistent segment merges; Hatrie `CompactMemory` remaps reusable in-memory backing slots. The same-owner known-live-remap A/A remains closed after five of six unstable controls. No candidate timing or code change ran.
 - Final catalog/Markdown validation, exact temporary cleanup, publication, and completion receipt remain pending. The existing `HATCACHE-MEMORY-COMPACTION-KNOWN-LIVE-REMAP-001` evidence under `recovery-artifacts/memory-compaction-known-live-remap-20261126/` is retained.
 """
@@ -4975,7 +4976,19 @@ def receipt_cp4849(source_commit: str, completed_at: str, elapsed: str) -> None:
     goal_path = ROOT / "GOAL_PROGRESS.md"
     goal_text = read_text(goal_path)
     if done not in goal_text:
-        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4849, done))
+        if PENDING_CP4849 in goal_text:
+            goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4849, done))
+        else:
+            goal_text = apply_edit(
+                goal_text,
+                Edit(
+                    "GOAL_PROGRESS.md",
+                    "section-replace",
+                    "## CP4849 — Lucene PR #17215 live-document rank remapping screen",
+                    done,
+                    end_marker="## CP4850 — next distinct Redpanda or FTS/Tantivy source screen",
+                ),
+            )
     next_item = """## CP4850 — next distinct Redpanda or FTS/Tantivy source screen
 
 - [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
@@ -4988,6 +5001,7 @@ def receipt_cp4849(source_commit: str, completed_at: str, elapsed: str) -> None:
 
 - The updater's CP4849 assertions and receipt fixture passed. A pre-implementation test-first failure (`NameError: source_edits_cp4849 not defined`) occurred before catalog writes; its immediate owned-temp audit was total 0 and the exact source-prefix scan was empty. The updater and receipt fixture use a temporary test directory that is removed on return.
 - The first post-source-receipt updater verification failed before writes because `planned_files` tried to regenerate the replaced CP4848 cleanup section before checking the CP4849 receipt. Immediate owned-temp status was total 0 and remaining []. `planned_files` now recognizes the completed receipt first and skips only that cleanup path; the fixture verifies apply, receipt, and verification in order, and both the updater self-test and source verification pass.
+- Refreshing the receipt with the later final-verification time first failed before writes because the goal updater searched only for the pending CP4849 checkbox. Immediate owned-temp status was total 0 and remaining []. The receipt now replaces an existing completed CP4849 section in place, and its fixture checks that refresh does not duplicate the section.
 - Lucene #17215 uses live-doc rank counts for persistent segment-merge DocMaps. Hatrie's adjacent `CompactMemory` maps reusable in-memory backing slots. Upstream merge results report 8.9–18.2% lower CPU and 86.0–91.8% lower DocMap heap for 33M documents/27 segments at 1–99% deletes, plus an initial 7.3% no-delete CPU regression. No Hatrie candidate timing exists.
 - The same-owner known-live-remap A/A is closed: five of six cells exceeded spread limits, including sparse and dense 100,000-slot cells. Candidate timing and production edits were skipped. Do not retry that schedule unchanged; require materially different stable controls or a controlled runtime before exact parity and timing.
 - Final FTS/source/crosswalk/adoption and benchmark-Markdown validations passed at FTS 250/250, 1,084 IDs, zero unmapped, 1,363 edges, 1,089 mechanisms (588 represented, 263 excluded, 238 held), zero unresolved and zero eligible. Immediate owned-temp audit was zero and exact source-prefix scans were empty. No Go test or implementation ran.
@@ -5410,6 +5424,13 @@ def self_test() -> None:
                 raise AssertionError("CP4850 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
                 raise AssertionError("CP4849 cleanup receipt self-test failed")
+            receipt_cp4849("abcdef1234567890", "2026-12-30 03:51", "0:06")
+            refreshed_goal = read_text(fixture_root / "GOAL_PROGRESS.md")
+            refreshed_cleanup = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if refreshed_goal.count("## CP4849 — Lucene PR #17215 live-document rank remapping screen") != 1:
+                raise AssertionError("CP4849 receipt refresh duplicated its progress section")
+            if "2026-12-30 03:51 (0:06)" not in refreshed_goal or "Refreshing the receipt with the later final-verification time" not in refreshed_cleanup:
+                raise AssertionError("CP4849 receipt refresh self-test failed")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4849-verify-test-") as scratch:
