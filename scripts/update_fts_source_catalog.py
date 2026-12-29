@@ -1835,6 +1835,74 @@ CP4833_CLEANUP_PENDING = """## CP4833 source-inventory validation — 2026-12-29
 - After apply, updater self-test, source-update verification, FTS map (240 rows), FTS crosswalk (240 rows), global adoption (1,074 IDs, 1,353 edges, 1,079 mechanisms; zero unresolved or eligible), inspiration crosswalk (652 primary IDs), and benchmark Markdown verification passed. Each immediate owned-temp audit returned total 0. Publication is pending. Existing ignored local helpers, recovery evidence, and generated Svelte paths remain preserved. No tracked or nonignored untracked paths were present at preflight."""
 
 
+OLD_CP4834 = """## CP4834 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4834 = """## CP4834 — Lucene PR #17127 facet partition reduction screen
+
+- [ ] Screened open, non-draft Lucene PR #17127 and added excluded FTS-241 for one-pass facet partition reduction. The source reports large 5-partition reductions in time and allocation, with neutral two-partition no-score results; these are Lucene results. Hatrie has no FacetsCollector, segment-local MatchingDocs document sets, or facet score-array owner. Its SQL group aggregation already merges worker-local aggregate states by group key in one pass; that is a different representation and operation. FTS-069 concerns per-row bulk collector dispatch. Its CH-042 resource and instability closures are distinct and remain closed; no exact FTS-241 attempt or matched Hatrie timing exists. No Hatrie behavior changed. Catalog validation and publication are pending."""
+FTS_241_PRODUCT_ROW_CP4834 = """| FTS-241 | Open, non-draft Lucene PR [#17127](https://github.com/apache/lucene/pull/17127), updated 2026-12-29 09:12 UTC, groups `FacetsCollector.MatchingDocs` partitions by `LeafReaderContext` and builds one document-ID set and merged score array per leaf instead of rebuilding them pairwise. Its 4-segment, 1M-document, all-match benchmark reports for five partitions per segment: without scores, 89.4 µs/2.0 MB to 47.9 µs/502.5 kB; with scores, 3,505 µs/48.6 MB to 1,144 µs/16.7 MB. At two partitions, unscored time stays 21.9 µs while allocation rises 501.5 to 502.3 kB; scored time is 1,447 to 626 µs with 16.7 MB in both arms. These are Lucene measurements, not Hatrie results. | Hatrie has no Lucene-style facet collector, segment-local `MatchingDocs`, per-leaf document-ID sets, or collected score arrays. `executeSQLColumnarVectorGroupAggregateBatch` and `executeSQLColumnarDictionaryGroupStates` merge worker-local aggregate states by group key; `MergeSQLPartialAggregateState` is a separate public utility with no production caller. These merge aggregate summaries, not repeated document-set builders. | Exclude direct transfer because the repeated per-leaf document-set/score-array builder that the PR removes is absent. FTS-069 covers per-row bulk collection and virtual dispatch, a different stage. No exact FTS-241 Hatrie attempt or matched timing exists. FTS-069's CH-042 resource mismatch (CP3491) and unstable per-query controls (CP3513) remain closed and must not be retried as evidence for this method. No Hatrie code or behavior changed. |"""
+CROSSWALK_FTS_241_CP4834 = """| FTS-241 | No exact Product row for reducing Lucene facet partitions by segment. | No exact Engine row for merging per-leaf facet document sets and score arrays; current SQL group-state reduction is a different representation. | No exact Backlog row for Lucene-style facet collector reduction. | No exact Round 2 row for segment-local FacetsCollector reduction. | No Redpanda facet collector or segment-local document-set owner. | Open Lucene PR #17127 groups `MatchingDocs` partitions by `LeafReaderContext` and builds one document-ID set/score array per leaf. Its 5-partition benchmark reports unscored reduction 89.4 µs/2.0 MB to 47.9 µs/502.5 kB and scored reduction 3,505 µs/48.6 MB to 1,144 µs/16.7 MB; its 2-partition unscored time is unchanged and allocation is slightly higher. Hatrie's `executeSQLColumnarVectorGroupAggregateBatch` and `executeSQLColumnarDictionaryGroupStates` merge worker-local aggregate values by key, not facet document sets. `MergeSQLPartialAggregateState` has no production caller. FTS-069 is per-row bulk collection and uses distinct closed CH-042 controls. No exact local attempt or matched timing exists. | Exclude: Hatrie has no matching facet collector or repeated per-leaf document-set builder, and the Lucene benchmark does not measure Hatrie's aggregate-state merge. |"""
+ADOPTION_FACET_PARTITION_REDUCTION_CP4834 = """| facets-partition-reduction | FTS-241 | excluded | CP4834 | Lucene #17127 reduces repeated per-leaf facet document-set and score-array construction. Hatrie has no FacetsCollector or segment-local MatchingDocs; its SQL group aggregation merges worker-local aggregate states by key. FTS-069 per-row collection is different; its CH-042 closures are not evidence for this method. No matched local timing exists. |"""
+BENCHMARK_SECTION_CP4834 = """## CP4834 source screen: Lucene PR #17127 facet partition reduction — 2026-12-29
+
+Open, non-draft [Lucene PR #17127](https://github.com/apache/lucene/pull/17127),
+updated at 2026-12-29 09:12 UTC, changes
+`FacetsCollectorManager.reduceMatchingDocs` to collect partitions by
+`LeafReaderContext` and merge once per leaf. The old path repeatedly rebuilt a
+document-ID set and copied score arrays as each same-leaf partition was
+merged. The PR adds a randomized partition-parity test; the fetched PR body
+does not state a test-run result.
+
+Its benchmark uses four 1M-document segments with all documents matching.
+At five partitions per segment, unscored reduction fell from 89.4 µs and
+2.0 MB allocated to 47.9 µs and 502.5 kB. With scores, it fell from 3,505 µs
+and 48.6 MB to 1,144 µs and 16.7 MB. At two partitions, unscored time stayed
+21.9 µs while allocation increased from 501.5 to 502.3 kB; scored time fell
+from 1,447 to 626 µs with 16.7 MB in both arms. One-partition cases also
+improved slightly. These are Lucene results, not Hatrie measurements.
+
+Hatrie has no `FacetsCollector`, segment-local `MatchingDocs`, per-leaf
+document-ID set, or facet score-array owner. Its
+`executeSQLColumnarVectorGroupAggregateBatch` and
+`executeSQLColumnarDictionaryGroupStates` merge worker-local SQL aggregate
+states by group key in a single pass. `MergeSQLPartialAggregateState` is a
+separate public utility with no production caller. Those paths combine
+aggregate summaries rather than repeatedly rebuilding one document set from
+pairwise inputs, so there is no matched Hatrie workload for this change.
+
+FTS-069 covers per-row bulk collection to reduce virtual dispatch. The
+FTS-069 CH-042 resource mismatch and unstable per-query A/A closures (CP3491
+and CP3513) are different methods and remain no-retry boundaries. No exact
+FTS-241 attempt or matched Hatrie timing exists. Exclude direct transfer;
+no Hatrie code or behavior changed.
+"""
+CP4834_CLEANUP_PENDING = """## CP4834 source-inventory validation — 2026-12-29
+
+- Baseline FTS updater, source-map, crosswalk, adoption, inspiration, and benchmark Markdown checks passed before edits. The test-first updater assertion failed as expected because `source_edits_cp4834` was not defined; the immediate owned-temp audit returned total 0 and no `hatrie-fts-source-*` directories remained.
+- Open, non-draft Lucene PR #17127 groups facet `MatchingDocs` by segment and merges document-ID sets/scores once. It reports five-partition time/allocation reductions but no Hatrie measurement; two-partition unscored time is unchanged and allocation is slightly higher.
+- Hatrie's SQL worker group-aggregation code merges aggregate summaries by key, not per-leaf facet document sets. FTS-069 is a different per-row collection stage. Its resource mismatch and unstable A/A closures remain closed; no exact FTS-241 attempt or local timing exists.
+- Catalog validation and publication are pending. No Hatrie code or behavior changed. Preserve existing ignored local helpers, recovery evidence, and generated Svelte output."""
+
+
+def adoption_snapshot_cp4834(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,075 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 241/241. It found zero unmapped
+IDs, 1,354 source-to-mechanism edges, and 1,080 distinct mechanisms:
+588 represented, 257 excluded, 235 held, zero unresolved, and zero
+eligible. CP4834 adds excluded FTS-241 for Lucene PR #17127's one-pass facet
+partition reduction. Hatrie has no Lucene-style facet collector or
+segment-local document-set/score-array owner; current SQL worker aggregation
+merges aggregate summaries by key. FTS-069's per-row bulk collection is a
+different method. Its CH-042 control closures remain closed. No FTS-241
+Hatrie attempt or matched timing exists. The ledger-derived eligible count
+remains zero. See CP4834 in `GOAL_PROGRESS.md`. A complete ID map does not
+make this source mechanism behavior-preserving or eligible."""
+
+
 def adoption_snapshot_cp4833(snapshot_at: str) -> str:
     return f"""## Current audit snapshot — {snapshot_at} SGT
 
@@ -1929,6 +1997,26 @@ def source_edits_cp4833(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4834(snapshot_at: str) -> list[Edit]:
+    crosswalk_old = "CP4823 adds held FTS-234 for Tantivy issue #3375; CP4824 refreshes existing FTS-221 with issue #3245 and two unresolved PR #3393 review findings, without adding an ID; CP4825 adds excluded FTS-235 for Tantivy PR #3215's scored/unscored sloppy-phrase correction; CP4827 adds represented FTS-236 for Tantivy PR #3383's reopened-writer opstamp high-water invariant; CP4828 adds excluded FTS-237 for Tantivy PR #3371's empty-array fast-field distinction; CP4829 adds excluded FTS-238 for Tantivy PR #3367's orphan segment-delete recovery; CP4830 refreshes existing FTS-012 with draft Tantivy PR #3336 range-unpacking evidence without adding an ID; CP4831 adds excluded FTS-239 for Tantivy PR #3397's overlapping range-bucket request semantics; CP4833 adds excluded FTS-240 for Lucene PR #16843's Binary Fuse membership prefilter; `verify-fts-catalog-crosswalk` maps 240/240 across the four core catalogs and Redpanda."
+    crosswalk_new = "CP4823 adds held FTS-234 for Tantivy issue #3375; CP4824 refreshes existing FTS-221 with issue #3245 and two unresolved PR #3393 review findings, without adding an ID; CP4825 adds excluded FTS-235 for Tantivy PR #3215's scored/unscored sloppy-phrase correction; CP4827 adds represented FTS-236 for Tantivy PR #3383's reopened-writer opstamp high-water invariant; CP4828 adds excluded FTS-237 for Tantivy PR #3371's empty-array fast-field distinction; CP4829 adds excluded FTS-238 for Tantivy PR #3367's orphan segment-delete recovery; CP4830 refreshes existing FTS-012 with draft Tantivy PR #3336 range-unpacking evidence without adding an ID; CP4831 adds excluded FTS-239 for Tantivy PR #3397's overlapping range-bucket request semantics; CP4833 adds excluded FTS-240 for Lucene PR #16843's Binary Fuse membership prefilter; CP4834 adds excluded FTS-241 for Lucene PR #17127's one-pass facet partition reduction; `verify-fts-catalog-crosswalk` maps 241/241 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 240 patterns reconciled on 2026-12-29.", "Supplementary seed map with 241 patterns reconciled on 2026-12-29."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-240 |", FTS_241_PRODUCT_ROW_CP4834),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "(supplementary) | 241 |", old="(supplementary) | 240 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", crosswalk_new, old=crosswalk_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 240 supplementary FTS IDs gives 1074 audited IDs.", "Adding 241 supplementary FTS IDs gives 1075 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-240)", "## FTS primary-catalog deduplication (FTS-001 through FTS-241)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-240 |", CROSSWALK_FTS_241_CP4834),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4834(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| binary-fuse-term-membership-filter |", ADOPTION_FACET_PARTITION_REDUCTION_CP4834),
+        Edit("BENCHMARK.md", "append", "## CP4834 source screen:", BENCHMARK_SECTION_CP4834),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4834, PENDING_CP4834),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4833 source-inventory validation — 2026-12-29", CP4834_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4834", old="FTS_SOURCE_SCREEN ?= cp4833"),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -1996,6 +2084,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4831(snapshot_at)
     elif screen == "cp4833":
         edits_for_screen = source_edits_cp4833(snapshot_at)
+    elif screen == "cp4834":
+        edits_for_screen = source_edits_cp4834(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -3067,6 +3157,54 @@ def receipt_cp4833(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4833 publication receipt and final validation")
 
 
+def receipt_cp4834(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4834 — Lucene PR #17127 facet partition reduction screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Lucene PR #17127 and added excluded FTS-241 for one-pass facet partition reduction. The 4-segment, 1M-document source benchmark reports 5-partition unscored reduction 89.4 µs/2.0 MB to 47.9 µs/502.5 kB and scored reduction 3,505 µs/48.6 MB to 1,144 µs/16.7 MB; 2-partition unscored time is unchanged and allocation slightly higher. These are Lucene results, not Hatrie measurements. Hatrie has no segment-local FacetsCollector document sets or score arrays; current SQL group aggregation merges worker-local aggregate states by key. FTS-069 covers per-row bulk collection, a distinct stage. Its CH-042 resource mismatch and instability closures (CP3491/CP3513) remain closed; no exact FTS-241 attempt or matched Hatrie timing exists. Catalog validation passed at 1,075 unique IDs, zero unmapped, 1,354 edges, and 1,080 mechanisms (588 represented, 257 excluded, 235 held), zero unresolved, and zero eligible. No Hatrie code or behavior changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4834, done))
+    next_item = """## CP4835 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4835 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4834 source-inventory validation — 2026-12-29
+
+- Baseline FTS updater, source-map, crosswalk, adoption, inspiration, and benchmark Markdown checks passed before edits. The test-first updater assertion failed because `source_edits_cp4834` was not yet implemented; its immediate owned-temp audit returned total 0 and no `hatrie-fts-source-*` paths.
+- Lucene PR #17127 is open and non-draft, updated 2026-12-29 09:12 UTC. Its four-segment, 1M-document benchmark shows the five-partition reductions recorded in `BENCHMARK.md`; two-partition unscored time was unchanged and allocation slightly increased. Hatrie has no Lucene facet collector or repeated per-leaf document-set builder. Current SQL aggregation merges worker-local aggregate summaries by key.
+- FTS-069 is per-row bulk dispatch, not post-collection facet-partition reduction. Its CP3491 resource mismatch and CP3513 instability closures remain no-retry boundaries. No exact FTS-241 implementation attempt or matched Hatrie timing exists.
+- After apply, updater self-test, source-update verification, FTS map and crosswalk (241 rows), global adoption (1,075 IDs, 1,354 edges, 1,080 mechanisms; zero unresolved or eligible), inspiration crosswalk (652 primary IDs), and benchmark Markdown verification passed. Each immediate owned-temp audit returned total 0. No Hatrie code or contract changed.
+- Tracked and nonignored untracked paths were clean at preflight. The 27 already-ignored local helpers, recovery evidence, and generated Svelte paths remain preserved. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4834 is complete and CP4835 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4834 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4833 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4834 publication receipt and final validation")
+
+
 def self_test() -> None:
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
@@ -3190,6 +3328,19 @@ def self_test() -> None:
         raise AssertionError("CP4833 source benchmark evidence self-test failed")
     if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4833" in edit.replacement for edit in cp4833_edits):
         raise AssertionError("CP4833 Makefile default self-test failed")
+    cp4834_edits = source_edits_cp4834("2026-12-29 21:45")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and "FTS-241" in edit.replacement and "#17127" in edit.replacement for edit in cp4834_edits):
+        raise AssertionError("CP4834 FTS-241 row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and "FTS-241" in edit.replacement for edit in cp4834_edits):
+        raise AssertionError("CP4834 source crosswalk self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "facets-partition-reduction" in edit.replacement and "CP4834" in edit.replacement for edit in cp4834_edits):
+        raise AssertionError("CP4834 adoption row self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "1,075 unique IDs" in edit.replacement and "257 excluded" in edit.replacement for edit in cp4834_edits):
+        raise AssertionError("CP4834 catalog-count self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "facet partition reduction" in edit.replacement for edit in cp4834_edits):
+        raise AssertionError("CP4834 source benchmark evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4834" in edit.replacement for edit in cp4834_edits):
+        raise AssertionError("CP4834 Makefile default self-test failed")
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
     changed = apply_edit(sample, edit)
@@ -3242,6 +3393,24 @@ def self_test() -> None:
                 raise AssertionError("CP4816 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
                 raise AssertionError("CP4815 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4834 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4834_CLEANUP_PENDING + "\n\n## CP4833 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4834("abcdef1234567890", "2026-12-29 21:45", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 21:45 (0:10) Screened open, non-draft Lucene PR #17127" not in goal_result:
+                raise AssertionError("CP4834 receipt completion self-test failed")
+            if "## CP4835 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4835 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4834 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
@@ -3532,7 +3701,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833"), default="cp4833")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834"), default="cp4834")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -3583,6 +3752,8 @@ def main() -> int:
             receipt_cp4831(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4833":
             receipt_cp4833(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4834":
+            receipt_cp4834(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

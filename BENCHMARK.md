@@ -65097,3 +65097,36 @@ Keep that schedule closed and do not reuse its numbers for Binary Fuse.
 Exclude direct transfer because the immutable segment writer is absent and
 adding a postings format would expand Hatrie's API/storage surface. No Hatrie
 code or behavior changed.
+
+## CP4834 source screen: Lucene PR #17127 facet partition reduction — 2026-12-29
+
+Open, non-draft [Lucene PR #17127](https://github.com/apache/lucene/pull/17127),
+updated at 2026-12-29 09:12 UTC, changes
+`FacetsCollectorManager.reduceMatchingDocs` to collect partitions by
+`LeafReaderContext` and merge once per leaf. The old path repeatedly rebuilt a
+document-ID set and copied score arrays as each same-leaf partition was
+merged. The PR adds a randomized partition-parity test; the fetched PR body
+does not state a test-run result.
+
+Its benchmark uses four 1M-document segments with all documents matching.
+At five partitions per segment, unscored reduction fell from 89.4 µs and
+2.0 MB allocated to 47.9 µs and 502.5 kB. With scores, it fell from 3,505 µs
+and 48.6 MB to 1,144 µs and 16.7 MB. At two partitions, unscored time stayed
+21.9 µs while allocation increased from 501.5 to 502.3 kB; scored time fell
+from 1,447 to 626 µs with 16.7 MB in both arms. One-partition cases also
+improved slightly. These are Lucene results, not Hatrie measurements.
+
+Hatrie has no `FacetsCollector`, segment-local `MatchingDocs`, per-leaf
+document-ID set, or facet score-array owner. Its
+`executeSQLColumnarVectorGroupAggregateBatch` and
+`executeSQLColumnarDictionaryGroupStates` merge worker-local SQL aggregate
+states by group key in a single pass. `MergeSQLPartialAggregateState` is a
+separate public utility with no production caller. Those paths combine
+aggregate summaries rather than repeatedly rebuilding one document set from
+pairwise inputs, so there is no matched Hatrie workload for this change.
+
+FTS-069 covers per-row bulk collection to reduce virtual dispatch. The
+FTS-069 CH-042 resource mismatch and unstable per-query A/A closures (CP3491
+and CP3513) are different methods and remain no-retry boundaries. No exact
+FTS-241 attempt or matched Hatrie timing exists. Exclude direct transfer;
+no Hatrie code or behavior changed.
