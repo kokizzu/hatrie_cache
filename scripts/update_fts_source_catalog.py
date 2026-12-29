@@ -589,6 +589,23 @@ skipping and FTS-069 bulk collection are distinct adjacent methods. The
 ledger-derived eligible count remains zero. See CP4814 in `GOAL_PROGRESS.md`.
 A complete ID map does not convert an excluded or held mechanism into an
 eligible optimization."""
+
+
+def adoption_snapshot_cp4819(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,065 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 211/211, and supplementary FTS 233/233. It found zero unmapped
+IDs, 1,344 source-to-mechanism edges, and 1,070 distinct mechanisms:
+587 represented, 249 excluded, 234 held, zero unresolved, and zero
+eligible. CP4819 adds FTS-233 for Tantivy PR #3378's bounded decode
+preallocation and checked VInt/offset handling. Hatrie's binary readers
+already reject malformed varints and impossible collection counts before
+allocation, so the source is represented by existing safeguards. The
+ledger-derived eligible count remains zero. See CP4819 in
+`GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
+mechanism into an eligible optimization."""
     crosswalk_summary_old = "CP4813 screens draft Tantivy PR #3395 under existing FTS-057 and adds no ID."
     crosswalk_summary_new = crosswalk_summary_old + " CP4814 adds FTS-230 for OpenSearch PR #24161's date-histogram bool-filter rewrite."
     return [
@@ -661,6 +678,52 @@ CP4818_CLEANUP_PENDING = """## CP4818 source-inventory validation — 2026-12-29
 - Failure history: CP4790's test-only direct binary REGEXP/NOT REGEXP result-by-code candidate passed exact parity, but its unchanged-source A/A failed with 28.17% paired spread before candidate timing; do not retry that schedule. This is not a test of PR #3368's SSTable block cache. CH-051's 20,000-unique whole-column dictionary build was 9.65x slower and used 6.8x more bytes/op; C216 generic dictionary reads were about 1.8x slower. Those are adverse adjacent dictionary measurements, not results for this block decoder. No exact Hatrie SSTable dictionary block-cache attempt or matched performance measurement exists.
 - Disposition: no new ID and no implementation candidate. Keep FTS-016 excluded because Hatrie delegates SSTable internals; keep FTS-216 held with its existing parity/control gate unchanged. No Hatrie code, test, or benchmark was changed or run for this upstream-only screen.
 - Git inventory at start: verified synchronized `master` at `93beb7d44`, no staged/modified/nonignored untracked paths. The 28 classified ignored assets remain preserved (18 branch-review helper files, eight recovery-evidence files, and two generated Svelte roots). Full-file status expands to 16,522 ignored paths, including 16,496 under `svelte-mpa/dist` and `svelte-mpa/node_modules`; no nonignored untracked files remain."""
+
+OLD_CP4819 = """## CP4819 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen one distinct current source mechanism; inspect source status, Hatrie owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."""
+PENDING_CP4819 = """## CP4819 — Tantivy PR #3378 bounded deserialization and VInt checks
+
+- [ ] Screened open Tantivy PR #3378 as FTS-233 and mapped it to existing Hatrie decoder safeguards. The PR caps initial Vec/String/Cow allocation, rejects truncated strings and malformed SSTable VInts, and checks offset arithmetic; it reports correctness tests but no comparative performance results. Hatrie `binaryFieldReader` already rejects truncated/overflowing Go Uvarints and bounds byte lengths to the remaining payload; snapshot collection capacity checks both representability and available encoded bytes before applying its cap. `TestSnapshotValueBinaryRejectsImpossibleCollectionCountsBeforeAllocation` passed four checks. A prior CP4209 snapshot shortcut was rejected because it changed corruption-error precedence; no exact local preallocation attempt or candidate timing exists. No implementation is selected. Post-edit catalog gates and publication are pending."""
+FTS_233_PRODUCT_ROW_CP4819 = """| FTS-233 | Tantivy PR [#3378](https://github.com/quickwit-oss/tantivy/pull/3378) caps initial allocation for `Vec<T>`, `String`, and `Cow` deserialization, rejects truncated strings and malformed/truncated SSTable VInts, and uses checked addition for decoded offsets. The PR adds corrupted-length tests and reports no comparative performance results. It remains open and non-draft as checked 2026-12-29. An upstream review caught that the original `2^48` test length narrowed to zero on 32-bit; the PR author changed the conversion to reject values above `usize::MAX`. | Hatrie `binaryFieldReader.readUvarint` already reports truncated and overflowing varints; `readBytes` checks the declared length against bytes remaining before conversion or allocation. `snapshotValueBinaryInitialCapacity` rejects counts above `MaxInt`, rejects counts that cannot fit the remaining minimum encoded bytes, then caps initial capacity. The tuple-operation journal also validates its 64 MiB/65,536-record/1,024-update bounds before preallocation. `TestSnapshotValueBinaryRejectsImpossibleCollectionCountsBeforeAllocation` covers huge short array, top-K, and reservoir counts. | Represented by existing Hatrie decode safeguards. No Hatrie code change, candidate timing, or performance claim is justified; the PR supplies correctness evidence only. CP4209 rejected a metadata-only snapshot shortcut because it changed corruption-error precedence. No exact local attempt to copy PR #3378's generic `Vec`/string changes exists. |"""
+CROSSWALK_233_ROW_CP4819 = """| FTS-233 | No exact Product Idea Gaps row for corrupted-length decode allocation; the existing codec rows cover other formats. | No exact generic deserialization-preallocation row; typed snapshot and storage validation are separate owners. | TR-58 covers Roaring snapshot decode and remains held for matched controls; it does not cover generic length prefixes. | No exact Round 2 row for malformed VInt preallocation; T228's versioned tuple format contract is adjacent. | RPD-147/148 cover varint width and group decoding, not corrupt-length allocation or checked SSTable offsets. | Tantivy PR #3378 adds capped `Vec`/`String`/`Cow` initial capacity, truncation errors, and checked VInt/offset decoding, with no comparative performance result. Hatrie's `binaryFieldReader` rejects truncated/overflowing Go Uvarints and bounds reads to remaining bytes; `snapshotValueBinaryInitialCapacity` bounds and caps collection reservation, and TJF1 validates configured limits before allocation. The focused impossible-count test passed four checks. The upstream 32-bit test concern was fixed; no exact Hatrie attempt or performance timing exists. | Represented by the current decoder safeguards. Do not add generic decoding behavior or change malformed-input error precedence without a distinct bug and compatibility tests. |"""
+ADOPTION_BOUNDED_BINARY_DECODE_CP4819 = """| bounded-binary-decode-preallocation | FTS-233 | represented | CP4819 | Hatrie binary readers reject truncated/overflowing Uvarints and lengths beyond remaining payload; snapshot collection preallocation validates representability and minimum encoded bytes before applying its cap. The focused impossible-count test passes; no new performance candidate is selected. |"""
+BENCHMARK_SECTION_CP4819 = """## CP4819 source screen: Tantivy PR #3378 bounded deserialization — 2026-12-29
+
+Tantivy PR #3378 caps initial capacity for generic vectors, strings, and
+borrowed string/byte wrappers; reports errors for truncated string/VInt
+inputs; and checks decoded offset additions. Its description provides
+correctness tests but no latency, throughput, allocation, or size comparison.
+An upstream review found the original `2^48` corruption fixture failed to
+exercise 32-bit narrowing; the author changed the decoder to reject lengths
+that do not fit `usize`.
+
+Hatrie already has the matching bounds at its own format boundary:
+`binaryFieldReader.readUvarint` detects truncated and overflowing varints,
+`readBytes` requires the decoded size to fit the remaining payload, and
+`snapshotValueBinaryInitialCapacity` rejects impossible counts before
+allocation and caps the initial reservation. TJF1 also bounds input bytes,
+records, and per-record updates before preallocating. The focused
+`TestSnapshotValueBinaryRejectsImpossibleCollectionCountsBeforeAllocation`
+check passed four cases. These are correctness safeguards, not a new speedup.
+
+No Hatrie implementation or candidate timing ran. CP4209 rejected a
+metadata-only snapshot shortcut because it changed corruption-error
+precedence; preserve that lesson. No exact local implementation attempt for
+PR #3378's generic serializer exists. Map the source as represented under
+FTS-233; leave the global eligible count at zero."""
+CP4819_CLEANUP_PENDING = """## CP4819 source-inventory validation — 2026-12-29
+
+- Baseline catalog gates passed before edits: FTS map/crosswalk 232/232, 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), and global eligible 0. Immediate owned-temp audits returned total 0, `remaining: []`.
+- The first updater self-test failed because the CP4819 receipt recognized detailed pending and completed forms but not the original generic pending heading used by its fixture. Only the isolated temporary fixture was touched; the immediate owned-temp audit returned total 0. The receipt now handles all three checkpoint forms.
+- The next updater self-test found that its cleanup fixture expected capitalized `Source commit` while the CP4819 receipt writes lowercase `source commit`; no project document changed and the immediate owned-temp audit returned total 0. The assertion now matches the receipt text.
+- While correcting that assertion, a broad patch also changed the older CP4816 fixture's capitalization check. The next self-test caught it before project-document writes; the immediate owned-temp audit returned total 0. CP4816's assertion is restored and CP4819's check is scoped to its own lowercase receipt.
+- The first post-edit gate chain passed the updater self-test and 233-row product-map audit, then the crosswalk validator failed because the update left the heading and summary at FTS-232/232. Later gates in that chain did not run. The immediate owned-temp audit was empty; the updater now advances the summary count, global total, and crosswalk range together before validation is retried.
+- Open, non-draft Tantivy PR #3378 caps initial capacity in `Vec`, `String`, `Cow<str>`, and `Cow<[u8]>` deserialization; errors on truncated strings and malformed/truncated SSTable VInts; and checks additions in decoded ranges/offsets. The PR reports correctness tests but no comparative performance measurements. Its initial `2^48` corruption test failed to detect narrowing on 32-bit; an upstream review found this, and the author switched to a checked `usize` conversion.
+- Local overlap: Hatrie `binaryFieldReader` uses `binary.Uvarint` and checks malformed encodings; `readBytes` bounds declared sizes to remaining payload bytes. Snapshot collections use `snapshotValueBinaryInitialCapacity`, which validates `MaxInt` and available minimum encoded bytes before capping initial capacity. TJF1 also checks max file bytes, record count, and update count before allocation. `TestSnapshotValueBinaryRejectsImpossibleCollectionCountsBeforeAllocation` passed four checks in 2.95s; the immediate owned-temp audit was empty.
+- Prior history: CP4209 removed a metadata-only snapshot scan because it changed corruption-error precedence. No exact Hatrie attempt at the PR #3378 generic serializer or checked-offset change exists. No Hatrie candidate timing ran because the current paths already have the relevant safeguards and the upstream PR gives no speed measurements.
+- CP4819 adds FTS-233 as represented by existing code; no Hatrie source behavior changed. Post-edit catalog validation and publication are pending.
+- Git inventory before source edits: master was synchronized with origin/master; no staged, modified, or nonignored untracked paths. The ignored helper, recovery-evidence, and Svelte generated paths remain classified and preserved. No task-owned `/tmp` artifacts remain."""
 
 FTS_016_PR3368_OLD = "These are Tantivy results, not Hatrie measurements."
 FTS_016_PR3368_NEW = "These are Tantivy results, not Hatrie measurements. Open draft PR #3368 adds whole-dictionary-block decode and a bounded raw-byte cache with lazy UTF-8 validation, but reports no comparative performance result; its full workspace and live high-cardinality validation were still in progress."
@@ -870,6 +933,25 @@ def source_edits_cp4818(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4819(snapshot_at: str) -> list[Edit]:
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 232 patterns reconciled on 2026-12-29.", "Supplementary seed map with 233 patterns reconciled on 2026-12-29."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-232 |", FTS_233_PRODUCT_ROW_CP4819),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 233 | Tantivy,", old="| 232 | Tantivy,"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "maps 233/233", old="maps 232/232"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "CP4818 screens open draft Tantivy PR #3368 under existing FTS-016/216 without adding an ID; CP4819 adds FTS-233 for PR #3378's bounds, already represented in Hatrie.", old="CP4818 screens open draft Tantivy PR #3368 under existing FTS-016/216 without adding an ID."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 232 supplementary FTS IDs gives 1064 audited IDs.", "Adding 233 supplementary FTS IDs gives 1065 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-232)", "## FTS primary-catalog deduplication (FTS-001 through FTS-233)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-232 |", CROSSWALK_233_ROW_CP4819),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4819(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| sparse-regex-phrase-postings-reuse |", ADOPTION_BOUNDED_BINARY_DECODE_CP4819),
+        Edit("BENCHMARK.md", "append", "## CP4819 source screen:", BENCHMARK_SECTION_CP4819),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4819, PENDING_CP4819),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4818 source-inventory validation — 2026-12-29", CP4819_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4819", old="FTS_SOURCE_SCREEN ?= cp4818"),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -913,6 +995,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4817(snapshot_at)
     elif screen == "cp4818":
         edits_for_screen = source_edits_cp4818(snapshot_at)
+    elif screen == "cp4819":
+        edits_for_screen = source_edits_cp4819(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -1382,6 +1466,62 @@ def receipt_cp4818(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4818 publication receipt and final validation")
 
 
+def receipt_cp4819(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4819 — Tantivy PR #3378 bounded deserialization and VInt checks\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) CP4819 screened open non-draft Tantivy PR #3378 and added FTS-233 as represented by current Hatrie decoder safeguards. The PR caps initial `Vec`/`String`/`Cow` allocation, rejects truncated strings and malformed SSTable VInts, and checks decoded offset arithmetic; it reports correctness tests but no performance benchmark. Its initial `2^48` corruption fixture narrowed to zero on 32-bit, a review finding the author fixed with checked `usize` conversion. Hatrie's `binaryFieldReader` rejects malformed Uvarints and bounds byte reads; snapshot collection capacities are checked against representability and remaining encoded bytes before the existing cap, and TJF1 validates configured limits before allocation. `TestSnapshotValueBinaryRejectsImpossibleCollectionCountsBeforeAllocation` passed four checks. CP4209's prior snapshot shortcut was rejected because it changed corruption-error precedence. No exact local attempt or candidate timing exists, no Hatrie code changed, and the global eligible count remains zero. Catalog gates passed at FTS 233/233, 1,065 IDs, zero unmapped, 1,344 edges, 1,070 mechanisms (587 represented, 249 excluded, 234 held), and zero eligible. Updater, FTS/crosswalk, inspiration, adoption, benchmark Markdown, focused decoder test, and diff checks passed; every owned-temp audit returned total 0. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        if PENDING_CP4819 in goal_text:
+            goal_anchor = PENDING_CP4819
+        elif OLD_CP4819 in goal_text:
+            goal_anchor = OLD_CP4819
+        else:
+            goal_anchor = done.split("\n\n", 1)[1]
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", goal_anchor, done))
+    next_item = """## CP4820 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen one distinct current source mechanism; inspect source status, Hatrie owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."""
+    if "## CP4820 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4819 source-inventory validation — 2026-12-29
+
+- Baseline catalog gates passed at FTS 232/232, 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), and zero eligible.
+- Open, non-draft Tantivy PR #3378 caps initial deserialization capacity, detects truncated/overflowing SSTable VInts, and checks decoded offsets. It reports correctness tests but no comparative performance data. An upstream review caught a 32-bit length-test narrowing issue; the author fixed it using checked conversion.
+- Hatrie already checks malformed `binary.Uvarint` values and declared payload lengths. Its collection-capacity helper checks `MaxInt` and available minimum encoded bytes before capping initial capacity; TJF1 bounds bytes, records, and updates before allocation. The existing impossible-count test passed four checks in 2.95s. Immediate temp audit: total 0, `remaining: []`.
+- CP4209 rejected a metadata-only snapshot shortcut because it changed corruption-error precedence. No exact Hatrie PR #3378 implementation attempt or candidate timing exists. The PR is represented under FTS-233; no code or behavior changed, and eligible remains 0.
+- Post-edit gates passed: FTS 233/233; 1,065 IDs, zero unmapped, 1,344 edges, 1,070 mechanisms (587 represented, 249 excluded, 234 held), and zero eligible. Updater self-test/source verification, FTS/crosswalk, inspiration, adoption, benchmark Markdown, focused decoder test, and diff checks passed. Every immediate owned-temp audit returned total 0, `remaining: []`.
+- Git inventory: source commit {source_commit} is verified on `origin/master`. No modified, staged, or nonignored untracked paths remain. The 28 classified ignored assets remain preserved: 18 local branch-review helpers, eight recovery-evidence files, and two generated Svelte roots; the expanded ignored count remains 16,522 paths.
+- CP4819 is complete; CP4820 is the next source screen."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4819 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4818 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4819 publication receipt and final validation")
+
+
 def self_test() -> None:
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
@@ -1390,6 +1530,11 @@ def self_test() -> None:
         raise AssertionError("insert-after self-test failed")
     if apply_edit(changed, edit) != changed:
         raise AssertionError("idempotent insert self-test failed")
+    fts233_sample = "| FTS-232 | prior row |\n"
+    fts233_insert = Edit("fixture.md", "insert-after", "| FTS-232 |", FTS_233_PRODUCT_ROW_CP4819)
+    fts233_result = apply_edit(fts233_sample, fts233_insert)
+    if "| FTS-233 |" not in fts233_result or apply_edit(fts233_result, fts233_insert) != fts233_result:
+        raise AssertionError("FTS-233 row insertion/idempotence self-test failed")
     section_edit = Edit("fixture.md", "insert-before", "## CP4808", "## CP4811 source screen\nnew evidence\n")
     section_text = apply_edit("## CP4808\nold evidence\n", section_edit)
     section_text = section_text.replace("new evidence", "new evidence\nupdated note")
@@ -1498,13 +1643,31 @@ def self_test() -> None:
                 raise AssertionError("CP4818 receipt did not repair a legacy completed bullet")
         finally:
             ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (OLD_CP4819 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4819_CLEANUP_PENDING + "\n\n## CP4818 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4819("abcdef1234567890", "2026-12-29 15:46", "0:01")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 15:46 (0:01) CP4819 screened" not in goal_result:
+                raise AssertionError("CP4819 receipt completion self-test failed")
+            if "## CP4820 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4820 receipt handoff self-test failed")
+            if "source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4819 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
     print("FTS source update helper self-test: passed")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818"), default="cp4818")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819"), default="cp4819")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -1531,6 +1694,8 @@ def main() -> int:
             receipt_cp4817(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4818":
             receipt_cp4818(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4819":
+            receipt_cp4819(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

@@ -64646,3 +64646,28 @@ PR #3368's block cache. CH-051 and C216's adverse whole-column dictionary
 results are also adjacent and not measurements of this source. No exact
 Hatrie block-cache attempt or matched workload exists. Add no source ID or
 implementation candidate; keep FTS-016 excluded and FTS-216 held.
+
+## CP4819 source screen: Tantivy PR #3378 bounded deserialization — 2026-12-29
+
+Tantivy PR #3378 caps initial capacity for generic vectors, strings, and
+borrowed string/byte wrappers; reports errors for truncated string/VInt
+inputs; and checks decoded offset additions. Its description provides
+correctness tests but no latency, throughput, allocation, or size comparison.
+An upstream review found the original `2^48` corruption fixture failed to
+exercise 32-bit narrowing; the author changed the decoder to reject lengths
+that do not fit `usize`.
+
+Hatrie already has the matching bounds at its own format boundary:
+`binaryFieldReader.readUvarint` detects truncated and overflowing varints,
+`readBytes` requires the decoded size to fit the remaining payload, and
+`snapshotValueBinaryInitialCapacity` rejects impossible counts before
+allocation and caps the initial reservation. TJF1 also bounds input bytes,
+records, and per-record updates before preallocating. The focused
+`TestSnapshotValueBinaryRejectsImpossibleCollectionCountsBeforeAllocation`
+check passed four cases. These are correctness safeguards, not a new speedup.
+
+No Hatrie implementation or candidate timing ran. CP4209 rejected a
+metadata-only snapshot shortcut because it changed corruption-error
+precedence; preserve that lesson. No exact local implementation attempt for
+PR #3378's generic serializer exists. Map the source as represented under
+FTS-233; leave the global eligible count at zero.
