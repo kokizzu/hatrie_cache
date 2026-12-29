@@ -65705,3 +65705,40 @@ merge owner that benefit upstream. A separate `PackNumericColumns` block candida
 would need its own preregistered parity and representative performance test;
 none was proposed or measured here. No Hatrie code, API, or behavior changed,
 and no local candidate test or benchmark ran.
+
+<a id="cp4852-source-screen-tantivy-pr-3077-whole-column-aggregate-metadata-2026-12-30"></a>
+## CP4852 source screen: Tantivy PR #3077 whole-column aggregate metadata — 2026-12-30
+
+As checked 2026-12-30, [Tantivy PR #3077](https://github.com/quickwit-oss/tantivy/pull/3077)
+is open, draft, and marked non-mergeable at head
+`3851e1cf2e4776b41e0f0dc850805bc6fa05d5bf`; it has two commits and four
+changed files. The proposal uses whole-column statistics to answer `min`,
+`max`, and `count` aggregations without scanning each document. Its PR body
+reports no comparative performance result. Upstream review flags two issues:
+the metadata's encoded float ordering can include a NaN in min/max where the
+prior collector ignores it, and probing a scorer constructs it a second time
+for all aggregate searches, including filtered queries that cannot use this
+fast path. These are upstream review findings, not Hatrie failures.
+
+Hatrie's existing owner is `executeSQLColumnarNumericAggregate` in
+`hat/hatSql/query.go`. For unfiltered `COUNT(*)`, `MIN`, and `MAX`,
+`sqlColumnarMetadataAggregates` accepts only complete segment bounds and
+`sqlColumnarApplyMetadataAggregates` combines their row counts and extrema.
+Filtered or unsupported shapes and incomplete/non-finite metadata keep the
+row-scan path; `typed_table.go` marks a NaN-containing segment invalid. The
+11 focused tests passed for complete metadata, NULLs, incomplete and invalid
+segments, NaN and infinity fallback, filtered queries, empty input, and
+`LIMIT 0`. FTS-211/Engine CH-002 cover numeric segment predicate pruning;
+C209's cached `TypedTable.Stats()` is a separate snapshot API.
+
+The existing `BenchmarkSQLColumnarMinMaxMetadata` compares the same
+100,000-row MIN/MAX query with row scanning and segment metadata. The five
+row-scan samples were 4,629,200, 4,031,631, 4,133,465, 4,231,270, and
+4,078,463 ns/op; metadata samples were 10,733, 10,976, 12,076, 11,477, and
+12,046 ns/op. Their medians are 4,133,465 and 11,477 ns/op (~360.2x), with
+23 allocs/op for both and 7,091 versus 7,072 B/op. The row-scan max/min
+spread was 14.8%, and the metadata spread was 12.5%; both exceed the 5%
+stability gate, so the ratio is descriptive and not acceptance evidence.
+This benchmark does not measure COUNT. No Hatrie source implementation,
+candidate timing, contract, or behavior changed. FTS-253 records this method
+as represented; no implementation candidate is selected.

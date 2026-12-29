@@ -23,19 +23,18 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-30 05:06 SGT
+## Current audit snapshot — 2026-12-30 05:48 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,086 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,087 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 213/213, and supplementary FTS 252/252. It found zero unmapped
-IDs, 1,365 source-to-mechanism edges, and 1,091 distinct mechanisms:
-588 represented, 265 excluded, 238 held, zero unresolved, and zero
-eligible. CP4851 adds excluded FTS-252 for Tantivy PR #3331's block-wise u64
-column encoding. Hatrie has no matching fast-field codec writer or columnar
-merge owner; its optional numeric batch conversion has a distinct one-pass
-writer after type validation. The upstream microbenchmarks do not establish
-a local gain, and end-to-end index builds are mostly within noise. See CP4851
-in `GOAL_PROGRESS.md`.
+Redpanda 213/213, and supplementary FTS 253/253. It found zero unmapped
+IDs, 1,366 source-to-mechanism edges, and 1,092 distinct mechanisms:
+589 represented, 265 excluded, 238 held, zero unresolved, and zero
+eligible. CP4852 adds represented FTS-253 for Tantivy PR #3077's whole-column
+min/max/count metadata fast path. Hatrie's compatible SQL metadata aggregate
+route already exists and has focused parity coverage; its latest descriptive
+MIN/MAX benchmark exceeded the 5% sample-spread gate, so it is not candidate
+acceptance evidence. See CP4852 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -209,6 +208,7 @@ in `GOAL_PROGRESS.md`.
 | nested-memory-accounting | FTS-038 | excluded | CP3349 | SQL group limits do not traverse nested facet buckets. |
 | computed-text-aggregation-memory-accounting | FTS-251 | excluded | CP4850 | Tantivy #3205 charges computed-source term dictionary allocations to aggregation limits. Hatrie has caller-supplied reservations and narrower persistent-table/spill budgets, but no per-source dynamic aggregation dictionary owner. The PR reports no comparative performance benchmark; direct transfer changes resource-limit/error behavior. |
 | blockwise-u64-column-encoding | FTS-252 | excluded | CP4851 | Tantivy #3331 batches stats, codec fitting, bitpacking and columnar merges; Hatrie's optional `PackNumericColumns` only converts homogeneous SQL values to transient fixed-width bytes and a validity bitmap. No matching fast-field codec writer or merge owner exists. Upstream codec gains are 2.4–5.4x, while end-to-end index builds are mostly within noise; there is no matched Hatrie timing or exact local attempt. |
+| whole-column-aggregate-metadata | FTS-253 | represented | CP4852 | Existing `executeSQLColumnarNumericAggregate` reconstructs unfiltered `COUNT(*)`, `MIN`, and `MAX` from complete `ColumnarNumericSegments`; unsupported, filtered, incomplete, NaN, and infinite metadata retain the row-scan fallback. Eleven focused parity tests passed. The existing five-sample MIN/MAX benchmark's 360.2x median ratio is descriptive because arm spreads were 14.8% and 12.5%, above the 5% stability gate; COUNT was not benchmarked. No source-specific Hatrie implementation attempt or behavior change exists. |
 | density-aware-union | FTS-039 | held | CP4792 | PR #3224 closed and folded into open PR #3304, which adds adaptive buffering and posting-block bitset fill. Open PR #3228 separately uses whole-segment bitsets for wider sparse-to-moderate term unions in Count and unscored bulk collection; its upstream 53-term sparse Count improves 250 to 92 microseconds while peak allocation rises 276 to 544 KB, with broader slower cases and x86/segment validation pending. Its review summary still flags Count short-circuit and consumed-bitset correctness. These upstream results are not Hatrie evidence. Hatrie has no scorer or segment Count path; local unchanged-source controls failed before candidate timing. No non-test caller or matched local workload exists. |
 | range-complement | FTS-040 | held | CP4150 | Initial NOT BETWEEN complement admitted NaN. Preserve NULL and ordering checks. |
 | lazy-query-graph | FTS-041 | excluded | CP4150 | Current query terms are flat. Graph traversal would require new semantics. |

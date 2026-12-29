@@ -2732,6 +2732,110 @@ def source_edits_cp4851(snapshot_at: str) -> list[Edit]:
     ]
 
 
+PENDING_CP4852 = """## CP4852 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+
+FTS_253_AGGREGATE_METADATA_CP4852 = """| FTS-253 | Open draft Tantivy PR [#3077](https://github.com/quickwit-oss/tantivy/pull/3077), checked 2026-12-30 at head `3851e1cf2e4776b41e0f0dc850805bc6fa05d5bf` (two commits, four files; last updated 2026-09-06 UTC), proposes using whole-column statistics to avoid scanning for `min`, `max`, and `count` aggregations. The PR body gives no comparative performance result and GitHub marks it non-mergeable. Upstream review flags an `f64` NaN min/max mismatch (encoded metadata can select NaN where the prior collector ignores it) and a probe that constructs aggregation scorers twice, including for filtered queries that cannot use the metadata path. | Hatrie's existing `executeSQLColumnarNumericAggregate` in `hat/hatSql/query.go` calls `sqlColumnarMetadataAggregates` and applies complete `ColumnarNumericSegments` to unfiltered `COUNT(*)`, `MIN`, and `MAX`. Unsupported shapes, filtered queries, incomplete bounds, and NaN/Inf metadata fall back to row scanning; the segment producer marks NaN-containing ranges invalid. Focused tests cover NULLs, incomplete and non-finite metadata, filtered queries, empty input, and `LIMIT 0`. | Represented by the existing Hatrie metadata aggregate fast path; no new implementation candidate is needed. FTS-211 and Engine CH-002 cover adjacent numeric segment pruning for predicates, while C209 caches a separate `TypedTable.Stats()` snapshot. No FTS-253-specific failed Hatrie attempt exists. `BenchmarkSQLColumnarMinMaxMetadata` compares a 100,000-row scan with segment metadata: five-sample medians were 4,133,465 ns/op and 11,477 ns/op (~360.2x), with 23 allocations per operation in both arms. However, max/min timing spreads were 14.8% and 12.5%, above the 5% stable-control gate; treat these as descriptive only. This benchmark measures MIN/MAX, not COUNT. No Hatrie code, contract, or behavior changed. |"""
+
+FTS_253_CROSSWALK_ROW_CP4852 = """| FTS-253 | FTS-211 covers the same numeric segment metadata for predicate pruning, not whole-column aggregate evaluation; FTS-054's histogram bucket counting is also a different consumer. | Engine CH-002 uses segment min/max to skip predicate ranges; the aggregate consumer is the existing SQL fast path. | CH-06's sparse-mark caching is a different metadata owner and consumer. | C209 caches a separate typed-table statistics snapshot; its API is adjacent, not the SQL aggregate route. | RPD-043 Parquet page indexes can carry file/page bounds, but Hatrie has no matching remote columnar reader or file-level aggregate path. | Tantivy #3077 proposes using whole-column min/max/count metadata to avoid an aggregate scan, but its draft has no comparative timings and review flags NaN correctness and duplicate scorer construction. Hatrie's `executeSQLColumnarNumericAggregate` already uses complete segment metadata for unfiltered `COUNT(*)`, `MIN`, and `MAX`; `sqlColumnarMetadataAggregates` limits this to the supported exact shape. The five-sample 100,000-row MIN/MAX benchmark measured medians of 4,133,465 ns/op for row scanning and 11,477 ns/op for metadata, with 23 allocs/op each; timing spreads exceeded 5%, so this is descriptive, not a stable acceptance result. Existing parity tests cover NULLs, invalid/non-finite metadata fallback, filters, and empty/limit behavior. | Represented by current Hatrie SQL aggregate metadata execution. Do not duplicate the method or accept the unstable benchmark as a fresh candidate gate; retain exact fallback behavior for unsupported and ambiguous metadata. |"""
+
+ADOPTION_AGGREGATE_METADATA_CP4852 = """| whole-column-aggregate-metadata | FTS-253 | represented | CP4852 | Existing `executeSQLColumnarNumericAggregate` reconstructs unfiltered `COUNT(*)`, `MIN`, and `MAX` from complete `ColumnarNumericSegments`; unsupported, filtered, incomplete, NaN, and infinite metadata retain the row-scan fallback. Eleven focused parity tests passed. The existing five-sample MIN/MAX benchmark's 360.2x median ratio is descriptive because arm spreads were 14.8% and 12.5%, above the 5% stability gate; COUNT was not benchmarked. No source-specific Hatrie implementation attempt or behavior change exists. |"""
+
+
+def adoption_snapshot_cp4852(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,087 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 253/253. It found zero unmapped
+IDs, 1,366 source-to-mechanism edges, and 1,092 distinct mechanisms:
+589 represented, 265 excluded, 238 held, zero unresolved, and zero
+eligible. CP4852 adds represented FTS-253 for Tantivy PR #3077's whole-column
+min/max/count metadata fast path. Hatrie's compatible SQL metadata aggregate
+route already exists and has focused parity coverage; its latest descriptive
+MIN/MAX benchmark exceeded the 5% sample-spread gate, so it is not candidate
+acceptance evidence. See CP4852 in `GOAL_PROGRESS.md`."""
+
+
+BENCHMARK_SECTION_CP4852 = """<a id="cp4852-source-screen-tantivy-pr-3077-whole-column-aggregate-metadata-2026-12-30"></a>
+## CP4852 source screen: Tantivy PR #3077 whole-column aggregate metadata — 2026-12-30
+
+As checked 2026-12-30, [Tantivy PR #3077](https://github.com/quickwit-oss/tantivy/pull/3077)
+is open, draft, and marked non-mergeable at head
+`3851e1cf2e4776b41e0f0dc850805bc6fa05d5bf`; it has two commits and four
+changed files. The proposal uses whole-column statistics to answer `min`,
+`max`, and `count` aggregations without scanning each document. Its PR body
+reports no comparative performance result. Upstream review flags two issues:
+the metadata's encoded float ordering can include a NaN in min/max where the
+prior collector ignores it, and probing a scorer constructs it a second time
+for all aggregate searches, including filtered queries that cannot use this
+fast path. These are upstream review findings, not Hatrie failures.
+
+Hatrie's existing owner is `executeSQLColumnarNumericAggregate` in
+`hat/hatSql/query.go`. For unfiltered `COUNT(*)`, `MIN`, and `MAX`,
+`sqlColumnarMetadataAggregates` accepts only complete segment bounds and
+`sqlColumnarApplyMetadataAggregates` combines their row counts and extrema.
+Filtered or unsupported shapes and incomplete/non-finite metadata keep the
+row-scan path; `typed_table.go` marks a NaN-containing segment invalid. The
+11 focused tests passed for complete metadata, NULLs, incomplete and invalid
+segments, NaN and infinity fallback, filtered queries, empty input, and
+`LIMIT 0`. FTS-211/Engine CH-002 cover numeric segment predicate pruning;
+C209's cached `TypedTable.Stats()` is a separate snapshot API.
+
+The existing `BenchmarkSQLColumnarMinMaxMetadata` compares the same
+100,000-row MIN/MAX query with row scanning and segment metadata. The five
+row-scan samples were 4,629,200, 4,031,631, 4,133,465, 4,231,270, and
+4,078,463 ns/op; metadata samples were 10,733, 10,976, 12,076, 11,477, and
+12,046 ns/op. Their medians are 4,133,465 and 11,477 ns/op (~360.2x), with
+23 allocs/op for both and 7,091 versus 7,072 B/op. The row-scan max/min
+spread was 14.8%, and the metadata spread was 12.5%; both exceed the 5%
+stability gate, so the ratio is descriptive and not acceptance evidence.
+This benchmark does not measure COUNT. No Hatrie source implementation,
+candidate timing, contract, or behavior changed. FTS-253 records this method
+as represented; no implementation candidate is selected.
+"""
+
+
+CP4852_CLEANUP_PENDING = """## CP4852 source-inventory validation — 2026-12-30
+
+- Resume preflight succeeded on verified `master`: `HEAD == FETCH_HEAD == origin/master` with zero ahead/behind. There are zero staged, modified, or nonignored untracked paths. The 27 ignored entries remain classified as local branch-recovery helpers/evidence and generated Svelte output; no deletion or ignore-rule change is needed. `recovery-artifacts` is 6.1 MiB.
+- Focused `TestSQLColumnar(MinMax|Metadata)` parity passed 11 cases; the immediate owned-temp audit returned total 0 and `remaining: []`.
+- The existing five-sample `benchmark-c209` target passed in 31.07 seconds. For the 100,000-row MIN/MAX query, row-scan samples were 4,629,200, 4,031,631, 4,133,465, 4,231,270, and 4,078,463 ns/op; segment-metadata samples were 10,733, 10,976, 12,076, 11,477, and 12,046 ns/op. Medians were 4,133,465 and 11,477 ns/op (~360.2x); both arms used 23 allocs/op. Max/min spreads (14.8% and 12.5%) exceed the 5% stability gate, so the result is descriptive only. The immediate owned-temp audit returned total 0 and `remaining: []`.
+- The baseline source-updater self-test passed before edits. The first test-first updater run failed as expected because `source_edits_cp4852` was not implemented; it stopped before catalog writes, and its immediate owned-temp audit returned total 0 and `remaining: []`.
+- The first post-implementation updater self-test failed because its crosswalk assertion expected the `sqlColumnarMetadataAggregates` gate name, which the row had not included. No repository catalog files were written; the immediate owned-temp audit returned total 0 and `remaining: []`. The row now names the exact eligibility function.
+- The first post-apply source-updater self-test failed because its cleanup-anchor assertion allowed only the CP4851 prior state, although CP4852's pending cleanup section was already present. No repository files were written by the failed check; owned-temp and exact source-prefix audits were empty. The assertion now accepts both valid idempotent states.
+- A subsequent post-apply updater self-test replayed the obsolete CP4851 full-plan fixture against the current 253-row source map and failed because its old 251-row seed anchor was absent. The failed check made no repository writes; owned-temp and exact source-prefix audits were empty. Replaced that stale replay with an apply/verify/receipt fixture for active CP4852.
+- Tantivy PR #3077 is an open draft marked non-mergeable at head `3851e1cf2e4776b41e0f0dc850805bc6fa05d5bf`. Its body has no comparative timing; review flags NaN extrema behavior and duplicate scorer construction. Hatrie's existing SQL aggregate metadata path handles only exact unfiltered `COUNT(*)`, `MIN`, and `MAX` from complete segment metadata and retains row-scan fallback for ambiguous cases. Add FTS-253 as represented; no Hatrie code or behavior changed and no new candidate is selected.
+- Final source/crosswalk/adoption and benchmark-Markdown validation, exact temp cleanup, publication, and completion receipt remain pending."""
+
+
+def source_edits_cp4852(snapshot_at: str) -> list[Edit]:
+    old_summary = "CP4850 adds excluded FTS-251 for Tantivy PR #3205's computed-text aggregation memory accounting; CP4851 adds excluded FTS-252 for Tantivy PR #3331's block-wise u64 column encoding, which has no matching Hatrie codec writer or columnar merge owner; `verify-fts-catalog-crosswalk` maps 252/252 across the four core catalogs and Redpanda."
+    new_summary = "CP4850 adds excluded FTS-251 for Tantivy PR #3205's computed-text aggregation memory accounting; CP4851 adds excluded FTS-252 for Tantivy PR #3331's block-wise u64 column encoding, which has no matching Hatrie codec writer or columnar merge owner; CP4852 adds represented FTS-253 for Tantivy PR #3077's whole-column aggregate metadata path, already present in Hatrie's SQL executor; `verify-fts-catalog-crosswalk` maps 253/253 across the four core catalogs and Redpanda."
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_anchor = (
+        "## CP4852 source-inventory validation — 2026-12-30"
+        if "## CP4852 source-inventory validation — 2026-12-30" in cleanup_text
+        else "## CP4851 source-inventory validation — 2026-12-30"
+    )
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 252 patterns reconciled on 2026-12-30.", "Supplementary seed map with 253 patterns reconciled on 2026-12-30."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-252 |", FTS_253_AGGREGATE_METADATA_CP4852),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 253 |", "| 252 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", old_summary, new_summary),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 252 supplementary FTS IDs gives 1086 audited IDs.", "Adding 253 supplementary FTS IDs gives 1087 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-252)", "## FTS primary-catalog deduplication (FTS-001 through FTS-253)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-252 |", FTS_253_CROSSWALK_ROW_CP4852),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4852(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| blockwise-u64-column-encoding |", ADOPTION_AGGREGATE_METADATA_CP4852),
+        Edit("BENCHMARK.md", "append", "## CP4852 source screen:", BENCHMARK_SECTION_CP4852),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", cleanup_anchor, CP4852_CLEANUP_PENDING, end_marker="## CP4847 source-inventory validation — 2026-12-30"),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4852", old="FTS_SOURCE_SCREEN ?= cp4851"),
+    ]
+
+
 PENDING_CP4841 = """## CP4841 — Tantivy PR #3303 numeric fast-field range-to-ID scan
 
 - [ ] Screened open draft Tantivy PR #3303 and added excluded FTS-246 for its high-level full-range short-circuit and chunked `get_ids_for_value_range` scan. The PR reports upstream fast-field and end-to-end range/aggregation improvements, with four successful GitHub checks, but those are not Hatrie measurements. Hatrie numeric columns are fixed-width 64-bit values with segment min/max pruning and per-row exact predicates; it has no compressed fast-field range-to-ID reader. FTS-012 covers the lower-level `get_range` decoder; RPD-204/205 cover packed codec write/full-block decode. Their earlier frame-growth rejections and unmeasured held schedules remain unchanged. No exact PR-3303 local attempt, Hatrie parity test, or candidate timing exists. Direct transfer needs a new compressed fast-field/range-ID owner outside the no-contract-change scope. Catalog validation passed at FTS 246/246, 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved, and zero eligible; source publication and receipt remain pending."""
@@ -3242,6 +3346,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810", skip_pending_cleanup
         edits_for_screen = source_edits_cp4850(snapshot_at)
     elif screen == "cp4851":
         edits_for_screen = source_edits_cp4851(snapshot_at)
+    elif screen == "cp4852":
+        edits_for_screen = source_edits_cp4852(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -5353,6 +5459,72 @@ def receipt_cp4851(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4851 publication receipt and final validation")
 
 
+def receipt_cp4852(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4852 — Tantivy PR #3077 whole-column aggregate metadata screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open draft Tantivy PR #3077 at head `3851e1cf2e4776b41e0f0dc850805bc6fa05d5bf`; it proposes using whole-column statistics to avoid scans for min/max/count and reports no comparative performance result. Upstream review flags NaN min/max correctness and duplicate scorer construction on filtered queries. Hatrie's existing `executeSQLColumnarNumericAggregate` already uses complete segment metadata for unfiltered COUNT(*), MIN, and MAX, with focused NULL, invalid/non-finite metadata, filter, empty, and LIMIT parity coverage. Added FTS-253 as represented. The 100,000-row MIN/MAX benchmark's five-sample medians were 4,133,465 ns/op for row scan and 11,477 ns/op for metadata (~360.2x), with 23 allocs/op each; max/min spreads were 14.8% and 12.5%, above the 5% stability gate, so this is descriptive only and does not qualify a new candidate. COUNT was not benchmarked. No Hatrie code, contract, or behavior changed. Final catalog validation passed at FTS 253/253, 1,087 IDs, zero unmapped, 1,366 edges, 1,092 mechanisms (589 represented, 265 excluded, 238 held), zero unresolved, and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        if PENDING_CP4852 in goal_text:
+            goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4852, done))
+        else:
+            goal_text = apply_edit(
+                goal_text,
+                Edit(
+                    "GOAL_PROGRESS.md",
+                    "section-replace",
+                    "## CP4852 — Tantivy PR #3077 whole-column aggregate metadata screen",
+                    done,
+                    end_marker="## CP4853 — next distinct Redpanda or FTS/Tantivy source screen",
+                ),
+            )
+    next_item = """## CP4853 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4853 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = CP4852_CLEANUP_PENDING.replace(
+        "- Final source/crosswalk/adoption and benchmark-Markdown validation, exact temp cleanup, publication, and completion receipt remain pending.",
+        f"- Final FTS/source/crosswalk/adoption and benchmark-Markdown validation passed at FTS 253/253, 1,087 IDs, zero unmapped, 1,366 edges, 1,092 mechanisms (589 represented, 265 excluded, 238 held), zero unresolved, and zero eligible. Immediate owned-temp audits returned total 0 and `remaining: []`. The MIN/MAX benchmark remained descriptive because both sample spreads exceeded 5%. No Hatrie code, candidate parity test, or production behavior changed.\n- Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4852 is complete and CP4853 remains open.",
+    )
+    cleanup_text = apply_edit(
+        cleanup_text,
+        Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP4852 source-inventory validation — 2026-12-30",
+            cleanup_done,
+            end_marker="## CP4847 source-inventory validation — 2026-12-30",
+        ),
+    )
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4852 publication receipt and final validation")
+
+
 def self_test() -> None:
     global ROOT
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
@@ -5730,11 +5902,52 @@ def self_test() -> None:
         raise AssertionError("CP4851 Makefile default self-test failed")
     if any("FTS-253" in edit.replacement for edit in cp4851_edits):
         raise AssertionError("CP4851 duplicate FTS ID self-test failed")
+    cp4852_edits = source_edits_cp4852("2026-12-30 06:00")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "insert-after" and edit.anchor == "| FTS-252 |" and "#3077" in edit.replacement and "FTS-253" in edit.replacement for edit in cp4852_edits):
+        raise AssertionError("CP4852 FTS-253 source row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and edit.anchor == "| FTS-252 |" and "sqlColumnarMetadataAggregates" in edit.replacement for edit in cp4852_edits):
+        raise AssertionError("CP4852 FTS-253 crosswalk row self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.operation == "insert-after" and edit.anchor == "| blockwise-u64-column-encoding |" and "FTS-253" in edit.replacement and "represented" in edit.replacement for edit in cp4852_edits):
+        raise AssertionError("CP4852 adoption row self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "Tantivy PR #3077" in edit.replacement and "14.8%" in edit.replacement and "11,477 ns/op" in edit.replacement for edit in cp4852_edits):
+        raise AssertionError("CP4852 source and benchmark evidence self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "section-replace" and edit.anchor in {"## CP4851 source-inventory validation — 2026-12-30", "## CP4852 source-inventory validation — 2026-12-30"} and "CP4852" in edit.replacement for edit in cp4852_edits):
+        raise AssertionError("CP4852 cleanup evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4852" in edit.replacement for edit in cp4852_edits):
+        raise AssertionError("CP4852 Makefile default self-test failed")
+    if any("FTS-254" in edit.replacement for edit in cp4852_edits):
+        raise AssertionError("CP4852 duplicate FTS ID self-test failed")
+    if any(edit.path == "GOAL_PROGRESS.md" for edit in cp4852_edits):
+        raise AssertionError("CP4852 must keep progress open until publication receipt")
     completed_receipt_cp4851 = "## CP4851 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4851 is complete and CP4852 remains open."
     if not source_update_receipt_is_complete(completed_receipt_cp4851, "cp4851"):
         raise AssertionError("CP4851 completed receipt recognition self-test failed")
     if source_update_receipt_is_complete(CP4851_CLEANUP_PENDING, "cp4851"):
         raise AssertionError("CP4851 pending cleanup was mistaken for a completed receipt")
+    completed_receipt_cp4852 = "## CP4852 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4852 is complete and CP4853 remains open."
+    if not source_update_receipt_is_complete(completed_receipt_cp4852, "cp4852"):
+        raise AssertionError("CP4852 completed receipt recognition self-test failed")
+    if source_update_receipt_is_complete(CP4852_CLEANUP_PENDING, "cp4852"):
+        raise AssertionError("CP4852 pending cleanup was mistaken for a completed receipt")
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4852-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4852 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4852_CLEANUP_PENDING + "\n\n## CP4847 source-inventory validation — 2026-12-30\nolder receipt\n"
+        atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            receipt_cp4852("abcdef1234567890", "2026-12-30 06:20", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "Screened open draft Tantivy PR #3077" not in goal_result:
+                raise AssertionError("CP4852 receipt completion self-test failed")
+            if "## CP4853 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4853 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4852 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
     completed_receipt = "## CP4848 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4848 is complete and CP4849 remains open."
     if not source_update_receipt_is_complete(completed_receipt, "cp4848"):
         raise AssertionError("CP4848 completed receipt recognition self-test failed")
@@ -5856,24 +6069,24 @@ def self_test() -> None:
                 raise AssertionError("CP4851 receipt refresh self-test failed")
         finally:
             ROOT = original_root
-    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4851-verify-test-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4852-verify-test-") as scratch:
         fixture_root = Path(scratch)
-        source_paths = {edit.path for edit in cp4851_edits} | {"GOAL_PROGRESS.md"}
+        source_paths = {edit.path for edit in cp4852_edits} | {"GOAL_PROGRESS.md"}
         for relative in source_paths:
             source_path = ROOT / relative
             fixture_path = fixture_root / relative
             fixture_path.parent.mkdir(parents=True, exist_ok=True)
             atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
-        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4851 + "\n").encode("utf-8"), 0o600)
-        cleanup_fixture = CP4850_CLEANUP_PENDING + "\n\n## CP4847 source-inventory validation — 2026-12-30\nolder receipt\n"
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4852 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4851_CLEANUP_PENDING + "\n\n## CP4847 source-inventory validation — 2026-12-30\nolder receipt\n"
         atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
         original_root = ROOT
         ROOT = fixture_root
         try:
-            plan("2026-12-30 05:00", True, "cp4851")
-            verify_source_update("2026-12-30 05:00", "cp4851")
-            receipt_cp4851("abcdef1234567890", "2026-12-30 05:15", "0:15")
-            verify_source_update("2026-12-30 05:00", "cp4851")
+            plan("2026-12-30 05:48", True, "cp4852")
+            verify_source_update("2026-12-30 05:48", "cp4852")
+            receipt_cp4852("abcdef1234567890", "2026-12-30 06:20", "0:10")
+            verify_source_update("2026-12-30 05:48", "cp4852")
         finally:
             ROOT = original_root
     cp4837_edits = source_edits_cp4837("2026-12-29 22:40")
@@ -6407,7 +6620,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851"), default="cp4851")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852"), default="cp4852")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -6488,6 +6701,8 @@ def main() -> int:
             receipt_cp4850(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4851":
             receipt_cp4851(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4852":
+            receipt_cp4852(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
