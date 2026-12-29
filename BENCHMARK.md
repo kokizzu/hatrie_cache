@@ -64888,3 +64888,28 @@ direct-emission trial passed parity but failed its unchanged-source A/A gate
 with spreads from 23.09% to 104.56%; it is not evidence for this method and
 must not be replayed unchanged. No Hatrie code or behavior changed. The
 catalog eligibility gate remains zero.
+
+## CP4827 source screen: Tantivy #3383 reopened-writer opstamp — 2026-12-29
+
+Open, non-draft Tantivy [PR #3383](https://github.com/quickwit-oss/tantivy/pull/3383)
+fixes #3186. A reopened `IndexWriter` previously started its stamper at the
+last committed opstamp. If its first operation was a delete followed by an
+add, a concurrent segment merge could treat that delete as already applied
+and skip it, leaving the old document beside its replacement. The proposed
+fix starts at last + 1 and adds a regression with eight committed segments,
+writer reopen, delete/add, commit and merge. The PR body reports formatting
+and diff checks but says the full Cargo suite could not run because concurrent
+jobs held the cache lock and the offline cache lacked `alloca`. No comparative
+performance data is reported.
+
+Hatrie has no Tantivy `IndexWriter`, segment delete opstamp or search-index
+merge. Its persistent `CommandJournal` has the related high-water invariant:
+`OpenCommandJournalWithOptions` scans the maximum persisted sequence and
+`advanceSequenceLocked` sets the next append to max + 1. The journal handles
+`MaxUint64` exhaustion explicitly. `TestCommandJournalReplayScansLargeHistory`
+checks the recovered sequence; `TestOpenCommandJournalAtMaxSequenceReplaysButRejectsAppend`
+covers the terminal boundary. No Hatrie source change or test was needed for
+this screen. No exact local attempt, failure, or candidate timing was found.
+Record FTS-236 as represented at the invariant level; do not add an
+index-segment delete or merge path. The prior FTS-220 and Block-WAND A/A
+closures concern different posting-query methods and remain closed.

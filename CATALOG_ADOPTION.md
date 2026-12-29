@@ -23,20 +23,20 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 18:37 SGT
+## Current audit snapshot — 2026-12-29 19:06 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,068 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,069 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 212/212, and supplementary FTS 235/235. It found zero unmapped
-IDs, 1,347 source-to-mechanism edges, and 1,073 distinct mechanisms:
-587 represented, 251 excluded, 235 held, zero unresolved, and zero
-eligible. CP4825 adds excluded FTS-235 for Tantivy's scored/unscored
-sloppy-phrase matching correction. Hatrie has exact phrase and adjacent-gap
-proximity predicates but no accumulated slop or scored/unscored phrase path;
-transferring the proposal would change query behavior. Keep it excluded and
-do not reuse unrelated FTS-020 timing history. The ledger-derived eligible
-count remains zero. See CP4825 in `GOAL_PROGRESS.md`. A complete ID map does
-not convert an excluded or held mechanism into an eligible optimization.
+Redpanda 212/212, and supplementary FTS 236/236. It found zero unmapped
+IDs, 1,348 source-to-mechanism edges, and 1,074 distinct mechanisms:
+588 represented, 251 excluded, 235 held, zero unresolved, and zero
+eligible. CP4827 adds represented FTS-236 for Tantivy's reopened-writer
+opstamp high-water invariant. Hatrie's command journal scans the maximum
+persisted sequence on open and starts at the next sequence, but has no
+per-segment delete opstamp or index-merge path. No production or behavior
+change is needed. The ledger-derived eligible count remains zero. See CP4827
+in `GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
+mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -1108,6 +1108,7 @@ not convert an excluded or held mechanism into an eligible optimization.
 | dense-fts-posting-intersection | FTS-220 | held | CP4797 | MatchAllInto still uses the smallest posting plus per-row Contains probes. A separate TR-026 wordwise prototype passed parity, but unchanged-source A/A controls failed 5% stability before candidate timing. Any FTS adaptation needs separate parity and fresh stable controls; do not retry the TR-026 schedule unchanged. |
 | empty-docstore-offset-suppression | FTS-221 | excluded | CP4824 | Issue #3245 reports 4.02 `.store` bytes per no-STORED document and 471 MB at 117M docs. Open PR #3393 has two unresolved review findings: alternating stored/empty docs fragment payload blocks (5,000 one-doc blocks plus 5,000 checkpoints versus 9 payload blocks), and 10,000 single-doc segments retain 10,000 checkpoints (~28 KiB) after merge. Hatrie has no persistent document-store owner or caller; tuple/column field offsets are in-memory. No local attempt or candidate timing exists. |
 | scored-unscored-sloppy-phrase-parity | FTS-235 | excluded | CP4825 | Tantivy #3215 changes 3+-term sloppy phrase membership so scoring and unscored collectors agree. Hatrie has exact phrase and adjacent-token max-gap proximity predicates, no accumulated slop or scored/unscored phrase path, and no DeleteQuery FTS owner. Upstream review iterations reported large isolated slowdowns; the latest long-phrase thread remains unresolved and no final comparative benchmark is provided. Do not change Hatrie query behavior. |
+| monotonic-journal-sequence-after-reopen | FTS-236 | represented | CP4827 | Tantivy #3383 advances a reopened IndexWriter opstamp to last committed + 1 so concurrent segment merges do not skip a new delete. Hatrie's `OpenCommandJournalWithOptions` scans the maximum persisted sequence and `advanceSequenceLocked` starts the next append at max + 1, with explicit maximum-sequence exhaustion handling. The journal has no Tantivy-style segment delete advancement or index merge. No local FTS-236 attempt or performance timing exists. |
 
 | date-histogram-bool-filter-rewrite | FTS-230 | excluded | CP4814 | OpenSearch #24161 recognizes a date range under `bool.filter` for an existing points-index histogram fast path, with `min_score` and score-dependent subaggregation guards. Hatrie has no points index or SQL date-histogram caller; `TypedTable.Histogram` is a separate snapshot API. FTS-054 interval skipping and FTS-069 collection batching are distinct. |
 

@@ -713,6 +713,23 @@ count remains zero. See CP4825 in `GOAL_PROGRESS.md`. A complete ID map does
 not convert an excluded or held mechanism into an eligible optimization."""
 
 
+def adoption_snapshot_cp4827(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,069 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 212/212, and supplementary FTS 236/236. It found zero unmapped
+IDs, 1,348 source-to-mechanism edges, and 1,074 distinct mechanisms:
+588 represented, 251 excluded, 235 held, zero unresolved, and zero
+eligible. CP4827 adds represented FTS-236 for Tantivy's reopened-writer
+opstamp high-water invariant. Hatrie's command journal scans the maximum
+persisted sequence on open and starts at the next sequence, but has no
+per-segment delete opstamp or index-merge path. No production or behavior
+change is needed. The ledger-derived eligible count remains zero. See CP4827
+in `GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
+mechanism into an eligible optimization."""
+
+
 CP4815_CLEANUP_PENDING = """## CP4815 source-inventory validation — 2026-12-29
 
 - Baseline gates passed before edits: FTS 230/230, 1,062 IDs, zero unmapped, 1,341 edges, 1,067 mechanisms (586 represented, 247 excluded, 234 held), zero eligible; owned-temp inventory was empty.
@@ -894,6 +911,46 @@ ADOPTION_EMPTY_DOCSTORE_CP4824 = """| empty-docstore-offset-suppression | FTS-22
 FTS_235_PRODUCT_ROW_CP4825 = """| FTS-235 | Open, non-draft Tantivy PR [#3215](https://github.com/quickwit-oss/tantivy/pull/3215) fixes 3+-term sloppy phrases matching different documents when scoring is disabled: the old unscored path ignored slop already spent and could make `Count`/`DocSetCollector` disagree with `TopDocs` or delete extra documents in `delete_query`. The PR switches both paths to exact positional match checks and keeps the greedy count for scoring. Its author reports a 1,347-pass library test run and a randomized brute-force cross-check; these are upstream tests, not Hatrie evidence. Review iterations reported about 25 ms versus 4 µs for 100 impossible-candidate checks, 93 ms versus 0.5 ms for five long-prefix checks, and 26 ms versus 1.7 ms for 1,000 checks on a 128-term exact phrase. Authors later describe fixes in #7aef7ce, #7b3d0ac, and #585846e; the latest long-phrase performance review thread remains unresolved, and the PR has no final comparative benchmark. | Hatrie's `CONTAINS_PHRASE` is exact contiguous matching; `CONTAINS_PROXIMITY` limits gaps between adjacent query tokens. It has no accumulated phrase-slop scorer, scored/unscored phrase paths, or `delete_query` search path. CH-U13 owns exact phrase-pair postings and TT-024 owns SQL positional proximity; neither has Tantivy's scoring-mode split. | Exclude for semantic mismatch and no behavior-preserving candidate. The upstream review timings are intermediate revisions, not a final benchmark or Hatrie measurements. The FTS-020/CH-U13 two-token direct-emission attempt passed parity but its six unchanged-source A/A spreads were 23.09%–104.56%; that failed schedule is unrelated and remains closed. No FTS-235-specific Hatrie attempt or timing exists. Do not reuse the FTS-020 schedule or add sloppy-search semantics. |"""
 CROSSWALK_FTS_235_CP4825 = """| FTS-235 | No exact Product Idea Gaps row; this PR fixes accumulated sloppy-phrase matching semantics. | Engine CH-025/CH-026 own exact phrase and positional SQL checks, without a scored/unscored phrase-scorer split. | Backlog CH-25/CH-26 map the same token/phrase owners; no accumulated-slop scorer. | FTS-020 covers exact two-token phrase postings, not total-window slop semantics. | None: no Redpanda sloppy-phrase scorer or delete-query path. | Open Tantivy PR #3215 aligns scored and unscored 3+-term sloppy PhraseQuery membership after the unscored path could ignore carried slop. Hatrie's `CONTAINS_PHRASE` is contiguous exact match and `CONTAINS_PROXIMITY` bounds gaps between adjacent tokens; there is no accumulated slop or scored/unscored split. The PR's review iterations reported large isolated slowdowns; the latest long-phrase review thread remains unresolved although the author reports a fix. Those figures are upstream and no final comparative benchmark is supplied. No exact Hatrie attempt or candidate timing exists. | Exclude: adopting the total-slop matching and scoring path would add query semantics and behavior; no behavior-preserving optimization candidate is established. |"""
 ADOPTION_SLOPPY_PHRASE_CP4825 = """| scored-unscored-sloppy-phrase-parity | FTS-235 | excluded | CP4825 | Tantivy #3215 changes 3+-term sloppy phrase membership so scoring and unscored collectors agree. Hatrie has exact phrase and adjacent-token max-gap proximity predicates, no accumulated slop or scored/unscored phrase path, and no DeleteQuery FTS owner. Upstream review iterations reported large isolated slowdowns; the latest long-phrase thread remains unresolved and no final comparative benchmark is provided. Do not change Hatrie query behavior. |"""
+OLD_CP4827 = """## CP4827 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4827 = """## CP4827 — Tantivy PR #3383 reopened-writer opstamp high-water
+
+- [ ] Screened open, non-draft Tantivy PR #3383, adding FTS-236 for the invariant that a reopened writer must allocate an opstamp above the last committed one. Tantivy's old writer could reuse the committed opstamp for a delete; a concurrent segment merge could then skip that delete and leave the replaced document. The PR adds an eight-segment reopen/delete/add/merge regression, but its author could not run full Cargo tests because of a package-cache lock and missing offline `alloca`; it reports formatting and diff checks, no comparative timing. Hatrie's `OpenCommandJournalWithOptions` scans the maximum persisted sequence and `advanceSequenceLocked` starts at max+1, with explicit max-uint64 exhaustion handling. `TestCommandJournalReplayScansLargeHistory` covers the restored high-water value. Hatrie has no Tantivy-style segment delete metadata or concurrent index merge, so only the monotonic-sequence invariant is represented. No FTS-236-specific Hatrie attempt or timing exists. No production code or contract changed. Catalog validation and publication are pending."""
+FTS_236_PRODUCT_ROW_CP4827 = """| FTS-236 | Open, non-draft Tantivy PR [#3383](https://github.com/quickwit-oss/tantivy/pull/3383) fixes issue #3186: reopening `IndexWriter` initialized its stamper at the last committed opstamp, so the first delete in a delete/add upsert could reuse that stamp. A concurrent segment merge could regard the delete as already applied and skip it, leaving the old document beside its replacement. The fix starts at last opstamp + 1 and adds an eight-segment reopen/delete/add/merge regression. The PR body reports formatting and diff checks; full Cargo tests could not run because a package-cache lock and missing offline `alloca` blocked dependency setup. It reports no comparative timing. | Hatrie's `OpenCommandJournalWithOptions` scans the maximum persisted `CommandJournal` sequence and `advanceSequenceLocked` sets the next append to max + 1, with explicit max-uint64 exhaustion behavior. `TestCommandJournalReplayScansLargeHistory` checks the restored sequence; `TestOpenCommandJournalAtMaxSequenceReplaysButRejectsAppend` covers the boundary. Hatrie has no per-segment delete opstamp or concurrent index-merge path. | Represented only at the monotonic high-water invariant: Hatrie's command journal does not implement Tantivy's segment delete advancement. No new local owner or optimization candidate is established. No FTS-236-specific Hatrie attempt, failure, or candidate timing exists. |"""
+CROSSWALK_FTS_236_CP4827 = """| FTS-236 | No exact Product Idea Gaps row for an index-writer delete opstamp. | No exact Engine row for per-segment delete advancement during index merge. | No exact Backlog row for a Tantivy writer opstamp. | None: no matching search-index segment delete sequence. | None: no matching Redpanda index-writer opstamp owner. | Open, non-draft Tantivy PR #3383 fixes reuse of the last committed opstamp after reopening `IndexWriter`, which could let a concurrent merge skip a new delete. Hatrie's `CommandJournal` scans the maximum persisted sequence at open and starts its next append at max+1; its tests cover loaded high-water and max-sequence exhaustion. The local journal has no segment delete opstamp or concurrent search-index merge. The upstream regression test is reported, but full Cargo tests could not run because the package cache was locked and `alloca` was unavailable offline. No comparative performance result or exact Hatrie attempt exists. | Represent the general non-reuse invariant through the existing command-journal high-water sequence; do not add a Tantivy segment-delete or merge mechanism. |"""
+ADOPTION_OPSTAMP_CP4827 = """| monotonic-journal-sequence-after-reopen | FTS-236 | represented | CP4827 | Tantivy #3383 advances a reopened IndexWriter opstamp to last committed + 1 so concurrent segment merges do not skip a new delete. Hatrie's `OpenCommandJournalWithOptions` scans the maximum persisted sequence and `advanceSequenceLocked` starts the next append at max + 1, with explicit maximum-sequence exhaustion handling. The journal has no Tantivy-style segment delete advancement or index merge. No local FTS-236 attempt or performance timing exists. |"""
+BENCHMARK_SECTION_CP4827 = """## CP4827 source screen: Tantivy #3383 reopened-writer opstamp — 2026-12-29
+
+Open, non-draft Tantivy [PR #3383](https://github.com/quickwit-oss/tantivy/pull/3383)
+fixes #3186. A reopened `IndexWriter` previously started its stamper at the
+last committed opstamp. If its first operation was a delete followed by an
+add, a concurrent segment merge could treat that delete as already applied
+and skip it, leaving the old document beside its replacement. The proposed
+fix starts at last + 1 and adds a regression with eight committed segments,
+writer reopen, delete/add, commit and merge. The PR body reports formatting
+and diff checks but says the full Cargo suite could not run because concurrent
+jobs held the cache lock and the offline cache lacked `alloca`. No comparative
+performance data is reported.
+
+Hatrie has no Tantivy `IndexWriter`, segment delete opstamp or search-index
+merge. Its persistent `CommandJournal` has the related high-water invariant:
+`OpenCommandJournalWithOptions` scans the maximum persisted sequence and
+`advanceSequenceLocked` sets the next append to max + 1. The journal handles
+`MaxUint64` exhaustion explicitly. `TestCommandJournalReplayScansLargeHistory`
+checks the recovered sequence; `TestOpenCommandJournalAtMaxSequenceReplaysButRejectsAppend`
+covers the terminal boundary. No Hatrie source change or test was needed for
+this screen. No exact local attempt, failure, or candidate timing was found.
+Record FTS-236 as represented at the invariant level; do not add an
+index-segment delete or merge path. The prior FTS-220 and Block-WAND A/A
+closures concern different posting-query methods and remain closed."""
+CP4827_CLEANUP_PENDING = """## CP4827 source-inventory validation — 2026-12-29
+
+- Baseline catalog gates passed before edits: FTS 235/235; 1,068 unique IDs, zero unmapped, 1,347 source-to-mechanism edges, 1,073 mechanisms (587 represented, 251 excluded, 235 held), and zero eligible. The owned-temp inventory returned total 0.
+- Open, non-draft Tantivy PR #3383 was updated 2026-12-26. It fixes a reopened-writer opstamp reuse bug that could let a concurrent segment merge skip a delete. The PR adds a regression test, but its body reports the full Cargo suite could not run because of a cache lock and missing offline `alloca`; it gives no comparative performance result.
+- Test-first source-updater self-test initially failed at the new `source_edits_cp4827` call because the handler had not yet been added. This was the expected red step; the immediate owned-temp audit returned total 0, remaining empty.
+- Local review found `OpenCommandJournalWithOptions` scans the highest persisted journal sequence and `advanceSequenceLocked` sets next append to max + 1; maximum-sequence exhaustion is explicit. `TestCommandJournalReplayScansLargeHistory` and `TestOpenCommandJournalAtMaxSequenceReplaysButRejectsAppend` cover restored and terminal sequence states. There is no local segment delete opstamp/index merge path. FTS-236 is represented at the monotonic-sequence invariant only; no code, contract or behavior changed. No exact local attempt or candidate timing exists.
+- Pre-edit Git inventory was clean on synchronized `master`; the 27 classified ignored local entries remained preserved. Publication and final catalog gates are pending."""
 CROSSWALK_FTS_234_CP4823 = """| FTS-234 | No exact Product Idea row; C216 is whole-column layout selection, not per-segment codec mixing. | `CH-U16`/CH-051 cover whole-column dictionary storage; neither selects segment-local codecs. | CH-51 covers low-cardinality dictionary encoding for a whole column; no per-segment codec selector. | C216 selects whole-column layout from lookup shape and cardinality; it is adjacent, not the same representation. | None: no Redpanda string-column segment codec owner. | Open Tantivy issue #3375 proposes per-segment plain/dictionary choice, while draft ParadeDB PR #8171 reports UUID-oriented upstream ratios with severe query regressions for some plain segments. Hatrie's `DictionaryColumn` has one global dictionary and row codes; `DictionaryCodeSets` are per-segment masks over that dictionary. C216 and CH-051 supply adverse adjacent whole-column measurements, not this candidate's result. | Hold pending exact mixed-segment parity, stable same-source controls, representative read/build workloads, and a bounded-memory rule. Do not copy threshold 12 or infer local performance from upstream numbers. |"""
 ADOPTION_SEGMENT_CODEC_CP4823 = """| per-segment-string-codec | FTS-234 | held | CP4823 | Tantivy #3375 proposes plain/dictionary selection per segment; Hatrie has whole-column `DictionaryColumn` encoding and per-segment masks over one global dictionary. C216's 1.05x retained-memory reduction came with 1,152 more B/op, one more allocation, and about 1.8x slower generic reads; CH-051's 20k/20k dictionary build was 9.65x slower. Keep held until exact mixed-segment parity and stable same-source controls pass, including broad-range reads and memory limits. No candidate timing exists. |"""
 BENCHMARK_SECTION_CP4823 = """## CP4823 source screen: Tantivy #3375 per-segment string codec — 2026-12-29
@@ -1433,6 +1490,26 @@ def source_edits_cp4825(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4827(snapshot_at: str) -> list[Edit]:
+    crosswalk_old = "CP4823 adds held FTS-234 for Tantivy issue #3375; CP4824 refreshes existing FTS-221 with issue #3245 and two unresolved PR #3393 review findings, without adding an ID; CP4825 adds excluded FTS-235 for Tantivy PR #3215's scored/unscored sloppy-phrase correction; `verify-fts-catalog-crosswalk` maps 235/235 across the four core catalogs and Redpanda."
+    crosswalk_new = "CP4823 adds held FTS-234 for Tantivy issue #3375; CP4824 refreshes existing FTS-221 with issue #3245 and two unresolved PR #3393 review findings, without adding an ID; CP4825 adds excluded FTS-235 for Tantivy PR #3215's scored/unscored sloppy-phrase correction; CP4827 adds represented FTS-236 for Tantivy PR #3383's reopened-writer opstamp high-water invariant; `verify-fts-catalog-crosswalk` maps 236/236 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 235 patterns reconciled on 2026-12-29.", "Supplementary seed map with 236 patterns reconciled on 2026-12-29."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-235 |", FTS_236_PRODUCT_ROW_CP4827),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "(supplementary) | 236 |", old="(supplementary) | 235 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", crosswalk_new, old=crosswalk_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 235 supplementary FTS IDs gives 1068 audited IDs.", "Adding 236 supplementary FTS IDs gives 1069 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-235)", "## FTS primary-catalog deduplication (FTS-001 through FTS-236)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-235 |", CROSSWALK_FTS_236_CP4827),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4827(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| scored-unscored-sloppy-phrase-parity |", ADOPTION_OPSTAMP_CP4827),
+        Edit("BENCHMARK.md", "append", "## CP4827 source screen:", BENCHMARK_SECTION_CP4827),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4827, PENDING_CP4827),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4825 source-inventory validation — 2026-12-29", CP4827_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4827", old="FTS_SOURCE_SCREEN ?= cp4825"),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -1488,6 +1565,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4824(snapshot_at)
     elif screen == "cp4825":
         edits_for_screen = source_edits_cp4825(snapshot_at)
+    elif screen == "cp4827":
+        edits_for_screen = source_edits_cp4827(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -2273,6 +2352,54 @@ def receipt_cp4825(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4825 publication receipt and final validation")
 
 
+def receipt_cp4827(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4827 — Tantivy PR #3383 reopened-writer opstamp high-water\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Tantivy PR #3383 and added represented FTS-236 for its reopened-writer opstamp high-water invariant. The upstream PR fixes reuse of the last committed opstamp, which could let a concurrent segment merge skip a new delete; its regression covers eight segments, reopen, delete/add, commit and merge. The PR body reports formatting and diff checks but could not run full Cargo tests because of a package-cache lock and missing offline `alloca`, and reports no comparative timing. Hatrie's command journal already scans the maximum persisted sequence and begins at max + 1, with tests for restored high-water and max-uint64 exhaustion. Hatrie has no segment-delete opstamp or concurrent search-index merge path, so the invariant is represented and no production or behavior change is warranted. No FTS-236-specific local attempt or candidate timing exists. Catalog gates passed at FTS 236/236, 1,069 unique IDs, zero unmapped, 1,348 edges, 1,074 mechanisms (588 represented, 251 excluded, 235 held), zero unresolved, and zero eligible. Source updater, FTS/crosswalk, inspiration, adoption, benchmark Markdown and diff checks passed; immediate owned-temp audits returned total 0. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4827, done))
+    next_item = """## CP4828 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4828 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4827 source-inventory validation — 2026-12-29
+
+- Baseline and post-edit catalog gates passed: FTS 236/236; 1,069 unique IDs, zero unmapped, 1,348 source-to-mechanism edges, and 1,074 mechanisms (588 represented, 251 excluded, 235 held), with zero unresolved and zero eligible. Source-updater self-test, FTS map/crosswalk, product/inspiration crosswalk, adoption ledger, benchmark Markdown, and `git diff --check` passed. Every immediate owned-temp audit returned total 0 and no remaining paths.
+- Open, non-draft Tantivy PR #3383 fixes reopened-writer opstamp reuse that could let a concurrent segment merge skip a delete. Its body reports formatting and diff checks; full Cargo tests could not run because of a cache lock and missing offline `alloca`. No comparative performance result is reported.
+- Hatrie's command journal scans the maximum persisted sequence on open and starts its next append at max + 1, with explicit max-uint64 exhaustion. `TestCommandJournalReplayScansLargeHistory` and `TestOpenCommandJournalAtMaxSequenceReplaysButRejectsAppend` cover restored and terminal sequence states. Hatrie has no segment-delete opstamp or concurrent index-merge path; FTS-236 is represented at the high-water invariant only. No production code, contract, or behavior changed. No exact local attempt or candidate timing exists.
+- The only nonignored dirty path during this checkpoint was the CP4827 source-updater edit; no unrelated uncommitted paths were found. The previously classified ignored local helper, recovery-evidence and generated Svelte paths remain preserved. Source commit {source_commit} is verified on `origin/master` with zero ahead/behind.
+- CP4827 is complete; CP4828 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4827 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4825 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4827 publication receipt and final validation")
+
+
 def self_test() -> None:
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
@@ -2324,6 +2451,17 @@ def self_test() -> None:
         raise AssertionError("CP4825 benchmark evidence self-test failed")
     if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4825" in edit.replacement for edit in cp4825_edits):
         raise AssertionError("CP4825 Makefile default self-test failed")
+    cp4827_edits = source_edits_cp4827("2026-12-29 18:52")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and "FTS-236" in edit.replacement and "#3383" in edit.replacement for edit in cp4827_edits):
+        raise AssertionError("CP4827 FTS-236 row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and "FTS-236" in edit.replacement for edit in cp4827_edits):
+        raise AssertionError("CP4827 source crosswalk self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "1,069 unique IDs" in edit.replacement and "588 represented" in edit.replacement for edit in cp4827_edits):
+        raise AssertionError("CP4827 adoption snapshot self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "opstamp" in edit.replacement for edit in cp4827_edits):
+        raise AssertionError("CP4827 benchmark evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4827" in edit.replacement for edit in cp4827_edits):
+        raise AssertionError("CP4827 Makefile default self-test failed")
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
     changed = apply_edit(sample, edit)
@@ -2394,6 +2532,24 @@ def self_test() -> None:
                 raise AssertionError("CP4826 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
                 raise AssertionError("CP4825 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4827 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4827_CLEANUP_PENDING + "\n\n## CP4825 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4827("abcdef1234567890", "2026-12-29 19:06", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 19:06 (0:10) Screened open, non-draft Tantivy PR #3383" not in goal_result:
+                raise AssertionError("CP4827 receipt completion self-test failed")
+            if "## CP4828 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4828 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4827 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
@@ -2558,7 +2714,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825"), default="cp4825")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827"), default="cp4827")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -2597,6 +2753,8 @@ def main() -> int:
             receipt_cp4824(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4825":
             receipt_cp4825(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4827":
+            receipt_cp4827(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
