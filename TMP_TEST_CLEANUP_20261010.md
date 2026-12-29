@@ -36137,7 +36137,8 @@ M052ae/controller/Go-test paths. The retained output is
 - Before edits, `make -s verify-fts-product-ideas verify-fts-catalog-crosswalk verify-benchmark-md-update` passed: 246 FTS rows validated, 246 primary crosswalk mappings, and `verify-benchmark-md-update: ok`. The immediate `optimization-tmp-current-status` audit reported total 0, and exact top-level scans found no `hatrie-benchmark-md-test.*` or `hatrie-fts-source-*` paths.
 - Tantivy PR #3357's fieldnorm-disabled Block-WAND correctness repair was checked against `TokenPostingsIndex.MatchRankedInto` and the test-only `chu48WANDTermUpperBound`; there is no matching production skip-metadata owner. The existing WAND parity and closed unstable-control records were reviewed without rerunning them. No Hatrie test, candidate timing, or implementation ran.
 - Post-edit `make -s verify-fts-product-ideas verify-fts-catalog-crosswalk verify-benchmark-md-update` passed: 246 FTS rows validated, 246 crosswalk mappings, and `verify-benchmark-md-update: ok`. The immediate `optimization-tmp-current-status` audit reported total 0, and exact top-level scans found no `hatrie-benchmark-md-test.*` or `hatrie-fts-source-*` paths. No task-owned temporary files remain.
-- One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks. Source publication and completion receipt remain pending.
+- One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
+- Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
 ## CP4841 source-inventory validation — 2026-12-30
 
