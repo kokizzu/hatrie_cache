@@ -64947,3 +64947,37 @@ CH037 nested-map ARRAY JOIN A/A schedules failed unchanged-source stability
 gates and remain closed; they are not evidence for this mechanism. No
 FTS-237-specific local attempt or candidate timing exists. No Hatrie code
 changed.
+
+## CP4829 source screen: Tantivy #3367 orphan delete-file recovery — 2026-12-29
+
+Open, non-draft Tantivy [PR #3367](https://github.com/quickwit-oss/tantivy/pull/3367)
+addresses [issue #3366](https://github.com/quickwit-oss/tantivy/issues/3366).
+The commit path writes a segment delete file before `meta.json`; an
+interruption can leave an orphan that collides when replay reaches the same
+segment/opstamp. The PR adopts a file only when committed metadata references
+it or a footer-aware read matches the exact expected alive bitset. It never
+unlinks a collision, and mismatched, partial, or unreadable files keep the
+original `FileAlreadyExists` error.
+
+The upstream review history found two earlier correctness defects: unlinking
+could race with an in-flight merge, and comparing raw bytes could reject a
+valid footer-bearing file while accepting a footerless one. The author says
+both were corrected and reports four focused local delete-file tests passing;
+the author could not run full Cargo tests without a Rust toolchain. The latest
+unresolved P1 review finding says an adopted file must be synced before
+metadata publication, or a power loss could leave committed metadata pointing
+to a truncated file. The PR reports no latency, allocation, or throughput
+comparison.
+
+Hatrie's `PebbleStore.saveGenerationLockedWithJournalSequence` ingests new
+generation rows before committing the active-generation pointer with
+`pebble.Sync`. On reopen, `loadPebbleGenerationState` scans the maximum
+generation and `cleanupPebbleGenerations` removes unactivated rows. The
+focused `TestPebbleStoreGenerationSaveCrashBeforeActivationKeepsOldState`
+and `TestPebbleStoreGenerationSaveCrashAfterActivationKeepsNewState` tests
+passed. This is adjacent recovery, not a segment-delete/opstamp path; no
+non-test `OpenPebbleStore` caller or recovery-path benchmark was found in the
+repository. No FTS-238-specific attempt exists. Exclude the source from
+implementation: it is correctness/recovery work, has no measured speedup,
+and carries an unresolved durability finding. No Hatrie code or behavior
+changed.

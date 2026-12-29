@@ -23,21 +23,22 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 19:20 SGT
+## Current audit snapshot — 2026-12-29 19:40 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,070 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,071 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 212/212, and supplementary FTS 237/237. It found zero unmapped
-IDs, 1,349 source-to-mechanism edges, and 1,075 distinct mechanisms:
-588 represented, 252 excluded, 235 held, zero unresolved, and zero
-eligible. CP4828 adds excluded FTS-237 for Tantivy PR #3371's distinction
-between NULL and empty arrays in typed fast fields. Hatrie has no matching
-FTS fast-field or `ExistsQuery` owner; its LEFT ARRAY JOIN intentionally
-returns NULL for both empty and NULL arrays. The upstream change would alter
-observable semantics and has unresolved compatibility findings plus reported
-`ExistsQuery` regressions. The ledger-derived eligible count remains zero.
-See CP4828 in `GOAL_PROGRESS.md`. A complete ID map does not make a source
-mechanism behavior-preserving or eligible.
+Redpanda 212/212, and supplementary FTS 238/238. It found zero unmapped
+IDs, 1,350 source-to-mechanism edges, and 1,076 distinct mechanisms:
+588 represented, 253 excluded, 235 held, zero unresolved, and zero
+eligible. CP4829 adds excluded FTS-238 for Tantivy PR #3367's recovery of
+an orphan segment-delete file after interrupted metadata publication.
+Hatrie's Pebble generation save already stages rows before a synced active
+generation pointer and removes an unactivated orphan on reopen. That is an
+adjacent generation-recovery path, not a segment/opstamp delete-file owner.
+The Tantivy PR has no comparative performance result and its latest review
+still flags syncing an adopted file before metadata publication. The
+ledger-derived eligible count remains zero. See CP4829 in `GOAL_PROGRESS.md`.
+A complete ID map does not make a source mechanism an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -1111,6 +1112,7 @@ mechanism behavior-preserving or eligible.
 | scored-unscored-sloppy-phrase-parity | FTS-235 | excluded | CP4825 | Tantivy #3215 changes 3+-term sloppy phrase membership so scoring and unscored collectors agree. Hatrie has exact phrase and adjacent-token max-gap proximity predicates, no accumulated slop or scored/unscored phrase path, and no DeleteQuery FTS owner. Upstream review iterations reported large isolated slowdowns; the latest long-phrase thread remains unresolved and no final comparative benchmark is provided. Do not change Hatrie query behavior. |
 | monotonic-journal-sequence-after-reopen | FTS-236 | represented | CP4827 | Tantivy #3383 advances a reopened IndexWriter opstamp to last committed + 1 so concurrent segment merges do not skip a new delete. Hatrie's `OpenCommandJournalWithOptions` scans the maximum persisted sequence and `advanceSequenceLocked` starts the next append at max + 1, with explicit maximum-sequence exhaustion handling. The journal has no Tantivy-style segment delete advancement or index merge. No local FTS-236 attempt or performance timing exists. |
 | typed-fast-field-empty-array-distinction | FTS-237 | excluded | CP4828 | Tantivy #3371 preserves typed fast-field empty arrays separately from NULL; Hatrie has no matching fast-field or `ExistsQuery` owner. SQL LEFT ARRAY JOIN intentionally returns NULL for both empty and NULL arrays. The source reports `ExistsQuery` regressions and has unresolved old-reader format, deleted-only numeric inference, and JSON-parser findings. No behavior-preserving candidate or local timing exists. |
+| orphan-segment-delete-file-recovery | FTS-238 | excluded | CP4829 | Tantivy #3367 adopts only a committed-live or exact footer-validated orphan `.del` file and never unlinks collisions; its latest review still requires syncing the adopted file before metadata publication. Hatrie already stages Pebble generation rows before a synced active pointer and removes unactivated generations on reopen, but that is a distinct owner and no recovery-path performance result exists. |
 
 | date-histogram-bool-filter-rewrite | FTS-230 | excluded | CP4814 | OpenSearch #24161 recognizes a date range under `bool.filter` for an existing points-index histogram fast path, with `min_score` and score-dependent subaggregation guards. Hatrie has no points index or SQL date-histogram caller; `TypedTable.Histogram` is a separate snapshot API. FTS-054 interval skipping and FTS-069 collection batching are distinct. |
 

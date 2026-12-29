@@ -748,6 +748,25 @@ See CP4828 in `GOAL_PROGRESS.md`. A complete ID map does not make a source
 mechanism behavior-preserving or eligible."""
 
 
+def adoption_snapshot_cp4829(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,071 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 212/212, and supplementary FTS 238/238. It found zero unmapped
+IDs, 1,350 source-to-mechanism edges, and 1,076 distinct mechanisms:
+588 represented, 253 excluded, 235 held, zero unresolved, and zero
+eligible. CP4829 adds excluded FTS-238 for Tantivy PR #3367's recovery of
+an orphan segment-delete file after interrupted metadata publication.
+Hatrie's Pebble generation save already stages rows before a synced active
+generation pointer and removes an unactivated orphan on reopen. That is an
+adjacent generation-recovery path, not a segment/opstamp delete-file owner.
+The Tantivy PR has no comparative performance result and its latest review
+still flags syncing an adopted file before metadata publication. The
+ledger-derived eligible count remains zero. See CP4829 in `GOAL_PROGRESS.md`.
+A complete ID map does not make a source mechanism an eligible optimization."""
+
+
 CP4815_CLEANUP_PENDING = """## CP4815 source-inventory validation — 2026-12-29
 
 - Baseline gates passed before edits: FTS 230/230, 1,062 IDs, zero unmapped, 1,341 edges, 1,067 mechanisms (586 represented, 247 excluded, 234 held), zero eligible; owned-temp inventory was empty.
@@ -1018,6 +1037,59 @@ CP4828_CLEANUP_PENDING = """## CP4828 source-inventory validation — 2026-12-29
 - The PR still has unresolved review findings for old-reader panics/incorrect `ExistsQuery` results without format versioning, deleted-only inputs causing U64→F64 rounding, and ordinary JSON parsing dropping empty arrays.
 - Test-first unchanged-source baseline: `make -s test-ch037-columnar-array-join test-array-join` passed. Row and columnar LEFT ARRAY JOIN tests confirm Hatrie returns NULL for both empty and nil arrays. Immediate owned-temp audit returned total 0, remaining empty.
 - Hatrie has no typed FTS fast-field or `ExistsQuery` owner. The SQL ARRAY JOIN behavior is distinct; adopting the empty-array marker would alter observable semantics. Related CH037 nested-map A/A attempts failed unchanged-source stability gates and remain closed; no exact FTS-237 attempt or candidate timing exists. No production code or contract changed. Publication and full catalog gates are pending."""
+OLD_CP4829 = """## CP4829 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4829 = """## CP4829 — Tantivy PR #3367 orphan delete-file recovery
+
+- [ ] Screened open, non-draft Tantivy PR #3367 and added excluded FTS-238 for recovering an orphan `.del` file after an interrupted commit. Tantivy retries can collide with the same segment/opstamp path after the delete file is written but before `meta.json`; the PR only adopts a committed-live or exact footer-validated match and never unlinks a collision. Earlier review rejected unsafe unlinking and raw footer-insensitive comparison; the latest unresolved P1 review requires syncing the adopted file before metadata publication. The author reports four focused local tests but could not run full Cargo tests without a Rust toolchain; no comparative timing is supplied. Hatrie's Pebble generation writer already ingests a new generation before committing the active pointer with `pebble.Sync`, and reopen cleans unactivated generation rows. Focused crash-before/after-activation tests passed, but this is adjacent recovery rather than a Tantivy segment-delete owner. No exact FTS-238 local attempt or recovery-path benchmark exists. No production behavior or contract changed. Catalog validation and publication are pending."""
+FTS_238_PRODUCT_ROW_CP4829 = """| FTS-238 | Open, non-draft Tantivy PR [#3367](https://github.com/quickwit-oss/tantivy/pull/3367) addresses issue #3366: commit writes `<segment>.<opstamp>.del` before `meta.json`, so interruption between them leaves an orphan whose name collides when replay reaches the same opstamp. It adopts the file only when committed metadata already references it or a footer-aware read matches the exact expected alive bitset; mismatched, partial, or unreadable collisions keep `FileAlreadyExists`, and the file is never unlinked. Earlier review rejected unlinking an in-flight merge file and raw footer-insensitive comparison; the latest unresolved P1 finding requires syncing an adopted file before metadata publication to protect against power loss. The author reported four focused local delete-file tests passing, but could not run full Cargo tests without a Rust toolchain; no comparative performance result is reported. | Hatrie's `PebbleStore.saveGenerationLockedWithJournalSequence` ingests generation rows before committing the active-generation pointer with `pebble.Sync`; reopening scans generation IDs and removes unactivated rows. `TestPebbleStoreGenerationSaveCrashBeforeActivationKeepsOldState` and `TestPebbleStoreGenerationSaveCrashAfterActivationKeepsNewState` cover the crash boundaries. This is adjacent generation recovery, not a segment-delete/opstamp retry path; no non-test `OpenPebbleStore` caller was found in this repository. | Exclude as correctness/recovery work with no performance evidence and no matching Hatrie segment-delete owner. Existing Pebble generation recovery is a different mechanism. No FTS-238-specific local attempt or recovery-path benchmark exists; the upstream sync-before-adoption review finding remains unresolved. |"""
+CROSSWALK_FTS_238_CP4829 = """| FTS-238 | No exact Product Idea Gaps row for adopting an orphan segment-delete file after replay. | No exact Engine row for a segment/opstamp delete-file recovery path. | No exact Backlog row for an FTS writer's orphan delete-file adoption. | None: no search-index segment delete-file or commit-opstamp owner. | None: no Redpanda segment-delete writer with the same deterministic collision path. | Open, non-draft Tantivy PR #3367 recovers an orphan `.del` left between delete-file writing and `meta.json` publication by adopting only a committed-live or exact footer-validated match and never unlinking collisions. Hatrie's Pebble generation save already stages rows and commits a synced active pointer; reopen cleans unactivated generations, with focused crash-boundary tests. This is adjacent recovery, not the same segment-delete path, and the repository has no non-test `OpenPebbleStore` caller. The author reports four local delete-file tests but no full Cargo run or comparative performance result; the latest review still requires syncing an adopted file before metadata publication. | Exclude: this is correctness/recovery work without a measured speedup or a matching Hatrie FTS owner. Keep the unresolved durability finding visible; do not infer performance from the existing Pebble generation tests. |"""
+ADOPTION_ORPHAN_DELETE_FTS_CP4829 = """| orphan-segment-delete-file-recovery | FTS-238 | excluded | CP4829 | Tantivy #3367 adopts only a committed-live or exact footer-validated orphan `.del` file and never unlinks collisions; its latest review still requires syncing the adopted file before metadata publication. Hatrie already stages Pebble generation rows before a synced active pointer and removes unactivated generations on reopen, but that is a distinct owner and no recovery-path performance result exists. |"""
+BENCHMARK_SECTION_CP4829 = """## CP4829 source screen: Tantivy #3367 orphan delete-file recovery — 2026-12-29
+
+Open, non-draft Tantivy [PR #3367](https://github.com/quickwit-oss/tantivy/pull/3367)
+addresses [issue #3366](https://github.com/quickwit-oss/tantivy/issues/3366).
+The commit path writes a segment delete file before `meta.json`; an
+interruption can leave an orphan that collides when replay reaches the same
+segment/opstamp. The PR adopts a file only when committed metadata references
+it or a footer-aware read matches the exact expected alive bitset. It never
+unlinks a collision, and mismatched, partial, or unreadable files keep the
+original `FileAlreadyExists` error.
+
+The upstream review history found two earlier correctness defects: unlinking
+could race with an in-flight merge, and comparing raw bytes could reject a
+valid footer-bearing file while accepting a footerless one. The author says
+both were corrected and reports four focused local delete-file tests passing;
+the author could not run full Cargo tests without a Rust toolchain. The latest
+unresolved P1 review finding says an adopted file must be synced before
+metadata publication, or a power loss could leave committed metadata pointing
+to a truncated file. The PR reports no latency, allocation, or throughput
+comparison.
+
+Hatrie's `PebbleStore.saveGenerationLockedWithJournalSequence` ingests new
+generation rows before committing the active-generation pointer with
+`pebble.Sync`. On reopen, `loadPebbleGenerationState` scans the maximum
+generation and `cleanupPebbleGenerations` removes unactivated rows. The
+focused `TestPebbleStoreGenerationSaveCrashBeforeActivationKeepsOldState`
+and `TestPebbleStoreGenerationSaveCrashAfterActivationKeepsNewState` tests
+passed. This is adjacent recovery, not a segment-delete/opstamp path; no
+non-test `OpenPebbleStore` caller or recovery-path benchmark was found in the
+repository. No FTS-238-specific attempt exists. Exclude the source from
+implementation: it is correctness/recovery work, has no measured speedup,
+and carries an unresolved durability finding. No Hatrie code or behavior
+changed.
+
+"""
+CP4829_CLEANUP_PENDING = """## CP4829 source-inventory validation — 2026-12-29
+
+- Baseline full-catalog gates passed at FTS 237/237, 1,070 unique IDs, zero unmapped, 1,349 edges, and 1,075 mechanisms (588 represented, 252 excluded, 235 held), with zero unresolved and zero eligible. The updater self-test and FTS, crosswalk, adoption, and temporary-file audits passed before edits.
+- The source is open, non-draft Tantivy PR #3367 for recovering an orphan segment-delete file after interruption between `.del` creation and `meta.json` publication. The author reports four focused local tests passing but could not run full Cargo tests without a Rust toolchain. No comparative latency, allocation, or throughput result is supplied. The latest review still flags missing sync of the adopted file before metadata publication.
+- Review history: an earlier unlink approach could race with an in-flight merge; raw footer-insensitive comparison could accept a footerless file and reject a valid footer-bearing one. Both were revised. The unresolved sync requirement is a durability blocker, not a local Hatrie failed optimization attempt.
+- Hatrie's Pebble generation save stages rows before a synced active-generation pointer; reopen scans generations and removes unactivated rows. `TestPebbleStoreGenerationSaveCrashBeforeActivationKeepsOldState` and `TestPebbleStoreGenerationSaveCrashAfterActivationKeepsNewState` passed in 2.40 seconds including helper overhead. This is adjacent recovery, not the same segment/opstamp delete-file path. No non-test `OpenPebbleStore` caller or recovery-path benchmark was found in the repository.
+- Expected-red test-first check: the updater self-test failed at the new CP4829 assertion because `source_edits_cp4829` had not yet been implemented. The failure was expected; `optimization-tmp-current-status` returned total 0 and a targeted `/tmp` check found no `hatrie-fts-source-*` test directories.
+- The pre-edit Git worktree and index were clean on synchronized `master`. The 27 previously classified ignored local entries (review/recovery helpers, recovery evidence, and generated Svelte paths) remain preserved; none was staged or removed. No production code or contract changed. Post-edit validation and publication are pending."""
+
 CROSSWALK_FTS_234_CP4823 = """| FTS-234 | No exact Product Idea row; C216 is whole-column layout selection, not per-segment codec mixing. | `CH-U16`/CH-051 cover whole-column dictionary storage; neither selects segment-local codecs. | CH-51 covers low-cardinality dictionary encoding for a whole column; no per-segment codec selector. | C216 selects whole-column layout from lookup shape and cardinality; it is adjacent, not the same representation. | None: no Redpanda string-column segment codec owner. | Open Tantivy issue #3375 proposes per-segment plain/dictionary choice, while draft ParadeDB PR #8171 reports UUID-oriented upstream ratios with severe query regressions for some plain segments. Hatrie's `DictionaryColumn` has one global dictionary and row codes; `DictionaryCodeSets` are per-segment masks over that dictionary. C216 and CH-051 supply adverse adjacent whole-column measurements, not this candidate's result. | Hold pending exact mixed-segment parity, stable same-source controls, representative read/build workloads, and a bounded-memory rule. Do not copy threshold 12 or infer local performance from upstream numbers. |"""
 ADOPTION_SEGMENT_CODEC_CP4823 = """| per-segment-string-codec | FTS-234 | held | CP4823 | Tantivy #3375 proposes plain/dictionary selection per segment; Hatrie has whole-column `DictionaryColumn` encoding and per-segment masks over one global dictionary. C216's 1.05x retained-memory reduction came with 1,152 more B/op, one more allocation, and about 1.8x slower generic reads; CH-051's 20k/20k dictionary build was 9.65x slower. Keep held until exact mixed-segment parity and stable same-source controls pass, including broad-range reads and memory limits. No candidate timing exists. |"""
 BENCHMARK_SECTION_CP4823 = """## CP4823 source screen: Tantivy #3375 per-segment string codec — 2026-12-29
@@ -1597,6 +1669,26 @@ def source_edits_cp4828(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4829(snapshot_at: str) -> list[Edit]:
+    crosswalk_old = "CP4823 adds held FTS-234 for Tantivy issue #3375; CP4824 refreshes existing FTS-221 with issue #3245 and two unresolved PR #3393 review findings, without adding an ID; CP4825 adds excluded FTS-235 for Tantivy PR #3215's scored/unscored sloppy-phrase correction; CP4827 adds represented FTS-236 for Tantivy PR #3383's reopened-writer opstamp high-water invariant; CP4828 adds excluded FTS-237 for Tantivy PR #3371's empty-array fast-field distinction; `verify-fts-catalog-crosswalk` maps 237/237 across the four core catalogs and Redpanda."
+    crosswalk_new = "CP4823 adds held FTS-234 for Tantivy issue #3375; CP4824 refreshes existing FTS-221 with issue #3245 and two unresolved PR #3393 review findings, without adding an ID; CP4825 adds excluded FTS-235 for Tantivy PR #3215's scored/unscored sloppy-phrase correction; CP4827 adds represented FTS-236 for Tantivy PR #3383's reopened-writer opstamp high-water invariant; CP4828 adds excluded FTS-237 for Tantivy PR #3371's empty-array fast-field distinction; CP4829 adds excluded FTS-238 for Tantivy PR #3367's orphan segment-delete recovery; `verify-fts-catalog-crosswalk` maps 238/238 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 237 patterns reconciled on 2026-12-29.", "Supplementary seed map with 238 patterns reconciled on 2026-12-29."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-237 |", FTS_238_PRODUCT_ROW_CP4829),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "(supplementary) | 238 |", old="(supplementary) | 237 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", crosswalk_new, old=crosswalk_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 237 supplementary FTS IDs gives 1070 audited IDs.", "Adding 238 supplementary FTS IDs gives 1071 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-237)", "## FTS primary-catalog deduplication (FTS-001 through FTS-238)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-237 |", CROSSWALK_FTS_238_CP4829),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4829(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| typed-fast-field-empty-array-distinction |", ADOPTION_ORPHAN_DELETE_FTS_CP4829),
+        Edit("BENCHMARK.md", "append", "## CP4829 source screen:", BENCHMARK_SECTION_CP4829),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4829, PENDING_CP4829),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4828 source-inventory validation — 2026-12-29", CP4829_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4829", old="FTS_SOURCE_SCREEN ?= cp4828"),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -1656,6 +1748,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4827(snapshot_at)
     elif screen == "cp4828":
         edits_for_screen = source_edits_cp4828(snapshot_at)
+    elif screen == "cp4829":
+        edits_for_screen = source_edits_cp4829(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -2537,6 +2631,55 @@ def receipt_cp4828(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4828 publication receipt and final validation")
 
 
+def receipt_cp4829(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4829 — Tantivy PR #3367 orphan delete-file recovery\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Tantivy PR #3367 and added excluded FTS-238 for orphan segment-delete recovery after an interrupted commit. The source writes `.del` before `meta.json`; retrying the same segment/opstamp can collide. It adopts only a committed-live or exact footer-validated match and never unlinks collisions. Upstream review history rejected an unsafe unlink and a footer-insensitive comparison; the latest unresolved P1 finding requires syncing the adopted file before metadata publication. The author reports four focused local delete-file tests, but could not run the full Cargo suite without a Rust toolchain; no comparative timing is supplied. Hatrie's Pebble generation path already ingests rows before a `pebble.Sync` active-pointer commit and removes unactivated rows on reopen. Both focused crash-boundary tests passed; this is adjacent recovery, not the same FTS path. No non-test `OpenPebbleStore` caller or recovery-path benchmark was found in the repository. No FTS-238-specific local attempt exists. The test-first updater check first failed as expected while its CP4829 handler was absent; after implementation the updater and catalog gates passed. Immediate owned-temp audits returned total 0, and no `hatrie-fts-source-*` directories remained. Catalog gates passed at FTS 238/238, 1,071 unique IDs, zero unmapped, 1,350 edges, 1,076 mechanisms (588 represented, 253 excluded, 235 held), zero unresolved, and zero eligible. No Hatrie production code or contract changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4829, done))
+    next_item = """## CP4830 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4830 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4829 source-inventory validation — 2026-12-29
+
+- Baseline and post-edit catalog gates passed: FTS 238/238, 1,071 unique IDs, zero unmapped, 1,350 source-to-mechanism edges, and 1,076 mechanisms (588 represented, 253 excluded, 235 held), with zero unresolved and zero eligible. The source updater self-test, FTS map/crosswalk, inspiration crosswalk, adoption ledger, benchmark Markdown, and `git diff --check` passed. Immediate owned-temp audits returned total 0; the exact FTS updater temp prefix had no remaining directories.
+- Open, non-draft Tantivy PR #3367 fixes replay collision with an orphan segment `.del` file left before `meta.json` publication. It adopts only committed-live or exact footer-validated files and never unlinks collisions. The author reports four focused local tests but no full Cargo run because a Rust toolchain was unavailable; no comparative performance result is published. The latest review still requires syncing the adopted file before publishing metadata.
+- Upstream review history: unlinking could race an in-flight merge; raw footer-insensitive comparison could reject a valid file and accept a footerless one. Both were corrected. The sync finding remains unresolved. These are upstream review attempts, not failed Hatrie optimization attempts.
+- Hatrie's Pebble save path ingests generation rows before the synced active-pointer commit and cleans unactivated rows on reopen. The two focused crash-before/after-activation tests passed; this path is adjacent, not the same FTS segment-delete mechanism. No non-test `OpenPebbleStore` caller or recovery-path benchmark was found in this repository.
+- Test-first updater self-test first failed at the deliberately added CP4829 assertion because the handler was not implemented. The failure was expected; the owned-temp audit returned zero and found no FTS updater temp directories. The completed updater self-test passed after implementation.
+- Git inventory was clean on synchronized `master` before and after publication: no staged or modified tracked paths and no nonignored untracked paths. The 27 classified ignored local entries (review/recovery helpers, recovery evidence, generated Svelte output/dependencies) remain preserved. Source commit {source_commit} is verified on `origin/master` with zero ahead/behind. CP4829 is complete; CP4830 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4829 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4828 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4829 publication receipt and final validation")
+
+
 def self_test() -> None:
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
@@ -2610,6 +2753,17 @@ def self_test() -> None:
         raise AssertionError("CP4828 benchmark evidence self-test failed")
     if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4828" in edit.replacement for edit in cp4828_edits):
         raise AssertionError("CP4828 Makefile default self-test failed")
+    cp4829_edits = source_edits_cp4829("2026-12-29 19:30")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and "FTS-238" in edit.replacement and "#3367" in edit.replacement for edit in cp4829_edits):
+        raise AssertionError("CP4829 FTS-238 row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and "FTS-238" in edit.replacement for edit in cp4829_edits):
+        raise AssertionError("CP4829 source crosswalk self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "1,071 unique IDs" in edit.replacement and "253 excluded" in edit.replacement for edit in cp4829_edits):
+        raise AssertionError("CP4829 adoption snapshot self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "sync" in edit.replacement for edit in cp4829_edits):
+        raise AssertionError("CP4829 benchmark evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4829" in edit.replacement for edit in cp4829_edits):
+        raise AssertionError("CP4829 Makefile default self-test failed")
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
     changed = apply_edit(sample, edit)
@@ -2716,6 +2870,24 @@ def self_test() -> None:
                 raise AssertionError("CP4829 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
                 raise AssertionError("CP4828 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4829 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4829_CLEANUP_PENDING + "\n\n## CP4828 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4829("abcdef1234567890", "2026-12-29 19:30", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 19:30 (0:10) Screened open, non-draft Tantivy PR #3367" not in goal_result:
+                raise AssertionError("CP4829 receipt completion self-test failed")
+            if "## CP4830 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4830 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4829 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
@@ -2880,7 +3052,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828"), default="cp4828")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829"), default="cp4829")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -2923,6 +3095,8 @@ def main() -> int:
             receipt_cp4827(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4828":
             receipt_cp4828(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4829":
+            receipt_cp4829(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
