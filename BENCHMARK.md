@@ -64118,6 +64118,7 @@ sorted, unique row IDs from `MatchAll` and `MatchAny`; the `Into` variants
 append to a caller-owned `[]uint32` prefix. Hatrie has no equivalent invariant
 type, and the complete-return versus append-to-prefix contracts are distinct.
 No local sorted-distinct wrapper attempt or measured workload was found.
+
 FTS-066's separate Tantivy #3221 collector comparison reported a 5.17% median
 regression and 844% more memory in one multivalue/deletion/sum-child case; this
 is upstream, adjacent evidence, not a measurement of #3394 or Hatrie. Keep
@@ -64132,3 +64133,27 @@ IDs, zero unmapped, 1,333 edges, and 1,059 mechanisms (586 represented, 240
 excluded, 233 held, zero eligible). Benchmark Markdown validation passed.
 Every immediate owned-`/tmp` audit reported zero. No Go test or candidate
 benchmark ran because this screen selected no Hatrie implementation candidate.
+
+### CP4801 source screen FTS-223 — Tantivy `u128` linear-runs codec
+
+Open Tantivy PR #3391 adds `U128FastFieldCodecType::LinearRuns`, storing
+contiguous `+1` values as `(offset, count)` pairs. The writer selects it when
+the average run length is at least 128 values and otherwise falls back to
+CompactSpace. The PR reports 600,000 synthetic values in 60 runs of 10,000:
+serialized size about 1.5 MB versus 1,085 B; serialization 88.3 ms versus
+2.73 ms; one point lookup 1.32 ms versus 222 ns; and 100 lookups 128.5 ms
+versus 15.3 microseconds. These figures are from the Tantivy PR and are not
+Hatrie measurements.
+
+The local owner check found no persistent `u128` fast-field reader or writer.
+Hatrie's packed numeric columns store `int64` and `float64`; `SQLDecimal128`
+is used for arithmetic and fixed-width RowBinary, which are different paths.
+FTS-218 covers fixed-size block records and batched range reads, while FTS-103
+covers a Roaring range snapshot kind; neither is this run codec. HCR1 encodes
+repeated equal `uint64` values, not consecutive `+1` values, and has no current
+production caller. The full benchmark and recovery-history search found no
+FTS-223-specific implementation or timing attempt. The closed Roaring snapshot
+single-decode A/A measures restore cost and does not qualify this encoding idea.
+Exclude FTS-223 for lack of a compatible current owner or matched workload.
+No Hatrie correctness test, candidate timing, production edit, or format change
+ran for this screen.

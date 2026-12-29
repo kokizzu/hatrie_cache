@@ -79009,10 +79009,35 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   1,059 mechanisms (586 represented, 240 excluded, 233 held, zero eligible);
   benchmark Markdown validation passed. Every immediate `/tmp` audit was zero.
 
-## CP4801 — next distinct Redpanda or FTS/Tantivy source screen
+## CP4801 — 2026-12-29 SGT — Tantivy `u128` linear-runs fast-field
 
-- [ ] Screen another distinct source mechanism for transferability, current
-  Hatrie ownership, local overlap, and exact failed-attempt history. Record a
-  source and adoption disposition before any candidate timing. Keep CP4795's
-  host-gated timing parked and do not reopen the closed TR-026 schedule
+- [ ] Screened open Tantivy PR #3391 and added FTS-223; source/catalog/
+  benchmark evidence is in the working tree and validated. Keep CP4801 open
+  until its source commit and publication receipt both reach verified
+  `origin/master`.
+  Its `LinearRuns` codec stores consecutive `+1` `u128` values as
+  `(offset, count)` pairs and reports 1.5 MB versus 1,085 B, 88.3 ms versus
+  2.73 ms serialization, 1.32 ms versus 222 ns for one lookup, and 128.5 ms
+  versus 15.3 microseconds for 100 lookups on 600,000 values in 60 runs; these
+  are upstream PR results. Current-primary inspection found no persistent
+  `u128` fast-field owner: packed numeric columns are `int64`/`float64`, and
+  `SQLDecimal128` is a RowBinary/arithmetic type. FTS-218's fixed-block codec,
+  FTS-103's Roaring range snapshot, and HCR1's repeated-value codec are
+  separate mechanisms; the Roaring snapshot single-decode A/A closure remains
+  closed. CP4801 is excluded, with no Hatrie implementation or timing.
+  Validation passed: FTS self-test 15/15, FTS map 223 sequential rows with
+  local links resolved, FTS crosswalk 223/223, inspiration-crosswalk self-test
+  12/12, adoption tests 8/8, full audit 1,055 IDs/0 unmapped/1,334 edges/
+  1,060 mechanisms (586 represented, 241 excluded, 233 held, zero eligible),
+  and benchmark Markdown validation. Every immediate owned-`/tmp` audit was
+  zero. The initial Git inventory was clean on `master` at verified upstream,
+  so there were no pre-existing stray files to classify; these six CP4801
+  documentation paths are the only pending changes.
+
+## CP4802 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen another source mechanism against current Hatrie ownership,
+  transferability, catalog overlap, and exact failed-attempt history. Record
+  the disposition and measured source evidence before candidate timing. Keep
+  CP4795 host-gated timing parked and do not reopen the closed TR-026 schedule
   unchanged.
