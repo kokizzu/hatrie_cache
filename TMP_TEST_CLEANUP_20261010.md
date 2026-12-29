@@ -36127,6 +36127,15 @@ M052ae/controller/Go-test paths. The retained output is
 - Post-edit the final combined command passed in 1.27 s: FTS self-test 15/15, FTS map/crosswalk 227/227, inspiration self-test 12/12, adoption tests 8/8, 1,059 IDs, zero unmapped, 1,338 edges, 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. `git diff --check` passed. Immediate owned-temp status at 11:00 SGT returned exit `0`, total `0`, `remaining: []`.
 - PR #3352's parity tests and retained-heap/timing results are source-reported evidence only. No Hatrie code changed, and no Hatrie test or candidate timing ran because there is no boxed scorer-buffer owner or local implementation candidate.
 
+## CP4822 exact temporary cleanup helper — 2026-12-29
+
+- The interrupted source-screen turn left two known task-owned `/tmp` paths: `/tmp/hatrie-cp4822.cUQt5v/` (243,221-byte `issue-3351.html`) and `/tmp/.hatrie-cp4822-cleanup-plan` (26-byte exact selection from the prior cleanup attempt). No other paths were selected.
+- The earlier direct `rm` was denied by the command hook, and the existing generated-candidate cleanup target explicitly refused the custom scratch-directory name. Neither path was retried through the denied command or a broad cleanup.
+- The helper's first test run failed as expected because `scripts/cleanup-exact-tmp-path.sh` had not yet been implemented (Make exit 2, shell exit 127). Its test trap removed all test fixtures; the immediate owned-temp audit returned total 0.
+- Added categorized Make targets and a reusable exact-path script. It accepts only distinct direct children of `/tmp`, refuses symlinks, special files, Git metadata, active worktrees, and live process working directories, fingerprints directory metadata and regular-file contents at preview, and applies only the unchanged reviewed plan. Verification checks the selected path is absent before deleting the plan.
+- `make -s test-cleanup-exact-tmp-path` passed in 4.8 s. Coverage exercised directory and regular-file cleanup, exact-plan verification, a changed-after-preview refusal, top-level symlink refusal, and an outside-`/tmp` refusal. Immediate `make -s optimization-tmp-current-status` returned total 0; a path scan found no test fixtures, plan files, or manifests.
+- Reviewed previews named the two paths above. The exact apply and verify targets removed each path and confirmed it absent. No other `/tmp` paths or ignored repository files were changed.
+
 ## CP4821 source-inventory validation — 2026-12-29
 
 - Baseline and post-edit catalog gates passed at FTS 233/233; 1,065 unique IDs, zero unmapped, 1,344 source-to-mechanism edges, and 1,070 mechanisms (587 represented, 249 excluded, 234 held), with zero eligible. The owned-temp inventory returned total 0 after each run.
