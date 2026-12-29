@@ -79146,9 +79146,7 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4806 — Tantivy BM25 block-max source screen
 
-- [ ] Publish and verify the validated CP4806 source screen on `origin/master`;
-  keep this item open until the checkpoint commit is confirmed upstream.
-  Screened open Tantivy PR #3390 under existing
+- [x] 2026-12-29 10:00 (0:21) Screened open Tantivy PR #3390 under existing
   FTS-001. It adds an opt-in per-segment BM25 block-max cache computed with
   global field statistics and persisted by the snapshot caller. Hatrie's
   `TokenPostingsIndex.MatchRankedInto` is one flat in-memory derived index,
@@ -79168,6 +79166,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   link check caught a missing explicit anchor; after adding it, the failed
   target and full post-edit validator set passed. All outcomes and zero-temp
   audits are recorded in `TMP_TEST_CLEANUP_20261010.md`.
+- Source commit `1eec84feaf0034a4a280a38ec412b9b57de0df48` was pushed to
+  verified `origin/master`; a fresh fetch verified `HEAD == FETCH_HEAD ==
+  origin/master == origin/HEAD` at the commit with zero ahead/behind. The
+  worktree and index are clean, and only local `master` exists.
 - The pre-edit Git worktree had no staged, modified or nonignored untracked
   paths. The existing 28 ignored paths remain those previously classified as
   local tools, recovery evidence, and frontend build/dependency output; preserve
