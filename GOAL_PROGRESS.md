@@ -79260,10 +79260,8 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4810 — next source-inventory screen
 
-- [ ] CP4810 source row prepared: Lucene PR #17191 adds FTS-228 as a held
-  internal Roaring container candidate. Hatrie's public snapshot and visitor
-  views expose only arrays and bitsets; the PR has no comparative benchmark
-  figures, and no matched Hatrie run-container workload exists. No production
-  code or candidate timing ran. Baseline Roaring transition/range tests and
-  the 227-row catalog gates passed, with zero owned temporary files. Keep the
-  item open until the source commit is published and verified.
+- [x] 2026-12-29 11:44 (0:35) CP4810 screened Lucene PR #17191's run-container proposal and added FTS-228 as held. Hatrie's current RoaringBitmap owner is relevant, but public snapshot/visitor contracts expose only arrays and bitsets and no matched local benchmark exists. Baseline Roaring transition/range tests passed. The first post-edit adoption gate caught a stale prose total; it was corrected and the full catalog gates passed at 228/228 FTS rows, 1,060 IDs, zero unmapped, 1,339 edges, 1,065 mechanisms (586 represented, 245 excluded, 234 held), and zero eligible. Owned-temp audits were zero. Source commit 99aed10b1 is verified on origin/master with zero ahead/behind.
+
+## CP4811 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Select the next distinct open Redpanda or leading FTS/Tantivy mechanism; check current source status, local owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation.

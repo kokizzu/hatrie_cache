@@ -36131,7 +36131,7 @@ M052ae/controller/Go-test paths. The retained output is
 
 - Baseline catalog validators passed before source-document edits: FTS self-test 15, FTS map/crosswalk 227/227, inspiration self-test 12, adoption tests 8, 1,059 IDs, zero unmapped, 1,338 edges, and 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible). The immediate owned-temp audit returned total 0, `remaining: []`.
 - Baseline `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatDataStructure RUN='^(TestRoaringBitmapFixedBitmapBackingPreservesTransitions|TestFTS104DenseRange)$'` passed; the runner reported 11 tests in 0.73 s. Its immediate owned-temp audit returned total 0, `remaining: []`.
-- Post-edit catalog validation pending.
+- The first post-edit combined catalog command failed in `test_catalog_adoption.AdoptionTests.test_inventory_summary_tracks_all_sources`: the FTS row was updated but the prose total still read 227 IDs/1,059 audited IDs. No code or candidate timing ran; the exact summary line was added to the updater. The rerun passed: FTS self-test 15, FTS map/crosswalk 228/228, inspiration self-test 12, adoption tests 8, 1,060 IDs, zero unmapped, 1,339 edges, and 1,065 mechanisms (586 represented, 245 excluded, 234 held, zero unresolved, zero eligible). `git diff --check` passed. Immediate owned-temp audit returned total 0, `remaining: []`.
 - Lucene PR #17191 is source-only evidence and reports no comparative benchmark figures. No Hatrie run-container code or candidate timing ran; the candidate remains held pending public-view parity and stable matched controls.
 ## CP4808 source-inventory validation — 2026-12-29
 
