@@ -65772,3 +65772,45 @@ Refresh RPD-002 with PR #31615 and add no new source ID: its bounded manifest
 read maps to the existing prefetch owner, its writer upload repeats the held
 backup residual, and its Iceberg manifest merge has no local counterpart. No
 Hatrie candidate test, timing, implementation, contract, or behavior changed.
+
+<a id="cp4854-source-screen-lucene-pr-17024-lazy-postings-enum-buffers-2026-12-30"></a>
+## CP4854 source screen: Lucene PR #17024 lazy postings-enum buffers — 2026-12-30
+
+[Lucene PR #17024](https://github.com/apache/lucene/pull/17024) was open and
+non-draft at head `4a9b2bfa03f9bb8e8d4252d5fd8ade0a37d9827a` when checked on
+2026-12-30. The patch lazily allocates a `FixedBitSet` only when a full
+postings block uses bitset encoding and shares a read-only all-ones frequency
+array when the enum does not need frequencies. The PR has one approving review
+and follow-up review comments through 2026-12-25; a stale-bot reminder on
+2026-12-17 predates that activity. The PR body does not report a full test-suite
+run.
+
+The author's separate JMH comparison swaps baseline and patched `lucene-core` on identical
+indexes with three forks and five iterations, JDK 25.0.5, a 2 GB heap, and a
+shared four-vCPU cloud VM. Keyword sort top-10 latency falls from 1,472 to 796
+microseconds for one segment and 1,271 to 878 microseconds for 20 segments
+(45.9% and 30.9%). A 64-ID OR falls from 281 to 200 microseconds for one
+segment and 2,397 to 2,201 microseconds for 20 segments (28.9% and 8.2%). A
+1,024-ID OR falls 4.3% and 12.2%. One dense term regresses 3.8% and 1.9%.
+Selected allocation results fall 14.1% to 56.6%. A later wikimedium10m
+luceneutil comparison reports `HighTermTitleSort` QPS gains of 9.4% and 11.7%
+in two runs (p=0.001 and p=0.002); most other tasks are noisy. These are
+upstream results, not Hatrie measurements.
+
+Hatrie's `TokenPostingsIndex` stores a `RoaringBitmap` per token. `MatchAnyInto`
+visits those bitmaps directly and creates one temporary union only when a query
+contains multiple existing terms. It has no segment-backed `BlockPostingsEnum`,
+per-block dense bitset decoder, unused frequency array, or keyword-sort
+collector. The sole non-test in-repository constructor call is inside
+`NewTokenPostingsIndexWithPhrases`; no higher-level application call site was
+found. FTS-039's density strategy changes query-level OR result construction;
+FTS-214 concerns dense set-bit iteration. Both are adjacent, not the same
+per-enum allocation owner. FTS-039's unchanged-source A/A failure is not
+evidence for this mechanism, and no exact local attempt or matched timing
+exists.
+
+Record FTS-254 as excluded from direct transfer. No Hatrie code, contract,
+behavior, parity test, or candidate benchmark changed. Reconsider only if a
+profile identifies a Hatrie path with the same per-query/per-term buffer
+lifetime; require exact parity and stable same-workload controls before timing
+or implementation.

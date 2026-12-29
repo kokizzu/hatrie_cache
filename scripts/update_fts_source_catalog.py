@@ -2810,6 +2810,106 @@ CP4852_CLEANUP_PENDING = """## CP4852 source-inventory validation — 2026-12-30
 - Final source/crosswalk/adoption and benchmark-Markdown validation, exact temp cleanup, publication, and completion receipt remain pending."""
 
 
+PENDING_CP4854 = """## CP4854 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+
+FTS_254_LAZY_POSTINGS_ENUM_CP4854 = """| FTS-254 | Open, non-draft Lucene PR [#17024](https://github.com/apache/lucene/pull/17024), checked 2026-12-30 at head `4a9b2bfa03f9bb8e8d4252d5fd8ade0a37d9827a`, lazily allocates a `FixedBitSet` only when a postings block uses bitset encoding and shares a read-only all-ones frequency buffer when frequencies are not requested. Its posted JMH results report 30.9–45.9% lower keyword-sort latency and 8.2–28.9% lower latency for a 64-ID disjunction across one or 20 segments; a dense single-term control is 1.9–3.8% slower. Allocations fall 14.1–56.6% on selected workloads. A later two-run luceneutil check reports 9.4% and 11.7% more `HighTermTitleSort` QPS; other task results are noisy. These are Lucene measurements, not Hatrie results. | Hatrie's `TokenPostingsIndex` stores one in-memory `RoaringBitmap` per token. `MatchAnyInto` reads those bitmaps and only builds one query-level union for multiple terms; it has no segment `BlockPostingsEnum`, block `FixedBitSet`, per-enum frequency buffer, or keyword-sort collector. The only non-test in-repository call constructs an index from `NewTokenPostingsIndexWithPhrases`; no higher-level application call site was found. | Exclude direct transfer because the Lucene per-enum codec buffers have no matching Hatrie owner. FTS-039's union-strategy candidate and FTS-214's dense posting iteration are adjacent query methods, not this allocation lifetime. FTS-039's unchanged-source control failure is not evidence about this method. No exact FTS-254 attempt or matched Hatrie timing exists; do not claim the Lucene gains locally."""
+
+FTS_254_CROSSWALK_ROW_CP4854 = """| FTS-254 | No exact Product Idea Gap owner for Lucene's per-enum postings buffers. | No exact Engine owner: Hatrie stores token postings as Roaring bitmaps, not codec-backed posting blocks. | No exact Backlog owner for a Lucene `BlockPostingsEnum` buffer lifecycle. | CH-U13 and CH-U48 cover token-posting union and ranking, but not lazy per-enum bitset/frequency storage. | No matching Redpanda segment-postings or keyword-sort collector. | Lucene #17024 lazily creates the block-postings `FixedBitSet` and shares an immutable all-ones frequency array for no-frequency reads. Its JMH results show lower latency and allocations for keyword sorting and multi-term disjunctions, with a small dense single-term regression. Hatrie's in-memory `TokenPostingsIndex` has no corresponding block enum or frequency buffer. The sole non-test in-repository constructor call is inside `NewTokenPostingsIndexWithPhrases`; no higher-level application call site, exact local attempt, or matched Hatrie measurement was found. | Exclude direct transfer; the storage and allocation owner is absent. FTS-039 and FTS-214 are adjacent but distinct, and the closed FTS-039 control is not a result for this mechanism. |"""
+
+ADOPTION_LAZY_POSTINGS_ENUM_CP4854 = """| lazy-postings-enum-buffers | FTS-254 | excluded | CP4854 | Lucene #17024 removes unconditional per-`BlockPostingsEnum` allocation of the dense block bitset and shares the all-ones frequency array when frequencies are unused. Hatrie's mutable in-memory Roaring postings have no matching block enum or frequency buffer; the only non-test in-repository call constructs an index from `NewTokenPostingsIndexWithPhrases`, with no higher-level application call site found. FTS-039 and FTS-214 are adjacent but different. Lucene's JMH and luceneutil results are not Hatrie evidence; no exact local attempt or matched timing exists. |"""
+
+
+def adoption_snapshot_cp4854(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,088 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 254/254. It found zero unmapped
+IDs, 1,367 source-to-mechanism edges, and 1,093 distinct mechanisms:
+589 represented, 266 excluded, 238 held, zero unresolved, and zero
+eligible. CP4854 adds excluded FTS-254 for Lucene PR #17024's lazy
+per-postings-enum bitset and shared frequency-buffer allocation. Hatrie has
+no matching block-postings owner or per-enum buffer; the upstream benchmark
+does not establish a local gain. See CP4854 in `GOAL_PROGRESS.md`."""
+
+
+BENCHMARK_SECTION_CP4854 = """<a id="cp4854-source-screen-lucene-pr-17024-lazy-postings-enum-buffers-2026-12-30"></a>
+## CP4854 source screen: Lucene PR #17024 lazy postings-enum buffers — 2026-12-30
+
+[Lucene PR #17024](https://github.com/apache/lucene/pull/17024) was open and
+non-draft at head `4a9b2bfa03f9bb8e8d4252d5fd8ade0a37d9827a` when checked on
+2026-12-30. The patch lazily allocates a `FixedBitSet` only when a full
+postings block uses bitset encoding and shares a read-only all-ones frequency
+array when the enum does not need frequencies. The PR has one approving review
+and follow-up review comments through 2026-12-25; a stale-bot reminder on
+2026-12-17 predates that activity. The PR body does not report a full test-suite
+run.
+
+The author's separate JMH comparison swaps baseline and patched `lucene-core`
+on identical indexes with three forks and five iterations, JDK 25.0.5, a 2 GB heap, and a
+shared four-vCPU cloud VM. Keyword sort top-10 latency falls from 1,472 to 796
+microseconds for one segment and 1,271 to 878 microseconds for 20 segments
+(45.9% and 30.9%). A 64-ID OR falls from 281 to 200 microseconds for one
+segment and 2,397 to 2,201 microseconds for 20 segments (28.9% and 8.2%). A
+1,024-ID OR falls 4.3% and 12.2%. One dense term regresses 3.8% and 1.9%.
+Selected allocation results fall 14.1% to 56.6%. A later wikimedium10m
+luceneutil comparison reports `HighTermTitleSort` QPS gains of 9.4% and 11.7%
+in two runs (p=0.001 and p=0.002); most other tasks are noisy. These are
+upstream results, not Hatrie measurements.
+
+Hatrie's `TokenPostingsIndex` stores a `RoaringBitmap` per token. `MatchAnyInto`
+visits those bitmaps directly and creates one temporary union only when a query
+contains multiple existing terms. It has no segment-backed `BlockPostingsEnum`,
+per-block dense bitset decoder, unused frequency array, or keyword-sort
+collector. The sole non-test in-repository constructor call is inside
+`NewTokenPostingsIndexWithPhrases`; no higher-level application call site was
+found. FTS-039's density strategy changes query-level OR result construction;
+FTS-214 concerns dense set-bit iteration. Both are adjacent, not the same
+per-enum allocation owner. FTS-039's unchanged-source A/A failure is not
+evidence for this mechanism, and no exact local attempt or matched timing
+exists.
+
+Record FTS-254 as excluded from direct transfer. No Hatrie code, contract,
+behavior, parity test, or candidate benchmark changed. Reconsider only if a
+profile identifies a Hatrie path with the same per-query/per-term buffer
+lifetime; require exact parity and stable same-workload controls before timing
+or implementation.
+"""
+
+
+CP4854_CLEANUP_PENDING = """## CP4854 source-inventory validation — 2026-12-30
+
+- Resume preflight fetched verified `origin/master`: `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, only local `master`; worktree and index have no staged, modified, or nonignored untracked files. The 27 ignored roots are the previously reviewed recovery helpers/evidence and generated Svelte outputs/dependencies; they remain preserved and ignored.
+- The first test-first `make -s test-fts-source-catalog-update` failed before catalog writes because its obsolete CP4852 full-plan fixture replayed against the CP4853-published crosswalk anchor. No files changed. The immediate `optimization-tmp-current-status` audit was total 0; `find /tmp -maxdepth 1 -name 'hatrie-fts-source-*' -print` was empty. The stale historical replay is removed from the self-test and current CP4854 gets the full apply/verify/receipt fixture.
+- The first read-only CP4854 plan would have replaced the CP4853 cleanup section and removed its detailed failure record. It was not applied; the reviewed updater now inserts CP4854 ahead of CP4853 and keeps the earlier evidence intact.
+- Two follow-up updater self-tests failed before repository writes: the first found that an already-applied FTS-254 row was inserted again before its line-set correction; the second found that the benchmark sentence anchor did not account for Markdown wrapping. Both runs were followed by `optimization-tmp-current-status` (total 0) and an empty `hatrie-fts-source-*` scan. The updater now line-sets the existing catalog rows and replaces the wrapped benchmark sentence.
+- Baseline FTS updater self-test: failed for the stale fixture above. Baseline FTS idea audit self-test passed 15 cases; FTS map 253/253; FTS crosswalk 253/253; inspiration audit self-test passed 12; adoption tests passed 8; global ledger reconciled 1,087 IDs, zero unmapped, 1,366 edges, 1,092 mechanisms (589 represented, 265 excluded, 238 held), zero unresolved/eligible; benchmark Markdown validation passed. Each target was followed by an owned-temp audit with total 0 and `remaining: []`.
+- Lucene PR #17024 is open, non-draft, and at head `4a9b2bfa03f9bb8e8d4252d5fd8ade0a37d9827a`. Its JMH results show 30.9–45.9% lower keyword-sort latency, 8.2–28.9% lower 64-ID-OR latency, 14.1–56.6% fewer allocations in selected workloads, and a 1.9–3.8% dense-single-term latency regression. Hatrie's `TokenPostingsIndex` uses in-memory Roaring bitmaps with no block-postings enum or per-enum frequency buffer. FTS-039 and FTS-214 are adjacent but different. Add FTS-254 as excluded; no exact local attempt or matched timing exists.
+- Final catalog validation, exact temp cleanup, source commit publication, and completion receipt remain pending."""
+
+
+def source_edits_cp4854(snapshot_at: str) -> list[Edit]:
+    old_summary = "CP4852 adds represented FTS-253 for Tantivy PR #3077's whole-column aggregate metadata path, already present in Hatrie's SQL executor; CP4853 refreshes existing RPD-002 with Redpanda PR #31615's bounded Iceberg I/O evidence and adds no ID; `verify-fts-catalog-crosswalk` maps 253/253 across the four core catalogs and Redpanda."
+    new_summary = "CP4852 adds represented FTS-253 for Tantivy PR #3077's whole-column aggregate metadata path, already present in Hatrie's SQL executor; CP4853 refreshes existing RPD-002 with Redpanda PR #31615's bounded Iceberg I/O evidence and adds no ID; CP4854 adds excluded FTS-254 for Lucene PR #17024's per-postings-enum bitset and shared frequency-buffer allocation, with no matching Hatrie block-postings owner; `verify-fts-catalog-crosswalk` maps 254/254 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 253 patterns reconciled on 2026-12-30.", "Supplementary seed map with 254 patterns reconciled on 2026-12-30."),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-set", "| FTS-254 |", FTS_254_LAZY_POSTINGS_ENUM_CP4854),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 254 |", "| 253 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", old_summary, new_summary),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 253 supplementary FTS IDs gives 1087 audited IDs.", "Adding 254 supplementary FTS IDs gives 1088 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-253)", "## FTS primary-catalog deduplication (FTS-001 through FTS-254)"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-set", "| FTS-254 |", FTS_254_CROSSWALK_ROW_CP4854),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4854(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "line-set", "| lazy-postings-enum-buffers |", ADOPTION_LAZY_POSTINGS_ENUM_CP4854),
+        Edit("BENCHMARK.md", "append", "## CP4854 source screen:", BENCHMARK_SECTION_CP4854),
+        Edit("BENCHMARK.md", "replace", "A repository-wide Go-source search found no non-test constructor\ncaller.", "The sole non-test in-repository constructor call is inside\n`NewTokenPostingsIndexWithPhrases`; no higher-level application call site was\nfound."),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4854 source-inventory validation — 2026-12-30", CP4854_CLEANUP_PENDING, end_marker="## CP4853 source-inventory validation — 2026-12-30"),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4854", old="FTS_SOURCE_SCREEN ?= cp4852"),
+    ]
+
+
 def source_edits_cp4852(snapshot_at: str) -> list[Edit]:
     old_summary = "CP4850 adds excluded FTS-251 for Tantivy PR #3205's computed-text aggregation memory accounting; CP4851 adds excluded FTS-252 for Tantivy PR #3331's block-wise u64 column encoding, which has no matching Hatrie codec writer or columnar merge owner; `verify-fts-catalog-crosswalk` maps 252/252 across the four core catalogs and Redpanda."
     new_summary = "CP4850 adds excluded FTS-251 for Tantivy PR #3205's computed-text aggregation memory accounting; CP4851 adds excluded FTS-252 for Tantivy PR #3331's block-wise u64 column encoding, which has no matching Hatrie codec writer or columnar merge owner; CP4852 adds represented FTS-253 for Tantivy PR #3077's whole-column aggregate metadata path, already present in Hatrie's SQL executor; `verify-fts-catalog-crosswalk` maps 253/253 across the four core catalogs and Redpanda."
@@ -3348,6 +3448,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810", skip_pending_cleanup
         edits_for_screen = source_edits_cp4851(snapshot_at)
     elif screen == "cp4852":
         edits_for_screen = source_edits_cp4852(snapshot_at)
+    elif screen == "cp4854":
+        edits_for_screen = source_edits_cp4854(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -5525,6 +5627,72 @@ def receipt_cp4852(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4852 publication receipt and final validation")
 
 
+def receipt_cp4854(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4854 — Lucene PR #17024 lazy postings-enum buffers screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Lucene PR #17024 at head `4a9b2bfa03f9bb8e8d4252d5fd8ade0a37d9827a`; it lazily allocates the dense `FixedBitSet` only for bitset-coded postings blocks and shares a read-only all-ones frequency buffer when frequencies are unused. Its JMH results report 30.9–45.9% lower keyword-sort latency, 8.2–28.9% lower 64-ID-OR latency, 14.1–56.6% fewer allocations in selected workloads, and a 1.9–3.8% dense-single-term latency regression; follow-up luceneutil runs report 9.4% and 11.7% more `HighTermTitleSort` QPS. Hatrie's `TokenPostingsIndex` stores in-memory Roaring bitmaps and has no segment `BlockPostingsEnum`, per-enum frequency buffer, or keyword-sort collector; the sole non-test in-repository constructor call is inside `NewTokenPostingsIndexWithPhrases`, with no higher-level application call site found. FTS-039 and FTS-214 are adjacent but distinct, and FTS-039's unstable A/A is not evidence for this mechanism. Added FTS-254 as excluded for direct transfer. No exact local attempt or matched Hatrie timing exists. No Hatrie code, contract, behavior, parity test, or candidate benchmark changed. Final validation passed at FTS 254/254, 1,088 IDs, zero unmapped, 1,367 edges, 1,093 mechanisms (589 represented, 266 excluded, 238 held), zero unresolved, and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        if PENDING_CP4854 in goal_text:
+            goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4854, done))
+        else:
+            goal_text = apply_edit(
+                goal_text,
+                Edit(
+                    "GOAL_PROGRESS.md",
+                    "section-replace",
+                    "## CP4854 — next distinct Redpanda or FTS/Tantivy source screen",
+                    done,
+                    end_marker="## CP4855 — next distinct Redpanda or FTS/Tantivy source screen",
+                ),
+            )
+    next_item = """## CP4855 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4855 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = CP4854_CLEANUP_PENDING.replace(
+        "- Final catalog validation, exact temp cleanup, source commit publication, and completion receipt remain pending.",
+        f"- Final FTS/source/crosswalk/adoption and benchmark-Markdown validation passed at FTS 254/254, 1,088 IDs, zero unmapped, 1,367 edges, 1,093 mechanisms (589 represented, 266 excluded, 238 held), zero unresolved, and zero eligible. Immediate owned-temp audits returned total 0 and `remaining: []`; exact `hatrie-fts-source-*` scans were empty. No Hatrie code, contract, behavior, parity test, or candidate benchmark changed.\n- Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4854 is complete and CP4855 remains open.",
+    )
+    cleanup_text = apply_edit(
+        cleanup_text,
+        Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP4854 source-inventory validation — 2026-12-30",
+            cleanup_done,
+            end_marker="## CP4853 source-inventory validation — 2026-12-30",
+        ),
+    )
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4854 publication receipt and final validation")
+
+
 def self_test() -> None:
     global ROOT
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
@@ -5919,6 +6087,31 @@ def self_test() -> None:
         raise AssertionError("CP4852 duplicate FTS ID self-test failed")
     if any(edit.path == "GOAL_PROGRESS.md" for edit in cp4852_edits):
         raise AssertionError("CP4852 must keep progress open until publication receipt")
+    cp4854_edits = source_edits_cp4854("2026-12-30 07:00")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "line-set" and edit.anchor == "| FTS-254 |" and "#17024" in edit.replacement and "FTS-254" in edit.replacement for edit in cp4854_edits):
+        raise AssertionError("CP4854 FTS-254 source row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "line-set" and edit.anchor == "| FTS-254 |" and "BlockPostingsEnum" in edit.replacement for edit in cp4854_edits):
+        raise AssertionError("CP4854 FTS-254 crosswalk row self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.operation == "line-set" and edit.anchor == "| lazy-postings-enum-buffers |" and "FTS-254" in edit.replacement and "excluded" in edit.replacement for edit in cp4854_edits):
+        raise AssertionError("CP4854 adoption row self-test failed")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "line-set" and "NewTokenPostingsIndexWithPhrases" in edit.replacement for edit in cp4854_edits):
+        raise AssertionError("CP4854 source-row caller evidence self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "line-set" and "NewTokenPostingsIndexWithPhrases" in edit.replacement for edit in cp4854_edits):
+        raise AssertionError("CP4854 crosswalk caller evidence self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.operation == "line-set" and "NewTokenPostingsIndexWithPhrases" in edit.replacement for edit in cp4854_edits):
+        raise AssertionError("CP4854 adoption caller evidence self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "Lucene PR #17024" in edit.replacement and "45.9%" in edit.replacement and "3.8%" in edit.replacement for edit in cp4854_edits):
+        raise AssertionError("CP4854 benchmark and regression evidence self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "section-replace" and edit.anchor == "## CP4854 source-inventory validation — 2026-12-30" and "CP4854" in edit.replacement and "stale" in edit.replacement for edit in cp4854_edits):
+        raise AssertionError("CP4854 cleanup and failed-test evidence self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "replace" and "NewTokenPostingsIndexWithPhrases" in edit.replacement for edit in cp4854_edits):
+        raise AssertionError("CP4854 benchmark caller evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4854" in edit.replacement for edit in cp4854_edits):
+        raise AssertionError("CP4854 Makefile default self-test failed")
+    if any("FTS-255" in edit.replacement for edit in cp4854_edits):
+        raise AssertionError("CP4854 duplicate FTS ID self-test failed")
+    if any(edit.path == "GOAL_PROGRESS.md" for edit in cp4854_edits):
+        raise AssertionError("CP4854 must keep progress open until publication receipt")
     completed_receipt_cp4851 = "## CP4851 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4851 is complete and CP4852 remains open."
     if not source_update_receipt_is_complete(completed_receipt_cp4851, "cp4851"):
         raise AssertionError("CP4851 completed receipt recognition self-test failed")
@@ -6069,24 +6262,25 @@ def self_test() -> None:
                 raise AssertionError("CP4851 receipt refresh self-test failed")
         finally:
             ROOT = original_root
-    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4852-verify-test-") as scratch:
+    # CP4852's full-plan replay used pre-CP4853 catalog anchors. Its source-row,
+    # receipt, and completion checks above remain covered; don't replay that
+    # superseded plan against the current published catalog state.
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4854-verify-test-") as scratch:
         fixture_root = Path(scratch)
-        source_paths = {edit.path for edit in cp4852_edits} | {"GOAL_PROGRESS.md"}
+        source_paths = {edit.path for edit in cp4854_edits} | {"GOAL_PROGRESS.md"}
         for relative in source_paths:
             source_path = ROOT / relative
             fixture_path = fixture_root / relative
             fixture_path.parent.mkdir(parents=True, exist_ok=True)
             atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
-        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4852 + "\n").encode("utf-8"), 0o600)
-        cleanup_fixture = CP4851_CLEANUP_PENDING + "\n\n## CP4847 source-inventory validation — 2026-12-30\nolder receipt\n"
-        atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4854 + "\n").encode("utf-8"), 0o600)
         original_root = ROOT
         ROOT = fixture_root
         try:
-            plan("2026-12-30 05:48", True, "cp4852")
-            verify_source_update("2026-12-30 05:48", "cp4852")
-            receipt_cp4852("abcdef1234567890", "2026-12-30 06:20", "0:10")
-            verify_source_update("2026-12-30 05:48", "cp4852")
+            plan("2026-12-30 07:00", True, "cp4854")
+            verify_source_update("2026-12-30 07:00", "cp4854")
+            receipt_cp4854("abcdef1234567890", "2026-12-30 07:20", "0:10")
+            verify_source_update("2026-12-30 07:00", "cp4854")
         finally:
             ROOT = original_root
     cp4837_edits = source_edits_cp4837("2026-12-29 22:40")
@@ -6620,7 +6814,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852"), default="cp4852")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854"), default="cp4854")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -6703,6 +6897,8 @@ def main() -> int:
             receipt_cp4851(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4852":
             receipt_cp4852(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4854":
+            receipt_cp4854(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
