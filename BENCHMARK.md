@@ -64063,3 +64063,34 @@ claim. These are prior Hatrie results; no timing ran for CP4798. No exact
 timeout-release attempt was found. RPD-017's borrowed-buffer and inbound-read
 buffer closures have different owners and remain closed unchanged. No
 production change or new candidate was selected.
+
+### CP4799 source screen FTS-221 — empty stored-document offsets
+
+Open Tantivy PR #3393 removes a 4-byte store offset for each document with no
+stored fields. Consecutive empty documents share one zero-length checkpoint.
+The writer uses store format V3 only when it writes such a checkpoint; a
+segment whose documents all have payloads remains V2 for old-reader
+compatibility. Its tests cover a 10,000-document no-stored-field segment under
+500 bytes, merging empty-store segments, and mixed empty/stored document
+round-trips. The PR reports no comparable latency measurement.
+
+Hatrie has no persistent full-text document store or per-document stored-field
+offset writer. `TupleFieldOffsetCache` stores in-memory tuple field boundaries;
+`ColumnarBatch.PrepareFieldOffsets` caches in-memory column slots. Neither
+serializes per-document empty-payload checkpoints. No exact local attempt or
+matched Hatrie workload was found in the source or benchmark/failure history.
+FTS-217's posting-range reader and FTS-218's numeric fast-field representation
+are adjacent persistent-storage ideas with different owners. This source is
+excluded as non-transferable; no Hatrie code, persistent format, contract, or
+behavior changed.
+
+The first `make -s test-catalog-adoption` run failed 1 of 8 cases because the
+global source inventory in `INSPIRATION_CROSSWALK.md` still listed 220 FTS IDs.
+Its immediate `/tmp` audit reported zero owned files. The inventory summary
+was corrected to 221 and the full validation was rerun: FTS self-test 15/15,
+FTS map and primary-catalog crosswalk 221/221, inspiration-crosswalk self-test
+12/12, catalog tests 8/8, catalog audit 1,053 IDs/0 unmapped/1,331 edges/1,058
+mechanisms (586 represented, 239 excluded, 233 held, zero eligible), and
+benchmark Markdown validation all passed. Every immediate owned-`/tmp` audit
+reported zero. No Hatrie code tests or candidate timings ran because the source
+has no compatible local owner.

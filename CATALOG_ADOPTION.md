@@ -23,16 +23,16 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-29 07:47 SGT
+## Current audit snapshot — 2026-12-29 07:59 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,052 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,053 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 211/211, and supplementary FTS 220/220. It found zero unmapped
-IDs, 1,330 source-to-mechanism edges, and 1,057 distinct mechanisms:
-586 represented, 238 excluded, 233 held, zero unresolved, and zero
+Redpanda 211/211, and supplementary FTS 221/221. It found zero unmapped
+IDs, 1,331 source-to-mechanism edges, and 1,058 distinct mechanisms:
+586 represented, 239 excluded, 233 held, zero unresolved, and zero
 eligible. The current ledger-derived eligible count is zero; held rows
 still require their recorded evidence, controls, or caller conditions.
-See CP4798 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
+See CP4799 in `GOAL_PROGRESS.md`. A complete ID map does not convert a
 held mechanism into an eligible optimization.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
@@ -1094,3 +1094,4 @@ held mechanism into an eligible optimization.
 | term-ordinal-direct-access | FTS-219 | represented | CP4796 | TokenPostingsIndex resolves token keys to term IDs once, then indexes aligned term, posting, and reference-count arrays directly; no ordinal-to-key round trip exists. |
 | readonly-bitset-set-iteration | FTS-220 | represented | CP4797 | Dense Roaring appendValues already scans bitset words and extracts set bits with trailing-zero instructions; there is no iterator-chain state machine to remove. |
 | dense-fts-posting-intersection | FTS-220 | held | CP4797 | MatchAllInto still uses the smallest posting plus per-row Contains probes. A separate TR-026 wordwise prototype passed parity, but unchanged-source A/A controls failed 5% stability before candidate timing. Any FTS adaptation needs separate parity and fresh stable controls; do not retry the TR-026 schedule unchanged. |
+| empty-docstore-offset-suppression | FTS-221 | excluded | CP4799 | Hatrie has no persistent full-text document store or per-document stored-payload offset table; in-memory tuple and column field offsets are different owners. |

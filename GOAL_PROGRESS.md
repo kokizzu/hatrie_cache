@@ -78973,10 +78973,21 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   paths are CP4798 inventory/checkpoint docs, with no unrelated or untracked
   paths to ignore. Keep CP4795 timing parked until its host gate passes.
 
-## CP4799 — 2026-12-29 SGT — next independent source screen
+## CP4799 — 2026-12-29 SGT — Tantivy FTS-221 empty stored-document offsets
 
-- [ ] Screen the next distinct mechanism from the Redpanda or FTS/Tantivy
-  source inventories. Record source evidence, Hatrie overlap, transferability,
-  and failed-attempt history before proposing any test-first candidate. Keep
-  CP4795 timing parked until its host gate passes and do not reopen the closed
-  TR-026 schedule unchanged.
+- [ ] Publish and verify this independently validated source screen on
+  `origin/master`. Open Tantivy PR #3393 saves four bytes per empty stored
+  document by using zero-length checkpoints, while keeping V2 for all-payload
+  segments. Hatrie has no persistent full-text document store or per-document
+  payload-offset writer; `TupleFieldOffsetCache` and
+  `ColumnarBatch.PrepareFieldOffsets` are in-memory indexes with different
+  owners. No exact local attempt or matched workload exists, so FTS-221 is
+  excluded and no production candidate was proposed. The initial catalog test
+  failed because the crosswalk's global summary still said 220 FTS IDs; the
+  count was corrected to 221. FTS self-test 15/15, FTS and crosswalk 221/221,
+  inspiration-crosswalk self-test 12/12, catalog tests 8/8, catalog audit
+  1,053 IDs/0 unmapped/1,331 edges/1,058 mechanisms (586 represented, 239
+  excluded, 233 held, zero eligible), and benchmark Markdown validation all
+  passed. Every immediate `/tmp` audit was zero. Keep CP4795 timing parked
+  until its host gate passes and do not reopen the closed TR-026 schedule
+  unchanged.
