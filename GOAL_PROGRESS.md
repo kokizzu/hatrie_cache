@@ -79086,8 +79086,10 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 ## CP4804 — Tantivy packed-column range-bound screen
 
-- [ ] Screened open Tantivy PR #3385 as FTS-226; publication and post-push
-  verification remain pending. The PR fixes a false positive when a query
+- [x] 2026-12-29 09:22 (0:11) Screened open Tantivy PR #3385 as FTS-226.
+  Source commit `266a82de6febfd85dee9dbf87764d45cba20c348` was pushed; a fresh
+  fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD` at
+  that commit with zero ahead/behind. The PR fixes a false positive when a query
   range is wholly below a bitpacked column minimum by preserving lower-bound
   clamping and checked-subtracting the upper bound. Its body reports 10,000
   generated examples and 26,892 range/window comparisons, with no comparative
@@ -79106,6 +79108,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   No Go test or benchmark ran for this documentation-only source screen. The
   pre-edit Git inventory was clean on verified master at upstream: no stray
   staged, modified, or untracked paths needed classification or ignore rules.
-  Publication and post-push verification remain before completion. Keep
-  CP4795 host-gated timing parked and do not reopen the closed TR-026 schedule
+  All six CP4804 documentation paths are in the published commit; the
+  worktree and index are clean, and only local `master` exists. Keep CP4795
+  host-gated timing parked and do not reopen the closed TR-026 schedule
   unchanged.
+
+## CP4805 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen one distinct source mechanism against current Hatrie ownership,
+  transferability, catalog overlap, and exact failed-attempt history. Record
+  source evidence and disposition before considering implementation.
