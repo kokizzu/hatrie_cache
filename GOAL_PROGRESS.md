@@ -78992,18 +78992,27 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   represented, 239 excluded, 233 held, zero eligible), and benchmark Markdown
   validation passed. Every immediate `/tmp` audit was zero.
 
-## CP4800 — next distinct Redpanda or FTS/Tantivy source screen
+## CP4800 — 2026-12-29 SGT — Tantivy sorted-distinct `u32` API
 
-- [ ] Publish and verify the FTS-222 screen for open Tantivy PR #3394. Its
-  composite per-bucket duplicate correction overlaps FTS-066 and changes
-  `doc_count`, so it is attached to that existing mechanism rather than
-  counted twice. The new `SortedAndDistinctU32Ref`/`Vec` type changes public
-  callback signatures and has no reported performance result. Hatrie has flat
-  `GROUP BY` and sorted-unique Roaring match results, but no matching invariant
-  type or local performance candidate. FTS self-test passed 15 cases; FTS and
-  crosswalk verified 222/222; inspiration-crosswalk self-test passed 12;
-  catalog tests passed 8/8; adoption audit reconciled 1,054 IDs/0 unmapped/
-  1,333 edges/1,059 mechanisms (586 represented, 240 excluded, 233 held, zero
-  eligible); and benchmark Markdown validation passed. Every immediate `/tmp`
-  audit was zero. Keep CP4795 host-gated timing parked and do not reopen the
-  closed TR-026 schedule unchanged; publication is pending.
+- [x] 2026-12-29 08:17 (0:15) Screened and published FTS-222 for open
+  Tantivy PR #3394 as `2548551ef49c0b93f9981dae7f6ab4a739428c9e`; a fresh
+  fetch verified `HEAD == FETCH_HEAD == origin/master == origin/HEAD`, 0/0
+  ahead/behind, only local `master`, and a clean worktree. The composite
+  per-bucket duplicate correction overlaps FTS-066 and changes `doc_count`,
+  so it is assigned to that existing mechanism rather than counted twice.
+  The new `SortedAndDistinctU32Ref`/`Vec` wrappers change public callback
+  signatures and have no performance result; Hatrie has no matching type or
+  composite collector. Exclude the type/API pattern and preserve the local
+  contract. FTS self-test passed 15 cases; FTS map and crosswalk verified
+  222/222; inspiration-crosswalk self-test passed 12 cases; catalog tests
+  passed 8/8; adoption audit reconciled 1,054 IDs/0 unmapped/1,333 edges/
+  1,059 mechanisms (586 represented, 240 excluded, 233 held, zero eligible);
+  benchmark Markdown validation passed. Every immediate `/tmp` audit was zero.
+
+## CP4801 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen another distinct source mechanism for transferability, current
+  Hatrie ownership, local overlap, and exact failed-attempt history. Record a
+  source and adoption disposition before any candidate timing. Keep CP4795's
+  host-gated timing parked and do not reopen the closed TR-026 schedule
+  unchanged.
