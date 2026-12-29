@@ -64847,3 +64847,44 @@ timing exists. Keep FTS-221 excluded and do not add a source ID, document-store
 format, or persistence behavior. The six-catalog totals remain 1,067 unique
 IDs, 1,346 edges, 1,072 mechanisms, and zero eligible. No production code or
 contract changed.
+
+## CP4825 source screen: Tantivy PR #3215 sloppy-phrase matching — 2026-12-29
+
+Open, non-draft Tantivy [PR #3215](https://github.com/quickwit-oss/tantivy/pull/3215)
+was updated 2026-12-28. It fixes a correctness bug for `PhraseQuery` with
+three or more terms and slop: the scored path counted slop accumulated across
+the phrase, while the unscored `phrase_exists` path checked only the last
+term and could accept a document outside the limit. Its examples show
+`TopDocs` disagreeing with `Count`/`DocSetCollector`, and `delete_query`
+deleting an extra document. The PR uses an exact positional check to decide
+membership in both paths and retains greedy phrase counts for scoring. The
+PR body reports a 1,347-pass library test run and randomized comparisons with
+a brute-force reference. These are upstream correctness checks, not Hatrie
+measurements; it gives no final comparative benchmark.
+
+Review history records significant intermediate performance concerns and
+subsequent author fixes. Reviewers measured about 25 ms versus 4 µs for 100
+impossible-candidate checks in an early revision, about 93 ms versus 0.5 ms
+for five long-prefix checks, and about 26 ms versus 1.7 ms for 1,000 checks
+on a 128-term exact phrase after cursor-preserving changes. The author
+reported follow-up commits `7aef7ce`, `7b3d0ac`, and `585846e` addressing
+those cases. The latest long-phrase performance review thread is still
+unresolved even though the author says the revised work checks after the two
+rarest terms and at the end. Treat the intermediate figures as review
+evidence, not a final PR benchmark or a Hatrie result.
+
+Hatrie's SQL `CONTAINS_PHRASE` is exact contiguous matching;
+`CONTAINS_PROXIMITY` bounds intervening tokens separately between adjacent
+query terms. `textContainsPhrase` calls the same bool matcher with zero gap.
+Hatrie has no accumulated phrase-slop scoring API, scored/unscored FTS
+execution split, or `delete_query` search owner. CH-U13 stores opt-in exact
+phrase-pair candidates and CH-26/TT-024 cover SQL positional matching; these
+are adjacent but distinct semantics. No FTS-235-specific Hatrie attempt or
+candidate timing exists.
+
+Keep FTS-235 excluded because adopting accumulated slop or Tantivy's scoring
+behavior would add/change query semantics. The separate FTS-020 two-token
+direct-emission trial passed parity but failed its unchanged-source A/A gate
+with spreads from 23.09% to 104.56%; it is not evidence for this method and
+must not be replayed unchanged. No Hatrie code or behavior changed. The
+catalog eligibility gate remains zero.
