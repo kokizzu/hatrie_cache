@@ -36145,6 +36145,7 @@ M052ae/controller/Go-test paths. The retained output is
 - Before editing, the FTS map/crosswalk and benchmark Markdown validators passed; `optimization-tmp-current-status` was total 0 and the exact top-level `hatrie-benchmark-md-test.*` and `hatrie-fts-source-*` scans were empty.
 - After the documentation edits, `make -s test-fts-product-ideas-audit` passed 15 cases; `verify-fts-product-ideas` validated 246 rows; `verify-fts-catalog-crosswalk` mapped 246/246; `test-inspiration-crosswalk-audit` passed 12 cases; `test-catalog-adoption` passed 8; `verify-catalog-adoption` found 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), and zero globally eligible; `verify-benchmark-md-update` passed. Every immediate `optimization-tmp-current-status` audit returned total 0, and the exact top-level temp scans remained empty. `git diff --check` passed.
 - No Hatrie Go test or benchmark ran: PR #3236's stored segment/fieldnorm metadata path has no production counterpart or local candidate. The prior unstable WAND A/A schedules were not retried. No task-owned temporary files remain.
+- Published source checkpoint `c3f18f09ce30bfc8313e61e597d40e30791b47d5`; the post-push standalone fetch confirmed HEAD == FETCH_HEAD == origin/master with zero ahead/behind. The only local branch is `master`; no nonignored staged, modified, or untracked paths remain. The 27 ignored paths remain classified and preserved as documented in the task checklist.
 
 ## CP4841 source-inventory validation — 2026-12-30
 
