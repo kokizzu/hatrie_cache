@@ -36127,6 +36127,13 @@ M052ae/controller/Go-test paths. The retained output is
 - Post-edit the final combined command passed in 1.27 s: FTS self-test 15/15, FTS map/crosswalk 227/227, inspiration self-test 12/12, adoption tests 8/8, 1,059 IDs, zero unmapped, 1,338 edges, 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. `git diff --check` passed. Immediate owned-temp status at 11:00 SGT returned exit `0`, total `0`, `remaining: []`.
 - PR #3352's parity tests and retained-heap/timing results are source-reported evidence only. No Hatrie code changed, and no Hatrie test or candidate timing ran because there is no boxed scorer-buffer owner or local implementation candidate.
 
+## CP4828 source-inventory validation — 2026-12-29
+
+- Baseline catalog gates passed before edits at FTS 236/236, 1,069 unique IDs, zero unmapped, 1,348 edges, 1,074 mechanisms (588 represented, 251 excluded, 235 held), zero unresolved, and zero eligible.
+- Open, non-draft Tantivy PR #3371 is part of issue #3235. It stores empty typed fast-field arrays as zero-length multivalue ranges while leaving the on-disk format unchanged. The PR body reports `ExistsQuery` slowdowns of 0.116→0.131 ms, 10.5→13.9 ms, and 22.4→50.2 ms at 0.1%, 10%, and 90% populated docs, with combined queries up to about 2x slower.
+- The PR still has unresolved review findings for old-reader panics/incorrect `ExistsQuery` results without format versioning, deleted-only inputs causing U64→F64 rounding, and ordinary JSON parsing dropping empty arrays.
+- Test-first unchanged-source baseline: `make -s test-ch037-columnar-array-join test-array-join` passed. Row and columnar LEFT ARRAY JOIN tests confirm Hatrie returns NULL for both empty and nil arrays. Immediate owned-temp audit returned total 0, remaining empty.
+- Hatrie has no typed FTS fast-field or `ExistsQuery` owner. The SQL ARRAY JOIN behavior is distinct; adopting the empty-array marker would alter observable semantics. Related CH037 nested-map A/A attempts failed unchanged-source stability gates and remain closed; no exact FTS-237 attempt or candidate timing exists. No production code or contract changed. Publication and full catalog gates are pending.
 ## CP4827 source-inventory validation — 2026-12-29
 
 - Baseline and post-edit catalog gates passed: FTS 236/236; 1,069 unique IDs, zero unmapped, 1,348 source-to-mechanism edges, and 1,074 mechanisms (588 represented, 251 excluded, 235 held), with zero unresolved and zero eligible. Source-updater self-test, FTS map/crosswalk, product/inspiration crosswalk, adoption ledger, benchmark Markdown, and `git diff --check` passed. Every immediate owned-temp audit returned total 0 and no remaining paths.

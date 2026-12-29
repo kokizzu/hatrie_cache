@@ -64913,3 +64913,37 @@ this screen. No exact local attempt, failure, or candidate timing was found.
 Record FTS-236 as represented at the invariant level; do not add an
 index-segment delete or merge path. The prior FTS-220 and Block-WAND A/A
 closures concern different posting-query methods and remain closed.
+
+## CP4828 source screen: Tantivy #3371 empty-array fast-field distinction — 2026-12-29
+
+Open, non-draft Tantivy [PR #3371](https://github.com/quickwit-oss/tantivy/pull/3371),
+part of issue #3235, stores a typed fast-field empty array as an empty
+multivalue range instead of representing it as NULL. It says the on-disk
+format is unchanged. The PR body notes that the standard JSON document parser
+still drops empty arrays, `[null]` is read as `[]`, and arrays on indexed
+typed fields remain unsupported.
+
+The author reports `ExistsQuery` best medians of 0.116→0.131 ms when 0.1% of
+docs are populated, 10.5→13.9 ms at 10%, and 22.4→50.2 ms at 90%; combined
+term/exists or multi-column queries are reported slower by up to about 2x.
+These are upstream timings, based on two medians, not Hatrie results. The PR's
+review still has unresolved findings: old readers can panic or mis-handle
+`ExistsQuery` on the new representation unless the format is versioned;
+deleted-only numeric inputs can make type inference convert a surviving U64
+through F64 and round it; and the standard JSON parser does not preserve the
+empty-array marker.
+
+Hatrie has no typed FTS fast-field index or `ExistsQuery`. The distinct local
+owner is SQL ARRAY JOIN: `sqlArrayJoinElements` recognizes nil and empty
+slices, and `executeSQLColumnarArrayJoin` intentionally emits a NULL element
+for either in LEFT ARRAY JOIN while ordinary ARRAY JOIN emits no rows.
+`make -s test-ch037-columnar-array-join test-array-join` passed on unchanged
+production. `TestSQLLeftArrayJoinPreservesRowsForEmptyArrays` and
+`TestCH037ColumnarLeftArrayJoinPreservesEmptyAndNullArrays` cover the
+observable behavior. This SQL contract is not Tantivy's stored fast-field
+presence representation. Exclude the source transfer: there is no compatible
+owner and preserving the distinction would change behavior. The unrelated
+CH037 nested-map ARRAY JOIN A/A schedules failed unchanged-source stability
+gates and remain closed; they are not evidence for this mechanism. No
+FTS-237-specific local attempt or candidate timing exists. No Hatrie code
+changed.

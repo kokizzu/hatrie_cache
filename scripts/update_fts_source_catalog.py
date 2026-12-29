@@ -730,6 +730,24 @@ in `GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
 mechanism into an eligible optimization."""
 
 
+def adoption_snapshot_cp4828(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,070 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 212/212, and supplementary FTS 237/237. It found zero unmapped
+IDs, 1,349 source-to-mechanism edges, and 1,075 distinct mechanisms:
+588 represented, 252 excluded, 235 held, zero unresolved, and zero
+eligible. CP4828 adds excluded FTS-237 for Tantivy PR #3371's distinction
+between NULL and empty arrays in typed fast fields. Hatrie has no matching
+FTS fast-field or `ExistsQuery` owner; its LEFT ARRAY JOIN intentionally
+returns NULL for both empty and NULL arrays. The upstream change would alter
+observable semantics and has unresolved compatibility findings plus reported
+`ExistsQuery` regressions. The ledger-derived eligible count remains zero.
+See CP4828 in `GOAL_PROGRESS.md`. A complete ID map does not make a source
+mechanism behavior-preserving or eligible."""
+
+
 CP4815_CLEANUP_PENDING = """## CP4815 source-inventory validation — 2026-12-29
 
 - Baseline gates passed before edits: FTS 230/230, 1,062 IDs, zero unmapped, 1,341 edges, 1,067 mechanisms (586 represented, 247 excluded, 234 held), zero eligible; owned-temp inventory was empty.
@@ -951,6 +969,55 @@ CP4827_CLEANUP_PENDING = """## CP4827 source-inventory validation — 2026-12-29
 - Test-first source-updater self-test initially failed at the new `source_edits_cp4827` call because the handler had not yet been added. This was the expected red step; the immediate owned-temp audit returned total 0, remaining empty.
 - Local review found `OpenCommandJournalWithOptions` scans the highest persisted journal sequence and `advanceSequenceLocked` sets next append to max + 1; maximum-sequence exhaustion is explicit. `TestCommandJournalReplayScansLargeHistory` and `TestOpenCommandJournalAtMaxSequenceReplaysButRejectsAppend` cover restored and terminal sequence states. There is no local segment delete opstamp/index merge path. FTS-236 is represented at the monotonic-sequence invariant only; no code, contract or behavior changed. No exact local attempt or candidate timing exists.
 - Pre-edit Git inventory was clean on synchronized `master`; the 27 classified ignored local entries remained preserved. Publication and final catalog gates are pending."""
+OLD_CP4828 = """## CP4828 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4828 = """## CP4828 — Tantivy PR #3371 empty-array fast-field distinction
+
+- [ ] Screened open, non-draft PR #3371, adding excluded FTS-237 for distinguishing an empty array from NULL in typed fast fields. This is a storage/API semantic correction, not a behavior-preserving Hatrie optimization. Tantivy reports `ExistsQuery` slowdowns from 0.116 to 0.131 ms at 0.1% population, 10.5 to 13.9 ms at 10%, and 22.4 to 50.2 ms at 90%, with combined queries up to about 2x slower. Unresolved review findings cover old-reader panics without a format version, deleted-only numeric inference rounding U64 values through F64, and JSON ingestion still dropping empty arrays. Hatrie has no typed FTS fast-field or `ExistsQuery` owner; its row and columnar LEFT ARRAY JOIN paths map both empty and NULL arrays to NULL, covered by existing parity tests. Related CH037 nested-map ARRAY JOIN A/A attempts failed unchanged-source stability gates; those lookup experiments are distinct and remain closed. No FTS-237-specific local attempt or candidate timing exists. No production code or contract changed. Catalog validation and publication are pending."""
+FTS_237_PRODUCT_ROW_CP4828 = """| FTS-237 | Open, non-draft Tantivy PR [#3371](https://github.com/quickwit-oss/tantivy/pull/3371), part of issue #3235, preserves an empty array as a zero-length multivalue range so typed fast fields can distinguish `[]` from NULL. Its body says JSON parsing still drops empty arrays, `[null]` becomes `[]`, and indexed multivalue fields remain unsupported. A PR review reports a release-mode panic and incorrect `ExistsQuery` results in older readers unless the new encoding is versioned; other unresolved findings identify deleted-only numerical inputs forcing U64 values through F64 and the standard JSON parser failing to preserve empty arrays. The author reports `ExistsQuery` best-median regressions of 0.116→0.131 ms at 0.1% population, 10.5→13.9 ms at 10%, and 22.4→50.2 ms at 90%; combined queries are slower by up to about 2x. These are upstream measurements, not Hatrie results. | Hatrie has no typed FTS fast-field column index or `ExistsQuery`. `sqlArrayJoinElements` and `executeSQLColumnarArrayJoin` implement SQL array expansion, where LEFT ARRAY JOIN intentionally produces NULL for both nil and empty arrays. `TestSQLLeftArrayJoinPreservesRowsForEmptyArrays` and `TestCH037ColumnarLeftArrayJoinPreservesEmptyAndNullArrays` cover the behavior. | Exclude for lack of a compatible fast-field owner and because preserving an empty-versus-NULL distinction would change observable behavior. Upstream query regressions and unresolved reader-format/numeric-inference findings reinforce the exclusion. The related CH037 nested-map ARRAY JOIN A/A failures concern lookup timing stability, not this representation; do not retry those schedules unchanged. No FTS-237-specific local attempt or candidate timing exists. |"""
+CROSSWALK_FTS_237_CP4828 = """| FTS-237 | No exact Product Idea Gaps row for a typed fast-field empty-array marker. | No exact Engine row for typed FTS fast fields; CH-037 owns SQL ARRAY JOIN execution, not stored presence bits. | No exact Backlog row; CH-37 is an aggregate-state row with an unrelated ID collision. | None: no typed fast-field presence or `ExistsQuery` owner. | None: no Redpanda typed search fast-field owner. | Open, non-draft Tantivy PR #3371 distinguishes empty arrays from NULL in typed fast fields. Hatrie has no corresponding FTS column index; its LEFT ARRAY JOIN preserves SQL behavior by returning NULL for both nil and empty arrays, covered in row and columnar tests. Tantivy reports `ExistsQuery` regressions up to about 2x. Unresolved upstream review findings identify an old-reader panic unless the encoding is versioned, numeric precision loss after deleted-only values, and a JSON-parser path that still drops empty arrays. | Exclude: there is no compatible Hatrie fast-field owner, and adopting the distinction would change query behavior. Do not infer a performance gain from the upstream representation. |"""
+ADOPTION_EMPTY_ARRAY_FTS_CP4828 = """| typed-fast-field-empty-array-distinction | FTS-237 | excluded | CP4828 | Tantivy #3371 preserves typed fast-field empty arrays separately from NULL; Hatrie has no matching fast-field or `ExistsQuery` owner. SQL LEFT ARRAY JOIN intentionally returns NULL for both empty and NULL arrays. The source reports `ExistsQuery` regressions and has unresolved old-reader format, deleted-only numeric inference, and JSON-parser findings. No behavior-preserving candidate or local timing exists. |"""
+BENCHMARK_SECTION_CP4828 = """## CP4828 source screen: Tantivy #3371 empty-array fast-field distinction — 2026-12-29
+
+Open, non-draft Tantivy [PR #3371](https://github.com/quickwit-oss/tantivy/pull/3371),
+part of issue #3235, stores a typed fast-field empty array as an empty
+multivalue range instead of representing it as NULL. It says the on-disk
+format is unchanged. The PR body notes that the standard JSON document parser
+still drops empty arrays, `[null]` is read as `[]`, and arrays on indexed
+typed fields remain unsupported.
+
+The author reports `ExistsQuery` best medians of 0.116→0.131 ms when 0.1% of
+docs are populated, 10.5→13.9 ms at 10%, and 22.4→50.2 ms at 90%; combined
+term/exists or multi-column queries are reported slower by up to about 2x.
+These are upstream timings, based on two medians, not Hatrie results. The PR's
+review still has unresolved findings: old readers can panic or mis-handle
+`ExistsQuery` on the new representation unless the format is versioned;
+deleted-only numeric inputs can make type inference convert a surviving U64
+through F64 and round it; and the standard JSON parser does not preserve the
+empty-array marker.
+
+Hatrie has no typed FTS fast-field index or `ExistsQuery`. The distinct local
+owner is SQL ARRAY JOIN: `sqlArrayJoinElements` recognizes nil and empty
+slices, and `executeSQLColumnarArrayJoin` intentionally emits a NULL element
+for either in LEFT ARRAY JOIN while ordinary ARRAY JOIN emits no rows.
+`make -s test-ch037-columnar-array-join test-array-join` passed on unchanged
+production. `TestSQLLeftArrayJoinPreservesRowsForEmptyArrays` and
+`TestCH037ColumnarLeftArrayJoinPreservesEmptyAndNullArrays` cover the
+observable behavior. This SQL contract is not Tantivy's stored fast-field
+presence representation. Exclude the source transfer: there is no compatible
+owner and preserving the distinction would change behavior. The unrelated
+CH037 nested-map ARRAY JOIN A/A schedules failed unchanged-source stability
+gates and remain closed; they are not evidence for this mechanism. No
+FTS-237-specific local attempt or candidate timing exists. No Hatrie code
+changed."""
+CP4828_CLEANUP_PENDING = """## CP4828 source-inventory validation — 2026-12-29
+
+- Baseline catalog gates passed before edits at FTS 236/236, 1,069 unique IDs, zero unmapped, 1,348 edges, 1,074 mechanisms (588 represented, 251 excluded, 235 held), zero unresolved, and zero eligible.
+- Open, non-draft Tantivy PR #3371 is part of issue #3235. It stores empty typed fast-field arrays as zero-length multivalue ranges while leaving the on-disk format unchanged. The PR body reports `ExistsQuery` slowdowns of 0.116→0.131 ms, 10.5→13.9 ms, and 22.4→50.2 ms at 0.1%, 10%, and 90% populated docs, with combined queries up to about 2x slower.
+- The PR still has unresolved review findings for old-reader panics/incorrect `ExistsQuery` results without format versioning, deleted-only inputs causing U64→F64 rounding, and ordinary JSON parsing dropping empty arrays.
+- Test-first unchanged-source baseline: `make -s test-ch037-columnar-array-join test-array-join` passed. Row and columnar LEFT ARRAY JOIN tests confirm Hatrie returns NULL for both empty and nil arrays. Immediate owned-temp audit returned total 0, remaining empty.
+- Hatrie has no typed FTS fast-field or `ExistsQuery` owner. The SQL ARRAY JOIN behavior is distinct; adopting the empty-array marker would alter observable semantics. Related CH037 nested-map A/A attempts failed unchanged-source stability gates and remain closed; no exact FTS-237 attempt or candidate timing exists. No production code or contract changed. Publication and full catalog gates are pending."""
 CROSSWALK_FTS_234_CP4823 = """| FTS-234 | No exact Product Idea row; C216 is whole-column layout selection, not per-segment codec mixing. | `CH-U16`/CH-051 cover whole-column dictionary storage; neither selects segment-local codecs. | CH-51 covers low-cardinality dictionary encoding for a whole column; no per-segment codec selector. | C216 selects whole-column layout from lookup shape and cardinality; it is adjacent, not the same representation. | None: no Redpanda string-column segment codec owner. | Open Tantivy issue #3375 proposes per-segment plain/dictionary choice, while draft ParadeDB PR #8171 reports UUID-oriented upstream ratios with severe query regressions for some plain segments. Hatrie's `DictionaryColumn` has one global dictionary and row codes; `DictionaryCodeSets` are per-segment masks over that dictionary. C216 and CH-051 supply adverse adjacent whole-column measurements, not this candidate's result. | Hold pending exact mixed-segment parity, stable same-source controls, representative read/build workloads, and a bounded-memory rule. Do not copy threshold 12 or infer local performance from upstream numbers. |"""
 ADOPTION_SEGMENT_CODEC_CP4823 = """| per-segment-string-codec | FTS-234 | held | CP4823 | Tantivy #3375 proposes plain/dictionary selection per segment; Hatrie has whole-column `DictionaryColumn` encoding and per-segment masks over one global dictionary. C216's 1.05x retained-memory reduction came with 1,152 more B/op, one more allocation, and about 1.8x slower generic reads; CH-051's 20k/20k dictionary build was 9.65x slower. Keep held until exact mixed-segment parity and stable same-source controls pass, including broad-range reads and memory limits. No candidate timing exists. |"""
 BENCHMARK_SECTION_CP4823 = """## CP4823 source screen: Tantivy #3375 per-segment string codec — 2026-12-29
@@ -1510,6 +1577,26 @@ def source_edits_cp4827(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4828(snapshot_at: str) -> list[Edit]:
+    crosswalk_old = "CP4823 adds held FTS-234 for Tantivy issue #3375; CP4824 refreshes existing FTS-221 with issue #3245 and two unresolved PR #3393 review findings, without adding an ID; CP4825 adds excluded FTS-235 for Tantivy PR #3215's scored/unscored sloppy-phrase correction; CP4827 adds represented FTS-236 for Tantivy PR #3383's reopened-writer opstamp high-water invariant; `verify-fts-catalog-crosswalk` maps 236/236 across the four core catalogs and Redpanda."
+    crosswalk_new = "CP4823 adds held FTS-234 for Tantivy issue #3375; CP4824 refreshes existing FTS-221 with issue #3245 and two unresolved PR #3393 review findings, without adding an ID; CP4825 adds excluded FTS-235 for Tantivy PR #3215's scored/unscored sloppy-phrase correction; CP4827 adds represented FTS-236 for Tantivy PR #3383's reopened-writer opstamp high-water invariant; CP4828 adds excluded FTS-237 for Tantivy PR #3371's empty-array fast-field distinction; `verify-fts-catalog-crosswalk` maps 237/237 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 236 patterns reconciled on 2026-12-29.", "Supplementary seed map with 237 patterns reconciled on 2026-12-29."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-236 |", FTS_237_PRODUCT_ROW_CP4828),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "(supplementary) | 237 |", old="(supplementary) | 236 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", crosswalk_new, old=crosswalk_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 236 supplementary FTS IDs gives 1069 audited IDs.", "Adding 237 supplementary FTS IDs gives 1070 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-236)", "## FTS primary-catalog deduplication (FTS-001 through FTS-237)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-236 |", CROSSWALK_FTS_237_CP4828),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4828(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| monotonic-journal-sequence-after-reopen |", ADOPTION_EMPTY_ARRAY_FTS_CP4828),
+        Edit("BENCHMARK.md", "append", "## CP4828 source screen:", BENCHMARK_SECTION_CP4828),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4828, PENDING_CP4828),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4827 source-inventory validation — 2026-12-29", CP4828_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4828", old="FTS_SOURCE_SCREEN ?= cp4827"),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -1567,6 +1654,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4825(snapshot_at)
     elif screen == "cp4827":
         edits_for_screen = source_edits_cp4827(snapshot_at)
+    elif screen == "cp4828":
+        edits_for_screen = source_edits_cp4828(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -2400,6 +2489,54 @@ def receipt_cp4827(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4827 publication receipt and final validation")
 
 
+def receipt_cp4828(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4828 — Tantivy PR #3371 empty-array fast-field distinction\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Tantivy PR #3371 and added excluded FTS-237 for typed fast-field empty-array distinction. Hatrie has no typed FTS fast-field or `ExistsQuery` owner; its row and columnar LEFT ARRAY JOIN paths deliberately return NULL for both empty and nil arrays, and the existing parity tests passed. Adopting the source distinction would change observable behavior. Tantivy reports `ExistsQuery` regressions from 0.116 to 0.131 ms at 0.1% population, 10.5 to 13.9 ms at 10%, and 22.4 to 50.2 ms at 90%, with combined queries up to about 2x slower. Unresolved review findings cover old-reader panics without a format version, deleted-only numeric inference rounding U64 through F64, and JSON ingestion still dropping empty arrays. The unrelated CH037 nested-map ARRAY JOIN A/A schedules failed unchanged-source stability gates and remain closed; do not retry them unchanged. No exact FTS-237 Hatrie attempt or candidate timing exists. Baseline Hatrie array-join tests, source updater, FTS/crosswalk, inspiration, adoption, benchmark Markdown and diff checks passed; immediate owned-temp audits returned total 0. Catalog gates passed at FTS 237/237, 1,070 unique IDs, zero unmapped, 1,349 edges, 1,075 mechanisms (588 represented, 252 excluded, 235 held), zero unresolved, and zero eligible. No production code or contract changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4828, done))
+    next_item = """## CP4829 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4829 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4828 source-inventory validation — 2026-12-29
+
+- Baseline and post-edit catalog gates passed: FTS 237/237; 1,070 unique IDs, zero unmapped, 1,349 source-to-mechanism edges, and 1,075 mechanisms (588 represented, 252 excluded, 235 held), with zero unresolved and zero eligible. Source-updater self-test, FTS map/crosswalk, product/inspiration crosswalk, adoption ledger, benchmark Markdown, and `git diff --check` passed. Every immediate owned-temp audit returned total 0 and no remaining paths.
+- Open, non-draft Tantivy PR #3371 distinguishes empty arrays from NULL in typed fast fields. The source reports `ExistsQuery` slowdowns of 0.116→0.131 ms, 10.5→13.9 ms, and 22.4→50.2 ms at 0.1%, 10%, and 90% populated docs, plus up to about 2x regressions in combined queries. These are upstream measurements only.
+- Unresolved upstream review findings identify old-reader panics/incorrect `ExistsQuery` results without format versioning, deleted-only numeric inference that can round U64 through F64, and JSON parsing that still drops empty arrays.
+- Hatrie has no typed FTS fast-field or `ExistsQuery` owner. `sqlArrayJoinElements` and `executeSQLColumnarArrayJoin` intentionally emit NULL for both nil and empty arrays in LEFT ARRAY JOIN. `make -s test-ch037-columnar-array-join test-array-join` passed on unchanged source. The related CH037 nested-map A/A failures concern lookup timing stability, are not this representation, and remain closed. No exact FTS-237 attempt or candidate timing exists; no production behavior changed.
+- Source commit {source_commit} is verified on `origin/master` with zero ahead/behind; CP4828 is complete and CP4829 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4828 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4827 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4828 publication receipt and final validation")
+
+
 def self_test() -> None:
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
@@ -2462,6 +2599,17 @@ def self_test() -> None:
         raise AssertionError("CP4827 benchmark evidence self-test failed")
     if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4827" in edit.replacement for edit in cp4827_edits):
         raise AssertionError("CP4827 Makefile default self-test failed")
+    cp4828_edits = source_edits_cp4828("2026-12-29 19:11")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and "FTS-237" in edit.replacement and "#3371" in edit.replacement for edit in cp4828_edits):
+        raise AssertionError("CP4828 FTS-237 row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and "FTS-237" in edit.replacement for edit in cp4828_edits):
+        raise AssertionError("CP4828 source crosswalk self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "1,070 unique IDs" in edit.replacement and "252 excluded" in edit.replacement for edit in cp4828_edits):
+        raise AssertionError("CP4828 adoption snapshot self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "ExistsQuery" in edit.replacement for edit in cp4828_edits):
+        raise AssertionError("CP4828 benchmark evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4828" in edit.replacement for edit in cp4828_edits):
+        raise AssertionError("CP4828 Makefile default self-test failed")
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
     changed = apply_edit(sample, edit)
@@ -2550,6 +2698,24 @@ def self_test() -> None:
                 raise AssertionError("CP4828 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
                 raise AssertionError("CP4827 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4828 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4828_CLEANUP_PENDING + "\n\n## CP4827 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4828("abcdef1234567890", "2026-12-29 19:17", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 19:17 (0:10) Screened open, non-draft Tantivy PR #3371" not in goal_result:
+                raise AssertionError("CP4828 receipt completion self-test failed")
+            if "## CP4829 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4829 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4828 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
@@ -2714,7 +2880,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827"), default="cp4827")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828"), default="cp4828")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -2755,6 +2921,8 @@ def main() -> int:
             receipt_cp4825(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4827":
             receipt_cp4827(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4828":
+            receipt_cp4828(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
