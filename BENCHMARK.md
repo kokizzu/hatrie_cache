@@ -64587,3 +64587,30 @@ unchanged-window controls, FTS-148's sparse ranked-union controls, and
 FTS-149's interrupted pair-write controls concern different methods. Exclude
 direct transfer because there is no matching regex-phrase owner or caller.
 No Hatrie code or behavior changed.
+
+## CP4817 source screen: Tantivy PR #3228 union and segment bitset — 2026-12-29
+
+Open, non-draft [Tantivy PR #3228](https://github.com/quickwit-oss/tantivy/pull/3228)
+removes the public TermSetQuery helper in favor of BooleanQuery union and
+changes the unscored scorer path. For wider sparse-to-moderate all-term
+unions, Count and bulk unscored collection materialize a whole-segment bitset;
+other traversal retains buffered unions. Its 5M-document Apple M4 Max result
+for a 53-term sparse Count is 250 to 92 microseconds. Peak allocation rises
+from 276 to 544 KB; two/four-term unions remain comparable, while broader
+benchmarks include slower cases. Tantivy notes the threshold needs x86 and
+other-segment validation and the bitset costs about max_doc/8 bytes per active
+segment. These are upstream results, not Hatrie measurements.
+
+The latest upstream review summary still has two correctness findings: a
+Count path should preserve the sole-MustNot short circuit, and bitset counting
+should consume only remaining documents after seek/advance or a prior count.
+No upstream result is accepted as parity or performance evidence for Hatrie.
+
+Hatrie's related owner is FTS-039, TokenPostingsIndex.MatchAnyInto. It unions
+in-memory Roaring postings and returns ordered unique row IDs; it has no
+segment scorer, BooleanQuery, or specialized Count/bulk-collector path. FTS-147
+and FTS-214 are neighboring dense-window and bitset-posting owners. The
+existing FTS-039 test-only density candidate passed parity, but its registered
+unchanged-source controls failed their stability gate before candidate timing.
+Do not retry that schedule unchanged. No new source ID, Hatrie implementation,
+candidate test, or timing was added for this overlapping source.

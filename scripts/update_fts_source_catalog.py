@@ -622,6 +622,67 @@ CP4816_CLEANUP_PENDING = """## CP4816 source-inventory validation — 2026-12-29
 - Hatrie's exact phrase index uses pair bitmaps plus sequence verification; it has no regex phrase expansion or separate loaded-postings bitset path. SQL regex filters evaluate values. FTS-147/148/149 are adjacent but distinct. No candidate test or Hatrie timing ran; no production behavior changed.
 - No FTS-232-specific local failed attempt exists. Earlier FTS-147/148/149 controls concern different methods and were not retried.
 - Pre-edit Git inventory was clean on synchronized `master`; no staged or nonignored untracked paths. The 28 intentionally ignored status entries remain classified and preserved: 18 local review/recovery helper files, eight recovery-evidence files across seven directories, and two generated Svelte output/dependency directories. `.gitignore` rules were verified for each class."""
+OLD_CP4817 = """## CP4817 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen another current source mechanism; compare its exact owner and caller with existing catalogs, benchmark evidence, and failed-attempt history before proposing implementation."""
+PENDING_CP4817 = """## CP4817 — Tantivy PR #3228 union follow-up
+
+- [ ] Reconciled open Tantivy PR #3228 under existing FTS-039. It replaces TermSetQuery with Boolean union and uses a whole-segment bitset for wider sparse-to-moderate unions during Count and unscored bulk collection. The upstream 53-term sparse Count improved from 250 to 92 microseconds on one 5M-document Apple M4 Max index, while peak allocation rose from 276 to 544 KB; two/four-term unions were comparable and broader runs included slower cases. Thresholds remain unvalidated on x86/other segment sizes; active-segment bitsets add max_doc/8 bytes. The upstream review summary retains two correctness findings on sole-MustNot Count and consumed BitSetDocSet counts. Hatrie already owns related posting union in MatchAnyInto, but has no scorer/segment Count path. Existing local FTS-039 controls failed before candidate timing; no new ID or local candidate is justified. Post-edit catalog and updater gates passed; publication is pending."""
+CP4817_CLEANUP_PENDING = """## CP4817 source-inventory validation — 2026-12-29
+
+- Baseline gates passed before edits: FTS 232/232, 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), and zero eligible. The owned-temp inventory was empty.
+- The first updater self-test found a receipt-fixture format mismatch: it supplied `00:10` but expected the formatter to normalize it to `0:10`. No repository document changed and the immediate owned-temp audit was empty. The fixture now supplies the required `0:10`; the rerun result is recorded in the final receipt.
+- The first CP4817 plan stopped because its crosswalk replacement anchor included more surrounding wording than the exact row contained. No file was written and the immediate temp audit was empty. The replacement now uses the verified unique prefix from the row.
+- The first post-apply verifier found that the crosswalk planner replayed CP4817 by preserving its CP4792 anchor and appending the same paragraph twice. The immediate temp audit was empty. The planner now uses an idempotent insertion after the unique CP4792 closing line; plan and source verification pass.
+- A later source-verifier rerun found that the pending checklist sentence had changed after validation but its exact planner anchor had not. The immediate temp audit was empty. The updater anchor now matches the verified pending sentence; no catalog content was changed by the failed verification.
+- Open, non-draft Tantivy PR #3228 replaces TermSetQuery with Boolean union and uses whole-segment bitsets for wider sparse-to-moderate all-term unions in Count and unscored bulk collection. Its 5M-document Apple M4 Max fixture reports 53-term sparse Count at 250 to 92 microseconds, with peak allocation 276 to 544 KB. Two- and four-term cases were comparable; broader runs include slower cases. Thresholds are not validated on x86 or other segment sizes, and each active segment adds max_doc/8 bytes.
+- The latest upstream review summary still identifies two correctness concerns: Count should preserve the sole-MustNot short circuit, and BitSetDocSet count should consume only remaining documents. Hatrie has no scorer union or segment Count owner; FTS-039 already covers estimated-density posting union through MatchAnyInto. Its test-first parity passed, but unchanged-source A/A controls failed before candidate timing. No prior local test or timing of Tantivy's exact segment-bitset method was found.
+- No source ID, local candidate test, benchmark, or production code was added. The source is reconciled under FTS-039. Post-edit updater self-test and source verification, FTS map/crosswalk, inspiration audit, adoption audit, benchmark Markdown, and `git diff --check` passed; all immediate owned-temp audits returned total 0, `remaining: []`. Publication is pending.
+- Pre-edit Git inventory was clean on synchronized master with no staged, modified, or nonignored untracked paths. The 28 ignored entries remain classified and preserved: 18 local review/recovery helpers, eight recovery-evidence files across seven directories, and two generated Svelte output/dependency directories."""
+
+FTS_039_UPSTREAM_3228_OLD = """Current Tantivy main's `scorer_union` has no density estimator or eight-clause dispatch from the PR. PR #3224 closed after folding into open PR #3304, which adds adaptive buffering and direct posting-block bitset fill. #3304 reports zero mismatches and cross-architecture gains, but two review threads remain unresolved: near-sentinel nontermination and about 5x slower wide sparse unions; a resolved thread had reported about 10% slower dense two-clause traversal. These are upstream findings only."""
+FTS_039_UPSTREAM_3228_NEW = """Current Tantivy main's `scorer_union` has no density estimator or eight-clause dispatch from the PR. PR #3224 closed after folding into open PR #3304, which adds adaptive buffering and direct posting-block bitset fill. #3304 reports zero mismatches and cross-architecture gains, but two review threads remain unresolved: near-sentinel nontermination and about 5x slower wide sparse unions; a resolved thread had reported about 10% slower dense two-clause traversal. Open, non-draft PR #3228 separately replaces `TermSetQuery` with `BooleanQuery::union` and uses a whole-segment bitset for wider sparse-to-moderate all-term unions during Count and unscored bulk collection. Its 5M-document Apple M4 Max fixture reports 53-term sparse Count improving from 250 to 92 microseconds while peak allocation rises from 276 to 544 KB; two/four-term cases are comparable, broader runs include slower cases, and x86/other segment sizes remain unvalidated. The PR adds about `max_doc / 8` bytes per active segment. Its latest upstream review summary still has correctness findings on preserving the sole-MustNot Count short-circuit and consuming only remaining BitSetDocSet documents. These are upstream findings only."""
+CP4817_CROSSWALK = """CP4817 reconciles open Tantivy PR #3228 into existing FTS-039, with no new
+source ID or implementation candidate. It replaces TermSetQuery with Boolean
+union and selects a whole-segment bitset for wider sparse-to-moderate all-term
+unions during Count and unscored bulk collection. The 5M-document Apple M4 Max
+source fixture reports 53-term sparse Count improving from 250 to 92
+microseconds, while peak allocation rises from 276 to 544 KB; broader runs
+include slower cases and thresholds remain unvalidated on x86 and other
+segment sizes. Two upstream correctness review findings remain unresolved.
+Hatrie has no scorer union or segment Count path; its related MatchAnyInto
+owner already has a density-aware candidate whose unchanged-source controls
+failed before candidate timing. Do not treat upstream measurements as local
+results or reopen that schedule unchanged.
+"""
+ADOPTION_DENSITY_UNION_CP4817 = """| density-aware-union | FTS-039 | held | CP4792 | PR #3224 closed and folded into open PR #3304, which adds adaptive buffering and posting-block bitset fill. Open PR #3228 separately uses whole-segment bitsets for wider sparse-to-moderate term unions in Count and unscored bulk collection; its upstream 53-term sparse Count improves 250 to 92 microseconds while peak allocation rises 276 to 544 KB, with broader slower cases and x86/segment validation pending. Its review summary still flags Count short-circuit and consumed-bitset correctness. These upstream results are not Hatrie evidence. Hatrie has no scorer or segment Count path; local unchanged-source controls failed before candidate timing. No non-test caller or matched local workload exists. |"""
+BENCHMARK_SECTION_CP4817 = """## CP4817 source screen: Tantivy PR #3228 union and segment bitset — 2026-12-29
+
+Open, non-draft [Tantivy PR #3228](https://github.com/quickwit-oss/tantivy/pull/3228)
+removes the public TermSetQuery helper in favor of BooleanQuery union and
+changes the unscored scorer path. For wider sparse-to-moderate all-term
+unions, Count and bulk unscored collection materialize a whole-segment bitset;
+other traversal retains buffered unions. Its 5M-document Apple M4 Max result
+for a 53-term sparse Count is 250 to 92 microseconds. Peak allocation rises
+from 276 to 544 KB; two/four-term unions remain comparable, while broader
+benchmarks include slower cases. Tantivy notes the threshold needs x86 and
+other-segment validation and the bitset costs about max_doc/8 bytes per active
+segment. These are upstream results, not Hatrie measurements.
+
+The latest upstream review summary still has two correctness findings: a
+Count path should preserve the sole-MustNot short circuit, and bitset counting
+should consume only remaining documents after seek/advance or a prior count.
+No upstream result is accepted as parity or performance evidence for Hatrie.
+
+Hatrie's related owner is FTS-039, TokenPostingsIndex.MatchAnyInto. It unions
+in-memory Roaring postings and returns ordered unique row IDs; it has no
+segment scorer, BooleanQuery, or specialized Count/bulk-collector path. FTS-147
+and FTS-214 are neighboring dense-window and bitset-posting owners. The
+existing FTS-039 test-only density candidate passed parity, but its registered
+unchanged-source controls failed their stability gate before candidate timing.
+Do not retry that schedule unchanged. No new source ID, Hatrie implementation,
+candidate test, or timing was added for this overlapping source.
+"""
 
 
 def source_edits_cp4815(snapshot_at: str) -> list[Edit]:
@@ -691,6 +752,22 @@ or held mechanism into an eligible optimization."""
     ]
 
 
+def source_edits_cp4817(snapshot_at: str) -> list[Edit]:
+    del snapshot_at
+    crosswalk_density_old = "Current main lacks this dispatch; open PR #3304 folds in #3224 and adds adaptive buffering and posting-block bitset fill."
+    crosswalk_density_new = "Current main lacks this dispatch; open PR #3304 folds in #3224 and adds adaptive buffering and posting-block bitset fill. Open PR #3228 separately replaces TermSetQuery with Boolean union and uses whole-segment bitsets for wider sparse-to-moderate Count and unscored bulk collection; its M4 Max 53-term Count is 250 to 92 microseconds with peak allocation 276 to 544 KB, while broader runs include slower cases and x86/segment thresholds remain unvalidated. Its current upstream review summary still flags sole-MustNot Count short-circuit and consumed-bitset correctness."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "line-replace", "| FTS-039 |", FTS_039_UPSTREAM_3228_NEW, old=FTS_039_UPSTREAM_3228_OLD),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "CP4817 screens open Tantivy PR #3228 under existing FTS-039 without adding an ID.", old="CP4816 screens Tantivy PR #3190's sparse regex-phrase postings reuse."),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "overlaps FTS-039, FTS-147, and FTS-214; no new row or candidate is added.", CP4817_CROSSWALK),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| FTS-039 |", crosswalk_density_new, old=crosswalk_density_old),
+        Edit("CATALOG_ADOPTION.md", "line-set", "| density-aware-union |", ADOPTION_DENSITY_UNION_CP4817),
+        Edit("BENCHMARK.md", "append", "## CP4817 source screen:", BENCHMARK_SECTION_CP4817),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4817, PENDING_CP4817),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4816 source-inventory validation — 2026-12-29", CP4817_CLEANUP_PENDING),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -730,6 +807,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4815(snapshot_at)
     elif screen == "cp4816":
         edits_for_screen = source_edits_cp4816(snapshot_at)
+    elif screen == "cp4817":
+        edits_for_screen = source_edits_cp4817(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -1088,6 +1167,57 @@ def receipt_cp4816(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4816 publication receipt and final validation")
 
 
+def receipt_cp4817(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        f"- [x] {completed_at} ({elapsed_display}) CP4817 reconciled open Tantivy PR #3228 under existing FTS-039; no source ID or implementation candidate was added. The PR uses whole-segment bitsets for wider sparse-to-moderate all-term unions during Count and unscored bulk collection. Its Apple M4 Max 53-term Count improved 250 to 92 microseconds while peak allocation rose 276 to 544 KB; broader runs include slower cases, x86/segment thresholds remain unvalidated, and two upstream correctness review findings remain open. Hatrie has no scorer or segment Count path; its related MatchAnyInto density candidate already passed parity but failed unchanged-source controls before candidate timing. No Hatrie test, benchmark, or production change ran. Full gates passed at FTS 232/232, 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), and zero eligible. Updater self-test, FTS/crosswalk, inspiration, adoption, benchmark Markdown, and diff checks passed; every owned-temp audit returned total 0. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4817, done))
+    next_item = """## CP4818 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen one distinct current source mechanism; inspect source status, Hatrie owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."""
+    if "## CP4818 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4817 source-inventory validation — 2026-12-29
+
+- Baseline catalog gates passed before edits at FTS 232/232, 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), and zero eligible; the owned-temp inventory was empty.
+- The initial updater self-test failed because its receipt fixture supplied `00:10` while expecting `0:10`; no repository document changed and the immediate owned-temp audit was empty. The fixture now uses `0:10`.
+- The first source plan failed because the crosswalk replacement anchor included more wording than the exact row. No file was written and the immediate owned-temp audit was empty. The plan now inserts after the unique CP4792 closing line and verifies idempotently.
+- The first post-edit source verifier found that the crosswalk planner replayed CP4817 by preserving its CP4792 anchor and appending the same paragraph twice. The immediate owned-temp audit was empty. The updater now inserts after the unique CP4792 closing line; the plan reports "already applied" and source verification passes.
+- A later source-verifier rerun found that the pending checklist sentence had changed after validation but its exact planner anchor had not. The immediate owned-temp audit was empty. The updater anchor now matches the verified pending sentence; no catalog content was changed by the failed verification.
+- Open, non-draft Tantivy PR #3228 replaces TermSetQuery with Boolean union and adds whole-segment bitsets for wider sparse-to-moderate all-term unions in Count and unscored bulk collection. Its 5M-document Apple M4 Max 53-term sparse Count is 250 to 92 microseconds, while peak allocation rises 276 to 544 KB; two/four-term cases are comparable and broader runs include slower cases. x86/segment threshold validation remains pending, and each active segment adds about max_doc/8 bytes.
+- The upstream review summary still flags sole-MustNot Count short-circuit and consumed-bitset count correctness. Hatrie has no scorer union or segment Count path; FTS-039 already owns density-aware MatchAnyInto posting union. The test-only density candidate passed parity, but unchanged-source controls failed before candidate timing. No exact segment-bitset attempt or matched local workload exists.
+- No Hatrie implementation, candidate test, or timing ran. Post-edit gates passed: FTS 232/232; 1,064 IDs, zero unmapped, 1,343 edges, 1,069 mechanisms (586 represented, 249 excluded, 234 held), global eligible 0; updater self-test and source verification, FTS/crosswalk, inspiration self-test, adoption audit, benchmark Markdown, and diff checks. Every immediate owned-temp audit returned total 0, remaining: [].
+- Git inventory: the task began on synchronized `master` with no staged, modified, or nonignored untracked paths. Only the reviewed source updater and CP4817 documentation/checkpoint paths were included in publication. The 28 intentionally ignored entries remain classified and preserved: 18 local branch-review helpers, eight recovery-evidence files across seven directories, and two generated Svelte output/dependency directories. `.gitignore` rules were verified for each class.
+- Source commit {source_commit} is verified on origin/master with zero ahead/behind. CP4817 is complete; CP4818 is the next source screen."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4817 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4816 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4817 publication receipt and final validation")
+
+
 def self_test() -> None:
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
@@ -1156,13 +1286,31 @@ def self_test() -> None:
                 raise AssertionError("CP4816 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4817 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4817_CLEANUP_PENDING + "\n\n## CP4816 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4817("abcdef1234567890", "2026-12-29 14:40", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 14:40 (0:10) CP4817 reconciled" not in goal_result:
+                raise AssertionError("CP4817 receipt completion self-test failed")
+            if "## CP4818 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4818 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4817 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
     print("FTS source update helper self-test: passed")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816"), default="cp4816")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817"), default="cp4817")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -1185,6 +1333,8 @@ def main() -> int:
             receipt_cp4815(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4816":
             receipt_cp4816(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4817":
+            receipt_cp4817(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
