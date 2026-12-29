@@ -65228,3 +65228,43 @@ under their exact-result and tie/backing-slice constraints. The held typed
 sorter attempt is also a different method; do not substitute or retry it.
 No exact #16811 Hatrie attempt or matched local timing exists. Refresh FTS-184
 with this evidence; add no source ID and change no Hatrie behavior.
+
+## CP4838 source screen: Tantivy PR #3402 borrowed column-block values — 2026-12-29
+
+Open draft [Tantivy PR #3402](https://github.com/quickwit-oss/tantivy/pull/3402),
+updated 2026-12-29 14:54 UTC, is stacked on PR #3394; only its last two
+commits belong to #3402. It changes query-local `ColumnBlockAccessor` fetch
+methods to return the requested borrowed slice or `DocValues` directly.
+Previously, callers fetched into internal buffers and then had to choose the
+matching getter based on fetch method, ordering flag, and block cardinality.
+The PR says the returned view cannot be read after another fetch, and expects
+no aggregation result change. Its diff updates tests, but the PR body does not
+report a full test-suite run. GitHub has no submitted review, inline thread,
+or top-level comment for this draft.
+
+The PR reports 336 aggregation benchmarks against #3394, best of three
+alternating runs per binary on Apple silicon. Geometric-mean time improves
+0.9% overall: metrics -1.0%, terms -0.4%, multi-terms -1.6%, range/histogram
+-0.4%, filter -2.6%, and 100/1000 segments -0.7%/-1.1%. `percentiles_f64`
+improves 5–8%; multivalued `average_f64` is about 2% slower, and sparse
+all-unique terms are 1–2% slower. The author reports other larger differences
+as inconsistent or outside the changed code. These are source measurements
+against the stacked #3394 parent, not Hatrie results.
+
+Hatrie's `ColumnarBatch.Value` returns one logical value directly from plain,
+dictionary, packed, boolean, or numeric storage. The batch may use the
+`columnarDecompressedBlockCache` for packed representations. SQL aggregate
+execution already traverses 1,024-row blocks, but reads group and aggregate
+values with per-row `batch.Value` calls. Hatrie has no mutable fetch-then-get
+accessor whose internal buffers can become stale or require a getter matched
+to cardinality/order. A private block result could be explored only after
+profiling names a hot Hatrie caller and a candidate preserves NULL, duplicate,
+ordering, and aggregate semantics with exact parity and stable same-source
+controls.
+
+FTS-014's full optional-index block rank/select path, FTS-036 accumulator
+lanes, FTS-069 bulk collection dispatch, and FTS-222's sorted-distinct wrapper
+from #3394 are adjacent but different mechanisms. No exact FTS-244 Hatrie
+attempt or matched local timing exists. Keep FTS-244 held; do not transfer the
+draft API or infer a local gain from the upstream comparison. No Hatrie code,
+public contract, or behavior changed.

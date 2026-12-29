@@ -2054,6 +2054,24 @@ complete ID map does not make this source method transferable under the
 no-contract-change requirement."""
 
 
+def adoption_snapshot_cp4838(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,078 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 244/244. It found zero unmapped
+IDs, 1,357 source-to-mechanism edges, and 1,083 distinct mechanisms:
+588 represented, 259 excluded, 236 held, zero unresolved, and zero
+eligible. CP4838 adds held FTS-244 for draft Tantivy PR #3402's borrowed
+column-block value result. Hatrie has per-row `ColumnarBatch.Value` and an
+optional decompressed-block cache, but no stateful fetch-then-get accessor.
+The source benchmark shows a 0.9% aggregate geometric-mean improvement
+against #3394 with mixed per-group results; it is not a Hatrie measurement.
+Keep the candidate held pending a named hot caller, exact parity, and stable
+matched local controls. The global eligible count remains zero. See CP4838
+in `GOAL_PROGRESS.md`."""
+
+
 def adoption_snapshot_cp4833(snapshot_at: str) -> str:
     return f"""## Current audit snapshot — {snapshot_at} SGT
 
@@ -2232,6 +2250,25 @@ def source_edits_cp4837(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4838(snapshot_at: str) -> list[Edit]:
+    summary_old = "CP4836 adds excluded FTS-243 for Lucene PR #17210's adaptive vector exact-scan threshold; CP4837 refreshes represented FTS-184 with Lucene PR #16811 selective exhaustive-KNN evidence without adding an ID; `verify-fts-catalog-crosswalk` maps 243/243 across the four core catalogs and Redpanda."
+    summary_new = "CP4836 adds excluded FTS-243 for Lucene PR #17210's adaptive vector exact-scan threshold; CP4837 refreshes represented FTS-184 with Lucene PR #16811 selective exhaustive-KNN evidence without adding an ID; CP4838 adds held FTS-244 for draft Tantivy PR #3402's fetched column-block values; `verify-fts-catalog-crosswalk` maps 244/244 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-243 |", FTS_244_PRODUCT_ROW_CP4838),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "## FTS primary-catalog deduplication", "## FTS primary-catalog deduplication (FTS-001 through FTS-244)", old="## FTS primary-catalog deduplication (FTS-001 through FTS-243)"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 244 |", "| 243 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", summary_new, old=summary_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 243 supplementary FTS IDs gives 1077 audited IDs.", "Adding 244 supplementary FTS IDs gives 1078 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-243 |", FTS_244_CROSSWALK_ROW_CP4838),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4838(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| adaptive-vector-threshold-exact-scan |", ADOPTION_COLUMN_BLOCK_BORROWED_VALUES_CP4838),
+        Edit("BENCHMARK.md", "append", "## CP4838 source screen:", BENCHMARK_SECTION_CP4838),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4838, PENDING_CP4838),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4837 source-inventory validation — 2026-12-29", CP4838_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4838", old="FTS_SOURCE_SCREEN ?= cp4837"),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -2307,6 +2344,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4836(snapshot_at)
     elif screen == "cp4837":
         edits_for_screen = source_edits_cp4837(snapshot_at)
+    elif screen == "cp4838":
+        edits_for_screen = source_edits_cp4838(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -3584,6 +3623,63 @@ CP4837_CLEANUP_PENDING = """## CP4837 source-inventory validation — 2026-12-29
 - Hatrie's SQL hybrid search builds an admitted-row map then invokes `VectorIndex.Search` with a membership predicate; the index still walks every entry. The Lucene path consumes a candidate iterator that Hatrie does not expose. Adding that method would expand the vector API. Existing FTS-184 already covers exact filtered-vector scoring, so CP4837 refreshes it without adding an FTS ID. FTS-185/186 exact-result and tie constraints and the separate held typed-sort candidate remain unchanged. No exact #16811 attempt or matched Hatrie timing exists; no production code or contract changed.
 - Catalog validation and publication are pending. Preserve the existing 27 ignored local helpers, recovery evidence, and generated Svelte paths; no nonignored untracked paths were present at preflight."""
 
+OLD_CP4838 = """## CP4838 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4838 = """## CP4838 — Tantivy PR #3402 borrowed column-block values screen
+
+- [ ] Screened draft Tantivy PR #3402 and added held FTS-244 for returning borrowed values from query-local column-block fetches. The PR is stacked on #3394, with only its last two commits in scope. Its 336-benchmark comparison against #3394 reports a 0.9% aggregate geometric-mean improvement, with mixed results: `percentiles_f64` improves 5–8%, multi-valued `average_f64` is about 2% slower, and sparse all-unique terms are 1–2% slower. These are upstream results, not Hatrie measurements. Hatrie uses `ColumnarBatch.Value` with an optional decompressed-block cache; SQL aggregation already walks 1,024-row blocks but fetches grouping and aggregate values per row. No mutable fetch-then-get accessor or direct borrowed-block API exists. FTS-014 optional-index rank, FTS-036 accumulator lanes, FTS-069 collection dispatch, and FTS-222's sorted-distinct wrapper are adjacent and distinct. No exact Hatrie attempt or matched local timing exists. Hold until a named hot caller, exact parity, and stable same-source local controls exist. No Hatrie code or behavior changed. Catalog validation and publication are pending."""
+FTS_244_PRODUCT_ROW_CP4838 = """| FTS-244 | Draft Tantivy PR [#3402](https://github.com/quickwit-oss/tantivy/pull/3402), updated 2026-12-29 14:54 UTC, changes query-local `ColumnBlockAccessor` fetch methods to return borrowed values directly (`&[u64]` or `DocValues`) instead of requiring callers to pair a fetch with getters whose contents vary by fetch method, ordering flag, and block cardinality. It is stacked on PR #3394; only its last two commits belong to #3402. The PR says results should not change and adds tests, but it remains draft with no submitted reviews or comments. Its 336-benchmark comparison against #3394, best of three alternating runs per binary, reports a 0.9% geometric-mean improvement: metrics -1.0%, terms -0.4%, multi-terms -1.6%, range/histogram -0.4%, and filter -2.6%. `percentiles_f64` is 5–8% faster, while multivalued `average_f64` is about 2% slower; sparse all-unique terms are 1–2% slower. These are upstream results, not Hatrie measurements. | Hatrie's `ColumnarBatch.Value` is a stateless per-row read across plain, dictionary, packed, boolean, and numeric columns; an optional `columnarDecompressedBlockCache` caches decoded blocks. Columnar SQL grouping already traverses 1,024-row blocks but calls `batch.Value` for group and aggregate values. There is no matching mutable fetch-then-get `ColumnBlockAccessor` or borrowed block-result API. | Hold as a possible private SQL columnar read-path optimization only after identifying a hot Hatrie caller and measuring exact parity against its current accessor path. The source remains draft and its aggregate-wide result is modest and mixed; no matched Hatrie benchmark exists. FTS-014's optional-index rank/select, FTS-036's accumulator lanes, FTS-069's collector dispatch, and FTS-222's `SortedAndDistinctU32` wrapper are adjacent, distinct mechanisms. No exact FTS-244 Hatrie attempt or candidate timing exists. No public contract or behavior changed. |"""
+FTS_244_CROSSWALK_ROW_CP4838 = """| FTS-244 | `CH-U44` covers aggregate functions and `CH-U16` dictionary representation, not a query-local borrowed column-block result. | `MZ-026` is columnar grouping and `CH-042` is an adjacent SQL execution owner; neither exposes a fetch-result view replacing mutable accessor getters. | `CH-38` covers bitmap aggregation/set operations, not field-block reads in aggregation. | `C216` covers column-layout selection and `C223` mergeable aggregate states; neither owns a borrowed block accessor. | None: no matching Redpanda query-column accessor. | Draft Tantivy PR #3402 returns borrowed `&[u64]`/`DocValues` from column-block fetch methods, preventing stale or mismatched getter reads. Hatrie uses stateless `ColumnarBatch.Value` and an optional decompressed block cache; its aggregate path already walks fixed-size blocks but reads selected values per row. No matching fetch-then-get accessor exists. FTS-014, FTS-036, FTS-069, and FTS-222 are adjacent but distinct. The source benchmark compares against stacked #3394, reports -0.9% aggregate geometric mean, and has mixed individual regressions; no Hatrie timing or exact implementation attempt exists. | Hold pending a named hot Hatrie caller, exact parity, and stable matched local controls; do not infer a gain from the draft upstream benchmark. |"""
+ADOPTION_COLUMN_BLOCK_BORROWED_VALUES_CP4838 = """| column-block-borrowed-values | FTS-244 | held | CP4838 | Draft Tantivy #3402 returns borrowed block values from query-local fetch methods instead of mutable getters. Hatrie has stateless `ColumnarBatch.Value` with a separate optional decompressed-block cache; its SQL aggregation already scans 1,024-row blocks and reads values per row. FTS-014 optional rank/select, FTS-036 accumulator lanes, FTS-069 collection dispatch, and FTS-222's sorted-distinct wrapper are adjacent but distinct. Hold until a hot caller, exact parity, and stable matched local controls exist; no Hatrie attempt or timing. |"""
+BENCHMARK_SECTION_CP4838 = """## CP4838 source screen: Tantivy PR #3402 borrowed column-block values — 2026-12-29
+
+Open draft [Tantivy PR #3402](https://github.com/quickwit-oss/tantivy/pull/3402),
+updated 2026-12-29 14:54 UTC, is stacked on PR #3394; only its last two
+commits belong to #3402. It changes query-local `ColumnBlockAccessor` fetch
+methods to return the requested borrowed slice or `DocValues` directly.
+Previously, callers fetched into internal buffers and then had to choose the
+matching getter based on fetch method, ordering flag, and block cardinality.
+The PR says the returned view cannot be read after another fetch, and expects
+no aggregation result change. Its diff updates tests, but the PR body does not
+report a full test-suite run. GitHub has no submitted review, inline thread,
+or top-level comment for this draft.
+
+The PR reports 336 aggregation benchmarks against #3394, best of three
+alternating runs per binary on Apple silicon. Geometric-mean time improves
+0.9% overall: metrics -1.0%, terms -0.4%, multi-terms -1.6%, range/histogram
+-0.4%, filter -2.6%, and 100/1000 segments -0.7%/-1.1%. `percentiles_f64`
+improves 5–8%; multivalued `average_f64` is about 2% slower, and sparse
+all-unique terms are 1–2% slower. The author reports other larger differences
+as inconsistent or outside the changed code. These are source measurements
+against the stacked #3394 parent, not Hatrie results.
+
+Hatrie's `ColumnarBatch.Value` returns one logical value directly from plain,
+dictionary, packed, boolean, or numeric storage. The batch may use the
+`columnarDecompressedBlockCache` for packed representations. SQL aggregate
+execution already traverses 1,024-row blocks, but reads group and aggregate
+values with per-row `batch.Value` calls. Hatrie has no mutable fetch-then-get
+accessor whose internal buffers can become stale or require a getter matched
+to cardinality/order. A private block result could be explored only after
+profiling names a hot Hatrie caller and a candidate preserves NULL, duplicate,
+ordering, and aggregate semantics with exact parity and stable same-source
+controls.
+
+FTS-014's full optional-index block rank/select path, FTS-036 accumulator
+lanes, FTS-069 bulk collection dispatch, and FTS-222's sorted-distinct wrapper
+from #3394 are adjacent but different mechanisms. No exact FTS-244 Hatrie
+attempt or matched local timing exists. Keep FTS-244 held; do not transfer the
+draft API or infer a local gain from the upstream comparison. No Hatrie code,
+public contract, or behavior changed.
+"""
+CP4838_CLEANUP_PENDING = """## CP4838 source-inventory validation — 2026-12-29
+
+- The first CP4838 updater self-test was added before its implementation and failed as expected with `NameError: source_edits_cp4838 not defined`; the immediate project-owned temp audit returned total 0, and the exact top-level `hatrie-fts-source-*` scan found no leftovers.
+- The local SpannerCG/Graphify index was absent on initial status. The scoped `hat/hatSql` build indexed 1,502 tracked Go files in 20.13 seconds; a fresh status was Current and the `ColumnarBatch` caller query returned 20 callers, including `resolveSQLColumnarQuerySource` and SQL columnar group tests/benchmarks. Index cache is outside the repository in the private code-lookup cache.
+- Draft Tantivy PR #3402 was updated 2026-12-29 14:54 UTC and is stacked on #3394 (only its last two commits belong to #3402). It has zero reviews, inline threads, or comments. The diff changes query-local fetch methods to return borrowed `&[u64]`/`DocValues` and updates tests. The author reports 336 benchmarks against #3394 with a -0.9% aggregate geometric mean but mixed group results: percentile 5–8% faster, multivalued average about 2% slower, and sparse all-unique terms 1–2% slower. No full suite run is described in the PR body.
+- Local owner/caller review found `ColumnarBatch.Value` is stateless and uses an optional decompressed-block cache. SQL aggregation already walks 1,024-row blocks but calls `batch.Value` for group and aggregate values per row. Hatrie has no `ColumnBlockAccessor` fetch-then-get API. FTS-014, FTS-036, FTS-069, and FTS-222 are adjacent but distinct. No exact Hatrie attempt or matched local timing exists; keep the candidate held pending a named hot caller and test-first parity/control evidence.
+- Catalog validation and publication are pending. Preserve the 27 previously classified ignored local helpers, recovery evidence, and generated Svelte paths; no nonignored untracked paths were present at preflight."""
+
 
 def receipt_cp4837(source_commit: str, completed_at: str, elapsed: str) -> None:
     if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
@@ -3635,6 +3731,55 @@ def receipt_cp4837(source_commit: str, completed_at: str, elapsed: str) -> None:
             atomic_write(path, before, mode)
         raise
     print("Recorded CP4837 publication receipt and final validation")
+
+
+def receipt_cp4838(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4838 — Tantivy PR #3402 borrowed column-block values screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened draft Tantivy PR #3402 and added held FTS-244 for returning borrowed column-block values from query-local fetches. The change is stacked on #3394; only its last two commits belong to #3402. Its 336-benchmark comparison against #3394 reports a 0.9% aggregate geometric-mean improvement with mixed results: percentile_f64 improves 5–8%, multivalued average_f64 is about 2% slower, and sparse all-unique terms are 1–2% slower. These are upstream results, not Hatrie measurements; the PR body does not report a full test-suite run. Hatrie uses stateless `ColumnarBatch.Value` and an optional decompressed-block cache; SQL aggregation already scans 1,024-row blocks but reads selected values per row. No matching mutable fetch-then-get accessor or exact local attempt exists. FTS-014, FTS-036, FTS-069, and FTS-222 are adjacent but distinct. Keep FTS-244 held pending a named hot caller, exact parity, and stable matched local controls. No Hatrie code, public contract, or behavior changed. Catalog validation passed at 1,078 IDs, 1,357 edges, 1,083 mechanisms (588 represented, 259 excluded, 236 held), zero unresolved, and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4838, done))
+    next_item = """## CP4839 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4839 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4838 source-inventory validation — 2026-12-29
+
+- The first CP4838 updater self-test was added before its implementation and failed as expected with `NameError: source_edits_cp4838 not defined`; the immediate project-owned temp audit returned total 0 and the exact top-level `hatrie-fts-source-*` scan found no leftovers. The implemented updater self-test then passed.
+- The scoped local SpannerCG/Graphify build under `hat/hatSql` indexed 1,502 tracked Go files in 20.13 seconds. Fresh status was Current; the `ColumnarBatch` caller query returned 20 callers, including `resolveSQLColumnarQuerySource` and SQL columnar group tests/benchmarks. Its cache is outside the repository.
+- Draft Tantivy PR #3402, updated 2026-12-29 14:54 UTC, is stacked on #3394; only its last two commits belong to #3402. It has zero reviews, inline threads, or comments. The diff returns borrowed `&[u64]`/`DocValues` from query-local fetch methods and updates tests. The PR body reports 336 benchmarks against #3394, with a -0.9% aggregate geometric mean but mixed group results: percentile 5–8% faster, multivalued average about 2% slower, and sparse all-unique terms 1–2% slower. No full test-suite run is described.
+- Local review found `ColumnarBatch.Value` is stateless and uses an optional decompressed-block cache. SQL aggregation already walks 1,024-row blocks but reads group and aggregate values per row. There is no matching mutable fetch-then-get API. FTS-014, FTS-036, FTS-069, and FTS-222 are adjacent but distinct. No exact Hatrie attempt or matched local timing exists; FTS-244 remains held until a hot caller, exact parity, and stable matched controls are established.
+- The first post-apply crosswalk gate failed because the FTS crosswalk heading still ended at FTS-243; the source updater now advances it to FTS-244. The next adoption test failed because the crosswalk's audited-ID prose still said 1,077; the updater now advances it to 1,078. Both failed gates stopped before later commands; their immediate temp audits returned total 0. The complete post-fix gates passed: source-updater self-test; FTS product map 244/244; source crosswalk 244/244; inspiration audit; core catalog crosswalk; catalog adoption tests 8/8; catalog adoption with 1,078 unique IDs, zero unmapped, 1,357 edges, 1,083 mechanisms (588 represented, 259 excluded, 236 held, zero unresolved, zero eligible); benchmark Markdown validation; source-update verification; and `git diff --check`. Every immediate owned-temp audit returned total 0. No Hatrie test or candidate timing ran because no local implementation candidate cleared the transferability screen.
+- No nonignored untracked paths were present. The 27 previously classified ignored local helpers, recovery evidence, and generated Svelte paths remain preserved. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4838 is complete and CP4839 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4838 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4837 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4838 publication receipt and final validation")
 
 
 def self_test() -> None:
@@ -3799,6 +3944,25 @@ def self_test() -> None:
         raise AssertionError("CP4836 benchmark evidence self-test failed")
     if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4836" in edit.replacement for edit in cp4836_edits):
         raise AssertionError("CP4836 Makefile default self-test failed")
+    cp4838_edits = source_edits_cp4838("2026-12-29 23:05")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "insert-after" and "FTS-244" in edit.replacement and "#3402" in edit.replacement for edit in cp4838_edits):
+        raise AssertionError("CP4838 FTS-244 source row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and "FTS-244" in edit.replacement for edit in cp4838_edits):
+        raise AssertionError("CP4838 FTS-244 catalog crosswalk self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "line-replace" and edit.replacement == "| 244 |" for edit in cp4838_edits):
+        raise AssertionError("CP4838 displayed catalog count self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "replace" and "Adding 244 supplementary FTS IDs gives 1078 audited IDs." in edit.replacement for edit in cp4838_edits):
+        raise AssertionError("CP4838 adoption-summary count self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "line-replace" and "FTS-244" in edit.replacement and "FTS-243" in edit.old for edit in cp4838_edits):
+        raise AssertionError("CP4838 crosswalk range self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "column-block-borrowed-values" in edit.replacement and "CP4838" in edit.replacement for edit in cp4838_edits):
+        raise AssertionError("CP4838 adoption row self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "1,078 unique IDs" in edit.replacement and "236 held" in edit.replacement for edit in cp4838_edits):
+        raise AssertionError("CP4838 catalog-count self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "Tantivy PR #3402" in edit.replacement for edit in cp4838_edits):
+        raise AssertionError("CP4838 benchmark evidence self-test failed")
+    if any("FTS-245" in edit.replacement for edit in cp4838_edits):
+        raise AssertionError("CP4838 duplicate FTS ID self-test failed")
     cp4837_edits = source_edits_cp4837("2026-12-29 22:40")
     if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "line-replace" and edit.anchor == "| FTS-184 |" and "#16811" in edit.replacement for edit in cp4837_edits):
         raise AssertionError("CP4837 existing FTS-184 source update self-test failed")
@@ -3923,6 +4087,26 @@ def self_test() -> None:
                 raise AssertionError("CP4837 cleanup receipt self-test failed")
             if adoption_result != adoption_fixture:
                 raise AssertionError("CP4837 receipt must preserve the existing adoption checkpoint ID")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4838 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4838_CLEANUP_PENDING + "\n\n## CP4837 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4838("abcdef1234567890", "2026-12-29 23:20", "0:10")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 23:20 (0:10) Screened draft Tantivy PR #3402" not in goal_result:
+                raise AssertionError("CP4838 receipt completion self-test failed")
+            if "## CP4839 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4839 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4838 cleanup receipt self-test failed")
+            if "first CP4838 updater self-test" not in cleanup_result:
+                raise AssertionError("CP4838 failed-attempt receipt self-test failed")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
@@ -4231,7 +4415,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837"), default="cp4837")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838"), default="cp4838")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -4290,6 +4474,8 @@ def main() -> int:
             receipt_cp4836(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4837":
             receipt_cp4837(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4838":
+            receipt_cp4838(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
