@@ -65159,3 +65159,36 @@ collection are adjacent but distinct paths. No FTS-242-specific Hatrie attempt
 or matched timing exists. Existing FTS-001/005 WAND A/A closures remain closed;
 do not retry those schedules unchanged. Exclude direct transfer because it
 would add unsupported negative-query behavior. No Hatrie code changed.
+
+## CP4836 source screen: Lucene PR #17210 adaptive vector exact scan — 2026-12-29
+
+Open, non-draft [Lucene PR #17210](https://github.com/apache/lucene/pull/17210),
+updated 2026-12-29 13:26 UTC, changes Lucene's `FloatVectorSimilarityQuery`.
+It samples 128 evenly spaced vectors per segment for unfiltered similarity
+queries. If the estimated threshold match fraction
+is at least 5%, it scans the segment exactly instead of searching the HNSW
+graph. The PR says its similarity-query tests passed 100 iterations and the
+full core suite passed; fetched metadata has no submitted review or inline
+review threads.
+
+The included synthetic benchmark uses 200K vectors, 128 dimensions, Euclidean
+similarity, one segment, and clustered Gaussian data. At 0.01% matches,
+latency goes from 0.024 to 0.028 ms with recall unchanged at 0.78. At 0.1%,
+0.141 to 0.135 ms and recall 0.76; at 1%, 2.31 to 2.33 ms and recall 0.86;
+at 5%, 10.7 to 9.68 ms and recall 0.94 to 0.96; at 20%, 32.0 to 7.69 ms and
+recall 0.98 to 1.00; at 50%, 58.5 to 8.42 ms and recall 0.99 to 1.00. The PR
+reports about 4 µs sampling overhead per segment and notes its 128/5% choices
+come from one synthetic dataset. These are Lucene results, not Hatrie
+measurements.
+
+Hatrie's `VectorIndex.Search` already scores every filter-admitted entry with
+cosine similarity, sorts the exact result set, and truncates afterward.
+`SearchSQLVectorHybrid` filters SQL rows before exact vector ranking. Hatrie
+has no HNSW graph or similarity-threshold query to switch away from. FTS-184
+covers exact filtered-vector scoring; FTS-185/186 guard exhaustive admission
+and complete ordered results. The prior bounded-result sorter candidate is
+held under its recursive-stack/API gate and is not this graph-to-scan method.
+No exact FTS-243 attempt or matched local timing exists. Exclude direct
+transfer: the exact scan is already the only local vector path, and importing
+approximate or threshold behavior would change the contract. No Hatrie code
+or behavior changed.

@@ -1930,6 +1930,57 @@ CP4835_CLEANUP_PENDING = """## CP4835 source-inventory validation — 2026-12-29
 - Hatrie's `TokenPostingsIndex.MatchRankedInto` unions positive-term postings and has no negative clause or segment-window scorer. FTS-001 top-K bounds, FTS-004 positive ranges, FTS-005 bitmap seeking, and FTS-069 SQL collection are adjacent but distinct. No exact FTS-242 attempt or matched Hatrie timing exists; closed WAND A/A schedules remain no-retry boundaries.
 - Catalog validation and publication are pending. No Hatrie code or behavior changed. Preserve the existing ignored local helpers, recovery evidence, and generated Svelte output."""
 
+OLD_CP4836 = """## CP4836 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4836 = """## CP4836 — Lucene PR #17210 adaptive vector exact-scan screen
+
+- [ ] Screened open, non-draft Lucene PR #17210 and added excluded FTS-243 for sampling match density before switching unfiltered vector-similarity queries from HNSW graph search to exact segment scans. The Lucene benchmark is substantially faster at 20–50% match rates and slightly slower at the most selective case; its recall improves at dense thresholds. Hatrie's `VectorIndex.Search` already scores every admitted vector exactly and has no ANN graph or threshold-query path. FTS-184 covers exact filtered-vector scoring; FTS-185/186 preserve exhaustive admission and complete ordered results. No exact FTS-243 attempt or matched local timing exists. No Hatrie code or behavior changed. Catalog validation and publication are pending."""
+FTS_243_PRODUCT_ROW_CP4836 = """| FTS-243 | Open, non-draft Lucene PR [#17210](https://github.com/apache/lucene/pull/17210), updated 2026-12-29 13:26 UTC, samples 128 evenly spaced vectors per segment for unfiltered similarity queries. If at least 5% meet the threshold it switches from approximate HNSW graph search to an exact scan; otherwise it keeps graph search. The 200K-vector, 128-dimension, one-segment synthetic benchmark reports 0.024 to 0.028 ms at 0.01% match (recall 0.78 to 0.78), 0.141 to 0.135 ms at 0.1% (0.76 to 0.76), 2.31 to 2.33 ms at 1% (0.86 to 0.86), 10.7 to 9.68 ms at 5% (0.94 to 0.96), 32.0 to 7.69 ms at 20% (0.98 to 1.00), and 58.5 to 8.42 ms at 50% (0.99 to 1.00). Sampling adds about 4 µs per segment. These are Lucene synthetic results, not Hatrie measurements. | Hatrie's `VectorIndex.Search` already computes cosine scores for every filter-admitted entry, sorts all exact matches, and truncates afterward. It has no HNSW graph or similarity-threshold query. `SearchSQLVectorHybrid` applies SQL admission before exact vector ranking. | Exclude direct transfer because the scan fallback already is Hatrie's only vector path; sampling adds overhead without an approximate graph to bypass. Adding approximate search or threshold behavior would change the current exact contract. FTS-184 exact filtered-vector scoring and FTS-185/186 exhaustive admission and full ordered-result semantics are adjacent but distinct. No exact FTS-243 attempt or matched Hatrie timing exists. No Hatrie code or behavior changed. |"""
+CROSSWALK_FTS_243_CP4836 = """| FTS-243 | No exact Product row for switching a dense unfiltered vector threshold query from HNSW to a segment scan. | No matching Engine adaptive ANN/scan query owner. | No matching Backlog mechanism for sampling vector match density. | No exact Round 2 row for ANN-to-exact scanning by estimated vector match fraction. | No Redpanda vector-similarity query owner. | Open Lucene PR #17210 samples 128 vectors per segment and switches unfiltered threshold queries to exact scanning at an estimated 5% match fraction. On its synthetic 200K-vector benchmark, latency changes 32.0 to 7.69 ms at 20% matches and 58.5 to 8.42 ms at 50%; at 0.01% it changes 0.024 to 0.028 ms. Recall rises at dense thresholds. Hatrie's `VectorIndex.Search` already exhaustively scores all admitted entries and exposes no ANN graph or threshold query. FTS-184 exact filtered-vector scoring and FTS-185/186 result-completeness constraints are adjacent, not this strategy. | Exclude: Hatrie already uses the exact scan and has no graph path for the sample to bypass; changing to approximate retrieval or adding a threshold query changes behavior. |"""
+ADOPTION_EXCLUDED_ADAPTIVE_VECTOR_SCAN_CP4836 = """| adaptive-vector-threshold-exact-scan | FTS-243 | excluded | CP4836 | Lucene #17210 samples match density, then switches dense unfiltered HNSW similarity queries to exact scanning. Hatrie's `VectorIndex.Search` already scores every filter-admitted entry exactly and has no ANN graph or threshold query. FTS-184's filtered exact ranking and FTS-185/186 completeness rules are adjacent. No matched local timing exists. |"""
+BENCHMARK_SECTION_CP4836 = """## CP4836 source screen: Lucene PR #17210 adaptive vector exact scan — 2026-12-29
+
+Open, non-draft [Lucene PR #17210](https://github.com/apache/lucene/pull/17210),
+updated 2026-12-29 13:26 UTC, changes Lucene's `FloatVectorSimilarityQuery`.
+It samples 128 evenly spaced vectors per segment for unfiltered similarity
+queries. If the estimated threshold match fraction
+is at least 5%, it scans the segment exactly instead of searching the HNSW
+graph. The PR says its similarity-query tests passed 100 iterations and the
+full core suite passed; fetched metadata has no submitted review or inline
+review threads.
+
+The included synthetic benchmark uses 200K vectors, 128 dimensions, Euclidean
+similarity, one segment, and clustered Gaussian data. At 0.01% matches,
+latency goes from 0.024 to 0.028 ms with recall unchanged at 0.78. At 0.1%,
+0.141 to 0.135 ms and recall 0.76; at 1%, 2.31 to 2.33 ms and recall 0.86;
+at 5%, 10.7 to 9.68 ms and recall 0.94 to 0.96; at 20%, 32.0 to 7.69 ms and
+recall 0.98 to 1.00; at 50%, 58.5 to 8.42 ms and recall 0.99 to 1.00. The PR
+reports about 4 µs sampling overhead per segment and notes its 128/5% choices
+come from one synthetic dataset. These are Lucene results, not Hatrie
+measurements.
+
+Hatrie's `VectorIndex.Search` already scores every filter-admitted entry with
+cosine similarity, sorts the exact result set, and truncates afterward.
+`SearchSQLVectorHybrid` filters SQL rows before exact vector ranking. Hatrie
+has no HNSW graph or similarity-threshold query to switch away from. FTS-184
+covers exact filtered-vector scoring; FTS-185/186 guard exhaustive admission
+and complete ordered results. The prior bounded-result sorter candidate is
+held under its recursive-stack/API gate and is not this graph-to-scan method.
+No exact FTS-243 attempt or matched local timing exists. Exclude direct
+transfer: the exact scan is already the only local vector path, and importing
+approximate or threshold behavior would change the contract. No Hatrie code
+or behavior changed.
+"""
+CP4836_CLEANUP_PENDING = """## CP4836 source-inventory validation — 2026-12-29
+
+- Baseline FTS source-updater self-test passed before edits, and its immediate owned-temp audit returned total 0. A test-first CP4836 assertion then failed as expected with `NameError: source_edits_cp4836 not defined`; its immediate audit again found no owned test paths.
+- The first post-implementation self-test failed because its expected adoption key did not match the chosen `adaptive-vector-threshold-exact-scan` row key. Corrected the assertion; the failure occurred before catalog writes and its immediate temp audit was empty.
+- A second self-test failed because its benchmark assertion expected `FloatVectorSimilarityQuery`, which the evidence section had not named. Added the exact upstream query type to the section; no catalog writes occurred and the immediate temp audit was empty.
+- Open, non-draft Lucene PR #17210 was updated 2026-12-29 13:26 UTC. It samples 128 evenly spaced vectors and switches unfiltered similarity queries to an exact scan at an estimated 5% match fraction. The synthetic 200K-vector benchmark improves 32.0 to 7.69 ms at 20% matches and 58.5 to 8.42 ms at 50%; at 0.01% it regresses 0.024 to 0.028 ms. Recall improves at dense thresholds. The PR body reports 100 similarity-test iterations and a passing core suite; no review submissions or inline threads were found.
+- Hatrie's `VectorIndex.Search` already scores all filter-admitted vectors exactly; no HNSW graph or threshold query exists. FTS-184 covers exact filtered scoring, and FTS-185/186 guard exhaustive admission and complete ordering. The prior bounded-result sorter candidate has a different owner and remains held under its recursive-stack/API gate. No exact FTS-243 attempt or matched local timing exists. No Hatrie code or contract changed.
+- Catalog validation and publication are pending. Preserve the existing 27 ignored local helpers, recovery evidence, and generated Svelte paths; no nonignored untracked paths were present at preflight."""
+
 
 def adoption_snapshot_cp4834(snapshot_at: str) -> str:
     return f"""## Current audit snapshot — {snapshot_at} SGT
@@ -1966,6 +2017,23 @@ closed. No exact FTS-242 Hatrie attempt or matched timing exists. The
 ledger-derived eligible count remains zero. See CP4835 in `GOAL_PROGRESS.md`.
 A complete ID map does not make this source mechanism behavior-preserving or
 eligible."""
+
+
+def adoption_snapshot_cp4836(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,077 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 243/243. It found zero unmapped
+IDs, 1,356 source-to-mechanism edges, and 1,082 distinct mechanisms:
+588 represented, 259 excluded, 235 held, zero unresolved, and zero
+eligible. CP4836 adds excluded FTS-243 for Lucene PR #17210's adaptive exact
+scan for dense vector-similarity thresholds. Hatrie's `VectorIndex.Search`
+already scores all admitted vectors exactly and has no ANN graph or threshold
+query. FTS-184's exact filtered-vector scoring and FTS-185/186 result
+completeness constraints are adjacent but distinct. The ledger-derived
+eligible count remains zero. See CP4836 in `GOAL_PROGRESS.md`. A complete ID
+map does not make this source mechanism behavior-preserving or eligible."""
 
 
 def adoption_snapshot_cp4833(snapshot_at: str) -> str:
@@ -2102,6 +2170,26 @@ def source_edits_cp4835(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def source_edits_cp4836(snapshot_at: str) -> list[Edit]:
+    crosswalk_old = "CP4835 adds excluded FTS-242 for Lucene PR #17150's long excluded-run skip; `verify-fts-catalog-crosswalk` maps 242/242 across the four core catalogs and Redpanda."
+    crosswalk_new = "CP4835 adds excluded FTS-242 for Lucene PR #17150's long excluded-run skip; CP4836 adds excluded FTS-243 for Lucene PR #17210's adaptive vector exact-scan threshold; `verify-fts-catalog-crosswalk` maps 243/243 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 242 patterns reconciled on 2026-12-29.", "Supplementary seed map with 243 patterns reconciled on 2026-12-29."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-242 |", FTS_243_PRODUCT_ROW_CP4836),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 243 |", old="| 242 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", crosswalk_new, old=crosswalk_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 242 supplementary FTS IDs gives 1076 audited IDs.", "Adding 243 supplementary FTS IDs gives 1077 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-242)", "## FTS primary-catalog deduplication (FTS-001 through FTS-243)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-242 |", CROSSWALK_FTS_243_CP4836),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4836(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| long-excluded-run-score-skip | FTS-242 |", ADOPTION_EXCLUDED_ADAPTIVE_VECTOR_SCAN_CP4836),
+        Edit("BENCHMARK.md", "append", "## CP4836 source screen:", BENCHMARK_SECTION_CP4836),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4836, PENDING_CP4836),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4835 source-inventory validation — 2026-12-29", CP4836_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4836", old="FTS_SOURCE_SCREEN ?= cp4835"),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -2173,6 +2261,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4834(snapshot_at)
     elif screen == "cp4835":
         edits_for_screen = source_edits_cp4835(snapshot_at)
+    elif screen == "cp4836":
+        edits_for_screen = source_edits_cp4836(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -3341,6 +3431,55 @@ def receipt_cp4835(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4835 publication receipt and final validation")
 
 
+def receipt_cp4836(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4836 — Lucene PR #17210 adaptive vector exact-scan screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open, non-draft Lucene PR #17210 and added excluded FTS-243 for sampling match density before switching unfiltered vector-similarity queries from HNSW graph search to exact segment scans. The synthetic 200K-vector, 128-dimension benchmark reports 32.0 to 7.69 ms at 20% matches and 58.5 to 8.42 ms at 50%; at 0.01% it regresses 0.024 to 0.028 ms. Recall improves at dense thresholds, and sampling adds about 4 µs per segment. These are Lucene results, not Hatrie measurements. Hatrie's `VectorIndex.Search` already scores all filter-admitted entries exactly and has no ANN graph or threshold query. FTS-184 exact filtered scoring and FTS-185/186 completeness constraints are adjacent but distinct; the prior typed-sort candidate remains held under its separate recursive-stack/API gate. No exact FTS-243 attempt or matched local timing exists. Catalog validation passed at 1,077 unique IDs, zero unmapped, 1,356 edges, and 1,082 mechanisms (588 represented, 259 excluded, 235 held), zero unresolved, and zero eligible. No Hatrie code or behavior changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4836, done))
+    next_item = """## CP4837 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4837 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4836 source-inventory validation — 2026-12-29
+
+- Baseline source-updater self-test passed before edits and its owned-temp audit was empty. The test-first CP4836 assertions failed with the expected `NameError` while `source_edits_cp4836` was undefined; the immediate owned-temp audit found no paths.
+- The first post-implementation self-test failed because the expected adoption key did not match `adaptive-vector-threshold-exact-scan`; the second failed because the benchmark assertion's `FloatVectorSimilarityQuery` type was not yet named in the evidence section. Both failures occurred before catalog writes, both immediate temp audits were empty, and both checks passed after correction.
+- Open, non-draft Lucene PR #17210 was updated 2026-12-29 13:26 UTC. It samples 128 vectors per segment and switches unfiltered threshold queries to exact scanning at 5% estimated match density. Its synthetic benchmark reports 32.0 to 7.69 ms at 20% matches and 58.5 to 8.42 ms at 50%, while 0.01% changes 0.024 to 0.028 ms; recall rises at dense thresholds and sampling costs about 4 µs per segment. The PR body reports similarity tests passed 100 iterations and the full core suite passed; there are no review submissions or inline review threads.
+- Hatrie's `VectorIndex.Search` already scores every admitted vector exactly and has no HNSW or threshold-query path. FTS-184 exact filtered scoring and FTS-185/186 completeness requirements are adjacent. The prior typed-sort candidate remains held under a different recursive-stack/API gate. No exact FTS-243 attempt or matched local timing exists. No Hatrie code or contract changed.
+- After apply, updater self-test and source verification, FTS map and crosswalk (243 rows), catalog adoption (1,077 IDs, 1,356 edges, 1,082 mechanisms; zero unresolved or eligible), inspiration crosswalk, and benchmark Markdown validation passed. Every immediate owned-temp audit returned total 0; no Go test or local candidate benchmark ran.
+- No nonignored untracked paths were present. The 27 ignored local helpers, recovery evidence, and generated Svelte paths remain preserved. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4836 is complete and CP4837 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4836 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4835 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4836 publication receipt and final validation")
+
+
 def self_test() -> None:
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
     has_cp4814_row = any(
@@ -3490,6 +3629,19 @@ def self_test() -> None:
         raise AssertionError("CP4835 benchmark evidence self-test failed")
     if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4835" in edit.replacement for edit in cp4835_edits):
         raise AssertionError("CP4835 Makefile default self-test failed")
+    cp4836_edits = source_edits_cp4836("2026-12-29 22:30")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and "FTS-243" in edit.replacement and "#17210" in edit.replacement for edit in cp4836_edits):
+        raise AssertionError("CP4836 FTS-243 row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and "FTS-243" in edit.replacement for edit in cp4836_edits):
+        raise AssertionError("CP4836 source crosswalk self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "adaptive-vector-threshold-exact-scan" in edit.replacement and "CP4836" in edit.replacement for edit in cp4836_edits):
+        raise AssertionError("CP4836 adoption row self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "1,077 unique IDs" in edit.replacement and "259 excluded" in edit.replacement for edit in cp4836_edits):
+        raise AssertionError("CP4836 catalog-count self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "FloatVectorSimilarityQuery" in edit.replacement for edit in cp4836_edits):
+        raise AssertionError("CP4836 benchmark evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4836" in edit.replacement for edit in cp4836_edits):
+        raise AssertionError("CP4836 Makefile default self-test failed")
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
     changed = apply_edit(sample, edit)
@@ -3560,6 +3712,26 @@ def self_test() -> None:
                 raise AssertionError("CP4836 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
                 raise AssertionError("CP4835 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4836 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4836_CLEANUP_PENDING + "\n\n## CP4835 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4836("abcdef1234567890", "2026-12-29 22:30", "0:12")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 22:30 (0:12) Screened open, non-draft Lucene PR #17210" not in goal_result:
+                raise AssertionError("CP4836 receipt completion self-test failed")
+            if "## CP4837 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4837 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4836 cleanup receipt self-test failed")
+            if "Both failures occurred before catalog writes" not in cleanup_result:
+                raise AssertionError("CP4836 failed-attempt receipt self-test failed")
         finally:
             ROOT = original_root
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
@@ -3868,7 +4040,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835"), default="cp4835")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836"), default="cp4836")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -3923,6 +4095,8 @@ def main() -> int:
             receipt_cp4834(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4835":
             receipt_cp4835(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4836":
+            receipt_cp4836(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
