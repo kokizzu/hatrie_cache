@@ -64523,3 +64523,41 @@ range-histogram planner regression (+59.3% broad and +17.0% selective latency)
 is a different planner method; the closed CH-U48 WAND schedules concern
 ranked-postings pruning and do not apply. Exclude direct transfer because the
 compatible owner and caller are absent. No Hatrie code or behavior changed.
+
+## CP4815 source screen: Lucene PR #17140 dictionary-ordinal term-ID reuse — 2026-12-29
+
+Open [Lucene PR #17140](https://github.com/apache/lucene/pull/17140)
+implements [issue #17129](https://github.com/apache/lucene/issues/17129).
+For eligible DOCS-only fields, `addBatch` inverts dictionary columns column
+by column. Each `DictionaryColumn` ordinal hashes its bytes once per batch,
+stores the resulting term ID, and appends later document postings directly by
+ID. For tokenized dictionaries, it caches each entry's analyzed token IDs.
+Binary columns skip per-document framing; all other fields retain the row pass.
+The PR adds private writer hooks and keeps postings, frequencies, and
+positions equivalent to `addDocument`. As checked on December 29, 2026, it
+remains open; GitHub shows one commit, no reviews, and no labels.
+
+The issue reports JMH on an EC2 c7a.8xlarge with 1,048,576 synthetic documents
+in batches of 2,048. The reuse-only comparisons without flush report 3.1x at
+cardinalities 3 and 40, 2.9x at 1,000, and 2.1x at 50,000; the all-unique
+case is 0.97x (3.6% slower). With flush, repeated-cardinality cases range
+from 1.6x to 2.0x; the all-unique 0.96x result is within error. The issue
+also reports larger combined gains when stacked with an earlier column pass;
+those totals do not isolate ordinal-to-term-ID reuse. These are upstream
+measurements and no Hatrie workload has been timed.
+
+Hatrie's `TokenPostingsIndex.Upsert` accepts a string, tokenizes it, then
+resolves token strings through `termIDs`; it has no dictionary-ordinal batch
+writer. `MaterializedSource.BuildTextIndex` walks generic source rows and
+tokenizes each string, but no non-test in-repository caller exists. SQL
+`DictionaryColumn` values feed query and grouping paths, not inverted-index
+writes. FTS-216 caches expression results by dictionary code, and FTS-219
+indexes term IDs directly once available; neither performs this indexing
+step. The TT-024 full-build benchmark measures different work.
+
+No FTS-231-specific local implementation attempt or candidate timing was
+found. The FTS-216 unchanged-source stability failure concerns query-result
+caching; TT-024 cursor and sparse-union failures concern query lookup. Those
+failures are not retries of this writer mechanism. Exclude direct transfer
+because Hatrie has no compatible current writer or caller; adding a batch
+indexing surface would introduce new API behavior. No Hatrie code changed.

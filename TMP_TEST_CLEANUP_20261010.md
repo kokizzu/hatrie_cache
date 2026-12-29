@@ -36127,6 +36127,13 @@ M052ae/controller/Go-test paths. The retained output is
 - Post-edit the final combined command passed in 1.27 s: FTS self-test 15/15, FTS map/crosswalk 227/227, inspiration self-test 12/12, adoption tests 8/8, 1,059 IDs, zero unmapped, 1,338 edges, 1,064 mechanisms (586 represented, 245 excluded, 233 held, zero unresolved, zero eligible), and benchmark Markdown validation. `git diff --check` passed. Immediate owned-temp status at 11:00 SGT returned exit `0`, total `0`, `remaining: []`.
 - PR #3352's parity tests and retained-heap/timing results are source-reported evidence only. No Hatrie code changed, and no Hatrie test or candidate timing ran because there is no boxed scorer-buffer owner or local implementation candidate.
 
+## CP4815 source-inventory validation — 2026-12-29
+
+- Baseline gates passed before edits: FTS 230/230, 1,062 IDs, zero unmapped, 1,341 edges, 1,067 mechanisms (586 represented, 247 excluded, 234 held), zero eligible; owned-temp inventory was empty.
+- Open Lucene issue #17129 and PR #17140 were checked on 2026-12-29. The PR is open; GitHub shows one commit, no reviews, and no labels. It adds per-batch `DictionaryColumn` ordinal-to-term-ID caching for eligible `addBatch` fields. The issue reports repeated-cardinality gains and an all-unique no-gain/slower control; all timings are upstream.
+- Hatrie's `TokenPostingsIndex.Upsert` accepts raw text and has no dictionary-ordinal batch writer. `MaterializedSource.BuildTextIndex` uses generic rows and has no non-test repository caller. SQL dictionary columns feed query/grouping paths only. FTS-216 caches expression results, FTS-219 indexes existing term IDs, and TT-024 build measurements concern distinct work.
+- No FTS-231-specific local attempt or candidate timing was found. FTS-216's failed A/A concerns query-result caching and is not the same method. No Hatrie code or behavior changed; direct transfer is excluded because a matching writer/caller is absent.
+- The pre-edit Git inventory had no staged, modified, or nonignored untracked paths. The existing 27 ignored paths remain classified and preserved: 18 local review/recovery helpers, seven recovery-evidence paths, and two generated Svelte output/dependency directories.
 ## CP4814 source-inventory validation — 2026-12-29
 
 - Baseline gates passed before edits: FTS 229/229, 1,061 IDs, zero unmapped, 1,340 edges, 1,066 mechanisms (586 represented, 246 excluded, 234 held), zero eligible; owned-temp inventory was empty.

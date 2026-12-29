@@ -39,8 +39,51 @@ OLD_CP4813 = "- [ ] Screen one distinct mechanism from current Redpanda or leadi
 PENDING_CP4813 = """- [ ] CP4813 source screen prepared under existing FTS-057: open draft Tantivy PR #3395 generalizes generated segment tie-breakers to opt-in 32/128-bit SequentialId fields. It depends on open PR #3392's U128 substrate and PR #3391's LinearRuns codec; their source rows are already FTS-224 and FTS-223. PR #3395 reports no comparative performance result. Hatrie has no segment-backed FTS fast-field owner or non-test ranked-index caller; MatchRankedInto preserves descending score then ascending row-ID ties. SQLDecimal128 is signed decimal arithmetic/RowBinary, not a generic U128 fast field. Exclude direct transfer because ranking order and schema/query behavior would change; keep the closed WAND failures separate. Add no ID; no Hatrie code or candidate timing ran. Keep open until catalog gates and publication pass."""
 OLD_CP4814 = "- [ ] Screen the next distinct mechanism from current Redpanda or leading FTS/Tantivy sources; check current source status, local owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."
 PENDING_CP4814 = """- [ ] CP4814 source screen prepared as FTS-230: open OpenSearch PR #24161 unwraps `BoostQuery` around a date range so the existing date-histogram points-index rewrite also handles `bool.filter`; it skips the fast path when `min_score > 0` or subaggregations need scores. The PR reports 53x hourly and 18x minute bool-filter gains on its 10M `big5` workload, but top-level range was already fast, one minute aggregation was 5% slower in one comparison, and `avg` showed no consistent gain. Hatrie has no point-index date aggregation or SQL date-histogram caller; its `TypedTable.Histogram` is an independent snapshot API. This is distinct from FTS-054 doc-value interval skipping and FTS-069 bulk collection. Exclude direct transfer; no exact local attempt or candidate timing exists, and the prior range-histogram planner regression is a different method. Keep open until catalog gates and publication pass."""
+OLD_CP4815 = "- [ ] Screen one distinct current source mechanism; verify source status, local owner/caller, overlap, performance evidence, and failed-attempt history before proposing implementation."
+PENDING_CP4815 = """- [ ] CP4815 source screen prepared as FTS-231: Lucene PR #17140 for issue #17129 caches each `DictionaryColumn` ordinal's term ID (or analyzed token IDs) during `addBatch` and appends later postings by ID. As checked 2026-12-29, the PR is open; GitHub shows one commit, no reviews, and no labels. The issue reports 2.1–3.1x reuse-only gains at 3–50,000 cardinality without flush, but 0.97x on all-unique values; flush cases range from 1.6–2.0x at repeated cardinality and are within error at unique. Hatrie's `TokenPostingsIndex.Upsert` accepts strings, not dictionary ordinals, and `MaterializedSource.BuildTextIndex` reads generic rows; no non-test in-repository caller for the latter exists. SQL `DictionaryColumn` is used for query/grouping, not inverted-index writes. FTS-216 caches expression results and FTS-219 already has direct term-ID array access; both are different stages. Exclude direct transfer for lack of a matching current writer/caller; no exact local attempt or timing exists. Keep open until catalog gates and publication pass."""
 
 
+FTS_231_PRODUCT_ROW_CP4815 = """| FTS-231 | Open Lucene PR [#17140](https://github.com/apache/lucene/pull/17140), for issue [#17129](https://github.com/apache/lucene/issues/17129), adds a column-wise inverted-index pass to `addBatch`. For eligible DOCS-only fields, it hashes each `DictionaryColumn` value once per batch and caches its term ID; later ordinals append postings by ID. Tokenized dictionaries cache each entry's analyzed token IDs. A 1,048,576-document JMH issue report gives reuse-only gains of 3.1x at cardinalities 3/40, 2.9x at 1,000, and 2.1x at 50,000 without flush, but 0.97x (3.6% slower) at all-unique cardinality. With flush, repeated-cardinality cases range from 1.6x to 2.0x; the all-unique 0.96x result is within error. These are Lucene issue results, not Hatrie measurements. As checked 2026-12-29, GitHub shows the PR open with one commit, no reviews, and no labels. | Hatrie's `TokenPostingsIndex.Upsert` accepts raw text, tokenizes it, and resolves term strings through a map; it has no dictionary-ordinal batch writer. `MaterializedSource.BuildTextIndex` reads generic rows and tokenizes each value; repository search found no non-test caller. SQL `DictionaryColumn` codes feed query and grouping paths, not inverted-index writing. | Exclude direct transfer because the compatible columnar inverted-index writer and caller are absent; adding `addBatch` would introduce a new API/contract. FTS-216 caches expression results by dictionary code, while FTS-219 directly indexes existing term-ID arrays; both are adjacent, distinct stages. No FTS-231-specific Hatrie attempt or matched timing exists. Existing TT-024 build measurements do not isolate ordinal-to-term-ID reuse, and the FTS-216 stability failure concerns query-result caching. |"""
+CROSSWALK_231_ROW_CP4815 = """| FTS-231 | No exact Product row; CH-U16/CH-25 dictionary and token-posting owners do not add a batched ordinal-to-term-ID inverted-index writer. | Engine CH-25 owns token postings and term IDs, but `TokenPostingsIndex.Upsert` takes raw text rather than column dictionary ordinals. | Backlog CH-25 postings and CH-51 dictionary encoding are separate owners; neither defines dictionary-backed FTS ingestion. | Round 2 C216 covers dictionary layout selection, not inversion of DictionaryColumn ordinals into postings. | None: no Redpanda dictionary-column inverted-index batch writer. | Open Lucene PR #17140 adds a per-batch dictionary-ordinal-to-term-ID cache while indexing DOCS-only `addBatch` columns. Hatrie has no matching writer or caller. `MaterializedSource.BuildTextIndex` reads generic rows and has no non-test in-repository caller; current TT-024 build benchmarks do not measure ordinal reuse. FTS-216 caches expression outputs and FTS-219 uses direct term-ID arrays, distinct mechanisms. The Lucene issue's repeated-cardinality speedups and unique-value neutral/slower controls are upstream only. No exact Hatrie implementation attempt or candidate timing exists. | Exclude direct transfer because the compatible indexed-column writer is absent and adding one would change the API surface. Do not infer a Hatrie gain from the upstream JMH report. |"""
+ADOPTION_DICTIONARY_TERM_IDS_CP4815 = """| dictionary-ordinal-inversion-term-id | FTS-231 | excluded | CP4815 | Lucene #17140 caches dictionary ordinals as term IDs during batched DOCS-only indexing. Hatrie has no matching columnar inverted-index writer; `TokenPostingsIndex.Upsert` takes raw text, and `MaterializedSource.BuildTextIndex` reads generic rows without a non-test caller. FTS-216 expression-result memoization and FTS-219 direct term-ID array access are distinct. |"""
+BENCHMARK_SECTION_CP4815 = """## CP4815 source screen: Lucene PR #17140 dictionary-ordinal term-ID reuse — 2026-12-29
+
+Open [Lucene PR #17140](https://github.com/apache/lucene/pull/17140)
+implements [issue #17129](https://github.com/apache/lucene/issues/17129).
+For eligible DOCS-only fields, `addBatch` inverts dictionary columns column
+by column. Each `DictionaryColumn` ordinal hashes its bytes once per batch,
+stores the resulting term ID, and appends later document postings directly by
+ID. For tokenized dictionaries, it caches each entry's analyzed token IDs.
+Binary columns skip per-document framing; all other fields retain the row pass.
+The PR adds private writer hooks and keeps postings, frequencies, and
+positions equivalent to `addDocument`. As checked on December 29, 2026, it
+remains open; GitHub shows one commit, no reviews, and no labels.
+
+The issue reports JMH on an EC2 c7a.8xlarge with 1,048,576 synthetic documents
+in batches of 2,048. The reuse-only comparisons without flush report 3.1x at
+cardinalities 3 and 40, 2.9x at 1,000, and 2.1x at 50,000; the all-unique
+case is 0.97x (3.6% slower). With flush, repeated-cardinality cases range
+from 1.6x to 2.0x; the all-unique 0.96x result is within error. The issue
+also reports larger combined gains when stacked with an earlier column pass;
+those totals do not isolate ordinal-to-term-ID reuse. These are upstream
+measurements and no Hatrie workload has been timed.
+
+Hatrie's `TokenPostingsIndex.Upsert` accepts a string, tokenizes it, then
+resolves token strings through `termIDs`; it has no dictionary-ordinal batch
+writer. `MaterializedSource.BuildTextIndex` walks generic source rows and
+tokenizes each string, but no non-test in-repository caller exists. SQL
+`DictionaryColumn` values feed query and grouping paths, not inverted-index
+writes. FTS-216 caches expression results by dictionary code, and FTS-219
+indexes term IDs directly once available; neither performs this indexing
+step. The TT-024 full-build benchmark measures different work.
+
+No FTS-231-specific local implementation attempt or candidate timing was
+found. The FTS-216 unchanged-source stability failure concerns query-result
+caching; TT-024 cursor and sparse-union failures concern query lookup. Those
+failures are not retries of this writer mechanism. Exclude direct transfer
+because Hatrie has no compatible current writer or caller; adding a batch
+indexing surface would introduce new API behavior. No Hatrie code changed.
+"""
 FTS_228_ROW = """| FTS-228 | Open Lucene PR [#17191](https://github.com/apache/lucene/pull/17191) adds `RunDocIdSet` per 65,536-document block to store clustered document IDs as range endpoints, alongside sparse short arrays and dense bitsets. It also adds bulk `DocIdStream` construction and a specialized `NotDocIdSet`-to-`FixedBitSet` path. The PR claims lower memory and faster build/output for clustered data but gives no comparative benchmark figures. | Hatrie `RoaringBitmap` is a current shared owner used by `TokenPostingsIndex`, `BitmapIndex`, and SQL bitmaps. Its 16-bit containers use sorted `[]uint16` arrays through 4,096 values and 1,024-word bitsets above that, shrinking at 2,048. Public `RoaringBitmapSnapshot` and `VisitContainers` expose only `array` and `bits` representations. Existing Roaring/bitmap benchmarks do not isolate clustered multi-run containers. | Hold an internal run-container candidate only if test-first parity preserves Add/Remove, duplicate, clone/restore, snapshot, and visitor semantics without adding hot-path materialization. Require stable same-source clustered, fragmented, and random controls before candidate timing. No FTS-228 Hatrie attempt or timing exists. Distinguish FTS-101's array/bitset thresholds and FTS-103's single continuous range. Map the PR's bulk builder to FTS-104/108 and complement-to-bitset path to FTS-105/109; keep their prior dispositions and failed schedules unchanged. |"""
 CROSSWALK_228_ROW = """| FTS-228 | No exact Product Idea row; CH-U17 is query-side membership encoding, not clustered posting storage. | TT-022 is the typed Roaring bitmap-index owner, not a run-container layout. | TR-58 optimizes sorted array membership and mutation, not container encoding. | T221 is the same opt-in BITSET membership index, not run storage. | RPD-205/207/208 optimize packed delta bits, not Roaring membership sets. | Open Lucene PR #17191 adds a per-65,536-document-block run representation, plus bulk DocIdStream construction and specialized complement-to-bitset materialization. Its description gives no comparative performance numbers. Hatrie uses `RoaringBitmap` in token postings, `BitmapIndex`, and SQL bitmaps; its public snapshot and visitor contracts expose array/bitset payloads only. Existing tests cover array/bitset transitions and range insertion; current benchmarks do not isolate clustered multiple runs. FTS-101/103/104/105/108 are related but distinct; the PR bulk builder maps to FTS-104/108, and complement materialization to FTS-105/109. No FTS-228 attempt or candidate timing exists. | Hold only a private container candidate after exact behavior/view parity and stable same-source clustered, fragmented, and random controls; no implementation timing yet. |"""
 BENCHMARK_SECTION = """## CP4810 source screen: Lucene PR #17191 RoaringDocIdSet run containers — 2026-12-29
@@ -534,6 +577,49 @@ eligible optimization."""
     ]
 
 
+CP4815_CLEANUP_PENDING = """## CP4815 source-inventory validation — 2026-12-29
+
+- Baseline gates passed before edits: FTS 230/230, 1,062 IDs, zero unmapped, 1,341 edges, 1,067 mechanisms (586 represented, 247 excluded, 234 held), zero eligible; owned-temp inventory was empty.
+- Open Lucene issue #17129 and PR #17140 were checked on 2026-12-29. The PR is open; GitHub shows one commit, no reviews, and no labels. It adds per-batch `DictionaryColumn` ordinal-to-term-ID caching for eligible `addBatch` fields. The issue reports repeated-cardinality gains and an all-unique no-gain/slower control; all timings are upstream.
+- Hatrie's `TokenPostingsIndex.Upsert` accepts raw text and has no dictionary-ordinal batch writer. `MaterializedSource.BuildTextIndex` uses generic rows and has no non-test repository caller. SQL dictionary columns feed query/grouping paths only. FTS-216 caches expression results, FTS-219 indexes existing term IDs, and TT-024 build measurements concern distinct work.
+- No FTS-231-specific local attempt or candidate timing was found. FTS-216's failed A/A concerns query-result caching and is not the same method. No Hatrie code or behavior changed; direct transfer is excluded because a matching writer/caller is absent.
+- The pre-edit Git inventory had no staged, modified, or nonignored untracked paths. The ignored inventory is classified and preserved: 18 local review/recovery helper files, eight recovery-evidence files across seven directories, and two generated Svelte output/dependency directories (28 `git status --ignored=matching` entries). The earlier compact count of 27 counted the two MZ-025 log files as one directory; no path was added or deleted during CP4815."""
+
+
+def source_edits_cp4815(snapshot_at: str) -> list[Edit]:
+    adoption_snapshot = f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,063 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 211/211, and supplementary FTS 231/231. It found zero unmapped
+IDs, 1,342 source-to-mechanism edges, and 1,068 distinct mechanisms:
+586 represented, 248 excluded, 234 held, zero unresolved, and zero
+eligible. CP4815 adds FTS-231 for Lucene PR #17140's per-batch mapping from
+dictionary ordinals to inverted-index term IDs. Hatrie has no matching
+columnar inverted-index writer; `TokenPostingsIndex.Upsert` takes raw text,
+and `MaterializedSource.BuildTextIndex` has no non-test in-repository caller.
+The ledger-derived eligible count remains zero. See CP4815 in
+`GOAL_PROGRESS.md`. A complete ID map does not convert an excluded or held
+mechanism into an eligible optimization."""
+    summary_old = "CP4814 adds FTS-230 for OpenSearch PR #24161's date-histogram bool-filter rewrite."
+    summary_new = summary_old + " CP4815 adds FTS-231 for Lucene PR #17140's dictionary-ordinal term-ID reuse."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 230 patterns reconciled on 2026-12-29.", "Supplementary seed map with 231 patterns reconciled on 2026-12-29."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-230 |", FTS_231_PRODUCT_ROW_CP4815),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 231 |", "| 230 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", summary_new, old=summary_old),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "maps 231/231", "maps 230/230"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 230 supplementary FTS IDs gives 1062 audited IDs.", "Adding 231 supplementary FTS IDs gives 1063 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-230)", "## FTS primary-catalog deduplication (FTS-001 through FTS-231)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-230 |", CROSSWALK_231_ROW_CP4815),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot, end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "append", "| dictionary-ordinal-inversion-term-id |", ADOPTION_DICTIONARY_TERM_IDS_CP4815),
+        Edit("BENCHMARK.md", "append", "## CP4815 source screen:", BENCHMARK_SECTION_CP4815),
+        Edit("GOAL_PROGRESS.md", "replace", OLD_CP4815, PENDING_CP4815),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4814 source-inventory validation — 2026-12-29", CP4815_CLEANUP_PENDING),
+    ]
+
+
 def read_text(path: Path) -> str:
     return path.read_bytes().decode("utf-8")
 
@@ -569,6 +655,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4813(snapshot_at)
     elif screen == "cp4814":
         edits_for_screen = source_edits_cp4814(snapshot_at)
+    elif screen == "cp4815":
+        edits_for_screen = source_edits_cp4815(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -832,6 +920,53 @@ def receipt_cp4814(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4814 publication receipt and final validation")
 
 
+def receipt_cp4815(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-29 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-29 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        f"- [x] {completed_at} ({elapsed_display}) CP4815 screened Lucene PR #17140 / issue #17129 and added FTS-231 as excluded. As checked 2026-12-29, the PR is open with one commit, no reviews, and no labels. Lucene's upstream JMH shows 2.1–3.1x reuse-only gains for repeated dictionaries without flush, but 0.97x all-unique; with flush repeated cases range 1.6–2.0x and all-unique 0.96x is within error. Hatrie has no dictionary-ordinal inverted-index writer or non-test caller for MaterializedSource.BuildTextIndex; FTS-216 and FTS-219 are distinct stages. No exact Hatrie attempt or candidate timing exists, and no production behavior changed. Catalog gates passed at FTS 231/231, 1,063 IDs, zero unmapped, 1,342 edges, 1,068 mechanisms (586 represented, 248 excluded, 234 held), and zero eligible. Updater self-test, FTS/crosswalk, inspiration, adoption, benchmark Markdown, and diff checks passed; owned-temp audit was empty. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4815, done))
+    next_item = """## CP4816 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen a distinct current source mechanism; check source status, local owner/caller, catalog overlap, performance evidence, and failed-attempt history before proposing implementation."""
+    if "## CP4816 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4815 source-inventory validation — 2026-12-29
+
+- Baseline gates passed before edits: FTS 230/230, 1,062 IDs, zero unmapped, 1,341 edges, 1,067 mechanisms (586 represented, 247 excluded, 234 held), zero eligible; owned-temp inventory was empty.
+- Lucene issue #17129 and PR #17140 were checked against GitHub on 2026-12-29. The PR is open, with one commit, no reviews, and no labels. Its repeated-dictionary and all-unique timings are upstream JMH only; no Hatrie timing was run.
+- Hatrie has no dictionary-ordinal inverted-index writer. `TokenPostingsIndex.Upsert` accepts raw text, and `MaterializedSource.BuildTextIndex` has no non-test repository caller. FTS-216 expression-result caching and FTS-219 direct term-ID indexing are distinct stages. No exact FTS-231 local attempt was found; no production code or behavior changed.
+- Post-edit catalog gates passed at FTS 231/231, 1,063 IDs, zero unmapped, 1,342 edges, 1,068 mechanisms (586 represented, 248 excluded, 234 held), zero eligible. Updater self-test, FTS and crosswalk checks, inspiration tests, adoption tests, benchmark Markdown validation, and `git diff --check` passed. Immediate owned-temp audits returned total 0, `remaining: []`.
+- Git inventory: only `scripts/update_fts_source_catalog.py` was modified for the task before publication; no staged or nonignored untracked paths existed. The ignored inventory is classified and preserved: 18 local review/recovery helper files, eight recovery-evidence files across seven directories, and two generated Svelte output/dependency directories (28 `git status --ignored=matching` entries). The earlier compact count of 27 counted the two MZ-025 log files as one directory; no path was added or deleted during CP4815.
+- Source commit {source_commit} is verified on origin/master with zero ahead/behind. CP4815 is complete; CP4816 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4815 source-inventory validation — 2026-12-29", cleanup_done, end_marker="## CP4814 source-inventory validation — 2026-12-29"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4815 publication receipt and final validation")
+
+
 def self_test() -> None:
     sample = "before\n| FTS-227 | old row\nafter\n"
     edit = Edit("fixture.md", "insert-after", "| FTS-227 |", "| FTS-228 | new row |")
@@ -862,13 +997,33 @@ def self_test() -> None:
         atomic_write(path, changed.encode("utf-8"), 0o600)
         if read_text(path) != changed or stat.S_IMODE(path.stat().st_mode) != 0o600:
             raise AssertionError("atomic-write self-test failed")
+    global ROOT
+    original_root = ROOT
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write((fixture_root / "GOAL_PROGRESS.md"), (PENDING_CP4815 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4815_CLEANUP_PENDING + "\n\n## CP4814 source-inventory validation — 2026-12-29\nolder receipt\n"
+        atomic_write((fixture_root / "TMP_TEST_CLEANUP_20261010.md"), cleanup_fixture.encode("utf-8"), 0o600)
+        ROOT = fixture_root
+        try:
+            receipt_cp4815("abcdef1234567890", "2026-12-29 14:15", "01:23")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "- [x] 2026-12-29 14:15 (01:23) CP4815 screened" not in goal_result:
+                raise AssertionError("CP4815 receipt completion self-test failed")
+            if "## CP4816 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4816 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4815 cleanup receipt self-test failed")
+        finally:
+            ROOT = original_root
     print("FTS source update helper self-test: passed")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814"), default="cp4814")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815"), default="cp4815")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -887,6 +1042,8 @@ def main() -> int:
             receipt_cp4812(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4814":
             receipt_cp4814(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4815":
+            receipt_cp4815(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
