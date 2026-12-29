@@ -45616,6 +45616,15 @@ timing qualified.
 - Failed-attempt history: the original eight-pair 300 ms and expanded 12-pair 1 s unchanged-source WAND A/A schedules both failed stability before candidate timing across the registered cells. Their closures are not #3388 measurements; do not rerun either unchanged. No #3388-specific local attempt or Hatrie timing exists.
 - Decision: keep #3388 under existing FTS-001/004 rows, with no new source ID. Exclude its score-order change because it can alter results, and exclude the range API because Hatrie has no matching owner or caller. The large sparse-range result does not qualify a Hatrie candidate; the unrestricted four-term source path is slower. Do not reopen either closed WAND A/A schedule unchanged.
 
+<a id="fts-001-source-screen-tantivy-pr-3357-fieldnorm-disabled-wand-2026-12-30"></a>
+### FTS-001 source screen: Tantivy PR #3357 fieldnorm-disabled Block-WAND bounds (2026-12-30)
+
+- Source status: open, non-draft PR [#3357](https://github.com/quickwit-oss/tantivy/pull/3357), head `2501295926c7b7e7857ac977b1665d6f28c6d5b9`, updated 2026-12-16 13:18 UTC, with six changed files. It reports 1,360 passing library tests, clippy with warnings denied, and rustfmt; the GitHub status endpoint returned no commit checks. There are no formal reviews or inline review threads; one automated review-summary comment reports no findings.
+- Source method: when fieldnorms are disabled but term frequencies are recorded, Tantivy writes constant fieldnorm 1 and maximum term frequency into full-block skip metadata. Missing term-frequency metadata returns no block bound so the scorer computes a conservative fallback. For constant fieldnorm readers, max-score bounds use `u32::MAX`. The PR adds correctness coverage for unmerged/merged segments, VInt tails, and term/Boolean query paths. It reports no comparative performance measurement.
+- Hatrie overlap: production `TokenPostingsIndex.MatchRankedInto` unions matching Roaring rows and computes exact BM25 scores; it has no fieldnorm setting, compressed posting blocks, or persisted Block-WAND metadata. The test-only CHU48 WAND candidate uses the global per-term upper bound `idf * queryWeight * (k1 + 1)` and delegates accepted rows to the exact scorer. It does not use fieldnorm-dependent block metadata.
+- Failed-attempt history: the exact-score parity suite for the test-only WAND candidate passed previously. Both the original eight-pair/300 ms and expanded twelve-pair/1 s unchanged-source WAND A/A controls closed on instability before candidate timing. Those runs do not test PR #3357; do not retry either schedule unchanged. No exact PR #3357 Hatrie attempt or candidate timing exists.
+- Decision: keep this correctness fix nested under existing FTS-001; add no source ID and make no Hatrie change. The upstream fix's stored skip metadata has no matching production owner, and correctness takes priority over attempting an unrelated local approximation.
+
 <a id="fts-053-source-screen-tantivy-pr-3227-required-input-presence-2026-12-29"></a>
 ### FTS-053 source screen: Tantivy PR #3227 required-input presence (2026-12-29)
 
