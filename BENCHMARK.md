@@ -65593,3 +65593,38 @@ from a separate rejection/charge to shared-permit acceptance, and Hatrie has
 no matching current execution path. The change would add task-parent context
 and alter admission behavior under the no-contract/behavior-change scope. No
 Hatrie implementation, candidate parity test, or candidate benchmark ran.
+
+<a id="cp4849-source-screen-lucene-pr-17215-live-document-rank-remapping-2026-12-30"></a>
+## CP4849 source screen: Lucene PR #17215 live-document rank remapping — 2026-12-30
+
+Lucene PR #17215 replaces the per-document `PackedLongValues` merge DocMap
+with live-document ranks: a prefix count at each bitmap word and a popcount
+within the selected word. It avoids constructing a map for contiguous delete
+runs and retains a fallback for unsupported live-doc bitsets. Its PR-attached
+Wikipedia results use 33 million documents and 27 segments with deletion
+fractions from 1% through 99%; they report 8.9–18.2% lower merge CPU and
+86.0–91.8% less DocMap heap. The initial no-deletion run reported 7.3% higher
+CPU, which was not consistently reproduced. OpenSearch shard-split results
+report CPU lower by 5.9% and elapsed time lower by 4.0%. The PR reports
+`./gradlew check` passing. These results are upstream and do not measure Hatrie.
+
+Hatrie's adjacent owner is `hat/hatCache/memory_compaction.go`:
+`compactStorageSlice` creates a per-slot `[]int32` remap from the
+`reusableIndexes.bits` bitmap, and `remapCompactedRoot` applies it while
+`CompactMemory` rebuilds in-memory typed backing. This compacts reusable
+backing slots, not live document IDs while merging persistent FTS segments.
+No exact Product, Engine, Backlog, or Round 2 row owns the Lucene DocMap
+representation. RPD-031 bounds compaction index/key-map memory and C245 reads
+a persistent deletion bitmap, but both have different owners and outputs.
+
+The same-owner `HATCACHE-MEMORY-COMPACTION-KNOWN-LIVE-REMAP-001` closed at
+unchanged-source A/A on 2026-11-26: five of six cells exceeded spread gates,
+including sparse and dense 100,000-slot cases. Candidate timing and production
+edits were skipped. Do not retry that schedule unchanged. FTS-250 is held as
+a possible existing-path remap representation only; reopen after a materially
+different preregistered control method or controlled runtime passes stable
+controls, then require exact parity before candidate timing. No Lucene-rank
+Hatrie attempt or candidate timing exists. The existing memory-compaction
+benchmark's full cycle and CPU/alloc results are adjacent context, not a
+measurement of this rank-remap candidate. No Go test, implementation, API, or
+behavior change ran.

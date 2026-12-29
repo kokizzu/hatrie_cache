@@ -23,22 +23,20 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-30 03:04 SGT
+## Current audit snapshot — 2026-12-30 03:59 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,083 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,084 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 213/213, and supplementary FTS 249/249. It found zero unmapped
-IDs, 1,362 source-to-mechanism edges, and 1,088 distinct mechanisms:
-588 represented, 263 excluded, 237 held, zero unresolved, and zero
-eligible. CP4848 adds excluded FTS-249 for OpenSearch PR #24147's sharing
-of an existing counted parent search permit with nested rewrite searches.
-The upstream change fixes same-scope self-throttling but alters admission
-behavior and reports no comparative performance result. Hatrie's C231
-`AdmissionController` is an opt-in library path with no nested rewrite/task
-parent caller; SQL memory reservations are a separate query-level path. No
-local nested rewrite/search parent owner exists. The global eligible count
-remains zero. See CP4848 in
-`GOAL_PROGRESS.md`.
+Redpanda 213/213, and supplementary FTS 250/250. It found zero unmapped
+IDs, 1,363 source-to-mechanism edges, and 1,089 distinct mechanisms:
+588 represented, 263 excluded, 238 held, zero unresolved, and zero
+eligible. CP4849 adds held FTS-250 for Lucene PR #17215's live-document
+word-rank remapping. Hatrie's `CompactMemory` already maps reusable-index
+bitmaps to dense backing slots through per-slot remap arrays, but the earlier
+same-owner known-live remap A/A failed its stability gate in five of six
+cells. Do not replay that schedule; a materially different stable control
+or controlled runtime is required before candidate timing. No local candidate
+timing exists. See CP4849 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -250,6 +248,7 @@ remains zero. See CP4848 in
 | parent-bucket-term-result-sizing | FTS-247 | excluded | CP4846 | OpenSearch #23768 sizes per-parent terms result structures by the owning bucket's collected child count when `min_doc_count` is positive, while retaining global-ordinal sizing when zero-count buckets must be emitted. The source reproduction reports equal response hashes and 4,800 MB of outside-TLAB allocations before versus zero after for 1,000 parents with 50 terms each. Hatrie's current columnar group paths grow states only as matched keys appear and have no nested parent-bucket terms array. MZ-026's code-keyed flat grouping is a separate mechanism. No exact local attempt or matched timing exists. |
 | avx512-filter-vec-backend | FTS-248 | held | CP4847 | Tantivy #3403's AVX-512F/POPCNT `filter_vec_in_place` compacts matching u32 range row IDs; Hatrie's closest C015 owner is AVX2 int64 equality/inequality into a selection mask. The host Ryzen 9 5950X lacks AVX-512, and no in-repo production caller or exact local attempt exists. Hold for parity and matched timing on capable hardware. |
 | nested-rewrite-permit-sharing | FTS-249 | excluded | CP4848 | OpenSearch #24147 shares a counted local search permit with nested rewrite callbacks only for the same workload group and throttle principal. Hatrie has no query-rewrite callback or task-parent context; the nearest C231 controller is opt-in and has no nested rewrite/task-parent caller. The upstream change fixes a 429 by changing admission behavior and reports no comparative timing. No exact Hatrie attempt or matched timing exists. |
+| live-doc-rank-remap | FTS-250 | held | CP4849 | Lucene #17215 uses live-doc word-prefix ranks plus popcount to map merge document IDs and reports lower merge CPU/DocMap heap upstream. Hatrie's existing CompactMemory remaps reusable backing slots, but its known-live same-owner A/A failed stability in five of six cells. Reopen only with materially different stable controls or a controlled runtime, then exact parity. No local rank-remap timing exists. |
 | same-position-ngram-token-filter | FTS-225 | excluded | CP4803 | Hatrie has no n-gram token stream with multiple token texts at one position; set-style term dedup and byte-trigram LIKE pruning are different owners. |
 | bitpacked-range-bound-normalization | FTS-226 | excluded | CP4804 | Tantivy fixes upper-bound saturation below a bitpacked column minimum; Hatrie has no min-relative bitpacked fast-field transform. FTS-211 covers adjacent direct min/max segment skipping. |
 | boolean-intersection-scorer-retention | FTS-227 | excluded | CP4809 | Tantivy avoids retaining an oversized scorer vector during Boolean intersection construction. Hatrie has no boxed scorer objects or retained empty-intersection buffer; its query-local Roaring posting descriptors are a different allocation. |

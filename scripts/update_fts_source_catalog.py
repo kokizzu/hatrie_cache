@@ -2547,6 +2547,42 @@ def source_edits_cp4848(snapshot_at: str) -> list[Edit]:
     ]
 
 
+def adoption_snapshot_cp4849(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,084 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 213/213, and supplementary FTS 250/250. It found zero unmapped
+IDs, 1,363 source-to-mechanism edges, and 1,089 distinct mechanisms:
+588 represented, 263 excluded, 238 held, zero unresolved, and zero
+eligible. CP4849 adds held FTS-250 for Lucene PR #17215's live-document
+word-rank remapping. Hatrie's `CompactMemory` already maps reusable-index
+bitmaps to dense backing slots through per-slot remap arrays, but the earlier
+same-owner known-live remap A/A failed its stability gate in five of six
+cells. Do not replay that schedule; a materially different stable control
+or controlled runtime is required before candidate timing. No local candidate
+timing exists. See CP4849 in `GOAL_PROGRESS.md`."""
+
+
+def source_edits_cp4849(snapshot_at: str) -> list[Edit]:
+    summary_old = "CP4845 screens Tantivy PR #3231 conjunction score and pruning-bound corrections under existing FTS-001 without adding an ID; CP4846 adds excluded FTS-247 for OpenSearch PR #23768's per-parent terms-result sizing; CP4847 adds held FTS-248 for Tantivy PR #3403's AVX-512 filter-vector backend pending capable-host parity and timing; CP4848 adds excluded FTS-249 for OpenSearch PR #24147's nested rewrite permit sharing; `verify-fts-catalog-crosswalk` maps 249/249 across the four core catalogs and Redpanda."
+    summary_new = "CP4845 screens Tantivy PR #3231 conjunction score and pruning-bound corrections under existing FTS-001 without adding an ID; CP4846 adds excluded FTS-247 for OpenSearch PR #23768's per-parent terms-result sizing; CP4847 adds held FTS-248 for Tantivy PR #3403's AVX-512 filter-vector backend pending capable-host parity and timing; CP4848 adds excluded FTS-249 for OpenSearch PR #24147's nested rewrite permit sharing; CP4849 adds held FTS-250 for Lucene PR #17215's live-document word-rank remapping pending distinct stable controls; `verify-fts-catalog-crosswalk` maps 250/250 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 249 patterns reconciled on 2026-12-30.", "Supplementary seed map with 250 patterns reconciled on 2026-12-30."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-249 |", FTS_250_LIVE_DOC_RANK_REMAP_CP4849),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", "| 250 |", "| 249 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [FTS product map]", summary_new, old=summary_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 249 supplementary FTS IDs gives 1083 audited IDs.", "Adding 250 supplementary FTS IDs gives 1084 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-249)", "## FTS primary-catalog deduplication (FTS-001 through FTS-250)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-249 |", FTS_250_CROSSWALK_ROW_CP4849),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4849(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| nested-rewrite-permit-sharing |", ADOPTION_LIVE_DOC_RANK_REMAP_CP4849),
+        Edit("BENCHMARK.md", "append", "## CP4849 source screen:", BENCHMARK_SECTION_CP4849),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4848 source-inventory validation — 2026-12-30", CP4849_CLEANUP_PENDING, end_marker="## CP4847 source-inventory validation — 2026-12-30"),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4849", old="FTS_SOURCE_SCREEN ?= cp4848"),
+    ]
+
+
 PENDING_CP4841 = """## CP4841 — Tantivy PR #3303 numeric fast-field range-to-ID scan
 
 - [ ] Screened open draft Tantivy PR #3303 and added excluded FTS-246 for its high-level full-range short-circuit and chunked `get_ids_for_value_range` scan. The PR reports upstream fast-field and end-to-end range/aggregation improvements, with four successful GitHub checks, but those are not Hatrie measurements. Hatrie numeric columns are fixed-width 64-bit values with segment min/max pruning and per-row exact predicates; it has no compressed fast-field range-to-ID reader. FTS-012 covers the lower-level `get_range` decoder; RPD-204/205 cover packed codec write/full-block decode. Their earlier frame-growth rejections and unmeasured held schedules remain unchanged. No exact PR-3303 local attempt, Hatrie parity test, or candidate timing exists. Direct transfer needs a new compressed fast-field/range-ID owner outside the no-contract-change scope. Catalog validation passed at FTS 246/246, 1,080 IDs, zero unmapped, 1,359 edges, 1,085 mechanisms (588 represented, 261 excluded, 236 held), zero unresolved, and zero eligible; source publication and receipt remain pending."""
@@ -2777,6 +2813,55 @@ CP4848_CLEANUP_PENDING = """## CP4848 source-inventory validation — 2026-12-30
 - Hatrie's C231 controller is opt-in and no caller wires it to a nested rewrite/task-parent path; SQL memory admission is a different query-level reservation. The prior C231 guide records 2.35x latency and 2x bytes/allocations against the base controller for its 64-byte workload; that is adjacent evidence, not a #24147 attempt. No exact Hatrie attempt or matched timing exists.
 - FTS-249 is excluded because permit inheritance changes nested-search admission and no matching Hatrie rewrite/task-parent path exists. No Hatrie implementation, candidate parity test, or candidate benchmark ran. Final catalog validation, exact temp cleanup, publication, and completion receipt remain pending.
 """
+PENDING_CP4849 = """## CP4849 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+FTS_250_LIVE_DOC_RANK_REMAP_CP4849 = """| FTS-250 | Open, non-draft Lucene PR [#17215](https://github.com/apache/lucene/pull/17215), checked 2026-12-30 at head `d7f228d4a627ad5318c8197103f64323abced46e`, replaces the per-document packed DocMap used during merges with live-document rank information: a word-level prefix count plus a popcount within the current bitmap word. It also avoids building a map for contiguous deletion runs and retains a fallback for unsupported live-doc bitsets. PR-attached merge results for a 33-million-document Wikipedia index with 27 segments report 8.9–18.2% lower merge CPU and 86.0–91.8% less DocMap heap across 1–99% deletions. The initial no-deletion run reported a 7.3% CPU regression and was not consistently reproduced. OpenSearch shard-split results report 5.9% lower CPU and 4.0% lower elapsed time. These are upstream results; the PR reports `./gradlew check` passing. | Hatrie's adjacent owner is `hat/hatCache/memory_compaction.go`: `compactStorageSlice` builds a per-slot `[]int32` remap from `reusableIndexes.bits`, and `remapCompactedRoot` applies it while `CompactMemory` rebuilds the in-memory typed backing stores. Hatrie compacts reusable backing slots, not Lucene live-document ordinals during segment merges. | Hold as a possible remap representation for the existing compaction path, not a direct port. The existing `HATCACHE-MEMORY-COMPACTION-KNOWN-LIVE-REMAP-001` same-owner unchanged-source A/A closed on 2026-11-26: five of six cells failed spread gates, including sparse and dense 100,000-slot cases. Do not retry that schedule or candidate timing unchanged. Require a materially different preregistered control method or controlled runtime with stable controls, then exact parity before candidate timing. No exact Lucene-rank Hatrie attempt or candidate timing exists. |"""
+FTS_250_CROSSWALK_ROW_CP4849 = """| FTS-250 | No exact Product row for Lucene live-document rank-to-DocMap translation; CH-U15's packed predicate-result words are query masks, not merge document maps. | No exact Engine row; MZ-032's remap sidecar translates late-data frontiers, not document ordinals. | No exact Backlog owner for the Lucene segment-merge DocMap representation. | C245's persistent TTL deletion bitmap is adjacent storage reuse, but it reads deletion masks and key columns rather than remapping merge document IDs. | RPD-031's per-shard compaction index/key-map memory budget is adjacent capacity control; Hatrie has no matching persistent segment index writer. | Lucene #17215 replaces per-document merge DocMap values with live-document rank counts, skips maps for contiguous deletion runs, and falls back for unsupported bitsets. Upstream reports 8.9–18.2% lower merge CPU and 86.0–91.8% lower DocMap heap on a 33M-document, 27-segment Wikipedia index across 1–99% deletions; the initial no-deletion result regressed CPU by 7.3%. Hatrie's `CompactMemory` already maps reusable-slot bitmaps into dense backing positions, but its unit is in-memory backing slots rather than segment document ordinals. The same-owner known-live-remap A/A failed stability in five of six cells in 2026-11; no rank-remap candidate attempt or timing exists. | Hold for a materially different stable control method or controlled runtime and exact parity; do not replay the closed known-live-remap schedule unchanged. Preserve memory-compaction results, errors, and behavior. |"""
+ADOPTION_LIVE_DOC_RANK_REMAP_CP4849 = """| live-doc-rank-remap | FTS-250 | held | CP4849 | Lucene #17215 uses live-doc word-prefix ranks plus popcount to map merge document IDs and reports lower merge CPU/DocMap heap upstream. Hatrie's existing CompactMemory remaps reusable backing slots, but its known-live same-owner A/A failed stability in five of six cells. Reopen only with materially different stable controls or a controlled runtime, then exact parity. No local rank-remap timing exists. |"""
+BENCHMARK_SECTION_CP4849 = """<a id="cp4849-source-screen-lucene-pr-17215-live-document-rank-remapping-2026-12-30"></a>
+## CP4849 source screen: Lucene PR #17215 live-document rank remapping — 2026-12-30
+
+Lucene PR #17215 replaces the per-document `PackedLongValues` merge DocMap
+with live-document ranks: a prefix count at each bitmap word and a popcount
+within the selected word. It avoids constructing a map for contiguous delete
+runs and retains a fallback for unsupported live-doc bitsets. Its PR-attached
+Wikipedia results use 33 million documents and 27 segments with deletion
+fractions from 1% through 99%; they report 8.9–18.2% lower merge CPU and
+86.0–91.8% less DocMap heap. The initial no-deletion run reported 7.3% higher
+CPU, which was not consistently reproduced. OpenSearch shard-split results
+report CPU lower by 5.9% and elapsed time lower by 4.0%. The PR reports
+`./gradlew check` passing. These results are upstream and do not measure Hatrie.
+
+Hatrie's adjacent owner is `hat/hatCache/memory_compaction.go`:
+`compactStorageSlice` creates a per-slot `[]int32` remap from the
+`reusableIndexes.bits` bitmap, and `remapCompactedRoot` applies it while
+`CompactMemory` rebuilds in-memory typed backing. This compacts reusable
+backing slots, not live document IDs while merging persistent FTS segments.
+No exact Product, Engine, Backlog, or Round 2 row owns the Lucene DocMap
+representation. RPD-031 bounds compaction index/key-map memory and C245 reads
+a persistent deletion bitmap, but both have different owners and outputs.
+
+The same-owner `HATCACHE-MEMORY-COMPACTION-KNOWN-LIVE-REMAP-001` closed at
+unchanged-source A/A on 2026-11-26: five of six cells exceeded spread gates,
+including sparse and dense 100,000-slot cases. Candidate timing and production
+edits were skipped. Do not retry that schedule unchanged. FTS-250 is held as
+a possible existing-path remap representation only; reopen after a materially
+different preregistered control method or controlled runtime passes stable
+controls, then require exact parity before candidate timing. No Lucene-rank
+Hatrie attempt or candidate timing exists. The existing memory-compaction
+benchmark's full cycle and CPU/alloc results are adjacent context, not a
+measurement of this rank-remap candidate. No Go test, implementation, API, or
+behavior change ran.
+"""
+CP4849_CLEANUP_PENDING = """## CP4849 source-inventory validation — 2026-12-30
+
+- Existing catalog gates passed before the CP4849 updater edit: 249/249 FTS rows, 1,083 unique IDs, zero unmapped, 1,362 edges, 1,088 mechanisms (588 represented, 263 excluded, 237 held), zero unresolved, and zero eligible.
+- CP4849 test-first assertions were added before `source_edits_cp4849`; the first updater self-test failed as expected with `NameError: source_edits_cp4849 not defined` before catalog writes. Its immediate owned-temp audit was total 0 and the exact FTS-source prefix scan was empty.
+- After the updater implementation, a self-test assertion expected lowercase `do not retry` while the benchmark evidence used `Do not retry`; the fixture failed before catalog writes. Its immediate owned-temp audit returned total 0 and remaining []. The assertion now matches the saved evidence wording.
+- The reviewed source and local path are distinct: Lucene ranks live document IDs for persistent segment merges; Hatrie `CompactMemory` remaps reusable in-memory backing slots. The same-owner known-live-remap A/A remains closed after five of six unstable controls. No candidate timing or code change ran.
+- Final catalog/Markdown validation, exact temporary cleanup, publication, and completion receipt remain pending. The existing `HATCACHE-MEMORY-COMPACTION-KNOWN-LIVE-REMAP-001` evidence under `recovery-artifacts/memory-compaction-known-live-remap-20261126/` is retained.
+"""
 CP4846_CLEANUP_PENDING = """## CP4846 source-inventory validation — 2026-12-30
 
 - The baseline FTS source-updater self-test and the FTS map/crosswalk and catalog-adoption validators passed before edits at 246/246 FTS rows, 1,080 IDs, zero unmapped, 1,359 edges, and 1,085 mechanisms (588 represented, 261 excluded, 236 held), with zero unresolved or eligible. Each immediate owned-temp audit was zero and exact `hatrie-fts-source-*` and `hatrie-catalog-adoption-*` scans were empty.
@@ -2954,6 +3039,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810") -> list[tuple[Path, 
         edits_for_screen = source_edits_cp4847(snapshot_at)
     elif screen == "cp4848":
         edits_for_screen = source_edits_cp4848(snapshot_at)
+    elif screen == "cp4849":
+        edits_for_screen = source_edits_cp4849(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -4870,6 +4957,54 @@ def receipt_cp4848(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4848 publication receipt and final validation")
 
 
+def receipt_cp4849(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4849 — Lucene PR #17215 live-document rank remapping screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open Lucene PR #17215 at head `d7f228d4a627ad5318c8197103f64323abced46e`. Its live-doc word-prefix ranks plus per-word popcount replace per-document merge DocMap values, skip map construction for contiguous delete runs, and retain a fallback for unsupported bitsets. Upstream's 33M-document, 27-segment Wikipedia results report 8.9–18.2% lower merge CPU and 86.0–91.8% less DocMap heap across 1–99% deletions; the initial no-deletion run reports a 7.3% CPU regression that was not consistently reproduced. OpenSearch shard split reports 5.9% lower CPU and 4.0% lower elapsed time; the PR reports `./gradlew check` passing. These are upstream numbers. Hatrie's adjacent `CompactMemory` path already remaps reusable in-memory backing slots from a bitmap, but does not merge persistent FTS segment document IDs. The same-owner `HATCACHE-MEMORY-COMPACTION-KNOWN-LIVE-REMAP-001` A/A closed on 2026-11-26 after five of six cells failed spread gates, including sparse and dense 100,000-slot cases. Do not retry the schedule unchanged. Added FTS-250 as held; reopen only after a materially different preregistered control method or controlled runtime passes stable controls, then exact parity before candidate timing. No exact Lucene-rank Hatrie attempt, local candidate timing, Go test, or implementation ran. Catalog validation passed at FTS 250/250, 1,084 IDs, zero unmapped, 1,363 edges, 1,089 mechanisms (588 represented, 263 excluded, 238 held), zero unresolved, and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4849, done))
+    next_item = """## CP4850 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4850 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = f"""## CP4849 source-inventory validation — 2026-12-30
+
+- The updater's CP4849 assertions and receipt fixture passed. A pre-implementation test-first failure (`NameError: source_edits_cp4849 not defined`) occurred before catalog writes; its immediate owned-temp audit was total 0 and the exact source-prefix scan was empty. The updater and receipt fixture use a temporary test directory that is removed on return.
+- Lucene #17215 uses live-doc rank counts for persistent segment-merge DocMaps. Hatrie's adjacent `CompactMemory` maps reusable in-memory backing slots. Upstream merge results report 8.9–18.2% lower CPU and 86.0–91.8% lower DocMap heap for 33M documents/27 segments at 1–99% deletes, plus an initial 7.3% no-delete CPU regression. No Hatrie candidate timing exists.
+- The same-owner known-live-remap A/A is closed: five of six cells exceeded spread limits, including sparse and dense 100,000-slot cells. Candidate timing and production edits were skipped. Do not retry that schedule unchanged; require materially different stable controls or a controlled runtime before exact parity and timing.
+- Final FTS/source/crosswalk/adoption and benchmark-Markdown validations passed at FTS 250/250, 1,084 IDs, zero unmapped, 1,363 edges, 1,089 mechanisms (588 represented, 263 excluded, 238 held), zero unresolved and zero eligible. Immediate owned-temp audit was zero and exact source-prefix scans were empty. No Go test or implementation ran.
+- Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4849 is complete and CP4850 remains open."""
+    cleanup_text = apply_edit(cleanup_text, Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4849 source-inventory validation — 2026-12-30", cleanup_done, end_marker="## CP4847 source-inventory validation — 2026-12-30"))
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4849 publication receipt and final validation")
+
+
 def self_test() -> None:
     global ROOT
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
@@ -5202,6 +5337,21 @@ def self_test() -> None:
         raise AssertionError("CP4848 Makefile default self-test failed")
     if any("FTS-250" in edit.replacement for edit in cp4848_edits):
         raise AssertionError("CP4848 duplicate FTS ID self-test failed")
+    cp4849_edits = source_edits_cp4849("2026-12-30 03:45")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "insert-after" and edit.anchor == "| FTS-249 |" and "#17215" in edit.replacement for edit in cp4849_edits):
+        raise AssertionError("CP4849 FTS-250 source row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and edit.anchor == "| FTS-249 |" and "#17215" in edit.replacement for edit in cp4849_edits):
+        raise AssertionError("CP4849 FTS-250 crosswalk row self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.operation == "insert-after" and edit.anchor == "| nested-rewrite-permit-sharing |" and "FTS-250" in edit.replacement for edit in cp4849_edits):
+        raise AssertionError("CP4849 adoption row self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "Lucene PR #17215" in edit.replacement and "Do not retry" in edit.replacement for edit in cp4849_edits):
+        raise AssertionError("CP4849 source and prior-failure evidence self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "section-replace" and edit.anchor.startswith("## CP4848") and "CP4849" in edit.replacement for edit in cp4849_edits):
+        raise AssertionError("CP4849 cleanup evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4849" in edit.replacement for edit in cp4849_edits):
+        raise AssertionError("CP4849 Makefile default self-test failed")
+    if any("FTS-251" in edit.replacement for edit in cp4849_edits):
+        raise AssertionError("CP4849 duplicate FTS ID self-test failed")
     completed_receipt = "## CP4848 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4848 is complete and CP4849 remains open."
     if not source_update_receipt_is_complete(completed_receipt, "cp4848"):
         raise AssertionError("CP4848 completed receipt recognition self-test failed")
@@ -5233,6 +5383,30 @@ def self_test() -> None:
                 raise AssertionError("CP4848 receipt refresh duplicated its progress section")
             if "2026-12-30 02:51 (0:06)" not in refreshed_goal or "receipt refresh with an updated completion time" not in refreshed_cleanup:
                 raise AssertionError("CP4848 receipt refresh self-test failed")
+        finally:
+            ROOT = original_root
+    completed_receipt_cp4849 = "## CP4849 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4849 is complete and CP4850 remains open."
+    if not source_update_receipt_is_complete(completed_receipt_cp4849, "cp4849"):
+        raise AssertionError("CP4849 completed receipt recognition self-test failed")
+    if source_update_receipt_is_complete(CP4849_CLEANUP_PENDING, "cp4849"):
+        raise AssertionError("CP4849 pending cleanup was mistaken for a completed receipt")
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4849-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4849 + "\n").encode("utf-8"), 0o600)
+        cleanup_fixture = CP4849_CLEANUP_PENDING + "\n\n## CP4847 source-inventory validation — 2026-12-30\nolder receipt\n"
+        atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            receipt_cp4849("abcdef1234567890", "2026-12-30 03:50", "0:05")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "Screened open Lucene PR #17215" not in goal_result:
+                raise AssertionError("CP4849 receipt completion self-test failed")
+            if "## CP4850 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4850 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "older receipt" not in cleanup_result:
+                raise AssertionError("CP4849 cleanup receipt self-test failed")
         finally:
             ROOT = original_root
     cp4837_edits = source_edits_cp4837("2026-12-29 22:40")
@@ -5766,7 +5940,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848"), default="cp4848")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849"), default="cp4849")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -5841,6 +6015,8 @@ def main() -> int:
             receipt_cp4847(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4848":
             receipt_cp4848(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4849":
+            receipt_cp4849(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
