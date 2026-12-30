@@ -441,6 +441,67 @@ func TestCommandJournalIdempotencyReplicatedRecordIsRemembered(t *testing.T) {
 	}
 }
 
+func TestCommandJournalBatchCheckStorage(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		for _, capacity := range []int{0, 16} {
+			t.Run(string(format)+"/"+strconv.Itoa(capacity), func(t *testing.T) {
+				path := filepath.Join(t.TempDir(), "commands.journal")
+				j, err := OpenCommandJournalWithOptions(path, CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: capacity})
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer j.Close()
+				trie := newTestTrie(t)
+				inc := func(key, value string) CommandJournalRecord {
+					return CommandJournalRecord{Request: CacheCommandRequest{Command: "INC", Key: "counter", Value: value, IdempotencyKey: key}}
+				}
+				apply := func(records []CommandJournalRecord, want int) {
+					t.Helper()
+					n, resp := j.executeJournalRecordsBatch(trie, records)
+					if n != want || resp.OK != (want == len(records)) {
+						t.Fatalf("applied %d: %+v", n, resp)
+					}
+				}
+				apply([]CommandJournalRecord{inc("", "1"), inc("", "2")}, 2)
+				apply([]CommandJournalRecord{inc("", "3"), inc("kept", "4"), inc("bad", "bad"), inc("suffix", "5")}, 2)
+				if j.Sequence() != 4 {
+					t.Fatal("wrong rollback position")
+				}
+				apply([]CommandJournalRecord{inc("retry", "6")}, 1)
+				if capacity == 0 {
+					if len(j.idempotency.entries) != 0 {
+						t.Fatal("disabled journal remembered keys")
+					}
+				} else if len(j.idempotency.entries) != 2 || j.idempotency.entries["kept"].sequence != 4 || j.idempotency.entries["retry"].sequence != 5 {
+					t.Fatal("incorrect remembered prefix or retry sequence")
+				}
+				seen := 0
+				_, err = scanCommandJournalEntries(path, func(entry commandJournalEntry) error {
+					seen++
+					keyed := capacity > 0 && seen >= 4
+					if entry.Sequence != uint64(seen) || (entry.Request.IdempotencyKey != "") != keyed ||
+						(len(entry.IdempotencyFingerprint) != 0) != keyed {
+						t.Fatalf("unexpected key or sequence at %d", seen)
+					}
+					return nil
+				})
+				if err != nil || seen != 5 {
+					t.Fatalf("scan count %d: %v", seen, err)
+				}
+				replayed := newTestTrie(t)
+				if seq, err := j.Replay(replayed, 0); err != nil || seq != 5 {
+					t.Fatalf("replayed through %d: %v", seq, err)
+				}
+				for _, db := range []*HatTrie{trie, replayed} {
+					if got := db.ExecuteCommand(CacheCommandRequest{Command: "GET", Key: "counter"}); !got.OK || got.Value != "16" {
+						t.Fatalf("counter: %+v", got)
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestCommandJournalGroupedFingerprints(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
 		t.Run(string(format), func(t *testing.T) {

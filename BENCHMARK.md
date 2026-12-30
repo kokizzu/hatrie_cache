@@ -72791,3 +72791,48 @@ after a duplicate, a rejected middle command, suffix reappend and a
 mixed record batch. Every keyed record saved one allocation. Unkeyed
 controls were unchanged. CPU timing awaits CP4493 and FTS-205
 (load 11.18/9.79/10.28).
+
+## CP5147 — Journal batch check storage
+
+Allocate checks on the first enabled key. Locked appends assign consecutive
+sequences, so use the same batch base and record index as rollback instead
+of storing a sequence per record.
+
+TestCommandJournalBatchCheckStorageAllocations compares 82a1d9639 and
+the candidate on SETSTR batches with a no-op sync hook. Capacity zero
+disables idempotency and removes the input key. Only the last record may
+carry a key. Report medians of five runs per input, each using
+AllocsPerRun(20) and a separate 20 calls for process-wide TotalAlloc
+deltas. Heap bytes include runtime noise.
+
+| Format | Capacity | Records | Last key supplied | Allocations per batch | Heap bytes per batch |
+| --- | ---: | ---: | --- | ---: | ---: |
+| binary | 0 | 1 | No | 3 → 2 | 320 → 256 |
+| binary | 0 | 1 | Yes | 3 → 2 | 320 → 256 |
+| binary | 0 | 16 | No | 5 → 3 | 2192 → 1040 |
+| binary | 0 | 16 | Yes | 5 → 3 | 2192 → 1040 |
+| binary | 0 | 256 | No | 5 → 3 | 31953 → 13521 |
+| binary | 0 | 256 | Yes | 5 → 3 | 31953 → 13521 |
+| binary | 64 | 1 | No | 3 → 2 | 320 → 256 |
+| binary | 64 | 1 | Yes | 6 → 6 | 656 → 656 |
+| binary | 64 | 16 | No | 5 → 3 | 2192 → 1040 |
+| binary | 64 | 16 | Yes | 7 → 6 | 2432 → 2304 |
+| binary | 64 | 256 | No | 5 → 3 | 31953 → 13521 |
+| binary | 64 | 256 | Yes | 7 → 6 | 32193 → 30397 |
+| json | 0 | 1 | No | 7 → 6 | 992 → 928 |
+| json | 0 | 1 | Yes | 7 → 6 | 992 → 928 |
+| json | 0 | 16 | No | 55 → 53 | 14352 → 13200 |
+| json | 0 | 16 | Yes | 55 → 53 | 14352 → 13200 |
+| json | 0 | 256 | No | 776 → 774 | 246690 → 228259 |
+| json | 0 | 256 | Yes | 776 → 774 | 246692 → 228258 |
+| json | 64 | 1 | No | 7 → 6 | 992 → 928 |
+| json | 64 | 1 | Yes | 9 → 9 | 1616 → 1616 |
+| json | 64 | 16 | No | 55 → 53 | 14353 → 13200 |
+| json | 64 | 16 | Yes | 57 → 56 | 14880 → 14752 |
+| json | 64 | 256 | No | 776 → 774 | 246913 → 228480 |
+| json | 64 | 256 | Yes | 778 → 777 | 247694 → 245660 |
+
+No median increased. TestCommandJournalBatchCheckStorage verifies prefix
+rollback, remembered keys, retry sequences, persisted fields and replay
+in both formats with both settings. CPU timing awaits CP4493 and FTS-205
+(load 9.40/9.14/9.85).

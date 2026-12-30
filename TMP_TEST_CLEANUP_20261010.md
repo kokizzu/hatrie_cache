@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5147 Journal batch check storage — 2026-12-31 07:58 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalBatchCheckStorage' GOFLAGS='-count=5 -v'` passed baseline parity and failed the unkeyed allocation budget in all five runs (16.11s). All 30 checks passed after implementation (5.01s queue, 16.84s run).
+- Reviewed 240 measurements and removed private logs `/tmp/hatrie-cp5147.EDUNRYPX` and `/tmp/hatrie-cp5147.a1VYO1Sk`. Verified absence.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Idempotency|Outbox|PublicCommandBatch)'` passed (461 tests, 3 skipped, 4.22s). GOFLAGS=-race passed (431 tests, 3 skipped, 35.96s).
+- Owned-temp status returned zero and journal and HTTP replicator scans were empty after each run.
+
 ## CP5146 Grouped journal fingerprints — 2026-12-31 07:53 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalGroupedFingerprint' GOFLAGS='-count=3 -v'` passed 12 checks before (16.55s) and after (17.76s). Reviewed all 120 allocation measurements. Removed private logs `/tmp/hatrie-cp5146.LI26z2BC` and `/tmp/hatrie-cp5146.KmxvMIa7` and verified absence.

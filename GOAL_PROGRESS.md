@@ -79855,7 +79855,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 07:47 (0:01) Fixed 13 wrapper tests reading only the root Makefile after the split. Verified all 15 checks and published f77674145.
 - [x] 2026-12-31 07:48 (0:05) CP5145 — [Journal fingerprint copy](BENCHMARK.md#cp5145--journal-fingerprint-copy). One allocation saved per keyed write. Broader and race suites passed with three profiling skips each.
 - [x] 2026-12-31 07:53 (0:03) CP5146 — [Grouped journal fingerprints](BENCHMARK.md#cp5146--grouped-journal-fingerprints). One allocation saved per keyed record across both formats. All 20 workloads agreed in three repetitions.
-- [ ] CP5147 — Check allocation of per-record checks and sequence buffers when journal idempotency is disabled. Verify enabled and disabled batch behavior, rejection, replay and memory costs.
+- [x] 2026-12-31 07:58 (0:02) CP5147 — [Journal batch check storage](BENCHMARK.md#cp5147--journal-batch-check-storage). Disabled 256-record binary batches fell from 31953 to 13521 median heap bytes. No median regression in 24 workloads.
+- [ ] CP5148 — Screen smaller journal check storage when the first key appears late in a batch. Verify prefix rollback, sequence offsets, first and last keys, dense and unkeyed controls before adoption.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

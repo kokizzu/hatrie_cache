@@ -945,8 +945,7 @@ func (journal *CommandJournal) executeJournalRecordsBatchWithScalarBatch(trie *H
 		return 0, commandError(err.Error())
 	}
 	recordSizes := make([]uint32, len(records))
-	idempotencyChecks := make([]commandIdempotencyCheck, len(records))
-	idempotencySequences := make([]uint64, len(records))
+	var idempotencyChecks []commandIdempotencyCheck
 	chunkBytes := journal.recordBatchChunkLimit()
 	encoded := make([]byte, 0, commandJournalRecordBatchInitialCapacity(records, chunkBytes))
 	now := trie.currentTime()
@@ -965,9 +964,13 @@ func (journal *CommandJournal) executeJournalRecordsBatchWithScalarBatch(trie *H
 			if err != nil {
 				return 0, commandError(journal.rollbackPreparedBatchLocked(batchState, err).Error())
 			}
-			idempotencyChecks[idx] = check
-			idempotencySequences[idx] = sequence
-			entry.IdempotencyFingerprint = idempotencyChecks[idx].batchFingerprint()
+			if check.enabled {
+				if idempotencyChecks == nil {
+					idempotencyChecks = make([]commandIdempotencyCheck, len(records))
+				}
+				idempotencyChecks[idx] = check
+				entry.IdempotencyFingerprint = idempotencyChecks[idx].batchFingerprint()
+			}
 		}
 		if commandJournalRecordBatchShouldFlush(encoded, entry.Request, chunkBytes) {
 			if err := journal.writeCommandJournalRecordBatchChunkLocked(encoded); err != nil {
@@ -1010,7 +1013,7 @@ func (journal *CommandJournal) executeJournalRecordsBatchWithScalarBatch(trie *H
 					rollbackOffset += int64(recordSizes[idx])
 				}
 				if used {
-					journal.rememberJournalIdempotencyRange(idempotencyChecks, idempotencySequences, batchStart, batchStart+applied)
+					journal.rememberJournalIdempotencyRange(idempotencyChecks, batchState.nextSequence, batchStart, batchStart+applied)
 					if response.OK {
 						continue
 					}
@@ -1027,7 +1030,7 @@ func (journal *CommandJournal) executeJournalRecordsBatchWithScalarBatch(trie *H
 		}
 		response := trie.ExecuteCommand(records[idx].Request)
 		if response.OK {
-			journal.rememberJournalIdempotencyRange(idempotencyChecks, idempotencySequences, idx, idx+1, response)
+			journal.rememberJournalIdempotencyRange(idempotencyChecks, batchState.nextSequence, idx, idx+1, response)
 			rollbackOffset += int64(recordSizes[idx])
 			idx++
 			continue
@@ -1045,8 +1048,10 @@ func (journal *CommandJournal) executeJournalRecordsBatchWithScalarBatch(trie *H
 	return len(records), CacheCommandResponse{OK: true}
 }
 
-func (journal *CommandJournal) rememberJournalIdempotencyRange(checks []commandIdempotencyCheck, sequences []uint64, start int, end int, response ...CacheCommandResponse) {
-	if journal == nil || !journal.idempotency.enabled() {
+// The locked append assigns consecutive sequences, including unkeyed
+// records. Use the same base and index as prefix rollback.
+func (journal *CommandJournal) rememberJournalIdempotencyRange(checks []commandIdempotencyCheck, firstSequence uint64, start int, end int, response ...CacheCommandResponse) {
+	if len(checks) == 0 || journal == nil || !journal.idempotency.enabled() {
 		return
 	}
 	recordedResponse := CacheCommandResponse{OK: true}
@@ -1060,7 +1065,7 @@ func (journal *CommandJournal) rememberJournalIdempotencyRange(checks []commandI
 		end = len(checks)
 	}
 	for index := start; index < end; index++ {
-		journal.idempotency.remember(checks[index], recordedResponse, sequences[index])
+		journal.idempotency.remember(checks[index], recordedResponse, firstSequence+uint64(index))
 	}
 }
 

@@ -4,8 +4,51 @@ package hatCache
 
 import (
 	"path/filepath"
+	"runtime"
 	"testing"
 )
+
+func TestCommandJournalBatchCheckStorageAllocations(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		for _, capacity := range []int{0, 64} {
+			j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: capacity})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer j.Close()
+			j.syncHook = func() error { return nil }
+			j.nextSequence = 100000
+			trie := newTestTrie(t)
+			for _, n := range []int{1, 16, 256} {
+				for _, keyed := range []bool{false, true} {
+					records := make([]CommandJournalRecord, n)
+					for i := range records {
+						records[i].Request = CacheCommandRequest{Command: "SETSTR", Key: "key", Value: "value"}
+						if keyed && i == n-1 {
+							records[i].Request.IdempotencyKey = "last"
+						}
+					}
+					run := func() {
+						if applied, resp := j.executeJournalRecordsBatch(trie, records); !resp.OK || applied != n {
+							t.Fatalf("applied %d: %v", applied, resp.Message)
+						}
+					}
+					allocs := testing.AllocsPerRun(20, run)
+					var before, after runtime.MemStats
+					runtime.ReadMemStats(&before)
+					for range 20 {
+						run()
+					}
+					runtime.ReadMemStats(&after)
+					t.Logf("%s capacity=%d n=%d keyed=%t allocations %.0f bytes %d", format, capacity, n, keyed, allocs, (after.TotalAlloc-before.TotalAlloc)/20)
+					if format == CommandJournalFormatBinary && n == 16 && (capacity == 0 || !keyed) && allocs > 3 {
+						t.Error("unexpected unkeyed batch allocation")
+					}
+				}
+			}
+		}
+	}
+}
 
 func TestCommandJournalGroupedFingerprintAllocations(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
