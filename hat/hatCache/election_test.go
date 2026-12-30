@@ -439,6 +439,38 @@ func TestElectionStoreGenerationAllocations(t *testing.T) {
 	}
 }
 
+func TestElectionStoreActiveMapIndependence(t *testing.T) {
+	topology := electionTestTopology(t)
+	calls := 0
+	now := time.Unix(1700000000, 0)
+	store := NewElectionStore(topology, ElectionOptions{Now: func() time.Time {
+		calls++
+		return now
+	}})
+	want := store.Status()
+	calls = 0
+	control := newActiveMapElection(store, topology.Get(), electionStatusBenchmarkState{})
+	got := electionStatusNormalizedActiveMapControl(control)
+	if calls != 0 || !reflect.DeepEqual(got, want) {
+		t.Fatalf("independent control called the production clock %d times or returned different status", calls)
+	}
+	id := got.Nodes[0].ID
+	if err := store.Heartbeat(id); err != nil {
+		t.Fatal(err)
+	}
+	control.nodes[id] = activeMapRecord{lastSeen: control.now()}
+	for _, elapsed := range []time.Duration{store.timeout, store.timeout + time.Nanosecond} {
+		now = control.nodes[id].lastSeen.Add(elapsed)
+		control.now = func() time.Time { return now }
+		want := store.Status()
+		calls = 0
+		got := electionStatusNormalizedActiveMapControl(control)
+		if calls != 0 || !reflect.DeepEqual(got, want) || got.Nodes[0].Online != (elapsed <= store.timeout) {
+			t.Fatal("control timeout boundary changed")
+		}
+	}
+}
+
 func TestElectionStoreStatusMatchesSnapshotControl(t *testing.T) {
 	for _, tt := range electionStatusBenchmarkCases() {
 		for _, state := range electionStatusBenchmarkStates(len(tt.topology.Nodes)) {
@@ -465,7 +497,7 @@ func TestElectionStoreStatusMatchesSnapshotControl(t *testing.T) {
 					markElectionNodePrefixOffline(t, store, tt.topology, state.offlinePrefix)
 				}
 				got := store.Status()
-				activeMapWant := electionStatusNormalizedActiveMapControl(store)
+				activeMapWant := electionStatusNormalizedActiveMapControl(newActiveMapElection(store, tt.topology, state))
 				if !reflect.DeepEqual(got, activeMapWant) {
 					t.Fatalf("Status() = %#v, normalized active-map control = %#v", got, activeMapWant)
 				}
@@ -485,17 +517,117 @@ func TestElectionStoreStatusMatchesSnapshotControl(t *testing.T) {
 	}
 }
 
-func electionStatusNormalizedActiveMapControl(store *ElectionStore) ElectionStatus {
-	return store.Status()
+// Frozen active-map algorithm from d2a845a90. These fixtures have fixed
+// membership and no orphan records. Keep setup outside the timed loop.
+type activeMapElection struct {
+	mu       sync.RWMutex
+	topology *TopologyStore
+	timeout  time.Duration
+	now      func() time.Time
+	nodes    map[string]activeMapRecord
 }
 
-func electionNodeStatusActiveMapControl(store *ElectionStore, node TopologyNode, active map[string]bool) ElectionNodeStatus {
-	for _, status := range store.Status().Nodes {
-		if status.ID == node.ID {
-			return status
+type activeMapRecord struct {
+	lastSeen time.Time
+	offline  bool
+}
+
+func newActiveMapElection(store *ElectionStore, topology ClusterTopology, state electionStatusBenchmarkState) *activeMapElection {
+	control := &activeMapElection{
+		topology: store.topology, timeout: store.timeout,
+		now: benchmarkElectionOptions().Now, nodes: make(map[string]activeMapRecord),
+	}
+	offline := activeMapRecord{lastSeen: control.now(), offline: true}
+	if state.primaryOffline {
+		route, _ := store.topology.Route("session:0")
+		control.nodes[route.Shard.Primary] = offline
+	}
+	count := state.offlinePrefix
+	if state.allOffline {
+		count = len(topology.Nodes)
+	}
+	for _, node := range topology.Nodes[:count] {
+		control.nodes[node.ID] = offline
+	}
+	return control
+}
+
+func (store *activeMapElection) activeNodesLocked(topology ClusterTopology) map[string]bool {
+	return store.activeNodesLockedAt(topology, store.now())
+}
+
+func (store *activeMapElection) activeNodesLockedAt(topology ClusterTopology, now time.Time) map[string]bool {
+	active := make(map[string]bool, len(topology.Nodes))
+	for _, node := range topology.Nodes {
+		if node.Maintenance {
+			active[node.ID] = false
+			continue
+		}
+		record, tracked := store.nodes[node.ID]
+		switch {
+		case !tracked:
+			active[node.ID] = true
+		case record.offline:
+			active[node.ID] = false
+		case store.timeout > 0 && !record.lastSeen.IsZero() && now.Sub(record.lastSeen) > store.timeout:
+			active[node.ID] = false
+		default:
+			active[node.ID] = true
 		}
 	}
-	return ElectionNodeStatus{ID: node.ID, Online: active[node.ID]}
+	return active
+}
+
+func electionStatusNormalizedActiveMapControl(store *activeMapElection) ElectionStatus {
+	topology, _ := store.topology.electionStatusSnapshot()
+	store.mu.RLock()
+	defer store.mu.RUnlock()
+	active := store.activeNodesLocked(topology)
+	nodes := make([]ElectionNodeStatus, 0, len(topology.Nodes))
+	for _, node := range topology.Nodes {
+		nodes = append(nodes, electionNodeStatusActiveMapControl(store, node, active))
+	}
+	leaderCapacity := len(topology.Shards)
+	if topology.Mode == TopologyModeFullReplica {
+		leaderCapacity = 1
+	}
+	leaders := make([]ElectionLeader, 0, leaderCapacity)
+	if topology.Mode == TopologyModeFullReplica {
+		if shard, ok := normalizedFullReplicaShard(topology); ok {
+			leaders = append(leaders, electShardLeader(shard, active))
+		}
+	} else {
+		for _, shard := range topology.Shards {
+			leaders = append(leaders, electShardLeader(shard, active))
+		}
+	}
+	return ElectionStatus{TimeoutMillis: store.timeout.Milliseconds(), Nodes: nodes, Leaders: leaders}
+}
+
+func electionNodeStatusActiveMapControl(store *activeMapElection, node TopologyNode, active map[string]bool) ElectionNodeStatus {
+	record, tracked := store.nodes[node.ID]
+	status := ElectionNodeStatus{ID: node.ID}
+	if !tracked {
+		status.Online = active[node.ID]
+		status.Reason = "assumed_online"
+	} else {
+		lastSeen := record.lastSeen
+		status.LastSeen = &lastSeen
+		switch {
+		case record.offline:
+			status.Reason = "offline"
+		case !active[node.ID]:
+			status.Reason = "timeout"
+		default:
+			status.Online = true
+			status.Reason = "healthy"
+		}
+	}
+	if node.Maintenance {
+		status.Online = false
+		status.Reason = "maintenance"
+	}
+	return status
 }
 
 func TestElectionStoreStatusDuringTopologyUpdates(t *testing.T) {
@@ -807,6 +939,10 @@ func BenchmarkElectionStoreStatusActiveMapAlternating(b *testing.B) {
 				if state.offlinePrefix > 0 {
 					markElectionNodePrefixOffline(b, store, tt.topology, state.offlinePrefix)
 				}
+				control := newActiveMapElection(store, tt.topology, state)
+				if !reflect.DeepEqual(store.Status(), electionStatusNormalizedActiveMapControl(control)) {
+					b.Fatal("active-map status differs before timing")
+				}
 				var directDuration, activeMapDuration time.Duration
 				b.ResetTimer()
 				for iteration := 0; iteration < b.N; iteration++ {
@@ -817,7 +953,7 @@ func BenchmarkElectionStoreStatusActiveMapAlternating(b *testing.B) {
 							benchmarkElectionStatusSink = store.Status()
 							directDuration += time.Since(started)
 						} else {
-							benchmarkElectionStatusSink = electionStatusNormalizedActiveMapControl(store)
+							benchmarkElectionStatusSink = electionStatusNormalizedActiveMapControl(control)
 							activeMapDuration += time.Since(started)
 						}
 					}

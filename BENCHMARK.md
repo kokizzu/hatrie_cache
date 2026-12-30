@@ -70877,3 +70877,18 @@ passed. CPU timing deferred at load 8.89/9.87/10.12.
 | IsHealthy, Heartbeat, MarkOffline (each) | 6 / 18 / 66 | 0 / 0 / 0 |
 | OrphanNodes, PruneOrphanNodes (each) | 6 / 18 / 66 | 0 / 0 / 0 |
 | Status | 13 / 37 / 133 | 7 / 19 / 67 |
+
+## CP5054 — Independent election active-map control
+
+On ba93f8409 the active-map arm called Status and read the production
+clock. Discard comparisons from that self-comparison. The test fixture
+now uses the active-map builder from d2a845a90 with separate records,
+clock and lock. It shares only the normalized topology with the direct
+arm. Fixtures have fixed membership and no orphan records.
+
+BenchmarkElectionStoreStatusActiveMapAlternating checks exact equality
+before resetting the timer. TestElectionStoreActiveMapIndependence
+checks that the control never calls the production clock and verifies
+status at timeout and one nanosecond later. All 44 status cases and
+the independence test passed ten times. No production change or CPU
+comparison at load 9.93/10.20/10.23.

@@ -36140,6 +36140,10 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5054 Election active-map control — 2026-12-31 02:16 SGT
+
+- [x] Agent helper test PKG=./hat/hatCache RUN=^TestElectionStore(ActiveMap|StatusMatchesSnapshotControl) on ba93f8409 failed the clock isolation check in 14.50s. GOFLAGS=-count=10 passed 450 in 16.35s and again in 19.99s with exact timeout parity. GOFLAGS=-race RUN=^TestElectionStore passed 62 in 34.07s. Fixtures use memory only. All four optimization-tmp-current-status checks returned zero.
+
 ## CP5053 Election generation reuse — 2026-12-31 02:12 SGT
 
 - [x] Agent helper test PKG=./hat/hatCache RUN=^TestElectionStore(Generation|StatusMatchesSnapshotControl) passed behavior and failed all 18 budgets on 7739893e6 in 14.64s. GOFLAGS=-count=10 RUN=^TestElectionStore passed 610 in 15.04s. GOFLAGS=-race RUN=^Test(.*Topology|Election|HTTPReplicator|ReplicationDirectRouteOwners|ReplicationRouting) passed 204 in 48.02s. New fixtures use memory only. All three optimization-tmp-current-status checks returned zero.
