@@ -1,7 +1,9 @@
 package hatPipeline
 
 import (
+	"cmp"
 	"errors"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -121,10 +123,8 @@ type SnapshotCutoverProgress struct {
 
 type snapshotCutoverEntry struct {
 	status           SnapshotCutoverStatus
-	expected         map[string]uint64
 	sourceIndexes    map[string]int
 	acknowledgements []SnapshotCutoverAcknowledgement
-	ackReceived      []bool
 	acknowledged     int
 }
 
@@ -164,7 +164,7 @@ func (coordinator *SnapshotCutoverCoordinator) Prepare(spec SnapshotCutoverSpec)
 	if coordinator == nil {
 		return SnapshotCutoverStatus{}, ErrSnapshotCutoverNil
 	}
-	normalized, expected, err := normalizeSnapshotCutoverSpec(spec, coordinator.maxSources)
+	normalized, indexes, err := normalizeSnapshotCutoverSpec(spec, coordinator.maxSources)
 	if err != nil {
 		return SnapshotCutoverStatus{}, err
 	}
@@ -185,13 +185,8 @@ func (coordinator *SnapshotCutoverCoordinator) Prepare(spec SnapshotCutoverSpec)
 			TotalSources: len(normalized.Sources),
 			Remaining:    len(normalized.Sources),
 		},
-		expected:         expected,
-		sourceIndexes:    make(map[string]int, len(normalized.Sources)),
+		sourceIndexes:    indexes,
 		acknowledgements: make([]SnapshotCutoverAcknowledgement, len(normalized.Sources)),
-		ackReceived:      make([]bool, len(normalized.Sources)),
-	}
-	for index, source := range normalized.Sources {
-		entry.sourceIndexes[source.ID] = index
 	}
 	coordinator.cutovers[normalized.ID] = entry
 	return cloneSnapshotCutoverStatus(entry), nil
@@ -354,7 +349,7 @@ func (coordinator *SnapshotCutoverCoordinator) Snapshot() []SnapshotCutoverStatu
 	return statuses
 }
 
-func normalizeSnapshotCutoverSpec(spec SnapshotCutoverSpec, maxSources int) (SnapshotCutoverSpec, map[string]uint64, error) {
+func normalizeSnapshotCutoverSpec(spec SnapshotCutoverSpec, maxSources int) (SnapshotCutoverSpec, map[string]int, error) {
 	id, err := normalizeSnapshotCutoverText(spec.ID, ErrSnapshotCutoverIDEmpty)
 	if err != nil {
 		return SnapshotCutoverSpec{}, nil, err
@@ -363,20 +358,24 @@ func normalizeSnapshotCutoverSpec(spec SnapshotCutoverSpec, maxSources int) (Sna
 		return SnapshotCutoverSpec{}, nil, ErrSnapshotCutoverSpecInvalid
 	}
 	sources := make([]SnapshotCutoverSource, len(spec.Sources))
-	expected := make(map[string]uint64, len(spec.Sources))
+	indexes := make(map[string]int, len(spec.Sources))
 	for index, source := range spec.Sources {
 		source.ID, err = normalizeSnapshotCutoverText(source.ID, ErrSnapshotCutoverSourceEmpty)
 		if err != nil {
 			return SnapshotCutoverSpec{}, nil, err
 		}
-		if _, exists := expected[source.ID]; exists {
+		if _, exists := indexes[source.ID]; exists {
 			return SnapshotCutoverSpec{}, nil, ErrSnapshotCutoverSpecInvalid
 		}
-		expected[source.ID] = source.Generation
+		indexes[source.ID] = index
 		sources[index] = source
 	}
-	sort.Slice(sources, func(left, right int) bool { return sources[left].ID < sources[right].ID })
-	return SnapshotCutoverSpec{ID: id, Timestamp: spec.Timestamp, Sources: sources}, expected, nil
+	slices.SortFunc(sources, func(a, b SnapshotCutoverSource) int { return cmp.Compare(a.ID, b.ID) })
+	// Reuse the duplicate check map to locate generations and acknowledgements.
+	for index, source := range sources {
+		indexes[source.ID] = index
+	}
+	return SnapshotCutoverSpec{ID: id, Timestamp: spec.Timestamp, Sources: sources}, indexes, nil
 }
 
 func normalizeSnapshotCutoverText(value string, empty error) (string, error) {
@@ -413,24 +412,22 @@ func (coordinator *SnapshotCutoverCoordinator) acknowledgeLocked(id string, ackn
 	if entry.status.State != SnapshotCutoverPrepared {
 		return entry, ErrSnapshotCutoverTerminal
 	}
-	expectedGeneration, ok := entry.expected[acknowledgement.SourceID]
+	sourceIndex, ok := entry.sourceIndexes[acknowledgement.SourceID]
 	if !ok {
 		return entry, ErrSnapshotCutoverSourceUnknown
 	}
-	if acknowledgement.Generation != expectedGeneration {
+	if acknowledgement.Generation != entry.status.Sources[sourceIndex].Generation {
 		return entry, ErrSnapshotCutoverGenerationMismatch
 	}
 	if acknowledgement.Lower < entry.status.Timestamp {
 		return entry, ErrSnapshotCutoverNotReady
 	}
-	sourceIndex := entry.sourceIndexes[acknowledgement.SourceID]
-	if entry.ackReceived[sourceIndex] {
-		previous := entry.acknowledgements[sourceIndex]
+	// Both acknowledgement APIs reject empty source IDs before locking.
+	if previous := entry.acknowledgements[sourceIndex]; previous.SourceID != "" {
 		if acknowledgement.Lower < previous.Lower || acknowledgement.Upper < previous.Upper {
 			return entry, ErrSnapshotCutoverAcknowledgementRegression
 		}
 	} else {
-		entry.ackReceived[sourceIndex] = true
 		entry.acknowledged++
 	}
 	entry.acknowledgements[sourceIndex] = acknowledgement
@@ -451,8 +448,8 @@ func cloneSnapshotCutoverStatus(entry *snapshotCutoverEntry) SnapshotCutoverStat
 	status := entry.status
 	status.Sources = append([]SnapshotCutoverSource(nil), entry.status.Sources...)
 	status.Acknowledgements = make([]SnapshotCutoverAcknowledgement, 0, entry.acknowledged)
-	for index := range status.Sources {
-		if entry.ackReceived[index] {
+	for index := 0; len(status.Acknowledgements) < entry.acknowledged && index < len(entry.acknowledgements); index++ {
+		if entry.acknowledgements[index].SourceID != "" {
 			status.Acknowledgements = append(status.Acknowledgements, entry.acknowledgements[index])
 		}
 	}

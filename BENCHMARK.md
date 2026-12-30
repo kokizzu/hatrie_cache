@@ -72061,3 +72061,28 @@ Only allocation ceilings failed before the change. Nil and nonnil
 empty results, ordering, caller mutation and closed registry state
 passed on both versions. Passing statuses by value can affect CPU
 cost. Timing awaits CP4493 and FTS-205 (14.78/14.97/13.52).
+
+## CP5116 — Snapshot cutover preparation
+
+MZ010 normalizes sources in caller order, sorts the owned copy by ID
+and reuses the duplicate check map as the sorted index. Acknowledgements
+check the generation at that index. Both APIs reject blank source IDs,
+so a populated ID identifies received progress even at zero frontiers.
+The prior M-U35 wait API rejection is separate.
+
+TestMZ010SnapshotCutoverPrepareOrder measured 50 fresh coordinator
+constructions plus Prepare calls with reversed, whitespace-padded IDs.
+Acknowledging every generation and committing were outside measurement.
+
+| Sources | 093449cb6 allocations | Typed sort and shared index | With receipt flags removed |
+| ---: | ---: | ---: | ---: |
+| 1 | 15 | 12 | 11 |
+| 2 | 17 | 12 | 11 |
+| 64 and 256 | 21 | 14 | 13 |
+
+The intermediate version missed the 13-allocation ceiling. Kept the
+ceiling and removed the redundant boolean slice. Error precedence,
+input and result ownership, generation mapping and repeated zero
+progress passed. Sparse status reads can touch larger entries when
+scanning for received IDs. No CPU claim pending CP4493 and FTS-205
+(10.79/13.25/13.08).

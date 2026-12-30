@@ -79823,7 +79823,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 05:19 (0:02) CP5113 — [Bounded HAD1 replay sizing](BENCHMARK.md#cp5113--bounded-had1-replay-sizing). Rejected extra retained capacity on large ledgers. Mixed 1024-record capacity fell from 1396 to 1024. Passed 10 focused checks and 241 pipeline race checks.
 - [x] 2026-12-31 05:24 (0:03) CP5114 — [HAD1 source reuse](BENCHMARK.md#cp5114--had1-source-reuse). One and two sources fell from 129 allocations to 66 and 67. Three-way and unique stayed at 129. Passed 20 focused checks and 243 pipeline race checks.
 - [x] 2026-12-31 05:26 (0:01) CP5115 — [Sink backpressure snapshot sorting](BENCHMARK.md#cp5115--sink-backpressure-snapshot-sorting). The 128-sink fixture fell from four allocations to one. All seven focused tests, pipeline ordinary and race suites and vet passed.
-- [ ] CP5116 — Screen MZ010 snapshot cutover source sorting. Check normalization, error precedence, caller ownership, generation mapping and baseline allocations before implementation.
+- [x] 2026-12-31 05:30 (0:02) CP5116 — [Snapshot cutover preparation](BENCHMARK.md#cp5116--snapshot-cutover-preparation). Fresh coordinator plus Prepare fell from 21 allocations to 13 for 64 and 256 sources. Seven focused tests, pipeline ordinary and race suites and vet passed.
+- [ ] CP5117 — Screen MZ012 consumer group sparse assignment sorting. Check prior failures, dense behavior, partition and member errors, detached ownership and allocations before implementation.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

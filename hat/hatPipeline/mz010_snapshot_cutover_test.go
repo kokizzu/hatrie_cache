@@ -2,9 +2,100 @@ package hatPipeline
 
 import (
 	"errors"
+	"fmt"
 	"reflect"
+	"slices"
 	"testing"
 )
+
+func TestMZ010SnapshotCutoverPrepareOrder(t *testing.T) {
+	for _, count := range []int{1, 2, 64, 256} {
+		input := make([]SnapshotCutoverSource, count)
+		want := make([]SnapshotCutoverSource, count)
+		for i := range input {
+			id := fmt.Sprintf("source-%03d", i)
+			generation := ^uint64(i)
+			want[i] = SnapshotCutoverSource{ID: id, Generation: generation}
+			input[count-1-i] = SnapshotCutoverSource{ID: " " + id + "\t", Generation: generation}
+		}
+		before := slices.Clone(input)
+		var c *SnapshotCutoverCoordinator
+		n := testing.AllocsPerRun(50, func() {
+			var err error
+			c, err = NewSnapshotCutoverCoordinator(SnapshotCutoverOptions{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := c.Prepare(SnapshotCutoverSpec{ID: " plan ", Timestamp: 7, Sources: input})
+			if err != nil || got.ID != "plan" || got.Timestamp != 7 || !slices.Equal(got.Sources, want) || !slices.Equal(input, before) {
+				t.Fatalf("count=%d: prepare mismatch: %v", count, err)
+			}
+			got.Sources[0] = SnapshotCutoverSource{}
+		})
+		t.Logf("count=%d allocations=%g", count, n)
+		if n > 13 {
+			t.Errorf("count=%d allocations=%g", count, n)
+		}
+		clear(input)
+		for _, src := range want {
+			ack := SnapshotCutoverAcknowledgement{SourceID: src.ID, Generation: src.Generation, Lower: 7, Upper: 8}
+			if _, err := c.AcknowledgeProgress("plan", ack); err != nil {
+				t.Fatal(err)
+			}
+		}
+		status, err := c.Commit("plan")
+		if err != nil || !slices.Equal(status.Sources, want) || len(status.Acknowledgements) != count {
+			t.Fatalf("count=%d: commit mismatch: %v", count, err)
+		}
+		for i, ack := range status.Acknowledgements {
+			if ack.SourceID != want[i].ID || ack.Generation != want[i].Generation {
+				t.Fatalf("acknowledgement %d: %+v", i, ack)
+			}
+		}
+	}
+}
+
+func TestMZ010SnapshotCutoverZeroProgress(t *testing.T) {
+	c, err := NewSnapshotCutoverCoordinator(SnapshotCutoverOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Prepare(SnapshotCutoverSpec{ID: "p", Sources: []SnapshotCutoverSource{{ID: "z"}, {ID: "a"}}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.AcknowledgeProgress("p", SnapshotCutoverAcknowledgement{SourceID: " "}); err != ErrSnapshotCutoverSourceEmpty {
+		t.Fatal("accepted empty source")
+	}
+	for i := 0; i < 2; i++ {
+		got, err := c.Acknowledge("p", SnapshotCutoverAcknowledgement{SourceID: " z "})
+		if err != nil || got.Remaining != 1 || got.Acknowledged != 1 || len(got.Acknowledgements) != 1 ||
+			got.Acknowledgements[0] != (SnapshotCutoverAcknowledgement{SourceID: "z"}) {
+			t.Fatalf("acknowledgement %d: %+v %v", i, got, err)
+		}
+	}
+}
+
+func TestMZ010SnapshotCutoverSourceErrorOrder(t *testing.T) {
+	c, err := NewSnapshotCutoverCoordinator(SnapshotCutoverOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		ids  []string
+		want error
+	}{
+		{[]string{"z", " z ", " "}, ErrSnapshotCutoverSpecInvalid},
+		{[]string{"z", " ", " z "}, ErrSnapshotCutoverSourceEmpty},
+	} {
+		spec := SnapshotCutoverSpec{ID: "plan"}
+		for _, id := range tc.ids {
+			spec.Sources = append(spec.Sources, SnapshotCutoverSource{ID: id})
+		}
+		if _, err := c.Prepare(spec); err != tc.want {
+			t.Fatalf("ids=%q got %v want %v", tc.ids, err, tc.want)
+		}
+	}
+}
 
 func TestMZ010SnapshotCutoverRequiresAllFencedSources(t *testing.T) {
 	coordinator, err := NewSnapshotCutoverCoordinator(SnapshotCutoverOptions{MaxCutovers: 4, MaxSources: 4})

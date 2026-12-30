@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5116 Snapshot cutover preparation — 2026-12-31 05:30 SGT
+
+GOFLAGS=-v test-mz010-snapshot-cutover failed allocation ceilings on
+093449cb6 (1.39s). The intermediate version missed by one allocation
+(1.55s and 1.37s with added zero progress coverage). Final version passed
+seven checks (1.37s). Agent-tools heavy TARGET=verify-mu43 passed
+(14.82s wait, 16.06s execution), including hatPipeline ordinary (0.977s),
+race (11.394s) and vet. In-memory fixtures and zero owned paths from
+optimization-tmp-current-status after each target.
+
 ## CP5115 Sink backpressure snapshots — 2026-12-31 05:26 SGT
 
 test-mu43 failed only allocation ceilings on 2ab1ac063 (1.47s) and
