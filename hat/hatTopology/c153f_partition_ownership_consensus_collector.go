@@ -90,6 +90,12 @@ func CollectPartitionOwnershipConsensus(
 		return result, err
 	}
 
+	// Keep the original order and padding for comparison after callbacks.
+	// Canonical policies already have an independent copy in voters.
+	originalVoters := voters
+	if !slices.Equal(policy.Voters, voters) {
+		originalVoters = slices.Clone(policy.Voters)
+	}
 	workers := options.MaxConcurrent
 	if workers == 0 {
 		workers = DefaultPartitionOwnershipConsensusMaxConcurrent
@@ -154,7 +160,7 @@ func CollectPartitionOwnershipConsensus(
 			continue
 		}
 		vote := clonePartitionOwnershipConsensusVote(item.vote)
-		if err := validateCollectedPartitionOwnershipConsensusVote(policy, expected, voter, vote, options.Authenticator); err != nil {
+		if err := validateCollectedPartitionOwnershipConsensusVote(policy, originalVoters, expected, voter, vote, options.Authenticator); err != nil {
 			failures = append(failures, PartitionOwnershipConsensusVoteFailure{NodeID: voter, Err: err})
 			continue
 		}
@@ -207,6 +213,7 @@ func CollectPartitionOwnershipConsensus(
 
 func validateCollectedPartitionOwnershipConsensusVote(
 	policy TopologyConsensusPolicy,
+	originalVoters []string,
 	expected PartitionOwnership,
 	voter string,
 	vote PartitionOwnershipConsensusVote,
@@ -219,6 +226,14 @@ func validateCollectedPartitionOwnershipConsensusVote(
 		if err := authenticator.Verify(vote); err != nil {
 			return fmt.Errorf("%w: voter %q: %v", ErrPartitionOwnershipConsensusCollectorInvalid, voter, err)
 		}
+	}
+	// This job's voter belongs to the prepared policy. A single matching
+	// reply cannot duplicate another vote. Preserve the evaluator's exact
+	// error precedence if a callback changed the policy or metadata is bad.
+	if slices.Equal(policy.Voters, originalVoters) &&
+		validatePartitionOwnershipConsensusMetadata(expected) == nil &&
+		validatePartitionOwnershipConsensusMetadata(vote.Ownership) == nil {
+		return nil
 	}
 	if _, err := EvaluatePartitionOwnershipConsensus(policy, expected, []PartitionOwnershipConsensusVote{vote}); err != nil {
 		return fmt.Errorf("%w: voter %q: %v", ErrPartitionOwnershipConsensusCollectorInvalid, voter, err)

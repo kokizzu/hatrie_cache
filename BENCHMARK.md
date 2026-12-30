@@ -71491,3 +71491,22 @@ skips compaction for full and empty results, clears moved slots and sorts
 only failures with slices.SortFunc. Sparse replies can require scanning up
 to the last valid slot. CPU timing awaits FTS-205 and quieter load
 (9.29/9.25/9.24).
+
+## CP5089 — Ownership reply validation
+
+TestCollectPartitionOwnershipConsensusReplyAllocations collects all 128
+votes with one worker, two replicas and no transport delay. The same
+testing.AllocsPerRun(10) fixture ran before and after the change.
+
+| Voter order | Allocations on 6ac8a0900 | Upper bound across 20 runs |
+| --- | ---: | ---: |
+| Sorted | 784 | 320 |
+| Reversed | 1307 | 320 |
+
+After identity and authentication checks, compare the policy with its
+original contents and validate both metadata records. Changed policies
+and invalid metadata still use the single-vote evaluator for exact error
+precedence. The final evaluation is unchanged. Comparing every reply
+still takes quadratic work for a full collection. Unsorted or padded
+policies cost one extra slice copy even if every fetch fails. No CPU
+claim pending FTS-205 and quieter load (10.89/9.91/9.50).
