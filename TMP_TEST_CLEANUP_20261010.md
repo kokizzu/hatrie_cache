@@ -36140,6 +36140,10 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5015 Bitmap writer error order — 2026-12-30 23:12 SGT
+
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test(BitmapFixedStructured.*|CanonicalFixedStructuredReplicationFallsBackForBase64Newlines|FixedStructuredReplicationErrorPreservesDestination)$'` failed in 20.97s because four cases used the wrong kind "bits". Correcting the fixture to "bitmap" gave 16 passing checks in 21.42s. Both waits were zero. Immediate optimization-tmp-current-status audits found zero leftovers each time.
+
 ## CP5014 Binary container ownership — 2026-12-30 23:08 SGT
 
 - [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test(FixedBinaryDecodeOwnership|ContainerBinaryDecodeOwnership|LevelDBBinary(RoaringBitmap|SparseBitset).*)$'` passed 23 checks in 17.93s and again after trial removal in 0.39s cached.

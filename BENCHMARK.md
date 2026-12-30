@@ -69860,3 +69860,21 @@ Both singleton arrays tied, so the trial failed. No regression was measured
 in these counts. The combined gate did not independently report fixed
 control parity. Removed the overlay runner. Do not rerun this design
 unchanged. No CPU timing, production change or throughput claim.
+
+## CP5015 — Bitmap writer error order
+
+LevelDB and canonical replication already size and decode ordinary Roaring
+and sparse bitset containers into the destination via
+zz_leveldb_base64_storage.go and zz_replication_base64.go. The temporary
+payload slices in prepareSnapshotRoaringBitmapBinaryContainers and
+prepareSnapshotSparseBitsetBinaryContainers serve buffered encoding and
+fallbacks. A second direct writer would duplicate the common path.
+CP5014 measured the reverse conversion. No new timing or trial.
+
+TestBitmapFixedStructuredWriterErrorOrder checks five cases for each
+family through LevelDB, generic replication and canonical replication.
+The first invalid field wins even when a later kind invalidates the size
+hint. Base64 errors retain their byte offsets, including after a wrapped
+first container. Storage returns no partial record. Replication preserves
+the visible prefix, backing pointer and capacity. Spare bytes beyond the
+returned length are outside this check.

@@ -358,6 +358,65 @@ func TestBitmapFixedStructuredStorageRejectsMalformedBase64(t *testing.T) {
 	}
 }
 
+func TestBitmapFixedStructuredWriterErrorOrder(t *testing.T) {
+	for _, family := range []string{"roaring_bitmap", "sparse_bitset"} {
+		for _, tc := range []struct {
+			name, firstKind, values, secondKind, bits string
+			want                                      error
+		}{
+			{"payloadBeforeKind", "array", "AA!A", "unknown", "", base64.CorruptInputError(2)},
+			{"kindBeforePayload", "unknown", "", "bitmap", "!!!!", nil},
+			{"firstOfTwo", "array", "A!AA", "bitmap", "!!!!", base64.CorruptInputError(1)},
+			{"latePayload", "array", "AQA=", "bitmap", "AAA!", base64.CorruptInputError(3)},
+			{"wrappedFallback", "array", "AQ\r\nA=", "bitmap", "AAAA!", base64.CorruptInputError(4)},
+		} {
+			t.Run(family+"/"+tc.name, func(t *testing.T) {
+				entry := snapshotEntry{Type: family, Key: "mixed"}
+				wantKind := "hatriecache: unsupported roaring bitmap container kind"
+				if family == "roaring_bitmap" {
+					entry.RoaringBitmap = &roaringBitmapSnapshot{Containers: []roaringBitmapContainerSnapshot{
+						{Key: 1, Kind: tc.firstKind, Values: tc.values},
+						{Key: 2, Kind: tc.secondKind, Bits: tc.bits},
+					}}
+				} else {
+					wantKind = "hatriecache: unsupported sparse bitset container kind"
+					entry.SparseBitset = &sparseBitsetSnapshot{Containers: []sparseBitsetContainerSnapshot{
+						{Key: 1, Kind: tc.firstKind, Values: tc.values},
+						{Key: 2, Kind: tc.secondKind, Bits: tc.bits},
+					}}
+				}
+				check := func(path string, err error) {
+					t.Helper()
+					if tc.want == nil {
+						if err == nil || err.Error() != wantKind {
+							t.Fatalf("%s got %v, want %s", path, err, wantKind)
+						}
+					} else if err != tc.want {
+						t.Fatalf("%s got %T %v, want %v", path, err, err, tc.want)
+					}
+				}
+				data, err := marshalLevelDBEntryBinary(entry)
+				check("leveldb", err)
+				if data != nil {
+					t.Fatal("partial LevelDB record returned")
+				}
+				for _, writer := range []struct {
+					name string
+					call func([]byte, snapshotEntry) ([]byte, error)
+				}{{"generic", appendReplicationValueBinary}, {"canonical", appendCanonicalReplicationValueBinary}} {
+					dst := make([]byte, 6, 128)
+					copy(dst, "prefix")
+					got, err := writer.call(dst, entry)
+					check(writer.name, err)
+					if string(got) != "prefix" || &got[0] != &dst[0] || cap(got) != cap(dst) {
+						t.Fatalf("%s changed destination on error", writer.name)
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestBitmapFixedStructuredBinaryRecordsMatchBufferedEncodingForMixedContainers(t *testing.T) {
 	fixtures := benchmarkFixedBinaryEntries()
 	arrayPayload := base64.StdEncoding.EncodeToString([]byte{1, 0, 2, 0})
