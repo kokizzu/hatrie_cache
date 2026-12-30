@@ -471,21 +471,22 @@ def read_ranked_trial(spec, report):
     return dict(head=identity[0], status=status)
 
 
-def ranked_rejection(phase, cell, pairs, a, b, ratios, *, sparse=False):
+def ranked_rejection(phase, cell, pairs, a, b, ratios, *, sparse=False, pair_bound=False):
     """Explain the ranked decision before display rounding."""
     reasons = []
     for label, series in (("A", a), ("B", b), ("paired ratio", ratios)):
         if max(series) / min(series) > 1.05:
             reasons.append(f"{label} spread above 5%")
     controls = phase == "controls"
+    require_saving = False
     if controls:
         for number, ratio in enumerate(ratios, 1):
             if not 0.95 <= ratio <= 1.05:
                 reasons.append(f"control ratio outside 95–105% on pair {number}")
                 break
     else:
-        if sparse:
-            limit = 0.90 if cell in gate.SPARSE_TARGETS else 1.00
+        if sparse or pair_bound:
+            limit, require_saving = gate.sparse_limits(cell, pair_bound=pair_bound)
         else:
             limit = 0.90 if cell in gate.STRICT_TARGETS[gate.FTS205.benchmark] else 1.05
         if median(b) > limit * median(a):
@@ -494,7 +495,7 @@ def ranked_rejection(phase, cell, pairs, a, b, ratios, *, sparse=False):
             reasons.append(f"median paired ratio above {limit:.0%}")
     for index, label in ((1, "B/op"), (2, "allocs/op")):
         for number, (x, y) in enumerate(pairs, 1):
-            if sparse and not controls and index == 1 and cell in gate.SPARSE_SAVINGS and y[index] == x[index]:
+            if require_saving and index == 1 and y[index] == x[index]:
                 reasons.append(f"B/op did not decrease on pair {number}")
                 break
             if y[index] > x[index] or (controls and y[index] != x[index]):
@@ -506,12 +507,15 @@ def ranked_rejection(phase, cell, pairs, a, b, ratios, *, sparse=False):
     return f"Rejected `{cell}` due to " + ", ".join(reasons) + "."
 
 
-def ranked_report(*, sparse=False):
+def ranked_report(*, sparse=False, pair_bound=False):
     """Render both phases from verified receipts only."""
     phases = []
-    spec = gate.FTS147SPARSE if sparse else gate.FTS205
-    title = "Bounded sparse union" if sparse else "FTS-205"
-    candidate = "bounded sparse seed" if sparse else "typed insertion"
+    if pair_bound:
+        spec, title, candidate = gate.FTS147BOUND, "Two-term ranked union", "two-term bound"
+    elif sparse:
+        spec, title, candidate = gate.FTS147SPARSE, "Bounded sparse union", "bounded sparse seed"
+    else:
+        spec, title, candidate = gate.FTS205, "FTS-205", "typed insertion"
     result = read_ranked_trial(spec, phases)
     lines = [f"{title} at `{result['head']}` with {spec.pairs} pairs per measured case.",
              f"A is primary. B is primary for controls and {candidate} for comparison.",
@@ -537,19 +541,24 @@ def ranked_report(*, sparse=False):
             lines.append(f"| {cell} | {median(a):.12g} | {median(b):.12g} | {ratio:.4f} | {spread} | "
                          f"{size} | {count} | {label} {bar or '·'} |")
             if status == "rejected" and cell == next(reversed(cells)):
-                lines.extend(["", ranked_rejection(phase, cell, pairs, a, b, ratios, sparse=sparse)])
-                if sparse:
+                lines.extend(["", ranked_rejection(phase, cell, pairs, a, b, ratios,
+                                                    sparse=sparse, pair_bound=pair_bound)])
+                if sparse or pair_bound:
                     remaining = spec.cells[len(cells):]
                     lines.append(f"Unmeasured ({len(remaining)}) — " + (", ".join(remaining) or "none"))
     return "\n".join(lines)
 
 
 def main(mode):
-    if mode in ("fts205-report", "fts147sparse-report"):
+    if mode in ("fts205-report", "fts147sparse-report", "fts147bound-report"):
         sparse = mode == "fts147sparse-report"
+        pair_bound = mode == "fts147bound-report"
         try:
-            print(ranked_report(sparse=sparse))
+            print(ranked_report(sparse=sparse, pair_bound=pair_bound))
         except (RuntimeError, ValueError, OSError, AttributeError, TypeError, KeyError) as exc:
+            if pair_bound:
+                reason = str(exc).replace("FTS-205", "two-term ranked union")
+                raise SystemExit(f"Pair report unavailable. {reason}") from None
             if sparse:
                 reason = str(exc).replace("FTS-205", "bounded sparse union")
                 raise SystemExit(f"Sparse report unavailable. {reason}") from None
@@ -596,6 +605,7 @@ def main(mode):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("fts205-report", "fts147sparse-report", "verify", "race", "paired", "union-verify", "union-race", "union-paired",
+    parser.add_argument("mode", choices=("fts205-report", "fts147sparse-report", "fts147bound-report",
+                                         "verify", "race", "paired", "union-verify", "union-race", "union-paired",
                                          "single-verify", "single-race", "single-paired"))
     main(parser.parse_args().mode)

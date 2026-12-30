@@ -889,6 +889,28 @@ class BloomFrameTests(unittest.TestCase):
             self.assertEqual([k for k, passed in last["stable"].items() if not passed], ["collision"])
             self.assertEqual(sum("measurement" in json.loads(row) for row in rows), 480)
 
+    def test_pair_schedule(self):
+        spec = controls.FTS147BOUND
+        self.assertEqual(spec.cells[:8], ("small", "oneOver", "shared", "partial", "remote", "middle", "big", "denseTail"))
+        self.assertEqual(spec.cells[8:], controls.FTS147SPARSE.cells)
+        self.assertEqual(len(set(spec.cells)), 38)
+        self.assertEqual(str(spec.receipt), "recovery-artifacts/fts147bound-001/controls.jsonl")
+        with patch("sys.argv", ["frames", "--pair-bound", "paired"]), \
+                patch("sql_secondary_controls.require_fts205", return_value={"status": "incomplete"}):
+            with self.assertRaisesRegex(RuntimeError, "incomplete FTS-205"):
+                frames.main()
+        with self.assertRaisesRegex(ValueError, "CP5031"):
+            controls.paired_binaries(spec, frames.ranked_sparse_seed_overlay)
+        for cell in spec.cells:
+            target = cell in ("middle", "big", *controls.SPARSE_TARGETS)
+            saving = cell in ("small", "shared", "partial", "remote", "middle", "big", *controls.SPARSE_SAVINGS)
+            ns, size = (90 if target else 100), (99 if saving else 100)
+            pairs = [((100, 100, 10), (ns, size, 10))] * 8
+            self.assertTrue(controls.stable(pairs, cell, spec), cell)
+            self.assertFalse(controls.stable([((100, 100, 10), (ns+1, size, 10))]*8, cell, spec), cell)
+            for bad in ((ns, size+1, 10), (ns, size, 11)):
+                self.assertFalse(controls.stable(pairs[:-1] + [((100, 100, 10), bad)], cell, spec), cell)
+
     def test_sparse_capacity_audit(self):
         with patch("sys.argv", ["frames", "--pair-bound", "capacity"]), patch.object(frames, "paired_binaries") as run:
             frames.main()

@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5031 Two-term ranked schedule — 2026-12-31 00:20 SGT
+
+- [x] Agent helper test PKG=./hat/hatDataStructure RUN=^TestFTS150PairSchedule$ exposed missing pairSchedule in 0.36s then passed 39 checks in 4.00s. test-rpd197-frames caught absent FTS147BOUND in 0.71s then passed 135 tests in 0.83s. test-fts073-controls passed 337 in 114.657s. test-sql-secondary-controls caught missing report dispatch in 10.000s then passed 42 in 35.995s. Both sets of 29 reported dependency directories were absent. Live report exited 2 in 0.22s without a receipt. Paired Make dispatch checked by dry run only.
+- [x] New fixture adapter and binary selection required fresh profiles. Heavy helper fts147bound targets had no wait. Parity ran 7.64s (builds 0.65/4.54s), race 36.07s (9.58/9.68s), pair 10.55s (0.47/0.53s), growth 8.30s (0.44/0.45s), positions 8.92s (0.48/0.48s). Verified /tmp/fts147bound-001-ip4ji7vi, /tmp/fts147bound-001-klp4ww6j, /tmp/fts147bound-001-8uaus4bx, /tmp/fts147bound-001-4ssiu_fm and /tmp/fts147bound-001-z96ytae0 absent. Immediate owned-temp audits returned zero.
+
 ## CP5030 Sparse capacity costs — 2026-12-31 00:14 SGT
 
 - [x] test-rpd197-frames caught the missing capacity option in 0.73s and passed 134 checks in 0.68s. Duplicate checkpoint input exposed a validation gap in 0.71s. After tightening checks, 134 passed in 3.14s.

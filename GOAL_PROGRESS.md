@@ -79738,7 +79738,9 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 00:06 (0:00) CP5028 — No duplicate FTS-205 or bounded sparse benchmark jobs found. Five one-second mpstat samples averaged 59.49% idle and 2.76% I/O wait on 32 CPUs. Unrelated processes accounted for most observed CPU use. No jobs stopped. Load 14.83/14.38/16.21 and 12 runnable tasks precluded CP4493 timing. Recheck after sustained recovery.
 - [x] 2026-12-31 00:10 (0:03) CP5029 — [Two-posting bound](BENCHMARK.md#cp5029--bound-two-ranked-postings-independently-of-unrelated-rows) saved bytes in six of eight new cases. All 30 previous profiles unchanged. Race and parity passed. Separate from CP5025.
 - [x] 2026-12-31 00:14 (0:02) CP5030 — [Sparse array capacity costs](BENCHMARK.md#cp5030--sparse-array-capacity-costs) checked all 4,065 sizes. No modeled regression. Minimum margin 24 B confirmed by CP5029 shared query.
-- [ ] CP5031 — Preregister separate CP5029 timing for the eight pair fixtures and the 30 original controls. Test the combined workload manifest without timing or changing CP5025.
+- [x] 2026-12-31 00:20 (0:03) CP5031 — [Two-term ranked union protocol](BENCHMARK.md#cp5031--two-term-ranked-union-protocol) verified 38 cases, 15 extra checks, race, all 76 allocation totals and synthetic report replay. CP5025 remains separate.
+- [ ] CP5032 — Check current non-test LSM callers for a representative RPD-114 lifecycle since the hold. If none qualify, keep T216 closed and screen a distinct production path.
+- [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.
 - [ ] FTS-205 measurement window — At 00:05 SGT loads were 14.83/14.38/16.21. Check preflight after sustained recovery before reserving a slot. Keep CP4493 gates.

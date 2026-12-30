@@ -8,6 +8,7 @@ from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
                              FTS147SPARSE, SPARSE_GROWTH, ranked_sparse_seed_overlay,
+                             FTS147BOUND, PAIR_CELLS, ranked_pair_bound_overlay,
                              TR023G, functional_lookup_overlay,
                              SUB001, subscription_overlay,
                              CALL_VARIANTS, CALL_DIRECT, call_overlay, call_direct_overlay,
@@ -649,7 +650,8 @@ def inspect_ranked(arm, binary, env):
     if draining:
         selector += "|^" + re.escape(PACKAGE + drain) + "$"
     seed = "(*TokenPostingsIndex).seedRanked"
-    seeded = arm in (FTS147SEED.candidate, FTS147FIND.candidate, FTS147BLOCKS.candidate, "sparseSeed")
+    seeded = arm in (FTS147SEED.candidate, FTS147FIND.candidate, FTS147BLOCKS.candidate,
+                     FTS147SPARSE.candidate, FTS147BOUND.candidate)
     if seeded:
         selector += "|^" + re.escape(PACKAGE + seed) + "$"
     if typed_init or arm == FTS206INIT.candidate:
@@ -1035,10 +1037,6 @@ def inspect_sparse_capacity(arm, binary, env):
         raise RuntimeError("confirm capacity regression with isolated queries")
 
 
-def ranked_pair_bound_overlay(tmp):
-    return ranked_seed_overlay(tmp, sparse=True, pair_bound=True)
-
-
 def ranked_spare_source():
     source, text = ranked_drain_source(narrow=True)
     text = ranked_hole_repair(type_ranked_insertion(text))
@@ -1154,7 +1152,7 @@ def main():
                     "fts206init", "fts194suffix", "fts205initsuffix")
     group.add_argument("--spare-drain-race", action="store_true")
     group.add_argument("--sparse-seed", choices=("positions", "race", "growth", "parity", "paired", "pair"))
-    group.add_argument("--pair-bound", choices=("positions", "race", "growth", "pair", "capacity"))
+    group.add_argument("--pair-bound", choices=("positions", "race", "growth", "pair", "capacity", "parity", "paired"))
     group.add_argument("--borrow-spare", choices=("reuse", "short", "ranked", "positions", "single", "race"))
     group.add_argument("--reserved-drain-race", action="store_true")
     group.add_argument("--typed-drain-race", action="store_true")
@@ -1201,9 +1199,7 @@ def main():
     if args.sparse_seed or args.pair_bound:
         kind = args.sparse_seed or args.pair_bound
         overlay = ranked_pair_bound_overlay if args.pair_bound else ranked_sparse_seed_overlay
-        spec = FTS147SPARSE
-        if args.pair_bound:
-            spec = replace(spec, required=(*spec.required, "FTS150SparsePair"))
+        spec = FTS147BOUND if args.pair_bound else FTS147SPARSE
         if kind == "capacity":
             paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect_sparse_capacity)
             return
@@ -1221,8 +1217,7 @@ def main():
         if kind == "growth":
             spec = replace(spec, parity_prefix="FTS150SparseGrowth/", cells=SPARSE_GROWTH)
         if kind == "pair":
-            spec = replace(spec, parity_prefix="FTS150SparsePair/",
-                           cells=("small", "oneOver", "shared", "partial", "remote", "middle", "big", "denseTail"))
+            spec = replace(spec, parity_prefix="FTS150SparsePair/", cells=PAIR_CELLS)
         compare_query_memory(spec, overlay, kind, inspect_binary=inspect_sparse)
         return
     if args.borrow_spare:

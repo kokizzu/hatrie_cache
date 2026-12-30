@@ -282,7 +282,7 @@ ranked_sparse_checks := $(addprefix fts147sparse-,positions race growth parity p
 $(ranked_sparse_checks):
 	python3 -B scripts/bloom_restore_frames.py --sparse-seed $(lastword $(subst -, ,$@))
 
-ranked_pair_checks := $(addprefix fts147bound-,positions race growth pair capacity)
+ranked_pair_checks := $(addprefix fts147bound-,positions race growth pair capacity parity paired)
 .PHONY: $(ranked_pair_checks)
 $(ranked_pair_checks):
 	python3 -B scripts/bloom_restore_frames.py --pair-bound $(lastword $(subst -, ,$@))
@@ -409,11 +409,11 @@ inspect-fts205-frames:
 .PHONY: fts207rank-parity fts207rank-race fts207rank-paired
 .PHONY: fts031rank-parity fts031rank-race fts031rank-paired
 .PHONY: fts205-parity fts205-race fts205-paired
-.PHONY: fts205-preflight fts205-report fts147sparse-report
+.PHONY: fts205-preflight fts205-report fts147sparse-report fts147bound-report
 fts205-preflight:
 	python3 -B scripts/fts073_controls.py --fts205-preflight
 
-fts205-report fts147sparse-report:
+fts205-report fts147sparse-report fts147bound-report:
 	python3 -B scripts/sql_secondary_controls.py $@
 
 .PHONY: fts206-parity fts206-race fts206-paired

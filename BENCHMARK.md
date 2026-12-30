@@ -70351,3 +70351,36 @@ needed a new isolated run. The smallest margin, 24 B at n=32, matches
 the CP5029 shared full-query result (1,440 to 1,416 B). The model
 covers only the first array. It excludes scoring, additional containers,
 allocator packing effects and CPU time. No production change.
+
+## CP5031 — Two-term ranked union protocol
+
+Compare CP5029 pairBound with unchanged primary. Use only
+recovery-artifacts/fts147bound-001/controls.jsonl and comparison.jsonl
+in that directory. Preserve CP5025 and its separate receipts. Run
+BenchmarkFTS150PairSchedule in order. Start with small, oneOver,
+shared, partial, remote, middle, big and denseTail, then all 30
+CP5025 workloads in their original order. Both schedules share the
+same MatchRanked loop with limit ten and fixture setup outside timing.
+
+Require a clean synchronized master, a finished or rejected FTS-205
+report, passing fts147bound parity, race, capacity, pair, growth and
+positions checks and the CP4493 physical core and host checks. Use
+the exclusive bench helper with TARGET=fts147bound-paired. Apply
+CP5025's one-P, eight alternating pairs of 200 ms per case per phase,
+5% spread limits and strict unchanged controls on all 38 cases
+before comparison warmup. Stop at the first failed case.
+
+Keep all 30 original thresholds. For middle and big require both
+median paired time ratio and ratio of medians at most 0.90. For the
+other six new cases require both at most 1.00. Require lower B/op
+in every pair for small, shared, partial, remote, middle and big.
+Reject any increase in bytes or allocations on any pair. Generate
+tables and charts via `make -s fts147bound-report` from the verified
+receipts, including the failure reason and unmeasured cases.
+
+On 025cd7b30 both Go 1.26.11 builds passed 38 workloads and 15 extra
+checks in normal and race modes. All 76 allocation totals reproduced
+CP5029. Synthetic reports covered complete output and rejections at
+shared and big, leaving 35 and 31 cases respectively. No live timing
+receipt exists. FTS-205 was unavailable and loads 16.69/15.58/15.36
+exceeded the limit. No production change.

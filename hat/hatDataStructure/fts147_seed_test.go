@@ -90,7 +90,7 @@ var sparsePairCases = []sparsePairCase{
 	{"big", 2049, 1024, 0}, {"denseTail", 32, 4097, 0},
 }
 
-func (tc sparsePairCase) fixture(t *testing.T) (*TokenPostingsIndex, string) {
+func (tc sparsePairCase) fixture(t testing.TB) (*TokenPostingsIndex, string) {
 	idx := NewRankedTokenPostingsIndex()
 	for row := range 8192 {
 		id := uint32(row)
@@ -134,7 +134,9 @@ func TestFTS150SparsePair(t *testing.T) {
 
 func TestPairQueryMemory(t *testing.T) {
 	for _, tc := range sparsePairCases {
-		profileRankedFixture(t, "pair", tc.name, TokenPostingsRankOptions{Limit: 10}, tc.fixture)
+		profileRankedFixture(t, "pair", tc.name, TokenPostingsRankOptions{Limit: 10}, func(t *testing.T) (*TokenPostingsIndex, string) {
+			return tc.fixture(t)
+		})
 	}
 }
 
@@ -249,8 +251,24 @@ func sparseSchedule() []sparseBenchmarkCase {
 	return cases
 }
 
+func pairSchedule() []sparseBenchmarkCase {
+	var cases []sparseBenchmarkCase
+	for _, tc := range sparsePairCases {
+		cases = append(cases, sparseBenchmarkCase{tc.name, tc.fixture})
+	}
+	return append(cases, sparseSchedule()...)
+}
+
+func BenchmarkFTS150PairSchedule(b *testing.B) {
+	benchmarkSparseCases(b, pairSchedule())
+}
+
 func BenchmarkFTS150SparseSchedule(b *testing.B) {
-	for _, tc := range sparseSchedule() {
+	benchmarkSparseCases(b, sparseSchedule())
+}
+
+func benchmarkSparseCases(b *testing.B, cases []sparseBenchmarkCase) {
+	for _, tc := range cases {
 		b.Run(tc.name, func(b *testing.B) {
 			idx, query := tc.fixture(b)
 			opts := TokenPostingsRankOptions{Limit: 10}
@@ -261,6 +279,24 @@ func BenchmarkFTS150SparseSchedule(b *testing.B) {
 				}
 			}
 		})
+	}
+}
+
+func TestFTS150PairSchedule(t *testing.T) {
+	want := []string{"small", "oneOver", "shared", "partial", "remote", "middle", "big", "denseTail"}
+	for _, tc := range sparseSchedule() {
+		want = append(want, tc.name)
+	}
+	var got []string
+	for _, tc := range pairSchedule() {
+		got = append(got, tc.name)
+		t.Run(tc.name, func(t *testing.T) {
+			idx, query := tc.fixture(t)
+			checkFTS112(t, idx, query, TokenPostingsRankOptions{Limit: 10})
+		})
+	}
+	if len(got) != 38 || !reflect.DeepEqual(got, want) {
+		t.Fatalf("unexpected pair schedule %v", got)
 	}
 }
 

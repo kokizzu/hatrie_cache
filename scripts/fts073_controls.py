@@ -467,6 +467,20 @@ FTS147SPARSE = replace(
     test_pattern=FTS150MAP.test_pattern.replace("FTS150|", "FTS147SeedOwnership|FTS150|"),
     quiet_core=True, core_intervals=12, wait_after_build=True)
 
+PAIR_CELLS = ("small", "oneOver", "shared", "partial", "remote", "middle", "big", "denseTail")
+FTS147BOUND = replace(
+    FTS147SPARSE, benchmark="BenchmarkFTS150PairSchedule", candidate="pairBound",
+    cells=PAIR_CELLS + FTS147SPARSE.cells, parity_prefix="FTS150PairSchedule/",
+    required=(*FTS147SPARSE.required, "FTS150SparsePair", "FTS150SparseSchedule"),
+    receipt=Path("recovery-artifacts/fts147bound-001/controls.jsonl"))
+
+
+def sparse_limits(cell, *, pair_bound=False):
+    target = cell in SPARSE_TARGETS or (pair_bound and cell in ("middle", "big"))
+    saving = cell in SPARSE_SAVINGS or (pair_bound and cell in ("small", "shared", "partial", "remote", "middle", "big"))
+    return (0.90 if target else 1.00), int(saving)
+
+
 FTS150DELAY = replace(
     FTS150MAP, benchmark="BenchmarkFTS150Delay", candidate="delay", parity_prefix="FTS150Delay/",
     cells=(*FTS150MAP.cells, "absent128", "last128", "lastPair", "first128", "lateRepeat"),
@@ -1385,9 +1399,8 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec == FTS147SPARSE:
-            limit = 0.90 if cell in SPARSE_TARGETS else 1.00
-            saving = int(cell in SPARSE_SAVINGS)
+        if spec in (FTS147SPARSE, FTS147BOUND):
+            limit, saving = sparse_limits(cell, pair_bound=spec == FTS147BOUND)
             return (median(b) <= limit * median(a) and median(ratios) <= limit
                     and all(y[1] + saving <= x[1] and y[2] <= x[2] for x, y in pairs))
         if spec in (HOTBYTE_LOAD, HOTFIXED_LOAD, HOTXOR_LOAD, XORRESTORE, CUCKOORESTORE,
@@ -4460,6 +4473,10 @@ def ranked_blocks_overlay(tmp):
     return ranked_seed_overlay(tmp, blocks=True)
 
 
+def ranked_pair_bound_overlay(tmp):
+    return ranked_seed_overlay(tmp, sparse=True, pair_bound=True)
+
+
 def ranked_sparse_seed_overlay(tmp):
     return ranked_seed_overlay(tmp, sparse=True)
 
@@ -6079,7 +6096,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     "BenchmarkCombinedCSV",
     "BenchmarkRegisterLookup",
     CSV_SNAPSHOT.benchmark,
-    FTS147SPARSE.benchmark,
+    FTS147SPARSE.benchmark, FTS147BOUND.benchmark,
     FTS150DELAY.benchmark,
     FTS147BLOCKS.benchmark, *JOURNAL_SAVINGS,
     "BenchmarkFTS087Call",
@@ -6165,12 +6182,15 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
         raise ValueError("race builds cannot be timed")
     metadata = {}
     if not parity_only:
-        if spec.benchmark == FTS147SPARSE.benchmark or spec.candidate == "sparseSeed":
-            if spec != FTS147SPARSE or overlay is not ranked_sparse_seed_overlay:
-                raise ValueError("CP5025 requires the registered sparse seed schedule and overlay")
+        for plan, expected, checkpoint in ((FTS147SPARSE, ranked_sparse_seed_overlay, "CP5025"),
+                                           (FTS147BOUND, ranked_pair_bound_overlay, "CP5031")):
+            if spec.benchmark != plan.benchmark and spec.candidate != plan.candidate:
+                continue
+            if spec != plan or overlay is not expected:
+                raise ValueError(f"{checkpoint} requires the registered sparse seed schedule and overlay")
             from sql_secondary_controls import require_fts205
             if require_fts205()["status"] not in ("finished", "rejected"):
-                raise RuntimeError("incomplete FTS-205 evidence cannot unlock CP5025")
+                raise RuntimeError(f"incomplete FTS-205 evidence cannot unlock {checkpoint}")
         # A missing or renamed receipt cannot reopen a rejected layout.
         if spec.benchmark == TR023G.benchmark and (
                 replace(spec, receipt=TR023G_FIXED.receipt) != TR023G_FIXED

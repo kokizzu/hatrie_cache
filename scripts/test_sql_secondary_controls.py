@@ -55,6 +55,45 @@ class RankedDependency(unittest.TestCase):
             [sys.executable, "-B", str(Path(control.__file__).resolve()), "fts147sparse-report"],
             cwd=self.root, text=True, capture_output=True)
 
+    def pair_report(self, fail=None):
+        self.path = self.root / control.gate.FTS147BOUND.receipt
+        self.spec = replace(control.gate.FTS147BOUND, receipt=self.path)
+        self.enterContext(patch.object(control.gate, "FTS147BOUND", self.spec))
+        self.metadata.update(benchmark=self.spec.benchmark, pairBound_sha256="d"*64)
+
+        def measure(name):
+            cell, arm = name.split("/")
+            if arm == "primary":
+                return (100, 48, 3)
+            self.assertEqual(arm, "pairBound")
+            if cell == fail:
+                return (91, 16, 1) if cell == "big" else (99, 48, 1)
+            return (85, 16, 1)
+
+        with patch.object(control.gate.os, "fsync"):
+            self.assertEqual(self.schedule(measure), fail is None)
+        result = subprocess.run(
+            [sys.executable, "-B", str(Path(control.__file__).resolve()), "fts147bound-report"],
+            cwd=self.root, text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.root / control.gate.FTS147SPARSE.receipt).exists())
+        return result.stdout
+
+    def test_pair_bound_report(self):
+        output = self.pair_report()
+        self.assertEqual(output.count("| 100 | 100 | 1.0000 |"), 38)
+        self.assertEqual(output.count("| -32 | -2 | −15.0% ███ |"), 38)
+
+    def test_pair_bound_time_rejection(self):
+        output = self.pair_report("big")
+        self.assertIn("median paired ratio above 90%", output)
+        self.assertIn("Unmeasured (31) — denseTail, below", output)
+
+    def test_pair_bound_byte_rejection(self):
+        output = self.pair_report("shared")
+        self.assertIn("B/op did not decrease on pair 1", output)
+        self.assertIn("Unmeasured (35) — partial, remote", output)
+
     def test_sparse_complete_and_invalid_evidence(self):
         self.assertTrue(self.sparse_trial(lambda key: (85, 16, 1) if key.endswith("/sparseSeed") else (100, 48, 3)))
         before = self.comparison.read_text()
