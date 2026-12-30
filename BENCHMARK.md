@@ -67704,3 +67704,18 @@ cases in manifest order. Use separate receipts and eight alternating
 pairs at 200 ms per arm. Require no regression in either median CPU
 ratio, no allocation or byte increases, and strict reductions in both
 heap metrics for populated precisions 14 and 20. Require FTS-205 first.
+
+## CP4932 — HyperLogLog paired CPU schedule
+
+Run `make -s -f /home/kyz/.local/opt/agent-tools/Makefile bench TARGET=benchmark-hll-snapshot-owned`.
+The runner verifies CP4931 manifest equality, digest and case order.
+It stores controls and comparison separately in
+`recovery-artifacts/hll-owned-001`. The simulation verified 867
+primary-only calls before comparison, 1,785 calls including warmups
+overall, and 204 ABBA blocks per phase. A final unstable control
+prevented any owned call. Separate tests reject a slowdown in either
+the median of paired ratios or the ratio of medians.
+
+On 6878286c2 preflight stopped on the missing FTS-205 receipt before
+scratch creation. No CPU samples or timing receipts were produced.
+The isolated writer remains outside production.

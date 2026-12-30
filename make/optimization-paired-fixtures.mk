@@ -11,6 +11,10 @@ test-hll-snapshot-heap:
 test-hll-snapshot-inputs:
 	bash scripts/test_primary_fixtures.sh hll-inputs
 
+.PHONY: benchmark-hll-snapshot-owned
+benchmark-hll-snapshot-owned:
+	bash scripts/test_primary_fixtures.sh hll-cpu
+
 .PHONY: test-roaring-snapshot-frames
 test-roaring-snapshot-frames:
 	bash scripts/test_primary_fixtures.sh roaring-frames

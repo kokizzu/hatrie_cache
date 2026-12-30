@@ -1,5 +1,6 @@
 import hashlib
 import json
+import re
 from dataclasses import replace
 from pathlib import Path
 import tempfile
@@ -39,7 +40,7 @@ class SparseControls(unittest.TestCase):
             print("cleanup_preview", directory)
             tmp = Path(directory)
             spec = replace(getattr(gate, self.protocol), receipt=tmp / "controls.jsonl")
-            for arm in ("primary", "split"):
+            for arm in ("primary", spec.candidate):
                 (tmp / (arm + ".test")).write_text(arm)
                 (tmp / (arm + ".inputs")).write_text("".join(f"{cell} 7 deadbeef\n" for cell in spec.cells))
             calls = []
@@ -50,6 +51,8 @@ class SparseControls(unittest.TestCase):
 
             def sample(commands, cpu, cwd, name):
                 calls.append(name)
+                if name.endswith("/owned"):
+                    return (100, 34, 1)
                 return (100, 68, 2)
 
             with patch.object(runner, "PLAN", spec), patch.object(gate, self.protocol, spec), \
@@ -70,11 +73,12 @@ class SparseControls(unittest.TestCase):
                 with patch.object(gate, "check_host", side_effect=RuntimeError("busy")):
                     with self.assertRaisesRegex(RuntimeError, "busy"):
                         runner.run("head", tmp)
-                if self.protocol == "ROARING_SPLIT":
+                if self.protocol in ("ROARING_SPLIT", "HLL_OWNED"):
                     with self.assertRaisesRegex(ValueError, "inputs differ"):
                         runner.run("head", tmp)
                     digest = hashlib.sha256((tmp / "primary.inputs").read_bytes()).hexdigest()
-                    self.enterContext(patch.object(runner, "ROARING_INPUTS_SHA256", digest))
+                    key = "HLL_INPUTS_SHA256" if self.protocol == "HLL_OWNED" else "ROARING_INPUTS_SHA256"
+                    self.enterContext(patch.object(runner, key, digest))
                     with patch.object(Path, "read_bytes", side_effect=[(tmp / "primary.inputs").read_bytes(), b"bad"]):
                         with self.assertRaisesRegex(ValueError, "inputs differ"):
                             runner.run("head", tmp)
@@ -84,12 +88,13 @@ class SparseControls(unittest.TestCase):
                         runner.run("head", tmp)
                 self.assertFalse(calls)
                 self.assertTrue(runner.run("head", tmp))
-                self.assertEqual(len(calls), 455)
-                self.assertTrue(all(name.endswith("/primary") for name in calls[:221]))
-                self.assertEqual(sum(name.endswith("/split") for name in calls), 117)
+                n = len(spec.cells)
+                self.assertEqual(len(calls), 35 * n)
+                self.assertTrue(all(name.endswith("/primary") for name in calls[:17 * n]))
+                self.assertEqual(sum(name.endswith("/" + spec.candidate) for name in calls), 9 * n)
                 for receipt in (spec.receipt, spec.receipt.with_name("comparison.jsonl")):
                     records = [json.loads(line) for line in receipt.read_text().splitlines()]
-                    self.assertEqual([r["arm"] for r in records if "arm" in r], list("ABBA" * 52))
+                    self.assertEqual([r["arm"] for r in records if "arm" in r], list("ABBA" * (4 * n)))
                     self.assertEqual(records[-1]["status"], "finished")
                 with self.assertRaises(FileExistsError):
                     runner.run("head", tmp)
@@ -100,8 +105,9 @@ class RoaringControls(SparseControls):
     protocol = "ROARING_SPLIT"
     benchmark = "BenchmarkRoaringBitmapSnapshot"
 
-    def test_unstable_control_stops_before_split(self):
-        spec = gate.ROARING_SPLIT
+    def test_unstable_control_stops_before_candidate(self):
+        spec = getattr(gate, self.protocol)
+        last = 17 * len(spec.cells)
         self.assertNotEqual(spec.receipt.parent, gate.SPARSE_SPLIT.receipt.parent)
         with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-") as directory:
             print("cleanup_preview", directory)
@@ -110,14 +116,45 @@ class RoaringControls(SparseControls):
 
             def sample(name):
                 calls.append(name)
-                return (110 if len(calls) == 221 else 100, 68, 2)
+                return (110 if len(calls) == last else 100, 68, 2)
 
             with patch.object(gate.os, "fsync"):
                 self.assertFalse(gate.json_schedule(path, sample, dict, {}, spec))
-            self.assertEqual(len(calls), 221)
+            self.assertEqual(len(calls), last)
             self.assertTrue(all(name.endswith("/primary") for name in calls))
             self.assertFalse(path.with_name("comparison.jsonl").exists())
         self.assertFalse(path.parent.exists())
+
+
+class HLLControls(RoaringControls):
+    protocol = "HLL_OWNED"
+
+    def test_either_cpu_median_can_reject(self):
+        # In each sequence just one median test sees a slowdown.
+        for times in ([(99, 99)] + [(100, 101)] * 4 + [(101, 99)] * 3,
+                      [(99, 99)] + [(100, 101)] * 3 + [(101, 101)] * 4):
+            pairs = [((x, 68, 2), (y, 34, 1)) for x, y in times]
+            self.assertFalse(gate.stable(pairs, "p14/populated", gate.HLL_OWNED))
+
+    def test_selection_and_limits(self):
+        import fts259_controls as runner
+        spec = gate.HLL_OWNED
+        self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration, spec.core_intervals),
+                         (51, 8, "200ms", 12))
+        self.assertNotEqual(spec.receipt.parent, gate.ROARING_SPLIT.receipt.parent)
+        with patch.object(runner, "PLAN", spec), patch.object(runner.subprocess, "check_output") as run:
+            for cell in spec.cells:
+                run.return_value = f"BenchmarkHyperLogLogSnapshot/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
+                runner.measure({"owned": "owned.test"}, 3, Path("/tmp"), cell + "/owned")
+                p, state = cell.split("/")
+                self.assertIn(f"-test.bench=^BenchmarkHyperLogLogSnapshot$/^{p}$/^{re.escape(state)}$", run.call_args.args[0])
+                strict = cell in ("p14/populated", "p20/populated")
+                a = (100, 68, 2)
+                self.assertTrue(gate.stable([(a, (100, 34, 1))] * 8, cell, spec))
+                for b in ((100, 68, 1), (100, 34, 2), a):
+                    self.assertEqual(gate.stable([(a, b)] * 8, cell, spec), not strict)
+                for b in ((101, 34, 1), (100, 69, 1), (100, 34, 3)):
+                    self.assertFalse(gate.stable([(a, b)] * 8, cell, spec))
 
 
 class KeysetControls(unittest.TestCase):

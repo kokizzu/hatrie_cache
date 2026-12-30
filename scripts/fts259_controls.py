@@ -16,6 +16,9 @@ PLAN = gate.FTS259
 ROARING_INPUTS_SHA256 = "c364090ee44b6dc98b5781ea885b70dd865a779d08d1a011e5cdf7b0a33d0952"
 
 
+HLL_INPUTS_SHA256 = "484ba68111e0c4f864a7e1fcd859ea75ab9600106075890e5335fd7478960092"
+
+
 def ready(head):
     prerequisite = require_fts205()
     if prerequisite["status"] not in ("finished", "rejected"):
@@ -48,11 +51,12 @@ def run(head, tmp):
             metadata[arm + "_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
     if metadata["primary_sha256"] == metadata[PLAN.candidate + "_sha256"]:
         raise ValueError("identical binaries")
-    if PLAN in (gate.SPARSE_SPLIT, gate.ROARING_SPLIT):
+    if PLAN in (gate.SPARSE_SPLIT, gate.ROARING_SPLIT, gate.HLL_OWNED):
         manifest = (tmp / "primary.inputs").read_bytes()
         rows = [line.split() for line in manifest.decode().splitlines()]
         digest = hashlib.sha256(manifest).hexdigest()
-        if (manifest != (tmp / "split.inputs").read_bytes()
+        if (manifest != (tmp / (PLAN.candidate + ".inputs")).read_bytes()
+                or (PLAN == gate.HLL_OWNED and digest != HLL_INPUTS_SHA256)
                 or (PLAN == gate.ROARING_SPLIT and digest != ROARING_INPUTS_SHA256)
                 or (PLAN == gate.SPARSE_SPLIT and any(len(row) != 3 or row[1] != "7" for row in rows))
                 or any(not row for row in rows)
@@ -76,6 +80,9 @@ if __name__ == "__main__":
         del sys.argv[1]
     elif sys.argv[1:2] == ["--roaring"]:
         PLAN = gate.ROARING_SPLIT
+        del sys.argv[1]
+    elif sys.argv[1:2] == ["--hll"]:
+        PLAN = gate.HLL_OWNED
         del sys.argv[1]
     try:
         if len(sys.argv) == 2:

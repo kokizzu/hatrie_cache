@@ -36140,6 +36140,18 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4932 HyperLogLog paired scheduler — 2026-12-30 16:52 SGT
+
+On 6878286c2 test-fts259-controls failed on the missing HLL protocol
+(0.47s) then the expected selector omitted the escaped hyphen in
+allocated-zero (0.50s). Corrected the expectation. Passed 13 tests
+(0.54s) then 14 with separate CPU median cases (0.60s). Shared threshold
+code changed, so reran test-fts073-controls. All 336 passed in 55.821s
+(56.33s scheduled, no queue delay). Reuse until shared controls change.
+Verified 309 scratch paths absent, no fts073-test directories and zero
+owned leftovers. Exclusive HLL timing preflight stopped on FTS-205 in
+0.34s before creating scratch or a receipt directory.
+
 ## CP4931 HyperLogLog benchmark inputs — 2026-12-30 16:48 SGT
 
 On 051bc78e2 the focused HLL run failed on the missing case factory

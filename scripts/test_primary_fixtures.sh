@@ -10,6 +10,8 @@ elif [[ ${1:-} == sparse-cpu ]]; then
     python3 -B scripts/fts259_controls.py --sparse "$base"
 elif [[ ${1:-} == roaring-cpu ]]; then
     python3 -B scripts/fts259_controls.py --roaring "$base"
+elif [[ ${1:-} == hll-cpu ]]; then
+    python3 -B scripts/fts259_controls.py --hll "$base"
 fi
 scratch=$(mktemp -d /tmp/hatrie-primary-fixtures.XXXXXXXX)
 cleanup() {
@@ -24,7 +26,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    hll-owned|hll-heap|hll-inputs) fixtures=(hat/hatDataStructure/hyperloglog_snapshot_wire_test.go hat/hatDataStructure/testdata/hll_owned.go
+    hll-owned|hll-heap|hll-inputs|hll-cpu) fixtures=(hat/hatDataStructure/hyperloglog_snapshot_wire_test.go hat/hatDataStructure/testdata/hll_owned.go
                                  hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     roaring-frames|roaring-split|roaring-heap|roaring-race|roaring-inputs|roaring-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go hat/hatDataStructure/roaring_snapshot_wire_test.go) ;;
     sparse-snapshot|sparse-reuse|sparse-split|sparse-heap|sparse-race|sparse-inputs|sparse-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
@@ -115,9 +117,9 @@ if [[ ${1:-} == hll-* ]]; then
             cp "${fixtures[1]}" hat/hatDataStructure/
         fi
         started=$SECONDS
-        if [[ $1 == hll-heap || $1 == hll-inputs ]]; then
+        if [[ $1 == hll-heap || $1 == hll-inputs || $1 == hll-cpu ]]; then
             go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
-            if [[ $1 == hll-inputs ]]; then
+            if [[ $1 == hll-inputs || $1 == hll-cpu ]]; then
                 ./"$arm.test" -test.list '^BenchmarkHyperLogLogSnapshot$' | grep -Fx BenchmarkHyperLogLogSnapshot
                 ./"$arm.test" -test.v -test.run '^TestHyperLogLogSnapshot(BenchmarkInputs|Wire)$' \
                     > "$arm.log" || { cat "$arm.log" >&2; exit 1; }
@@ -154,9 +156,12 @@ if [[ ${1:-} == hll-* ]]; then
         go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
         echo "$arm cache build in $((SECONDS-started))s"
     done
-    if [[ $1 == hll-inputs ]]; then
+    if [[ $1 == hll-inputs || $1 == hll-cpu ]]; then
         cmp primary.inputs owned.inputs
         sha256sum primary.inputs owned.inputs
+        if [[ $1 == hll-cpu ]]; then
+            (cd "$repo" && python3 -B scripts/fts259_controls.py --hll "$base" "$scratch")
+        fi
         exit 0
     fi
     if [[ $1 == hll-heap ]]; then

@@ -1126,6 +1126,12 @@ ROARING_SPLIT = replace(
     receipt=Path("recovery-artifacts/roaring-split-001/controls.jsonl"))
 
 
+HLL_OWNED = replace(
+    SPARSE_SPLIT, benchmark="BenchmarkHyperLogLogSnapshot", test="TestHyperLogLogSnapshotWire",
+    cells=tuple(f"p{p}/{state}" for p in range(4, 21) for state in ("lazy", "allocated-zero", "populated")),
+    candidate="owned", receipt=Path("recovery-artifacts/hll-owned-001/controls.jsonl"))
+
+
 FTS259 = Protocol(
     "BenchmarkFTS259Pages",
     tuple(f"parts{parts}/tied{tied}/page{page}" for parts in (1, 2, 16)
@@ -1250,9 +1256,9 @@ def stable(pairs, cell=None, spec=BITMAP):
         if spec in (SPARSE_SPLIT, ROARING_SPLIT):
             return (max(median(ratios), median(b) / median(a)) <= 1.0
                     and all(x[1:] == y[1:] for x, y in pairs))
-        if spec == FTS259:
-            target = cell.startswith("parts2/")
-            limit = 0.95 if target else 1.0
+        if spec in (FTS259, HLL_OWNED):
+            target = cell.startswith("parts2/") if spec == FTS259 else cell in ("p14/populated", "p20/populated")
+            limit = 0.95 if spec == FTS259 and target else 1.0
             return (max(median(ratios), median(b) / median(a)) <= limit
                     and all(y[i] < x[i] if target else y[i] <= x[i]
                             for x, y in pairs for i in (1, 2)))
