@@ -1,7 +1,6 @@
 package hatDataStructure_test
 
 import (
-	"strconv"
 	"testing"
 
 	json "github.com/goccy/go-json"
@@ -15,14 +14,7 @@ var (
 
 func benchmarkHyperLogLogState(b *testing.B) hatDataStructure.HyperLogLog {
 	b.Helper()
-	hll, err := hatDataStructure.NewHyperLogLog(14)
-	if err != nil {
-		b.Fatal(err)
-	}
-	for index := 0; index < 20000; index++ {
-		hll.AddJSONString("aggregate-key-" + strconv.Itoa(index))
-	}
-	return hll
+	return hatDataStructure.HLLAggregateBenchmarkState(b)
 }
 
 func BenchmarkHyperLogLogAggregateStateMarshalCompact(b *testing.B) {

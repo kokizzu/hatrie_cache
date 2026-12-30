@@ -36140,6 +36140,18 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4963 HyperLogLog inputs — 2026-12-30 19:12 SGT
+
+On 744e3d147, 67 focused checks took 4.89s. The heavy target
+`test-hll-payload-inputs` passed in 24.21s. Rechecked
+`test-tdigest-payload-inputs` after generalizing the shared runner
+in 23.82s. Both waited 0s and took 19s primary and 4s view including
+builds. Verified removal of `/tmp/hatrie-primary-fixtures.fwrms8Hd`
+and `/tmp/hatrie-primary-fixtures.9kxEsXdB`. Six tests detected the
+absent protocol in 0.378s. All 45 passed in 0.476s after registration.
+Host and prerequisite checks stopped before timing. Owned paths
+were zero after every run.
+
 ## CP4962 HyperLogLog payload safety — 2026-12-30 19:07 SGT
 
 On 311f3709f, 66 baseline checks passed in 4.64s and in 4.36s after

@@ -68530,3 +68530,27 @@ The existing compact benchmark covers only precision 14 with 20,000
 keys. Keep that workload alongside all 51 CP4961 cases. CPU timing
 remains pending FTS-205 and a quiet host (load 18.50/19.26/19.29).
 No production change.
+
+## CP4963 — HyperLogLog payload CPU controls
+
+On 744e3d147, `make -s test-hll-payload-inputs` listed
+`BenchmarkHyperLogLogPayloadDecode` and verified the 51 CP4961 cases
+plus the existing precision-14 fixture built from 20,000 keys. That
+fixture encoded to 16,413 bytes. Primary and view agreed on case order,
+observations, wire lengths and byte hashes. Ordered manifest SHA-256
+was `a4f5d5a12cfac2e2b568e4d5c0be10c35c778f48abeb23da4f597c9ab04a02f5`.
+The shared runner reproduced the CP4960 TDigest manifest unchanged.
+
+Apply the CP4960 schedule to all 52 inputs with separate receipts.
+Require FTS-205, a quiet screened CPU, eight alternating 200 ms pairs
+per case and stable unchanged controls across every case before view
+warmup. Require equal control heap metrics, both arm spreads and ratio
+spread within 5%, and every control ratio within 5% of one. Neither
+the median paired ratio nor the ratio of CPU medians may exceed one.
+Require strictly fewer bytes and allocations in every comparison pair.
+
+`make -s test-fts259-controls` passed 45 simulated checks.
+`make -s fts205-preflight` stopped on loads 15.82/18.03/18.85 above 8.
+`make -s benchmark-hll-payload` stopped on the missing prerequisite
+before building or claiming a receipt. No CPU measurements or production
+changes. CP4961 allocation results cover the original 51 cases only.

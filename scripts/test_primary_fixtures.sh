@@ -12,7 +12,8 @@ elif [[ ${1:-} == roaring-cpu ]]; then
     python3 -B scripts/fts259_controls.py --roaring "$base"
 elif [[ ${1:-} == rpd215-owned-cpu ]]; then
     python3 -B scripts/fts259_controls.py --cms "$base"
-elif [[ ${1:-} == hll-cpu || ${1:-} == bloom-cpu || ${1:-} == quantile-cpu || ${1:-} == tdigest-cpu ]]; then
+elif [[ ${1:-} == hll-cpu || ${1:-} == bloom-cpu || ${1:-} == quantile-cpu ||
+        ${1:-} == tdigest-cpu || ${1:-} == hll-payload-cpu ]]; then
     python3 -B scripts/fts259_controls.py "--${1%-cpu}" "$base"
 fi
 scratch=$(mktemp -d /tmp/hatrie-primary-fixtures.XXXXXXXX)
@@ -28,7 +29,8 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    hll-payload|hll-payload-safety) fixtures=(hat/hatDataStructure/hyperloglog_decode_test.go) ;;
+    hll-payload|hll-payload-safety|hll-payload-inputs|hll-payload-cpu)
+        fixtures=(hat/hatDataStructure/hyperloglog_decode_test.go hat/hatDataStructure/partial_aggregate_envelope_benchmark_test.go) ;;
     tdigest-decode|tdigest-payload|tdigest-safety|tdigest-inputs|tdigest-cpu) fixtures=(hat/hatDataStructure/tdigest_decode_test.go) ;;
     quantile-consumers) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatCache/quantile_consumers_test.go) ;;
     quantile-reach) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatDataStructure/quantile_reachability_test.go) ;;
@@ -176,14 +178,21 @@ func decodeAggregateStateEnvelope(data []byte, detach bool) (AggregateStateEnvel
             continue
         fi
         go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
-        if [[ $1 == tdigest-inputs || $1 == tdigest-cpu ]]; then
-            ./"$arm.test" -test.list '^BenchmarkTDigestPayloadDecode$' | grep -Fx BenchmarkTDigestPayloadDecode
-            GOMAXPROCS=1 ./"$arm.test" -test.v -test.run '^TestTDigestAggregateState' > "$arm.log" || { cat "$arm.log"; exit 1; }
-            awk '$2 == "tdigest-input" {
+        if [[ $1 == *-inputs || $1 == *-cpu ]]; then
+            family=TDigest
+            input_count=4
+            if [[ $1 == hll-payload* ]]; then
+                family=HyperLogLog
+                input_count=52
+            fi
+            benchmark="Benchmark${family}PayloadDecode"
+            ./"$arm.test" -test.list "^$benchmark$" | grep -Fx "$benchmark"
+            GOMAXPROCS=1 ./"$arm.test" -test.v -test.run "^Test${family}AggregateState" > "$arm.log" || { cat "$arm.log"; exit 1; }
+            awk -v marker="${1%-*}-input" '$2 == marker {
                 if (NF != 6 || seen[$3]++ || length($6) != 64) exit 1
                 print $3, $4, $5, $6
             }' "$arm.log" > "$arm.inputs"
-            test "$(wc -l < "$arm.inputs")" -eq 4
+            test "$(wc -l < "$arm.inputs")" -eq "$input_count"
             echo "$arm inputs including build in $((SECONDS-started))s"
             continue
         fi
@@ -204,13 +213,13 @@ func decodeAggregateStateEnvelope(data []byte, detach bool) (AggregateStateEnvel
             END {if (bad || length(seen) != 51) exit 1}'
         exit 0
     fi
-    if [[ $1 == tdigest-inputs || $1 == tdigest-cpu ]]; then
+    if [[ $1 == *-inputs || $1 == *-cpu ]]; then
         cmp primary.inputs view.inputs
         cat primary.inputs
         sha256sum primary.inputs view.inputs
-        if [[ $1 == tdigest-cpu ]]; then
+        if [[ $1 == *-cpu ]]; then
             cd "$repo"
-            python3 -B scripts/fts259_controls.py --tdigest "$base" "$scratch"
+            python3 -B scripts/fts259_controls.py "--${1%-cpu}" "$base" "$scratch"
         fi
         exit 0
     fi

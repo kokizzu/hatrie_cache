@@ -2,6 +2,7 @@ package hatDataStructure
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"errors"
 	"os"
 	"reflect"
@@ -101,27 +102,70 @@ func TestHyperLogLogAggregateStateSharedInput(t *testing.T) {
 	}
 }
 
-func TestHyperLogLogAggregateStateOwnership(t *testing.T) {
-	for _, tc := range hllSnapshotCases() {
-		t.Run(tc.name, func(t *testing.T) {
-			source, _ := tc.fixture(t)
-			canonical, err := source.MarshalAggregateState()
-			if err != nil {
-				t.Fatal(err)
-			}
-			original := canonical
-			if tc.state == "allocated-zero" {
-				// The writer omits these registers, but the reader accepts them.
-				payload := append([]byte{tc.precision, 0}, source.registers...)
-				original, err = MarshalAggregateStateEnvelope(AggregateStateKindHyperLogLog, hyperLogLogAggregateStateVersion, payload)
-				if err != nil {
-					t.Fatal(err)
+// HLLAggregateBenchmarkState shares the original compact/JSON fixture across test packages.
+func HLLAggregateBenchmarkState(t testing.TB) HyperLogLog {
+	t.Helper()
+	hll, err := NewHyperLogLog(14)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for index := 0; index < 20000; index++ {
+		hll.AddJSONString("aggregate-key-" + strconv.Itoa(index))
+	}
+	return hll
+}
+
+func hllDecodeCases() []hllSnapshotCase {
+	return append(hllSnapshotCases(), hllSnapshotCase{name: "p14/keys20000", precision: 14, state: "keys20000"})
+}
+
+func hllDecodeInput(t testing.TB, tc hllSnapshotCase) (HyperLogLog, []byte, []byte) {
+	t.Helper()
+	var source HyperLogLog
+	if tc.state == "keys20000" {
+		source = HLLAggregateBenchmarkState(t)
+	} else {
+		source, _ = tc.fixture(t)
+	}
+	canonical, err := source.MarshalAggregateState()
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := canonical
+	if tc.state == "allocated-zero" {
+		// The writer omits these registers, but the reader accepts them.
+		payload := append([]byte{tc.precision, 0}, source.registers...)
+		original, err = MarshalAggregateStateEnvelope(AggregateStateKindHyperLogLog, hyperLogLogAggregateStateVersion, payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if source.observations == 0 {
+		source = HyperLogLog{precision: tc.precision}
+	}
+	return source, original, canonical
+}
+
+func BenchmarkHyperLogLogPayloadDecode(b *testing.B) {
+	for _, tc := range hllDecodeCases() {
+		b.Run(tc.name, func(b *testing.B) {
+			want, wire, _ := hllDecodeInput(b, tc)
+			b.ReportAllocs()
+			for b.Loop() {
+				got, err := NewHyperLogLogFromAggregateState(wire)
+				if err != nil || got.observations != want.observations {
+					b.Fatalf("observations %d, error %v", got.observations, err)
 				}
 			}
-			want := source
-			if tc.state != "populated" {
-				want = HyperLogLog{precision: tc.precision}
-			}
+		})
+	}
+}
+
+func TestHyperLogLogAggregateStateOwnership(t *testing.T) {
+	for _, tc := range hllDecodeCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			want, original, canonical := hllDecodeInput(t, tc)
+			t.Logf("hll-payload-input %s %d %d %x", tc.name, want.observations, len(original), sha256.Sum256(original))
 			wire := bytes.Clone(original)
 			decode := func() HyperLogLog {
 				hll, err := NewHyperLogLogFromAggregateState(wire)
@@ -134,7 +178,7 @@ func TestHyperLogLogAggregateStateOwnership(t *testing.T) {
 			if !reflect.DeepEqual(first, want) || !reflect.DeepEqual(second, want) {
 				t.Fatal("unexpected registers, metadata or summary")
 			}
-			if os.Getenv("HATRIE_HLL_DECODE_HEAP") == "1" {
+			if tc.state != "keys20000" && os.Getenv("HATRIE_HLL_DECODE_HEAP") == "1" {
 				var results [10]HyperLogLog
 				checkSnapshotHeapBatch(t, "hll-decode", tc.name, decode, want, results[:])
 			}

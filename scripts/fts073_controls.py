@@ -1146,6 +1146,12 @@ CMS_OWNED = replace(
     receipt=Path("recovery-artifacts/cms-owned-001/controls.jsonl"))
 
 
+HLLPAYLOAD_VIEW = replace(
+    HLL_OWNED, benchmark="BenchmarkHyperLogLogPayloadDecode", test="TestHyperLogLogAggregateStateOwnership",
+    cells=HLL_OWNED.cells + ("p14/keys20000",), candidate="view",
+    receipt=Path("recovery-artifacts/hll-payload-001/controls.jsonl"))
+
+
 TDIGEST_VIEW = replace(
     SPARSE_SPLIT, benchmark="BenchmarkTDigestPayloadDecode", test="TestTDigestAggregateStateDecodeOwnership",
     cells=("0", "1", "4096", "16384"), candidate="view",
@@ -1282,8 +1288,8 @@ def stable(pairs, cell=None, spec=BITMAP):
         if spec in (SPARSE_SPLIT, ROARING_SPLIT):
             return (max(median(ratios), median(b) / median(a)) <= 1.0
                     and all(x[1:] == y[1:] for x, y in pairs))
-        if spec in (FTS259, HLL_OWNED, BLOOM_OWNED, CMS_OWNED, QUANTILE_BORROWED, TDIGEST_VIEW):
-            if spec == TDIGEST_VIEW:
+        if spec in (FTS259, HLL_OWNED, BLOOM_OWNED, CMS_OWNED, QUANTILE_BORROWED, TDIGEST_VIEW, HLLPAYLOAD_VIEW):
+            if spec in (TDIGEST_VIEW, HLLPAYLOAD_VIEW):
                 target = True
             elif spec == FTS259:
                 target = cell.startswith("parts2/")

@@ -170,6 +170,22 @@ class HLLControls(RoaringControls):
             self.assertFalse(gate.stable([(a, other)] * 8, None, spec))
 
 
+class HLLPayloadControls(HLLControls):
+    protocol = "HLLPAYLOAD_VIEW"
+    benchmark = "BenchmarkHyperLogLogPayloadDecode"
+    targets = tuple(f"p{p}/{state}" for p in range(4, 21)
+                    for state in ("lazy", "allocated-zero", "populated")) + ("p14/keys20000",)
+    count = 52
+
+    def test_manifest_contract(self):
+        import fts259_controls as runner
+        spec = gate.HLLPAYLOAD_VIEW
+        self.assertEqual(runner.HLLPAYLOAD_INPUTS_SHA256, "a4f5d5a12cfac2e2b568e4d5c0be10c35c778f48abeb23da4f597c9ab04a02f5")
+        self.assertEqual((spec.package, spec.candidate), ("./hat/hatDataStructure", "view"))
+        self.assertEqual(spec.cells, self.targets)
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/hll-payload-001/controls.jsonl"))
+
+
 class TDigestControls(HLLControls):
     protocol = "TDIGEST_VIEW"
     benchmark = "BenchmarkTDigestPayloadDecode"
