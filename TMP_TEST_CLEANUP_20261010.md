@@ -36140,6 +36140,10 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5049 Ownership by key — 2026-12-31 01:54 SGT
+
+- [x] Agent helper test PKG=./hat/hatCache RUN=^TestTopologyStore.*Ownership passed behavior and failed all five budgets on 7855d4273 in 14.95s. GOFLAGS=-count=20 RUN=^Test(TopologyStore|ReplicationDirectRouteOwners) passed 520 (37.85s wait + 15.08s), then 520 in 15.36s with independent ClusterTopology controls. GOFLAGS=-race RUN=^Test(.*Topology|Election|ReplicationDirectRouteOwners|ReplicationRouting) passed 122 in 47.36s. New fixtures use memory only. All four optimization-tmp-current-status checks returned zero.
+
 ## CP5048 Direct route owners — 2026-12-31 01:49 SGT
 
 - [x] Agent helper test PKG=./hat/hatCache RUN=^TestReplicationDirectRouteOwners passed behavior and failed all three allocation budgets on 0d4bcdc79 in 15.28s. GOFLAGS=-count=20 RUN=^TestReplication(DirectRouteOwners|Targets|RoutingSnapshotMatchesDynamic) passed 160 checks in 15.18s. GOFLAGS=-race RUN=^Test(ReplicationDirectRouteOwners|ReplicationTargets|ReplicationRouting|HTTPReplicator|ReplicationLive|ReplicationPlan) passed 100 in 47.63s. New fixtures use memory only. All three optimization-tmp-current-status audits returned zero.

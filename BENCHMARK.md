@@ -70769,3 +70769,25 @@ repeats passed. CPU timing deferred at load 10.20/9.45/10.78.
 | Hash | 3 | 2 | 2 |
 | 112 buckets | 4 | 3 | 3 |
 | Full replica | 3 | 2 | 2 |
+
+## CP5049 — Ownership by key
+
+TopologyStore.OwnershipForKey now shares shard selection with Route.
+It copies the selected replicas directly without building a public route
+or searching for the same shard again. Full replicas use shard zero.
+Public routes still copy both replica and owner lists.
+
+TestTopologyStoreOwnershipForKey compares routes and ownership against
+the independent ClusterTopology methods for 256 keys per configuration,
+including the empty key. It checks caller mutation, capacity and missing
+or invalid routes. Each allocation comparison uses 100 calls per arm.
+All 20 repeats stayed within the cost of OwnershipForShard. CPU timing
+deferred at load 12.05/10.28/10.81.
+
+| Configuration | Allocations per key on 7855d4273 | Verified upper bound |
+| --- | ---: | ---: |
+| 16 hash shards | 3 | 1 |
+| 127 modulo buckets | 4 | 1 |
+| 16 buckets with explicit ranges | 4 | 1 |
+| 16 full replicas | 4 | 2 |
+| Single node, full replica | 1 | 0 |

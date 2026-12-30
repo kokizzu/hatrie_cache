@@ -1,8 +1,75 @@
 package hatCache
 
-import "testing"
+import (
+	"reflect"
+	"strconv"
+	"testing"
+)
 
 var topologyStorePartitionOwnershipBenchmarkSink PartitionOwnership
+
+func TestTopologyStoreOwnershipForKey(t *testing.T) {
+	bad := ClusterTopology{Mode: TopologyModeSharded, BucketCount: 1,
+		Shards: []TopologyShard{{ID: 1}}, BucketRanges: []TopologyBucketRange{{Shard: 2}}}
+	for _, store := range []*TopologyStore{nil, {}, {topology: bad}, {topology: ClusterTopology{Mode: TopologyModeFullReplica}}} {
+		if got, ok := store.OwnershipForKey(""); ok || !reflect.DeepEqual(got, PartitionOwnership{}) {
+			t.Fatal("unexpected ownership without a routable shard")
+		}
+	}
+	for _, mode := range []string{"hash", "modulo", "ranges", "full", "single"} {
+		topology := replicationRoutingBenchmarkTopology(16)
+		topology.FencingToken = 17
+		switch mode {
+		case "modulo":
+			topology.BucketCount = 127
+		case "ranges":
+			topology.BucketCount = 16
+			topology.BucketRanges = []TopologyBucketRange{{Start: 0, End: 7, Shard: 13}, {Start: 8, End: 15, Shard: 2}}
+		case "full", "single":
+			topology.Mode = TopologyModeFullReplica
+			topology.Shards = nil
+			if mode == "single" {
+				topology.Nodes = topology.Nodes[:1]
+			}
+		}
+		store, err := NewTopologyStore(topology)
+		if err != nil {
+			t.Fatal(err)
+		}
+		reference := store.Get()
+		for i := range 256 {
+			key := strconv.Itoa(i)
+			if i == 0 {
+				key = ""
+			}
+			route, ok := store.Route(key)
+			wantRoute, routed := reference.RouteForKey(key)
+			if !ok || !routed || !reflect.DeepEqual(route, wantRoute) {
+				t.Fatalf("%s: route mismatch for %q", mode, key)
+			}
+			want, found := reference.OwnershipForKey(key)
+			for range 2 {
+				got, ok := store.OwnershipForKey(key)
+				if !found || !ok || !reflect.DeepEqual(got, want) || cap(got.Replicas) != cap(want.Replicas) {
+					t.Fatalf("%s key %q: got %+v, want %+v", mode, key, got, want)
+				}
+				if len(got.Replicas) > 0 {
+					got.Replicas[0] = "mutated"
+				}
+			}
+		}
+		route, _ := store.Route("key")
+		base := testing.AllocsPerRun(100, func() {
+			topologyStorePartitionOwnershipBenchmarkSink, _ = store.OwnershipForShard(route.Shard.ID)
+		})
+		cost := testing.AllocsPerRun(100, func() {
+			topologyStorePartitionOwnershipBenchmarkSink, _ = store.OwnershipForKey("key")
+		})
+		if cost > base {
+			t.Errorf("%s: %.0f allocations by key, %.0f by shard", mode, cost, base)
+		}
+	}
+}
 
 func TestTopologyStorePartitionOwnershipSnapshot(t *testing.T) {
 	store, err := NewTopologyStore(ClusterTopology{

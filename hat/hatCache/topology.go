@@ -277,11 +277,14 @@ func (store *TopologyStore) OwnershipForKey(key string) (PartitionOwnership, boo
 	}
 	store.mu.RLock()
 	defer store.mu.RUnlock()
-	route, ok := normalizedTopologyRouteForKey(store.topology, key)
+	if store.topology.Mode == TopologyModeFullReplica {
+		return normalizedTopologyOwnershipForShard(store.topology, store.fingerprint, 0)
+	}
+	shard, _, ok := normalizedShardForKey(store.topology, key)
 	if !ok {
 		return PartitionOwnership{}, false
 	}
-	return normalizedTopologyOwnershipForShard(store.topology, store.fingerprint, route.Shard.ID)
+	return ownershipSnapshot(shard, store.fingerprint, store.topology.FencingToken), true
 }
 
 // normalizedTopologyOwnershipForShard reads a topology already normalized by
@@ -313,13 +316,17 @@ func normalizedTopologyOwnershipForShard(topology ClusterTopology, fingerprint s
 		}
 		shard = topology.Shards[index]
 	}
+	return ownershipSnapshot(shard, fingerprint, topology.FencingToken), true
+}
+
+func ownershipSnapshot(shard TopologyShard, fingerprint string, fencingToken uint64) PartitionOwnership {
 	return PartitionOwnership{
 		ShardID:             shard.ID,
 		Primary:             shard.Primary,
 		Replicas:            append([]string(nil), shard.Replicas...),
 		TopologyFingerprint: fingerprint,
-		FencingToken:        topology.FencingToken,
-	}, true
+		FencingToken:        fencingToken,
+	}
 }
 
 // ValidatePartitionOwnership verifies ownership metadata against the current
@@ -447,28 +454,31 @@ func normalizedTopologyRouteForKey(topology ClusterTopology, key string) (Topolo
 		return TopologyRoute{Key: key, Mode: mode, Shard: shard, Owners: routeOwners(shard)}, true
 	}
 
+	shard, bucket, ok := normalizedShardForKey(topology, key)
+	if !ok {
+		return TopologyRoute{}, false
+	}
+	route := TopologyRoute{Key: key, Mode: mode, Shard: cloneShard(shard), Owners: routeOwners(shard)}
+	if topology.BucketCount > 0 {
+		value := bucket
+		route.Bucket = &value
+	}
+	return route, true
+}
+
+// normalizedShardForKey borrows a shard from a normalized sharded topology.
+// Copy its replicas before returning them to the caller.
+func normalizedShardForKey(topology ClusterTopology, key string) (TopologyShard, uint32, bool) {
 	shards := topology.Shards
 	if len(shards) == 0 {
-		return TopologyRoute{}, false
+		return TopologyShard{}, 0, false
 	}
 	if topology.BucketCount > 0 {
 		bucket := hashKeyToBucket(key, topology.BucketCount)
 		shard, ok := shardForBucket(topology, bucket, shards)
-		if !ok {
-			return TopologyRoute{}, false
-		}
-		shard = cloneShard(shard)
-		return TopologyRoute{
-			Key:    key,
-			Mode:   mode,
-			Bucket: &bucket,
-			Shard:  shard,
-			Owners: routeOwners(shard),
-		}, true
+		return shard, bucket, ok
 	}
-
-	shard := cloneShard(shards[hashKeyToShardIndex(key, len(shards))])
-	return TopologyRoute{Key: key, Mode: mode, Shard: shard, Owners: routeOwners(shard)}, true
+	return shards[hashKeyToShardIndex(key, len(shards))], 0, true
 }
 
 func normalizedFullReplicaShard(topology ClusterTopology) (TopologyShard, bool) {
