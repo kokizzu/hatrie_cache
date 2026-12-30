@@ -5,6 +5,66 @@ import (
 	"testing"
 )
 
+func TestTT001RebalanceReplicaOrder(t *testing.T) {
+	for _, tc := range []struct {
+		name                        string
+		include, offlineB, offlineZ bool
+		want                        []string
+	}{
+		{"replacement", false, false, false, []string{"z", "d", "b"}},
+		{"fallback", false, true, false, []string{"z", "d", "c"}},
+		{"evacuate", false, false, true, []string{"d", "b", "c"}},
+		{"include", true, true, true, []string{"z", "c", "d"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			current := ClusterTopology{
+				Version: Version, Mode: TopologyModeSharded, BucketCount: 1, FencingToken: 7,
+				Nodes: []TopologyNode{
+					{ID: "z", Address: "z", Maintenance: tc.offlineZ},
+					{ID: "d", Address: "d"},
+					{ID: "c", Address: "c", Maintenance: true},
+					{ID: "b", Address: "b", Maintenance: tc.offlineB},
+					{ID: "a", Address: "a"},
+				},
+				Shards: []TopologyShard{{ID: 1, Primary: "z", Replicas: []string{"a", "c", "d"}}},
+			}
+			plan, err := PlanAutomaticBucketRebalance(current, AutomaticBucketRebalanceOptions{IncludeMaintenance: tc.include})
+			if err != nil || plan.PrimaryMoves != 1 || len(plan.Migrations) != 1 {
+				t.Fatalf("plan = %#v, err = %v", plan, err)
+			}
+			expected := Clone(current)
+			expected.FencingToken++
+			expected.Shards[0] = TopologyShard{ID: 1, Primary: "a", Replicas: tc.want}
+			if !reflect.DeepEqual(plan.Target.Shards, expected.Shards) {
+				t.Fatalf("target shards = %#v, want %#v", plan.Target.Shards, expected.Shards)
+			}
+			moves, err := PlanBucketMigrations(current, expected)
+			if err != nil || !reflect.DeepEqual(plan.Migrations, moves) {
+				t.Fatalf("migrations = %#v, want %#v, err = %v", plan.Migrations, moves, err)
+			}
+		})
+	}
+}
+
+func TestTT001MovedReplicaAllocations(t *testing.T) {
+	current := ClusterTopology{
+		Version: Version, Mode: TopologyModeSharded, BucketCount: 1, FencingToken: 7,
+		Shards: []TopologyShard{{ID: 1, Primary: "z", Replicas: []string{"a", "c", "d"}}},
+	}
+	for id := 'a'; id <= 'z'; id++ {
+		current.Nodes = append(current.Nodes, TopologyNode{ID: string(id), Address: string(id)})
+	}
+	got := testing.AllocsPerRun(100, func() {
+		plan, err := PlanAutomaticBucketRebalance(current, AutomaticBucketRebalanceOptions{})
+		if err != nil || plan.PrimaryMoves != 1 || len(plan.Migrations) != 1 {
+			t.Fatalf("expected one move, got %#v, %v", plan, err)
+		}
+	})
+	if got > 65 {
+		t.Fatalf("moved replica allocations = %v, want at most 65", got)
+	}
+}
+
 func TestTT001RebalanceWeightsAndIsolation(t *testing.T) {
 	for _, tc := range []struct {
 		name   string

@@ -71261,3 +71261,16 @@ the remainder in normalized shard order.
 TestTT001RebalanceWeightsAndIsolation checks uneven modulo, an unused
 shard and unsorted split ranges, including load maps, move count, fence
 and replica isolation. CPU timing deferred at load 8.45/8.58/8.92.
+
+## CP5076 — Rebalance replica selection
+
+TestTT001MovedReplicaAllocations measures the complete planner with
+AllocsPerRun(100), 26 nodes, one bucket and three replicas. Moving the
+primary from z to a took 82 allocations in both baseline runs on ff66c317a.
+Twenty repeats passed the ceiling of 65 after reusing the sorted eligible
+nodes instead of building a node map for every moved shard.
+
+TestTT001RebalanceReplicaOrder checks the exact target order and compares
+migration plans against explicit targets for replacement, last-resort
+maintenance fallback, evacuation and maintenance inclusion. CPU timing
+remains deferred at load 9.62/9.81/9.43.

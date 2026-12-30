@@ -105,7 +105,7 @@ func PlanAutomaticBucketRebalance(current ClusterTopology, options AutomaticBuck
 		}
 		updated := shard
 		updated.Primary = primary
-		updated.Replicas = automaticRebalanceReplicas(shard, primary, normalized.Nodes, options.IncludeMaintenance)
+		updated.Replicas = automaticRebalanceReplicas(shard, primary, nodes)
 		if len(updated.Replicas) != len(shard.Replicas) {
 			return AutomaticBucketRebalancePlan{}, fmt.Errorf("%w: shard %d cannot preserve %d replicas", ErrAutomaticBucketRebalanceInvalid, shard.ID, len(shard.Replicas))
 		}
@@ -198,7 +198,8 @@ func automaticRebalancePrimaries(shards []TopologyShard, weights map[uint32]uint
 	return desired
 }
 
-func automaticRebalanceReplicas(shard TopologyShard, primary string, nodes []TopologyNode, includeMaintenance bool) []string {
+// eligible is the planner's sorted list of nodes allowed by the maintenance policy.
+func automaticRebalanceReplicas(shard TopologyShard, primary string, eligible []TopologyNode) []string {
 	want := len(shard.Replicas)
 	if want == 0 {
 		return nil
@@ -206,39 +207,31 @@ func automaticRebalanceReplicas(shard TopologyShard, primary string, nodes []Top
 	if primary == shard.Primary {
 		return append([]string(nil), shard.Replicas...)
 	}
-	allowed := make(map[string]TopologyNode, len(nodes))
-	for _, node := range nodes {
-		allowed[node.ID] = node
-	}
-	for _, node := range nodes {
-		if _, exists := allowed[node.ID]; !exists {
-			allowed[node.ID] = node
-		}
-	}
 	result := make([]string, 0, want)
 	seen := map[string]struct{}{primary: {}}
 	appendReplica := func(nodeID string) {
-		if len(result) >= want || nodeID == "" {
-			return
-		}
-		if node, exists := allowed[nodeID]; !exists || (!includeMaintenance && node.Maintenance) {
-			return
-		}
 		if _, exists := seen[nodeID]; exists {
 			return
 		}
 		seen[nodeID] = struct{}{}
 		result = append(result, nodeID)
 	}
-	appendReplica(shard.Primary)
+	if _, ok := FindNode(eligible, shard.Primary); ok {
+		appendReplica(shard.Primary)
+	}
 	for _, replica := range shard.Replicas {
-		appendReplica(replica)
+		if len(result) == want {
+			return result
+		}
+		if _, ok := FindNode(eligible, replica); ok {
+			appendReplica(replica)
+		}
 	}
-	for _, node := range nodes {
-		appendReplica(node.ID)
-	}
-	if len(result) == want {
-		return result
+	for i := range eligible {
+		if len(result) == want {
+			return result
+		}
+		appendReplica(eligible[i].ID)
 	}
 	// A maintenance replica may still be the only available copy. Keep it as a
 	// last resort rather than silently reducing the configured replica count.
@@ -246,11 +239,7 @@ func automaticRebalanceReplicas(shard TopologyShard, primary string, nodes []Top
 		if len(result) >= want {
 			break
 		}
-		if _, exists := seen[replica]; exists || replica == primary {
-			continue
-		}
-		seen[replica] = struct{}{}
-		result = append(result, replica)
+		appendReplica(replica)
 	}
 	return result
 }
