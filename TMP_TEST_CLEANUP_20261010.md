@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4905 Count-Min allocation controls — 2026-12-30 15:13 SGT
+
+- The ordinary `TestCountMinSketchSnapshotWire` run passed ten checks without instrumentation (0.00s wait, 15.61s elapsed). Owned-temp audit returned zero.
+
+- On 58d529c35, `test-rpd215-snapshot-primary` waited 379.61s and ran 43.83s. The unchanged allocation check failed on 8193×4. Verified removal of `/tmp/hatrie-primary-fixtures.cBWVZ5dp` after the failure and zero remaining owned paths. Preserve this result and do not repeat the normal timer schedule.
+
 ## CP4904 Count-Min writer screen — 2026-12-30 15:03 SGT
 
 - On 78a04a65a the agent-tools test target for `./hat/hatCache` passed five existing Count-Min snapshot checks in 16.14s and 16 expanded checks in 17.35s. Both waits were zero. Both owned-temp audits returned zero.

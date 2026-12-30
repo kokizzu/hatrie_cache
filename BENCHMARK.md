@@ -67075,3 +67075,37 @@ counters, 2048×4, 8193×4 and a lazy maximum-width sketch. Require fewer
 allocations on both large populated shapes, no increase elsewhere and
 exact byte parity. Measure allocated bytes and stable CPU separately
 before adoption. No changes to restore, replication or JSON output.
+
+## CP4905 — RPD-215 unchanged allocation controls
+
+On 58d529c35, Go 1.26.11 linux/amd64, `make -s test-rpd215-snapshot-primary`
+failed the unchanged allocation gate. The isolated binary used one P,
+automatic GC disabled and the normal timer. Each of three pairs used
+one warmup per arm followed by ten retained snapshots. Read process
+Mallocs and TotalAlloc around the ten calls and compare every output
+afterward. A single number denotes six identical batch totals. Each
+block represents ten allocations per batch and a dot means zero.
+
+| Width × depth | Allocations per ten | Bytes per ten | Allocations |
+| --- | --- | --- | --- |
+| 1x1 | 10 | 80 | █ |
+| 2x1 | 10 | 160 | █ |
+| 3x1 | 10 | 160 | █ |
+| 191x1 | 30 | 28160 | ███ |
+| 192x1 | 30 | 28160 | ███ |
+| 193x1 | 30 | 32000 | ███ |
+| 2048x4 | 30 | 1310720 | ███ |
+| 8193x4 | 30, 30, 30, 31, 30, 30 | 4997120, 4997120, 4997120, 4997144, 4997120, 4997120 | unstable |
+| 16777216x1 | 0 | 0 | · |
+
+All 540 measured snapshots matched. The 8193×4 second pair differed
+by one allocation and 24 bytes. The run cannot attribute this to a
+specific source. Close the timer-running schedule. No candidate ran,
+no measurements were subtracted and no production rollback was needed.
+
+For CP4906 isolate the background fastime timer only in a disposable
+test process around the clock-independent writer, following CP4886.
+Verify running state before stopping, stopped state during the test
+and restart at cleanup. Keep the nine shapes, warmups, raw counters,
+one P and ten calls per arm. Require all six counts and byte totals
+to match exactly per shape. Do not use this timer setting for latency.

@@ -4,6 +4,8 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"fmt"
+	"os"
+	"runtime"
 	"slices"
 	"testing"
 )
@@ -45,10 +47,50 @@ func TestCountMinSketchSnapshotWire(t *testing.T) {
 			if err != nil || !slices.Equal(restored.counters, before) || restored.total != want.TotalCount {
 				t.Fatalf("snapshot did not round trip: %v", err)
 			}
+			if os.Getenv("HATRIE_RPD215_ALLOC") == "1" {
+				checkCountMinSnapshotAllocations(t, s, want)
+				if !slices.Equal(s.counters, before) {
+					t.Fatal("allocation checks mutated source counters")
+				}
+			}
 			clear(s.counters)
 			if got != want || !slices.Equal(restored.counters, before) {
 				t.Fatal("snapshot or restored counters retained mutable source storage")
 			}
 		})
+	}
+}
+
+func checkCountMinSnapshotAllocations(t *testing.T, s CountMinSketch, want CountMinSketchSnapshot) {
+	if runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("RPD215 requires one P")
+	}
+	// Keep all ten outputs live and use raw deltas. Integer averaging
+	// would hide an extra allocation in a single call.
+	var results [10]CountMinSketchSnapshot
+	var before, after runtime.MemStats
+	var counts, bytes [6]uint64
+	for arm := range counts {
+		if s.Snapshot() != want {
+			t.Fatal("warmup changed snapshot")
+		}
+		runtime.ReadMemStats(&before)
+		for i := range results {
+			results[i] = s.Snapshot()
+		}
+		runtime.ReadMemStats(&after)
+		counts[arm] = after.Mallocs - before.Mallocs
+		bytes[arm] = after.TotalAlloc - before.TotalAlloc
+		for i, got := range results {
+			if got != want {
+				t.Fatalf("arm %d call %d changed snapshot", arm, i)
+			}
+		}
+	}
+	t.Logf("RPD215 shape=%dx%d calls=%d allocations=%v bytes=%v", s.width, s.depth, len(results), counts, bytes)
+	for arm, count := range counts {
+		if count != counts[0] {
+			t.Fatalf("pair %d arm %d unstable allocation count", arm/2+1, arm%2+1)
+		}
 	}
 }

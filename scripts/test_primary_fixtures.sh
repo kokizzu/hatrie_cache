@@ -20,6 +20,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
     rpd101) mkdir -p "$scratch/hat/hatCache/testdata"
             fixtures=(hat/hatCache/rpd101_tail_test.go hat/hatCache/testdata/rpd101_tail.go) ;;
     fts111) mkdir -p "$scratch/hat/hatSql/testdata"
@@ -76,6 +77,14 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == rpd215 ]]; then
+    go test -mod=readonly -c -o primary.test ./hat/hatCache
+    HATRIE_RPD215_ALLOC=1 GOMAXPROCS=1 GOGC=off ./primary.test -test.v \
+        -test.run '^Test(CountMinSketchSnapshot.*|CountMinSketchEmptyCountersAllocatesLazily|SnapshotOperationValueSizeSupportsCountMinSketch)$' \
+        | tee primary.log
+    test "$(grep -c 'RPD215 shape=' primary.log)" -eq 9
+    exit 0
+fi
 if [[ ${1:-} == rpd101 ]]; then
     cd hat/hatCache
     printf '%s  journal_wire.go\n' 734b568c7d05cb71c34dd224ad7ca54770bd399a65c7d10a10666a7f5f745dbd | sha256sum -c -
