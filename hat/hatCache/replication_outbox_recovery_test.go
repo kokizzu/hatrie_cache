@@ -127,6 +127,55 @@ func TestReplicationOutboxJournalResultOwnership(t *testing.T) {
 	}
 }
 
+func TestReplicationOutboxLevelDBPage(t *testing.T) {
+	store, err := OpenLevelDBReplicationOutbox(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	put := func(id uint64, value []byte) {
+		t.Helper()
+		if err := store.db.Put(replicationOutboxLevelDBJobKey(id), value, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for id := uint64(1); id <= 64; id++ {
+		put(id, marshalReplicationOutboxReferenceBinary(id, id))
+	}
+	check := func(after uint64, limit, count, capacity int, cursor uint64, more bool) {
+		t.Helper()
+		page, got, next := store.jobPage(after, limit)
+		if got != cursor || next != more || len(page) != count || (page == nil) != (limit <= 0 || after == ^uint64(0)) {
+			t.Fatalf("after %d limit %d got len=%d cursor=%d more=%t", after, limit, len(page), got, next)
+		}
+		for i, job := range page {
+			if job.id != after+uint64(i)+1 || job.journalSeq != job.id {
+				t.Fatalf("unexpected job %d at %d", job.id, i)
+			}
+		}
+		if cap(page) != capacity {
+			t.Errorf("after %d limit %d got capacity %d want %d", after, limit, cap(page), capacity)
+		}
+	}
+	check(0, 0, 0, 0, 0, false)
+	check(^uint64(0), 1024, 0, 0, ^uint64(0), false)
+	check(0, 1, 1, 1, 1, true)
+	check(0, 4, 4, 4, 4, true)
+	check(0, 64, 64, 64, 64, false)
+	check(0, 32, 32, 32, 32, true)
+	check(61, 1024, 3, 3, 64, false)
+	check(64, 1024, 0, 0, 64, false)
+	put(65, []byte("invalid"))
+	check(60, 4, 4, 4, 64, true)
+	check(64, 1024, 0, 0, 65, false)
+	check(60, 1024, 4, 4, 65, false)
+	store.journal = newOutboxRecoveryJournal(t, CommandJournalFormatBinary)
+	storePage, cursor, more := store.jobPage(0, 3)
+	if cursor != 3 || !more || len(storePage) != 3 || len(storePage[2].tasks) == 0 {
+		t.Fatal("journal references did not resolve")
+	}
+}
+
 func TestReplicationOutboxSnapshotSearchWork(t *testing.T) {
 	store := &ReplicationOutboxStore{path: filepath.Join(t.TempDir(), "outbox")}
 	for id := uint64(2); id <= 2048; id += 2 {

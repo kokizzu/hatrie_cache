@@ -236,6 +236,45 @@ func TestReplicationOutboxReconcileAllocations(t *testing.T) {
 	}
 }
 
+func TestReplicationOutboxLevelDBPageAllocations(t *testing.T) {
+	store, err := OpenLevelDBReplicationOutbox(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer store.Close()
+	for id := uint64(1); id <= 64; id++ {
+		if err := store.db.Put(replicationOutboxLevelDBJobKey(id), marshalReplicationOutboxReferenceBinary(id, id), nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// The original eager allocation on the same valid, contiguous records.
+	eager := func(after uint64, limit int) []replicationJob {
+		iter := store.db.NewIterator(util.BytesPrefix(replicationOutboxLevelDBJobPrefix), nil)
+		defer iter.Release()
+		jobs := make([]replicationJob, 0, limit)
+		for valid := iter.Seek(replicationOutboxLevelDBJobKey(after + 1)); valid && len(jobs) < limit; valid = iter.Next() {
+			record, err := unmarshalReplicationOutboxJob(iter.Value())
+			if err != nil {
+				t.Fatal(err)
+			}
+			jobs = append(jobs, record.decodedReplicationJob())
+		}
+		return jobs
+	}
+	for _, tc := range []struct {
+		after uint64
+		limit int
+	}{{0, 1}, {0, 64}, {61, 1024}, {64, 1024}} {
+		var page []replicationJob
+		before := testing.AllocsPerRun(50, func() { page = eager(tc.after, tc.limit) })
+		count := len(page)
+		after := testing.AllocsPerRun(50, func() { page, _, _ = store.jobPage(tc.after, tc.limit) })
+		if len(page) != count || after > before {
+			t.Errorf("after %d limit %d allocations %.0f to %.0f, count %d to %d", tc.after, tc.limit, before, after, count, len(page))
+		}
+	}
+}
+
 func TestReplicationOutboxRecoveryAllocations(t *testing.T) {
 	const count = 8
 	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecBinary, ReplicationOutboxCodecJSON} {

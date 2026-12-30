@@ -72467,3 +72467,25 @@ snapshots retain a linear search. Tests cover duplicate IDs, a missing
 completion with a dead-letter update and in-memory state on save errors.
 LevelDB is unchanged. CPU timing awaits CP4493 and FTS-205
 (load 12.70/12.02/12.83).
+
+## CP5134 — LevelDB outbox page allocation
+
+TestReplicationOutboxLevelDBPage compared 3e4c324be and the changed
+reader with 64 binary references. The invalid record at ID 65 is added
+only for the final two rows. Values are returned slice capacities in jobs.
+
+| Cursor / limit | Decoded jobs | Before | After |
+| --- | ---: | ---: | ---: |
+| 0 / 64 | 64 | 64 | 64 |
+| 61 / 1024 | 3 | 1024 | 3 |
+| 64 / 1024 | 0 | 1024 | 0 |
+| 64 / 1024 with invalid tail | 0 | 1024 | 0 |
+| 60 / 1024 with invalid tail | 4 | 1024 | 4 |
+
+For limits above four, stage up to four decoded jobs locally. A fifth
+job triggers full allocation and one copy of those first four jobs.
+TestReplicationOutboxLevelDBPageAllocations compared 50 reads per arm
+against eager allocation at 0/1, 0/64, 61/1024 and 64/1024. Allocation
+counts did not increase in ten repeats. Tests also check cursor movement,
+nil versus empty pages, lookahead and journal resolution. CPU timing
+awaits CP4493 and FTS-205 (load 10.42/10.51/11.95).

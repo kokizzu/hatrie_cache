@@ -690,7 +690,11 @@ func (store *ReplicationOutboxStore) levelDBJobPageLocked(afterID uint64, limit 
 	iter := store.db.NewIterator(util.BytesPrefix(replicationOutboxLevelDBJobPrefix), nil)
 	defer iter.Release()
 	valid := iter.Seek(replicationOutboxLevelDBJobKey(afterID + 1))
-	jobs := make([]replicationJob, 0, limit)
+	// Queue capacity can greatly exceed the remaining backlog. Stage a
+	// short tail locally and allocate the full page only if it overflows.
+	var tail [4]replicationJob
+	var jobs []replicationJob
+	count := 0
 	cursor := afterID
 	for valid {
 		id, ok := replicationOutboxLevelDBJobID(iter.Key())
@@ -698,13 +702,26 @@ func (store *ReplicationOutboxStore) levelDBJobPageLocked(afterID uint64, limit 
 			cursor = id
 			record, err := unmarshalReplicationOutboxJob(iter.Value())
 			if err == nil {
-				jobs = append(jobs, record.decodedReplicationJob())
+				if limit > len(tail) && count < len(tail) {
+					tail[count] = record.decodedReplicationJob()
+				} else {
+					if jobs == nil {
+						jobs = make([]replicationJob, count, limit)
+						copy(jobs, tail[:count])
+					}
+					jobs = append(jobs, record.decodedReplicationJob())
+				}
+				count++
 			}
 		}
 		valid = iter.Next()
-		if len(jobs) == limit {
+		if count == limit {
 			break
 		}
+	}
+	if jobs == nil {
+		jobs = make([]replicationJob, count)
+		copy(jobs, tail[:count])
 	}
 	return jobs, cursor, valid
 }
