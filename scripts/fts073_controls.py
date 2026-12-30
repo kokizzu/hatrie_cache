@@ -4725,6 +4725,10 @@ def ranked_insertion_source():
     if (hashlib.sha256(source.read_bytes()).hexdigest() != "9bdc65d04fae1cd83c49e21dad3d8f1658a006863e130a6d576e21a9374dc360"
             or hashlib.sha256(fixture.read_bytes()).hexdigest() != "4ca8bee93c3987fbcbd332964498de662ecac6d81a1a908f335804c7a0b6ac26"):
         raise ValueError("review CP4480 ranked inputs")
+    # FTS113 builds its index with fts112Index in a separate fixture.
+    corpus = source.with_name("fts112_ranked_test.go").read_bytes()
+    if hashlib.sha256(corpus).hexdigest() != "a3bed685c46162e759d2404b4c4c614b46734f07c56d2cdb80f6639fbe534315":
+        raise ValueError("review ranked corpus and coverage workloads")
     return source
 
 
@@ -5040,9 +5044,6 @@ def ranked_frequency_overlay(tmp):
 
 def ranked_coverage_source():
     source = ranked_insertion_source()
-    cases = source.with_name("fts112_ranked_test.go").read_bytes()
-    if hashlib.sha256(cases).hexdigest() != "a3bed685c46162e759d2404b4c4c614b46734f07c56d2cdb80f6639fbe534315":
-        raise ValueError("review ranked coverage workloads")
     fixture = source.with_name("fts207_rank_test.go").read_bytes()
     if hashlib.sha256(fixture).hexdigest() != "efd6e49ef5b100730aa5e4a294fcd1b9b31cef6a3ea24f6d04248a2118970fd8":
         raise ValueError("review ranked coverage cases")
@@ -5063,9 +5064,6 @@ def ranked_coverage_overlay(tmp):
 
 def ranked_single_score_overlay(tmp):
     source = ranked_insertion_source()
-    fixture = source.with_name("fts112_ranked_test.go").read_bytes()
-    if hashlib.sha256(fixture).hexdigest() != "a3bed685c46162e759d2404b4c4c614b46734f07c56d2cdb80f6639fbe534315":
-        raise ValueError("review CP4626 single score cases")
     text = source.read_text()
     # Keep the original scorer for multi-term queries and the exhaustive reference.
     start = text.index("func tokenPostingsBM25Score(")

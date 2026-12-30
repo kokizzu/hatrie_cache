@@ -2087,6 +2087,21 @@ class Controls(unittest.TestCase):
         return "".join(f"\n    fts113_heap_test.go:66: FTS113 {cell} allocs={count}"
                        for cell, count in zip(gate.FTS205.cells, counts[arm], strict=True))
 
+    def test_ranked_insertion_rejects_changed_corpus(self):
+        read = Path.read_bytes
+
+        def changed(path):
+            data = read(path)
+            if path.name == "fts112_ranked_test.go":
+                self.assertEqual(data.count(b"i < 8192"), 1)
+                return data.replace(b"i < 8192", b"i < 8191")
+            return data
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(Path, "read_bytes", changed):
+            with self.assertRaisesRegex(ValueError, "ranked corpus"):
+                gate.ranked_incremental_overlay(tmp)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
     def test_ranked_allocation_evidence(self):
         primary, typed = map(self.ranked_allocations, ("primary", "typed"))
         gate.verify_ranked_allocations(primary, typed + "\nFTS113 improving K1=0 allocs=17")

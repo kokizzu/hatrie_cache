@@ -69938,3 +69938,36 @@ Once all three loads are below 8 and runnable is at most 8 on 32 CPUs,
 use make -s fts205-preflight before reserving the exclusive slot.
 Keep the twelve half-second physical-core checks, postbuild checks,
 sibling monitoring and unchanged controls. No CPU timing or receipt.
+
+## CP5018 — Ranked benchmark corpus verification
+
+On 19101a4a7, the CP4480 checks covered the index and FTS113 queries
+but omitted fts112Index, which supplies the 8,194 documents. A simulated
+one-document reduction passed the old overlay check. The shared ranked
+input check now verifies the existing FTS112 fixture digest before writing
+the overlay. An edit anywhere in that fixture requires review.
+
+The six ranked Go files match CP4718 (8e6c45578). The only module
+manifest change moved x/sys v0.46.0 to direct dependencies. Go 1.26.11
+linux/amd64 is unchanged. Since CP4484, two additional FTS207 queries
+were added to fts112Queries, outside the FTS113 workload. The corpus
+builder, ranked implementation and heap fixture are unchanged.
+Reuse CP4718 race evidence and the CP4484 typed byte profiles.
+
+Fresh fts205-parity reproduced CP4480 in both builds with eight extra
+checks per build. Allocations per query from AllocsPerRun(5) follow.
+Each block is approximately ten percentage points saved.
+
+| Workload | Primary | Typed | Reduction |
+|---|---:|---:|---|
+| large | 4140 | 44 | ██████████ |
+| all | 8241 | 47 | ██████████ |
+| exact | 89 | 24 | ███████ |
+| replace | 136 | 36 | ███████ |
+| one | 28 | 27 | – |
+| repeated | 44 | 34 | ██ |
+| custom | 136 | 36 | ███████ |
+| miss | 2 | 2 | – |
+
+No timing receipt or production change. At 23:25 SGT loads were
+18.82/20.18/20.74, above the CP4493 limits.

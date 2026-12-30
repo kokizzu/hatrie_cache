@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5018 FTS-205 corpus check — 2026-12-30 23:25 SGT
+
+- [x] make -s test-fts073-controls failed only the changed-corpus test in 89.716s. After sharing the existing fixture digest all 337 passed in 56.660s.
+- [x] make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=fts205-parity waited 0.08s and passed in 9.78s. Primary/typed builds took 0.59/8.29s. Verified /tmp/fts205-001-oly81xb_ absent and all three optimization-tmp-current-status audits empty.
+
 ## CP5016 Bitmap writer size hints — 2026-12-30 23:15 SGT
 
 - [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test(ContainerBinary.*|BitmapFixedStructured.*|CanonicalFixedStructuredReplicationFallsBackForBase64Newlines|FixedStructuredReplicationErrorPreservesDestination)$'` passed 34 checks in 20.01s and again in 20.67s after adding newline fallbacks and guarding allocation assertions under race instrumentation. Both waits were zero.
