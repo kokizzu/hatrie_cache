@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5139 Mixed outbox prefix sizing — 2026-12-31 07:17 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxMixedPrefixGrowth' GOFLAGS='-count=1 -v'` passed baseline parity (7.21s wait, 15.40s run). The first comparison output was truncated. After verifying no active test or residual files, repeated the comparison (1.93s runner time). Two capacity regressions failed the gate.
+- Owned-temp status returned zero and the outbox and HTTP replicator scans were empty after testing. Removing the isolated probe restored a clean working tree before documentation.
+
 ## CP5138 Mixed outbox task validation — 2026-12-31 07:12 SGT
 
 - Discarded two TestCommandJournalMixedOutboxWork fixtures on 04e63ef45. The first lacked a journalable request (15.43s scheduling wait plus 20.51s execution). The second lacked a matching outbox sequence (zero wait plus 18.17s). Use SETSTR and sequence 5 on both records.

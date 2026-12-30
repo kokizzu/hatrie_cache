@@ -72569,3 +72569,33 @@ The first fallback and all later tasks still use normal command selection.
 Tests cover first, middle and last fallback positions, dynamic values,
 nested batches, binary payloads, unsupported JSON values and byte parity.
 CPU timing awaits CP4493 and FTS-205 (load 11.63/11.31/11.25).
+
+## CP5139 — Mixed outbox prefix sizing
+
+Rejected on be4684090. Do not retry this hint unchanged. For eight tasks
+from replicationOutboxBenchmarkJob(300, size), use a single string pair
+per task except for a numeric pair at the zero-based fallback position.
+Compare marshalOutboxWithResult with its default capacity against the
+larger of that minimum and the encoded size through the last compact
+task before fallback. Both task counts fit in one byte. Pre-encode the
+result outside both arms and use testing.AllocsPerRun(25) per arm.
+
+| Size | Fallback | Allocations before → after | Output capacity in bytes before → after |
+| ---: | ---: | ---: | ---: |
+| 32 | 0 | 9 → 9 | 1408 → 1408 |
+| 32 | 1 | 9 → 9 | 1408 → 1408 |
+| 32 | 4 | 9 → 8 | 1408 → 1536 |
+| 32 | 7 | 9 → 7 | 1408 → 1536 |
+| 4096 | 0 | 14 → 14 | 49152 → 49152 |
+| 4096 | 1 | 13 → 13 | 49152 → 49152 |
+| 4096 | 4 | 13 → 9 | 49152 → 40960 |
+| 4096 | 7 | 13 → 7 | 49152 → 40960 |
+| 65536 | 0 | 15 → 15 | 606208 → 606208 |
+| 65536 | 1 | 13 → 13 | 606208 → 606208 |
+| 65536 | 4 | 14 → 9 | 606208 → 540672 |
+| 65536 | 7 | 14 → 7 | 606208 → 581632 |
+
+All 12 outputs matched production bytes and unsupported channel values
+returned errors with nil output. Two small cases retained 128 extra bytes
+of output capacity each (+9.1%), failing the no-growth requirement.
+Removed the test-only candidate. No production change or CPU timing.
