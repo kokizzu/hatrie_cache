@@ -1,0 +1,73 @@
+package hatDataStructure
+
+import (
+	"encoding/base64"
+	"encoding/binary"
+	"reflect"
+	"slices"
+	"testing"
+)
+
+func TestSparseBitsetSnapshotWire(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		counts []int
+	}{
+		{"empty", nil},
+		{"singleton", []int{1}},
+		{"pair", []int{2}},
+		{"promoted", []int{3}},
+		{"array-limit", []int{4096}},
+		{"bitmap", []int{4097}},
+		{"mixed", []int{1, 2, 3, 4096, 4097}},
+		{"singletons-256", slices.Repeat([]int{1}, 256)},
+		{"pairs-256", slices.Repeat([]int{2}, 256)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			set := NewSparseBitset()
+			want := SparseBitsetSnapshot{Containers: make([]SparseBitsetContainerSnapshot, len(tc.counts))}
+			for i, n := range tc.counts {
+				key := SparseBitsetMaxContainerKey - uint64(len(tc.counts)-1-i)
+				c := SparseBitsetContainerSnapshot{Key: key, Cardinality: uint32(n)}
+				var raw []byte
+				if n > 4096 {
+					raw = make([]byte, 8192)
+				}
+				for j := range n {
+					low := uint16(0x1234 + j)
+					if j == n-1 {
+						low = 65535
+					}
+					set.Add(key<<16 | uint64(low))
+					if n > 4096 {
+						raw[low/8] |= 1 << (low % 8)
+					} else {
+						raw = binary.LittleEndian.AppendUint16(raw, low)
+					}
+				}
+				if n > 4096 {
+					c.Kind, c.Bits = "bitmap", base64.StdEncoding.EncodeToString(raw)
+				} else {
+					c.Kind, c.Values = "array", base64.StdEncoding.EncodeToString(raw)
+				}
+				want.Containers[i] = c
+				want.Cardinality += uint64(n)
+			}
+			got := set.Snapshot()
+			if !reflect.DeepEqual(got, want) {
+				t.Fatal("snapshot metadata, order or padded bytes differ")
+			}
+			restored, err := NewSparseBitsetFromSnapshot(got)
+			if err != nil || !slices.Equal(restored.Values(), set.Values()) {
+				t.Fatalf("round trip mismatch, err=%v", err)
+			}
+			allocs := testing.AllocsPerRun(100, func() { got = set.Snapshot() })
+			set.Remove(^uint64(0))
+			set.Add(0)
+			if !reflect.DeepEqual(got, want) {
+				t.Fatal("mutation changed saved snapshot")
+			}
+			t.Logf("snapshot allocations=%g", allocs)
+		})
+	}
+}

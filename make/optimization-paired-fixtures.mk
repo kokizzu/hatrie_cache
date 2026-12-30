@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-sparse-snapshot-primary
+test-sparse-snapshot-primary:
+	bash scripts/test_primary_fixtures.sh sparse-snapshot
+
 .PHONY: test-rpd216-sparse-replication
 test-rpd216-sparse-replication:
 	bash scripts/test_primary_fixtures.sh rpd216

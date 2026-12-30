@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4914 Sparse snapshots — 2026-12-30 15:48 SGT
+
+On cd82ec955, agent-tools test PKG=./hat/hatDataStructure passed the
+small-container, bitmap-transition and importer checks in 0.49s. The
+heavy test-sparse-snapshot-primary run passed those and nine new cases
+in 21.42s. Both waited 0.00s. Owned temp totals were zero after each.
+Verified /tmp/hatrie-primary-fixtures.1Xrmnkzy absent at 15:48:21.
+
 ## CP4913 Sparse replication — 2026-12-30 15:45 SGT
 
 The local hatCache lookup index built in 22.12s. On aa974820c the heavy

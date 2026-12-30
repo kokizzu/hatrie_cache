@@ -67292,3 +67292,39 @@ The generated snapshots use EncodeToString without line breaks. No common
 production workload was found for the fallback cost. Leave it unchanged.
 The earlier canonical validation scan rollback remains closed. No CPU
 timing or candidate implementation.
+
+## CP4914 — Portable sparse snapshot baseline
+
+On cd82ec955 with Go 1.26.11 linux/amd64,
+`make -s test-sparse-snapshot-primary` measured SparseBitset.Snapshot
+with testing.AllocsPerRun(100) after warmup. Construction, restore and
+verification were outside the measured calls. Each block represents 16
+allocations and each dot one.
+
+| Shape | Allocations per snapshot | Allocations |
+|---|---:|---|
+| empty | 0 | 0 |
+| singleton | 2 | ·· |
+| pair | 2 | ·· |
+| promoted | 2 | ·· |
+| array-limit | 4 | ···· |
+| bitmap | 3 | ··· |
+| mixed | 9 | ········· |
+| singletons-256 | 257 | ████████████████· |
+| pairs-256 | 257 | ████████████████· |
+
+The promoted case has three values. Array and bitmap boundary cases have
+4,096 and 4,097 values. The mixed input combines the five nonempty
+single-container shapes. The 256-container cases repeat the same low
+values under different keys. Exact padded Base64, metadata, order,
+restore and mutation independence passed. Live DUMP bypasses this work.
+snapshotEntryForStoreLockedWithStats calls this writer through sparseBitsetData.
+
+For CP4915 test reusing only the preceding immutable Values string when
+adjacent inline containers have the same count and low values. The existing
+inline layout benchmark uses keys spaced by 65,536. Include distinct and
+alternating low values, changed cardinality, empty, promoted and bitmap
+controls. Reject output differences, frame growth or increased heap cost.
+Require stable same-source controls before CPU timing. Keep the generic
+search regression, sparse restore chunk rejection and Count-Min writer
+stack regressions closed. No speed claim from allocation counts.
