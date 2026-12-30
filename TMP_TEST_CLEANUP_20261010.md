@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4953 Quantile cache memory — 2026-12-30 18:21 SGT
+
+The heavy target `test-quantile-cache-memory` on 6ae813a4d took 76.84s
+with no slot wait. Cache builds took 49s and 25s. Both preflights passed
+and 72 fresh processes completed in 1.90s. Verified removal of
+`/tmp/hatrie-primary-fixtures.TEdiKXvW` and zero owned temporary paths.
+Reuse these observations while the builds and workload remain equivalent.
+
 ## CP4952 Fenwick size screen — 2026-12-30 18:17 SGT
 
 On 729b9c350 the agent-tools test target passed three FenwickTree

@@ -68194,3 +68194,59 @@ check snapshot and restore independence. Production is unchanged.
 For CP4953 inspect the quantile cache callers and define cold and warm
 retention checks for the CP4950 builds before adoption. Keep post-query
 heap and retained heap separate from CP4949 allocation totals.
+
+## CP4953 — Quantile cache memory
+
+Before measuring, fix GET and INFOQ on CP4950 compressed and wide
+sketches. Use a fresh one-P process with GOGC=100 for each observation.
+Cold means the first query. Warm means 64 queries after one warmup.
+Keep the trie and final reply live. Record absolute heap immediately
+after queries and after one diagnostic GC, separately from bytes
+allocated during queries. Compare exact replies. Rotate two references
+from the primary binary and one candidate through RBC, BCR, CRB.
+Hold on any candidate range entirely above pooled references. Report
+overlapping median increases too. This is a screen, not CPU evidence.
+
+On 6ae813a4d, `make -s test-quantile-cache-memory` exercised the locked
+INFOQ and GET paths through ExecuteCommand. Both read sketch Info.
+Monitoring also uses Info and LevelDB reads EncodedSize directly.
+Those two paths remain unmeasured. The candidate used the CP4950
+scratch-only substitution. All 72 processes agreed with their respective
+reference replies, including encoded sizes 4,390 and 134,101.
+
+Medians compare six primary observations with three borrowed observations.
+Allocated bytes and GC counts cover the query batch. Heap is absolute
+bytes with the cache and last response live. Each block represents five
+percentage points of allocated bytes saved, rounded.
+
+| Command/shape/phase | Allocated B | Heap after B | After one GC B | Query GCs | Saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| INFOQ/compressed/cold | 966560 → 963600 | 2303272 → 2300048 | 1846136 → 1846032 | 0 → 0 | 0.3% · |
+| INFOQ/compressed/warm | 532480 → 327680 | 2835320 → 2628768 | 1845704 → 1847072 | 0 → 0 | 38.5% ████████ |
+| INFOQ/wide/cold | 1864992 → 1766928 | 3488448 → 3390664 | 2105052 → 2105480 | 0 → 0 | 5.3% █ |
+| INFOQ/wide/warm | 15221304 → 8929712 | 5009704 → 4570344 | 2057740 → 2058176 | 5 → 3 | 41.3% ████████ |
+| GET/compressed/cold | 966560 → 963600 | 2303136 → 2300288 | 1846000 → 1846272 | 0 → 0 | 0.3% · |
+| GET/compressed/warm | 532480 → 327680 | 2835560 → 2627840 | 1845944 → 1846144 | 0 → 0 | 38.5% ████████ |
+| GET/wide/cold | 1864992 → 1766928 | 3488152 → 3389720 | 2104744 → 2104544 | 0 → 0 | 5.3% █ |
+| GET/wide/warm | 15221348 → 8929744 | 5009268 → 4150432 | 2057592 → 2057992 | 5 → 3 | 41.3% ████████ |
+
+No candidate range lay entirely above its references. All eight median
+allocation totals and immediate heap readings fell. Six post-GC medians
+rose by 200–1,368 bytes. Preserve these overlapping ranges as unresolved.
+
+| Command/shape/phase | Primary after one GC B | Borrowed after one GC B |
+| --- | ---: | ---: |
+| INFOQ/compressed/cold | 1845296–1846784 | 1844720–1846992 |
+| INFOQ/compressed/warm | 1845040–1847872 | 1846592–1847392 |
+| INFOQ/wide/cold | 2104384–2111624 | 2104608–2105616 |
+| INFOQ/wide/warm | 2057024–2058296 | 2056840–2059600 |
+| GET/compressed/cold | 1845296–1846688 | 1845360–1850936 |
+| GET/compressed/warm | 1844584–1847376 | 1845680–1847232 |
+| GET/wide/cold | 2104240–2110552 | 2104536–2105016 |
+| GET/wide/warm | 2056104–2058512 | 2057656–2058680 |
+
+Keep production unchanged. For CP4954 check whether the candidate keeps
+the backing array reachable after dropping the sketch. Include retained
+and detached controls. Check the first GC separately from any later
+diagnostic collection. This cannot establish whole-cache neutrality.
+Do not repeat CP4953 to seek favorable medians.

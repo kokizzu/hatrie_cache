@@ -1,5 +1,9 @@
 # Sketch and filter benchmark coverage
 
+.PHONY: test-quantile-cache-memory
+test-quantile-cache-memory:
+	bash scripts/test_primary_fixtures.sh quantile-memory
+
 .PHONY: benchmark-quantile-size
 benchmark-quantile-size:
 	bash scripts/test_primary_fixtures.sh quantile-cpu
