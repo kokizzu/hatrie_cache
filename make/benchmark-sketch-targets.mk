@@ -1,6 +1,9 @@
 # Sketch and filter benchmark coverage
 
-.PHONY: test-cms-row-pairs
+.PHONY: test-cms-row-pairs test-cms-row-safety
+test-cms-row-safety:
+	bash scripts/test_primary_fixtures.sh cms-row-safety
+
 test-cms-row-pairs:
 	bash scripts/test_primary_fixtures.sh cms-row-pairs
 

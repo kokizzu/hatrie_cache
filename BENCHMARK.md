@@ -68634,3 +68634,46 @@ frame-tool tests passed, including missing calls and growth in each
 frame. This static check establishes neither peak stack nor CPU speed.
 Keep the paired row loop isolated for public malformed-state and
 resource checks. Do not transfer results to constructor decode reuse.
+
+## CP4966 — Count-Min public restore safety
+
+Use the unchanged CP4965 paired row loop. Require identical public
+state, independent results, matching error types and text, race checks
+and vet in both builds. Compare six identical batches per case with
+one P and no GC during measurement. Use one restore per batch for
+1 MiB and 8 MiB counter arrays and ten for other cases. Require exact
+allocation and byte parity. Include the original 16 B, 4 KiB, 1 MiB,
+8 MiB and explicit zero 4 KiB sizes, odd widths, saturation, lazy
+storage and the ordinary 20,000-key workload. No timing or adoption.
+
+On e0949246c, `make -s test-cms-row-safety` passed in both builds.
+All 33 invalid inputs returned zero state with matching error types
+and messages in normal and race builds. Coverage includes malformed
+alphabet, truncation, padding, CRLF, totals and shape precedence.
+Both builds tested the hatCache constructor exposed by the root API.
+Race-enabled vet passed.
+
+Per restore, both builds returned identical results and heap counts.
+Each block represents one allocation. The maximum width case is lazy.
+The explicit zero case contains 4 KiB of zero counters.
+
+| Width × depth or workload | Allocations | Bytes | Allocations per restore |
+| --- | ---: | ---: | :--- |
+| 1x1 | 3 | 16 | ███ |
+| 2x1 | 3 | 40 | ███ |
+| 3x1 | 3 | 48 | ███ |
+| 191x1 | 3 | 2304 | ███ |
+| 192x1 | 3 | 2304 | ███ |
+| 193x1 | 3 | 2688 | ███ |
+| 2048x4 | 3 | 114688 | ███ |
+| 8193x4 | 3 | 417792 | ███ |
+| 16777216x1 | 0 | 0 | 0 |
+| 4x1 | 3 | 64 | ███ |
+| 1024x1 | 3 | 13824 | ███ |
+| 262144x1 | 3 | 3162112 | ███ |
+| 2097152x1 | 4 | 25182232 | ████ |
+| zero | 2 | 9728 | ██ |
+| ordinary | 3 | 114688 | ███ |
+
+These checks cover the paired row loop only. They do not reopen
+constructor decode reuse or establish CPU performance.

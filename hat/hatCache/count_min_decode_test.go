@@ -3,6 +3,7 @@ package hatCache
 import (
 	"bytes"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/binary"
 	"errors"
 	"fmt"
@@ -11,10 +12,89 @@ import (
 	"runtime"
 	"runtime/debug"
 	"strconv"
+	"strings"
 	"testing"
 
 	"hatrie_cache/hat/hatDataStructure"
 )
+
+func TestCountMinSketchSnapshotPublicRestore(t *testing.T) {
+	shapes := append(countMinSnapshotShapes(), countMinSnapshotShape{4, 1}, countMinSnapshotShape{1024, 1},
+		countMinSnapshotShape{262144, 1}, countMinSnapshotShape{2097152, 1})
+	for _, shape := range shapes {
+		t.Run(shape.name(), func(t *testing.T) {
+			want, snapshot, _ := shape.fixture(t)
+			checkCountMinRestore(t, shape.name(), snapshot, want)
+		})
+	}
+	t.Run("zero", func(t *testing.T) {
+		snapshot := CountMinSketchSnapshot{Width: 1024, Depth: 1, Counters: base64.StdEncoding.EncodeToString(make([]byte, 4096))}
+		checkCountMinRestore(t, "zero", snapshot, CountMinSketch{width: 1024, depth: 1})
+	})
+	t.Run("ordinary", func(t *testing.T) {
+		want := NewDefaultCountMinSketch()
+		for i := 0; i < 20000; i++ {
+			want.Add("aggregate-key-"+strconv.Itoa(i), 1)
+		}
+		checkCountMinRestore(t, "ordinary", want.Snapshot(), want)
+	})
+}
+
+func checkCountMinRestore(t *testing.T, name string, snapshot CountMinSketchSnapshot, want CountMinSketch) {
+	t.Helper()
+	restore := func() CountMinSketch {
+		got, err := NewCountMinSketchFromSnapshot(snapshot)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return got
+	}
+	first, second := restore(), restore()
+	if !reflect.DeepEqual(first, want) {
+		t.Fatal("restore changed state")
+	}
+	clear(first.counters)
+	if !reflect.DeepEqual(second, want) || !reflect.DeepEqual(restore(), want) {
+		t.Fatal("restore shared counters")
+	}
+	if os.Getenv("HATRIE_CMS_RESTORE_HEAP") == "1" {
+		checkCountMinDecodeHeap(t, name, restore, want)
+	}
+}
+
+func TestCountMinSketchSnapshotPublicErrors(t *testing.T) {
+	baseline := CountMinSketchSnapshot{Width: 2, Depth: 1, TotalCount: 3, Counters: "AQAAAAIAAAA="}
+	check := func(name string, s CountMinSketchSnapshot) {
+		t.Helper()
+		got, err := NewCountMinSketchFromSnapshot(s)
+		if err == nil || !reflect.DeepEqual(got, CountMinSketch{}) {
+			t.Fatalf("%s returned partial state or missing error: %v", name, err)
+		}
+		t.Logf("cms-restore-error %s %T %q", name, err, err.Error())
+	}
+	for i := 0; i < len(baseline.Counters); i++ {
+		s := baseline
+		s.Counters = s.Counters[:i] + "!" + s.Counters[i+1:]
+		check("alphabet-"+strconv.Itoa(i), s)
+		s.Counters = baseline.Counters[:i]
+		check("truncate-"+strconv.Itoa(i), s)
+	}
+	for i, counters := range []string{"AQAA=AAAAAA=", "AQAAAAIAAA==", "AQAAAAIAAAA=\r\n", strings.Repeat("A", 16)} {
+		s := baseline
+		s.Counters = counters
+		check("length-or-padding-"+strconv.Itoa(i), s)
+	}
+	for _, count := range []uint64{0, 2, 4} {
+		s := baseline
+		s.TotalCount = count
+		check("total-"+strconv.Itoa(int(count)), s)
+	}
+	for _, width := range []uint64{0, maxCountMinSketchCounters + 1} {
+		s := baseline
+		s.Width, s.Counters = width, "!"
+		check("shape-"+strconv.Itoa(int(width)), s)
+	}
+}
 
 func TestCountMinSketchSnapshotRowParity(t *testing.T) {
 	outcome := func(data []byte, width uint64, depth uint8, total uint64) (result string) {
@@ -163,6 +243,10 @@ func checkCountMinDecodeHeap(t *testing.T, name string, decode func() CountMinSk
 	}
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
 	var results [10]CountMinSketch
+	live := results[:]
+	if len(want.counters) >= 1<<18 {
+		live = live[:1]
+	}
 	var before, after runtime.MemStats
 	var allocs, size uint64
 	for sample := range 6 {
@@ -171,7 +255,7 @@ func checkCountMinDecodeHeap(t *testing.T, name string, decode func() CountMinSk
 			t.Fatal("warmup changed result")
 		}
 		runtime.ReadMemStats(&before)
-		for i := range results {
+		for i := range live {
 			results[i] = decode()
 		}
 		runtime.ReadMemStats(&after)
@@ -181,7 +265,7 @@ func checkCountMinDecodeHeap(t *testing.T, name string, decode func() CountMinSk
 				sample, a, s, allocs, size, after.NumGC-before.NumGC)
 		}
 		allocs, size = a, s
-		for _, got := range results {
+		for _, got := range live {
 			if !reflect.DeepEqual(got, want) {
 				t.Fatal("measured decode changed result")
 			}

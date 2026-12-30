@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4966 Count-Min restore safety — 2026-12-30 19:29 SGT
+
+On e0949246c, 30 focused baseline checks passed in 18.15s.
+`test-cms-row-safety` passed in 199.63s without queueing. Race, vet and
+normal heap stages including builds took 84s, 8s and 46s for primary
+and 41s, 3s and 17s for pairs. Verified removal of
+`/tmp/hatrie-primary-fixtures.N6OfINjp` and zero owned paths after
+each run. Reuse these results until the candidate, restore path or
+toolchain changes.
+
 ## CP4965 Count-Min row validation — 2026-12-30 19:23 SGT
 
 On dcad22748, 12 baseline checks took 16.37s and 13 expanded checks

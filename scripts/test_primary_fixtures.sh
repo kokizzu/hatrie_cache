@@ -29,7 +29,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    cms-decode|cms-row-pairs) fixtures=(hat/hatCache/count_min_decode_test.go) ;;
+    cms-decode|cms-row-pairs|cms-row-safety) fixtures=(hat/hatCache/count_min_decode_test.go) ;;
     hll-payload|hll-payload-safety|hll-payload-inputs|hll-payload-cpu)
         fixtures=(hat/hatDataStructure/hyperloglog_decode_test.go hat/hatDataStructure/partial_aggregate_envelope_benchmark_test.go) ;;
     tdigest-decode|tdigest-payload|tdigest-safety|tdigest-inputs|tdigest-cpu) fixtures=(hat/hatDataStructure/tdigest_decode_test.go) ;;
@@ -110,7 +110,7 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
-if [[ ${1:-} == cms-row-pairs ]]; then
+if [[ ${1:-} == cms-row-pairs || ${1:-} == cms-row-safety ]]; then
     codec=hat/hatCache/count_min_sketch.go
     for arm in primary pairs; do
         started=$SECONDS
@@ -129,6 +129,29 @@ if [[ ${1:-} == cms-row-pairs ]]; then
             }' "$codec"
             grep -q 'pair := binary.LittleEndian.Uint64(data' "$codec"
         fi
+        if [[ $1 == cms-row-safety ]]; then
+            unset HATRIE_CMS_RESTORE_HEAP
+            run='^Test(CountMinSketchSnapshot(Public|RowParity|Validation|RoundTrip|Interop)|SnapshotOperationValueSizeSupportsCountMinSketch)'
+            go test -mod=readonly -race -count=1 -v -run "$run" ./hat/hatCache \
+                > "$arm.race" || { cat "$arm.race"; exit 1; }
+            grep -q '^--- PASS: TestCountMinSketchSnapshotPublicRestore ' "$arm.race"
+            sed -n 's/^.*: cms-restore-error //p' "$arm.race" > "$arm.errors"
+            test "$(wc -l < "$arm.errors")" -eq 33
+            echo "$arm race including build in $((SECONDS-started))s"
+            started=$SECONDS
+            go vet -mod=readonly -race ./hat/hatCache
+            echo "$arm vet in $((SECONDS-started))s"
+            started=$SECONDS
+            go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
+            GOMAXPROCS=1 HATRIE_CMS_RESTORE_HEAP=1 ./"$arm.test" -test.v -test.run "$run" \
+                > "$arm.log" || { cat "$arm.log"; exit 1; }
+            sed -n 's/^.*: cms-restore-error //p' "$arm.log" > "$arm.normal-errors"
+            diff -u "$arm.errors" "$arm.normal-errors"
+            sed -n 's/^.*: cms-decode-heap //p' "$arm.log" > "$arm.heap"
+            test "$(wc -l < "$arm.heap")" -eq 15
+            echo "$arm heap including build in $((SECONDS-started))s"
+            continue
+        fi
         go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
         ./"$arm.test" -test.v -test.run '^Test(CountMinSketchSnapshot(RowParity|Validation|RoundTrip|Interop)|SnapshotOperationValueSizeSupportsCountMinSketch)' \
             > "$arm.log" || { cat "$arm.log"; exit 1; }
@@ -136,6 +159,12 @@ if [[ ${1:-} == cms-row-pairs ]]; then
         grep -Eq '^652 [0-9a-f]{64}$' "$arm.parity"
         echo "$arm checks including build in $((SECONDS-started))s"
     done
+    if [[ $1 == cms-row-safety ]]; then
+        diff -u primary.errors pairs.errors
+        diff -u primary.heap pairs.heap
+        cat primary.heap
+        exit 0
+    fi
     diff -u primary.parity pairs.parity
     cat primary.parity
     python3 -B "$repo/scripts/bloom_restore_frames.py" --count-min-rows primary.test pairs.test
