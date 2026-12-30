@@ -350,20 +350,25 @@ func (topology ClusterTopology) RouteForKey(key string) (TopologyRoute, bool) {
 }
 
 func (topology ClusterTopology) FullReplicaShard() (TopologyShard, bool) {
-	nodes := cloneNodes(topology.Nodes)
+	nodes := topology.Nodes
 	if len(nodes) == 0 {
 		return TopologyShard{}, false
 	}
-	sort.Slice(nodes, func(i, j int) bool { return nodes[i].ID < nodes[j].ID })
 	primary := strings.TrimSpace(topology.Self)
 	if primary == "" || !nodeExists(nodes, primary) {
 		primary = nodes[0].ID
+		for i := 1; i < len(nodes); i++ {
+			primary = min(primary, nodes[i].ID)
+		}
 	}
 	replicas := make([]string, 0, len(nodes)-1)
-	for _, node := range nodes {
-		if node.ID != primary {
-			replicas = append(replicas, node.ID)
+	for i := range nodes {
+		if id := nodes[i].ID; id != primary {
+			replicas = append(replicas, id)
 		}
+	}
+	if !sort.StringsAreSorted(replicas) {
+		sort.Strings(replicas)
 	}
 	return TopologyShard{ID: 0, Primary: primary, Replicas: replicas}, true
 }

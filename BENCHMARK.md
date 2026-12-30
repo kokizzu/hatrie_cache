@@ -70936,3 +70936,20 @@ per shard. All 20 repeats passed. CPU timing deferred at 15.02/10.46/10.06.
 | --- | ---: | ---: | ---: |
 | Hash | 11 / 23 / 71 | 2 | 6 |
 | 128 buckets | 12 / 24 / 72 | 3 | 7 |
+
+## CP5057 — Generic full-replica routing
+
+FullReplicaShard now reads node IDs directly, finds the minimum ID when
+Self is blank or absent and sorts only unordered output IDs. The frozen
+c54cc42dc implementation agreed on empty, singleton, duplicate, blank and
+unordered IDs, whitespace in Self, output capacity and caller isolation.
+
+TestFullReplicaShardAllocations uses AllocsPerRun(100) with Self set to
+1000 and consecutive IDs starting at 1000 in both directions. The original
+failed the allocation budget in all ten cases. Twenty repeats passed after
+the change. Host load 12.56/11.02/10.33 exceeded the CPU timing gate.
+
+| Nodes | Allocations per call on c54cc42dc | Verified upper bound |
+| --- | ---: | ---: |
+| 1 | 2 | 0 |
+| 4, 16, 64, 256 | 5 | 1 |

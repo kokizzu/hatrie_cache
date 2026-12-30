@@ -10,11 +10,78 @@ import (
 	"testing"
 )
 
+func (topology ClusterTopology) fullReplicaShardControl() (TopologyShard, bool) {
+	nodes := cloneNodes(topology.Nodes)
+	if len(nodes) == 0 {
+		return TopologyShard{}, false
+	}
+	sort.Slice(nodes, func(i, j int) bool { return nodes[i].ID < nodes[j].ID })
+	primary := strings.TrimSpace(topology.Self)
+	if primary == "" || !nodeExists(nodes, primary) {
+		primary = nodes[0].ID
+	}
+	replicas := make([]string, 0, len(nodes)-1)
+	for _, node := range nodes {
+		if node.ID != primary {
+			replicas = append(replicas, node.ID)
+		}
+	}
+	return TopologyShard{ID: 0, Primary: primary, Replicas: replicas}, true
+}
+
+func TestFullReplicaShardParity(t *testing.T) {
+	for _, ids := range [][]string{nil, {"a"}, {"a", "b", "c"}, {"z", "b", "a", "b"}, {"b", "", "b", "c"}, {"a", "a"}} {
+		var nodes []TopologyNode
+		for i, id := range ids {
+			nodes = append(nodes, TopologyNode{ID: id, Address: strconv.Itoa(i)})
+		}
+		before := append([]TopologyNode(nil), nodes...)
+		for _, self := range []string{"", "missing", " b ", "a", "z"} {
+			topology := ClusterTopology{Self: self, Nodes: nodes}
+			want, ok := topology.fullReplicaShardControl()
+			for range 2 {
+				got, found := topology.FullReplicaShard()
+				if found != ok || !reflect.DeepEqual(got, want) || cap(got.Replicas) != cap(want.Replicas) {
+					t.Fatalf("ids=%q self=%q got %+v/%v want %+v/%v", ids, self, got, found, want, ok)
+				}
+				if len(got.Replicas) > 0 {
+					got.Replicas[0] = "changed"
+				}
+				if !reflect.DeepEqual(nodes, before) {
+					t.Fatal("modified caller nodes")
+				}
+			}
+		}
+	}
+}
+
+func TestFullReplicaShardAllocations(t *testing.T) {
+	for _, n := range []int{1, 4, 16, 64, 256} {
+		for _, reverse := range []bool{false, true} {
+			topology := ClusterTopology{Self: "1000"}
+			for i := range n {
+				index := i
+				if reverse {
+					index = n - 1 - i
+				}
+				topology.Nodes = append(topology.Nodes, TopologyNode{ID: strconv.Itoa(1000 + index)})
+			}
+			var shard TopologyShard
+			cost := testing.AllocsPerRun(100, func() {
+				shard, _ = topology.FullReplicaShard()
+			})
+			if len(shard.Replicas) != n-1 || cost > 1 || (n == 1 && cost != 0) {
+				t.Errorf("nodes=%d reverse=%v replicas=%d allocs=%v", n, reverse, len(shard.Replicas), cost)
+			}
+		}
+	}
+}
+
 // Frozen at acf8ce47d to preserve the original duplicate-ID sort behavior.
 func (topology ClusterTopology) routeForKeyControl(key string) (TopologyRoute, bool) {
 	mode := ModeFor(topology)
 	if mode == TopologyModeFullReplica {
-		shard, ok := topology.FullReplicaShard()
+		shard, ok := topology.fullReplicaShardControl()
 		if !ok {
 			return TopologyRoute{}, false
 		}
