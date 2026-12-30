@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4871 direct scalar comparison — 2026-12-30 12:17 SGT
+
+On 8976a60f1, Go 1.26.11, inspect-restore-scalar-primary waited
+80.52s and passed in 44.99s. Primary and trial resource stages took
+4.67s and 4.69s, store parity 4.35s and 3.94s, combined string and
+mixed allocation runs 14.69s and 12.25s. One combined run avoided
+repeating setup and rollback checks. Immediate temp audit zero and
+exact fixture absence verified.
+
 ## CP4870 scalar decoding — 2026-12-30 12:13 SGT
 
 On 9485955a3, Go 1.26.11, test-restore-decode-lengths passed in

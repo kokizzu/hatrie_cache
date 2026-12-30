@@ -32,9 +32,12 @@ inspect-restore-string-result:
 inspect-restore-mixed-result:
 	python3 -B scripts/restore_stale_page.py --string-decode --named-result --mixed
 
-.PHONY: inspect-restore-scalar-result
+.PHONY: inspect-restore-scalar-result inspect-restore-scalar-primary
 inspect-restore-scalar-result:
 	python3 -B scripts/restore_stale_page.py --scalar
+
+inspect-restore-scalar-primary:
+	python3 -B scripts/restore_stale_page.py --scalar-primary
 
 .PHONY: check-restore-decode-controls
 check-restore-decode-controls:

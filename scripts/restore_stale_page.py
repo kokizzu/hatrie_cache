@@ -50,8 +50,10 @@ def compare(root, overlay):
             raise SystemExit("allocation gate failed")
 
 
-def compare_store(root, overlay, string_decode=False, mixed=False, baseline=None):
-    suite = "RestoreMixedStore" if mixed else "RestoreStaleStore"
+def compare_store(root, overlay, string_decode=False, mixed=False, baseline=None, both=False):
+    suites = ["RestoreMixedStore" if mixed else "RestoreStaleStore"]
+    if both:
+        suites = ["RestoreStaleStore", "RestoreMixedStore"]
     required = ("TestRestoreStaleStore", "TestSortedStalePageParity",
                 "TestLoadLevelDBRollsBackExistingKeysAfterApplyFailure",
                 "TestLocalPartitionPersistentRestoreRollsBackAllPartitionsOnError")
@@ -60,29 +62,29 @@ def compare_store(root, overlay, string_decode=False, mixed=False, baseline=None
     if string_decode:
         tests += "|DenseStringDecode|LevelDBBinary"
         required += ("TestDenseStringDecode",)
-    if mixed:
+    if mixed or both:
         tests += "|RestoreMixedStore"
-    cases = [f"{db}/p{parts}/stale{stale}" for db in ("leveldb", "pebble")
+    cases = [f"{suite}/{db}/p{parts}/stale{stale}" for suite in suites for db in ("leveldb", "pebble")
              for parts in (0, 8) for stale in (0, 1, 1024, 1025)]
     builds = [(baseline.parent if baseline else root, baseline), (root, overlay)]
     for directory, build in builds:
         result = run(directory, build, f"-run=Test({tests})", "-count=1", "-v", source_name=source_name)
-        for name in [*required, *("Test" + suite + "/" + case for case in cases)]:
+        for name in [*required, *("Test" + case for case in cases)]:
             if f"--- PASS: {name} (" not in result:
                 raise SystemExit(f"missing parity test {name}")
     samples = {}
     for directory, build in builds:
-        output = run(directory, build, "-run=^$", f"-bench=^Benchmark{suite}$",
+        output = run(directory, build, "-run=^$", f"-bench=^Benchmark({'|'.join(suites)})$",
                      "-benchmem", "-benchtime=5x", "-count=5", source_name=source_name)
         for case in cases:
-            pairs = re.findall(rf"^Benchmark{suite}/{case}(?:-\d+)?\s+5\s+.*?\s+(\d+) B/op\s+(\d+) allocs/op", output, re.M)
+            pairs = re.findall(rf"^Benchmark{case}(?:-\d+)?\s+5\s+.*?\s+(\d+) B/op\s+(\d+) allocs/op", output, re.M)
             if len(pairs) != 5:
                 raise SystemExit(output)
             samples[build, case] = tuple(median(map(int, col)) for col in zip(*pairs))
     failed = []
     for case in cases:
         base, trial = samples[baseline, case], samples[overlay, case]
-        print(case, "median (B/op, allocs/op)", base, trial)
+        print(case if both else case.split("/", 1)[1], "median (B/op, allocs/op)", base, trial)
         if string_decode:
             if any(b >= a for a, b in zip(base, trial)):
                 failed.append(case)
@@ -153,7 +155,7 @@ def string_decode_trial(named_result=False):
     return source, original.replace(old, new)
 
 
-def scalar_trial():
+def scalar_trial(primary=False):
     source, named = string_decode_trial(named_result=True)
     # Reuse the production scalar cases, including the signed range check.
     reader = named.index("func (reader *levelDBBinaryReader) readSnapshotEntryValue(")
@@ -167,8 +169,10 @@ def scalar_trial():
     switch = "\tentry.Key = key\n\tentry.Type = entryType\n\tswitch entryType {\n"
     scalar = named[:start] + switch + cases + "\tdefault:\n" + named[end:]
     with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
-        builds = []
+        builds = {}
         for label, contents in (("named", named), ("scalar", scalar)):
+            if primary and label == "named":
+                continue
             root = Path(directory) / label
             root.mkdir()
             trial = root / source.name
@@ -176,13 +180,13 @@ def scalar_trial():
             print("Disposable fixture", root, trial, overlay, flush=True)
             trial.write_text(contents)
             overlay.write_text(json.dumps({"Replace": {str(source): str(trial)}}))
-            builds.append(overlay)
-        baseline, overlay = builds
-        decoder_resources(overlay.parent, overlay, baseline)
-        compare_store(overlay.parent, overlay, string_decode=True, mixed=True, baseline=baseline)
+            builds[label] = overlay
+        baseline, overlay = builds.get("named"), builds["scalar"]
+        decoder_resources(overlay.parent, overlay, baseline, scalar=True)
+        compare_store(overlay.parent, overlay, string_decode=True, mixed=True, baseline=baseline, both=primary)
 
 
-def decoder_resources(root, overlay, baseline=None):
+def decoder_resources(root, overlay, baseline=None, scalar=False):
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
     symbol = "unmarshalLevelDBEntryBinary"
@@ -199,7 +203,7 @@ def decoder_resources(root, overlay, baseline=None):
         if build:
             command.append("-overlay=" + str(build))
         subprocess.run([*command, "./hat/hatCache"], env=env, check=True)
-        if baseline:
+        if scalar:
             parity = subprocess.run(
                 [binary, "-test.v", "-test.run=^TestDense(StringDecode|DecodeLengths|DecodeCounterBounds)$"],
                 env=dict(env, GOMAXPROCS="1"), text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -224,7 +228,9 @@ def decoder_resources(root, overlay, baseline=None):
         if {p.name for p in directory.iterdir()} != {"leveldb_storage_format.go", "overlay.json"}:
             raise SystemExit("unexpected decoder fixture residue")
     failed = ["frame"] if frames[1] > frames[0] else []
-    improve = {"bytes", "counter"} if baseline else {"string"}
+    improve = {"bytes", "counter"} if scalar else set()
+    if not baseline:
+        improve.add("string")
     for key in sorted(cases):
         base, trial = (arm[key] for arm in costs)
         print(key, base, trial)
@@ -243,6 +249,7 @@ def main():
     mode.add_argument("--decode-resources", action="store_true")
     mode.add_argument("--decode-lengths", action="store_true")
     mode.add_argument("--scalar", action="store_true")
+    mode.add_argument("--scalar-primary", action="store_true")
     parser.add_argument("--named-result", action="store_true")
     parser.add_argument("--mixed", action="store_true")
     args = parser.parse_args()
@@ -250,8 +257,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.scalar:
-        scalar_trial()
+    if args.scalar or args.scalar_primary:
+        scalar_trial(primary=args.scalar_primary)
         return
     if args.profile:
         profile_store()

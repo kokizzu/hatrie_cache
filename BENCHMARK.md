@@ -66253,3 +66253,58 @@ of savings against the string-only overlay.
 
 All 16 cases improved on both measures. These are incremental savings
 against CP4866. CPU timing and production adoption remain deferred.
+
+## CP4871 — Scalar restore comparison against master, 2026-12-30
+
+`inspect-restore-scalar-primary` compared 8976a60f1 and the CP4870
+overlay directly on Go 1.26.11 linux/amd64. Both passed dispatch,
+ownership, counter limits, exact restore and rollback checks. Both
+decoder frames measured 192 B. With CP4865 settings each of strings,
+bytes and counters saved 320 B and one allocation per decode. Costs
+matched on all seven structured fixtures.
+
+One P, five samples of five loads per cell, with setup and validation
+outside Load. The string suite uses 1,024 strings and the mixed suite
+uses CP4869's four equal groups. Median bytes / allocations per load.
+Each block represents about two percentage points of byte savings.
+
+| Data | Case | Primary | Scalar | Bytes saved |
+| --- | --- | ---: | ---: | --- |
+| String | leveldb/p0/stale0 | 1014264 / 5715 | 686584 / 4691 | ████████████████ 32.31% |
+| String | leveldb/p0/stale1 | 1014376 / 5718 | 686696 / 4694 | ████████████████ 32.30% |
+| String | leveldb/p0/stale1024 | 1050732 / 5758 | 723048 / 4734 | ████████████████ 31.19% |
+| String | leveldb/p0/stale1025 | 1050972 / 5761 | 723292 / 4737 | ████████████████ 31.18% |
+| String | leveldb/p8/stale0 | 1290324 / 5880 | 962643 / 4856 | █████████████ 25.40% |
+| String | leveldb/p8/stale1 | 1295316 / 5881 | 967632 / 4857 | █████████████ 25.30% |
+| String | leveldb/p8/stale1024 | 1296148 / 5951 | 968468 / 4927 | █████████████ 25.28% |
+| String | leveldb/p8/stale1025 | 1297184 / 5952 | 969504 / 4928 | █████████████ 25.26% |
+| String | pebble/p0/stale0 | 1023110 / 5773 | 687294 / 4688 | ████████████████ 32.82% |
+| String | pebble/p0/stale1 | 1016601 / 5732 | 688145 / 4700 | ████████████████ 32.31% |
+| String | pebble/p0/stale1024 | 1061564 / 5823 | 724750 / 4741 | ████████████████ 31.73% |
+| String | pebble/p0/stale1025 | 1056256 / 5800 | 725259 / 4750 | ████████████████ 31.34% |
+| String | pebble/p8/stale0 | 1292161 / 5888 | 964395 / 4864 | █████████████ 25.37% |
+| String | pebble/p8/stale1 | 1298468 / 5905 | 970206 / 4874 | █████████████ 25.28% |
+| String | pebble/p8/stale1024 | 1309032 / 6003 | 972412 / 4952 | █████████████ 25.72% |
+| String | pebble/p8/stale1025 | 1300088 / 5974 | 974961 / 4966 | █████████████ 25.01% |
+| Mixed | leveldb/p0/stale0 | 1128516 / 7276 | 882756 / 6508 | ███████████ 21.78% |
+| Mixed | leveldb/p0/stale1 | 1128628 / 7279 | 882872 / 6511 | ███████████ 21.77% |
+| Mixed | leveldb/p0/stale1024 | 1201860 / 7313 | 956096 / 6545 | ██████████ 20.45% |
+| Mixed | leveldb/p0/stale1025 | 1202099 / 7316 | 956340 / 6548 | ██████████ 20.44% |
+| Mixed | leveldb/p8/stale0 | 1434787 / 7800 | 1189028 / 7032 | █████████ 17.13% |
+| Mixed | leveldb/p8/stale1 | 1434912 / 7800 | 1189156 / 7032 | █████████ 17.13% |
+| Mixed | leveldb/p8/stale1024 | 1458308 / 7849 | 1212548 / 7081 | ████████ 16.85% |
+| Mixed | leveldb/p8/stale1025 | 1458324 / 7849 | 1212564 / 7081 | ████████ 16.85% |
+| Mixed | pebble/p0/stale0 | 1129705 / 7286 | 885195 / 6524 | ███████████ 21.64% |
+| Mixed | pebble/p0/stale1 | 1130097 / 7286 | 885209 / 6526 | ███████████ 21.67% |
+| Mixed | pebble/p0/stale1024 | 1211332 / 7378 | 957216 / 6555 | ██████████ 20.98% |
+| Mixed | pebble/p0/stale1025 | 1204334 / 7332 | 961753 / 6586 | ██████████ 20.14% |
+| Mixed | pebble/p8/stale0 | 1444521 / 7846 | 1192145 / 7048 | █████████ 17.47% |
+| Mixed | pebble/p8/stale1 | 1443808 / 7846 | 1192979 / 7063 | █████████ 17.37% |
+| Mixed | pebble/p8/stale1024 | 1460868 / 7868 | 1214323 / 7094 | ████████ 16.88% |
+| Mixed | pebble/p8/stale1025 | 1461316 / 7875 | 1216801 / 7108 | ████████ 16.73% |
+
+All 32 cases allocated less. String loads saved 1,008–1,085 allocations
+and mixed loads saved 746–823. CPU performance remains unverified.
+The overlay generates scalar cases from the production reader. A shared
+implementation must also preserve replication behavior and keep the
+test reference independent of the changed reader.

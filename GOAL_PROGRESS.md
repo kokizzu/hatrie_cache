@@ -79497,7 +79497,17 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 12:02 (0:03) CP4868 found zero eligible physical cores. Both builds passed all eight length and ownership cases including 40 malformed inputs each.
 - [x] 2026-12-30 12:07 (0:04) CP4869 both builds passed parity and rollback. All 16 mixed restores saved 5.17–7.28% of bytes and 210–308 allocations per load. See BENCHMARK.md.
 - [x] 2026-12-30 12:13 (0:04) CP4870 passed counter, ownership, frame, fallback and rollback checks. All 16 mixed restores saved another 11.38–16.07% of allocated bytes against CP4866. See BENCHMARK.md.
-- [ ] CP4871 — Compare the full scalar candidate directly to current primary on both string and mixed loads. Check resource parity and avoid duplicating the scalar reader in production. Timing still requires stable unchanged controls.
+- [x] 2026-12-30 12:17 (0:02) CP4871 passed all 32 direct comparisons against 8976a60f1. Allocated bytes fell 25.01–32.82% on strings and 16.73–21.78% on mixed loads. No production change. See BENCHMARK.md.
+- [ ] CP4872 — Freeze the scalar reader independently of shared dispatch and check replication parity before testing a shared scalar helper. Require no stack or heap regressions on either caller. Keep CPU timing deferred until stable controls pass.
+
+CP4871 plan (2026-12-30 12:15 SGT) — Compare 8976a60f1 directly
+to the exact CP4870 overlay. Require dispatch, counter, ownership and
+rollback parity, no frame growth, lower median bytes and allocations
+on all three scalar fixtures, no increases on seven structured fixtures,
+and both metrics lower on every string and mixed restore. Use CP4865
+decoder settings and CP4869 store settings. Keep generated cases out
+of production. Review shared reader reuse separately because replication
+and the frozen reference both call it. No CPU timing.
 
 CP4870 plan (2026-12-30 12:09 SGT) — First check primary and CP4866
 on signed counter bounds, bad varints and the CP4868 ownership suite.
