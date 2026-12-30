@@ -79713,7 +79713,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 22:17 (0:01) CP5003 — [XOR snapshot encoding CPU controls](BENCHMARK.md#cp5003--xor-snapshot-encoding-cpu-controls) passed 72 simulations and verified five manifests.
 - [x] 2026-12-30 22:21 (0:02) CP5004 — [Binary snapshot byte decoding](BENCHMARK.md#cp5004--binary-snapshot-byte-decoding) saved one allocation at four tested sizes per version and 48 B of stack in the isolated trial.
 - [x] 2026-12-30 22:26 (0:04) CP5005 — [Binary snapshot concurrent decoding](BENCHMARK.md#cp5005--binary-snapshot-concurrent-decoding) passed vet and race checks on both builds and reproduced CP5004.
-- [ ] CP5006 — Measure retained output allocation counts and bytes for both binary wire versions. Require stable batches and no regressions.
+- [x] 2026-12-30 22:30 (0:02) CP5006 — [Binary snapshot decode heap comparison](BENCHMARK.md#cp5006--binary-snapshot-decode-heap-comparison) verified 2160 outputs. Four sizes per version saved 42.9–50.0% of allocated bytes.
+- [ ] CP5007 — Verify matched binary byte benchmark inputs and expected decoded values for all 18 cases before CPU calibration.
 - [ ] XOR snapshot encoding timing — Missing FTS-205. Load 18.83/20.30/20.70 above 8. Require CP5003 controls.
 - [ ] Cuckoo encoding timing — Await FTS-205 and a quiet host. Require CP4998 controls for all seven cases.
 - [ ] Cuckoo restore timing — Await FTS-205 and quiet host. Require CP4992 controls for all 50 cases.

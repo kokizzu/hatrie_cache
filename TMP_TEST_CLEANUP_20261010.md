@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5006 Binary snapshot decode heap comparison — 2026-12-30 22:30 SGT
+
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=test-binary-value-bytes-owned` passed in 109.26s. Primary build/checks took 52.04/0.67s and trial took 55.76/0.53s. Isolated heap checks took 0.04/0.03s within those checks.
+- [x] Verified removal of `/tmp/hatrie-sql-in-lwjg204c`. `make -s optimization-tmp-current-status` returned zero.
+
 ## CP5005 Binary snapshot concurrent decoding — 2026-12-30 22:26 SGT
 
 - [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestSnapshotValueBinaryBytesRetention$'` passed 13 baseline tests in 18.02s.

@@ -67,6 +67,7 @@ func TestSnapshotValueBinaryBytesRetention(t *testing.T) {
 }
 
 func TestSnapshotValueBinaryBytesOwnership(t *testing.T) {
+	measure := isolateSnapshotHeap(t, "BINARY")
 	for _, n := range []int{0, 1, 2, 3, 24, 25, 127, 128, 65536} {
 		t.Run(fmt.Sprint(n), func(t *testing.T) {
 			raw := make([]byte, n)
@@ -95,6 +96,19 @@ func TestSnapshotValueBinaryBytesOwnership(t *testing.T) {
 				}
 				if _, err := unmarshalSnapshotValueBinary(append(wire, 0)); err == nil || err.Error() != "hatriecache: invalid trailing binary snapshot value data" {
 					t.Fatalf("trailing error = %v", err)
+				}
+				if measure {
+					name := fmt.Sprintf("v%d_%d", magic[len(magic)-1], n)
+					checkSnapshotHeap(t, "binary", name, func() any {
+						got, err := unmarshalSnapshotValueBinary(wire)
+						if err != nil {
+							t.Fatal(err)
+						}
+						return got
+					}, func(got any) bool {
+						return got == want && bytes.Equal(wire, before)
+					})
+					continue
 				}
 				var held any
 				allocs := testing.AllocsPerRun(30, func() {

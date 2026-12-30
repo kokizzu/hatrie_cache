@@ -493,7 +493,8 @@ func checkXorSnapshot(snapshot *xorFilterSnapshot, validateBytes bool) error {""
 
 def snapshot_heap(binary, arm, env, cwd, costs, family):
     start = time.monotonic()
-    test = {"CUCKOO": "TestCuckooSnapshotWire", "XOR": "TestXorSnapshotWriterOwnership"}[family]
+    test = {"CUCKOO": "TestCuckooSnapshotWire", "XOR": "TestXorSnapshotWriterOwnership",
+            "BINARY": "TestSnapshotValueBinaryBytesOwnership"}[family]
     isolated = dict(env, GOMAXPROCS="1", GOGC="off")
     isolated[f"HATRIE_{family}_HEAP"] = "isolated"
     result = subprocess.run([binary, "-test.v", f"-test.run=^{test}$"], cwd=cwd, env=isolated,
@@ -539,7 +540,7 @@ def binary_value_bytes(safety=False):
              "LevelDBBinaryMapSliceSetUseBinaryValuePayloads", "CommandJournalBinaryPreservesDynamicValues")
     sizes = (0, 1, 2, 3, 24, 25, 127, 128, 65536)
     expected = [(v, n) for n in sizes for v in (1, 2)]
-    frames, costs = [], []
+    frames, batches = [], []
     with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
         print("Disposable fixture", directory, flush=True)
         root = Path(directory)
@@ -574,16 +575,21 @@ def binary_value_bytes(safety=False):
                 print(arm, "128 retained outputs and 384 malformed inputs passed under race",
                       f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
                 continue
-            costs.append([int(count) for _, _, count in rows])
+            counts = {f"v{v}_{n}": int(count) for v, n, count in rows}
+            batches.append(snapshot_heap(binary, arm, env, source.parent, counts, "BINARY"))
             frames.append(snapshot_writer_frames(binary, arm, env, "binary-value"))
-            print(arm, "allocations", costs[-1], f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
+            print(arm, f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
     if safety:
         return
     if any(b > a for a, b in zip(*frames)):
         raise SystemExit("reject binary snapshot stack growth")
-    for (_, n), a, b in zip(expected, *costs, strict=True):
-        if b > a or (n >= 128 and b >= a):
-            raise SystemExit(f"reject binary snapshot allocation tradeoff at {n}")
+    primary, trial = batches
+    for v, n in expected:
+        name = f"v{v}_{n}"
+        a, size = primary[name]
+        b, trial_size = trial[name]
+        if b > a or trial_size > size or (n >= 25 and (b > a - 10 or trial_size >= size)):
+            raise SystemExit(f"reject binary snapshot heap tradeoff at {name}")
 
 
 def cuckoo_restore_trial(source):

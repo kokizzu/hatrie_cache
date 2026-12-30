@@ -69639,3 +69639,33 @@ and payloads returned unexpected EOF. Overflow kept its exact error.
 The separate non-race run reproduced CP5004 across all 18 version and
 size combinations, including the 48 B reduction on the measured call
 path. No production code or CPU timing changed.
+
+## CP5006 — Binary snapshot decode heap comparison
+
+On c0877860c, `test-binary-value-bytes-owned` compared primary with the
+CP5004 overlay. Each isolated process used one P, disabled automatic
+GC and stopped the timer for measurement, then verified its restart.
+All six batches of ten retained outputs per case had identical totals
+within each build. No collection occurred during measurement. All 2160
+outputs matched the Base64 reference and the input remained unchanged.
+Allocation counts matched the independent 30-run checks.
+
+Both wire versions gave identical results. The table shows averages
+per decode from ten calls. Each block represents five percentage points
+of allocated bytes saved, rounded to the nearest block.
+
+| Input B | Primary allocs | Primary B | Trial allocs | Trial B | Saved |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 0 | 0 | 0 | 0 | 0 | 0.0% · |
+| 1 | 2 | 20.8 | 2 | 20.8 | 0.0% · |
+| 2 | 2 | 20.8 | 2 | 20.8 | 0.0% · |
+| 3 | 2 | 20.8 | 2 | 20.8 | 0.0% · |
+| 24 | 2 | 48 | 2 | 48 | 0.0% · |
+| 25 | 3 | 112 | 2 | 64 | 42.9% █████████ |
+| 127 | 3 | 368 | 2 | 192 | 47.8% ██████████ |
+| 128 | 3 | 368 | 2 | 192 | 47.8% ██████████ |
+| 65536 | 3 | 180240 | 2 | 90128 | 50.0% ██████████ |
+
+The 64 KiB payload saved 90,112 B per decode. This measures allocation
+traffic while holding the decoded strings. The measured stack path
+again fell from 2088 to 2040 B. CPU timing and production adoption remain open.
