@@ -4,6 +4,13 @@ from audit_catalog_adoption import inventories, read, reconcile, verify_summary
 
 
 class AdoptionTests(unittest.TestCase):
+    def test_lucene_17219_has_one_ordinal_writer(self):
+        aliases = {"FTS-229", "FTS-256"}
+        rows = [line.split("|")[2].split()
+                for line in read("CATALOG_ADOPTION.md").splitlines()
+                if line.startswith("|") and aliases.intersection(line.split("|")[2].split())]
+        self.assertEqual([aliases.intersection(row) for row in rows], [aliases])
+
     def test_inventory_summary_tracks_all_sources(self):
         catalogs = inventories()
         document = read("INSPIRATION_CROSSWALK.md")

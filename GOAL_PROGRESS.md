@@ -79466,6 +79466,12 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
 
 - [x] 2026-12-30 10:40 (0:28) Screened open non-draft Tantivy PR #3292 at head `e739e52c3aaa0be04ad50f33f8493ddd88149530`. It sorts equal-count/equal-metric terms buckets by ascending key before pruning so shard merge order cannot change selected results; regression tests cover reversed merges and cutoff/missing-value boundaries. The PR reports no comparative performance measurement. Hatrie has flat SQL grouping and row-set token postings but no terms-facet or nested bucket collector; the tie-break changes visible ordering, so FTS-258 is excluded. `test-ch042-columnar-dictionary-group` and `test-ch025-token-postings` passed; no equivalent Hatrie parity case or candidate timing exists. Catalog and Markdown validation passed at FTS 258/258, 1,093 IDs, zero unmapped, 1,372 edges, 1,097 mechanisms (589 represented, 269 excluded, 239 held), zero unresolved, and zero eligible. No Hatrie code, contract, or behavior changed. Source commit 550e23fc73601b9508b7bf30090a511539d16819 is verified on origin/master with zero ahead/behind.
 
+## CP4860a — Lucene ordinal writer identity correction
+
+CP4811 and CP4858 reviewed the same Lucene #17219 adapter, delegated ordinal reads and four interleaved JDK 25 rounds. Keep both source IDs and both historical receipts. Count the excluded writer once. This corrects the CP4860 snapshot to 1,096 mechanisms including 268 exclusions. The 1,093 IDs, 1,372 edges and zero eligible candidates are unchanged. No new Hatrie timing or production change.
+
+The FTS map has two other shared GitHub PR links. Tantivy #3388 covers both score pruning and range seeking. #2889 motivates both the cardinality cache and a proposed generalization to other aggregations. Keep those mechanisms separate. The new adoption regression failed on the split Lucene rows, then all nine tests and the FTS updater fixture passed. Both immediate temporary file checks returned zero.
+
 ## CP4861 — next distinct Redpanda or leading FTS/Tantivy source screen
 
 - [ ] Screen the next unreviewed source mechanism; record current source status, Hatrie owner/caller, overlap, prior attempts, performance evidence, and exclusions before considering implementation.

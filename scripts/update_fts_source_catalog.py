@@ -3053,8 +3053,9 @@ def adoption_snapshot_cp4860(snapshot_at: str) -> str:
 `make -s verify-catalog-adoption` reconciled 1,093 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 214/214, and supplementary FTS 258/258. It found zero unmapped
-IDs, 1,372 source-to-mechanism edges, and 1,097 distinct mechanisms:
-589 represented, 269 excluded, 239 held, zero unresolved, and zero
+IDs, 1,372 source-to-mechanism edges, and 1,096 distinct mechanisms
+after merging FTS-229 and FTS-256 for Lucene #17219. The totals are
+589 represented, 268 excluded, 239 held, zero unresolved, and zero
 eligible. CP4860 adds excluded FTS-258 for Tantivy PR #3292's terms-bucket
 tie-break. It changes visible ordering for tied results, and Hatrie has no
 matching terms-facet owner. See CP4860 in `GOAL_PROGRESS.md`."""
