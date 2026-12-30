@@ -79514,7 +79514,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 13:19 (0:04) CP4885 primary literal 1024/4 matched caller and worker totals across three isolated processes. Process totals varied by 72 bytes and three allocations. Keep CP4884 rejected.
 - [x] 2026-12-30 13:25 (0:04) CP4886 on f2947ce71 passed all three isolated timer profiles, 70/70 repeatable whole-query controls and verified restart.
 - [x] 2026-12-30 13:29 (0:03) CP4887 on d5536f0d4 passed 70/70 isolated heap comparisons. Both builds repeated exactly. All 20 targets improved and 50 fallbacks matched. CP4884 remains rejected.
-- [ ] CP4888 — Probe combined overlay exclusions on public parameterized, compiled, resolver, CTE and non-background context calls. Verify results, callbacks and repeated bindings before considering adoption.
+- [x] 2026-12-30 13:34 (0:03) CP4888 on ca0594a07 verified both scalar shapes. Zero shortcut hits in 44 fallback executions. All 41 tests passed on both builds, ordinary and race. See BENCHMARK.md.
+- [ ] CP4889 — Share the 70 SQL 76 cases with a public-query benchmark and validate workload coverage without CPU timing. Keep CP4691 host, FTS-205 and unchanged controls mandatory.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.

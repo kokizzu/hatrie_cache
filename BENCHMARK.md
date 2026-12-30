@@ -66726,3 +66726,20 @@ All 50 fallback cases matched at both scopes. Literal 1024/4 used
 1490944 bytes and 17920 objects attributed to the evaluator. This
 qualifies the isolated allocation comparison only. The original CP4884
 miss stands. CPU timing and production adoption remain deferred.
+
+## CP4888 SQL 76 fallback coverage — 2026-12-30
+
+On ca0594a07, `make -s inspect-sql-single-add` observed four direct
+field hits, twelve addition hits and zero hits across 44 fallback
+executions. For each shape and worker setting, the public and compiled
+parameter paths bound 40, 91 and 40 in order. Mutating returned rows
+did not affect subsequent results. The fixed compiled template, CTE,
+resolver (one callback), live child context and canceled child context
+also stayed on fallback. Both builds passed all 41 correlated checks
+with and without the race detector. Frames matched CP4883.
+
+CP4889 will share the matrix fixture with a benchmark that includes
+public parsing and execution. Verify all 70 unique cases and expected
+outputs on both builds before timing. The scalar lookup benchmarks
+cover a different workload. No CPU timing on this host at load
+20.99/18.71/18.77 (13:33 SGT).

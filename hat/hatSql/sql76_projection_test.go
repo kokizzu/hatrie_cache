@@ -14,6 +14,71 @@ import (
 	"hatrie_cache/hat/hatSql"
 )
 
+func TestSQLCorrelatedSingleValueFallback(t *testing.T) {
+	checkSingleValueFallback(t, "", 0)
+	checkSingleValueFallback(t, " + 2", 2)
+}
+
+func checkSingleValueFallback(t *testing.T, operation string, increment int64) {
+	t.Helper()
+	ctx := context.Background()
+	const outer = "FROM VALUES (7), (9) AS src(id) SELECT "
+	inner := "(FROM VALUES (40) AS v(n) SELECT v.n" + operation + ") AS answer"
+	bound := outer + "(FROM VALUES ($1) AS v(n) SELECT v.n" + operation + ") AS answer"
+	const cte = "WITH seed AS (FROM VALUES (7), (9) AS s(id) SELECT s.id AS id) FROM seed SELECT "
+	compile := func(sql string) *hatSql.CompiledSQLQuery {
+		t.Helper()
+		q, err := hatSql.CompileSQLQuery(sql)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return q
+	}
+	fixed, parameterized := compile(outer+inner), compile(bound)
+	for _, workers := range []int{0, 4} {
+		opts := hatSql.SQLQueryOptions{Workers: workers}
+		check := func(label string, result hatSql.SQLQueryResult, err error, count int, want int64) {
+			t.Helper()
+			if err != nil || !reflect.DeepEqual(result.Columns, []string{"answer"}) || len(result.Rows) != count {
+				t.Fatalf("%s workers=%d result=%v err=%v", label, workers, result, err)
+			}
+			for _, row := range result.Rows {
+				if row["answer"] != want {
+					t.Fatalf("%s workers=%d row=%v want=%d", label, workers, row, want)
+				}
+				row["answer"] = nil // Detect sharing between rows or later calls.
+			}
+		}
+		for _, value := range []int64{40, 91, 40} {
+			args := []interface{}{value}
+			result, err := hatSql.ExecuteSQLQueryParameters(ctx, bound, nil, args, opts)
+			check("bound", result, err, 2, value+increment)
+			result, err = parameterized.Execute(ctx, nil, args, opts)
+			check("compiled bound", result, err, 2, value+increment)
+			if args[0] != value {
+				t.Fatal("query modified its binding")
+			}
+		}
+		result, err := fixed.Execute(ctx, nil, nil, opts)
+		check("compiled fixed", result, err, 2, 40+increment)
+		result, err = hatSql.ExecuteSQLQueryContext(ctx, cte+inner, nil, opts)
+		check("CTE", result, err, 2, 40+increment)
+		src := &scalarProjectionSource{value: 7}
+		result, err = hatSql.ExecuteSQLQueryContext(ctx, "FROM CACHE('seed') SELECT "+inner, src, opts)
+		check("resolver", result, err, 1, 40+increment)
+		if src.calls != 1 {
+			t.Fatalf("resolver called %d times", src.calls)
+		}
+		child, cancel := context.WithCancel(ctx)
+		result, err = hatSql.ExecuteSQLQueryContext(child, outer+inner, nil, opts)
+		cancel()
+		check("live child", result, err, 2, 40+increment)
+		if _, err := hatSql.ExecuteSQLQueryContext(child, outer+inner, nil, opts); !errors.Is(err, context.Canceled) {
+			t.Fatalf("canceled child: %v", err)
+		}
+	}
+}
+
 func TestSQLCorrelatedSingleValueField(t *testing.T) {
 	const outer = "FROM VALUES (7), (9) AS v(n) SELECT ("
 	const inner = "FROM VALUES (40) AS v(n) SELECT v.n"

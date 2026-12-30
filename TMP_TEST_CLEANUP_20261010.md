@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4888 SQL fallback coverage — 2026-12-30 13:34 SGT
+
+On ca0594a07 the initial agent-tools test for TestSQLCorrelatedSingleValueFallback
+passed in 4.34s at 13:32. After adding direct field coverage,
+inspect-sql-single-add passed in 135.62s. Probe build 21.51s,
+ordinary builds 5.93s and 6.73s, race builds 49.38s and 46.81s.
+Both waits and immediate temp audits were zero. Exact fixture absent.
+
 ## CP4887 combined isolated heap — 2026-12-30 13:29 SGT
 
 On d5536f0d4 inspect-sql-single-add-isolated waited 111.62s and passed

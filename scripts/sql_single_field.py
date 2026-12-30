@@ -109,7 +109,7 @@ def run(binary, env, pattern, cpu=4):
 def parity(binary, env):
     out = run(binary, env, SPEC.test_pattern)
     gate.verify_checks(out, SPEC)
-    if any(f"--- PASS: TestSQLCorrelatedSingleValue{name} " not in out for name in ("Field", "Add")):
+    if any(f"--- PASS: TestSQLCorrelatedSingleValue{name} " not in out for name in ("Field", "Add", "Fallback")):
         raise ValueError("missing field controls")
     print(binary.name, out.count("--- PASS:"), "checks passed", flush=True)
 
@@ -222,7 +222,8 @@ def screen(tmp, measure, add, profile, timer, isolate):
         return heap(tmp, env, add, isolate)
     probe = build(tmp, env, "probe", False, add)
     # Two eligible calls per query. All other inputs must take the fallback.
-    for name, values in (("Field", [40]), ("Add", [42, 9007199254740995, -(1 << 63)] if add else [])):
+    for name, values in (("Field", [40]), ("Add", [42, 9007199254740995, -(1 << 63)] if add else []),
+                         ("Fallback", [])):
         test = "TestSQLCorrelatedSingleValue" + name
         out = run(probe, env, "^" + test + "$")
         hits = sorted(line for line in out.splitlines() if line.startswith("sql76-hit"))
