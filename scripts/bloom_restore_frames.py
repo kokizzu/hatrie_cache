@@ -1189,7 +1189,8 @@ def main():
         if args.sparse_seed == "growth":
             spec = replace(spec, parity_prefix="FTS150SparseGrowth/",
                            cells=("below", "fit", "over", "double", "skew", "odd", "middleFit", "middleOver",
-                                  "largeFit", "largeOver", "lastSparse", "promote", "capped", "denseFirst"))
+                                  "largeFit", "largeOver", "lastSparse", "promote", "capped", "denseFirst",
+                                  "overlap", "paddingFit", "paddingOver", "highKeys", "replaced", "deleted"))
         compare_query_memory(spec, ranked_sparse_seed_overlay, args.sparse_seed, inspect_binary=inspect_sparse)
         return
     if args.borrow_spare:

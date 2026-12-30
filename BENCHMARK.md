@@ -70184,3 +70184,34 @@ Spread and collision each save 11,896 B/query (61.5%). Caller and
 callback frames stayed at 736 and 248 B, with a 64 B setup frame.
 Parity and race checks passed. Production is unchanged. Defer CPU
 timing until overlap and mutation tests pass and the host is quiet.
+
+## CP5024 — Overlap and mutation checks for bounded unions
+
+Go 1.26.11 linux/amd64 on 3f6f92ce9. The expanded fts147sparse-growth
+run reproduced both CP5023 totals for each of the 14 disjoint cases.
+Each new fixture starts with 32 alpha rows, including 16 with beta.
+Except for overlap, eight more rows match beta. The padding pair adds
+eight or nine unrelated rows. HighKeys spreads the extra matches over
+eight high keys including MaxUint32. Replaced changes eight alpha rows
+to beta. Deleted removes an extra joint match. The last two end with
+48 rows. Both arms matched the reference at limit ten and full size
+and preserved both posting snapshots.
+
+Eight calls per profile, limit ten, zero live bytes. Each block is
+8 B/query saved against primary.
+
+| Case | Primary B/query | Bounded B/query | Saved B/query | Savings |
+|---|---:|---:|---:|---|
+| overlap | 1440 | 1384 | 56 | ███████ |
+| paddingFit | 1568 | 1416 | 152 | ███████████████████ |
+| paddingOver | 1568 | 1568 | 0 | – |
+| highKeys | 3072 | 3032 | 40 | █████ |
+| replaced | 1568 | 1416 | 152 | ███████████████████ |
+| deleted | 1568 | 1416 | 152 | ███████████████████ |
+
+The 49th indexed row disables seeding even with the same 40 matches.
+That fallback gives up 152 B/query of savings. Across 20 growth cases
+and the ten unchanged CP5023 position profiles there are 11 reductions,
+19 ties and no increases. Race checks passed. Host loads of
+15.44/19.12/19.80 exceeded the limit of 8. No CPU comparison or
+production change.

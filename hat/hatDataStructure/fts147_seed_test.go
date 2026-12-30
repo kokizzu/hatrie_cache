@@ -30,7 +30,74 @@ func sparseGrowthFixture(first, total int) (*TokenPostingsIndex, string) {
 	return idx, "alpha beta"
 }
 
+var sparseOverlapCases = []struct {
+	name string
+	rows int
+}{
+	{"overlap", 32}, {"paddingFit", 48}, {"paddingOver", 49},
+	{"highKeys", 40}, {"replaced", 48}, {"deleted", 48},
+}
+
+func sparseOverlapFixture(t *testing.T, name string) (*TokenPostingsIndex, string) {
+	idx := NewRankedTokenPostingsIndex()
+	for row := range uint32(32) {
+		word := "alpha"
+		if row >= 16 {
+			word = "alpha beta"
+		}
+		idx.Upsert(row, word)
+	}
+	if name == "overlap" {
+		return idx, "alpha beta"
+	}
+	for row := range uint32(8) {
+		switch name {
+		case "highKeys":
+			idx.Upsert(math.MaxUint32-row<<16, "beta")
+		case "replaced":
+			idx.Upsert(32+row, "alpha")
+			idx.Upsert(32+row, "beta")
+		default:
+			idx.Upsert(32+row, "beta")
+		}
+	}
+	if name != "highKeys" {
+		for row := uint32(40); row < 48; row++ {
+			idx.Upsert(row, "unrelated")
+		}
+	}
+	if name == "paddingOver" {
+		idx.Upsert(48, "unrelated")
+	}
+	if name == "deleted" {
+		idx.Upsert(48, "alpha beta")
+		if !idx.Delete(48) {
+			t.Fatal("failed to delete extra row")
+		}
+	}
+	return idx, "alpha beta"
+}
+
 func TestFTS150SparseGrowth(t *testing.T) {
+	for _, tc := range sparseOverlapCases {
+		t.Run(tc.name, func(t *testing.T) {
+			idx, query := sparseOverlapFixture(t, tc.name)
+			a, b := idx.postings[idx.termIDs["alpha"]], idx.postings[idx.termIDs["beta"]]
+			left, right := a.Snapshot(), b.Snapshot()
+			if len(idx.rows) != tc.rows || left.Cardinality != 32 || right.Cardinality != uint64(min(tc.rows, 40)-16) {
+				t.Fatal("unexpected overlap fixture")
+			}
+			if tc.name == "highKeys" && len(b.containers) != 9 {
+				t.Fatal("expected eight additional high keys")
+			}
+			for _, limit := range []int{10, tc.rows} {
+				checkFTS112(t, idx, query, TokenPostingsRankOptions{Limit: limit})
+			}
+			if !reflect.DeepEqual(left, a.Snapshot()) || !reflect.DeepEqual(right, b.Snapshot()) {
+				t.Fatal("query changed an overlapping posting")
+			}
+		})
+	}
 	for _, tc := range sparseGrowthCases {
 		t.Run(tc.name, func(t *testing.T) {
 			idx, query := sparseGrowthFixture(tc.first, tc.total)
@@ -50,6 +117,11 @@ func TestFTS150SparseGrowth(t *testing.T) {
 }
 
 func TestGrowthQueryMemory(t *testing.T) {
+	for _, tc := range sparseOverlapCases {
+		profileRankedFixture(t, "growth", tc.name, TokenPostingsRankOptions{Limit: 10}, func(t *testing.T) (*TokenPostingsIndex, string) {
+			return sparseOverlapFixture(t, tc.name)
+		})
+	}
 	for _, tc := range sparseGrowthCases {
 		profileRankedFixture(t, "growth", tc.name, TokenPostingsRankOptions{Limit: 10}, func(*testing.T) (*TokenPostingsIndex, string) {
 			return sparseGrowthFixture(tc.first, tc.total)
