@@ -70,6 +70,11 @@ func TestSparseBitsetSnapshotWire(t *testing.T) {
 				want.Cardinality += uint64(n)
 			}
 			got := set.Snapshot()
+			for i, container := range set.containers {
+				if container.Snapshot() != want.Containers[i] {
+					t.Fatalf("individual container %d differs", i)
+				}
+			}
 			if !reflect.DeepEqual(got, want) {
 				t.Fatal("snapshot metadata, order or padded bytes differ")
 			}

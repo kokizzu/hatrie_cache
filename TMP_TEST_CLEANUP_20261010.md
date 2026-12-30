@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4917 Sparse split — 2026-12-30 15:57 SGT
+
+On 381283353 test-rpd197-frames failed on the missing split checker
+(0.66s), then passed 117 checks (0.65s). Agent-tools test ran the
+expanded TestSparseBitsetSnapshotWire baseline in 3.91s. Heavy
+test-sparse-snapshot-split passed 17 checks per build and both frame
+limits in 24.59s. Both scheduled waits were 0.00s. Verified removal
+of /tmp/hatrie-primary-fixtures.c2aVnS5r at 15:57:29. Each owned temp
+audit returned zero.
+
 ## CP4916 Sparse frame attribution — 2026-12-30 15:54 SGT
 
 The CP4915 binary had been cleaned and its frame counts lacked branch

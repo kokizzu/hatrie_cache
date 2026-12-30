@@ -168,6 +168,35 @@ def sparse_snapshot_frames(assembly):
     return frame_size(assembly, root, leaf), frame_size(assembly, leaf)
 
 
+SPARSE_SPLIT_PATH = (SPARSE_SNAPSHOT_PATH[0], "(*sparseBitsetContainer).snapshotArray",
+                     "(*sparseBitsetContainer).snapshotBitmap")
+
+
+def sparse_split_frames(assembly):
+    root, array, bitmap = SPARSE_SPLIT_PATH
+    frame_size(assembly, root, bitmap)
+    return frame_size(assembly, root, array), frame_size(assembly, array), frame_size(assembly, bitmap)
+
+
+def check_sparse_split(primary, split):
+    if primary != (240, 8456):
+        raise ValueError("CP4916 primary frames changed")
+    root, array, bitmap = split
+    if root > 240 or max(array, bitmap) > 8456 or root + array >= 8696 or root + bitmap > 8696:
+        raise ValueError(f"sparse split missed frame limits: {split}")
+
+
+def compare_sparse_split(binaries):
+    sizes = []
+    for binary, path, measure in zip(binaries, (SPARSE_SNAPSHOT_PATH, SPARSE_SPLIT_PATH),
+                                     (sparse_snapshot_frames, sparse_split_frames), strict=True):
+        selector = "^(" + "|".join(re.escape(PACKAGE + name) for name in path) + ")$"
+        asm = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], text=True)
+        sizes.append(measure(asm))
+        print(binary, "frames", *sizes[-1], flush=True)
+    check_sparse_split(*sizes)
+
+
 def compare_path_frames(binaries, package, path, measure_path):
     selector = "^(" + "|".join(re.escape(package + name) for name in path) + ")$"
     results = []
@@ -1004,6 +1033,7 @@ def main():
     group.add_argument("--count-min-frames", nargs=2, metavar=("PRIMARY", "BOUNDED"))
     group.add_argument("--command-distance-frames", nargs=2, metavar=("PRIMARY", "PREFIX"))
     group.add_argument("--sparse-snapshot-frames", nargs=2, metavar=("PRIMARY", "REUSE"))
+    group.add_argument("--sparse-split-frames", nargs=2, metavar=("PRIMARY", "SPLIT"))
     group.add_argument("--check-count-min-frames", nargs=2, metavar=("PRIMARY", "TRIAL"))
     group.add_argument("--tail-memory", action="store_true")
     group.add_argument("--tail-snapshot", action="store_true")
@@ -1023,6 +1053,8 @@ def main():
     args = parser.parse_args()
     if args.command_distance_frames:
         return compare_path_frames(args.command_distance_frames, CALL_PACKAGE, COMMAND_DISTANCE_PATH, command_distance_frames)
+    if args.sparse_split_frames:
+        return compare_sparse_split(args.sparse_split_frames)
     if args.sparse_snapshot_frames:
         return compare_path_frames(args.sparse_snapshot_frames, PACKAGE, SPARSE_SNAPSHOT_PATH, sparse_snapshot_frames)
     if args.check_count_min_frames:

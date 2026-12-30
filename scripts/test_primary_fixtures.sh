@@ -20,7 +20,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    sparse-snapshot|sparse-reuse) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
+    sparse-snapshot|sparse-reuse|sparse-split) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
     rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
@@ -82,11 +82,31 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
-if [[ ${1:-} == sparse-snapshot || ${1:-} == sparse-reuse ]]; then
+if [[ ${1:-} == sparse-snapshot || ${1:-} == sparse-reuse || ${1:-} == sparse-split ]]; then
     src=hat/hatDataStructure/sparse_bitset.go
-    for arm in primary reuse; do
-        if [[ $arm == reuse ]]; then
+    candidate=${1#sparse-}
+    for arm in primary "$candidate"; do
+        if [[ $arm != primary ]]; then
             printf '%s  %s\n' 275462af74ae37b3e43d85a40f829ac3d8062ca1f75d29f295b9cbf9c20a3cc5 "$src" | sha256sum -c -
+        fi
+        if [[ $arm == split ]]; then
+            sed -i '
+                291c\
+                    c := \&bitset.containers[idx]\
+                    if c.bits == nil { containers[idx] = c.snapshotArray() } else { containers[idx] = c.snapshotBitmap() }
+                498,500c\
+                func (container *sparseBitsetContainer) snapshotBitmap() SparseBitsetContainerSnapshot {\
+                    snapshot := SparseBitsetContainerSnapshot{Key: container.key, Cardinality: container.cardinality}
+                508c\
+                }\
+                func (container *sparseBitsetContainer) snapshotArray() SparseBitsetContainerSnapshot {\
+                    snapshot := SparseBitsetContainerSnapshot{Key: container.key, Cardinality: container.cardinality}
+                529c\
+                    if container.bits != nil { return container.snapshotBitmap() }\
+                    return container.snapshotArray()
+            ' "$src"
+            gofmt -w "$src"
+        elif [[ $arm == reuse ]]; then
             sed -i '/containers\[idx\] = bitset.containers\[idx\].snapshot()/i\
                 if idx > 0 {\
                     c, p := \&bitset.containers[idx], \&bitset.containers[idx-1]\
@@ -110,10 +130,12 @@ if [[ ${1:-} == sparse-snapshot || ${1:-} == sparse-reuse ]]; then
             exit 0
         fi
     done
-    cmp primary.passed reuse.passed
+    cmp primary.passed "$candidate.passed"
     go version
-    python3 -B "$repo/scripts/bloom_restore_frames.py" --sparse-snapshot-frames primary.test reuse.test
-    cat primary.log reuse.log
+    flag=--sparse-snapshot-frames
+    if [[ $candidate == split ]]; then flag=--sparse-split-frames; fi
+    python3 -B "$repo/scripts/bloom_restore_frames.py" "$flag" primary.test "$candidate.test"
+    cat primary.log "$candidate.log"
     exit 0
 fi
 if [[ ${1:-} == rpd216 ]]; then

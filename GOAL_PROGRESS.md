@@ -79601,7 +79601,11 @@ First compare the sorted path with the map scan, including the empty key and exa
 ## CP4916 — Sparse bitmap scratch attribution
 
 - [x] 2026-12-30 15:54 (0:00) The 17 checks passed. Ordinary objdump shows the 8,456 B frame reserved before dispatch. Inline arrays skip bitmap clearing but reserve its 8,192 B scratch. See [stack evidence](BENCHMARK.md#cp4916--sparse-snapshot-stack-attribution).
-- [ ] CP4917 — Compare sibling bitmap and array snapshot encoders in isolation. Verify exact wire behavior and both call paths against the published frame limits.
+
+## CP4917 — Split sparse snapshot frames
+
+- [x] 2026-12-30 15:57 (0:01) Both builds passed 17 checks. The array path fell from 8,696 to 424 B, bitmap from 8,696 to 8,568 B. All 13 allocation counts matched. See [compiled comparison](BENCHMARK.md#cp4917--split-sparse-snapshot-encoders). Test-only candidate.
+- [ ] CP4918 — Verify raw heap bytes and allocations for the split against stable primary controls. Require exact parity before timing.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.

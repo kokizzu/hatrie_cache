@@ -67376,3 +67376,30 @@ each encoder at most 8,456 B and each caller plus encoder at most 8,696 B
 before entering the shared Base64 library. Check both direct calls.
 Require no heap growth, then stable controls before CPU timing. Leave
 CP4915 descriptor reuse and the earlier restore and search attempts closed.
+
+## CP4917 — Split sparse snapshot encoders
+
+On 381283353 with Go 1.26.11 linux/amd64, `make -s test-sparse-snapshot-split`
+passed the same 17 checks in each build. In the disposable copy the loop
+selects a pointer-receiver encoder by bitmap presence. Both direct calls
+were verified with objdump. Each block represents 256 B rounded up.
+
+| Frame or path | Primary B | Split B | Saved B | Split reservation |
+|---|---:|---:|---:|---|
+| Caller | 240 | 208 | 32 | █ |
+| Array encoder | 8456 | 216 | 8240 | █ |
+| Bitmap encoder | 8456 | 8360 | 96 | █████████████████████████████████ |
+| Array path | 8696 | 424 | 8272 | ██ |
+| Bitmap path | 8696 | 8568 | 128 | ██████████████████████████████████ |
+
+The two-frame array reservation fell 95.1%. These are stack frame sums
+before Base64 calls, not total goroutine memory or elapsed time. All 13
+AllocsPerRun counts matched across builds, including 257 for each of the
+five 256-container cases. The independent payload checks cover both
+individual containers and whole snapshots. No production change.
+
+CP4918 will check raw TotalAlloc and Mallocs deltas for all 13 cases
+with one P, automatic GC off, warmed calls and 100 snapshots per sample.
+Keep outputs live, check exact parity outside measurement and require
+six identical primary samples per case before comparing six split samples.
+Reject increases in either metric. Require stable CPU controls before timing.

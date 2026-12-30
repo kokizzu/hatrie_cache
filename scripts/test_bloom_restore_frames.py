@@ -198,6 +198,21 @@ class BloomFrameTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing direct call"):
             frames.sparse_snapshot_frames(source.replace("CALL ", "JMP "))
 
+    def test_sparse_split_frames(self):
+        root = "SparseBitset.Snapshot"
+        array, bitmap = ("(*sparseBitsetContainer).snapshot" + suffix for suffix in ("Array", "Bitmap"))
+        src = self.example(array).replace(frames.ROOT, root)
+        src = src.replace("CALL ", f"CALL {frames.PACKAGE}{bitmap}(SB)\n  e  CALL ")
+        src += "TEXT " + self.example(bitmap).split("TEXT ")[2]
+        self.assertEqual(frames.sparse_split_frames(src), (144, 88, 88))
+        for leaf in (array, bitmap):
+            with self.assertRaisesRegex(ValueError, "missing direct call"):
+                frames.sparse_split_frames(src.replace("CALL " + frames.PACKAGE + leaf, "JMP " + leaf))
+        frames.check_sparse_split((240, 8456), (240, 248, 8456))
+        for sizes in ((248, 248, 8432), (240, 8456, 8400), (224, 248, 8464)):
+            with self.assertRaises(ValueError):
+                frames.check_sparse_split((240, 8456), sizes)
+
     def test_command_distance_frames(self):
         nearest, distance = "nearestSQLName", "sqlEditDistance"
         source = self.example(distance).replace(frames.ROOT, nearest)
