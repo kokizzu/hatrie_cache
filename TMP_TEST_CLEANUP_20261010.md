@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4997 Cuckoo snapshot benchmark inputs — 2026-12-30 21:52 SGT
+
+Digest capture stopped at the placeholder after 49 baseline checks
+in 22.85s. After pinning, `test-cuckoo-snapshot-owned` passed in
+44.75s (baseline build/check 19.33/3.05s, trial 18.85/3.15s).
+Verified removal of `/tmp/hatrie-sql-in-x6jfevw2` and zero owned
+temporary paths after both runs.
+
 ## CP4996 Cuckoo heap comparison — 2026-12-30 21:49 SGT
 
 `test-cuckoo-snapshot-owned` waited 55.89s and passed in 59.07s.

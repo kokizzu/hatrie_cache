@@ -582,7 +582,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
     snapshot_batches = []
     if owned:
         source = source.with_name("cuckoo_filter.go")
-        tests += ("CuckooSnapshotWire", "CuckooSnapshotRetention", "CuckooBinaryWriterParity",
+        tests += ("CuckooSnapshotInputs", "CuckooSnapshotWire", "CuckooSnapshotRetention", "CuckooBinaryWriterParity",
                   "CommandJournalReplaysCuckooFilterMutations",
                   "LevelDBBinaryCuckooFilterUsesBinaryValuePayload", "LevelDBBinaryCuckooFilterStillReadsLegacyJSONPayload")
     if cuckoo:
@@ -722,6 +722,11 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
                         raise ValueError("incomplete Cuckoo coverage: " + case)
                 print(arm, "11 ownership, 9 error, 4 concurrent Cuckoo cases passed", flush=True)
             if owned:
+                manifest = re.findall(r"hot-cuckoo-owned-input (.+)", result.stdout)
+                names = ["omitted", "zero", "tiny", "padded", "dense", "sparse", "large"]
+                if [row.split()[0] for row in manifest] != names:
+                    raise ValueError("unexpected Cuckoo snapshot input order")
+                (root / f"{arm}.owned.inputs").write_text("\n".join(manifest) + "\n")
                 for case, expected_count in (("SnapshotWire/", 7), ("BinaryWriterParity/", 8),
                                              ("SnapshotRetention/concurrent/reader", 4),
                                              ("SnapshotRetention/concurrent/writer", 1)):
@@ -776,6 +781,10 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
                   f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
         from fts259_controls import gate, storage_inputs
         print("Hot byte inputs", storage_inputs(root, gate.HOTBYTE_LOAD), flush=True)
+        if owned:
+            if (root / "primary.owned.inputs").read_bytes() != (root / "trial.owned.inputs").read_bytes():
+                raise ValueError("Cuckoo snapshot workloads differ")
+            print("7 Cuckoo snapshot inputs and expected outputs matched", flush=True)
         if cuckoo:
             print("Cuckoo restore inputs", storage_inputs(root, gate.CUCKOORESTORE), flush=True)
         if fixed:

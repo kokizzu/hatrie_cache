@@ -69454,3 +69454,18 @@ percentage points of allocated bytes saved, rounded to the nearest block.
 The large case allocated 88 KiB less per snapshot. The 108 workload
 inputs matched and the CP4994 stack measurements reproduced. These
 figures measure allocation traffic. CPU timing and adoption remain open.
+
+## CP4997 — Cuckoo snapshot benchmark inputs
+
+On 321d790d5, `test-cuckoo-snapshot-owned` matched seven ordered
+`BenchmarkCuckooSnapshot` cases across the baseline and CP4994 overlay.
+The benchmark, wire test and CP4996 heap checks share the same fixture.
+The manifest pins bucket count, bucket size, fingerprint width, count,
+raw length and SHA-256 of packed input and expected Base64 output.
+Its SHA-256 is `2975434e4fd15692a5fe8bd74e9223edcc6db94447bce7692a292ee91d33552c`.
+
+Each build checked seven calls per shape against the independent
+reference and verified source fingerprints after each call. Both
+reproduced CP4996 allocation totals and CP4994 stack frames. The
+benchmark loop contains only Snapshot and assignment. CPU timing
+remains deferred pending paired controls.

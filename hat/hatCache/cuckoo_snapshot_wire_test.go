@@ -2,7 +2,9 @@ package hatCache
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
+	"fmt"
 	"os"
 	"reflect"
 	"runtime"
@@ -84,6 +86,75 @@ func TestCuckooSnapshotRetention(t *testing.T) {
 	}
 }
 
+type cuckooSnapshotShape struct {
+	name    string
+	buckets uint64
+	bits    uint8
+	stride  int
+}
+
+func cuckooSnapshotShapes() []cuckooSnapshotShape {
+	return []cuckooSnapshotShape{
+		{"omitted", 2, 12, 0}, {"zero", 2, 12, -1}, {"tiny", 2, 12, 1}, {"padded", 4, 16, 2},
+		{"dense", 64, 16, 1}, {"sparse", 64, 12, 19}, {"large", 8192, 16, 3},
+	}
+}
+
+func (tc cuckooSnapshotShape) fixture() (cuckooFilterData, cuckooFilterSnapshot, []byte) {
+	f := cuckooFilterData{bucketCount: tc.buckets, fingerprintBits: tc.bits}
+	if tc.stride != 0 {
+		f.fingerprints = make([]uint16, 4*tc.buckets)
+	}
+	raw := make([]byte, len(f.fingerprints)*2)
+	for i := range f.fingerprints {
+		if tc.stride > 0 && i%tc.stride == 0 {
+			v := uint16(1 + (i*257+0xabc)%((1<<tc.bits)-1))
+			f.fingerprints[i] = v
+			f.count++
+			raw[i*2], raw[i*2+1] = byte(v), byte(v>>8)
+		}
+	}
+	want := cuckooFilterSnapshot{BucketCount: tc.buckets, BucketSize: 4, FingerprintBits: tc.bits, Count: f.count, Fingerprints: base64.StdEncoding.EncodeToString(raw)}
+	return f, want, raw
+}
+
+func TestCuckooSnapshotInputs(t *testing.T) {
+	var manifest strings.Builder
+	for _, tc := range cuckooSnapshotShapes() {
+		f, want, raw := tc.fixture()
+		source := slices.Clone(f.fingerprints)
+		for i := range 7 {
+			if f.Snapshot() != want || !slices.Equal(source, f.fingerprints) {
+				t.Fatalf("%s call %d changed input or output", tc.name, i)
+			}
+		}
+		fmt.Fprintf(&manifest, "%s 7 %d %d %d %d %d %x %x\n", tc.name, want.BucketCount,
+			want.BucketSize, want.FingerprintBits, want.Count, len(raw), sha256.Sum256(raw),
+			sha256.Sum256([]byte(want.Fingerprints)))
+	}
+	checkHotManifest(t, manifest.String(), "cuckoo-owned", "2975434e4fd15692a5fe8bd74e9223edcc6db94447bce7692a292ee91d33552c")
+}
+
+func BenchmarkCuckooSnapshot(b *testing.B) {
+	for _, tc := range cuckooSnapshotShapes() {
+		b.Run(tc.name, func(b *testing.B) {
+			f, want, _ := tc.fixture()
+			source := slices.Clone(f.fingerprints)
+			if f.Snapshot() != want {
+				b.Fatal("warmup mismatch")
+			}
+			b.ReportAllocs()
+			var got cuckooFilterSnapshot
+			for b.Loop() {
+				got = f.Snapshot()
+			}
+			if got != want || !slices.Equal(source, f.fingerprints) {
+				b.Fatal("snapshot or input mismatch")
+			}
+		})
+	}
+}
+
 func TestCuckooSnapshotWire(t *testing.T) {
 	measure := os.Getenv("HATRIE_CUCKOO_HEAP") == "isolated"
 	if measure {
@@ -103,30 +174,9 @@ func TestCuckooSnapshotWire(t *testing.T) {
 			t.Fatal("timer stop failed")
 		}
 	}
-	for _, tc := range []struct {
-		name    string
-		buckets uint64
-		bits    uint8
-		stride  int
-	}{
-		{"omitted", 2, 12, 0}, {"zero", 2, 12, -1}, {"tiny", 2, 12, 1}, {"padded", 4, 16, 2},
-		{"dense", 64, 16, 1}, {"sparse", 64, 12, 19}, {"large", 8192, 16, 3},
-	} {
+	for _, tc := range cuckooSnapshotShapes() {
 		t.Run(tc.name, func(t *testing.T) {
-			f := cuckooFilterData{bucketCount: tc.buckets, fingerprintBits: tc.bits}
-			if tc.stride != 0 {
-				f.fingerprints = make([]uint16, 4*tc.buckets)
-			}
-			raw := make([]byte, len(f.fingerprints)*2)
-			for i := range f.fingerprints {
-				if tc.stride > 0 && i%tc.stride == 0 {
-					v := uint16(1 + (i*257+0xabc)%((1<<tc.bits)-1))
-					f.fingerprints[i] = v
-					f.count++
-					raw[i*2], raw[i*2+1] = byte(v), byte(v>>8)
-				}
-			}
-			want := cuckooFilterSnapshot{BucketCount: tc.buckets, BucketSize: 4, FingerprintBits: tc.bits, Count: f.count, Fingerprints: base64.StdEncoding.EncodeToString(raw)}
+			f, want, _ := tc.fixture()
 			got := f.Snapshot()
 			if got != want {
 				t.Fatal("snapshot differs from independent little-endian reference")
