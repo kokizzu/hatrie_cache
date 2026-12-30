@@ -2,9 +2,55 @@ package hatTopology
 
 import (
 	"errors"
+	"fmt"
 	"reflect"
 	"testing"
 )
+
+func TestPartitionOwnershipReplicaValidation(t *testing.T) {
+	ownership := PartitionOwnership{Primary: "p", TopologyFingerprint: "fp"}
+	for _, tc := range []struct {
+		replicas []string
+		want     string
+	}{
+		{[]string{"a", "b", "c", "c"}, `duplicate replica "c"`},
+		{[]string{"a", "c", "d", "a", "p"}, `duplicate replica "a"`},
+		{[]string{"a", "d", "b", "c", "d", ""}, `duplicate replica "d"`},
+		{[]string{"d", "b", "c", "b"}, `duplicate replica "b"`},
+		{[]string{"b", "a", "p", "a"}, "primary is also a replica"},
+		{[]string{"b", "a", " a", "p"}, "replica name is empty"},
+	} {
+		ownership.Replicas = tc.replicas
+		before := append([]string(nil), tc.replicas...)
+		// Metadata must fail before the empty voter policy is examined.
+		_, err := EvaluatePartitionOwnershipConsensus(TopologyConsensusPolicy{}, ownership, nil)
+		if !errors.Is(err, ErrPartitionOwnershipConsensusInvalid) || err.Error() != ErrPartitionOwnershipConsensusInvalid.Error()+": "+tc.want {
+			t.Errorf("%v: got %v, want %s", before, err, tc.want)
+		}
+		if !reflect.DeepEqual(before, ownership.Replicas) {
+			t.Fatal("validation mutated replicas")
+		}
+	}
+}
+
+func TestPartitionOwnershipReplicaValidationAllocations(t *testing.T) {
+	ordered := make([]string, 256)
+	for i := range ordered {
+		ordered[i] = fmt.Sprintf("r%03d", i)
+	}
+	for _, replicas := range [][]string{nil, {"b"}, {"c", "a", "b"}, ordered} {
+		ownership := PartitionOwnership{Primary: "p", TopologyFingerprint: "fp", Replicas: replicas}
+		before := append([]string(nil), replicas...)
+		got := testing.AllocsPerRun(10, func() {
+			if err := validatePartitionOwnershipConsensusMetadata(ownership); err != nil {
+				t.Fatal(err)
+			}
+		})
+		if got != 0 || !reflect.DeepEqual(before, replicas) {
+			t.Fatalf("%d replicas: %v allocations, input changed = %v", len(replicas), got, !reflect.DeepEqual(before, replicas))
+		}
+	}
+}
 
 func TestEvaluatePartitionOwnershipConsensusBindsExactMetadata(t *testing.T) {
 	expected := PartitionOwnership{

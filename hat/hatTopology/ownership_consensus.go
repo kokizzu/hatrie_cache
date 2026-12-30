@@ -178,6 +178,7 @@ func validatePartitionOwnershipConsensusMetadata(ownership PartitionOwnership) e
 	if fingerprint == "" || fingerprint != ownership.TopologyFingerprint {
 		return fmt.Errorf("%w: topology fingerprint is required", ErrPartitionOwnershipConsensusInvalid)
 	}
+	ordered := true
 	for index, replica := range ownership.Replicas {
 		trimmedReplica := strings.TrimSpace(replica)
 		if trimmedReplica == "" || trimmedReplica != replica {
@@ -185,6 +186,14 @@ func validatePartitionOwnershipConsensusMetadata(ownership PartitionOwnership) e
 		}
 		if replica == primary {
 			return fmt.Errorf("%w: primary is also a replica", ErrPartitionOwnershipConsensusInvalid)
+		}
+		// Normalized replicas are strictly increasing. Once that stops
+		// being true, check the entire prefix, including the ordered part.
+		if ordered {
+			if index == 0 || ownership.Replicas[index-1] < replica {
+				continue
+			}
+			ordered = false
 		}
 		for _, previous := range ownership.Replicas[:index] {
 			if replica == previous {

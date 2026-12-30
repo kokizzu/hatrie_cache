@@ -71399,3 +71399,21 @@ the four-allocation limit in twenty repeats. Empty, one-sided and
 five-replica cases stayed within one, three and five allocations
 respectively. Checks cover appends, input mutation and returned status
 mutation. CPU timing deferred at load 10.88/9.92/9.54.
+
+## CP5084 — Ownership replica validation
+
+For strictly increasing replicas, adjacent comparisons prove uniqueness.
+At the first non-increasing pair, resume checking each name against all
+earlier names, preserving the first error without reordering input.
+Unordered lists can still take quadratic work.
+
+For 256 ordered IDs, the loop on 84a639ed8 performed 256 × 255 / 2
+= 32,640 prior-name equality checks. The new loop performs 255 adjacent
+ordering checks. These counts follow from the loops. They do not
+measure CPU speed. Timing deferred at load 9.79/9.91/9.61.
+
+TestPartitionOwnershipReplicaValidationAllocations uses AllocsPerRun(10).
+Nil, singleton, unordered three-name and ordered 256-name lists stayed
+at zero allocations before and after. TestPartitionOwnershipReplicaValidation
+checks duplicate, primary and whitespace error precedence through consensus
+evaluation, including duplicates crossing the ordered prefix.
