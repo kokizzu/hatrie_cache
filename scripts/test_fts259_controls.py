@@ -51,6 +51,10 @@ class SparseControls(unittest.TestCase):
 
             def sample(commands, cpu, cwd, name):
                 calls.append(name)
+                if name in ("prepare/json/65537/exact/trial", "prepare/json/262144/exact/trial"):
+                    return (95, 34, 1)
+                if self.protocol == "HOTBYTE_LOAD":
+                    return (100, 68, 4)
                 if name == "ordinary/pairs":
                     return (95, 68, 2)
                 if name.endswith(("/owned", "/borrowed", "/view")):
@@ -170,6 +174,35 @@ class HLLControls(RoaringControls):
         self.assertFalse(gate.stable([(a, b), (b, a)] * 4, None, spec))
         for other in ((106, 68, 2), (94, 68, 2), (100, 69, 2), (100, 68, 1)):
             self.assertFalse(gate.stable([(a, other)] * 8, None, spec))
+
+
+class HotByteControls(RoaringControls):
+    protocol = "HOTBYTE_LOAD"
+    benchmark = "BenchmarkStreamedHotBytes"
+
+    def test_selection_and_limits(self):
+        import fts259_controls as runner
+        spec = gate.HOTBYTE_LOAD
+        self.assertEqual(runner.HOTBYTE_INPUTS_SHA256, "29eec0b16a4bdaa2ef46e41977f3e8cb77818dac278b012e87e1640526e8f518")
+        self.assertEqual((spec.package, spec.candidate, spec.test), ("./hat/hatCache", "trial", "TestHotByteInputs"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/hot-bytes-001/controls.jsonl"))
+        self.assertEqual((spec.pairs, spec.duration, spec.core_intervals, spec.quiet_core), (8, "200ms", 12, True))
+        self.assertEqual(len(set(spec.cells)), 48)
+        targets = {"prepare/json/65537/exact", "prepare/json/262144/exact"}
+        self.assertTrue(targets.issubset(spec.cells))
+        a = (100, 68, 4)
+        with patch.object(runner, "PLAN", spec), patch.object(runner.subprocess, "check_output") as run:
+            for cell in spec.cells:
+                run.return_value = f"{self.benchmark}/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
+                runner.measure({"trial": "trial.test"}, 3, Path("/tmp"), cell + "/trial")
+                self.assertIn(f"-test.bench=^{self.benchmark}$/^{cell.replace('/', '$/^')}$", run.call_args.args[0])
+                self.assertTrue(gate.stable([(a, (95, 34, 1))] * 8, cell, spec))
+                self.assertEqual(gate.stable([(a, a)] * 8, cell, spec), cell not in targets)
+                for b in ((101, 34, 1), (95, 69, 1), (95, 34, 5)):
+                    self.assertFalse(gate.stable([(a, b)] * 8, cell, spec))
+        for target in targets:
+            for b in ((96, 34, 1), (95, 68, 1), (95, 34, 2)):
+                self.assertFalse(gate.stable([(a, b)] * 8, target, spec))
 
 
 class Base64Controls(RoaringControls):

@@ -18,6 +18,10 @@ inspect-leveldb-hot-bytes:
 test-leveldb-hot-bytes-safety:
 	python3 -B scripts/restore_stale_page.py --hot-bytes-safety
 
+.PHONY: benchmark-leveldb-hot-bytes
+benchmark-leveldb-hot-bytes:
+	python3 -B scripts/restore_stale_page.py --hot-bytes-cpu
+
 .PHONY: inspect-snapshot-base64-validation
 inspect-snapshot-base64-validation:
 	python3 -B scripts/restore_stale_page.py --base64-validation

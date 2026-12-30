@@ -421,10 +421,20 @@ def race_decoders(root, overlay):
             raise SystemExit("unexpected race fixture residue")
 
 
-def hot_bytes(safety=False):
+def storage_runner(mode):
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    runner = ["python3", "-B", "scripts/fts259_controls.py", mode, head]
+    if subprocess.run(runner).returncode:
+        raise SystemExit(f"{mode} CPU prerequisite failed before build")
+    return runner
+
+
+def hot_bytes(safety=False, cpu=False):
     """Skip only the second sizing pass for validated streaming byte entries."""
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
+    if cpu:
+        runner = storage_runner("--hot-bytes")
     source = Path("hat/hatCache/leveldb_store.go").resolve()
     text = source.read_text()
     symbol = "prepareLevelDBLoadEntry"
@@ -474,10 +484,7 @@ def hot_bytes(safety=False):
             inputs = re.findall(r"hot-byte-input (.+)", result.stdout)
             if len(inputs) != 48 or len({row.split()[0] for row in inputs}) != 48:
                 raise ValueError("incomplete hot byte manifest")
-            if arm == "primary":
-                baseline = inputs
-            elif inputs != baseline:
-                raise ValueError("hot byte workloads differ")
+            (root / (arm + ".inputs")).write_text("\n".join(inputs) + "\n")
             print(arm, len(inputs), "hot byte workloads verified", flush=True)
             if safety:
                 print(arm, "24 public cases passed under race",
@@ -494,11 +501,15 @@ def hot_bytes(safety=False):
             frames.append(frame_size(assembly, symbol, package=CALL_PACKAGE))
             print(arm, "frame", frames[-1], "allocations", costs[-1],
                   f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
-    if safety:
-        return
-    if frames[1] > frames[0] or any(b >= a if i in (5, 7) else b > a
-                                    for i, (a, b) in enumerate(zip(*costs))):
-        raise SystemExit("reject hot byte resource tradeoff")
+        from fts259_controls import gate, storage_inputs
+        print("Hot byte inputs", storage_inputs(root, gate.HOTBYTE_LOAD), flush=True)
+        if safety:
+            return
+        if frames[1] > frames[0] or any(b >= a if i in (5, 7) else b > a
+                                        for i, (a, b) in enumerate(zip(*costs))):
+            raise SystemExit("reject hot byte resource tradeoff")
+        if cpu:
+            subprocess.run([*runner, directory], env=env, check=True)
 
 
 def base64_safety(arm, flags, tests, env):
@@ -535,10 +546,7 @@ def base64_validation(safety=False, cpu=False):
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
     if cpu:
-        head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-        runner = ["python3", "-B", "scripts/fts259_controls.py", "--base64", head]
-        if subprocess.run(runner).returncode:
-            raise SystemExit("Base64 CPU prerequisite failed before build")
+        runner = storage_runner("--base64")
 
     source = Path("hat/hatCache/leveldb_store.go").resolve()
     text = source.read_text()
@@ -597,8 +605,8 @@ def base64_validation(safety=False, cpu=False):
             print(arm, "frame", frames[-1], "allocations", costs,
                   f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
         if not safety:
-            from fts259_controls import base64_inputs
-            print("Base64 inputs", base64_inputs(root), flush=True)
+            from fts259_controls import gate, storage_inputs
+            print("Base64 inputs", storage_inputs(root, gate.BASE64_BUFFER), flush=True)
             if frames[1] >= frames[0]:
                 raise ValueError("no frame reduction")
         if cpu:
@@ -610,6 +618,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--hot-bytes", action="store_true")
     mode.add_argument("--hot-bytes-safety", action="store_true")
+    mode.add_argument("--hot-bytes-cpu", action="store_true")
     mode.add_argument("--base64-validation", action="store_true")
     mode.add_argument("--base64-safety", action="store_true")
     mode.add_argument("--base64-cpu", action="store_true")
@@ -632,8 +641,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.hot_bytes or args.hot_bytes_safety:
-        hot_bytes(safety=args.hot_bytes_safety)
+    if args.hot_bytes or args.hot_bytes_safety or args.hot_bytes_cpu:
+        hot_bytes(safety=args.hot_bytes_safety, cpu=args.hot_bytes_cpu)
         return
     if args.base64_validation or args.base64_safety or args.base64_cpu:
         base64_validation(safety=args.base64_safety, cpu=args.base64_cpu)

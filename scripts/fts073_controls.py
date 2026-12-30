@@ -1161,6 +1161,14 @@ BASE64_BUFFER = replace(
     receipt=Path("recovery-artifacts/snapshot-base64-001/controls.jsonl"))
 
 
+HOTBYTE_LOAD = replace(
+    BASE64_BUFFER, benchmark="BenchmarkStreamedHotBytes", test="TestHotByteInputs",
+    cells=tuple(f"{path}/{fmt}/{size}/{limit}" for size in (31, 65536, 65537, 262144)
+                for fmt in ("json", "binary") for limit in ("default", "exact")
+                for path in ("prepare", "leveldb", "pebble")),
+    receipt=Path("recovery-artifacts/hot-bytes-001/controls.jsonl"))
+
+
 HLLPAYLOAD_VIEW = replace(
     HLL_OWNED, benchmark="BenchmarkHyperLogLogPayloadDecode", test="TestHyperLogLogAggregateStateOwnership",
     cells=HLL_OWNED.cells + ("p14/keys20000",), candidate="view",
@@ -1300,6 +1308,11 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
+        if spec == HOTBYTE_LOAD:
+            target = cell in ("prepare/json/65537/exact", "prepare/json/262144/exact")
+            return (max(median(ratios), median(b) / median(a)) <= (0.95 if target else 1.0)
+                    and all(y[1] < x[1] and y[2] <= x[2] - 3 if target
+                            else y[1] <= x[1] and y[2] <= x[2] for x, y in pairs))
         if spec in (SPARSE_SPLIT, ROARING_SPLIT, CMSROW_PAIRS, BASE64_BUFFER):
             limit = 0.95 if spec == CMSROW_PAIRS and cell == "ordinary" else 1.0
             return (max(median(ratios), median(b) / median(a)) <= limit

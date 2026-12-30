@@ -68926,3 +68926,32 @@ entry outside the helper loop. For each public load, reuse the seeded
 store and time only `LoadWithPolicy` on a fresh trie. Exclude creation,
 verification, hydration and destruction. CP4973's allocation and frame
 table reproduced. No CPU timing, production edit or public speedup claim.
+
+## CP4976 — Streamed hot byte paired controls
+
+On ea38ef60c plus the runner, the shared manifest reader reproduced
+the CP4975 and CP4971 digests from both builds. Require exact ordered
+inputs, public load and rollback parity, the CP4973 allocation checks
+and no preparation frame growth before timing.
+
+Use the exclusive bench helper with `benchmark-leveldb-hot-bytes`
+after FTS-205 finishes or rejects. Require clean synchronized master,
+postbuild readiness, 12 quiet core intervals and sibling checks. Use
+one P and eight alternating pairs per cell per phase, 200 ms per arm.
+All 48 primary controls must pass before candidate warmup. Require
+max/min at most 1.05 for both arms and paired ratios, control ratios
+within 0.95–1.05 and equal control bytes and allocations in each pair.
+
+For JSON preparation at 65,537 and 262,144 bytes with exact limits,
+require at least 5% lower time by both median paired ratio and ratio
+of medians, fewer bytes and at least three fewer allocations per pair.
+For the other 46 cells including both stores, reject any slowdown by
+either median or growth in bytes or allocations in any pair. The four
+public loads that exercise the change include disk work, so the helper
+threshold applies only to preparation. Never repeat a claimed schedule.
+
+`test-fts259-controls` passed 54 simulated checks covering selectors,
+changed and reordered inputs, unstable final controls and regression
+rejection. Live preflight stopped before build on missing FTS-205.
+Loads 20.27/18.04/17.86 exceeded 8. No CPU timing, receipt claim
+or production change.
