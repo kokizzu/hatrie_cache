@@ -36140,6 +36140,18 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5066 Applying topology commits — 2026-12-31 02:57 SGT
+
+Agent-tools TestTopologyStoreApplyCommit on f579917f0 passed behavior
+and missed six allocation limits (14.56s). First draft passed 100 checks
+(11.22s wait, 14.81s run) but failed three empty snapshot cases in
+TestValidateTopologyTransition (0.64s). After the guard, 20 transition
+checks passed (31.85s wait, 0.76s run). Topology race passed 137 (3.01s)
+and CP5065 cache race passed 243 (50.29s). Rechecked 100 ApplyCommit
+cases after the guard (15.21s). Other waits were zero. Persistence tests
+used testing.T.TempDir. Immediate optimization-tmp-current-status returned
+zero after each run.
+
 ## CP5065 Topology store fingerprinting — 2026-12-31 02:52 SGT
 
 Agent-tools TestTopologyStoreFingerprint on d00783924 passed parity but

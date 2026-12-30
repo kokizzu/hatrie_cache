@@ -71097,3 +71097,24 @@ stores only. CPU timing deferred at load 11.20/9.64/9.61.
 | 1 | 8 | 5 | 7 | 4 |
 | 16 | 38 | 20 | 37 | 19 |
 | 256 | 518 | 260 | 517 | 259 |
+
+## CP5066 — Applying topology commits
+
+ApplyCommit validates and fingerprints an owned candidate before locking.
+Under the lock it checks the installed fingerprint and fencing token via
+ValidateTopologyTransition. Zero-value stores retain full validation.
+The first helper draft accepted two empty fingerprints as a retry.
+Direct tests caught this and the helper now rejects missing fingerprints.
+Tests also cover stale tokens, conflicts, validation order, failed writes,
+reload, caller isolation and concurrent retries.
+
+TestTopologyStoreApplyCommitAllocations uses AllocsPerRun(100) on two
+nodes with one replica per shard. Installs advance the token each call.
+Retries replay the last proposal with its original expected fingerprint.
+Both passed 20 repeats in memory. CPU timing deferred at 9.00/9.13/9.29.
+
+| Shards | Install on f579917f0 | Retry on f579917f0 | Upper bound for either |
+| --- | ---: | ---: | ---: |
+| 1 | 15 | 15 | 4 |
+| 16 | 75 | 75 | 19 |
+| 256 | 1,035 | 1,035 | 259 |

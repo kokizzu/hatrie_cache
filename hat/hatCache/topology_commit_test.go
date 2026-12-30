@@ -84,6 +84,77 @@ func TestTopologyCommitJSONRoundTripPreservesProposal(t *testing.T) {
 	}
 }
 
+func TestTopologyStoreApplyCommitBoundaries(t *testing.T) {
+	current := topologyForCommit(7)
+	store, err := NewTopologyStore(current)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fp := store.Fingerprint()
+	unchanged := TopologyCommitResult{PreviousFingerprint: fp, CurrentFingerprint: fp}
+	for _, proposal := range []TopologyCommit{
+		{ExpectedFingerprint: " ", Topology: current},
+		{ExpectedFingerprint: "wrong", Topology: topologyForCommit(6)},
+		{ExpectedFingerprint: " " + fp + " ", Topology: topologyForCommit(6)},
+	} {
+		want := proposal.Validate(current)
+		got, err := store.ApplyCommit(proposal)
+		if want == nil || err == nil || err.Error() != want.Error() || !errors.Is(err, errors.Unwrap(want)) || got != unchanged {
+			t.Fatalf("got %+v, %v, want unchanged and %v", got, err, want)
+		}
+	}
+	if got, err := store.ApplyCommit(TopologyCommit{}); got != (TopologyCommitResult{}) ||
+		!errors.Is(err, hatTopology.ErrTopologyCommitInvalid) || err.Error() != "hatriecache: invalid topology commit: topology: hatriecache: topology requires at least one node" {
+		t.Fatalf("invalid candidate precedence: %+v %v", got, err)
+	}
+	proposal := TopologyCommit{ExpectedFingerprint: " " + fp + " ", Topology: topologyForCommit(8)}
+	var empty TopologyStore
+	if _, err := empty.ApplyCommit(proposal); err == nil || err.Error() != proposal.Validate(ClusterTopology{}).Error() {
+		t.Fatalf("zero store: %v", err)
+	}
+	store.path = t.TempDir() // A file cannot replace this directory.
+	if got, err := store.ApplyCommit(proposal); err == nil || got != unchanged || store.Fingerprint() != fp || store.FencingToken() != 7 {
+		t.Fatalf("persistence failure: %+v %v", got, err)
+	}
+	store.path = ""
+	if got, err := store.ApplyCommit(proposal); err != nil || !got.Applied || got.CurrentFingerprint != proposal.CandidateFingerprint() {
+		t.Fatalf("install: %+v %v", got, err)
+	}
+	proposal.Topology.Nodes[0].ID = "changed"
+	if store.Get().Nodes[0].ID != "node-a" {
+		t.Fatal("store retained caller nodes")
+	}
+}
+
+func TestTopologyStoreApplyCommitAllocations(t *testing.T) {
+	for _, n := range []int{1, 16, 256} {
+		input := ClusterTopology{Nodes: []TopologyNode{{ID: "a"}, {ID: "b"}}}
+		for i := range n {
+			input.Shards = append(input.Shards, TopologyShard{ID: uint32(i), Primary: "a", Replicas: []string{"b"}})
+		}
+		store, err := NewTopologyStore(input)
+		if err != nil {
+			t.Fatal(err)
+		}
+		proposal := TopologyCommit{Topology: input}
+		for _, retry := range []bool{false, true} {
+			cost := testing.AllocsPerRun(100, func() {
+				if !retry {
+					proposal.ExpectedFingerprint = store.Fingerprint()
+					proposal.Topology.FencingToken++
+				}
+				got, err := store.ApplyCommit(proposal)
+				if err != nil || got.Applied == retry || got.AlreadyApplied != retry || got.CurrentFingerprint != store.Fingerprint() {
+					t.Fatalf("retry=%v: %+v %v", retry, got, err)
+				}
+			})
+			if cost > float64(n+3) {
+				t.Errorf("%d shards retry=%v: %.0f allocations, want <=%d", n, retry, cost, n+3)
+			}
+		}
+	}
+}
+
 func TestTopologyStoreApplyCommitRejectsConflictsAndStaleFences(t *testing.T) {
 	store, err := NewTopologyStore(topologyForCommit(1))
 	if err != nil {

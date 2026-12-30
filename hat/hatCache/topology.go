@@ -202,17 +202,22 @@ func (store *TopologyStore) ApplyCommit(commit TopologyCommit) (TopologyCommitRe
 	if store == nil {
 		return TopologyCommitResult{}, errors.New("hatriecache: topology store is nil")
 	}
-	normalized, err := normalizeTopology(commit.Topology)
+	normalized, candidateFingerprint, err := hatTopology.NormalizeWithFingerprint(commit.Topology)
 	if err != nil {
 		return TopologyCommitResult{}, fmt.Errorf("%w: topology: %v", hatTopology.ErrTopologyCommitInvalid, err)
 	}
 	store.mu.Lock()
 	defer store.mu.Unlock()
 	previousFingerprint := store.fingerprint
-	if err := commit.Validate(store.topology); err != nil {
+	if previousFingerprint == "" {
+		// A zero-value store has no validated snapshot.
+		err = commit.Validate(store.topology)
+	} else {
+		err = hatTopology.ValidateTopologyTransition(commit.ExpectedFingerprint, previousFingerprint, candidateFingerprint, store.topology.FencingToken, normalized.FencingToken)
+	}
+	if err != nil {
 		return TopologyCommitResult{PreviousFingerprint: previousFingerprint, CurrentFingerprint: previousFingerprint}, err
 	}
-	candidateFingerprint := normalized.Fingerprint()
 	if candidateFingerprint == previousFingerprint {
 		return TopologyCommitResult{
 			AlreadyApplied:      true,

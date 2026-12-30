@@ -68,14 +68,28 @@ func ValidateTopologyCommit(current ClusterTopology, commit TopologyCommit) erro
 	}
 	currentFingerprint := fingerprintNormalized(currentNormalized)
 	candidateFingerprint := fingerprintNormalized(candidateNormalized)
+	return ValidateTopologyTransition(expected, currentFingerprint, candidateFingerprint, currentNormalized.FencingToken, candidateNormalized.FencingToken)
+}
+
+// ValidateTopologyTransition checks CAS and fencing for two already validated
+// snapshots. Callers must supply fingerprints and tokens from those snapshots.
+// Use ValidateTopologyCommit for unvalidated topology proposals.
+func ValidateTopologyTransition(expected, currentFingerprint, candidateFingerprint string, currentToken, candidateToken uint64) error {
+	expected = strings.TrimSpace(expected)
+	if expected == "" {
+		return fmt.Errorf("%w: expected fingerprint is empty", ErrTopologyCommitInvalid)
+	}
+	if currentFingerprint == "" || candidateFingerprint == "" {
+		return fmt.Errorf("%w: snapshot fingerprint is empty", ErrTopologyCommitInvalid)
+	}
 	if candidateFingerprint == currentFingerprint {
 		return nil
 	}
 	if expected != currentFingerprint {
 		return fmt.Errorf("%w: expected %q, current %q", ErrTopologyCommitConflict, expected, currentFingerprint)
 	}
-	if candidateNormalized.FencingToken <= currentNormalized.FencingToken {
-		return fmt.Errorf("%w: fencing token %d is not newer than %d", ErrTopologyCommitStale, candidateNormalized.FencingToken, currentNormalized.FencingToken)
+	if candidateToken <= currentToken {
+		return fmt.Errorf("%w: fencing token %d is not newer than %d", ErrTopologyCommitStale, candidateToken, currentToken)
 	}
 	return nil
 }
