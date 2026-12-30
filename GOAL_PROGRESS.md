@@ -79782,7 +79782,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 03:22 (0:03) CP5072 — [Bucket migration cutover](BENCHMARK.md#cp5072--bucket-migration-cutover) reduced allocations from seven to at most six. Passed 120 repeated, 146 topology race and 309 cache race checks.
 - [x] 2026-12-31 03:25 (0:02) CP5073 — [Bucket migration range planning](BENCHMARK.md#cp5073--bucket-migration-range-planning) reduced unchanged planning from 12 allocations to at most 10 on 65,536 buckets. Passed 160 repeated, 148 topology race and 309 cache race checks.
 - [x] 2026-12-31 03:28 (0:01) CP5074 — [Automatic rebalance weights](BENCHMARK.md#cp5074--automatic-rebalance-weights) reduced stable planning from 36 allocations to at most 32. Passed 180 repeated checks and 153 topology race checks on rerun. The first race run failed the quorum cancellation assertion, which passed 100 isolated repeats.
-- [ ] CP5075 — Stabilize the quorum cancellation test by proving a second request is in flight before quorum. Preserve the cancellation assertion and production behavior.
+- [x] 2026-12-31 03:29 (0:00) CP5075 — Reproduced one quorum test failure in 1,000 race runs. Wait for node-b to start before node-a reaches quorum and require node-b cancellation. All 1,000 repeats and 153 topology race checks passed. No production changes.
+- [ ] CP5076 — Screen repeated node map construction in automaticRebalanceReplicas. Preserve replica order, maintenance fallback and exact migration ownership.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

@@ -71,17 +71,29 @@ func TestCollectPartitionOwnershipConsensusBoundsConcurrencyAndSortsResult(t *te
 func TestCollectPartitionOwnershipConsensusStopsAfterQuorum(t *testing.T) {
 	policy := c153fTestPolicy(1)
 	expected := c153fTestOwnership()
-	var canceled atomic.Int32
+	secondStarted := make(chan struct{})
+	var secondCanceled atomic.Bool
 	ctx, cancel := context.WithTimeout(context.Background(), 250*time.Millisecond)
 	defer cancel()
 
 	result, err := CollectPartitionOwnershipConsensus(ctx, policy, expected, func(ctx context.Context, voter string, ownership PartitionOwnership) (PartitionOwnershipConsensusVote, error) {
-		if voter == "node-a" {
-			return c153fTestVote(voter, ownership), nil
+		switch voter {
+		case "node-a":
+			// Quorum can otherwise stop dispatch before any other fetch starts.
+			select {
+			case <-secondStarted:
+				return c153fTestVote(voter, ownership), nil
+			case <-ctx.Done():
+				return PartitionOwnershipConsensusVote{}, ctx.Err()
+			}
+		case "node-b":
+			close(secondStarted)
 		}
 		select {
 		case <-ctx.Done():
-			canceled.Add(1)
+			if voter == "node-b" && ctx.Err() == context.Canceled {
+				secondCanceled.Store(true)
+			}
 			return PartitionOwnershipConsensusVote{}, ctx.Err()
 		case <-time.After(time.Second):
 			return c153fTestVote(voter, ownership), nil
@@ -93,8 +105,8 @@ func TestCollectPartitionOwnershipConsensusStopsAfterQuorum(t *testing.T) {
 	if !result.Decision.Satisfied {
 		t.Fatalf("decision = %#v, want satisfied", result.Decision)
 	}
-	if canceled.Load() == 0 {
-		t.Fatal("collector did not cancel in-flight vote requests after quorum")
+	if !secondCanceled.Load() {
+		t.Fatal("collector did not cancel the in-flight node-b request after quorum")
 	}
 }
 

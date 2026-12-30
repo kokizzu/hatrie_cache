@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5075 Quorum cancellation test — 2026-12-31 03:29 SGT
+
+Agent-tools hatTopology TestCollectPartitionOwnershipConsensusStopsAfterQuorum
+with GOFLAGS='-race -count=1000' failed once on fd4e3b15d (0.73s).
+After synchronizing the two fetches all 1,000 passed (2.91s). The full
+topology ^Test suite passed 153 checks with -race -count=1 (1.91s).
+No scheduler waits or disk fixtures. optimization-tmp-current-status
+returned zero after each run.
+
 ## CP5074 Automatic rebalance weights — 2026-12-31 03:28 SGT
 
 Agent-tools hatTopology ^TestTT001 on cd8a33eb0 measured 36 allocations
