@@ -1,5 +1,8 @@
 """Exercise CP4691 with synthetic measurements only."""
+from dataclasses import replace
+import json
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
@@ -12,6 +15,62 @@ WIN = (90., 300, 4)
 
 
 class ProjectionPairs(unittest.TestCase):
+    def test_entry_prerequisites(self):
+        with (patch.object(pair, "require_fts205", side_effect=RuntimeError("missing")),
+              patch.object(pair, "binaries") as build, self.assertRaisesRegex(RuntimeError, "missing")):
+            pair.launch()
+        build.assert_not_called()
+
+    def test_receipts(self):
+        for outcome in ("finished", "incomplete", "rejected"):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as root:
+                path = Path(root) / "results" / "controls.jsonl"
+                scratch = []
+
+                def build(tmp, env):
+                    scratch.append(tmp)
+                    commands = {}
+                    for arm in ("primary", "combined"):
+                        commands[arm] = tmp / arm
+                        commands[arm].write_text(arm)
+                    return commands
+
+                def exercise(measure, record):
+                    record({"sample": measure("primary", "direct_1_0")})
+                    if outcome == "incomplete":
+                        raise RuntimeError("host changed")
+                    if outcome == "rejected":
+                        raise pair.Rejection("control failed")
+
+                def output(cmd, **kwargs):
+                    if cmd == ["go", "version"]:
+                        return "go version synthetic"
+                    self.assertEqual(cmd, [scratch[0] / "primary", *pair.arguments("direct_1_0")])
+                    self.assertEqual(kwargs["cwd"], scratch[0])
+                    return "BenchmarkSQLScalarProjection/direct_1_0-4 10 100 ns/op 400 B/op 5 allocs/op\n"
+
+                with (patch.object(pair, "PLAN", replace(pair.PLAN, receipt=path)),
+                      patch.object(pair, "require_fts205", return_value={"status": "finished"}),
+                      patch.object(pair.gate, "primary", return_value="head"),
+                      patch.object(pair.gate, "check_host", return_value={}),
+                      patch.object(pair, "binaries", side_effect=build),
+                      patch.object(pair, "schedule", side_effect=exercise),
+                      patch.object(pair.subprocess, "check_output", side_effect=output)):
+                    if outcome == "finished":
+                        pair.launch()
+                    else:
+                        with self.assertRaises((RuntimeError, pair.Rejection)):
+                            pair.launch()
+                    self.assertFalse(scratch[0].exists())
+                    rows = [json.loads(line) for line in path.read_text().splitlines()]
+                    self.assertEqual(rows[0]["head"], "head")
+                    self.assertEqual(rows[1]["sample"], list(BASE))
+                    self.assertEqual(rows[-1]["status"], outcome)
+                    with self.assertRaises(FileExistsError):
+                        pair.launch()
+                    self.assertEqual(len(scratch), 1)
+                print("cleanup_preview", root)
+
     def test_cells(self):
         expected = {f"{name}_{n}_{w}" for name in "direct literal field add correlated null empty".split()
                     for n in (1, 2, 16, 256, 1024) for w in (0, 4)}

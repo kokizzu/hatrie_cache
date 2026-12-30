@@ -1,9 +1,17 @@
 """SQL 76 paired measurements. Keep the CPU-4 protocol separate from pinned CPU-1 plans."""
 
+import argparse
 from dataclasses import replace
+import hashlib
+import json
+import os
 from pathlib import Path
 from statistics import mean, median, stdev
+import subprocess
+import tempfile
+import time
 
+import sql_single_field
 from sql_secondary_controls import require_fts205
 from sql_subquery_scope import SPEC, gate
 
@@ -52,10 +60,19 @@ def validate(pairs, cell=None):
         raise ValueError("allocation growth")
 
 
-def schedule(measure, record):
+class Rejection(ValueError):
+    """A complete set of pairs missed an acceptance condition."""
+
+
+def prerequisite_status():
     prerequisite = require_fts205()
     if prerequisite["status"] not in ("finished", "rejected"):
         raise RuntimeError("incomplete FTS-205 run")
+    return prerequisite
+
+
+def schedule(measure, record):
+    prerequisite_status()
     for phase in ("controls", "comparison"):
         for cell in PLAN.cells:
             pairs = []
@@ -72,4 +89,86 @@ def schedule(measure, record):
             try:
                 validate(pairs, cell if phase == "comparison" else None)
             except ValueError as error:
-                raise ValueError(f"{phase}/{cell}: {error}") from error
+                raise Rejection(f"{phase}/{cell}: {error}") from error
+
+
+def binaries(tmp, env):
+    commands = {}
+    sizes = {}
+    for arm in (PLAN.baseline, PLAN.candidate):
+        binary = sql_single_field.build(tmp, env, arm, False, add=True)
+        sql_single_field.parity(binary, env)
+        listing = subprocess.check_output([binary, f"-test.list=^{PLAN.benchmark}$"],
+                                          cwd=tmp, env=env, text=True)
+        if listing.splitlines().count(PLAN.benchmark) != 1:
+            raise ValueError("missing projection benchmark")
+        sizes[arm] = sql_single_field.frames(binary, env)
+        commands[arm] = binary
+    if any(sizes[PLAN.candidate][key] > size for key, size in sizes[PLAN.baseline].items()):
+        raise ValueError("frame growth")
+    return commands
+
+
+def launch(*, parity_only=False):
+    path = PLAN.receipt
+    if not parity_only:
+        prerequisite = prerequisite_status()
+        if path.exists():
+            raise FileExistsError(path)
+        head = gate.primary()
+        gate.check_host()
+    with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
+        tmp = Path(directory)
+        try:
+            env = dict(os.environ, TMPDIR=directory, GOTMPDIR=directory, GOFLAGS="", GOWORK="off",
+                       GOMAXPROCS="4", GOGC="100")
+            for key in ("SQL76_TIMER_ISOLATION", "SQL76_SCREEN", "SQL_SCOPE_HEAP"):
+                env.pop(key, None)
+            commands = binaries(tmp, env)
+            hashes = {}
+            for arm, binary in commands.items():
+                with binary.open("rb") as stream:
+                    hashes[arm] = hashlib.file_digest(stream, "sha256").hexdigest()
+            if len(set(hashes.values())) != 2:
+                raise ValueError("expected distinct projection builds")
+            if parity_only:
+                return
+            if gate.primary() != head:
+                raise RuntimeError("source changed during build")
+            initial = gate.check_host()
+            version = subprocess.check_output(["go", "version"], text=True).strip()
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("x", encoding="utf-8") as stream:
+                def record(fields):
+                    print(json.dumps(dict(time=time.time(), **fields)), file=stream, flush=True)
+                    os.fsync(stream.fileno())
+
+                def measure(arm, cell):
+                    output = subprocess.check_output([commands[arm], *arguments(cell)], cwd=tmp, env=env, text=True)
+                    return parse(output, cell)
+
+                record(dict(head=head, go=version, sha256=hashes, initial=initial, fts205=prerequisite,
+                            benchmark=PLAN.benchmark, cells=PLAN.cells, pairs=PLAN.pairs, cpu=4, duration=PLAN.duration))
+                try:
+                    schedule(measure, record)
+                except Rejection as error:
+                    record(dict(status="rejected", reason=str(error)))
+                    raise
+                except BaseException as error:
+                    record(dict(status="incomplete", reason=type(error).__name__))
+                    raise
+                record(dict(status="finished"))
+        finally:
+            print("cleanup_preview", directory, flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--parity", action="store_true")
+    mode.add_argument("--paired", action="store_true")
+    args = parser.parse_args()
+    try:
+        launch(parity_only=args.parity)
+    except (RuntimeError, ValueError, FileExistsError) as error:
+        raise SystemExit(str(error)) from None

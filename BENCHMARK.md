@@ -66777,3 +66777,18 @@ tests covering the complete 2800-arm schedule, matrix agreement,
 malformed or missing data, prerequisite and host failures, and stopping
 on the last bad control before any candidate measurement. No FTS-205
 receipt was available. No CPU measurements or performance claims.
+
+## CP4891 SQL 76 paired entry point — 2026-12-30
+
+On 6c0270c30, `make -s test-sql-scalar-projection-builds` verified
+distinct binaries with BenchmarkSQLScalarProjection registered in both.
+Each passed 41 checks and retained the CP4883 frame sizes. The ten
+`test-sql-projection-pairs` tests cover selection, rejection, interrupted
+and successful receipt writes, overwrite refusal and scratch cleanup.
+
+`make -s benchmark-sql-scalar-projection-paired` stopped at the absent
+FTS-205 receipt before creating a fixture or timing log. The separate
+parallel projection target is unchanged. After the prerequisite, use
+a clean synchronized master and the exclusive scheduler. Preserve
+recovery-artifacts/sql76-combined-001/controls.jsonl for review, including
+any incomplete or rejected run. No CPU result or production change.

@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4891 paired runner — 2026-12-30 13:44 SGT
+
+On 6c0270c30 test-sql-projection-pairs failed on the missing binary
+builder (0.49s), passed ten tests (0.47s), then passed without Make
+warnings after resolving a target name collision (0.48s). Paired
+preflight stopped on missing FTS-205 in 0.25s without a receipt.
+test-sql-scalar-projection-builds passed in 11.25s, no wait, builds
+4.26s and 4.38s. All immediate audits zero and build fixture absent.
+
 ## CP4890 SQL paired schedule — 2026-12-30 13:41 SGT
 
 On 55c38b750 test-sql-projection-pairs first failed on the missing

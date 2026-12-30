@@ -32,6 +32,13 @@ inspect-sql-scope-queries:
 inspect-sql-expression-scope:
 	python3 -B scripts/sql_subquery_scope.py
 
+.PHONY: test-sql-scalar-projection-builds benchmark-sql-scalar-projection-paired
+test-sql-scalar-projection-builds:
+	python3 -B scripts/sql_projection_pairs.py --parity
+
+benchmark-sql-scalar-projection-paired:
+	python3 -B scripts/sql_projection_pairs.py --paired
+
 .PHONY: test-sql-projection-pairs
 test-sql-projection-pairs:
 	python3 -B -m unittest discover -s scripts -p 'test_sql_projection_pairs.py'
