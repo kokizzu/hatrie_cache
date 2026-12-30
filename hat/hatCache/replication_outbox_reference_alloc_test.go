@@ -11,6 +11,38 @@ import (
 	"github.com/syndtr/goleveldb/leveldb/util"
 )
 
+func TestReplicationOutboxJSONDecodeAllocations(t *testing.T) {
+	full := newReplicationOutboxJob(replicationOutboxBenchmarkJob(300, 4096))
+	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecJSON, ReplicationOutboxCodecBinary} {
+		store := &ReplicationOutboxStore{codec: codec}
+		cost := func(raw []byte, err error) float64 {
+			if err != nil {
+				t.Fatal(err)
+			}
+			return testing.AllocsPerRun(100, func() {
+				got, err := unmarshalReplicationOutboxJob(raw)
+				if err != nil || got.ID != 300 {
+					t.Fatalf("%s decode: %v", codec, err)
+				}
+			})
+		}
+		fullCost := cost(store.marshalJob(full))
+		t.Logf("%s full job %.0f allocations", codec, fullCost)
+		// Baseline for this fixture before specializing JSON references.
+		if (codec == ReplicationOutboxCodecJSON && fullCost > 34) ||
+			(codec == ReplicationOutboxCodecBinary && fullCost > 25) {
+			t.Errorf("%s full job allocation regression", codec)
+		}
+		for _, seq := range []uint64{1, 128, ^uint64(0)} {
+			allocs := cost(store.marshalReference(300, seq))
+			t.Logf("%s sequence %d: %.0f allocations", codec, seq, allocs)
+			if allocs != 0 {
+				t.Errorf("%s reference must decode without allocating", codec)
+			}
+		}
+	}
+}
+
 func TestReplicationOutboxJobEncodingAllocations(t *testing.T) {
 	record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(300, 4096))
 	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecJSON, ReplicationOutboxCodecBinary} {

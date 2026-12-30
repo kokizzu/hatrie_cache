@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5142 JSON outbox reference decoding — 2026-12-31 07:31 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxJSONDecode(Parity|Allocations)' GOFLAGS='-count=1 -v'` passed parity and failed the JSON allocation gate as expected (6.81s queue, 14.56s run). Ten repetitions passed after implementation (25.64s queue, 15.43s run).
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Outbox|DeadLetter|CommandJournalBinary|CommandJournalRejectsOversizedBinary|JournalReplicationJobs|ReplicationRegion|ReplicationSequence|ReplicationFencing|LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|TR050ReplicationByteBudget|ReplicationJobEstimatedBytes|AsyncOutboxQueues|JournalBackedReplicationOutbox)'` passed 213 tests in 2.93s. The same selection with GOFLAGS=-race passed 186 in 35.50s.
+- Owned-temp status returned zero after every run. Outbox and HTTP replicator scans were empty.
+
 ## CP5141 JSON outbox journal references — 2026-12-31 07:27 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxJobEncoding(Parity|Allocations)' GOFLAGS='-count=1 -v'` passed parity and failed the one-allocation budget on the original store (14.44s). Replaced the direct literal control with the original store call. Ten repetitions passed after implementation (101.55s shared queue, 15.35s run).

@@ -72652,3 +72652,29 @@ these steady-state counts. TestReplicationOutboxJobEncodingParity checks
 42 ID and sequence pairs per codec, including maximum uint64, byte equality,
 output ownership, capacity and full-job errors. CPU timing remains deferred
 under CP4493 and FTS-205 (load 12.99/10.99/10.83).
+
+## CP5142 — JSON outbox reference decoding
+
+Reuse the writer's fixed JSON suffix and accept only its exact field order,
+decimal IDs without leading zeros and a nonzero sequence. The existing
+unsigned parser checks overflow. Any mismatch goes to encoding/json.
+Binary dispatch still runs first.
+
+TestReplicationOutboxJSONDecodeAllocations at 5bbc732d6 measured 100
+decodes per pre-encoded input, ID 300. Ten repetitions after the change
+passed the zero-allocation gate after warmup. The cached suffix has a
+one-time initialization cost outside the measurement.
+
+| Input | Baseline allocations per decode | Verified after change |
+| --- | ---: | ---: |
+| JSON reference, sequence 1 | 7 | 0 |
+| JSON reference, sequence 128 | 7 | 0 |
+| JSON reference, sequence 18446744073709551615 | 7 | 0 |
+| Binary references, same sequences | 0 | 0 |
+| JSON full job, 4096-byte fixture | 34 | ≤34 |
+| Binary full job, 4096-byte fixture | 25 | ≤25 |
+
+TestReplicationOutboxJSONDecodeParity compares complete records and errors
+against json.Unmarshal for boundary values, alternate layouts, duplicate
+fields, invalid numbers, every truncation and a bit flip at each byte of a
+reference. CPU timing awaits CP4493 and FTS-205 (load 12.94/11.77/11.23).

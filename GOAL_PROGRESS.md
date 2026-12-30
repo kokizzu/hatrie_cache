@@ -79849,7 +79849,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 07:17 (0:03) CP5139 — [Mixed outbox prefix sizing](BENCHMARK.md#cp5139--mixed-outbox-prefix-sizing). Rejected after two of 12 cases increased output capacity by 9.1%. Byte and error checks passed. Removed the probe.
 - [x] 2026-12-31 07:22 (0:03) CP5140 — [Binary dead-letter record copies](BENCHMARK.md#cp5140--binary-dead-letter-record-copies). Saved one allocation per record at unchanged output capacity. Passed 209 focused and 184 race tests.
 - [x] 2026-12-31 07:27 (0:04) CP5141 — [JSON outbox journal references](BENCHMARK.md#cp5141--json-outbox-journal-references). Reduced steady-state allocations from three to one. Passed 211 focused and 185 race tests.
-- [ ] CP5142 — Screen canonical JSON journal reference decoding. Require exact record and error parity for legacy, malformed, overflowing and noncanonical inputs and unchanged full-job and binary allocations.
+- [x] 2026-12-31 07:31 (0:02) CP5142 — [JSON outbox reference decoding](BENCHMARK.md#cp5142--json-outbox-reference-decoding). Seven allocations to zero after warmup. Passed 213 focused and 186 race tests.
+- [ ] CP5143 — Check whether synchronous LevelDB full-job encoding needs a deep copy of the replication result. Verify ownership, snapshot isolation, nested fields, exact bytes, errors and allocation controls before adopting.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

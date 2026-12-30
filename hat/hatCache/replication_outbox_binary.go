@@ -137,6 +137,34 @@ func prepareJournalOutbox(record *replicationOutboxJob) (data []byte, size int, 
 	return data, len(data), false, err
 }
 
+// Recognize only the exact JSON layout emitted by marshalReference.
+// Leave legacy records, alternate spellings and errors to encoding/json.
+func outboxJSONReferenceIDs(data []byte) (uint64, uint64, bool) {
+	fields, ok := bytes.CutPrefix(data, []byte(outboxReferenceID))
+	if !ok {
+		return 0, 0, false
+	}
+	tail := outboxReferenceJSONTail()
+	const maxDigits = 20 // uint64 in decimal
+	if tail == nil || len(fields) > len(tail)+len(outboxReferenceSequence)+2*maxDigits {
+		return 0, 0, false
+	}
+	fields, ok = bytes.CutSuffix(fields, tail)
+	if !ok {
+		return 0, 0, false
+	}
+	left, right, ok := bytes.Cut(fields, []byte(outboxReferenceSequence))
+	if !ok || len(left) == 0 || len(right) == 0 || (len(left) > 1 && left[0] == '0') || right[0] == '0' {
+		return 0, 0, false
+	}
+	id, ok := commandFastUint64Field(string(left))
+	if !ok {
+		return 0, 0, false
+	}
+	seq, ok := commandFastUint64Field(string(right))
+	return id, seq, ok
+}
+
 func unmarshalReplicationOutboxJob(data []byte) (replicationOutboxJob, error) {
 	version := byte(0)
 	switch {
@@ -145,6 +173,9 @@ func unmarshalReplicationOutboxJob(data []byte) (replicationOutboxJob, error) {
 	case bytes.HasPrefix(data, replicationOutboxBinaryJobMagicV1):
 		version = 1
 	default:
+		if id, seq, ok := outboxJSONReferenceIDs(data); ok {
+			return replicationOutboxJob{ID: id, JournalSequence: seq}, nil
+		}
 		var record replicationOutboxJob
 		if err := json.Unmarshal(data, &record); err != nil {
 			return replicationOutboxJob{}, err

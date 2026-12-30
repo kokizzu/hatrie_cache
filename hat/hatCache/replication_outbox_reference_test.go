@@ -338,6 +338,50 @@ func TestReplicationOutboxResolveReferences(t *testing.T) {
 	}
 }
 
+func TestReplicationOutboxJSONDecodeParity(t *testing.T) {
+	check := func(data []byte) {
+		t.Helper()
+		var want replicationOutboxJob
+		err := json.Unmarshal(data, &want)
+		if err != nil {
+			want = replicationOutboxJob{}
+		}
+		got, gotErr := unmarshalReplicationOutboxJob(data)
+		if !reflect.DeepEqual(got, want) || !reflect.DeepEqual(gotErr, err) {
+			t.Fatalf("decode mismatch for %q: %+v, %v vs %+v, %v", data, got, gotErr, want, err)
+		}
+	}
+	for _, id := range []uint64{0, 1, 300, 1 << 63, ^uint64(0)} {
+		for _, seq := range []uint64{0, 1, 128, ^uint64(0)} {
+			data, err := json.Marshal(replicationOutboxJob{ID: id, JournalSequence: seq})
+			if err != nil {
+				t.Fatal(err)
+			}
+			check(data)
+		}
+	}
+	data, err := json.Marshal(replicationOutboxJob{ID: 300, JournalSequence: 128})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{"", "00", "01", "-1", "+1", "1.0", "1e2", "null", " 1", "18446744073709551616", "999999999999999999999"} {
+		for _, field := range []string{"300", "128"} {
+			check(bytes.Replace(data, []byte(field), []byte(bad), 1))
+		}
+	}
+	for i := range data {
+		check(data[:i])
+		mutated := bytes.Clone(data)
+		mutated[i] ^= 1
+		check(mutated)
+	}
+	check(append(bytes.Clone(data), ' '))
+	check(append(bytes.Clone(data), 'x'))
+	check([]byte(`{"journal_sequence":2,"id":1}`))
+	check([]byte(`{"id":3,"id":7,"journal_sequence":2,"tasks":[]}`))
+	check(bytes.Replace(data, []byte(`"health":""`), []byte(`"health":"ok"`), 1))
+}
+
 func TestReplicationOutboxJobEncodingParity(t *testing.T) {
 	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecJSON, ReplicationOutboxCodecBinary} {
 		store := &ReplicationOutboxStore{codec: codec}
