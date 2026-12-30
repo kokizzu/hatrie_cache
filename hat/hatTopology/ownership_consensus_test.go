@@ -7,6 +7,63 @@ import (
 	"testing"
 )
 
+func TestPartitionOwnershipDecisionMembership(t *testing.T) {
+	expected := PartitionOwnership{Primary: "a", TopologyFingerprint: "fp"}
+	decision := PartitionOwnershipConsensusDecision{
+		Ownership: expected, Voters: []string{"a", "b", "c", "d"}, Required: 2, Satisfied: true,
+	}
+	for _, tc := range []struct {
+		ack, reject []string
+		want        string
+	}{
+		{[]string{"a", "c"}, []string{"b", "d"}, ""},
+		{[]string{"d", " a "}, []string{" c ", "b"}, ""},
+		{[]string{"a", "c"}, []string{"c"}, `voter "c" is both acknowledged and rejected`},
+		{[]string{"a"}, []string{" a "}, `voter "a" is both acknowledged and rejected`},
+		{[]string{"a"}, []string{"a", "x"}, `rejected voter "x" is not a voter`},
+		{[]string{"a", "b"}, []string{"c", " c "}, `duplicate rejected voter "c"`},
+		{[]string{"a", "a"}, []string{"x"}, `duplicate acknowledged voter "a"`},
+		{[]string{"a", "x"}, []string{" "}, `acknowledged voter "x" is not a voter`},
+		{[]string{"b"}, []string{"c"}, "acknowledgement threshold is not satisfied"},
+	} {
+		decision.Acknowledged, decision.Rejected = tc.ack, tc.reject
+		err := ValidatePartitionOwnershipConsensusDecision(decision, expected)
+		if tc.want == "" && err == nil {
+			continue
+		}
+		if !errors.Is(err, ErrPartitionOwnershipConsensusInvalid) || err.Error() != ErrPartitionOwnershipConsensusInvalid.Error()+": "+tc.want {
+			t.Errorf("ack %v reject %v: got %v, want %q", tc.ack, tc.reject, err, tc.want)
+		}
+	}
+	decision.Acknowledged, decision.Rejected = []string{"a", "b"}, []string{"c"}
+	decision.Voters = append(decision.Voters, " d ")
+	if err := ValidatePartitionOwnershipConsensusDecision(decision, expected); !errors.Is(err, ErrPartitionOwnershipConsensusInvalid) {
+		t.Fatalf("trailing duplicate voter: %v", err)
+	}
+}
+
+func TestPartitionOwnershipDecisionAllocations(t *testing.T) {
+	expected := PartitionOwnership{Primary: "a", TopologyFingerprint: "fp", Replicas: []string{"b"}}
+	voters := make([]string, 256)
+	for i := range voters {
+		voters[i] = fmt.Sprintf("v%03d", i)
+	}
+	for _, rejected := range []int{0, 64, 127} {
+		decision := PartitionOwnershipConsensusDecision{
+			Ownership: expected, Voters: voters, Required: 129, Satisfied: true,
+			Acknowledged: voters[:129], Rejected: voters[256-rejected:],
+		}
+		got := testing.AllocsPerRun(20, func() {
+			if err := ValidatePartitionOwnershipConsensusDecision(decision, expected); err != nil {
+				t.Fatal(err)
+			}
+		})
+		if got != 0 {
+			t.Errorf("%d rejections: %v allocations, want zero", rejected, got)
+		}
+	}
+}
+
 func TestPartitionOwnershipOrderedVotes(t *testing.T) {
 	expected := PartitionOwnership{Primary: "a", TopologyFingerprint: "fp", Replicas: []string{"b"}}
 	policy := TopologyConsensusPolicy{Voters: make([]string, 256)}

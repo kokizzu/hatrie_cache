@@ -71457,3 +71457,18 @@ bounds below. CPU timing deferred at load 9.94/9.04/9.26.
 | 129 | 11 | 4 |
 | 1 | 8 | 4 |
 | 0 | 6 | 2 |
+
+## CP5087 — Ownership decision membership
+
+TestPartitionOwnershipDecisionAllocations uses testing.AllocsPerRun(20)
+with 256 ordered voters and 129 acknowledgements. A single pass matches
+two disjoint subsequences and checks trailing voters. Failed matches use
+the existing validator and can cost an extra scan. Membership tests cover
+unordered and padded entries, duplicates, overlap and error precedence.
+CPU timing awaits FTS-205 and sustained load below eight (8.57/8.72/9.08).
+
+| Rejected voters | Allocations on 117035a25 | New allocations |
+| --- | ---: | ---: |
+| 0 | 8 | 0 |
+| 64 | 11 | 0 |
+| 127 | 11 | 0 |

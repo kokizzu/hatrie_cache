@@ -136,6 +136,9 @@ func ValidatePartitionOwnershipConsensusDecision(decision PartitionOwnershipCons
 	if len(decision.Voters) == 0 || decision.Required < 1 || decision.Required > len(decision.Voters) {
 		return fmt.Errorf("%w: voter threshold is invalid", ErrPartitionOwnershipConsensusInvalid)
 	}
+	if len(decision.Acknowledged) >= decision.Required && orderedOwnershipMembers(decision) {
+		return nil
+	}
 	voterSet := make(map[string]struct{}, len(decision.Voters))
 	for _, voter := range decision.Voters {
 		voter = strings.TrimSpace(voter)
@@ -164,6 +167,27 @@ func ValidatePartitionOwnershipConsensusDecision(decision PartitionOwnershipCons
 		return fmt.Errorf("%w: acknowledgement threshold is not satisfied", ErrPartitionOwnershipConsensusInvalid)
 	}
 	return nil
+}
+
+// Each strictly increasing voter can satisfy at most one membership list.
+// Check even the trailing voters. A failed match leaves error reporting and
+// support for padded or unordered members to the general validator.
+func orderedOwnershipMembers(decision PartitionOwnershipConsensusDecision) bool {
+	previous := ""
+	ack, reject := 0, 0
+	for _, voter := range decision.Voters {
+		id := strings.TrimSpace(voter)
+		if id <= previous {
+			return false
+		}
+		previous = id
+		if ack < len(decision.Acknowledged) && id == decision.Acknowledged[ack] {
+			ack++
+		} else if reject < len(decision.Rejected) && id == decision.Rejected[reject] {
+			reject++
+		}
+	}
+	return ack == len(decision.Acknowledged) && reject == len(decision.Rejected)
 }
 
 func orderedOwnershipVotes(voters []string, votes []PartitionOwnershipConsensusVote) bool {
