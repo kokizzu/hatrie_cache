@@ -18,6 +18,10 @@ inspect-snapshot-base64-validation:
 test-snapshot-base64-safety:
 	python3 -B scripts/restore_stale_page.py --base64-safety
 
+.PHONY: benchmark-snapshot-base64
+benchmark-snapshot-base64:
+	python3 -B scripts/restore_stale_page.py --base64-cpu
+
 .PHONY: test-shared-decode-baseline inspect-shared-decode-resources
 test-shared-decode-baseline:
 	python3 -B scripts/restore_stale_page.py --shared-baseline

@@ -1152,6 +1152,15 @@ CMSROW_PAIRS = replace(
     candidate="pairs", receipt=Path("recovery-artifacts/cms-row-001/controls.jsonl"))
 
 
+BASE64_BUFFER = replace(
+    SPARSE_SPLIT, package="./hat/hatCache", benchmark="BenchmarkSnapshotBase64",
+    test="TestSnapshotBase64Inputs", candidate="trial",
+    cells=tuple(f"{op}/{case}" for case in ("empty", "small", "padded", "boundary", "cross",
+                                            "newline", "large", "corrupt", "truncated")
+                for op in ("validate", "metadata")),
+    receipt=Path("recovery-artifacts/snapshot-base64-001/controls.jsonl"))
+
+
 HLLPAYLOAD_VIEW = replace(
     HLL_OWNED, benchmark="BenchmarkHyperLogLogPayloadDecode", test="TestHyperLogLogAggregateStateOwnership",
     cells=HLL_OWNED.cells + ("p14/keys20000",), candidate="view",
@@ -1291,7 +1300,7 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec in (SPARSE_SPLIT, ROARING_SPLIT, CMSROW_PAIRS):
+        if spec in (SPARSE_SPLIT, ROARING_SPLIT, CMSROW_PAIRS, BASE64_BUFFER):
             limit = 0.95 if spec == CMSROW_PAIRS and cell == "ordinary" else 1.0
             return (max(median(ratios), median(b) / median(a)) <= limit
                     and all(x[1:] == y[1:] for x, y in pairs))

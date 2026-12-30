@@ -12,6 +12,7 @@ from sql_secondary_controls import require_fts205
 
 
 PLAN = gate.FTS259
+BASE64_INPUTS_SHA256 = "d34fcd12279cb1418e24e202ba4b49c20a9135ceb304688d92cedf2fad4d4b17"
 CMSROW_INPUTS_SHA256 = "713b7b80aaa8525d6d670fd05f26507cd3b22d691e0b6150c0c291b363fc9bda"
 HLLPAYLOAD_INPUTS_SHA256 = "a4f5d5a12cfac2e2b568e4d5c0be10c35c778f48abeb23da4f597c9ab04a02f5"
 TDIGEST_INPUTS_SHA256 = "2c4d9e7bd83f7bde4a311462b3d200c2ec9cc25bff0de6c1a244a3a3a83fa65c"
@@ -49,6 +50,16 @@ def measure(commands, cpu, tmp, name):
     return gate.parse(output, cell, PLAN)
 
 
+def base64_inputs(tmp):
+    manifest = (tmp / "primary.inputs").read_bytes()
+    digest = hashlib.sha256(manifest).hexdigest()
+    if (digest != BASE64_INPUTS_SHA256
+            or manifest != (tmp / "trial.inputs").read_bytes()
+            or tuple(line.partition(" ")[0] for line in manifest.decode().splitlines()) != gate.BASE64_BUFFER.cells):
+        raise ValueError("snapshot benchmark inputs differ")
+    return digest
+
+
 def run(head, tmp):
     metadata = ready(head)
     commands = {arm: tmp / (arm + ".test") for arm in (PLAN.baseline, PLAN.candidate)}
@@ -57,7 +68,9 @@ def run(head, tmp):
             metadata[arm + "_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
     if metadata["primary_sha256"] == metadata[PLAN.candidate + "_sha256"]:
         raise ValueError("identical binaries")
-    if PLAN in (gate.SPARSE_SPLIT, gate.ROARING_SPLIT, gate.HLL_OWNED, gate.BLOOM_OWNED,
+    if PLAN == gate.BASE64_BUFFER:
+        metadata["inputs_sha256"] = base64_inputs(tmp)
+    elif PLAN in (gate.SPARSE_SPLIT, gate.ROARING_SPLIT, gate.HLL_OWNED, gate.BLOOM_OWNED,
                 gate.CMS_OWNED, gate.CMSROW_PAIRS, gate.QUANTILE_BORROWED, gate.TDIGEST_VIEW, gate.HLLPAYLOAD_VIEW):
         manifest = (tmp / "primary.inputs").read_bytes()
         rows = [line.split() for line in manifest.decode().splitlines()]
@@ -99,6 +112,9 @@ if __name__ == "__main__":
         del sys.argv[1]
     elif sys.argv[1:2] == ["--bloom"]:
         PLAN = gate.BLOOM_OWNED
+        del sys.argv[1]
+    elif sys.argv[1:2] == ["--base64"]:
+        PLAN = gate.BASE64_BUFFER
         del sys.argv[1]
     elif sys.argv[1:2] == ["--cms-row"]:
         PLAN = gate.CMSROW_PAIRS

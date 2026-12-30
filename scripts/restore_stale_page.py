@@ -451,8 +451,14 @@ def base64_safety(arm, flags, tests, env):
             print(arm, len(tests), "top-level tests and backup precedence passed", flush=True)
 
 
-def base64_validation(safety=False):
+def base64_validation(safety=False, cpu=False):
     from bloom_restore_frames import CALL_PACKAGE, frame_size
+
+    if cpu:
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+        runner = ["python3", "-B", "scripts/fts259_controls.py", "--base64", head]
+        if subprocess.run(runner).returncode:
+            raise SystemExit("Base64 CPU prerequisite failed before build")
 
     source = Path("hat/hatCache/leveldb_store.go").resolve()
     text = source.read_text()
@@ -494,10 +500,7 @@ def base64_validation(safety=False):
             rows = re.findall(r"base64-input (.+)", result.stdout)
             if len(rows) != 18 or result.stdout.count("--- PASS: TestSnapshotBase64Inputs/") != 9:
                 raise ValueError("incomplete Base64 workload coverage")
-            if arm == "primary":
-                inputs = rows
-            elif rows != inputs:
-                raise ValueError("Base64 workloads differ")
+            (root / (arm + ".inputs")).write_text("\n".join(rows) + "\n")
             print(arm, len(rows), "Base64 workloads verified", flush=True)
             costs = re.findall(r"bytes=(\d+) allocs=(\d+)", result.stdout)
             if [int(n) for n, _ in costs] != [0, 4, 1024, 1028, 65536]:
@@ -513,8 +516,13 @@ def base64_validation(safety=False):
             frames.append(frame_size(assembly, symbol, package=CALL_PACKAGE))
             print(arm, "frame", frames[-1], "allocations", costs,
                   f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
-    if not safety and frames[1] >= frames[0]:
-        raise ValueError("no frame reduction")
+        if not safety:
+            from fts259_controls import base64_inputs
+            print("Base64 inputs", base64_inputs(root), flush=True)
+            if frames[1] >= frames[0]:
+                raise ValueError("no frame reduction")
+        if cpu:
+            subprocess.run([*runner, directory], env=env, check=True)
 
 
 def main():
@@ -522,6 +530,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--base64-validation", action="store_true")
     mode.add_argument("--base64-safety", action="store_true")
+    mode.add_argument("--base64-cpu", action="store_true")
     mode.add_argument("--store", action="store_true")
     mode.add_argument("--profile", action="store_true")
     mode.add_argument("--string-decode", action="store_true")
@@ -541,8 +550,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.base64_validation or args.base64_safety:
-        base64_validation(safety=args.base64_safety)
+    if args.base64_validation or args.base64_safety or args.base64_cpu:
+        base64_validation(safety=args.base64_safety, cpu=args.base64_cpu)
         return
     if args.race_readers:
         shared_trial(split=True, separate=True, race=True)

@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4972 Snapshot Base64 controls — 2026-12-30 19:57 SGT
+
+- Three new tests failed on the missing protocol in 0.544 s. All 51 passed in 0.511 s and again in 0.509 s after sharing the manifest reader.
+- The heavy helper ran the real input check in 8.68 s. Primary build/check took 3.78/0.31 s and trial 3.94/0.31 s. Verified `/tmp/hatrie-sql-in-0m1d2qko` absent.
+- The exclusive benchmark stopped before build in 0.49 s with neither receipt directory present. Owned temporary counts were zero after every run.
+
 ## CP4971 Snapshot Base64 inputs — 2026-12-30 19:54 SGT
 
 - Initial primary test took 16.57 s. All nine cases passed before the intended unset digest failure. Owned temp count was zero.

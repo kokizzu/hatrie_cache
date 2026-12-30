@@ -68808,3 +68808,28 @@ the loop. Valid reads return sequence 42. Errors return zero metadata.
 The CP4969 resource checks reproduced in both builds. No CPU samples,
 receipt claims or production changes. Require stable unchanged-source
 controls for every cell before candidate warmup.
+
+## CP4972 — Snapshot Base64 paired controls
+
+On a4d1233cd plus the runner, `inspect-snapshot-base64-validation`
+reproduced the CP4971 digest from both binaries using the timing
+runner's manifest reader. Require identical ordered inputs, exact errors,
+equal allocation counts and a smaller validator frame before timing.
+The benefit under test is the 32,000-byte frame reduction from CP4969.
+
+Run `benchmark-snapshot-base64` under the exclusive bench helper only
+after FTS-205 finishes or rejects. Require clean synchronized master,
+the existing postbuild host checks, 12 quiet core intervals and sibling
+monitoring. Use one P, eight alternating 200 ms pairs per cell per phase.
+Complete all 18 unchanged primary controls before candidate warmup.
+Require max/min at most 1.05 for each arm and paired ratios, each
+control ratio within 0.95–1.05 and equal bytes and allocations in
+every pair. Reject any cell with median paired trial/primary time or
+ratio of medians above 1.00. Keep the frame check separate from CPU
+evidence. Never repeat a claimed schedule.
+
+`test-fts259-controls` passed 51 simulated tests including changed
+manifests, reordered cells, either median failing and instability on
+the last control. The benchmark stopped before build on missing FTS-205.
+Loads 14.80/17.54/18.15 also exceeded 8. No timing samples, receipt
+claim or production change.

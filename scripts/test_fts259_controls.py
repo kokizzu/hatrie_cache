@@ -172,6 +172,35 @@ class HLLControls(RoaringControls):
             self.assertFalse(gate.stable([(a, other)] * 8, None, spec))
 
 
+class Base64Controls(RoaringControls):
+    protocol = "BASE64_BUFFER"
+    benchmark = "BenchmarkSnapshotBase64"
+
+    def test_selection_and_limits(self):
+        import fts259_controls as runner
+        spec = gate.BASE64_BUFFER
+        cases = ("empty", "small", "padded", "boundary", "cross", "newline", "large", "corrupt", "truncated")
+        self.assertEqual(spec.cells, tuple(f"{op}/{case}" for case in cases for op in ("validate", "metadata")))
+        self.assertEqual(runner.BASE64_INPUTS_SHA256, "d34fcd12279cb1418e24e202ba4b49c20a9135ceb304688d92cedf2fad4d4b17")
+        self.assertEqual((spec.package, spec.candidate, spec.test), ("./hat/hatCache", "trial", "TestSnapshotBase64Inputs"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/snapshot-base64-001/controls.jsonl"))
+        self.assertEqual((spec.pairs, spec.duration, spec.core_intervals, spec.quiet_core), (8, "200ms", 12, True))
+        a = (100, 68, 2)
+        with patch.object(runner, "PLAN", spec), patch.object(runner.subprocess, "check_output") as run:
+            for cell in spec.cells:
+                op, case = cell.split("/")
+                run.return_value = f"{self.benchmark}/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
+                runner.measure({"trial": "trial.test"}, 3, Path("/tmp"), cell + "/trial")
+                self.assertIn(f"-test.bench=^{self.benchmark}$/^{op}$/^{case}$", run.call_args.args[0])
+                self.assertTrue(gate.stable([(a, a)] * 8, cell, spec))
+                for b in ((101, 68, 2), (99, 69, 2), (99, 68, 3), (99, 67, 1)):
+                    self.assertFalse(gate.stable([(a, b)] * 8, cell, spec))
+        for times in ([(99, 99)] + [(100, 101)] * 4 + [(101, 99)] * 3,
+                      [(99, 99)] + [(100, 101)] * 3 + [(101, 101)] * 4):
+            pairs = [((x, 68, 2), (y, 68, 2)) for x, y in times]
+            self.assertFalse(gate.stable(pairs, "metadata/large", spec))
+
+
 class CountMinRestoreControls(RoaringControls):
     protocol = "CMSROW_PAIRS"
     benchmark = "BenchmarkCountMinRowRestore"
