@@ -217,22 +217,39 @@ func Normalize(topology ClusterTopology) (ClusterTopology, error) {
 		if indexShards {
 			shardIDs[shard.ID] = true
 		}
-		replicas, seen := make([]string, 0, len(shard.Replicas)), map[string]bool{shard.Primary: true}
+		replicas := make([]string, 0, len(shard.Replicas))
+		ordered := true
 		for _, replica := range shard.Replicas {
 			replica = strings.TrimSpace(replica)
 			if replica == "" {
 				continue
 			}
-			if !nodeIDs[replica] {
+			if ordered && len(replicas) > 0 && replica <= replicas[len(replicas)-1] {
+				// Mark visited IDs in the local node index only for unordered
+				// lists. A missing key is unregistered, a false value is seen.
+				ordered = false
+				for _, id := range replicas {
+					nodeIDs[id] = false
+				}
+			}
+			available, registered := nodeIDs[replica]
+			if !registered {
 				return ClusterTopology{}, errors.New("hatriecache: topology shard replica is not registered")
 			}
-			if seen[replica] {
+			if !available || replica == shard.Primary {
 				return ClusterTopology{}, errors.New("hatriecache: duplicate topology shard replica")
 			}
-			seen[replica] = true
+			if !ordered {
+				nodeIDs[replica] = false
+			}
 			replicas = append(replicas, replica)
 		}
-		sort.Strings(replicas)
+		if !ordered {
+			for _, id := range replicas {
+				nodeIDs[id] = true
+			}
+			sort.Strings(replicas)
+		}
 		if len(replicas) == 0 {
 			shard.Replicas = nil
 		} else {

@@ -198,16 +198,66 @@ func TestNormalizeReplicaErrorOrder(t *testing.T) {
 		want     string
 	}{
 		{[]string{" b ", "b", "missing"}, "hatriecache: duplicate topology shard replica"},
+		{[]string{"b", " ", " c ", "b", "missing"}, "hatriecache: duplicate topology shard replica"},
+		{[]string{"c", "b", " c ", "missing"}, "hatriecache: duplicate topology shard replica"},
+		{[]string{"c", "b", "missing", "c"}, "hatriecache: topology shard replica is not registered"},
+		{[]string{"b", " a ", "missing"}, "hatriecache: duplicate topology shard replica"},
 		{[]string{"missing", " a "}, "hatriecache: topology shard replica is not registered"},
 	} {
 		input := ClusterTopology{
-			Nodes:  []TopologyNode{{ID: "a"}, {ID: "b"}},
+			Nodes:  []TopologyNode{{ID: "a"}, {ID: "b"}, {ID: "c"}},
 			Shards: []TopologyShard{{Primary: "a", Replicas: tc.replicas}, {Primary: "missing"}},
 		}
 		before := Clone(input)
 		got, err := Normalize(input)
 		if err == nil || err.Error() != tc.want || !reflect.DeepEqual(got, ClusterTopology{}) || !reflect.DeepEqual(input, before) {
 			t.Fatalf("got %+v, %v, want empty topology and %q with untouched input", got, err, tc.want)
+		}
+	}
+}
+
+func TestNormalizeReplicaWidth(t *testing.T) {
+	for _, width := range []int{1, 16, 256} {
+		input := ClusterTopology{Nodes: []TopologyNode{{ID: "0"}}}
+		var ids []string
+		for i := range width {
+			id := strconv.Itoa(1000 + i)
+			ids = append(ids, id)
+			input.Nodes = append(input.Nodes, TopologyNode{ID: id})
+		}
+		for i := range 8 {
+			input.Shards = append(input.Shards, TopologyShard{ID: uint32(i), Primary: "0"})
+		}
+		measure := func(want []string) float64 {
+			before := Clone(input)
+			cost := testing.AllocsPerRun(100, func() {
+				got, err := Normalize(input)
+				if err != nil || len(got.Shards) != len(input.Shards) {
+					t.Fatalf("unexpected shards: %v", err)
+				}
+				for _, shard := range got.Shards {
+					if !slices.Equal(shard.Replicas, want) {
+						t.Fatalf("unexpected replicas on shard %d", shard.ID)
+					}
+				}
+			})
+			if !reflect.DeepEqual(input, before) {
+				t.Fatal("modified shared input")
+			}
+			return cost
+		}
+		base := measure(nil)
+		replicas := slices.Clone(ids)
+		for i := range input.Shards {
+			input.Shards[i].Replicas = replicas
+		}
+		for _, reverse := range []bool{false, true} {
+			if reverse {
+				slices.Reverse(replicas)
+			}
+			if cost := measure(ids); cost > base+float64(len(input.Shards)) {
+				t.Errorf("width=%d reverse=%v: %.0f allocations, base %.0f, want at most one extra per shard", width, reverse, cost, base)
+			}
 		}
 	}
 }

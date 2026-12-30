@@ -71059,3 +71059,22 @@ repeats. CPU timing deferred at load 10.08/9.25/9.64.
 | 1 | 4 | 4 | 3 |
 | 16 | 6 | 6 | 3 |
 | 256 | 6 | 6 | 3 |
+
+## CP5064 — Wide replica lists
+
+Normalize checks strictly increasing trimmed IDs directly. On disorder
+it marks visited IDs in the local registration map and restores them
+before the next shard. A draft that sorted the registered prefix before
+checking duplicates passed parity but could scan beyond an early
+duplicate. Discarded that draft to preserve immediate rejection.
+
+TestNormalizeReplicaWidth compares AllocsPerRun(100) for eight shards
+sharing a list against the same nodes and shards without replicas.
+Both directions passed 20 repeats. Limits apply to the extra allocations
+across all eight shards. CPU timing deferred at load 11.39/9.36/9.55.
+
+| Replicas per shard | Ordered extra on 028a9f45c | Reversed extra on 028a9f45c | Upper bound either way |
+| --- | ---: | ---: | ---: |
+| 1 | ≤8 | ≤8 | 8 |
+| 16 | 48 | 48 | 8 |
+| 256 | 112 | 112 | 8 |

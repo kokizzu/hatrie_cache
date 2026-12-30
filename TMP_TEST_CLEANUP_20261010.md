@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5064 Wide replica lists — 2026-12-31 02:48 SGT
+
+Agent-tools TestNormalizeReplica on 028a9f45c passed parity but failed
+the width 16 and 256 budgets (0.68s). Normalize and FailureDomainPlacement
+passed 300 checks at count 20 for the discarded prefix sort (1.37s)
+and 300 for the immediate rejection version (1.64s). Topology race
+passed 135 (2.81s). The CP5063 cache selection passed 230 (16.84s).
+Scheduler waits were zero. Fixtures stayed in memory. Immediate
+optimization-tmp-current-status returned zero after each run.
+
 ## CP5063 Bucket range normalization — 2026-12-31 02:45 SGT
 
 Agent-tools TestNormalizeBucketRange on 4fd68f38c passed error parity
