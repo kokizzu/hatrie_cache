@@ -8,6 +8,8 @@ if [[ ${1:-} == fts259-cpu ]]; then
     python3 -B scripts/fts259_controls.py "$base"
 elif [[ ${1:-} == sparse-cpu ]]; then
     python3 -B scripts/fts259_controls.py --sparse "$base"
+elif [[ ${1:-} == roaring-cpu ]]; then
+    python3 -B scripts/fts259_controls.py --roaring "$base"
 fi
 scratch=$(mktemp -d /tmp/hatrie-primary-fixtures.XXXXXXXX)
 cleanup() {
@@ -22,7 +24,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    roaring-frames|roaring-split|roaring-heap|roaring-race|roaring-inputs) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go hat/hatDataStructure/roaring_snapshot_wire_test.go) ;;
+    roaring-frames|roaring-split|roaring-heap|roaring-race|roaring-inputs|roaring-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go hat/hatDataStructure/roaring_snapshot_wire_test.go) ;;
     sparse-snapshot|sparse-reuse|sparse-split|sparse-heap|sparse-race|sparse-inputs|sparse-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
@@ -147,7 +149,7 @@ if [[ ${1:-} == roaring-* ]]; then
     if [[ $1 == roaring-race ]]; then exit 0; fi
     python3 -B "$repo/scripts/bloom_restore_frames.py" --roaring-split-frames primary.test split.test
     if [[ $1 == roaring-heap ]]; then compare_snapshot_heap RoaringBitmap roaring; fi
-    if [[ $1 == roaring-inputs ]]; then
+    if [[ $1 == roaring-inputs || $1 == roaring-cpu ]]; then
         for arm in primary split; do
             ./"$arm.test" -test.list '^BenchmarkRoaringBitmapSnapshot$' | grep -Fx BenchmarkRoaringBitmapSnapshot
             HATRIE_ROARING_COMPARE_INPUTS=1 ./"$arm.test" -test.v -test.run '^TestRoaringSnapshotBenchmarkInputs$' \
@@ -158,6 +160,9 @@ if [[ ${1:-} == roaring-* ]]; then
         cmp primary.inputs split.inputs
         wc -c primary.inputs
         sha256sum primary.inputs split.inputs
+        if [[ $1 == roaring-cpu ]]; then
+            (cd "$repo" && python3 -B scripts/fts259_controls.py --roaring "$base" "$scratch")
+        fi
     fi
     exit 0
 fi

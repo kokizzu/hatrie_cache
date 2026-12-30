@@ -67577,3 +67577,18 @@ For each case the fixture recorded the name, ordered input values and last
 JSON output. Both records matched byte for byte with cmp (385,731 bytes
 each, SHA-256 `c364090ee44b6dc98b5781ea885b70dd865a779d08d1a011e5cdf7b0a33d0952`).
 Keep CPU timing behind the existing FTS-205, host load and control checks.
+
+## CP4927 — Roaring snapshot CPU schedule
+
+Run `make -s -f /home/kyz/.local/opt/agent-tools/Makefile bench TARGET=benchmark-roaring-snapshot-split`.
+Require CP4926 byte equality and its recorded digest, then use the sparse
+protocol with separate receipts under `recovery-artifacts/roaring-split-001`.
+Each case uses eight alternating pairs at 200 ms per arm on one screened
+CPU. All 13 primary-only controls must pass before split warmup. Require
+arm and paired ratio spreads within 5%, unchanged control ratios within
+5% of one and equal allocation counts and bytes per pair. Neither the
+median ratio nor the ratio of medians may exceed one in any comparison.
+
+On a880d167c preflight stopped before building because FTS-205 had no
+receipt. No CPU samples or receipts were produced. The 455 simulated
+calls cover scheduling only.

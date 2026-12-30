@@ -1121,6 +1121,11 @@ SPARSE_SPLIT = Protocol(
     quiet_core=True, core_intervals=12, wait_after_build=True)
 
 
+ROARING_SPLIT = replace(
+    SPARSE_SPLIT, benchmark="BenchmarkRoaringBitmapSnapshot", test="TestRoaringBitmapSnapshotWire",
+    receipt=Path("recovery-artifacts/roaring-split-001/controls.jsonl"))
+
+
 FTS259 = Protocol(
     "BenchmarkFTS259Pages",
     tuple(f"parts{parts}/tied{tied}/page{page}" for parts in (1, 2, 16)
@@ -1242,7 +1247,7 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec == SPARSE_SPLIT:
+        if spec in (SPARSE_SPLIT, ROARING_SPLIT):
             return (max(median(ratios), median(b) / median(a)) <= 1.0
                     and all(x[1:] == y[1:] for x, y in pairs))
         if spec == FTS259:

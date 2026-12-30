@@ -1,4 +1,4 @@
-"""Run paired controls on parity-checked keyset or sparse snapshot binaries."""
+"""Run paired controls on parity-checked keyset or snapshot binaries."""
 
 from functools import partial
 import hashlib
@@ -12,6 +12,8 @@ from sql_secondary_controls import require_fts205
 
 
 PLAN = gate.FTS259
+# CP4926 ordered names, values and JSON outputs.
+ROARING_INPUTS_SHA256 = "c364090ee44b6dc98b5781ea885b70dd865a779d08d1a011e5cdf7b0a33d0952"
 
 
 def ready(head):
@@ -46,14 +48,17 @@ def run(head, tmp):
             metadata[arm + "_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
     if metadata["primary_sha256"] == metadata[PLAN.candidate + "_sha256"]:
         raise ValueError("identical binaries")
-    if PLAN == gate.SPARSE_SPLIT:
+    if PLAN in (gate.SPARSE_SPLIT, gate.ROARING_SPLIT):
         manifest = (tmp / "primary.inputs").read_bytes()
         rows = [line.split() for line in manifest.decode().splitlines()]
+        digest = hashlib.sha256(manifest).hexdigest()
         if (manifest != (tmp / "split.inputs").read_bytes()
-                or any(len(row) != 3 or row[1] != "7" for row in rows)
+                or (PLAN == gate.ROARING_SPLIT and digest != ROARING_INPUTS_SHA256)
+                or (PLAN == gate.SPARSE_SPLIT and any(len(row) != 3 or row[1] != "7" for row in rows))
+                or any(not row for row in rows)
                 or tuple(row[0] for row in rows) != PLAN.cells):
-            raise ValueError("sparse benchmark inputs differ")
-        metadata["inputs_sha256"] = hashlib.sha256(manifest).hexdigest()
+            raise ValueError("snapshot benchmark inputs differ")
+        metadata["inputs_sha256"] = digest
     metadata.update(benchmark=PLAN.benchmark, cells=PLAN.cells, pairs=PLAN.pairs,
                     go=subprocess.check_output(["go", "version"], text=True).strip(),
                     postbuild=gate.postbuild_ready_samples())
@@ -68,6 +73,9 @@ def run(head, tmp):
 if __name__ == "__main__":
     if sys.argv[1:2] == ["--sparse"]:
         PLAN = gate.SPARSE_SPLIT
+        del sys.argv[1]
+    elif sys.argv[1:2] == ["--roaring"]:
+        PLAN = gate.ROARING_SPLIT
         del sys.argv[1]
     try:
         if len(sys.argv) == 2:

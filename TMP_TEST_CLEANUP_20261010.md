@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4927 Roaring CPU scheduler — 2026-12-30 16:32 SGT
+
+On a880d167c test-fts259-controls failed for the missing protocol
+(0.46s, diagnostic rerun 0.37s), then passed 10 tests in 0.41s and
+again in 0.39s with explicit ABBA assertions. The shared protocol change
+required test-fts073-controls. All 336 passed in 90.246s. Reuse until
+shared controls change. Verified all 309 reported scratch paths absent,
+no fts073-test directories and zero owned leftovers. The exclusive
+benchmark stopped on missing FTS-205 in 0.37s before creating scratch
+or the Roaring receipt directory.
+
 ## CP4926 Roaring benchmark inputs — 2026-12-30 16:27 SGT
 
 On 21648b32f the focused TestRoaringSnapshotBenchmarkInputs passed before

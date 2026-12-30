@@ -19,6 +19,10 @@ test-roaring-snapshot-race-vet:
 test-roaring-snapshot-inputs:
 	bash scripts/test_primary_fixtures.sh roaring-inputs
 
+.PHONY: benchmark-roaring-snapshot-split
+benchmark-roaring-snapshot-split:
+	bash scripts/test_primary_fixtures.sh roaring-cpu
+
 .PHONY: test-sparse-snapshot-primary
 test-sparse-snapshot-primary:
 	bash scripts/test_primary_fixtures.sh sparse-snapshot

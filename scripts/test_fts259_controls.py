@@ -1,3 +1,4 @@
+import hashlib
 import json
 from dataclasses import replace
 from pathlib import Path
@@ -9,14 +10,18 @@ import fts073_controls as gate
 
 
 class SparseControls(unittest.TestCase):
+    protocol = "SPARSE_SPLIT"
+    benchmark = "BenchmarkSparseBitsetSnapshot"
+
     def test_selection_and_limits(self):
         import fts259_controls as runner
-        spec = gate.SPARSE_SPLIT
+        spec = getattr(gate, self.protocol)
+        self.assertEqual(spec.benchmark, self.benchmark)
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration, spec.core_intervals),
                          (13, 8, "200ms", 12))
         with patch.object(runner, "PLAN", spec), patch.object(runner.subprocess, "check_output") as run:
             for cell in spec.cells:
-                run.return_value = f"BenchmarkSparseBitsetSnapshot/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
+                run.return_value = f"{self.benchmark}/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
                 runner.measure({"split": "split.test"}, 3, Path("/tmp"), cell + "/split")
                 self.assertIn("-test.benchtime=200ms", run.call_args.args[0])
                 self.assertIn("-test.bench=" + gate.selector(spec, cell), run.call_args.args[0])
@@ -28,12 +33,12 @@ class SparseControls(unittest.TestCase):
             self.assertFalse(gate.stable([(a, b)] * 8, "singleton", spec))
         self.assertFalse(gate.stable([(a, a)] * 7 + [(a, (106, 68, 2))], None, spec))
 
-    def test_sparse_schedule(self):
+    def test_snapshot_schedule(self):
         import fts259_controls as runner
         with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-") as directory:
             print("cleanup_preview", directory)
             tmp = Path(directory)
-            spec = replace(gate.SPARSE_SPLIT, receipt=tmp / "controls.jsonl")
+            spec = replace(getattr(gate, self.protocol), receipt=tmp / "controls.jsonl")
             for arm in ("primary", "split"):
                 (tmp / (arm + ".test")).write_text(arm)
                 (tmp / (arm + ".inputs")).write_text("".join(f"{cell} 7 deadbeef\n" for cell in spec.cells))
@@ -47,7 +52,7 @@ class SparseControls(unittest.TestCase):
                 calls.append(name)
                 return (100, 68, 2)
 
-            with patch.object(runner, "PLAN", spec), patch.object(gate, "SPARSE_SPLIT", spec), \
+            with patch.object(runner, "PLAN", spec), patch.object(gate, self.protocol, spec), \
                     patch.object(runner, "require_fts205") as prerequisite, \
                     patch.object(gate, "primary", return_value="head"), \
                     patch.object(gate, "check_host", return_value={}), \
@@ -62,8 +67,19 @@ class SparseControls(unittest.TestCase):
                 self.assertFalse(calls)
                 self.assertFalse(spec.receipt.exists())
                 prerequisite.return_value = {"status": "finished"}
+                with patch.object(gate, "check_host", side_effect=RuntimeError("busy")):
+                    with self.assertRaisesRegex(RuntimeError, "busy"):
+                        runner.run("head", tmp)
+                if self.protocol == "ROARING_SPLIT":
+                    with self.assertRaisesRegex(ValueError, "inputs differ"):
+                        runner.run("head", tmp)
+                    digest = hashlib.sha256((tmp / "primary.inputs").read_bytes()).hexdigest()
+                    self.enterContext(patch.object(runner, "ROARING_INPUTS_SHA256", digest))
+                    with patch.object(Path, "read_bytes", side_effect=[(tmp / "primary.inputs").read_bytes(), b"bad"]):
+                        with self.assertRaisesRegex(ValueError, "inputs differ"):
+                            runner.run("head", tmp)
                 with patch.object(runner, "PLAN", replace(spec, cells=spec.cells[::-1])), \
-                        patch.object(gate, "SPARSE_SPLIT", replace(spec, cells=spec.cells[::-1])):
+                        patch.object(gate, self.protocol, replace(spec, cells=spec.cells[::-1])):
                     with self.assertRaisesRegex(ValueError, "inputs differ"):
                         runner.run("head", tmp)
                 self.assertFalse(calls)
@@ -71,9 +87,37 @@ class SparseControls(unittest.TestCase):
                 self.assertEqual(len(calls), 455)
                 self.assertTrue(all(name.endswith("/primary") for name in calls[:221]))
                 self.assertEqual(sum(name.endswith("/split") for name in calls), 117)
+                for receipt in (spec.receipt, spec.receipt.with_name("comparison.jsonl")):
+                    records = [json.loads(line) for line in receipt.read_text().splitlines()]
+                    self.assertEqual([r["arm"] for r in records if "arm" in r], list("ABBA" * 52))
+                    self.assertEqual(records[-1]["status"], "finished")
                 with self.assertRaises(FileExistsError):
                     runner.run("head", tmp)
         self.assertFalse(tmp.exists())
+
+
+class RoaringControls(SparseControls):
+    protocol = "ROARING_SPLIT"
+    benchmark = "BenchmarkRoaringBitmapSnapshot"
+
+    def test_unstable_control_stops_before_split(self):
+        spec = gate.ROARING_SPLIT
+        self.assertNotEqual(spec.receipt.parent, gate.SPARSE_SPLIT.receipt.parent)
+        with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-") as directory:
+            print("cleanup_preview", directory)
+            path = Path(directory) / "controls.jsonl"
+            calls = []
+
+            def sample(name):
+                calls.append(name)
+                return (110 if len(calls) == 221 else 100, 68, 2)
+
+            with patch.object(gate.os, "fsync"):
+                self.assertFalse(gate.json_schedule(path, sample, dict, {}, spec))
+            self.assertEqual(len(calls), 221)
+            self.assertTrue(all(name.endswith("/primary") for name in calls))
+            self.assertFalse(path.with_name("comparison.jsonl").exists())
+        self.assertFalse(path.parent.exists())
 
 
 class KeysetControls(unittest.TestCase):
