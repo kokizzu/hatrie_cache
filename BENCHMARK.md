@@ -71655,3 +71655,21 @@ The first race run measured four encode allocations and failed the
 ordinary limit. Keep allocation checks outside race builds. Both builds
 check exact bytes, corrupt restore rollback, input mutation and concurrent
 Save during Apply. CPU timing awaits FTS-205 and lower load (9.81/9.60/9.66).
+
+## CP5098 — Persistent membership validation
+
+TestMembershipJournalPersistentApplyAllocations uses testing.AllocsPerRun(10)
+on a 128-node journal with 128 retained records. Each iteration removes
+n064, compacts one record and persists to the same temporary path.
+
+| Operation | Allocations on 90ec6815d | New probe | Regression limit |
+| --- | ---: | ---: | ---: |
+| Persistent leave | 37 | 28 | 32 |
+
+Strictly increasing node IDs prove uniqueness. Operation IDs still need
+their own set. Apply validates once against its configured history bound
+before encoding. External snapshots still receive full validation. Tests
+cover adjacent and separated duplicates, descending IDs, invalid node
+precedence, duplicate operation IDs and persisted byte equality. The limit
+allows filesystem and encoder variation. CPU timing awaits FTS-205 and
+lower load (9.79/9.75/9.71).

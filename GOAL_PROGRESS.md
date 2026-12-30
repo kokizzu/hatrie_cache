@@ -79805,7 +79805,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 04:29 (0:01) CP5095 — [Membership history copies](BENCHMARK.md#cp5095--membership-history-copies) reduced Apply from 10 allocations to at most 8 with and without compaction. Passed 160 repeated checks and 197 topology race checks.
 - [x] 2026-12-31 04:31 (0:01) CP5096 — [Membership journal replay](BENCHMARK.md#cp5096--membership-journal-replay) reduced nonempty replay from two allocations to one and exhausted replay from one to zero. Passed 180 repeated checks and 198 topology race checks.
 - [x] 2026-12-31 04:35 (0:02) CP5097 — [Membership binary snapshot ownership](BENCHMARK.md#cp5097--membership-binary-snapshot-ownership) reduced encode from five allocations to three and restore from 13 to 11. Passed 240 repeated checks and 200 topology race checks.
-- [ ] CP5098 — Screen redundant TU13 node membership maps and repeated snapshot validation during persistent Apply. Preserve operation ID uniqueness, invalid-input error order and persisted bytes.
+- [x] 2026-12-31 04:38 (0:01) CP5098 — [Persistent membership validation](BENCHMARK.md#cp5098--persistent-membership-validation) reduced the 128-node persistent leave probe from 37 allocations to 28. Passed 280 repeated checks and 201 topology race checks.
+- [ ] CP5099 — Screen ordered TU13 node insertion and removal with one private list. Preserve join, rejoin, leave and evict errors, concurrent Save and failed persistence isolation.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

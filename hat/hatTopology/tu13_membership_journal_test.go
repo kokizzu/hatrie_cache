@@ -28,6 +28,45 @@ func membershipBinaryFixture(t *testing.T) (*MembershipJournal, MembershipJourna
 	return journal, want, wire
 }
 
+func TestMembershipJournalValidationOrder(t *testing.T) {
+	journal, _, _ := membershipBinaryFixture(t)
+	path := filepath.Join(t.TempDir(), "journal")
+	journal.path = path
+	for i, id := range []string{"b", "c"} {
+		_, err := journal.Apply(MembershipChange{Operation: "join", OperationID: id, ExpectedGeneration: uint64(i + 1), FencingToken: uint64(i + 2), Node: TopologyNode{ID: id}})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	stored, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := journal.MarshalBinary()
+	if err != nil || !bytes.Equal(stored, want) {
+		t.Fatalf("persisted bytes differ: %v", err)
+	}
+	for _, tc := range []struct {
+		change func(MembershipJournalSnapshot)
+		want   error
+	}{
+		{func(s MembershipJournalSnapshot) { s.Nodes[1] = s.Nodes[0] }, ErrMembershipJournalFormat},
+		{func(s MembershipJournalSnapshot) { s.Nodes[2] = s.Nodes[0] }, ErrMembershipJournalFormat},
+		{func(s MembershipJournalSnapshot) { s.Nodes[0], s.Nodes[1] = s.Nodes[1], s.Nodes[0] }, ErrMembershipJournalFormat},
+		{func(s MembershipJournalSnapshot) { s.Nodes[1].ID = "" }, ErrMembershipJournalInvalidChange},
+		{func(s MembershipJournalSnapshot) {
+			s.Records[2].OperationID = s.Records[0].OperationID
+			s.Records[2].Node.ID = ""
+		}, ErrMembershipJournalFormat},
+	} {
+		s := journal.Snapshot()
+		tc.change(s)
+		if data, err := marshalMembershipJournalSnapshot(s, DefaultMembershipJournalBytes); err != tc.want || data != nil {
+			t.Fatalf("got %v and %d bytes, want %v", err, len(data), tc.want)
+		}
+	}
+}
+
 func TestMembershipJournalBinaryOwnership(t *testing.T) {
 	journal, want, wire := membershipBinaryFixture(t)
 	got, err := journal.MarshalBinary()

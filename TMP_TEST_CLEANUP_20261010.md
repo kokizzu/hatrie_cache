@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5098 Persistent membership validation — 2026-12-31 04:38 SGT
+
+Agent-tools hatTopology ^Test.*MembershipJournal passed behavior and
+failed only the diagnostic zero-allocation probe on 90ec6815d (12.82s
+wait, 0.78s run) and candidate (0.83s). GOFLAGS=-count=20 passed 280
+checks (1.89s) and GOFLAGS='-race -count=1' passed 201 topology checks
+(3.72s). Other waits zero. test-tt005-package passed (0.64s). Persistence
+used t.TempDir. After each run optimization-tmp-current-status reported
+zero and no TestMembershipJournal paths remained under /tmp.
+
 ## CP5097 Membership binary snapshot ownership — 2026-12-31 04:35 SGT
 
 Agent-tools hatTopology ^Test.*MembershipJournal passed behavior and

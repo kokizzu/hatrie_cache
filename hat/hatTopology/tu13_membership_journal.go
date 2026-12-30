@@ -255,7 +255,7 @@ func (journal *MembershipJournal) Apply(change MembershipChange) (MembershipReco
 		return MembershipRecord{}, err
 	}
 	if journal.path != "" {
-		data, marshalErr := marshalMembershipJournalSnapshot(candidate, journal.maxBytes)
+		data, marshalErr := encodeValidatedMembershipSnapshot(candidate, journal.maxBytes)
 		if marshalErr != nil {
 			return MembershipRecord{}, marshalErr
 		}
@@ -439,7 +439,6 @@ func validateMembershipJournalSnapshot(snapshot MembershipJournalSnapshot, maxHi
 	if snapshot.CompactedThrough > snapshot.LastSequence {
 		return ErrMembershipJournalFormat
 	}
-	nodes := make(map[string]struct{}, len(snapshot.Nodes))
 	for index := range snapshot.Nodes {
 		node, err := normalizeMembershipNode(snapshot.Nodes[index])
 		if err != nil {
@@ -448,10 +447,8 @@ func validateMembershipJournalSnapshot(snapshot MembershipJournalSnapshot, maxHi
 		if node != snapshot.Nodes[index] {
 			return ErrMembershipJournalFormat
 		}
-		if _, exists := nodes[node.ID]; exists {
-			return ErrMembershipJournalFormat
-		}
-		nodes[node.ID] = struct{}{}
+		// Strict order also proves uniqueness. Operation IDs below have
+		// no ordering guarantee and still need a separate duplicate check.
 		if index > 0 && snapshot.Nodes[index-1].ID >= node.ID {
 			return ErrMembershipJournalFormat
 		}
@@ -500,6 +497,12 @@ func marshalMembershipJournalSnapshot(snapshot MembershipJournalSnapshot, maxByt
 	if err := validateMembershipJournalSnapshot(snapshot, MaxMembershipJournalHistory); err != nil {
 		return nil, err
 	}
+	return encodeValidatedMembershipSnapshot(snapshot, maxBytes)
+}
+
+// Apply has already validated its private candidate against the journal's
+// configured history limit before reaching the persistence step.
+func encodeValidatedMembershipSnapshot(snapshot MembershipJournalSnapshot, maxBytes int) ([]byte, error) {
 	payload, err := json.Marshal(snapshot)
 	if err != nil {
 		return nil, fmt.Errorf("%w: encode: %v", ErrMembershipJournalFormat, err)
