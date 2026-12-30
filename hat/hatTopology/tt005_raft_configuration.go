@@ -87,7 +87,7 @@ type RaftQuorumDecision struct {
 // NewRaftConfigurationState creates a stable configuration at index and term
 // zero. At least one unique voter is required.
 func NewRaftConfigurationState(voters []string) (*RaftConfigurationState, error) {
-	normalized, err := normalizeRaftConfigurationMembers(voters, "voters")
+	normalized, err := normalizeRaftConfigurationMembers(voters, "voters", false)
 	if err != nil {
 		return nil, err
 	}
@@ -191,7 +191,7 @@ func (state *RaftConfigurationState) Apply(entry RaftConfigurationEntry) error {
 // EvaluateQuorum counts unique voter acknowledgements. In joint mode both old
 // and new majorities are required; learners and unknown IDs are rejected.
 func (configuration RaftConfiguration) EvaluateQuorum(acknowledgements []string) (RaftQuorumDecision, error) {
-	normalized, err := normalizeRaftConfiguration(configuration)
+	normalized, err := prepareRaftConfiguration(configuration, true)
 	if err != nil {
 		return RaftQuorumDecision{}, err
 	}
@@ -320,14 +320,20 @@ func validateRaftConfigurationTransition(previous, next RaftConfiguration) error
 }
 
 func normalizeRaftConfiguration(configuration RaftConfiguration) (RaftConfiguration, error) {
-	voters, err := normalizeRaftConfigurationMembers(configuration.Voters, "voters")
+	return prepareRaftConfiguration(configuration, false)
+}
+
+// Only read-only quorum evaluation may borrow already sorted member lists.
+// State and proposals must retain private copies even for sorted inputs.
+func prepareRaftConfiguration(configuration RaftConfiguration, readOnly bool) (RaftConfiguration, error) {
+	voters, err := normalizeRaftConfigurationMembers(configuration.Voters, "voters", readOnly)
 	if err != nil {
 		return RaftConfiguration{}, err
 	}
 	if len(voters) == 0 {
 		return RaftConfiguration{}, fmt.Errorf("%w: voters are empty", ErrRaftConfigurationInvalid)
 	}
-	learners, err := normalizeRaftConfigurationMembers(configuration.Learners, "learners")
+	learners, err := normalizeRaftConfigurationMembers(configuration.Learners, "learners", readOnly)
 	if err != nil {
 		return RaftConfiguration{}, err
 	}
@@ -341,11 +347,11 @@ func normalizeRaftConfiguration(configuration RaftConfiguration) (RaftConfigurat
 	if !configuration.IsJoint() {
 		return configuration, nil
 	}
-	oldVoters, err := normalizeRaftConfigurationMembers(configuration.JointOldVoters, "joint old voters")
+	oldVoters, err := normalizeRaftConfigurationMembers(configuration.JointOldVoters, "joint old voters", readOnly)
 	if err != nil {
 		return RaftConfiguration{}, err
 	}
-	newVoters, err := normalizeRaftConfigurationMembers(configuration.JointNewVoters, "joint new voters")
+	newVoters, err := normalizeRaftConfigurationMembers(configuration.JointNewVoters, "joint new voters", readOnly)
 	if err != nil {
 		return RaftConfiguration{}, err
 	}
@@ -357,12 +363,15 @@ func normalizeRaftConfiguration(configuration RaftConfiguration) (RaftConfigurat
 	return configuration, nil
 }
 
-func normalizeRaftConfigurationMembers(members []string, kind string) ([]string, error) {
+func normalizeRaftConfigurationMembers(members []string, kind string, readOnly bool) ([]string, error) {
 	if len(members) > MaxRaftConfigurationMembers {
 		return nil, fmt.Errorf("%w: %s exceed member limit", ErrRaftConfigurationInvalid, kind)
 	}
-	result := append([]string(nil), members...)
-	sort.Strings(result)
+	result := members
+	if !readOnly || !sort.StringsAreSorted(members) {
+		result = append([]string(nil), members...)
+		sort.Strings(result)
+	}
 	for index, member := range result {
 		if member == "" || len(member) > MaxRaftConfigurationNodeIDBytes || member != strings.TrimSpace(member) {
 			return nil, fmt.Errorf("%w: invalid %s member", ErrRaftConfigurationMember, kind)

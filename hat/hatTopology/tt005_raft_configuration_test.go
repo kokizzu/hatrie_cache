@@ -6,6 +6,66 @@ import (
 	"testing"
 )
 
+func TestTT005RaftConfigurationQuorumNormalization(t *testing.T) {
+	for _, joint := range []bool{false, true} {
+		cfg := tt005BenchmarkConfiguration(joint)
+		acks := []string{"node-a", "node-b", "node-c"}
+		want := RaftQuorumDecision{Acknowledged: 3, Required: 3, OldAcknowledged: 3, OldRequired: 3, Satisfied: true}
+		if joint {
+			acks = append(acks, "node-f")
+			want = RaftQuorumDecision{Acknowledged: 4, OldAcknowledged: 3, OldRequired: 3, NewAcknowledged: 4, NewRequired: 4, Satisfied: true}
+		}
+		n := testing.AllocsPerRun(100, func() {
+			if got, err := cfg.EvaluateQuorum(acks); err != nil || got != want {
+				t.Fatalf("joint=%v: got %+v, %v, want %+v", joint, got, err, want)
+			}
+		})
+		if n != 0 {
+			t.Errorf("joint=%v: %v allocations, want zero", joint, n)
+		}
+		cfg.Learners = []string{"z", "x"}
+		for _, ids := range [][]string{cfg.Voters, cfg.JointOldVoters, cfg.JointNewVoters} {
+			if len(ids) > 1 {
+				ids[0], ids[1] = ids[1], ids[0]
+			}
+		}
+		before := cloneRaftConfiguration(cfg)
+		if got, err := cfg.EvaluateQuorum(acks); err != nil || got != want || !reflect.DeepEqual(cfg, before) {
+			t.Fatalf("unsorted joint=%v: got %+v, %v, input %+v", joint, got, err, cfg)
+		}
+	}
+	cfg := RaftConfiguration{Voters: []string{"x", "x", ""}, Learners: []string{"x"}}
+	if _, err := cfg.EvaluateQuorum([]string{"unknown"}); !errors.Is(err, ErrRaftConfigurationMember) || err.Error() != ErrRaftConfigurationMember.Error()+": invalid voters member" {
+		t.Fatalf("sorted error precedence: %v", err)
+	}
+}
+
+func TestTT005RaftConfigurationStoredMembersRemainPrivate(t *testing.T) {
+	ids := []string{"a", "b", "c"}
+	state, err := NewRaftConfigurationState(ids)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ids[0] = "changed"
+	if state.Snapshot().Voters[0] != "a" {
+		t.Fatal("constructor retained caller voters")
+	}
+	entry, err := state.ProposeMembershipChange(1, RaftConfigurationChange{Kind: RaftConfigurationAddVoter, NodeID: "d"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := cloneRaftConfiguration(entry.Configuration)
+	if err := state.Apply(entry); err != nil {
+		t.Fatal(err)
+	}
+	for _, ids := range [][]string{entry.Configuration.Voters, entry.Configuration.JointOldVoters, entry.Configuration.JointNewVoters} {
+		ids[0] = "changed"
+	}
+	if got := state.Snapshot(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("apply retained caller members: %+v", got)
+	}
+}
+
 func TestTT005RaftConfigurationJointConsensusRequiresBothQuorums(t *testing.T) {
 	state, err := NewRaftConfigurationState([]string{"node-a", "node-b", "node-c"})
 	if err != nil {

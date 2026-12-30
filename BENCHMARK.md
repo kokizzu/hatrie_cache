@@ -71528,3 +71528,21 @@ inputs, but unchanged policies avoid rebuilding the list and membership
 index. Changed policies use the public evaluator. Tests cover invalid
 replicas, voter replacement, invalid policy and caller mutation after
 return. CPU timing awaits FTS-205 and quieter load (10.04/9.79/9.51).
+
+## CP5091 — Read-only Raft quorum normalization
+
+TestTT005RaftConfigurationQuorumNormalization uses testing.AllocsPerRun(100)
+with the existing TT005 benchmark snapshots and acknowledgements. CP2219
+deferred adding a new configuration API. This measures the existing API on
+master, independently of the historical branch timings.
+
+| Snapshot | Acknowledgements | Allocations on 5d26824f9 | New allocations |
+| --- | ---: | ---: | ---: |
+| Stable, five voters | 3 | 1 | 0 |
+| Joint, five old and six new voters | 4 | 3 | 0 |
+
+EvaluateQuorum borrows sorted member lists for the call. Unsorted lists
+incur an order check before the original copy and sort. Construction and
+Apply retain private copies. Tests cover error precedence, input mutation
+and both majority counts. CPU timing awaits FTS-205 and quieter load
+(8.97/10.00/9.68).
