@@ -24,7 +24,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    hll-owned|hll-heap) fixtures=(hat/hatDataStructure/hyperloglog_snapshot_wire_test.go hat/hatDataStructure/testdata/hll_owned.go
+    hll-owned|hll-heap|hll-inputs) fixtures=(hat/hatDataStructure/hyperloglog_snapshot_wire_test.go hat/hatDataStructure/testdata/hll_owned.go
                                  hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     roaring-frames|roaring-split|roaring-heap|roaring-race|roaring-inputs|roaring-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go hat/hatDataStructure/roaring_snapshot_wire_test.go) ;;
     sparse-snapshot|sparse-reuse|sparse-split|sparse-heap|sparse-race|sparse-inputs|sparse-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
@@ -105,7 +105,7 @@ compare_snapshot_heap() {
     paste primary.heap split.heap | awk '$1 != $4 || $5 > $2 || $6 > $3 { print "heap gate failed", $0; bad=1 } END { exit bad }'
 }
 
-if [[ ${1:-} == hll-owned || ${1:-} == hll-heap ]]; then
+if [[ ${1:-} == hll-* ]]; then
     src=hat/hatDataStructure/hyperloglog.go
     go version
     for arm in primary owned; do
@@ -115,8 +115,21 @@ if [[ ${1:-} == hll-owned || ${1:-} == hll-heap ]]; then
             cp "${fixtures[1]}" hat/hatDataStructure/
         fi
         started=$SECONDS
-        if [[ $1 == hll-heap ]]; then
+        if [[ $1 == hll-heap || $1 == hll-inputs ]]; then
             go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
+            if [[ $1 == hll-inputs ]]; then
+                ./"$arm.test" -test.list '^BenchmarkHyperLogLogSnapshot$' | grep -Fx BenchmarkHyperLogLogSnapshot
+                ./"$arm.test" -test.v -test.run '^TestHyperLogLogSnapshot(BenchmarkInputs|Wire)$' \
+                    > "$arm.log" || { cat "$arm.log" >&2; exit 1; }
+                test "$(grep -c -- '--- PASS: TestHyperLogLogSnapshotWire/' "$arm.log")" -eq 51
+                awk '$2 == "hll-input" {
+                    if (NF != 8 || seen[$3]++ || $4 != 7 || length($7) != 64 || length($8) != 64) exit 1
+                    print $3, $4, $5, $6, $7, $8
+                }' "$arm.log" > "$arm.inputs"
+                test "$(wc -l < "$arm.inputs")" -eq 51
+                echo "$arm inputs verified in $((SECONDS-started))s including build"
+                continue
+            fi
             GOMAXPROCS=1 HATRIE_HLL_SNAPSHOT_HEAP=1 ./"$arm.test" -test.v -test.run '^TestHyperLogLogSnapshotWire$' \
                 > "$arm.log" || { cat "$arm.log" >&2; exit 1; }
             awk '$2 == "hll-heap" {
@@ -141,6 +154,11 @@ if [[ ${1:-} == hll-owned || ${1:-} == hll-heap ]]; then
         go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
         echo "$arm cache build in $((SECONDS-started))s"
     done
+    if [[ $1 == hll-inputs ]]; then
+        cmp primary.inputs owned.inputs
+        sha256sum primary.inputs owned.inputs
+        exit 0
+    fi
     if [[ $1 == hll-heap ]]; then
         paste primary.heap owned.heap | awk '
             $1 != $4 || $5 > $2 || $6 > $3 { print "heap regression", $0; bad=1 }

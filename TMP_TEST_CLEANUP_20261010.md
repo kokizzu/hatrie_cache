@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4931 HyperLogLog benchmark inputs — 2026-12-30 16:48 SGT
+
+On 051bc78e2 the focused HLL run failed on the missing case factory
+(0.40s), then a stale state variable (0.57s). Corrected the reference
+and passed 67 checks (4.73s). The input target passed in 26.30s
+(primary 21s, owned 5s). Rechecked heap after extracting the fixture
+in 25.31s (primary 20s, owned 5s). All queue waits and owned counts
+were zero. Verified /tmp/hatrie-primary-fixtures.Bb5LEgxH and
+/tmp/hatrie-primary-fixtures.hTRfArFe absent.
+
 ## CP4930 HyperLogLog heap comparison — 2026-12-30 16:45 SGT
 
 On 93b523d9a confirmed missing test-hll-snapshot-heap (0.09s).

@@ -7,6 +7,10 @@ test-hll-snapshot-owned:
 test-hll-snapshot-heap:
 	bash scripts/test_primary_fixtures.sh hll-heap
 
+.PHONY: test-hll-snapshot-inputs
+test-hll-snapshot-inputs:
+	bash scripts/test_primary_fixtures.sh hll-inputs
+
 .PHONY: test-roaring-snapshot-frames
 test-roaring-snapshot-frames:
 	bash scripts/test_primary_fixtures.sh roaring-frames

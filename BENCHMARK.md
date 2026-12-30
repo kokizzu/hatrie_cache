@@ -67685,3 +67685,22 @@ rows reproduced their earlier totals after sharing the batch sampler.
 The isolated writer remains in testdata pending CPU and integration
 checks. CP4931 will check benchmark registration, ordered inputs and
 seven untimed outputs per case in each build before scheduling CPU work.
+
+## CP4931 — HyperLogLog benchmark workload parity
+
+On 051bc78e2 with Go 1.26.11 linux/amd64, `make -s test-hll-snapshot-inputs`
+listed BenchmarkHyperLogLogSnapshot in both builds without timing it.
+Only Snapshot runs inside b.Loop. Both builds passed all 51 wire cases.
+Seven calls per case per build matched the streaming reference and left
+registers unchanged (714 total). The ordered manifests include case name,
+call count, precision, observations and SHA-256 of the raw registers and
+last encoded output. They matched byte for byte with SHA-256
+`484ba68111e0c4f864a7e1fcd859ea75ab9600106075890e5335fd7478960092`.
+After fixture extraction `make -s test-hll-snapshot-heap` reproduced all
+102 CP4930 allocation and byte rows exactly.
+
+For CP4932 apply the CP4927 host and unchanged-source gates to all 51
+cases in manifest order. Use separate receipts and eight alternating
+pairs at 200 ms per arm. Require no regression in either median CPU
+ratio, no allocation or byte increases, and strict reductions in both
+heap metrics for populated precisions 14 and 20. Require FTS-205 first.
