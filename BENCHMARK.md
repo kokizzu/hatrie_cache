@@ -70215,3 +70215,36 @@ and the ten unchanged CP5023 position profiles there are 11 reductions,
 19 ties and no increases. Race checks passed. Host loads of
 15.44/19.12/19.80 exceeded the limit of 8. No CPU comparison or
 production change.
+
+## CP5025 — Bounded sparse union CPU protocol
+
+Use only the CP5023 sparseSeed overlay against synchronized clean
+primary. Reserve recovery-artifacts/fts147sparse-001/controls.jsonl
+for this experiment. Never reuse the fixed reservation or an existing
+receipt. The runner still needs wiring. A missing FTS-205 report
+blocked timing on 6a00c0bd4. Loads were 12.41/17.02/18.96.
+
+Run BenchmarkFTS150SparseSchedule in TestFTS150SparseSchedule order.
+Use CP5023's 14 disjoint rows, CP5024's six overlap and mutation rows,
+then CP5023's ten position rows. Use the same fixtures in both arms,
+MatchRanked with limit ten and setup outside b.Loop. Verify parity on
+every fixture, ownership, race, frames and CP5024 allocation gates
+before timing. Require make -s fts205-report, an exclusive benchmark
+slot and CP4493 readiness, revision and sibling checks throughout.
+
+Use one P and eight alternating pairs of 200 ms samples per case per
+phase, primary first in pair one. Require max/min at most 1.05 for
+each arm and the paired time ratios. First compare unchanged primary
+to itself across all 30 cases. Every pair must have equal B/op and
+allocs/op and a time ratio in [0.95, 1.05]. Stop before candidate
+warmup if any control fails.
+
+For comparison require both median candidate/primary paired time
+ratio and ratio of median times at most 0.90 for middleFit, largeFit,
+capped, spread and collision. These five saved over 40% of bytes.
+Require both ratios at most 1.00 elsewhere, including all fallbacks.
+Every pair must preserve or reduce allocations and bytes. Require
+strictly fewer bytes on those five and fit, overlap, paddingFit,
+highKeys, replaced and deleted. Stop at first failure, record the
+failed gate and unmeasured cases, and keep production unchanged.
+Report both phases from the receipt without dropping samples.

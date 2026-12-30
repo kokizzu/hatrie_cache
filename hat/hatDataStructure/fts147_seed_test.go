@@ -38,7 +38,7 @@ var sparseOverlapCases = []struct {
 	{"highKeys", 40}, {"replaced", 48}, {"deleted", 48},
 }
 
-func sparseOverlapFixture(t *testing.T, name string) (*TokenPostingsIndex, string) {
+func sparseOverlapFixture(t testing.TB, name string) (*TokenPostingsIndex, string) {
 	idx := NewRankedTokenPostingsIndex()
 	for row := range uint32(32) {
 		word := "alpha"
@@ -113,6 +113,66 @@ func TestFTS150SparseGrowth(t *testing.T) {
 				t.Fatal("query changed a source posting")
 			}
 		})
+	}
+}
+
+type sparseBenchmarkCase struct {
+	name    string
+	fixture func(testing.TB) (*TokenPostingsIndex, string)
+}
+
+func sparseSchedule() []sparseBenchmarkCase {
+	var cases []sparseBenchmarkCase
+	for _, tc := range sparseGrowthCases {
+		cases = append(cases, sparseBenchmarkCase{tc.name, func(testing.TB) (*TokenPostingsIndex, string) {
+			return sparseGrowthFixture(tc.first, tc.total)
+		}})
+	}
+	for _, tc := range sparseOverlapCases {
+		cases = append(cases, sparseBenchmarkCase{tc.name, func(t testing.TB) (*TokenPostingsIndex, string) {
+			return sparseOverlapFixture(t, tc.name)
+		}})
+	}
+	for i, tc := range fts150Cases {
+		cases = append(cases, sparseBenchmarkCase{tc.name, func(t testing.TB) (*TokenPostingsIndex, string) {
+			return fts150Fixture(t, i)
+		}})
+	}
+	return cases
+}
+
+func BenchmarkFTS150SparseSchedule(b *testing.B) {
+	for _, tc := range sparseSchedule() {
+		b.Run(tc.name, func(b *testing.B) {
+			idx, query := tc.fixture(b)
+			opts := TokenPostingsRankOptions{Limit: 10}
+			b.ReportAllocs()
+			for b.Loop() {
+				if _, err := idx.MatchRanked(query, opts); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+func TestFTS150SparseSchedule(t *testing.T) {
+	want := []string{
+		"below", "fit", "over", "double", "skew", "odd", "middleFit", "middleOver",
+		"largeFit", "largeOver", "lastSparse", "promote", "capped", "denseFirst",
+		"overlap", "paddingFit", "paddingOver", "highKeys", "replaced", "deleted",
+		"wide", "repeated", "boundary", "above", "large", "tiny", "single", "missing", "spread", "collision",
+	}
+	var got []string
+	for _, tc := range sparseSchedule() {
+		got = append(got, tc.name)
+		t.Run(tc.name, func(t *testing.T) {
+			idx, query := tc.fixture(t)
+			checkFTS112(t, idx, query, TokenPostingsRankOptions{Limit: 10})
+		})
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("unexpected sparse schedule %v", got)
 	}
 }
 

@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5025 Sparse benchmark schedule — 2026-12-30 23:55 SGT
+
+- [x] Agent helper test PKG=./hat/hatDataStructure RUN=^TestFTS150SparseSchedule$ caught the missing sparseSchedule in 0.35s then passed 31 checks in 3.80s. Heavy helper fts147sparse-race passed on both arms in 33.35s without waiting (builds 9.66/9.90s). Verified /tmp/fts150map-001-de6s56xs absent. All owned-temp audits returned zero.
+- [x] fts205-report exited 2 with no report. No benchmark receipt claimed. Reuse CP5024 profiles while the fixtures and overlay remain equivalent.
+
 ## CP5024 Sparse overlap and mutations — 2026-12-30 23:51 SGT
 
 - [x] Agent helper test PKG=./hat/hatDataStructure RUN=^TestFTS150SparseGrowth$ passed 15 cached checks in 0.14s then 21 in 3.75s. test-rpd197-frames caught the 14/20 coverage mismatch in 0.62s then passed 127 tests in 0.57s.
