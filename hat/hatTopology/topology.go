@@ -334,6 +334,16 @@ func ModeFor(topology ClusterTopology) string {
 	return TopologyMode(topology.Mode)
 }
 
+// NormalizeWithFingerprint returns an owned normalized topology and its
+// fingerprint, or a zero topology and empty fingerprint on validation failure.
+func NormalizeWithFingerprint(topology ClusterTopology) (ClusterTopology, string, error) {
+	normalized, err := Normalize(topology)
+	if err != nil {
+		return ClusterTopology{}, "", err
+	}
+	return normalized, fingerprintNormalized(normalized), nil
+}
+
 func (topology ClusterTopology) Fingerprint() string {
 	normalized, err := Normalize(topology)
 	if err != nil {

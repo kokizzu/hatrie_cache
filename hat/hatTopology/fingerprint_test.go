@@ -3,6 +3,7 @@ package hatTopology
 import (
 	"hash/fnv"
 	"io"
+	"reflect"
 	"strconv"
 	"strings"
 	"testing"
@@ -37,6 +38,32 @@ func fingerprintControl(normalized ClusterTopology) string {
 		}
 	}
 	return strconv.FormatUint(hash.Sum64(), 16)
+}
+
+func TestNormalizeWithFingerprint(t *testing.T) {
+	input := ClusterTopology{
+		Nodes:  []TopologyNode{{ID: "b"}, {ID: " a "}},
+		Shards: []TopologyShard{{Primary: "a", Replicas: []string{" b "}}},
+	}
+	before := Clone(input)
+	want, err := Normalize(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, fingerprint, err := NormalizeWithFingerprint(input)
+	if err != nil || !reflect.DeepEqual(got, want) || fingerprint != fingerprintControl(want) {
+		t.Fatalf("unexpected topology or fingerprint: %+v %q %v", got, fingerprint, err)
+	}
+	got.Shards[0].Replicas[0] = "changed"
+	if !reflect.DeepEqual(input, before) {
+		t.Fatal("mutated input")
+	}
+	input.Shards[0].Primary = "missing"
+	got, fingerprint, err = NormalizeWithFingerprint(input)
+	if err == nil || err.Error() != "hatriecache: topology shard primary is not registered" ||
+		fingerprint != "" || !reflect.DeepEqual(got, ClusterTopology{}) {
+		t.Fatalf("unexpected invalid result: %+v %q %v", got, fingerprint, err)
+	}
 }
 
 func TestFingerprintNormalizedParity(t *testing.T) {

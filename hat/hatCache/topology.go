@@ -67,30 +67,26 @@ func OpenTopologyStore(path string, fallback ClusterTopology) (*TopologyStore, e
 	} else if err != nil {
 		return nil, err
 	}
-	normalized, err := normalizeTopology(topology)
-	if err != nil {
-		return nil, err
-	}
-	return newTopologyStore(path, normalized), nil
+	return newTopologyStore(path, topology)
 }
 
 // NewTopologyStore validates and stores topology in memory.
 func NewTopologyStore(topology ClusterTopology) (*TopologyStore, error) {
-	normalized, err := normalizeTopology(topology)
+	return newTopologyStore("", topology)
+}
+
+func newTopologyStore(path string, input ClusterTopology) (*TopologyStore, error) {
+	topology, fingerprint, err := hatTopology.NormalizeWithFingerprint(input)
 	if err != nil {
 		return nil, err
 	}
-	return newTopologyStore("", normalized), nil
-}
-
-func newTopologyStore(path string, topology ClusterTopology) *TopologyStore {
 	return &TopologyStore{
 		path:                path,
 		topology:            topology,
-		fingerprint:         topology.Fingerprint(),
+		fingerprint:         fingerprint,
 		verifiesFingerprint: normalizedTopologyVerifiesReplicationFingerprint(topology),
 		hasMaintenance:      topologyHasMaintenance(topology),
-	}
+	}, nil
 }
 
 // LoadTopology reads and validates topology JSON from disk.
@@ -175,11 +171,10 @@ func (store *TopologyStore) Set(topology ClusterTopology) error {
 	if store == nil {
 		return errors.New("hatriecache: topology store is nil")
 	}
-	normalized, err := normalizeTopology(topology)
+	normalized, fingerprint, err := hatTopology.NormalizeWithFingerprint(topology)
 	if err != nil {
 		return err
 	}
-	fingerprint := normalized.Fingerprint()
 	verifiesFingerprint := normalizedTopologyVerifiesReplicationFingerprint(normalized)
 	hasMaintenance := topologyHasMaintenance(normalized)
 

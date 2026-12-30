@@ -79772,7 +79772,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 02:42 (0:02) CP5062 — [Ordered topology IDs](BENCHMARK.md#cp5062--ordered-topology-ids) reduced 256 ordered nodes from 17 allocations to at most one and 256 ordered shards from 19 to at most two. Passed 240 repeated, 132 race and 230 cache checks.
 - [x] 2026-12-31 02:45 (0:01) CP5063 — [Bucket range normalization](BENCHMARK.md#cp5063--bucket-range-normalization) reduced allocations for 256 ordered and reversed ranges from six to at most three. Passed 280 repeated, 134 race and 230 cache checks.
 - [x] 2026-12-31 02:48 (0:02) CP5064 — [Wide replica lists](BENCHMARK.md#cp5064--wide-replica-lists) reduced replica overhead across eight shards at width 256 from 112 allocations to at most eight. Passed 300 repeated, 135 race and 230 cache checks.
-- [ ] CP5065 — Screen repeated normalization during topology store construction and Set fingerprinting. Require existing API compatibility, exact fingerprint and fencing behavior.
+- [x] 2026-12-31 02:52 (0:02) CP5065 — [Topology store fingerprinting](BENCHMARK.md#cp5065--topology-store-fingerprinting) reduced 256-shard Set allocations from 517 to at most 259. Passed 60 repeated, 136 topology race and 241 cache race checks.
+- [ ] CP5066 — Screen repeated candidate normalization in TopologyStore.ApplyCommit. Preserve validation order, CAS conflict, stale fencing, retry and persistence behavior.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

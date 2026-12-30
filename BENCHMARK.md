@@ -71078,3 +71078,22 @@ across all eight shards. CPU timing deferred at load 11.39/9.36/9.55.
 | 1 | ≤8 | ≤8 | 8 |
 | 16 | 48 | 48 | 8 |
 | 256 | 112 | 112 | 8 |
+
+## CP5065 — Topology store fingerprinting
+
+NewTopologyStore and Set now use hatTopology.NormalizeWithFingerprint
+to validate, copy and fingerprint in one pass through normalization.
+The shared constructor also handles OpenTopologyStore. File loading and
+saving keep their own validation. Tests cover exact fingerprints,
+ownership, invalid updates, stale fencing and unchanged state on error.
+
+TestTopologyStoreFingerprintAllocations uses AllocsPerRun(100) with
+two nodes and one replica per ordered shard. Each operation checks the
+stored fingerprint. Twenty repeats passed. The results cover in-memory
+stores only. CPU timing deferred at load 11.20/9.64/9.61.
+
+| Shards | New on d00783924 | New upper bound | Set on d00783924 | Set upper bound |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 8 | 5 | 7 | 4 |
+| 16 | 38 | 20 | 37 | 19 |
+| 256 | 518 | 260 | 517 | 259 |

@@ -138,6 +138,68 @@ func TestTopologyStoreVerifiesReplicationFingerprintOnlyForClusterRoutes(t *test
 	}
 }
 
+func TestTopologyStoreFingerprintInstall(t *testing.T) {
+	input := ClusterTopology{
+		Self: " b ", FencingToken: 7,
+		Nodes:  []TopologyNode{{ID: "b"}, {ID: " a "}},
+		Shards: []TopologyShard{{Primary: " a ", Replicas: []string{" b ", " "}}},
+	}
+	store, err := NewTopologyStore(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func() {
+		t.Helper()
+		want, err := normalizeTopology(input)
+		if err != nil || !reflect.DeepEqual(store.Get(), want) || store.Fingerprint() != want.Fingerprint() {
+			t.Fatalf("unexpected stored topology or fingerprint: %+v, %v", store.Get(), err)
+		}
+	}
+	check()
+	input.FencingToken++
+	input.Nodes[0].Address = " changed "
+	if err := store.Set(input); err != nil {
+		t.Fatal(err)
+	}
+	check()
+	stale := input
+	stale.FencingToken = 7
+	if err := store.Set(stale); err == nil || err.Error() != "hatriecache: topology fencing token 7 is older than current token 8" {
+		t.Fatalf("unexpected fencing result: %v", err)
+	}
+	stale.Nodes = nil
+	if err := store.Set(stale); err == nil || err.Error() != "hatriecache: topology requires at least one node" {
+		t.Fatalf("unexpected validation result: %v", err)
+	}
+	check()
+}
+
+func TestTopologyStoreFingerprintAllocations(t *testing.T) {
+	for _, n := range []int{1, 16, 256} {
+		input := ClusterTopology{Nodes: []TopologyNode{{ID: "a"}, {ID: "b"}}}
+		for i := range n {
+			input.Shards = append(input.Shards, TopologyShard{ID: uint32(i), Primary: "a", Replicas: []string{"b"}})
+		}
+		want := input.Fingerprint()
+		var store *TopologyStore
+		create := testing.AllocsPerRun(100, func() {
+			var err error
+			store, err = NewTopologyStore(input)
+			if err != nil || store.Fingerprint() != want {
+				t.Fatalf("new store fingerprint mismatch: %v", err)
+			}
+		})
+		update := testing.AllocsPerRun(100, func() {
+			if err := store.Set(input); err != nil || store.Fingerprint() != want {
+				t.Fatalf("updated fingerprint mismatch: %v", err)
+			}
+		})
+		if create > float64(n+4) || update > float64(n+3) {
+			t.Errorf("%d shards: new %.0f, set %.0f, want at most %d and %d allocations", n, create, update, n+4, n+3)
+		}
+	}
+}
+
 func TestTopologyStoreFingerprintTracksTopologyUpdates(t *testing.T) {
 	initial := SingleNodeTopology("node-a", "http://node-a:8080")
 	store, err := NewTopologyStore(initial)
