@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4874 separate readers — 2026-12-30 12:30 SGT
+
+On 627219d7d, Go 1.26.11, inspect-restore-separate-readers waited
+0.00s and passed in 56.24s. Primary and trial resource checks took
+5.25s and 18.80s, store parity 3.62s and 3.77s, allocation runs
+12.35s and 12.04s. The immediate audit returned zero and the exact
+fixture directory was absent.
+
 ## CP4873 caller fallback — 2026-12-30 12:27 SGT
 
 On 62385fd19, Go 1.26.11, test-shared-decode-baseline passed in

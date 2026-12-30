@@ -17,9 +17,12 @@ test-shared-decode-baseline:
 inspect-shared-decode-resources:
 	python3 -B scripts/restore_stale_page.py --shared
 
-.PHONY: inspect-restore-caller-fallback
+.PHONY: inspect-restore-caller-fallback inspect-restore-separate-readers
 inspect-restore-caller-fallback:
 	python3 -B scripts/restore_stale_page.py --caller-fallback
+
+inspect-restore-separate-readers:
+	python3 -B scripts/restore_stale_page.py --separate-readers
 
 .PHONY: test-restore-decode-lengths
 test-restore-decode-lengths:

@@ -79500,7 +79500,16 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 12:17 (0:02) CP4871 passed all 32 direct comparisons against 8976a60f1. Allocated bytes fell 25.01–32.82% on strings and 16.73–21.78% on mixed loads. No production change. See BENCHMARK.md.
 - [x] 2026-12-30 12:22 (0:03) CP4872 froze dispatch and verified storage and replication parity. Rejected the structured copy inside the reader after its frame grew from 40 to 88 B. See BENCHMARK.md.
 - [x] 2026-12-30 12:27 (0:03) CP4873 rejected the returned payload slice. Both caller frames grew 32 B and both scalar paths grew 16 B. Parity and heap checks passed. See BENCHMARK.md.
-- [ ] CP4874 — Test separate scalar and structured methods selected by type in each caller. Avoid returning a slice across the call boundary. Keep CP4872 and CP4873 closed and enforce both path limits before store checks.
+- [x] 2026-12-30 12:30 (0:01) CP4874 passed storage and replication parity. Both scalar frame sums fell 16 B and structured sums tied. All 32 restores reduced bytes and allocations. See BENCHMARK.md.
+- [ ] CP4875 — Qualify a materially different unchanged-source timing method for CP4874 covering storage, replication and both restore suites. Keep CP4867 closed. No candidate timing without stable controls.
+
+CP4874 plan (2026-12-30 12:29 SGT) — Reuse CP4873's passing
+baseline on 627219d7d. Both callers select a scalar method on the
+named result or a structured method on a separate entry. Require
+CP4872 parity and heap limits, no caller or reader frame growth
+and no growth in the active frame sums through scalar and structured
+decoding. Verify direct calls before summing. Require both allocation
+metrics to fall in all 32 CP4871 cases if these gates pass. No timing.
 
 CP4873 plan (2026-12-30 12:24 SGT) — On 62385fd19 check empty
 structured payloads on both callers first. Have the reader return

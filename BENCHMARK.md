@@ -66365,3 +66365,61 @@ All six scalar heap comparisons matched the CP4872 table exactly,
 saving 320 B and one allocation per decode. All 14 structured
 comparisons tied. Caller and scalar stack growth stopped the run
 before store benchmarks. No CPU timing or production change.
+
+## CP4874 — Separate scalar and structured readers, 2026-12-30
+
+`inspect-restore-separate-readers` compared 627219d7d with an overlay
+on Go 1.26.11 linux/amd64. Storage and replication select the reader
+by value type. Only structured decoding takes a separate entry address.
+Both builds passed independent dispatch, ownership, counter, replication
+and rollback checks. CP4872 heap results held for all 20 comparisons.
+Each scalar saved 320 B and one allocation. Structured costs tied.
+
+Direct calls verified in disassembly. Caller frames stayed at 192 B
+for storage and 176 B for replication. The scalar reader used 24 B
+instead of 40 B. The structured reader used 40 B and the structured
+decoder stayed at 1,040 B. Frame sums through these functions were
+232 → 216 B and 216 → 200 B on the two scalar paths. Structured
+sums stayed at 1,272 B and 1,256 B respectively.
+
+CP4871 settings, one P, median bytes / allocations per load over five
+samples of five loads each. Each block represents about two percentage
+points of byte savings.
+
+| Data | Case | Primary | Separate readers | Bytes saved |
+| --- | --- | ---: | ---: | --- |
+| String | leveldb/p0/stale0 | 1014264 / 5715 | 686584 / 4691 | ████████████████ 32.31% |
+| String | leveldb/p0/stale1 | 1014376 / 5718 | 686696 / 4694 | ████████████████ 32.30% |
+| String | leveldb/p0/stale1024 | 1050728 / 5758 | 723048 / 4734 | ████████████████ 31.19% |
+| String | leveldb/p0/stale1025 | 1050968 / 5761 | 723288 / 4737 | ████████████████ 31.18% |
+| String | leveldb/p8/stale0 | 1290324 / 5880 | 962644 / 4856 | █████████████ 25.40% |
+| String | leveldb/p8/stale1 | 1295316 / 5881 | 967632 / 4857 | █████████████ 25.30% |
+| String | leveldb/p8/stale1024 | 1296148 / 5951 | 968464 / 4927 | █████████████ 25.28% |
+| String | leveldb/p8/stale1025 | 1297184 / 5952 | 969508 / 4928 | █████████████ 25.26% |
+| String | pebble/p0/stale0 | 1015704 / 5721 | 688163 / 4698 | ████████████████ 32.25% |
+| String | pebble/p0/stale1 | 1028595 / 5787 | 688145 / 4700 | █████████████████ 33.10% |
+| String | pebble/p0/stale1024 | 1060340 / 5824 | 724728 / 4741 | ████████████████ 31.65% |
+| String | pebble/p0/stale1025 | 1056248 / 5800 | 725260 / 4751 | ████████████████ 31.34% |
+| String | pebble/p8/stale0 | 1291571 / 5891 | 964342 / 4863 | █████████████ 25.34% |
+| String | pebble/p8/stale1 | 1300916 / 5921 | 969334 / 4864 | █████████████ 25.49% |
+| String | pebble/p8/stale1024 | 1297676 / 5962 | 977662 / 4987 | ████████████ 24.66% |
+| String | pebble/p8/stale1025 | 1298075 / 5957 | 971214 / 4936 | █████████████ 25.18% |
+| Mixed | leveldb/p0/stale0 | 1128515 / 7276 | 882755 / 6508 | ███████████ 21.78% |
+| Mixed | leveldb/p0/stale1 | 1128627 / 7279 | 882867 / 6511 | ███████████ 21.78% |
+| Mixed | leveldb/p0/stale1024 | 1201860 / 7313 | 956099 / 6545 | ██████████ 20.45% |
+| Mixed | leveldb/p0/stale1025 | 1202100 / 7316 | 956340 / 6548 | ██████████ 20.44% |
+| Mixed | leveldb/p8/stale0 | 1434787 / 7800 | 1189024 / 7032 | █████████ 17.13% |
+| Mixed | leveldb/p8/stale1 | 1434915 / 7800 | 1189152 / 7032 | █████████ 17.13% |
+| Mixed | leveldb/p8/stale1024 | 1458308 / 7849 | 1212548 / 7081 | ████████ 16.85% |
+| Mixed | leveldb/p8/stale1025 | 1458324 / 7849 | 1212560 / 7081 | ████████ 16.85% |
+| Mixed | pebble/p0/stale0 | 1130875 / 7293 | 885611 / 6531 | ███████████ 21.69% |
+| Mixed | pebble/p0/stale1 | 1139185 / 7328 | 892716 / 6577 | ███████████ 21.64% |
+| Mixed | pebble/p0/stale1024 | 1206129 / 7340 | 968025 / 6613 | ██████████ 19.74% |
+| Mixed | pebble/p0/stale1025 | 1211625 / 7381 | 964032 / 6594 | ██████████ 20.43% |
+| Mixed | pebble/p8/stale0 | 1436681 / 7814 | 1195512 / 7069 | ████████ 16.79% |
+| Mixed | pebble/p8/stale1 | 1445334 / 7855 | 1191548 / 7048 | █████████ 17.56% |
+| Mixed | pebble/p8/stale1024 | 1466955 / 7886 | 1214320 / 7094 | █████████ 17.22% |
+| Mixed | pebble/p8/stale1025 | 1463939 / 7892 | 1215014 / 7098 | █████████ 17.00% |
+
+String loads saved 975–1,087 allocations and mixed loads saved 727–807.
+CPU performance remains unverified. No production change.

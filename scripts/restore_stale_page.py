@@ -216,7 +216,46 @@ def caller_fallback(contents, storage):
     return contents[:start] + body + contents[end:]
 
 
-def shared_trial(split=False):
+def separate_readers(contents, storage):
+    call = """entry.Key = key
+	entry.Type = entryType
+	if err := reader.readSnapshotEntryValue(&entry); err != nil {
+		return snapshotEntry{}, err
+	}"""
+    replacement = """switch entryType {
+	case "counter", "string", "bytes":
+		entry.Key = key
+		entry.Type = entryType
+		if err := reader.readSnapshotEntryValue(&entry); err != nil {
+			return snapshotEntry{}, err
+		}
+	default:
+		other := snapshotEntry{Key: key, Type: entryType}
+		if err := reader.readStructuredEntry(&other); err != nil {
+			return snapshotEntry{}, err
+		}
+		entry = other
+	}"""
+    if contents.count(call) != 1:
+        raise SystemExit("review changed decoder caller")
+    contents = contents.replace(call, replacement)
+    if not storage:
+        return contents
+    start = contents.index("func (reader *levelDBBinaryReader) readSnapshotEntryValue(")
+    branch = contents.index("\tdefault:", start)
+    end = contents.index("\n}", branch)
+    scalar = contents[start:branch]
+    if re.findall(r'\tcase "([^"]+)":', scalar) != ["counter", "string", "bytes"]:
+        raise SystemExit("review changed scalar cases")
+    fallback = contents[branch:end].split("\n\t}\n\treturn nil")
+    if len(fallback) != 2 or fallback[1]:
+        raise SystemExit("review changed structured branch")
+    body = fallback[0].removeprefix("\tdefault:").replace("\n\t\t", "\n\t")
+    helper = "func (reader *levelDBBinaryReader) readStructuredEntry(entry *snapshotEntry) error {"
+    return contents[:branch] + "\t}\n\treturn nil\n}\n\n" + helper + body + contents[end:]
+
+
+def shared_trial(split=False, separate=False):
     with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
         root = Path(directory)
         overlay = root / "overlay.json"
@@ -242,18 +281,19 @@ def shared_trial(split=False):
                     raise SystemExit("review changed shared dispatch in " + name)
                 contents = contents.replace(old, new)
             if split:
-                contents = caller_fallback(contents, name == "leveldb_storage_format.go")
+                transform = separate_readers if separate else caller_fallback
+                contents = transform(contents, name == "leveldb_storage_format.go")
             trial = root / name
             print("Disposable source", trial, flush=True)
             trial.write_text(contents)
             replacements[str(source)] = str(trial)
         overlay.write_text(json.dumps({"Replace": replacements}))
-        decoder_resources(root, overlay, scalar=True, shared=True, split=split)
+        decoder_resources(root, overlay, scalar=True, shared=True, split=split, separate=separate)
         if split:
             compare_store(root, overlay, string_decode=True, both=True, extra_sources=("replication_value_binary.go",))
 
 
-def decoder_resources(root, overlay, baseline=None, scalar=False, shared=False, split=False):
+def decoder_resources(root, overlay, baseline=None, scalar=False, shared=False, split=False, separate=False):
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
     symbols = ["unmarshalLevelDBEntryBinary"]
@@ -267,7 +307,9 @@ def decoder_resources(root, overlay, baseline=None, scalar=False, shared=False, 
         cases |= {"replication/" + key for key in cases}
     if split:
         symbols.append("unmarshalSnapshotEntryValueJSON")
-    selector = "^(" + "|".join(re.escape(CALL_PACKAGE + symbol) for symbol in symbols) + ")$"
+    fallback = "(*levelDBBinaryReader).readStructuredEntry"
+    selected = symbols + ([fallback] if separate else [])
+    selector = "^(" + "|".join(re.escape(CALL_PACKAGE + symbol) for symbol in selected) + ")$"
     frames, costs = [], []
     for arm, build in (("named" if baseline else "primary", baseline), ("trial", overlay)):
         directory = build.parent if build else root
@@ -295,12 +337,20 @@ def decoder_resources(root, overlay, baseline=None, scalar=False, shared=False, 
             ["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
         frames.append([frame_size(assembly, symbol, package=CALL_PACKAGE) for symbol in symbols])
         if split:
+            storage, replica, reader, structured = frames[-1]
+            fallback_size = reader if not build else 0
+            if separate:
+                if build:
+                    fallback_size = frame_size(assembly, fallback, symbols[3], package=CALL_PACKAGE)
+                frames[-1].append(fallback_size)
             for caller in symbols[:2]:
                 frame_size(assembly, caller, symbols[2], package=CALL_PACKAGE)
-                frame_size(assembly, caller if build else symbols[2], symbols[3], package=CALL_PACKAGE)
-            storage, replica, reader, structured = frames[-1]
+                if separate and build:
+                    frame_size(assembly, caller, fallback, package=CALL_PACKAGE)
+                else:
+                    frame_size(assembly, caller if build else symbols[2], symbols[3], package=CALL_PACKAGE)
             for caller in (storage, replica):
-                frames[-1].extend([caller + reader, caller + structured + (0 if build else reader)])
+                frames[-1].extend([caller + reader, caller + structured + fallback_size])
         result = subprocess.run(
             [str(binary), "-test.v", "-test.run=" + tests],
             env=dict(env, GOMAXPROCS="1", GOGC="off", GOMEMLIMIT="off", HATRIE_DECODE_RESOURCES="1"),
@@ -314,7 +364,7 @@ def decoder_resources(root, overlay, baseline=None, scalar=False, shared=False, 
         binary.unlink()
         if {p.name for p in directory.iterdir()} != expected:
             raise SystemExit("unexpected decoder fixture residue")
-    labels = symbols + (["storage scalar", "storage structured", "replica scalar", "replica structured"]
+    labels = selected + (["storage scalar", "storage structured", "replica scalar", "replica structured"]
                         if split else [])
     failed = [name for name, base, trial in zip(labels, *frames, strict=True) if trial > base]
     improve = {"bytes", "counter"} if scalar else set()
@@ -354,6 +404,7 @@ def main():
     mode.add_argument("--shared-baseline", action="store_true")
     mode.add_argument("--shared", action="store_true")
     mode.add_argument("--caller-fallback", action="store_true")
+    mode.add_argument("--separate-readers", action="store_true")
     parser.add_argument("--named-result", action="store_true")
     parser.add_argument("--mixed", action="store_true")
     args = parser.parse_args()
@@ -361,8 +412,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.shared or args.caller_fallback:
-        shared_trial(split=args.caller_fallback)
+    if args.shared or args.caller_fallback or args.separate_readers:
+        shared_trial(split=args.caller_fallback or args.separate_readers, separate=args.separate_readers)
         return
     if args.shared_baseline:
         with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
