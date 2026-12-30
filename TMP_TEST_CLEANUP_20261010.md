@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4862 full persistent restore — 2026-12-30 11:26 SGT
+
+On 428f05853, Go 1.26.11, the shared helper waited 247.17s and ran
+24 focused baseline checks in 19.15s. All passed. The exclusive bench
+helper waited 1,046.58s and ran inspect-restore-stale-store in 71.18s.
+Parity passed on primary (16.00s) and overlay (40.54s). Measurement
+completed on primary (6.91s) and overlay (7.49s). Make exited 2 after
+five resource failures. See BENCHMARK.md CP4862. Each stage checked
+the private directory for residue. Both owned-temp audits returned
+zero and the temporary overlay directory was verified absent.
+
 ## CP4861 sorted restore allocation — 2026-12-30 10:59 SGT
 
 On 46c45c9e6 the shared test helper passed 33 existing checks in 2.93s,

@@ -810,7 +810,7 @@ See CP4860a and CP4861 in `GOAL_PROGRESS.md`.
 | token-length-filter | FTS-085 | excluded | CP4259 | Length filtering loses required long terms. |
 | language-stemming | FTS-086 | excluded | CP4259 | Stems change exact token identity and ranking. |
 | filtered-replay-reservation | RPD-066 | held | CP4611 | CP4262 public parity and race passed. All nine median heap checks passed. Paired timing pending. |
-| sorted-restore-page-reservation | RPD-066 | held | CP4861 | Delay the private deletion buffer until a stale key appears. The all-kept page saved 27,264 B and one allocation. Require stable CPU controls and complete restore measurements. |
+| sorted-restore-page-reservation | RPD-066 | held | CP4862 | First-stale reservation failed five of 16 full restore resource gates despite all-kept savings. Keep this schedule closed. Require independent allocation attribution before reconsideration. |
 | consumer-debounce | RPD-069 | excluded | CP4261 | Waiting for minimum bytes changes prompt delivery. |
 | fetch-delay-feedback | RPD-070 | held | CP4261 | No isolated scheduler utilization signal or measured target. |
 | shared-fetch-budget | RPD-071 | excluded | CP4261 | Shared admission changes independent subscriber limits. |

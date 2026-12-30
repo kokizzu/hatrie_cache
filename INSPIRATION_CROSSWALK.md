@@ -1087,7 +1087,10 @@ or partial overlaps, fifty-eight conditional or parked patterns, and ninety-one 
   or admission. RPD-076 needs independent startup streams.
 - RPD-066 defers filtered replay allocation until the first match.
   CP4861 applies the same reservation principle to a separate private
-  restore page. Snapshot and LevelDB loads scan sorted keys after apply.
+  restore page. CP4862 verified that LevelDB and Pebble call
+  `loadPersistentEntryData` and scan sorted keys after apply, once per
+  child for partitioned targets. Public file snapshot loads swap staged
+  data instead. Only the legacy snapshot loader uses this cleanup.
   The replay cursor and overflow tests do not cover deletion pagination.
   RPD-067 and RPD-068 map to existing per-call prefetch and live
   notification. RPD-069 and RPD-071 change reader behavior. RPD-070

@@ -79475,8 +79475,23 @@ The FTS map has two other shared GitHub PR links. Tantivy #3388 covers both scor
 ## CP4861 — Sorted restore page reservation
 
 - [x] 2026-12-30 10:59 (0:06) Screened Redpanda #30314 under RPD-066. Both builds passed parity. The all-kept page saved 27,264 B and one allocation. Sparse and full pages tied. See BENCHMARK.md and TMP_TEST_CLEANUP_20261010.md.
-- [ ] CP4862 — Qualify full restore behavior and resource use before CPU timing. Require stable unchanged controls before evaluating paired latency. Keep the overlay out of production until then.
 
 Candidate under review (2026-12-30 10:56 SGT) — Redpanda [#30314](https://github.com/redpanda-data/redpanda/pull/30314) addresses excess fetch reservations from an inflated partition maximum. See the [release notes](https://github.com/redpanda-data/redpanda/releases/tag/v25.3.17). Apply the sizing principle to the sorted stale-key page in snapshot, LevelDB and local partition restore. RPD-066 already covers delayed reservation in filtered journal replay. CP4611's measurements cannot establish a restore gain. No prior sorted stale-page reservation experiment was found.
 
 First compare the sorted path with the map scan, including the empty key and exact cursor cutoffs. Then isolate the first-stale-key allocation in a Go overlay. Preserve a non-nil empty result, full capacity on demand, entry values, scan order, continuation and the deletion limit. Compare 1,024 keys with zero, one or 1,024 stale keys. Require a saved backing allocation on the all-kept page and no increase in median bytes or allocations elsewhere. Reserve CPU conclusions and production promotion for stable paired controls and full restore evidence.
+
+## CP4862 — Persistent store restore reservation
+
+- [x] 2026-12-30 11:26 (0:24) CP4862 — Both builds passed restore parity. Rejected first-stale reservation after five of 16 full-load allocation gates failed. No CPU qualification or production change. See BENCHMARK.md for all medians. Do not retry unchanged.
+- [ ] CP4863 — Investigate allocation attribution in dense restores using independent evidence before proposing another candidate. Keep CP4862 closed.
+
+CP4862 plan (2026-12-30 11:03 SGT) — Public file snapshot loads use
+`loadSnapshotStaged`, which skips this cleanup. Measure the real
+`PersistentStore.Load` callers in LevelDB and Pebble, including eight
+local partitions. Use 1,024 saved string keys, overwrite half, insert
+the rest and remove 0, 1, 1,024 or 1,025 stale keys. Compare the exact
+key set, values and count on fresh targets. Run rollback coverage first.
+Collect five samples of five loads per cell and build with one P. Exclude
+fixture setup and validation. Require lower median bytes on all-kept
+loads and no median byte or allocation increases anywhere. Record misses
+without relaxing the gate. Reserve CPU timing for stable controls.

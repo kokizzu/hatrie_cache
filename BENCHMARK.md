@@ -65922,3 +65922,44 @@ This excludes deletion, subsequent pages and snapshot I/O. The experiment
 measures allocations only. Before promotion require stable unchanged
 controls, paired full restores including sparse and dense deletion, and
 preserved failure rollback. No prior sorted page reservation failure found.
+
+## CP4862 — Persistent store restore reservation, 2026-12-30
+
+**Rejected before CPU qualification.** On 428f05853 with Go 1.26.11,
+`make -s inspect-restore-stale-store` compared primary with CP4861's
+temporary Go overlay. Both builds passed focused parity and rollback.
+Public LevelDB and Pebble loads reach sorted deletion. Public file
+snapshot loads use staged adoption and bypass this page.
+
+One P, five samples of five complete Load calls per cell, median Go
+bytes and allocations per load. Each fresh target already holds half
+of the 1,024 saved keys with old values, plus the indicated stale keys.
+Setup, teardown and exact key, value and count checks are excluded.
+P0 denotes an unpartitioned target, P8 eight local partitions.
+Each ▁ shows roughly 27,264 B saved, rounded to the nearest page.
+
+| Store | P | Stale | Base B | Trial B | Base allocs | Trial allocs | Δ B | Gate |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| leveldb | 0 | 0 | 1014264 | 987000 | 5715 | 5714 | -27264 ▁ | pass |
+| leveldb | 0 | 1 | 1014376 | 1014376 | 5718 | 5718 | 0  | pass |
+| leveldb | 0 | 1024 | 1050728 | 1023468 | 5758 | 5757 | -27260 ▁ | pass |
+| leveldb | 0 | 1025 | 1050972 | 1050968 | 5761 | 5761 | -4  | pass |
+| leveldb | 8 | 0 | 1290320 | 1072208 | 5880 | 5872 | -218112 ▁▁▁▁▁▁▁▁ | pass |
+| leveldb | 8 | 1 | 1295316 | 1104468 | 5881 | 5874 | -190848 ▁▁▁▁▁▁▁ | pass |
+| leveldb | 8 | 1024 | 1296144 | 1296148 | 5951 | 5951 | +4  | fail |
+| leveldb | 8 | 1025 | 1297188 | 1297188 | 5952 | 5952 | 0  | pass |
+| pebble | 0 | 0 | 1015704 | 988144 | 5721 | 5720 | -27560 ▁ | pass |
+| pebble | 0 | 1 | 1015816 | 1015800 | 5724 | 5724 | -16  | pass |
+| pebble | 0 | 1024 | 1051958 | 1025505 | 5764 | 5771 | -26453 ▁ | fail |
+| pebble | 0 | 1025 | 1052646 | 1054067 | 5773 | 5785 | +1421  | fail |
+| pebble | 8 | 0 | 1292088 | 1073707 | 5888 | 5878 | -218381 ▁▁▁▁▁▁▁▁ | pass |
+| pebble | 8 | 1 | 1297107 | 1106174 | 5888 | 5881 | -190933 ▁▁▁▁▁▁▁ | pass |
+| pebble | 8 | 1024 | 1297678 | 1300342 | 5959 | 5980 | +2664  | fail |
+| pebble | 8 | 1025 | 1299059 | 1305803 | 5966 | 6012 | +6744  | fail |
+
+All four all-kept cases saved bytes. Five dense cases exceeded the
+predeclared limit on either median, including the 4 B LevelDB increase.
+The largest miss was Pebble P8 with 1,025 stale keys (+6,744 B and
++46 allocations). These process-wide counters include background work.
+They cannot establish its contribution. Close this schedule without
+promotion. Do not repeat unchanged or infer a CPU improvement.

@@ -1,4 +1,5 @@
 """Compare sorted restore page allocations in two builds with identical input."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -49,7 +50,40 @@ def compare(root, overlay):
             raise SystemExit("allocation gate failed")
 
 
+def compare_store(root, overlay):
+    required = ("TestRestoreStaleStore", "TestSortedStalePageParity",
+                "TestLoadLevelDBRollsBackExistingKeysAfterApplyFailure",
+                "TestLocalPartitionPersistentRestoreRollsBackAllPartitionsOnError")
+    cases = [f"{db}/p{parts}/stale{stale}" for db in ("leveldb", "pebble")
+             for parts in (0, 8) for stale in (0, 1, 1024, 1025)]
+    for build in (None, overlay):
+        result = run(root, build, "-run=Test(SortedStalePageParity|LoadLevelDB|LocalPartitionPersistentRestore|LevelDBStoreHotLoadRejectsCorrupt|RestoreStaleStore)", "-count=1", "-v")
+        for name in [*required, *("TestRestoreStaleStore/" + case for case in cases)]:
+            if f"--- PASS: {name} (" not in result:
+                raise SystemExit(f"missing parity test {name}")
+    samples = {}
+    for build in (None, overlay):
+        output = run(root, build, "-run=^$", "-bench=^BenchmarkRestoreStaleStore$",
+                     "-benchmem", "-benchtime=5x", "-count=5")
+        for case in cases:
+            pairs = re.findall(rf"^BenchmarkRestoreStaleStore/{case}(?:-\d+)?\s+5\s+.*?\s+(\d+) B/op\s+(\d+) allocs/op", output, re.M)
+            if len(pairs) != 5:
+                raise SystemExit(output)
+            samples[build, case] = tuple(median(map(int, col)) for col in zip(*pairs))
+    failed = []
+    for case in cases:
+        base, trial = samples[None, case], samples[overlay, case]
+        print(case, "median (B/op, allocs/op)", base, trial)
+        if any(b > a for a, b in zip(base, trial)) or (case.endswith("/stale0") and trial[0] >= base[0]):
+            failed.append(case)
+    if failed:
+        raise SystemExit("allocation gate failed for " + ", ".join(failed))
+
+
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--store", action="store_true")
+    args = parser.parse_args()
     source = Path("hat/hatCache/snapshot.go").resolve()
     original = source.read_text()
     start = original.index("func (ht *HatTrie) staleKeysNotInSortedPageLocked(")
@@ -69,7 +103,10 @@ def main():
         print("Disposable fixture", root, trial, overlay, flush=True)
         trial.write_text(original[:start] + body + original[end:])
         overlay.write_text(json.dumps({"Replace": {str(source): str(trial)}}))
-        compare(root, overlay)
+        if args.store:
+            compare_store(root, overlay)
+        else:
+            compare(root, overlay)
 
 
 if __name__ == "__main__":
