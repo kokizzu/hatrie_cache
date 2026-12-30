@@ -2876,6 +2876,10 @@ PENDING_CP4858 = """## CP4858 — next distinct Redpanda or FTS/Tantivy source s
 
 - [ ] Screen the next unreviewed source mechanism; record current source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
 
+PENDING_CP4859 = """## CP4859 — next distinct Redpanda or leading FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record current source status, Hatrie owner/caller, overlap, prior attempts, performance evidence, and exclusions before considering implementation."""
+
 FTS_244_CP4857 = """| FTS-244 | Draft Tantivy PR [#3402](https://github.com/quickwit-oss/tantivy/pull/3402), updated 2026-12-29 21:04 UTC at head `379b02949773a0d53691fb16b1d84d17618e8047`, remains stacked on #3394. It replaces mutable fetch-then-get column access with typed `DocValueBlock` results (`Full`, `Optional`, `Multivalued`) and `LoadedValues`; reusable buffers may hold stale data, and clearing them in the caller is reported 10–16% slower on full columns. For stats, extended_stats, and percentiles with missing values it counts missing once per block; string cardinality tracks missing presence without a fake term ordinal. The PR marks `sorted_ords_to_term_cb` inline after the other changes caused small multi_terms to run up to 20% slower. The upstream `ValueSource::load_block` signature changes; results are intended to remain the same except last-digit rounding in stats/extended_stats with missing. | Hatrie's `ColumnarBatch.Value` is stateless and returns one logical value per row across plain, dictionary, packed, boolean, numeric, list, nested, and map columns. SQL columnar group paths scan 1,024-row blocks but fetch selected group and aggregate values per row; `sqlColumnarNumericAggregate.add` also fetches each matched field per row and skips NULLs. There is no matching mutable block accessor or typed block-result API. FTS-253's exact whole-column COUNT/MIN/MAX metadata path is already implemented and is not this block-local missing-value method. | Keep FTS-244 held as a possible private SQL block-aggregation optimization only if a profiled hot caller exists. The PR's 336-benchmark, best-of-three alternating Apple-silicon comparison against stacked #3394 reports -3.7% overall, metrics -12.6%, terms -0.3%, multi_terms -2.3%, range/histogram -1.8%, filter -3.2%, and full/dense/sparse/multivalue -1.0%/-5.0%/-7.6%/-2.0%. It also reports confirmed terms-with-histogram regressions of about +7% full and +4% multivalue in five follow-up alternating runs; filter_agg varied by build, and a one-run composite_histogram slowdown was not reproduced. These are source results, not Hatrie measurements. No exact FTS-244 Hatrie attempt or matched timing exists. Require a named local caller, exact NULL/count/aggregate parity, and stable same-workload controls before candidate timing. No API, behavior, or contract change is accepted for Hatrie."""
 
 FTS_244_CROSSWALK_CP4857 = """| FTS-244 | CH-U44 covers aggregate functions and CH-U16 dictionary representation, not query-local typed block results or block-scoped missing counts. | MZ-026 owns columnar grouping and CH-042 is an adjacent SQL execution path; neither replaces per-row access with a typed block-result API. | CH-38 covers bitmap aggregation/set operations, not field-block reads in aggregation. | C216 covers column-layout selection and C223 mergeable aggregate states; neither owns a borrowed block accessor or per-block missing-value reduction. | None: no matching Redpanda query-column accessor. | Updated draft Tantivy #3402 at head `379b02949773a0d53691fb16b1d84d17618e8047` returns typed full/optional/multivalued blocks, avoids caller buffer clearing, and counts missing once per block for selected metrics. Its 336-benchmark upstream comparison reports -3.7% overall but confirms +7%/+4% terms-with-histogram regressions in five follow-up runs; filter results vary by build. Hatrie has stateless `ColumnarBatch.Value`, per-row nullable aggregation, and no matching block accessor. FTS-253 is the existing whole-column metadata fast path; FTS-014/036/069/222 are adjacent but distinct. | Hold pending a profiled hot Hatrie caller, exact NULL and aggregate parity, and stable matched local controls. Do not port the upstream API or treat its mixed aggregate results as local performance evidence. No exact Hatrie attempt or matched timing exists. |"""
@@ -2927,6 +2931,40 @@ FTS_256_SORTEDSET_WRITE_CP4858 = """| FTS-256 | Open, non-draft Lucene PR [#1721
 
 FTS_256_CROSSWALK_CP4858 = """| FTS-256 | No exact Product Idea Gap owner; CH-U16 dictionary encoding is adjacent but does not stream multi-valued sorted ordinals to a writer. | MZ-026 covers in-memory dictionary arrangement/grouping, not a persistent DocValues write or merge path. | No exact Backlog owner for multi-valued sorted-set ordinal writing. | C216 covers whole-column layout selection and C223 mergeable aggregate states; neither owns a persisted ordinal stream. | RPD-204/205 pack and decode numeric wire payloads, not Lucene-style sorted-set values during flush/merge. | Lucene #17219 streams ordinals on demand from `SortedSetDocValues`, avoiding an intermediate array and merge-time global-ordinal mapping. Its four-interleaved-round JDK 25 results report -23.6% merge CPU for `Date.sortedset`, -17.7% flush CPU, and -4.4% across all 24 DocValues fields. Hatrie has no matching persistent multi-valued writer; `MergeColumnarParts` is row-shaped and test-only. FTS-252's numeric codec writer and FTS-244's query-time block accessor are distinct. | Exclude direct transfer because no matching production owner or local measured workload exists. No exact Hatrie attempt or matched timing exists; retain list cardinality, NULLs, dictionary order, and disk compatibility if a corresponding writer is introduced. |"""
 
+FTS_257_NOOP_WORD_FST_CP4859 = """| FTS-257 | Open, non-draft Meilisearch PR [#6770](https://github.com/meilisearch/meilisearch/pull/6770), head `2325f065bfb2ab6dc383cd570c4df838d0bb0513`, fixes a v1.59.0 case where an unchanged vocabulary rebuilt the word FST. `compute_word_fst` returns when the word delta is empty; prefix-database updates remain separate so document IDs can change while the vocabulary stays stable. The PR adds tests for unchanged vocabulary and prefix-document updates, but reports no comparative timing or test-run result. It was last updated 2026-12-15; there are no formal reviews or review threads and one general comment asks whether formatting changes are needed. | Hatrie's `TokenPostingsIndex.Upsert` is a row-local in-memory update. After tokenization and term-ID lookup it returns when term IDs, optional phrase sequence, and optional ranking values match the stored row. There is no persisted word FST or full-vocabulary rebuild stage; no higher-level non-test caller of the constructor was found. `EncodeRepeatedStrings` builds transient SQL batch dictionaries, a different lifecycle. | Exclude direct transfer because Hatrie has no persistent word-dictionary/indexer rebuild path or production caller. FTS-019's token postings and FTS-021's prefix sidecar are adjacent but have different owners; CH-U48, TT-024, and CH-26 cover opt-in ranking/phrase/posting APIs. No exact FTS-257 Hatrie attempt, dedicated repeated-Upsert measurement, or matched local timing exists. |"""
+
+FTS_257_CROSSWALK_CP4859 = """| FTS-257 | No exact Product Idea Gap owner; CH-U48 is an opt-in ranked postings API, not persistent vocabulary rebuilding. | TT-024 maintains opt-in SQL text prefix/phrase postings, not a word FST rebuild lifecycle. | CH-26 adds phrase/proximity behavior over text postings, not unchanged-vocabulary FST maintenance. | No exact Round 2 word-dictionary rebuild owner was found. | No exact Redpanda word-FST or full-text indexer owner was found. | Meilisearch #6770 skips word-FST rebuilds for an empty vocabulary delta while still updating prefix document IDs. Hatrie's row-local `TokenPostingsIndex.Upsert` returns early for an identical normalized row; no persistent word FST or higher-level non-test caller exists. FTS-019 and FTS-021 are adjacent token-posting and prefix-search owners. The PR reports two tests but no comparative performance or test-run result. | Exclude direct transfer: the whole-index rebuild owner is absent, and no current Hatrie caller or matched workload exists. No exact local attempt or measurement exists. |"""
+
+ADOPTION_NOOP_WORD_FST_CP4859 = """| no-op-word-fst-rebuild | FTS-257 | excluded | CP4859 | Meilisearch #6770 skips rebuilding its persistent word FST when the vocabulary delta is empty, while separately updating prefix document IDs for changed documents. Hatrie has no persisted word FST rebuild path; `TokenPostingsIndex.Upsert` changes one in-memory row and returns when its normalized terms and optional derived state are unchanged. FTS-019 and FTS-021 are adjacent owners. No higher-level caller, exact local attempt, or matched timing exists. |"""
+
+CP4859_CLEANUP_PENDING = """## CP4859 source-inventory validation — 2026-12-30
+
+- Resume preflight fetched verified `origin/master` at `26eab098f1a26bc89ed0bd7092abf92a2b984fa6`; `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`. No staged, modified, or non-ignored untracked paths were present; 27 previously classified ignored roots remain preserved.
+- Baseline `make -s test-ch025-token-postings` passed (`hatrie_cache/hat/hatDataStructure`, package time 0.066s, command wall time 0.53s). Its immediate owned-temp audit returned total 0 and `remaining: []`.
+- Test-first updater gate: `make -s test-fts-source-catalog-update` failed with the expected `NameError: source_edits_cp4859 not defined` before catalog writes. The immediate owned-temp audit returned total 0 and `remaining: []`.
+- The first implemented CP4859 self-test stopped before catalog writes because its assertion expected `no comparative performance` while the source row correctly says `no comparative timing`; the immediate owned-temp audit returned total 0 and `remaining: []`. The assertion now matches the row's exact wording.
+- A follow-up CP4859 updater self-test stopped before catalog writes on its benchmark-evidence assertion; its immediate owned-temp audit returned total 0 and `remaining: []`. The gate is being split into exact edit-shape, source, and performance-evidence checks so the failing condition is explicit.
+- The split CP4859 benchmark test showed that it expected the contiguous phrase `no comparative performance measurement`, while the prose says `no test-run result or comparative performance measurement`; the immediate audit was total 0 and `remaining: []`. The assertion now checks the actual phrase.
+- A CP4859 cleanup-evidence assertion expected `No exact Hatrie FTS-257 attempt`, while the note says `no exact FTS-257 Hatrie attempt`; no catalog writes occurred and the immediate audit returned total 0. The assertion now matches the recorded wording.
+- The updater self-test now keeps CP4858 receipt recognition but retires its full-apply replay because the live catalog has advanced; CP4859 owns the current full apply/verify/receipt fixture. This prevents a stale replay from trying to restore CP4858 counts after the next screen.
+- The first CP4859 plan invocation supplied `2026-12-30 10:07 SGT`; the updater rejected the timezone suffix before writes because `--snapshot-at` accepts `YYYY-MM-DD HH:MM` in Asia/Singapore. Immediate owned-temp audit returned total 0 and `remaining: []`. Retry with `2026-12-30 10:07`.
+- Current GitHub metadata records Meilisearch PR #6770 as open and non-draft at head `2325f065bfb2ab6dc383cd570c4df838d0bb0513`, created 2026-12-02 and last updated 2026-12-15. Its body says an empty vocabulary delta skips word-FST rebuilding while prefix document IDs still update. It adds two tests but supplies no test-run record or comparative benchmark. No formal review or review threads were returned; one general comment asks whether formatting needs changes.
+- Hatrie's `TokenPostingsIndex.Upsert` mutates one in-memory row and returns early when normalized term IDs, phrase bytes, and ranking data are unchanged. The repository has no persisted word FST or full-vocabulary rebuild stage and no higher-level non-test constructor caller. The focused existing test passed; no exact Hatrie FTS-257 attempt or matched timing exists. FTS-019, FTS-021, CH-U48, TT-024, and CH-26 are adjacent but distinct.
+- Exclude direct transfer because the persistent rebuild owner and production caller are absent. No Hatrie implementation, API, contract, behavior, or candidate benchmark changed.
+- Final catalog validation and publication receipt remain pending."""
+
+BENCHMARK_SECTION_CP4859 = """<a id="cp4859-source-screen-meilisearch-pr-6770-unchanged-word-fst-rebuild-2026-12-30"></a>
+## CP4859 source screen: Meilisearch PR #6770 unchanged-vocabulary word-FST rebuild — 2026-12-30
+
+As checked on 2026-12-30, [Meilisearch PR #6770](https://github.com/meilisearch/meilisearch/pull/6770) is open and non-draft at head `2325f065bfb2ab6dc383cd570c4df838d0bb0513`, created 2026-12-02 and last updated 2026-12-15. It fixes a v1.59.0 case that rebuilt the word dictionary when no vocabulary changed. `compute_word_fst` now returns when `WordDelta.added_or_deleted_words()` is empty. Prefix-database work is separated so it can still update prefix document IDs when existing words gain documents. The PR adds tests for unchanged vocabulary and prefix-document updates. Its body reports no test-run result or comparative performance measurement. The current metadata has no formal reviews or review threads and one general comment asking whether formatting changes are needed.
+
+Hatrie's nearest FTS owner is the opt-in `TokenPostingsIndex`. `Upsert` tokenizes and resolves term IDs, then returns without rewriting the row when the stored IDs, optional phrase sequence, and optional ranking values match. The data structure is an in-memory row-to-term map plus postings; it does not persist a word FST or rebuild the full vocabulary. Only constructor wrappers and type methods appear in non-test files; no higher-level non-test constructor caller was found. `ColumnarBatch.EncodeRepeatedStrings` builds transient SQL batch dictionaries and is unrelated to a persistent FTS term index. The existing `test-ch025-token-postings` target passed in 0.53s wall time; it does not establish a performance result for this Meilisearch mechanism.
+
+The five catalog screen found no exact Product Idea Gap, Engine, Backlog, Round 2, or Redpanda owner. CH-U48 ranked postings, TT-024 SQL text/prefix postings, and CH-26 phrase/proximity indexing are adjacent but distinct. FTS-019 token postings and FTS-021 prefix search also remain separate. No exact FTS-257 Hatrie attempt, dedicated repeated-Upsert benchmark, or matched local timing exists.
+
+Exclude direct transfer because Hatrie has no persistent word-FST rebuild lifecycle or higher-level production caller. No Hatrie code, public API, contract, or behavior changed.
+"""
+
 ADOPTION_SORTEDSET_ORDINAL_STREAM_CP4858 = """| sortedset-ordinal-streaming-write | FTS-256 | excluded | CP4858 | Lucene #17219 defers multi-valued `SortedSetDocValues` ordinal reads until the consumer asks for them, avoiding an intermediate buffer and merge-time global-ordinal mapping. Hatrie has no persisted multi-valued sorted-set writer; `MergeColumnarParts` is a row-materializing test-only utility, while `TypedTable.EncodeRepeatedStrings` builds an in-memory layout. FTS-252 and FTS-244 are different codec and query-read stages. No exact local attempt or matched Hatrie timing exists. |"""
 
 CP4858_CLEANUP_PENDING = """## CP4858 source-inventory validation — 2026-12-30
@@ -2956,6 +2994,20 @@ eligible. CP4858 adds excluded FTS-256 for Lucene PR #17219's on-demand
 multi-valued sorted-set ordinal reads during flush and merge. Hatrie has
 no matching persistent writer; the nearest logical row merge is test-only.
 See CP4858 in `GOAL_PROGRESS.md`."""
+
+
+def adoption_snapshot_cp4859(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,092 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 214/214, and supplementary FTS 257/257. It found zero unmapped
+IDs, 1,371 source-to-mechanism edges, and 1,096 distinct mechanisms:
+589 represented, 268 excluded, 239 held, zero unresolved, and zero
+eligible. CP4859 adds excluded FTS-257 for Meilisearch PR #6770's no-op
+word-FST rebuild gate. Hatrie has no persistent word-FST rebuild owner;
+its nearest in-memory Upsert path is row-local. See CP4859 in
+`GOAL_PROGRESS.md`."""
 
 BENCHMARK_SECTION_CP4858 = """<a id="cp4858-source-screen-lucene-pr-17219-sortedset-ordinal-streaming-2026-12-30"></a>
 ## CP4858 source screen: Lucene PR #17219 sorted-set ordinal streaming — 2026-12-30
@@ -3113,6 +3165,26 @@ def source_edits_cp4858(snapshot_at: str) -> list[Edit]:
         Edit("BENCHMARK.md", "append", "## CP4858 source screen:", BENCHMARK_SECTION_CP4858),
         Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4858 source-inventory validation — 2026-12-30", CP4858_CLEANUP_PENDING, end_marker="## CP4857 source-inventory validation — 2026-12-30"),
         Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "cp4858", old="cp4857"),
+    ]
+
+
+def source_edits_cp4859(snapshot_at: str) -> list[Edit]:
+    old_summary = "`verify-fts-catalog-crosswalk` maps 256/256 across the four core catalogs and Redpanda."
+    new_summary = "CP4859 adds excluded FTS-257 for Meilisearch PR #6770's no-op word-FST rebuild gate; Hatrie has a row-local in-memory token index but no persistent full-vocabulary rebuild owner; `verify-fts-catalog-crosswalk` maps 257/257 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 256 patterns reconciled on 2026-12-30.", "Supplementary seed map with 257 patterns reconciled on 2026-12-30."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-256 |", FTS_257_NOOP_WORD_FST_CP4859),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", old_summary, new_summary),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 256 |", "| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 257 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 256 supplementary FTS IDs gives 1091 audited IDs.", "Adding 257 supplementary FTS IDs gives 1092 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "records 256 patterns from\nTantivy, Lucene", "records 257 patterns from\nTantivy, Lucene"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-256)", "## FTS primary-catalog deduplication (FTS-001 through FTS-257)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-256 |", FTS_257_CROSSWALK_CP4859),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4859(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| sortedset-ordinal-streaming-write |", ADOPTION_NOOP_WORD_FST_CP4859),
+        Edit("BENCHMARK.md", "append", "## CP4859 source screen:", BENCHMARK_SECTION_CP4859),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4858 source-inventory validation — 2026-12-30", CP4859_CLEANUP_PENDING),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "cp4859", old="cp4858"),
     ]
 
 
@@ -3662,6 +3734,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810", skip_pending_cleanup
         edits_for_screen = source_edits_cp4857(snapshot_at)
     elif screen == "cp4858":
         edits_for_screen = source_edits_cp4858(snapshot_at)
+    elif screen == "cp4859":
+        edits_for_screen = source_edits_cp4859(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -6079,6 +6153,60 @@ def receipt_cp4858(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4858 publication receipt and final validation")
 
 
+def receipt_cp4859(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4859 — Meilisearch PR #6770 unchanged-vocabulary word-FST screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open non-draft Meilisearch PR #6770 at head `2325f065bfb2ab6dc383cd570c4df838d0bb0513`. It skips rebuilding the word FST when vocabulary delta is empty while still updating prefix document IDs. The PR adds two tests but reports no comparative benchmark or test-run result. Hatrie's `TokenPostingsIndex.Upsert` is row-local and already returns for identical normalized row state; there is no persistent FST rebuild stage or higher-level production caller. FTS-257 is excluded. The existing token-postings test passed in 0.53s and all catalog/Markdown gates passed at FTS 257/257, 1,092 IDs, zero unmapped, 1,371 edges, 1,096 mechanisms (589 represented, 268 excluded, 239 held), zero unresolved, and zero eligible. No Hatrie code, API, contract, behavior, or candidate benchmark changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4859, done))
+    next_item = """## CP4860 — next distinct Redpanda or leading FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record current source status, Hatrie owner/caller, overlap, prior attempts, performance evidence, and exclusions before considering implementation."""
+    if "## CP4860 — next distinct Redpanda or leading FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = CP4859_CLEANUP_PENDING.replace(
+        "- Final catalog validation and publication receipt remain pending.",
+        f"- Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4859 is complete and CP4860 remains open.",
+    )
+    cleanup_text = apply_edit(
+        cleanup_text,
+        Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP4859 source-inventory validation — 2026-12-30",
+            cleanup_done,
+            end_marker="## CP4858 source-inventory validation — 2026-12-30",
+        ),
+    )
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4859 publication receipt and final validation")
+
+
 def self_test() -> None:
     global ROOT
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
@@ -6570,30 +6698,53 @@ def self_test() -> None:
         raise AssertionError("CP4858 completed receipt recognition self-test failed")
     if source_update_receipt_is_complete(CP4858_CLEANUP_PENDING, "cp4858"):
         raise AssertionError("CP4858 pending cleanup was mistaken for a completed receipt")
-    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4858-verify-test-") as scratch:
+    cp4859_edits = source_edits_cp4859("2026-12-30 09:48")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "insert-after" and edit.anchor == "| FTS-256 |" and "Meilisearch PR [#6770]" in edit.replacement and "no comparative timing" in edit.replacement for edit in cp4859_edits):
+        raise AssertionError("CP4859 source status, mechanism, and missing timing self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and edit.anchor == "| FTS-256 |" and "FTS-019" in edit.replacement and "FTS-021" in edit.replacement for edit in cp4859_edits):
+        raise AssertionError("CP4859 complete-catalog overlap self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.anchor == "Adding 256 supplementary FTS IDs gives 1091 audited IDs." and edit.replacement == "Adding 257 supplementary FTS IDs gives 1092 audited IDs." for edit in cp4859_edits):
+        raise AssertionError("CP4859 global audited-ID count self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.operation == "insert-after" and edit.anchor == "| sortedset-ordinal-streaming-write |" and "FTS-257" in edit.replacement and "excluded" in edit.replacement for edit in cp4859_edits):
+        raise AssertionError("CP4859 adoption and exclusion self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" for edit in cp4859_edits):
+        raise AssertionError("CP4859 benchmark append edit self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and "Meilisearch PR #6770" in edit.replacement for edit in cp4859_edits):
+        raise AssertionError("CP4859 benchmark source identity self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and "comparative performance measurement" in edit.replacement for edit in cp4859_edits):
+        raise AssertionError("CP4859 benchmark performance limits self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "insert-before" and edit.anchor == "## CP4858 source-inventory validation — 2026-12-30" and "test-ch025-token-postings" in edit.replacement and "no exact FTS-257 Hatrie attempt" in edit.replacement for edit in cp4859_edits):
+        raise AssertionError("CP4859 baseline and cleanup record self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4859" in edit.replacement for edit in cp4859_edits):
+        raise AssertionError("CP4859 Makefile default self-test failed")
+    if any("FTS-258" in edit.replacement for edit in cp4859_edits):
+        raise AssertionError("CP4859 must add only FTS-257")
+    if any(edit.path == "GOAL_PROGRESS.md" for edit in cp4859_edits):
+        raise AssertionError("CP4859 must remain open until publication receipt")
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4859-verify-test-") as scratch:
         fixture_root = Path(scratch)
-        source_paths = {edit.path for edit in cp4858_edits} | {"GOAL_PROGRESS.md"}
+        source_paths = {edit.path for edit in cp4859_edits} | {"GOAL_PROGRESS.md"}
         for relative in source_paths:
             source_path = ROOT / relative
             fixture_path = fixture_root / relative
             fixture_path.parent.mkdir(parents=True, exist_ok=True)
             atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
-        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4858 + "\n").encode("utf-8"), 0o600)
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4859 + "\n").encode("utf-8"), 0o600)
         original_root = ROOT
         ROOT = fixture_root
         try:
-            plan("2026-12-30 09:35", True, "cp4858")
-            verify_source_update("2026-12-30 09:35", "cp4858")
-            receipt_cp4858("abcdef1234567890", "2026-12-30 09:45", "0:10")
+            plan("2026-12-30 09:58", True, "cp4859")
+            verify_source_update("2026-12-30 09:58", "cp4859")
+            receipt_cp4859("abcdef1234567890", "2026-12-30 10:08", "0:10")
             goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
             cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
-            if "Screened open non-draft Lucene PR #17219" not in goal_result:
-                raise AssertionError("CP4858 receipt completion self-test failed")
-            if "## CP4859 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
-                raise AssertionError("CP4859 receipt handoff self-test failed")
+            if "Screened open non-draft Meilisearch PR #6770" not in goal_result:
+                raise AssertionError("CP4859 receipt completion self-test failed")
+            if "## CP4860 — next distinct Redpanda or leading FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4860 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result:
-                raise AssertionError("CP4858 cleanup receipt source commit self-test failed")
-            verify_source_update("2026-12-30 09:35", "cp4858")
+                raise AssertionError("CP4859 cleanup receipt source commit self-test failed")
+            verify_source_update("2026-12-30 09:58", "cp4859")
         finally:
             ROOT = original_root
     completed_receipt_cp4851 = "## CP4851 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4851 is complete and CP4852 remains open."
@@ -7285,7 +7436,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855", "cp4857", "cp4858"), default="cp4858")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855", "cp4857", "cp4858", "cp4859"), default="cp4859")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -7376,6 +7527,8 @@ def main() -> int:
             receipt_cp4857(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4858":
             receipt_cp4858(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4859":
+            receipt_cp4859(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
