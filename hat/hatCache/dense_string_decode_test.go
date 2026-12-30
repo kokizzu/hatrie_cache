@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"runtime"
 	"slices"
+	"sync"
 	"testing"
 	"time"
 )
@@ -18,6 +19,71 @@ func denseDecodeEntries() []snapshotEntry {
 		snapshotEntry{Key: "string", Type: "string", String: "saved:string"},
 		snapshotEntry{Key: "counter", Type: "counter", Counter: -12},
 		snapshotEntry{Key: "bytes", Type: "bytes", rawBytes: []byte("payload")})
+}
+
+func TestConcurrentDenseDecoders(t *testing.T) {
+	for _, entry := range denseDecodeEntries() {
+		t.Run(entry.Key, func(t *testing.T) {
+			expiry := time.Unix(1900000000, 123)
+			entry.ExpiresAt = &expiry
+			entry.Stats = &KeyStats{Reads: 7}
+			stored, err := marshalLevelDBEntryBinary(entry)
+			if err != nil {
+				t.Fatal(err)
+			}
+			replica, err := marshalReplicationValueBinary(entry)
+			if err != nil {
+				t.Fatal(err)
+			}
+			originalStore, originalReplica := bytes.Clone(stored), bytes.Clone(replica)
+			type sample struct {
+				input  []byte
+				decode func([]byte) (snapshotEntry, error)
+				want   snapshotEntry
+				err    error
+			}
+			var cases []sample
+			for _, cut := range []int{0, 1} {
+				s, r := stored[:len(stored)-cut], replica[:len(replica)-cut]
+				wantS, errS := referenceDenseStringDecode(bytes.Clone(s))
+				wantR, errR := referenceReplicationDecode(entry.Key, bytes.Clone(r))
+				if (errS == nil) != (cut == 0) || (errR == nil) != (cut == 0) {
+					t.Fatal("unexpected reference result", cut, errS, errR)
+				}
+				cases = append(cases, sample{s, unmarshalLevelDBEntryBinary, wantS, errS},
+					sample{r, func(data []byte) (snapshotEntry, error) {
+						return unmarshalReplicationValueBinary(entry.Key, data)
+					}, wantR, errR})
+			}
+			var ready, workers sync.WaitGroup
+			start := make(chan struct{})
+			ready.Add(8)
+			for worker := range 8 {
+				workers.Go(func() {
+					ready.Done()
+					<-start
+					for range 16 {
+						for i := range cases {
+							index := (worker + i) % len(cases)
+							c := &cases[index]
+							got, err := c.decode(c.input)
+							if reflect.TypeOf(err) != reflect.TypeOf(c.err) || fmt.Sprint(err) != fmt.Sprint(c.err) ||
+								!reflect.DeepEqual(got, c.want) {
+								t.Errorf("worker %d case %d mismatch: got error %v, want %v", worker, index, err, c.err)
+								return
+							}
+						}
+					}
+				})
+			}
+			ready.Wait()
+			close(start)
+			workers.Wait()
+			if !bytes.Equal(stored, originalStore) || !bytes.Equal(replica, originalReplica) {
+				t.Fatal("decoder modified shared input")
+			}
+		})
+	}
 }
 
 func BenchmarkDenseDecode(b *testing.B) {

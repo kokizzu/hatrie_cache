@@ -255,7 +255,7 @@ def separate_readers(contents, storage):
     return contents[:branch] + "\t}\n\treturn nil\n}\n\n" + helper + body + contents[end:]
 
 
-def shared_trial(split=False, separate=False):
+def shared_trial(split=False, separate=False, race=False):
     with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
         root = Path(directory)
         overlay = root / "overlay.json"
@@ -288,6 +288,9 @@ def shared_trial(split=False, separate=False):
             trial.write_text(contents)
             replacements[str(source)] = str(trial)
         overlay.write_text(json.dumps({"Replace": replacements}))
+        if race:
+            race_decoders(root, overlay)
+            return
         decoder_resources(root, overlay, scalar=True, shared=True, split=split, separate=separate)
         if split:
             compare_store(root, overlay, string_decode=True, both=True, extra_sources=("replication_value_binary.go",))
@@ -391,6 +394,33 @@ def check_shared(result):
         raise SystemExit(result.stdout or "missing shared decoder checks")
 
 
+def race_decoders(root, overlay):
+    rollback = ["LoadLevelDBRollsBackExistingKeysAfterApplyFailure",
+                "LocalPartitionPersistentRestoreRollsBackAllPartitionsOnError"]
+    suites = ["RestoreStaleStore", "RestoreMixedStore"]
+    selector = SHARED_TESTS + "|^Test(" + "|".join(["ConcurrentDenseDecoders", *rollback, *suites]) + ")$"
+    required = rollback + [f"{suite}/{db}/p{parts}/stale{stale}" for suite in suites
+                           for db in ("leveldb", "pebble") for parts in (0, 8)
+                           for stale in (0, 1, 1024, 1025)]
+    for build in (None, overlay):
+        command = ["go", "test", "-race", "-count=1", "-v", "-run=" + selector]
+        if build:
+            command.append("-overlay=" + str(build))
+        start = time.monotonic()
+        result = subprocess.run([*command, "./hat/hatCache"], text=True, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, env=dict(os.environ, TMPDIR=str(root),
+                                GOTMPDIR=str(root), GOMAXPROCS="4", GORACE="halt_on_error=1"))
+        print("separate" if build else "primary", result.returncode,
+              f"{time.monotonic() - start:.2f}s", flush=True)
+        check_shared(result)
+        if (result.stdout.count("--- PASS: TestConcurrentDenseDecoders/") != 10
+                or any("--- PASS: Test" + name + " (" not in result.stdout for name in required)):
+            raise SystemExit(result.stdout)
+        if {p.name for p in root.iterdir()} != {"leveldb_storage_format.go", "replication_value_binary.go",
+                                               "overlay.json"}:
+            raise SystemExit("unexpected race fixture residue")
+
+
 def main():
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
@@ -405,6 +435,7 @@ def main():
     mode.add_argument("--shared", action="store_true")
     mode.add_argument("--caller-fallback", action="store_true")
     mode.add_argument("--separate-readers", action="store_true")
+    mode.add_argument("--race-readers", action="store_true")
     parser.add_argument("--named-result", action="store_true")
     parser.add_argument("--mixed", action="store_true")
     args = parser.parse_args()
@@ -412,6 +443,9 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
+    if args.race_readers:
+        shared_trial(split=True, separate=True, race=True)
+        return
     if args.shared or args.caller_fallback or args.separate_readers:
         shared_trial(split=args.caller_fallback or args.separate_readers, separate=args.separate_readers)
         return

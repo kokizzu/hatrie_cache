@@ -79502,7 +79502,16 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 12:27 (0:03) CP4873 rejected the returned payload slice. Both caller frames grew 32 B and both scalar paths grew 16 B. Parity and heap checks passed. See BENCHMARK.md.
 - [x] 2026-12-30 12:30 (0:01) CP4874 passed storage and replication parity. Both scalar frame sums fell 16 B and structured sums tied. All 32 restores reduced bytes and allocations. See BENCHMARK.md.
 - [x] 2026-12-30 12:35 (0:03) CP4875 evaluated process CPU and wall controls. Parity passed. All 52 cases missed on both clocks. Closed this schedule without candidate timing. See BENCHMARK.md.
-- [ ] CP4876 — Check CP4874 under the race detector on storage and replication, including concurrent readers of shared immutable inputs. Defer candidate timing until controlled conditions. Keep CP4867 and CP4875 closed.
+- [x] 2026-12-30 12:39 (0:02) CP4876 passed on 0cc2b64da and CP4874 under Go 1.26.11 with -race and four Ps. Each build passed 5,120 concurrent decodes, shared parity, 32 restores and two rollback checks. No input mutations or reported races.
+- [ ] CP4877 — Check for an available isolated benchmark runtime before any further decoder timing. If none is available, park CP4874 with the validated evidence and move to the next independent optimization. Keep CP4867 and CP4875 closed.
+
+CP4876 plan (2026-12-30 12:38 SGT) — Run primary 0cc2b64da first
+then the unmodified CP4874 overlay with Go's race detector and four Ps.
+Use eight readers per fixture, sixteen rounds, both storage and
+replication, valid and truncated shared inputs, ten value types.
+Require frozen result and error parity, unchanged input bytes, the
+shared decoder checks, both rollback checks and all 32 restore cases.
+No timing or allocation comparisons under instrumentation.
 
 CP4875 plan (2026-12-30 12:33 SGT) — On a0302a6d4 use Linux process
 CPU and monotonic wall clocks around just the decode batch or Load.

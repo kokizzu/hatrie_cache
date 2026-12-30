@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4876 concurrent reader checks — 2026-12-30 12:39 SGT
+
+On 0cc2b64da, Go 1.26.11, test-restore-readers-race waited 0.00s and
+passed in 78.59s under the heavy scheduler. Primary took 38.73s and
+the CP4874 overlay took 39.64s. Each run left just the two overlay
+sources and manifest before automatic cleanup. Immediate temp audit
+zero and exact fixture absence verified.
+
 ## CP4875 process controls — 2026-12-30 12:35 SGT
 
 On a0302a6d4, Go 1.26.11, check-restore-process-controls waited 0.00s
