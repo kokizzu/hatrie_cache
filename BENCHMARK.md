@@ -70323,3 +70323,31 @@ allocation totals. Across 38 cases the new overlay saved bytes on
 736, 248 and 64 B. Both arms passed race and parity including reversed
 and repeated terms and source ownership. No CPU timing or production
 change. The added count lookup still needs CPU qualification.
+
+## CP5030 — Sparse array capacity costs
+
+On 90bfcf6f7, Go 1.26.11 linux/amd64, `make -s fts147bound-capacity`
+checked n from 32 through 4,096 in both builds. The diagnostic sums
+the allocation classes of successive capacities observed while adding
+unique values to a real roaringBitmapContainer. Full overlap minimizes
+growth. For the reservation it looks up the class of the maximum
+allowed capacity, min(n + floor(n/2), 4,097). CP5029 only overrides
+the row limit when that budget is below 4,097. Smaller reservations
+cannot cost more under the same allocator.
+
+Both builds gave the same estimates for all four checkpoints below
+and the same minimum margin. Each block represents about five
+percentage points of array bytes saved.
+
+| First posting | Growth B | Reserved slots | Reserved B | Margin B | Savings |
+|---:|---:|---:|---:|---:|---|
+| 32 | 120 | 48 | 96 | 24 | ████ |
+| 512 | 2040 | 768 | 1536 | 504 | █████ |
+| 2049 | 16760 | 3073 | 6528 | 10232 | ████████████ |
+| 4096 | 24952 | 4097 | 9472 | 15480 | ████████████ |
+
+All 4,065 sizes had a positive modeled margin. No predicted regression
+needed a new isolated run. The smallest margin, 24 B at n=32, matches
+the CP5029 shared full-query result (1,440 to 1,416 B). The model
+covers only the first array. It excludes scoring, additional containers,
+allocator packing effects and CPU time. No production change.

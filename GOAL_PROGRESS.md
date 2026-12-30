@@ -79737,7 +79737,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 00:04 (0:02) CP5027 — [Sparse union receipt replay](BENCHMARK.md#cp5027--sparse-union-receipt-replay) verified complete and rejected synthetic phases, identity and pair integrity. No live timing.
 - [x] 2026-12-31 00:06 (0:00) CP5028 — No duplicate FTS-205 or bounded sparse benchmark jobs found. Five one-second mpstat samples averaged 59.49% idle and 2.76% I/O wait on 32 CPUs. Unrelated processes accounted for most observed CPU use. No jobs stopped. Load 14.83/14.38/16.21 and 12 runnable tasks precluded CP4493 timing. Recheck after sustained recovery.
 - [x] 2026-12-31 00:10 (0:03) CP5029 — [Two-posting bound](BENCHMARK.md#cp5029--bound-two-ranked-postings-independently-of-unrelated-rows) saved bytes in six of eight new cases. All 30 previous profiles unchanged. Race and parity passed. Separate from CP5025.
-- [ ] CP5030 — Check sparse capacity costs across all eligible first-posting sizes using Go allocation classes and actual growth. Confirm any predicted regression with isolated ranked queries before timing.
+- [x] 2026-12-31 00:14 (0:02) CP5030 — [Sparse array capacity costs](BENCHMARK.md#cp5030--sparse-array-capacity-costs) checked all 4,065 sizes. No modeled regression. Minimum margin 24 B confirmed by CP5029 shared query.
+- [ ] CP5031 — Preregister separate CP5029 timing for the eight pair fixtures and the 30 original controls. Test the combined workload manifest without timing or changing CP5025.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.
 - [ ] FTS-205 measurement window — At 00:05 SGT loads were 14.83/14.38/16.21. Check preflight after sustained recovery before reserving a slot. Keep CP4493 gates.

@@ -282,7 +282,7 @@ ranked_sparse_checks := $(addprefix fts147sparse-,positions race growth parity p
 $(ranked_sparse_checks):
 	python3 -B scripts/bloom_restore_frames.py --sparse-seed $(lastword $(subst -, ,$@))
 
-ranked_pair_checks := $(addprefix fts147bound-,positions race growth pair)
+ranked_pair_checks := $(addprefix fts147bound-,positions race growth pair capacity)
 .PHONY: $(ranked_pair_checks)
 $(ranked_pair_checks):
 	python3 -B scripts/bloom_restore_frames.py --pair-bound $(lastword $(subst -, ,$@))

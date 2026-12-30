@@ -1012,6 +1012,29 @@ def ranked_hole_overlay(tmp):
     return write_position_overlay(tmp, source, ranked_hole_repair(type_ranked_insertion(source.read_text())))
 
 
+def inspect_sparse_capacity(arm, binary, env):
+    output = subprocess.check_output([binary, "-test.v", "-test.cpu=1", "-test.run=^TestSparseCapacity$"],
+                                     cwd=binary.parent, env=env, text=True)
+    rows = [line.strip() for line in output.splitlines() if "capacity " in line]
+    if len(rows) != 5 or "--- PASS: TestSparseCapacity " not in output:
+        raise ValueError("incomplete capacity audit")
+    for n, row in zip((32, 512, 2049, 4096), rows[:4]):
+        bound = min(n + n // 2, 4097)
+        if not re.search(rf"capacity n={n} grown=\d+ bound={bound} reserved=\d+$", row):
+            raise ValueError("invalid capacity checkpoint")
+    result = re.search(r"capacity checked=4065 worst=(\d+) margin=(-?\d+) ties=(\d+) regressions=(\d+)$", rows[-1])
+    if not result:
+        raise ValueError("invalid capacity summary")
+    worst, margin, ties, regressions = map(int, result.groups())
+    if (not 32 <= worst <= 4096 or ties + regressions > 4065 or (margin < 0) != bool(regressions)
+            or (margin == 0) != bool(ties and not regressions)):
+        raise ValueError("inconsistent capacity summary")
+    for row in rows:
+        print(arm, row, flush=True)
+    if regressions:
+        raise RuntimeError("confirm capacity regression with isolated queries")
+
+
 def ranked_pair_bound_overlay(tmp):
     return ranked_seed_overlay(tmp, sparse=True, pair_bound=True)
 
@@ -1131,7 +1154,7 @@ def main():
                     "fts206init", "fts194suffix", "fts205initsuffix")
     group.add_argument("--spare-drain-race", action="store_true")
     group.add_argument("--sparse-seed", choices=("positions", "race", "growth", "parity", "paired", "pair"))
-    group.add_argument("--pair-bound", choices=("positions", "race", "growth", "pair"))
+    group.add_argument("--pair-bound", choices=("positions", "race", "growth", "pair", "capacity"))
     group.add_argument("--borrow-spare", choices=("reuse", "short", "ranked", "positions", "single", "race"))
     group.add_argument("--reserved-drain-race", action="store_true")
     group.add_argument("--typed-drain-race", action="store_true")
@@ -1181,6 +1204,9 @@ def main():
         spec = FTS147SPARSE
         if args.pair_bound:
             spec = replace(spec, required=(*spec.required, "FTS150SparsePair"))
+        if kind == "capacity":
+            paired_binaries(spec, overlay, parity_only=True, inspect_binary=inspect_sparse_capacity)
+            return
         if kind in ("paired", "race", "parity"):
             if not paired_binaries(spec, overlay, parity_only=kind != "paired", race=kind == "race"):
                 raise SystemExit(1)

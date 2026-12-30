@@ -889,6 +889,25 @@ class BloomFrameTests(unittest.TestCase):
             self.assertEqual([k for k, passed in last["stable"].items() if not passed], ["collision"])
             self.assertEqual(sum("measurement" in json.loads(row) for row in rows), 480)
 
+    def test_sparse_capacity_audit(self):
+        with patch("sys.argv", ["frames", "--pair-bound", "capacity"]), patch.object(frames, "paired_binaries") as run:
+            frames.main()
+        self.assertTrue(run.call_args.kwargs["parity_only"])
+        inspect = run.call_args.kwargs["inspect_binary"]
+        rows = ["capacity n=32 grown=120 bound=48 reserved=96", "capacity n=512 grown=2040 bound=768 reserved=1536",
+                "capacity n=2049 grown=16760 bound=3073 reserved=6528", "capacity n=4096 grown=24952 bound=4097 reserved=9472",
+                "capacity checked=4065 worst=32 margin=24 ties=0 regressions=0", "--- PASS: TestSparseCapacity (0.00s)"]
+        valid = "\n".join(rows)
+        for bad in ("PASS\n", valid.replace("n=512 ", "n=32 "), valid.replace("4065", "4064"),
+                    valid.replace("margin=24", "margin=-1")):
+            with patch.object(frames.subprocess, "check_output", return_value=bad):
+                with self.assertRaisesRegex(ValueError, "capacity"):
+                    inspect("primary", Path("primary.test"), {})
+        with patch.object(frames.subprocess, "check_output",
+                          return_value=valid.replace("margin=24", "margin=-1").replace("regressions=0", "regressions=1")):
+            with self.assertRaisesRegex(RuntimeError, "capacity regression"):
+                inspect("primary", Path("primary.test"), {})
+
     def test_sparse_pair_bounds_only_fallback(self):
         source = frames.ranked_insertion_source()
         with tempfile.TemporaryDirectory() as tmp:

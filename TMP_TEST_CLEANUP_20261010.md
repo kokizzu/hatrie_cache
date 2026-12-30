@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5030 Sparse capacity costs — 2026-12-31 00:14 SGT
+
+- [x] test-rpd197-frames caught the missing capacity option in 0.73s and passed 134 checks in 0.68s. Duplicate checkpoint input exposed a validation gap in 0.71s. After tightening checks, 134 passed in 3.14s.
+- [x] Heavy helper fts147bound-capacity ran 9.78s without waiting (builds 4.04/3.88s). After the parser change the repeat waited 8.41s and ran 2.76s (cached builds 0.42/0.46s). Both arms passed 30 workloads and 14 extra checks. Verified /tmp/fts147sparse-001-z3m1t4mr and /tmp/fts147sparse-001-4t2xdcqe absent. All six owned-temp checks returned zero. CP5029 race results remain applicable to the unchanged overlay.
+
 ## CP5029 Ranked pair bound — 2026-12-31 00:10 SGT
 
 - [x] test-rpd197-frames caught the missing pair profile in 0.72s then passed 132 tests in 0.64s. Agent helper test PKG=./hat/hatDataStructure RUN=^TestFTS150SparsePair$ passed nine in 3.95s. The missing pair overlay failed in 0.69s and all 133 frame tests passed in 0.69s after implementation. test-fts073-controls passed 337 in 68.697s.

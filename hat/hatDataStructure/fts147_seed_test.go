@@ -3,8 +3,56 @@ package hatDataStructure
 import (
 	"math"
 	"reflect"
+	"runtime"
 	"testing"
 )
+
+// TestSparseCapacity compares only the first container's uint16 payload.
+// Full overlap minimizes ordinary growth. Smaller legal reservations
+// cannot cost more than the largest one in the same size class table.
+func TestSparseCapacity(t *testing.T) {
+	var stats runtime.MemStats
+	runtime.ReadMemStats(&stats)
+	classBytes := func(slots int) int {
+		for _, class := range stats.BySize {
+			if int(class.Size) >= slots*2 {
+				return int(class.Size)
+			}
+		}
+		t.Fatalf("missing allocation class for %d slots", slots)
+		return 0
+	}
+	var c roaringBitmapContainer
+	var grown, checked, worst, smallest, ties, regressions int
+	for n := 1; n <= roaringBitmapArrayMaxSize; n++ {
+		old := cap(c.values)
+		if !c.add(uint16(n-1)) || len(c.values) != n {
+			t.Fatal("unexpected growth at", n)
+		}
+		if slots := cap(c.values); slots != old {
+			grown += classBytes(slots)
+		}
+		if n < 32 {
+			continue
+		}
+		bound := min(n+n/2, roaringBitmapArrayMaxSize+1)
+		reserved := classBytes(bound)
+		delta := grown - reserved
+		if checked == 0 || delta < smallest {
+			worst, smallest = n, delta
+		}
+		if delta == 0 {
+			ties++
+		} else if delta < 0 {
+			regressions++
+		}
+		if n == 32 || n == 512 || n == 2049 || n == roaringBitmapArrayMaxSize {
+			t.Logf("capacity n=%d grown=%d bound=%d reserved=%d", n, grown, bound, reserved)
+		}
+		checked++
+	}
+	t.Logf("capacity checked=%d worst=%d margin=%d ties=%d regressions=%d", checked, worst, smallest, ties, regressions)
+}
 
 var sparseGrowthCases = []struct {
 	name         string
