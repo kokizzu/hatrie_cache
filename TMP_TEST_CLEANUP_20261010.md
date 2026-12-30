@@ -36140,6 +36140,10 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5045 Live replication statistics — 2026-12-31 01:35 SGT
+
+- [x] Agent helper test PKG=./hat/hatCache RUN=^TestReplicationLastResult passed behavior and failed the three allocation budgets on 9296c4e2b (24.06s wait + 14.12s). GOFLAGS=-count=20 passed 80 checks in 15.67s. GOFLAGS=-race RUN=^Test.*(LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock) passed 90 in 34.09s. New fixtures use memory only. All three optimization-tmp-current-status checks returned zero.
+
 ## CP5044 Async outbox restore — 2026-12-31 01:32 SGT
 
 - [x] Agent helper test PKG=./hat/hatCache RUN=^Test.*DeadLetter on d9479ac76 passed behavior and failed only the three new allocation budgets in 15.38s. GOFLAGS=-count=10 passed 160 checks in 19.01s. GOFLAGS=-race RUN=^Test.*(Outbox|DeadLetter) passed 48 in 41.13s. Fixture directories use t.TempDir with deferred store close. All three immediate optimization-tmp-current-status audits returned zero.

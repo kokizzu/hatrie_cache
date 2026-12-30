@@ -3050,6 +3050,13 @@ func (replicator *HTTPReplicator) storeLastResult(result ReplicationResult) {
 	result.StartedAt = nil
 	result.FinishedAt = nil
 	result.Targets = nil
+	// LastResult reads these from live state. Only synchronous callers
+	// can observe a queue supplied with the stored result.
+	if replicator.queue != nil {
+		result.Queue = nil
+	}
+	result.DeadLetters = nil
+	result.CircuitBreakers = nil
 	replicator.last = cloneReplicationResult(result)
 	if hasStarted {
 		replicator.last.StartedAt = startedAt

@@ -70690,3 +70690,23 @@ per letter. Each case measures 100 restores. All ten repeats passed.
 | 30 | 182 | 91 |
 
 No LevelDB allocation or CPU timing claim. Host load was 8.93/12.34/13.29.
+
+## CP5045 — Live replication statistics
+
+LastResult rebuilds circuit breakers and dead letters under the read lock.
+It also refreshes the queue for async replication. Skip storing those
+snapshots while retaining a supplied synchronous queue. The queue mode
+is set at construction. TestReplicationLastResultLiveState checks both
+modes, changed live state, health and caller edits across repeated reads.
+
+TestReplicationLastResultLiveAllocations measures 100 storeLastResult
+calls with an attached async queue, acknowledgments and a failure time
+per breaker. The input has no delivery targets or result timestamps.
+The table excludes input preparation and public reads. All 20 repeats
+passed. CPU timing deferred at load 12.82/11.82/12.80.
+
+| Nodes | Allocations per store on 9296c4e2b | After |
+| ---: | ---: | ---: |
+| 1 | 7 | 0 |
+| 16 | 26 | 0 |
+| 64 | 74 | 0 |

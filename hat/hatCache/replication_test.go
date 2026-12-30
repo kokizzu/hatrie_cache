@@ -1316,6 +1316,62 @@ func TestReplicationLastResultTimingOwnershipIsIsolated(t *testing.T) {
 	}
 }
 
+func TestReplicationLastResultLiveState(t *testing.T) {
+	for _, async := range []bool{false, true} {
+		r := &HTTPReplicator{}
+		if async {
+			r.queue = make(chan replicationJob, 4)
+		}
+		r.queueStats.SourceSequence = 7
+		r.queueStats.LastAcknowledgedSequenceByTarget = map[string]uint64{"a": 5}
+		r.breakers = map[string]replicationCircuitBreakerState{"a": {failures: 1}}
+		input := r.attachReplicationHealth(ReplicationResult{Reason: "saved"})
+		if !async {
+			input.Queue = &ReplicationQueueStats{SourceSequence: 7, LastAcknowledgedSequenceByTarget: map[string]uint64{"a": 5}}
+		}
+		input.DeadLetters = outboxDeadLetterFixture()
+		r.storeLastResult(input)
+		input.Queue.LastAcknowledgedSequenceByTarget["a"] = 99
+		input.CircuitBreakers[0].Node = "edited"
+		r.queueStats.SourceSequence = 10
+		r.queueStats.LastAcknowledgedSequenceByTarget["a"] = 9
+		r.breakers = map[string]replicationCircuitBreakerState{"b": {failures: 2}}
+		r.deadLetters = outboxDeadLetterFixture()[:1]
+		want := ReplicationResult{Reason: "saved", DeadLetterCount: 1, DeadLetters: outboxDeadLetterFixture()[:1]}
+		if !async {
+			want.Queue = &ReplicationQueueStats{SourceSequence: 7, LastAcknowledgedSequenceByTarget: map[string]uint64{"a": 5}}
+		}
+		want = r.attachReplicationHealth(want)
+		for range 2 {
+			got := r.LastResult()
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("async=%v: got %+v, want %+v", async, got, want)
+			}
+			got.Queue.LastAcknowledgedSequenceByTarget["a"] = 0
+			got.CircuitBreakers[0].Node = "changed"
+			got.DeadLetters[0].Targets[0].Node = "changed"
+		}
+	}
+}
+
+func TestReplicationLastResultLiveAllocations(t *testing.T) {
+	for _, size := range []int{1, 16, 64} {
+		r := &HTTPReplicator{queue: make(chan replicationJob, 4), breakers: make(map[string]replicationCircuitBreakerState)}
+		r.queueStats.LastAcknowledgedSequenceByTarget = make(map[string]uint64)
+		now := time.Now().UTC()
+		for i := range size {
+			node := strconv.Itoa(i)
+			r.queueStats.LastAcknowledgedSequenceByTarget[node] = uint64(i)
+			r.breakers[node] = replicationCircuitBreakerState{failures: 1, lastFailureAt: &now}
+		}
+		input := r.attachReplicationHealth(ReplicationResult{})
+		cost := testing.AllocsPerRun(100, func() { r.storeLastResult(input) })
+		if cost != 0 {
+			t.Errorf("%d targets: %.0f allocations storing live stats, want zero", size, cost)
+		}
+	}
+}
+
 func TestReplicationLastResultTargetOwnershipIsIsolated(t *testing.T) {
 	openUntil := time.Unix(1_700_000_000, 123).UTC()
 	wantOpenUntil := openUntil
