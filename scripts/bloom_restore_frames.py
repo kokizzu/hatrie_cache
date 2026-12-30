@@ -773,6 +773,22 @@ def compare_tail_memory(spec=RPD101, overlay=tail_reservation_overlay):
         raise RuntimeError("entry writer stack growth")
 
 
+COUNT_MIN_PATH = ("(*HatTrie).snapshotEntryForStoreLockedWithStats", "CountMinSketch.Snapshot")
+
+
+def count_min_frames(assembly):
+    caller, writer = COUNT_MIN_PATH
+    return (frame_size(assembly, caller, writer, package=CALL_PACKAGE),
+            frame_size(assembly, writer, package=CALL_PACKAGE))
+
+
+def inspect_count_min(binary):
+    selector = "^(" + "|".join(re.escape(CALL_PACKAGE + name) for name in COUNT_MIN_PATH) + ")$"
+    assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], text=True)
+    caller, writer = count_min_frames(assembly)
+    print(binary, "caller", caller, "writer", writer, "through writer", caller + writer + 8)
+
+
 def compact_path(arm):
     decoder = {"primary": "decodeCommandJournalTailCompactBinaryData", "prefix": "rpd102Prefix"}[arm]
     return ("decodeCommandJournalTailBinaryPullResponse", decoder, "readCompactCommandJournalSetRequest")
@@ -948,6 +964,7 @@ def main():
     group.add_argument("--frames", choices=(*ranked, *boolean, "fts109", "fts109disjoint", "fts109unary"))
     group.add_argument("--combined-frames", action="store_true")
     group.add_argument("--compact-frames", action="store_true")
+    group.add_argument("--count-min-frames", nargs=2, metavar=("PRIMARY", "BOUNDED"))
     group.add_argument("--tail-memory", action="store_true")
     group.add_argument("--tail-snapshot", action="store_true")
     group.add_argument("--call-direct", action="store_true")
@@ -964,6 +981,10 @@ def main():
     group.add_argument("--subscription-storage", action="store_true")
     group.add_argument("--functional-indexed", choices=("storage", "race"))
     args = parser.parse_args()
+    if args.count_min_frames:
+        for binary in args.count_min_frames:
+            inspect_count_min(binary)
+        return
     if args.subscription_storage:
         return compare_subscription_storage()
     if args.functional_indexed:

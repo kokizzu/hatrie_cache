@@ -192,6 +192,15 @@ class BloomFrameTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             frames.tail_frames(pair.replace("CALL ", "JMP "), "primary")
 
+    def test_count_min_snapshot_direct_call(self):
+        caller = "(*HatTrie).snapshotEntryForStoreLockedWithStats"
+        writer = "CountMinSketch.Snapshot"
+        chain = self.example(writer).replace(frames.ROOT, caller).replace(frames.PACKAGE, frames.CALL_PACKAGE)
+        self.assertEqual(frames.count_min_frames(chain), (144, 88))
+        for bad in (chain.replace("CALL ", "JMP "), chain + chain, chain.replace(writer, "other")):
+            with self.assertRaises(ValueError):
+                frames.count_min_frames(bad)
+
     def test_compact_pull_direct_calls(self):
         for arm, decoder in (("primary", "decodeCommandJournalTailCompactBinaryData"),
                              ("prefix", "rpd102Prefix")):

@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4908 Count-Min frames — 2026-12-30 15:23 SGT
+
+- On 978942a97, `test-rpd197-frames` failed for the missing Count-Min parser (0.65s, diagnostic replay 0.66s) and passed 113 tests after implementation (0.60s). All owned-temp audits returned zero.
+- `inspect-rpd215-snapshot-frames` waited 0.00s and ran 64.44s. Verified removal of `/tmp/hatrie-primary-fixtures.PQDzxXqO` and zero remaining owned paths. Reuse the primary and bounded frame measurements for these builds.
+
 ## CP4907 Count-Min bounded writer — 2026-12-30 15:19 SGT
 
 - On 8126f6660, `test-rpd215-snapshot-bounded` waited 0.00s and passed in 51.41s. Verified timer restart, removal of `/tmp/hatrie-primary-fixtures.dwPGuiA4` and zero remaining owned paths.

@@ -67167,3 +67167,31 @@ The default populated shape saved 81,920 heap bytes per snapshot. These
 measurements exclude stack space and do not establish a CPU improvement.
 CP4908 will compare compiled writer and caller frames before timing.
 Keep this version test-only while stack growth and latency are unresolved.
+
+## CP4908 — RPD-215 bounded writer rejected for stack growth
+
+On 978942a97 with Go 1.26.11 linux/amd64,
+`make -s inspect-rpd215-snapshot-frames` built both versions with the
+same settings. Both passed all nine wire cases with normal timers.
+The disassembly confirmed the direct call from
+`(*HatTrie).snapshotEntryForStoreLockedWithStats` to
+`CountMinSketch.Snapshot`. Frames include saved BP. The sum adds eight
+bytes for the return address between these functions. Each block is
+approximately 125 bytes of writer frame.
+
+| Build | Caller B | Writer B | Sum with return address B | Writer frame |
+| --- | ---: | ---: | ---: | --- |
+| Primary | 1352 | 120 | 1480 | █ |
+| Bounded | 1352 | 2008 | 3368 | ████████████████ |
+
+The 1,888-byte increase applies even to the lazy and small paths that
+saved no heap bytes in CP4907. This measures compiled frames, not peak
+stack consumption. Reject the 192-counter builder before CPU timing.
+No production change or rollback was required.
+
+For CP4909 screen a separate writer that packs three counters into
+12 bytes at a time and encodes directly into a pre-sized byte slice
+before converting to string. Require the same nine wire and ownership
+cases, no frame growth over primary in either function, then the
+CP4906 allocation and byte controls. Only consider CPU timing if all
+pass. Do not reopen the 192-counter builder or the restore decoder.
