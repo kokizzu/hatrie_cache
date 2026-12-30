@@ -68123,3 +68123,29 @@ empty inputs. The compressed case saved 3,200 bytes per call and the
 4,096-sample case saved 98,304. The heap gate passed. CPU performance
 remains unknown. Keep the candidate test-only until unchanged controls
 are stable and matched CPU measurements rule out regressions.
+
+## CP4950 — Quantile CPU benchmark inputs
+
+On ee0531222, `make -s test-quantile-size-inputs` listed
+`BenchmarkQuantileSketchSize` in both builds without timing it. Only the
+second scratch build moved the CP4948 helper into the package and called
+it from `EncodedSize`. Both builds passed the four focused suites, including
+nonfinite values and independent snapshot ownership.
+
+Seven calls per fixture per build gave 112 exact sizes across the eight
+CP4949 fixtures. Each call preserved the full backing array. The ordered
+manifests matched byte for byte, including nil state, length, capacity,
+encoded length and public snapshot JSON digest. Both manifests had SHA-256
+`af3c8df1419f704f176b545af00aa3a7a539fe85834706f13ce31112fbf08386`.
+Singleton and spare each encoded to 69 bytes with capacities 1 and 4096.
+Compressed and wide encoded to 4,390 and 134,101 bytes respectively.
+
+For CP4951 use the CP4946 schedule with these eight fixtures in order.
+Require FTS-205, host checks, matching manifests and separate receipts.
+On one screened CPU use eight alternating pairs of 200 ms per arm per
+fixture. Before candidate warmup require all unchanged controls to pass
+with equal heap metrics, arm and ratio spreads within 5% and control
+ratios within 5% of one. Reject any increase in median paired CPU ratio,
+ratio of CPU medians, bytes or allocations. Require strictly lower bytes
+and allocations on compressed and wide. Keep production unchanged pending
+these checks.

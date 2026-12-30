@@ -79657,7 +79657,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 18:00 (0:04) CP4947 — [Quantile encoded size and ownership](BENCHMARK.md#cp4947--quantile-encoded-size-and-ownership) passed 12 data-structure and four cache tests on unchanged production code.
 - [x] 2026-12-30 18:03 (0:02) CP4948 — [Quantile borrowed summary parity](BENCHMARK.md#cp4948--quantile-borrowed-summary-parity) passed 24 focused tests, race and vet. Rejected the variant that retained the summary.
 - [x] 2026-12-30 18:06 (0:01) CP4949 — [Quantile heap comparison](BENCHMARK.md#cp4949--quantile-encoded-size-allocations) passed all eight fixtures. Five improved and three tied.
-- [ ] CP4950 — Verify matched quantile CPU benchmark inputs and outputs on all eight fixtures without timing. FTS-205 receipts absent and loads 14.99/16.07/17.50 exceeded 8 at 18:06 SGT. Defer timing until prerequisites and stable controls pass.
+- [x] 2026-12-30 18:10 (0:01) CP4950 — [Quantile benchmark inputs](BENCHMARK.md#cp4950--quantile-cpu-benchmark-inputs) matched in both builds. All 112 sizes passed without timing.
+- [ ] CP4951 — Integrate the quantile paired CPU schedule and verify its gates. FTS-205 receipts absent and loads 18.58/16.58/17.40 exceeded 8 at 18:10 SGT. Defer timing until prerequisites and stable controls pass.
 - [ ] Count-Min timing — Await terminal FTS-205 receipt, quiet host and stable controls.
 - [ ] Bloom CPU timing — Await terminal FTS-205 receipt, quiet host and stable primary controls.
 - [ ] HLL owned writer timing — Missing FTS-205 receipt. Loads 17.18/18.02/17.83 at 16:51 SGT exceeded 8. Require CP4931 controls before adoption.

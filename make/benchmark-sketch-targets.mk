@@ -1,5 +1,9 @@
 # Sketch and filter benchmark coverage
 
+.PHONY: test-quantile-size-inputs
+test-quantile-size-inputs:
+	bash scripts/test_primary_fixtures.sh quantile-inputs
+
 .PHONY: test-quantile-size-heap
 test-quantile-size-heap:
 	bash scripts/test_primary_fixtures.sh quantile-heap

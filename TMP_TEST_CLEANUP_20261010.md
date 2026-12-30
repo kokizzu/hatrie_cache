@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4950 Quantile benchmark inputs — 2026-12-30 18:10 SGT
+
+The focused run passed 25 checks in 3.98s. The opt-in heap check was
+already covered by CP4949. The heavy target `test-quantile-size-inputs`
+passed in 24.03s including builds and checks (19s primary, 5s borrowed).
+Verified removal of `/tmp/hatrie-primary-fixtures.f7FF9Awv` and zero
+owned temporary paths after both runs.
+
 ## CP4949 Quantile heap comparison — 2026-12-30 18:06 SGT
 
 The exclusive `test-quantile-size-heap` run took 49.36s including the

@@ -28,7 +28,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    quantile-size|quantile-heap) fixtures=(hat/hatDataStructure/quantile_size_test.go) ;;
+    quantile-size|quantile-heap|quantile-inputs) fixtures=(hat/hatDataStructure/quantile_size_test.go) ;;
     bloom-owned|bloom-heap|bloom-inputs|bloom-cpu) fixtures=(hat/hatDataStructure/bloom_snapshot_wire_test.go hat/hatDataStructure/testdata/bloom_owned.go) ;;
     bitmap-interop) fixtures=(hat/hatCache/bitmap_snapshot_interop_test.go) ;;
     bloom-interop) fixtures=(hat/hatCache/bloom_snapshot_interop_test.go hat/hatDataStructure/testdata/bloom_owned.go
@@ -102,6 +102,37 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == quantile-inputs ]]; then
+    source_file=hat/hatDataStructure/quantile.go
+    fixture=hat/hatDataStructure/quantile_size_test.go
+    for arm in primary borrowed; do
+        started=$SECONDS
+        if [[ $arm == borrowed ]]; then
+            # Move the tested helper into the scratch package only.
+            test "$(grep -c '^func marshalQuantileView(' "$fixture")" -eq 1
+            test "$(grep -Fc 'data, err := json.Marshal(sketch.Snapshot())' "$source_file")" -eq 1
+            sed -n '/^func marshalQuantileView(/,/^}/p' "$fixture" >> "$source_file"
+            sed -i '/^func marshalQuantileView(/,/^}/d' "$fixture"
+            sed -i 's/data, err := json.Marshal(sketch\.Snapshot())/var view QuantileSketchSnapshot\n\tdata, err := marshalQuantileView(sketch, \&view)/' "$source_file"
+            grep -Fq 'data, err := marshalQuantileView(sketch, &view)' "$source_file"
+        fi
+        go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
+        ./"$arm.test" -test.list '^BenchmarkQuantileSketchSize$' | grep -Fx BenchmarkQuantileSketchSize
+        GOMAXPROCS=1 ./"$arm.test" -test.v -test.run '^TestQuantileSketch(SizeBenchmarkInputs|EncodedSize|EncodedSizeError|BorrowedEncoding)$' \
+            > "$arm.log" || { cat "$arm.log" >&2; exit 1; }
+        test "$(grep -c '^--- PASS: TestQuantileSketch' "$arm.log")" -eq 4
+        awk '$2 == "quantile-input" {
+            if (NF != 9 || seen[$3]++ || $4 != 7 || length($9) != 64) exit 1
+            print $3, $4, $5, $6, $7, $8, $9
+        }' "$arm.log" > "$arm.inputs"
+        test "$(wc -l < "$arm.inputs")" -eq 8
+        echo "$arm inputs verified in $((SECONDS-started))s including build"
+    done
+    cmp primary.inputs borrowed.inputs
+    cat primary.inputs
+    sha256sum primary.inputs borrowed.inputs
+    exit 0
+fi
 if [[ ${1:-} == quantile-heap ]]; then
     GOMAXPROCS=1 HATRIE_QUANTILE_HEAP=1 go test -count=1 -v -run '^TestQuantileSketchSizeHeap$' ./hat/hatDataStructure | tee checks.log
     grep -Fq -- '--- PASS: TestQuantileSketchSizeHeap ' checks.log

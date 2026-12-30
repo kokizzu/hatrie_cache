@@ -2,6 +2,7 @@ package hatDataStructure
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"math"
 	"os"
 	"reflect"
@@ -36,6 +37,59 @@ func borrowedQuantileSize(s QuantileSketch) int64 {
 		return 0
 	}
 	return int64(len(data))
+}
+
+func (tc quantileSizeCase) reference(t testing.TB) []byte {
+	t.Helper()
+	data, err := json.Marshal(tc.sketch.Snapshot())
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+func TestQuantileSketchSizeBenchmarkInputs(t *testing.T) {
+	names := []string{"zero", "empty", "restored-empty", "one", "spare", "extremes", "compressed", "wide"}
+	cases := quantileSizeCases(t)
+	if len(cases) != len(names) {
+		t.Fatalf("expected %d cases, got %d", len(names), len(cases))
+	}
+	for i, tc := range cases {
+		if tc.name != names[i] {
+			t.Fatalf("case %d got %s, want %s", i, tc.name, names[i])
+		}
+		data := tc.reference(t)
+		s := tc.sketch
+		backing := s.summary[:cap(s.summary)]
+		before := slices.Clone(backing)
+		for j := range 7 {
+			if s.EncodedSize() != int64(len(data)) || !slices.Equal(backing, before) {
+				t.Fatalf("%s call %d changed size or backing array", tc.name, j)
+			}
+		}
+		if !bytes.Equal(tc.reference(t), data) {
+			t.Fatalf("%s snapshot changed", tc.name)
+		}
+		t.Logf("quantile-input %s 7 %t %d %d %d %x", tc.name, s.summary == nil,
+			len(s.summary), cap(s.summary), len(data), sha256.Sum256(data))
+	}
+}
+
+func BenchmarkQuantileSketchSize(b *testing.B) {
+	for _, tc := range quantileSizeCases(b) {
+		b.Run(tc.name, func(b *testing.B) {
+			want := int64(len(tc.reference(b)))
+			if tc.sketch.EncodedSize() != want {
+				b.Fatal("warmup mismatch")
+			}
+			b.ReportAllocs()
+			for b.Loop() {
+				if tc.sketch.EncodedSize() != want {
+					b.Fatal("encoded size mismatch")
+				}
+			}
+		})
+	}
 }
 
 func TestQuantileSketchSizeHeap(t *testing.T) {
