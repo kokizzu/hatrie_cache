@@ -299,17 +299,18 @@ func (journal *MembershipJournal) Replay(afterSequence uint64, limit int) ([]Mem
 	if afterSequence < journal.compactedThrough {
 		return nil, ErrMembershipJournalHistoryGap
 	}
-	records := make([]MembershipRecord, 0, minMembershipJournalInt(limit, len(journal.records)))
-	for _, record := range journal.records {
-		if record.Sequence <= afterSequence {
-			continue
-		}
-		records = append(records, record)
-		if len(records) == limit {
-			break
-		}
+	records := journal.records
+	if len(records) == 0 || afterSequence >= records[len(records)-1].Sequence {
+		return nil, nil
 	}
-	return cloneMembershipRecords(records), nil
+	// Restored sequences are strictly increasing but may have gaps.
+	if afterSequence >= records[0].Sequence {
+		start := sort.Search(len(records), func(i int) bool {
+			return records[i].Sequence > afterSequence
+		})
+		records = records[start:]
+	}
+	return cloneMembershipRecords(records[:min(limit, len(records))]), nil
 }
 
 // MarshalBinary encodes the bounded state with a versioned CRC-protected
@@ -630,11 +631,4 @@ func cloneMembershipRecords(records []MembershipRecord) []MembershipRecord {
 	cloned := make([]MembershipRecord, len(records))
 	copy(cloned, records)
 	return cloned
-}
-
-func minMembershipJournalInt(left, right int) int {
-	if left < right {
-		return left
-	}
-	return right
 }

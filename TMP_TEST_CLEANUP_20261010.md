@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5096 Membership journal replay — 2026-12-31 04:31 SGT
+
+Agent-tools hatTopology ^Test.*MembershipJournal on 6d381b45b passed
+behavior and failed only the tighter replay allocation limits (0.78s).
+GOFLAGS=-count=20 passed 180 checks (1.13s), GOFLAGS='-race -count=1'
+passed 198 topology checks (3.60s). Zero scheduler waits. The full
+topology target test-tt005-package passed (0.50s). The sparse fixture
+stayed in memory. No TestMembershipJournal paths remained under /tmp.
+optimization-tmp-current-status reported zero after each run.
+
 ## CP5095 Membership history copies — 2026-12-31 04:29 SGT
 
 Agent-tools hatTopology ^Test.*MembershipJournal on d6e49e896 passed

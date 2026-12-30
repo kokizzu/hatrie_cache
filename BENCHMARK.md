@@ -71618,3 +71618,21 @@ The limit-one disk test forces rename failure, verifies unchanged state
 and temporary file cleanup, retries, checks replay at the compaction
 boundary and compares the reopened journal after mutating detached results.
 CPU timing awaits FTS-205 and quieter load (9.03/9.87/9.76).
+
+## CP5096 — Membership journal replay
+
+TestMembershipJournalSparseReplay restores 512 records with odd sequence
+numbers from 5 through 1027. Each case uses testing.AllocsPerRun(20).
+
+| Cursor and limit | Records | Allocations on 6d381b45b | New allocations |
+| --- | ---: | ---: | ---: |
+| 3, default | 256 | 2 | 1 |
+| 5, 2 | 2 | 2 | 1 |
+| 6, 1 | 1 | 2 | 1 |
+| 1026, 65536 | 1 | 2 | 1 |
+| 1027 or maximum uint64, default | 0 | 1 | 0 |
+
+Replay checks both ends and uses binary search for interior cursors.
+Strict ordering allows gaps. Only the requested records are copied.
+Tests check nil results, error precedence, exact capacity and caller
+isolation. CPU timing awaits FTS-205 and quieter load (8.37/9.55/9.68).

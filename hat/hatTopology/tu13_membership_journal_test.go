@@ -9,6 +9,66 @@ import (
 	"testing"
 )
 
+func TestMembershipJournalSparseReplay(t *testing.T) {
+	const count = 512
+	snapshot := MembershipJournalSnapshot{
+		Version: MembershipJournalVersion, CompactedThrough: 3, LastSequence: 2*count + 3,
+		Generation: count, FencingToken: count, Records: make([]MembershipRecord, count),
+	}
+	for i := range snapshot.Records {
+		id := fmt.Sprint(i)
+		snapshot.Records[i] = MembershipRecord{
+			Sequence: uint64(2*i + 5), ExpectedGeneration: uint64(i), Generation: uint64(i + 1),
+			FencingToken: uint64(i + 1), OperationID: id, Operation: MembershipOperationJoin, Node: TopologyNode{ID: id},
+		}
+	}
+	data, err := marshalMembershipJournalSnapshot(snapshot, DefaultMembershipJournalBytes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	journal, err := NewMembershipJournal(MembershipJournalOptions{MaxHistory: count})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := journal.UnmarshalBinary(data); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		after uint64
+		limit int
+		want  []MembershipRecord
+		err   error
+	}{
+		{2, -1, nil, ErrMembershipJournalLimit},
+		{2, 1, nil, ErrMembershipJournalHistoryGap},
+		{3, 0, snapshot.Records[:DefaultMembershipJournalReplay], nil},
+		{5, 2, snapshot.Records[1:3], nil},
+		{6, 1, snapshot.Records[1:2], nil},
+		{snapshot.LastSequence - 1, MaxMembershipJournalReplay, snapshot.Records[count-1:], nil},
+		{snapshot.LastSequence, 0, nil, nil},
+		{^uint64(0), 0, nil, nil},
+	} {
+		var got []MembershipRecord
+		n := testing.AllocsPerRun(20, func() {
+			got, err = journal.Replay(tc.after, tc.limit)
+		})
+		if err != tc.err || !reflect.DeepEqual(got, tc.want) || cap(got) != len(got) {
+			t.Fatalf("after %d limit %d: len=%d cap=%d err=%v", tc.after, tc.limit, len(got), cap(got), err)
+		}
+		wantAllocs := 0.0
+		if len(got) > 0 {
+			wantAllocs = 1
+			got[0].Node.ID = "changed"
+		}
+		if n != wantAllocs {
+			t.Errorf("after %d limit %d: %v allocations, want %v", tc.after, tc.limit, n, wantAllocs)
+		}
+	}
+	if !reflect.DeepEqual(journal.Snapshot().Records, snapshot.Records) {
+		t.Fatal("replay exposed journal history")
+	}
+}
+
 func TestMembershipJournalCompactionRetry(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "journal")
