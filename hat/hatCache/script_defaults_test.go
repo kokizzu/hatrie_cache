@@ -6,11 +6,29 @@ import (
 	"testing"
 )
 
-func TestMonitoringWrapperPassesExplicitFormatDefaults(t *testing.T) {
-	makefile, err := os.ReadFile("Makefile")
+func wrapperMakefile(t *testing.T, module string) []byte {
+	t.Helper()
+	root, err := os.ReadFile("Makefile")
 	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
+		t.Fatal(err)
 	}
+	var rules []byte
+	for _, path := range []string{"make/defaults.mk", "make/" + module + "-targets.mk"} {
+		if !strings.Contains("\n"+string(root)+"\n", "\ninclude "+path+"\n") {
+			t.Fatalf("Makefile does not include %s", path)
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rules = append(rules, data...)
+		rules = append(rules, '\n')
+	}
+	return rules
+}
+
+func TestMonitoringWrapperPassesExplicitFormatDefaults(t *testing.T) {
+	makefile := wrapperMakefile(t, "application-entrypoints")
 	script, err := os.ReadFile("scripts/monitoring-server.sh")
 	if err != nil {
 		t.Fatalf("ReadFile(scripts/monitoring-server.sh) error = %v", err)
@@ -46,10 +64,7 @@ func TestMonitoringWrapperPassesExplicitFormatDefaults(t *testing.T) {
 }
 
 func TestMonitoringWrapperPassesAuthToken(t *testing.T) {
-	makefile, err := os.ReadFile("Makefile")
-	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
-	}
+	makefile := wrapperMakefile(t, "application-entrypoints")
 	for _, token := range []string{
 		"MONITORING_AUTH_TOKEN ?=\n",
 		"MONITORING_AUTH_PREVIOUS_TOKEN ?=\n",
@@ -89,10 +104,7 @@ func TestMonitoringWrapperPassesAuthToken(t *testing.T) {
 }
 
 func TestMonitoringWrapperPassesAuditLogPath(t *testing.T) {
-	makefile, err := os.ReadFile("Makefile")
-	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
-	}
+	makefile := wrapperMakefile(t, "application-entrypoints")
 	if !strings.Contains(string(makefile), "AUDIT_LOG_PATH ?=\n") || !strings.Contains(string(makefile), "AUDIT_LOG_PATH='$(AUDIT_LOG_PATH)'") {
 		t.Fatal("Makefile should expose AUDIT_LOG_PATH to the monitoring wrapper")
 	}
@@ -113,10 +125,7 @@ func TestMonitoringWrapperPassesAuditLogPath(t *testing.T) {
 }
 
 func TestMonitoringWrapperPassesWriteProtectionAndRateLimit(t *testing.T) {
-	makefile, err := os.ReadFile("Makefile")
-	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
-	}
+	makefile := wrapperMakefile(t, "application-entrypoints")
 	makefileText := string(makefile)
 	for _, token := range []string{
 		"WRITE_PROTECTION ?= false",
@@ -147,10 +156,7 @@ func TestMonitoringWrapperPassesWriteProtectionAndRateLimit(t *testing.T) {
 }
 
 func TestMonitoringWrapperDisablesKeyStatsByDefault(t *testing.T) {
-	makefile, err := os.ReadFile("Makefile")
-	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
-	}
+	makefile := wrapperMakefile(t, "application-entrypoints")
 	makefileText := string(makefile)
 	for _, token := range []string{
 		"KEY_STATS_MODE ?= off",
@@ -181,10 +187,7 @@ func TestMonitoringWrapperDisablesKeyStatsByDefault(t *testing.T) {
 }
 
 func TestMonitoringWrapperDisablesMemoryCompactionByDefault(t *testing.T) {
-	makefile, err := os.ReadFile("Makefile")
-	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
-	}
+	makefile := wrapperMakefile(t, "application-entrypoints")
 	makefileText := string(makefile)
 	for _, token := range []string{
 		"MEMORY_COMPACTION_INTERVAL ?= 0",
@@ -211,10 +214,7 @@ func TestMonitoringWrapperDisablesMemoryCompactionByDefault(t *testing.T) {
 }
 
 func TestMonitoringWrapperPassesJournalGroupCommitDefaults(t *testing.T) {
-	makefile, err := os.ReadFile("Makefile")
-	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
-	}
+	makefile := wrapperMakefile(t, "application-entrypoints")
 	makefileText := string(makefile)
 	for _, token := range []string{
 		"JOURNAL_GROUP_COMMIT_WINDOW ?= 0",
@@ -257,10 +257,7 @@ func TestMonitoringWrapperPassesJournalGroupCommitDefaults(t *testing.T) {
 }
 
 func TestMonitoringWrapperPassesGRPCLiveBatchDefaults(t *testing.T) {
-	makefile, err := os.ReadFile("Makefile")
-	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
-	}
+	makefile := wrapperMakefile(t, "application-entrypoints")
 	makefileText := string(makefile)
 	for _, token := range []string{
 		"REPLICATION_GRPC_BATCH_MAX_COMMANDS ?= 32",
@@ -291,10 +288,7 @@ func TestMonitoringWrapperPassesGRPCLiveBatchDefaults(t *testing.T) {
 }
 
 func TestMonitoringWrapperPassesMemoryGovernorOptions(t *testing.T) {
-	makefile, err := os.ReadFile("Makefile")
-	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
-	}
+	makefile := wrapperMakefile(t, "application-entrypoints")
 	makefileText := string(makefile)
 	for _, token := range []string{
 		"DB_MEMORY_CAP_BYTES ?= 0",
@@ -333,10 +327,7 @@ func TestMonitoringWrapperPassesMemoryGovernorOptions(t *testing.T) {
 }
 
 func TestStorageWrappersUseCLI(t *testing.T) {
-	makefile, err := os.ReadFile("Makefile")
-	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
-	}
+	makefile := wrapperMakefile(t, "runtime-operations")
 	makefileText := string(makefile)
 	for _, token := range []string{
 		"STORAGE_PEER ?= http://127.0.0.1:8080",
@@ -369,10 +360,7 @@ func TestStorageWrappersUseCLI(t *testing.T) {
 }
 
 func TestServerWrapperPassesConfigFile(t *testing.T) {
-	makefile, err := os.ReadFile("Makefile")
-	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
-	}
+	makefile := wrapperMakefile(t, "runtime-operations")
 	makefileText := string(makefile)
 	for _, token := range []string{
 		"CONFIG_PATH ?=\n",
@@ -402,10 +390,7 @@ func TestServerWrapperPassesConfigFile(t *testing.T) {
 }
 
 func TestClusterStatusWrapperWiring(t *testing.T) {
-	makefile, err := os.ReadFile("Makefile")
-	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
-	}
+	makefile := wrapperMakefile(t, "runtime-operations")
 	makefileText := string(makefile)
 	for _, token := range []string{
 		"CLUSTER_PEER ?= http://127.0.0.1:8080",
@@ -491,10 +476,7 @@ func TestVerifyCScriptRunsLeakSanitizerFallbackWhenAddressSanitizerIsSkipped(t *
 }
 
 func TestVerifyOpsScriptExercisesRestoreAndJournalPull(t *testing.T) {
-	makefile, err := os.ReadFile("Makefile")
-	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
-	}
+	makefile := wrapperMakefile(t, "local-verification")
 	makefileText := string(makefile)
 	for _, token := range []string{
 		"verify: verify-local",
