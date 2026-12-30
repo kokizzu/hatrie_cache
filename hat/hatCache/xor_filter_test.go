@@ -442,6 +442,43 @@ func addXorFilterBatchMapControl(filter *xorFilterData, value interface{}, value
 	return len(pending), nil
 }
 
+func TestXorFilterRestoreErrorPrecedence(t *testing.T) {
+	built, staged, _ := hotXorSnapshots(t)
+	// Make every built case fail decoding if metadata checks are skipped.
+	built.Fingerprints = "!" + built.Fingerprints[1:]
+	for _, tc := range []struct {
+		name   string
+		change func(*xorFilterSnapshot)
+		want   error
+	}{
+		{"expected", func(v *xorFilterSnapshot) { v.ExpectedItems = 0 }, errors.New("hatriecache: xor filter expected items must be positive")},
+		{"items", func(v *xorFilterSnapshot) { v.Items = maxXorFilterItems + 1 }, errors.New("hatriecache: xor filter snapshot item count is too large")},
+		{"mixed", func(v *xorFilterSnapshot) { v.Staged = staged.Staged }, errors.New("hatriecache: built xor filter snapshot cannot contain staged values")},
+		{"truncated", func(v *xorFilterSnapshot) { v.Fingerprints = "!" }, errors.New("hatriecache: invalid base64 encoding")},
+		{"empty", func(v *xorFilterSnapshot) { v.BlockLength = 0 }, errors.New("hatriecache: invalid empty xor filter snapshot")},
+		{"missing", func(v *xorFilterSnapshot) { v.Items = 0 }, errors.New("hatriecache: non-empty xor filter snapshot has no items")},
+		{"block", func(v *xorFilterSnapshot) { v.BlockLength++ }, errors.New("hatriecache: xor filter snapshot block length does not match item count")},
+		{"length", func(v *xorFilterSnapshot) { v.Fingerprints += "AAAA" }, errors.New("hatriecache: invalid xor filter fingerprint length")},
+		{"pending", func(v *xorFilterSnapshot) { v.Built = false }, errors.New("hatriecache: pending xor filter snapshot cannot contain built fingerprints")},
+		{"corrupt", func(*xorFilterSnapshot) {}, base64.CorruptInputError(0)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := built
+			tc.change(&input)
+			data, restoreErr := newXorFilterDataFromSnapshot(input)
+			op, entryErr := validateSnapshotEntry(snapshotEntry{Key: "xf", Type: "xor_filter", XorFilter: &input})
+			for _, err := range []error{validateXorFilterSnapshot(input), restoreErr, entryErr} {
+				if !reflect.DeepEqual(err, tc.want) {
+					t.Fatalf("got %T %v, want %T %v", err, err, tc.want, tc.want)
+				}
+			}
+			if !reflect.DeepEqual(data, xorFilterData{}) || !reflect.DeepEqual(op, snapshotOperation{}) {
+				t.Fatal("invalid snapshot returned partial data")
+			}
+		})
+	}
+}
+
 func TestXorFilterRestoreOwnership(t *testing.T) {
 	built, staged, aligned := hotXorSnapshots(t)
 	large := built

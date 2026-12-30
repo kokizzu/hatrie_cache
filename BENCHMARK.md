@@ -69209,3 +69209,35 @@ Both builds passed independent mutation, non-nil empty storage, exact
 capacity, six corrupt offsets with no partial result and 88 public XOR
 load cases. All 168 workload inputs matched. No CPU timing or production
 change. CP4984 remains a separate sizing experiment.
+
+## CP4986 — XOR restore callers and errors
+
+`inspect-xor-restore` rejected the CP4985 pointer trial when the wider
+check found a 16 B increase in the snapshot validation caller. The revised
+overlay passes the existing entry pointer directly with byte validation
+enabled. The constructor still validates metadata before decoding once.
+The runner verifies direct calls in both binaries and rejects growth
+in any measured frame.
+
+| Compiled frame in bytes | Primary | Rejected wrapper | Direct pointer |
+|---|---:|---:|---:|
+| Snapshot field validation | 216 | 232 | 152 |
+| XOR validation helper | 344 | 344 | 344 |
+| XOR constructor | 288 | 240 | 240 |
+| Snapshot application | 1,008 | 1,008 | 1,008 |
+| Hot preparation | 1,384 | 1,384 | 1,384 |
+
+Snapshot field validation, one block per 8 B
+
+```text
+Primary          ███████████████████████████
+Rejected wrapper █████████████████████████████
+Direct pointer   ███████████████████
+```
+
+Ten cases assert the same error type and value from standalone validation,
+entry validation and construction, including competing metadata and
+decoder errors. No invalid case returned partial data. Both builds passed
+`test-xor-restore-safety` with vet and race checks. All 168 inputs matched.
+Ordinary builds reproduced CP4985 allocation counts. Instrumented counts
+were excluded. No CPU timing or production changes.

@@ -525,8 +525,8 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
     restore_costs, restore_frames = [], []
     if restore:
         source = source.with_name("xor_filter.go")
-        tests += ("XorFilterRestoreOwnership", "XorFilterSnapshotRoundTrip",
-                  "XorFilterSnapshotValidationRejectsInvalidStagedKey")
+        tests += ("XorFilterRestoreOwnership", "XorFilterRestoreErrorPrecedence", "XorFilterSnapshotRoundTrip",
+                  "XorFilterSnapshotValidationRejectsInvalidStagedKey", "XorFilterSnapshotValidationRejectsInvalidBuiltShape")
     fixed_costs, xor_costs = [], []
     pattern = "^Test(" + "|".join(tests) + ")$"
     frames, costs = [], []
@@ -535,12 +535,23 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
         root = Path(directory)
         env = dict(os.environ, TMPDIR=directory, GOTMPDIR=directory)
         trial = root / source.name
+        replacements = {str(source): str(trial)}
         if restore:
             trial.write_text(xor_restore_trial(source))
+            # Pass the existing pointer through the metadata check. Inlining
+            # the value wrapper here grew validateSnapshotEntryFields by 16 B.
+            caller = source.with_name("snapshot.go")
+            original = caller.read_text()
+            call = "validateXorFilterSnapshot(*entry.XorFilter)"
+            if original.count(call) != 1:
+                raise ValueError("unexpected XOR validation caller")
+            changed = root / caller.name
+            changed.write_text(original.replace(call, "checkXorSnapshot(entry.XorFilter, true)"))
+            replacements[str(caller)] = str(changed)
         else:
             trial.write_text(fixed_size_trial(text, body, xor) if fixed else text.replace(old, new, 1))
         overlay = root / "overlay.json"
-        overlay.write_text(json.dumps({"Replace": {str(source): str(trial)}}))
+        overlay.write_text(json.dumps({"Replace": replacements}))
         for arm in ("primary", "trial"):
             start = time.monotonic()
             binary = root / (arm + ".test")
@@ -596,6 +607,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
                 rows = re.findall(r"xor-restore-cost (\w+) (\d+)", result.stdout)
                 counts = {name: int(n) for name, n in rows}
                 if (result.stdout.count("--- PASS: TestXorFilterRestoreOwnership/") != 6 or len(rows) != 6
+                        or result.stdout.count("--- PASS: TestXorFilterRestoreErrorPrecedence/") != 10
                         or set(counts) != {"built", "large", "aligned", "short", "empty", "staged"}):
                     raise ValueError("missing XOR restore coverage")
                 restore_costs.append(counts)
@@ -614,13 +626,17 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
                 env=env, text=True)
             frames.append(frame_size(assembly, symbol, package=CALL_PACKAGE))
             if restore:
-                names = ("newXorFilterDataFromSnapshot",
-                         "validateXorFilterSnapshot" if arm == "primary" else "checkXorSnapshot")
+                validator = "validateXorFilterSnapshot" if arm == "primary" else "checkXorSnapshot"
+                constructor = "newXorFilterDataFromSnapshot"
+                calls = {constructor: validator, validator: None, "validateSnapshotEntryFields": validator,
+                         "(*HatTrie).applySnapshotOperationAtLocked": constructor}
                 assembly = subprocess.check_output(
-                    ["go", "tool", "objdump", "-s", "^" + re.escape(CALL_PACKAGE) + "(" + "|".join(names) + ")$", binary],
+                    ["go", "tool", "objdump", "-s",
+                     "^" + re.escape(CALL_PACKAGE) + "(" + "|".join(map(re.escape, calls)) + ")$", binary],
                     env=env, text=True)
-                restore_frames.append([frame_size(assembly, name, package=CALL_PACKAGE) for name in names])
-                print(arm, "restore and validation frames", restore_frames[-1], flush=True)
+                restore_frames.append([frame_size(assembly, name, callee, package=CALL_PACKAGE)
+                                       for name, callee in calls.items()])
+                print(arm, "XOR frames", dict(zip(calls, restore_frames[-1])), flush=True)
             print(arm, "frame", frames[-1], "allocations", costs[-1],
                   f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
         from fts259_controls import gate, storage_inputs
@@ -763,6 +779,7 @@ def main():
     mode.add_argument("--hot-fixed", action="store_true")
     mode.add_argument("--hot-xor", action="store_true")
     mode.add_argument("--xor-restore", action="store_true")
+    mode.add_argument("--xor-restore-safety", action="store_true")
     mode.add_argument("--hot-xor-safety", action="store_true")
     mode.add_argument("--hot-xor-cpu", action="store_true")
     mode.add_argument("--hot-fixed-safety", action="store_true")
@@ -791,8 +808,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.xor_restore:
-        hot_bytes(fixed=True, xor=True, restore=True)
+    if args.xor_restore or args.xor_restore_safety:
+        hot_bytes(fixed=True, xor=True, restore=True, safety=args.xor_restore_safety)
         return
     if args.hot_xor or args.hot_xor_safety or args.hot_xor_cpu:
         hot_bytes(fixed=True, safety=args.hot_xor_safety, xor=True, cpu=args.hot_xor_cpu)

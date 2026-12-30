@@ -79693,7 +79693,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 20:48 (0:02) CP4983 — [XOR hot load inputs](BENCHMARK.md#cp4983--xor-hot-load-inputs) matched all 60 cases and 108 existing controls across both builds.
 - [x] 2026-12-30 20:51 (0:01) CP4984 — [XOR hot load paired controls](BENCHMARK.md#cp4984--xor-hot-load-paired-controls) passed 60 simulations and checked 168 matched inputs.
 - [x] 2026-12-30 20:56 (0:03) CP4985 — [XOR snapshot restoration](BENCHMARK.md#cp4985--xor-snapshot-restoration) rejected by-value frame growth. Pointer trial reduced ordinary allocations from three to one and constructor frame from 288 to 240 B.
-- [ ] CP4986 — Verify the XOR restore trial's enclosing validation caller frame, standalone errors, vet and race safety before timing.
+- [x] 2026-12-30 21:02 (0:05) CP4986 — [XOR restore callers and errors](BENCHMARK.md#cp4986--xor-restore-callers-and-errors) rejected the 232 B wrapper. Direct pointer reduced the validation caller from 216 to 152 B. Ten error cases, vet and race passed.
+- [ ] CP4987 — Pin matched XOR constructor and standalone validation inputs for the direct pointer trial, including short decoded payloads. Reuse public load controls separately from CP4984 sizing.
 - [ ] XOR hot load timing — Await FTS-205 and quiet host. Require CP4984 controls for all 60 cases.
 - [ ] Populated hot load timing — Await FTS-205 and quiet host. Require CP4980 controls on all 60 cases.
 - [ ] Streamed hot byte timing — Missing FTS-205 and quiet host. Require CP4976 controls across 48 cells.
