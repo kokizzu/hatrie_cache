@@ -66592,3 +66592,51 @@ Uninstrumented primary and combined builds each passed 40 ordinary
 and 40 race checks with four Ps. The evaluator, expression subquery
 and outer executor frames matched the CP4880 table exactly at 888,
 472 and 13448 bytes respectively. The candidate remains an overlay.
+
+## CP4884 SQL 76 combined heap rejection — 2026-12-30
+
+On dd2c61d2f with Go 1.26.11, `make -s inspect-sql-single-add-heap`
+correctly exited nonzero after 69/70 cases passed the CP4881 gates.
+Both builds first passed 40 correlated tests. All 20 targeted scalar
+site counts fell to zero and all 50 fallback site counts matched.
+Whole-query medians include parsing and use three processes per build,
+four calls per sample, one P and automatic GC disabled.
+
+| Shape | Rows | Workers | Bytes/call | Allocations/call | Bytes saved (5%/block) |
+|---|---:|---:|---:|---:|---|
+| add | 1 | 0 | 10440 → 8984 | 55 → 37 | ███ 13.9% |
+| add | 1 | 4 | 10440 → 8984 | 55 → 37 | ███ 13.9% |
+| add | 2 | 0 | 12792 → 9880 | 78 → 42 | █████ 22.8% |
+| add | 2 | 4 | 13528 → 10620 | 89 → 53 | ████ 21.5% |
+| add | 16 | 0 | 45976 → 22680 | 400 → 112 | ██████████ 50.7% |
+| add | 16 | 4 | 47784 → 24488 | 415 → 127 | ██████████ 48.8% |
+| add | 256 | 0 | 616856 → 244120 | 5920 → 1312 | ████████████ 60.4% |
+| add | 256 | 4 | 632478 → 259742 | 5935.25 → 1327.25 | ████████████ 58.9% |
+| add | 1024 | 0 | 2424478 → 933528 | 23584.25 → 5152 | ████████████ 61.5% |
+| add | 1024 | 4 | 2477738 → 986782 | 23599.75 → 5167.25 | ████████████ 60.2% |
+| field | 1 | 0 | 9104 → 7656 | 50 → 33 | ███ 15.9% |
+| field | 1 | 4 | 9104 → 7656 | 50 → 33 | ███ 15.9% |
+| field | 2 | 0 | 11448 → 8552 | 72 → 38 | █████ 25.3% |
+| field | 2 | 4 | 12188 → 9292 | 83 → 49 | █████ 23.8% |
+| field | 16 | 0 | 44520 → 21352 | 380 → 108 | ██████████ 52.0% |
+| field | 16 | 4 | 46328 → 23160 | 395 → 123 | ██████████ 50.0% |
+| field | 256 | 0 | 613480 → 242792 | 5660 → 1308 | ████████████ 60.4% |
+| field | 256 | 4 | 629102 → 258408 | 5675.25 → 1323 | ████████████ 58.9% |
+| field | 1024 | 0 | 2414958 → 932200 | 22556.25 → 5148 | ████████████ 61.4% |
+| field | 1024 | 4 | 2468218 → 985454 | 22571.75 → 5163.25 | ████████████ 60.1% |
+
+Whole-query counts varied in 22 cells across one or both builds. Of
+50 fallback medians, 46 matched, three fell by 6 bytes and 0.25 objects
+(empty 1024/4, null 256/4 and 1024/0), and literal 1024/4 increased
+from 2476404 to 2476410 bytes and 23595.5 to 23595.75 allocations.
+The primary four-call totals were 9905616, 9905616 and 9905640 bytes
+with 94382, 94382 and 94383 allocations. The trial matched the highest
+primary sample in all three runs. Both attributed 1490944 bytes and
+17920 objects to the scalar evaluator per query. This cannot establish
+the cause of the difference. Reject qualification without timing.
+
+CP4885 will isolate just literal 1024/4 on unchanged primary in three
+fresh processes. Use full profiling, one P and explicit GC between
+snapshots, with separate counts for query, worker and other stacks.
+Require identical query and worker counts before using this method.
+Do not subtract observed variation or relax the whole-query gate.

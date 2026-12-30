@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4884 combined SQL heap — 2026-12-30 13:13 SGT
+
+On dd2c61d2f inspect-sql-single-add-heap waited 103.97s and ran
+47.22s. Builds took 6.10s and 5.85s, site profiles 17.36s and 15.56s,
+and whole-query samples 1.00s and 0.77s per build. One allocation
+gate failed. Verified exact fixture absence and immediate audit zero.
+
 ## CP4883 SQL addition parity — 2026-12-30 13:09 SGT
 
 On 1bfa1e98b inspect-sql-single-add passed in 111.49s with no queue

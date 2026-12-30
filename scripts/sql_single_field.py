@@ -146,12 +146,14 @@ def sample(binary, env, mode):
     return cells
 
 
-def heap(tmp, env):
+def heap(tmp, env, add):
     samples = {}
+    targets = {"field", "add"} if add else {"field"}
+    trial = "add-sites" if add else "field-sites"
     for arm in ("primary", "field"):
-        binary = build(tmp, env, arm, False)
+        binary = build(tmp, env, arm, False, add)
         parity(binary, env)
-        sites = sample(binary, env, "sites" if arm == "primary" else "field-sites")
+        sites = sample(binary, env, "sites" if arm == "primary" else trial)
         whole = [sample(binary, env, "heap") for _ in range(3)]
         samples[arm] = sites, whole
     misses = []
@@ -163,7 +165,7 @@ def heap(tmp, env):
                 print("variable", arm, key, runs)
             costs.append((*sites[key], *(median(column) / 4 for column in zip(*runs))))
         before, after = costs
-        if key[0] == "field":
+        if key[0] in targets:
             ok = all(y < x for x, y in zip(before, after))
         else:
             ok = before[:2] == after[:2] and all(y <= x for x, y in zip(before[2:], after[2:]))
@@ -179,7 +181,7 @@ def screen(tmp, measure, add):
     env.pop("SQL76_SCREEN", None)
     env.pop("SQL_SCOPE_HEAP", None)
     if measure:
-        return heap(tmp, env)
+        return heap(tmp, env, add)
     probe = build(tmp, env, "probe", False, add)
     # Two eligible calls per query. All other inputs must take the fallback.
     for name, values in (("Field", [40]), ("Add", [42, 9007199254740995, -(1 << 63)] if add else [])):
@@ -204,9 +206,8 @@ def screen(tmp, measure, add):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--heap", action="store_true")
-    mode.add_argument("--add", action="store_true")
+    parser.add_argument("--heap", action="store_true")
+    parser.add_argument("--add", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
         try:
