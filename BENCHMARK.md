@@ -72380,3 +72380,25 @@ Source advances and initialization retain full refreshes. At a stable
 source only a new target or advancing acknowledgment changes lag.
 T205 measures separate per-space LSN metrics. CPU timing awaits CP4493
 and FTS-205 (load 17.76/13.95/13.71).
+
+## CP5130 — FIFO replication dequeue
+
+TestHTTPReplicatorPendingFIFO compared 892f0722d and circular storage
+at depth 128 over 512 remove/refill cycles. It compares physical IDs
+before and after each removal, including the cleared slot. The original
+slice failed the one-slot limit before the change.
+
+| Pending metadata work | Before | After |
+| --- | ---: | ---: |
+| Slots changed by removal | 65536 | 512 |
+| Steady-state allocations per cycle, 100 runs | 0 | 0 |
+| Final capacity | 128 | 128 |
+
+The ring adds one head index per replicator. Growth of a wrapped full
+queue copies the old metadata again into logical order in the new array.
+Non-head cancellations can still move entries. The allocation check
+isolates metadata storage with empty tasks and excludes growth.
+Separate tests cover target references, duplicate suppression, oldest
+job snapshots, wrapped growth, byte accounting and all 3367 cancellation
+positions across heads and occupancies for capacities 1 through 12.
+CPU timing awaits CP4493 and FTS-205 (load 15.48/15.67/14.53).

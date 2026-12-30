@@ -152,7 +152,8 @@ type HTTPReplicator struct {
 	queueSeq                 uint64
 	deadSeq                  uint64
 	deadLimit                int
-	pending                  []replicationQueueMeta
+	pending                  []replicationQueueMeta // len counts live jobs from pendingHead, wrapping at cap
+	pendingHead              int
 	outboxRestoreCursor      uint64
 	outboxRestoreBacklog     bool
 	deadLetters              []ReplicationDeadLetter
@@ -1289,12 +1290,23 @@ func (replicator *HTTPReplicator) prepareAsyncJobForQueue(job replicationJob) (r
 }
 
 func (replicator *HTTPReplicator) pendingAsyncJobLocked(id uint64) bool {
-	for i := range replicator.pending {
-		if replicator.pending[i].id == id {
-			return true
+	return replicator.pendingIndexLocked(id) >= 0
+}
+
+func (replicator *HTTPReplicator) pendingIndexLocked(id uint64) int {
+	slots := replicator.pending[:cap(replicator.pending)]
+	end := replicator.pendingHead + len(replicator.pending)
+	for i := replicator.pendingHead; i < min(end, len(slots)); i++ {
+		if slots[i].id == id {
+			return i
 		}
 	}
-	return false
+	for i := 0; i < end-len(slots); i++ {
+		if slots[i].id == id {
+			return i
+		}
+	}
+	return -1
 }
 
 func (replicator *HTTPReplicator) asyncQueueBytesAvailableLocked(additional uint64) bool {
@@ -1402,13 +1414,31 @@ func (replicator *HTTPReplicator) appendPendingAsyncJobLocked(job replicationJob
 // The caller checked that the ID is absent under the same lock. Charge
 // exactly the estimate used for admission, including for nested payloads.
 func (replicator *HTTPReplicator) appendNewPendingAsyncJobLocked(job *replicationJob, estimatedBytes uint64) {
-	replicator.pending = append(replicator.pending, replicationQueueMeta{
+	meta := replicationQueueMeta{
 		id:             job.id,
 		key:            job.result.Key,
 		targets:        replicationJobTargetIDs(job.tasks),
 		enqueuedAt:     job.enqueuedAt,
 		estimatedBytes: estimatedBytes,
-	})
+	}
+	pending := replicator.pending
+	if len(pending) == cap(pending) {
+		// Growth gives us a distinct backing array. Unwrap the old jobs
+		// into it without allocating another temporary slice.
+		replicator.pending = append(pending, meta)
+		if head := replicator.pendingHead; head != 0 {
+			n := copy(replicator.pending, pending[head:])
+			copy(replicator.pending[n:], pending[:head])
+			replicator.pendingHead = 0
+		}
+	} else {
+		tail := replicator.pendingHead + len(pending)
+		if tail >= cap(pending) {
+			tail -= cap(pending)
+		}
+		pending[:cap(pending)][tail] = meta
+		replicator.pending = pending[:len(pending)+1]
+	}
 	replicator.queueStats.EstimatedQueuedBytes = addReplicationByteEstimate(replicator.queueStats.EstimatedQueuedBytes, estimatedBytes)
 }
 
@@ -1473,21 +1503,33 @@ func (replicator *HTTPReplicator) clearAsyncInFlight(job replicationJob) {
 }
 
 func (replicator *HTTPReplicator) removePendingLocked(id uint64) uint64 {
-	for idx, meta := range replicator.pending {
-		if meta.id != id {
-			continue
-		}
-		copy(replicator.pending[idx:], replicator.pending[idx+1:])
-		replicator.pending[len(replicator.pending)-1] = replicationQueueMeta{}
-		replicator.pending = replicator.pending[:len(replicator.pending)-1]
-		if meta.estimatedBytes >= replicator.queueStats.EstimatedQueuedBytes {
-			replicator.queueStats.EstimatedQueuedBytes = 0
-		} else {
-			replicator.queueStats.EstimatedQueuedBytes -= meta.estimatedBytes
-		}
-		return meta.estimatedBytes
+	idx := replicator.pendingIndexLocked(id)
+	if idx < 0 {
+		return 0
 	}
-	return 0
+	slots := replicator.pending[:cap(replicator.pending)]
+	charge := slots[idx].estimatedBytes
+	head := replicator.pendingHead
+	end := head + len(replicator.pending)
+	// Close a cancellation gap within one contiguous run. A FIFO pop
+	// advances the head without moving any remaining metadata.
+	if idx >= head && (end > len(slots) || idx-head <= end-1-idx) {
+		copy(slots[head+1:idx+1], slots[head:idx])
+		slots[head] = replicationQueueMeta{}
+		replicator.pendingHead++
+		if replicator.pendingHead == len(slots) || len(replicator.pending) == 1 {
+			replicator.pendingHead = 0
+		}
+	} else {
+		if end > len(slots) {
+			end -= len(slots)
+		}
+		copy(slots[idx:end-1], slots[idx+1:end])
+		slots[end-1] = replicationQueueMeta{}
+	}
+	replicator.pending = replicator.pending[:len(replicator.pending)-1]
+	replicator.queueStats.EstimatedQueuedBytes -= min(charge, replicator.queueStats.EstimatedQueuedBytes)
+	return charge
 }
 
 func (replicator *HTTPReplicator) recordAsyncDropped() {
@@ -1701,7 +1743,7 @@ func (replicator *HTTPReplicator) queueStatsLocked() ReplicationQueueStats {
 	}
 	stats.VectorClock = replicator.replicationVectorClockLocked(stats)
 	if len(replicator.pending) > 0 {
-		oldest := replicator.pending[0]
+		oldest := replicator.pending[:cap(replicator.pending)][replicator.pendingHead]
 		stats.OldestQueuedAt = cloneTimePtr(&oldest.enqueuedAt)
 		stats.OldestQueuedAgeMillis = now.Sub(oldest.enqueuedAt).Milliseconds()
 		stats.OldestQueuedKey = oldest.key

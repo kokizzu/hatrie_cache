@@ -2715,6 +2715,138 @@ func TestJournalBackedReplicationOutboxPersistsReferenceAndRestoresExactPayload(
 	}
 }
 
+func TestHTTPReplicatorPendingOrder(t *testing.T) {
+	r := &HTTPReplicator{queue: make(chan replicationJob, 8), pending: make([]replicationQueueMeta, 0, 8)}
+	var ids []uint64
+	check := func() {
+		t.Helper()
+		stats := r.LastResult().Queue
+		var total uint64
+		for _, id := range ids {
+			total += id
+			if !r.pendingAsyncJobLocked(id) {
+				t.Fatalf("missing %d from %v", id, ids)
+			}
+		}
+		if len(r.pending) != len(ids) || stats.EstimatedQueuedBytes != total {
+			t.Fatalf("wrong pending accounting for %v", ids)
+		}
+		if len(ids) != 0 && (stats.OldestQueuedKey != strconv.FormatUint(ids[0], 10) ||
+			!reflect.DeepEqual(stats.OldestQueuedTargets, []string{"node-b"})) {
+			t.Fatalf("wrong oldest metadata for %v", ids)
+		}
+		for _, meta := range r.pending[:cap(r.pending)] {
+			if meta.id == 0 && (meta.key != "" || meta.targets != nil || !meta.enqueuedAt.IsZero() || meta.estimatedBytes != 0) {
+				t.Fatal("unused slot retains metadata")
+			}
+		}
+	}
+	add := func(id uint64) {
+		job := tr050ReplicationJob(id, 8)
+		job.result.Key = strconv.FormatUint(id, 10)
+		r.appendNewPendingAsyncJobLocked(&job, id)
+		r.appendPendingAsyncJobLocked(job)
+		ids = append(ids, id)
+		check()
+	}
+	remove := func(i int) {
+		id := ids[i]
+		if r.removePendingLocked(id) != id || r.removePendingLocked(id) != 0 {
+			t.Fatalf("wrong removal charge for %d", id)
+		}
+		ids = append(ids[:i], ids[i+1:]...)
+		check()
+	}
+	for id := uint64(1); id <= 8; id++ {
+		add(id)
+	}
+	for i := 0; i < 4; i++ {
+		remove(0)
+	}
+	for id := uint64(9); id <= 12; id++ {
+		add(id)
+	}
+	remove(1)
+	remove(4)
+	remove(len(ids) - 1)
+	for id := uint64(13); id <= 24; id++ {
+		add(id)
+	}
+	for len(ids) > 0 {
+		remove(0)
+	}
+	add(25)
+	remove(0)
+}
+
+func TestHTTPReplicatorPendingCancellation(t *testing.T) {
+	for capacity := 1; capacity <= 12; capacity++ {
+		for head := 0; head < capacity; head++ {
+			for count := 1; count <= capacity; count++ {
+				for cancel := 0; cancel < count; cancel++ {
+					slots := make([]replicationQueueMeta, capacity)
+					r := &HTTPReplicator{pending: slots[:count], pendingHead: head}
+					for i := 0; i < count; i++ {
+						slots[(head+i)%capacity] = replicationQueueMeta{id: uint64(i + 1), key: "live", estimatedBytes: 1}
+					}
+					r.queueStats.EstimatedQueuedBytes = uint64(count)
+					r.removePendingLocked(uint64(cancel + 1))
+					for i := 0; i < capacity; i++ {
+						var want replicationQueueMeta
+						if i < count-1 {
+							id := uint64(i + 1)
+							if i >= cancel {
+								id++
+							}
+							want = replicationQueueMeta{id: id, key: "live", estimatedBytes: 1}
+						}
+						if !reflect.DeepEqual(slots[(r.pendingHead+i)%capacity], want) {
+							t.Fatalf("capacity=%d head=%d count=%d cancel=%d offset=%d", capacity, head, count, cancel, i)
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+func TestHTTPReplicatorPendingFIFO(t *testing.T) {
+	const depth = 128
+	r := &HTTPReplicator{pending: make([]replicationQueueMeta, 0, depth)}
+	var job replicationJob
+	push := func() {
+		job.id++
+		r.appendNewPendingAsyncJobLocked(&job, 1)
+	}
+	for i := 0; i < depth; i++ {
+		push()
+	}
+	var before [depth]uint64
+	changes := 0
+	for id := uint64(1); id <= 4*depth; id++ {
+		for i := range r.pending {
+			before[i] = r.pending[i].id
+		}
+		if r.removePendingLocked(id) != 1 {
+			t.Fatal("missing FIFO entry")
+		}
+		for i, meta := range r.pending[:depth] {
+			if meta.id != before[i] {
+				changes++
+			}
+		}
+		push()
+	}
+	allocs := testing.AllocsPerRun(100, func() {
+		r.removePendingLocked(job.id - depth + 1)
+		push()
+	})
+	t.Logf("changed slots=%d allocations per cycle=%g", changes, allocs)
+	if changes != 4*depth || allocs != 0 || cap(r.pending) != depth || r.queueStats.EstimatedQueuedBytes != depth {
+		t.Fatal("unexpected FIFO work or storage")
+	}
+}
+
 func TestHTTPReplicatorIncrementalLag(t *testing.T) {
 	r := &HTTPReplicator{queue: make(chan replicationJob, 1)}
 	job := replicationJob{tasks: replicationGroupingBenchmarkTasks(128, 128)}

@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5130 FIFO replication dequeue — 2026-12-31 06:31 SGT
+
+- make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestHTTPReplicatorPending' GOFLAGS='-count=1 -v' passed both baseline tests on 892f0722d (20.43s wait plus 18.82s execution). Tightened one-slot check failed as expected with 65536 changes (64.98s plus 15.57s). Both passed after implementation (zero wait plus 15.39s).
+- GOFLAGS=-race make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(ReplicationRegion|ReplicationSequence|ReplicationFencing|LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|TR050ReplicationByteBudget|ReplicationJobEstimatedBytes|AsyncOutboxQueues|JournalBackedReplicationOutbox)' passed 118 including exhaustive small-ring cancellations (23.03s wait plus 34.15s execution).
+- Four optimization-tmp-current-status checks returned zero. Final scoped /tmp scan empty.
+
 ## CP5129 Incremental async replication lag — 2026-12-31 06:25 SGT
 
 - agent-tools Makefile test PKG=./hat/hatCache RUN=^TestHTTPReplicatorIncrementalLag$ with -count=1 -covermode=count and private profiles passed on bac52563e (18.23s) and after (26.41s). Both had zero scheduling wait.
