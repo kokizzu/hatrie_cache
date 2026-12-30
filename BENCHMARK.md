@@ -67563,3 +67563,17 @@ passed the same 21 checks per build under the race detector. These cover
 13 wire cases, restore characterization, backing transitions and importer
 use. Package vet with `-race` passed on both sources. Race instrumentation
 is excluded from stack, heap and CPU comparisons.
+
+## CP4926 — Roaring benchmark workload parity
+
+On 21648b32f with Go 1.26.11 linux/amd64, `make -s test-roaring-snapshot-inputs`
+found `BenchmarkRoaringBitmapSnapshot` in both binaries without timing it.
+Only Snapshot runs inside b.Loop. The untimed check used the same 13 cases
+in CP4924 order. After each of seven calls per case it checked the complete
+snapshot against the independent reference and compared the current input
+values with a saved copy. All 91 calls per build passed.
+
+For each case the fixture recorded the name, ordered input values and last
+JSON output. Both records matched byte for byte with cmp (385,731 bytes
+each, SHA-256 `c364090ee44b6dc98b5781ea885b70dd865a779d08d1a011e5cdf7b0a33d0952`).
+Keep CPU timing behind the existing FTS-205, host load and control checks.

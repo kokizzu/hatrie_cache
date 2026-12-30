@@ -15,6 +15,10 @@ test-roaring-snapshot-heap:
 test-roaring-snapshot-race-vet:
 	bash scripts/test_primary_fixtures.sh roaring-race
 
+.PHONY: test-roaring-snapshot-inputs
+test-roaring-snapshot-inputs:
+	bash scripts/test_primary_fixtures.sh roaring-inputs
+
 .PHONY: test-sparse-snapshot-primary
 test-sparse-snapshot-primary:
 	bash scripts/test_primary_fixtures.sh sparse-snapshot

@@ -79633,7 +79633,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 
 - [x] 2026-12-30 16:21 (0:03) Verified six stable controls and six split samples per input. All 15,600 outputs matched with identical allocations and bytes across 13 inputs. The shared sampler reproduced CP4918. See [results](BENCHMARK.md#cp4924--roaring-split-heap-parity).
 - [x] 2026-12-30 16:25 (0:01) CP4925 — Both Roaring builds passed 21 matching race checks and package vet. See [scope](BENCHMARK.md#cp4925--roaring-race-and-vet-checks).
-- [ ] CP4926 — Verify matching untimed Roaring benchmark inputs and output bytes across both builds for all 13 cases before scheduling CPU comparisons.
+- [x] 2026-12-30 16:27 (0:01) CP4926 — Both builds passed 91 untimed checks each. All 13 cases matched byte for byte. See [workload evidence](BENCHMARK.md#cp4926--roaring-benchmark-workload-parity).
+- [ ] CP4927 — Extend the paired scheduler to Roaring and verify control order and refusal paths before any timing. Preserve CP4926 parity checks.
 - [ ] Sparse split CPU timing — Both FTS-205 receipts absent and load 16.12/16.05/16.77 at 16:03 SGT. Require FTS-205, CP4493 host checks and stable unchanged arms before comparing or adopting.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.

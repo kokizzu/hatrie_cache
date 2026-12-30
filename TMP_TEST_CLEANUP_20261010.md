@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4926 Roaring benchmark inputs — 2026-12-30 16:27 SGT
+
+On 21648b32f the focused TestRoaringSnapshotBenchmarkInputs passed before
+adding the benchmark (4.54s). The scheduled test-roaring-snapshot-inputs
+passed in 24.27s with no queue delay. Both runs reported zero leftovers.
+Verified /tmp/hatrie-primary-fixtures.U18gaRhj absent after comparison.
+
 ## CP4925 Roaring race and vet — 2026-12-30 16:25 SGT
 
 First confirmed the missing test-roaring-snapshot-race-vet target (0.07s).

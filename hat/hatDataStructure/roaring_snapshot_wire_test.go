@@ -1,11 +1,42 @@
 package hatDataStructure
 
 import (
+	"encoding/json"
 	"os"
 	"reflect"
 	"slices"
 	"testing"
 )
+
+func TestRoaringSnapshotBenchmarkInputs(t *testing.T) {
+	names := []string{"empty", "singleton", "pair", "promoted", "array-limit", "bitmap", "mixed",
+		"singletons-256", "pairs-256", "distinct", "alternating", "pair-tail", "count-change"}
+	cases := sparseSnapshotCases()
+	if len(cases) != len(names) {
+		t.Fatalf("got %d cases, want %d", len(cases), len(names))
+	}
+	for i, tc := range cases {
+		if tc.name != names[i] {
+			t.Fatalf("case %d got %s, want %s", i, tc.name, names[i])
+		}
+		bitmap, want := tc.roaringFixture()
+		values := slices.Clone(bitmap.Values())
+		var got RoaringBitmapSnapshot
+		for j := range 7 {
+			got = bitmap.Snapshot()
+			if !reflect.DeepEqual(got, want) || !slices.Equal(bitmap.Values(), values) {
+				t.Fatalf("%s operation %d changed the input or output", tc.name, j)
+			}
+		}
+		if os.Getenv("HATRIE_ROARING_COMPARE_INPUTS") == "1" {
+			data, err := json.Marshal(got)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Logf("roaring-input %s %v %s", tc.name, values, data)
+		}
+	}
+}
 
 // The wire payloads use identical low 16-bit values. The shared fixtures
 // use consecutive keys ending at the maximum, so narrowing maps them to
@@ -26,6 +57,25 @@ func (tc sparseSnapshotCase) roaringFixture() (RoaringBitmap, RoaringBitmapSnaps
 		}
 	}
 	return bitmap, want
+}
+
+func BenchmarkRoaringBitmapSnapshot(b *testing.B) {
+	for _, tc := range sparseSnapshotCases() {
+		b.Run(tc.name, func(b *testing.B) {
+			bitmap, want := tc.roaringFixture()
+			if !reflect.DeepEqual(bitmap.Snapshot(), want) {
+				b.Fatal("warmup mismatch")
+			}
+			b.ReportAllocs()
+			var got RoaringBitmapSnapshot
+			for b.Loop() {
+				got = bitmap.Snapshot()
+			}
+			if !reflect.DeepEqual(got, want) {
+				b.Fatal("snapshot mismatch")
+			}
+		})
+	}
 }
 
 func TestRoaringBitmapSnapshotWire(t *testing.T) {
