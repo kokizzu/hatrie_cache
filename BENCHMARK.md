@@ -65887,3 +65887,14 @@ Hatrie's nearest FTS owner is the opt-in `TokenPostingsIndex`. `Upsert` tokenize
 The five catalog screen found no exact Product Idea Gap, Engine, Backlog, Round 2, or Redpanda owner. CH-U48 ranked postings, TT-024 SQL text/prefix postings, and CH-26 phrase/proximity indexing are adjacent but distinct. FTS-019 token postings and FTS-021 prefix search also remain separate. No exact FTS-257 Hatrie attempt, dedicated repeated-Upsert benchmark, or matched local timing exists.
 
 Exclude direct transfer because Hatrie has no persistent word-FST rebuild lifecycle or higher-level production caller. No Hatrie code, public API, contract, or behavior changed.
+
+<a id="cp4860-source-screen-tantivy-pr-3292-terms-bucket-key-tiebreak-2026-12-30"></a>
+## CP4860 source screen: Tantivy PR #3292 terms-bucket key tie-break — 2026-12-30
+
+As checked on 2026-12-30, [Tantivy PR #3292](https://github.com/quickwit-oss/tantivy/pull/3292) is open and non-draft at head `e739e52c3aaa0be04ad50f33f8493ddd88149530`, created 2026-11-26 and last updated 2026-12-26. It orders equal-count or equal-metric terms buckets by ascending key before segment/shard pruning so reversing shard merge order cannot change selected results. For IP terms it compares displayed strings. It adds regression tests for reversed shard merges and cutoffs with missing values, signed zero, and empty buckets. The PR reports no comparative performance measurement. Its reviews collection is empty; one automated review summary says no findings and two discussion comments are present.
+
+Hatrie's FTS implementation has row-set token postings, not a terms-facet or nested bucket collector. Flat SQL GROUP BY allocates group states for actual keys and honors the SQL query's explicit ordering; it does not implement distributed terms top-k. `TokenPostingsIndex` membership rows do not define bucket-key tie order. The adjacent focused target `test-ch042-columnar-dictionary-group` passed in 3.5 seconds wall time and `test-ch025-token-postings` passed in 0.8 seconds wall time, but neither exercises Tantivy terms aggregation. No equivalent Hatrie parity case, matching production caller, or candidate benchmark exists.
+
+The five-catalog crosswalk found no exact Product, Engine, Backlog, Round 2, or Redpanda owner. FTS-018 concerns terms-bucket storage/top-k, FTS-033 nested sub-aggregation pruning, FTS-066/222 composite aggregation, and CH-U46 ASOF duplicate-key semantics; these are adjacent and distinct.
+
+Exclude direct transfer because it changes visible tie ordering and Hatrie has no compatible owner. No Hatrie code, API, contract, or behavior changed.

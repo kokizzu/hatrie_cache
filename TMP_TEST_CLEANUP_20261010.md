@@ -36140,6 +36140,18 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4860 source-inventory validation — 2026-12-30
+
+- Resume preflight fetched verified `origin/master` at `b574e30d2d42e3f81cf9f857185ecdaf5630f187`; `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, only local `master`, and no staged, modified, or non-ignored untracked paths. The 27 previously classified ignored roots remain preserved.
+- Baseline `make -s test-ch025-token-postings` passed (package time 0.086s, command wall time 0.8s); its immediate owned-temp audit returned total 0 and `remaining: []`.
+- Baseline `make -s test-ch042-columnar-dictionary-group` passed (`hatrie_cache/hat/hatSql`, package time 0.032s, command wall time 3.5s); its immediate owned-temp audit returned total 0 and `remaining: []`. This covers adjacent flat SQL grouping, not a Tantivy terms-facet contract.
+- Test-first updater gate: `make -s test-fts-source-catalog-update` failed with the expected `NameError: source_edits_cp4860 not defined` before catalog writes. The immediate owned-temp audit returned total 0 and `remaining: []`.
+- The first implemented CP4860 updater self-test stopped before catalog writes because its cleanup assertion expected `no exact FTS-258 Hatrie attempt`, while the pending note said `no exact FTS-258 local attempt`. The immediate owned-temp audit returned total 0 and `remaining: []`; the cleanup wording now matches the asserted Hatrie-specific scope.
+- After correcting that assertion, `make -s test-fts-source-catalog-update` passed in 10.7s wall time, including the full CP4860 apply/verify/receipt fixture. Its immediate owned-temp audit returned total 0 and `remaining: []`.
+- Current GitHub metadata records open, non-draft Tantivy PR #3292 at head `e739e52c3aaa0be04ad50f33f8493ddd88149530`, created 2026-11-26 and last updated 2026-12-26. Its body breaks equal-count/metric terms bucket ties by ascending key before pruning to keep results stable under reversed shard merges; it adds tests for reversed merges, cutoffs, missing values, signed zero, and empty buckets. The PR has no comparative benchmark or formal review submissions; one automated review summary reports no findings, plus two short discussion comments.
+- Hatrie's FTS path has row-set postings and no terms-facet collector or nested bucket map. Flat SQL GROUP BY is adjacent; it preserves user-specified ordering and does not implement distributed terms top-k. FTS-018/033 are adjacent but distinct, FTS-066/222 cover composite collection and duplicate-doc counts, and CH-U46 covers ASOF join ties. No exact FTS-258 Hatrie attempt or matched timing exists.
+- Exclude direct transfer because it changes observable result ordering for tied terms buckets and there is no compatible Hatrie owner. No Hatrie code, contract, or behavior changed.
+- Final catalog validation and publication receipt remain pending.
 ## CP4859 source-inventory validation — 2026-12-30
 
 - Resume preflight fetched verified `origin/master` at `26eab098f1a26bc89ed0bd7092abf92a2b984fa6`; `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`. No staged, modified, or non-ignored untracked paths were present; 27 previously classified ignored roots remain preserved.
