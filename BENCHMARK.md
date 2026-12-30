@@ -71891,3 +71891,27 @@ rejected mismatched, truncated and oversized event IDs with valid
 checksums and returned no partial snapshot. After clearing the input,
 the decoded state matched the source and re-encoded byte for byte.
 No CPU claim pending FTS-205 and CP4493 (14.87/10.81/10.25).
+
+## CP5109 — Connector restore history ownership
+
+RestoreSnapshot transfers privately decoded event slices into the registry.
+The public decoder keeps its existing slice shape. The constructor
+still copies caller-owned histories. No matching prior rejection found.
+
+TestMU01ConnectorRestoreAllocations used 50 fresh destinations per case
+with 64 connectors, 96 events and the same 4331-byte fixture shape.
+
+| Allocations per call | 4c42b0565 | Candidate |
+| --- | ---: | ---: |
+| Restore | 262 | 198 |
+| Restore then stop all 64 | 326 | 262 |
+
+The subsequent stops still cost 64 allocations. Capacity matched the
+old append-to-nil copy for eight history lengths including wrapped
+histories. Tests checked payload clearing, ring order after 34 more
+transitions, constructor isolation and failed restore atomicity.
+
+The ordinary allocation ceilings failed under race instrumentation.
+Both versions measured 262 and 326 with race enabled. Keep this
+allocation test in normal builds and run behavioral checks in both.
+No CPU claim pending FTS-205 and CP4493 (14.20/12.42/10.96).

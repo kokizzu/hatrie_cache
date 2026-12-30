@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"hash/crc32"
+	"slices"
 	"sort"
 	"time"
 )
@@ -94,6 +95,10 @@ func (r *ConnectorRegistry) MarshalSnapshot() ([]byte, error) {
 // UnmarshalConnectorRegistrySnapshot decodes and validates a connector
 // checkpoint without creating or starting any connector implementations.
 func UnmarshalConnectorRegistrySnapshot(payload []byte) (ConnectorRegistrySnapshot, error) {
+	return decodeConnectorRegistrySnapshot(payload, false)
+}
+
+func decodeConnectorRegistrySnapshot(payload []byte, forRestore bool) (ConnectorRegistrySnapshot, error) {
 	if len(payload) < connectorSnapshotHeaderSize+connectorSnapshotChecksumSize || len(payload) > maxConnectorSnapshotBytes {
 		return ConnectorRegistrySnapshot{}, ErrConnectorSnapshotInvalid
 	}
@@ -142,7 +147,13 @@ func UnmarshalConnectorRegistrySnapshot(payload []byte) (ConnectorRegistrySnapsh
 			return ConnectorRegistrySnapshot{}, ErrConnectorSnapshotInvalid
 		}
 		totalEvents += int(eventCount)
-		events := make([]ConnectorEvent, 0, int(eventCount))
+		var events []ConnectorEvent
+		if forRestore {
+			// Match the capacity of the previous append-to-nil history copy.
+			events = slices.Grow(events, int(eventCount))
+		} else {
+			events = make([]ConnectorEvent, 0, int(eventCount))
+		}
 		for eventIndex := uint64(0); eventIndex < eventCount; eventIndex++ {
 			sequence, ok := readConnectorSnapshotUvarint(body, &offset)
 			if !ok {
@@ -208,7 +219,7 @@ func NewConnectorRegistryFromSnapshot(snapshot ConnectorRegistrySnapshot, connec
 	if err != nil {
 		return nil, err
 	}
-	if err := registry.restoreSnapshot(snapshot, connectors); err != nil {
+	if err := registry.restoreSnapshot(snapshot, connectors, false); err != nil {
 		return nil, err
 	}
 	return registry, nil
@@ -221,14 +232,14 @@ func (r *ConnectorRegistry) RestoreSnapshot(payload []byte, connectors map[strin
 	if r == nil {
 		return ErrConnectorSnapshotInvalid
 	}
-	snapshot, err := UnmarshalConnectorRegistrySnapshot(payload)
+	snapshot, err := decodeConnectorRegistrySnapshot(payload, true)
 	if err != nil {
 		return err
 	}
-	return r.restoreSnapshot(snapshot, connectors)
+	return r.restoreSnapshot(snapshot, connectors, true)
 }
 
-func (r *ConnectorRegistry) restoreSnapshot(snapshot ConnectorRegistrySnapshot, connectors map[string]Connector) error {
+func (r *ConnectorRegistry) restoreSnapshot(snapshot ConnectorRegistrySnapshot, connectors map[string]Connector, ownsHistory bool) error {
 	if err := validateConnectorRegistrySnapshot(snapshot); err != nil {
 		return err
 	}
@@ -242,7 +253,10 @@ func (r *ConnectorRegistry) restoreSnapshot(snapshot ConnectorRegistrySnapshot, 
 		if !ok || connector == nil {
 			return ErrConnectorSnapshotConnectorMismatch
 		}
-		events := append([]ConnectorEvent(nil), saved.Events...)
+		events := saved.Events
+		if !ownsHistory {
+			events = append([]ConnectorEvent(nil), events...)
+		}
 		entries[saved.Status.ID] = &managedConnector{
 			id:        saved.Status.ID,
 			connector: connector,

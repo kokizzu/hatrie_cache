@@ -14,6 +14,67 @@ import (
 	"time"
 )
 
+func TestMU01ConnectorRestoreHistoryOwnership(t *testing.T) {
+	ctx := context.Background()
+	const id = "orders"
+	impl := map[string]Connector{id: benchmarkLifecycleConnector{}}
+	for _, count := range []int{0, 1, 2, 7, 15, 31, 32, 35} {
+		source, err := NewConnectorRegistry(ConnectorRegistryOptions{HistoryLimit: 32})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := source.Register(id, impl[id]); err != nil {
+			t.Fatal(err)
+		}
+		step := func(r *ConnectorRegistry, i int) {
+			t.Helper()
+			op := r.Start
+			if i%2 == 1 {
+				op = r.Pause
+			} else if i > 0 {
+				op = r.Resume
+			}
+			if err := op(ctx, id); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for i := 0; i < count; i++ {
+			step(source, i)
+		}
+		wire, err := source.MarshalSnapshot()
+		if err != nil {
+			t.Fatal(err)
+		}
+		dst, err := NewConnectorRegistry(ConnectorRegistryOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := dst.RestoreSnapshot(wire, impl); err != nil {
+			t.Fatal(err)
+		}
+		clear(wire)
+		want := source.Events(id)
+		if !reflect.DeepEqual(dst.Events(id), want) {
+			t.Fatalf("count=%d: restore changed history", count)
+		}
+		if got, old := cap(dst.connectors[id].events), cap(append([]ConnectorEvent(nil), want...)); got != old {
+			t.Errorf("count=%d: capacity=%d, previous=%d", count, got, old)
+		}
+		for i := count; i < count+34; i++ {
+			step(dst, i)
+		}
+		got := dst.Events(id)
+		if len(got) != 32 {
+			t.Fatalf("count=%d: retained %d events", count, len(got))
+		}
+		for i, event := range got {
+			if event.Sequence != uint64(count+3+i) {
+				t.Fatalf("count=%d event=%d sequence=%d", count, i, event.Sequence)
+			}
+		}
+	}
+}
+
 func TestMU01ConnectorSnapshotEventIDs(t *testing.T) {
 	r := newMU01BenchmarkRegistry(t)
 	defer r.Close(context.Background())

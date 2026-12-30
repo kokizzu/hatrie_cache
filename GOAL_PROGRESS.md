@@ -79816,7 +79816,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 04:59 (0:01) CP5106 — [Ordered connector encoding](BENCHMARK.md#cp5106--ordered-connector-encoding). Ordered encoding fell from eight allocations to four. Reversed stayed at eight. Passed 300 focused and 232 pipeline race checks.
 - [x] 2026-12-31 05:02 (0:01) CP5107 — [Ordered connector validation](BENCHMARK.md#cp5107--ordered-connector-validation). Rejected the inline map regression. Ordered validation and encoding now use zero and one allocations respectively. Reversed unchanged. Passed 320 focused and 233 pipeline race checks.
 - [x] 2026-12-31 05:04 (0:01) CP5108 — [Connector event ID reuse](BENCHMARK.md#cp5108--connector-event-id-reuse). Decode fell from 225 allocations to 129 for 96 events. Passed 340 focused and 234 pipeline race checks.
-- [ ] CP5109 — Screen reuse of privately decoded histories in RestoreSnapshot. Preserve constructor ownership, failure atomicity and ring order. Compare restore and subsequent transition allocations before adoption.
+- [x] 2026-12-31 05:07 (0:02) CP5109 — [Connector restore history ownership](BENCHMARK.md#cp5109--connector-restore-history-ownership). Saved 64 allocations with and without subsequent stops in ordinary builds. Race instrumentation showed no savings. Passed 380 focused and 235 pipeline race checks.
+- [ ] CP5110 — Screen AsyncInsertDeduplicator.snapshotLocked sorting. Check failed attempts, deterministic source and ID order, detached results and allocation baselines before changing production.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.
