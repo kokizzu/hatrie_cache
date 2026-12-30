@@ -66854,3 +66854,25 @@ actual representation. Both encoders matched JSON of the original sorted
 input in all 27 cases. Visitor capacity equaled encoded length throughout.
 The six fixed workloads reproduced their allocation, length and capacity
 summaries. Capacity does not measure allocated bytes. CP4406 timing remains open.
+
+## CP4897 FTS-259 two ordered partition heads — 2026-12-30
+
+Lucene revision `53a5352d440f71f20925b885b563e379e03586c6` selects
+DisiPriorityQueue2 for up to two iterators. It stores two heads and
+reorders them by direct comparison. The source gives no matched timing.
+See FTS_PRODUCT_IDEAS.md for both source files. In Hatrie the opt-in
+SQL page merge boxes each head through container/heap. Six existing
+pagination tests passed on 38d64804a. The 16-partition comparison in
+CROSS_PARTITION_PAGINATION.md cannot quantify the two-partition cost.
+No matching local trial found. CP4355 stopped in ranked union controls.
+Its equal-ID collapse would lose tied SQL rows.
+
+First measure unchanged ExecuteSQLQueryKeysetPage with one, two and
+16 partitions of 256 rows each, alternating keys and tied keys with
+filtering. Use 32-row first and resumed pages. Verify ordered IDs,
+columns, HasMore and decoded offsets against independent expected rows.
+Run three primary pairs per case with AllocsPerRun(10) on one P.
+Require exact repeated counts before considering a two-partition
+overlay. Require fewer allocations for two and no increase elsewhere,
+exact cursor bytes, cancellation and error parity, and stable matched
+CPU and byte controls before adoption. No timing or production change.

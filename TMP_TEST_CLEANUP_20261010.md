@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4897 partitioned keyset review — 2026-12-30 14:10 SGT
+
+On 38d64804a the agent-tools Make test target for ./hat/hatSql with
+RUN=^TestSQLPartitionedKeysetPagination passed six tests. Slot wait
+71.08s, execution 20.32s, test bodies 0.010s. Immediate temp audit zero.
+The first adoption audit rejected the missing CP4897 heading. Added
+the heading to GOAL_PROGRESS.md and reran the audit. No temp residue.
+
 ## CP4895 bitmap widths — 2026-12-30 14:03 SGT
 
 On 96e1b5f82 test-sql-bitmap-json-primary passed at 14:02 and 14:03.
