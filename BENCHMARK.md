@@ -66687,3 +66687,42 @@ without attributing the historical miss to a particular allocation.
 CP4887 will use identical isolation in both builds, require exact
 whole-query repeats in both, and retain all CP4884 site and median
 gates. No timing or production changes.
+
+## CP4887 SQL 76 combined isolated heap — 2026-12-30
+
+On d5536f0d4 with Go 1.26.11, `make -s inspect-sql-single-add-isolated`
+passed 40 correlated checks per build. Both builds used CP4886 timer
+isolation with restart checks for site profiles and whole-query runs.
+Both full-profile deltas agreed per case. Each unprofiled cell repeated
+exactly across three fresh processes per build, four calls per process.
+All 20 target cases dropped to zero allocations under the scalar
+evaluator. Whole-query results include parsing.
+
+| Shape | Rows | Workers | Bytes/call | Allocations/call | Bytes saved (5%/block) |
+|---|---:|---:|---:|---:|---|
+| add | 1 | 0 | 10440 → 8984 | 55 → 37 | ███ 13.9% |
+| add | 1 | 4 | 10440 → 8984 | 55 → 37 | ███ 13.9% |
+| add | 2 | 0 | 12792 → 9880 | 78 → 42 | █████ 22.8% |
+| add | 2 | 4 | 13528 → 10620 | 89 → 53 | ████ 21.5% |
+| add | 16 | 0 | 45976 → 22680 | 400 → 112 | ██████████ 50.7% |
+| add | 16 | 4 | 47784 → 24488 | 415 → 127 | ██████████ 48.8% |
+| add | 256 | 0 | 616856 → 244120 | 5920 → 1312 | ████████████ 60.4% |
+| add | 256 | 4 | 632472 → 259736 | 5935 → 1327 | ████████████ 58.9% |
+| add | 1024 | 0 | 2424472 → 933528 | 23584 → 5152 | ████████████ 61.5% |
+| add | 1024 | 4 | 2477720 → 986776 | 23599 → 5167 | ████████████ 60.2% |
+| field | 1 | 0 | 9104 → 7656 | 50 → 33 | ███ 15.9% |
+| field | 1 | 4 | 9104 → 7656 | 50 → 33 | ███ 15.9% |
+| field | 2 | 0 | 11448 → 8552 | 72 → 38 | █████ 25.3% |
+| field | 2 | 4 | 12188 → 9292 | 83 → 49 | █████ 23.8% |
+| field | 16 | 0 | 44520 → 21352 | 380 → 108 | ██████████ 52.0% |
+| field | 16 | 4 | 46328 → 23160 | 395 → 123 | ██████████ 50.0% |
+| field | 256 | 0 | 613480 → 242792 | 5660 → 1308 | ████████████ 60.4% |
+| field | 256 | 4 | 629096 → 258408 | 5675 → 1323 | ████████████ 58.9% |
+| field | 1024 | 0 | 2414952 → 932200 | 22556 → 5148 | ████████████ 61.4% |
+| field | 1024 | 4 | 2468200 → 985448 | 22571 → 5163 | ████████████ 60.1% |
+
+All 50 fallback cases matched at both scopes. Literal 1024/4 used
+2476392 bytes and 23595 allocations per query on both builds, including
+1490944 bytes and 17920 objects attributed to the evaluator. This
+qualifies the isolated allocation comparison only. The original CP4884
+miss stands. CPU timing and production adoption remain deferred.

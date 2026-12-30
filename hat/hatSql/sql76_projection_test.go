@@ -104,13 +104,13 @@ func checkScalarProjectionControls(t *testing.T, query string) {
 func TestSQLCorrelatedProjectionMatrix(t *testing.T) {
 	isolate := os.Getenv("SQL76_SCREEN") == "literal-profile"
 	measure := os.Getenv("SQL76_SCREEN") == "heap"
-	if (isolate || measure) && os.Getenv("SQL76_TIMER_ISOLATION") == "1" {
-		hatSql.IsolateProjectionTimer(t)
-		t.Log("SQL76 timer isolated")
-	}
 	addTrial := os.Getenv("SQL76_SCREEN") == "add-sites"
 	fieldTrial := addTrial || os.Getenv("SQL76_SCREEN") == "field-sites"
 	sites := fieldTrial || os.Getenv("SQL76_SCREEN") == "sites"
+	if (isolate || measure || sites) && os.Getenv("SQL76_TIMER_ISOLATION") == "1" {
+		hatSql.IsolateProjectionTimer(t)
+		t.Log("SQL76 timer isolated")
+	}
 	serial, _ := strconv.Atoi(os.Getenv("SQL76_SERIAL"))
 	worker, _ := strconv.Atoi(os.Getenv("SQL76_WORKER"))
 	if sites && (runtime.GOMAXPROCS(0) != 1 || runtime.MemProfileRate != 1 || serial <= 0 || worker <= 0 || worker == serial) {

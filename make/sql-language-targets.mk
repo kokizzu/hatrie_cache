@@ -32,6 +32,10 @@ inspect-sql-scope-queries:
 inspect-sql-expression-scope:
 	python3 -B scripts/sql_subquery_scope.py
 
+.PHONY: inspect-sql-single-add-isolated
+inspect-sql-single-add-isolated:
+	python3 -B scripts/sql_single_field.py --add --heap --isolate
+
 .PHONY: inspect-sql-projection-timer
 inspect-sql-projection-timer:
 	python3 -B scripts/sql_single_field.py --timer-control

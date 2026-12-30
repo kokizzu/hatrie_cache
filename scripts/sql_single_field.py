@@ -148,15 +148,18 @@ def sample(binary, env, mode):
     return cells
 
 
-def heap(tmp, env, add):
+def heap(tmp, env, add, isolate):
     samples = {}
+    measurement = dict(env, SQL76_TIMER_ISOLATION="1") if isolate else env
     targets = {"field", "add"} if add else {"field"}
     trial = "add-sites" if add else "field-sites"
     for arm in ("primary", "field"):
         binary = build(tmp, env, arm, False, add)
         parity(binary, env)
-        sites = sample(binary, env, "sites" if arm == "primary" else trial)
-        whole = [sample(binary, env, "heap") for _ in range(3)]
+        sites = sample(binary, measurement, "sites" if arm == "primary" else trial)
+        whole = [sample(binary, measurement, "heap") for _ in range(3)]
+        if isolate:
+            require_stable(whole)
         samples[arm] = sites, whole
     misses = []
     for key in sorted(samples["primary"][0]):
@@ -178,6 +181,15 @@ def heap(tmp, env, add):
         raise ValueError(f"allocation gate missed {len(misses)} cases")
 
 
+def require_stable(whole):
+    unstable = [key for key in whole[0] if len({row[key] for row in whole}) != 1]
+    for key in unstable:
+        print("variable", key, [row[key] for row in whole])
+    print("stable cells", len(whole[0])-len(unstable), "of", len(whole[0]), flush=True)
+    if unstable:
+        raise ValueError("unstable unprofiled controls")
+
+
 def literal_profile(tmp, env, timer):
     binary = build(tmp, env, "primary", False)
     parity(binary, env)
@@ -196,15 +208,10 @@ def literal_profile(tmp, env, timer):
         raise ValueError("unstable allocation counts")
     if timer:
         whole = [sample(binary, env, "heap") for _ in range(3)]
-        unstable = [key for key in whole[0] if len({row[key] for row in whole}) != 1]
-        for key in unstable:
-            print("variable", key, [row[key] for row in whole])
-        print("stable cells", len(whole[0])-len(unstable), "of", len(whole[0]), flush=True)
-        if unstable:
-            raise ValueError("unstable unprofiled controls")
+        require_stable(whole)
 
 
-def screen(tmp, measure, add, profile, timer):
+def screen(tmp, measure, add, profile, timer, isolate):
     env = dict(os.environ, TMPDIR=str(tmp), GOTMPDIR=str(tmp), GOFLAGS="", GOWORK="off")
     env.pop("SQL76_SCREEN", None)
     env.pop("SQL_SCOPE_HEAP", None)
@@ -212,7 +219,7 @@ def screen(tmp, measure, add, profile, timer):
     if profile or timer:
         return literal_profile(tmp, env, timer)
     if measure:
-        return heap(tmp, env, add)
+        return heap(tmp, env, add, isolate)
     probe = build(tmp, env, "probe", False, add)
     # Two eligible calls per query. All other inputs must take the fallback.
     for name, values in (("Field", [40]), ("Add", [42, 9007199254740995, -(1 << 63)] if add else [])):
@@ -242,11 +249,14 @@ if __name__ == "__main__":
     control = parser.add_mutually_exclusive_group()
     control.add_argument("--literal-profile", action="store_true")
     control.add_argument("--timer-control", action="store_true")
+    control.add_argument("--isolate", action="store_true")
     args = parser.parse_args()
+    if args.isolate and not args.heap:
+        parser.error("--isolate requires --heap")
     if (args.literal_profile or args.timer_control) and (args.heap or args.add):
         parser.error("literal profile requires unchanged primary")
     with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
         try:
-            screen(Path(directory), args.heap, args.add, args.literal_profile, args.timer_control)
+            screen(Path(directory), args.heap, args.add, args.literal_profile, args.timer_control, args.isolate)
         finally:
             print("cleanup_preview", directory, flush=True)
