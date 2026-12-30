@@ -79740,7 +79740,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 00:14 (0:02) CP5030 — [Sparse array capacity costs](BENCHMARK.md#cp5030--sparse-array-capacity-costs) checked all 4,065 sizes. No modeled regression. Minimum margin 24 B confirmed by CP5029 shared query.
 - [x] 2026-12-31 00:20 (0:03) CP5031 — [Two-term ranked union protocol](BENCHMARK.md#cp5031--two-term-ranked-union-protocol) verified 38 cases, 15 extra checks, race, all 76 allocation totals and synthetic report replay. CP5025 remains separate.
 - [x] 2026-12-31 00:30 (0:08) CP5032 — No external production LSMTable or scheduler caller. Keep RPD-114 private borrowing held and T216 closed (1.19x cycle time). [Journal reference allocations](BENCHMARK.md#cp5032--journal-reference-allocations) fell from three extra to zero for both codecs. 400 normal and 19 race checks passed.
-- [ ] CP5033 — Check whether binary journal references can skip encoding the zero result in putJob. Preserve general codec errors and compare exact bytes before measuring allocations.
+- [x] 2026-12-31 00:34 (0:02) CP5033 — [Binary journal reference encoding](BENCHMARK.md#cp5033--binary-journal-reference-encoding) reduced allocations from five to at most three. Exact V2 bytes and invalid timestamp behavior verified. 420 normal and 20 race checks passed.
+- [ ] CP5034 — Check whether constructing the single unsynced outbox request separately avoids heap escape through the batched writer. Verify write ownership and exact bytes before comparing allocations.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

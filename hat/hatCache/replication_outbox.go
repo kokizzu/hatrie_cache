@@ -327,15 +327,23 @@ func (store *ReplicationOutboxStore) putJob(job replicationJob) error {
 		return nil
 	}
 	var record replicationOutboxJob
-	if store.levelDB && job.journalSeq != 0 && store.journal != nil {
+	reference := store.levelDB && job.journalSeq != 0 && store.journal != nil
+	if reference {
 		record = replicationOutboxJob{ID: job.id, JournalSequence: job.journalSeq}
 	} else {
 		record = newReplicationOutboxJob(job)
 	}
 	if store.levelDB {
-		data, err := store.marshalJob(record)
-		if err != nil {
-			return err
+		var data []byte
+		if reference && store.codec == ReplicationOutboxCodecBinary {
+			// Only a journal-backed reference has a guaranteed empty result.
+			data = marshalReplicationOutboxReferenceBinary(job.id, job.journalSeq)
+		} else {
+			var err error
+			data, err = store.marshalJob(record)
+			if err != nil {
+				return err
+			}
 		}
 		request := replicationOutboxWriteRequest{
 			puts: []replicationOutboxKeyValue{{key: replicationOutboxLevelDBJobKey(job.id), value: data}},

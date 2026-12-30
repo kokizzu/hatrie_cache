@@ -26,5 +26,8 @@ func TestReplicationOutboxReferenceAllocations(t *testing.T) {
 		if full > control {
 			t.Errorf("%s: discarded payload costs %.0f extra allocations", codec, full-control)
 		}
+		if codec == ReplicationOutboxCodecBinary && full > 3 {
+			t.Errorf("binary reference needs %.0f allocations, want at most 3", full)
+		}
 	}
 }

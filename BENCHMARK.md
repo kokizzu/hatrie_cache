@@ -70408,3 +70408,25 @@ recovery passed. Use one metadata pair for binary byte comparisons
 because map order varies. Exclude allocation counts from race builds
 after 6/20 JSON comparisons varied by one allocation. Keep race coverage
 for storage and recovery. No latency claim at load 13.17/13.70/14.39.
+
+## CP5033 — Binary journal reference encoding
+
+On ecf4a3cd3, putJob supplied a zero result for attached references.
+The binary codec encoded it as JSON and discarded it. Write only the V2
+reference in this case. The general encoder still checks the result
+before selecting a compact record, including taskless jobs without a
+journal. An invalid year must still return a JSON marshaling error there.
+
+Repeat CP5032's 100-call allocation check on Go 1.26.11 with the same
+4096-byte job, timestamps and closed store. The baseline failed the
+three-allocation ceiling. All 20 repetitions passed after the change.
+
+| Binary putJob | Baseline | Verified upper bound | Minimum saving |
+| --- | ---: | ---: | ---: |
+| Allocations per reference | 5 | 3 | 2 (40%) |
+
+TestReplicationOutboxReferenceV2 compared stored LevelDB bytes against
+independently appended unsigned varints at four ID/sequence pairs,
+including two maximum uint64 values. Recovery and JSON checks passed.
+This measures preparation only. No throughput or I/O timing at load
+16.44/14.26/14.42.

@@ -17,19 +17,26 @@ var (
 	replicationOutboxBinaryDeadSeqMagic     = []byte{'H', 'C', 'O', 'S', 1}
 )
 
+func marshalReplicationOutboxReferenceBinary(id, sequence uint64) []byte {
+	writer := newBinaryFieldWriter(replicationOutboxBinaryJobMagic, len(replicationOutboxBinaryJobMagic)+2*binaryFieldMaxVarintLen64+1)
+	writer.writeUvarint(id)
+	writer.writeUvarint(sequence)
+	writer.writeBool(true)
+	return writer.bytes()
+}
+
 func marshalReplicationOutboxJobBinary(record replicationOutboxJob) ([]byte, error) {
 	result, err := json.Marshal(record.Result)
 	if err != nil {
 		return nil, err
 	}
+	if record.JournalSequence != 0 && len(record.Tasks) == 0 {
+		return marshalReplicationOutboxReferenceBinary(record.ID, record.JournalSequence), nil
+	}
 	writer := newBinaryFieldWriter(replicationOutboxBinaryJobMagic, len(result)+128)
 	writer.writeUvarint(record.ID)
 	writer.writeUvarint(record.JournalSequence)
-	compactReference := record.JournalSequence != 0 && len(record.Tasks) == 0
-	writer.writeBool(compactReference)
-	if compactReference {
-		return writer.bytes(), nil
-	}
+	writer.writeBool(false)
 	writer.writeBytes(result)
 	writer.writeBool(!record.EnqueuedAt.IsZero())
 	if !record.EnqueuedAt.IsZero() {

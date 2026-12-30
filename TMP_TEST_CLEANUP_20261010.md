@@ -36140,6 +36140,10 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5033 Binary journal references — 2026-12-31 00:34 SGT
+
+- [x] Agent helper test PKG=./hat/hatCache RUN=^Test.*Outbox on ecf4a3cd3 passed byte and error checks and failed only the new allocation ceiling in 15.83s. After the encoder change, GOFLAGS=-count=20 passed 420 checks in 24.98s and GOFLAGS=-race passed 20 in 36.41s. No scheduler waits. LevelDB fixtures used deferred close and t.TempDir. All three immediate optimization-tmp-current-status audits returned zero.
+
 ## CP5032 Journal reference checks — 2026-12-31 00:30 SGT
 
 - [x] Agent helper test PKG=./hat/hatCache. Three baseline tests passed in 2.76s. New tests found map ordering and redundant copies (15.23s wait + 16.35s). Single-pair fixture isolated the allocation failure (72.58s wait + 16.65s).
