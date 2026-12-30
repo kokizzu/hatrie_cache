@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5136 Binary outbox writer sizing — 2026-12-31 07:00 SGT
+
+- make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxWriter' GOFLAGS='-count=1 -v' passed parity and failed the savings check as expected on 7f0ccfb81 (zero wait plus 15.63s execution). With -count=5 after the change, 15 passed (144.33s shared slot wait plus 17.54s execution).
+- GOFLAGS=-race make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Outbox|JournalReplicationJobs|ReplicationRegion|ReplicationSequence|ReplicationFencing|LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|TR050ReplicationByteBudget|ReplicationJobEstimatedBytes|AsyncOutboxQueues|JournalBackedReplicationOutbox)' passed 167 (37.66s wait plus 34.90s execution).
+- Three optimization-tmp-current-status checks returned zero. Scoped /tmp scans empty after each run.
+
 ## CP5135 Compact outbox reference decoding — 2026-12-31 06:53 SGT
 
 - make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxDecode' GOFLAGS='-count=1 -v' passed format checks and failed the allocation gate as expected on 52a89e472 (zero wait plus 15.40s execution). With -count=10 after the change, 20 passed (zero wait plus 15.05s execution).

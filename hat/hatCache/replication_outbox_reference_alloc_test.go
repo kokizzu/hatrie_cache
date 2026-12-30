@@ -236,6 +236,31 @@ func TestReplicationOutboxReconcileAllocations(t *testing.T) {
 	}
 }
 
+func TestReplicationOutboxWriterGrowth(t *testing.T) {
+	for _, tc := range []struct{ tasks, size int }{{1, 0}, {1, 32}, {1, 4096}, {8, 4096}, {4, 65536}} {
+		record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(300, tc.size))
+		for len(record.Tasks) < tc.tasks {
+			record.Tasks = append(record.Tasks, record.Tasks[0])
+		}
+		cost := func(encode func(replicationOutboxJob) ([]byte, error)) (float64, int) {
+			var data []byte
+			allocs := testing.AllocsPerRun(25, func() {
+				var err error
+				data, err = encode(record)
+				if err != nil {
+					t.Fatal(err)
+				}
+			})
+			return allocs, cap(data)
+		}
+		before, oldCap := cost(legacyOutboxWriter)
+		after, newCap := cost(marshalReplicationOutboxJobBinary)
+		if after > 3 || after >= before || newCap > oldCap {
+			t.Errorf("%dx%d allocations %.0f to %.0f, capacity %d to %d", tc.tasks, tc.size, before, after, oldCap, newCap)
+		}
+	}
+}
+
 func TestReplicationOutboxDecodeReferenceAllocations(t *testing.T) {
 	for _, seq := range []uint64{1, 128, ^uint64(0)} {
 		raw := marshalReplicationOutboxReferenceBinary(300, seq)

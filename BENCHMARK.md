@@ -72507,3 +72507,26 @@ TestReplicationOutboxDecodeFormats checks V1 and V2 full jobs, JSON,
 compact IDs, input ownership, missing and invalid flags, zero sequence
 and trailing bytes. Measurements exclude encoding, storage and journal
 resolution. CPU timing awaits CP4493 and FTS-205 (load 12.50/10.88/11.83).
+
+## CP5136 — Binary outbox writer sizing
+
+TestReplicationOutboxWriterGrowth compared the 7f0ccfb81 writer and
+the sized writer on the same records with 25 encodes per arm. The legacy
+writer failed the savings check for all five cases before implementation.
+Five repeats passed the following upper bounds with no increase in output
+capacity. Allocation counts include result JSON encoding.
+
+| Tasks | Binary bytes per task | Before allocations | After, at most |
+| ---: | ---: | ---: | ---: |
+| 1 | 0 | 4 | 3 |
+| 1 | 32 | 4 | 3 |
+| 1 | 4096 | 4 | 3 |
+| 8 | 4096 | 9 | 3 |
+| 4 | 65536 | 7 | 3 |
+
+Sizing visits task fields before writing and counts string pairs during
+type validation. JSON fallback retains the previous growth strategy.
+Tests compare deterministic bytes and errors, reject size overflow, and
+check exact output capacity and decoded multi-pair payloads for one,
+four and eight tasks. CPU timing awaits CP4493 and FTS-205
+(load 9.63/10.22/11.24).

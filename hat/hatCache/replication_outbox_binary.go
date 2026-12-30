@@ -25,6 +25,51 @@ func marshalReplicationOutboxReferenceBinary(id, sequence uint64) []byte {
 	return writer.bytes()
 }
 
+// Count length prefixes as well as payload bytes. A failed size estimate
+// must leave validation and errors to the original encoder.
+func outboxJobBinarySize(record *replicationOutboxJob, resultLen int) (int, bool) {
+	size := uint64(len(replicationOutboxBinaryJobMagic) + binaryUvarintSize(record.ID) +
+		binaryUvarintSize(record.JournalSequence) + 2 + binaryUvarintSize(uint64(len(record.Tasks))))
+	if !record.EnqueuedAt.IsZero() {
+		size += uint64(binaryVarintSize(record.EnqueuedAt.UnixNano()))
+	}
+	field := func(n int) bool {
+		size += uint64(binaryUvarintSize(uint64(n)))
+		if size > math.MaxInt || uint64(n) > math.MaxInt-size {
+			return false
+		}
+		size += uint64(n)
+		return true
+	}
+	if !field(resultLen) {
+		return 0, false
+	}
+	for i := range record.Tasks {
+		target, p := &record.Tasks[i].Target, &record.Tasks[i].Payload
+		if len(p.Values) != 0 || len(p.Batch) != 0 {
+			return 0, false
+		}
+		size += uint64(1 + commandJournalOptionalInt64BinarySize(p.Priority) +
+			commandJournalOptionalInt64BinarySize(p.TTLSeconds) + commandJournalOptionalInt64BinarySize(p.UnixSeconds) +
+			binaryUvarintSize(uint64(len(p.Pairs))))
+		for _, s := range [...]string{target.ID, target.Address, target.GRPCAddress, target.Role, p.Command, p.Key, p.Value, p.Subkey} {
+			if !field(len(s)) {
+				return 0, false
+			}
+		}
+		if !field(len(p.BinaryValue)) {
+			return 0, false
+		}
+		for k, v := range p.Pairs {
+			value, ok := v.(string)
+			if !ok || !field(len(k)) || !field(len(value)) {
+				return 0, false
+			}
+		}
+	}
+	return int(size), true
+}
+
 func marshalReplicationOutboxJobBinary(record replicationOutboxJob) ([]byte, error) {
 	result, err := json.Marshal(record.Result)
 	if err != nil {
@@ -33,7 +78,14 @@ func marshalReplicationOutboxJobBinary(record replicationOutboxJob) ([]byte, err
 	if record.JournalSequence != 0 && len(record.Tasks) == 0 {
 		return marshalReplicationOutboxReferenceBinary(record.ID, record.JournalSequence), nil
 	}
-	writer := newBinaryFieldWriter(replicationOutboxBinaryJobMagic, len(result)+128)
+	size, compact := outboxJobBinarySize(&record, len(result))
+	if !compact {
+		size = len(result)
+		if size <= math.MaxInt-128 {
+			size += 128
+		}
+	}
+	writer := newBinaryFieldWriter(replicationOutboxBinaryJobMagic, size)
 	writer.writeUvarint(record.ID)
 	writer.writeUvarint(record.JournalSequence)
 	writer.writeBool(false)
@@ -48,7 +100,9 @@ func marshalReplicationOutboxJobBinary(record replicationOutboxJob) ([]byte, err
 		writer.writeString(task.Target.Address)
 		writer.writeString(task.Target.GRPCAddress)
 		writer.writeString(task.Target.Role)
-		if err := appendReplicationOutboxCommand(&writer, task.Payload); err != nil {
+		if compact {
+			writeCompactOutboxCommand(&writer, task.Payload)
+		} else if err := appendReplicationOutboxCommand(&writer, task.Payload); err != nil {
 			return nil, err
 		}
 	}
@@ -156,6 +210,11 @@ func appendReplicationOutboxCommand(writer *binaryFieldWriter, request CacheComm
 		writer.writeBytes(request.BinaryValue)
 		return nil
 	}
+	writeCompactOutboxCommand(writer, request)
+	return nil
+}
+
+func writeCompactOutboxCommand(writer *binaryFieldWriter, request CacheCommandRequest) {
 	writer.writeUvarint(0)
 	writer.writeString(request.Command)
 	writer.writeString(request.Key)
@@ -171,7 +230,6 @@ func appendReplicationOutboxCommand(writer *binaryFieldWriter, request CacheComm
 		writer.writeString(key)
 		writer.writeString(value)
 	}
-	return nil
 }
 
 func readReplicationOutboxCommand(reader *binaryFieldReader) (CacheCommandRequest, error) {

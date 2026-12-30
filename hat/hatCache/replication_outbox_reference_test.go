@@ -31,6 +31,79 @@ func newOutboxReferenceJournal(t *testing.T) *CommandJournal {
 	return journal
 }
 
+func legacyOutboxWriter(record replicationOutboxJob) ([]byte, error) {
+	result, err := json.Marshal(record.Result)
+	if err != nil {
+		return nil, err
+	}
+	if record.JournalSequence != 0 && len(record.Tasks) == 0 {
+		return marshalReplicationOutboxReferenceBinary(record.ID, record.JournalSequence), nil
+	}
+	writer := newBinaryFieldWriter(replicationOutboxBinaryJobMagic, len(result)+128)
+	writer.writeUvarint(record.ID)
+	writer.writeUvarint(record.JournalSequence)
+	writer.writeBool(false)
+	writer.writeBytes(result)
+	writer.writeBool(!record.EnqueuedAt.IsZero())
+	if !record.EnqueuedAt.IsZero() {
+		writer.writeVarint(record.EnqueuedAt.UnixNano())
+	}
+	writer.writeUvarint(uint64(len(record.Tasks)))
+	for _, task := range record.Tasks {
+		writer.writeString(task.Target.ID)
+		writer.writeString(task.Target.Address)
+		writer.writeString(task.Target.GRPCAddress)
+		writer.writeString(task.Target.Role)
+		if err := appendReplicationOutboxCommand(&writer, task.Payload); err != nil {
+			return nil, err
+		}
+	}
+	return writer.bytes(), nil
+}
+
+func TestReplicationOutboxWriterSize(t *testing.T) {
+	record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(300, 4096))
+	if _, ok := outboxJobBinarySize(&record, int(^uint(0)>>1)); ok {
+		t.Fatal("size overflow accepted")
+	}
+	for _, n := range []int{1, 4, 8} {
+		for len(record.Tasks) < n {
+			record.Tasks = append(record.Tasks, record.Tasks[0])
+		}
+		raw, err := marshalReplicationOutboxJobBinary(record)
+		if err != nil || cap(raw) != len(raw) {
+			t.Fatalf("tasks %d: length %d capacity %d error %v", n, len(raw), cap(raw), err)
+		}
+		decoded, err := unmarshalReplicationOutboxJob(raw)
+		if err != nil || len(decoded.Tasks) != n {
+			t.Fatalf("decode %d: %v", n, err)
+		}
+		for i := range decoded.Tasks {
+			if !reflect.DeepEqual(decoded.Tasks[i].Payload, record.Tasks[i].Payload) {
+				t.Fatalf("task %d changed", i)
+			}
+		}
+	}
+}
+
+func TestReplicationOutboxWriterParity(t *testing.T) {
+	priority := int64(-1 << 63)
+	for _, size := range []int{0, 127, 128, 4096, 16384} {
+		record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(300, size))
+		record.JournalSequence = ^uint64(0)
+		p := &record.Tasks[0].Payload
+		p.Priority, p.TTLSeconds, p.UnixSeconds = &priority, &priority, &priority
+		for _, pairs := range []Map{nil, {"one": "value"}, {"json": 123}, {"bad": make(chan int)}} {
+			p.Pairs = pairs
+			want, wantErr := legacyOutboxWriter(record)
+			got, err := marshalReplicationOutboxJobBinary(record)
+			if !bytes.Equal(got, want) || (err == nil) != (wantErr == nil) || err != nil && err.Error() != wantErr.Error() {
+				t.Fatalf("size %d errors %v and %v, bytes %d and %d", size, wantErr, err, len(want), len(got))
+			}
+		}
+	}
+}
+
 func TestReplicationOutboxDecodeFormats(t *testing.T) {
 	for _, id := range []uint64{0, 127, 128, ^uint64(0)} {
 		raw := marshalReplicationOutboxReferenceBinary(id, ^uint64(0))
