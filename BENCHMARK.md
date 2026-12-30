@@ -72703,3 +72703,28 @@ snapshot isolation. The initial binary baseline compared separate iterations
 of a multi-entry payload map. Its byte order varied. Use one payload pair
 for exact comparison and retain the original payload for allocation tests.
 CPU timing awaits CP4493 and FTS-205 (load 12.83/11.34/11.11).
+
+## CP5144 — Deferred journal handoff
+
+The journal constructor already clones the result. After the final append
+succeeds, transfer this private copy to the queue job. A single-command
+plan also owns its task slice. Transfer it when exactly sized and clear
+cached payload sizes to match replay. Rebuild tasks for spare capacity
+and for batches because quorum processing may still need the plan.
+
+TestReplicationOutboxJournalHandoffAllocations compares the 098379aad
+record.replicationJob path with takeJournalJob. Both arms build a plan
+and hand off one task using a prebuilt record with a 4096-byte payload.
+Five repetitions of AllocsPerRun(100) agreed. This excludes record
+construction, serialization, disk I/O and downstream queue operations.
+
+| Single-command fixture | Allocations before | Allocations after |
+| --- | ---: | ---: |
+| Plain result | 2 | 1 |
+| Synthetic nested result from CP5143 | 21 | 1 |
+
+Ordinary plans carry a command and key. The nested case tests ownership
+and does not estimate typical savings. TestReplicationOutboxJournalHandoff
+checks exact binary and JSON bytes, replay, queue delivery, independence
+from caller edits, batch and spare-capacity paths, and rollback when the
+last entry fails. CPU timing awaits CP4493 and FTS-205 (load 9.81/11.09/11.15).

@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5144 Deferred journal handoff — 2026-12-31 07:42 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxJournalHandoff' GOFLAGS='-count=1 -v'` passed the behavioral baseline and failed the savings gate as expected in 14.88s. Five repetitions passed after implementation in 14.63s. Reviewed all ten measurements and removed the 42682-byte private log `/tmp/hatrie-cp5144.XS1Yydnv`. Verified absence.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Outbox|PublicCommandBatch|WriteQuorum|CommandJournalRollback|DeadLetter|CommandJournalBinary|CommandJournalRejectsOversizedBinary|JournalReplicationJobs|ReplicationRegion|ReplicationSequence|ReplicationFencing|LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|TR050ReplicationByteBudget|ReplicationJobEstimatedBytes|AsyncOutboxQueues|JournalBackedReplicationOutbox)'` passed 243 tests in 3.16s. The same selection with GOFLAGS=-race passed 214 in 35.21s.
+- Owned-temp status returned zero after each run. Outbox and HTTP replicator scans were empty.
+
 ## CP5143 LevelDB outbox result copies — 2026-12-31 07:37 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxStoredResult(Ownership|Allocations)' GOFLAGS='-count=1 -v'` failed the initial savings gate and binary map-order comparison in 15.20s. The corrected ownership fixture passed three baseline runs in 24.89s. Five combined runs passed after implementation in 16.10s.

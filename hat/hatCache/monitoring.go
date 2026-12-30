@@ -2609,7 +2609,8 @@ func (effects *publicCommandBatchEffects) appendDeferredJournalLocked() error {
 	var outbox *replicationOutboxJob
 	result, tasks := aggregatePlannedReplication(effects.planned)
 	if !effects.batch && effects.planned.entries == 1 {
-		result = cloneReplicationResult(effects.planned.last)
+		// newReplicationOutboxJob below takes the single owned copy.
+		result = effects.planned.last
 	}
 	if len(tasks) > 0 {
 		record := newReplicationOutboxJob(replicationJob{
@@ -2636,7 +2637,7 @@ func (effects *publicCommandBatchEffects) appendDeferredJournalLocked() error {
 			return effects.journal.rollbackFailedAppendLocked(initial, err)
 		}
 		if record != nil {
-			effects.journalJob = record.replicationJob()
+			effects.journalJob = effects.takeJournalJob(record)
 			effects.journalJob.journalSeq = sequence
 		}
 		if pendingIndex >= 0 {
@@ -2644,6 +2645,28 @@ func (effects *publicCommandBatchEffects) appendDeferredJournalLocked() error {
 		}
 	}
 	return nil
+}
+
+// The final append has serialized the private record. Transfer its result
+// to the queue job. Batches may still need the plan for quorum processing.
+func (effects *publicCommandBatchEffects) takeJournalJob(record *replicationOutboxJob) replicationJob {
+	tasks := effects.planned.tasks
+	if effects.batch || cap(tasks) != len(tasks) {
+		return record.jobWithOwnedResult()
+	}
+	// Single-command plans own their task slice. Preserve the same empty
+	// size cache as a job reconstructed from the journal.
+	effects.planned.tasks = nil
+	for i := range tasks {
+		tasks[i].payloadBytes = 0
+	}
+	return replicationJob{
+		id:         record.ID,
+		journalSeq: record.JournalSequence,
+		result:     record.Result,
+		tasks:      tasks,
+		enqueuedAt: record.EnqueuedAt,
+	}
 }
 
 func (effects *publicCommandBatchEffects) rollbackLocked(trie *HatTrie, cause error) error {

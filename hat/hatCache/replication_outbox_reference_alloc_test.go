@@ -36,6 +36,31 @@ func TestReplicationOutboxStoredResultAllocations(t *testing.T) {
 	}
 }
 
+func TestReplicationOutboxJournalHandoffAllocations(t *testing.T) {
+	for i, job := range []replicationJob{replicationOutboxBenchmarkJob(300, 4096), outboxNestedJob()} {
+		record := newReplicationOutboxJob(job)
+		cost := func(candidate bool) float64 {
+			return testing.AllocsPerRun(100, func() {
+				var e publicCommandBatchEffects
+				e.planned.add(job.result, job.tasks)
+				if candidate {
+					e.journalJob = e.takeJournalJob(&record)
+				} else {
+					e.journalJob = record.replicationJob()
+				}
+				if len(e.journalJob.tasks) != 1 || e.journalJob.id != job.id {
+					t.Fatal("missing handoff")
+				}
+			})
+		}
+		before, after := cost(false), cost(true)
+		t.Logf("case %d allocations %.0f to %.0f", i, before, after)
+		if after >= before {
+			t.Error("expected fewer allocations")
+		}
+	}
+}
+
 func TestReplicationOutboxJSONDecodeAllocations(t *testing.T) {
 	full := newReplicationOutboxJob(replicationOutboxBenchmarkJob(300, 4096))
 	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecJSON, ReplicationOutboxCodecBinary} {

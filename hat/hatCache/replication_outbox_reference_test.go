@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
@@ -401,6 +402,91 @@ func TestReplicationOutboxStoredResultOwnership(t *testing.T) {
 				t.Fatalf("stored bytes changed: %v", err)
 			}
 		})
+	}
+}
+
+func TestReplicationOutboxJournalHandoff(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		for _, mode := range []string{"single", "batch", "spare", "rollback"} {
+			t.Run(string(format)+"/"+mode, func(t *testing.T) {
+				path := filepath.Join(t.TempDir(), "commands.journal")
+				j, err := OpenCommandJournalWithOptions(path, CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1})
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer j.Close()
+				job := outboxNestedJob()
+				job.tasks[0].payload.Pairs = Map{"field": "value"}
+				job.tasks[0].payloadBytes = 99
+				r := &HTTPReplicator{queue: make(chan replicationJob, 1)}
+				req := CacheCommandRequest{Command: "SETSTR", Key: "k", Value: "v"}
+				e := publicCommandBatchEffects{journal: j, replicator: r, batch: mode == "batch",
+					journalRequests: []CacheCommandRequest{req}, journalIdempotency: []int{-1}}
+				if mode == "spare" {
+					e.planned.tasks = make([]replicationTask, 0, 8)
+				}
+				e.planned.add(job.result, job.tasks)
+				if mode == "rollback" {
+					e.journalRequests = append(e.journalRequests, req)
+					e.journalIdempotency = append(e.journalIdempotency, -1)
+					*job.result.StartedAt = time.Date(10000, 1, 1, 0, 0, 0, 0, time.UTC)
+				}
+				j.mu.Lock()
+				err = e.appendDeferredJournalLocked()
+				j.mu.Unlock()
+				raw, readErr := os.ReadFile(path)
+				if readErr != nil {
+					t.Fatal(readErr)
+				}
+				if mode == "rollback" {
+					if err == nil || len(raw) != 0 || e.journalJob.journalSeq != 0 || len(e.planned.tasks) != 1 {
+						t.Fatalf("failed append left bytes or consumed plan: %v", err)
+					}
+					return
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				if e.batch {
+					job.result = ReplicationResult{Command: "BATCH", Entries: 1}
+					if len(e.planned.tasks) != 1 || e.planned.tasks[0].payloadBytes != 99 {
+						t.Fatal("quorum plan changed")
+					}
+				}
+				job.id, job.journalSeq, job.enqueuedAt = 1, 1, e.journalJob.enqueuedAt
+				record := newReplicationOutboxJob(job)
+				want, err := marshalCommandJournalEntry(commandJournalEntry{Version: commandJournalVersion, Sequence: 1, Request: req, Outbox: &record}, format)
+				if err != nil || !bytes.Equal(raw, want) {
+					t.Fatalf("journal bytes changed: %v", err)
+				}
+				e.planned.last.Targets[0].Node = "changed"
+				e.planned.last.Queue.DroppedByTarget["a"]++
+				job.tasks[0].target.ID = "changed"
+				if !reflect.DeepEqual(e.journalJob, record.replicationJob()) || cap(e.journalJob.tasks) != 1 {
+					t.Fatal("handoff changed or aliased the plan")
+				}
+				seen := 0
+				err = j.visitOutboxJobsAfter(0, func(replayed replicationOutboxJob) error {
+					seen++
+					if replayed.ID != 1 || replayed.JournalSequence != 1 || !reflect.DeepEqual(replayed.Result, record.Result) {
+						t.Fatal("replayed different result")
+					}
+					return nil
+				})
+				if err != nil || seen != 1 {
+					t.Fatalf("replayed %d records: %v", seen, err)
+				}
+				r.enqueueReplicationJob(e.journalJob)
+				select {
+				case queued := <-r.queue:
+					if queued.journalSeq != 1 || !reflect.DeepEqual(queued.tasks, e.journalJob.tasks) {
+						t.Fatal("queue delivery changed")
+					}
+				default:
+					t.Fatal("missing queued job")
+				}
+			})
+		}
 	}
 }
 
