@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5001 XOR snapshot heap comparison — 2026-12-30 22:10 SGT
+
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test(XorSnapshotWriterOwnership|CuckooSnapshotWire)$'` passed 14 baseline tests in 3.21s.
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=test-xor-snapshot-owned` passed in 52.34s. Primary build/checks took 22.78/4.49s and trial took 19.83/4.83s.
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=test-cuckoo-snapshot-owned` reproduced CP4996 in 31.43s. Primary build/checks took 4.06/3.22s and trial took 19.94/3.82s.
+- [x] Both disposable fixtures were absent after their runs. `make -s optimization-tmp-current-status` reported zero after each of the three checks.
+
 ## CP5000 XOR snapshot retention — 2026-12-30 22:06 SGT
 
 - [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestXorSnapshotRetention$'` passed on primary in 22.34s. No owned fixtures remained.

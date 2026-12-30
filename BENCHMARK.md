@@ -69529,3 +69529,29 @@ Five ownership cases and 24 public cases passed per build. The input
 manifests matched for hot bytes (48), fixed hot loads (60), XOR hot
 loads (60) and XOR restores (61). These checks establish parity for
 the tested cases. CPU performance remains unmeasured.
+
+## CP5001 — XOR snapshot heap comparison
+
+On 8ea590373 with Go 1.26.11 linux/amd64, `test-xor-snapshot-owned`
+checked the primary build before compiling the CP4999 overlay. Each
+isolated process ran with one P and automatic GC disabled. The timer
+stopped for measurement and restarted afterward. All six batches of
+ten retained outputs per shape agreed exactly within each build.
+All 600 snapshots matched their reference. No GC occurred in a batch.
+
+Per snapshot averages from ten calls. Each block represents five
+percentage points of allocated bytes saved.
+
+| Shape | Baseline allocs | Baseline B | Trial allocs | Trial B | Saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| empty | 0 | 0 | 0 | 0 | 0.0% · |
+| built | 2 | 96 | 1 | 48 | 50.0% ██████████ |
+| boundary | 2 | 320 | 1 | 160 | 50.0% ██████████ |
+| large | 2 | 13568 | 1 | 6784 | 50.0% ██████████ |
+| staged | 4 | 171.2 | 4 | 171.2 | 0.0% · |
+
+Built filters with 2, 64 and 4096 entries saved 48, 160 and 6784 B
+respectively. The staged batch allocated 1712 B in both builds.
+The four workload manifests matched and CP4999 stack results reproduced.
+The shared harness reproduced all seven CP4996 Cuckoo results. This
+measures allocation traffic. CPU timing and production adoption remain open.

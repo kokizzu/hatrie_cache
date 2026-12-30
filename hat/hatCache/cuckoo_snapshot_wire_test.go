@@ -155,8 +155,9 @@ func BenchmarkCuckooSnapshot(b *testing.B) {
 	}
 }
 
-func TestCuckooSnapshotWire(t *testing.T) {
-	measure := os.Getenv("HATRIE_CUCKOO_HEAP") == "isolated"
+func isolateSnapshotHeap(t *testing.T, family string) bool {
+	t.Helper()
+	measure := os.Getenv("HATRIE_"+family+"_HEAP") == "isolated"
 	if measure {
 		// This mode runs only the clock-independent writer in its own process.
 		if runtime.GOMAXPROCS(0) != 1 || !fastime.IsDaemonRunning() {
@@ -168,12 +169,17 @@ func TestCuckooSnapshotWire(t *testing.T) {
 			if !fastime.IsDaemonRunning() {
 				t.Fatal("timer restart failed")
 			}
-			t.Log("Cuckoo timer restored")
+			t.Log(family, "timer restored")
 		})
 		if fastime.IsDaemonRunning() {
 			t.Fatal("timer stop failed")
 		}
 	}
+	return measure
+}
+
+func TestCuckooSnapshotWire(t *testing.T) {
+	measure := isolateSnapshotHeap(t, "CUCKOO")
 	for _, tc := range cuckooSnapshotShapes() {
 		t.Run(tc.name, func(t *testing.T) {
 			f, want, _ := tc.fixture()
@@ -190,7 +196,10 @@ func TestCuckooSnapshotWire(t *testing.T) {
 				t.Fatalf("round trip failed: %v", err)
 			}
 			if measure {
-				checkCuckooHeap(t, tc.name, f, want)
+				source := slices.Clone(f.fingerprints)
+				checkSnapshotHeap(t, "cuckoo", tc.name, f.Snapshot, func(s cuckooFilterSnapshot) bool {
+					return s == want && slices.Equal(source, f.fingerprints)
+				})
 				return
 			}
 			var held cuckooFilterSnapshot
@@ -210,19 +219,18 @@ func TestCuckooSnapshotWire(t *testing.T) {
 	}
 }
 
-func checkCuckooHeap(t *testing.T, name string, f cuckooFilterData, want cuckooFilterSnapshot) {
+func checkSnapshotHeap[S any](t *testing.T, family, name string, snapshot func() S, valid func(S) bool) {
 	t.Helper()
-	source := slices.Clone(f.fingerprints)
 	var before, after runtime.MemStats
-	var results [10]cuckooFilterSnapshot
+	var results [10]S
 	var counts, allocated [6]uint64
 	for batch := range counts {
-		if f.Snapshot() != want {
+		if !valid(snapshot()) {
 			t.Fatal("warmup changed snapshot")
 		}
 		runtime.ReadMemStats(&before)
 		for i := range results {
-			results[i] = f.Snapshot()
+			results[i] = snapshot()
 		}
 		runtime.ReadMemStats(&after)
 		if after.NumGC != before.NumGC || fastime.IsDaemonRunning() {
@@ -231,12 +239,9 @@ func checkCuckooHeap(t *testing.T, name string, f cuckooFilterData, want cuckooF
 		counts[batch] = after.Mallocs - before.Mallocs
 		allocated[batch] = after.TotalAlloc - before.TotalAlloc
 		for i, result := range results {
-			if result != want {
+			if !valid(result) {
 				t.Fatalf("snapshot changed in batch %d, call %d", batch, i)
 			}
-		}
-		if !slices.Equal(source, f.fingerprints) {
-			t.Fatal("writer mutated source")
 		}
 	}
 	for i := range counts {
@@ -244,5 +249,5 @@ func checkCuckooHeap(t *testing.T, name string, f cuckooFilterData, want cuckooF
 			t.Fatalf("unstable batches: allocations %v bytes %v", counts, allocated)
 		}
 	}
-	t.Logf("cuckoo-heap %s batches=%d calls=%d allocs=%d bytes=%d", name, len(counts), len(results), counts[0], allocated[0])
+	t.Logf("%s-heap %s batches=%d calls=%d allocs=%d bytes=%d", family, name, len(counts), len(results), counts[0], allocated[0])
 }

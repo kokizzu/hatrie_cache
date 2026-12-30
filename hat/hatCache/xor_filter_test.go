@@ -641,6 +641,7 @@ func TestXorSnapshotRetention(t *testing.T) {
 }
 
 func TestXorSnapshotWriterOwnership(t *testing.T) {
+	measure := isolateSnapshotHeap(t, "XOR")
 	for _, tc := range []struct {
 		name string
 		n    int
@@ -683,6 +684,12 @@ func TestXorSnapshotWriterOwnership(t *testing.T) {
 			restored, err := newXorFilterDataFromSnapshot(got)
 			if err != nil || !reflect.DeepEqual(restored.Snapshot(), want) {
 				t.Fatalf("round trip failed: %v", err)
+			}
+			if measure {
+				checkSnapshotHeap(t, "xor", tc.name, f.Snapshot, func(s xorFilterSnapshot) bool {
+					return reflect.DeepEqual(s, want) && slices.Equal(before, f.fingerprints)
+				})
+				return
 			}
 			var held xorFilterSnapshot
 			allocs := testing.AllocsPerRun(30, func() { held = f.Snapshot() })
