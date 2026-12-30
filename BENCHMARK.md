@@ -71636,3 +71636,22 @@ Replay checks both ends and uses binary search for interior cursors.
 Strict ordering allows gaps. Only the requested records are copied.
 Tests check nil results, error precedence, exact capacity and caller
 isolation. CPU timing awaits FTS-205 and quieter load (8.37/9.55/9.68).
+
+## CP5097 — Membership binary snapshot ownership
+
+TestMembershipJournalBinaryAllocations uses testing.AllocsPerRun(100)
+with the one-node TU13 marshal fixture and the same encoded bytes for
+restore. Counts are for ordinary builds.
+
+| Operation | Allocations on 2509ca23f | New allocations |
+| --- | ---: | ---: |
+| MarshalBinary | 5 | 3 |
+| UnmarshalBinary | 13 | 11 |
+
+Internal encoders borrow immutable published slices. Save captures the
+view under the read lock and releases it before encoding. Restore takes
+the decoder's detached slices. Snapshot still copies for callers.
+The first race run measured four encode allocations and failed the
+ordinary limit. Keep allocation checks outside race builds. Both builds
+check exact bytes, corrupt restore rollback, input mutation and concurrent
+Save during Apply. CPU timing awaits FTS-205 and lower load (9.81/9.60/9.66).

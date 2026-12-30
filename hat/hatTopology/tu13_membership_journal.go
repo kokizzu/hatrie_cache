@@ -279,7 +279,10 @@ func (journal *MembershipJournal) Snapshot() MembershipJournalSnapshot {
 	}
 	journal.mu.RLock()
 	defer journal.mu.RUnlock()
-	return journal.snapshotLocked()
+	snapshot := journal.viewLocked()
+	snapshot.Nodes = cloneMembershipNodes(snapshot.Nodes)
+	snapshot.Records = cloneMembershipRecords(snapshot.Records)
+	return snapshot
 }
 
 // Replay returns retained records strictly after afterSequence. A history gap
@@ -321,7 +324,7 @@ func (journal *MembershipJournal) MarshalBinary() ([]byte, error) {
 	}
 	journal.mu.RLock()
 	defer journal.mu.RUnlock()
-	return marshalMembershipJournalSnapshot(journal.snapshotLocked(), journal.maxBytes)
+	return marshalMembershipJournalSnapshot(journal.viewLocked(), journal.maxBytes)
 }
 
 // UnmarshalBinary validates and replaces the in-memory state. On failure the
@@ -340,8 +343,9 @@ func (journal *MembershipJournal) UnmarshalBinary(data []byte) error {
 	journal.fencingToken = snapshot.FencingToken
 	journal.lastSequence = snapshot.LastSequence
 	journal.compactedThrough = snapshot.CompactedThrough
-	journal.nodes = cloneMembershipNodes(snapshot.Nodes)
-	journal.records = cloneMembershipRecords(snapshot.Records)
+	// The decoder already detached both slices before returning.
+	journal.nodes = snapshot.Nodes
+	journal.records = snapshot.Records
 	return nil
 }
 
@@ -356,7 +360,7 @@ func (journal *MembershipJournal) Save(path string) error {
 	if path == "" {
 		path = journal.path
 	}
-	snapshot := journal.snapshotLocked()
+	snapshot := journal.viewLocked()
 	maxBytes := journal.maxBytes
 	journal.mu.RUnlock()
 	if path == "" {
@@ -369,15 +373,18 @@ func (journal *MembershipJournal) Save(path string) error {
 	return persistMembershipJournalFile(path, data)
 }
 
-func (journal *MembershipJournal) snapshotLocked() MembershipJournalSnapshot {
+// Capture under the journal lock. Apply and UnmarshalBinary replace published
+// slices without mutating them, so Save can encode this view after unlocking.
+// Never expose these slices to callers.
+func (journal *MembershipJournal) viewLocked() MembershipJournalSnapshot {
 	return MembershipJournalSnapshot{
 		Version:          MembershipJournalVersion,
 		Generation:       journal.generation,
 		FencingToken:     journal.fencingToken,
 		LastSequence:     journal.lastSequence,
 		CompactedThrough: journal.compactedThrough,
-		Nodes:            cloneMembershipNodes(journal.nodes),
-		Records:          cloneMembershipRecords(journal.records),
+		Nodes:            journal.nodes,
+		Records:          journal.records,
 	}
 }
 

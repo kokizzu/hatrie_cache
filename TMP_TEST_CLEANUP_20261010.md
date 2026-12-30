@@ -36140,6 +36140,18 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5097 Membership binary snapshot ownership — 2026-12-31 04:35 SGT
+
+Agent-tools hatTopology ^Test.*MembershipJournal passed behavior and
+failed only diagnostic allocation probes on 2509ca23f (24.24s wait,
+0.87s run) and candidate (0.76s). GOFLAGS=-count=20 passed 220 checks
+(1.31s). First race run failed only the encode allocation limit (2.47s).
+After separating the ordinary allocation test, 240 repeats passed
+(24.44s wait, 1.17s run), GOFLAGS='-race -count=1' passed 200 topology
+checks (3.50s) and test-tt005-package passed (0.48s). Other waits zero.
+Concurrent Save used t.TempDir. No TestMembershipJournal paths remained
+under /tmp and optimization-tmp-current-status was zero after every run.
+
 ## CP5096 Membership journal replay — 2026-12-31 04:31 SGT
 
 Agent-tools hatTopology ^Test.*MembershipJournal on 6d381b45b passed

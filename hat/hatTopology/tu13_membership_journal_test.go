@@ -1,6 +1,7 @@
 package hatTopology
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"os"
@@ -8,6 +9,84 @@ import (
 	"reflect"
 	"testing"
 )
+
+func membershipBinaryFixture(t *testing.T) (*MembershipJournal, MembershipJournalSnapshot, []byte) {
+	t.Helper()
+	journal, err := NewMembershipJournal(MembershipJournalOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	change := MembershipChange{Operation: "join", OperationID: "join-a", FencingToken: 1, Node: TopologyNode{ID: "node-a", Address: "a:8000", Role: "primary"}}
+	if _, err := journal.Apply(change); err != nil {
+		t.Fatal(err)
+	}
+	want := journal.Snapshot()
+	wire, err := marshalMembershipJournalSnapshot(want, DefaultMembershipJournalBytes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return journal, want, wire
+}
+
+func TestMembershipJournalBinaryOwnership(t *testing.T) {
+	journal, want, wire := membershipBinaryFixture(t)
+	got, err := journal.MarshalBinary()
+	if err != nil || !bytes.Equal(got, wire) {
+		t.Fatalf("encoded snapshot differs: %v", err)
+	}
+	if err := journal.UnmarshalBinary(wire); err != nil {
+		t.Fatal(err)
+	}
+	snapshot := journal.Snapshot()
+	snapshot.Nodes[0].ID = "changed"
+	snapshot.Records[0].OperationID = "changed"
+	wire[len(wire)-1] ^= 1
+	if err := journal.UnmarshalBinary(wire); !errors.Is(err, ErrMembershipJournalChecksum) {
+		t.Fatalf("corrupt restore: %v", err)
+	}
+	clear(wire)
+	if !reflect.DeepEqual(journal.Snapshot(), want) {
+		t.Fatal("failed restore or caller mutation changed the journal")
+	}
+}
+
+func TestMembershipJournalConcurrentSave(t *testing.T) {
+	journal, err := NewMembershipJournal(MembershipJournalOptions{MaxHistory: 4})
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "journal")
+	done := make(chan error, 1)
+	go func() {
+		for i := range 64 {
+			id := fmt.Sprint(i)
+			_, err := journal.Apply(MembershipChange{Operation: "join", OperationID: id, ExpectedGeneration: uint64(i), FencingToken: uint64(i + 1), Node: TopologyNode{ID: id}})
+			if err != nil {
+				done <- err
+				return
+			}
+		}
+		done <- nil
+	}()
+	for range 4 {
+		if err := journal.Save(path); err != nil {
+			t.Error(err)
+			break
+		}
+		saved, err := OpenMembershipJournal(path, MembershipJournalOptions{MaxHistory: 4})
+		if err != nil {
+			t.Error(err)
+			break
+		}
+		s := saved.Snapshot()
+		if uint64(len(s.Nodes)) != s.Generation || s.Generation != s.LastSequence || s.CompactedThrough+uint64(len(s.Records)) != s.LastSequence {
+			t.Errorf("inconsistent save at generation %d", s.Generation)
+		}
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+}
 
 func TestMembershipJournalSparseReplay(t *testing.T) {
 	const count = 512
