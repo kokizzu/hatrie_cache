@@ -79648,7 +79648,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 17:17 (0:02) CP4938 — Both builds registered the benchmark, matched ordered manifests and passed all 182 untimed calls. See [inputs](BENCHMARK.md#cp4938--bloom-snapshot-benchmark-inputs).
 - [x] 2026-12-30 17:22 (0:03) CP4939 — Integrated and tested the [Bloom CPU schedule](BENCHMARK.md#cp4939--bloom-paired-cpu-schedule). Preflight stopped before building.
 - [x] 2026-12-30 17:28 (0:04) CP4940 — Verified [Bloom snapshot interchange](BENCHMARK.md#cp4940--bloom-snapshot-interoperability) across six formats, 24 loads and 288 filters.
-- [ ] CP4941 — Check the isolated Count-Min output helper for exact parity and compiled stack growth before heap checks.
+- [x] 2026-12-30 17:32 (0:02) CP4941 — Both builds passed nine Count-Min wire cases. The caller stayed unchanged and the [compiled path](BENCHMARK.md#cp4941--count-min-snapshot-output-helper) shrank by 56 bytes.
+- [ ] CP4942 — Revalidate CP4906 controls and compare the isolated Count-Min output helper on all nine shapes.
 - [ ] Bloom CPU timing — Await terminal FTS-205 receipt, quiet host and stable primary controls.
 - [ ] HLL owned writer timing — Missing FTS-205 receipt. Loads 17.18/18.02/17.83 at 16:51 SGT exceeded 8. Require CP4931 controls before adoption.
 - [ ] Roaring split CPU timing — Await FTS-205, CP4493 host checks and stable controls. Loads 15.10/16.70/17.23 at 16:30 SGT exceeded 8. No production adoption.

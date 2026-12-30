@@ -67903,3 +67903,30 @@ builder and CP4909 chunk encoder closed. Require all nine wire and
 ownership cases in both builds, no frame growth in the cache caller
 or writer, and no increase through the caller of Encode including the
 helper and return addresses. Stop before heap checks on any failure.
+
+## CP4941 — Count-Min snapshot output helper
+
+On bfeaf95ab with Go 1.26.11 linux/amd64, `make -s test-rpd215-snapshot-owned`
+passed all nine wire, round-trip and ownership cases in both builds
+with normal timers. The isolated build kept full little-endian packing.
+Only the final conversion changed. A helper transfers exclusive ownership
+of a freshly encoded buffer to the result string.
+
+Compiled frames include saved BP. Totals through the caller of Encode
+include two intervening return addresses. Each block shows eight bytes
+beyond the common cache caller.
+
+| Build | Cache caller | Writer | Encoder helper | Returns | Total | Beyond caller |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Primary | 1352 | 120 | 128 | 16 | 1616 | █████████████████████████████████ |
+| Owned | 1352 | 112 | 80 | 16 | 1560 | ██████████████████████████ |
+
+The writer shrank by eight bytes and the whole measured path by 56.
+CP4908 and CP4909 remain rejected. Production is unchanged.
+
+For CP4942 use the CP4906 isolated timer protocol and nine shapes.
+Require six identical ten-call batches per shape, exact live outputs,
+no collection during sampling and timer restart. Check the primary
+against CP4906 before measuring the helper. Require fewer allocations
+and bytes on 2048x4 and 8193x4 with no increases elsewhere. Keep race,
+vet, public interoperability and paired CPU checks before adoption.

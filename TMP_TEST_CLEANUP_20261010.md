@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4941 Count-Min output helper — 2026-12-30 17:32 SGT
+
+On bfeaf95ab the agent-tools test target for ./hat/hatCache passed
+TestCountMinSketchSnapshotWire and its nine cases in 2.12s.
+test-rpd197-frames first caught missing count_min_encoder_frames
+in 0.59s, then passed all 122 tests in 0.58s. The heavy target
+test-rpd215-snapshot-owned passed in 64.62s (43s primary and 19s
+candidate builds). Both scheduler waits were zero. The runner previewed
+and removed `/tmp/hatrie-primary-fixtures.QRzXaMEM`. Verified absence
+and zero owned temporary paths after each run.
+
 ## CP4940 Bloom snapshot interchange — 2026-12-30 17:28 SGT
 
 On b35b10b94 the agent-tools test target for ./hat/hatCache passed

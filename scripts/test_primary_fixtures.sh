@@ -38,6 +38,7 @@ case ${1:-restore-multiset} in
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
     rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
+    rpd215-owned) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_owned.go) ;;
     rpd215-direct) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_direct.go) ;;
     rpd215-bounded|rpd215-frames) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_bounded.go) ;;
     rpd101) mkdir -p "$scratch/hat/hatCache/testdata"
@@ -421,22 +422,36 @@ if [[ ${1:-} == rpd216 ]]; then
     exit 0
 fi
 if [[ ${1:-} == rpd215* ]]; then
-    if [[ $1 == rpd215-frames || $1 == rpd215-direct ]]; then
+    if [[ $1 == rpd215-frames || $1 == rpd215-direct || $1 == rpd215-owned ]]; then
+        go version
+        started=$SECONDS
         go test -mod=readonly -c -o primary.test ./hat/hatCache
+        echo "primary build in $((SECONDS-started))s"
     fi
     if [[ $1 != rpd215 ]]; then
         src=hat/hatCache/count_min_sketch.go
         printf '%s  %s\n' 8b5db373a2e7e83367fa0456cbbc223ab4009dbd2ae9364d50ea783062322e52 "$src" | sha256sum -c -
         cp "${fixtures[1]}" hat/hatCache/
-        sed -i '/^func (sketch countMinSketchData) Snapshot()/,/^}/d' "$src"
+        if [[ $1 == rpd215-owned ]]; then
+            sed -i '/^func (sketch countMinSketchData) Snapshot()/,/^}/s/base64\.StdEncoding\.EncodeToString(data)/encodeCountMinOwned(data)/' "$src"
+            grep -Fq 'Counters:   encodeCountMinOwned(data)' "$src"
+        else
+            sed -i '/^func (sketch countMinSketchData) Snapshot()/,/^}/d' "$src"
+        fi
     fi
+    started=$SECONDS
     go test -mod=readonly -c -o snapshot.test ./hat/hatCache
-    if [[ $1 == rpd215-frames || $1 == rpd215-direct ]]; then
+    if [[ $1 == rpd215-frames || $1 == rpd215-direct || $1 == rpd215-owned ]]; then
+        echo "candidate build in $((SECONDS-started))s"
         for binary in primary.test snapshot.test; do
             ./"$binary" -test.run '^TestCountMinSketchSnapshotWire$' -test.v > "$binary.log"
             test "$(grep -c -- '--- PASS: TestCountMinSketchSnapshotWire/' "$binary.log")" -eq 9
             printf '%s: nine wire cases passed\n' "$binary"
         done
+        if [[ $1 == rpd215-owned ]]; then
+            python3 -B "$repo/scripts/bloom_restore_frames.py" --count-min-owned primary.test snapshot.test
+            exit 0
+        fi
         if [[ $1 == rpd215-frames ]]; then
             python3 -B "$repo/scripts/bloom_restore_frames.py" --count-min-frames primary.test snapshot.test
             exit 0

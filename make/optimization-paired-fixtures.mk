@@ -791,6 +791,10 @@ race-segment-list:
 benchmark-segment-list-paired:
 	python3 -B scripts/fts073_controls.py --segments paired
 
+.PHONY: test-rpd215-snapshot-owned
+test-rpd215-snapshot-owned:
+	bash scripts/test_primary_fixtures.sh rpd215-owned
+
 .PHONY: test-rpd215-snapshot-direct
 test-rpd215-snapshot-direct:
 	bash scripts/test_primary_fixtures.sh rpd215-direct

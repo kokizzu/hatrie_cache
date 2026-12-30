@@ -283,6 +283,24 @@ class BloomFrameTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "frame growth"):
                     frames.inspect_snapshot("primary", "owned", "hll")
 
+    def test_count_min_owned_path(self):
+        caller, writer = frames.COUNT_MIN_PATH
+        chain = self.example(writer).replace(frames.ROOT, caller).replace(frames.PACKAGE, frames.CALL_PACKAGE)
+        for owned, helper in ((False, frames.BASE64_ENCODE + "ToString"),
+                              (True, frames.CALL_PACKAGE + "encodeCountMinOwned")):
+            path = chain + "  d  CALL " + helper + "(SB)\n"
+            path += self.example("Encode").replace(frames.PACKAGE + frames.ROOT, helper).replace(
+                frames.PACKAGE + "Encode", frames.BASE64_ENCODE)
+            self.assertEqual(frames.count_min_encoder_frames(path, owned), (144, 88, 144))
+            for bad in (path.replace("CALL " + helper, "JMP " + helper),
+                        path.replace("CALL " + frames.BASE64_ENCODE + "(SB)", "CALL other(SB)")):
+                with self.assertRaises(ValueError):
+                    frames.count_min_encoder_frames(bad, owned)
+        frames.check_count_min_encoder((144, 88, 144), (144, 80, 152))
+        for trial in ((152, 80, 128), (136, 96, 144), (144, 88, 152)):
+            with self.assertRaisesRegex(ValueError, "growth"):
+                frames.check_count_min_encoder((144, 88, 144), trial)
+
     def test_count_min_snapshot_direct_call(self):
         caller = "(*HatTrie).snapshotEntryForStoreLockedWithStats"
         writer = "CountMinSketch.Snapshot"

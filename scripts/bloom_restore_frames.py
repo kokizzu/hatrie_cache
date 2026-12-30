@@ -879,6 +879,32 @@ def inspect_snapshot(primary, owned, family):
         raise ValueError(f"{family} snapshot frame growth")
 
 
+def count_min_encoder_path(owned):
+    helper = CALL_PACKAGE + "encodeCountMinOwned" if owned else BASE64_ENCODE + "ToString"
+    return SNAPSHOT_CALLER, CALL_PACKAGE + COUNT_MIN_PATH[1], helper, BASE64_ENCODE
+
+
+def count_min_encoder_frames(assembly, owned):
+    path = count_min_encoder_path(owned)
+    return tuple(frame_size(assembly, name, callee, package="")
+                 for name, callee in zip(path[:-1], path[1:], strict=True))
+
+
+def check_count_min_encoder(primary, trial):
+    check_count_min_frames(primary[:2], trial[:2])
+    # Both paths have two intervening return addresses.
+    if sum(trial) > sum(primary):
+        raise ValueError("Count-Min encoder path growth")
+
+
+def inspect_count_min_encoder(binary, owned):
+    selector = "^(" + "|".join(map(re.escape, count_min_encoder_path(owned)[:-1])) + ")$"
+    assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], text=True)
+    sizes = count_min_encoder_frames(assembly, owned)
+    print(binary, "frames", sizes, "through caller of Encode", sum(sizes) + 16)
+    return sizes
+
+
 def count_min_frames(assembly):
     caller, writer = COUNT_MIN_PATH
     return (frame_size(assembly, caller, writer, package=CALL_PACKAGE),
@@ -1076,6 +1102,7 @@ def main():
     group.add_argument("--compact-frames", action="store_true")
     group.add_argument("--hll-frames", nargs=2, metavar=("PRIMARY", "OWNED"))
     group.add_argument("--bloom-writer-frames", nargs=2, metavar=("PRIMARY", "OWNED"))
+    group.add_argument("--count-min-owned", nargs=2, metavar=("PRIMARY", "OWNED"))
     group.add_argument("--count-min-frames", nargs=2, metavar=("PRIMARY", "BOUNDED"))
     group.add_argument("--command-distance-frames", nargs=2, metavar=("PRIMARY", "PREFIX"))
     group.add_argument("--sparse-snapshot-frames", nargs=2, metavar=("PRIMARY", "REUSE"))
@@ -1111,6 +1138,10 @@ def main():
         return
     if args.bloom_writer_frames:
         inspect_snapshot(*args.bloom_writer_frames, "bloom")
+        return
+    if args.count_min_owned:
+        primary, owned = args.count_min_owned
+        check_count_min_encoder(inspect_count_min_encoder(primary, False), inspect_count_min_encoder(owned, True))
         return
     if args.check_count_min_frames:
         check_count_min_frames(*(inspect_count_min(binary) for binary in args.check_count_min_frames))
