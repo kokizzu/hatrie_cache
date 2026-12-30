@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4977 Fixed payload sizing — 2026-12-30 20:20 SGT
+
+- Existing sizing tests passed 10 checks in 2.59 s. Primary characterization passed 29 checks in 28.04 s.
+- The heavy helper ran `inspect-leveldb-hot-fixed` in 28.42 s. Primary build/check took 5.72/1.56 s and trial 19.35/1.39 s. Verified `/tmp/hatrie-sql-in-bfgtv26y` absent. All three temporary audits returned zero owned paths.
+
 ## CP4976 Streamed hot byte controls — 2026-12-30 20:16 SGT
 
 - Three tests failed on the missing protocol in 0.451 s. All 54 passed in 0.537 s after implementation.

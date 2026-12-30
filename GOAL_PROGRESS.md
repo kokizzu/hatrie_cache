@@ -79684,7 +79684,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 20:07 (0:04) CP4974 — [Public streamed hot-load rollback](BENCHMARK.md#cp4974--public-streamed-hot-load-rollback) passed 24 LevelDB and Pebble cases per build under race and ordinary checks plus vet.
 - [x] 2026-12-30 20:11 (0:02) CP4975 — [Streamed hot byte workload parity](BENCHMARK.md#cp4975--streamed-hot-byte-workload-parity) verified all 48 ordered rows in both builds, including binary and default-limit controls.
 - [x] 2026-12-30 20:16 (0:02) CP4976 — [Streamed hot byte paired controls](BENCHMARK.md#cp4976--streamed-hot-byte-paired-controls) verified 54 simulated checks and both workload manifests.
-- [ ] CP4977 — Screen repeated sizing of validated Bloom, Count-Min, HyperLogLog and Cuckoo payloads in hot loads. Check noncanonical input and prior failures before selecting a candidate.
+- [x] 2026-12-30 20:20 (0:02) CP4977 — [Validated fixed payload sizing](BENCHMARK.md#cp4977--validated-fixed-payload-sizing) matched 140 comparisons and saved three allocations for each omitted and zero payload. Frame unchanged.
+- [ ] CP4978 — Test populated fixed payloads, invalid contents and hot/cold size boundaries through LevelDB and Pebble. Verify placement, hydration and rollback before timing.
 - [ ] Streamed hot byte timing — Missing FTS-205 and quiet host. Require CP4976 controls across 48 cells.
 - [ ] Snapshot Base64 timing — Missing FTS-205 result and quiet host. Require CP4972 controls on all 18 cells.
 - [ ] Count-Min row timing — Missing FTS-205 receipt and quiet host. Require CP4967 controls and 5% ordinary improvement.

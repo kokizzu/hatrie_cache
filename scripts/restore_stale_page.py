@@ -429,8 +429,39 @@ def storage_runner(mode):
     return runner
 
 
-def hot_bytes(safety=False, cpu=False):
-    """Skip only the second sizing pass for validated streaming byte entries."""
+def fixed_size_trial(text, body):
+    anchor = "operation, err := validateSnapshotEntry(entry)"
+    if body.count(anchor) != 1:
+        raise ValueError("unexpected fixed entry validation")
+    before, after = body.split(anchor)
+    check, tail = after.split("\n\treturn levelDBLoadEntry{", 1)
+    if "if err != nil" not in check or "levelDBShouldHotLoad(operation, now, policy)" not in tail:
+        raise ValueError("unexpected fixed entry load decision")
+    fast = """
+	if policy.HotValuesOnly && policy.MaxValueBytes > 0 {
+		var encoded string
+		switch entry.Type {
+		case "bloom_filter":
+			encoded = entry.BloomFilter.Bits
+		case "count_min_sketch":
+			encoded = entry.CountMinSketch.Counters
+		case "hyperloglog":
+			encoded = entry.HyperLogLog.Registers
+		case "cuckoo_filter":
+			encoded = entry.CuckooFilter.Fingerprints
+		default:
+			goto generalSize
+		}
+		if size, ok := base64DecodedSize(encoded); ok {
+			return levelDBLoadEntry{operation: operation, entry: entry, reference: size > policy.MaxValueBytes}, true, nil
+		}
+	}
+generalSize:"""
+    return text.replace(body, before + anchor + check + fast + "\n\treturn levelDBLoadEntry{" + tail, 1)
+
+
+def hot_bytes(safety=False, cpu=False, fixed=False):
+    """Compare one sizing change at a time after byte or structured validation."""
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
     if cpu:
@@ -452,6 +483,10 @@ def hot_bytes(safety=False, cpu=False):
              "RestoreBackupBundlePointInTimeRejectsSequenceBeforeSnapshot")
     if not safety:
         tests += ("LevelDBPreparedByteCosts",)
+    if fixed:
+        tests += ("HotFixedSizing", "FixedStructuredBinaryRecordsAcceptBase64Newlines",
+                  "FixedStructuredStorageRejectsMalformedBase64")
+    fixed_costs = []
     pattern = "^Test(" + "|".join(tests) + ")$"
     frames, costs = [], []
     with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
@@ -459,7 +494,7 @@ def hot_bytes(safety=False, cpu=False):
         root = Path(directory)
         env = dict(os.environ, TMPDIR=directory, GOTMPDIR=directory)
         trial = root / source.name
-        trial.write_text(text.replace(old, new, 1))
+        trial.write_text(fixed_size_trial(text, body) if fixed else text.replace(old, new, 1))
         overlay = root / "overlay.json"
         overlay.write_text(json.dumps({"Replace": {str(source): str(trial)}}))
         for arm in ("primary", "trial"):
@@ -486,6 +521,15 @@ def hot_bytes(safety=False, cpu=False):
                 raise ValueError("incomplete hot byte manifest")
             (root / (arm + ".inputs")).write_text("\n".join(inputs) + "\n")
             print(arm, len(inputs), "hot byte workloads verified", flush=True)
+            if fixed:
+                samples = re.findall(r"fixed-size-cost (\w+) (\w+) (\d+)", result.stdout)
+                expected = {(kind, shape) for kind in ("bloom_filter", "count_min_sketch", "hyperloglog", "cuckoo_filter")
+                            for shape in ("zero", "omitted")}
+                if (result.stdout.count("--- PASS: TestHotFixedSizing/") != 28 or len(samples) != 8
+                        or {(kind, shape) for kind, shape, _ in samples} != expected):
+                    raise ValueError("missing fixed sizing coverage")
+                fixed_costs.append([int(n) for _, _, n in sorted(samples)])
+                print(arm, "fixed allocations", sorted(samples), flush=True)
             if safety:
                 print(arm, "24 public cases passed under race",
                       f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
@@ -504,6 +548,11 @@ def hot_bytes(safety=False, cpu=False):
         from fts259_controls import gate, storage_inputs
         print("Hot byte inputs", storage_inputs(root, gate.HOTBYTE_LOAD), flush=True)
         if safety:
+            return
+        if fixed:
+            if (frames[1] > frames[0] or costs[0] != costs[1]
+                    or any(b >= a for a, b in zip(*fixed_costs))):
+                raise SystemExit("reject fixed sizing resource tradeoff")
             return
         if frames[1] > frames[0] or any(b >= a if i in (5, 7) else b > a
                                         for i, (a, b) in enumerate(zip(*costs))):
@@ -617,6 +666,7 @@ def main():
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--hot-bytes", action="store_true")
+    mode.add_argument("--hot-fixed", action="store_true")
     mode.add_argument("--hot-bytes-safety", action="store_true")
     mode.add_argument("--hot-bytes-cpu", action="store_true")
     mode.add_argument("--base64-validation", action="store_true")
@@ -641,6 +691,9 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
+    if args.hot_fixed:
+        hot_bytes(fixed=True)
+        return
     if args.hot_bytes or args.hot_bytes_safety or args.hot_bytes_cpu:
         hot_bytes(safety=args.hot_bytes_safety, cpu=args.hot_bytes_cpu)
         return

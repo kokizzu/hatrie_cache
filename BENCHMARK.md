@@ -68955,3 +68955,43 @@ changed and reordered inputs, unstable final controls and regression
 rejection. Live preflight stopped before build on missing FTS-205.
 Loads 20.27/18.04/17.86 exceeded 8. No CPU timing, receipt claim
 or production change.
+
+## CP4977 — Validated fixed payload sizing
+
+On e06df6331 the hot-load path checks metadata, validates each fixed
+snapshot and then streams the encoded payload again for sizing. The
+four validators already check encoded length and padding, decode
+nonempty data and check its contents. The CP4977 overlay uses the
+same length calculation only after successful validation and only for
+positive hot-load limits. Standalone size checks still reject malformed
+inputs. The reverted canonical Base64 prescan cost 10.0% in storage
+and 7.6% in replication. This change adds no prescan and leaves the
+storage and replication codecs alone.
+
+`inspect-leveldb-hot-fixed` passed 140 comparisons per build across
+four types, seven encodings and five policy settings. Nonzero unused
+padding bits passed. Inserted CRLF and doubled CRLF failed the existing
+snapshot checks even though the binary writer accepts line breaks.
+Malformed and truncated values retained the original errors.
+
+Allocations per preparation with the default 1 KiB hot policy, 20 runs
+with one P on Go 1.26.11 linux/amd64.
+
+| Snapshot | Omitted primary → trial | Explicit zeros primary → trial |
+|---|---:|---:|
+| Bloom | 3 → 0 | 4 → 1 |
+| Count-Min | 3 → 0 | 4 → 1 |
+| HyperLogLog | 3 → 0 | 4 → 1 |
+| Cuckoo | 3 → 0 | 4 → 1 |
+
+Explicit zeros for each type, one block per allocation
+
+```text
+Primary  ████
+Trial    █
+```
+
+The preparation frame remained 1,384 B. All 48 byte workloads matched
+and the eight byte allocation counts were unchanged. The CP4973
+candidate was excluded. No populated-state or public fixed-load
+performance claim, CPU timing or production change.
