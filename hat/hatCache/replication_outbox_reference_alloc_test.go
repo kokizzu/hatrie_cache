@@ -2,7 +2,53 @@
 
 package hatCache
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/syndtr/goleveldb/leveldb/util"
+)
+
+func TestReplicationOutboxRecoveryAllocations(t *testing.T) {
+	const count = 8
+	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecBinary, ReplicationOutboxCodecJSON} {
+		t.Run(string(codec), func(t *testing.T) {
+			store, err := OpenLevelDBReplicationOutboxWithOptions(t.TempDir(), ReplicationOutboxOptions{Codec: codec})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			for id := uint64(1); id <= count; id++ {
+				if err := store.putJob(outboxRecoveryJob(id)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			// Keep the snapshot conversion as a same-data, deep-copy control.
+			cloned := testing.AllocsPerRun(20, func() {
+				iter := store.db.NewIterator(util.BytesPrefix(replicationOutboxLevelDBJobPrefix), nil)
+				defer iter.Release()
+				var jobs []replicationJob
+				for iter.Next() {
+					record, err := unmarshalReplicationOutboxJob(iter.Value())
+					if err != nil {
+						t.Fatal(err)
+					}
+					jobs = append(jobs, record.replicationJob())
+				}
+				if len(jobs) != count || iter.Error() != nil {
+					t.Fatal("incomplete control scan")
+				}
+			})
+			recovered := testing.AllocsPerRun(20, func() {
+				if len(store.jobs()) != count {
+					t.Fatal("incomplete recovery")
+				}
+			})
+			if cloned-recovered < 8*count {
+				t.Errorf("allocations per scan: cloned %.0f, recovery %.0f, want at least 8 saved per job", cloned, recovered)
+			}
+		})
+	}
+}
 
 // Race builds randomly drop pooled JSON buffers, obscuring payload copy costs.
 func TestReplicationOutboxReferenceAllocations(t *testing.T) {

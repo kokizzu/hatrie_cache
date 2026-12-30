@@ -624,7 +624,7 @@ func (store *ReplicationOutboxStore) levelDBJobsLocked() []replicationJob {
 		if err != nil {
 			continue
 		}
-		jobs = append(jobs, record.replicationJob())
+		jobs = append(jobs, record.decodedReplicationJob())
 	}
 	return jobs
 }
@@ -657,7 +657,7 @@ func (store *ReplicationOutboxStore) levelDBJobPageLocked(afterID uint64, limit 
 			cursor = id
 			record, err := unmarshalReplicationOutboxJob(iter.Value())
 			if err == nil {
-				jobs = append(jobs, record.replicationJob())
+				jobs = append(jobs, record.decodedReplicationJob())
 			}
 		}
 		valid = iter.Next()
@@ -716,6 +716,38 @@ func newReplicationOutboxJob(job replicationJob) replicationOutboxJob {
 }
 
 func (record replicationOutboxJob) replicationJob() replicationJob {
+	record.Result = cloneReplicationResult(record.Result)
+	return record.jobWithOwnedResult()
+}
+
+// decodedReplicationJob consumes a freshly decoded LevelDB record. Both codecs
+// unmarshal the result into private storage. Match the snapshot clone's slice
+// capacities and empty queue normalization without recopying maps or timestamps.
+func (record *replicationOutboxJob) decodedReplicationJob() replicationJob {
+	result := &record.Result
+	result.Targets = exactOutboxSlice(result.Targets)
+	result.CircuitBreakers = exactOutboxSlice(result.CircuitBreakers)
+	result.DeadLetters = exactOutboxSlice(result.DeadLetters)
+	for i := range result.DeadLetters {
+		letter := &result.DeadLetters[i]
+		letter.Targets = exactOutboxSlice(letter.Targets)
+	}
+	if q := result.Queue; q != nil {
+		q.OldestQueuedTargets = append([]string(nil), q.OldestQueuedTargets...)
+	}
+	return record.jobWithOwnedResult()
+}
+
+func exactOutboxSlice[T any](values []T) []T {
+	if len(values) == cap(values) {
+		return values
+	}
+	out := make([]T, len(values))
+	copy(out, values)
+	return out
+}
+
+func (record *replicationOutboxJob) jobWithOwnedResult() replicationJob {
 	tasks := make([]replicationTask, 0, len(record.Tasks))
 	for _, task := range record.Tasks {
 		tasks = append(tasks, replicationTask{
@@ -727,7 +759,7 @@ func (record replicationOutboxJob) replicationJob() replicationJob {
 	return replicationJob{
 		id:         record.ID,
 		journalSeq: record.JournalSequence,
-		result:     cloneReplicationResult(record.Result),
+		result:     record.Result,
 		tasks:      tasks,
 		enqueuedAt: record.EnqueuedAt,
 	}

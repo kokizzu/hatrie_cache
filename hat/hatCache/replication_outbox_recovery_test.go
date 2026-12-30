@@ -1,0 +1,88 @@
+package hatCache
+
+import (
+	"path/filepath"
+	"reflect"
+	"testing"
+)
+
+func outboxRecoveryJob(id uint64) replicationJob {
+	job := replicationOutboxBenchmarkJob(id, 4096)
+	stamp := &job.enqueuedAt
+	job.result.StartedAt = stamp
+	job.result.FinishedAt = stamp
+	job.result.Queue = &ReplicationQueueStats{
+		OldestQueuedAt: stamp, OldestQueuedTargets: []string{"a", "b", "c"},
+		DroppedByTarget: map[string]uint64{"a": id},
+	}
+	job.result.Targets = []ReplicationTargetResult{{Node: "a", CircuitOpenUntil: stamp}, {Node: "b"}, {Node: "c"}}
+	job.result.DeadLetters = []ReplicationDeadLetter{{FailedAt: stamp, Targets: job.result.Targets}}
+	job.result.CircuitBreakers = []ReplicationCircuitBreakerTarget{{OpenedAt: stamp}}
+	return job
+}
+
+func TestReplicationOutboxRecoveryIsolation(t *testing.T) {
+	for _, kind := range []string{"binary", "json", "snapshot"} {
+		t.Run(kind, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "outbox")
+			var store *ReplicationOutboxStore
+			var err error
+			if kind == "snapshot" {
+				store, err = OpenReplicationOutbox(path)
+			} else {
+				store, err = OpenLevelDBReplicationOutboxWithOptions(path, ReplicationOutboxOptions{Codec: ReplicationOutboxCodec(kind)})
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			var want []ReplicationResult
+			for id := uint64(1); id <= 2; id++ {
+				job := outboxRecoveryJob(id)
+				if err := store.putJob(job); err != nil {
+					t.Fatal(err)
+				}
+				want = append(want, cloneReplicationResult(job.result))
+			}
+			if store.levelDB {
+				// Older JSON may encode an explicit empty list even with omitempty today.
+				data := []byte(`{"id":3,"result":{"queue":{"oldest_queued_targets":[]},"targets":[]}}`)
+				if err := store.db.Put(replicationOutboxLevelDBJobKey(3), data, nil); err != nil {
+					t.Fatal(err)
+				}
+				want = append(want, ReplicationResult{Queue: &ReplicationQueueStats{}, Targets: []ReplicationTargetResult{}})
+			}
+			check := func(i int, got ReplicationResult) {
+				t.Helper()
+				if !reflect.DeepEqual(got, want[i]) || cap(got.Targets) != len(got.Targets) {
+					t.Fatalf("record %d changed value or target capacity", i+1)
+				}
+				if i == 2 {
+					return
+				}
+				if cap(got.DeadLetters[0].Targets) != len(got.DeadLetters[0].Targets) {
+					t.Fatal("nested targets have spare capacity")
+				}
+				got.Queue.DroppedByTarget["a"]++
+				got.Queue.OldestQueuedTargets[0] = "changed"
+				got.Targets[0].Node = "changed"
+				*got.DeadLetters[0].Targets[0].CircuitOpenUntil = got.StartedAt.Add(1)
+				*got.CircuitBreakers[0].OpenedAt = got.StartedAt.Add(2)
+			}
+			for range 2 {
+				all := store.jobs()
+				if len(all) != len(want) {
+					t.Fatalf("got %d jobs", len(all))
+				}
+				for i := range want {
+					page, cursor, more := store.jobPage(uint64(i), 1)
+					if len(page) != 1 || cursor != uint64(i+1) || more != (i+1 < len(want)) {
+						t.Fatalf("bad page at %d", i)
+					}
+					check(i, page[0].result)
+					check(i, all[i].result)
+				}
+			}
+		})
+	}
+}

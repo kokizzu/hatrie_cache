@@ -70452,3 +70452,27 @@ The closed store excludes LevelDB I/O. Separate live store checks
 verified bytes and sync counts for both codecs. References added zero
 sync writes and both full-record cases added one each. Recovery and
 race checks passed. No CPU timing at load 13.74/13.48/14.01.
+
+## CP5035 — LevelDB outbox recovery
+
+Both LevelDB codecs decode the result into private JSON storage.
+Transfer that result to the job in full and paged reads. Keep exact
+slice capacities, normalize empty queued targets to nil and retain
+deep copies for shared snapshots. Iterator buffer ownership is unchanged.
+
+TestReplicationOutboxRecoveryAllocations uses Go 1.26.11 and eight live
+LevelDB records with 4096-byte payloads, nested targets, queue stats,
+timestamps, dead letters and circuit breakers. Compare 20 full scans per
+arm with snapshot-style cloning over the same database. Both arms matched
+on f50b38a83. The next 20 test repetitions each saved at least 64
+allocations per scan relative to their own control.
+
+| Codec | Baseline control | Baseline recovery | Minimum saving per job |
+| --- | ---: | ---: | ---: |
+| Binary | 563 | 563 | 8 |
+| JSON | 595 | 595 | 8 |
+
+Mutation isolation and page cursors passed for both codecs and file
+snapshots. Explicit empty lists in older JSON retained their expected
+shape. This is an allocation result for populated jobs. No timing at
+load 12.21/13.66/14.00.
