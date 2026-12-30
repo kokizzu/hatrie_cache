@@ -53,14 +53,18 @@ func TestReplicationOutboxReferenceBytes(t *testing.T) {
 			// Binary encoding iterates Pairs in map order. Keep the byte oracle deterministic.
 			job.tasks[0].payload.Pairs = Map{replicationMetaSourceNode: "node-a"}
 			job.journalSeq = 23
-			check := func(want replicationOutboxJob) {
+			check := func(want replicationOutboxJob, syncWrites uint64) {
 				t.Helper()
+				before := store.levelDBSyncWriteCount()
 				expected, err := store.marshalJob(want)
 				if err != nil {
 					t.Fatal(err)
 				}
 				if err := store.putJob(job); err != nil {
 					t.Fatal(err)
+				}
+				if got := store.levelDBSyncWriteCount() - before; got != syncWrites {
+					t.Fatalf("sync writes = %d, want %d", got, syncWrites)
 				}
 				got, err := store.db.Get(replicationOutboxLevelDBJobKey(job.id), nil)
 				if err != nil {
@@ -70,11 +74,11 @@ func TestReplicationOutboxReferenceBytes(t *testing.T) {
 					t.Fatalf("sequence %d, attached %t: stored bytes differ", job.journalSeq, store.journal != nil)
 				}
 			}
-			check(newReplicationOutboxJob(job))
+			check(newReplicationOutboxJob(job), 1)
 			store.journal = &CommandJournal{}
-			check(replicationOutboxJob{ID: job.id, JournalSequence: job.journalSeq})
+			check(replicationOutboxJob{ID: job.id, JournalSequence: job.journalSeq}, 0)
 			job.journalSeq = 0
-			check(newReplicationOutboxJob(job))
+			check(newReplicationOutboxJob(job), 1)
 		})
 	}
 }

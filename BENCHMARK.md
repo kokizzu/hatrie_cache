@@ -70430,3 +70430,25 @@ independently appended unsigned varints at four ID/sequence pairs,
 including two maximum uint64 values. Recovery and JSON checks passed.
 This measures preparation only. No throughput or I/O timing at load
 16.44/14.26/14.42.
+
+## CP5034 — Direct journal reference writes
+
+The synchronous outbox queue may retain a request until the batch
+flushes. Unsynced references only need one Put under the store lock.
+Pass the key and value directly to the existing LevelDB batch. In
+goleveldb v1.0.0, batch.go copies both into batch storage. The same
+taskless sequence predicate and nil write options still apply.
+
+Repeat TestReplicationOutboxReferenceAllocations on Go 1.26.11 with
+CP5032's 4096-byte job and ID control, 100 calls each. On 0acface77
+both arms failed the new ceilings. All 20 repetitions passed afterward.
+
+| Allocations per prepared reference | Before | Verified upper bound | Minimum saving |
+| --- | ---: | ---: | ---: |
+| Binary | 3 | 1 | 2 |
+| JSON | 5 | 3 | 2 |
+
+The closed store excludes LevelDB I/O. Separate live store checks
+verified bytes and sync counts for both codecs. References added zero
+sync writes and both full-record cases added one each. Recovery and
+race checks passed. No CPU timing at load 13.74/13.48/14.01.

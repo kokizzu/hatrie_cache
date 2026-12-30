@@ -345,13 +345,12 @@ func (store *ReplicationOutboxStore) putJob(job replicationJob) error {
 				return err
 			}
 		}
-		request := replicationOutboxWriteRequest{
-			puts: []replicationOutboxKeyValue{{key: replicationOutboxLevelDBJobKey(job.id), value: data}},
-		}
 		if record.JournalSequence != 0 && len(record.Tasks) == 0 {
-			return store.writeLevelDBUnsynced(request)
+			return store.writeLevelDBReference(replicationOutboxLevelDBJobKey(job.id), data)
 		}
-		return store.writeLevelDB(request)
+		return store.writeLevelDB(replicationOutboxWriteRequest{
+			puts: []replicationOutboxKeyValue{{key: replicationOutboxLevelDBJobKey(job.id), value: data}},
+		})
 	}
 	store.mu.Lock()
 	defer store.mu.Unlock()
@@ -499,7 +498,8 @@ func (store *ReplicationOutboxStore) writeLevelDB(request replicationOutboxWrite
 	return <-request.done
 }
 
-func (store *ReplicationOutboxStore) writeLevelDBUnsynced(request replicationOutboxWriteRequest) error {
+// References bypass the pending queue. Batch.Put copies both slices before returning.
+func (store *ReplicationOutboxStore) writeLevelDBReference(key, value []byte) error {
 	if store == nil {
 		return nil
 	}
@@ -509,7 +509,7 @@ func (store *ReplicationOutboxStore) writeLevelDBUnsynced(request replicationOut
 		return errReplicationOutboxClosed
 	}
 	batch := new(leveldb.Batch)
-	appendReplicationOutboxWriteRequest(batch, &request)
+	batch.Put(key, value)
 	return store.db.Write(batch, nil)
 }
 
