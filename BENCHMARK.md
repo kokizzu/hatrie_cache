@@ -68420,3 +68420,21 @@ cell. Per decode, each block shows about five percentage points saved.
 Passed the allocation gate. Keep the view isolated pending malformed
 input parity, race checks, vet and controlled CPU comparison. Host load
 23.53/21.05/19.59 exceeded 8. No timing or production change.
+
+## CP4959 — TDigest payload safety
+
+On b91401c6d, `make -s test-tdigest-payload-safety` compared the CP4958
+view with primary. All 81 malformed cases produced identical error text
+and expected error classes, zero decode results and unchanged merge
+receivers and inputs. These include 67 truncations, checksum corruption,
+trailing data and 12 re-encoded cases with valid checksums. Eight readers
+each decoded the same bytes 64 times and mutated only their own results.
+Both builds passed 20 structure and seven SQL checks with the race
+detector, plus race-enabled vet of both packages.
+
+The first fixture assumed two inserts produce two centroids. Primary
+disproved that assumption. Use an explicit validated two-centroid snapshot
+to exercise ordering and overflow. Reuse CP4958 allocation evidence.
+The existing compact decode benchmark lacks empty and singleton cases.
+Prepare those inputs before timing. The FTS-205 receipt was absent and
+load 20.54/20.08/19.43 exceeded 8. Production remains unchanged.

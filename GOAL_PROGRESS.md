@@ -79666,7 +79666,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 18:35 (0:04) CP4956 — [Quantile retained heap hold](BENCHMARK.md#cp4956--quantile-retained-heap-hold) reconciled 144 samples. Warm compressed GET retained 768 more bytes at the median with disjoint ranges. Preserve all six CP4953 warnings.
 - [x] 2026-12-30 18:44 (0:06) CP4957 — [TDigest decode screen](BENCHMARK.md#cp4957--tdigest-binary-decode-ownership) rejected the private centroid transfer. Singleton allocations stayed flat despite 33.3% byte savings on larger inputs.
 - [x] 2026-12-30 18:48 (0:02) CP4958 — [TDigest HAG1 payload view](BENCHMARK.md#cp4958--tdigest-hag1-payload-view) saved one allocation on all four inputs. Public payloads stayed independent. Scratch only.
-- [ ] CP4959 — Check the CP4958 view against malformed input, race detection and vet before controlled timing.
+- [x] 2026-12-30 18:53 (0:03) CP4959 — [TDigest payload safety](BENCHMARK.md#cp4959--tdigest-payload-safety) matched 81 errors and passed 27 race checks per build plus vet.
+- [ ] CP4960 — Verify empty and singleton compact decode fixtures alongside both large inputs and register CPU controls without timing.
 - [ ] Quantile timing — CP4956 memory hold supersedes the scheduling order. No unchanged replay. Require new retention evidence or a materially different mechanism before FTS-205, host and CP4950 checks.
 - [ ] Count-Min timing — Await terminal FTS-205 receipt, quiet host and stable controls.
 - [ ] Bloom CPU timing — Await terminal FTS-205 receipt, quiet host and stable primary controls.

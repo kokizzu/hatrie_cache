@@ -7,8 +7,117 @@ import (
 	"math"
 	"os"
 	"strconv"
+	"sync"
 	"testing"
 )
+
+func TestTDigestAggregateStateMalformedParity(t *testing.T) {
+	d, err := NewTDigestFromSnapshot(TDigestSnapshot{
+		Compression: 100,
+		Count:       2,
+		Centroids:   []TDigestCentroid{{Mean: 1, Count: 1}, {Mean: 2, Count: 1}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := d.MarshalAggregateState()
+	if err != nil {
+		t.Fatal(err)
+	}
+	env, err := UnmarshalAggregateStateEnvelope(before)
+	if err != nil || len(env.Payload) != tdigestAggregateStateHeader+2*tdigestAggregateStateCentroid {
+		t.Fatalf("expected two centroids: %v", err)
+	}
+	check := func(name string, wire []byte, want error) {
+		t.Helper()
+		original := bytes.Clone(wire)
+		got, err := NewTDigestFromAggregateState(wire)
+		if !errors.Is(err, want) || got.centroids != nil || got.count != 0 || got.compression != 0 {
+			t.Fatalf("%s returned %+v, %v", name, got, err)
+		}
+		if mergeErr := d.MergeAggregateState(wire); !errors.Is(mergeErr, want) || mergeErr.Error() != err.Error() {
+			t.Fatalf("%s merge returned %v, decode returned %v", name, mergeErr, err)
+		}
+		after, marshalErr := d.MarshalAggregateState()
+		if marshalErr != nil || !bytes.Equal(before, after) || !bytes.Equal(original, wire) {
+			t.Fatalf("%s changed receiver or input", name)
+		}
+		t.Logf("tdigest-error %s %q", name, err.Error())
+	}
+	for i := range before {
+		check("cut-"+strconv.Itoa(i), before[:i], ErrAggregateStateEnvelopeWire)
+	}
+	corrupt := bytes.Clone(before)
+	corrupt[len(corrupt)-1] ^= 1
+	check("crc", corrupt, ErrAggregateStateEnvelopeWire)
+	check("trailing", append(bytes.Clone(before), 0), ErrAggregateStateEnvelopeWire)
+	for _, tc := range []struct {
+		name string
+		want error
+		edit func(*AggregateStateEnvelope)
+	}{
+		{"kind", ErrAggregateStateKindMismatch, func(e *AggregateStateEnvelope) { e.Kind = "other" }},
+		{"version", ErrAggregateStateVersionUnsupported, func(e *AggregateStateEnvelope) { e.Version++ }},
+		{"short", ErrAggregateStateEnvelopeWire, func(e *AggregateStateEnvelope) { e.Payload = e.Payload[:15] }},
+		{"partial", ErrAggregateStateEnvelopeWire, func(e *AggregateStateEnvelope) { e.Payload = e.Payload[:47] }},
+		{"length", ErrAggregateStateEnvelopeWire, func(e *AggregateStateEnvelope) { binary.LittleEndian.PutUint32(e.Payload[12:], math.MaxUint32) }},
+		{"compression", ErrAggregateStateEnvelopeInvalid, func(e *AggregateStateEnvelope) { clear(e.Payload[:4]) }},
+		{"empty", ErrAggregateStateEnvelopeInvalid, func(e *AggregateStateEnvelope) { clear(e.Payload[4:12]) }},
+		{"total", ErrAggregateStateEnvelopeInvalid, func(e *AggregateStateEnvelope) { e.Payload[4]++ }},
+		{"zero", ErrAggregateStateEnvelopeInvalid, func(e *AggregateStateEnvelope) { clear(e.Payload[24:32]) }},
+		{"order", ErrAggregateStateEnvelopeInvalid, func(e *AggregateStateEnvelope) { clear(e.Payload[32:40]) }},
+		{"overflow", ErrAggregateStateEnvelopeInvalid, func(e *AggregateStateEnvelope) { binary.LittleEndian.PutUint64(e.Payload[24:], math.MaxUint64) }},
+		{"infinity", ErrAggregateStateEnvelopeInvalid, func(e *AggregateStateEnvelope) {
+			binary.LittleEndian.PutUint64(e.Payload[32:], math.Float64bits(math.Inf(1)))
+		}},
+	} {
+		bad := env
+		bad.Payload = bytes.Clone(env.Payload)
+		tc.edit(&bad)
+		wire, err := bad.MarshalBinary()
+		if err != nil {
+			t.Fatal(err)
+		}
+		check(tc.name, wire, tc.want)
+	}
+}
+
+func TestTDigestAggregateStateSharedInput(t *testing.T) {
+	d, err := NewTDigest(100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.Add(1, 2, 3)
+	wire, err := d.MarshalAggregateState()
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := bytes.Clone(wire)
+	var wg sync.WaitGroup
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for j := 0; j < 64; j++ {
+				got, err := NewTDigestFromAggregateState(wire)
+				if err != nil || len(got.centroids) == 0 {
+					t.Errorf("shared decode failed: %v", err)
+					return
+				}
+				encoded, err := got.MarshalAggregateState()
+				if err != nil || !bytes.Equal(original, encoded) {
+					t.Errorf("shared round trip failed: %v", err)
+					return
+				}
+				got.centroids[0].Count = 0
+			}
+		}()
+	}
+	wg.Wait()
+	if !bytes.Equal(original, wire) {
+		t.Fatal("shared input changed")
+	}
+}
 
 func TestAggregateStateEnvelopeDetachedPayload(t *testing.T) {
 	for _, n := range []int{0, 1, 127, 128, 16384} {

@@ -28,7 +28,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    tdigest-decode|tdigest-payload) fixtures=(hat/hatDataStructure/tdigest_decode_test.go) ;;
+    tdigest-decode|tdigest-payload|tdigest-safety) fixtures=(hat/hatDataStructure/tdigest_decode_test.go) ;;
     quantile-consumers) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatCache/quantile_consumers_test.go) ;;
     quantile-reach) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatDataStructure/quantile_reachability_test.go) ;;
     quantile-memory|quantile-classes) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatCache/quantile_memory_test.go) ;;
@@ -106,10 +106,10 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
-if [[ ${1:-} == tdigest-decode || ${1:-} == tdigest-payload ]]; then
+if [[ ${1:-} == tdigest-decode || ${1:-} == tdigest-payload || ${1:-} == tdigest-safety ]]; then
     codec=hat/hatDataStructure/tdigest_aggregate_state.go
     candidate=owned
-    if [[ $1 == tdigest-payload ]]; then candidate=view; fi
+    if [[ $1 != tdigest-decode ]]; then candidate=view; fi
     for arm in primary "$candidate"; do
         started=$SECONDS
         if [[ $arm == owned ]]; then
@@ -132,6 +132,23 @@ func decodeAggregateStateEnvelope(data []byte, detach bool) (AggregateStateEnvel
     envelope := AggregateStateEnvelope{Kind: kind, Version: version, Payload: payload}' "$envelope"
             sed -i 's/UnmarshalAggregateStateEnvelope(data)/decodeAggregateStateEnvelope(data, false)/' "$codec"
         fi
+        if [[ $1 == tdigest-safety ]]; then
+            unset HATRIE_TDIGEST_DECODE_HEAP
+            go test -race -mod=readonly -count=1 -v \
+                -run '^Test(TDigestAggregateState|AggregateStateEnvelope|AggregateStateRegistry|SQLTDigest)' \
+                ./hat/hatDataStructure ./hat/hatSql | tee "$arm.race"
+            for name in MalformedParity SharedInput; do
+                grep -q "^--- PASS: TestTDigestAggregateState$name " "$arm.race"
+            done
+            test "$(grep -c '^--- PASS: TestSQLTDigest' "$arm.race")" -eq 7
+            sed -n 's/^.*: tdigest-error //p' "$arm.race" > "$arm.errors"
+            test -s "$arm.errors"
+            echo "$arm race including build in $((SECONDS-started))s"
+            started=$SECONDS
+            go vet -mod=readonly -race ./hat/hatDataStructure ./hat/hatSql
+            echo "$arm vet in $((SECONDS-started))s"
+            continue
+        fi
         go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
         GOMAXPROCS=1 HATRIE_TDIGEST_DECODE_HEAP=1 ./"$arm.test" -test.v -test.run '^Test(TDigestAggregateState|AggregateStateEnvelope|AggregateStateRegistry)' | tee "$arm.log"
         grep -q '^--- PASS: TestAggregateStateEnvelopeDetachedPayload ' "$arm.log"
@@ -143,6 +160,11 @@ func decodeAggregateStateEnvelope(data []byte, detach bool) (AggregateStateEnvel
         test "$(grep -c '^--- PASS: TestSQLTDigest' "$arm.sql")" -eq 7
         echo "$arm SQL tests including build in $((SECONDS-started))s"
     done
+    if [[ $1 == tdigest-safety ]]; then
+        diff -u primary.errors view.errors
+        wc -l primary.errors
+        exit 0
+    fi
     paste primary.heap "$candidate.heap" | awk '
         NF != 6 || $1 != $4 || seen[$1]++ || $5 > $2 || $6 > $3 {exit 1}
         $1 != 0 && ($5 >= $2 || $6 >= $3) {exit 1}

@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4959 TDigest payload safety — 2026-12-30 18:53 SGT
+
+On b91401c6d the first baseline failed its two-centroid assumption
+in 4.55s. All 20 passed in 4.36s after explicit snapshot construction.
+The heavy target `test-tdigest-payload-safety` passed in 144.83s with
+no queue wait. Primary race including build took 86s and vet 8s.
+The view took 46s and 4s respectively. Verified removal of
+`/tmp/hatrie-primary-fixtures.TCDAs70v` and zero owned paths after
+each run. Repeat safety checks if the candidate or decoder changes.
+
 ## CP4958 TDigest payload view — 2026-12-30 18:48 SGT
 
 On 556d9205e the focused baseline passed 17 tests in 0.42s and 18
