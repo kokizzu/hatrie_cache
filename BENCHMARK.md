@@ -71601,3 +71601,20 @@ Followers still copy incoming lists. Unsorted local entries require a
 sortedness check before copying and sorting. Tests cover both paths,
 invalid members before stale indexes, retry and caller edits after Apply.
 CPU timing awaits FTS-205 and quieter load (13.20/10.68/9.96).
+
+## CP5095 — Membership history copies
+
+TestMembershipJournalHistoryAllocations uses testing.AllocsPerRun(20)
+for an in-memory leave after 128 alternating membership changes. Setup
+is outside the probe. Apply copies the retained suffix directly into one
+private record slice and publishes it after validation and persistence.
+
+| History limit | Retained after Apply | Allocations on d6e49e896 | New upper bound |
+| --- | ---: | ---: | ---: |
+| 128 | 128 | 10 | 8 |
+| 256 | 129 | 10 | 8 |
+
+The limit-one disk test forces rename failure, verifies unchanged state
+and temporary file cleanup, retries, checks replay at the compaction
+boundary and compares the reopened journal after mutating detached results.
+CPU timing awaits FTS-205 and quieter load (9.03/9.87/9.76).

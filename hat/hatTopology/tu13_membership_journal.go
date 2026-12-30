@@ -231,12 +231,17 @@ func (journal *MembershipJournal) Apply(change MembershipChange) (MembershipReco
 		OperationID:        normalized.OperationID,
 		Node:               normalized.Node,
 	}
-	records := append(cloneMembershipRecords(journal.records), record)
+	retained := journal.records
 	compactedThrough := journal.compactedThrough
-	if len(records) > journal.maxHistory {
-		compactedThrough = records[0].Sequence
-		records = records[1:]
+	if len(retained) > 0 && len(retained) >= journal.maxHistory {
+		compactedThrough = retained[0].Sequence
+		retained = retained[1:]
 	}
+	// Keep the live history intact until persistence succeeds. Copy only
+	// retained records into the final storage, leaving room for this change.
+	records := make([]MembershipRecord, len(retained)+1)
+	copy(records, retained)
+	records[len(retained)] = record
 	candidate := MembershipJournalSnapshot{
 		Version:          MembershipJournalVersion,
 		Generation:       record.Generation,
@@ -263,7 +268,7 @@ func (journal *MembershipJournal) Apply(change MembershipChange) (MembershipReco
 	journal.lastSequence = candidate.LastSequence
 	journal.compactedThrough = candidate.CompactedThrough
 	journal.nodes = cloneMembershipNodes(candidate.Nodes)
-	journal.records = cloneMembershipRecords(candidate.Records)
+	journal.records = candidate.Records
 	return record, nil
 }
 

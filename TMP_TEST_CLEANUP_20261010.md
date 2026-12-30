@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5095 Membership history copies — 2026-12-31 04:29 SGT
+
+Agent-tools hatTopology ^Test.*MembershipJournal on d6e49e896 passed
+behavior and failed only the diagnostic allocation probe (0.97s).
+GOFLAGS=-count=20 passed 160 checks (2.15s), GOFLAGS='-race -count=1'
+passed 197 topology checks (4.14s). Zero scheduler waits. The full
+topology target test-tt005-package passed (0.57s). The rename failure
+fixture checked directory contents before retry. Go removed t.TempDir
+fixtures, no TestMembershipJournal paths remained under /tmp and
+optimization-tmp-current-status reported zero after each run.
+
 ## CP5094 Applying pending Raft proposals — 2026-12-31 04:26 SGT
 
 Agent-tools hatTopology ^TestTT005 on 512440a40 passed parity and failed

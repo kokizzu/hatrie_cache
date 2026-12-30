@@ -2,9 +2,90 @@ package hatTopology
 
 import (
 	"errors"
+	"fmt"
+	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 )
+
+func TestMembershipJournalCompactionRetry(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "journal")
+	journal, err := OpenMembershipJournal(path, MembershipJournalOptions{MaxHistory: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := journal.Apply(MembershipChange{Operation: "join", OperationID: "first", FencingToken: 1, Node: TopologyNode{ID: "a"}}); err != nil {
+		t.Fatal(err)
+	}
+	before := journal.Snapshot()
+	change := MembershipChange{Operation: "join", OperationID: "second", ExpectedGeneration: 1, FencingToken: 2, Node: TopologyNode{ID: "b"}}
+	// Force rename to fail against an existing directory in the fixture.
+	journal.path = filepath.Join(dir, "blocked")
+	if err := os.Mkdir(journal.path, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := journal.Apply(change); !errors.Is(err, ErrMembershipJournalPersist) || !reflect.DeepEqual(journal.Snapshot(), before) {
+		t.Fatalf("failed compaction: %+v, %v", journal.Snapshot(), err)
+	}
+	if files, err := os.ReadDir(dir); err != nil || len(files) != 2 {
+		t.Fatalf("unexpected persistence leftovers: %v, %v", files, err)
+	}
+	journal.path = path
+	record, err := journal.Apply(change)
+	if err != nil || record.Sequence != 2 {
+		t.Fatalf("retry: %+v, %v", record, err)
+	}
+	snap := journal.Snapshot()
+	if snap.CompactedThrough != 1 || len(snap.Records) != 1 || snap.Records[0] != record {
+		t.Fatalf("compacted snapshot: %+v", snap)
+	}
+	if _, err := journal.Replay(0, 1); !errors.Is(err, ErrMembershipJournalHistoryGap) {
+		t.Fatalf("gap: %v", err)
+	}
+	rows, err := journal.Replay(1, 1)
+	if err != nil || !reflect.DeepEqual(rows, snap.Records) {
+		t.Fatalf("boundary: %+v, %v", rows, err)
+	}
+	rows[0].OperationID = "changed"
+	snap.Records[0].Node.ID = "changed"
+	snap.Nodes[0].ID = "changed"
+	reopened, err := OpenMembershipJournal(path, MembershipJournalOptions{MaxHistory: 1})
+	if err != nil || !reflect.DeepEqual(journal.Snapshot(), reopened.Snapshot()) {
+		t.Fatalf("reopen after mutation: %v", err)
+	}
+}
+
+func TestMembershipJournalHistoryAllocations(t *testing.T) {
+	journal, err := NewMembershipJournal(MembershipJournalOptions{MaxHistory: 128})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range 128 {
+		op, id := "join", "b"
+		if i == 0 {
+			id = "a"
+		} else if i%2 == 0 {
+			op = "leave"
+		}
+		if _, err := journal.Apply(MembershipChange{Operation: op, OperationID: fmt.Sprint(i), ExpectedGeneration: uint64(i), FencingToken: uint64(i + 1), Node: TopologyNode{ID: id}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	change := MembershipChange{Operation: "leave", OperationID: "128", ExpectedGeneration: 128, FencingToken: 129, Node: TopologyNode{ID: "b"}}
+	for _, limit := range []int{128, 256} {
+		n := testing.AllocsPerRun(20, func() {
+			j := MembershipJournal{maxHistory: limit, nodes: journal.nodes, records: journal.records, generation: 128, fencingToken: 128, lastSequence: 128}
+			if _, err := j.Apply(change); err != nil || len(j.records) != min(limit, 129) || j.records[0].Sequence != j.compactedThrough+1 {
+				t.Fatalf("history limit %d: %v", limit, err)
+			}
+		})
+		if n > 8 {
+			t.Errorf("limit %d: %v allocations", limit, n)
+		}
+	}
+}
 
 func TestMembershipJournalJoinLeaveGenerationAndIdempotency(t *testing.T) {
 	journal, err := NewMembershipJournal(MembershipJournalOptions{MaxHistory: 4})
