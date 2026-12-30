@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5093 Raft proposal copies — 2026-12-31 04:24 SGT
+
+Agent-tools hatTopology ^TestTT005 passed behavior and failed only the
+diagnostic zero-allocation probe on 306affb15 (0.74s), copy reuse (0.92s)
+and ordered insertion (19.43s wait, 0.75s run). Measured limits passed
+GOFLAGS=-count=20 (160 checks, 1.00s) and GOFLAGS='-race -count=1'
+(194 topology checks, 3.41s). Other waits zero. test-tt005-raft-configuration
+(0.32s), race-tt005-raft-configuration (1.44s) and test-tt005-package
+(0.54s) passed. In-memory fixtures only. optimization-tmp-current-status
+reported zero after each run.
+
 ## CP5092 Raft acknowledgement bitmap — 2026-12-31 04:21 SGT
 
 Agent-tools hatTopology ^TestTT005 on f71b09bbe passed behavior and failed

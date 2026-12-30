@@ -71565,3 +71565,22 @@ final map scans. Joint mode searches both lists even for current voters.
 Tests cover the last bit, padded duplicates, unknown IDs, learners and a
 missing new majority. CPU timing awaits FTS-205 and a quiet host
 (8.69/9.47/9.53).
+
+## CP5093 — Raft proposal copies
+
+TestTT005RaftConfigurationProposalAllocations uses testing.AllocsPerRun(100)
+with the TT005 three-voter constructor, fourth-voter proposal and Apply.
+The second workload also proposes and applies the stable configuration.
+
+| Workload | Allocations on 306affb15 | Reused copies | With ordered insertion |
+| --- | ---: | ---: | ---: |
+| Add and apply | 20 | 14 | 14 |
+| Add, apply and finalize | 26 | 18 | 18 |
+
+The pending entry owns the normalized lists. The caller gets a separate
+clone. Unchanged lists are borrowed only until normalization. Capped
+slices force inserts into fresh storage. Ordered insertion reuses search
+positions and avoids sorting the temporary lists. It gave no additional
+allocation reduction. Tests mutate returned lists, check failed Apply
+leaves both states intact and retry the corrected entry. CPU timing
+awaits FTS-205 and quieter load (9.34/9.69/9.62).

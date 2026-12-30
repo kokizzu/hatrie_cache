@@ -3,6 +3,7 @@ package hatTopology
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -131,8 +132,8 @@ func (state *RaftConfigurationState) ProposeMembershipChange(term uint64, change
 		Learners: nextLearners,
 	}
 	if raftConfigurationChangeUsesJointConsensus(change.Kind) {
-		configuration.JointOldVoters = append([]string(nil), state.configuration.Voters...)
-		configuration.JointNewVoters = append([]string(nil), nextVoters...)
+		configuration.JointOldVoters = state.configuration.Voters
+		configuration.JointNewVoters = nextVoters
 	}
 	return state.rememberProposal(RaftConfigurationEntry{Configuration: configuration})
 }
@@ -155,8 +156,8 @@ func (state *RaftConfigurationState) ProposeMembershipFinalize(term uint64) (Raf
 	configuration := RaftConfiguration{
 		Index:    state.configuration.Index + 1,
 		Term:     term,
-		Voters:   append([]string(nil), state.configuration.JointNewVoters...),
-		Learners: append([]string(nil), state.configuration.Learners...),
+		Voters:   state.configuration.JointNewVoters,
+		Learners: state.configuration.Learners,
 	}
 	return state.rememberProposal(RaftConfigurationEntry{Configuration: configuration})
 }
@@ -247,8 +248,9 @@ func (state *RaftConfigurationState) rememberProposal(entry RaftConfigurationEnt
 	if err != nil {
 		return RaftConfigurationEntry{}, err
 	}
-	entry.Configuration = configuration
-	state.pending = &RaftConfigurationEntry{Configuration: cloneRaftConfiguration(configuration)}
+	// Normalization already made private sorted copies of every list.
+	// Retain those for retry and give the caller an independent entry.
+	state.pending = &RaftConfigurationEntry{Configuration: configuration}
 	return RaftConfigurationEntry{Configuration: cloneRaftConfiguration(configuration)}, nil
 }
 
@@ -273,12 +275,16 @@ func applyRaftConfigurationChange(voters, learners []string, change RaftConfigur
 	if nodeID == "" || len(nodeID) > MaxRaftConfigurationNodeIDBytes || nodeID != change.NodeID {
 		return nil, nil, fmt.Errorf("%w: node ID is invalid", ErrRaftConfigurationMember)
 	}
-	nextVoters := append([]string(nil), voters...)
-	nextLearners := append([]string(nil), learners...)
-	if raftConfigurationMemberIn(nodeID, voters) || raftConfigurationMemberIn(nodeID, learners) {
+	// Borrow unchanged lists until rememberProposal normalizes them.
+	// Cap the slices so insertion cannot write into the applied state.
+	nextVoters := voters[:len(voters):len(voters)]
+	nextLearners := learners[:len(learners):len(learners)]
+	voterIndex, voter := slices.BinarySearch(voters, nodeID)
+	learnerIndex, learner := slices.BinarySearch(learners, nodeID)
+	if voter || learner {
 		switch change.Kind {
 		case RaftConfigurationRemoveVoter:
-			if !raftConfigurationMemberIn(nodeID, voters) {
+			if !voter {
 				return nil, nil, fmt.Errorf("%w: %q is not a voter", ErrRaftConfigurationMember, nodeID)
 			}
 			if len(voters) <= 1 {
@@ -286,31 +292,29 @@ func applyRaftConfigurationChange(voters, learners []string, change RaftConfigur
 			}
 			nextVoters = removeRaftConfigurationMember(voters, nodeID)
 		case RaftConfigurationRemoveLearner:
-			if !raftConfigurationMemberIn(nodeID, learners) {
+			if !learner {
 				return nil, nil, fmt.Errorf("%w: %q is not a learner", ErrRaftConfigurationMember, nodeID)
 			}
 			nextLearners = removeRaftConfigurationMember(learners, nodeID)
 		case RaftConfigurationPromoteLearner:
-			if !raftConfigurationMemberIn(nodeID, learners) {
+			if !learner {
 				return nil, nil, fmt.Errorf("%w: %q is not a learner", ErrRaftConfigurationMember, nodeID)
 			}
 			nextLearners = removeRaftConfigurationMember(learners, nodeID)
-			nextVoters = append(nextVoters, nodeID)
+			nextVoters = slices.Insert(nextVoters, voterIndex, nodeID)
 		default:
 			return nil, nil, fmt.Errorf("%w: member %q already exists", ErrRaftConfigurationProposal, nodeID)
 		}
 	} else {
 		switch change.Kind {
 		case RaftConfigurationAddVoter:
-			nextVoters = append(nextVoters, nodeID)
+			nextVoters = slices.Insert(nextVoters, voterIndex, nodeID)
 		case RaftConfigurationAddLearner:
-			nextLearners = append(nextLearners, nodeID)
+			nextLearners = slices.Insert(nextLearners, learnerIndex, nodeID)
 		default:
 			return nil, nil, fmt.Errorf("%w: member %q does not exist", ErrRaftConfigurationMember, nodeID)
 		}
 	}
-	sort.Strings(nextVoters)
-	sort.Strings(nextLearners)
 	return nextVoters, nextLearners, nil
 }
 

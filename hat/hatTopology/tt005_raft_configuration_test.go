@@ -8,6 +8,85 @@ import (
 	"testing"
 )
 
+func TestTT005RaftConfigurationPendingIsolation(t *testing.T) {
+	state, err := NewRaftConfigurationState([]string{"a", "c", "e"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	apply := func(entry RaftConfigurationEntry, err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+		before := state.Snapshot()
+		want := cloneRaftConfiguration(entry.Configuration)
+		for _, ids := range [][]string{entry.Configuration.Voters, entry.Configuration.Learners, entry.Configuration.JointOldVoters, entry.Configuration.JointNewVoters} {
+			if len(ids) == 0 {
+				continue
+			}
+			first := ids[0]
+			ids[0] = "changed"
+			if err := state.Apply(entry); err == nil || !reflect.DeepEqual(state.Snapshot(), before) ||
+				state.pending == nil || !reflect.DeepEqual(state.pending.Configuration, want) {
+				t.Fatalf("failed apply changed state or pending entry: %+v", entry)
+			}
+			ids[0] = first
+		}
+		if err := state.Apply(entry); err != nil || state.pending != nil || !reflect.DeepEqual(state.Snapshot(), want) {
+			t.Fatalf("retry: %+v, %v", state.Snapshot(), err)
+		}
+	}
+	for _, change := range []RaftConfigurationChange{
+		{Kind: RaftConfigurationAddLearner, NodeID: "z"},
+		{Kind: RaftConfigurationAddLearner, NodeID: "b"},
+		{Kind: RaftConfigurationPromoteLearner, NodeID: "b"},
+		{Kind: RaftConfigurationRemoveVoter, NodeID: "c"},
+		{Kind: RaftConfigurationRemoveLearner, NodeID: "z"},
+	} {
+		apply(state.ProposeMembershipChange(1, change))
+		if state.configuration.IsJoint() {
+			apply(state.ProposeMembershipFinalize(1))
+		}
+	}
+	if got := state.Snapshot(); !slices.Equal(got.Voters, []string{"a", "b", "e"}) || got.Learners != nil {
+		t.Fatalf("final state: %+v", got)
+	}
+}
+
+func TestTT005RaftConfigurationProposalAllocations(t *testing.T) {
+	for _, finalize := range []bool{false, true} {
+		n := testing.AllocsPerRun(100, func() {
+			state, err := NewRaftConfigurationState([]string{"node-a", "node-b", "node-c"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			entry, err := state.ProposeMembershipChange(1, RaftConfigurationChange{Kind: RaftConfigurationAddVoter, NodeID: "node-d"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := state.Apply(entry); err != nil {
+				t.Fatal(err)
+			}
+			if finalize {
+				entry, err = state.ProposeMembershipFinalize(1)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := state.Apply(entry); err != nil {
+					t.Fatal(err)
+				}
+			}
+		})
+		limit := 14
+		if finalize {
+			limit = 18
+		}
+		if n > float64(limit) {
+			t.Errorf("finalize=%v: %v allocations, want at most %d", finalize, n, limit)
+		}
+	}
+}
+
 func TestTT005RaftConfigurationLargeQuorum(t *testing.T) {
 	const size = MaxRaftConfigurationMembers
 	ids := make([]string, 2*size)
