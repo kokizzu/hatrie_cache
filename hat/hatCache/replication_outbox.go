@@ -719,8 +719,8 @@ func (record replicationOutboxJob) replicationJob() replicationJob {
 	return record.jobWithOwnedResult()
 }
 
-// decodedReplicationJob consumes a freshly decoded LevelDB record. Both codecs
-// unmarshal the result into private storage. Match the snapshot clone's slice
+// decodedReplicationJob consumes a fresh LevelDB or journal record whose
+// result has private storage. Match the snapshot clone's slice
 // capacities and empty queue normalization without recopying maps or timestamps.
 func (record *replicationOutboxJob) decodedReplicationJob() replicationJob {
 	result := &record.Result

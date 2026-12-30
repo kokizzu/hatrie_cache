@@ -70524,3 +70524,28 @@ Real journal tests covered distinct IDs sharing a sequence, gaps without
 an outbox, populated jobs, missing and unordered references, input
 order and payload identity. No I/O or unordered timing claim at load
 9.93/11.75/12.87.
+
+## CP5038 — Journal result ownership
+
+The JSON journal decoder constructs a fresh entry. Binary journals
+decode a private outbox record for each entry even when the frame
+buffer is reused. Both ordered and indexed resolution now consume
+these results using CP5035's conversion. Shared snapshots still clone.
+
+TestReplicationOutboxJournalResultOwnership checked both formats and
+both reference orders. A mutation to queue stats, targets and a nested
+timestamp remained visible to duplicates of the same sequence only.
+Later scans recovered the original result and 4096-byte payload.
+
+TestReplicationOutboxJournalResolutionAllocations on Go 1.26.11 reads
+four populated jobs per scan, 20 scans per arm. The control visits the
+same journal with the original deep copy. Both arms matched on 26797be85.
+All 20 repetitions after the change cleared the relative threshold.
+
+| Format | Baseline control allocs/scan | Baseline resolution allocs/scan | Minimum saved per scan |
+| --- | ---: | ---: | ---: |
+| JSON | 327 | 327 | 32 |
+| Binary | 304 | 304 | 32 |
+
+This measures allocations on ordered resolution. CPU timing remained
+deferred at load 11.87/12.33/12.83.

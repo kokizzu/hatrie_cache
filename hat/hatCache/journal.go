@@ -1922,7 +1922,7 @@ func resolveJournalReplicationJobs(journal *CommandJournal, jobs []replicationJo
 			if cursor == len(jobs) || jobs[cursor].journalSeq != entry.Sequence {
 				return nil
 			}
-			resolved := entry.Outbox.replicationJob()
+			resolved := entry.Outbox.decodedReplicationJob()
 			for cursor < len(jobs) && jobs[cursor].journalSeq == entry.Sequence {
 				resolved.id = jobs[cursor].id
 				resolved.journalSeq = entry.Sequence
@@ -1930,7 +1930,7 @@ func resolveJournalReplicationJobs(journal *CommandJournal, jobs []replicationJo
 				cursor = nextJournalReference(jobs, cursor+1)
 			}
 		} else if indexes := wanted[entry.Sequence]; len(indexes) != 0 {
-			resolved := entry.Outbox.replicationJob()
+			resolved := entry.Outbox.decodedReplicationJob()
 			for _, index := range indexes {
 				resolved.id = jobs[index].id
 				resolved.journalSeq = entry.Sequence

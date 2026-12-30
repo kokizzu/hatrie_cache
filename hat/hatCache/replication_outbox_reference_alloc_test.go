@@ -9,6 +9,40 @@ import (
 	"github.com/syndtr/goleveldb/leveldb/util"
 )
 
+func TestReplicationOutboxJournalResolutionAllocations(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatJSON, CommandJournalFormatBinary} {
+		t.Run(string(format), func(t *testing.T) {
+			journal := newOutboxRecoveryJournal(t, format)
+			var jobs [4]replicationJob
+			cloned := testing.AllocsPerRun(20, func() {
+				count := 0
+				err := journal.visitOutboxJobsAfter(0, func(record replicationOutboxJob) error {
+					jobs[count] = record.replicationJob()
+					count++
+					return nil
+				})
+				if err != nil || count != len(jobs) {
+					t.Fatalf("control scanned %d jobs: %v", count, err)
+				}
+			})
+			resolved := testing.AllocsPerRun(20, func() {
+				for i := range jobs {
+					jobs[i] = replicationJob{id: uint64(i + 1), journalSeq: uint64(i + 1)}
+				}
+				resolveJournalReplicationJobs(journal, jobs[:])
+				for i := range jobs {
+					if jobs[i].result.Queue == nil {
+						t.Fatalf("missing result %d", i)
+					}
+				}
+			})
+			if cloned-resolved < 8*float64(len(jobs)) {
+				t.Errorf("allocations per journal scan: cloned %.0f, resolved %.0f, want at least 8 saved per job", cloned, resolved)
+			}
+		})
+	}
+}
+
 func TestReplicationOutboxResolveIndexCost(t *testing.T) {
 	// A closed journal stops after reference discovery, excluding decoding and I/O.
 	journal := &CommandJournal{closed: true}

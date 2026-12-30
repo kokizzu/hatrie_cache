@@ -21,6 +21,62 @@ func outboxRecoveryJob(id uint64) replicationJob {
 	return job
 }
 
+func newOutboxRecoveryJournal(t *testing.T, format CommandJournalFormat) *CommandJournal {
+	t.Helper()
+	journal, err := OpenCommandJournalWithFormat(filepath.Join(t.TempDir(), "commands.journal"), format)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { journal.Close() })
+	for id := uint64(1); id <= 4; id++ {
+		record := newReplicationOutboxJob(outboxRecoveryJob(id))
+		request := CacheCommandRequest{Command: "SETSTR", Key: record.Result.Key, Value: "value"}
+		journal.mu.Lock()
+		_, _, err := journal.writeWithOutboxWithoutSyncLocked(request, &record)
+		journal.mu.Unlock()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	return journal
+}
+
+func TestReplicationOutboxJournalResultOwnership(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatJSON, CommandJournalFormatBinary} {
+		t.Run(string(format), func(t *testing.T) {
+			journal := newOutboxRecoveryJournal(t, format)
+			for _, seqs := range [][]uint64{{1, 1, 2, 3, 4}, {4, 1, 3, 2, 1}} {
+				for range 2 {
+					jobs := make([]replicationJob, len(seqs))
+					for i, seq := range seqs {
+						jobs[i] = replicationJob{id: uint64(i + 100), journalSeq: seq}
+					}
+					got := resolveJournalReplicationJobs(journal, jobs)
+					for i, seq := range seqs {
+						want := outboxRecoveryJob(seq)
+						if !reflect.DeepEqual(got[i].result, want.result) || !reflect.DeepEqual(got[i].tasks, want.tasks) {
+							t.Fatalf("sequence %d changed after scanning %v", seq, seqs)
+						}
+					}
+					shared := got[1].result
+					shared.Queue.DroppedByTarget["a"] = 99
+					shared.Targets[0].Node = "changed"
+					*shared.DeadLetters[0].Targets[0].CircuitOpenUntil = shared.StartedAt.Add(1)
+					for i, seq := range seqs {
+						if seq == 1 {
+							if !reflect.DeepEqual(got[i].result, shared) {
+								t.Fatal("duplicate references no longer share a resolved result")
+							}
+						} else if !reflect.DeepEqual(got[i].result, outboxRecoveryJob(seq).result) {
+							t.Fatal("mutation leaked across journal entries")
+						}
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestReplicationOutboxRecoveryIsolation(t *testing.T) {
 	for _, kind := range []string{"binary", "json", "snapshot"} {
 		t.Run(kind, func(t *testing.T) {
