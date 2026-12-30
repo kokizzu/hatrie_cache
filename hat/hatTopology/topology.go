@@ -281,17 +281,23 @@ func (topology ClusterTopology) Fingerprint() string {
 }
 
 func fingerprintNormalized(normalized ClusterTopology) string {
-	normalized.Self = ""
 	hash := fnv.New64a()
-	part := func(value string) { _, _ = io.WriteString(hash, value); _, _ = hash.Write([]byte{0}) }
-	part(strconv.FormatUint(normalized.Version, 10))
+	part := func(value string) {
+		_, _ = hash.Write([]byte(value))
+		_, _ = hash.Write([]byte{0})
+	}
+	number := func(value uint64) {
+		var buf [21]byte // 20 decimal digits and the field delimiter.
+		_, _ = hash.Write(append(strconv.AppendUint(buf[:0], value, 10), 0))
+	}
+	number(normalized.Version)
 	part(normalized.Mode)
-	part(strconv.FormatUint(uint64(normalized.BucketCount), 10))
-	part(strconv.FormatUint(normalized.FencingToken, 10))
+	number(uint64(normalized.BucketCount))
+	number(normalized.FencingToken)
 	for _, bucketRange := range normalized.BucketRanges {
-		part(strconv.FormatUint(uint64(bucketRange.Start), 10))
-		part(strconv.FormatUint(uint64(bucketRange.End), 10))
-		part(strconv.FormatUint(uint64(bucketRange.Shard), 10))
+		number(uint64(bucketRange.Start))
+		number(uint64(bucketRange.End))
+		number(uint64(bucketRange.Shard))
 	}
 	for _, node := range normalized.Nodes {
 		part(node.ID)
@@ -301,7 +307,7 @@ func fingerprintNormalized(normalized ClusterTopology) string {
 		part(node.Region)
 	}
 	for _, shard := range normalized.Shards {
-		part(strconv.FormatUint(uint64(shard.ID), 10))
+		number(uint64(shard.ID))
 		part(shard.Primary)
 		for _, replica := range shard.Replicas {
 			part(replica)

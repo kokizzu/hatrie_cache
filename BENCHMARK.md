@@ -70970,3 +70970,19 @@ CPU timing deferred at load 10.61/10.62/10.25.
 | Two nodes, full replica | 2 | 1 |
 | 64 ordered shards, hash | 2 | 1 |
 | 64 ordered shards, 128 buckets | 3 | 1 |
+
+## CP5059 — Normalized topology fingerprint
+
+TestFingerprintNormalizedAllocations checks the fingerprint against
+f62161739 on every call to the normalized helper. Each node has one
+shard and one 128-bucket range. AllocsPerRun(100) excludes setup and
+Normalize. Direct writes and a 21-byte decimal buffer preserve FNV-1a,
+field order and zero delimiters. Separate parity cases include empty
+fields, embedded zeros, non-ASCII bytes and maximum unsigned values.
+Twenty repeats passed. CPU timing deferred at load 9.86/10.57/10.29.
+
+| Nodes | Allocations per call on f62161739 | Verified upper bound |
+| --- | ---: | ---: |
+| 1 | 17 | 1 |
+| 16 | 167 | 1 |
+| 256 | 2,879 | 1 |

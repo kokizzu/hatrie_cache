@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5059 Normalized topology fingerprint — 2026-12-31 02:33 SGT
+
+Agent-tools test on f62161739 passed parity and failed the three new
+allocation budgets (0.67s). TestFingerprintNormalized passed 40 checks
+at count 20 (0.76s), topology race passed 125 (2.64s), and the CP5056
+cache selection extended with .*Fingerprint passed 211 (17.19s).
+All waits were 0.00s. Fixtures stayed in memory. Immediate
+optimization-tmp-current-status returned zero after each run.
+
 ## CP5058 Shard-only lookup — 2026-12-31 02:30 SGT
 
 Agent-tools test on 9408f5f15 passed parity and failed only the new
