@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4875 process controls — 2026-12-30 12:35 SGT
+
+On a0302a6d4, Go 1.26.11, check-restore-process-controls waited 0.00s
+and ran for 65.18s. Build took 18.11s. All six blocks completed in
+7.45, 7.81, 7.63, 7.66, 7.28 and 8.20s. Make exited 2 on unstable
+controls. Immediate audit zero and exact fixture absence verified.
+
+12:36 SGT — After classifying the existing x/sys dependency as direct
+for the Linux clock test, test-shared-decode-baseline passed in 2.56s.
+Immediate audit zero and exact fixture absence verified.
+
 ## CP4874 separate readers — 2026-12-30 12:30 SGT
 
 On 627219d7d, Go 1.26.11, inspect-restore-separate-readers waited

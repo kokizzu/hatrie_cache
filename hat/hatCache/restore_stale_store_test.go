@@ -53,7 +53,12 @@ func restoreStaleStoreFixture(tb testing.TB, backend StorageBackend, mixed bool)
 	return store, keys
 }
 
-func restoreStaleStoreOnce(tb testing.TB, store PersistentStore, keys []string, partitions, stale int, mixed bool, timer *testing.B) {
+type restoreLoadTimer interface {
+	StartTimer()
+	StopTimer()
+}
+
+func restoreStaleStoreOnce(tb testing.TB, store PersistentStore, keys []string, partitions, stale int, mixed bool, timer restoreLoadTimer) {
 	tb.Helper()
 	target := CreateHatTrie()
 	defer target.Destroy()

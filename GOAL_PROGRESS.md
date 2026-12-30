@@ -79501,7 +79501,21 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 12:22 (0:03) CP4872 froze dispatch and verified storage and replication parity. Rejected the structured copy inside the reader after its frame grew from 40 to 88 B. See BENCHMARK.md.
 - [x] 2026-12-30 12:27 (0:03) CP4873 rejected the returned payload slice. Both caller frames grew 32 B and both scalar paths grew 16 B. Parity and heap checks passed. See BENCHMARK.md.
 - [x] 2026-12-30 12:30 (0:01) CP4874 passed storage and replication parity. Both scalar frame sums fell 16 B and structured sums tied. All 32 restores reduced bytes and allocations. See BENCHMARK.md.
-- [ ] CP4875 — Qualify a materially different unchanged-source timing method for CP4874 covering storage, replication and both restore suites. Keep CP4867 closed. No candidate timing without stable controls.
+- [x] 2026-12-30 12:35 (0:03) CP4875 evaluated process CPU and wall controls. Parity passed. All 52 cases missed on both clocks. Closed this schedule without candidate timing. See BENCHMARK.md.
+- [ ] CP4876 — Check CP4874 under the race detector on storage and replication, including concurrent readers of shared immutable inputs. Defer candidate timing until controlled conditions. Keep CP4867 and CP4875 closed.
+
+CP4875 plan (2026-12-30 12:33 SGT) — On a0302a6d4 use Linux process
+CPU and monotonic wall clocks around just the decode batch or Load.
+Use one P, default GC and normal scheduler placement to avoid contention
+on a fixed sibling. Compile primary once. Require independent parity
+before timing. Run six alternating ABBA and BAAB blocks with a fresh
+process per leg. Each leg warms every case once, then checks 65,536
+scalar or 4,096 structured decodes per case on both storage and
+replication, plus eight loads per case on both CP4874 suites. Sum the
+two legs per arm within each block. For each clock and all 52 cases,
+require six complete pairs, arm range / median at most 5%, every B/A
+within 0.95–1.05 and median B/A within 0.98–1.02. No discarded blocks.
+Close on a miss without timing the candidate.
 
 CP4874 plan (2026-12-30 12:29 SGT) — Reuse CP4873's passing
 baseline on 627219d7d. Both callers select a scalar method on the

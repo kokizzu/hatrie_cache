@@ -66423,3 +66423,35 @@ points of byte savings.
 
 String loads saved 975–1,087 allocations and mixed loads saved 727–807.
 CPU performance remains unverified. No production change.
+
+## CP4875 — Process CPU and elapsed time controls, 2026-12-30
+
+On a0302a6d4 plus test fixtures, Go 1.26.11 linux/amd64,
+`check-restore-process-controls` passed parity and rejected all 52
+same-binary cases on both clocks. One P, GOGC=100, normal scheduler
+placement. Six blocks alternated ABBA and BAAB with a fresh process
+per leg and one warmup per case. Each leg measured 65,536 scalar
+or 4,096 structured decodes per fixture and eight individual Load
+calls per restore case. Setup and result checks were outside the
+clock intervals. Both arms used the same unchanged primary binary.
+
+Each pair uses the sum of two legs per arm. Require arm range / median
+at most 5%, all B/A ratios within 0.95–1.05 and median B/A within
+0.98–1.02. All 312 pairs were present for each clock. The table gives
+the extreme ratios and largest arm spread per group. Each block is
+about ten percentage points of spread.
+
+| Group | Clock | Misses | B/A range | Largest spread |
+| --- | --- | ---: | ---: | --- |
+| storage | cpu | 10/10 | 0.7835–1.8682 | █████████ 88.58% |
+| storage | wall | 10/10 | 0.7852–1.8731 | █████████ 86.18% |
+| replication | cpu | 10/10 | 0.8227–1.3030 | █████ 54.32% |
+| replication | wall | 10/10 | 0.8222–1.2945 | ██████ 56.00% |
+| strings | cpu | 16/16 | 0.7032–1.3952 | █████ 52.66% |
+| strings | wall | 16/16 | 0.6880–1.5925 | ████████ 77.12% |
+| mixed | cpu | 16/16 | 0.7303–1.3223 | ████ 42.40% |
+| mixed | wall | 16/16 | 0.6822–1.3684 | ██████ 60.65% |
+
+Process CPU time also varied substantially, so excluding time off CPU
+was insufficient. Do not retry this schedule unchanged. No CP4874
+candidate timing or production change.

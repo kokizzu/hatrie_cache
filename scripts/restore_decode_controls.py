@@ -1,4 +1,5 @@
 """Measure same-binary timing stability before comparing restore implementations."""
+import argparse
 import os
 from pathlib import Path
 import re
@@ -46,21 +47,64 @@ def measure(run, benchmark, duration, cases):
     return [key for key in cases if not summarize(key, samples[key])]
 
 
-def controls(root):
+def process_controls(run):
+    from restore_stale_page import SHARED_TESTS
+
+    required = ["DenseStringDecode", "DenseDecodeCounterBounds",
+                "ReplicationValueBinaryRoundTripOmitsKeyAndStats"]
+    required += ["DenseReplicationDecode/" + key for key in DECODES]
+    required += [suite + "/" + key for suite in ("RestoreStaleStore", "RestoreMixedStore") for key in LOADS]
+    parity = run("-test.v", "-test.run=" + SHARED_TESTS + "|^TestRestore(Stale|Mixed)Store$")
+    if (parity.count("--- PASS: TestDenseDecodeLengths/") != 8 or
+            any("--- PASS: Test" + name + " (" not in parity for name in required)):
+        raise SystemExit(parity)
+    print("parity passed", flush=True)
+    expected = {path + "/" + name: 65536 if name in ("string", "bytes", "counter") else 4096
+                for path in ("storage", "replication") for name in DECODES}
+    expected.update({suite + "/" + key: 8 for suite in ("strings", "mixed") for key in LOADS})
+    samples = {(key, clock): [] for key in expected for clock in ("cpu", "wall")}
+    for order in ("ABBA", "BAAB") * 3:
+        start = time.monotonic()
+        totals = {case: [0, 0] for case in samples}
+        for arm in order:
+            output = run("-test.v", "-test.run=^TestRestoreProcessClocks$")
+            rows = re.findall(r"clock (\S+) (\d+) (\d+) (\d+)", output)
+            if (len(rows) != len(expected) or {key: int(n) for key, n, _, _ in rows} != expected
+                    or "--- PASS: TestRestoreProcessClocks (" not in output):
+                raise SystemExit(output)
+            for key, _, cpu, wall in rows:
+                if min(int(cpu), int(wall)) <= 0:
+                    raise SystemExit("invalid timing for " + key)
+                totals[key, "cpu"][arm == "B"] += int(cpu)
+                totals[key, "wall"][arm == "B"] += int(wall)
+        for case, pair in totals.items():
+            samples[case].append(pair)
+        print(order, round(time.monotonic() - start, 2), "seconds", flush=True)
+    missed = {key for (key, clock), pairs in samples.items()
+              if not summarize(key + "/" + clock, pairs)}
+    if missed:
+        raise SystemExit(f"unstable process controls: {len(missed)} of {len(expected)}")
+
+
+def controls(root, process=False):
     binary = root / "primary.test"
     print("Disposable fixture", root, binary, flush=True)
     env = dict(os.environ, TMPDIR=str(root), GOTMPDIR=str(root))
     start = time.monotonic()
     subprocess.run(["go", "test", "-c", "-o", binary, "./hat/hatCache"], env=env, check=True)
-    before = read_proc_stat_cpu_times()
-    time.sleep(.25)
-    cpu, method = select_least_busy_cpu(os.sched_getaffinity(0), before, read_proc_stat_cpu_times())
-    os.sched_setaffinity(0, {cpu})
+    if process:
+        env["HATRIE_RESTORE_CLOCKS"] = "1"
+        print("build", round(time.monotonic() - start, 2), flush=True)
+    else:
+        before = read_proc_stat_cpu_times()
+        time.sleep(.25)
+        cpu, method = select_least_busy_cpu(os.sched_getaffinity(0), before, read_proc_stat_cpu_times())
+        os.sched_setaffinity(0, {cpu})
+        print("cpu", cpu, method, "build and pin", round(time.monotonic() - start, 2), flush=True)
     env.update(GOMAXPROCS="1", GOGC="100", GOMEMLIMIT="off")
-    print("cpu", cpu, method, "build and pin", round(time.monotonic() - start, 2), flush=True)
 
     def run(*flags):
-        if os.sched_getaffinity(0) != {cpu}:
+        if not process and os.sched_getaffinity(0) != {cpu}:
             raise SystemExit("lost affinity")
         result = subprocess.run([binary, *flags], env=env, text=True,
                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -68,6 +112,8 @@ def controls(root):
             raise SystemExit(result.stdout)
         return result.stdout
 
+    if process:
+        return process_controls(run)
     parity = run("-test.v", "-test.run=^Test(DenseStringDecode|RestoreStaleStore)$")
     for name in ["DenseStringDecode", *("RestoreStaleStore/" + key for key in LOADS)]:
         if "--- PASS: Test" + name + " (" not in parity:
@@ -84,5 +130,8 @@ def controls(root):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--process", action="store_true")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
-        controls(Path(directory))
+        controls(Path(directory), args.process)

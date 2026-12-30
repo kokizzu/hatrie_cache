@@ -53,9 +53,12 @@ inspect-restore-scalar-result:
 inspect-restore-scalar-primary:
 	python3 -B scripts/restore_stale_page.py --scalar-primary
 
-.PHONY: check-restore-decode-controls
+.PHONY: check-restore-decode-controls check-restore-process-controls
 check-restore-decode-controls:
 	python3 -B scripts/restore_decode_controls.py
+
+check-restore-process-controls:
+	python3 -B scripts/restore_decode_controls.py --process
 
 # Pebble generation capture and replay
 .PHONY: test-rpd167-profile rpd167-profile
