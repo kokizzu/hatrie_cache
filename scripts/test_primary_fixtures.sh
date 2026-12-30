@@ -4,6 +4,9 @@ set -euo pipefail
 umask 077
 base=$(git rev-parse HEAD)
 repo=$PWD
+if [[ ${1:-} == fts259-cpu ]]; then
+    python3 -B scripts/fts259_controls.py "$base"
+fi
 scratch=$(mktemp -d /tmp/hatrie-primary-fixtures.XXXXXXXX)
 cleanup() {
     printf 'cleanup_preview=%s\n' "$scratch"
@@ -45,7 +48,7 @@ case ${1:-restore-multiset} in
     ip-json) fixtures=(hat/hatSql/ip_json_test.go hat/hatSql/ip_json_profile_test.go hat/hatSql/json_profile_test.go) ;;
     fill-clone) fixtures=(hat/hatSql/with_fill_clone_test.go) ;;
     fts259|fts259-sites) fixtures=(hat/hatSql/fts259_keyset_test.go) ;;
-    fts259-pair|fts259-steady|fts259-race) fixtures=(hat/hatSql/fts259_keyset_test.go hat/hatSql/testdata/fts259_pair.go) ;;
+    fts259-pair|fts259-steady|fts259-race|fts259-list|fts259-cpu) fixtures=(hat/hatSql/fts259_keyset_test.go hat/hatSql/testdata/fts259_pair.go) ;;
     bitmap-json) fixtures=(hat/hatSql/bitmap_json_test.go hat/hatSql/json_profile_test.go hat/hatSql/ip_json_profile_test.go) ;;
     tr31) fixtures=(hat/hatSql/tr31_adaptive_key_test.go hat/hatSql/tr31_result_test.go
                     hat/hatSql/tr31_scalar_workload_test.go hat/hatSql/testdata/tr31_equality.go) ;;
@@ -421,7 +424,7 @@ if [[ ${1:-} == fts259* ]]; then
         grep -Fq 'FTS259 sites parts1/tiedtrue/page2' sites.log
         exit 0
     fi
-    if [[ $1 != fts259-race ]]; then keyset_allocations primary; fi
+    if [[ $1 == fts259 || $1 == fts259-pair || $1 == fts259-steady ]]; then keyset_allocations primary; fi
     if [[ $1 != fts259 ]]; then
         src=hat/hatSql/partitioned_keyset.go
         printf '%s  %s\n' a1d9ed7798901653ea6106492e98734a663c7785d4c1eb4396887511b832a07b "$src" | sha256sum -c -
@@ -433,6 +436,15 @@ if [[ ${1:-} == fts259* ]]; then
         keyset_checks pair
         cmp primary.wire pair.wire
         if [[ $1 == fts259-race ]]; then exit 0; fi
+        if [[ $1 == fts259-list || $1 == fts259-cpu ]]; then
+            for binary in primary.test pair.test; do
+                ./"$binary" -test.list='^BenchmarkFTS259Pages$' | grep -x BenchmarkFTS259Pages
+            done
+            if [[ $1 == fts259-cpu ]]; then
+                (cd "$repo" && python3 -B scripts/fts259_controls.py "$base" "$scratch")
+            fi
+            exit 0
+        fi
         keyset_allocations pair
         paste primary.counts pair.counts | awk '
             NF != 4 || $1 != $3 || seen[$1]++ || $2 !~ /^[0-9]+$/ || $4 !~ /^[0-9]+$/ { exit 1 }

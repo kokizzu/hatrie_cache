@@ -67042,3 +67042,19 @@ comparisons. Require both the median paired time ratio and the ratio of
 medians at most 0.95 on two partitions and at most 1 elsewhere. Require
 lower allocation counts and bytes on two partitions and no increase
 elsewhere. Stop on instability or parity failure and record the case.
+
+### CP4903 runner qualification on bb2ccf00a
+
+`make -s test-fts259-controls` passed five synthetic tests. The complete
+schedule made 516 simulated calls, including 36 warmups. A mismatch on
+call 252 (last control pair) prevented every candidate call. The tests
+also checked the 5% gain boundary, fallback regressions, allocation
+limits, benchmark selection and prerequisite failures. A simulated launch
+checked both receipt headers, binary identities and replay prevention.
+
+`make -s test-fts259-keyset-builds` listed BenchmarkFTS259Pages in
+both builds after matching 12 cursors, four errors and 316 concurrent
+resumes. The benchmark reuses the page fixtures and validates the last
+page after the measured loop. `make -s benchmark-fts259-keyset` stopped
+before building because the FTS-205 receipt was absent. No CPU samples,
+timing receipts or production changes.

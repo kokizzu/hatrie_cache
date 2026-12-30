@@ -1112,6 +1112,14 @@ STRICT_TARGETS = {
 }
 
 
+FTS259 = Protocol(
+    "BenchmarkFTS259Pages",
+    tuple(f"parts{parts}/tied{tied}/page{page}" for parts in (1, 2, 16)
+          for tied in ("false", "true") for page in (1, 2)),
+    Path("recovery-artifacts/fts259-001/controls.jsonl"), "TestFTS259", ("Pages", "Errors", "Concurrent"),
+    candidate="pair", duration="1s", quiet_core=True, core_intervals=12, wait_after_build=True)
+
+
 def selector(spec, cell):
     return "/".join(f"^{re.escape(part)}$" for part in [spec.benchmark, *cell.split("/")])
 
@@ -1225,6 +1233,12 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
+        if spec == FTS259:
+            target = cell.startswith("parts2/")
+            limit = 0.95 if target else 1.0
+            return (max(median(ratios), median(b) / median(a)) <= limit
+                    and all(y[i] < x[i] if target else y[i] <= x[i]
+                            for x, y in pairs for i in (1, 2)))
         if spec.benchmark in ("BenchmarkRegisterLookup", "BenchmarkArrowReserve", "BenchmarkSQLScope",
                               "BenchmarkSQLLateralScope", "BenchmarkSQLRecursiveScope", "BenchmarkSQLRecursiveSeed",
                               "BenchmarkSQLRecursiveMapped", "BenchmarkSQLTypedHit", "BenchmarkSQLParallelProjection",

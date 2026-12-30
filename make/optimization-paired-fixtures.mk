@@ -981,6 +981,18 @@ test-sql-ip-json-primary:
 test-sql-fill-clone-primary:
 	bash scripts/test_primary_fixtures.sh fill-clone
 
+.PHONY: benchmark-fts259-keyset
+benchmark-fts259-keyset:
+	bash scripts/test_primary_fixtures.sh fts259-cpu
+
+.PHONY: test-fts259-keyset-builds
+test-fts259-keyset-builds:
+	bash scripts/test_primary_fixtures.sh fts259-list
+
+.PHONY: test-fts259-controls
+test-fts259-controls:
+	python3 -B -m unittest discover -s scripts -p 'test_fts259_controls.py' -v
+
 .PHONY: test-fts259-keyset-race
 test-fts259-keyset-race:
 	bash scripts/test_primary_fixtures.sh fts259-race

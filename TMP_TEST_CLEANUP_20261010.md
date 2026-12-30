@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4903 FTS-259 CPU runner — 2026-12-30 14:49 SGT
+
+- At 14:58 SGT the shared `test-fts073-controls` suite passed 336 tests on bb2ccf00a with the pending protocol. Scheduler wait 754.03s, execution 93.40s. All 309 distinct reported scratch paths were absent, no `/tmp/fts073-test-*` remained and the owned-temp audit returned zero. Reuse this result until shared controls change.
+
+- On bb2ccf00a, `test-fts259-controls` initially failed for the missing protocol and an early cleanup assertion (0.31s). Checked removal after context exit instead. Two tests passed (0.42s). The missing runner then failed two new tests (0.33s). Four passed after implementation (0.51s) and five with simulated launch coverage (0.42s). Owned-temp audits returned zero each time.
+- `test-fts259-keyset-builds` waited 0.00s and ran for 83.44s. Both builds passed. Verified removal of `/tmp/hatrie-primary-fixtures.yq658hsp`. The timing preflight stopped for missing FTS-205 in 0.22s without creating scratch or receipts. Both audits returned zero.
+
 ## CP4902 FTS-259 race checks — 2026-12-30 14:38 SGT
 
 - The heavy runner waited 0.00s and ran `test-fts259-keyset-race` for 138.99s on 20aefe95c. Both builds passed. Verified removal of `/tmp/hatrie-primary-fixtures.kRaD111J` and zero remaining owned paths via `make -s optimization-tmp-current-status`.

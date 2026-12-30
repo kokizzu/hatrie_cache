@@ -208,7 +208,7 @@ func fts259Batch(run func() hatSql.SQLQueryResult, pages *[8]hatSql.SQLQueryResu
 
 type fts259Cost struct{ objects, bytes int64 }
 
-func fts259Sites(t *testing.T, batch any) map[string]fts259Cost {
+func fts259Sites(t testing.TB, batch any) map[string]fts259Cost {
 	for range 3 {
 		runtime.GC()
 	}
@@ -240,7 +240,7 @@ func fts259Sites(t *testing.T, batch any) map[string]fts259Cost {
 	return sites
 }
 
-func fts259Bytes(t *testing.T, name string, samples int, run func() hatSql.SQLQueryResult, want hatSql.SQLQueryResult) {
+func fts259Bytes(t testing.TB, name string, samples int, run func() hatSql.SQLQueryResult, want hatSql.SQLQueryResult) {
 	prev := fts259Sites(t, fts259Batch)
 	hist := make(map[fts259Cost]int)
 	for sample := range samples {
@@ -297,7 +297,11 @@ func fts259Bytes(t *testing.T, name string, samples int, run func() hatSql.SQLQu
 	}
 }
 
-func fts259Pages(t *testing.T, measure bool, samples int) {
+func BenchmarkFTS259Pages(b *testing.B) {
+	fts259Pages(b, false, 0)
+}
+
+func fts259Pages(t testing.TB, measure bool, samples int) {
 	for _, count := range []int{1, 2, 16} {
 		for _, tied := range []bool{false, true} {
 			parts := benchmarkOrderedPartitions(count, 256)
@@ -348,7 +352,17 @@ func fts259Pages(t *testing.T, measure bool, samples int) {
 					t.Fatalf("%s unexpected page: %+v", name, got)
 				}
 				fts259Cursor(t, got.NextCursor, 32*page, offsets)
-				if samples > 0 {
+				if bench, ok := t.(*testing.B); ok {
+					bench.Run(name, func(b *testing.B) {
+						var last hatSql.SQLQueryResult
+						for b.Loop() {
+							last = run()
+						}
+						if !reflect.DeepEqual(last, got) {
+							b.Fatal("page changed during benchmark")
+						}
+					})
+				} else if samples > 0 {
 					if samples != diagnosticBatches || name == "parts1/tiedtrue/page2" {
 						fts259Bytes(t, name, samples, run, got)
 					}
@@ -373,7 +387,7 @@ func fts259Pages(t *testing.T, measure bool, samples int) {
 	}
 }
 
-func fts259Cursor(t *testing.T, token string, returned int, offsets []int) {
+func fts259Cursor(t testing.TB, token string, returned int, offsets []int) {
 	t.Helper()
 	text, ok := strings.CutPrefix(token, "p:")
 	data, err := base64.RawURLEncoding.DecodeString(text)
