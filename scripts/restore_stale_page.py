@@ -198,6 +198,7 @@ def main():
     mode.add_argument("--profile", action="store_true")
     mode.add_argument("--string-decode", action="store_true")
     mode.add_argument("--decode-resources", action="store_true")
+    mode.add_argument("--decode-lengths", action="store_true")
     parser.add_argument("--named-result", action="store_true")
     args = parser.parse_args()
     if args.named_result and not (args.string_decode or args.decode_resources):
@@ -205,8 +206,8 @@ def main():
     if args.profile:
         profile_store()
         return
-    if args.string_decode or args.decode_resources:
-        source, contents = string_decode_trial(args.named_result)
+    if args.string_decode or args.decode_resources or args.decode_lengths:
+        source, contents = string_decode_trial(args.named_result or args.decode_lengths)
         with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
             root = Path(directory)
             trial = root / source.name
@@ -214,7 +215,13 @@ def main():
             print("Disposable fixture", root, trial, overlay, flush=True)
             trial.write_text(contents)
             overlay.write_text(json.dumps({"Replace": {str(source): str(trial)}}))
-            if args.decode_resources:
+            if args.decode_lengths:
+                for build in (None, overlay):
+                    result = run(root, build, "-run=^TestDenseDecodeLengths$", "-count=1",
+                                 "-v", source_name=source.name)
+                    if result.count("--- PASS: TestDenseDecodeLengths/") != 8:
+                        raise SystemExit(result)
+            elif args.decode_resources:
                 decoder_resources(root, overlay)
             else:
                 compare_store(root, overlay, string_decode=True)

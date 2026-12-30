@@ -79494,7 +79494,15 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 11:44 (0:02) CP4865 rejected CP4864 after amd64 frame growth from 192 to 464 B. All nine fallback heap checks tied. No timing. See BENCHMARK.md.
 - [x] 2026-12-30 11:53 (0:06) CP4866 named result passed parity, matched the 192 B frame and all nine fallback costs. All 16 restore cases saved 24.6–32.3% of bytes and reduced allocations. See BENCHMARK.md.
 - [x] 2026-12-30 11:57 (0:03) CP4867 evaluated identical-source controls. All 26 missed stability limits. Schedule closed, no candidate timing. See BENCHMARK.md.
-- [ ] CP4868 — Check runtime suitability before new decoder controls. Require sustained CPU and sibling idleness before pinning. Defer timing on a busy host and continue independent compatibility checks.
+- [x] 2026-12-30 12:02 (0:03) CP4868 found zero eligible physical cores. Both builds passed all eight length and ownership cases including 40 malformed inputs each.
+- [ ] CP4869 — Check mixed string, byte and structured restores for parity and allocation regressions with the named result. Keep timing deferred until a controlled runtime is available.
+
+CP4868 plan (2026-12-30 11:59 SGT) — On 25fe3aa57 require both
+threads of one physical core to be at least 95% idle in each of three
+consecutive five-second mpstat samples. This only screens runtime
+availability. CP4867 stays closed. Independently compare the primary
+and CP4866 overlay against the frozen decoder at varint width changes,
+including malformed lengths, owned strings and borrowed byte payloads.
 
 CP4867 plan (2026-12-30 11:55 SGT) — Compile f7b8570d8 once with
 test-only fixtures. Require dispatch and all restore parity cases first.

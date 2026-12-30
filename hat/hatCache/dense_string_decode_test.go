@@ -2,6 +2,7 @@ package hatCache
 
 import (
 	"bytes"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"os"
@@ -124,6 +125,53 @@ func referenceDenseStringDecode(data []byte) (snapshotEntry, error) {
 		return snapshotEntry{}, errors.New("hatriecache: invalid trailing binary leveldb entry data")
 	}
 	return entry, nil
+}
+
+func TestDenseDecodeLengths(t *testing.T) {
+	for _, kind := range []string{"string", "bytes"} {
+		for _, size := range []int{127, 128, 16383, 16384} {
+			t.Run(fmt.Sprintf("%s/%d", kind, size), func(t *testing.T) {
+				key := bytes.Repeat([]byte{0xfe}, size)
+				payload := bytes.Repeat([]byte{0xff}, size)
+				header := binary.AppendUvarint([]byte(levelDBBinaryMagic), uint64(size))
+				header = append(header, key...)
+				header = binary.AppendUvarint(header, uint64(len(kind)))
+				header = append(header, kind...)
+				raw := binary.AppendUvarint(bytes.Clone(header), uint64(size))
+				start := len(raw)
+				raw = append(raw, payload...)
+				raw = append(raw, 0, 0) // No expiration or stats.
+				want, err := referenceDenseStringDecode(raw)
+				if err != nil {
+					t.Fatal(err)
+				}
+				buf := bytes.Clone(raw)
+				got, err := unmarshalLevelDBEntryBinary(buf)
+				if err != nil || !reflect.DeepEqual(got, want) {
+					t.Fatalf("valid entry mismatch, error %v", err)
+				}
+				if kind == "bytes" && &got.rawBytes[0] != &buf[start] {
+					t.Fatal("byte payload no longer aliases its input")
+				}
+				clear(buf)
+				if got.Key != string(key) || got.Type != kind || (kind == "string" && got.String != string(payload)) {
+					t.Fatal("string data aliases input")
+				}
+				for i, bad := range [][]byte{
+					raw[:start-1], raw[:start+size-1], raw[:len(raw)-1],
+					binary.AppendUvarint(bytes.Clone(header), ^uint64(0)),
+					append(bytes.Clone(header), bytes.Repeat([]byte{0xff}, 11)...),
+				} {
+					want, refErr := referenceDenseStringDecode(bad)
+					got, err := unmarshalLevelDBEntryBinary(bad)
+					if refErr == nil || reflect.TypeOf(err) != reflect.TypeOf(refErr) ||
+						fmt.Sprint(err) != refErr.Error() || !reflect.DeepEqual(got, want) {
+						t.Fatalf("malformed case %d: got %v, want %v", i, err, refErr)
+					}
+				}
+			})
+		}
+	}
 }
 
 func TestDenseStringDecode(t *testing.T) {

@@ -10,6 +10,10 @@ profile-restore-stale-store:
 	python3 -B scripts/restore_stale_page.py --profile
 
 # Persistent store binary decoding
+.PHONY: test-restore-decode-lengths
+test-restore-decode-lengths:
+	python3 -B scripts/restore_stale_page.py --decode-lengths
+
 .PHONY: inspect-restore-string-decode inspect-restore-decode-resources
 inspect-restore-string-decode:
 	python3 -B scripts/restore_stale_page.py --string-decode

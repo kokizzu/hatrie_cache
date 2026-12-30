@@ -66154,3 +66154,24 @@ outside 0.95–1.05. The median limit was 0.98–1.02. Close this schedule.
 No candidate timing or production change. The CP4866 allocation savings
 remain valid. A new run needs a controlled runtime or a materially
 different preregistered method.
+
+## CP4868 — Restore runtime and ownership checks, 2026-12-30
+
+On 25fe3aa57, `lscpu -p=CPU,CORE` paired CPUs 0–15 with 16–31.
+`mpstat -P ALL -o JSON 5 3` measured three consecutive windows ending
+at 12:00:10 SGT. Neither thread could fall below 95% idle in any window.
+Zero of 16 cores qualified. Each row shows the best sustained pair
+(CPUs 4 and 20), taking the lower idle percentage in each window.
+Each block represents about five percentage points.
+
+| Window end | Idle | Lower sibling idle |
+| --- | ---: | --- |
+| 12:00:00 | 70.69% | ██████████████ |
+| 12:00:05 | 69.37% | ██████████████ |
+| 12:00:10 | 55.45% | ███████████ |
+
+No CPU controls or candidate timing ran. `make -s test-restore-decode-lengths`
+passed on primary and the CP4866 overlay at 127, 128, 16383 and 16384
+bytes. Keys and strings survived input clearing. Byte values retained
+the original payload address. Five malformed inputs per type and size
+matched the frozen return value, error type and message.
