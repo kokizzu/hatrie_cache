@@ -71366,3 +71366,17 @@ Rejected slices.Grow for the first reservation. It used 3,086
 allocations under race instrumentation in five focused repeats.
 Direct allocation passed the original limit. CPU timing deferred at
 load 10.17/9.51/9.36.
+
+## CP5082 — Repeated migration starts
+
+TestTU14RepeatedStart measures Start during the copy phase with
+AllocsPerRun(100). On 4cd9ea6bb retries without replicas allocated
+twice and retries with two replicas on each side allocated four times.
+Direct field comparison passed limits of zero and two respectively
+in twenty repeats. The returned replica slices remain independent.
+
+The existing consensus comparison treats nil and empty replica lists
+as equal. The retry check explicitly distinguishes them on both sides
+to preserve the previous reflection behavior. Conflicts also cover
+bucket, fence, fingerprint and replica order. CPU timing deferred at
+load 9.78/9.52/9.38.

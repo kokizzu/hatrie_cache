@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -253,7 +252,7 @@ func (coordinator *BucketMigrationCoordinator) Start(plan BucketMigrationPlan) (
 	coordinator.mu.Lock()
 	defer coordinator.mu.Unlock()
 	if existing, ok := coordinator.migrations[plan.ID]; ok {
-		if !reflect.DeepEqual(existing.status.Plan, plan) {
+		if !sameBucketMigrationPlan(existing.status.Plan, plan) {
 			return BucketMigrationStatus{}, fmt.Errorf("%w: %s", ErrBucketMigrationExists, plan.ID)
 		}
 		return cloneBucketMigrationStatus(existing.status), nil
@@ -401,6 +400,16 @@ func (coordinator *BucketMigrationCoordinator) update(id string, update func(*Bu
 		return ErrBucketMigrationNotFound
 	}
 	return update(&record.status)
+}
+
+func sameBucketMigrationPlan(a, b BucketMigrationPlan) bool {
+	// Retry identity distinguishes absent and explicitly empty replica lists.
+	// Consensus metadata equality alone treats those as equivalent.
+	return a.ID == b.ID && a.Kind == b.Kind && a.Bucket == b.Bucket &&
+		(a.SourceOwnership.Replicas == nil) == (b.SourceOwnership.Replicas == nil) &&
+		(a.TargetOwnership.Replicas == nil) == (b.TargetOwnership.Replicas == nil) &&
+		partitionOwnershipConsensusMetadataEqual(a.SourceOwnership, b.SourceOwnership) &&
+		partitionOwnershipConsensusMetadataEqual(a.TargetOwnership, b.TargetOwnership)
 }
 
 func validateBucketMigrationPlan(plan BucketMigrationPlan) error {

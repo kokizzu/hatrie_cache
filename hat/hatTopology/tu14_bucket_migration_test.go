@@ -7,6 +7,81 @@ import (
 	"testing"
 )
 
+func TestTU14RepeatedStart(t *testing.T) {
+	c, err := NewBucketMigrationCoordinator(BucketMigrationCoordinatorOptions{MaxMigrations: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan := BucketMigrationPlan{
+		ID: "move", Kind: BucketMigrationMove, Bucket: 1,
+		SourceOwnership: PartitionOwnership{ShardID: 1, Primary: "a", TopologyFingerprint: "old"},
+		TargetOwnership: PartitionOwnership{ShardID: 2, Primary: "b", TopologyFingerprint: "new"},
+	}
+	conflict := func(other BucketMigrationPlan) {
+		t.Helper()
+		got, err := c.Start(other)
+		if !errors.Is(err, ErrBucketMigrationExists) || !reflect.DeepEqual(got, BucketMigrationStatus{}) {
+			t.Fatalf("conflicting retry = %#v, %v", got, err)
+		}
+	}
+	for _, budget := range []int{0, 2} {
+		if budget == 2 {
+			plan.ID = "replicated"
+			plan.SourceOwnership.Replicas = []string{"c", "d"}
+			plan.TargetOwnership.Replicas = []string{"e", "f"}
+		}
+		if _, err := c.Start(plan); err != nil {
+			t.Fatal(err)
+		}
+		if err := c.BeginCopy(plan.ID); err != nil {
+			t.Fatal(err)
+		}
+		other := cloneBucketMigrationPlan(plan)
+		other.Bucket++
+		conflict(other)
+		other = cloneBucketMigrationPlan(plan)
+		other.SourceOwnership.FencingToken++
+		conflict(other)
+		other = cloneBucketMigrationPlan(plan)
+		other.TargetOwnership.TopologyFingerprint = "different"
+		conflict(other)
+		for _, source := range []bool{true, false} {
+			other = cloneBucketMigrationPlan(plan)
+			owner := &other.TargetOwnership
+			if source {
+				owner = &other.SourceOwnership
+			}
+			if owner.Replicas == nil {
+				owner.Replicas = []string{}
+			} else {
+				owner.Replicas[0], owner.Replicas[1] = owner.Replicas[1], owner.Replicas[0]
+			}
+			conflict(other)
+		}
+		var got BucketMigrationStatus
+		allocs := testing.AllocsPerRun(100, func() {
+			got, err = c.Start(plan)
+			if err != nil {
+				t.Fatal(err)
+			}
+		})
+		want := BucketMigrationStatus{Plan: plan, Phase: BucketMigrationCopying}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("retry = %#v, want %#v", got, want)
+		}
+		if budget == 2 {
+			got.Plan.SourceOwnership.Replicas[0] = "changed"
+			got.Plan.TargetOwnership.Replicas[0] = "changed"
+			if saved, err := c.Status(plan.ID); err != nil || !reflect.DeepEqual(saved, want) {
+				t.Fatalf("retry changed stored status: %#v, %v", saved, err)
+			}
+		}
+		if allocs > float64(budget) {
+			t.Errorf("%s retry allocated %v, want at most %d", plan.ID, allocs, budget)
+		}
+	}
+}
+
 func TestTU14MigrationIDs(t *testing.T) {
 	for _, count := range []uint32{1024, ^uint32(0)} {
 		first := count - 1024
