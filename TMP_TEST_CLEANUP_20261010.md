@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4994 Cuckoo snapshot output — 2026-12-30 21:40 SGT
+
+The 64 baseline checks waited 123.57s and passed in 2.70s. The wire
+test waited 30.45s and passed eight checks in 16.35s. The existing
+two-build runner grouped parity, frame and allocation checks in
+`test-cuckoo-snapshot-owned`. It passed in 28.26s without queueing
+(build/check 4.20/2.97s and 17.45/3.28s). Verified removal of
+`/tmp/hatrie-sql-in-0ku9o7fi`. All three owned-temp audits were zero.
+
 ## CP4993 Cuckoo binary writer — 2026-12-30 21:34 SGT
 
 The focused hatCache baseline waited 41.90s for a shared slot and

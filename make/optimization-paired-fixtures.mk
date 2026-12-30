@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-cuckoo-snapshot-owned
+test-cuckoo-snapshot-owned:
+	python3 -B scripts/restore_stale_page.py --cuckoo-owned
+
 .PHONY: test-bloom-snapshot-owned
 test-bloom-snapshot-owned:
 	bash scripts/test_primary_fixtures.sh bloom-owned

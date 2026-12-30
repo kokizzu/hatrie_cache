@@ -79701,7 +79701,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 21:26 (0:02) CP4991 — [Cuckoo restoration inputs](BENCHMARK.md#cp4991--cuckoo-restoration-inputs) matched 18 direct and 32 public store cases in both builds.
 - [x] 2026-12-30 21:30 (0:03) CP4992 — [Cuckoo restoration paired controls](BENCHMARK.md#cp4992--cuckoo-restoration-paired-controls) passed 66 simulations and matched all three manifests.
 - [x] 2026-12-30 21:34 (0:02) CP4993 — [Cuckoo binary writer overlap](BENCHMARK.md#cp4993--cuckoo-binary-writer-overlap) closed after eight parity cases. Direct decoding already exists on both canonical paths.
-- [ ] CP4994 — Screen cuckooFilterData.Snapshot output encoding on the live snapshot path. Check prior ownership trials, wire bytes and mutation isolation before measuring allocations and caller frames.
+- [x] 2026-12-30 21:40 (0:04) CP4994 — [Cuckoo snapshot output ownership](BENCHMARK.md#cp4994--cuckoo-snapshot-output-ownership) saved one allocation in four shapes and reduced the measured stack path by 56 B.
+- [ ] CP4995 — Check the Cuckoo snapshot ownership overlay under vet and race, including concurrent snapshot retention and live cache mutation after capture.
 - [ ] Cuckoo restore timing — Await FTS-205 and quiet host. Require CP4992 controls for all 50 cases.
 - [ ] XOR restore timing — Await FTS-205 and quiet host. Require CP4988 controls on 61 cases.
 - [ ] XOR hot load timing — Await FTS-205 and quiet host. Require CP4984 controls for all 60 cases.

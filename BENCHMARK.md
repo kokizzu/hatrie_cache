@@ -69388,3 +69388,28 @@ Base64 and a malformed final group. It checks exact bytes, storage
 capacity and independence, replication prefix and destination reuse,
 input preservation and decoder offsets 4 and 1024. Closed as overlap
 without a trial, CPU timing or production change.
+
+## CP4994 — Cuckoo snapshot output ownership
+
+On f85151dae with Go 1.26.11 linux/amd64, `test-cuckoo-snapshot-owned`
+kept the full little-endian packing in `cuckooFilterData.Snapshot`.
+The overlay replaces only EncodeToString with the CP4941 helper.
+It uses unsafe.String on a fresh Base64 buffer that no caller can
+mutate. CP4908 and CP4909 remain rejected for stack growth.
+
+Both builds passed seven reference, restore and source mutation checks
+including a forced collection. Each count uses 30 runs at one P.
+
+| Input | Buckets | Baseline allocs/op | Trial allocs/op | Baseline → trial |
+| --- | ---: | ---: | ---: | --- |
+| Omitted | 2 | 0 | 0 | empty → empty |
+| Zero and tiny | 2 | 1 | 1 | █ → █ |
+| Padded | 4 | 2 | 1 | ██ → █ |
+| Dense and sparse | 64 | 3 | 2 | ███ → ██ |
+| Large | 8192 | 3 | 2 | ███ → ██ |
+
+The cache caller stayed at 1352 B. The snapshot frame fell from 120
+to 112 B and the encoder helper from 128 to 80 B. Including two return
+addresses, the path through the caller of Encode fell from 1616 to
+1560 B. Both builds matched the 48 byte and 60 fixed workload inputs
+and all 20 allocation controls. Production is unchanged. No CPU timing.

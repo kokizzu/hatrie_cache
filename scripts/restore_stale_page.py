@@ -491,6 +491,19 @@ func checkXorSnapshot(snapshot *xorFilterSnapshot, validateBytes bool) error {""
 		}""")
 
 
+def cuckoo_writer_frames(binary, arm, env):
+    from bloom_restore_frames import BASE64_ENCODE, CALL_PACKAGE, SNAPSHOT_CALLER, frame_size
+
+    encoder = BASE64_ENCODE + "ToString" if arm == "primary" else CALL_PACKAGE + "encodeCountMinOwned"
+    path = (SNAPSHOT_CALLER, CALL_PACKAGE + "cuckooFilterData.Snapshot", encoder, BASE64_ENCODE)
+    selector = "^(" + "|".join(map(re.escape, path[:-1])) + ")$"
+    assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
+    sizes = tuple(frame_size(assembly, name, callee, package="")
+                  for name, callee in zip(path[:-1], path[1:], strict=True))
+    print(arm, "snapshot frames", sizes, "through caller of Encode", sum(sizes) + 16, flush=True)
+    return sizes
+
+
 def cuckoo_restore_trial(source):
     text = source.read_text()
     signature = "func validateCuckooFilterSnapshot(snapshot cuckooFilterSnapshot) error {"
@@ -514,7 +527,7 @@ def cuckoo_restore_trial(source):
             + suffix.replace(duplicate, "\tvar raw []byte\n\terr := decodeCuckooSnapshot(&snapshot, &raw)"))
 
 
-def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cuckoo=False):
+def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cuckoo=False, owned=False):
     """Compare one sizing change at a time after byte or structured validation."""
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
@@ -551,6 +564,10 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
                   "LevelDBBinaryXorFilterUsesBinaryValuePayload", "LevelDBBinaryXorFilterEncodesStagedValues",
                   "LevelDBBinaryXorFilterStillReadsLegacyJSONPayload")
     restore_costs, restore_frames = [], []
+    if owned:
+        source = source.with_name("cuckoo_filter.go")
+        tests += ("CuckooSnapshotWire", "CuckooBinaryWriterParity", "CommandJournalReplaysCuckooFilterMutations",
+                  "LevelDBBinaryCuckooFilterUsesBinaryValuePayload", "LevelDBBinaryCuckooFilterStillReadsLegacyJSONPayload")
     if cuckoo:
         source = source.with_name("cuckoo_filter.go")
         tests += ("CuckooRestoreInputs", "CuckooFilterRestoreOwnership", "CuckooFilterRestoreErrorPrecedence",
@@ -569,7 +586,19 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
         env = dict(os.environ, TMPDIR=directory, GOTMPDIR=directory)
         trial = root / source.name
         replacements = {str(source): str(trial)}
-        if cuckoo:
+        if owned:
+            original = source.read_text()
+            call = "base64.StdEncoding.EncodeToString(raw)"
+            if original.count(call) != 1:
+                raise ValueError("unexpected Cuckoo snapshot encoder")
+            trial.write_text(original.replace(call, "encodeCountMinOwned(raw)"))
+            # Reuse the isolated Count-Min helper, which accepts any freshly packed bytes.
+            helper = source.parent / "testdata" / "rpd215_owned.go"
+            extra = source.with_name("cuckoo_owned_trial.go")
+            if extra.exists():
+                raise ValueError("trial helper would shadow an existing file")
+            replacements[str(extra)] = str(helper)
+        elif cuckoo:
             trial.write_text(cuckoo_restore_trial(source))
             caller = source.with_name("snapshot.go")
             original = caller.read_text()
@@ -688,6 +717,14 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
                 ["go", "tool", "objdump", "-s", "^" + re.escape(CALL_PACKAGE + symbol) + "$", binary],
                 env=env, text=True)
             frames.append(frame_size(assembly, symbol, package=CALL_PACKAGE))
+            if owned:
+                samples = re.findall(r"cuckoo-wire-cost (\w+) (\d+)", result.stdout)
+                counts = {name: int(n) for name, n in samples}
+                if len(samples) != 7 or set(counts) != {"omitted", "tiny", "zero", "padded", "dense", "sparse", "large"}:
+                    raise ValueError("missing Cuckoo snapshot coverage")
+                restore_costs.append(counts)
+                print(arm, "snapshot allocations", counts, flush=True)
+                restore_frames.append(cuckoo_writer_frames(binary, arm, env))
             if cuckoo:
                 samples = re.findall(r"cuckoo-restore-cost (\w+) (\d+)", result.stdout)
                 counts = {name: int(n) for name, n in samples}
@@ -724,7 +761,15 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
             print("XOR restore inputs", storage_inputs(root, gate.XORRESTORE), flush=True)
         if safety:
             return
-        if cuckoo:
+        if owned:
+            primary, trial_counts = restore_costs
+            old, new = restore_frames
+            if (frames[1] > frames[0] or costs[0] != costs[1] or fixed_costs[0] != fixed_costs[1]
+                    or any(b > a for a, b in zip(old[:2], new[:2])) or sum(new) > sum(old)
+                    or any(trial_counts[k] > primary[k] for k in primary)
+                    or any(trial_counts[k] >= primary[k] for k in ("dense", "sparse", "large"))):
+                raise SystemExit("reject Cuckoo snapshot resource tradeoff")
+        elif cuckoo:
             primary, trial_counts = restore_costs
             if (frames[1] > frames[0] or costs[0] != costs[1] or fixed_costs[0] != fixed_costs[1]
                     or any(b > a for a, b in zip(*restore_frames))
@@ -864,6 +909,7 @@ def main():
     mode.add_argument("--hot-xor", action="store_true")
     mode.add_argument("--xor-restore", action="store_true")
     mode.add_argument("--cuckoo-restore", action="store_true")
+    mode.add_argument("--cuckoo-owned", action="store_true")
     mode.add_argument("--cuckoo-restore-safety", action="store_true")
     mode.add_argument("--cuckoo-restore-cpu", action="store_true")
     mode.add_argument("--xor-restore-safety", action="store_true")
@@ -896,6 +942,9 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
+    if args.cuckoo_owned:
+        hot_bytes(fixed=True, owned=True)
+        return
     if args.cuckoo_restore or args.cuckoo_restore_safety or args.cuckoo_restore_cpu:
         hot_bytes(fixed=True, cuckoo=True, safety=args.cuckoo_restore_safety, cpu=args.cuckoo_restore_cpu)
         return
