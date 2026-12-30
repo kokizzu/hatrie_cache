@@ -79775,7 +79775,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 02:52 (0:02) CP5065 — [Topology store fingerprinting](BENCHMARK.md#cp5065--topology-store-fingerprinting) reduced 256-shard Set allocations from 517 to at most 259. Passed 60 repeated, 136 topology race and 241 cache race checks.
 - [x] 2026-12-31 02:57 (0:04) CP5066 — [Applying topology commits](BENCHMARK.md#cp5066--applying-topology-commits) reduced allocations for 256-shard installs and retries from 1,035 to at most 259. Passed 120 repeated, 137 topology race and 243 cache race checks.
 - [x] 2026-12-31 03:01 (0:02) CP5067 — [Applying consensus commits](BENCHMARK.md#cp5067--applying-consensus-commits) reduced 256-shard install and retry allocations from 518 to at most 259, unsatisfied decisions from 259 to zero. Passed 180 repeated and 245 cache race checks.
-- [ ] CP5068 — Measure duplicate voter tracking in ValidateTopologyConsensusDecision. Preserve threshold checks, trimmed voter identity, exact errors and rejection order.
+- [x] 2026-12-31 03:05 (0:02) CP5068 — [Consensus voter validation](BENCHMARK.md#cp5068--consensus-voter-validation) reduced 256-voter allocations from six to zero in order and at most three for reversed acknowledgements. Passed 40 repeated, 139 topology race and 245 cache race checks.
+- [ ] CP5069 — Measure redundant voter and vote maps in EvaluateTopologyConsensus. Preserve voter sorting, decision slices, threshold defaults and vote rejection order.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

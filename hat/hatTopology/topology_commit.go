@@ -213,7 +213,11 @@ func ValidateTopologyConsensusDecision(decision TopologyConsensusDecision, expec
 	if len(decision.Voters) == 0 || decision.Required > len(decision.Voters) {
 		return fmt.Errorf("%w: voter threshold is invalid", ErrTopologyConsensusInvalid)
 	}
-	voters := make(map[string]struct{}, len(decision.Voters))
+	if orderedVoterSubset(decision.Voters, decision.Acknowledged) {
+		return nil
+	}
+	// For arbitrary order, track acknowledgement in the membership map.
+	voters := make(map[string]bool, len(decision.Voters))
 	for _, nodeID := range decision.Voters {
 		nodeID = strings.TrimSpace(nodeID)
 		if nodeID == "" {
@@ -222,21 +226,41 @@ func ValidateTopologyConsensusDecision(decision TopologyConsensusDecision, expec
 		if _, exists := voters[nodeID]; exists {
 			return fmt.Errorf("%w: duplicate voter %q", ErrTopologyConsensusInvalid, nodeID)
 		}
-		voters[nodeID] = struct{}{}
+		voters[nodeID] = false
 	}
-	seen := make(map[string]struct{}, len(decision.Acknowledged))
 	for _, nodeID := range decision.Acknowledged {
 		nodeID = strings.TrimSpace(nodeID)
 		if nodeID == "" {
 			return fmt.Errorf("%w: acknowledged voter name is empty", ErrTopologyConsensusInvalid)
 		}
-		if _, exists := seen[nodeID]; exists {
+		acknowledged, exists := voters[nodeID]
+		if acknowledged {
 			return fmt.Errorf("%w: duplicate acknowledged voter %q", ErrTopologyConsensusInvalid, nodeID)
 		}
-		if _, exists := voters[nodeID]; !exists {
+		if !exists {
 			return fmt.Errorf("%w: acknowledged node %q is not a voter", ErrTopologyConsensusInvalid, nodeID)
 		}
-		seen[nodeID] = struct{}{}
+		voters[nodeID] = true
 	}
 	return nil
+}
+
+// EvaluateTopologyConsensus emits strictly ordered voters and an ordered
+// subset of acknowledgements. Match each ID at most once and check the
+// entire voter list, including entries after the last acknowledgement.
+// Padded acknowledgements fall back to the general validation path.
+func orderedVoterSubset(voters, acknowledged []string) bool {
+	previous := ""
+	next := 0
+	for _, voter := range voters {
+		id := strings.TrimSpace(voter)
+		if id <= previous {
+			return false
+		}
+		previous = id
+		if next < len(acknowledged) && id == acknowledged[next] {
+			next++
+		}
+	}
+	return next == len(acknowledged)
 }

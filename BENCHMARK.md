@@ -71137,3 +71137,23 @@ reject it. Twenty repeats passed. CPU timing deferred at 8.05/8.69/9.09.
 | 1 | 8 | 4 | 4 | 0 |
 | 16 | 38 | 19 | 19 | 0 |
 | 256 | 518 | 259 | 259 | 0 |
+
+## CP5068 — Consensus voter validation
+
+ValidateTopologyConsensusDecision checks strictly increasing voters
+and matches acknowledgements as an ordered subset. The scan continues
+through the last voter to catch trailing duplicates and blanks.
+Unordered or padded acknowledgements can require an extra scan before
+the general check, which records acknowledgement in the voter map.
+The first draft repeatedly trimmed the pending acknowledgement.
+Padded IDs now use the general check to avoid repeated whitespace scans.
+
+TestValidateTopologyConsensusDecisionAllocations uses AllocsPerRun(100)
+with a majority of alternating voters, including the last voter. Both
+orders passed 20 repeats. CPU timing deferred at 9.78/9.76/9.48.
+
+| Voters | Ordered on db86bfb6a | Ordered upper bound | Reversed acknowledgements on db86bfb6a | Reversed upper bound |
+| --- | ---: | ---: | ---: | ---: |
+| 3 | 0 | 0 | 0 | 0 |
+| 16 | 6 | 0 | 6 | 3 |
+| 256 | 6 | 0 | 6 | 3 |
