@@ -69309,3 +69309,18 @@ frame from 40 to 64 B. The output parameter kept 40 B and reduced the
 constructor from 168 to 160 B. Entry validation, apply and preparation
 stayed at 216, 1008 and 1384 B. CPU timing and production adoption remain
 deferred pending safety checks, matched inputs and stable controls.
+
+## CP4990 — Cuckoo restore safety
+
+On 2026-12-30, `test-cuckoo-restore-safety` passed vet and focused race
+checks with four Ps on e4048769c and the CP4989 output parameter overlay.
+Both passed 11 ownership cases, nine error cases and four parallel
+readers performing 64 restores each. Readers validated one shared entry
+and mutated only their own output. Combined faults retained the first
+error across entry validation, filter validation and construction,
+including the corrupt byte offset before fingerprint checks. Failed
+operations returned zero values without changing the input.
+
+The 48 byte and 60 fixed workload manifests matched across builds.
+These checks establish parity for the tested cases. Direct Cuckoo
+benchmark inputs and stable CPU controls remain outstanding.

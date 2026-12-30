@@ -549,7 +549,8 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
     restore_costs, restore_frames = [], []
     if cuckoo:
         source = source.with_name("cuckoo_filter.go")
-        tests += ("CuckooFilterRestoreOwnership", "CuckooFilterSnapshotValidationRejectsCorruptPayload",
+        tests += ("CuckooFilterRestoreOwnership", "CuckooFilterRestoreErrorPrecedence",
+                  "CuckooFilterConcurrentRestore", "CuckooFilterSnapshotValidationRejectsCorruptPayload",
                   "CuckooFilterSnapshotValidationRejectsInconsistentEmptyState")
     if restore:
         source = source.with_name("xor_filter.go")
@@ -659,6 +660,12 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
                     raise ValueError("missing XOR restore coverage")
                 restore_costs.append(counts)
                 print(arm, "restore allocations", counts, flush=True)
+            if cuckoo:
+                for case, expected_count in (("RestoreOwnership", 11), ("RestoreErrorPrecedence", 9),
+                                             ("ConcurrentRestore", 4)):
+                    if result.stdout.count("--- PASS: TestCuckooFilter" + case + "/") != expected_count:
+                        raise ValueError("incomplete Cuckoo coverage: " + case)
+                print(arm, "11 ownership, 9 error, 4 concurrent Cuckoo cases passed", flush=True)
             if safety:
                 print(arm, "24 public cases passed under race",
                       f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
@@ -846,6 +853,7 @@ def main():
     mode.add_argument("--hot-xor", action="store_true")
     mode.add_argument("--xor-restore", action="store_true")
     mode.add_argument("--cuckoo-restore", action="store_true")
+    mode.add_argument("--cuckoo-restore-safety", action="store_true")
     mode.add_argument("--xor-restore-safety", action="store_true")
     mode.add_argument("--xor-restore-cpu", action="store_true")
     mode.add_argument("--hot-xor-safety", action="store_true")
@@ -876,8 +884,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.cuckoo_restore:
-        hot_bytes(fixed=True, cuckoo=True)
+    if args.cuckoo_restore or args.cuckoo_restore_safety:
+        hot_bytes(fixed=True, cuckoo=True, safety=args.cuckoo_restore_safety)
         return
     if args.xor_restore or args.xor_restore_safety or args.xor_restore_cpu:
         hot_bytes(fixed=True, xor=True, restore=True, safety=args.xor_restore_safety, cpu=args.xor_restore_cpu)

@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4990 Cuckoo safety — 2026-12-30 21:22 SGT
+
+The focused baseline passed 15 checks in 17.77s. The two-build
+`test-cuckoo-restore-safety` passed in 123.25s. Baseline vet, build and
+race checks took 4.08, 43.12 and 6.78s. Trial stages took 18.81, 43.37
+and 6.61s. Verified removal of `/tmp/hatrie-sql-in-_jgb2wkl`.
+Both owned-temp audits returned zero. Reuse this safety result while
+the overlay and covered paths remain unchanged.
+
 ## CP4989 Cuckoo restoration — 2026-12-30 21:17 SGT
 
 The focused baseline passed 160 tests in 5.68s and the new ownership

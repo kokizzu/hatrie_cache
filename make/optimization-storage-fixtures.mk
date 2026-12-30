@@ -14,6 +14,10 @@ profile-restore-stale-store:
 inspect-cuckoo-restore:
 	python3 -B scripts/restore_stale_page.py --cuckoo-restore
 
+.PHONY: test-cuckoo-restore-safety
+test-cuckoo-restore-safety:
+	python3 -B scripts/restore_stale_page.py --cuckoo-restore-safety
+
 .PHONY: inspect-xor-restore
 inspect-xor-restore:
 	python3 -B scripts/restore_stale_page.py --xor-restore

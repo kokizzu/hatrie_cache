@@ -7,6 +7,70 @@ import (
 	"testing"
 )
 
+func TestCuckooFilterRestoreErrorPrecedence(t *testing.T) {
+	raw := make([]byte, 32)
+	raw[1] = 0x10 // Invalid 12-bit fingerprint, also inconsistent with count 2.
+	mask := base64.StdEncoding.EncodeToString(raw)
+	corrupt := mask[:8] + "!" + mask[9:]
+	invalid := func(field string) error { return errors.New("hatriecache: invalid cuckoo filter " + field) }
+	for _, tc := range []struct {
+		name    string
+		size    uint8
+		buckets uint64
+		bits    uint8
+		count   uint64
+		data    string
+		want    error
+	}{
+		{"size", 0, 3, 0, 17, "!", invalid("bucket size")},
+		{"buckets", 4, 3, 0, 17, "!", invalid("bucket count")},
+		{"bits", 4, 4, 0, 17, "!", invalid("fingerprint bits")},
+		{"count", 4, 4, 12, 17, "!", invalid("count")},
+		{"encoding", 4, 4, 12, 2, "!", errors.New("hatriecache: invalid base64 encoding")},
+		{"empty", 4, 4, 12, 2, "", errors.New("hatriecache: empty cuckoo filter fingerprints have count")},
+		{"length", 4, 4, 12, 2, "!!!!", invalid("fingerprint length")},
+		{"decode", 4, 4, 12, 2, corrupt, base64.CorruptInputError(8)},
+		{"mask", 4, 4, 12, 2, mask, invalid("fingerprint")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := cuckooFilterSnapshot{BucketSize: tc.size, BucketCount: tc.buckets, FingerprintBits: tc.bits, Count: tc.count, Fingerprints: tc.data}
+			before := s
+			op, entryErr := validateSnapshotEntry(snapshotEntry{Key: "filter", Type: "cuckoo_filter", CuckooFilter: &s})
+			data, restoreErr := newCuckooFilterDataFromSnapshot(s)
+			for _, err := range []error{entryErr, restoreErr, validateCuckooFilterSnapshot(s)} {
+				if !reflect.DeepEqual(err, tc.want) {
+					t.Fatalf("got %T %v, want %v", err, err, tc.want)
+				}
+			}
+			if s != before || !reflect.DeepEqual(op, snapshotOperation{}) || !reflect.DeepEqual(data, cuckooFilterData{}) {
+				t.Fatal("input changed or partial result returned")
+			}
+		})
+	}
+}
+
+func TestCuckooFilterConcurrentRestore(t *testing.T) {
+	raw := make([]byte, 32)
+	raw[0] = 1
+	s := cuckooFilterSnapshot{BucketSize: 4, BucketCount: 4, FingerprintBits: 12, Count: 1, Fingerprints: base64.StdEncoding.EncodeToString(raw)}
+	entry := snapshotEntry{Key: "filter", Type: "cuckoo_filter", CuckooFilter: &s}
+	for i := 0; i < 4; i++ {
+		t.Run("reader", func(t *testing.T) {
+			t.Parallel()
+			for j := 0; j < 64; j++ {
+				if _, err := validateSnapshotEntry(entry); err != nil {
+					t.Fatal(err)
+				}
+				got, err := newCuckooFilterDataFromSnapshot(*entry.CuckooFilter)
+				if err != nil || len(got.fingerprints) != 16 || got.fingerprints[0] != 1 {
+					t.Fatalf("unexpected restore %v, %v", got, err)
+				}
+				got.fingerprints[0]++
+			}
+		})
+	}
+}
+
 func TestCuckooFilterRestoreOwnership(t *testing.T) {
 	for _, name := range []string{"omitted", "zero", "populated", "large", "short", "count", "mask", "length", "encoding", "offset", "emptyCount"} {
 		t.Run(name, func(t *testing.T) {
