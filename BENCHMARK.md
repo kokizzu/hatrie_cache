@@ -67195,3 +67195,22 @@ before converting to string. Require the same nine wire and ownership
 cases, no frame growth over primary in either function, then the
 CP4906 allocation and byte controls. Only consider CPU timing if all
 pass. Do not reopen the 192-counter builder or the restore decoder.
+
+## CP4909 — RPD-215 direct writer rejected for stack growth
+
+`make -s test-rpd215-snapshot-direct` on a1beee05d, Go 1.26.11
+linux/amd64, packed three counters into 12 bytes and encoded them
+into a pre-sized output slice. Both ordinary builds passed all nine
+wire and ownership cases. The direct-call inspection includes saved BP
+and adds the eight-byte return address to the sum. Each block below
+represents eight bytes of compiled writer frame.
+
+| Build | Caller B | Writer B | Sum with return address B | Writer frame |
+| --- | ---: | ---: | ---: | --- |
+| Primary | 1352 | 120 | 1480 | ███████████████ |
+| Direct | 1352 | 176 | 1536 | ██████████████████████ |
+
+The writer exceeded the primary frame by 56 bytes. The gate stopped
+before allocation checks or timing. The CP4907 heap measurements belong
+only to the earlier builder. Neither design qualifies for adoption.
+Keep both closed and retain the production writer unchanged.

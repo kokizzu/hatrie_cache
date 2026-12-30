@@ -102,8 +102,10 @@ C223 and C223b merge counters. CH-039 streams SQL aggregates. Neither
 changes this writer. Direct live fixed replication skips the string.
 The previous restore reuse grew the constructor frame from 160 to 176
 bytes. SNAPSHOT-RAW-BYTES-JSON-STREAM-001 failed unchanged controls for
-captured byte values. Both stay closed. Test a separate bounded encoder
-only after stable primary allocation checks and exact wire parity.
+captured byte values. Both stay closed. CP4906 isolated allocation
+controls passed. CP4908 and CP4909 rejected the 192-counter builder
+and direct three-counter writer respectively. Both increased the
+compiled writer frame despite matching all nine wire cases.
 CP4781 screens Lucene 10.3.0's SIMD-oriented postings decode loop. Hatrie's
 token postings are in-memory Roaring bitmap sets, with no compressed FTS
 posting stream to decode. FTS-012, FTS-013, and Redpanda RPD-205/208 are

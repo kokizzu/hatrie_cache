@@ -787,6 +787,13 @@ def inspect_count_min(binary):
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], text=True)
     caller, writer = count_min_frames(assembly)
     print(binary, "caller", caller, "writer", writer, "through writer", caller + writer + 8)
+    return caller, writer
+
+
+def check_count_min_frames(primary, trial):
+    for name, old, new in zip(COUNT_MIN_PATH, primary, trial, strict=True):
+        if new > old:
+            raise ValueError(f"frame growth in {name}: {old} to {new}")
 
 
 def compact_path(arm):
@@ -965,6 +972,7 @@ def main():
     group.add_argument("--combined-frames", action="store_true")
     group.add_argument("--compact-frames", action="store_true")
     group.add_argument("--count-min-frames", nargs=2, metavar=("PRIMARY", "BOUNDED"))
+    group.add_argument("--check-count-min-frames", nargs=2, metavar=("PRIMARY", "TRIAL"))
     group.add_argument("--tail-memory", action="store_true")
     group.add_argument("--tail-snapshot", action="store_true")
     group.add_argument("--call-direct", action="store_true")
@@ -981,6 +989,9 @@ def main():
     group.add_argument("--subscription-storage", action="store_true")
     group.add_argument("--functional-indexed", choices=("storage", "race"))
     args = parser.parse_args()
+    if args.check_count_min_frames:
+        check_count_min_frames(*(inspect_count_min(binary) for binary in args.check_count_min_frames))
+        return
     if args.count_min_frames:
         for binary in args.count_min_frames:
             inspect_count_min(binary)

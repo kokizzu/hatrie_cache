@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4909 Count-Min direct writer — 2026-12-30 15:27 SGT
+
+- On a1beee05d, `test-rpd197-frames` exposed the missing per-function limit check (0.66s). All 114 tests passed after implementation (0.68s). Both owned-temp audits returned zero.
+- `test-rpd215-snapshot-direct` waited 0.00s and ran for 72.09s. Both builds passed parity. The frame check rejected the candidate. Verified removal of `/tmp/hatrie-primary-fixtures.11YGlkTk` and zero remaining owned paths.
+
 ## CP4908 Count-Min frames — 2026-12-30 15:23 SGT
 
 - On 978942a97, `test-rpd197-frames` failed for the missing Count-Min parser (0.65s, diagnostic replay 0.66s) and passed 113 tests after implementation (0.60s). All owned-temp audits returned zero.

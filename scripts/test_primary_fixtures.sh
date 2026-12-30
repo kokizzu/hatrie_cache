@@ -21,6 +21,7 @@ printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
     rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
+    rpd215-direct) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_direct.go) ;;
     rpd215-bounded|rpd215-frames) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_bounded.go) ;;
     rpd101) mkdir -p "$scratch/hat/hatCache/testdata"
             fixtures=(hat/hatCache/rpd101_tail_test.go hat/hatCache/testdata/rpd101_tail.go) ;;
@@ -79,30 +80,34 @@ cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
 if [[ ${1:-} == rpd215* ]]; then
-    if [[ $1 == rpd215-frames ]]; then
+    if [[ $1 == rpd215-frames || $1 == rpd215-direct ]]; then
         go test -mod=readonly -c -o primary.test ./hat/hatCache
     fi
     if [[ $1 != rpd215 ]]; then
         src=hat/hatCache/count_min_sketch.go
         printf '%s  %s\n' 8b5db373a2e7e83367fa0456cbbc223ab4009dbd2ae9364d50ea783062322e52 "$src" | sha256sum -c -
-        cp hat/hatCache/testdata/rpd215_bounded.go hat/hatCache/
+        cp "${fixtures[1]}" hat/hatCache/
         sed -i '/^func (sketch countMinSketchData) Snapshot()/,/^}/d' "$src"
     fi
     go test -mod=readonly -c -o snapshot.test ./hat/hatCache
-    if [[ $1 == rpd215-frames ]]; then
+    if [[ $1 == rpd215-frames || $1 == rpd215-direct ]]; then
         for binary in primary.test snapshot.test; do
             ./"$binary" -test.run '^TestCountMinSketchSnapshotWire$' -test.v > "$binary.log"
             test "$(grep -c -- '--- PASS: TestCountMinSketchSnapshotWire/' "$binary.log")" -eq 9
+            printf '%s: nine wire cases passed\n' "$binary"
         done
-        python3 -B "$repo/scripts/bloom_restore_frames.py" --count-min-frames primary.test snapshot.test
-        exit 0
+        if [[ $1 == rpd215-frames ]]; then
+            python3 -B "$repo/scripts/bloom_restore_frames.py" --count-min-frames primary.test snapshot.test
+            exit 0
+        fi
+        python3 -B "$repo/scripts/bloom_restore_frames.py" --check-count-min-frames primary.test snapshot.test
     fi
     HATRIE_RPD215_ALLOC=isolated GOMAXPROCS=1 GOGC=off ./snapshot.test -test.v \
         -test.run '^Test(CountMinSketchSnapshot.*|CountMinSketchEmptyCountersAllocatesLazily|SnapshotOperationValueSizeSupportsCountMinSketch)$' \
         | tee snapshot.log
     test "$(grep -c 'RPD215 shape=' snapshot.log)" -eq 9
     test "$(grep -c 'RPD215 timer restored' snapshot.log)" -eq 1
-    if [[ $1 == rpd215-bounded ]]; then
+    if [[ $1 == rpd215-bounded || $1 == rpd215-direct ]]; then
         # Use the six identical ten-call totals published in CP4906.
         awk '
             NR == FNR {

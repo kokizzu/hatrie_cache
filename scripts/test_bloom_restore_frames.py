@@ -192,6 +192,13 @@ class BloomFrameTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             frames.tail_frames(pair.replace("CALL ", "JMP "), "primary")
 
+    def test_count_min_frame_limits(self):
+        for trial in [(1352, 120), (1336, 104)]:
+            frames.check_count_min_frames((1352, 120), trial)
+        for trial in [(1352, 2008), (1368, 104), (1336, 136)]:
+            with self.assertRaisesRegex(ValueError, "frame growth"):
+                frames.check_count_min_frames((1352, 120), trial)
+
     def test_count_min_snapshot_direct_call(self):
         caller = "(*HatTrie).snapshotEntryForStoreLockedWithStats"
         writer = "CountMinSketch.Snapshot"

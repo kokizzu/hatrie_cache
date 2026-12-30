@@ -79569,7 +79569,11 @@ First compare the sorted path with the map scan, including the empty key and exa
 ## CP4908 — Count-Min writer stack regression
 
 - [x] 2026-12-30 15:23 (0:02) On 978942a97 both builds passed nine wire cases. The caller stayed at 1,352 bytes but the writer grew from 120 to 2,008 bytes. Reject the 192-counter builder. No timing or production changes.
-- [ ] CP4909 — Screen three-counter groups encoded directly into a byte slice. Check exact parity and compiled frames first. Keep the CP4908 version closed.
+
+## CP4909 — Count-Min direct-output rejection
+
+- [x] 2026-12-30 15:27 (0:02) Both builds passed all nine wire cases on a1beee05d. The caller remained 1,352 bytes. Direct encoding grew the writer frame from 120 to 176 bytes. Rejected before allocation checks and CPU timing. No production edit.
+- [ ] CP4910 — Screen a distinct leading FTS mechanism against production use, local overlap and prior failures while CPU timing remains deferred.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.

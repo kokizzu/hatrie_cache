@@ -308,7 +308,7 @@ See CP4860a, CP4861 and CP4897 in `GOAL_PROGRESS.md`.
 | aggregate-registry | CH-U03 | represented | CP4251 | Typed dispatch validates exact kind and version with extra cost over direct framing. |
 | hll-register-merge | C223 C223a FTS-172 | represented | CP4251 | Matching precision allows per-register maxima. |
 | count-min-merge | C223 C223b | represented | CP4251 | Matching shapes allow saturating counter merges. |
-| count-min-base64-writer | RPD-215 | held | CP4908 | CP4905 normal timer controls closed. CP4907 saved heap bytes on five shapes but grew the writer frame by 1,888 bytes. Reject the 192-counter builder. A separate direct-output design needs parity and frame checks. |
+| count-min-base64-writer | RPD-215 | held | CP4909 | CP4905 normal timer controls closed. CP4908 rejected the 192-counter builder (+1,888 B writer frame) and CP4909 rejected direct three-counter output (+56 B). Require a distinct design without frame growth. |
 | tdigest-centroid-codec | C223 C223d | represented | CP4251 | Compact centroid frames validate order and compression before merging. |
 | bounded-topk-merge | C222 | represented | CP4251 | TopK.Merge combines partition states with bounded capacity. |
 | streaming-sketches | CH-039 | represented | CP4251 | Global approximate distinct and percentile queries stream. Grouped shapes retain fallback. |
