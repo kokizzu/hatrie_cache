@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5009 Fixed binary payload decoding — 2026-12-30 22:43 SGT
+
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestFixedBinaryDecodeOwnership$'` passed 10 baseline tests in 16.81s.
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=test-fixed-binary-decode-owned` passed in 54.24s. Primary build/checks took 5.40/0.43s and trial took 47.52/0.49s. Verified removal of `/tmp/hatrie-sql-in-boj2qz6j`.
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=test-binary-value-bytes-owned` verified the shared runner still isolated CP5004 in 65.36s. Primary build/checks took 15.26/1.68s and trial took 47.63/0.41s. Verified removal of `/tmp/hatrie-sql-in-i76lz7ys`. All three temporary path audits returned zero.
+
 ## CP5008 Binary snapshot decode controls — 2026-12-30 22:38 SGT
 
 - [x] `test-fts259-controls` failed on three missing schedule tests in 1.67s then passed all 75 in 1.69s. Verified 37 and 38 reported paths absent.

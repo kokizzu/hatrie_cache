@@ -68,6 +68,54 @@ func TestSnapshotValueBinaryBytesRetention(t *testing.T) {
 	}
 }
 
+func fixedBinaryEntries(tb testing.TB) []snapshotEntry {
+	tb.Helper()
+	entries := populatedHotEntries(tb)
+	for i := range entries {
+		entries[i].Stats = nil
+	}
+	built, staged, _ := hotXorSnapshots(tb)
+	large := largeXorSnapshot(tb)
+	return append(entries,
+		snapshotEntry{Key: "built", Type: "xor_filter", XorFilter: &built},
+		snapshotEntry{Key: "large", Type: "xor_filter", XorFilter: &large},
+		snapshotEntry{Key: "empty", Type: "xor_filter", XorFilter: &xorFilterSnapshot{Built: true, ExpectedItems: 8}},
+		snapshotEntry{Key: "staged", Type: "xor_filter", XorFilter: &staged},
+		snapshotEntry{Key: "control", Type: "string", String: "unchanged"})
+}
+
+func TestFixedBinaryDecodeOwnership(t *testing.T) {
+	for _, want := range fixedBinaryEntries(t) {
+		t.Run(want.Key, func(t *testing.T) {
+			wire, err := marshalLevelDBEntryBinary(want)
+			if err != nil || !levelDBEntryDataIsBinary(wire) {
+				t.Fatalf("binary encoding: %v", err)
+			}
+			before := bytes.Clone(wire)
+			got, err := decodeLevelDBEntryForKey(want.Key, wire)
+			if err != nil || !reflect.DeepEqual(got, want) {
+				t.Fatalf("initial decode mismatch: %v", err)
+			}
+			var held snapshotEntry
+			allocs := testing.AllocsPerRun(30, func() {
+				held, err = decodeLevelDBEntryForKey(want.Key, wire)
+				if err != nil {
+					t.Fatal(err)
+				}
+			})
+			if !bytes.Equal(wire, before) {
+				t.Fatal("decoder mutated input")
+			}
+			clear(wire)
+			runtime.GC()
+			if !reflect.DeepEqual(got, want) || !reflect.DeepEqual(held, want) {
+				t.Fatal("retained entry differs after source reuse")
+			}
+			t.Logf("fixed-binary-cost %s %.0f", want.Key, allocs)
+		})
+	}
+}
+
 func binaryByteSizes() []int {
 	return []int{0, 1, 2, 3, 24, 25, 127, 128, 65536}
 }

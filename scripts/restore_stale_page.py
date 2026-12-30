@@ -526,7 +526,7 @@ def snapshot_writer_frames(binary, arm, env, family):
     return sizes
 
 
-def binary_value_bytes(safety=False, cpu=False):
+def binary_value_bytes(safety=False, cpu=False, fixed=False):
     from fts259_controls import gate, storage_inputs
 
     if cpu:
@@ -538,10 +538,25 @@ def binary_value_bytes(safety=False, cpu=False):
     call = "return base64.StdEncoding.EncodeToString(value), nil"
     if text.count(call) != 1 or extra.exists():
         raise ValueError("unexpected binary value decoder or helper collision")
+    if fixed:
+        for argument, count in (("bits", 1), ("counters", 1), ("registers", 1), ("fingerprints", 2)):
+            encoder = f"base64.StdEncoding.EncodeToString({argument})"
+            if text.count(encoder) != count:
+                raise ValueError("unexpected fixed payload encoder: " + argument)
+            text = text.replace(encoder, f"encodeCountMinOwned({argument})")
+    else:
+        text = text.replace(call, "return encodeCountMinOwned(value), nil")
     tests = ("SnapshotValueBinaryBytesInputs", "SnapshotValueBinaryBytesOwnership", "SnapshotValueBinaryBytesRetention",
              "LevelDBBinaryCollectionEncodesBytesAsBase64String",
              "SnapshotValueBinaryRejectsImpossibleCollectionCountsBeforeAllocation",
              "LevelDBBinaryMapSliceSetUseBinaryValuePayloads", "CommandJournalBinaryPreservesDynamicValues")
+    if fixed:
+        tests += ("FixedBinaryDecodeOwnership", "LevelDBBinaryXorFilterEncodesStagedValues")
+        tests += tuple(f"LevelDBBinary{kind}UsesBinaryValuePayload" for kind in
+                       ("BloomFilter", "CountMinSketch", "HyperLogLog", "CuckooFilter", "XorFilter"))
+    fixed_costs = []
+    targets = ("bf", "cms", "hll", "cf", "built", "large")
+    controls = ("empty", "staged", "control")
     sizes = (0, 1, 2, 3, 24, 25, 127, 128, 65536)
     expected = [(v, n) for n in sizes for v in (1, 2)]
     frames, batches = [], []
@@ -550,7 +565,7 @@ def binary_value_bytes(safety=False, cpu=False):
         root = Path(directory)
         env = dict(os.environ, TMPDIR=directory, GOTMPDIR=directory, GOMAXPROCS="1")
         trial = root / source.name
-        trial.write_text(text.replace(call, "return encodeCountMinOwned(value), nil"))
+        trial.write_text(text)
         overlay = root / "overlay.json"
         overlay.write_text(json.dumps({"Replace": {str(source): str(trial), str(extra): str(helper)}}))
         for arm in ("primary", "trial"):
@@ -575,6 +590,12 @@ def binary_value_bytes(safety=False, cpu=False):
             if [row.split()[:2] for row in manifest] != [[f"v{v}_{n}", "7"] for v, n in expected]:
                 raise ValueError("unexpected binary byte input order or call count")
             (root / f"{arm}.binary-owned.inputs").write_text("\n".join(manifest) + "\n")
+            if fixed:
+                samples = re.findall(r"fixed-binary-cost (\w+) (\d+)", result.stdout)
+                if tuple(name for name, _ in samples) != targets + controls:
+                    raise ValueError("missing fixed binary decoder cases")
+                fixed_costs.append({name: int(n) for name, n in samples})
+                print(arm, "fixed decode allocations", fixed_costs[-1], flush=True)
             for version in (1, 2):
                 prefix = f"--- PASS: TestSnapshotValueBinaryBytesRetention/v{version}/concurrent/reader"
                 if result.stdout.count(prefix) != 4:
@@ -593,6 +614,12 @@ def binary_value_bytes(safety=False, cpu=False):
         if any(b > a for a, b in zip(*frames)):
             raise SystemExit("reject binary snapshot stack growth")
         primary, trial = batches
+        if fixed:
+            old, new = fixed_costs
+            if (primary != trial or any(new[k] >= old[k] for k in targets)
+                    or any(new[k] != old[k] for k in controls)):
+                raise SystemExit("reject fixed binary decoder allocation tradeoff")
+            return
         for v, n in expected:
             name = f"v{v}_{n}"
             a, size = primary[name]
@@ -1077,6 +1104,7 @@ def main():
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--binary-value-bytes", action="store_true")
+    mode.add_argument("--fixed-binary-decode", action="store_true")
     mode.add_argument("--binary-value-bytes-safety", action="store_true")
     mode.add_argument("--binary-value-bytes-cpu", action="store_true")
     mode.add_argument("--hot-bytes", action="store_true")
@@ -1122,6 +1150,9 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
+    if args.fixed_binary_decode:
+        binary_value_bytes(fixed=True)
+        return
     if args.binary_value_bytes or args.binary_value_bytes_safety or args.binary_value_bytes_cpu:
         binary_value_bytes(safety=args.binary_value_bytes_safety, cpu=args.binary_value_bytes_cpu)
         return

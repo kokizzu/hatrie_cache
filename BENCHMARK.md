@@ -69707,3 +69707,35 @@ All 75 simulations passed, including 306 primary calls before comparison,
 an unstable last control, changed inputs and receipt reuse. Both builds
 reproduced the pinned manifest and resource results. Missing FTS-205
 and host loads above 8 prevented timing. No production change.
+
+## CP5009 — Fixed binary payload decoding
+
+On d1d5d686a, `test-fixed-binary-decode-owned` changed only the five
+fixed Base64 conversions in an overlay. The reader borrows record
+bytes. The RPD-215 helper owns only its fresh encoded output. Cold
+binary forwarding bypasses decoding, CP5004 targets dynamic bytes and
+the earlier map sort rejection concerns encoding. None was retried
+as the fixed payload candidate.
+
+Allocations per `decodeLevelDBEntryForKey` over 30 runs with one P.
+Each block represents one saved allocation.
+
+| Binary record | Primary | Trial | Saved |
+| --- | ---: | ---: | ---: |
+| Bloom | 7 | 6 | 1 █ |
+| Count-Min | 7 | 6 | 1 █ |
+| HyperLogLog | 7 | 6 | 1 █ |
+| Cuckoo | 7 | 6 | 1 █ |
+| Built XOR | 7 | 6 | 1 █ |
+| Large XOR | 7 | 6 | 1 █ |
+| Empty XOR | 5 | 5 | 0 · |
+| Staged XOR | 12 | 12 | 0 · |
+| String | 4 | 4 | 0 · |
+
+Both builds preserved full decoded entries after clearing the record
+and forcing GC. The unmarshal and recursive reader frames held at 72
+and 1872 B. The fixed path through the caller of Encode fell from
+2088 to 2040 B including two return addresses. All 18 dynamic byte
+controls matched primary heap totals and the CP5007 manifest. A
+separate dynamic-only regression run reproduced CP5006. Fixed payload
+heap bytes, race checks and CPU timing remain open.

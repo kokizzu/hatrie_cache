@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-fixed-binary-decode-owned
+test-fixed-binary-decode-owned:
+	python3 -B scripts/restore_stale_page.py --fixed-binary-decode
+
 .PHONY: test-binary-value-bytes-owned
 test-binary-value-bytes-owned:
 	python3 -B scripts/restore_stale_page.py --binary-value-bytes
