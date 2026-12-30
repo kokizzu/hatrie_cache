@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4971 Snapshot Base64 inputs — 2026-12-30 19:54 SGT
+
+- Initial primary test took 16.57 s. All nine cases passed before the intended unset digest failure. Owned temp count was zero.
+- `inspect-snapshot-base64-validation` ran in 51.84 s with the new workload checks. Primary build/check took 17.78/0.33 s and overlay 32.95/0.38 s. Verified `/tmp/hatrie-sql-in-i1t04mu1` absent and zero owned paths.
+
 ## CP4970 Snapshot Base64 safety — 2026-12-30 19:50 SGT
 
 - The focused Go boundary test passed in 17.37 s including compilation. Owned temp status returned zero.

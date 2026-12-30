@@ -460,7 +460,7 @@ def base64_validation(safety=False):
     if text.count(old) != 1 or old not in text.split("func validateBase64String(", 1)[1].split("\n}", 1)[0]:
         raise ValueError("unexpected Base64 validation buffer")
     tests = ("SnapshotBase64Validation", "SnapshotBase64Metadata", "SnapshotBase64Allocations",
-             "SnapshotBase64ChunkBoundary",
+             "SnapshotBase64ChunkBoundary", "SnapshotBase64Inputs",
              "RestoreBackupBundlePointInTimeRejectsSequenceBeforeSnapshot",
              "ValidatedBase64DecodedSize", "SnapshotOperationValueSizeRejectsInvalidBytesBase64",
              "LoadSnapshotRejectsInvalidBytesWithoutMutation", "LoadSnapshotRejectsDuplicateActiveKeysWithoutMutation",
@@ -491,6 +491,14 @@ def base64_validation(safety=False):
                                     text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if result.returncode or any("--- PASS: Test" + name + " (" not in result.stdout for name in tests):
                 raise SystemExit(result.stdout)
+            rows = re.findall(r"base64-input (.+)", result.stdout)
+            if len(rows) != 18 or result.stdout.count("--- PASS: TestSnapshotBase64Inputs/") != 9:
+                raise ValueError("incomplete Base64 workload coverage")
+            if arm == "primary":
+                inputs = rows
+            elif rows != inputs:
+                raise ValueError("Base64 workloads differ")
+            print(arm, len(rows), "Base64 workloads verified", flush=True)
             costs = re.findall(r"bytes=(\d+) allocs=(\d+)", result.stdout)
             if [int(n) for n, _ in costs] != [0, 4, 1024, 1028, 65536]:
                 raise ValueError("missing allocation sample")

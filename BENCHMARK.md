@@ -68781,3 +68781,30 @@ No CPU comparison or production change. The FTS-205 receipt was
 absent and loads 17.71/18.68/18.50 exceeded 8. Before any timing,
 freeze equivalent inputs for the helper and public metadata reader,
 including small and multi-chunk payloads and late corruption.
+
+## CP4971 — Snapshot Base64 workload parity
+
+On 64f0e7276 plus the fixture, `inspect-snapshot-base64-validation`
+matched all 18 ordered rows in the primary and 768-byte builds.
+`TestSnapshotBase64Inputs` pins the SHA-256 of the names, lengths,
+payload or JSON hashes, expected errors and metadata sequences to
+`d34fcd12279cb1418e24e202ba4b49c20a9135ceb304688d92cedf2fad4d4b17`.
+The initial primary run passed all nine cases and deliberately failed
+on the unset digest. Both subsequent builds passed with that digest.
+
+`BenchmarkSnapshotBase64` pairs each validator input with a JSON
+snapshot containing a counter followed by that byte value. The reader
+opens a prewritten file on every call. Fixture creation stays outside
+the loop. Valid reads return sequence 42. Errors return zero metadata.
+
+| Cases | Encoded bytes | Expected validation |
+|---|---:|---|
+| empty, small | 0, 44 | success |
+| padded, boundary, cross | 1,024, 1,024, 1,028 | success |
+| newline, large | 65,538, 65,536 | success |
+| corrupt | 65,536 | CorruptInputError at chunk offset 1,022 |
+| truncated | 65,535 | unexpected EOF |
+
+The CP4969 resource checks reproduced in both builds. No CPU samples,
+receipt claims or production changes. Require stable unchanged-source
+controls for every cell before candidate warmup.
