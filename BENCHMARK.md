@@ -67980,3 +67980,24 @@ For CP4944 use SaveSnapshotWithFormat and LoadSnapshot across both
 builds. Check all six binary and JSON compression combinations,
 including lazy and saturated states, raw counters, metadata and
 estimates. Keep the helper isolated pending interchange and CPU checks.
+
+## CP4944 — Count-Min snapshot interoperability
+
+On ff688ab44 with Go 1.26.11 linux/amd64,
+`make -s test-rpd215-snapshot-interop` exercised SaveSnapshotWithFormat
+and LoadSnapshot in primary and isolated builds. Each wrote six files
+(binary and JSON, each plain, gzip and best gzip). Each build read all
+twelve files, including the other build's six. Both also passed six
+all-value backup round trips each.
+
+Each file contained populated and saturated sketches for eight shapes
+plus a lazy maximum-width sketch. All 24 loads matched metadata and
+raw counters for 408 restored sketches. All 1,224 estimate comparisons
+matched, including probes for an absent item subject to collisions.
+The writer remains isolated pending CPU checks.
+
+For CP4945 verify registration of BenchmarkCountMinSketchSnapshot
+without timing. Use the nine CP4942 shapes in order with normal timers.
+Check seven untimed outputs and unchanged input counters per shape per
+build against the wire reference. Compare ordered input and output
+manifests before scheduling paired measurements.

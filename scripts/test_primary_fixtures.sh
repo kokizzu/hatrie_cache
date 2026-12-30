@@ -37,6 +37,7 @@ case ${1:-restore-multiset} in
     sparse-snapshot|sparse-reuse|sparse-split|sparse-heap|sparse-race|sparse-inputs|sparse-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
+    rpd215-owned-interop) fixtures=(hat/hatCache/count_min_snapshot_interop_test.go hat/hatCache/testdata/rpd215_owned.go) ;;
     rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
     rpd215-owned|rpd215-owned-heap|rpd215-owned-race) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_owned.go) ;;
     rpd215-direct) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_direct.go) ;;
@@ -113,19 +114,36 @@ compare_snapshot_heap() {
     paste primary.heap split.heap | awk '$1 != $4 || $5 > $2 || $6 > $3 { print "heap gate failed", $0; bad=1 } END { exit bad }'
 }
 
-if [[ ${1:-} == hll-* || ${1:-} == bloom-* ]]; then
+install_count_min_writer() {
+    local src=hat/hatCache/count_min_sketch.go
+    printf '%s  %s\n' 8b5db373a2e7e83367fa0456cbbc223ab4009dbd2ae9364d50ea783062322e52 "$src" | sha256sum -c -
+    cp "${fixtures[1]}" hat/hatCache/
+    if [[ $1 == rpd215-owned* ]]; then
+        sed -i '/^func (sketch countMinSketchData) Snapshot()/,/^}/s/base64\.StdEncoding\.EncodeToString(data)/encodeCountMinOwned(data)/' "$src"
+        grep -Fq 'Counters:   encodeCountMinOwned(data)' "$src"
+    else
+        sed -i '/^func (sketch countMinSketchData) Snapshot()/,/^}/d' "$src"
+    fi
+}
+
+if [[ ${1:-} == hll-* || ${1:-} == bloom-* || ${1:-} == rpd215-owned-interop ]]; then
     family=${1%%-*}
     src=hat/hatDataStructure/hyperloglog.go
     run='^TestHyperLogLog(SummaryLayoutAndSnapshotIsolation|EstimateMatchesFullScanAfterSnapshotRestore|SnapshotRestoreCandidateParity|SnapshotWire)$'
     wire=TestHyperLogLogSnapshotWire cases=51 total=66 frame_flag=--hll-frames
-    if [[ $family == bloom ]]; then
+    if [[ $family == rpd215 ]]; then
+        family=cms
+        wire=TestCountMinSketchSnapshotWire
+    elif [[ $family == bloom ]]; then
         src=hat/hatDataStructure/bloom_filter.go
         run='^Test(BloomFilter(PublicCoreRoundTrip|HeaderLayoutIsCompact|ShapeIsUsableByImporters|SnapshotWire)|TokenBloomFilter(MatchesNormalizedWordsAndRoundTrips|ZeroValueAndEmptyTokenBehavior))$'
         wire=TestBloomFilterSnapshotWire cases=13 total=19 frame_flag=--bloom-writer-frames
     fi
     go version
     for arm in primary owned; do
-        if [[ $arm == owned ]]; then
+        if [[ $arm == owned && $family == cms ]]; then
+            install_count_min_writer "$1"
+        elif [[ $arm == owned ]]; then
             if [[ $family == bloom ]]; then
                 printf '%s  %s\n' d2ce75b34769802b362bfdc42b399a05087f439f73cd12f20df0087f526b01bd "$src" | sha256sum -c -
                 sed -i '/^func (filter BloomFilter) Snapshot()/,/^}/d' "$src"
@@ -421,7 +439,8 @@ if [[ ${1:-} == rpd216 ]]; then
     test "$(grep -c 'RPD216 containers=' results)" -eq 4
     exit 0
 fi
-count_min_tests='^Test(CountMinSketchSnapshot.*|CountMinSketchEmptyCountersAllocatesLazily|SnapshotOperationValueSizeSupportsCountMinSketch)$'
+# Keep file interchange and benchmark setup outside the 16 race and heap checks.
+count_min_tests='^Test(CountMinSketchSnapshot(Wire|RoundTripRemainsMergeable|Validation(RejectsInvalidCounterTotals|RejectsInconsistentEmptyState|AllowsSaturatedCounters))|CountMinSketchEmptyCountersAllocatesLazily|SnapshotOperationValueSizeSupportsCountMinSketch)$'
 
 check_count_min_race() {
     local arm=$1 started=$SECONDS
@@ -493,15 +512,7 @@ if [[ ${1:-} == rpd215* ]]; then
         fi
     fi
     if [[ $1 != rpd215 ]]; then
-        src=hat/hatCache/count_min_sketch.go
-        printf '%s  %s\n' 8b5db373a2e7e83367fa0456cbbc223ab4009dbd2ae9364d50ea783062322e52 "$src" | sha256sum -c -
-        cp "${fixtures[1]}" hat/hatCache/
-        if [[ $1 == rpd215-owned* ]]; then
-            sed -i '/^func (sketch countMinSketchData) Snapshot()/,/^}/s/base64\.StdEncoding\.EncodeToString(data)/encodeCountMinOwned(data)/' "$src"
-            grep -Fq 'Counters:   encodeCountMinOwned(data)' "$src"
-        else
-            sed -i '/^func (sketch countMinSketchData) Snapshot()/,/^}/d' "$src"
-        fi
+        install_count_min_writer "$1"
     fi
     if [[ $1 == rpd215-owned-race ]]; then
         check_count_min_race owned

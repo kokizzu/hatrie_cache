@@ -36140,6 +36140,20 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4944 Count-Min snapshot interchange — 2026-12-30 17:44 SGT
+
+On ff688ab44 the agent-tools test target for ./hat/hatCache passed
+three baseline checks in 15.86s and ten with interchange in 16.69s.
+The heavy target test-rpd215-snapshot-interop passed in 79.01s
+(48s primary and 29s isolated builds). All waits were zero.
+The runner previewed and removed `/tmp/hatrie-primary-fixtures.HzTvFMmX`.
+Verified absence and zero owned temporary paths after every run.
+
+The old race and heap selector also matched interchange, selecting 23
+checks (2.34s). The explicit CP4943 selector restored the original 16
+checks (2.20s). Both focused runs passed with zero temporary leftovers.
+Reuse CP4943 race and vet evidence for the unchanged writer and cases.
+
 ## CP4943 Count-Min race and vet — 2026-12-30 17:39 SGT
 
 On 33261f712 the agent-tools heavy target test-rpd215-snapshot-owned-race
