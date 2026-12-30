@@ -79507,7 +79507,9 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 12:49 (0:04) CP4878 isolated SQL 76 scalar allocations. All 70 cells repeated exactly with automatic GC off. All 35 serial/worker setting pairs agreed.
 - [x] 2026-12-30 12:55 (0:04) CP4879 characterized SQL 76 single-field execution on f1b373e91. All 39 correlated checks passed. An unconditional shortcut would lose two PROJECT events and two budget checks. See BENCHMARK.md for the restricted experiment.
 - [x] 2026-12-30 13:00 (0:03) CP4880 verified direct field dispatch and fallback on 060cd8b95. Both builds passed 39 ordinary and 39 race checks with unchanged evaluator and executor frames. Test overlay only.
-- [ ] CP4881 — Compare CP4880 and primary scalar allocations and whole-query costs across the 70 CP4878 cells. Reject increases and record unstable controls. No timing. Keep CP4692 and the historical cache closed.
+- [x] 2026-12-30 13:03 (0:01) CP4881 passed all 70 allocation gates. Field cases saved 15.9–61.4% of whole-query bytes. See BENCHMARK.md for variation and attribution.
+- [ ] CP4882 — Characterize qualified field plus integer literal before extending the overlay. Check promotion, overflow, NULL, fallback, scope and observable controls. Keep CP4692 and the historical cache closed.
+- [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.
 
 CP4877 evidence on 77c3961b9 — The allowed and effective CPU sets

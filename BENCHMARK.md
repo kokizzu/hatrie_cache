@@ -66533,3 +66533,35 @@ use CP4692 whole-query counters in three fresh processes per build.
 Require lower median field bytes and allocations and no median growth
 elsewhere. Report any variable controls separately before interpreting
 differences. No speedup claim or production change.
+
+## CP4881 SQL 76 single-field heap comparison — 2026-12-30
+
+On 1f47ce1d6, Go 1.26.11, `make -s inspect-sql-single-field-heap`
+passed 39 correlated checks per binary and all 70 allocation gates.
+CP4878 site counts repeated exactly. Every field case dropped from
+1448 bytes and 17 objects per row under the scalar evaluator to zero.
+All 60 fallback site counts matched. Whole-query results below include
+parsing. Each number is the median of three fresh one-P processes,
+each averaging four calls after warmup with automatic GC off.
+
+| Rows | Workers | Bytes/call | Allocations/call | Bytes saved (5%/block) |
+|---:|---:|---:|---:|---|
+| 1 | 0 | 9104 → 7656 | 50 → 33 | ███ 15.9% |
+| 1 | 4 | 9104 → 7656 | 50 → 33 | ███ 15.9% |
+| 2 | 0 | 11448 → 8552 | 72 → 38 | █████ 25.3% |
+| 2 | 4 | 12188 → 9292 | 83 → 49 | █████ 23.8% |
+| 16 | 0 | 44520 → 21352 | 380 → 108 | ██████████ 52.0% |
+| 16 | 4 | 46328 → 23160 | 395 → 123 | ██████████ 50.0% |
+| 256 | 0 | 613480 → 242792 | 5660 → 1308 | ████████████ 60.4% |
+| 256 | 4 | 629102 → 258414 | 5675.25 → 1323.25 | ████████████ 58.9% |
+| 1024 | 0 | 2414958 → 932200 | 22556.25 → 5148 | ████████████ 61.4% |
+| 1024 | 4 | 2468218 → 985454 | 22571.75 → 5163.25 | ████████████ 60.1% |
+
+Whole-query process counts varied across runs in 16 cells. At four
+workers these were add (16, 1024), correlated (16, 256, 1024), direct
+(256), empty (256, 1024), field (256), literal (256) and null (16, 256).
+At default workers these were correlated, empty, literal and null at
+1024. Of 60 fallback medians, 57 matched and three decreased by just
+6 bytes and 0.25 allocations (correlated 256/4, literal and null 1024/0).
+Treat these three as noise. No median increased. Host load exceeded
+the CP4691 timing gate. The overlay remains experimental.

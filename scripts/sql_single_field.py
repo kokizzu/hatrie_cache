@@ -1,7 +1,9 @@
 """CP4880: compare unchanged SQL with an isolated single-field evaluator."""
+import argparse
 import os
 from pathlib import Path
 import re
+from statistics import median
 import subprocess
 import tempfile
 import time
@@ -69,8 +71,8 @@ def build(tmp, env, arm, race):
     return binary
 
 
-def run(binary, env, pattern):
-    result = subprocess.run([binary, "-test.v", "-test.cpu=4", "-test.run=" + pattern],
+def run(binary, env, pattern, cpu=4):
+    result = subprocess.run([binary, "-test.v", f"-test.cpu={cpu}", "-test.run=" + pattern],
                             env=env, cwd=binary.parent, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if result.returncode:
         print(result.stdout[-4000:])
@@ -96,10 +98,64 @@ def frames(binary, env):
     return sizes
 
 
-def screen(tmp):
+def sample(binary, env, mode):
+    child = dict(env, SQL76_SCREEN=mode, GOMAXPROCS="1", GOGC="off")
+    if mode != "heap":
+        child["GODEBUG"] = "memprofilerate=1"
+        lines = Path("hat/hatSql/query.go").read_text().splitlines()
+        for key, call in (("SQL76_SERIAL", "projectGroup(group)"), ("SQL76_WORKER", "projectGroup(groups[index])")):
+            line, = [i for i, src in enumerate(lines, 1) if src.strip().endswith(call)]
+            child[key] = str(line)
+    start = time.monotonic()
+    try:
+        out = run(binary, child, "^TestSQLCorrelatedProjectionMatrix$", 1)
+    finally:
+        print(binary.name, mode, round(time.monotonic()-start, 2), flush=True)
+    pattern = (r"^sql76 (\w+) (\d+) (\d+) (\d+) (\d+)$" if mode == "heap" else
+               r"^sites (\w+) (\d+) (\d+) \[\[(\d+) (\d+)\] \[\4 \5\]\]$")
+    rows = re.findall(pattern, out, re.M)
+    cells = {(name, int(n), int(w)): (int(b), int(a)) for name, n, w, b, a in rows}
+    expected = {(name, n, w) for name in ("direct", "field", "add", "literal", "null", "empty", "correlated")
+                for n in (1, 2, 16, 256, 1024) for w in (0, 4)}
+    if len(rows) != len(expected) or cells.keys() != expected:
+        raise ValueError("incomplete or unstable matrix")
+    return cells
+
+
+def heap(tmp, env):
+    samples = {}
+    for arm in ("primary", "field"):
+        binary = build(tmp, env, arm, False)
+        parity(binary, env)
+        sites = sample(binary, env, "sites" if arm == "primary" else "field-sites")
+        whole = [sample(binary, env, "heap") for _ in range(3)]
+        samples[arm] = sites, whole
+    misses = []
+    for key in sorted(samples["primary"][0]):
+        costs = []
+        for arm, (sites, whole) in samples.items():
+            runs = [row[key] for row in whole]
+            if len(set(runs)) > 1:
+                print("variable", arm, key, runs)
+            costs.append((*sites[key], *(median(column) / 4 for column in zip(*runs))))
+        before, after = costs
+        if key[0] == "field":
+            ok = all(y < x for x, y in zip(before, after))
+        else:
+            ok = before[:2] == after[:2] and all(y <= x for x, y in zip(before[2:], after[2:]))
+        if not ok:
+            misses.append(key)
+        print("pass" if ok else "miss", key, before, after)
+    if misses:
+        raise ValueError(f"allocation gate missed {len(misses)} cases")
+
+
+def screen(tmp, measure):
     env = dict(os.environ, TMPDIR=str(tmp), GOTMPDIR=str(tmp), GOFLAGS="", GOWORK="off")
     env.pop("SQL76_SCREEN", None)
     env.pop("SQL_SCOPE_HEAP", None)
+    if measure:
+        return heap(tmp, env)
     probe = build(tmp, env, "probe", False)
     # Two eligible calls per query. All other inputs must take the fallback.
     out = run(probe, env, "^TestSQLCorrelatedSingleValueField$")
@@ -119,8 +175,11 @@ def screen(tmp):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--heap", action="store_true")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
         try:
-            screen(Path(directory))
+            screen(Path(directory), args.heap)
         finally:
             print("cleanup_preview", directory, flush=True)

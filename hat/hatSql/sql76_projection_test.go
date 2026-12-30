@@ -68,7 +68,8 @@ func TestSQLCorrelatedSingleValueField(t *testing.T) {
 // Only collect allocation deltas in an isolated, single-CPU test process.
 func TestSQLCorrelatedProjectionMatrix(t *testing.T) {
 	measure := os.Getenv("SQL76_SCREEN") == "heap"
-	sites := os.Getenv("SQL76_SCREEN") == "sites"
+	fieldTrial := os.Getenv("SQL76_SCREEN") == "field-sites"
+	sites := fieldTrial || os.Getenv("SQL76_SCREEN") == "sites"
 	serial, _ := strconv.Atoi(os.Getenv("SQL76_SERIAL"))
 	worker, _ := strconv.Atoi(os.Getenv("SQL76_WORKER"))
 	if sites && (runtime.GOMAXPROCS(0) != 1 || runtime.MemProfileRate != 1 || serial <= 0 || worker <= 0 || worker == serial) {
@@ -126,7 +127,7 @@ func TestSQLCorrelatedProjectionMatrix(t *testing.T) {
 					}
 					fmt.Printf("sites %s %d %d %v\n", tc.name, n, workers, samples)
 					if samples[0] != samples[1] || (tc.name == "direct" && samples[0] != [2]int64{}) ||
-						((tc.name == "field" || tc.name == "add") && samples[0][1] < int64(n)) {
+						((tc.name == "field" && !fieldTrial || tc.name == "add") && samples[0][1] < int64(n)) {
 						t.Errorf("unexpected scalar profile %s/%d/%d %v", tc.name, n, workers, samples)
 					}
 				}
