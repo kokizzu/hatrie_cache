@@ -2,10 +2,104 @@ package hatDataStructure
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"reflect"
+	"strconv"
+	"strings"
+	"sync"
 	"testing"
 )
+
+func TestHyperLogLogAggregateStateMalformedParity(t *testing.T) {
+	encode := func(kind string, version uint64, payload []byte) []byte {
+		t.Helper()
+		wire, err := MarshalAggregateStateEnvelope(kind, version, payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return wire
+	}
+	check := func(name string, wire []byte, want error) {
+		t.Helper()
+		before := bytes.Clone(wire)
+		got, err := NewHyperLogLogFromAggregateState(wire)
+		// Precision validation creates a fresh error. Other failures use sentinels.
+		match := errors.Is(err, want)
+		if strings.HasPrefix(name, "precision-") {
+			match = err != nil && err.Error() == want.Error()
+		}
+		if !match {
+			t.Fatalf("%s returned %v, want %v", name, err, want)
+		}
+		if !reflect.DeepEqual(got, HyperLogLog{}) || !bytes.Equal(wire, before) {
+			t.Fatalf("%s returned partial state or mutated input", name)
+		}
+		t.Logf("hll-error %s %T %q", name, err, err.Error())
+	}
+	const kind = AggregateStateKindHyperLogLog
+	valid := append([]byte{4, 1, 1}, make([]byte, 15)...)
+	wire := encode(kind, 1, valid)
+	for i := range wire {
+		check("cut-"+strconv.Itoa(i), wire[:i], ErrAggregateStateEnvelopeWire)
+	}
+	check("trailing", append(bytes.Clone(wire), 0), ErrAggregateStateEnvelopeWire)
+	wire[len(wire)-1] ^= 1
+	check("crc", wire, ErrAggregateStateEnvelopeWire)
+	check("kind", encode("other", 1, valid), ErrAggregateStateKindMismatch)
+	check("version", encode(kind, 2, valid), ErrAggregateStateVersionUnsupported)
+	for _, p := range []byte{3, 21, 255} {
+		check("precision-"+strconv.Itoa(int(p)), encode(kind, 1, []byte{p, 0}), ValidateHyperLogLogPrecision(p))
+	}
+	for _, tc := range []struct {
+		name    string
+		payload []byte
+	}{
+		{"missing-precision", nil},
+		{"missing-count", []byte{4}},
+		{"truncated-count", []byte{4, 128}},
+		{"overflow-count", append([]byte{4}, bytes.Repeat([]byte{255}, 11)...)},
+		{"uninitialized-count", []byte{0, 1}},
+		{"uninitialized-register", []byte{0, 0, 0}},
+		{"missing-registers", []byte{4, 1}},
+		{"short", valid[:len(valid)-1]},
+		{"long", append(bytes.Clone(valid), 0)},
+		{"rank", append([]byte{4, 1, hyperLogLogMaxRank(4) + 1}, make([]byte, 15)...)},
+		{"too-many", append([]byte{4, 1, 1, 1}, make([]byte, 14)...)},
+		{"all-zero", append([]byte{4, 1}, make([]byte, 16)...)},
+		{"zero-count", append([]byte{4, 0}, valid[2:]...)},
+	} {
+		check(tc.name, encode(kind, 1, tc.payload), ErrHyperLogLogStateInvalid)
+	}
+}
+
+func TestHyperLogLogAggregateStateSharedInput(t *testing.T) {
+	source, _ := (hllSnapshotCase{precision: 14, state: "populated"}).fixture(t)
+	wire, err := source.MarshalAggregateState()
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := bytes.Clone(wire)
+	var wg sync.WaitGroup
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for j := 0; j < 32; j++ {
+				got, err := NewHyperLogLogFromAggregateState(wire)
+				if err != nil || !reflect.DeepEqual(got, source) {
+					t.Errorf("shared decode mismatch: %v", err)
+					return
+				}
+				clear(got.registers)
+			}
+		}()
+	}
+	wg.Wait()
+	if !bytes.Equal(wire, original) {
+		t.Fatal("shared input changed")
+	}
+}
 
 func TestHyperLogLogAggregateStateOwnership(t *testing.T) {
 	for _, tc := range hllSnapshotCases() {

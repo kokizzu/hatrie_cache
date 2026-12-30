@@ -1,6 +1,9 @@
 # Sketch and filter benchmark coverage
 
-.PHONY: test-hll-payload-heap
+.PHONY: test-hll-payload-heap test-hll-payload-safety
+test-hll-payload-safety:
+	bash scripts/test_primary_fixtures.sh hll-payload-safety
+
 test-hll-payload-heap:
 	bash scripts/test_primary_fixtures.sh hll-payload
 

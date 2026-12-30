@@ -68512,3 +68512,21 @@ roughly five percentage points saved for populated inputs.
 
 Keep the private view in scratch pending malformed payload parity,
 concurrent ownership checks, vet and controlled CPU comparison.
+
+## CP4962 — HyperLogLog payload safety
+
+On 311f3709f, `make -s test-hll-payload-safety` compared the CP4961
+private payload view with primary. All 61 malformed inputs returned
+zero state and preserved input bytes. Error types and messages matched
+across builds for 41 truncations, trailing data, checksum damage,
+kind and version mismatches, three invalid precisions and 13 payload
+errors. The tests check sentinel identity where available.
+
+Eight readers each decoded one shared precision-14 frame 32 times,
+compared the full sketch and cleared their own registers. Both builds
+passed 66 structure and seven SQL checks under the race detector and
+race-enabled vet of both packages. Reuse CP4961 allocation results.
+The existing compact benchmark covers only precision 14 with 20,000
+keys. Keep that workload alongside all 51 CP4961 cases. CPU timing
+remains pending FTS-205 and a quiet host (load 18.50/19.26/19.29).
+No production change.
