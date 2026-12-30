@@ -25,6 +25,31 @@ func snapshotBase64Reference(encoded string) error {
 	}
 }
 
+// A larger internal refill in a future Go decoder could change which
+// quartet follows padding in the same read, even on a valid first chunk.
+func TestSnapshotBase64ChunkBoundary(t *testing.T) {
+	for _, suffix := range []string{"YQ==Yg==", "YQ==\r\nYg==", "AAAAAA!A", "A\r\nAAAAAA!", "AAAAAA"} {
+		s := strings.Repeat("A", 1020) + suffix
+		old := base64.NewDecoder(base64.StdEncoding, strings.NewReader(s))
+		trial := base64.NewDecoder(base64.StdEncoding, strings.NewReader(s))
+		var large [32 * 1024]byte
+		var small [768]byte
+		for {
+			n, err := old.Read(large[:])
+			m, got := trial.Read(small[:])
+			if n != m || err != got || string(large[:n]) != string(small[:m]) {
+				t.Fatalf("suffix=%q read %d, %v instead of %d, %v", suffix, m, got, n, err)
+			}
+			if err != nil {
+				break
+			}
+			if n == 0 {
+				t.Fatal("decoder made no progress")
+			}
+		}
+	}
+}
+
 func TestSnapshotBase64Validation(t *testing.T) {
 	for _, n := range []int{0, 1, 2, 3, 4, 1020, 1021, 1022, 1023, 1024, 1025, 2047, 2048, 32768, 65536} {
 		for _, suffix := range []string{"", "A", "AA", "AAA", "AA==", "AAA=", "AB==", "!", "A!AA", "AA==AAAA", "\r\nAA==", "\nA\rA==", "\r\n!AAA"} {

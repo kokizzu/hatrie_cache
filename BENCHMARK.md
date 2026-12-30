@@ -68758,3 +68758,26 @@ is local to the compiled frame. It does not establish a heap saving,
 peak stack reduction for the whole restore, or faster execution.
 Keep production unchanged pending broader caller safety and stable
 matched CPU controls.
+
+## CP4970 — Snapshot Base64 caller safety
+
+On d73f4e7aa plus the new fixture, `test-snapshot-base64-safety`
+passed 19 top-level race tests and package vet in each build with
+Go 1.26.11 linux/amd64. Coverage included legacy JSON and binary
+LevelDB loading, corrupt cold values without mutation, apply rollback,
+disk-backed bytes and the CP4209 backup corruption subtest.
+The separate non-race `inspect-snapshot-base64-validation` run reproduced
+the CP4969 frame and allocation table across all five sizes.
+
+The new read-by-read test compares lengths, decoded bytes and exact
+errors for five padding, newline, invalid and truncated inputs around
+the 1,024-byte refill. Source inspection found identical base64.go
+files for Go 1.26.10 through 1.26.12. The locally available 1.27.3
+through 1.27.5 files also cap refills at 1,024 with the same
+`len(p) / 3 * 4` rule. Only 1.26.11 ran here. Keep the boundary test
+on toolchain upgrades since refill size is an implementation detail.
+
+No CPU comparison or production change. The FTS-205 receipt was
+absent and loads 17.71/18.68/18.50 exceeded 8. Before any timing,
+freeze equivalent inputs for the helper and public metadata reader,
+including small and multi-chunk payloads and late corruption.

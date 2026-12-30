@@ -14,6 +14,10 @@ profile-restore-stale-store:
 inspect-snapshot-base64-validation:
 	python3 -B scripts/restore_stale_page.py --base64-validation
 
+.PHONY: test-snapshot-base64-safety
+test-snapshot-base64-safety:
+	python3 -B scripts/restore_stale_page.py --base64-safety
+
 .PHONY: test-shared-decode-baseline inspect-shared-decode-resources
 test-shared-decode-baseline:
 	python3 -B scripts/restore_stale_page.py --shared-baseline

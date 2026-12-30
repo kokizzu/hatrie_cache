@@ -421,7 +421,37 @@ def race_decoders(root, overlay):
             raise SystemExit("unexpected race fixture residue")
 
 
-def base64_validation():
+def base64_safety(arm, flags, tests, env):
+    tests = tuple(name for name in tests if name != "SnapshotBase64Allocations") + (
+        "LevelDBStoreDefaultFormatWritesBinaryAndLoadsLegacyJSON",
+        "LevelDBStoreHotLoadKeepsLargeBytesColdWithoutMaterializing",
+        "LevelDBStoreHotLoadRejectsCorruptColdBytesWithoutMutation",
+        "LevelDBStoreSaveStreamsOnDiskBytesWithMetadata",
+        "LevelDBBinaryRawBytesMaterializeAtJSONBoundary",
+        "LoadLevelDBRollsBackExistingKeysAfterApplyFailure",
+        "SnapshotRoundTripRestoresLargeBytesToDisk",
+        "SaveSnapshotStreamsOnDiskBytesWithMetadata",
+        "PrepareSnapshotBytesOperationStreamsLargePayload",
+        "CreateBackupBundleIncludesManifestSnapshotAndJournalCheckpoint",
+    )
+    pattern = "^Test(" + "|".join(tests) + ")$"
+    for stage in ("race", "vet"):
+        args = ["test", "-race", "-count=1", "-v", "-run=" + pattern] if stage == "race" else ["vet"]
+        start = time.monotonic()
+        result = subprocess.run(["go", *args, *flags, "./hat/hatCache"], text=True,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                env=dict(env, GOMAXPROCS="4", GORACE="halt_on_error=1"))
+        print(arm, stage, result.returncode, f"{time.monotonic()-start:.2f}s", flush=True)
+        if result.returncode:
+            raise SystemExit(result.stdout)
+        if stage == "race":
+            required = (*tests, "RestoreBackupBundlePointInTimeRejectsSequenceBeforeSnapshot/invalid_snapshot_bytes_take_precedence")
+            if any("--- PASS: Test" + name + " (" not in result.stdout for name in required):
+                raise SystemExit("missing race coverage\n" + result.stdout)
+            print(arm, len(tests), "top-level tests and backup precedence passed", flush=True)
+
+
+def base64_validation(safety=False):
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
     source = Path("hat/hatCache/leveldb_store.go").resolve()
@@ -430,6 +460,7 @@ def base64_validation():
     if text.count(old) != 1 or old not in text.split("func validateBase64String(", 1)[1].split("\n}", 1)[0]:
         raise ValueError("unexpected Base64 validation buffer")
     tests = ("SnapshotBase64Validation", "SnapshotBase64Metadata", "SnapshotBase64Allocations",
+             "SnapshotBase64ChunkBoundary",
              "RestoreBackupBundlePointInTimeRejectsSequenceBeforeSnapshot",
              "ValidatedBase64DecodedSize", "SnapshotOperationValueSizeRejectsInvalidBytesBase64",
              "LoadSnapshotRejectsInvalidBytesWithoutMutation", "LoadSnapshotRejectsDuplicateActiveKeysWithoutMutation",
@@ -443,14 +474,17 @@ def base64_validation():
         for arm in ("primary", "trial"):
             start = time.monotonic()
             binary = root / (arm + ".test")
-            command = ["go", "test", "-c", "-o", str(binary)]
+            flags = []
             if arm == "trial":
                 trial = root / source.name
                 trial.write_text(text.replace(old, "var buf [768]byte"))
                 overlay = root / "overlay.json"
                 overlay.write_text(json.dumps({"Replace": {str(source): str(trial)}}))
-                command.append("-overlay=" + str(overlay))
-            subprocess.run([*command, "./hat/hatCache"], env=env, check=True)
+                flags.append("-overlay=" + str(overlay))
+            if safety:
+                base64_safety(arm, flags, tests, env)
+                continue
+            subprocess.run(["go", "test", "-c", "-o", str(binary), *flags, "./hat/hatCache"], env=env, check=True)
             built = time.monotonic()
             result = subprocess.run([binary, "-test.v", "-test.run=" + pattern],
                                     env=dict(env, GOMAXPROCS="1"), cwd=source.parent,
@@ -471,7 +505,7 @@ def base64_validation():
             frames.append(frame_size(assembly, symbol, package=CALL_PACKAGE))
             print(arm, "frame", frames[-1], "allocations", costs,
                   f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
-    if frames[1] >= frames[0]:
+    if not safety and frames[1] >= frames[0]:
         raise ValueError("no frame reduction")
 
 
@@ -479,6 +513,7 @@ def main():
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--base64-validation", action="store_true")
+    mode.add_argument("--base64-safety", action="store_true")
     mode.add_argument("--store", action="store_true")
     mode.add_argument("--profile", action="store_true")
     mode.add_argument("--string-decode", action="store_true")
@@ -498,8 +533,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.base64_validation:
-        base64_validation()
+    if args.base64_validation or args.base64_safety:
+        base64_validation(safety=args.base64_safety)
         return
     if args.race_readers:
         shared_trial(split=True, separate=True, race=True)

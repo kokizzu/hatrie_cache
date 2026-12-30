@@ -79677,7 +79677,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 19:34 (0:02) CP4967 — [Count-Min restore CPU controls](BENCHMARK.md#cp4967--count-min-public-restore-cpu-controls) matched all 15 workloads and passed 48 simulated checks.
 - [x] 2026-12-30 19:38 (0:03) CP4968 — [Shared FTS-205 timing dependency](BENCHMARK.md#cp4968--shared-fts-205-timing-dependency) verified 14 scheduling calls and 35 tests. Host preflight failed before build.
 - [x] 2026-12-30 19:44 (0:04) CP4969 — [Snapshot Base64 validation buffer](BENCHMARK.md#cp4969--snapshot-base64-validation-buffer) preserved streaming errors and CP4209 in both builds. Frame fell by 32,000 B with equal allocations. Overlay only.
-- [ ] CP4970 — Verify the 768-byte validation buffer across LevelDB and snapshot callers under race and vet. Check supported toolchain chunk boundaries before timing.
+- [x] 2026-12-30 19:50 (0:04) CP4970 — [Snapshot Base64 caller safety](BENCHMARK.md#cp4970--snapshot-base64-caller-safety) passed 19 race tests and vet per build. Verified refill boundaries and reproduced CP4969.
+- [ ] CP4971 — Pin paired Base64 validation and public metadata workloads, including small, multi-chunk and late-corruption inputs. Verify parity before CPU controls.
 - [ ] Count-Min row timing — Missing FTS-205 receipt and quiet host. Require CP4967 controls and 5% ordinary improvement.
 - [ ] HyperLogLog payload timing — Await FTS-205, quiet host and CP4963 unchanged controls. Separate from snapshot writer timing.
 - [ ] TDigest payload timing — Missing FTS-205 receipt and host load above 8. Require CP4960 controls before candidate timing.
