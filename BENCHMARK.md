@@ -65963,3 +65963,31 @@ The largest miss was Pebble P8 with 1,025 stale keys (+6,744 B and
 +46 allocations). These process-wide counters include background work.
 They cannot establish its contribution. Close this schedule without
 promotion. Do not repeat unchanged or infer a CPU improvement.
+
+## CP4863 — Dense restore allocation sites, 2026-12-30
+
+`make -s profile-restore-stale-store` used ad83f88d1, Go 1.26.11,
+one P and GODEBUG=memprofilerate=1. Each fresh process loaded 1,024
+saved strings over 512 existing keys and 1,025 stale keys. The fixture
+checked the count, all keys and every value. Three collections flushed
+the profile. Count cumulative Go heap allocations with the concrete
+store's Load frame, grouped by first frame outside runtime. Default
+workers run inline at one P. Other goroutines and native memory are
+outside the measurement. Profile objects can group tiny allocations.
+
+Cells show bytes / objects. Each block approximates 32 KiB, rounded
+per site, in order of pages (█), rollback growth (▓) and decoding (░).
+
+| Store / partitions | Load stack | Pages | Rollback | Binary entry | Selected sites |
+| --- | ---: | ---: | ---: | ---: | --- |
+| leveldb/p0 | 1050952 / 4734 | 54528 / 2 | 384416 / 10 | 327680 / 1024 | ██ ▓▓▓▓▓▓▓▓▓▓▓▓ ░░░░░░░░░░ |
+| leveldb/p8 | 1297168 / 4919 | 218112 / 8 | 388352 / 56 | 327680 / 1024 | ███████ ▓▓▓▓▓▓▓▓▓▓▓▓ ░░░░░░░░░░ |
+| pebble/p0 | 1059680 / 4816 | 54528 / 2 | 384416 / 10 | 327680 / 1024 | ██ ▓▓▓▓▓▓▓▓▓▓▓▓ ░░░░░░░░░░ |
+| pebble/p8 | 1303064 / 4977 | 218112 / 8 | 388352 / 56 | 327680 / 1024 | ███████ ▓▓▓▓▓▓▓▓▓▓▓▓ ░░░░░░░░░░ |
+
+The two unpartitioned pages and eight child pages match the expected
+scan shape. Rollback growth at leveldb_store.go:1372 and
+local_partition.go:1028 was the largest single site. The snapshotEntry
+at leveldb_storage_format.go:1076 cost 320 B per saved string on both
+stores. Investigate that allocation separately. These primary-only
+profiles cannot explain CP4862's historical differences. Keep it closed.

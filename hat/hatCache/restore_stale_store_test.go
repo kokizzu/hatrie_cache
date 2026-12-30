@@ -2,8 +2,12 @@ package hatCache
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
+	"reflect"
+	"runtime"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -83,6 +87,79 @@ func TestRestoreStaleStore(t *testing.T) {
 			restoreStaleStoreOnce(t, store, keys, partitions, stale, nil)
 		})
 	})
+}
+
+// Run one checked restore per process. With one P the default restore pool
+// and partition cleanup both run inline, keeping Load on their stacks.
+func TestDenseRestoreProfile(t *testing.T) {
+	name := os.Getenv("RESTORE_PROFILE")
+	if name == "" {
+		t.Skip("use make profile-restore-stale-store")
+	}
+	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("need all allocations and one P")
+	}
+	var backend StorageBackend
+	var parts int
+	restoreStaleStoreCases(func(key string, db StorageBackend, p, stale int) {
+		if key == name+"/stale1025" {
+			backend, parts = db, p
+		}
+	})
+	if backend == "" {
+		t.Fatal("unknown dense restore case")
+	}
+	store, keys := restoreStaleStoreFixture(t, backend)
+	restoreStaleStoreOnce(t, store, keys, parts, 1025, nil)
+	for range 3 {
+		runtime.GC()
+	}
+	n, _ := runtime.MemProfile(nil, true)
+	records := make([]runtime.MemProfileRecord, n+256)
+	n, ok := runtime.MemProfile(records, true)
+	if !ok {
+		t.Fatal("incomplete restore profile")
+	}
+	type cost struct{ bytes, objects int64 }
+	sites := make(map[string]cost)
+	var pages, total cost
+	typ := reflect.TypeOf(store).Elem()
+	load := typ.PkgPath() + ".(*" + typ.Name() + ").Load"
+	for _, record := range records[:n] {
+		frames := runtime.CallersFrames(record.Stack())
+		leaf, more := frames.Next()
+		for more && strings.HasPrefix(leaf.Function, "runtime.") {
+			leaf, more = frames.Next()
+		}
+		for frame := leaf; ; frame, more = frames.Next() {
+			if frame.Function == load {
+				key := fmt.Sprintf("%s:%d", leaf.Function, leaf.Line)
+				c := sites[key]
+				c.bytes += record.AllocBytes
+				c.objects += record.AllocObjects
+				sites[key] = c
+				total.bytes += record.AllocBytes
+				total.objects += record.AllocObjects
+				if strings.HasSuffix(leaf.Function, ".staleKeysNotInSortedPageLocked") {
+					pages.bytes += record.AllocBytes
+					pages.objects += record.AllocObjects
+				}
+				break
+			}
+			if !more {
+				break
+			}
+		}
+	}
+	for site, c := range sites {
+		if c.bytes >= 16384 {
+			t.Logf("%s %d B %d objects", site, c.bytes, c.objects)
+		}
+	}
+	if pages.objects != int64(max(2, parts)) {
+		t.Fatalf("unexpected page allocations %+v for %s, total %+v", pages, load, total)
+	}
+	t.Logf("restore-profile %s total=%+v pages=%+v", name, total, pages)
 }
 
 func BenchmarkRestoreStaleStore(b *testing.B) {

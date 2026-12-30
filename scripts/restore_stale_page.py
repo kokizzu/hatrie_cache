@@ -80,10 +80,38 @@ def compare_store(root, overlay):
         raise SystemExit("allocation gate failed for " + ", ".join(failed))
 
 
+def profile_store():
+    with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
+        root = Path(directory)
+        binary = root / "restore.test"
+        print("Disposable profile fixture", root, binary, flush=True)
+        env = dict(os.environ, TMPDIR=directory, GOTMPDIR=directory)
+        subprocess.run(["go", "test", "-c", "-o", str(binary), "./hat/hatCache"],
+                       env=env, check=True)
+        env.update(GOMAXPROCS="1", GODEBUG="memprofilerate=1")
+        for backend in ("leveldb", "pebble"):
+            for parts in (0, 8):
+                case = f"{backend}/p{parts}"
+                result = subprocess.run(
+                    [str(binary), "-test.v", "-test.run=^TestDenseRestoreProfile$"],
+                    env=dict(env, RESTORE_PROFILE=case), text=True,
+                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                print(result.stdout, flush=True)
+                if result.returncode or f"restore-profile {case} " not in result.stdout:
+                    raise SystemExit(f"incomplete profile for {case}")
+                if list(root.iterdir()) != [binary]:
+                    raise SystemExit("unexpected profile residue")
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--store", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--store", action="store_true")
+    mode.add_argument("--profile", action="store_true")
     args = parser.parse_args()
+    if args.profile:
+        profile_store()
+        return
     source = Path("hat/hatCache/snapshot.go").resolve()
     original = source.read_text()
     start = original.index("func (ht *HatTrie) staleKeysNotInSortedPageLocked(")

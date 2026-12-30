@@ -79483,7 +79483,15 @@ First compare the sorted path with the map scan, including the empty key and exa
 ## CP4862 — Persistent store restore reservation
 
 - [x] 2026-12-30 11:26 (0:24) CP4862 — Both builds passed restore parity. Rejected first-stale reservation after five of 16 full-load allocation gates failed. No CPU qualification or production change. See BENCHMARK.md for all medians. Do not retry unchanged.
-- [ ] CP4863 — Investigate allocation attribution in dense restores using independent evidence before proposing another candidate. Keep CP4862 closed.
+- [x] 2026-12-30 11:31 (0:03) CP4863 — Four isolated primary profiles passed exact restore checks and page counts. Rollback slice growth cost 384,416–388,352 B and binary entries 327,680 B per load. See BENCHMARK.md. No candidate timing.
+- [ ] CP4864 — Investigate the binary string entry allocation on both stores. Check decoding errors, ownership and full-load resources before considering promotion. Keep CP4862 closed.
+
+CP4863 plan (2026-12-30 11:29 SGT) — Profile primary only, one P,
+every Go heap allocation, one fresh process per store and partition
+count. Reuse the 1,025-stale-key parity fixture. Attribute allocations
+with a public Load frame by leaf site. Check two page reservations
+without partitions and eight with partitions. Exclude unrelated stacks.
+This measures allocation sources and cannot attribute historical deltas.
 
 CP4862 plan (2026-12-30 11:03 SGT) — Public file snapshot loads use
 `loadSnapshotStaged`, which skips this cleanup. Measure the real

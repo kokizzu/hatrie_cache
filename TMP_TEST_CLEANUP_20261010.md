@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4863 dense restore attribution — 2026-12-30 11:31 SGT
+
+Go 1.26.11, ad83f88d1, profile-restore-stale-store. The initial 4.53s
+run rejected a missing test despite Go reporting PASS. The first profile
+(19.87s) grouped sites under runtime.mallocgc and failed the page check.
+Skip runtime frames before assigning the site. All four fresh processes
+then passed in 19.35s total, including compilation. All three immediate
+owned-temp checks returned zero and each fixture was verified absent.
+
 ## CP4862 full persistent restore — 2026-12-30 11:26 SGT
 
 On 428f05853, Go 1.26.11, the shared helper waited 247.17s and ran

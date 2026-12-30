@@ -1,10 +1,13 @@
 # Sorted restore cleanup page reservation
-.PHONY: inspect-restore-stale-page inspect-restore-stale-store
+.PHONY: inspect-restore-stale-page inspect-restore-stale-store profile-restore-stale-store
 inspect-restore-stale-page:
 	python3 -B scripts/restore_stale_page.py
 
 inspect-restore-stale-store:
 	python3 -B scripts/restore_stale_page.py --store
+
+profile-restore-stale-store:
+	python3 -B scripts/restore_stale_page.py --profile
 
 # Pebble generation capture and replay
 .PHONY: test-rpd167-profile rpd167-profile
