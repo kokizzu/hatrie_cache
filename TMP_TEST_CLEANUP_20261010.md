@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4979 Populated hot load inputs — 2026-12-30 20:32 SGT
+
+- Baseline passed 147 checks in 3.79 s. TestHotFixedInputs rejected the binary timestamp location in 27.93 s. After comparing instants, all 60 cases passed and the empty digest guard stopped as intended in 17.75 s.
+- The heavy helper ran `inspect-leveldb-hot-fixed` with the pinned digest in 53.29 s. Primary build/check took 25.13/4.15 s and trial 19.19/4.10 s. Verified `/tmp/hatrie-sql-in-5c207y6y` absent. All four temporary audits returned zero owned paths.
+
 ## CP4978 Populated fixed hot loads — 2026-12-30 20:27 SGT
 
 - Existing tests passed 31 checks in 2.36 s. Primary characterization passed 97 checks in 21.89 s.

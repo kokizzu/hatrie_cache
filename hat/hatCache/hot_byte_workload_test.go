@@ -75,7 +75,12 @@ func (w hotByteWorkload) fixture(tb testing.TB) hotByteFixture {
 
 func (f *hotByteFixture) store(tb testing.TB) PersistentStore {
 	tb.Helper()
-	store, err := OpenPersistentStoreWithFormat(tb.TempDir(), f.backend, DefaultStorageFormat)
+	return hotWorkloadStore(tb, f.backend, f.entry.Key, f.record)
+}
+
+func hotWorkloadStore(tb testing.TB, backend StorageBackend, key string, record []byte) PersistentStore {
+	tb.Helper()
+	store, err := OpenPersistentStoreWithFormat(tb.TempDir(), backend, DefaultStorageFormat)
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -84,7 +89,7 @@ func (f *hotByteFixture) store(tb testing.TB) PersistentStore {
 			tb.Error(err)
 		}
 	})
-	putHotByteRecord(tb, store, f.entry.Key, f.record)
+	putHotByteRecord(tb, store, key, record)
 	return store
 }
 

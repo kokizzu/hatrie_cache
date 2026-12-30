@@ -69027,3 +69027,23 @@ Trial    █
 The frame stayed at 1,384 B. All 48 byte workload inputs matched and
 eight byte allocation counts stayed unchanged. These measurements
 cover preparation only. CPU timing and production adoption remain open.
+
+## CP4979 — Populated hot load inputs
+
+`inspect-leveldb-hot-fixed` verified byte-identical manifests on primary
+and the CP4977 overlay for `BenchmarkPopulatedHotFixed`. Each of Bloom,
+Count-Min, HyperLogLog, Cuckoo and a string control crosses JSON and
+binary encoding, caps at size minus one and exact size, and preparation,
+LevelDB and Pebble. The 60 rows pin names, encoded lengths and hashes,
+clock, hot policy and expected placement. The manifest SHA-256 is
+`8f0e5267e670c61385b9f35294cb4342dfed9cc419272a8655d6aecf13272b10`.
+
+All 20 preparation cases checked active status, reference placement
+and the decoded entry. All 40 public cases checked counts, placement
+and exact hydrated contents. Only LoadWithPolicy is timed for stores.
+The initial structural comparison rejected equivalent UTC and local
+timestamps. Use keyStatsPtrEqual for instants and all counters and
+compare the remaining fields exactly. Keep the decoded input intact.
+
+The 48 byte controls still matched. CP4978 allocation counts and frame
+size were unchanged. No CPU measurements or production changes.

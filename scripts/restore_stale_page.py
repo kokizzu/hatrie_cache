@@ -484,7 +484,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False):
     if not safety:
         tests += ("LevelDBPreparedByteCosts",)
     if fixed:
-        tests += ("HotFixedSizing", "PopulatedHotFixedLoad", "PopulatedHotFixedCosts",
+        tests += ("HotFixedSizing", "PopulatedHotFixedLoad", "PopulatedHotFixedCosts", "HotFixedInputs",
                   "FixedStructuredBinaryRecordsAcceptBase64Newlines",
                   "FixedStructuredStorageRejectsMalformedBase64")
     fixed_costs = []
@@ -523,6 +523,12 @@ def hot_bytes(safety=False, cpu=False, fixed=False):
             (root / (arm + ".inputs")).write_text("\n".join(inputs) + "\n")
             print(arm, len(inputs), "hot byte workloads verified", flush=True)
             if fixed:
+                fixed_rows = re.findall(r"hot-fixed-input (.+)", result.stdout)
+                if (result.stdout.count("--- PASS: TestHotFixedInputs/") != 60
+                        or len(fixed_rows) != 60 or len({row.split()[0] for row in fixed_rows}) != 60):
+                    raise ValueError("incomplete fixed hot load manifest")
+                (root / (arm + ".fixed.inputs")).write_text("\n".join(fixed_rows) + "\n")
+                print(arm, len(fixed_rows), "fixed hot workloads verified", flush=True)
                 samples = re.findall(r"fixed-size-cost (\w+) (\w+) (\d+)", result.stdout)
                 expected = {(kind, shape) for kind in ("bloom_filter", "count_min_sketch", "hyperloglog", "cuckoo_filter")
                             for shape in ("zero", "omitted", "populated")}
@@ -550,6 +556,8 @@ def hot_bytes(safety=False, cpu=False, fixed=False):
                   f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
         from fts259_controls import gate, storage_inputs
         print("Hot byte inputs", storage_inputs(root, gate.HOTBYTE_LOAD), flush=True)
+        if fixed and (root / "primary.fixed.inputs").read_bytes() != (root / "trial.fixed.inputs").read_bytes():
+            raise ValueError("fixed hot load workloads differ")
         if safety:
             return
         if fixed:
