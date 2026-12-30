@@ -71219,3 +71219,15 @@ deferred at load 9.19/9.30/9.28.
 | Three nodes, implicit primary | 4 | 1 | 1 |
 | Three nodes, middle primary | 4 | 1 | 1 |
 | One shard, two replicas | 5 | 3 | 1 |
+
+## CP5072 — Bucket migration cutover
+
+TestTU14CutoverValidatesSelectedShard measures CompleteCutover with
+AllocsPerRun(100) on four buckets, two shards and one replica per shard.
+Bucket 1 moves to shard 2. Reset only the phase between successful calls.
+On e2358195c cutover took seven allocations, including five for Normalize.
+Twenty repeats passed the new bound of Normalize plus at most one for
+the fingerprint. Cutover compares the selected shard directly, borrowing
+replicas only for the comparison. Stored plans still copy them.
+Primary, replica, fence and fingerprint mismatches leave status unchanged.
+CPU timing deferred at load 10.12/9.19/9.22.

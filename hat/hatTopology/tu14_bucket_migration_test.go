@@ -97,6 +97,56 @@ func TestTU14MigrationLifecycleFencesCutoverAndResumes(t *testing.T) {
 	}
 }
 
+func TestTU14CutoverValidatesSelectedShard(t *testing.T) {
+	current := tu14Topology([]TopologyBucketRange{{Start: 0, End: 1, Shard: 1}, {Start: 2, End: 3, Shard: 2}}, 1)
+	target := tu14Topology([]TopologyBucketRange{{Start: 0, End: 0, Shard: 1}, {Start: 1, End: 3, Shard: 2}}, 2)
+	plans, err := PlanBucketMigrations(current, target)
+	if err != nil || len(plans) != 1 {
+		t.Fatalf("plans = %v, err = %v", plans, err)
+	}
+	c, err := NewBucketMigrationCoordinator(BucketMigrationCoordinatorOptions{MaxMigrations: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Start(plans[0]); err != nil {
+		t.Fatal(err)
+	}
+	id := plans[0].ID
+	if err := c.CompleteCutover(id, target); err != ErrBucketMigrationPhase {
+		t.Fatalf("early cutover = %v", err)
+	}
+	// Isolate each metadata check without changing the target fingerprint.
+	status := &c.migrations[id].status
+	status.Phase = BucketMigrationCutover
+	for name, change := range map[string]func(*PartitionOwnership){
+		"primary":     func(o *PartitionOwnership) { o.Primary = "node-a" },
+		"replica":     func(o *PartitionOwnership) { o.Replicas[0] = "node-b" },
+		"fence":       func(o *PartitionOwnership) { o.FencingToken++ },
+		"fingerprint": func(o *PartitionOwnership) { o.TopologyFingerprint = "stale" },
+	} {
+		change(&status.Plan.TargetOwnership)
+		before := cloneBucketMigrationStatus(*status)
+		if err := c.CompleteCutover(id, target); err != ErrBucketMigrationTopologyMismatch || !reflect.DeepEqual(before, *status) {
+			t.Fatalf("%s mismatch changed status or returned unexpected error: %v", name, err)
+		}
+		status.Plan = cloneBucketMigrationPlan(plans[0])
+	}
+	base := testing.AllocsPerRun(100, func() {
+		if _, err := Normalize(target); err != nil {
+			t.Fatal(err)
+		}
+	})
+	got := testing.AllocsPerRun(100, func() {
+		status.Phase = BucketMigrationCutover
+		if err := c.CompleteCutover(id, target); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if got > base+1 {
+		t.Fatalf("cutover allocations = %v, want normalization (%v) plus at most one fingerprint", got, base)
+	}
+}
+
 func tu14Topology(ranges []TopologyBucketRange, fencing uint64) ClusterTopology {
 	return ClusterTopology{
 		Version:      Version,

@@ -142,10 +142,15 @@ func sameBucketOwners(left, right TopologyShard) bool {
 }
 
 func bucketMigrationOwnership(topology ClusterTopology, shard TopologyShard, fingerprint string) PartitionOwnership {
+	return clonePartitionOwnershipConsensusMetadata(bucketMigrationOwnershipView(topology, shard, fingerprint))
+}
+
+// The view borrows the shard's replicas. Clone it before storing it in a plan.
+func bucketMigrationOwnershipView(topology ClusterTopology, shard TopologyShard, fingerprint string) PartitionOwnership {
 	return PartitionOwnership{
 		ShardID:             shard.ID,
 		Primary:             shard.Primary,
-		Replicas:            append([]string(nil), shard.Replicas...),
+		Replicas:            shard.Replicas,
 		TopologyFingerprint: fingerprint,
 		FencingToken:        topology.FencingToken,
 	}
@@ -295,8 +300,8 @@ func (coordinator *BucketMigrationCoordinator) CompleteCutover(id string, target
 		if !ok || shard.ID != status.Plan.TargetOwnership.ShardID {
 			return ErrBucketMigrationTopologyMismatch
 		}
-		ownership, ok := partitionOwnershipForNormalizedShard(normalized, shard.ID)
-		if !ok || !partitionOwnershipConsensusMetadataEqual(ownership, status.Plan.TargetOwnership) {
+		ownership := bucketMigrationOwnershipView(normalized, shard, fingerprintNormalized(normalized))
+		if !partitionOwnershipConsensusMetadataEqual(ownership, status.Plan.TargetOwnership) {
 			return ErrBucketMigrationTopologyMismatch
 		}
 		status.Phase = BucketMigrationCompleted

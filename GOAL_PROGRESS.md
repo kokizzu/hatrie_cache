@@ -79779,7 +79779,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 03:10 (0:04) CP5069 — [Consensus evaluation](BENCHMARK.md#cp5069--consensus-evaluation) reduced allocations for 256 ordered votes from nine to at most three. Passed 40 repeated, 141 topology race and 245 cache race checks.
 - [x] 2026-12-31 03:14 (0:02) CP5070 — [Generic ownership by key](BENCHMARK.md#cp5070--generic-ownership-by-key) reduced modulo lookup from eight allocations to at most five. Passed 380 repeated, 143 topology race and 309 cache race checks.
 - [x] 2026-12-31 03:17 (0:02) CP5071 — [Generic partition validation](BENCHMARK.md#cp5071--generic-partition-validation) reduced three-node full-replica overhead above normalization from three allocations to at most one. Passed 420 repeated, 145 topology race and 309 cache race checks.
-- [ ] CP5072 — Check redundant shard lookup and ownership copying during BucketMigrationCoordinator.CompleteCutover. Preserve phase checks, target binding and atomic failure behavior.
+- [x] 2026-12-31 03:22 (0:03) CP5072 — [Bucket migration cutover](BENCHMARK.md#cp5072--bucket-migration-cutover) reduced allocations from seven to at most six. Passed 120 repeated, 146 topology race and 309 cache race checks.
+- [ ] CP5073 — Screen repeated range and shard scans in PlanBucketMigrations. Preserve modulo fallback, plan order and independent ownership snapshots.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

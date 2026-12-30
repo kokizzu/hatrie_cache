@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5072 Bucket migration cutover — 2026-12-31 03:22 SGT
+
+Agent-tools test on hatTopology ^TestTU14 initially failed only the new
+allocation bound on e2358195c (7 vs 5+1, 0.60s). After the change,
+GOFLAGS=-count=20 passed 120 checks (21.23s wait + 0.64s run).
+GOFLAGS=-race passed 146 topology checks (2.95s) and 309 hatCache
+topology, migration, ownership and routing checks (50.38s).
+Fixtures stayed in memory. optimization-tmp-current-status returned
+zero after each of the four runs.
+
 ## CP5071 Generic partition validation — 2026-12-31 03:17 SGT
 
 Agent-tools TestPartitionOwnershipValid on e29aacb35 passed error
