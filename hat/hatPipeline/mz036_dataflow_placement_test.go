@@ -69,7 +69,7 @@ func TestDataflowOperatorPlacementOrderingCost(t *testing.T) {
 	}{
 		{"benchmark", false, false, 9},
 		{"reversed", true, false, 9},
-		{"allowed", true, true, 73},
+		{"allowed", true, true, 11},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			workers, operators := mz036BenchmarkInput()
@@ -114,6 +114,41 @@ func TestDataflowOperatorPlacementOrderingCost(t *testing.T) {
 				t.Errorf("want at most %g allocations", tc.maxAllocs)
 			}
 		})
+	}
+}
+
+func TestDataflowOperatorPlacementDistinctDomains(t *testing.T) {
+	workers, operators := mz036BenchmarkInput()
+	var want []DataflowPlacementAssignment
+	for i := range operators {
+		// Only the last element changes. The common prefix permits no worker.
+		w := workers[i%len(workers)]
+		operators[i].AllowedFailureDomains = []string{"unused", "unused", w.FailureDomain}
+		operators[i].Replicas = 1
+		operators[i].MinFailureDomains = 1
+		want = append(want, DataflowPlacementAssignment{
+			OperatorID: operators[i].ID, WorkerID: w.ID, FailureDomain: w.FailureDomain,
+		})
+	}
+	var plan DataflowPlacementPlan
+	allocs := testing.AllocsPerRun(50, func() {
+		var err error
+		plan, err = PlanDataflowOperatorPlacement(operators, workers, DataflowPlacementOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+	})
+	t.Logf("distinct list allocations = %g", allocs)
+	if allocs > 73 || !slices.Equal(plan.Assignments, want) {
+		t.Fatalf("unexpected cost or assignments: %g, %v", allocs, plan.Assignments)
+	}
+	// A change after an identical pair must be validated before worker errors.
+	operators[1].AllowedFailureDomains = slices.Clone(operators[0].AllowedFailureDomains)
+	operators[2].AllowedFailureDomains[2] = " "
+	workers[0].ID = ""
+	_, err := PlanDataflowOperatorPlacement(operators, workers, DataflowPlacementOptions{})
+	if !errors.Is(err, ErrDataflowPlacementInvalid) || err.Error() != ErrDataflowPlacementInvalid.Error()+`: operator "operator-c" allowed domains` {
+		t.Fatalf("unexpected validation error: %v", err)
 	}
 }
 

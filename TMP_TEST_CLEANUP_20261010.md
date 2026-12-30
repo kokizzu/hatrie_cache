@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5120 Repeated placement domain lists — 2026-12-31 05:41 SGT
+
+GOFLAGS=-v make -s test-mz036-dataflow-placement failed only the tighter
+repeated-list ceiling on ca79f7708 (1.51s). All six tests passed after
+reuse (1.65s) and after simplifying the guard (1.72s). Agent-tools heavy
+TARGET=verify-mu43 passed with zero wait and 8.37s execution including
+ordinary (0.647s), race (3.471s) and vet. In-memory fixtures. Each target
+was followed by optimization-tmp-current-status with zero owned paths.
+
 ## CP5119 High replication placement — 2026-12-31 05:39 SGT
 
 GOFLAGS=-v make -s test-mz036-dataflow-placement failed only the new

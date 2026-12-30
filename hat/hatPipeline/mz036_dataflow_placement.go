@@ -178,7 +178,7 @@ func normalizeDataflowPlacementOperators(input []DataflowPlacementOperator, maxA
 	operators := make([]normalizedDataflowPlacementOperator, 0, len(input))
 	seen := make(map[string]struct{}, len(input))
 	totalAssignments := 0
-	for _, inputOperator := range input {
+	for i, inputOperator := range input {
 		id := strings.TrimSpace(inputOperator.ID)
 		if id == "" || len(id) > maxDataflowPlacementIDSize {
 			return nil, 0, fmt.Errorf("%w: operator ID", ErrDataflowPlacementInvalid)
@@ -203,9 +203,18 @@ func normalizeDataflowPlacementOperators(input []DataflowPlacementOperator, maxA
 			return nil, 0, fmt.Errorf("%w: assignment count", ErrDataflowPlacementInvalid)
 		}
 
-		allowed, err := normalizeDataflowPlacementDomains(inputOperator.AllowedFailureDomains)
-		if err != nil {
-			return nil, 0, fmt.Errorf("%w: operator %q allowed domains", ErrDataflowPlacementInvalid, id)
+		var allowed map[string]struct{}
+		domains := inputOperator.AllowedFailureDomains
+		// Before sorting, operators follow input order. Equal lists can
+		// share the preceding validated map, which placement only reads.
+		if len(domains) > 0 && i > 0 && slices.Equal(domains, input[i-1].AllowedFailureDomains) {
+			allowed = operators[i-1].allowed
+		} else {
+			var err error
+			allowed, err = normalizeDataflowPlacementDomains(domains)
+			if err != nil {
+				return nil, 0, fmt.Errorf("%w: operator %q allowed domains", ErrDataflowPlacementInvalid, id)
+			}
 		}
 		operators = append(operators, normalizedDataflowPlacementOperator{
 			ID:                id,

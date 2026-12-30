@@ -72146,3 +72146,21 @@ required replicas must use a fresh domain, so only their predecessors
 need recording. Larger domain requirements can still allocate a map.
 CP5118 controls remained at 9, 9 and 73 allocations. CPU timing awaits
 CP4493 and FTS-205 (10.33/12.23/12.87).
+
+## CP5120 — Repeated placement domain lists
+
+Adjacent operators with exactly equal nonempty input lists reuse the
+preceding validated membership map before sorting. The map stays read-only
+and local to one plan. No previous rejected list reuse was found.
+
+| 32 operators, 16 workers, 50 plans per case | ca79f7708 allocations/plan | CP5120 allocations/plan |
+| --- | ---: | ---: |
+| CP5118 repeated lists, 96 assignments | 73 | 11 |
+| Different final domain, 32 assignments | 73 | 73 |
+| Unrestricted, 96 assignments | 9 | 9 |
+
+OrderingCost and DistinctDomains checked exact assignments. Input copies
+remained intact. Invalid domains following an equal pair still preceded
+worker errors. High replication stayed at nine allocations. Different
+lists with long common prefixes may incur extra comparisons. CPU timing
+awaits CP4493 and FTS-205 (12.14/12.19/12.75).
