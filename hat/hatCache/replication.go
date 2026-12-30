@@ -2326,16 +2326,26 @@ func splitReplicationTaskGroupByMaxBytes(group replicationTaskGroup, maxBytes in
 	currentBytes := estimatedReplicationBatchEnvelopeBytes(threshold)
 	for idx, payload := range group.payloads {
 		itemBytes := replicationTaskPayloadBytes(group, idx, payload, threshold)
-		if idx > start && currentBytes+itemBytes+2 > maxBytes {
+		nextBytes, split := replicationBatchItemSize(currentBytes, itemBytes, maxBytes, threshold, idx > start)
+		if split {
 			out = append(out, replicationTaskGroupRange(group, keys, estimatedBytes, start, idx))
 			start = idx
-			currentBytes = estimatedReplicationBatchEnvelopeBytes(threshold)
 		}
 		estimatedBytes[idx] = itemBytes
-		currentBytes = jsonwire.AddEstimate(currentBytes, itemBytes+2, threshold)
+		currentBytes = nextBytes
 	}
 	out = append(out, replicationTaskGroupRange(group, keys, estimatedBytes, start, len(group.payloads)))
 	return out
+}
+
+// Planning and delivery must split at the same byte boundary, including
+// allowing an oversized first request in its own batch.
+func replicationBatchItemSize(current, item, limit, threshold int, hasItems bool) (int, bool) {
+	split := hasItems && current+item+2 > limit
+	if split {
+		current = estimatedReplicationBatchEnvelopeBytes(threshold)
+	}
+	return jsonwire.AddEstimate(current, item+2, threshold), split
 }
 
 func replicationTaskGroupRange(group replicationTaskGroup, keys []string, payloadBytes []int, start int, end int) replicationTaskGroup {
@@ -2605,15 +2615,85 @@ func replicationNeedsRetry(result ReplicationResult) bool {
 }
 
 func (replicator *HTTPReplicator) plannedReplicationTargets(tasks []replicationTask) []ReplicationTargetResult {
-	groups := replicator.groupReplicationTasksByTarget(tasks)
-	out := make([]ReplicationTargetResult, len(groups))
-	for idx, group := range groups {
-		out[idx] = ReplicationTargetResult{
-			Node:    group.target.ID,
-			Address: group.target.Address,
+	// Link task indices in first-seen target order without copying payloads.
+	// Links always point forward, so zero marks the end of a chain.
+	type link struct {
+		next, tail  int
+		head, split bool
+	}
+	var small [replicationLinearGroupTaskLimit]link
+	links := small[:]
+	var heads map[replicationGRPCStreamTargetKey]int
+	if len(tasks) > len(small) {
+		links = make([]link, len(tasks))
+		heads = make(map[replicationGRPCStreamTargetKey]int, len(tasks))
+	}
+	count := 0
+	for i := range tasks {
+		first := i
+		if heads != nil {
+			key := grpcStreamTargetKey(tasks[i].target)
+			if idx, ok := heads[key]; ok {
+				first = idx
+			} else {
+				heads[key] = i
+			}
+		} else {
+			for j := 0; j < i; j++ {
+				if links[j].head && replicationTargetsEqual(tasks[j].target, tasks[i].target) {
+					first = j
+					break
+				}
+			}
 		}
-		if len(group.keys) == 1 {
-			out[idx].Key = group.keys[0]
+		if first == i {
+			links[i].head = true
+			count++
+		} else {
+			links[links[first].tail].next = i
+		}
+		links[first].tail = i
+	}
+	if replicator != nil && replicator.batchMaxBytes > 0 {
+		limit := replicator.batchMaxBytes
+		threshold := replicationPayloadEstimateThreshold(limit)
+		for i := range tasks {
+			if !links[i].head || links[i].next == 0 {
+				continue
+			}
+			current := estimatedReplicationBatchEnvelopeBytes(threshold)
+			for j := i; ; j = links[j].next {
+				size := tasks[j].payloadBytes
+				if size <= 0 {
+					size = estimatedReplicationRequestBytesWithin(tasks[j].payload, threshold)
+				}
+				current, links[j].split = replicationBatchItemSize(current, size, limit, threshold, j != i)
+				if links[j].split {
+					count++
+				}
+				if links[j].next == 0 {
+					break
+				}
+			}
+		}
+	}
+	out := make([]ReplicationTargetResult, 0, count)
+	for i := range tasks {
+		if !links[i].head {
+			continue
+		}
+		target := tasks[i].target
+		for j := i; ; j = links[j].next {
+			if j == i || links[j].split {
+				result := ReplicationTargetResult{Node: target.ID, Address: target.Address}
+				if next := links[j].next; next == 0 || links[next].split {
+					result.Key = strings.TrimSpace(tasks[j].payload.Key)
+				}
+				out = append(out, result)
+			}
+			if links[j].next == 0 {
+				break
+			}
 		}
 	}
 	return out

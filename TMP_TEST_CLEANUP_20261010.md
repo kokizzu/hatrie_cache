@@ -36140,6 +36140,18 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5126 Async replication target planning — 2026-12-31 06:08 SGT
+
+Agent-tools test PKG=./hat/hatCache RUN=^TestReplicationPlannedTargets
+on 7f98da308 failed only the five allocation ceilings (9.60s wait,
+24.53s run). Both tests then passed (4.67s wait, 17.60s run).
+GOFLAGS=-count=3 RUN=^Test(ReplicationPlannedTargets|GroupReplicationTasks|SplitReplicationTaskGroup|ReplicationGRPCStreamTargetKey)
+passed 45 checks including added heap controls (5.21s wait, 15.61s run).
+GOFLAGS=-race RUN=^Test.*(LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|ReplicationTargetsDirect|ReplicationPlannedTargets|GroupReplicationTasks|SplitReplicationTaskGroup|ReplicationGRPCStreamTargetKey|AsyncOutboxQueues|ReplicationBatch)
+passed 127 checks (27.44s wait, 35.40s run). All four immediate
+optimization-tmp-current-status audits found zero. No public async
+outbox test directory remained under /tmp.
+
 ## CP5125 Replication vector clock sizing — 2026-12-31 06:02 SGT
 
 Agent-tools test PKG=./hat/hatCache RUN=^TestReplicationVectorClock

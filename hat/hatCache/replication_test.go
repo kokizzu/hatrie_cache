@@ -13,6 +13,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"sort"
 	"strconv"
 	"strings"
@@ -4731,6 +4732,99 @@ func TestHTTPReplicatorSplitsSyncBatchesByEstimatedBytes(t *testing.T) {
 	case request := <-requests:
 		t.Fatalf("unexpected sync request = %#v", request)
 	default:
+	}
+}
+
+func materializedPlannedTargets(r *HTTPReplicator, tasks []replicationTask) []ReplicationTargetResult {
+	groups := r.groupReplicationTasksByTarget(tasks)
+	out := make([]ReplicationTargetResult, len(groups))
+	for i, group := range groups {
+		out[i].Node, out[i].Address = group.target.ID, group.target.Address
+		if len(group.keys) == 1 {
+			out[i].Key = group.keys[0]
+		}
+	}
+	return out
+}
+
+func TestReplicationPlannedTargets(t *testing.T) {
+	for _, size := range [][2]int{{0, 0}, {1, 1}, {3, 3}, {4, 16}, {5, 17}, {16, 64}, {64, 1024}} {
+		tasks := replicationGroupingBenchmarkTasks(size[0], size[1])
+		for i := range tasks {
+			tasks[i].payload.Key = "  same  "
+			if i%3 == 0 {
+				tasks[i].payloadBytes = 41
+			}
+			if i%5 == 0 {
+				tasks[i].target = TopologyNode{Address: "node-1"}
+			} else if i%7 == 0 {
+				tasks[i].target.Address = "changed"
+				tasks[i].payload.Key = "  "
+			}
+		}
+		before := append([]replicationTask{}, tasks...)
+		for _, maxBytes := range []int{-1, 0, 1, 163, 164, 512, math.MaxInt} {
+			r := &HTTPReplicator{batchMaxBytes: maxBytes}
+			want := materializedPlannedTargets(r, tasks)
+			got := r.plannedReplicationTargets(tasks)
+			if !reflect.DeepEqual(got, want) || cap(got) != len(want) {
+				t.Fatalf("%v limit %d: got %d targets, want %d in grouping order", size, maxBytes, len(got), len(want))
+			}
+			clear(got)
+			if !reflect.DeepEqual(tasks, before) {
+				t.Fatal("planning changed caller tasks")
+			}
+		}
+	}
+}
+
+func TestReplicationPlannedTargetsBytes(t *testing.T) {
+	r := &HTTPReplicator{batchMaxBytes: DefaultReplicationBatchMaxBytes}
+	for _, size := range [][2]int{{1, 1}, {3, 12}, {16, 64}, {64, 1024}, {128, 128}} {
+		tasks := replicationGroupingBenchmarkTasks(size[0], size[1])
+		for i := range tasks {
+			tasks[i].payloadBytes = 128
+		}
+		measure := func(plan func(*HTTPReplicator, []replicationTask) []ReplicationTargetResult) uint64 {
+			var before, after runtime.MemStats
+			best := ^uint64(0)
+			for range 3 {
+				runtime.ReadMemStats(&before)
+				for range 5 {
+					if len(plan(r, tasks)) != size[0] {
+						t.Fatal("unexpected target count")
+					}
+				}
+				runtime.ReadMemStats(&after)
+				best = min(best, after.TotalAlloc-before.TotalAlloc)
+			}
+			return best / 5
+		}
+		control := measure(materializedPlannedTargets)
+		got := measure((*HTTPReplicator).plannedReplicationTargets)
+		t.Logf("%v: %d B vs %d B materialized", size, got, control)
+		if got > control/2 {
+			t.Errorf("%v: expected at least 50%% lower heap cost", size)
+		}
+	}
+}
+
+func TestReplicationPlannedTargetsAllocations(t *testing.T) {
+	r := &HTTPReplicator{batchMaxBytes: DefaultReplicationBatchMaxBytes}
+	for _, tc := range [][3]int{{1, 1, 1}, {3, 3, 1}, {3, 12, 1}, {16, 64, 8}, {64, 1024, 16}} {
+		tasks := replicationGroupingBenchmarkTasks(tc[0], tc[1])
+		for i := range tasks {
+			tasks[i].payloadBytes = 128
+		}
+		n := testing.AllocsPerRun(50, func() {
+			if len(r.plannedReplicationTargets(tasks)) != tc[0] {
+				t.Fatal("wrong target count")
+			}
+		})
+		t.Logf("%d targets, %d tasks: %g allocations", tc[0], tc[1], n)
+		if n > float64(tc[2]) {
+			t.Errorf("want at most %d allocations", tc[2])
+		}
 	}
 }
 

@@ -72288,3 +72288,32 @@ Insert self once and skip its acknowledgment during copying. A complete
 clock skips the second topology pass. Partial coverage can require another
 scan under the read lock. CPU timing awaits CP4493 and FTS-205
 (14.75/13.86/13.19).
+
+## CP5126 — Async replication target planning
+
+enqueueReplicationJob needs ordered target results before queue admission.
+Link indices in first-seen target order instead of constructing delivery
+payloads. Both paths use the same byte boundary rule. A singleton reports
+its trimmed key. Multiple requests suppress it even for identical keys.
+The first address wins for equal IDs. Address-only identities stay distinct.
+
+TestReplicationPlannedTargets compared 49 combinations of task shape
+and byte limit against materialized delivery groups. Allocation checks
+used 50 plans per case with 128-byte estimates and the default batch limit.
+
+| Targets | Tasks | 7f98da308 allocations/plan | Verified upper bound |
+| ---: | ---: | ---: | ---: |
+| 1 | 1 | 6 | 1 |
+| 3 | 3 | 15 | 1 |
+| 3 | 12 | 33 | 1 |
+| 16 | 64 | 230 | 8 |
+| 64 | 1024 | 2056 | 16 |
+
+The prior comparable-key trial increased heap bytes in generic grouping.
+Keep that path unchanged. Above 16 tasks the planner alone uses the
+existing stream identity key. TestReplicationPlannedTargetsBytes compared
+the minimum TotalAlloc delta of three five-plan batches per arm. Heap
+bytes were at least 50% lower for 1/1, 3/12, 16/64, 64/1024 and 128/128
+targets/tasks in all three focused repeats. These are planning costs only.
+CPU timing including the shared splitter awaits CP4493 and FTS-205
+(14.80/14.27/13.51).
