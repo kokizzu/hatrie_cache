@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4866 named result — 2026-12-30 11:48 SGT
+
+On a998ca5c4, Go 1.26.11, inspect-restore-decode-result passed in
+23.77s (4.42s primary, 19.13s overlay). Both binaries and the fixture
+were removed. Immediate temp audit zero and exact absence verified.
+
+11:53 SGT — inspect-restore-string-result waited 258.03s for exclusive
+access and passed in 22.94s. Primary and overlay tests took 3.63s and
+3.52s, allocation runs 7.63s and 7.92s. The queue dominated wall time.
+The fixture was absent and the immediate temp audit returned zero.
+
 ## CP4865 decoder resources — 2026-12-30 11:44 SGT
 
 On 7ef3b2b2f, Go 1.26.11, inspect-restore-decode-resources ran

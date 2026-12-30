@@ -111,7 +111,7 @@ def profile_store():
                     raise SystemExit("unexpected profile residue")
 
 
-def string_decode_trial():
+def string_decode_trial(named_result=False):
     source = Path("hat/hatCache/leveldb_storage_format.go").resolve()
     original = source.read_text()
     old = """\tentry := snapshotEntry{
@@ -135,6 +135,15 @@ def string_decode_trial():
 \t\t}
 \t\tentry = other
 \t}"""
+    if named_result:
+        signature = "func unmarshalLevelDBEntryBinary(data []byte) "
+        unnamed = signature + "(snapshotEntry, error)"
+        if original.count(unnamed) != 1:
+            raise SystemExit("review changed binary decoder signature")
+        original = original.replace(unnamed, signature + "(entry snapshotEntry, err error)")
+        new = new.removeprefix("\tvar entry snapshotEntry\n").replace(
+            "entry = snapshotEntry{Key: key, Type: entryType, String: value}",
+            "entry.Key = key\n\t\tentry.Type = entryType\n\t\tentry.String = value")
     if original.count(old) != 1:
         raise SystemExit("review changed binary entry dispatch")
     return source, original.replace(old, new)
@@ -189,12 +198,15 @@ def main():
     mode.add_argument("--profile", action="store_true")
     mode.add_argument("--string-decode", action="store_true")
     mode.add_argument("--decode-resources", action="store_true")
+    parser.add_argument("--named-result", action="store_true")
     args = parser.parse_args()
+    if args.named_result and not (args.string_decode or args.decode_resources):
+        parser.error("--named-result requires a decoder check")
     if args.profile:
         profile_store()
         return
     if args.string_decode or args.decode_resources:
-        source, contents = string_decode_trial()
+        source, contents = string_decode_trial(args.named_result)
         with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
             root = Path(directory)
             trial = root / source.name

@@ -79492,7 +79492,15 @@ First compare the sorted path with the map scan, including the empty key and exa
 ## CP4865 — Decoder resource check
 
 - [x] 2026-12-30 11:44 (0:02) CP4865 rejected CP4864 after amd64 frame growth from 192 to 464 B. All nine fallback heap checks tied. No timing. See BENCHMARK.md.
-- [ ] CP4866 — Check direct construction in the named result slot against the same frame, ownership, error and heap gates. Require fresh full-load checks if it passes.
+- [x] 2026-12-30 11:53 (0:06) CP4866 named result passed parity, matched the 192 B frame and all nine fallback costs. All 16 restore cases saved 24.6–32.3% of bytes and reduced allocations. See BENCHMARK.md.
+- [ ] CP4867 — Preregister and qualify unchanged-source timing controls before paired decoder and restore timing. Keep the named result outside production until verified.
+
+CP4866 plan (2026-12-30 11:47 SGT) — Keep the frozen parity suite and
+CP4865 measurements unchanged against a998ca5c4. Write string fields
+into the named return value and isolate fallback address-taking. Stop on
+parity failure, any frame or fallback growth, or missing string savings
+on either heap measure. Require all 16 fresh store comparisons before
+unchanged-source CPU controls. Use only a disposable overlay.
 
 CP4865 plan (2026-12-30 11:43 SGT) — Compare amd64 decoder frames
 including saved BP, decoded values and heap costs on 7ef3b2b2f and the

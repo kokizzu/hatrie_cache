@@ -66068,3 +66068,43 @@ decodes. Counts are per batch. Each fallback tied on both measures.
 The string saved 320 B and one allocation per decode. Frame growth
 of 272 B fails the independent stack requirement. No CPU timing or
 production change. Do not rerun this layout unchanged.
+
+## CP4866 — Named result for binary strings, 2026-12-30
+
+On a998ca5c4, Go 1.26.11 linux/amd64, `make -s inspect-restore-decode-result`
+passed the CP4865 parity and resource checks. The overlay writes the
+key, type and string into the named result. Only the fallback passes
+an entry address to the generic reader. Both frames measured 192 B
+including saved BP. All nine non-string batches matched the primary
+values in CP4865. Each block below represents 32 B per string decode.
+
+| Build | String heap | B/decode | Allocations/decode |
+| --- | --- | ---: | ---: |
+| Primary | ███████████ | 352 | 4 |
+| Named result | █ | 32 | 3 |
+
+`inspect-restore-string-result` passed the restore and rollback tests
+before measuring 1,024 strings with one P. Median of five samples of
+five loads each. Costs are bytes / allocations per load. Each block
+represents about two percentage points of byte savings.
+
+| Store | Partitions | Stale keys | Primary | Named result | Bytes saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| LevelDB | 0 | 0 | 1014264 / 5715 | 686584 / 4691 | ████████████████ 32.3% |
+| LevelDB | 0 | 1 | 1014376 / 5718 | 686696 / 4694 | ████████████████ 32.3% |
+| LevelDB | 0 | 1024 | 1050728 / 5758 | 723057 / 4734 | ████████████████ 31.2% |
+| LevelDB | 0 | 1025 | 1050972 / 5761 | 723288 / 4737 | ████████████████ 31.2% |
+| LevelDB | 8 | 0 | 1290324 / 5880 | 962640 / 4856 | █████████████ 25.4% |
+| LevelDB | 8 | 1 | 1295316 / 5881 | 967632 / 4857 | █████████████ 25.3% |
+| LevelDB | 8 | 1024 | 1296148 / 5951 | 968468 / 4927 | █████████████ 25.3% |
+| LevelDB | 8 | 1025 | 1297184 / 5952 | 969508 / 4928 | █████████████ 25.3% |
+| Pebble | 0 | 0 | 1015704 / 5721 | 688033 / 4697 | ████████████████ 32.3% |
+| Pebble | 0 | 1 | 1017116 / 5733 | 688145 / 4700 | ████████████████ 32.3% |
+| Pebble | 0 | 1024 | 1053276 / 5776 | 730649 / 4779 | ███████████████ 30.6% |
+| Pebble | 0 | 1025 | 1053398 / 5778 | 731348 / 4791 | ███████████████ 30.6% |
+| Pebble | 8 | 0 | 1292824 / 5897 | 964836 / 4870 | █████████████ 25.4% |
+| Pebble | 8 | 1 | 1297814 / 5897 | 972024 / 4886 | █████████████ 25.1% |
+| Pebble | 8 | 1024 | 1297395 / 5962 | 970963 / 4944 | █████████████ 25.2% |
+| Pebble | 8 | 1025 | 1299435 / 5969 | 979417 / 4997 | ████████████ 24.6% |
+
+All 16 cases reduced both metrics. CPU performance remains unmeasured.
