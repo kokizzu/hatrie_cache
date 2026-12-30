@@ -66803,3 +66803,18 @@ Both builds passed all 18 cases independently against their matched responses.
 Each sent one explicit status, identical headers and one complete write
 attempt. The accepted bytes matched the expected prefix without a retry.
 This covers handler behavior only. CP4406 CPU and byte gates remain open.
+
+## CP4893 Monitoring entries schedule verification — 2026-12-30
+
+On 97f3dd96f, `make -s test-fts073-controls` passed 334 tests before
+and 336 after adding synthetic coverage for entries-json-002. Checked
+seven primary warmups and 140 unchanged measurements before any direct
+call. Comparison adds 14 warmups and 140 alternating measurements. Each
+phase checks the host after warmup and every pair. The runner pins one
+CPU after twelve half-second intervals and checks sibling usage at 5%.
+
+Missing pairs, excessive ratio spread, median byte growth, allocation
+ties and ratios above 0.90 for full or 1.03 elsewhere failed as required.
+A failed empty control prevented comparison. A failed escaped comparison
+left full unmeasured. No schedule 002 receipts existed. At 13:56 SGT
+loads were 13.83/16.09/17.09 with 15 runnable. No timing or promotion.

@@ -4683,6 +4683,60 @@ class Controls(unittest.TestCase):
         self.assertFalse(passes("nil", 90, size=101))
         self.assertFalse(passes("empty", 90, allocs=6))
 
+    def test_screened_entries_limits(self):
+        spec = gate.SCREENED["entries-json-002"]
+        primary = (100, 100, 6)
+        for cell in spec.cells:
+            with self.subTest(cell=cell):
+                limit = 90 if cell == "full" else 103
+                pairs = [(primary, (limit, 100, 5))] * 10
+                self.assertTrue(gate.stable(pairs, cell, spec))
+                self.assertFalse(gate.stable(pairs[:-1], cell, spec))
+                for bad in ((limit + 1, 100, 5), (limit, 101, 5), (limit, 100, 6)):
+                    self.assertFalse(gate.stable([(primary, bad)] * 10, cell, spec))
+                # Each arm stays within 5%, but the paired ratios do not.
+                crossed = [((104, 100, 6), (limit - 4, 100, 5))]
+                self.assertFalse(gate.stable(pairs[:-1] + crossed, cell, spec))
+
+    def test_screened_entries_schedule(self):
+        spec = gate.SCREENED["entries-json-002"]
+        for fail_at in ("empty/primary", "escaped/direct", None):
+            with self.subTest(fail_at=fail_at), tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
+                path = Path(tmp) / "controls.jsonl"
+                calls = []
+                check = Mock(return_value={})
+
+                def sample(name):
+                    calls.append(name)
+                    if name == fail_at and calls.count(name) == 2:
+                        return 100, 101, 6
+                    return (90, 100, 5) if name.endswith("/direct") else (100, 100, 6)
+
+                self.assertEqual(gate.json_schedule(path, sample, check, {}, spec), fail_at is None)
+                expected = []
+                checks = 0
+                for phase, log in (("controls", path), ("comparison", path.with_name("comparison.jsonl"))):
+                    if phase == "comparison" and fail_at == "empty/primary":
+                        self.assertFalse(log.exists())
+                        break
+                    arms = ("primary",) if phase == "controls" else ("primary", "direct")
+                    expected.extend(f"{cell}/{arm}" for cell in spec.cells for arm in arms)
+                    checks += 1
+                    failed = False
+                    for i, cell in enumerate(spec.cells):
+                        a, b = f"{cell}/primary", f"{cell}/{arms[-1]}"
+                        expected.extend([a, b, b, a] * 5)
+                        checks += 10
+                        if b == fail_at:
+                            failed = True
+                            break
+                    rows = [json.loads(line) for line in log.read_text().splitlines()]
+                    self.assertEqual(rows[0]["metadata"]["phase"], phase)
+                    self.assertEqual(rows[-1]["status"], "rejected" if failed else "finished")
+                    self.assertEqual(rows[-1].get("unmeasured", []), list(spec.cells[i+1:]))
+                self.assertEqual(calls, expected)
+                self.assertEqual(check.call_count, checks)
+
     def test_entries_require_all_controls(self):
         for unstable in (True, False):
             with tempfile.TemporaryDirectory(prefix="fts073-test-") as tmp:
