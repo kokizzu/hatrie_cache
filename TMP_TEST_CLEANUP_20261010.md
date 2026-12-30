@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4920 Sparse benchmark inputs — 2026-12-30 16:06 SGT
+
+On 835ca7450 agent-tools TestSparseSnapshotBenchmarkInputs failed on
+the missing case helper (0.40s), then passed in 4.45s. Heavy
+test-sparse-snapshot-inputs passed in 27.51s. Scheduler waits were
+0.00s. Each owned-temp audit reported zero. Verified removal of
+/tmp/hatrie-primary-fixtures.Wl3W1h6n at 16:06:16.
+
 ## CP4919 Sparse race and vet — 2026-12-30 16:03 SGT
 
 On 620186838, heavy test-sparse-snapshot-race-vet waited 0.00s and

@@ -3,6 +3,8 @@ package hatDataStructure
 import (
 	"encoding/base64"
 	"encoding/binary"
+	"encoding/json"
+	"hash/crc32"
 	"os"
 	"reflect"
 	"runtime"
@@ -11,11 +13,43 @@ import (
 	"testing"
 )
 
-func TestSparseBitsetSnapshotWire(t *testing.T) {
-	for _, tc := range []struct {
-		name   string
-		counts []int
-	}{
+func TestSparseSnapshotBenchmarkInputs(t *testing.T) {
+	names := []string{"empty", "singleton", "pair", "promoted", "array-limit", "bitmap", "mixed",
+		"singletons-256", "pairs-256", "distinct", "alternating", "pair-tail", "count-change"}
+	cases := sparseSnapshotCases()
+	if len(cases) != len(names) {
+		t.Fatalf("got %d cases, want %d", len(cases), len(names))
+	}
+	for i, tc := range cases {
+		if tc.name != names[i] {
+			t.Fatalf("case %d got %s, want %s", i, tc.name, names[i])
+		}
+		set, want := tc.fixture()
+		var checksum uint32
+		var calls int
+		for range 7 {
+			got := set.Snapshot()
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("%s operation %d differs", tc.name, calls)
+			}
+			data, err := json.Marshal(got)
+			if err != nil {
+				t.Fatal(err)
+			}
+			checksum = crc32.Update(checksum, crc32.IEEETable, data)
+			calls++
+		}
+		t.Logf("sparse-input %s %d %08x", tc.name, calls, checksum)
+	}
+}
+
+type sparseSnapshotCase struct {
+	name   string
+	counts []int
+}
+
+func sparseSnapshotCases() []sparseSnapshotCase {
+	return []sparseSnapshotCase{
 		{"empty", nil},
 		{"singleton", []int{1}},
 		{"pair", []int{2}},
@@ -29,49 +63,77 @@ func TestSparseBitsetSnapshotWire(t *testing.T) {
 		{"alternating", slices.Repeat([]int{2}, 256)},
 		{"pair-tail", slices.Repeat([]int{2}, 256)},
 		{"count-change", []int{1, 1, 2, 2, 1, 3, 1, 4097, 1, 1}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			set := NewSparseBitset()
-			want := SparseBitsetSnapshot{Containers: make([]SparseBitsetContainerSnapshot, len(tc.counts))}
-			for i, n := range tc.counts {
-				key := SparseBitsetMaxContainerKey - uint64(len(tc.counts)-1-i)
-				c := SparseBitsetContainerSnapshot{Key: key, Cardinality: uint32(n)}
-				var raw []byte
-				if n > 4096 {
-					raw = make([]byte, 8192)
-				}
-				for j := range n {
-					low := uint16(0x1234 + j)
-					if j == n-1 {
-						low = 65535
-					}
-					switch tc.name {
-					case "distinct", "pair-tail":
-						if j == n-1 {
-							low -= uint16(i)
-						}
-					case "alternating":
-						if j == 0 {
-							low += uint16(i % 2)
-						}
-					case "count-change":
-						low = uint16(j)
-					}
-					set.Add(key<<16 | uint64(low))
-					if n > 4096 {
-						raw[low/8] |= 1 << (low % 8)
-					} else {
-						raw = binary.LittleEndian.AppendUint16(raw, low)
-					}
-				}
-				if n > 4096 {
-					c.Kind, c.Bits = "bitmap", base64.StdEncoding.EncodeToString(raw)
-				} else {
-					c.Kind, c.Values = "array", base64.StdEncoding.EncodeToString(raw)
-				}
-				want.Containers[i] = c
-				want.Cardinality += uint64(n)
+	}
+}
+
+func (tc sparseSnapshotCase) fixture() (SparseBitset, SparseBitsetSnapshot) {
+	set := NewSparseBitset()
+	want := SparseBitsetSnapshot{Containers: make([]SparseBitsetContainerSnapshot, len(tc.counts))}
+	for i, n := range tc.counts {
+		key := SparseBitsetMaxContainerKey - uint64(len(tc.counts)-1-i)
+		c := SparseBitsetContainerSnapshot{Key: key, Cardinality: uint32(n)}
+		var raw []byte
+		if n > 4096 {
+			raw = make([]byte, 8192)
+		}
+		for j := range n {
+			low := uint16(0x1234 + j)
+			if j == n-1 {
+				low = 65535
 			}
+			switch tc.name {
+			case "distinct", "pair-tail":
+				if j == n-1 {
+					low -= uint16(i)
+				}
+			case "alternating":
+				if j == 0 {
+					low += uint16(i % 2)
+				}
+			case "count-change":
+				low = uint16(j)
+			}
+			set.Add(key<<16 | uint64(low))
+			if n > 4096 {
+				raw[low/8] |= 1 << (low % 8)
+			} else {
+				raw = binary.LittleEndian.AppendUint16(raw, low)
+			}
+		}
+		if n > 4096 {
+			c.Kind, c.Bits = "bitmap", base64.StdEncoding.EncodeToString(raw)
+		} else {
+			c.Kind, c.Values = "array", base64.StdEncoding.EncodeToString(raw)
+		}
+		want.Containers[i] = c
+		want.Cardinality += uint64(n)
+	}
+	return set, want
+}
+
+func BenchmarkSparseBitsetSnapshot(b *testing.B) {
+	for _, tc := range sparseSnapshotCases() {
+		b.Run(tc.name, func(b *testing.B) {
+			set, want := tc.fixture()
+			if !reflect.DeepEqual(set.Snapshot(), want) {
+				b.Fatal("warmup mismatch")
+			}
+			b.ReportAllocs()
+			var got SparseBitsetSnapshot
+			for b.Loop() {
+				got = set.Snapshot()
+			}
+			if !reflect.DeepEqual(got, want) {
+				b.Fatal("snapshot mismatch")
+			}
+		})
+	}
+}
+
+func TestSparseBitsetSnapshotWire(t *testing.T) {
+	for _, tc := range sparseSnapshotCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			set, want := tc.fixture()
 			got := set.Snapshot()
 			for i, container := range set.containers {
 				if container.Snapshot() != want.Containers[i] {

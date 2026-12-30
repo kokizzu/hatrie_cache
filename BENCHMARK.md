@@ -67434,3 +67434,35 @@ One P, automatic GC disabled, explicit GC and a warmup before each
 sample. Results remained live through the second ReadMemStats call.
 No GC ran inside a sample. The improvement remains confined to compiled
 stack reservation. Host loads 15.54/15.88/16.86 exceeded 8. No CPU timing.
+
+## CP4920 — Sparse snapshot CPU workload verification
+
+On 835ca7450, `make -s test-sparse-snapshot-inputs` listed
+`BenchmarkSparseBitsetSnapshot` in both binaries without starting it.
+The benchmark shares its cases and setup with the wire tests. Only
+Snapshot runs inside b.Loop. The untimed check compared every output
+against the independent expected structure, then accumulated CRC32
+over the JSON outputs in call order. Both builds gave the same rows.
+
+| Case | Untimed calls per build | CRC32 |
+|---|---:|---|
+| empty | 7 | f2368526 |
+| singleton | 7 | 92e3fd5d |
+| pair | 7 | 216def20 |
+| promoted | 7 | c352bebb |
+| array-limit | 7 | 3808c4bf |
+| bitmap | 7 | 518c72a7 |
+| mixed | 7 | c82f12a4 |
+| singletons-256 | 7 | 5c510578 |
+| pairs-256 | 7 | 3ef5b975 |
+| distinct | 7 | 19d04fb0 |
+| alternating | 7 | 5d47a3fb |
+| pair-tail | 7 | cc84c4e1 |
+| count-change | 7 | 718fef05 |
+
+Both builds retained the CP4917 frame sizes and passed 17 checks each.
+No timing result. Require FTS-205 and CP4493 readiness. Use one P, normal
+GC, eight alternating 200 ms pairs per case, all unchanged controls first,
+then primary versus split. Require at most 5% spread within each arm and
+paired ratios, unchanged allocation costs and no median slowdown per case.
+Report any failure before adoption.
