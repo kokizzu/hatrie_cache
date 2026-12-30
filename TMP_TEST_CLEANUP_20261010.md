@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5058 Shard-only lookup — 2026-12-31 02:30 SGT
+
+Agent-tools test on 9408f5f15 passed parity and failed only the new
+allocation limits (0.67s). After the change ShardForKey, RouteForKey
+and FullReplicaShard tests passed 120 checks at count 20 (1.41s).
+Topology race passed 123 (2.64s) and the CP5056 cache selection passed
+206 (16.70s). Each scheduler wait was 0.00s. In-memory fixtures only.
+Immediate optimization-tmp-current-status returned zero after every run.
+
 ## CP5057 Generic full-replica routing — 2026-12-31 02:27 SGT
 
 Agent-tools test on c54cc42dc passed parity and failed the new allocation

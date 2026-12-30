@@ -311,8 +311,11 @@ func fingerprintNormalized(normalized ClusterTopology) string {
 }
 
 func (topology ClusterTopology) ShardForKey(key string) (TopologyShard, bool) {
-	route, ok := topology.RouteForKey(key)
-	return route.Shard, ok
+	if ModeFor(topology) == TopologyModeFullReplica {
+		return topology.FullReplicaShard()
+	}
+	shard, _, ok := topology.selectShard(key)
+	return shard, ok
 }
 
 func (topology ClusterTopology) RouteForKey(key string) (TopologyRoute, bool) {
@@ -324,9 +327,23 @@ func (topology ClusterTopology) RouteForKey(key string) (TopologyRoute, bool) {
 		}
 		return TopologyRoute{Key: key, Mode: mode, Shard: shard, Owners: Owners(shard)}, true
 	}
+	shard, bucket, ok := topology.selectShard(key)
+	if !ok {
+		return TopologyRoute{}, false
+	}
+	route := TopologyRoute{Key: key, Mode: mode, Shard: shard, Owners: Owners(shard)}
+	if topology.BucketCount > 0 {
+		id := bucket
+		route.Bucket = &id
+	}
+	return route, true
+}
+
+// selectShard returns an owned shard and the bucket value for sharded modes.
+func (topology *ClusterTopology) selectShard(key string) (TopologyShard, uint32, bool) {
 	shards := topology.Shards
 	if len(shards) == 0 {
-		return TopologyRoute{}, false
+		return TopologyShard{}, 0, false
 	}
 	// Only the selected shard needs an owned replica list. Keep the
 	// original sort for unordered inputs, including ties.
@@ -341,12 +358,12 @@ func (topology ClusterTopology) RouteForKey(key string) (TopologyRoute, bool) {
 		bucket := HashKeyToBucket(key, topology.BucketCount)
 		shard, ok := topology.shardForBucket(bucket, shards)
 		if !ok {
-			return TopologyRoute{}, false
+			return TopologyShard{}, 0, false
 		}
-		return TopologyRoute{Key: key, Mode: mode, Bucket: &bucket, Shard: cloneShard(shard), Owners: Owners(shard)}, true
+		return cloneShard(shard), bucket, true
 	}
 	shard := shards[HashKeyToShardIndex(key, len(shards))]
-	return TopologyRoute{Key: key, Mode: mode, Shard: cloneShard(shard), Owners: Owners(shard)}, true
+	return cloneShard(shard), 0, true
 }
 
 func (topology ClusterTopology) FullReplicaShard() (TopologyShard, bool) {

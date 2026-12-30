@@ -39,6 +39,7 @@ func TestFullReplicaShardParity(t *testing.T) {
 		for _, self := range []string{"", "missing", " b ", "a", "z"} {
 			topology := ClusterTopology{Self: self, Nodes: nodes}
 			want, ok := topology.fullReplicaShardControl()
+			checkShardForKey(t, topology, "full", want, ok)
 			for range 2 {
 				got, found := topology.FullReplicaShard()
 				if found != ok || !reflect.DeepEqual(got, want) || cap(got.Replicas) != cap(want.Replicas) {
@@ -139,6 +140,44 @@ func routeTestShards(n int) []TopologyShard {
 	return shards
 }
 
+func checkShardForKey(t *testing.T, topology ClusterTopology, key string, want TopologyShard, found bool) {
+	t.Helper()
+	got, ok := topology.ShardForKey(key)
+	if ok != found || !reflect.DeepEqual(got, want) || cap(got.Replicas) != cap(want.Replicas) {
+		t.Fatalf("key %q: got %+v/%v want %+v/%v", key, got, ok, want, found)
+	}
+	if len(got.Replicas) > 0 {
+		got.Replicas[0] = "changed"
+		if again, ok := topology.ShardForKey(key); !ok || !reflect.DeepEqual(again, want) {
+			t.Fatal("shard mutation reached later lookup")
+		}
+	}
+}
+
+func TestShardForKeyAllocations(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		topology ClusterTopology
+		limit    float64
+	}{
+		{"single", ClusterTopology{Nodes: []TopologyNode{{ID: "a"}}}, 0},
+		{"full", ClusterTopology{Nodes: []TopologyNode{{ID: "b"}, {ID: "a"}}}, 1},
+		{"hash", ClusterTopology{Shards: routeTestShards(64)}, 1},
+		{"bucket", ClusterTopology{Shards: routeTestShards(64), BucketCount: 128}, 1},
+	} {
+		want, found := tc.topology.routeForKeyControl("key")
+		checkShardForKey(t, tc.topology, "key", want.Shard, found)
+		cost := testing.AllocsPerRun(100, func() {
+			if _, ok := tc.topology.ShardForKey("key"); !ok {
+				t.Fatal("missing shard")
+			}
+		})
+		if cost > tc.limit {
+			t.Errorf("%s: %.0f allocations, want <=%.0f", tc.name, cost, tc.limit)
+		}
+	}
+}
+
 func TestRouteForKeySelection(t *testing.T) {
 	for _, order := range []string{"empty", "ordered", "reverse", "duplicates", "equal"} {
 		shards := routeTestShards(32)
@@ -169,6 +208,7 @@ func TestRouteForKeySelection(t *testing.T) {
 			for i := range 256 {
 				key := strconv.Itoa(i)
 				want, found := topology.routeForKeyControl(key)
+				checkShardForKey(t, topology, key, want.Shard, found)
 				got, ok := topology.RouteForKey(key)
 				if ok != found || !reflect.DeepEqual(got, want) || cap(got.Shard.Replicas) != cap(want.Shard.Replicas) || cap(got.Owners) != cap(want.Owners) {
 					t.Fatalf("%s/%s key %s: got %+v, want %+v", order, mode, key, got, want)

@@ -70953,3 +70953,20 @@ the change. Host load 12.56/11.02/10.33 exceeded the CPU timing gate.
 | --- | ---: | ---: |
 | 1 | 2 | 0 |
 | 4, 16, 64, 256 | 5 | 1 |
+
+## CP5058 — Shard-only lookup
+
+ShardForKey skips the owner list and bucket pointer used by RouteForKey.
+Both share sharded selection. The returned replicas remain independent.
+The frozen route control covers 256 keys across five shard orders and
+three mapping modes, plus full-replica cases. TestShardForKeyAllocations
+uses AllocsPerRun(100) with key "key" and inferred modes. All four
+budgets failed on 9408f5f15 and passed in 20 repeats after the change.
+CPU timing deferred at load 10.61/10.62/10.25.
+
+| Lookup | Allocations per call on 9408f5f15 | Verified upper bound |
+| --- | ---: | ---: |
+| Single node | 1 | 0 |
+| Two nodes, full replica | 2 | 1 |
+| 64 ordered shards, hash | 2 | 1 |
+| 64 ordered shards, 128 buckets | 3 | 1 |
