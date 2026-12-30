@@ -66510,3 +66510,26 @@ reject any evaluator or shared executor frame growth before heap work.
 Retain the CP4878 attribution method and CP4691 whole-query, host,
 unchanged-control and timing gates. This is a field-only experiment.
 It cannot qualify arithmetic or close row 76 on its own.
+
+## CP4880 SQL 76 direct field experiment — 2026-12-30
+
+On 060cd8b95 with Go 1.26.11 linux/amd64, `make -s inspect-sql-single-field`
+verified four dispatches in TestSQLCorrelatedSingleValueField. The
+instrumented overlay reported two int64 values of 40 at each worker
+setting. No additional hits occurred for the alias, LIMIT, observer
+or budget controls. Without instrumentation, both builds passed all
+39 correlated checks with four Ps, ordinary and race.
+
+| go tool objdump frame | Primary bytes | Overlay bytes | Change |
+|---|---:|---:|---:|
+| evalSQLScalarSubquery | 888 | 888 | 0 |
+| executeSQLExpressionSubquery | 472 | 472 | 0 |
+| executeSQLQueryWithMetricsOuter | 13448 | 13448 | 0 |
+
+CP4881 will compare the uninstrumented builds on the CP4878 matrix.
+Require exactly repeatable site counts, fewer attributed field bytes
+and objects in every field case and unchanged fallback counts. Separately
+use CP4692 whole-query counters in three fresh processes per build.
+Require lower median field bytes and allocations and no median growth
+elsewhere. Report any variable controls separately before interpreting
+differences. No speedup claim or production change.

@@ -1,0 +1,126 @@
+"""CP4880: compare unchanged SQL with an isolated single-field evaluator."""
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import time
+
+from sql_subquery_scope import SPEC, TRIGRAM_PACKAGE, frame_size, gate, replace_once, write_position_overlay
+
+
+def overlay(tmp, probe):
+    source = Path("hat/hatSql/subquery.go").resolve()
+    text = replace_once(source.read_text(), 'import "fmt"', 'import ("fmt"; "context"; "reflect")')
+    signature = "func evalSQLScalarSubquery(expr sqlExpr, row sqlExecRow) interface{} {"
+    hit = 'fmt.Println("sql76-hit", row.environment.control.options.Workers, value)' if probe else ""
+    text = replace_once(text, signature, signature + """
+    if value, ok := sqlSingleField(expr.query, row.environment); ok {
+        """ + hit + """
+        return value
+    }
+""")
+    text += """
+func sqlSingleField(q *sqlQuery, env *sqlEvalEnvironment) (interface{}, bool) {
+    if q == nil || q.from == nil || q.from.kind != "VALUES" || len(q.selects) != 1 ||
+        len(q.from.values) != 1 || len(q.from.values[0]) != 1 || len(q.from.columns) != 1 {
+        return nil, false
+    }
+    src, field := q.from, &q.selects[0].expr
+    if src.final || src.lateral || src.query != nil || len(src.fieldTypes) != 0 ||
+        src.alias == "" || field.kind != "field" || field.qualifier != src.alias ||
+        field.name != src.columns[0] || field.collation != "" || field.window != nil ||
+        field.filter != nil || field.windowName != "" {
+        return nil, false
+    }
+    value := src.values[0][0]
+    if _, ok := value.(int64); !ok || q.cacheVolatile || q.indexHint != (SQLIndexHint{}) ||
+        q.maxThreads != 0 || len(q.ctes) != 0 || len(q.joins) != 0 ||
+        q.where.kind != "" || q.prewhere.kind != "" || len(q.groupBy) != 0 ||
+        len(q.groupingSets) != 0 || len(q.groupingDimensions) != 0 || q.groupingSetsTemplate != nil ||
+        q.having.kind != "" || q.qualify.kind != "" || len(q.orderBy) != 0 || len(q.windows) != 0 ||
+        q.sample != nil || q.limitBy != nil || q.limit != -1 || q.limitWithTies || q.offset != 0 ||
+        q.distinct || len(q.unions) != 0 || q.explain || q.explainCost || q.pipeline || q.analyze {
+        return nil, false
+    }
+    if env == nil || env.resolver != nil || env.metrics != nil || len(env.ctes) != 0 ||
+        env.control == nil || env.control.ctx != context.Background() || len(env.control.parameters) != 0 {
+        return nil, false
+    }
+    options := env.control.options
+    options.Workers = 0
+    return value, reflect.ValueOf(&options).Elem().IsZero()
+}
+"""
+    return write_position_overlay(tmp, source, text)
+
+
+def build(tmp, env, arm, race):
+    binary = tmp / f"{arm}-{race}.test"
+    flags = ["-race"] if race else []
+    if arm != "primary":
+        flags.append(overlay(tmp, arm == "probe"))
+    start = time.monotonic()
+    try:
+        subprocess.run(["go", "test", "-mod=readonly", "-c", *flags, "-o", binary, "./hat/hatSql"],
+                       env=env, check=True)
+    finally:
+        print(arm, "race", race, "build", round(time.monotonic()-start, 2), flush=True)
+    return binary
+
+
+def run(binary, env, pattern):
+    result = subprocess.run([binary, "-test.v", "-test.cpu=4", "-test.run=" + pattern],
+                            env=env, cwd=binary.parent, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if result.returncode:
+        print(result.stdout[-4000:])
+        result.check_returncode()
+    return result.stdout
+
+
+def parity(binary, env):
+    out = run(binary, env, SPEC.test_pattern)
+    gate.verify_checks(out, SPEC)
+    if "--- PASS: TestSQLCorrelatedSingleValueField " not in out:
+        raise ValueError("missing field controls")
+    print(binary.name, out.count("--- PASS:"), "checks passed", flush=True)
+
+
+def frames(binary, env):
+    sizes = {}
+    for name in ("evalSQLScalarSubquery", "executeSQLExpressionSubquery", "executeSQLQueryWithMetricsOuter"):
+        symbol = "^" + re.escape(TRIGRAM_PACKAGE + name) + "$"
+        asm = subprocess.check_output(["go", "tool", "objdump", "-s", symbol, binary], env=env, text=True)
+        sizes[name] = frame_size(asm, name, package=TRIGRAM_PACKAGE)
+    print(binary.name, sizes, flush=True)
+    return sizes
+
+
+def screen(tmp):
+    env = dict(os.environ, TMPDIR=str(tmp), GOTMPDIR=str(tmp), GOFLAGS="", GOWORK="off")
+    env.pop("SQL76_SCREEN", None)
+    env.pop("SQL_SCOPE_HEAP", None)
+    probe = build(tmp, env, "probe", False)
+    # Two eligible calls per query. All other inputs must take the fallback.
+    out = run(probe, env, "^TestSQLCorrelatedSingleValueField$")
+    hits = sorted(line for line in out.splitlines() if line.startswith("sql76-hit"))
+    if hits != ["sql76-hit 0 40"] * 2 + ["sql76-hit 4 40"] * 2 or "--- PASS: TestSQLCorrelatedSingleValueField " not in out:
+        raise ValueError(out)
+    print("probe passed", flush=True)
+    sizes = {}
+    for race in (False, True):
+        for arm in ("primary", "field"):
+            binary = build(tmp, env, arm, race)
+            parity(binary, env)
+            if not race:
+                sizes[arm] = frames(binary, env)
+    if any(sizes["field"][key] > size for key, size in sizes["primary"].items()):
+        raise ValueError("frame growth")
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
+        try:
+            screen(Path(directory))
+        finally:
+            print("cleanup_preview", directory, flush=True)

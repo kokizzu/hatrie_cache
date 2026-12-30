@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4880 SQL field overlay — 2026-12-30 13:00 SGT
+
+On 060cd8b95, inspect-sql-single-field passed in 147.00s under the
+heavy scheduler (0.00s queued). Probe build 21.99s, ordinary primary
+and overlay builds 4.25s and 22.26s, race builds 47.36s and 45.91s.
+The temporary directory was verified absent and immediate
+optimization-tmp-current-status reported zero.
+
 ## CP4879 SQL single-field baseline — 2026-12-30 12:55 SGT
 
 On f1b373e91, the agent-tools test target for ./hat/hatSql first exposed

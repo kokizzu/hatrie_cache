@@ -32,6 +32,10 @@ inspect-sql-scope-queries:
 inspect-sql-expression-scope:
 	python3 -B scripts/sql_subquery_scope.py
 
+.PHONY: inspect-sql-single-field
+inspect-sql-single-field:
+	python3 -B scripts/sql_single_field.py
+
 .PHONY: inspect-sql-projection-sites
 inspect-sql-projection-sites:
 	python3 -B scripts/sql_subquery_scope.py --projection-sites
