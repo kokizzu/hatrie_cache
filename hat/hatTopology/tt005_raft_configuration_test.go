@@ -8,6 +8,54 @@ import (
 	"testing"
 )
 
+func TestTT005RaftConfigurationApplyLocalAndFollower(t *testing.T) {
+	for _, local := range []bool{false, true} {
+		for _, reverse := range []bool{false, true} {
+			state, err := NewRaftConfigurationState([]string{"a", "b", "c"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			proposer := state
+			if !local {
+				proposer, err = NewRaftConfigurationState(state.Snapshot().Voters)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			entry, err := proposer.ProposeMembershipChange(1, RaftConfigurationChange{Kind: RaftConfigurationAddVoter, NodeID: "d"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := cloneRaftConfiguration(entry.Configuration)
+			bad := RaftConfigurationEntry{Configuration: cloneRaftConfiguration(want)}
+			bad.Configuration.Index++
+			bad.Configuration.Voters[0] = ""
+			if err := state.Apply(bad); !errors.Is(err, ErrRaftConfigurationMember) {
+				t.Fatalf("member before index: %v", err)
+			}
+			bad.Configuration.Voters[0] = "a"
+			if err := state.Apply(bad); !errors.Is(err, ErrRaftConfigurationIndex) {
+				t.Fatalf("index before pending mismatch: %v", err)
+			}
+			if reverse {
+				slices.Reverse(entry.Configuration.Voters)
+				slices.Reverse(entry.Configuration.JointOldVoters)
+				slices.Reverse(entry.Configuration.JointNewVoters)
+			}
+			before := cloneRaftConfiguration(entry.Configuration)
+			if err := state.Apply(entry); err != nil || !reflect.DeepEqual(entry.Configuration, before) {
+				t.Fatalf("local=%v reverse=%v: entry %+v, err %v", local, reverse, entry, err)
+			}
+			entry.Configuration.Voters[0] = "changed"
+			entry.Configuration.JointOldVoters[0] = "changed"
+			entry.Configuration.JointNewVoters[0] = "changed"
+			if got := state.Snapshot(); state.pending != nil || !reflect.DeepEqual(got, want) {
+				t.Fatalf("local=%v reverse=%v: applied %+v, want %+v", local, reverse, got, want)
+			}
+		}
+	}
+}
+
 func TestTT005RaftConfigurationPendingIsolation(t *testing.T) {
 	state, err := NewRaftConfigurationState([]string{"a", "c", "e"})
 	if err != nil {
@@ -77,9 +125,9 @@ func TestTT005RaftConfigurationProposalAllocations(t *testing.T) {
 				}
 			}
 		})
-		limit := 14
+		limit := 11
 		if finalize {
-			limit = 18
+			limit = 14
 		}
 		if n > float64(limit) {
 			t.Errorf("finalize=%v: %v allocations, want at most %d", finalize, n, limit)

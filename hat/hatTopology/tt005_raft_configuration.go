@@ -168,7 +168,9 @@ func (state *RaftConfigurationState) Apply(entry RaftConfigurationEntry) error {
 	if state == nil {
 		return ErrRaftConfigurationInvalid
 	}
-	configuration, err := normalizeRaftConfiguration(entry.Configuration)
+	// A local proposal already owns a private copy. Followers without
+	// one must copy the incoming lists before retaining them.
+	configuration, err := prepareRaftConfiguration(entry.Configuration, state.pending != nil)
 	if err != nil {
 		return err
 	}
@@ -181,8 +183,11 @@ func (state *RaftConfigurationState) Apply(entry RaftConfigurationEntry) error {
 	if err := validateRaftConfigurationTransition(state.configuration, configuration); err != nil {
 		return err
 	}
-	if state.pending != nil && !equalRaftConfiguration(state.pending.Configuration, configuration) {
-		return ErrRaftConfigurationProposal
+	if state.pending != nil {
+		if !equalRaftConfiguration(state.pending.Configuration, configuration) {
+			return ErrRaftConfigurationProposal
+		}
+		configuration = state.pending.Configuration
 	}
 	state.configuration = configuration
 	state.pending = nil
@@ -341,8 +346,8 @@ func normalizeRaftConfiguration(configuration RaftConfiguration) (RaftConfigurat
 	return prepareRaftConfiguration(configuration, false)
 }
 
-// Only read-only quorum evaluation may borrow already sorted member lists.
-// State and proposals must retain private copies even for sorted inputs.
+// Read-only validation may borrow sorted lists. Never retain a borrowed
+// result in the applied configuration or pending proposal.
 func prepareRaftConfiguration(configuration RaftConfiguration, readOnly bool) (RaftConfiguration, error) {
 	voters, err := normalizeRaftConfigurationMembers(configuration.Voters, "voters", readOnly)
 	if err != nil {

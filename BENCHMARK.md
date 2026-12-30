@@ -71584,3 +71584,20 @@ positions and avoids sorting the temporary lists. It gave no additional
 allocation reduction. Tests mutate returned lists, check failed Apply
 leaves both states intact and retry the corrected entry. CPU timing
 awaits FTS-205 and quieter load (9.34/9.69/9.62).
+
+## CP5094 — Applying pending Raft proposals
+
+TestTT005RaftConfigurationProposalAllocations repeats the CP5093 workloads
+with testing.AllocsPerRun(100). The new limits passed 20 repetitions.
+
+| Workload | Allocations on 512440a40 | New upper bound |
+| --- | ---: | ---: |
+| Add and apply | 14 | 11 |
+| Add, apply and finalize | 18 | 14 |
+
+Apply validates incoming lists before checking index, term, transition
+and proposal equality. A matching pending entry supplies private storage.
+Followers still copy incoming lists. Unsorted local entries require a
+sortedness check before copying and sorting. Tests cover both paths,
+invalid members before stale indexes, retry and caller edits after Apply.
+CPU timing awaits FTS-205 and quieter load (13.20/10.68/9.96).
