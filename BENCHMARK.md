@@ -70791,3 +70791,24 @@ deferred at load 12.05/10.28/10.81.
 | 16 buckets with explicit ranges | 4 | 1 |
 | 16 full replicas | 4 | 2 |
 | Single node, full replica | 1 | 0 |
+
+## CP5050 — Partition ownership validation
+
+Under the store read lock, compare sharded replicas directly and walk
+full-replica nodes in order, skipping the primary. Snapshot callers
+still receive independent replica lists. Validation keeps the existing
+order of checks for shard, primary, replicas, fingerprint and fencing.
+
+TestTopologyStoreOwnershipValidationParity compares exact errors from
+the store and ClusterTopology across 128 combinations per configuration.
+It covers reordered, missing and trailing replicas and simultaneous
+stale fields. Each allocation sample measures 100 valid calls to
+ValidatePartitionWrite with an existing snapshot. All 20 repeats passed.
+CPU timing deferred at load 9.10/9.42/10.23.
+
+| Topology | Allocations per valid write check on ecf7ce098 | After |
+| --- | ---: | ---: |
+| 16 shards | 1 | 0 |
+| 16 full replicas, explicit primary | 2 | 0 |
+| 16 full replicas, fallback primary | 2 | 0 |
+| Single node | 0 | 0 |

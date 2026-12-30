@@ -79757,7 +79757,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 01:45 (0:04) CP5047 — [Direct replication target sorting](BENCHMARK.md#cp5047--direct-replication-target-sorting) reduced 2–4 allocations to at most one through eight remotes without elections. 200 repeated and 99 race checks passed.
 - [x] 2026-12-31 01:49 (0:02) CP5048 — [Direct route owners](BENCHMARK.md#cp5048--direct-route-owners) saved one candidate list per lookup without elections. 160 repeated and 100 race checks passed.
 - [x] 2026-12-31 01:54 (0:03) CP5049 — [Ownership by key](BENCHMARK.md#cp5049--ownership-by-key) reduced bucket lookup allocations from four to at most one. 520 final repeated and 122 race checks passed.
-- [ ] CP5050 — Screen validateNormalizedPartitionOwnership for copying replicas only to compare them. Preserve error text and precedence, stale snapshots, fencing and full-replica behavior before measuring.
+- [x] 2026-12-31 01:58 (0:02) CP5050 — [Partition ownership validation](BENCHMARK.md#cp5050--partition-ownership-validation) removed one or two allocations per valid multi-node write check. 120 final repeated and 192 race checks passed.
+- [ ] CP5051 — Check the remaining full-replica ownership snapshot copy. Preserve nil and capacity, primary exclusion, node order and caller isolation. Reject any memory tradeoff that outweighs the saving.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

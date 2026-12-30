@@ -8,6 +8,75 @@ import (
 
 var topologyStorePartitionOwnershipBenchmarkSink PartitionOwnership
 
+func TestTopologyStoreOwnershipValidationParity(t *testing.T) {
+	check := func(got, want error) {
+		t.Helper()
+		if (got == nil) != (want == nil) || got != nil && got.Error() != want.Error() {
+			t.Fatalf("got %v, want %v", got, want)
+		}
+	}
+	for _, mode := range []string{"sharded", "full", "fallback", "single"} {
+		topology := replicationRoutingBenchmarkTopology(16)
+		topology.FencingToken = 17
+		if mode != "sharded" {
+			topology.Mode, topology.Shards = TopologyModeFullReplica, nil
+			switch mode {
+			case "full":
+				topology.Self = topology.Nodes[7].ID
+			case "fallback":
+				topology.Self = ""
+			case "single":
+				topology.Nodes = topology.Nodes[:1]
+			}
+		}
+		store, err := NewTopologyStore(topology)
+		if err != nil {
+			t.Fatal(err)
+		}
+		ref := store.Get()
+		valid, ok := ref.OwnershipForKey("key")
+		if !ok {
+			t.Fatal("missing reference ownership")
+		}
+		for mask := range 128 {
+			o := valid
+			if mask&1 != 0 {
+				o.ShardID = 99
+			}
+			if mask&2 != 0 {
+				o.Primary = "other"
+			}
+			if mask&4 != 0 {
+				o.Replicas = append(append([]string(nil), o.Replicas...), "extra")
+			}
+			if mask&8 != 0 && len(o.Replicas) >= 2 {
+				o.Replicas = append([]string(nil), o.Replicas...)
+				o.Replicas[0], o.Replicas[1] = o.Replicas[1], o.Replicas[0]
+			}
+			if mask&16 != 0 {
+				o.TopologyFingerprint = "stale"
+			}
+			if mask&32 != 0 {
+				o.FencingToken--
+			}
+			if mask&64 != 0 && len(o.Replicas) > 0 {
+				o.Replicas = o.Replicas[:len(o.Replicas)-1]
+			}
+			check(store.ValidatePartitionOwnership(o), ref.ValidatePartitionOwnership(o))
+			check(store.ValidatePartitionWrite(o, "other", 16), ref.ValidatePartitionWrite(o, "other", 16))
+			check(store.ValidatePartitionWrite(o, valid.Primary, 16), ref.ValidatePartitionWrite(o, valid.Primary, 16))
+		}
+		cost := testing.AllocsPerRun(100, func() {
+			if err := store.ValidatePartitionWrite(valid, valid.Primary, valid.FencingToken); err != nil {
+				t.Fatal(err)
+			}
+		})
+		if cost != 0 {
+			t.Errorf("%s: %.0f allocations per valid write check, want zero", mode, cost)
+		}
+	}
+}
+
 func TestTopologyStoreOwnershipForKey(t *testing.T) {
 	bad := ClusterTopology{Mode: TopologyModeSharded, BucketCount: 1,
 		Shards: []TopologyShard{{ID: 1}}, BucketRanges: []TopologyBucketRange{{Shard: 2}}}
