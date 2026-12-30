@@ -72445,3 +72445,25 @@ and unsorted snapshots retain insertion-order filtering. Tests cover
 reload, replacement, deletion, duplicate boundaries and journal resolution.
 LevelDB pagination is unchanged. CPU timing awaits CP4493 and FTS-205
 (load 13.88/12.53/13.29).
+
+## CP5133 — Snapshot outbox ID lookup
+
+TestReplicationOutboxSnapshotSearchWork compared 01d30b2cd and the
+ordered lookup with count-mode coverage. Starting with 1024 even IDs
+from 2 through 2048, append 2050, replace 2048, complete missing 2047,
+remove 2048 and remove 2. Reopen the file and verify surviving jobs.
+
+| Lookup ID comparisons | Before | After |
+| --- | ---: | ---: |
+| Linear put and completion searches | 4098 | 0 |
+| Head and tail checks | 0 | 9 |
+| Binary search predicates | 0 | 30 |
+| Candidate equality checks | 0 | 3 |
+| Total | 4098 | 42 |
+
+Counts exclude the unchanged order check on append and persistence.
+Verified snapshots use the first matching index. Unordered or unverified
+snapshots retain a linear search. Tests cover duplicate IDs, a missing
+completion with a dead-letter update and in-memory state on save errors.
+LevelDB is unchanged. CPU timing awaits CP4493 and FTS-205
+(load 12.70/12.02/12.83).

@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5133 Snapshot outbox ID lookup — 2026-12-31 06:45 SGT
+
+- make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxSnapshotSearch' GOFLAGS='-count=1 -v' passed three tests on 01d30b2cd (zero scheduling wait plus 14.37s execution).
+- Same target with RUN=^TestReplicationOutboxSnapshotSearchWork$ and -count=1 -covermode=count using private profiles passed before (zero wait plus 17.86s) and after (4.21s plus 17.25s).
+- GOFLAGS=-race make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Outbox|JournalReplicationJobs|ReplicationRegion|ReplicationSequence|ReplicationFencing|LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|TR050ReplicationByteBudget|ReplicationJobEstimatedBytes|AsyncOutboxQueues|JournalBackedReplicationOutbox)' passed 163 (15.22s wait plus 33.77s execution).
+- Exact-path preview, apply and verify removed both coverage directories. Four optimization-tmp-current-status checks returned zero. Scoped /tmp scans empty.
+
 ## CP5132 Snapshot outbox pagination — 2026-12-31 06:41 SGT
 
 - make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxSnapshotPage' GOFLAGS='-count=1 -v' passed three tests on 5319ee511 (zero scheduling wait plus 14.43s execution).

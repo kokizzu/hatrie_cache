@@ -127,6 +127,93 @@ func TestReplicationOutboxJournalResultOwnership(t *testing.T) {
 	}
 }
 
+func TestReplicationOutboxSnapshotSearchWork(t *testing.T) {
+	store := &ReplicationOutboxStore{path: filepath.Join(t.TempDir(), "outbox")}
+	for id := uint64(2); id <= 2048; id += 2 {
+		store.snapshot.Jobs = append(store.snapshot.Jobs, replicationOutboxJob{ID: id})
+	}
+	if store.maxJobID() != 2048 {
+		t.Fatal("wrong restore maximum")
+	}
+	for _, id := range []uint64{2050, 2048} {
+		if err := store.putJob(replicationJob{id: id, result: ReplicationResult{Key: "updated"}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(store.snapshot.Jobs) != 1025 || store.snapshot.Jobs[1023].Result.Key != "updated" {
+		t.Fatal("tail replacement changed order")
+	}
+	for _, id := range []uint64{2047, 2048, 2} {
+		if err := store.deleteJob(id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reloaded, err := OpenReplicationOutbox(store.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	jobs := reloaded.snapshot.Jobs
+	if len(jobs) != 1023 || jobs[0].ID != 4 || jobs[1021].ID != 2046 || jobs[1022].ID != 2050 || jobs[1022].Result.Key != "updated" {
+		t.Fatal("unexpected persisted jobs")
+	}
+}
+
+func TestReplicationOutboxSnapshotSearchDuplicates(t *testing.T) {
+	for _, ids := range [][]uint64{{1, 4, 4, 9}, {9, 4, 1, 4}, {4, 4}, {1, 4, 4}} {
+		store := &ReplicationOutboxStore{path: filepath.Join(t.TempDir(), "outbox")}
+		for i, id := range ids {
+			store.snapshot.Jobs = append(store.snapshot.Jobs, replicationOutboxJob{ID: id, JournalSequence: uint64(i + 1)})
+		}
+		store.maxJobID()
+		if err := store.putJob(replicationJob{id: 4, journalSeq: 99}); err != nil {
+			t.Fatal(err)
+		}
+		first := true
+		var want []uint64
+		for i, id := range ids {
+			if id == 4 && first {
+				first = false
+				if store.snapshot.Jobs[i].JournalSequence != 99 {
+					t.Fatal("first duplicate was not replaced")
+				}
+				continue
+			}
+			want = append(want, uint64(i+1))
+		}
+		if err := store.deleteJob(4); err != nil {
+			t.Fatal(err)
+		}
+		if err := store.completeJob(8, 17, nil, true); err != nil {
+			t.Fatal(err)
+		}
+		got, err := OpenReplicationOutbox(store.path)
+		if err != nil || got.snapshot.DeadSeq != 17 || len(got.snapshot.Jobs) != len(want) {
+			t.Fatalf("missing job completion lost state: %v", err)
+		}
+		for i, seq := range want {
+			if got.snapshot.Jobs[i].JournalSequence != seq {
+				t.Fatalf("wrong surviving duplicate for %v", ids)
+			}
+		}
+	}
+}
+
+func TestReplicationOutboxSnapshotSearchSaveFailure(t *testing.T) {
+	store := &ReplicationOutboxStore{path: filepath.Join(t.TempDir(), "absent", "outbox")}
+	store.snapshot.Jobs = []replicationOutboxJob{{ID: 2}, {ID: 9}}
+	store.maxJobID()
+	if store.deleteJob(7) != nil || store.putJob(replicationJob{id: 7}) == nil {
+		t.Fatal("missing completion should skip save and insertion should report failure")
+	}
+	if store.putJob(replicationJob{id: 7, journalSeq: 12}) == nil || len(store.snapshot.Jobs) != 3 ||
+		store.snapshot.Jobs[2].JournalSequence != 12 {
+		t.Fatal("failed save changed replacement semantics")
+	}
+	if store.deleteJob(7) == nil || len(store.snapshot.Jobs) != 2 {
+		t.Fatal("failed save changed removal semantics")
+	}
+}
+
 func TestReplicationOutboxSnapshotPageTail(t *testing.T) {
 	store := &ReplicationOutboxStore{}
 	store.snapshot.Jobs = make([]replicationOutboxJob, 4096)

@@ -79840,7 +79840,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 06:31 (0:04) CP5130 — [FIFO replication dequeue](BENCHMARK.md#cp5130--fifo-replication-dequeue). Changed 512 slots instead of 65536 with zero steady-state allocations. Passed ordering, cancellation and 118 race checks.
 - [x] 2026-12-31 06:36 (0:03) CP5131 — [Pending replication ID bound](BENCHMARK.md#cp5131--pending-replication-id-bound). Two increasing bursts avoided 1047552 slot comparisons. Both baseline tests and 120 race checks passed.
 - [x] 2026-12-31 06:41 (0:03) CP5132 — [Snapshot outbox pagination](BENCHMARK.md#cp5132--snapshot-outbox-pagination). Ordered tail and empty page capacity fell from 2048 slots to 3. Passed three baseline tests and 160 race checks.
-- [ ] CP5133 — Screen snapshot outbox putJob and completion ID searches using verified order. Preserve first-match semantics, unsorted fallback, missing IDs, persistence and failure handling.
+- [x] 2026-12-31 06:45 (0:03) CP5133 — [Snapshot outbox ID lookup](BENCHMARK.md#cp5133--snapshot-outbox-id-lookup). Five operations fell from 4098 lookup comparisons to 42. Three baseline tests and 163 race checks passed.
+- [ ] CP5134 — Screen LevelDB outbox page allocation on exhausted and sparse reads. Check cursor, nil versus empty output, invalid records, full-page allocation cost, journal resolution and prior attempts.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

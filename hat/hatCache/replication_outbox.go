@@ -331,6 +331,36 @@ func (store *ReplicationOutboxStore) deadLetters() (uint64, []ReplicationDeadLet
 	return store.snapshot.DeadSeq, cloneReplicationDeadLetters(store.snapshot.DeadLetters)
 }
 
+// snapshotJobIndexLocked preserves first-match semantics for duplicate IDs.
+// Ordered snapshots normally append at the tail and complete at the head.
+func (store *ReplicationOutboxStore) snapshotJobIndexLocked(id uint64) int {
+	jobs := store.snapshot.Jobs
+	if !store.snapshotOrdered {
+		for i := range jobs {
+			if jobs[i].ID == id {
+				return i
+			}
+		}
+		return -1
+	}
+	if len(jobs) == 0 {
+		return -1
+	}
+	if jobs[0].ID == id {
+		return 0
+	}
+	if id > jobs[len(jobs)-1].ID {
+		return -1
+	}
+	i := sort.Search(len(jobs), func(i int) bool {
+		return jobs[i].ID >= id
+	})
+	if i < len(jobs) && jobs[i].ID == id {
+		return i
+	}
+	return -1
+}
+
 func (store *ReplicationOutboxStore) putJob(job replicationJob) error {
 	if store == nil || job.id == 0 {
 		return nil
@@ -357,11 +387,9 @@ func (store *ReplicationOutboxStore) putJob(job replicationJob) error {
 	}
 	store.mu.Lock()
 	defer store.mu.Unlock()
-	for idx, existing := range store.snapshot.Jobs {
-		if existing.ID == job.id {
-			store.snapshot.Jobs[idx] = record
-			return store.saveLocked()
-		}
+	if idx := store.snapshotJobIndexLocked(job.id); idx >= 0 {
+		store.snapshot.Jobs[idx] = record
+		return store.saveLocked()
 	}
 	// Replacement and deletion preserve order. Only an append can break it.
 	if n := len(store.snapshot.Jobs); n == 0 {
@@ -412,15 +440,11 @@ func (store *ReplicationOutboxStore) completeJournalJob(id uint64, journalSequen
 	store.mu.Lock()
 	defer store.mu.Unlock()
 	changed := updateDeadLetters
-	for idx, job := range store.snapshot.Jobs {
-		if job.ID != id {
-			continue
-		}
+	if idx := store.snapshotJobIndexLocked(id); idx >= 0 {
 		copy(store.snapshot.Jobs[idx:], store.snapshot.Jobs[idx+1:])
 		store.snapshot.Jobs[len(store.snapshot.Jobs)-1] = replicationOutboxJob{}
 		store.snapshot.Jobs = store.snapshot.Jobs[:len(store.snapshot.Jobs)-1]
 		changed = true
-		break
 	}
 	if updateDeadLetters {
 		store.snapshot.DeadSeq = deadSeq
