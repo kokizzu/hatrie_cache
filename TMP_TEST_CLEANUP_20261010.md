@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5032 Journal reference checks — 2026-12-31 00:30 SGT
+
+- [x] Agent helper test PKG=./hat/hatCache. Three baseline tests passed in 2.76s. New tests found map ordering and redundant copies (15.23s wait + 16.35s). Single-pair fixture isolated the allocation failure (72.58s wait + 16.65s).
+- [x] RUN=^Test.*Outbox passed 20 normal (20.83s wait + 16.17s) and 20 race (4.69s wait + 35.79s). Race allocation stress failed 6/20 in 2.35s. After separating allocation coverage, GOFLAGS=-count=20 passed 400 checks in 20.64s and GOFLAGS=-race passed 19 in 33.50s. LevelDB used t.TempDir and deferred close. All eight immediate optimization-tmp-current-status audits returned zero.
+
 ## CP5031 Two-term ranked schedule — 2026-12-31 00:20 SGT
 
 - [x] Agent helper test PKG=./hat/hatDataStructure RUN=^TestFTS150PairSchedule$ exposed missing pairSchedule in 0.36s then passed 39 checks in 4.00s. test-rpd197-frames caught absent FTS147BOUND in 0.71s then passed 135 tests in 0.83s. test-fts073-controls passed 337 in 114.657s. test-sql-secondary-controls caught missing report dispatch in 10.000s then passed 42 in 35.995s. Both sets of 29 reported dependency directories were absent. Live report exited 2 in 0.22s without a receipt. Paired Make dispatch checked by dry run only.

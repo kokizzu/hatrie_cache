@@ -326,11 +326,13 @@ func (store *ReplicationOutboxStore) putJob(job replicationJob) error {
 	if store == nil || job.id == 0 {
 		return nil
 	}
-	record := newReplicationOutboxJob(job)
+	var record replicationOutboxJob
+	if store.levelDB && job.journalSeq != 0 && store.journal != nil {
+		record = replicationOutboxJob{ID: job.id, JournalSequence: job.journalSeq}
+	} else {
+		record = newReplicationOutboxJob(job)
+	}
 	if store.levelDB {
-		if job.journalSeq != 0 && store.journal != nil {
-			record = replicationOutboxJob{ID: job.id, JournalSequence: job.journalSeq}
-		}
 		data, err := store.marshalJob(record)
 		if err != nil {
 			return err

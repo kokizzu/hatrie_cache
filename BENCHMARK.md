@@ -70384,3 +70384,27 @@ CP5029. Synthetic reports covered complete output and rejections at
 shared and big, leaving 35 and 31 cases respectively. No live timing
 receipt exists. FTS-205 was unavailable and loads 16.69/15.58/15.36
 exceeded the limit. No production change.
+
+## CP5032 — Journal reference allocations
+
+On b7478d8d5, LevelDB putJob copied every task and cloned the result
+before replacing both with two IDs when a journal was attached and
+the sequence was nonzero. Select the record first. Keep the existing
+codec and write path. Earlier journal measurements concerned sync costs.
+
+Go 1.26.11, TestReplicationOutboxReferenceAllocations, 100 calls per
+arm. Compare one 4096-byte task and two timestamps with the same IDs
+alone. A closed store stops both arms after encoding, before database I/O.
+Extra allocations count only positive differences from the ID control.
+
+| Codec | Baseline full / IDs | Extra before | Extra after |
+| --- | ---: | ---: | ---: |
+| Binary | 8 / 5 | 3 | 0 |
+| JSON | 8 / 5 | 3 | 0 |
+
+Both codecs passed 20 normal repetitions. Real LevelDB bytes matched
+for attached references, absent journals and zero sequences. Restart
+recovery passed. Use one metadata pair for binary byte comparisons
+because map order varies. Exclude allocation counts from race builds
+after 6/20 JSON comparisons varied by one allocation. Keep race coverage
+for storage and recovery. No latency claim at load 13.17/13.70/14.39.
