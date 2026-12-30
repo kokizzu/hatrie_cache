@@ -28,6 +28,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    quantile-consumers) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatCache/quantile_consumers_test.go) ;;
     quantile-reach) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatDataStructure/quantile_reachability_test.go) ;;
     quantile-memory) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatCache/quantile_memory_test.go) ;;
     quantile-size|quantile-heap|quantile-inputs|quantile-cpu) fixtures=(hat/hatDataStructure/quantile_size_test.go) ;;
@@ -104,7 +105,8 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
-if [[ ${1:-} == quantile-inputs || ${1:-} == quantile-cpu || ${1:-} == quantile-memory || ${1:-} == quantile-reach ]]; then
+if [[ ${1:-} == quantile-inputs || ${1:-} == quantile-cpu || ${1:-} == quantile-memory ||
+      ${1:-} == quantile-reach || ${1:-} == quantile-consumers ]]; then
     source_file=hat/hatDataStructure/quantile.go
     fixture=hat/hatDataStructure/quantile_size_test.go
     for arm in primary borrowed; do
@@ -126,9 +128,15 @@ if [[ ${1:-} == quantile-inputs || ${1:-} == quantile-cpu || ${1:-} == quantile-
             echo "$arm reachability verified in $((SECONDS-started))s including build"
             continue
         fi
-        if [[ $1 == quantile-memory ]]; then
+        if [[ $1 == quantile-memory || $1 == quantile-consumers ]]; then
             go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
             echo "$arm cache build in $((SECONDS-started))s"
+            if [[ $1 == quantile-consumers ]]; then
+                ./"$arm.test" -test.v -test.run '^TestQuantileSizeConsumers$' | tee "$arm.log"
+                sed -n 's/^.*: quantile-consumer //p' "$arm.log" > "$arm.consumers"
+                test "$(wc -l < "$arm.consumers")" -eq 4
+                continue
+            fi
             GOMAXPROCS=1 GOGC=100 HATRIE_QUANTILE_PHASE=cold HATRIE_QUANTILE_COMMAND=INFOQ HATRIE_QUANTILE_SHAPE=compressed \
                 ./"$arm.test" -test.v -test.run '^TestQuantileCacheMemory$' | tee "$arm.preflight"
             grep -q '^--- PASS: TestQuantileCacheMemory ' "$arm.preflight"
@@ -146,6 +154,11 @@ if [[ ${1:-} == quantile-inputs || ${1:-} == quantile-cpu || ${1:-} == quantile-
         test "$(wc -l < "$arm.inputs")" -eq 8
         echo "$arm inputs verified in $((SECONDS-started))s including build"
     done
+    if [[ $1 == quantile-consumers ]]; then
+        cmp primary.consumers borrowed.consumers
+        sha256sum primary.consumers borrowed.consumers
+        exit 0
+    fi
     if [[ $1 == quantile-reach ]]; then
         cmp primary.probes borrowed.probes
         exit 0

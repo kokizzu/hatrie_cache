@@ -1,5 +1,9 @@
 # Sketch and filter benchmark coverage
 
+.PHONY: test-quantile-size-consumers
+test-quantile-size-consumers:
+	bash scripts/test_primary_fixtures.sh quantile-consumers
+
 .PHONY: test-quantile-reachability
 test-quantile-reachability:
 	bash scripts/test_primary_fixtures.sh quantile-reach

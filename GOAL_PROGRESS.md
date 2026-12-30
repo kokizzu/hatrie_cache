@@ -79662,7 +79662,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 18:17 (0:01) CP4952 — [Fenwick size screen](BENCHMARK.md#cp4952--fenwick-encoded-size-remains-on-hold) passed 11 structure and five cache checks. Preserve both resource holds and the rejected reference-clearing experiment.
 - [x] 2026-12-30 18:21 (0:02) CP4953 — [Quantile cache memory](BENCHMARK.md#cp4953--quantile-cache-memory) matched replies across 72 observations. Six overlapping retained-heap median increases remain unresolved. No adoption.
 - [x] 2026-12-30 18:24 (0:01) CP4954 — [Quantile backing array reachability](BENCHMARK.md#cp4954--quantile-backing-array-reachability) matched across both builds. All 24 encoding probes released the source by the first GC and all 24 controls behaved as expected.
-- [ ] CP4955 — Verify monitoring preview and LevelDB hot-value size parity in both quantile builds. Six CP4953 retained-heap warnings remain open.
+- [x] 2026-12-30 18:30 (0:03) CP4955 — [Monitoring and LevelDB parity](BENCHMARK.md#cp4955--quantile-monitoring-and-leveldb-parity) passed four exact spill boundaries and reloads in each build.
+- [ ] CP4956 — Reconcile live size classes and residual heap for all eight quantile workloads. Keep six CP4953 warnings open and production unchanged.
 - [ ] Quantile timing — FTS-205 receipt absent and loads 14.13/15.57/16.88 exceeded 8 at 18:12 SGT. Require CP4950 controls before comparison.
 - [ ] Count-Min timing — Await terminal FTS-205 receipt, quiet host and stable controls.
 - [ ] Bloom CPU timing — Await terminal FTS-205 receipt, quiet host and stable primary controls.

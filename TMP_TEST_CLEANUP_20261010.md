@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4955 Quantile consumers — 2026-12-30 18:30 SGT
+
+On 5ec9a7828 the focused cache baseline passed 13 checks in 19.57s
+and the expanded selection passed 18 in 16.49s. The heavy target
+`test-quantile-size-consumers` passed in 81.01s, including 53s and 25s
+cache builds. Verified removal of `/tmp/hatrie-primary-fixtures.ZseowK7D`
+including temporary LevelDB stores. Owned-temp audits returned zero
+after each run. Reuse until the fixture or affected paths change.
+
 ## CP4954 Quantile reachability — 2026-12-30 18:24 SGT
 
 The heavy target `test-quantile-reachability` took 23.34s on 2aae04976.

@@ -68275,3 +68275,24 @@ because weak pointer clearing is runtime-dependent. No production change.
 For CP4955 verify the remaining monitoring preview and LevelDB hot-value
 size callers against both isolated builds. Check exact output and input
 ownership before any resource comparison. Preserve CP4953 warnings.
+
+## CP4955 — Quantile monitoring and LevelDB parity
+
+On 5ec9a7828, `make -s test-quantile-size-consumers` compared the primary
+and borrowed builds using the HTTP /api/entries route and real temporary
+LevelDB stores. Empty, singleton, compressed and wide sketches reported
+39, 69, 4,390 and 134,101 bytes. Each stayed resident at its exact cap
+and spilled at one byte below it. Both builds returned the expected
+sample and summary counts. After reloading through QuantileSketchInfoChecked,
+the full monitoring response and DUMP matched their originals.
+
+Both ordered manifests of spill bytes and response and dump digests had
+SHA-256 `d158f7fdb782d43f2138cb3ce35306cd92fa164793c153225cb928642b82f141`.
+This covers correctness only. The CP4953 warnings and CPU gates remain.
+
+For CP4956 use the existing cache memory fixture to separate live objects
+by allocator size class after one GC. Record changes from a pre-query
+sample, the unclassified byte remainder and the unchanged-reference
+spread. Cover all eight CP4953 workloads with the same rotations. Check
+that the accounting reconciles before interpreting differences. Keep
+this diagnostic separate from acceptance and preserve CP4953 results.
