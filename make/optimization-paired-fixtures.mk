@@ -277,6 +277,11 @@ fts147-parity fts147-race fts147-paired:
 fts205winner-race:
 	python3 -B scripts/bloom_restore_frames.py --winner-race
 
+ranked_borrow_spare_checks := $(addprefix fts206borrow-,reuse short ranked positions single race)
+.PHONY: $(ranked_borrow_spare_checks)
+$(ranked_borrow_spare_checks):
+	python3 -B scripts/bloom_restore_frames.py --borrow-spare $(lastword $(subst -, ,$@))
+
 .PHONY: inspect-fts206spare-frames fts206spare-memory fts206spare-race
 fts206spare-race:
 	python3 -B scripts/bloom_restore_frames.py --spare-drain-race

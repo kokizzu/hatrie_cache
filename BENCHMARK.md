@@ -69971,3 +69971,54 @@ Each block is approximately ten percentage points saved.
 
 No timing receipt or production change. At 23:25 SGT loads were
 18.82/20.18/20.74, above the CP4493 limits.
+
+## CP5019 — Borrowed ranked postings with spare output
+
+At 8fb820fb5 on Go 1.26.11 linux/amd64, CP4690 still used 44,512 B
+for a large reusable query after removing heap growth, boxing and
+result copies. CP4563 saved 44,380 B on dense queries by borrowing the
+only resolved posting or a posting covering all rows under the existing
+read lock. Combine those overlays without changing scoring, term order,
+uncovered unions or the CP4690 extreme-K1 fallback. A test verifies that
+only the union differs from CP4690. Keep CP4522's escaping suffix sort
+and CP4466's unsafe ordering shortcuts closed.
+
+Run make targets fts206borrow-ranked, -reuse, -short, -single, -positions
+and -race. Primary → combined, allocated bytes per query from eight
+calls in each fresh single-P process at memprofilerate=1. All 88 profiles
+reported zero live query bytes. Fresh counts use AllocsPerRun(5).
+Each block rounds fresh byte savings to ten percentage points.
+
+| Case | Fresh allocations | Fresh B | Reused B | One row short B | Saved |
+|---|---:|---:|---:|---:|---|
+| large | 4140 → 3 | 500544 → 65668 | 435008 → 132 | 525120 → 90244 | █████████ |
+| all | 8241 → 4 | 959376 → 139448 | 820112 → 184 | 992144 → 172216 | █████████ |
+| exact | 89 → 3 | 8072 → 1284 | 6920 → 132 | 9224 → 2436 | ████████ |
+| replace | 136 → 3 | 53888 → 1924 | 52096 → 132 | 55296 → 3332 | ██████████ |
+| one | 28 → 3 | 44624 → 148 | 44608 → 132 | 44640 → 164 | ██████████ |
+| repeated | 44 → 4 | 45656 → 352 | 45496 → 192 | 45816 → 512 | ██████████ |
+| custom | 136 → 3 | 53888 → 1924 | 52096 → 132 | 55296 → 3332 | ██████████ |
+| miss | 2 → 2 | 132 → 132 | 132 → 132 | 132 → 132 | – |
+
+| Coverage | B/query | Positions | B/query |
+|---|---:|---|---:|
+| dense | 45600 → 292 | wide | 9664 → 8448 |
+| repeated | 49272 → 1056 | repeated | 12848 → 11776 |
+| partial | 44712 → 240 | boundary | 7232 → 6016 |
+| sparse | 1624 → 292 | above | 7232 → 6016 |
+| unicode | 2632 → 468 | large | 3392 → 2176 |
+| multi | 45648 → 344 | tiny | 496 → 216 |
+| miss | 132 → 132 | single | 2336 → 344 |
+| empty | 128 → 128 | missing | 132 → 132 |
+| lateCover | 45648 → 344 | spread | 19344 → 18128 |
+| uncovered | 1872 → 944 | collision | 19344 → 18128 |
+
+38 cases saved bytes and six tied. All three large layouts saved
+another 44,380 B over CP4690. Reusable large now uses 132 B. This
+comparison isolates the posting shortcut from earlier heap changes.
+The caller frame is 720 B versus primary 736 B and CP4690 712 B.
+The scoring callback stayed at 248 B and the drain used 8 B. Race
+checks passed eight workloads and 26 extra checks per build.
+No production change. Require component qualification, unchanged
+controls and CPU comparisons against primary and both components,
+including uncovered queries, before adoption. No timing schedule opened.

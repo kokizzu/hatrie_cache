@@ -798,6 +798,24 @@ class BloomFrameTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             frames.ranked_frames(source + fix, words=True)
 
+    def test_borrow_spare_changes_only_union(self):
+        source = frames.ranked_insertion_source()
+        with tempfile.TemporaryDirectory() as tmp:
+            def trial(overlay):
+                overlay(tmp)
+                return (Path(tmp) / source.name).read_text()
+
+            spare = trial(frames.ranked_spare_overlay)
+            borrowed = trial(frames.ranked_borrow_overlay)
+            combined = trial(frames.ranked_borrow_spare_overlay)
+        def union(text):
+            start = text.index("candidates := NewRoaringBitmap()")
+            return text[start:text.index("top := rankedTokenPostingsHeap{}", start)]
+
+        self.assertEqual(union(spare), union(source.read_text()))
+        self.assertNotEqual(union(spare), union(borrowed))
+        self.assertEqual(combined, spare.replace(union(spare), union(borrowed)))
+
     def test_spare_drain_requires_room_for_every_hit(self):
         with tempfile.TemporaryDirectory() as tmp:
             frames.ranked_spare_overlay(tmp)

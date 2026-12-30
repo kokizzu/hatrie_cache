@@ -36140,6 +36140,20 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5019 Ranked posting and output reuse — 2026-12-30 23:31 SGT
+
+- [x] test-rpd197-frames caught the missing combined overlay in 0.66s then passed 124 tests in 0.66s. test-fts073-controls passed 337 in 77.310s.
+- [x] Six fts206borrow targets via the heavy helper waited 0.00s each. Verified every listed scratch path absent. All nine immediate optimization-tmp-current-status audits were empty.
+
+| Target suffix | Total | Primary build | Trial build | Removed |
+|---|---:|---:|---:|---|
+| reuse | 12.00s | 0.55s | 4.25s | /tmp/fts201-002-ap9yhuxp |
+| ranked | 8.17s | 0.54s | 0.49s | /tmp/fts201-002-jv3xjfvp |
+| short | 8.39s | 0.51s | 0.48s | /tmp/fts201-002-drho4s2_ |
+| single | 8.17s | 0.56s | 0.58s | /tmp/fts112cover-001-59ke2njr |
+| positions | 8.16s | 0.50s | 0.55s | /tmp/fts150map-001-yp2frsg6 |
+| race | 31.43s | 9.78s | 9.57s | /tmp/fts201-002-i649glr7 |
+
 ## CP5018 FTS-205 corpus check — 2026-12-30 23:25 SGT
 
 - [x] make -s test-fts073-controls failed only the changed-corpus test in 89.716s. After sharing the existing fixture digest all 337 passed in 56.660s.

@@ -5082,7 +5082,7 @@ def ranked_single_score_overlay(tmp):
     return write_position_overlay(tmp, source, text + "\n" + helper + "\n")
 
 
-def ranked_borrow_overlay(tmp):
+def ranked_borrow_overlay(tmp, *, prepared=None):
     # The only resolved posting is already the union, even when sparse.
     return ranked_union_overlay(tmp, """	for _, term := range terms {
 		if len(terms) == 1 || index.termRefRows[term.termID] == uint64(len(index.rows)) {
@@ -5090,7 +5090,7 @@ def ranked_borrow_overlay(tmp):
 			break
 		}
 	}
-""")
+""", prepared=prepared)
 
 
 def ranked_ranges_overlay(tmp):
@@ -5124,9 +5124,9 @@ func (index *TokenPostingsIndex) rankedRanges(terms []tokenPostingsRankTerm) Roa
     return ranked_union_overlay(tmp, "\tcandidates = index.rankedRanges(terms)\n", helper)
 
 
-def ranked_union_overlay(tmp, fast, helper=""):
+def ranked_union_overlay(tmp, fast, helper="", *, prepared=None):
     source = ranked_coverage_source()
-    text = source.read_text() + helper
+    text = (source.read_text() if prepared is None else prepared) + helper
     start = text.index("\tfor _, term := range terms {", text.index("candidates := NewRoaringBitmap()"))
     end = text.index("\n\ttop := rankedTokenPostingsHeap{}", start)
     fast += "\tif candidates.Count() == 0 {\n"

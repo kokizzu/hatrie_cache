@@ -992,7 +992,7 @@ def ranked_hole_overlay(tmp):
     return write_position_overlay(tmp, source, ranked_hole_repair(type_ranked_insertion(source.read_text())))
 
 
-def ranked_spare_overlay(tmp):
+def ranked_spare_source():
     source, text = ranked_drain_source(narrow=True)
     text = ranked_hole_repair(type_ranked_insertion(text))
     # Append in one step, as the original output path does. Keep dst
@@ -1010,7 +1010,18 @@ def ranked_spare_overlay(tmp):
 			return out[:len(dst)+len(top)], nil
 		}""")
     text = text.replace('\t"container/heap"\n', '').replace("heap.Init(&top)", setup)
-    return write_position_overlay(tmp, source, text)
+    return source, text
+
+
+def ranked_spare_overlay(tmp):
+    return write_position_overlay(tmp, *ranked_spare_source())
+
+
+def ranked_borrow_spare_overlay(tmp):
+    source, text = ranked_spare_source()
+    if source != ranked_insertion_source():
+        raise ValueError("inconsistent ranked input")
+    return ranked_borrow_overlay(tmp, prepared=text)
 
 
 def ranked_winner_overlay(tmp):
@@ -1095,6 +1106,7 @@ def main():
     destinations = ("fts113", "fts201", "fts205", "fts205drain", "fts206drain", "fts206spare",
                     "fts206init", "fts194suffix", "fts205initsuffix")
     group.add_argument("--spare-drain-race", action="store_true")
+    group.add_argument("--borrow-spare", choices=("reuse", "short", "ranked", "positions", "single", "race"))
     group.add_argument("--reserved-drain-race", action="store_true")
     group.add_argument("--typed-drain-race", action="store_true")
     group.add_argument("--group-extra", choices=(FTS147GROUP.candidate, FTS147CURSOR.candidate))
@@ -1137,6 +1149,24 @@ def main():
     group.add_argument("--subscription-storage", action="store_true")
     group.add_argument("--functional-indexed", choices=("storage", "race"))
     args = parser.parse_args()
+    if args.borrow_spare:
+        base, _ = ranked["fts206spare"]
+        spec = replace(base, required=tuple(dict.fromkeys(base.required + FTS112COVER.required)),
+                       test_pattern=base.test_pattern.replace("FTS205|", "FTS207Rank|FTS205|"))
+        if args.borrow_spare == "race":
+            paired_binaries(spec, ranked_borrow_spare_overlay, parity_only=True, race=True)
+            return
+        if args.borrow_spare in ("positions", "single"):
+            workload = FTS150MAP if args.borrow_spare == "positions" else FTS112COVER
+            spec = replace(workload, candidate=base.candidate)
+
+        def inspect_combined(arm, binary, env):
+            frames[arm] = inspect_ranked(arm, binary, env)
+            if arm != "primary" and not fits(frames["primary"], frames[arm]):
+                raise RuntimeError("borrowed posting and spare output frame growth")
+
+        compare_query_memory(spec, ranked_borrow_spare_overlay, args.borrow_spare, inspect_binary=inspect_combined)
+        return
     if args.command_distance_frames:
         return compare_path_frames(args.command_distance_frames, CALL_PACKAGE, COMMAND_DISTANCE_PATH, command_distance_frames)
     if args.roaring_split_frames:

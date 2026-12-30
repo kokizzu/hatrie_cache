@@ -79726,7 +79726,9 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 23:15 (0:02) CP5016 — [Bitmap writer size hints](BENCHMARK.md#cp5016--bitmap-writer-size-hints) verified exact bytes, two fallback paths and 1/0 allocations across eight cases. No allocation opportunity.
 - [x] 2026-12-30 23:19 (0:02) CP5017 — [FTS-205 host availability](BENCHMARK.md#cp5017--fts-205-host-availability) reviewed 165 observations. Eight passed initial load and runnable limits. No reliable recurring quiet hour.
 - [x] 2026-12-30 23:25 (0:04) CP5018 — [Ranked benchmark corpus verification](BENCHMARK.md#cp5018--ranked-benchmark-corpus-verification) now rejects a one-document change. All 337 tests passed. Both real builds reproduced eight allocation pairs. Reused CP4718 race and CP4484 memory evidence.
-- [ ] CP5019 — Attribute remaining ranked-query allocations using existing profiles and source. Cross-check prior heap, suffix and destination trials before selecting a distinct change.
+- [x] 2026-12-30 23:31 (0:05) CP5019 — [Borrowed ranked postings with spare output](BENCHMARK.md#cp5019--borrowed-ranked-postings-with-spare-output) passed race and 44 heap comparisons. Large reuse saved another 44,380 B over CP4690. Caller frame 8 B above CP4690, 16 B below primary.
+- [ ] CP5020 — Screen remaining wide ranked-query allocations against CP4627–4628 and CP5019. Identify the largest distinct source before a trial.
+- [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.
 - [ ] FTS-205 measurement window — At 23:18 SGT loads were 25.76/23.37/21.60. Check preflight after sustained recovery before reserving a slot. Keep CP4493 gates.
 - [ ] Fixed binary decode timing — Missing FTS-205. Load 22.13/21.12/20.14 above 8. Require CP5013 controls.
 - [ ] Binary byte decode timing — Missing FTS-205. Load 18.42/20.11/20.20 above 8. Require CP5008 controls.
