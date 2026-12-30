@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4922 Roaring snapshot frames — 2026-12-30 16:13 SGT
+
+On 9e6d21a9c the agent-tools focused baseline passed seven checks in
+0.44s. Heavy test-roaring-snapshot-frames passed 21 checks and printed
+ordinary objdump in 21.62s. Both waits were 0.00s. Verified removal of
+/tmp/hatrie-primary-fixtures.NlOBEhtq at 16:13:11. Both owned temp
+audits returned zero.
+
 ## CP4921 Sparse scheduler — 2026-12-30 16:10 SGT
 
 On 87ab2e9d8 test-fts259-controls failed on the missing sparse protocol

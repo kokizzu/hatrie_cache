@@ -67475,3 +67475,29 @@ verifies parity, both call paths and CP4920 input order before scheduling.
 On 87ab2e9d8 the entry point stopped at the missing FTS-205 receipt.
 Neither phase produced a receipt. The 455 simulated calls in runner tests
 verify ordering only and supply no performance evidence.
+
+## CP4922 — Roaring snapshot writer baseline
+
+On 9e6d21a9c with Go 1.26.11 linux/amd64, `make -s test-roaring-snapshot-frames`
+passed 21 checks including 13 independent payload cases. The shared
+fixtures use consecutive high keys ending at the maximum. Narrowing to
+uint32 preserves their order and all low 16-bit values. Output matched
+the reference before and after source mutation. Restore matched the set.
+
+| Frame | SP subtraction | Bytes including saved BP | 256 B blocks rounded up |
+|---|---:|---:|---|
+| RoaringBitmap.Snapshot | 0xe8 | 240 | █ |
+| roaringBitmapContainer.snapshot | 0x20f8 | 8448 | █████████████████████████████████ |
+
+The call at roaring.go line 320 enters the frame at line 464 before the
+line 466 bitmap test. Arrays jump to line 474, skipping the clear of
+1,024 words at SP+0x20. The 8,192 B reservation still applies to arrays.
+The portable caller is snapshotEntryForStoreLockedWithStats through
+roaringBitmapData.Snapshot. Live DUMP uses appendCommandDumpRoaringBitmapBinary.
+The earlier restore single-decode calibration failed with 13.57% paired
+CPU spread on sparse arrays. Keep it closed. This screen covers writing.
+
+CP4923 will compare sibling array and bitmap writers in isolation. Require
+the same 21 checks, both direct calls, caller at most 240 B, each writer
+at most 8,448 B and array path below 8,688 B. Reject any bitmap path
+growth. Check allocation costs and stable CPU controls before adoption.

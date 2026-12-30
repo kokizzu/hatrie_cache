@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-roaring-snapshot-frames
+test-roaring-snapshot-frames:
+	bash scripts/test_primary_fixtures.sh roaring-frames
+
 .PHONY: test-sparse-snapshot-primary
 test-sparse-snapshot-primary:
 	bash scripts/test_primary_fixtures.sh sparse-snapshot

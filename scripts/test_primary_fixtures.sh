@@ -22,6 +22,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    roaring-frames) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go hat/hatDataStructure/roaring_snapshot_wire_test.go) ;;
     sparse-snapshot|sparse-reuse|sparse-split|sparse-heap|sparse-race|sparse-inputs|sparse-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
@@ -84,6 +85,15 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == roaring-frames ]]; then
+    go test -mod=readonly -c -o primary.test ./hat/hatDataStructure
+    ./primary.test -test.v -test.run '^TestRoaringBitmap(SnapshotWire|SnapshotRestoreCharacterization|FixedBitmapBackingPreservesTransitions|IsUsableByImporters)$' | tee primary.log
+    test "$(grep -c -- '--- PASS: TestRoaringBitmapSnapshotWire/' primary.log)" -eq 13
+    test "$(grep -c -- '--- PASS: TestRoaringBitmap' primary.log)" -eq 21
+    go version
+    go tool objdump -s '^hatrie_cache/hat/hatDataStructure\.(RoaringBitmap\.Snapshot|roaringBitmapContainer\.snapshot)$' primary.test
+    exit 0
+fi
 if [[ ${1:-} == sparse-* ]]; then
     src=hat/hatDataStructure/sparse_bitset.go
     candidate=${1#sparse-}
