@@ -23,6 +23,95 @@ func topologyForCommit(fencingToken uint64) ClusterTopology {
 	}
 }
 
+func TestTopologyStoreApplyConsensusCommitErrorOrder(t *testing.T) {
+	store, err := NewTopologyStore(topologyForCommit(1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	fp := store.Fingerprint()
+	bad := TopologyCommit{ExpectedFingerprint: " " + fp + " "}
+	decision := hatTopology.TopologyConsensusDecision{
+		ExpectedFingerprint: fp, Required: 1,
+		Voters: []string{"a"}, Acknowledged: []string{"a"},
+	}
+	for _, target := range []*TopologyStore{nil, store} {
+		check := func(d hatTopology.TopologyConsensusDecision, want error) {
+			t.Helper()
+			got, err := target.ApplyConsensusCommit(bad, d)
+			if got != (TopologyCommitResult{}) || err == nil || !errors.Is(err, want) {
+				t.Fatalf("got %+v, %v, want %v", got, err, want)
+			}
+		}
+		d := decision
+		check(d, hatTopology.ErrTopologyConsensusUnsatisfied)
+		d.Satisfied = true
+		d.CandidateFingerprint = "mismatch"
+		check(d, hatTopology.ErrTopologyConsensusInvalid)
+		d.CandidateFingerprint = ""
+		if target == nil {
+			if _, err := target.ApplyConsensusCommit(bad, d); err == nil || err.Error() != "hatriecache: topology store is nil" {
+				t.Fatalf("nil store precedence: %v", err)
+			}
+		} else {
+			check(d, hatTopology.ErrTopologyCommitInvalid)
+		}
+	}
+	if store.Fingerprint() != fp || store.FencingToken() != 1 {
+		t.Fatal("rejected consensus changed store")
+	}
+}
+
+func TestTopologyStoreApplyConsensusCommitAllocations(t *testing.T) {
+	for _, n := range []int{1, 16, 256} {
+		input := ClusterTopology{Nodes: []TopologyNode{{ID: "a"}, {ID: "b"}}}
+		for i := range n {
+			input.Shards = append(input.Shards, TopologyShard{ID: uint32(i), Primary: "a", Replicas: []string{"b"}})
+		}
+		store, err := NewTopologyStore(input)
+		if err != nil {
+			t.Fatal(err)
+		}
+		const runs = 100
+		// Prepare bound decisions outside measurement, including the warmup.
+		fingerprints := make([]string, runs+2)
+		for i := range fingerprints {
+			input.FencingToken = uint64(i)
+			fingerprints[i] = input.Fingerprint()
+		}
+		d := hatTopology.TopologyConsensusDecision{
+			Voters: []string{"a", "b", "c"}, Acknowledged: []string{"a", "b"}, Required: 2,
+		}
+		var proposal TopologyCommit
+		i := 0
+		for _, mode := range []string{"install", "retry", "unsatisfied"} {
+			d.Satisfied = mode != "unsatisfied"
+			cost := testing.AllocsPerRun(runs, func() {
+				if mode == "install" {
+					i++
+					input.FencingToken = uint64(i)
+					d.ExpectedFingerprint, d.CandidateFingerprint = fingerprints[i-1], fingerprints[i]
+					proposal = TopologyCommit{ExpectedFingerprint: d.ExpectedFingerprint, Topology: input}
+				}
+				got, err := store.ApplyConsensusCommit(proposal, d)
+				if !d.Satisfied {
+					if !errors.Is(err, hatTopology.ErrTopologyConsensusUnsatisfied) || got != (TopologyCommitResult{}) {
+						t.Fatalf("unsatisfied: %+v %v", got, err)
+					}
+				} else if err != nil || got.Applied != (mode == "install") || got.AlreadyApplied != (mode == "retry") || got.CurrentFingerprint != fingerprints[i] {
+					t.Fatalf("%s: %+v %v", mode, got, err)
+				}
+			})
+			limit := n + 3
+			if !d.Satisfied {
+				limit = 0
+			}
+			if cost > float64(limit) {
+				t.Errorf("%d shards %s: %.0f allocations, want <=%d", n, mode, cost, limit)
+			}
+		}
+	}
+}
+
 func TestTopologyStoreApplyConsensusCommitIsAtomicAndRetrySafe(t *testing.T) {
 	store, err := NewTopologyStore(topologyForCommit(1))
 	if err != nil {

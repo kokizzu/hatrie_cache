@@ -71118,3 +71118,22 @@ Both passed 20 repeats in memory. CPU timing deferred at 9.00/9.13/9.29.
 | 1 | 15 | 15 | 4 |
 | 16 | 75 | 75 | 19 |
 | 256 | 1,035 | 1,035 | 259 |
+
+## CP5067 — Applying consensus commits
+
+ApplyConsensusCommit rejects unsatisfied decisions before normalization.
+For satisfied decisions the same owned candidate supplies the fingerprint
+for decision validation and the topology for installation. Decision
+errors still precede nil-store and malformed-candidate errors.
+
+TestTopologyStoreApplyConsensusCommitAllocations uses AllocsPerRun(100)
+on two nodes, one replica per shard and two acknowledgements from three
+voters. Fingerprints are prepared outside measurement. Installs advance
+the token, retries replay the last proposal and unsatisfied decisions
+reject it. Twenty repeats passed. CPU timing deferred at 8.05/8.69/9.09.
+
+| Shards | Install or retry on d5e0aa61f | New upper bound | Unsatisfied on d5e0aa61f | New upper bound |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 8 | 4 | 4 | 0 |
+| 16 | 38 | 19 | 19 | 0 |
+| 256 | 518 | 259 | 259 | 0 |

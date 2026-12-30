@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5067 Applying consensus commits — 2026-12-31 03:01 SGT
+
+Agent-tools TestTopologyStoreApplyConsensusCommit on d5e0aa61f passed
+behavior and exceeded all nine allocation budgets (13.94s). After the
+change direct and consensus Apply tests passed 180 checks at count 20
+(14.58s). The CP5065 cache race selection passed 245 (50.32s including
+17.51s of tests). Scheduler waits were zero. New fixtures stayed in
+memory. Immediate optimization-tmp-current-status returned zero after
+each run.
+
 ## CP5066 Applying topology commits — 2026-12-31 02:57 SGT
 
 Agent-tools TestTopologyStoreApplyCommit on f579917f0 passed behavior

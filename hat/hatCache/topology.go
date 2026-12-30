@@ -199,10 +199,33 @@ func (store *TopologyStore) Set(topology ClusterTopology) error {
 // must match the current fingerprint and advance the fencing token. Repeating
 // an already-applied proposal is successful and reports AlreadyApplied.
 func (store *TopologyStore) ApplyCommit(commit TopologyCommit) (TopologyCommitResult, error) {
-	if store == nil {
+	return store.applyCommit(commit, nil)
+}
+
+// ApplyConsensusCommit applies a proposal only after a bound quorum decision
+// has been produced by hatTopology.EvaluateTopologyConsensus.
+func (store *TopologyStore) ApplyConsensusCommit(commit TopologyCommit, decision hatTopology.TopologyConsensusDecision) (TopologyCommitResult, error) {
+	if !decision.Satisfied {
+		return TopologyCommitResult{}, hatTopology.ErrTopologyConsensusUnsatisfied
+	}
+	return store.applyCommit(commit, &decision)
+}
+
+func (store *TopologyStore) applyCommit(commit TopologyCommit, decision *hatTopology.TopologyConsensusDecision) (TopologyCommitResult, error) {
+	if decision == nil && store == nil {
 		return TopologyCommitResult{}, errors.New("hatriecache: topology store is nil")
 	}
 	normalized, candidateFingerprint, err := hatTopology.NormalizeWithFingerprint(commit.Topology)
+	// Consensus errors take precedence even on a nil store or an invalid
+	// candidate, whose fingerprint is the empty string.
+	if decision != nil {
+		if decisionErr := hatTopology.ValidateTopologyConsensusDecision(*decision, commit.ExpectedFingerprint, candidateFingerprint); decisionErr != nil {
+			return TopologyCommitResult{}, decisionErr
+		}
+	}
+	if store == nil {
+		return TopologyCommitResult{}, errors.New("hatriecache: topology store is nil")
+	}
 	if err != nil {
 		return TopologyCommitResult{}, fmt.Errorf("%w: topology: %v", hatTopology.ErrTopologyCommitInvalid, err)
 	}
@@ -239,15 +262,6 @@ func (store *TopologyStore) ApplyCommit(commit TopologyCommit) (TopologyCommitRe
 		PreviousFingerprint: previousFingerprint,
 		CurrentFingerprint:  candidateFingerprint,
 	}, nil
-}
-
-// ApplyConsensusCommit applies a proposal only after a bound quorum decision
-// has been produced by hatTopology.EvaluateTopologyConsensus.
-func (store *TopologyStore) ApplyConsensusCommit(commit TopologyCommit, decision hatTopology.TopologyConsensusDecision) (TopologyCommitResult, error) {
-	if err := hatTopology.ValidateTopologyConsensusDecision(decision, commit.ExpectedFingerprint, commit.CandidateFingerprint()); err != nil {
-		return TopologyCommitResult{}, err
-	}
-	return store.ApplyCommit(commit)
 }
 
 // Route returns the shard selected for key by the current topology.
