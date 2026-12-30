@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4919 Sparse race and vet — 2026-12-30 16:03 SGT
+
+On 620186838, heavy test-sparse-snapshot-race-vet waited 0.00s and
+ran 43.62s with Go 1.26.11 linux/amd64. Primary build and 17 race
+checks took 29s and package vet took 2s. Split build and 17 race checks
+took 11s and package vet took 1s. The two arms shared a disposable cache.
+Verified /tmp/hatrie-primary-fixtures.wSXZSqkv absent at 16:03:05 and
+zero owned paths. No ordinary timing or heap comparison was repeated.
+
 ## CP4918 Sparse heap comparison — 2026-12-30 16:00 SGT
 
 On 4162e9177 heavy test-sparse-snapshot-heap waited 0.00s and ran

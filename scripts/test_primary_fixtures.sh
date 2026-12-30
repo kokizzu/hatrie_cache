@@ -20,7 +20,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    sparse-snapshot|sparse-reuse|sparse-split|sparse-heap) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
+    sparse-snapshot|sparse-reuse|sparse-split|sparse-heap|sparse-race) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
     rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
@@ -82,10 +82,12 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
-if [[ ${1:-} == sparse-snapshot || ${1:-} == sparse-reuse || ${1:-} == sparse-split || ${1:-} == sparse-heap ]]; then
+if [[ ${1:-} == sparse-* ]]; then
     src=hat/hatDataStructure/sparse_bitset.go
     candidate=${1#sparse-}
-    if [[ $candidate == heap ]]; then candidate=split; fi
+    if [[ $candidate == heap || $candidate == race ]]; then candidate=split; fi
+    flags=()
+    if [[ $1 == sparse-race ]]; then flags=(-race); fi
     for arm in primary "$candidate"; do
         if [[ $arm != primary ]]; then
             printf '%s  %s\n' 275462af74ae37b3e43d85a40f829ac3d8062ca1f75d29f295b9cbf9c20a3cc5 "$src" | sha256sum -c -
@@ -119,11 +121,18 @@ if [[ ${1:-} == sparse-snapshot || ${1:-} == sparse-reuse || ${1:-} == sparse-sp
                 }' "$src"
             grep -Fq 'containers[idx].Key = c.key' "$src"
         fi
-        go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
+        started=$SECONDS
+        go test -mod=readonly "${flags[@]}" -c -o "$arm.test" ./hat/hatDataStructure
         ./"$arm.test" -test.v -test.run '^TestSparseBitset(SnapshotWire|SmallContainerTransitionsPreserveBehavior|FixedBitmapBackingPreservesTransitions|IsUsableByImporters)$' > "$arm.log" || { cat "$arm.log" >&2; exit 1; }
         test "$(grep -c 'snapshot allocations=' "$arm.log")" -eq 13
         grep -E -- '--- PASS: Test' "$arm.log" | awk '{print $3}' | sort > "$arm.passed"
         test "$(wc -l < "$arm.passed")" -eq 17
+        if [[ $1 == sparse-race ]]; then
+            printf '%s race passed 17 checks in %ds including build\n' "$arm" "$((SECONDS-started))"
+            started=$SECONDS
+            go vet -mod=readonly -race ./hat/hatDataStructure
+            printf '%s race vet passed in %ds\n' "$arm" "$((SECONDS-started))"
+        fi
         if [[ $1 == sparse-snapshot ]]; then
             cat "$arm.log"
             go version
@@ -133,6 +142,7 @@ if [[ ${1:-} == sparse-snapshot || ${1:-} == sparse-reuse || ${1:-} == sparse-sp
     done
     cmp primary.passed "$candidate.passed"
     go version
+    if [[ $1 == sparse-race ]]; then exit 0; fi
     flag=--sparse-snapshot-frames
     if [[ $candidate == split ]]; then flag=--sparse-split-frames; fi
     python3 -B "$repo/scripts/bloom_restore_frames.py" "$flag" primary.test "$candidate.test"

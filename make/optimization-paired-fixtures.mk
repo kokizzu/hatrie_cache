@@ -11,6 +11,10 @@ test-sparse-snapshot-split:
 test-sparse-snapshot-heap:
 	bash scripts/test_primary_fixtures.sh sparse-heap
 
+.PHONY: test-sparse-snapshot-race-vet
+test-sparse-snapshot-race-vet:
+	bash scripts/test_primary_fixtures.sh sparse-race
+
 .PHONY: test-sparse-snapshot-reuse
 test-sparse-snapshot-reuse:
 	bash scripts/test_primary_fixtures.sh sparse-reuse
