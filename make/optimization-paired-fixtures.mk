@@ -687,6 +687,10 @@ race-segment-list:
 benchmark-segment-list-paired:
 	python3 -B scripts/fts073_controls.py --segments paired
 
+.PHONY: test-rpd215-snapshot-bounded
+test-rpd215-snapshot-bounded:
+	bash scripts/test_primary_fixtures.sh rpd215-bounded
+
 .PHONY: test-rpd215-snapshot-primary
 test-rpd215-snapshot-primary:
 	bash scripts/test_primary_fixtures.sh rpd215

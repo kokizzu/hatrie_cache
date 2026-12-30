@@ -36140,6 +36140,10 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4907 Count-Min bounded writer — 2026-12-30 15:19 SGT
+
+- On 8126f6660, `test-rpd215-snapshot-bounded` waited 0.00s and passed in 51.41s. Verified timer restart, removal of `/tmp/hatrie-primary-fixtures.dwPGuiA4` and zero remaining owned paths.
+
 ## CP4906 Count-Min timer isolation — 2026-12-30 15:16 SGT
 
 - On d4486ecad, `test-rpd215-snapshot-primary` waited 0.00s and passed in 45.00s. Verified timer restart, removal of `/tmp/hatrie-primary-fixtures.Yl3WJCUw` and zero remaining owned paths.

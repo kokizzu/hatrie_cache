@@ -79561,7 +79561,11 @@ First compare the sorted path with the map scan, including the empty key and exa
 ## CP4906 — Count-Min isolated controls
 
 - [x] 2026-12-30 15:16 (0:01) Primary d4486ecad passed all 27 allocation and byte control pairs and 540 output checks. Verified timer restart. CP4905 stays closed.
-- [ ] CP4907 — Compare a bounded Base64 writer in an isolated build against CP4906. Require exact snapshots, fewer allocations and bytes on both large shapes and no increases elsewhere.
+
+## CP4907 — Count-Min bounded Base64 comparison
+
+- [x] 2026-12-30 15:19 (0:01) The isolated writer passed 540 exact output checks on 8126f6660. Five shapes fell from three allocations to one and saved 62.50–64.00% of heap bytes. Four tied. Production unchanged.
+- [ ] CP4908 — Check stack growth in the writer and snapshot caller before CPU qualification. Keep the candidate isolated.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.

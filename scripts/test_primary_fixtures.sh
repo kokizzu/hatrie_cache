@@ -21,6 +21,7 @@ printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
     rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
+    rpd215-bounded) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_bounded.go) ;;
     rpd101) mkdir -p "$scratch/hat/hatCache/testdata"
             fixtures=(hat/hatCache/rpd101_tail_test.go hat/hatCache/testdata/rpd101_tail.go) ;;
     fts111) mkdir -p "$scratch/hat/hatSql/testdata"
@@ -77,13 +78,45 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
-if [[ ${1:-} == rpd215 ]]; then
-    go test -mod=readonly -c -o primary.test ./hat/hatCache
-    HATRIE_RPD215_ALLOC=isolated GOMAXPROCS=1 GOGC=off ./primary.test -test.v \
+if [[ ${1:-} == rpd215 || ${1:-} == rpd215-bounded ]]; then
+    if [[ $1 == rpd215-bounded ]]; then
+        src=hat/hatCache/count_min_sketch.go
+        printf '%s  %s\n' 8b5db373a2e7e83367fa0456cbbc223ab4009dbd2ae9364d50ea783062322e52 "$src" | sha256sum -c -
+        cp hat/hatCache/testdata/rpd215_bounded.go hat/hatCache/
+        sed -i '/^func (sketch countMinSketchData) Snapshot()/,/^}/d' "$src"
+    fi
+    go test -mod=readonly -c -o snapshot.test ./hat/hatCache
+    HATRIE_RPD215_ALLOC=isolated GOMAXPROCS=1 GOGC=off ./snapshot.test -test.v \
         -test.run '^Test(CountMinSketchSnapshot.*|CountMinSketchEmptyCountersAllocatesLazily|SnapshotOperationValueSizeSupportsCountMinSketch)$' \
-        | tee primary.log
-    test "$(grep -c 'RPD215 shape=' primary.log)" -eq 9
-    test "$(grep -c 'RPD215 timer restored' primary.log)" -eq 1
+        | tee snapshot.log
+    test "$(grep -c 'RPD215 shape=' snapshot.log)" -eq 9
+    test "$(grep -c 'RPD215 timer restored' snapshot.log)" -eq 1
+    if [[ $1 == rpd215-bounded ]]; then
+        # Use the six identical ten-call totals published in CP4906.
+        awk '
+            NR == FNR {
+                if (/^## /) active = /^## CP4906 /
+                if (active && /^\| [0-9]+x[0-9]+ /) {
+                    alloc[$2] = $4
+                    bytes[$2] = $6
+                }
+                next
+            }
+            /RPD215 shape=/ {
+                sub(/^.*shape=/, "")
+                gsub(/(allocations|bytes)=\[/, "")
+                shape = $1
+                if (NF != 14 || $2 != "calls=10" || !(shape in alloc) || seen[shape]++) exit 1
+                large = shape == "2048x4" || shape == "8193x4"
+                if ($3 > alloc[shape] || $9 > bytes[shape] ||
+                    (large && ($3 >= alloc[shape] || $9 >= bytes[shape]))) {
+                    print "RPD215 resource gate failed", shape
+                    exit 1
+                }
+            }
+            END { if (length(seen) != 9 || length(alloc) != 9) exit 1 }
+        ' "$repo/BENCHMARK.md" snapshot.log
+    fi
     exit 0
 fi
 if [[ ${1:-} == rpd101 ]]; then

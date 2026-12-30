@@ -67137,3 +67137,33 @@ block can need padding. Require exact output and ownership checks,
 six identical readings per shape, fewer allocations and bytes on both
 large populated shapes and no increases elsewhere. Compare to these
 primary totals before considering CPU timing with the normal timer.
+
+## CP4907 — RPD-215 bounded Base64 comparison
+
+On 8126f6660 with Go 1.26.11, `make -s test-rpd215-snapshot-bounded`
+replaced only the snapshot writer in a disposable checkout. The writer
+packs up to 192 counters into 768 bytes, encodes into a 1,024-byte array
+and appends to a pre-sized builder. The CP4906 fixture, one P, isolated
+timer and GC settings were unchanged. All six batches per shape agreed.
+All 540 measured snapshots matched the independent reference. Round trip,
+ownership and timer restart passed.
+
+Divide each ten-call total by ten. Each block represents five percentage
+points of heap bytes saved, rounded to the nearest block. A dot is a tie.
+
+| Width × depth | Primary allocs | Bounded allocs | Primary B | Bounded B | Heap reduction |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 1x1 | 1 | 1 | 8 | 8 | tie · |
+| 2x1 | 1 | 1 | 16 | 16 | tie · |
+| 3x1 | 1 | 1 | 16 | 16 | tie · |
+| 191x1 | 3 | 1 | 2816 | 1024 | 63.64% █████████████ |
+| 192x1 | 3 | 1 | 2816 | 1024 | 63.64% █████████████ |
+| 193x1 | 3 | 1 | 3200 | 1152 | 64.00% █████████████ |
+| 2048x4 | 3 | 1 | 131072 | 49152 | 62.50% █████████████ |
+| 8193x4 | 3 | 1 | 499712 | 180224 | 63.93% █████████████ |
+| 16777216x1 | 0 | 0 | 0 | 0 | tie · |
+
+The default populated shape saved 81,920 heap bytes per snapshot. These
+measurements exclude stack space and do not establish a CPU improvement.
+CP4908 will compare compiled writer and caller frames before timing.
+Keep this version test-only while stack growth and latency are unresolved.
