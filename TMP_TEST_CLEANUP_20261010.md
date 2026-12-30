@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5125 Replication vector clock sizing — 2026-12-31 06:02 SGT
+
+Agent-tools test PKG=./hat/hatCache RUN=^TestReplicationVectorClock
+on 8f24cba26 exceeded four memory budgets (20.43s wait, 16.06s run).
+GOFLAGS=-count=20 failed eight-node full overlap in every repeat
+(7.01s wait, 17.17s run). The single-write version passed 60 checks
+(18.75s). GOFLAGS=-race with
+RUN=^Test.*(LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|ReplicationTargetsDirect)
+passed 97 checks (54.46s). Both final runs had zero wait. In-memory
+fixtures. All four optimization-tmp-current-status audits found zero.
+
 ## CP5124 Replication breaker policy conversions — 2026-12-31 05:57 SGT
 
 Agent-tools test PKG=./hat/hatCache RUN=^TestReplicationCircuit on

@@ -1710,29 +1710,43 @@ func (replicator *HTTPReplicator) replicationVectorClockLocked(stats Replication
 	if self == "" {
 		self = topology.Self
 	}
-	if self == "" && len(stats.LastAcknowledgedSequenceByTarget) == 0 && len(topology.Nodes) == 0 {
+	// Normalized topology IDs are unique. Count only IDs absent from the
+	// acknowledgments, which may also contain targets removed from topology.
+	acks := stats.LastAcknowledgedSequenceByTarget
+	capacity := len(acks)
+	selfSequence, acknowledged := acks[self]
+	if self != "" && !acknowledged {
+		capacity++
+	}
+	for i := range topology.Nodes {
+		id := topology.Nodes[i].ID
+		if id != "" && id != self {
+			if _, ok := acks[id]; !ok {
+				capacity++
+			}
+		}
+	}
+	if capacity == 0 {
 		return nil
 	}
-	capacity := len(stats.LastAcknowledgedSequenceByTarget) + len(topology.Nodes) + 1
 	clock := make(map[string]uint64, capacity)
+	// Write each key once. Updating a full small map can cause it to grow.
 	if self != "" {
-		clock[self] = stats.SourceSequence
+		clock[self] = max(stats.SourceSequence, selfSequence)
 	}
-	for target, sequence := range stats.LastAcknowledgedSequenceByTarget {
-		if current, exists := clock[target]; !exists || sequence > current {
+	for target, sequence := range acks {
+		if target != self || self == "" {
 			clock[target] = sequence
 		}
 	}
-	for _, node := range topology.Nodes {
-		if node.ID == "" {
-			continue
-		}
-		if _, exists := clock[node.ID]; !exists {
-			clock[node.ID] = 0
-		}
+	if len(clock) == capacity {
+		return clock
 	}
-	if len(clock) == 0 {
-		return nil
+	for i := range topology.Nodes {
+		id := topology.Nodes[i].ID
+		if _, exists := clock[id]; !exists && id != "" {
+			clock[id] = 0
+		}
 	}
 	return clock
 }

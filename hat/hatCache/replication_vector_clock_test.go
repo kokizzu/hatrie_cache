@@ -3,6 +3,7 @@ package hatCache
 import (
 	"maps"
 	"reflect"
+	"runtime"
 	"testing"
 )
 
@@ -52,6 +53,69 @@ func TestReplicationVectorClockGeneration(t *testing.T) {
 	}
 	if !maps.Equal(held, wantA) || !maps.Equal(r.LastResult().Queue.VectorClock, wantB) {
 		t.Fatal("caller mutation escaped the returned clock")
+	}
+}
+
+func TestReplicationVectorClockOverlap(t *testing.T) {
+	// Compare with a fresh map sized for exactly the expected union.
+	// Use the least of three batches to reduce unrelated runtime noise.
+	cost := func(build func() map[string]uint64) (uint64, uint64) {
+		var before, after runtime.MemStats
+		best := ^uint64(0)
+		var allocs uint64
+		for range 3 {
+			runtime.ReadMemStats(&before)
+			for range 100 {
+				benchmarkReplicationVectorClockSink = build()
+			}
+			runtime.ReadMemStats(&after)
+			if bytes := after.TotalAlloc - before.TotalAlloc; bytes < best {
+				best, allocs = bytes, after.Mallocs-before.Mallocs
+			}
+		}
+		return best / 100, allocs / 100
+	}
+	for _, n := range []int{8, 64} {
+		topology := replicationRoutingBenchmarkTopology(n)
+		store, err := NewTopologyStore(topology)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, overlap := range []int{0, n / 2, n} {
+			r := &HTTPReplicator{topology: store}
+			acks := make(map[string]uint64)
+			want := make(map[string]uint64)
+			for i, node := range topology.Nodes {
+				want[node.ID] = 0
+				id := node.ID
+				if i >= overlap {
+					id = "removed-" + id
+				}
+				acks[id] = uint64(n - i)
+			}
+			maps.Copy(want, acks)
+			want[topology.Self] = max(12, want[topology.Self])
+			stats := ReplicationQueueStats{SourceSequence: 12, LastAcknowledgedSequenceByTarget: acks}
+			build := func() map[string]uint64 { return r.replicationVectorClockLocked(stats) }
+			got := build()
+			if !maps.Equal(got, want) {
+				t.Fatalf("nodes=%d overlap=%d: wrong clock %v", n, overlap, got)
+			}
+			clear(got)
+			if !maps.Equal(build(), want) {
+				t.Fatal("clock mutation leaked")
+			}
+			refBytes, refAllocs := cost(func() map[string]uint64 {
+				m := make(map[string]uint64, len(want))
+				maps.Copy(m, want)
+				return m
+			})
+			bytes, allocs := cost(build)
+			t.Logf("nodes=%d overlap=%d: %d B %d allocs, control %d B %d allocs", n, overlap, bytes, allocs, refBytes, refAllocs)
+			if bytes > refBytes+64 || allocs > refAllocs {
+				t.Errorf("clock exceeds union map cost")
+			}
+		}
 	}
 }
 

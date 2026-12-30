@@ -72260,3 +72260,31 @@ The test checks opening at two failures, cooldown, exclusive probe
 admission, recovery history and edits to both exposed deadlines. Revisit
 sharing if policy code ever writes through timestamps. CPU timing awaits
 CP4493 and FTS-205 (13.87/13.45/12.99).
+
+## CP5125 — Replication vector clock sizing
+
+CP5042 supplied immutable normalized nodes. Size the caller-owned clock
+for the union of those IDs, acknowledged targets and nonempty self.
+Keep removed targets and the higher of the self sequence and its acknowledgment.
+No earlier failed sizing attempt was found.
+
+TestReplicationVectorClockOverlap on Go 1.26.11 uses as many acknowledgments
+as nodes. Compare the lowest TotalAlloc delta of three 100-call batches
+against a fresh map sized to the expected union. Allow 64 B/call of runtime
+noise and no additional allocations. All 20 repeats passed. The table
+shows baseline measurements and reference costs, not exact candidate bytes.
+
+| Nodes | Overlap | 8f24cba26 B/call | Control B/call | Allocations before / control |
+| ---: | ---: | ---: | ---: | ---: |
+| 8 | 0 | 984 | 984 | 4 / 4 |
+| 8 | 4 | 984 | 504 | 4 / 4 |
+| 8 | 8 | 984 | 256 | 4 / 2 |
+| 64 | 0 | 6616 | 6616 | 4 / 4 |
+| 64 | 32 or 64 | 6616 | 3544 | 4 / 4 |
+
+Rejected copying all acknowledgments then rewriting self. On eight fully
+overlapping nodes it grew the full map to 712 B and five allocations.
+Insert self once and skip its acknowledgment during copying. A complete
+clock skips the second topology pass. Partial coverage can require another
+scan under the read lock. CPU timing awaits CP4493 and FTS-205
+(14.75/13.86/13.19).
