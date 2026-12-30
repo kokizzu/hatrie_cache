@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5101 Frontier snapshot sorting — 2026-12-31 04:45 SGT
+
+Agent-tools hatPipeline ^TestFrontier(Registry|SnapshotSort) on fccb76d48
+passed parity and failed two allocation tests (1.25s). GOFLAGS=-count=20
+passed 320 checks (2.01s). GOFLAGS='-race -count=1' passed 222 pipeline
+checks (3.89s). Scheduler waits zero. test-m-u09-frontier (0.25s),
+test-mz011-package (0.61s) and vet-mz011-partition-frontier (0.33s)
+passed. In-memory probes only. optimization-tmp-current-status zero after
+each run.
+
 ## CP5100 Incremental membership validation — 2026-12-31 04:43 SGT
 
 Agent-tools hatTopology ^Test.*MembershipJournal on f9c591fae passed

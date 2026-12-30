@@ -1,9 +1,10 @@
 package hatPipeline
 
 import (
+	"cmp"
 	"context"
 	"errors"
-	"sort"
+	"slices"
 	"sync"
 	"time"
 )
@@ -190,7 +191,7 @@ func (registry *FrontierRegistry) SnapshotAll() []FrontierSnapshot {
 		objects = append(objects, object)
 	}
 	registry.mu.RUnlock()
-	sort.Slice(objects, func(i, j int) bool { return objects[i].id < objects[j].id })
+	slices.SortFunc(objects, func(left, right *frontierObject) int { return cmp.Compare(left.id, right.id) })
 
 	snapshots := make([]FrontierSnapshot, 0, len(objects))
 	for _, object := range objects {

@@ -71710,3 +71710,30 @@ validation. The sparse restore test checks each change with the full
 validator and verifies retries and ID reuse after compaction. History
 lookup and copying remain linear. CPU timing awaits FTS-205 and lower
 load (12.13/10.24/9.87).
+
+## CP5101 — Recovered frontier snapshot sorting
+
+The October 7 typed-sort report in 78d5d9b78:BENCHMARK.md matches the
+baseline SHA-256 of frontier_registry.go on fccb76d48. The earlier
+checkpoint survives under the recovery tag. Its parent and current primary
+both have blob 47edd690b. The restored production file matches 33418f4f5
+from that checkpoint exactly. No other production changes were replayed.
+
+TestFrontierRegistrySnapshotAll128 calls SnapshotAll directly with
+BenchmarkFrontierRegistrySnapshotAll128's IDs and checks every sorted
+row against Snapshot, including bounds and nonzero timestamps. The
+recovered tests cover bytewise ordering, independent wire encoding,
+removal, closure and caller isolation. Each probe uses AllocsPerRun(100).
+
+| Objects | Allocations on fccb76d48 | New upper bound |
+| --- | ---: | ---: |
+| 0 | 1 | 0 |
+| 1 | 3 | 2 |
+| 16, 128, 1024 | 4 | 2 |
+
+The rejected replication value sort used a different data layout.
+The historical retention harness dispatched four snapshot-all cells to
+single-object Snapshot. Exclude those results. The recovery report also
+records an intermittent pipeline cancellation failure. The current package
+race run passed, which does not establish a cancellation fix. No new CPU
+timing pending FTS-205 and quieter load (8.90/10.05/9.89).
