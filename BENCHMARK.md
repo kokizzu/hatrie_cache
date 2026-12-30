@@ -70892,3 +70892,24 @@ checks that the control never calls the production clock and verifies
 status at timeout and one nanosecond later. All 44 status cases and
 the independence test passed ten times. No production change or CPU
 comparison at load 9.93/10.20/10.23.
+
+## CP5055 — Full-replica election status
+
+Status builds the primary-first candidate list directly from strictly
+ordered, nonempty node IDs. Other inputs use FullReplicaShard as before.
+Both paths use the same liveness checks. TestElectionFullStatusProviderOrder
+compares generic providers with LeaderForKey, including unsorted,
+duplicate and empty IDs. TestElectionStoreFullStatus compares the
+independent CP5054 control, mutates returned candidates and verifies
+orphan reporting after a topology change.
+
+Allocations per Status call over 100 calls per configuration, ten repeats.
+The offline primary has one last-seen timestamp. CPU timing deferred at
+load 8.59/9.23/9.83.
+
+| Nodes | Primary | ab0f6f2ff | Verified upper bound |
+| --- | --- | ---: | ---: |
+| 1 | Healthy | 5 | 3 |
+| 1 | Offline | 6 | 4 |
+| 4, 16, 64 | Healthy | 8 | 3 |
+| 4, 16, 64 | Offline | 9 | 4 |

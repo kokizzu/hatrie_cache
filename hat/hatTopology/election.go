@@ -159,7 +159,9 @@ func (store *ElectionStore) Status() ElectionStatus {
 	}
 	leaders := make([]ElectionLeader, 0, len(topology.Shards))
 	if ModeFor(topology) == TopologyModeFullReplica {
-		if shard, exists := topology.FullReplicaShard(); exists {
+		if leader, ok := store.sortedFullLeaderLocked(topology, now); ok {
+			leaders = append(leaders, leader)
+		} else if shard, exists := topology.FullReplicaShard(); exists {
 			leaders = append(leaders, store.electShardLeaderLocked(shard, topology.Nodes, now))
 		}
 	} else {
@@ -284,8 +286,39 @@ func (store *ElectionStore) activeNodesLocked(topology ClusterTopology, now time
 	return active
 }
 
+// sortedFullLeaderLocked builds the owned primary-first list directly for
+// normalized nodes. Other providers retain FullReplicaShard's sorting and
+// duplicate handling. Status has already excluded empty topologies.
+func (store *ElectionStore) sortedFullLeaderLocked(topology ClusterTopology, now time.Time) (ElectionLeader, bool) {
+	nodes := topology.Nodes
+	previous := ""
+	for i := range nodes {
+		if nodes[i].ID <= previous {
+			return ElectionLeader{}, false
+		}
+		previous = nodes[i].ID
+	}
+	primary := strings.TrimSpace(topology.Self)
+	if _, ok := FindNode(nodes, primary); !ok {
+		primary = nodes[0].ID
+	}
+	candidates := make([]string, 1, len(nodes))
+	candidates[0] = primary
+	for i := range nodes {
+		if nodes[i].ID != primary {
+			candidates = append(candidates, nodes[i].ID)
+		}
+	}
+	leader := ElectionLeader{Primary: primary, Candidates: candidates}
+	return store.electCandidatesLocked(leader, nodes, now), true
+}
+
 func (store *ElectionStore) electShardLeaderLocked(shard TopologyShard, nodes []TopologyNode, now time.Time) ElectionLeader {
 	leader := ElectionLeader{Shard: shard.ID, Primary: shard.Primary, Candidates: Owners(shard)}
+	return store.electCandidatesLocked(leader, nodes, now)
+}
+
+func (store *ElectionStore) electCandidatesLocked(leader ElectionLeader, nodes []TopologyNode, now time.Time) ElectionLeader {
 	for _, nodeID := range leader.Candidates {
 		if store.nodeActiveLocked(nodes, nodeID, now) {
 			leader.Leader, leader.Available = nodeID, true

@@ -16,6 +16,29 @@ func (provider staticTopologyProvider) TopologySnapshot() hatTopology.ClusterTop
 	return provider.topology
 }
 
+func TestElectionFullStatusProviderOrder(t *testing.T) {
+	for _, ids := range [][]string{{"b", "c", "a"}, {"a", "a", "c"}, {"", "a"}, {"a", "b", "c"}} {
+		for _, self := range []string{"", " b ", "missing"} {
+			topology := hatTopology.ClusterTopology{Mode: hatTopology.TopologyModeFullReplica, Self: self}
+			for _, id := range ids {
+				topology.Nodes = append(topology.Nodes, hatTopology.TopologyNode{ID: id})
+			}
+			store := hatTopology.NewElectionStore(staticTopologyProvider{topology}, hatTopology.ElectionOptions{})
+			route, ok := store.LeaderForKey("key")
+			got := store.Status()
+			if !ok || !reflect.DeepEqual(got.Leaders, []hatTopology.ElectionLeader{route.Leader}) ||
+				cap(got.Leaders[0].Candidates) != cap(route.Leader.Candidates) {
+				t.Fatalf("nodes %v self %q: inconsistent leaders", ids, self)
+			}
+			for i, id := range ids {
+				if got.Nodes[i].ID != id || topology.Nodes[i].ID != id {
+					t.Fatal("provider order changed")
+				}
+			}
+		}
+	}
+}
+
 func TestElectionStorePromotesReplicaAndReportsStatus(t *testing.T) {
 	now := time.Unix(1_700_000_000, 0)
 	provider := staticTopologyProvider{topology: hatTopology.ClusterTopology{

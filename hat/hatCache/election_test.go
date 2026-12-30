@@ -76,6 +76,55 @@ func TestElectionStoreReportsUnavailableWhenAllCandidatesOffline(t *testing.T) {
 	}
 }
 
+func TestElectionStoreFullStatus(t *testing.T) {
+	for _, n := range []int{1, 4, 16, 64} {
+		base := replicationRoutingBenchmarkTopology(n)
+		base.Mode, base.Shards = TopologyModeFullReplica, nil
+		base.Self = base.Nodes[n/2].ID
+		topology, err := NewTopologyStore(base)
+		if err != nil {
+			t.Fatal(err)
+		}
+		store := NewElectionStore(topology, benchmarkElectionOptions())
+		for _, offline := range []bool{false, true} {
+			if offline {
+				if err := store.MarkOffline(base.Self); err != nil {
+					t.Fatal(err)
+				}
+			}
+			control := newActiveMapElection(store, base, electionStatusBenchmarkState{primaryOffline: offline})
+			want := electionStatusNormalizedActiveMapControl(control)
+			for range 2 {
+				got := store.Status()
+				if !reflect.DeepEqual(got, want) || cap(got.Leaders[0].Candidates) != n {
+					t.Fatalf("%d nodes: got %+v, want %+v", n, got, want)
+				}
+				got.Leaders[0].Candidates[0] = "changed"
+			}
+			limit := 3
+			if offline {
+				limit++ // LastSeen
+			}
+			cost := testing.AllocsPerRun(100, func() { benchmarkElectionStatusSink = store.Status() })
+			if cost > float64(limit) {
+				t.Errorf("%d nodes offline=%v: %.0f allocations, want at most %d", n, offline, cost, limit)
+			}
+		}
+		if n > 1 {
+			removed := base.Self
+			base.Nodes = base.Nodes[:1]
+			base.Self = ""
+			if err := topology.Set(base); err != nil {
+				t.Fatal(err)
+			}
+			got := store.Status()
+			if !reflect.DeepEqual(got.OrphanNodes, []string{removed}) || got.Leaders[0].Leader != base.Nodes[0].ID {
+				t.Fatalf("wrong generation after shrink: %+v", got)
+			}
+		}
+	}
+}
+
 func TestElectionStoreFullReplicaLeaderUsesSelfThenReplica(t *testing.T) {
 	topology, err := NewTopologyStore(ClusterTopology{
 		Version: 1,
