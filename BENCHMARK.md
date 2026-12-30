@@ -71761,3 +71761,24 @@ fields. Corrected its oracle before changing production. The original
 pairs gave ratios 0.9789–0.9915. These historical figures describe a
 different revision. No current CPU claim or retry of closed timing runs
 with host load 9.92/10.01/9.90 and FTS-205 pending.
+
+## CP5103 — Active lease sorting
+
+MZ-027 ActiveLeases copies the leases under the same lock as before.
+Sort the detached slice by unsigned ID with slices.SortFunc. No matching
+rejection found in the benchmark register. The earlier 64-hold result
+of four allocations reproduced on 216451bc8.
+
+TestMZ027ActiveLeasesAllocations uses the existing events benchmark
+fixture and 100 calls per size. It verifies every ID, frontier and
+timestamp on each call. A separate case crosses uint64 wraparound.
+
+| Holds | Baseline allocations per call | Verified ceiling after |
+| --- | ---: | ---: |
+| 0 | 0 | 0 |
+| 1 | ≤1 | 1 |
+| 2, 64, 128 | 4 | 1 |
+
+Only the allocation gate failed before the edit. Numeric order, nil
+empty results and caller ownership passed on both versions. CPU timing
+deferred under CP4493 at load 9.79/9.92/9.88 pending FTS-205.

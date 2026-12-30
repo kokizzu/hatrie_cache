@@ -1,9 +1,10 @@
 package hatPipeline
 
 import (
+	"cmp"
 	"context"
 	"errors"
-	"sort"
+	"slices"
 	"sync"
 )
 
@@ -518,7 +519,7 @@ func (registry *FrontierRetentionRegistry) ActiveLeases(frontierID string) ([]Fr
 		return nil, err
 	}
 	if len(leases) > 1 {
-		sort.Slice(leases, func(i, j int) bool { return leases[i].ID < leases[j].ID })
+		slices.SortFunc(leases, func(a, b FrontierRetentionLease) int { return cmp.Compare(a.ID, b.ID) })
 	}
 	return leases, nil
 }

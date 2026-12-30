@@ -46,7 +46,47 @@ func BenchmarkMZ027ActiveLeasesNoHolds(b *testing.B) {
 	}
 }
 
-func benchmarkMZ027Retention(b *testing.B, leaseCount int) *FrontierRetentionRegistry {
+func TestMZ027ActiveLeasesAcrossIDWrap(t *testing.T) {
+	retention := benchmarkMZ027Retention(t, 0)
+	defer retention.Close()
+	retention.nextID = ^uint64(0) - 1
+	high, err := retention.Acquire("events", 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	low, err := retention.Acquire("events", 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err := retention.ActiveLeases("events")
+	if err != nil || len(rows) != 2 || rows[0] != low || rows[1] != high {
+		t.Fatalf("got %v, %v, want [%v %v]", rows, err, low, high)
+	}
+}
+
+func TestMZ027ActiveLeasesAllocations(t *testing.T) {
+	for _, count := range []int{0, 1, 2, 64, 128} {
+		retention := benchmarkMZ027Retention(t, count)
+		allocs := testing.AllocsPerRun(100, func() {
+			rows, err := retention.ActiveLeases("events")
+			if err != nil || len(rows) != count || (count == 0 && rows != nil) {
+				t.Fatalf("count=%d got %v, %v", count, rows, err)
+			}
+			for i, row := range rows {
+				id := uint64(i + 1)
+				if row != (FrontierRetentionLease{ID: id, FrontierID: "events", AsOf: id}) {
+					t.Fatalf("row %d: %v", i, row)
+				}
+			}
+		})
+		retention.Close()
+		if allocs > float64(min(count, 1)) {
+			t.Errorf("count=%d allocations=%g, expected only the result slice", count, allocs)
+		}
+	}
+}
+
+func benchmarkMZ027Retention(b testing.TB, leaseCount int) *FrontierRetentionRegistry {
 	b.Helper()
 	frontiers, err := NewFrontierRegistry(FrontierRegistryOptions{})
 	if err != nil {

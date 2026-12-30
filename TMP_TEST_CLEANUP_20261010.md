@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5103 Active lease sorting — 2026-12-31 04:52 SGT
+
+test-mz027 failed only the allocation gate on 216451bc8 (1.43s) and
+passed after the typed sort (1.25s). Agent-tools hatPipeline ^TestMZ027
+with GOFLAGS=-count=20 passed 60 checks (0.25s). GOFLAGS='-race -count=1'
+passed 227 pipeline checks (5.55s). No scheduler waits. Passed
+vet-m-u33-retention (0.34s). In-memory fixtures, zero owned paths from
+optimization-tmp-current-status after each run.
+
 ## CP5102 Retention snapshot ordering — 2026-12-31 04:49 SGT
 
 Agent-tools hatPipeline ^TestFrontierRetention on 0dc36bdf0 exposed a
