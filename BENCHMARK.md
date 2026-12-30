@@ -69904,3 +69904,37 @@ Storage already allocates only the returned buffer and reused replication
 allocates nothing. Closed the allocation proposal. A CPU-only trial would
 need evidence that repeating a constant-time padding check matters.
 No production change or timing claim.
+
+## CP5017 — FTS-205 host availability
+
+On 2026-12-30, 94 of 186 open checklist rows mentioned FTS-205,
+including this review. These overlap. CP4968 documents receipt rules.
+The 23:15 preflight failed. At 23:18:49 SGT the host still showed
+25.76/23.37/21.60 and 20 runnable tasks on 32 logical CPUs.
+
+On b3dd62d74, take the first decimal slash-separated load triple on
+each line mentioning load or runnable under a December 2026 SGT
+timestamped level-two heading in TMP_TEST_CLEANUP_20261010.md.
+Of 165 such observations, 14 had all three loads below 8. Six of
+those exceeded eight runnable tasks. The other eight included a
+December 15 23:19 entry with four completed CH-039 workloads and a
+December 20 19:13 entry with completed CH-025 controls. These are
+irregular samples from multiple jobs. They establish no recurring
+quiet hour and no qualifying FTS-205 run.
+
+Over 24 seconds starting around 23:17:48, two language servers used
+82 CPU-seconds combined, and surviving media encoders used 50.
+These process CPU deltas omit short-lived jobs and cannot account
+for all load. No shared job was changed.
+
+For scheduling only, the local Linux 7.2.15 loadavg.h update for
+falling load15 uses floor((2037 × load + 11 × active) / 2048)
+in fixed-point units at roughly five-second intervals. Starting
+at 21.60, even zero activity needs about 15 minutes to display below
+8. Four constant active tasks take about 23 minutes. Avoid repeated
+builds or slot waits during that decay.
+
+Once all three loads are below 8 and runnable is at most 8 on 32 CPUs,
+use make -s fts205-preflight before reserving the exclusive slot.
+Keep the twelve half-second physical-core checks, postbuild checks,
+sibling monitoring and unchanged controls. No CPU timing or receipt.

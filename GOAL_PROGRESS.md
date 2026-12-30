@@ -79724,7 +79724,9 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 23:08 (0:04) CP5014 — [Binary container decode ownership](BENCHMARK.md#cp5014--binary-container-decode-ownership) passed parity. Rejected the overlay after both singleton cases tied at seven allocations.
 - [x] 2026-12-30 23:12 (0:02) CP5015 — [Bitmap writer error order](BENCHMARK.md#cp5015--bitmap-writer-error-order) verified 30 writer calls. Direct decoding already covers canonical records. Closed duplicate proposal.
 - [x] 2026-12-30 23:15 (0:02) CP5016 — [Bitmap writer size hints](BENCHMARK.md#cp5016--bitmap-writer-size-hints) verified exact bytes, two fallback paths and 1/0 allocations across eight cases. No allocation opportunity.
-- [ ] CP5017 — Diagnose the FTS-205 host bottleneck from existing load history and active jobs. Identify a compliant measurement window without changing shared processes or gates.
+- [x] 2026-12-30 23:19 (0:02) CP5017 — [FTS-205 host availability](BENCHMARK.md#cp5017--fts-205-host-availability) reviewed 165 observations. Eight passed initial load and runnable limits. No reliable recurring quiet hour.
+- [ ] CP5018 — Check FTS-205 source and fixture freshness against published parity, race and memory evidence. Repair any drift test-first before the next quiet window.
+- [ ] FTS-205 measurement window — At 23:18 SGT loads were 25.76/23.37/21.60. Check preflight after sustained recovery before reserving a slot. Keep CP4493 gates.
 - [ ] Fixed binary decode timing — Missing FTS-205. Load 22.13/21.12/20.14 above 8. Require CP5013 controls.
 - [ ] Binary byte decode timing — Missing FTS-205. Load 18.42/20.11/20.20 above 8. Require CP5008 controls.
 - [ ] XOR snapshot encoding timing — Missing FTS-205. Load 18.83/20.30/20.70 above 8. Require CP5003 controls.
