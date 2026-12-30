@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5002 XOR snapshot benchmark inputs — 2026-12-30 22:14 SGT
+
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestXorSnapshotInputs$'` reached the expected digest placeholder failure after 35 checks in 16.47s. Pinned the baseline digest.
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=test-xor-snapshot-owned` passed after a 4.01s wait and 49.40s run. Primary build/checks took 19.76/5.38s and trial took 17.86/5.97s.
+- [x] Verified removal of `/tmp/hatrie-sql-in-hof5dpkn` and zero owned temporary paths after each run.
+
 ## CP5001 XOR snapshot heap comparison — 2026-12-30 22:10 SGT
 
 - [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test(XorSnapshotWriterOwnership|CuckooSnapshotWire)$'` passed 14 baseline tests in 3.21s.

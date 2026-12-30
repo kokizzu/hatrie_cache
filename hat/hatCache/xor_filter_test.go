@@ -1,6 +1,7 @@
 package hatCache
 
 import (
+	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -640,42 +641,94 @@ func TestXorSnapshotRetention(t *testing.T) {
 	}
 }
 
+type xorSnapshotShape struct {
+	name string
+	n    int
+}
+
+func xorSnapshotShapes() []xorSnapshotShape {
+	return []xorSnapshotShape{
+		{"empty", 0}, {"built", 2}, {"boundary", 64}, {"large", 4096}, {"staged", -1},
+	}
+}
+
+func (tc xorSnapshotShape) fixture(t testing.TB) (xorFilterData, xorFilterSnapshot) {
+	t.Helper()
+	f, err := newXorFilterData(4096)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := xorFilterSnapshot{ExpectedItems: 4096}
+	if tc.name == "staged" {
+		if n, err := f.AddOne("z", []byte{1, 2}, "a"); err != nil || n != 3 {
+			t.Fatalf("added %d: %v", n, err)
+		}
+		want.Items = 3
+		want.Staged = []xorFilterStagedItem{
+			{Key: `"AQI="`, Value: []byte{1, 2}},
+			{Key: `"a"`, Value: "a"},
+			{Key: `"z"`, Value: "z"},
+		}
+	} else {
+		for i := range tc.n {
+			if added, err := f.Add(fmt.Sprintf("item-%04d", i)); err != nil || !added {
+				t.Fatalf("add %d: %v", i, err)
+			}
+		}
+		if err := f.Build(); err != nil {
+			t.Fatal(err)
+		}
+		want.Built, want.Items, want.Seed, want.BlockLength = true, uint64(tc.n), f.seed, f.blockLength
+		want.Fingerprints = base64.StdEncoding.EncodeToString(f.fingerprints)
+	}
+	return f, want
+}
+
+func TestXorSnapshotInputs(t *testing.T) {
+	var manifest strings.Builder
+	for _, tc := range xorSnapshotShapes() {
+		f, want := tc.fixture(t)
+		source, _ := tc.fixture(t)
+		for i := range 7 {
+			if !reflect.DeepEqual(f.Snapshot(), want) || !reflect.DeepEqual(f, source) {
+				t.Fatalf("%s call %d changed input or output", tc.name, i)
+			}
+		}
+		wire, err := json.Marshal(want)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fmt.Fprintf(&manifest, "%s 7 %d %d %d %d %x %x\n", tc.name, want.Items, want.Seed,
+			want.BlockLength, len(f.fingerprints), sha256.Sum256(f.fingerprints), sha256.Sum256(wire))
+	}
+	checkHotManifest(t, manifest.String(), "xor-owned", "7d6ff424df4e0299574a45a0633d1c4540c34efd617f3e42b60bb136423f9912")
+}
+
+func BenchmarkXorSnapshot(b *testing.B) {
+	for _, tc := range xorSnapshotShapes() {
+		b.Run(tc.name, func(b *testing.B) {
+			f, want := tc.fixture(b)
+			source, _ := tc.fixture(b)
+			if !reflect.DeepEqual(f.Snapshot(), want) {
+				b.Fatal("warmup mismatch")
+			}
+			b.ReportAllocs()
+			var got xorFilterSnapshot
+			for b.Loop() {
+				got = f.Snapshot()
+			}
+			if !reflect.DeepEqual(got, want) || !reflect.DeepEqual(f, source) {
+				b.Fatal("snapshot or input mismatch")
+			}
+		})
+	}
+}
+
 func TestXorSnapshotWriterOwnership(t *testing.T) {
 	measure := isolateSnapshotHeap(t, "XOR")
-	for _, tc := range []struct {
-		name string
-		n    int
-	}{
-		{"empty", 0}, {"built", 2}, {"boundary", 64}, {"large", 4096}, {"staged", -1},
-	} {
+	for _, tc := range xorSnapshotShapes() {
 		t.Run(tc.name, func(t *testing.T) {
-			f, err := newXorFilterData(4096)
-			if err != nil {
-				t.Fatal(err)
-			}
-			want := xorFilterSnapshot{ExpectedItems: 4096}
-			if tc.name == "staged" {
-				if n, err := f.AddOne("z", []byte{1, 2}, "a"); err != nil || n != 3 {
-					t.Fatalf("added %d: %v", n, err)
-				}
-				want.Items = 3
-				want.Staged = []xorFilterStagedItem{
-					{Key: `"AQI="`, Value: []byte{1, 2}},
-					{Key: `"a"`, Value: "a"},
-					{Key: `"z"`, Value: "z"},
-				}
-			} else {
-				for i := range tc.n {
-					if added, err := f.Add(fmt.Sprintf("item-%04d", i)); err != nil || !added {
-						t.Fatalf("add %d: %v", i, err)
-					}
-				}
-				if err := f.Build(); err != nil {
-					t.Fatal(err)
-				}
-				want.Built, want.Items, want.Seed, want.BlockLength = true, uint64(tc.n), f.seed, f.blockLength
-				want.Fingerprints = base64.StdEncoding.EncodeToString(f.fingerprints)
-			}
+			f, want := tc.fixture(t)
 			before := slices.Clone(f.fingerprints)
 			got := f.Snapshot()
 			if !reflect.DeepEqual(got, want) {

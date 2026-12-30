@@ -586,7 +586,8 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
     snapshot_batches = []
     if xor_owned:
         source = source.with_name("xor_filter.go")
-        tests += ("XorSnapshotWriterOwnership", "XorSnapshotRetention", "XorFilterSnapshotRoundTrip", "XorRestoreInputs")
+        tests += ("XorSnapshotInputs", "XorSnapshotWriterOwnership", "XorSnapshotRetention",
+                  "XorFilterSnapshotRoundTrip", "XorRestoreInputs")
     if owned:
         source = source.with_name("cuckoo_filter.go")
         tests += ("CuckooSnapshotInputs", "CuckooSnapshotWire", "CuckooSnapshotRetention", "CuckooBinaryWriterParity",
@@ -731,6 +732,11 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
                         raise ValueError("incomplete Cuckoo coverage: " + case)
                 print(arm, "11 ownership, 9 error, 4 concurrent Cuckoo cases passed", flush=True)
             if xor_owned:
+                manifest = re.findall(r"hot-xor-owned-input (.+)", result.stdout)
+                names = ["empty", "built", "boundary", "large", "staged"]
+                if [row.split()[:2] for row in manifest] != [[name, "7"] for name in names]:
+                    raise ValueError("unexpected XOR snapshot input order or call count")
+                (root / f"{arm}.xor-owned.inputs").write_text("\n".join(manifest) + "\n")
                 if result.stdout.count("--- PASS: TestXorSnapshotWriterOwnership/") != 5:
                     raise ValueError("missing XOR writer ownership cases")
                 for phase in ("build", "replace"):
@@ -807,6 +813,10 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
                   f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
         from fts259_controls import gate, storage_inputs
         print("Hot byte inputs", storage_inputs(root, gate.HOTBYTE_LOAD), flush=True)
+        if xor_owned:
+            if (root / "primary.xor-owned.inputs").read_bytes() != (root / "trial.xor-owned.inputs").read_bytes():
+                raise ValueError("XOR snapshot inputs differ")
+            print("XOR snapshot manifests matched for 5 shapes and 35 calls per build", flush=True)
         if owned:
             print("Cuckoo snapshot inputs", storage_inputs(root, gate.CUCKOO_OWNED), flush=True)
         if cuckoo:

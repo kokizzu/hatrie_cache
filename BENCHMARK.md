@@ -69555,3 +69555,18 @@ respectively. The staged batch allocated 1712 B in both builds.
 The four workload manifests matched and CP4999 stack results reproduced.
 The shared harness reproduced all seven CP4996 Cuckoo results. This
 measures allocation traffic. CPU timing and production adoption remain open.
+
+## CP5002 — XOR snapshot benchmark inputs
+
+On 98d23ee01, `test-xor-snapshot-owned` verified seven calls per shape
+on primary and the CP4999 trial. Each call matched the reference output
+and left the filter equal to a separately constructed source. The wire
+test, heap checks and `BenchmarkXorSnapshot` share the empty, built,
+boundary, large and staged fixtures. Setup and validation stay outside
+the benchmark loop.
+
+Both ordered manifests matched byte for byte. Their SHA-256 was
+`7d6ff424df4e0299574a45a0633d1c4540c34efd617f3e42b60bb136423f9912`.
+Rows include item count, seed, block length, fingerprint length and
+digests of raw fingerprints and expected JSON. CP5001 heap totals and
+CP4999 stack measurements reproduced. No CPU comparison was run.
