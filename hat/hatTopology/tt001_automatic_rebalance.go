@@ -95,7 +95,7 @@ func PlanAutomaticBucketRebalance(current ClusterTopology, options AutomaticBuck
 		}
 		if primary != shard.Primary {
 			if options.MaxPrimaryMoves > 0 && primaryMoves >= options.MaxPrimaryMoves {
-				if !rebalanceNodeAllowed(shard.Primary, nodes) {
+				if _, ok := FindNode(nodes, shard.Primary); !ok {
 					return AutomaticBucketRebalancePlan{}, fmt.Errorf("%w: move limit prevents evacuating primary %q", ErrAutomaticBucketRebalanceInvalid, shard.Primary)
 				}
 				primary = shard.Primary
@@ -128,25 +128,27 @@ func PlanAutomaticBucketRebalance(current ClusterTopology, options AutomaticBuck
 	}, nil
 }
 
+// Normalize sorts nodes by ID. Callers only read the resulting slice.
 func eligibleRebalanceNodes(nodes []TopologyNode, includeMaintenance bool) []TopologyNode {
-	eligible := make([]TopologyNode, 0, len(nodes))
-	for _, node := range nodes {
-		if !includeMaintenance && node.Maintenance {
-			continue
-		}
-		eligible = append(eligible, node)
+	if includeMaintenance {
+		return nodes
 	}
-	sort.Slice(eligible, func(left, right int) bool { return eligible[left].ID < eligible[right].ID })
+	count := len(nodes)
+	for i := range nodes {
+		if nodes[i].Maintenance {
+			count--
+		}
+	}
+	if count == len(nodes) {
+		return nodes
+	}
+	eligible := make([]TopologyNode, 0, count)
+	for i := range nodes {
+		if !nodes[i].Maintenance {
+			eligible = append(eligible, nodes[i])
+		}
+	}
 	return eligible
-}
-
-func rebalanceNodeAllowed(nodeID string, nodes []TopologyNode) bool {
-	for _, node := range nodes {
-		if node.ID == nodeID {
-			return true
-		}
-	}
-	return false
 }
 
 func rebalancePrimaryBucketLoads(topology ClusterTopology, weights map[uint32]uint32) map[string]uint32 {

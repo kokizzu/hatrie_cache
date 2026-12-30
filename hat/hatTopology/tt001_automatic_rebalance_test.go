@@ -1,9 +1,67 @@
 package hatTopology
 
 import (
+	"errors"
 	"reflect"
 	"testing"
 )
+
+func TestTT001EligibleNodes(t *testing.T) {
+	nodes := []TopologyNode{{ID: "a"}, {ID: "b"}, {ID: "c"}, {ID: "d"}}
+	for _, tc := range []struct {
+		name    string
+		offline string
+		include bool
+		want    string
+		budget  float64
+	}{
+		{"healthy", "", false, "abcd", 0},
+		{"include", "ac", true, "abcd", 0},
+		{"mixed", "ac", false, "bd", 1},
+		{"all", "abcd", false, "", 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := cloneNodes(nodes)
+			for _, id := range tc.offline {
+				input[id-'a'].Maintenance = true
+			}
+			original := cloneNodes(input)
+			var got []TopologyNode
+			allocs := testing.AllocsPerRun(100, func() {
+				got = eligibleRebalanceNodes(input, tc.include)
+			})
+			if len(got) != len(tc.want) || !reflect.DeepEqual(input, original) {
+				t.Fatalf("eligible = %v, input = %v", got, input)
+			}
+			for i, id := range tc.want {
+				if got[i] != original[id-'a'] {
+					t.Fatalf("node %d = %#v, want %c", i, got[i], id)
+				}
+			}
+			if allocs > tc.budget {
+				t.Fatalf("eligible nodes allocated %v, want at most %v", allocs, tc.budget)
+			}
+		})
+	}
+}
+
+func TestTT001MaintenanceErrors(t *testing.T) {
+	current := tu14Topology(nil, 1)
+	current.Nodes[0].Maintenance = true
+	current.Nodes[2].Maintenance = true
+	check := func(want string) {
+		t.Helper()
+		plan, err := PlanAutomaticBucketRebalance(current, AutomaticBucketRebalanceOptions{MaxPrimaryMoves: 1})
+		if !errors.Is(err, ErrAutomaticBucketRebalanceInvalid) || err.Error() != ErrAutomaticBucketRebalanceInvalid.Error()+": "+want ||
+			!reflect.DeepEqual(plan, AutomaticBucketRebalancePlan{}) {
+			t.Fatalf("unexpected plan or error: %#v, %v", plan, err)
+		}
+	}
+	check(`move limit prevents evacuating primary "node-c"`)
+	current.Nodes[1].Maintenance = true
+	current.Nodes[3].Maintenance = true
+	check("no eligible primary nodes")
+}
 
 func TestTT001RebalanceReplicaOrder(t *testing.T) {
 	for _, tc := range []struct {
@@ -134,8 +192,8 @@ func TestTT001RebalanceAllocations(t *testing.T) {
 			t.Fatalf("expected stable assignment, got %#v, %v", plan, err)
 		}
 	})
-	if got > 32 {
-		t.Fatalf("rebalance allocations = %v, want at most 32", got)
+	if got > 28 {
+		t.Fatalf("rebalance allocations = %v, want at most 28", got)
 	}
 }
 

@@ -71274,3 +71274,23 @@ TestTT001RebalanceReplicaOrder checks the exact target order and compares
 migration plans against explicit targets for replacement, last-resort
 maintenance fallback, evacuation and maintenance inclusion. CPU timing
 remains deferred at load 9.62/9.81/9.43.
+
+## CP5077 — Eligible rebalance nodes
+
+Normalize already orders nodes by ID. The planner can read that slice
+directly or filter it in order and use FindNode for move-limit checks.
+TestTT001EligibleNodes and TestTT001RebalanceAllocations use
+AllocsPerRun(100). Twenty repeats passed the bounds below. The full
+planner fixture is the same stable two-node case as CP5074.
+
+| Case | Allocations on 0fa4e2f92 | New upper bound |
+| --- | ---: | ---: |
+| Four healthy nodes | 4 | 0 |
+| Include maintenance nodes | 4 | 0 |
+| Exclude two of four | 4 | 1 |
+| Exclude all four | 2 | 1 |
+| Full plan, 65,536 buckets | 32 | 28 |
+
+TestTT001MaintenanceErrors verifies exact errors and empty results for
+blocked evacuation and no eligible nodes. CPU timing remains deferred
+at load 9.23/9.73/9.46.
