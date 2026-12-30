@@ -3524,6 +3524,11 @@ func precomputedNormalizedReplicationTargets(owners []string, nodes []TopologyNo
 		}
 		targets = append(targets, node)
 	}
+	sortReplicationTargets(targets)
+	return targets
+}
+
+func sortReplicationTargets(targets []TopologyNode) {
 	if len(targets) <= replicationGenericTargetSortLimit {
 		slices.SortFunc(targets, func(a, b TopologyNode) int {
 			return strings.Compare(a.ID, b.ID)
@@ -3533,7 +3538,6 @@ func precomputedNormalizedReplicationTargets(owners []string, nodes []TopologyNo
 			return targets[i].ID < targets[j].ID
 		})
 	}
-	return targets
 }
 
 func appendPrecomputedNormalizedReplicationTargets(targets []TopologyNode, owners []string, nodes []TopologyNode, inactive map[string]bool, self string) []TopologyNode {
@@ -3552,16 +3556,7 @@ func appendPrecomputedNormalizedReplicationTargets(targets []TopologyNode, owner
 		}
 		targets = append(targets, node)
 	}
-	added := targets[start:]
-	if len(added) <= replicationGenericTargetSortLimit {
-		slices.SortFunc(added, func(a, b TopologyNode) int {
-			return strings.Compare(a.ID, b.ID)
-		})
-	} else {
-		sort.Slice(added, func(i, j int) bool {
-			return added[i].ID < added[j].ID
-		})
-	}
+	sortReplicationTargets(targets[start:])
 	return targets
 }
 
@@ -3666,9 +3661,7 @@ func (replicator *HTTPReplicator) replicationTargets(route ElectionKeyRoute) []T
 		seen[nodeID] = true
 		targets = append(targets, node)
 	}
-	sort.Slice(targets, func(i, j int) bool {
-		return targets[i].ID < targets[j].ID
-	})
+	sortReplicationTargets(targets)
 	return targets
 }
 

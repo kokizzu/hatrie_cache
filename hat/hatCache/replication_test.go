@@ -6119,6 +6119,62 @@ func TestReplicationRoutingSnapshotMatchesDynamicRouting(t *testing.T) {
 	}
 }
 
+func TestReplicationTargetsDirectOrder(t *testing.T) {
+	topology := replicationRoutingBenchmarkTopology(65)
+	store, err := NewTopologyStore(topology)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := &HTTPReplicator{self: topology.Self, topology: store}
+	var route ElectionKeyRoute
+	route.Route.Shard = topology.Shards[0]
+	for _, n := range []int{-1, 0, 1, 2, 8, 15, 16, 17, 32, 64} {
+		route.Route.Owners = nil
+		if n >= 0 {
+			route.Route.Owners = []string{"", "missing", r.self}
+			for i := n; i > 0; i-- {
+				id := topology.Nodes[i].ID
+				route.Route.Owners = append(route.Route.Owners, " "+id+" ", id)
+			}
+		}
+		want := replicationTargetsMaterializedStatusControl(r, route)
+		got := r.replicationTargets(route)
+		if !reflect.DeepEqual(got, want) || cap(got) != cap(want) {
+			t.Fatalf("owner count %d: got %+v, want %+v", n, got, want)
+		}
+		if len(got) > 0 {
+			got[0].ID = "changed"
+			if !reflect.DeepEqual(r.replicationTargets(route), want) {
+				t.Fatal("caller changed later routing")
+			}
+		}
+	}
+}
+
+func TestReplicationTargetsDirectAllocations(t *testing.T) {
+	topology := replicationRoutingBenchmarkTopology(9)
+	store, err := NewTopologyStore(topology)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := &HTTPReplicator{self: topology.Self, topology: store}
+	var route ElectionKeyRoute
+	route.Route.Owners = []string{r.self}
+	for n := range 9 {
+		if n > 0 {
+			route.Route.Owners = append(route.Route.Owners, topology.Nodes[9-n].ID)
+		}
+		cost := testing.AllocsPerRun(100, func() {
+			if len(r.replicationTargets(route)) != n {
+				t.Fatal("wrong remote count")
+			}
+		})
+		if cost > 1 {
+			t.Errorf("%d remotes: %.0f allocations, want only the result slice", n, cost)
+		}
+	}
+}
+
 func TestReplicationTargetsGenerationMatchesMaterializedStatus(t *testing.T) {
 	for _, ownerCount := range []int{2, 16, 64} {
 		t.Run(strconv.Itoa(ownerCount)+"Owners", func(t *testing.T) {

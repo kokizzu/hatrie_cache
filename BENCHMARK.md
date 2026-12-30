@@ -70728,3 +70728,23 @@ passed. CPU timing deferred at load 12.82/11.44/12.37.
 | 0, 1 | 2 | 1 |
 | 2, 3 | 4 | 1 |
 | 4, 16, 64 | ≤4 | 4 |
+
+## CP5047 — Direct replication target sorting
+
+Ordinary and single-command live planning both call planReplicationTargets.
+Share the [adaptive sorter](#adaptive-replication-target-sorting) with
+snapshot construction. Keep reflective sorting above 16 selected nodes
+because the earlier all-generic trial regressed at 31 and 63 targets.
+The appended snapshot path still sorts only the new suffix.
+
+TestReplicationTargetsDirectOrder compares a materialized control through
+64 remotes including the cutoff, duplicate and padded IDs, missing and
+self nodes, shard fallback, capacity and caller mutation.
+TestReplicationTargetsDirectAllocations measures 100 direct selections
+per size with self and descending remote IDs without elections. All 20
+repeats passed. CPU timing deferred at load 8.83/9.28/10.97.
+
+| Remotes | Allocations on 35e8b9e24 | Verified upper bound |
+| ---: | ---: | ---: |
+| 0–1 | 2 | 1 |
+| 2–8 | 4 | 1 |

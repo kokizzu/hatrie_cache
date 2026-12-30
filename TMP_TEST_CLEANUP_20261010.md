@@ -36140,6 +36140,10 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5047 Direct replication target sorting — 2026-12-31 01:45 SGT
+
+- [x] Agent helper test PKG=./hat/hatCache RUN=^TestReplicationTargets on 35e8b9e24 passed behavior and failed all nine new allocation budgets in 14.52s. GOFLAGS=-count=20 RUN=^TestReplication(Targets|RoutingSnapshotAdaptive|RoutingSnapshotBorrowed) passed 200 in 23.11s. GOFLAGS=-race RUN=^Test(ReplicationTargets|ReplicationRouting|HTTPReplicator|ReplicationLive|ReplicationPlan) passed 99 (128.38s scheduler wait + 46.99s execution). Reused the queued job. New fixtures use memory only. All three optimization-tmp-current-status checks returned zero.
+
 ## CP5046 Circuit-breaker snapshot sorting — 2026-12-31 01:39 SGT
 
 - [x] Agent helper test PKG=./hat/hatCache RUN=^TestReplicationCircuitSnapshot passed behavior and failed only the four small allocation budgets on bfc6d5161 (51.09s wait + 16.19s). GOFLAGS=-count=20 passed 40 checks in 16.54s. GOFLAGS=-race RUN=^Test.*(LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock) passed 92 in 33.94s. New fixtures use memory only. All three optimization-tmp-current-status audits returned zero.
