@@ -70986,3 +70986,21 @@ Twenty repeats passed. CPU timing deferred at load 9.86/10.57/10.29.
 | 1 | 17 | 1 |
 | 16 | 167 | 1 |
 | 256 | 2,879 | 1 |
+
+## CP5060 — Failure-domain placement
+
+ValidateFailureDomainPlacement checks normalized nodes directly for full
+replication. For shards it visits the primary then replicas and formats
+labels only on error. Exact error tests cover missing domains, insufficient
+distinct domains, competing failures and disabled validation.
+
+TestFailureDomainPlacementAllocations compares AllocsPerRun(100) for
+validation and Normalize on identical inputs with two nodes, two domains
+and one replica per shard. The bounds below cover only the difference.
+Twenty repeats passed. CPU timing deferred at load 9.17/10.40/10.29.
+
+| Shards | Total on ae2dd6525 | Normalize on ae2dd6525 | Extra before | Extra after, upper bound |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 9 | 8 | 1 | 1 |
+| 16 | 61 | 45 | 16 | 1 |
+| 256 | 789 | 533 | 256 | 1 |

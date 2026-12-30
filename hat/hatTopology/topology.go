@@ -221,37 +221,40 @@ func ValidateFailureDomainPlacement(topology ClusterTopology, minimumDistinctDom
 	if err != nil {
 		return err
 	}
+	// Normalize already trimmed the domains and sorted nodes and replicas.
+	if normalized.Mode == TopologyModeFullReplica {
+		seen := make(map[string]struct{}, len(normalized.Nodes))
+		for _, node := range normalized.Nodes {
+			if node.FailureDomain == "" {
+				return fmt.Errorf("hatriecache: full replica topology node %q failure domain is required", node.ID)
+			}
+			seen[node.FailureDomain] = struct{}{}
+		}
+		if len(seen) < minimumDistinctDomains {
+			return fmt.Errorf("hatriecache: full replica topology requires at least %d distinct failure domains, got %d", minimumDistinctDomains, len(seen))
+		}
+		return nil
+	}
 	domains := make(map[string]string, len(normalized.Nodes))
 	for _, node := range normalized.Nodes {
 		domains[node.ID] = node.FailureDomain
 	}
-	validateOwners := func(label string, owners []string) error {
-		seen := make(map[string]struct{}, len(owners))
-		for _, owner := range owners {
-			domain := strings.TrimSpace(domains[owner])
+	for _, shard := range normalized.Shards {
+		seen := make(map[string]struct{}, 1+len(shard.Replicas))
+		primary := domains[shard.Primary]
+		if primary == "" {
+			return fmt.Errorf("hatriecache: shard %d node %q failure domain is required", shard.ID, shard.Primary)
+		}
+		seen[primary] = struct{}{}
+		for _, replica := range shard.Replicas {
+			domain := domains[replica]
 			if domain == "" {
-				return fmt.Errorf("hatriecache: %s node %q failure domain is required", label, owner)
+				return fmt.Errorf("hatriecache: shard %d node %q failure domain is required", shard.ID, replica)
 			}
 			seen[domain] = struct{}{}
 		}
 		if len(seen) < minimumDistinctDomains {
-			return fmt.Errorf("hatriecache: %s requires at least %d distinct failure domains, got %d", label, minimumDistinctDomains, len(seen))
-		}
-		return nil
-	}
-	if normalized.Mode == TopologyModeFullReplica {
-		owners := make([]string, 0, len(normalized.Nodes))
-		for _, node := range normalized.Nodes {
-			owners = append(owners, node.ID)
-		}
-		return validateOwners("full replica topology", owners)
-	}
-	for _, shard := range normalized.Shards {
-		owners := make([]string, 1, 1+len(shard.Replicas))
-		owners[0] = shard.Primary
-		owners = append(owners, shard.Replicas...)
-		if err := validateOwners(fmt.Sprintf("shard %d", shard.ID), owners); err != nil {
-			return err
+			return fmt.Errorf("hatriecache: shard %d requires at least %d distinct failure domains, got %d", shard.ID, minimumDistinctDomains, len(seen))
 		}
 	}
 	return nil

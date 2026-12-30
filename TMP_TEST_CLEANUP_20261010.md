@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5060 Failure-domain placement — 2026-12-31 02:36 SGT
+
+Agent-tools test on ae2dd6525 passed error parity and exceeded the
+allocation budget at 16 and 256 shards (0.31s). TestFailureDomainPlacement
+passed 140 checks at count 20 (0.90s). Topology race waited 22.23s for
+a slot then passed 127 (2.76s). The CP5056 cache selection extended with
+.*FailureDomain passed 206 (20.96s). Other waits were zero. Fixtures
+stayed in memory. Immediate optimization-tmp-current-status returned
+zero after each run.
+
 ## CP5059 Normalized topology fingerprint — 2026-12-31 02:33 SGT
 
 Agent-tools test on f62161739 passed parity and failed the three new
