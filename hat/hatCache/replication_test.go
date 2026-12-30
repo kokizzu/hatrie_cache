@@ -1355,6 +1355,71 @@ func TestReplicationCircuitSnapshot(t *testing.T) {
 	}
 }
 
+func TestReplicationCircuitPolicyOwnership(t *testing.T) {
+	target := TopologyNode{ID: "node"}
+	r := &HTTPReplicator{
+		breakerFailures: 2, breakerCooldown: time.Hour,
+		breakers: make(map[string]replicationCircuitBreakerState),
+	}
+	failed := ReplicationTargetResult{Error: "unavailable"}
+	success := ReplicationTargetResult{OK: true}
+	first := r.afterReplicationTarget(target, replicationCircuitClosed, failed)
+	if first.CircuitOpen || r.breakers[target.ID].failures != 1 {
+		t.Fatal("unexpected early open")
+	}
+	second := r.afterReplicationTarget(target, replicationCircuitClosed, failed)
+	open := r.breakers[target.ID]
+	if !second.CircuitOpen || second.CircuitOpenUntil == nil || open.openUntil == nil ||
+		open.openedAt == nil || open.lastFailureAt == nil || *open.openedAt != *open.lastFailureAt ||
+		*open.openUntil != open.openedAt.Add(time.Hour) || *second.CircuitOpenUntil != *open.openUntil {
+		t.Fatal("incorrect open timestamps")
+	}
+	until := *open.openUntil
+	*second.CircuitOpenUntil = time.Time{}
+	blocked, allowed, state := r.beforeReplicationTarget(target)
+	if allowed || state != replicationCircuitOpen || blocked.CircuitOpenUntil == nil || *blocked.CircuitOpenUntil != until {
+		t.Fatal("delivery result changed breaker deadline")
+	}
+	*blocked.CircuitOpenUntil = time.Time{}
+	if *open.openUntil != until {
+		t.Fatal("blocked result changed breaker deadline")
+	}
+	expired := open
+	past := time.Unix(1, 0)
+	expired.openUntil = &past
+	r.breakers[target.ID] = expired
+	if _, ok, phase := r.beforeReplicationTarget(target); !ok || phase != replicationCircuitHalfOpen {
+		t.Fatal("expected half-open probe")
+	}
+	if _, ok, phase := r.beforeReplicationTarget(target); ok || phase != replicationCircuitHalfOpen {
+		t.Fatal("second probe admitted")
+	}
+	probe := r.breakers[target.ID]
+	r.afterReplicationTarget(target, replicationCircuitHalfOpen, success)
+	closed := r.breakers[target.ID]
+	if closed.state != replicationCircuitClosed || closed.failures != 0 || closed.lastSuccessAt == nil ||
+		closed.openedAt != nil || closed.openUntil != nil || closed.lastFailureAt == nil ||
+		*closed.lastFailureAt != *open.lastFailureAt || closed.lastFailureReason != "" {
+		t.Fatal("recovery lost failure history or retained open state")
+	}
+	check := func(name string, initial replicationCircuitBreakerState, limit float64, run func()) {
+		t.Helper()
+		n := testing.AllocsPerRun(100, func() {
+			r.breakers[target.ID] = initial
+			run()
+		})
+		t.Logf("%s allocations=%g", name, n)
+		if n > limit {
+			t.Errorf("%s allocations=%g, want at most %g", name, n, limit)
+		}
+	}
+	check("blocked", open, 1, func() { r.beforeReplicationTarget(target) })
+	check("admitted", closed, 0, func() { r.beforeReplicationTarget(target) })
+	check("failure", closed, 1, func() { r.afterReplicationTarget(target, replicationCircuitClosed, failed) })
+	check("reopen", probe, 4, func() { r.afterReplicationTarget(target, replicationCircuitHalfOpen, failed) })
+	check("success", closed, 1, func() { r.afterReplicationTarget(target, replicationCircuitClosed, success) })
+}
+
 func TestReplicationCircuitSnapshotTimes(t *testing.T) {
 	stamp := time.Now()
 	for mask := 0; mask < 16; mask++ {

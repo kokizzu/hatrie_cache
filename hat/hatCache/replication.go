@@ -4221,12 +4221,31 @@ func replicationBreakerConfig(replicator *HTTPReplicator) hatReplication.Circuit
 	return hatReplication.CircuitBreakerConfig{Failures: replicator.breakerFailures, Cooldown: replicator.breakerCooldown}
 }
 
+// Both conversions stay under replicator.mu. The policy reads timestamps
+// or replaces their pointers, never mutating the time values. Keep copies
+// at the public result boundary where callers can modify them.
 func replicationBreakerSnapshot(state replicationCircuitBreakerState) hatReplication.CircuitBreakerSnapshot {
-	return hatReplication.CircuitBreakerSnapshot{State: hatReplication.CircuitState(state.state), Failures: state.failures, OpenedAt: cloneTimePtr(state.openedAt), OpenUntil: cloneTimePtr(state.openUntil), LastFailureAt: cloneTimePtr(state.lastFailureAt), LastSuccessAt: cloneTimePtr(state.lastSuccessAt), LastFailureReason: state.lastFailureReason}
+	return hatReplication.CircuitBreakerSnapshot{
+		State:             hatReplication.CircuitState(state.state),
+		Failures:          state.failures,
+		OpenedAt:          state.openedAt,
+		OpenUntil:         state.openUntil,
+		LastFailureAt:     state.lastFailureAt,
+		LastSuccessAt:     state.lastSuccessAt,
+		LastFailureReason: state.lastFailureReason,
+	}
 }
 
 func replicationBreakerState(snapshot hatReplication.CircuitBreakerSnapshot) replicationCircuitBreakerState {
-	return replicationCircuitBreakerState{state: string(snapshot.State), failures: snapshot.Failures, openedAt: cloneTimePtr(snapshot.OpenedAt), openUntil: cloneTimePtr(snapshot.OpenUntil), lastFailureAt: cloneTimePtr(snapshot.LastFailureAt), lastSuccessAt: cloneTimePtr(snapshot.LastSuccessAt), lastFailureReason: snapshot.LastFailureReason}
+	return replicationCircuitBreakerState{
+		state:             string(snapshot.State),
+		failures:          snapshot.Failures,
+		openedAt:          snapshot.OpenedAt,
+		openUntil:         snapshot.OpenUntil,
+		lastFailureAt:     snapshot.LastFailureAt,
+		lastSuccessAt:     snapshot.LastSuccessAt,
+		lastFailureReason: snapshot.LastFailureReason,
+	}
 }
 
 func (replicator *HTTPReplicator) replicationCircuitBreakerEnabled() bool {

@@ -72236,3 +72236,27 @@ All 16 presence masks preserved nils and writable isolation even with
 aliased source times. Each populated pair uses one backing array. Keeping
 only one pointer can retain its partner. Singletons still copy one time.
 No CPU claim pending CP4493 and FTS-205 (15.40/13.93/13.03).
+
+## CP5124 — Replication breaker policy conversions
+
+BeforeAttempt reads the deadline. RecordSuccess and RecordFailure
+replace timestamp pointers without editing existing values. The private
+adapters run under the replicator mutex and can pass those pointers
+directly. Delivery results and CP5123 public snapshots keep their copies.
+No earlier failed policy conversion change was found.
+
+TestReplicationCircuitPolicyOwnership resets the private node state
+before each of 100 calls per case. Limits passed across 20 repeats.
+
+| Operation | d7cf6a4ca allocations | Verified upper bound |
+| --- | ---: | ---: |
+| Blocked while open | 4 | 1 |
+| Admitted after recovery | 2 | 0 |
+| Failure below threshold | 5 | 1 |
+| Failed half-open probe | 10 | 4 |
+| Success after recovery | 5 | 1 |
+
+The test checks opening at two failures, cooldown, exclusive probe
+admission, recovery history and edits to both exposed deadlines. Revisit
+sharing if policy code ever writes through timestamps. CPU timing awaits
+CP4493 and FTS-205 (13.87/13.45/12.99).

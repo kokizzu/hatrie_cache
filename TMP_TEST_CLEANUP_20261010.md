@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5124 Replication breaker policy conversions — 2026-12-31 05:57 SGT
+
+Agent-tools test PKG=./hat/hatCache RUN=^TestReplicationCircuit on
+d7cf6a4ca failed only the five new allocation ceilings (16.28s, then
+17.06s using the actual admitted half-open state). GOFLAGS=-count=20
+passed 80 checks (16.71s). GOFLAGS=-race with
+RUN=^Test.*(LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|ReplicationTargetsDirect)
+passed 96 checks (44.29s). Zero scheduling wait throughout. In-memory
+fixtures. All four optimization-tmp-current-status audits found zero.
+
 ## CP5123 Replication result timestamp pairs — 2026-12-31 05:53 SGT
 
 Agent-tools test PKG=./hat/hatCache RUN=^TestReplicationCircuitSnapshot
