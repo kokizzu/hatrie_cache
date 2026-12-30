@@ -170,6 +170,26 @@ func referenceReplicationDecode(key string, data []byte) (snapshotEntry, error) 
 }
 
 func TestDenseReplicationDecode(t *testing.T) {
+	// A present zero-length payload must still reach structured decoding.
+	for _, kind := range []string{"map", "unknown"} {
+		body := append([]byte{byte(len(kind))}, kind...)
+		body = append(body, 0, 0) // Empty payload and no expiry.
+		replica := append(bytes.Clone(replicationValueBinaryMagic), body...)
+		stored := append([]byte(levelDBBinaryMagic), 1, 'k')
+		stored = append(append(stored, body...), 0) // No stats.
+		want, refErr := referenceReplicationDecode("k", replica)
+		got, err := unmarshalReplicationValueBinary("k", replica)
+		if refErr == nil || reflect.TypeOf(err) != reflect.TypeOf(refErr) ||
+			fmt.Sprint(err) != refErr.Error() || !reflect.DeepEqual(got, want) {
+			t.Fatalf("empty replication %s: got %v, want %v", kind, err, refErr)
+		}
+		want, refErr = referenceDenseStringDecode(stored)
+		got, err = unmarshalLevelDBEntryBinary(stored)
+		if refErr == nil || reflect.TypeOf(err) != reflect.TypeOf(refErr) ||
+			fmt.Sprint(err) != refErr.Error() || !reflect.DeepEqual(got, want) {
+			t.Fatalf("empty storage %s: got %v, want %v", kind, err, refErr)
+		}
+	}
 	expiry := time.Unix(1900000000, 123)
 	for _, entry := range denseDecodeEntries() {
 		t.Run(entry.Key, func(t *testing.T) {

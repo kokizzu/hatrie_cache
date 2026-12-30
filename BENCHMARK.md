@@ -66338,3 +66338,30 @@ callers. Scalar medians below are bytes / allocations per 32 decodes.
 | Replication | string | 11008 / 96 | 768 / 64 |
 
 Do not rerun this layout unchanged. No CPU timing or production change.
+
+## CP4873 — Returning structured payloads to callers, 2026-12-30
+
+Reject the returned slice layout on 62385fd19, Go 1.26.11 linux/amd64.
+`test-shared-decode-baseline` passed before the overlay. Both builds
+passed independent dispatch and replication checks, including empty
+map and unknown payloads. The candidate uses nil to signal a completed
+scalar. A present zero-length payload still reaches structured decoding.
+
+`inspect-restore-caller-fallback` checked direct calls in disassembly.
+Frame sizes include saved BP. The reader shrank from 40 to 24 B.
+The structured decoder stayed at 1,040 B. Both caller frames grew by
+32 B, storage from 192 to 224 B and replication from 176 to 208 B.
+The table sums the active frames through the indicated function,
+excluding deeper callees. Each block represents 8 B of absolute change.
+
+| Path | Primary | Trial | Change |
+| --- | ---: | ---: | --- |
+| Storage through scalar reader | 232 B | 248 B | +16 B ██ |
+| Replication through scalar reader | 216 B | 232 B | +16 B ██ |
+| Storage through structured decoder | 1,272 B | 1,264 B | −8 B █ |
+| Replication through structured decoder | 1,256 B | 1,248 B | −8 B █ |
+
+All six scalar heap comparisons matched the CP4872 table exactly,
+saving 320 B and one allocation per decode. All 14 structured
+comparisons tied. Caller and scalar stack growth stopped the run
+before store benchmarks. No CPU timing or production change.

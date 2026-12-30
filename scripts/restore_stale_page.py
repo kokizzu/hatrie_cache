@@ -10,7 +10,7 @@ import tempfile
 import time
 
 
-def run(root, overlay, *flags, source_name="snapshot.go"):
+def run(root, overlay, *flags, source_name="snapshot.go", extra_sources=()):
     command = ["go", "test"]
     if overlay:
         command.append("-overlay=" + str(overlay))
@@ -22,7 +22,8 @@ def run(root, overlay, *flags, source_name="snapshot.go"):
     )
     print("overlay" if overlay else "primary", flags[0], result.returncode,
           f"{time.monotonic() - start:.2f}s", flush=True)
-    if {p.name for p in root.iterdir()} != {source_name, "overlay.json"}:
+    expected = {source_name, "overlay.json", *extra_sources}
+    if {p.name for p in root.iterdir()} != expected:
         raise SystemExit("unexpected Go test residue")
     if result.returncode:
         raise SystemExit(result.stdout)
@@ -50,7 +51,7 @@ def compare(root, overlay):
             raise SystemExit("allocation gate failed")
 
 
-def compare_store(root, overlay, string_decode=False, mixed=False, baseline=None, both=False):
+def compare_store(root, overlay, string_decode=False, mixed=False, baseline=None, both=False, extra_sources=()):
     suites = ["RestoreMixedStore" if mixed else "RestoreStaleStore"]
     if both:
         suites = ["RestoreStaleStore", "RestoreMixedStore"]
@@ -68,14 +69,15 @@ def compare_store(root, overlay, string_decode=False, mixed=False, baseline=None
              for parts in (0, 8) for stale in (0, 1, 1024, 1025)]
     builds = [(baseline.parent if baseline else root, baseline), (root, overlay)]
     for directory, build in builds:
-        result = run(directory, build, f"-run=Test({tests})", "-count=1", "-v", source_name=source_name)
+        result = run(directory, build, f"-run=Test({tests})", "-count=1", "-v",
+                     source_name=source_name, extra_sources=extra_sources)
         for name in [*required, *("Test" + case for case in cases)]:
             if f"--- PASS: {name} (" not in result:
                 raise SystemExit(f"missing parity test {name}")
     samples = {}
     for directory, build in builds:
         output = run(directory, build, "-run=^$", f"-bench=^Benchmark({'|'.join(suites)})$",
-                     "-benchmem", "-benchtime=5x", "-count=5", source_name=source_name)
+                     "-benchmem", "-benchtime=5x", "-count=5", source_name=source_name, extra_sources=extra_sources)
         for case in cases:
             pairs = re.findall(rf"^Benchmark{case}(?:-\d+)?\s+5\s+.*?\s+(\d+) B/op\s+(\d+) allocs/op", output, re.M)
             if len(pairs) != 5:
@@ -186,7 +188,35 @@ def scalar_trial(primary=False):
         compare_store(overlay.parent, overlay, string_decode=True, mixed=True, baseline=baseline, both=primary)
 
 
-def shared_trial():
+def caller_fallback(contents, storage):
+    call = "if err := reader.readSnapshotEntryValue(&entry); err != nil {\n\t\treturn snapshotEntry{}, err\n\t}"
+    replacement = """payload, err := reader.readSnapshotEntryValue(&entry)
+	if err != nil {
+		return snapshotEntry{}, err
+	}
+	if payload != nil {
+		other := snapshotEntry{Key: key, Type: entryType}
+		if err := unmarshalSnapshotEntryValueJSON(payload, &other); err != nil {
+			return snapshotEntry{}, err
+		}
+		entry = other
+	}"""
+    if contents.count(call) != 1:
+        raise SystemExit("review changed decoder caller")
+    contents = contents.replace(call, replacement)
+    if not storage:
+        return contents
+    start = contents.index("func (reader *levelDBBinaryReader) readSnapshotEntryValue(")
+    end = contents.index("\n}", start)
+    body = contents[start:contents.index("\tdefault:", start)]
+    if body.count("return ") != 4 or body.count(") error {") != 1:
+        raise SystemExit("review changed scalar dispatch")
+    body = body.replace(") error {", ") ([]byte, error) {").replace("return ", "return nil, ")
+    body += "\tdefault:\n\t\treturn reader.readBytes()\n\t}\n\treturn nil, nil"
+    return contents[:start] + body + contents[end:]
+
+
+def shared_trial(split=False):
     with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
         root = Path(directory)
         overlay = root / "overlay.json"
@@ -203,7 +233,7 @@ def shared_trial():
             changes = [(signature + " (snapshotEntry, error)", signature + " (entry snapshotEntry, err error)"),
                        (init + "\n\tif err := reader.readSnapshotEntryValue",
                         "entry.Key = key\n\tentry.Type = entryType\n\tif err := reader.readSnapshotEntryValue")]
-            if name == "leveldb_storage_format.go":
+            if not split and name == "leveldb_storage_format.go":
                 changes.append(("return unmarshalSnapshotEntryValueJSON(payload, entry)",
                                 "other := *entry\n\t\terr = unmarshalSnapshotEntryValueJSON(payload, &other)"
                                 "\n\t\t*entry = other\n\t\treturn err"))
@@ -211,15 +241,19 @@ def shared_trial():
                 if contents.count(old) != 1:
                     raise SystemExit("review changed shared dispatch in " + name)
                 contents = contents.replace(old, new)
+            if split:
+                contents = caller_fallback(contents, name == "leveldb_storage_format.go")
             trial = root / name
             print("Disposable source", trial, flush=True)
             trial.write_text(contents)
             replacements[str(source)] = str(trial)
         overlay.write_text(json.dumps({"Replace": replacements}))
-        decoder_resources(root, overlay, scalar=True, shared=True)
+        decoder_resources(root, overlay, scalar=True, shared=True, split=split)
+        if split:
+            compare_store(root, overlay, string_decode=True, both=True, extra_sources=("replication_value_binary.go",))
 
 
-def decoder_resources(root, overlay, baseline=None, scalar=False, shared=False):
+def decoder_resources(root, overlay, baseline=None, scalar=False, shared=False, split=False):
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
     symbols = ["unmarshalLevelDBEntryBinary"]
@@ -231,6 +265,8 @@ def decoder_resources(root, overlay, baseline=None, scalar=False, shared=False):
         expected.add("replication_value_binary.go")
         tests = "^TestDense(StringDecode(Resources)?|ReplicationResources)$"
         cases |= {"replication/" + key for key in cases}
+    if split:
+        symbols.append("unmarshalSnapshotEntryValueJSON")
     selector = "^(" + "|".join(re.escape(CALL_PACKAGE + symbol) for symbol in symbols) + ")$"
     frames, costs = [], []
     for arm, build in (("named" if baseline else "primary", baseline), ("trial", overlay)):
@@ -258,6 +294,13 @@ def decoder_resources(root, overlay, baseline=None, scalar=False, shared=False):
         assembly = subprocess.check_output(
             ["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
         frames.append([frame_size(assembly, symbol, package=CALL_PACKAGE) for symbol in symbols])
+        if split:
+            for caller in symbols[:2]:
+                frame_size(assembly, caller, symbols[2], package=CALL_PACKAGE)
+                frame_size(assembly, caller if build else symbols[2], symbols[3], package=CALL_PACKAGE)
+            storage, replica, reader, structured = frames[-1]
+            for caller in (storage, replica):
+                frames[-1].extend([caller + reader, caller + structured + (0 if build else reader)])
         result = subprocess.run(
             [str(binary), "-test.v", "-test.run=" + tests],
             env=dict(env, GOMAXPROCS="1", GOGC="off", GOMEMLIMIT="off", HATRIE_DECODE_RESOURCES="1"),
@@ -271,7 +314,9 @@ def decoder_resources(root, overlay, baseline=None, scalar=False, shared=False):
         binary.unlink()
         if {p.name for p in directory.iterdir()} != expected:
             raise SystemExit("unexpected decoder fixture residue")
-    failed = [name for name, base, trial in zip(symbols, *frames) if trial > base]
+    labels = symbols + (["storage scalar", "storage structured", "replica scalar", "replica structured"]
+                        if split else [])
+    failed = [name for name, base, trial in zip(labels, *frames, strict=True) if trial > base]
     improve = {"bytes", "counter"} if scalar else set()
     if not baseline:
         improve.add("string")
@@ -308,6 +353,7 @@ def main():
     mode.add_argument("--scalar-primary", action="store_true")
     mode.add_argument("--shared-baseline", action="store_true")
     mode.add_argument("--shared", action="store_true")
+    mode.add_argument("--caller-fallback", action="store_true")
     parser.add_argument("--named-result", action="store_true")
     parser.add_argument("--mixed", action="store_true")
     args = parser.parse_args()
@@ -315,8 +361,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.shared:
-        shared_trial()
+    if args.shared or args.caller_fallback:
+        shared_trial(split=args.caller_fallback)
         return
     if args.shared_baseline:
         with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:

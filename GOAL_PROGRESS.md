@@ -79499,7 +79499,16 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 12:13 (0:04) CP4870 passed counter, ownership, frame, fallback and rollback checks. All 16 mixed restores saved another 11.38–16.07% of allocated bytes against CP4866. See BENCHMARK.md.
 - [x] 2026-12-30 12:17 (0:02) CP4871 passed all 32 direct comparisons against 8976a60f1. Allocated bytes fell 25.01–32.82% on strings and 16.73–21.78% on mixed loads. No production change. See BENCHMARK.md.
 - [x] 2026-12-30 12:22 (0:03) CP4872 froze dispatch and verified storage and replication parity. Rejected the structured copy inside the reader after its frame grew from 40 to 88 B. See BENCHMARK.md.
-- [ ] CP4873 — Isolate scalar dispatch in a shared helper with structured fallback in the callers. Compare frames and total active stack along both paths as well as parity and heap costs. Do not retry CP4872 unchanged.
+- [x] 2026-12-30 12:27 (0:03) CP4873 rejected the returned payload slice. Both caller frames grew 32 B and both scalar paths grew 16 B. Parity and heap checks passed. See BENCHMARK.md.
+- [ ] CP4874 — Test separate scalar and structured methods selected by type in each caller. Avoid returning a slice across the call boundary. Keep CP4872 and CP4873 closed and enforce both path limits before store checks.
+
+CP4873 plan (2026-12-30 12:24 SGT) — On 62385fd19 check empty
+structured payloads on both callers first. Have the reader return
+structured bytes to its caller and nil for completed scalars. Require
+CP4872 parity and heap limits. Check direct calls and require no frame
+growth or increase in the active frame sums through the reader and
+structured decoder on either path. Only run CP4871 loads if these
+pass. No CPU timing.
 
 CP4872 plan (2026-12-30 12:20 SGT) — Freeze c23c47785 dispatch and
 replication framing. Test both paths before isolating structured
