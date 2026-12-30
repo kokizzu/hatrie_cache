@@ -6119,6 +6119,62 @@ func TestReplicationRoutingSnapshotMatchesDynamicRouting(t *testing.T) {
 	}
 }
 
+func TestReplicationDirectRouteOwners(t *testing.T) {
+	r := &HTTPReplicator{}
+	if got, ok := r.routeForKey("missing"); ok || !reflect.DeepEqual(got, ElectionKeyRoute{}) {
+		t.Fatal("unexpected route without a topology")
+	}
+	for _, mode := range []string{"hash", "bucket", "full"} {
+		topology := replicationRoutingBenchmarkTopology(16)
+		switch mode {
+		case "bucket":
+			topology.BucketCount = 112
+		case "full":
+			topology.Mode = TopologyModeFullReplica
+			topology.Shards = nil
+		}
+		store, err := NewTopologyStore(topology)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r.topology = store
+		for i := range 128 {
+			key := strconv.Itoa(i)
+			route, ok := store.Route(key)
+			if !ok {
+				t.Fatalf("%s: missing reference route", mode)
+			}
+			shard := route.Shard
+			want := ElectionKeyRoute{Key: key, Route: route, Leader: ElectionLeader{
+				Shard: shard.ID, Leader: shard.Primary, Primary: shard.Primary,
+				Available: true, Candidates: routeOwners(shard),
+			}}
+			got, ok := r.routeForKey(key)
+			if !ok || !reflect.DeepEqual(got, want) {
+				t.Fatalf("%s key %s: got %+v, want %+v", mode, key, got, want)
+			}
+			got.Leader.Candidates[0] = "changed"
+			got.Route.Owners[1] = "edited"
+			if next, ok := r.routeForKey(key); !ok || !reflect.DeepEqual(next, want) {
+				t.Fatal("private edits reached another route")
+			}
+		}
+		base := testing.AllocsPerRun(100, func() {
+			if route, ok := store.Route("key"); !ok || len(route.Owners) == 0 {
+				t.Fatal("missing owners")
+			}
+		})
+		cost := testing.AllocsPerRun(100, func() {
+			if route, ok := r.routeForKey("key"); !ok || len(route.Leader.Candidates) == 0 {
+				t.Fatal("missing candidates")
+			}
+		})
+		if cost > base {
+			t.Errorf("%s: %.0f allocations, topology alone takes %.0f", mode, cost, base)
+		}
+	}
+}
+
 func TestReplicationTargetsDirectOrder(t *testing.T) {
 	topology := replicationRoutingBenchmarkTopology(65)
 	store, err := NewTopologyStore(topology)

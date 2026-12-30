@@ -70748,3 +70748,24 @@ repeats passed. CPU timing deferred at load 8.83/9.28/10.97.
 | ---: | ---: | ---: |
 | 0–1 | 2 | 1 |
 | 2–8 | 4 | 1 |
+
+## CP5048 — Direct route owners
+
+Without elections, HTTPReplicator.routeForKey rebuilt the same
+primary-first list already returned by TopologyStore.Route. As in
+[routing snapshots](#canonical-replication-owner-slices), the private
+planner now reads candidates and owners from one slice. Neither field
+is mutated during planning. Separate lookups retain independent data.
+The election path and public topology methods are unchanged.
+
+TestReplicationDirectRouteOwners compares 128 keys per 16-node mode
+against separately constructed candidates. It checks absent topology
+and edits both lists before another lookup. Each allocation case uses
+100 calls per arm, with TopologyStore.Route as the upper bound. All 20
+repeats passed. CPU timing deferred at load 10.20/9.45/10.78.
+
+| Mode | Allocations on 0d4bcdc79 | Topology lookup | Verified upper bound |
+| --- | ---: | ---: | ---: |
+| Hash | 3 | 2 | 2 |
+| 112 buckets | 4 | 3 | 3 |
+| Full replica | 3 | 2 | 2 |

@@ -79755,7 +79755,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 01:35 (0:02) CP5045 — [Live replication statistics](BENCHMARK.md#cp5045--live-replication-statistics) removed 7–74 allocations per store for async statistics alone. 80 repeated and 90 race checks passed.
 - [x] 2026-12-31 01:39 (0:02) CP5046 — [Circuit-breaker snapshot sorting](BENCHMARK.md#cp5046--circuit-breaker-snapshot-sorting) reduced 2–4 allocations to at most one for up to three visible nodes without timestamps. 40 repeated and 92 race checks passed.
 - [x] 2026-12-31 01:45 (0:04) CP5047 — [Direct replication target sorting](BENCHMARK.md#cp5047--direct-replication-target-sorting) reduced 2–4 allocations to at most one through eight remotes without elections. 200 repeated and 99 race checks passed.
-- [ ] CP5048 — Check duplicate owner construction in HTTPReplicator.routeForKey without elections. Verify candidate usage, ordering, ownership and fallback behavior before measuring.
+- [x] 2026-12-31 01:49 (0:02) CP5048 — [Direct route owners](BENCHMARK.md#cp5048--direct-route-owners) saved one candidate list per lookup without elections. 160 repeated and 100 race checks passed.
+- [ ] CP5049 — Screen TopologyStore.OwnershipForKey for materializing a route only to read its shard ID. Verify hash, bucket and full-replica parity, failure paths and independent snapshots before measuring.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

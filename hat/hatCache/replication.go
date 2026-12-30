@@ -3252,11 +3252,13 @@ func (replicator *HTTPReplicator) routeForKey(key string) (ElectionKeyRoute, boo
 		Key:   key,
 		Route: route,
 		Leader: ElectionLeader{
-			Shard:      route.Shard.ID,
-			Leader:     route.Shard.Primary,
-			Available:  true,
-			Primary:    route.Shard.Primary,
-			Candidates: routeOwners(route.Shard),
+			Shard:     route.Shard.ID,
+			Leader:    route.Shard.Primary,
+			Available: true,
+			Primary:   route.Shard.Primary,
+			// The planner reads both lists without mutation. Route already
+			// built a private primary-first list for this key.
+			Candidates: route.Owners,
 		},
 	}, true
 }
