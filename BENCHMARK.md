@@ -67802,3 +67802,41 @@ batches. Finish all 13 primary controls before testing the isolated
 writer. Require strictly fewer allocations and bytes on large and
 large-tail and no increases elsewhere. Keep CPU and interoperability
 checks pending before production use.
+
+## CP4937 — Bloom snapshot heap comparison
+
+On d06da8b49 with Go 1.26.11 linux/amd64, `make -s test-bloom-snapshot-heap`
+passed all 13 primary controls before building the isolated writer.
+Six batches of ten live outputs per case on one P gave identical
+allocation and byte counts within each build. No GC occurred during
+measurement. All 1,560 retained snapshots matched the reference and
+the source words stayed unchanged.
+
+Per snapshot, dividing each batch total by ten. Each block represents
+five percentage points of allocated bytes saved, rounded to the nearest
+block. Lazy storage stayed at zero.
+
+| Case | Primary allocs | Primary B | Owned allocs | Owned B | Saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| lazy-max | 0 | 0 | 0 | 0 | 0.0% · |
+| allocated-zero | 1 | 32 | 1 | 32 | 0.0% · |
+| one-word | 1 | 16 | 1 | 16 | 0.0% · |
+| partial | 1 | 24 | 1 | 24 | 0.0% · |
+| two-words | 1 | 24 | 1 | 24 | 0.0% · |
+| three-words | 1 | 32 | 1 | 32 | 0.0% · |
+| four-words | 2 | 96 | 1 | 48 | 50.0% ██████████ |
+| five-words | 3 | 176 | 2 | 112 | 36.4% ███████ |
+| before-block | 3 | 2816 | 2 | 1792 | 36.4% ███████ |
+| block | 3 | 2816 | 2 | 1792 | 36.4% ███████ |
+| after-block | 3 | 3200 | 2 | 2048 | 36.0% ███████ |
+| large | 3 | 131072 | 2 | 81920 | 37.5% ████████ |
+| large-tail | 3 | 499712 | 2 | 319488 | 36.1% ███████ |
+
+Seven cases saved one allocation each and six tied. The two required
+large cases saved 49,152 and 180,224 bytes respectively. The shared
+runner reproduced all 102 CP4930 HyperLogLog rows exactly.
+
+For CP4938 verify benchmark registration, ordered input equality and
+seven untimed outputs per case per build before scheduling paired CPU
+timing. Keep the writer isolated pending timing and public snapshot
+interoperability.

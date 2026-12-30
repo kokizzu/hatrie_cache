@@ -26,7 +26,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    bloom-owned) fixtures=(hat/hatDataStructure/bloom_snapshot_wire_test.go hat/hatDataStructure/testdata/bloom_owned.go) ;;
+    bloom-owned|bloom-heap) fixtures=(hat/hatDataStructure/bloom_snapshot_wire_test.go hat/hatDataStructure/testdata/bloom_owned.go) ;;
     bitmap-interop) fixtures=(hat/hatCache/bitmap_snapshot_interop_test.go) ;;
     hll-interop) fixtures=(hat/hatCache/hll_snapshot_interop_test.go hat/hatDataStructure/testdata/hll_owned.go) ;;
     hll-owned|hll-heap|hll-inputs|hll-cpu) fixtures=(hat/hatDataStructure/hyperloglog_snapshot_wire_test.go hat/hatDataStructure/testdata/hll_owned.go
@@ -110,11 +110,12 @@ compare_snapshot_heap() {
     paste primary.heap split.heap | awk '$1 != $4 || $5 > $2 || $6 > $3 { print "heap gate failed", $0; bad=1 } END { exit bad }'
 }
 
-if [[ ${1:-} == hll-* || ${1:-} == bloom-owned ]]; then
+if [[ ${1:-} == hll-* || ${1:-} == bloom-* ]]; then
+    family=${1%%-*}
     src=hat/hatDataStructure/hyperloglog.go
     run='^TestHyperLogLog(SummaryLayoutAndSnapshotIsolation|EstimateMatchesFullScanAfterSnapshotRestore|SnapshotRestoreCandidateParity|SnapshotWire)$'
     wire=TestHyperLogLogSnapshotWire cases=51 total=66 frame_flag=--hll-frames
-    if [[ $1 == bloom-owned ]]; then
+    if [[ $family == bloom ]]; then
         src=hat/hatDataStructure/bloom_filter.go
         run='^Test(BloomFilter(PublicCoreRoundTrip|HeaderLayoutIsCompact|ShapeIsUsableByImporters|SnapshotWire)|TokenBloomFilter(MatchesNormalizedWordsAndRoundTrips|ZeroValueAndEmptyTokenBehavior))$'
         wire=TestBloomFilterSnapshotWire cases=13 total=19 frame_flag=--bloom-writer-frames
@@ -122,7 +123,7 @@ if [[ ${1:-} == hll-* || ${1:-} == bloom-owned ]]; then
     go version
     for arm in primary owned; do
         if [[ $arm == owned ]]; then
-            if [[ $1 == bloom-owned ]]; then
+            if [[ $family == bloom ]]; then
                 printf '%s  %s\n' d2ce75b34769802b362bfdc42b399a05087f439f73cd12f20df0087f526b01bd "$src" | sha256sum -c -
                 sed -i '/^func (filter BloomFilter) Snapshot()/,/^}/d' "$src"
             else
@@ -145,7 +146,7 @@ if [[ ${1:-} == hll-* || ${1:-} == bloom-owned ]]; then
             echo "$arm six backup and six self round trips passed in $((SECONDS-started))s"
             continue
         fi
-        if [[ $1 == hll-heap || $1 == hll-inputs || $1 == hll-cpu ]]; then
+        if [[ $1 == *-heap || $1 == hll-inputs || $1 == hll-cpu ]]; then
             go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
             if [[ $1 == hll-inputs || $1 == hll-cpu ]]; then
                 ./"$arm.test" -test.list '^BenchmarkHyperLogLogSnapshot$' | grep -Fx BenchmarkHyperLogLogSnapshot
@@ -160,13 +161,13 @@ if [[ ${1:-} == hll-* || ${1:-} == bloom-owned ]]; then
                 echo "$arm inputs verified in $((SECONDS-started))s including build"
                 continue
             fi
-            GOMAXPROCS=1 HATRIE_HLL_SNAPSHOT_HEAP=1 ./"$arm.test" -test.v -test.run '^TestHyperLogLogSnapshotWire$' \
+            env GOMAXPROCS=1 "HATRIE_${family^^}_SNAPSHOT_HEAP=1" ./"$arm.test" -test.v -test.run "^$wire$" \
                 > "$arm.log" || { cat "$arm.log" >&2; exit 1; }
-            awk '$2 == "hll-heap" {
+            awk -v tag="$1" '$2 == tag {
                 if (NF != 5 || seen[$3]++ || $4 !~ /^[0-9]+$/ || $5 !~ /^[0-9]+$/) exit 1
                 print $3, $4, $5
             }' "$arm.log" > "$arm.heap"
-            test "$(wc -l < "$arm.heap")" -eq 51
+            test "$(wc -l < "$arm.heap")" -eq "$cases"
             echo "$arm allocations and bytes per ten snapshots in $((SECONDS-started))s including build"
             cat "$arm.heap"
             continue
@@ -203,10 +204,12 @@ if [[ ${1:-} == hll-* || ${1:-} == bloom-owned ]]; then
         fi
         exit 0
     fi
-    if [[ $1 == hll-heap ]]; then
-        paste primary.heap owned.heap | awk '
+    if [[ $1 == *-heap ]]; then
+        first=p14/populated second=p20/populated
+        if [[ $family == bloom ]]; then first=large second=large-tail; fi
+        paste primary.heap owned.heap | awk -v first="$first" -v second="$second" '
             $1 != $4 || $5 > $2 || $6 > $3 { print "heap regression", $0; bad=1 }
-            $1 == "p14/populated" || $1 == "p20/populated" {
+            $1 == first || $1 == second {
                 targets++
                 if ($5 >= $2 || $6 >= $3) { print "missing reduction", $0; bad=1 }
             }

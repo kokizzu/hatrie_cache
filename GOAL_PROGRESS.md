@@ -79644,7 +79644,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 17:01 (0:03) CP4934 — Verified [54 bitmap snapshot loads](BENCHMARK.md#cp4934--bitmap-snapshot-interoperability) across three builds and six formats. No production change.
 - [x] 2026-12-30 17:04 (0:01) CP4935 — Traced cache, token and direct binary Bloom paths. Verified 19 focused checks and reviewed prior failures. See [screen and plan](BENCHMARK.md#cp4935--portable-bloom-snapshot-encoding).
 - [x] 2026-12-30 17:10 (0:04) CP4936 — Both builds passed 19 race checks and vet. Cache caller unchanged, encoding path 40 bytes smaller. See [results](BENCHMARK.md#cp4936--bloom-snapshot-owned-output).
-- [ ] CP4937 — Verify all 13 Bloom heap controls before comparing the isolated writer under the CP4936 thresholds.
+- [x] 2026-12-30 17:14 (0:01) CP4937 — All 13 controls stable. Seven cases improved and six tied. See [heap results](BENCHMARK.md#cp4937--bloom-snapshot-heap-comparison).
+- [ ] CP4938 — Verify Bloom benchmark registration, ordered inputs and seven untimed outputs per case in both builds.
 - [ ] HLL owned writer timing — Missing FTS-205 receipt. Loads 17.18/18.02/17.83 at 16:51 SGT exceeded 8. Require CP4931 controls before adoption.
 - [ ] Roaring split CPU timing — Await FTS-205, CP4493 host checks and stable controls. Loads 15.10/16.70/17.23 at 16:30 SGT exceeded 8. No production adoption.
 - [ ] Sparse split CPU timing — Both FTS-205 receipts absent and load 16.12/16.05/16.77 at 16:03 SGT. Require FTS-205, CP4493 host checks and stable unchanged arms before comparing or adopting.

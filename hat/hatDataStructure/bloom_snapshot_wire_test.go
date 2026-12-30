@@ -2,6 +2,7 @@ package hatDataStructure
 
 import (
 	"encoding/base64"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -72,6 +73,13 @@ func TestBloomFilterSnapshotWire(t *testing.T) {
 			token := (TokenBloomFilter{bloom: filter}).Snapshot()
 			if got != want || token != want || !slices.Equal(words, filter.words) {
 				t.Fatal("metadata, padded bytes or source words differ")
+			}
+			if os.Getenv("HATRIE_BLOOM_SNAPSHOT_HEAP") == "1" {
+				var results [10]BloomFilterSnapshot
+				checkSnapshotHeapBatch(t, "bloom", tc.name, filter.Snapshot, want, results[:])
+				if !slices.Equal(words, filter.words) {
+					t.Fatal("heap samples changed source words")
+				}
 			}
 			if len(words) != 0 {
 				filter.words[0] ^= 1

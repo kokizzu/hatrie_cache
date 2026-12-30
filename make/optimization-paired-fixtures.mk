@@ -3,6 +3,10 @@
 test-bloom-snapshot-owned:
 	bash scripts/test_primary_fixtures.sh bloom-owned
 
+.PHONY: test-bloom-snapshot-heap
+test-bloom-snapshot-heap:
+	bash scripts/test_primary_fixtures.sh bloom-heap
+
 .PHONY: test-hll-snapshot-owned
 test-hll-snapshot-owned:
 	bash scripts/test_primary_fixtures.sh hll-owned

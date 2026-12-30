@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4937 Bloom heap comparison — 2026-12-30 17:14 SGT
+
+On d06da8b49 the agent-tools heavy target test-bloom-snapshot-heap
+passed in 21.75s (17s primary, 4s owned including builds). The shared
+runner changed, so test-hll-snapshot-heap checked both paths in 22.26s
+(17s primary, 5s owned). All 102 rows matched CP4930. Both waits were
+zero. The runner previewed and removed `/tmp/hatrie-primary-fixtures.Sv4tVM4I`
+and `/tmp/hatrie-primary-fixtures.xEev0n4X`. Verified each exact path
+absent and zero owned temporary paths after each run.
+
 ## CP4936 Bloom owned writer — 2026-12-30 17:10 SGT
 
 On bd0c6684b the new parser test first failed on missing snapshot_frames
