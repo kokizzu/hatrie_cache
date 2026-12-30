@@ -2,9 +2,60 @@ package hatTopology
 
 import (
 	"errors"
+	"fmt"
 	"reflect"
+	"slices"
 	"testing"
 )
+
+func TestTT005RaftConfigurationLargeQuorum(t *testing.T) {
+	const size = MaxRaftConfigurationMembers
+	ids := make([]string, 2*size)
+	for i := range ids {
+		ids[i] = fmt.Sprintf("v%04d", i)
+	}
+	majority := size/2 + 1
+	stable := RaftConfiguration{Voters: ids[:size]}
+	joint := RaftConfiguration{Voters: ids[size:], JointNewVoters: ids[size:], JointOldVoters: ids[:size]}
+	overlap := RaftConfiguration{Voters: ids[size/2 : size+size/2], JointNewVoters: ids[size/2 : size+size/2], JointOldVoters: ids[:size]}
+	for _, tc := range []struct {
+		cfg  RaftConfiguration
+		acks []string
+		want RaftQuorumDecision
+	}{
+		{stable, ids[:majority], RaftQuorumDecision{Acknowledged: majority, Required: majority, OldAcknowledged: majority, OldRequired: majority, Satisfied: true}},
+		{joint, ids, RaftQuorumDecision{Acknowledged: 2 * size, OldAcknowledged: size, NewAcknowledged: size, OldRequired: majority, NewRequired: majority, Satisfied: true}},
+		{overlap, ids[:size], RaftQuorumDecision{Acknowledged: size, OldAcknowledged: size, NewAcknowledged: size / 2, OldRequired: majority, NewRequired: majority}},
+	} {
+		acks := slices.Clone(tc.acks)
+		for _, reversed := range []bool{false, true} {
+			if reversed {
+				slices.Reverse(acks)
+			}
+			n := testing.AllocsPerRun(10, func() {
+				if got, err := tc.cfg.EvaluateQuorum(acks); err != nil || got != tc.want {
+					t.Fatalf("got %+v, %v, want %+v", got, err, tc.want)
+				}
+			})
+			if n != 0 {
+				t.Errorf("%d acknowledgements reversed=%v: %v allocations", len(acks), reversed, n)
+			}
+		}
+	}
+	joint.Learners = []string{"learner"}
+	for _, tc := range []struct {
+		acks []string
+		want string
+	}{
+		{[]string{ids[size-1], ids[2*size-1], " " + ids[size-1], "unknown"}, fmt.Sprintf("duplicate acknowledgement %q", ids[size-1])},
+		{[]string{"learner", ids[0], ids[0]}, `"learner" is not a voter`},
+		{[]string{ids[0], "unknown", ids[0]}, `"unknown" is not a voter`},
+	} {
+		if _, err := joint.EvaluateQuorum(tc.acks); !errors.Is(err, ErrRaftConfigurationMember) || err.Error() != ErrRaftConfigurationMember.Error()+": "+tc.want {
+			t.Errorf("got %v, want %s", err, tc.want)
+		}
+	}
+}
 
 func TestTT005RaftConfigurationQuorumNormalization(t *testing.T) {
 	for _, joint := range []bool{false, true} {

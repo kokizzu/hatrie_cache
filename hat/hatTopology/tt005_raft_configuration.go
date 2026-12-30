@@ -195,36 +195,50 @@ func (configuration RaftConfiguration) EvaluateQuorum(acknowledgements []string)
 	if err != nil {
 		return RaftQuorumDecision{}, err
 	}
-	acknowledged := make(map[string]struct{}, len(acknowledgements))
+	// Normalization bounds each sorted list and makes Voters identical
+	// to JointNewVoters in joint mode. Use the current index for shared
+	// voters and a separate range for old-only voters.
+	var seen [(2*MaxRaftConfigurationMembers + 63) / 64]uint64
+	currentCount, oldCount := 0, 0
 	for _, member := range acknowledgements {
 		member = strings.TrimSpace(member)
 		if member == "" {
 			return RaftQuorumDecision{}, ErrRaftConfigurationMember
 		}
-		if _, exists := acknowledged[member]; exists {
-			return RaftQuorumDecision{}, fmt.Errorf("%w: duplicate acknowledgement %q", ErrRaftConfigurationMember, member)
+		index := sort.SearchStrings(normalized.Voters, member)
+		current := index < len(normalized.Voters) && normalized.Voters[index] == member
+		if current {
+			currentCount++
 		}
-		if !raftConfigurationVoter(normalized, member) {
+		previous := sort.SearchStrings(normalized.JointOldVoters, member)
+		if previous < len(normalized.JointOldVoters) && normalized.JointOldVoters[previous] == member {
+			oldCount++
+			if !current {
+				index = len(normalized.Voters) + previous
+			}
+		} else if !current {
 			return RaftQuorumDecision{}, fmt.Errorf("%w: %q is not a voter", ErrRaftConfigurationMember, member)
 		}
-		acknowledged[member] = struct{}{}
+		mask := uint64(1) << (index % 64)
+		if seen[index/64]&mask != 0 {
+			return RaftQuorumDecision{}, fmt.Errorf("%w: duplicate acknowledgement %q", ErrRaftConfigurationMember, member)
+		}
+		seen[index/64] |= mask
 	}
 	if !normalized.IsJoint() {
 		required := raftMajority(len(normalized.Voters))
-		count := countRaftConfigurationMembers(acknowledged, normalized.Voters)
+		count := currentCount
 		return RaftQuorumDecision{Acknowledged: count, Required: required, OldAcknowledged: count, OldRequired: required, Satisfied: count >= required}, nil
 	}
 	oldRequired := raftMajority(len(normalized.JointOldVoters))
 	newRequired := raftMajority(len(normalized.JointNewVoters))
-	oldCount := countRaftConfigurationMembers(acknowledged, normalized.JointOldVoters)
-	newCount := countRaftConfigurationMembers(acknowledged, normalized.JointNewVoters)
 	return RaftQuorumDecision{
-		Acknowledged:    len(acknowledged),
+		Acknowledged:    len(acknowledgements),
 		OldAcknowledged: oldCount,
 		OldRequired:     oldRequired,
-		NewAcknowledged: newCount,
+		NewAcknowledged: currentCount,
 		NewRequired:     newRequired,
-		Satisfied:       oldCount >= oldRequired && newCount >= newRequired,
+		Satisfied:       oldCount >= oldRequired && currentCount >= newRequired,
 	}, nil
 }
 
@@ -420,20 +434,6 @@ func removeRaftConfigurationMember(members []string, member string) []string {
 		}
 	}
 	return result
-}
-
-func raftConfigurationVoter(configuration RaftConfiguration, member string) bool {
-	return raftConfigurationMemberIn(member, configuration.Voters) || (configuration.IsJoint() && (raftConfigurationMemberIn(member, configuration.JointOldVoters) || raftConfigurationMemberIn(member, configuration.JointNewVoters)))
-}
-
-func countRaftConfigurationMembers(acknowledged map[string]struct{}, members []string) int {
-	count := 0
-	for _, member := range members {
-		if _, exists := acknowledged[member]; exists {
-			count++
-		}
-	}
-	return count
 }
 
 func raftMajority(count int) int {

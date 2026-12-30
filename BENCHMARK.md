@@ -71546,3 +71546,22 @@ incur an order check before the original copy and sort. Construction and
 Apply retain private copies. Tests cover error precedence, input mutation
 and both majority counts. CPU timing awaits FTS-205 and quieter load
 (8.97/10.00/9.68).
+
+## CP5092 — Raft acknowledgement bitmap
+
+TestTT005RaftConfigurationLargeQuorum uses testing.AllocsPerRun(10)
+with 1,024 members per list. Sorted and reversed acknowledgements gave
+the same allocation counts. CP5091 small fixtures stayed at zero.
+
+| Configuration | Acknowledgements | Allocations on f71b09bbe | New allocations |
+| --- | ---: | ---: | ---: |
+| Stable | 513 | 3 | 0 |
+| Joint, half overlap | 1024 | 5 | 0 |
+| Joint, disjoint | 2048 | 9 | 0 |
+
+The two bounded lists fit a 256-byte local bitmap. Shared voters use one
+bit and contribute to both counts. Counting during lookup removes the
+final map scans. Joint mode searches both lists even for current voters.
+Tests cover the last bit, padded duplicates, unknown IDs, learners and a
+missing new majority. CPU timing awaits FTS-205 and a quiet host
+(8.69/9.47/9.53).

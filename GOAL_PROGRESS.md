@@ -79799,7 +79799,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 04:12 (0:01) CP5089 — [Ownership reply validation](BENCHMARK.md#cp5089--ownership-reply-validation) reduced 128-voter collections from 784 sorted or 1,307 reversed allocations to at most 320. Passed 1,080 repeated checks and 496 race checks.
 - [x] 2026-12-31 04:16 (0:02) CP5090 — [Final ownership evaluation](BENCHMARK.md#cp5090--final-ownership-evaluation) reduced allocations with all fetches failing from 150 to 149 sorted and 159 to 154 reversed with padding. Passed 1,120 repeated checks and 498 race checks.
 - [x] 2026-12-31 04:18 (0:01) CP5091 — [Read-only Raft quorum normalization](BENCHMARK.md#cp5091--read-only-raft-quorum-normalization) reduced stable and joint TT005 fixture allocations from one and three to zero. Passed 100 repeated checks and 191 topology race checks.
-- [ ] CP5092 — Screen ordered acknowledgements for large TT005 stable and joint quorums. Preserve duplicate and unknown error order, overlap counts, learner handling and small quorum allocation parity.
+- [x] 2026-12-31 04:21 (0:01) CP5092 — [Raft acknowledgement bitmap](BENCHMARK.md#cp5092--raft-acknowledgement-bitmap) reduced 3–9 allocations to zero in six large quorum cases. Passed 120 repeated checks and 192 topology race checks.
+- [ ] CP5093 — Screen redundant copies in TT005 proposal creation and finalization. Check pending and applied state isolation, failed Apply behavior and proposal allocations.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.
