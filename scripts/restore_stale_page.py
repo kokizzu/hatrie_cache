@@ -471,7 +471,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False):
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
     if cpu:
-        runner = storage_runner("--hot-fixed" if fixed else "--hot-bytes")
+        runner = storage_runner("--hot-xor" if xor else "--hot-fixed" if fixed else "--hot-bytes")
     source = Path("hat/hatCache/leveldb_store.go").resolve()
     text = source.read_text()
     symbol = "prepareLevelDBLoadEntry"
@@ -578,8 +578,8 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False):
         print("Hot byte inputs", storage_inputs(root, gate.HOTBYTE_LOAD), flush=True)
         if fixed:
             print("Fixed hot inputs", storage_inputs(root, gate.HOTFIXED_LOAD), flush=True)
-        if xor and (root / "primary.xor.inputs").read_bytes() != (root / "trial.xor.inputs").read_bytes():
-            raise ValueError("XOR hot load workloads differ")
+        if xor:
+            print("XOR hot inputs", storage_inputs(root, gate.HOTXOR_LOAD), flush=True)
         if safety:
             return
         if xor:
@@ -707,6 +707,7 @@ def main():
     mode.add_argument("--hot-fixed", action="store_true")
     mode.add_argument("--hot-xor", action="store_true")
     mode.add_argument("--hot-xor-safety", action="store_true")
+    mode.add_argument("--hot-xor-cpu", action="store_true")
     mode.add_argument("--hot-fixed-safety", action="store_true")
     mode.add_argument("--hot-fixed-cpu", action="store_true")
     mode.add_argument("--hot-bytes-safety", action="store_true")
@@ -733,8 +734,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.hot_xor or args.hot_xor_safety:
-        hot_bytes(fixed=True, safety=args.hot_xor_safety, xor=True)
+    if args.hot_xor or args.hot_xor_safety or args.hot_xor_cpu:
+        hot_bytes(fixed=True, safety=args.hot_xor_safety, xor=True, cpu=args.hot_xor_cpu)
         return
     if args.hot_fixed or args.hot_fixed_safety or args.hot_fixed_cpu:
         hot_bytes(fixed=True, safety=args.hot_fixed_safety, cpu=args.hot_fixed_cpu)

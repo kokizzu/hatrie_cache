@@ -40,7 +40,7 @@ class SparseControls(unittest.TestCase):
             print("cleanup_preview", directory)
             tmp = Path(directory)
             spec = replace(getattr(gate, self.protocol), receipt=tmp / "controls.jsonl")
-            suffix = ".fixed.inputs" if self.protocol == "HOTFIXED_LOAD" else ".inputs"
+            suffix = {"HOTFIXED_LOAD": ".fixed.inputs", "HOTXOR_LOAD": ".xor.inputs"}.get(self.protocol, ".inputs")
             for arm in ("primary", spec.candidate):
                 (tmp / (arm + ".test")).write_text(arm)
                 (tmp / (arm + suffix)).write_text("".join(f"{cell} 7 deadbeef\n" for cell in spec.cells))
@@ -52,8 +52,8 @@ class SparseControls(unittest.TestCase):
 
             def sample(commands, cpu, cwd, name):
                 calls.append(name)
-                if self.protocol == "HOTFIXED_LOAD":
-                    if name.startswith("prepare/") and "/string/" not in name and name.endswith("/trial"):
+                if self.protocol in ("HOTFIXED_LOAD", "HOTXOR_LOAD"):
+                    if name.endswith("/trial") and self.is_target(name.removesuffix("/trial")):
                         return (95, 34, 1)
                     return (100, 68, 4)
                 if name in ("prepare/json/65537/exact/trial", "prepare/json/262144/exact/trial"):
@@ -185,6 +185,10 @@ class HLLControls(RoaringControls):
 class HotFixedControls(RoaringControls):
     protocol = "HOTFIXED_LOAD"
     benchmark = "BenchmarkPopulatedHotFixed"
+    target_count = 16
+
+    def is_target(self, cell):
+        return cell.startswith("prepare/") and "/string/" not in cell
 
     def test_selection_and_limits(self):
         import fts259_controls as runner
@@ -192,6 +196,10 @@ class HotFixedControls(RoaringControls):
         self.assertEqual(runner.HOTFIXED_INPUTS_SHA256, "8f0e5267e670c61385b9f35294cb4342dfed9cc419272a8655d6aecf13272b10")
         self.assertEqual((spec.package, spec.candidate, spec.test), ("./hat/hatCache", "trial", "TestHotFixedInputs"))
         self.assertEqual(spec.receipt, Path("recovery-artifacts/hot-fixed-001/controls.jsonl"))
+        self.check_limits(spec)
+
+    def check_limits(self, spec):
+        import fts259_controls as runner
         self.assertEqual((spec.pairs, spec.duration, spec.core_intervals, spec.quiet_core), (8, "200ms", 12, True))
         self.assertEqual(len(set(spec.cells)), 60)
         a = (100, 68, 4)
@@ -201,14 +209,32 @@ class HotFixedControls(RoaringControls):
                 run.return_value = f"{self.benchmark}/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
                 runner.measure({"trial": "trial.test"}, 3, Path("/tmp"), cell + "/trial")
                 self.assertIn(f"-test.bench=^{self.benchmark}$/^{cell.replace('/', '$/^')}$", run.call_args.args[0])
-                target = cell.startswith("prepare/") and "/string/" not in cell
+                target = self.is_target(cell)
                 targets += target
                 self.assertTrue(gate.stable([(a, (95, 34, 1))] * 8, cell, spec))
                 for b in (a, (96, 34, 1), (95, 68, 1), (95, 34, 2)):
                     self.assertEqual(gate.stable([(a, b)] * 8, cell, spec), not target)
                 for b in ((101, 34, 1), (95, 69, 1), (95, 34, 5)):
                     self.assertFalse(gate.stable([(a, b)] * 8, cell, spec))
-        self.assertEqual(targets, 16)
+        self.assertEqual(targets, self.target_count)
+
+
+class HotXorControls(HotFixedControls):
+    protocol = "HOTXOR_LOAD"
+    benchmark = "BenchmarkHotXor"
+    target_count = 10
+
+    def is_target(self, cell):
+        path, _, kind, limit = cell.split("/")
+        return path == "prepare" and (kind in ("built", "large") or (kind, limit) == ("empty", "one"))
+
+    def test_selection_and_limits(self):
+        import fts259_controls as runner
+        spec = gate.HOTXOR_LOAD
+        self.assertEqual(runner.HOTXOR_INPUTS_SHA256, "84c3a501b72b44c234affbb0adb832f5fa00fcb175b816a4b9a42c5b334c51ea")
+        self.assertEqual((spec.package, spec.candidate, spec.test), ("./hat/hatCache", "trial", "TestHotXorInputs"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/hot-xor-001/controls.jsonl"))
+        self.check_limits(spec)
 
 
 class HotByteControls(RoaringControls):

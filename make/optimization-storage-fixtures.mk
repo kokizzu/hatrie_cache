@@ -18,6 +18,10 @@ inspect-leveldb-hot-xor:
 test-leveldb-hot-xor-safety:
 	python3 -B scripts/restore_stale_page.py --hot-xor-safety
 
+.PHONY: benchmark-leveldb-hot-xor
+benchmark-leveldb-hot-xor:
+	python3 -B scripts/restore_stale_page.py --hot-xor-cpu
+
 .PHONY: inspect-leveldb-hot-fixed
 inspect-leveldb-hot-fixed:
 	python3 -B scripts/restore_stale_page.py --hot-fixed

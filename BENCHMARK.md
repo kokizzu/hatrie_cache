@@ -69147,3 +69147,27 @@ lengths, clock, policy and expected placement produced SHA-256
 `84c3a501b72b44c234affbb0adb832f5fa00fcb175b816a4b9a42c5b334c51ea`.
 Aligned CRLF remains a separate CP4982 compatibility case. The 48 byte
 and 60 fixed controls still matched. No CPU timing or production change.
+
+## CP4984 — XOR hot load paired controls
+
+Run `benchmark-leveldb-hot-xor` through the exclusive bench helper once
+FTS-205 finishes or rejects. Require synchronized clean master, the three
+ordered input manifests, CP4981 resource checks and CP4982 public parity.
+Check readiness after build, screen 12 quiet core intervals and monitor
+siblings. Use one P and eight alternating pairs of 200 ms arms per case
+per phase. All 60 primary controls must pass before trial warmup.
+Require max/min at most 1.05 on each arm and the paired ratios. Require
+every control ratio within 0.95–1.05 and identical bytes and allocations.
+
+Ten preparations exercise built sizing with a positive cap. They cover
+both populated sizes at both limits and empty filters at one byte in
+both formats. Require at least 5% lower time by both median paired ratio
+and ratio of medians, fewer bytes and at least three fewer allocations
+per pair. Reject either median slowing down or any pair increasing bytes
+or allocations on the other 50 cases, including all 40 public loads.
+
+`test-fts259-controls` passed 60 simulations including changed inputs,
+reordered cases, final control instability, regression and receipt reuse.
+`inspect-leveldb-hot-xor` verified all 168 inputs across both builds.
+Live preflight stopped before build on missing FTS-205. Host loads
+16.12/18.30/19.27 exceeded 8. No receipt, CPU result or production change.

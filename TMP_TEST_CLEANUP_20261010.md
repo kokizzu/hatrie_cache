@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4984 XOR hot load controls — 2026-12-30 20:51 SGT
+
+- `test-fts259-controls` passed 57 baseline checks in 1.26 s. Three new tests failed on the missing plan in 1.12 s. All 60 passed in 1.14 s. Verified all 26, 27 and 28 reported temporary paths absent respectively.
+- The exclusive helper stopped `benchmark-leveldb-hot-xor` before build in 0.57 s on missing FTS-205. No receipt was created.
+- `inspect-leveldb-hot-xor` checked the shared manifest reader in 18.71 s. Primary build/check took 4.51/4.05 s and trial 4.55/5.21 s. Verified `/tmp/hatrie-sql-in-eqf0mezf` absent. All five owned temporary audits returned zero.
+
 ## CP4983 XOR hot load inputs — 2026-12-30 20:48 SGT
 
 - Baseline passed 153 checks in 3.63 s. TestHotXorInputs passed 60 cases and stopped at the empty digest guard in 17.75 s as intended.

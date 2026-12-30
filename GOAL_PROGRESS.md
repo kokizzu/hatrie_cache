@@ -79691,7 +79691,9 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 20:39 (0:02) CP4981 — [Built XOR hot sizing](BENCHMARK.md#cp4981--built-xor-hot-sizing) preserved 60 preparation checks per build and saved three allocations per built case. Staged costs unchanged.
 - [x] 2026-12-30 20:44 (0:03) CP4982 — [XOR public hot loads](BENCHMARK.md#cp4982--xor-public-hot-loads) passed 88 cases per build, vet and race. Ordinary allocation counts matched CP4981.
 - [x] 2026-12-30 20:48 (0:02) CP4983 — [XOR hot load inputs](BENCHMARK.md#cp4983--xor-hot-load-inputs) matched all 60 cases and 108 existing controls across both builds.
-- [ ] CP4984 — Register and simulate paired CPU controls for the 60 XOR workloads. Require FTS-205 and quiet host before timing.
+- [x] 2026-12-30 20:51 (0:01) CP4984 — [XOR hot load paired controls](BENCHMARK.md#cp4984--xor-hot-load-paired-controls) passed 60 simulations and checked 168 matched inputs.
+- [ ] CP4985 — Screen duplicate fingerprint decoding and copying in newXorFilterDataFromSnapshot separately from sizing. Test ownership, retained capacity, errors and CRLF compatibility first.
+- [ ] XOR hot load timing — Await FTS-205 and quiet host. Require CP4984 controls for all 60 cases.
 - [ ] Populated hot load timing — Await FTS-205 and quiet host. Require CP4980 controls on all 60 cases.
 - [ ] Streamed hot byte timing — Missing FTS-205 and quiet host. Require CP4976 controls across 48 cells.
 - [ ] Snapshot Base64 timing — Missing FTS-205 result and quiet host. Require CP4972 controls on all 18 cells.

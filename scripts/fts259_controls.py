@@ -12,6 +12,7 @@ from sql_secondary_controls import require_fts205
 
 
 PLAN = gate.FTS259
+HOTXOR_INPUTS_SHA256 = "84c3a501b72b44c234affbb0adb832f5fa00fcb175b816a4b9a42c5b334c51ea"
 HOTFIXED_INPUTS_SHA256 = "8f0e5267e670c61385b9f35294cb4342dfed9cc419272a8655d6aecf13272b10"
 HOTBYTE_INPUTS_SHA256 = "29eec0b16a4bdaa2ef46e41977f3e8cb77818dac278b012e87e1640526e8f518"
 BASE64_INPUTS_SHA256 = "d34fcd12279cb1418e24e202ba4b49c20a9135ceb304688d92cedf2fad4d4b17"
@@ -53,12 +54,15 @@ def measure(commands, cpu, tmp, name):
 
 
 def storage_inputs(tmp, plan):
-    expected = {gate.BASE64_BUFFER: BASE64_INPUTS_SHA256, gate.HOTBYTE_LOAD: HOTBYTE_INPUTS_SHA256,
-                gate.HOTFIXED_LOAD: HOTFIXED_INPUTS_SHA256}
-    suffix = ".fixed.inputs" if plan == gate.HOTFIXED_LOAD else ".inputs"
+    suffix, expected = {
+        gate.BASE64_BUFFER: (".inputs", BASE64_INPUTS_SHA256),
+        gate.HOTBYTE_LOAD: (".inputs", HOTBYTE_INPUTS_SHA256),
+        gate.HOTFIXED_LOAD: (".fixed.inputs", HOTFIXED_INPUTS_SHA256),
+        gate.HOTXOR_LOAD: (".xor.inputs", HOTXOR_INPUTS_SHA256),
+    }[plan]
     manifest = (tmp / ("primary" + suffix)).read_bytes()
     digest = hashlib.sha256(manifest).hexdigest()
-    if (digest != expected[plan]
+    if (digest != expected
             or manifest != (tmp / (plan.candidate + suffix)).read_bytes()
             or tuple(line.partition(" ")[0] for line in manifest.decode().splitlines()) != plan.cells):
         raise ValueError("snapshot benchmark inputs differ")
@@ -73,7 +77,7 @@ def run(head, tmp):
             metadata[arm + "_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
     if metadata["primary_sha256"] == metadata[PLAN.candidate + "_sha256"]:
         raise ValueError("identical binaries")
-    if PLAN in (gate.BASE64_BUFFER, gate.HOTBYTE_LOAD, gate.HOTFIXED_LOAD):
+    if PLAN in (gate.BASE64_BUFFER, gate.HOTBYTE_LOAD, gate.HOTFIXED_LOAD, gate.HOTXOR_LOAD):
         metadata["inputs_sha256"] = storage_inputs(tmp, PLAN)
     elif PLAN in (gate.SPARSE_SPLIT, gate.ROARING_SPLIT, gate.HLL_OWNED, gate.BLOOM_OWNED,
                 gate.CMS_OWNED, gate.CMSROW_PAIRS, gate.QUANTILE_BORROWED, gate.TDIGEST_VIEW, gate.HLLPAYLOAD_VIEW):
@@ -117,6 +121,9 @@ if __name__ == "__main__":
         del sys.argv[1]
     elif sys.argv[1:2] == ["--bloom"]:
         PLAN = gate.BLOOM_OWNED
+        del sys.argv[1]
+    elif sys.argv[1:2] == ["--hot-xor"]:
+        PLAN = gate.HOTXOR_LOAD
         del sys.argv[1]
     elif sys.argv[1:2] == ["--hot-fixed"]:
         PLAN = gate.HOTFIXED_LOAD

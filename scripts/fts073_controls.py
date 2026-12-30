@@ -1178,6 +1178,16 @@ HOTFIXED_LOAD = replace(
     receipt=Path("recovery-artifacts/hot-fixed-001/controls.jsonl"))
 
 
+HOTXOR_LOAD = replace(
+    HOTFIXED_LOAD, benchmark="BenchmarkHotXor", test="TestHotXorInputs",
+    cells=tuple(f"{path}/{fmt}/{kind}/{limit}"
+                for kind in ("built", "large", "empty", "staged", "string")
+                for fmt in ("json", "binary")
+                for limit in (("unlimited", "one") if kind == "empty" else ("below", "exact"))
+                for path in ("prepare", "leveldb", "pebble")),
+    receipt=Path("recovery-artifacts/hot-xor-001/controls.jsonl"))
+
+
 HLLPAYLOAD_VIEW = replace(
     HLL_OWNED, benchmark="BenchmarkHyperLogLogPayloadDecode", test="TestHyperLogLogAggregateStateOwnership",
     cells=HLL_OWNED.cells + ("p14/keys20000",), candidate="view",
@@ -1317,8 +1327,11 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec in (HOTBYTE_LOAD, HOTFIXED_LOAD):
-            if spec == HOTFIXED_LOAD:
+        if spec in (HOTBYTE_LOAD, HOTFIXED_LOAD, HOTXOR_LOAD):
+            if spec == HOTXOR_LOAD:
+                target = cell.startswith("prepare/") and cell.endswith((
+                    "/built/below", "/built/exact", "/large/below", "/large/exact", "/empty/one"))
+            elif spec == HOTFIXED_LOAD:
                 target = cell.startswith("prepare/") and "/string/" not in cell
             else:
                 target = cell in ("prepare/json/65537/exact", "prepare/json/262144/exact")
