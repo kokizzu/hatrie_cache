@@ -79735,10 +79735,11 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 23:55 (0:01) CP5025 — [Bounded sparse union CPU protocol](BENCHMARK.md#cp5025--bounded-sparse-union-cpu-protocol) and 30 ordered benchmark fixtures verified. Race passed. FTS-205 report unavailable, no timing.
 - [x] 2026-12-31 00:00 (0:04) CP5026 — [Paired sparse union runner](BENCHMARK.md#cp5026--paired-sparse-union-runner) passed synthetic rejection, parity and race. All 60 allocation totals reproduced.
 - [x] 2026-12-31 00:04 (0:02) CP5027 — [Sparse union receipt replay](BENCHMARK.md#cp5027--sparse-union-receipt-replay) verified complete and rejected synthetic phases, identity and pair integrity. No live timing.
-- [ ] CP5028 — Diagnose sustained FTS-205 host load using read-only CPU and queue evidence. Check for duplicate project jobs and a controlled measurement window without relaxing CP4493.
+- [x] 2026-12-31 00:06 (0:00) CP5028 — No duplicate FTS-205 or bounded sparse benchmark jobs found. Five one-second mpstat samples averaged 59.49% idle and 2.76% I/O wait on 32 CPUs. Unrelated processes accounted for most observed CPU use. No jobs stopped. Load 14.83/14.38/16.21 and 12 runnable tasks precluded CP4493 timing. Recheck after sustained recovery.
+- [ ] CP5029 — Test whether two-term ranked unions with many unrelated rows can recover missed savings. Screen posting cardinality bounds against prior holds and measure unchanged allocation costs before a separate overlay. Preserve CP5025.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.
-- [ ] FTS-205 measurement window — At 23:18 SGT loads were 25.76/23.37/21.60. Check preflight after sustained recovery before reserving a slot. Keep CP4493 gates.
+- [ ] FTS-205 measurement window — At 00:05 SGT loads were 14.83/14.38/16.21. Check preflight after sustained recovery before reserving a slot. Keep CP4493 gates.
 - [ ] Fixed binary decode timing — Missing FTS-205. Load 22.13/21.12/20.14 above 8. Require CP5013 controls.
 - [ ] Binary byte decode timing — Missing FTS-205. Load 18.42/20.11/20.20 above 8. Require CP5008 controls.
 - [ ] XOR snapshot encoding timing — Missing FTS-205. Load 18.83/20.30/20.70 above 8. Require CP5003 controls.
