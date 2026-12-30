@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5111 Direct HAD1 frame encoding — 2026-12-31 05:13 SGT
+
+test-chu01-async-dedup failed only allocation ceilings on 335d28a43
+(1.31s) and passed after the edit (1.38s). Agent-tools hatPipeline
+^TestAsyncInsertDedupFrame with GOFLAGS=-count=20 passed 40 checks
+(0.70s). GOFLAGS='-race -count=1' passed 238 pipeline checks (11.53s).
+No scheduler waits. Passed vet-m-u33-retention (0.38s). No matching
+TestAsyncInsertDedup temporary directories or owned paths reported by
+the directory check and optimization-tmp-current-status after each run.
+
 ## CP5110 Async insert deduplication snapshots — 2026-12-31 05:10 SGT
 
 test-chu01-async-dedup failed only allocation ceilings on 7135e1f82

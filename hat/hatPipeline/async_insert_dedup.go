@@ -540,27 +540,25 @@ func encodeAsyncInsertDedupFrame(record AsyncInsertDedupRecord) ([]byte, error) 
 	if err != nil {
 		return nil, err
 	}
-	payload := make([]byte, 0, len(record.Source)+len(record.ID)+64)
-	payload = appendAsyncInsertDedupUvarint(payload, uint64(len(record.Source)))
-	payload = append(payload, record.Source...)
-	payload = appendAsyncInsertDedupUvarint(payload, uint64(len(record.ID)))
-	payload = append(payload, record.ID...)
-	var expiration [8]byte
-	binary.LittleEndian.PutUint64(expiration[:], uint64(record.ExpiresAt.UnixNano()))
-	payload = append(payload, expiration[:]...)
-	payload = append(payload, record.Digest[:]...)
-	if len(payload) > int(^uint32(0)) {
+	var sourcePrefix, idPrefix [binary.MaxVarintLen64]byte
+	sourceBytes := binary.PutUvarint(sourcePrefix[:], uint64(len(record.Source)))
+	idBytes := binary.PutUvarint(idPrefix[:], uint64(len(record.ID)))
+	payloadLength := sourceBytes + len(record.Source) + idBytes + len(record.ID) + 8 + sha256.Size
+	if uint64(payloadLength) > uint64(^uint32(0)) {
 		return nil, ErrAsyncInsertDedupFileTooLarge
 	}
-	frame := make([]byte, 0, 12+len(payload))
-	frame = append(frame, 'H', 'A', 'D', '1')
-	var length [4]byte
-	binary.LittleEndian.PutUint32(length[:], uint32(len(payload)))
-	frame = append(frame, length[:]...)
-	frame = append(frame, payload...)
-	var checksum [4]byte
-	binary.LittleEndian.PutUint32(checksum[:], crc32.Checksum(payload, asyncInsertDedupCRCTable))
-	frame = append(frame, checksum[:]...)
+	frame := make([]byte, 12+payloadLength)
+	copy(frame, "HAD1")
+	binary.LittleEndian.PutUint32(frame[4:8], uint32(payloadLength))
+	position := 8
+	position += copy(frame[position:], sourcePrefix[:sourceBytes])
+	position += copy(frame[position:], record.Source)
+	position += copy(frame[position:], idPrefix[:idBytes])
+	position += copy(frame[position:], record.ID)
+	binary.LittleEndian.PutUint64(frame[position:position+8], uint64(record.ExpiresAt.UnixNano()))
+	position += 8
+	position += copy(frame[position:], record.Digest[:])
+	binary.LittleEndian.PutUint32(frame[position:], crc32.Checksum(frame[8:position], asyncInsertDedupCRCTable))
 	return frame, nil
 }
 
@@ -614,12 +612,6 @@ func decodeAsyncInsertDedupRecord(payload []byte) (AsyncInsertDedupRecord, error
 		Digest:    digest,
 		ExpiresAt: time.Unix(0, nanoseconds),
 	})
-}
-
-func appendAsyncInsertDedupUvarint(dst []byte, value uint64) []byte {
-	var encoded [binary.MaxVarintLen64]byte
-	length := binary.PutUvarint(encoded[:], value)
-	return append(dst, encoded[:length]...)
 }
 
 func readAsyncInsertDedupUvarint(payload []byte) (uint64, []byte, bool) {

@@ -79818,7 +79818,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 05:04 (0:01) CP5108 — [Connector event ID reuse](BENCHMARK.md#cp5108--connector-event-id-reuse). Decode fell from 225 allocations to 129 for 96 events. Passed 340 focused and 234 pipeline race checks.
 - [x] 2026-12-31 05:07 (0:02) CP5109 — [Connector restore history ownership](BENCHMARK.md#cp5109--connector-restore-history-ownership). Saved 64 allocations with and without subsequent stops in ordinary builds. Race instrumentation showed no savings. Passed 380 focused and 235 pipeline race checks.
 - [x] 2026-12-31 05:10 (0:01) CP5110 — [Async insert deduplication snapshot sorting](BENCHMARK.md#cp5110--async-insert-deduplication-snapshot-sorting). Four allocations fell to at most one for 2, 64 and 1024 records. Passed 20 focused repeats and 236 pipeline race checks.
-- [ ] CP5111 — Screen single-buffer encoding of async insert deduplication frames. Verify identical persisted bytes, length boundaries, checksum, replay and allocation baselines before changing production.
+- [x] 2026-12-31 05:13 (0:01) CP5111 — [Direct HAD1 frame encoding](BENCHMARK.md#cp5111--direct-had1-frame-encoding). Recovered the encoder from 78d5d9b78. Two allocations fell to at most one across five sizes. Passed 40 focused and 238 pipeline race checks.
+- [ ] CP5112 — Screen direct append of HAD1 frames into the compaction buffer. Check failed attempts, mixed-size byte parity, size and invalid-input error precedence, atomicity, replay and allocations first.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

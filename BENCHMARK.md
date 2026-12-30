@@ -71937,3 +71937,26 @@ Only allocation checks failed on baseline. Both versions preserved
 bytewise order, detached snapshots, compaction results and expiry at
 the TTL boundary. The typed comparator passes records by value. CPU
 cost remains unmeasured pending FTS-205 and CP4493 (18.05/13.77/11.70).
+
+## CP5111 — Direct HAD1 frame encoding
+
+The CHU01-ENCODING-REVERSION-001 warning in GOAL_PROGRESS described
+a different tree. Verified the original file hashes for 76b512b10
+(a0e5a112) and recovery commit 78d5d9b78 (cc449101). At 335d28a43
+only CP5110 sorting differed from the original two-buffer file.
+Recovered the direct encoder and its independent wire oracle, retained
+CP5110, widened the length guard comparison and removed the unused
+append helper. Do not restore the two-buffer version or the rejected
+expiry heap.
+
+TestAsyncInsertDedupFrameSingleAllocation used 100 calls per input.
+
+| Source / ID bytes | 335d28a43 allocations | Verified ceiling after |
+| --- | ---: | ---: |
+| 1/1, 127/127, 128/128, 256/256, 256/512 | 2 | 1 |
+
+Only allocation ceilings failed before the edit. Independent HAD1 bytes,
+Castagnoli CRC, replay, normalization, invalid records, pre-epoch time
+and output isolation passed before and after. The historical five-sample
+CPU results in 78d5d9b78 were sequential and unpinned. No fresh CPU or
+filesystem speed claim pending FTS-205 and CP4493 (12.70/13.50/11.93).
