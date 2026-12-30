@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5003 XOR snapshot encoding controls — 2026-12-30 22:17 SGT
+
+- [x] `test-fts259-controls` failed on three missing schedule tests in 2.38s then passed all 72 in 1.59s. Verified 35 and 36 reported paths absent.
+- [x] `benchmark-xor-snapshot-owned` stopped before build in 0.51s on missing FTS-205. No receipt directory was created. `fts205-preflight` stopped in 0.21s on load 18.83/20.30/20.70.
+- [x] `test-xor-snapshot-owned` passed in 18.52s. Primary build/checks took 4.13/5.16s and trial took 4.08/4.77s. Verified removal of `/tmp/hatrie-sql-in-pj1gyevv`. All temporary path audits returned zero.
+
 ## CP5002 XOR snapshot benchmark inputs — 2026-12-30 22:14 SGT
 
 - [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestXorSnapshotInputs$'` reached the expected digest placeholder failure after 35 checks in 16.47s. Pinned the baseline digest.

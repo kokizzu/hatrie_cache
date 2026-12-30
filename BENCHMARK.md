@@ -69570,3 +69570,26 @@ Both ordered manifests matched byte for byte. Their SHA-256 was
 Rows include item count, seed, block length, fingerprint length and
 digests of raw fingerprints and expected JSON. CP5001 heap totals and
 CP4999 stack measurements reproduced. No CPU comparison was run.
+
+## CP5003 — XOR snapshot encoding CPU controls
+
+Run `benchmark-xor-snapshot-owned` on synchronized clean master after
+FTS-205 finishes or is rejected and the host is quiet. Require unused
+receipts under `xor-owned-001`, the CP5001 resource checks and the
+ordered CP5002 digest in both binaries. Screen 12 core intervals,
+monitor siblings and repeat readiness checks before sampling.
+
+Use one P and eight alternating pairs of 200 ms samples per shape per
+phase. Require max/min at most 1.05 for both arms and paired ratios.
+All five same-source controls must pass before candidate warmup. Require
+every control ratio in [0.95, 1.05] and identical bytes and allocations.
+For built, boundary and large, require at least 5% lower time by both
+median paired ratio and ratio of medians, fewer bytes and at least one
+fewer allocation in every pair. For empty and staged, reject increases
+in either timing metric or any pair's bytes or allocations.
+
+All 72 simulations passed, including 85 primary calls before comparison,
+an unstable last control, mismatched inputs and receipt reuse. Both
+builds reproduced the heap and stack results and five manifests.
+FTS-205 was missing and host loads exceeded 8. No CPU samples or
+production changes.

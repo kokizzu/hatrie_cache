@@ -1196,6 +1196,12 @@ XORRESTORE = replace(
     receipt=Path("recovery-artifacts/xor-restore-001/controls.jsonl"))
 
 
+XOR_OWNED = replace(
+    HOTFIXED_LOAD, benchmark="BenchmarkXorSnapshot", test="TestXorSnapshotInputs",
+    cells=("empty", "built", "boundary", "large", "staged"),
+    receipt=Path("recovery-artifacts/xor-owned-001/controls.jsonl"))
+
+
 CUCKOO_OWNED = replace(
     HOTFIXED_LOAD, benchmark="BenchmarkCuckooSnapshot", test="TestCuckooSnapshotInputs",
     cells=("omitted", "zero", "tiny", "padded", "dense", "sparse", "large"),
@@ -1353,9 +1359,12 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec in (HOTBYTE_LOAD, HOTFIXED_LOAD, HOTXOR_LOAD, XORRESTORE, CUCKOORESTORE, CUCKOO_OWNED):
+        if spec in (HOTBYTE_LOAD, HOTFIXED_LOAD, HOTXOR_LOAD, XORRESTORE, CUCKOORESTORE, CUCKOO_OWNED, XOR_OWNED):
             saving = 3
-            if spec == CUCKOO_OWNED:
+            if spec == XOR_OWNED:
+                target = cell in ("built", "boundary", "large")
+                saving = 1
+            elif spec == CUCKOO_OWNED:
                 target = cell in ("padded", "dense", "sparse", "large")
                 saving = 1
             elif spec == CUCKOORESTORE:

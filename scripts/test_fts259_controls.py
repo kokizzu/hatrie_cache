@@ -42,7 +42,7 @@ class SparseControls(unittest.TestCase):
             spec = replace(getattr(gate, self.protocol), receipt=tmp / "controls.jsonl")
             suffix = {"HOTFIXED_LOAD": ".fixed.inputs", "HOTXOR_LOAD": ".xor.inputs",
                       "XORRESTORE": ".restore.inputs", "CUCKOORESTORE": ".cuckoo.inputs",
-                      "CUCKOO_OWNED": ".owned.inputs"}.get(self.protocol, ".inputs")
+                      "CUCKOO_OWNED": ".owned.inputs", "XOR_OWNED": ".xor-owned.inputs"}.get(self.protocol, ".inputs")
             for arm in ("primary", spec.candidate):
                 (tmp / (arm + ".test")).write_text(arm)
                 (tmp / (arm + suffix)).write_text("".join(f"{cell} 7 deadbeef\n" for cell in spec.cells))
@@ -54,7 +54,7 @@ class SparseControls(unittest.TestCase):
 
             def sample(commands, cpu, cwd, name):
                 calls.append(name)
-                if self.protocol in ("XORRESTORE", "CUCKOORESTORE", "CUCKOO_OWNED"):
+                if self.protocol in ("XORRESTORE", "CUCKOORESTORE", "CUCKOO_OWNED", "XOR_OWNED"):
                     saving = self.savings.get(name.removesuffix("/trial"), 0)
                     return (95, 34, 3 - saving) if saving else (100, 68, 3)
                 if self.protocol in ("HOTFIXED_LOAD", "HOTXOR_LOAD"):
@@ -291,6 +291,21 @@ class CuckooRestoreControls(XorRestoreControls):
         self.assertEqual(spec.cells[18:], tuple(c.replace("/built/", "/populated/") for c in gate.XORRESTORE.cells[21:]
                                                 if "/staged/" not in c))
         self.check_restore_limits(runner, spec, "BenchmarkCuckooRestore")
+
+
+class XorSnapshotControls(XorRestoreControls):
+    protocol = "XOR_OWNED"
+    savings = {"built": 1, "boundary": 1, "large": 1}
+
+    def test_selection_and_limits(self):
+        import fts259_controls as runner
+        spec = gate.XOR_OWNED
+        self.assertEqual(runner.XOR_INPUTS_SHA256, "7d6ff424df4e0299574a45a0633d1c4540c34efd617f3e42b60bb136423f9912")
+        self.assertEqual((spec.package, spec.candidate, spec.test), ("./hat/hatCache", "trial", "TestXorSnapshotInputs"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/xor-owned-001/controls.jsonl"))
+        self.assertEqual((spec.pairs, spec.duration, spec.core_intervals, spec.quiet_core), (8, "200ms", 12, True))
+        self.assertEqual(spec.cells, ("empty", "built", "boundary", "large", "staged"))
+        self.check_restore_limits(runner, spec, "BenchmarkXorSnapshot")
 
 
 class CuckooSnapshotControls(XorRestoreControls):

@@ -7,6 +7,10 @@ test-xor-snapshot-owned:
 test-xor-snapshot-safety:
 	python3 -B scripts/restore_stale_page.py --xor-owned-safety
 
+.PHONY: benchmark-xor-snapshot-owned
+benchmark-xor-snapshot-owned:
+	python3 -B scripts/restore_stale_page.py --xor-owned-cpu
+
 .PHONY: test-cuckoo-snapshot-owned
 test-cuckoo-snapshot-owned:
 	python3 -B scripts/restore_stale_page.py --cuckoo-owned
