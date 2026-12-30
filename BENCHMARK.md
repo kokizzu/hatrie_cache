@@ -71247,3 +71247,17 @@ ranges and backup changes. Mutating earlier plans checks independent
 replica storage. The old TU14 manual diff omits plan construction and
 cannot serve as the baseline. CPU timing remains deferred at load
 8.60/8.90/9.10, including any effect on modulo-only routing.
+
+## CP5074 — Automatic rebalance weights
+
+TestTT001RebalanceAllocations uses AllocsPerRun(100) for two nodes,
+two shards with one replica each and two equal ranges covering 65,536
+buckets. The stable assignment took 36 allocations on cd8a33eb0 twice.
+Twenty repeats passed a ceiling of 32 after summing inclusive range
+lengths and building target shards directly. Normalize already owns
+the nodes and ranges. Modulo weights use complete cycles and assign
+the remainder in normalized shard order.
+
+TestTT001RebalanceWeightsAndIsolation checks uneven modulo, an unused
+shard and unsorted split ranges, including load maps, move count, fence
+and replica isolation. CPU timing deferred at load 8.45/8.58/8.92.

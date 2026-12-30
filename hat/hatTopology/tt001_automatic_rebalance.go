@@ -58,25 +58,37 @@ func PlanAutomaticBucketRebalance(current ClusterTopology, options AutomaticBuck
 	}
 
 	weights := make(map[uint32]uint32, len(normalized.Shards))
-	for bucket := uint32(0); bucket < normalized.BucketCount; bucket++ {
-		shard, ok := normalized.shardForBucket(bucket, normalized.Shards)
-		if !ok {
-			return AutomaticBucketRebalancePlan{}, fmt.Errorf("%w: bucket %d has no shard", ErrAutomaticBucketRebalanceInvalid, bucket)
+	if len(normalized.BucketRanges) != 0 {
+		// Normalize guarantees complete, disjoint ranges with registered shards.
+		for _, span := range normalized.BucketRanges {
+			weights[span.Shard] += span.End - span.Start + 1
 		}
-		weights[shard.ID]++
+	} else {
+		// Modulo routing assigns the last partial cycle in normalized order.
+		n := uint32(len(normalized.Shards))
+		cycles, extra := normalized.BucketCount/n, normalized.BucketCount%n
+		for i, shard := range normalized.Shards {
+			weight := cycles
+			if uint32(i) < extra {
+				weight++
+			}
+			weights[shard.ID] = weight
+		}
 	}
 
 	before := rebalancePrimaryBucketLoads(normalized, weights)
 	desired := automaticRebalancePrimaries(normalized.Shards, weights, nodes)
-	target := Clone(normalized)
+	// Normalize already copied nodes and ranges. Only shards change, and
+	// migration planning still needs the original ownership for comparison.
+	target := normalized
+	target.Shards = make([]TopologyShard, len(normalized.Shards))
 	target.FencingToken++
 	actual := make(map[string]uint32, len(normalized.Nodes))
 	for _, node := range normalized.Nodes {
 		actual[node.ID] = 0
 	}
 	primaryMoves := 0
-	shards := make(map[uint32]TopologyShard, len(normalized.Shards))
-	for _, shard := range normalized.Shards {
+	for index, shard := range normalized.Shards {
 		primary := desired[shard.ID]
 		if primary == "" {
 			return AutomaticBucketRebalancePlan{}, fmt.Errorf("%w: shard %d has no target primary", ErrAutomaticBucketRebalanceInvalid, shard.ID)
@@ -97,11 +109,8 @@ func PlanAutomaticBucketRebalance(current ClusterTopology, options AutomaticBuck
 		if len(updated.Replicas) != len(shard.Replicas) {
 			return AutomaticBucketRebalancePlan{}, fmt.Errorf("%w: shard %d cannot preserve %d replicas", ErrAutomaticBucketRebalanceInvalid, shard.ID, len(shard.Replicas))
 		}
-		shards[updated.ID] = updated
+		target.Shards[index] = updated
 		actual[primary] += weights[shard.ID]
-	}
-	for index := range target.Shards {
-		target.Shards[index] = shards[target.Shards[index].ID]
 	}
 	if primaryMoves == 0 {
 		target.FencingToken = normalized.FencingToken

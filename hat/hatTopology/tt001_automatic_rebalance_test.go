@@ -5,6 +5,80 @@ import (
 	"testing"
 )
 
+func TestTT001RebalanceWeightsAndIsolation(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		count  uint32
+		ranges []TopologyBucketRange
+		first  uint32
+	}{
+		{"modulo", 7, nil, 4},
+		{"unused", 1, nil, 1},
+		{"split", 7, []TopologyBucketRange{
+			{Start: 4, End: 6, Shard: 11},
+			{Start: 2, End: 3, Shard: 37},
+			{Start: 0, End: 1, Shard: 11},
+		}, 5},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			current := ClusterTopology{
+				Version: Version, Mode: TopologyModeSharded, FencingToken: 8,
+				BucketCount: tc.count, BucketRanges: tc.ranges,
+				Nodes: []TopologyNode{{ID: "b", Address: "b"}, {ID: "a", Address: "a"}},
+				Shards: []TopologyShard{
+					{ID: 37, Primary: "a", Replicas: []string{"b"}},
+					{ID: 11, Primary: "a", Replicas: []string{"b"}},
+				},
+			}
+			original := Clone(current)
+			plan, err := PlanAutomaticBucketRebalance(current, AutomaticBucketRebalanceOptions{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			before := map[string]uint32{"a": tc.count, "b": 0}
+			after := map[string]uint32{"a": tc.count - tc.first, "b": tc.first}
+			if tc.count == 1 {
+				// The only loaded shard stays on a by tie-break. The empty shard moves.
+				after = before
+			}
+			if !reflect.DeepEqual(plan.BeforePrimaryBuckets, before) || !reflect.DeepEqual(plan.AfterPrimaryBuckets, after) ||
+				plan.PrimaryMoves != 1 || plan.Target.FencingToken != 9 || len(plan.Migrations) != int(after["b"]) {
+				t.Fatalf("unexpected plan: %#v", plan)
+			}
+			plan.Target.Nodes[0].ID = "changed"
+			plan.Target.Shards[0].Replicas[0] = "changed"
+			plan.Target.Shards[1].Replicas[0] = "changed"
+			if len(tc.ranges) != 0 {
+				plan.Target.BucketRanges[0].Shard = 99
+			}
+			if !reflect.DeepEqual(current, original) {
+				t.Fatal("target aliases the input")
+			}
+			for _, move := range plan.Migrations {
+				if move.SourceOwnership.Replicas[0] != "b" || move.TargetOwnership.Replicas[0] != "a" {
+					t.Fatal("migration ownership aliases target")
+				}
+			}
+		})
+	}
+}
+
+func TestTT001RebalanceAllocations(t *testing.T) {
+	current := tu14Topology([]TopologyBucketRange{{Start: 0, End: 32767, Shard: 1}, {Start: 32768, End: 65535, Shard: 2}}, 1)
+	current.BucketCount = 65536
+	current.Nodes = current.Nodes[:2]
+	current.Shards[1] = TopologyShard{ID: 2, Primary: "node-b", Replicas: []string{"node-a"}}
+	got := testing.AllocsPerRun(100, func() {
+		plan, err := PlanAutomaticBucketRebalance(current, AutomaticBucketRebalanceOptions{})
+		if err != nil || plan.PrimaryMoves != 0 || len(plan.Migrations) != 0 {
+			t.Fatalf("expected stable assignment, got %#v, %v", plan, err)
+		}
+	})
+	if got > 32 {
+		t.Fatalf("rebalance allocations = %v, want at most 32", got)
+	}
+}
+
 func TestTT001AutomaticBucketRebalanceBalancesShardPrimaries(t *testing.T) {
 	current := ClusterTopology{
 		Version:     Version,
