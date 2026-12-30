@@ -1,9 +1,10 @@
 package hatPipeline
 
 import (
+	"cmp"
 	"context"
 	"errors"
-	"sort"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -332,7 +333,7 @@ func (registry *SinkBackpressureRegistry) Snapshot() []SinkBackpressureStatus {
 		snapshot = append(snapshot, state.status)
 	}
 	registry.mu.RUnlock()
-	sort.Slice(snapshot, func(left, right int) bool { return snapshot[left].Sink < snapshot[right].Sink })
+	slices.SortFunc(snapshot, func(a, b SinkBackpressureStatus) int { return cmp.Compare(a.Sink, b.Sink) })
 	return snapshot
 }
 

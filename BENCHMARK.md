@@ -72038,3 +72038,26 @@ invalid UTF-8 sources with valid checksums, trimmed whitespace and
 preserved all decoded fields after clearing the input. Unique sources
 can require two extra comparisons. CPU timing awaits CP4493 and FTS-205
 (12.67/13.30/12.62).
+
+## CP5115 — Sink backpressure snapshot sorting
+
+M-U43 Snapshot now sorts detached statuses by sink name using a typed
+comparator after releasing the read lock. The prior notification
+experiment and M-U18 durable sink sort concern different paths.
+No matching rejection found.
+
+TestSinkBackpressureRegistrySnapshotAllocations used 50 public snapshots
+per size. The 128-sink case uses the registered names and defaults from
+BenchmarkSinkBackpressureSnapshot128. The reference sorts names and
+loads each full status independently, including its timestamp.
+
+| Sinks | 2ab1ac063 allocations per call | Candidate |
+| --- | ---: | ---: |
+| 0 | 1 | 0 |
+| 1 | 2 | 1 |
+| 2, 128, 1024 | 4 | 1 |
+
+Only allocation ceilings failed before the change. Nil and nonnil
+empty results, ordering, caller mutation and closed registry state
+passed on both versions. Passing statuses by value can affect CPU
+cost. Timing awaits CP4493 and FTS-205 (14.78/14.97/13.52).

@@ -4,6 +4,9 @@ import (
 	"context"
 	"errors"
 	"reflect"
+	"slices"
+	"sort"
+	"strconv"
 	"testing"
 	"time"
 )
@@ -218,6 +221,53 @@ func TestSinkBackpressureRegistrySnapshotsAndUnregisters(t *testing.T) {
 	}
 	if err := registry.Acknowledge("zeta", 1); !errors.Is(err, ErrSinkBackpressureMissing) {
 		t.Fatalf("unregistered acknowledge error = %v", err)
+	}
+}
+
+func TestSinkBackpressureRegistrySnapshotAllocations(t *testing.T) {
+	if (*SinkBackpressureRegistry)(nil).Snapshot() != nil {
+		t.Fatal("nil registry should return nil")
+	}
+	for _, count := range []int{0, 1, 2, 128, 1024} {
+		r, err := NewSinkBackpressureRegistry(SinkBackpressureRegistryOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		names := make([]string, count)
+		for i := range names {
+			names[i] = "sink-" + strconv.Itoa(i)
+			if err := r.Register(names[i], SinkBackpressureSinkOptions{}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		sort.Strings(names)
+		expected := make([]SinkBackpressureStatus, count)
+		for i, name := range names {
+			status, ok := r.Status(name)
+			if !ok {
+				t.Fatal(name)
+			}
+			expected[i] = status
+		}
+		n := testing.AllocsPerRun(50, func() {
+			got := r.Snapshot()
+			if got == nil || !slices.Equal(got, expected) {
+				t.Fatalf("count=%d: status or order changed", count)
+			}
+			if len(got) > 0 {
+				got[0] = SinkBackpressureStatus{}
+			}
+		})
+		t.Logf("count=%d allocations=%g", count, n)
+		if n > float64(min(count, 1)) {
+			t.Errorf("count=%d: unexpected sort allocations", count)
+		}
+		if err := r.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if got := r.Snapshot(); got == nil || !slices.Equal(got, expected) {
+			t.Fatalf("count=%d: closed registry snapshot changed", count)
+		}
 	}
 }
 

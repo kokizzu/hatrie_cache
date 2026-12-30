@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5115 Sink backpressure snapshots — 2026-12-31 05:26 SGT
+
+test-mu43 failed only allocation ceilings on 2ab1ac063 (1.47s) and
+passed all seven tests with GOFLAGS=-v after the edit (1.48s).
+Agent-tools heavy TARGET=verify-mu43 passed (10.29s, no wait), including
+hatPipeline ordinary (2.485s), race (3.776s) and vet. New fixtures in
+memory. Zero owned paths from optimization-tmp-current-status after
+each target and no leftover TestAsyncInsertDedup directories in /tmp.
+
 ## CP5114 HAD1 source reuse — 2026-12-31 05:24 SGT
 
 Agent-tools hatPipeline ^TestAsyncInsertDedupReplaySource failed only
