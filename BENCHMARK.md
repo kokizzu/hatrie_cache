@@ -66484,3 +66484,29 @@ column applies to both serial and worker execution.
 Field projection accounts for 1448 bytes and 17 objects per row here.
 These are attributed costs only. No whole-query savings or CPU speedup
 have been established.
+
+## CP4879 SQL 76 single-field compatibility and CP4880 plan
+
+On f1b373e91, TestSQLCorrelatedSingleValueField exercises the public
+entry point with two outer rows. A matching inner alias shadows the
+outer alias even when the requested column is absent (NULL). A distinct
+inner alias allows the outer values 7 and 9 through. LIMIT 0 yields NULL.
+Both worker settings agree. Observed PROJECT outputs are 1, 1, 2.
+The first successful step budget is 4. At limits 1–3 the exact error
+reports limit+1 checks, but only limit 1 matches the budget sentinel
+via errors.Is. Preserve this behavior. control.check also checks context,
+CPU time and yield fuel, and the executor releases tracked operator memory.
+
+CP4880 will test direct extraction in evalSQLScalarSubquery only. No
+shared frame edits or result reuse. The historical cache increased plain
+allocations by 16 bytes and CP4692 enlarged the executor frame by 8 bytes.
+Require an execution environment and plain inner single-row single-column
+VALUES with an int64 value and exactly matching qualified field. Reject
+all modifiers, CTEs, parameters, resolvers, metrics, non-background
+contexts and nondefault options except worker count. Check actual
+dispatch and fallback with a test-only probe. Compare ordinary and race
+parity, including scope, mutation, controls, errors and ownership, and
+reject any evaluator or shared executor frame growth before heap work.
+Retain the CP4878 attribution method and CP4691 whole-query, host,
+unchanged-control and timing gates. This is a field-only experiment.
+It cannot qualify arithmetic or close row 76 on its own.

@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4879 SQL single-field baseline — 2026-12-30 12:55 SGT
+
+On f1b373e91, the agent-tools test target for ./hat/hatSql first exposed
+the sentinel mismatch at budget 2 (179.32s queued, 4.24s run at 12:54).
+A diagnostic run at 12:55 recorded the first passing budget of 4
+(4.14s). With those expectations fixed, RUN=TestSQLCorrelated passed
+39 tests in 4.68s including build. Both later waits were zero. Each
+immediate optimization-tmp-current-status audit reported zero.
+
 ## CP4878 projection attribution — 2026-12-30 12:49 SGT
 
 On 24a10d445 with Go 1.26.11, inspect-sql-projection-sites under

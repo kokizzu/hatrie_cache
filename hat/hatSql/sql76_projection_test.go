@@ -2,8 +2,10 @@ package hatSql_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os"
+	"reflect"
 	"runtime"
 	"strconv"
 	"strings"
@@ -11,6 +13,56 @@ import (
 
 	"hatrie_cache/hat/hatSql"
 )
+
+func TestSQLCorrelatedSingleValueField(t *testing.T) {
+	const outer = "FROM VALUES (7), (9) AS v(n) SELECT ("
+	const inner = "FROM VALUES (40) AS v(n) SELECT v.n"
+	const suffix = ") AS answer"
+	for _, workers := range []int{0, 4} {
+		for _, tc := range []struct {
+			sql  string
+			a, b interface{}
+		}{
+			{inner, int64(40), int64(40)},
+			{"FROM VALUES (40) AS w(n) SELECT v.n", int64(7), int64(9)},
+			{"FROM VALUES (40) AS v(other) SELECT v.n", nil, nil},
+			{inner + " LIMIT 0", nil, nil},
+		} {
+			result, err := hatSql.ExecuteSQLQueryContext(context.Background(), outer+tc.sql+suffix, nil, hatSql.SQLQueryOptions{Workers: workers})
+			want := []hatSql.SQLRow{{"answer": tc.a}, {"answer": tc.b}}
+			if err != nil || !reflect.DeepEqual(result.Rows, want) {
+				t.Errorf("workers=%d %s rows=%#v err=%v", workers, tc.sql, result.Rows, err)
+			}
+		}
+	}
+	query := outer + inner + suffix
+	var projects []int
+	options := hatSql.SQLQueryOptions{Observer: hatSql.SQLQueryObserverFunc(func(event hatSql.SQLQueryEvent) {
+		for _, op := range event.Operators {
+			if op.Node == "PROJECT" {
+				projects = append(projects, op.OutputRows)
+			}
+		}
+	})}
+	if _, err := hatSql.ExecuteSQLQueryContext(context.Background(), query, nil, options); err != nil || !reflect.DeepEqual(projects, []int{1, 1, 2}) {
+		t.Errorf("projects=%v err=%v", projects, err)
+	}
+	// The outer check wraps the sentinel. Errors during scalar evaluation
+	// currently preserve the text only. Each inner query costs one check.
+	for limit := 1; limit <= 4; limit++ {
+		result, err := hatSql.ExecuteSQLQueryContext(context.Background(), query, nil, hatSql.SQLQueryOptions{MaxExecutionSteps: limit})
+		if limit == 4 {
+			if err != nil || len(result.Rows) != 2 {
+				t.Fatalf("budget %d: rows=%v err=%v", limit, result.Rows, err)
+			}
+			continue
+		}
+		want := fmt.Sprintf("SQL execution step budget exceeded: %d checks, maximum %d", limit+1, limit)
+		if err == nil || err.Error() != want || errors.Is(err, hatSql.ErrSQLExecutionStepsExceeded) != (limit == 1) {
+			t.Errorf("budget %d: %T %v", limit, err, err)
+		}
+	}
+}
 
 // TestSQLCorrelatedProjectionMatrix covers serial and parallel fallback shapes.
 // Only collect allocation deltas in an isolated, single-CPU test process.

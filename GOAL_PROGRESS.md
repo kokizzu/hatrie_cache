@@ -79505,7 +79505,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 12:39 (0:02) CP4876 passed on 0cc2b64da and CP4874 under Go 1.26.11 with -race and four Ps. Each build passed 5,120 concurrent decodes, shared parity, 32 restores and two rollback checks. No input mutations or reported races.
 - [x] 2026-12-30 12:42 (0:01) CP4877 found no isolated runtime available in the checkout or assigned CPUs. No decoder timing attempted.
 - [x] 2026-12-30 12:49 (0:04) CP4878 isolated SQL 76 scalar allocations. All 70 cells repeated exactly with automatic GC off. All 35 serial/worker setting pairs agreed.
-- [ ] CP4879 — Check whether a single VALUES field projection can avoid inner execution without changing scope, options, errors or observation. Check previous attempts first. Keep CP4692 and the historical cache closed.
+- [x] 2026-12-30 12:55 (0:04) CP4879 characterized SQL 76 single-field execution on f1b373e91. All 39 correlated checks passed. An unconditional shortcut would lose two PROJECT events and two budget checks. See BENCHMARK.md for the restricted experiment.
+- [ ] CP4880 — Verify dispatch, parity and frame costs in a test-only scalar evaluator overlay. Keep CP4692 and the historical cache closed. No production change or timing at this stage.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.
 
 CP4877 evidence on 77c3961b9 — The allowed and effective CPU sets
