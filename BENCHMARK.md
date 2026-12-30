@@ -67719,3 +67719,15 @@ the median of paired ratios or the ratio of medians.
 On 6878286c2 preflight stopped on the missing FTS-205 receipt before
 scratch creation. No CPU samples or timing receipts were produced.
 The isolated writer remains outside production.
+
+## CP4933 — HyperLogLog snapshot interoperability
+
+On e86bc5aba with Go 1.26.11 linux/amd64, `make -s test-hll-snapshot-interop`
+verified the primary and isolated owned writer with binary and JSON,
+each plain, gzip and best gzip. Each build saved all six formats using
+SaveSnapshotWithFormat. Both builds read both sets using LoadSnapshot.
+Each file contained lazy and populated HLL keys at precisions 4–20.
+All 24 loads matched the original metadata and exact raw registers
+for all 34 keys (816 comparisons). Each build also passed the six
+existing all-value backup bundle round trips. This verifies restored
+state. CPU timing and production adoption remain pending.

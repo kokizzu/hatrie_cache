@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4933 HyperLogLog snapshot interoperability — 2026-12-30 16:57 SGT
+
+On e86bc5aba the agent-tools test target for ./hat/hatCache passed
+`^TestBackupRestoreRoundTripsAllSnapshotValueTypes$/^snapshot$` in
+15.58s and `^TestHyperLogLogSnapshotInterop$` in 17.23s (seven checks
+each). Scheduled test-hll-snapshot-interop passed in 82.27s. Cache
+builds took 56s primary and 25s owned. All queue waits were zero.
+Verified /tmp/hatrie-primary-fixtures.HvrzMizQ absent, including both
+sets of exchanged files. Owned temporary counts were zero after each run.
+
 ## CP4932 HyperLogLog paired scheduler — 2026-12-30 16:52 SGT
 
 On 6878286c2 test-fts259-controls failed on the missing HLL protocol

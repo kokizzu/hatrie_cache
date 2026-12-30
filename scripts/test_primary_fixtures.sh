@@ -26,6 +26,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    hll-interop) fixtures=(hat/hatCache/hll_snapshot_interop_test.go hat/hatDataStructure/testdata/hll_owned.go) ;;
     hll-owned|hll-heap|hll-inputs|hll-cpu) fixtures=(hat/hatDataStructure/hyperloglog_snapshot_wire_test.go hat/hatDataStructure/testdata/hll_owned.go
                                  hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     roaring-frames|roaring-split|roaring-heap|roaring-race|roaring-inputs|roaring-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go hat/hatDataStructure/roaring_snapshot_wire_test.go) ;;
@@ -117,6 +118,19 @@ if [[ ${1:-} == hll-* ]]; then
             cp "${fixtures[1]}" hat/hatDataStructure/
         fi
         started=$SECONDS
+        if [[ $1 == hll-interop ]]; then
+            go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
+            echo "$arm cache build in $((SECONDS-started))s"
+            started=$SECONDS
+            ./"$arm.test" -test.v -test.run '^TestBackupRestoreRoundTripsAllSnapshotValueTypes$/^snapshot$' \
+                > "$arm.backup" || { cat "$arm.backup" >&2; exit 1; }
+            test "$(grep -c -- '--- PASS: TestBackupRestoreRoundTripsAllSnapshotValueTypes/snapshot/' "$arm.backup")" -eq 6
+            HATRIE_HLL_SAVE_DIR="$scratch/$arm.files" ./"$arm.test" -test.v -test.run '^TestHyperLogLogSnapshotInterop$' \
+                > "$arm.self" || { cat "$arm.self" >&2; exit 1; }
+            test "$(grep -c -- '--- PASS: TestHyperLogLogSnapshotInterop/' "$arm.self")" -eq 6
+            echo "$arm six backup and six self round trips passed in $((SECONDS-started))s"
+            continue
+        fi
         if [[ $1 == hll-heap || $1 == hll-inputs || $1 == hll-cpu ]]; then
             go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
             if [[ $1 == hll-inputs || $1 == hll-cpu ]]; then
@@ -156,6 +170,17 @@ if [[ ${1:-} == hll-* ]]; then
         go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
         echo "$arm cache build in $((SECONDS-started))s"
     done
+    if [[ $1 == hll-interop ]]; then
+        for reader in primary owned; do
+            writer=primary
+            if [[ $reader == primary ]]; then writer=owned; fi
+            HATRIE_HLL_LOAD_DIR="$scratch/$writer.files" ./"$reader.test" -test.v -test.run '^TestHyperLogLogSnapshotInterop$' \
+                > "$reader.cross" || { cat "$reader.cross" >&2; exit 1; }
+            test "$(grep -c -- '--- PASS: TestHyperLogLogSnapshotInterop/' "$reader.cross")" -eq 6
+            echo "$reader read six $writer snapshots"
+        done
+        exit 0
+    fi
     if [[ $1 == hll-inputs || $1 == hll-cpu ]]; then
         cmp primary.inputs owned.inputs
         sha256sum primary.inputs owned.inputs

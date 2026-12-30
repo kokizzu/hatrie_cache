@@ -11,6 +11,10 @@ test-hll-snapshot-heap:
 test-hll-snapshot-inputs:
 	bash scripts/test_primary_fixtures.sh hll-inputs
 
+.PHONY: test-hll-snapshot-interop
+test-hll-snapshot-interop:
+	bash scripts/test_primary_fixtures.sh hll-interop
+
 .PHONY: benchmark-hll-snapshot-owned
 benchmark-hll-snapshot-owned:
 	bash scripts/test_primary_fixtures.sh hll-cpu

@@ -79640,7 +79640,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 16:45 (0:02) CP4930 — All 51 controls passed. The isolated writer halved heap allocations and bytes on allocated inputs at precisions 5–20. All other cases tied. See [measurements](BENCHMARK.md#cp4930--hyperloglog-snapshot-heap-comparison).
 - [x] 2026-12-30 16:48 (0:02) CP4931 — Verified 714 untimed HLL snapshots, matching manifests and all 102 earlier heap rows. See [workload evidence](BENCHMARK.md#cp4931--hyperloglog-benchmark-workload-parity).
 - [x] 2026-12-30 16:52 (0:02) CP4932 — Verified [HLL paired scheduling](BENCHMARK.md#cp4932--hyperloglog-paired-cpu-schedule) with 14 focused and 336 shared tests, including both CPU medians and allocation thresholds.
-- [ ] CP4933 — Verify public HLL snapshot save and restore in both builds, including all six backup formats and exact register parity.
+- [x] 2026-12-30 16:57 (0:03) CP4933 — Both HLL builds read every file in both directions across six formats. All 816 register and metadata checks plus 12 backup round trips passed. See [interoperability](BENCHMARK.md#cp4933--hyperloglog-snapshot-interoperability).
+- [ ] CP4934 — Verify the isolated Roaring and sparse snapshot writers against primary files in both directions, including mixed array and dense containers across six formats.
 - [ ] HLL owned writer timing — Missing FTS-205 receipt. Loads 17.18/18.02/17.83 at 16:51 SGT exceeded 8. Require CP4931 controls before adoption.
 - [ ] Roaring split CPU timing — Await FTS-205, CP4493 host checks and stable controls. Loads 15.10/16.70/17.23 at 16:30 SGT exceeded 8. No production adoption.
 - [ ] Sparse split CPU timing — Both FTS-205 receipts absent and load 16.12/16.05/16.77 at 16:03 SGT. Require FTS-205, CP4493 host checks and stable unchanged arms before comparing or adopting.
