@@ -11,6 +11,40 @@ import (
 	"github.com/syndtr/goleveldb/leveldb/util"
 )
 
+func TestReplicationOutboxDeadLetterWriterGrowth(t *testing.T) {
+	fixture := outboxDeadLetterFixture()
+	for _, n := range []int{1, 3, 8, 9, 128} {
+		letters := make([]ReplicationDeadLetter, n)
+		for i := range letters {
+			letters[i] = fixture[i%len(fixture)]
+		}
+		cost := func(encode func([]ReplicationDeadLetter) ([]byte, error)) (float64, uint64, int) {
+			var data []byte
+			run := func() {
+				var err error
+				data, err = encode(letters)
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			allocs := testing.AllocsPerRun(25, run)
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			for range 25 {
+				run()
+			}
+			runtime.ReadMemStats(&after)
+			return allocs, (after.TotalAlloc - before.TotalAlloc) / 25, cap(data)
+		}
+		a, b, c := cost(originalDeadLetterBinary)
+		x, y, z := cost(marshalReplicationOutboxDeadLettersBinary)
+		t.Logf("%d letters: allocations %.0f → %.0f, bytes %d → %d, capacity %d → %d", n, a, x, b, y, c, z)
+		if a-x < float64(n) || z > c {
+			t.Errorf("%d letters: expected one allocation saved per record with no capacity growth", n)
+		}
+	}
+}
+
 func TestRestoreDeadLetterAllocations(t *testing.T) {
 	for _, n := range []int{1, 3, 30} {
 		store := &ReplicationOutboxStore{}

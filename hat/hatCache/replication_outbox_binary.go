@@ -363,8 +363,9 @@ func readReplicationOutboxOptionalInt64(reader *binaryFieldReader) (*int64, erro
 func marshalReplicationOutboxDeadLettersBinary(deadLetters []ReplicationDeadLetter) ([]byte, error) {
 	writer := newBinaryFieldWriter(replicationOutboxBinaryDeadLettersMagic, len(deadLetters)*128)
 	writer.writeUvarint(uint64(len(deadLetters)))
-	for _, deadLetter := range deadLetters {
-		data, err := json.Marshal(deadLetter)
+	for i := range deadLetters {
+		// Marshal in place to avoid boxing a copy of each record.
+		data, err := json.Marshal(&deadLetters[i])
 		if err != nil {
 			return nil, err
 		}

@@ -9,6 +9,49 @@ import (
 	"time"
 )
 
+func originalDeadLetterBinary(letters []ReplicationDeadLetter) ([]byte, error) {
+	w := newBinaryFieldWriter(replicationOutboxBinaryDeadLettersMagic, len(letters)*128)
+	w.writeUvarint(uint64(len(letters)))
+	for _, letter := range letters {
+		data, err := json.Marshal(letter)
+		if err != nil {
+			return nil, err
+		}
+		w.writeBytes(data)
+	}
+	return w.bytes(), nil
+}
+
+func TestReplicationOutboxDeadLetterFraming(t *testing.T) {
+	fixture := outboxDeadLetterFixture()
+	for _, n := range []int{0, 1, 3, 8, 9, 127, 128, 129} {
+		letters := make([]ReplicationDeadLetter, n)
+		for i := range letters {
+			letters[i] = fixture[i%len(fixture)]
+			letters[i].Reason = "<retry>\n&\xff"
+		}
+		want, err := originalDeadLetterBinary(letters)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for range 2 {
+			got, err := marshalReplicationOutboxDeadLettersBinary(letters)
+			if err != nil || !bytes.Equal(got, want) || cap(got) > cap(want) {
+				t.Fatalf("%d records: framing or capacity mismatch (%d vs %d), %v", n, cap(got), cap(want), err)
+			}
+		}
+		if n > 0 {
+			invalid := time.Date(10000, 1, 1, 0, 0, 0, 0, time.UTC)
+			letters[n-1].FailedAt = &invalid
+			_, wantErr := originalDeadLetterBinary(letters)
+			got, err := marshalReplicationOutboxDeadLettersBinary(letters)
+			if got != nil || err == nil || wantErr == nil || err.Error() != wantErr.Error() {
+				t.Fatalf("%d records: invalid timestamp returned %v, want %v", n, err, wantErr)
+			}
+		}
+	}
+}
+
 func TestRecordDeadLetterTargets(t *testing.T) {
 	r := &HTTPReplicator{queue: make(chan replicationJob), deadLimit: 2}
 	succeeded := ReplicationTargetResult{Node: "ok", OK: true}

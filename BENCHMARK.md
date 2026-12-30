@@ -72599,3 +72599,30 @@ All 12 outputs matched production bytes and unsupported channel values
 returned errors with nil output. Two small cases retained 128 extra bytes
 of output capacity each (+9.1%), failing the no-growth requirement.
 Removed the test-only candidate. No production change or CPU timing.
+
+## CP5140 — Binary dead-letter record copies
+
+The earlier ownership change removed deep copies. The binary writer still
+passed a separate record value into json.Marshal on every iteration.
+Passing the existing slice element by address saves one allocation per
+record without changing writer growth or staging another batch.
+
+TestReplicationOutboxDeadLetterWriterGrowth compares the original loop at
+9b3cb91cb and the new writer in one process. Cycle through the same three
+records with nested targets and timestamps. Each arm uses AllocsPerRun(25)
+and a separate 25 calls for process-wide TotalAlloc deltas per call.
+All five repetitions passed. Ranges below use the four complete measurement
+sets captured from stdout. Heap bytes include runtime noise.
+
+| Records | Allocations before → after | Heap bytes before | Heap bytes after | Output capacity unchanged (bytes) |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 6 → 5 | 784 | 688 | 256 |
+| 3 | 14 → 11 | 2320 | 2032 | 704 |
+| 8 | 35 → 27 | 8144 | 7376–7766 | 2304 |
+| 9 | 39 → 30 | 9328 | 8464 | 2688 |
+| 128 | 515 → 387 | 119797–120213 | 107505–107900 | 28672 |
+
+TestReplicationOutboxDeadLetterFraming checks repeated byte equality,
+escaping, invalid UTF-8, count boundaries through 129 records and identical
+errors with nil output for an invalid final timestamp. CPU timing remains
+deferred under CP4493 and FTS-205 (load 14.58/11.11/10.89).
