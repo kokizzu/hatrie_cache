@@ -68702,3 +68702,25 @@ rejection before candidate warmup on unstable primary samples.
 `make -s benchmark-cms-row-restore` stopped before build on the missing
 FTS-205 receipt. Loads 19.44/19.91/19.68 exceeded 8. No CPU timing,
 receipt claim or production change.
+
+## CP4968 — Shared FTS-205 timing dependency
+
+On 2026-12-30 at 19:38 SGT, master `978d13492` had no FTS-205
+controls or comparison receipt. Of 176 open checklist rows, 84 mentioned
+FTS-205 including this audit. These references overlap. They do not
+count independent candidates or establish eligibility.
+
+Of 14 direct scheduling calls to `require_fts205`, 12 accept CP4670's
+validated interruption as terminal. The two stricter callers in
+`fts259_controls.py` and `sql_projection_pairs.py` require finished or
+rejected. An interruption cannot release Count-Min, HLL or TDigest
+payload timing. Never replay a claimed schedule to change its outcome.
+
+`make -s fts205-preflight` stopped before build at loads
+16.12/17.68/18.79 and 14 runnable tasks on 32 CPUs. No isolated CPU
+was listed and the only repository workflow was release.yml. No
+controlled runner was verified. Reuse CP4654's cheap preflight when
+conditions change. CP4493 still requires the postbuild host and sibling
+checks and stable unchanged controls before candidate warmup.
+`make -s test-sql-secondary-controls` passed 35 tests in 22.888 s.
+No production edits or timing claims.

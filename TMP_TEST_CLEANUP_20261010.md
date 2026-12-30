@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4968 Shared timing prerequisite — 2026-12-30 19:38 SGT
+
+- FTS-205 preflight stopped before build. The receipt directory remained absent.
+- SQL secondary controls passed 35 tests in 22.888 s. No `/tmp/sql-ranked-dependency-*` paths remained. Owned temporary counts were zero after both commands.
+
 ## CP4967 Count-Min restore inputs — 2026-12-30 19:34 SGT
 
 On 734b3bcf6, 30 baseline checks passed in 16.05s.
