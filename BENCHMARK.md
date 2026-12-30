@@ -70623,3 +70623,27 @@ after the change.
 
 The zero-failure case exercises the helper directly. No CPU claim for
 the second pass at load 12.93/13.85/13.49.
+
+## CP5042 — Replication vector clock
+
+Read the same immutable generation used by private replication routing.
+Set and ApplyCommit replace normalized topology under the store lock.
+Only node IDs and sequence numbers enter the fresh result map. Public
+Get and TopologySnapshot continue to clone.
+
+TestReplicationVectorClockAllocations compares 100 calls per arm with
+an equivalent map built from known IDs on Go 1.26.11. The map includes
+two acknowledgments, one above the local sequence. All six cases on
+35dd36c47 exceeded the map cost. After the change all 20 repetitions
+stayed within the control allocation count.
+
+| Nodes | Full replica before | Sharded before | Map control and new upper bound |
+| ---: | ---: | ---: | ---: |
+| 2 | 3 | 6 | 2 |
+| 16 | 5 | 22 | 4 |
+| 64 | 5 | 70 | 4 |
+
+TestReplicationVectorClockGeneration exercised LastResult during 500
+alternating replacements, including topology-derived self, a removed
+target, old maps held across updates and caller mutation. Race checks
+passed. No CPU timing at load 18.66/14.80/13.83.

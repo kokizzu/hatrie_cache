@@ -1705,10 +1705,8 @@ func (replicator *HTTPReplicator) replicationVectorClockLocked(stats Replication
 	if replicator == nil {
 		return nil
 	}
-	topology := ClusterTopology{}
-	if replicator.topology != nil {
-		topology = replicator.topology.Get()
-	}
+	// Only immutable node IDs enter the caller-owned clock.
+	topology, _ := replicator.topology.replicationRoutingGeneration()
 	self := replicator.self
 	if self == "" {
 		self = topology.Self

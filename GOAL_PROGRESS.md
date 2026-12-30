@@ -79749,7 +79749,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 01:04 (0:02) CP5039 — [Journal lookup stopping point](BENCHMARK.md#cp5039--stop-journal-lookup-after-the-final-match) saved at least 50% of allocations for early duplicates and 25% for early unordered pairs versus late matches. 1,100 repeated checks and 230 race checks passed.
 - [x] 2026-12-31 01:12 (0:06) CP5040 — [LevelDB dead-letter ownership](BENCHMARK.md#cp5040--leveldb-dead-letter-ownership) saved at least six allocations each for encoding and reading three records in both codecs. 1,300 repeated and 47 race checks passed.
 - [x] 2026-12-31 01:18 (0:04) CP5041 — [Failed target collection](BENCHMARK.md#cp5041--failed-target-collection) saved one allocation or more for all four failure counts. Order, ownership and bounded retention passed. 1,340 repeated checks and 48 race checks passed.
-- [ ] CP5042 — Check topology copying in replicationVectorClockLocked against existing routing snapshot ownership and prior work. Preserve generation consistency, returned map isolation and concurrency before measuring allocations.
+- [x] 2026-12-31 01:22 (0:02) CP5042 — [Replication vector clock](BENCHMARK.md#cp5042--replication-vector-clock) reduced 64-shard allocations from 70 to at most four. Six configurations matched the map budget. 60 repeated and 44 race checks passed.
+- [ ] CP5043 — Screen RegionReplicationStatus for the same private topology read. Check sorting, caller-owned output, regional coverage and concurrent replacement before comparing allocations.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

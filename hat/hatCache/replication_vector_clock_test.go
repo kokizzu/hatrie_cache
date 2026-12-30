@@ -1,9 +1,95 @@
 package hatCache
 
 import (
+	"maps"
 	"reflect"
 	"testing"
 )
+
+func TestReplicationVectorClockGeneration(t *testing.T) {
+	a, b := replicationRoutingBenchmarkTopology(2), replicationRoutingBenchmarkTopology(3)
+	b.Self = "node-002"
+	store, err := NewTopologyStore(a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := &HTTPReplicator{topology: store, queue: make(chan replicationJob)}
+	r.queueStats.SourceSequence = 12
+	r.queueStats.LastAcknowledgedSequenceByTarget = map[string]uint64{"node-001": 7, "removed": 4}
+	wantA := map[string]uint64{"node-000": 12, "node-001": 7, "removed": 4}
+	wantB := map[string]uint64{"node-000": 0, "node-001": 7, "node-002": 12, "removed": 4}
+	held := r.LastResult().Queue.VectorClock
+	if err := store.Set(b); err != nil {
+		t.Fatal(err)
+	}
+	if !maps.Equal(held, wantA) || !maps.Equal(r.LastResult().Queue.VectorClock, wantB) {
+		t.Fatal("clock did not retain its topology generation")
+	}
+	done := make(chan error, 1)
+	go func() {
+		for i := range 500 {
+			next := a
+			if i%2 != 0 {
+				next = b
+			}
+			if err := store.Set(next); err != nil {
+				done <- err
+				return
+			}
+		}
+		done <- nil
+	}()
+	for range 500 {
+		clock := r.LastResult().Queue.VectorClock
+		if !maps.Equal(clock, wantA) && !maps.Equal(clock, wantB) {
+			t.Errorf("mixed topology generations: %v", clock)
+			break
+		}
+		clear(clock)
+	}
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if !maps.Equal(held, wantA) || !maps.Equal(r.LastResult().Queue.VectorClock, wantB) {
+		t.Fatal("caller mutation escaped the returned clock")
+	}
+}
+
+func TestReplicationVectorClockAllocations(t *testing.T) {
+	for _, size := range []int{2, 16, 64} {
+		for _, mode := range []string{TopologyModeFullReplica, TopologyModeSharded} {
+			topology := replicationRoutingBenchmarkTopology(size)
+			topology.Mode = mode
+			if mode == TopologyModeFullReplica {
+				topology.Shards = nil
+			}
+			store, err := NewTopologyStore(topology)
+			if err != nil {
+				t.Fatal(err)
+			}
+			r := &HTTPReplicator{topology: store}
+			stats := ReplicationQueueStats{SourceSequence: 12, LastAcknowledgedSequenceByTarget: map[string]uint64{"node-000": 15, "node-001": 7}}
+			var clock map[string]uint64
+			control := testing.AllocsPerRun(100, func() {
+				clock = make(map[string]uint64, size+3)
+				for _, node := range topology.Nodes {
+					clock[node.ID] = 0
+				}
+				clock["node-000"], clock["node-001"] = 15, 7
+			})
+			want := clock
+			got := testing.AllocsPerRun(100, func() {
+				clock = r.replicationVectorClockLocked(stats)
+			})
+			if !maps.Equal(clock, want) {
+				t.Fatalf("%s/%d: unexpected clock %v", mode, size, clock)
+			}
+			if got > control {
+				t.Errorf("%s/%d: %.0f allocations, map alone %.0f", mode, size, got, control)
+			}
+		}
+	}
+}
 
 var benchmarkReplicationVectorClockSink map[string]uint64
 
