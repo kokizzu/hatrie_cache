@@ -67862,3 +67862,21 @@ per case and one screened CPU. Pass all 13 primary controls before
 candidate warmup. Require both CPU median ratios at most one, no heap
 increases and strictly fewer allocations and bytes on large and
 large-tail. Public snapshot interoperability remains required.
+
+## CP4939 — Bloom paired CPU schedule
+
+Run `make -s -f /home/kyz/.local/opt/agent-tools/Makefile bench TARGET=benchmark-bloom-snapshot-owned`.
+The runner verifies the CP4938 digest, ordered cases and identical
+manifests. It keeps controls and comparisons in separate files under
+`recovery-artifacts/bloom-owned-001`. The simulation checked 221
+primary-only calls before comparison, 455 calls including warmups and
+52 ABBA blocks per phase. An unstable final control prevented all
+candidate calls. Separate tests rejected regressions in either CPU
+median ratio and missing heap reductions on either required case.
+
+On 62b20b46d the actual preflight stopped at the absent FTS-205
+receipt before building. No timing data exists for this schedule.
+Observed loads of 17.33, 17.11 and 17.71 also exceeded the limit of 8.
+Keep timing deferred until FTS-205 terminates and host checks pass.
+CP4940 can independently verify public snapshot interchange across
+builds for binary and JSON with each supported compression setting.

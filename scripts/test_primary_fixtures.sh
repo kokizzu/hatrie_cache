@@ -10,8 +10,8 @@ elif [[ ${1:-} == sparse-cpu ]]; then
     python3 -B scripts/fts259_controls.py --sparse "$base"
 elif [[ ${1:-} == roaring-cpu ]]; then
     python3 -B scripts/fts259_controls.py --roaring "$base"
-elif [[ ${1:-} == hll-cpu ]]; then
-    python3 -B scripts/fts259_controls.py --hll "$base"
+elif [[ ${1:-} == hll-cpu || ${1:-} == bloom-cpu ]]; then
+    python3 -B scripts/fts259_controls.py "--${1%-cpu}" "$base"
 fi
 scratch=$(mktemp -d /tmp/hatrie-primary-fixtures.XXXXXXXX)
 cleanup() {
@@ -26,7 +26,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    bloom-owned|bloom-heap|bloom-inputs) fixtures=(hat/hatDataStructure/bloom_snapshot_wire_test.go hat/hatDataStructure/testdata/bloom_owned.go) ;;
+    bloom-owned|bloom-heap|bloom-inputs|bloom-cpu) fixtures=(hat/hatDataStructure/bloom_snapshot_wire_test.go hat/hatDataStructure/testdata/bloom_owned.go) ;;
     bitmap-interop) fixtures=(hat/hatCache/bitmap_snapshot_interop_test.go) ;;
     hll-interop) fixtures=(hat/hatCache/hll_snapshot_interop_test.go hat/hatDataStructure/testdata/hll_owned.go) ;;
     hll-owned|hll-heap|hll-inputs|hll-cpu) fixtures=(hat/hatDataStructure/hyperloglog_snapshot_wire_test.go hat/hatDataStructure/testdata/hll_owned.go
@@ -146,9 +146,9 @@ if [[ ${1:-} == hll-* || ${1:-} == bloom-* ]]; then
             echo "$arm six backup and six self round trips passed in $((SECONDS-started))s"
             continue
         fi
-        if [[ $1 == *-heap || $1 == *-inputs || $1 == hll-cpu ]]; then
+        if [[ $1 == *-heap || $1 == *-inputs || $1 == *-cpu ]]; then
             go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
-            if [[ $1 == *-inputs || $1 == hll-cpu ]]; then
+            if [[ $1 == *-inputs || $1 == *-cpu ]]; then
                 suite=${wire%Wire}
                 benchmark=Benchmark${suite#Test}
                 ./"$arm.test" -test.list "^$benchmark$" | grep -Fx "$benchmark" || { echo "missing $benchmark" >&2; exit 1; }
@@ -198,11 +198,11 @@ if [[ ${1:-} == hll-* || ${1:-} == bloom-* ]]; then
         done
         exit 0
     fi
-    if [[ $1 == *-inputs || $1 == hll-cpu ]]; then
+    if [[ $1 == *-inputs || $1 == *-cpu ]]; then
         cmp primary.inputs owned.inputs
         sha256sum primary.inputs owned.inputs
-        if [[ $1 == hll-cpu ]]; then
-            (cd "$repo" && python3 -B scripts/fts259_controls.py --hll "$base" "$scratch")
+        if [[ $1 == *-cpu ]]; then
+            (cd "$repo" && python3 -B scripts/fts259_controls.py "--$family" "$base" "$scratch")
         fi
         exit 0
     fi

@@ -1132,6 +1132,13 @@ HLL_OWNED = replace(
     candidate="owned", receipt=Path("recovery-artifacts/hll-owned-001/controls.jsonl"))
 
 
+BLOOM_OWNED = replace(
+    HLL_OWNED, benchmark="BenchmarkBloomFilterSnapshot", test="TestBloomFilterSnapshotWire",
+    cells=("lazy-max", "allocated-zero", "one-word", "partial", "two-words", "three-words",
+           "four-words", "five-words", "before-block", "block", "after-block", "large", "large-tail"),
+    receipt=Path("recovery-artifacts/bloom-owned-001/controls.jsonl"))
+
+
 FTS259 = Protocol(
     "BenchmarkFTS259Pages",
     tuple(f"parts{parts}/tied{tied}/page{page}" for parts in (1, 2, 16)
@@ -1256,8 +1263,13 @@ def stable(pairs, cell=None, spec=BITMAP):
         if spec in (SPARSE_SPLIT, ROARING_SPLIT):
             return (max(median(ratios), median(b) / median(a)) <= 1.0
                     and all(x[1:] == y[1:] for x, y in pairs))
-        if spec in (FTS259, HLL_OWNED):
-            target = cell.startswith("parts2/") if spec == FTS259 else cell in ("p14/populated", "p20/populated")
+        if spec in (FTS259, HLL_OWNED, BLOOM_OWNED):
+            if spec == FTS259:
+                target = cell.startswith("parts2/")
+            elif spec == HLL_OWNED:
+                target = cell in ("p14/populated", "p20/populated")
+            else:
+                target = cell in ("large", "large-tail")
             limit = 0.95 if spec == FTS259 and target else 1.0
             return (max(median(ratios), median(b) / median(a)) <= limit
                     and all(y[i] < x[i] if target else y[i] <= x[i]

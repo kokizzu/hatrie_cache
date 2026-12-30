@@ -36140,6 +36140,18 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4939 Bloom CPU schedule — 2026-12-30 17:22 SGT
+
+On 62b20b46d test-fts259-controls first caught the missing Bloom
+protocol and digest (0.49s). All 19 tests then passed (0.63s).
+Shared thresholds changed, so the agent-tools heavy target
+test-fts073-controls ran 336 tests in 83.173s (83.70s scheduled,
+zero wait). All passed. Verified 309 previewed paths absent and no
+fts073-test directories. Reuse until shared controls change.
+Exclusive benchmark-bloom-snapshot-owned stopped on FTS-205 in
+0.41s with zero wait before scratch or receipt creation. Each run
+left zero owned temporary paths.
+
 ## CP4938 Bloom benchmark inputs — 2026-12-30 17:17 SGT
 
 On 840f84af6 the agent-tools heavy target test-bloom-snapshot-inputs

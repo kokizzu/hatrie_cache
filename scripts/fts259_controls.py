@@ -17,6 +17,7 @@ ROARING_INPUTS_SHA256 = "c364090ee44b6dc98b5781ea885b70dd865a779d08d1a011e5cdf7b
 
 
 HLL_INPUTS_SHA256 = "484ba68111e0c4f864a7e1fcd859ea75ab9600106075890e5335fd7478960092"
+BLOOM_INPUTS_SHA256 = "0f4c72e64979d5ff73218c695cdbdd316310b041bb0542934cc4b60cd9222cc9"
 
 
 def ready(head):
@@ -51,12 +52,13 @@ def run(head, tmp):
             metadata[arm + "_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
     if metadata["primary_sha256"] == metadata[PLAN.candidate + "_sha256"]:
         raise ValueError("identical binaries")
-    if PLAN in (gate.SPARSE_SPLIT, gate.ROARING_SPLIT, gate.HLL_OWNED):
+    if PLAN in (gate.SPARSE_SPLIT, gate.ROARING_SPLIT, gate.HLL_OWNED, gate.BLOOM_OWNED):
         manifest = (tmp / "primary.inputs").read_bytes()
         rows = [line.split() for line in manifest.decode().splitlines()]
         digest = hashlib.sha256(manifest).hexdigest()
         if (manifest != (tmp / (PLAN.candidate + ".inputs")).read_bytes()
                 or (PLAN == gate.HLL_OWNED and digest != HLL_INPUTS_SHA256)
+                or (PLAN == gate.BLOOM_OWNED and digest != BLOOM_INPUTS_SHA256)
                 or (PLAN == gate.ROARING_SPLIT and digest != ROARING_INPUTS_SHA256)
                 or (PLAN == gate.SPARSE_SPLIT and any(len(row) != 3 or row[1] != "7" for row in rows))
                 or any(not row for row in rows)
@@ -83,6 +85,9 @@ if __name__ == "__main__":
         del sys.argv[1]
     elif sys.argv[1:2] == ["--hll"]:
         PLAN = gate.HLL_OWNED
+        del sys.argv[1]
+    elif sys.argv[1:2] == ["--bloom"]:
+        PLAN = gate.BLOOM_OWNED
         del sys.argv[1]
     try:
         if len(sys.argv) == 2:

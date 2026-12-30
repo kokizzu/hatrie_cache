@@ -73,11 +73,11 @@ class SparseControls(unittest.TestCase):
                 with patch.object(gate, "check_host", side_effect=RuntimeError("busy")):
                     with self.assertRaisesRegex(RuntimeError, "busy"):
                         runner.run("head", tmp)
-                if self.protocol in ("ROARING_SPLIT", "HLL_OWNED"):
+                if self.protocol in ("ROARING_SPLIT", "HLL_OWNED", "BLOOM_OWNED"):
                     with self.assertRaisesRegex(ValueError, "inputs differ"):
                         runner.run("head", tmp)
                     digest = hashlib.sha256((tmp / "primary.inputs").read_bytes()).hexdigest()
-                    key = "HLL_INPUTS_SHA256" if self.protocol == "HLL_OWNED" else "ROARING_INPUTS_SHA256"
+                    key = self.protocol.split("_")[0] + "_INPUTS_SHA256"
                     self.enterContext(patch.object(runner, key, digest))
                     with patch.object(Path, "read_bytes", side_effect=[(tmp / "primary.inputs").read_bytes(), b"bad"]):
                         with self.assertRaisesRegex(ValueError, "inputs differ"):
@@ -128,33 +128,52 @@ class RoaringControls(SparseControls):
 
 class HLLControls(RoaringControls):
     protocol = "HLL_OWNED"
+    benchmark = "BenchmarkHyperLogLogSnapshot"
+    targets = ("p14/populated", "p20/populated")
+    count = 51
 
     def test_either_cpu_median_can_reject(self):
         # In each sequence just one median test sees a slowdown.
         for times in ([(99, 99)] + [(100, 101)] * 4 + [(101, 99)] * 3,
                       [(99, 99)] + [(100, 101)] * 3 + [(101, 101)] * 4):
             pairs = [((x, 68, 2), (y, 34, 1)) for x, y in times]
-            self.assertFalse(gate.stable(pairs, "p14/populated", gate.HLL_OWNED))
+            self.assertFalse(gate.stable(pairs, self.targets[0], getattr(gate, self.protocol)))
 
     def test_selection_and_limits(self):
         import fts259_controls as runner
-        spec = gate.HLL_OWNED
+        spec = getattr(gate, self.protocol)
         self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration, spec.core_intervals),
-                         (51, 8, "200ms", 12))
+                         (self.count, 8, "200ms", 12))
+        self.assertTrue(set(self.targets).issubset(spec.cells))
         self.assertNotEqual(spec.receipt.parent, gate.ROARING_SPLIT.receipt.parent)
         with patch.object(runner, "PLAN", spec), patch.object(runner.subprocess, "check_output") as run:
             for cell in spec.cells:
-                run.return_value = f"BenchmarkHyperLogLogSnapshot/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
+                run.return_value = f"{self.benchmark}/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
                 runner.measure({"owned": "owned.test"}, 3, Path("/tmp"), cell + "/owned")
-                p, state = cell.split("/")
-                self.assertIn(f"-test.bench=^BenchmarkHyperLogLogSnapshot$/^{p}$/^{re.escape(state)}$", run.call_args.args[0])
-                strict = cell in ("p14/populated", "p20/populated")
+                path = "$/^".join(map(re.escape, cell.split("/")))
+                self.assertIn(f"-test.bench=^{self.benchmark}$/^{path}$", run.call_args.args[0])
+                strict = cell in self.targets
                 a = (100, 68, 2)
                 self.assertTrue(gate.stable([(a, (100, 34, 1))] * 8, cell, spec))
                 for b in ((100, 68, 1), (100, 34, 2), a):
                     self.assertEqual(gate.stable([(a, b)] * 8, cell, spec), not strict)
                 for b in ((101, 34, 1), (100, 69, 1), (100, 34, 3)):
                     self.assertFalse(gate.stable([(a, b)] * 8, cell, spec))
+
+
+class BloomControls(HLLControls):
+    protocol = "BLOOM_OWNED"
+    benchmark = "BenchmarkBloomFilterSnapshot"
+    targets = ("large", "large-tail")
+    count = 13
+
+    def test_manifest_contract(self):
+        import fts259_controls as runner
+        self.assertEqual(runner.BLOOM_INPUTS_SHA256, "0f4c72e64979d5ff73218c695cdbdd316310b041bb0542934cc4b60cd9222cc9")
+        self.assertNotEqual(gate.BLOOM_OWNED.receipt.parent, gate.HLL_OWNED.receipt.parent)
+        self.assertEqual(gate.BLOOM_OWNED.cells, (
+            "lazy-max", "allocated-zero", "one-word", "partial", "two-words", "three-words", "four-words",
+            "five-words", "before-block", "block", "after-block", "large", "large-tail"))
 
 
 class KeysetControls(unittest.TestCase):
