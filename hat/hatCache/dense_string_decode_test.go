@@ -4,10 +4,64 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"os"
 	"reflect"
+	"runtime"
+	"slices"
 	"testing"
 	"time"
 )
+
+func TestDenseStringDecodeResources(t *testing.T) {
+	if os.Getenv("HATRIE_DECODE_RESOURCES") != "1" {
+		t.Skip("use make inspect-restore-decode-resources")
+	}
+	if runtime.GOMAXPROCS(0) != 1 || os.Getenv("GOGC") != "off" || os.Getenv("GOMEMLIMIT") != "off" {
+		t.Fatal("require one P and no automatic GC")
+	}
+	entries := append(benchmarkStructuredFallbackEntries(),
+		snapshotEntry{Key: "string", Type: "string", String: "saved:string"},
+		snapshotEntry{Key: "counter", Type: "counter", Counter: -12},
+		snapshotEntry{Key: "bytes", Type: "bytes", rawBytes: []byte("payload")})
+	for _, entry := range entries {
+		raw, err := marshalLevelDBEntryBinary(entry)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := referenceDenseStringDecode(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		decode := func() snapshotEntry {
+			value, err := unmarshalLevelDBEntryBinary(raw)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return value
+		}
+		if !reflect.DeepEqual(decode(), want) {
+			t.Fatalf("%s: warmup mismatch", entry.Key)
+		}
+		var sizes, counts [5]uint64
+		var before, after runtime.MemStats
+		for i := range sizes {
+			var got snapshotEntry
+			runtime.ReadMemStats(&before)
+			for range 32 {
+				got = decode()
+			}
+			runtime.ReadMemStats(&after)
+			if after.NumGC != before.NumGC || !reflect.DeepEqual(got, want) {
+				t.Fatalf("%s: collection or decode mismatch", entry.Key)
+			}
+			sizes[i] = after.TotalAlloc - before.TotalAlloc
+			counts[i] = after.Mallocs - before.Mallocs
+		}
+		slices.Sort(sizes[:])
+		slices.Sort(counts[:])
+		t.Logf("decode-cost %s %d %d", entry.Key, sizes[2], counts[2])
+	}
+}
 
 // Freeze the original entry dispatch for malformed-input and ownership checks.
 func referenceDenseStringDecode(data []byte) (snapshotEntry, error) {

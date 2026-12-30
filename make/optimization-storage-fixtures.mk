@@ -10,9 +10,12 @@ profile-restore-stale-store:
 	python3 -B scripts/restore_stale_page.py --profile
 
 # Persistent store binary decoding
-.PHONY: inspect-restore-string-decode
+.PHONY: inspect-restore-string-decode inspect-restore-decode-resources
 inspect-restore-string-decode:
 	python3 -B scripts/restore_stale_page.py --string-decode
+
+inspect-restore-decode-resources:
+	python3 -B scripts/restore_stale_page.py --decode-resources
 
 # Pebble generation capture and replay
 .PHONY: test-rpd167-profile rpd167-profile

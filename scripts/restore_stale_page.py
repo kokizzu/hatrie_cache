@@ -140,17 +140,60 @@ def string_decode_trial():
     return source, original.replace(old, new)
 
 
+def decoder_resources(root, overlay):
+    from bloom_restore_frames import CALL_PACKAGE, frame_size
+
+    symbol = "unmarshalLevelDBEntryBinary"
+    selector = "^" + re.escape(CALL_PACKAGE + symbol) + "$"
+    env = dict(os.environ, TMPDIR=str(root), GOTMPDIR=str(root))
+    cases = {"string", "counter", "bytes", "small", "map", "queue", "top-k", "radix", "sample", "xor"}
+    frames, costs = [], []
+    for arm in ("primary", "trial"):
+        binary = root / (arm + ".test")
+        print("Disposable binary", binary, flush=True)
+        start = time.monotonic()
+        command = ["go", "test", "-c", "-o", str(binary)]
+        if arm == "trial":
+            command.append("-overlay=" + str(overlay))
+        subprocess.run([*command, "./hat/hatCache"], env=env, check=True)
+        assembly = subprocess.check_output(
+            ["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
+        frames.append(frame_size(assembly, symbol, package=CALL_PACKAGE))
+        result = subprocess.run(
+            [str(binary), "-test.v", "-test.run=^TestDenseStringDecode(Resources)?$"],
+            env=dict(env, GOMAXPROCS="1", GOGC="off", GOMEMLIMIT="off", HATRIE_DECODE_RESOURCES="1"),
+            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        print(arm, "frame", frames[-1], f"{time.monotonic() - start:.2f}s", flush=True)
+        rows = re.findall(r"decode-cost (\S+) (\d+) (\d+)", result.stdout)
+        if (result.returncode or len(rows) != len(cases) or {row[0] for row in rows} != cases
+                or "--- PASS: TestDenseStringDecode (" not in result.stdout):
+            raise SystemExit(result.stdout)
+        costs.append({key: (int(size), int(count)) for key, size, count in rows})
+        binary.unlink()
+        if {p.name for p in root.iterdir()} != {"leveldb_storage_format.go", "overlay.json"}:
+            raise SystemExit("unexpected decoder fixture residue")
+    failed = ["frame"] if frames[1] > frames[0] else []
+    for key in sorted(cases):
+        base, trial = (arm[key] for arm in costs)
+        print(key, base, trial)
+        if any(b > a or (key == "string" and b == a) for a, b in zip(base, trial)):
+            failed.append(key)
+    if failed:
+        raise SystemExit("decoder resource gate failed: " + ", ".join(failed))
+
+
 def main():
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--store", action="store_true")
     mode.add_argument("--profile", action="store_true")
     mode.add_argument("--string-decode", action="store_true")
+    mode.add_argument("--decode-resources", action="store_true")
     args = parser.parse_args()
     if args.profile:
         profile_store()
         return
-    if args.string_decode:
+    if args.string_decode or args.decode_resources:
         source, contents = string_decode_trial()
         with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
             root = Path(directory)
@@ -159,7 +202,10 @@ def main():
             print("Disposable fixture", root, trial, overlay, flush=True)
             trial.write_text(contents)
             overlay.write_text(json.dumps({"Replace": {str(source): str(trial)}}))
-            compare_store(root, overlay, string_decode=True)
+            if args.decode_resources:
+                decoder_resources(root, overlay)
+            else:
+                compare_store(root, overlay, string_decode=True)
         return
     source = Path("hat/hatCache/snapshot.go").resolve()
     original = source.read_text()

@@ -66035,3 +66035,36 @@ allocations per load, consistent with CP4863's one object per entry.
 Pebble totals include background allocations. These string workloads
 do not establish non-string costs, stack usage or CPU gains. Hold
 production changes pending those checks and stable paired timing.
+
+## CP4865 — Binary decoder resource rejection, 2026-12-30
+
+Reject the CP4864 local-entry overlay. On 7ef3b2b2f, Go 1.26.11
+linux/amd64, `make -s inspect-restore-decode-resources` measured the
+compiled unmarshalLevelDBEntryBinary frame including saved BP. Each
+block below represents 16 bytes.
+
+| Build | Frame | Size |
+| --- | ---: | --- |
+| Primary | 192 B | ████████████ |
+| Local entry | 464 B | █████████████████████████████ |
+
+Both builds passed dispatch parity. One P, automatic GC disabled, one
+warmup, median TotalAlloc and Mallocs deltas over five batches of 32
+decodes. Counts are per batch. Each fallback tied on both measures.
+
+| Fixture | Primary bytes / allocations | Trial bytes / allocations |
+| --- | ---: | ---: |
+| string | 11264 / 128 | 1024 / 96 |
+| bytes | 10592 / 96 | 10592 / 96 |
+| counter | 10752 / 96 | 10752 / 96 |
+| small | 21760 / 192 | 21760 / 192 |
+| map | 35088 / 480 | 35088 / 480 |
+| queue | 27136 / 448 | 27136 / 448 |
+| radix | 27904 / 512 | 27904 / 512 |
+| sample | 28928 / 480 | 28928 / 480 |
+| top-k | 29184 / 512 | 29184 / 512 |
+| xor | 17920 / 288 | 17920 / 288 |
+
+The string saved 320 B and one allocation per decode. Frame growth
+of 272 B fails the independent stack requirement. No CPU timing or
+production change. Do not rerun this layout unchanged.

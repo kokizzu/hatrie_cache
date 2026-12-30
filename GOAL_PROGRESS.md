@@ -79488,7 +79488,18 @@ First compare the sorted path with the map scan, including the empty key and exa
 ## CP4864 — Binary string dispatch
 
 - [x] 2026-12-30 11:40 (0:07) Both builds passed focused parity. Median full-load bytes fell 25.1–32.3% and allocations fell in all 16 string cases. See BENCHMARK.md and TMP_TEST_CLEANUP_20261010.md. Overlay only.
-- [ ] CP4865 — Check decoder frame size and non-string fallback resources against primary. Require stable unchanged controls before CPU timing. Keep CP4862 closed.
+
+## CP4865 — Decoder resource check
+
+- [x] 2026-12-30 11:44 (0:02) CP4865 rejected CP4864 after amd64 frame growth from 192 to 464 B. All nine fallback heap checks tied. No timing. See BENCHMARK.md.
+- [ ] CP4866 — Check direct construction in the named result slot against the same frame, ownership, error and heap gates. Require fresh full-load checks if it passes.
+
+CP4865 plan (2026-12-30 11:43 SGT) — Compare amd64 decoder frames
+including saved BP, decoded values and heap costs on 7ef3b2b2f and the
+CP4864 overlay. Check a string control, counter, bytes and seven existing
+structured fixtures. One P, GC disabled, five batches of 32 decodes
+after warmup. Require no larger frame, no median heap growth in any
+fallback, and lower string bytes and allocation count. No CPU timing.
 
 CP4864 plan (2026-12-30 11:34 SGT) — The binary decoder passes the
 entry address to a shared switch whose structured fallback can pass
