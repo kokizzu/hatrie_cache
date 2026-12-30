@@ -79788,7 +79788,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 03:37 (0:01) CP5078 — [Rebalance primary ordering](BENCHMARK.md#cp5078--rebalance-primary-ordering) reduced stable planning from 28 allocations to at most 24. Passed 500 repeated and 169 topology race checks.
 - [x] 2026-12-31 03:40 (0:01) CP5079 — [Rebalance source normalization](BENCHMARK.md#cp5079--rebalance-source-normalization) reduced stable planning from 24 allocations to at most 19 and one move from 47 to at most 43. Passed 700 repeated and 171 topology race checks.
 - [x] 2026-12-31 03:42 (0:01) CP5080 — [Bucket migration IDs](BENCHMARK.md#cp5080--bucket-migration-ids) reduced 1,024 moves from 5,912 allocations to at most 3,104. Passed 740 repeated and 173 topology race checks.
-- [ ] CP5081 — Check plan slice growth on large contiguous migrations. Bound reservations and verify sparse, mixed and unchanged cases without changing ownership isolation.
+- [x] 2026-12-31 03:45 (0:01) CP5081 — [Migration plan storage](BENCHMARK.md#cp5081--migration-plan-storage) reduced 1,024 contiguous moves from 3,096 allocations to at most 3,085. Passed 760 repeated, 10 focused race and 174 topology race checks.
+- [ ] CP5082 — Screen reflect.DeepEqual during repeated BucketMigrationCoordinator.Start. Preserve nil versus empty replicas, ID conflicts and snapshot isolation.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

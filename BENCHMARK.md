@@ -71346,3 +71346,23 @@ TestTU14MigrationIDs checks the old formatting expression against all
 IDs for buckets 0 through 1,023 and the last 1,024 buckets of a topology
 with 4,294,967,295 buckets. It checks ordering, move kind and both
 fingerprints. CPU timing deferred at load 10.31/9.23/9.27.
+
+## CP5081 — Migration plan storage
+
+Reserve up to 4,096 confirmed moves per changed span. The first span
+uses make, later spans use slices.Grow. A single move in 65,536 buckets
+still returns capacity one. TestTU14LargeMoveAllocations and
+TestTU14SparseAndMixedMoves use AllocsPerRun(10), one replica per
+shard and twenty repeats. Mixed cases move bucket zero and a final
+range, checking order and independent replica slices.
+
+| Moves | Allocations on 95e536fd7 | New upper bound |
+| --- | ---: | ---: |
+| 1,024 contiguous | 3,096 | 3,085 |
+| One plus 1,024 | 3,099 | 3,090 |
+| One plus 4,097 | 12,322 | 12,309 |
+
+Rejected slices.Grow for the first reservation. It used 3,086
+allocations under race instrumentation in five focused repeats.
+Direct allocation passed the original limit. CPU timing deferred at
+load 10.17/9.51/9.36.

@@ -43,9 +43,49 @@ func TestTU14LargeMoveAllocations(t *testing.T) {
 			t.Fatalf("got %d plans, err %v", len(plans), err)
 		}
 	})
-	// One ID and two independent replica slices per plan, plus setup and growth.
-	if got > 3*count+32 {
-		t.Fatalf("large move allocated %v, want at most %d", got, 3*count+32)
+	// One ID and two independent replica slices per plan, plus setup and storage.
+	if got > 3*count+13 {
+		t.Fatalf("large move allocated %v, want at most %d", got, 3*count+13)
+	}
+}
+
+func TestTU14SparseAndMixedMoves(t *testing.T) {
+	const count = 65536
+	current := tu14Topology([]TopologyBucketRange{{Start: 0, End: count - 1, Shard: 1}}, 1)
+	current.BucketCount = count
+	for _, size := range []uint32{0, 1024, 4097} {
+		target := tu14Topology([]TopologyBucketRange{
+			{Start: 0, End: 0, Shard: 2},
+			{Start: 1, End: count - size - 1, Shard: 1},
+		}, 2)
+		if size > 0 {
+			target.BucketRanges = append(target.BucketRanges, TopologyBucketRange{Start: count - size, End: count - 1, Shard: 2})
+		}
+		target.BucketCount = count
+		var plans []BucketMigrationPlan
+		got := testing.AllocsPerRun(10, func() {
+			var err error
+			plans, err = PlanBucketMigrations(current, target)
+			if err != nil || len(plans) != int(size)+1 {
+				t.Fatalf("tail %d: got %d plans, err %v", size, len(plans), err)
+			}
+		})
+		for i, plan := range plans {
+			want := uint32(0)
+			if i > 0 {
+				want = count - size + uint32(i-1)
+			}
+			if plan.Bucket != want || plan.SourceOwnership.Replicas[0] != "node-b" || plan.TargetOwnership.Replicas[0] != "node-d" {
+				t.Fatalf("plan %d: %#v", i, plan)
+			}
+			plan.SourceOwnership.Replicas[0], plan.TargetOwnership.Replicas[0] = "changed", "changed"
+		}
+		if size == 0 && cap(plans) != 1 {
+			t.Fatalf("one move reserved %d plans", cap(plans))
+		}
+		if got > float64(3*len(plans)+15) {
+			t.Errorf("tail %d: %v allocations, capacity %d", size, got, cap(plans))
+		}
 	}
 }
 

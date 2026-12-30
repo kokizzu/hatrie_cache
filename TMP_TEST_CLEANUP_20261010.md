@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5081 Migration plan storage — 2026-12-31 03:45 SGT
+
+Agent-tools hatTopology ^Test(TT001|TU14) on 95e536fd7 failed the new
+allocation limits (0.81s). Initial Grow passed 38 and 760 checks (0.71s,
+0.76s) but failed the contiguous limit under -race -count=1 (2.25s)
+and all five focused repeats (0.71s). With make for the initial span,
+-race -count=5 passed ten large and mixed checks (2.99s), -count=20
+passed 760 checks (1.24s) and -race -count=1 passed all 174 (1.94s).
+All eight runs used memory fixtures with zero scheduler wait and
+optimization-tmp-current-status zero after each run.
+
 ## CP5080 Bucket migration IDs — 2026-12-31 03:42 SGT
 
 Agent-tools hatTopology ^Test(TT001|TU14) initially failed to compile

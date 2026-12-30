@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -129,6 +130,16 @@ func planBucketMigrationsFromNormalized(current, target ClusterTopology) ([]Buck
 		kind := BucketMigrationBackup
 		if currentShard.ID != targetShard.ID {
 			kind = BucketMigrationMove
+		}
+		// Reserve only confirmed moves. Bound the hint before converting
+		// to int because a range can span nearly the entire uint32 space.
+		if span := next - bucket; span > 1 {
+			hint := int(min(span, 4096))
+			if len(plans) == 0 {
+				plans = make([]BucketMigrationPlan, 0, hint)
+			} else {
+				plans = slices.Grow(plans, hint)
+			}
 		}
 		for ; bucket < next; bucket++ {
 			var digits [10]byte // Maximum decimal width of a uint32.
