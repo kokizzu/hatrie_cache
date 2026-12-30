@@ -79472,6 +79472,11 @@ CP4811 and CP4858 reviewed the same Lucene #17219 adapter, delegated ordinal rea
 
 The FTS map has two other shared GitHub PR links. Tantivy #3388 covers both score pruning and range seeking. #2889 motivates both the cardinality cache and a proposed generalization to other aggregations. Keep those mechanisms separate. The new adoption regression failed on the split Lucene rows, then all nine tests and the FTS updater fixture passed. Both immediate temporary file checks returned zero.
 
-## CP4861 — next distinct Redpanda or leading FTS/Tantivy source screen
+## CP4861 — Sorted restore page reservation
 
-- [ ] Screen the next unreviewed source mechanism; record current source status, Hatrie owner/caller, overlap, prior attempts, performance evidence, and exclusions before considering implementation.
+- [x] 2026-12-30 10:59 (0:06) Screened Redpanda #30314 under RPD-066. Both builds passed parity. The all-kept page saved 27,264 B and one allocation. Sparse and full pages tied. See BENCHMARK.md and TMP_TEST_CLEANUP_20261010.md.
+- [ ] CP4862 — Qualify full restore behavior and resource use before CPU timing. Require stable unchanged controls before evaluating paired latency. Keep the overlay out of production until then.
+
+Candidate under review (2026-12-30 10:56 SGT) — Redpanda [#30314](https://github.com/redpanda-data/redpanda/pull/30314) addresses excess fetch reservations from an inflated partition maximum. See the [release notes](https://github.com/redpanda-data/redpanda/releases/tag/v25.3.17). Apply the sizing principle to the sorted stale-key page in snapshot, LevelDB and local partition restore. RPD-066 already covers delayed reservation in filtered journal replay. CP4611's measurements cannot establish a restore gain. No prior sorted stale-page reservation experiment was found.
+
+First compare the sorted path with the map scan, including the empty key and exact cursor cutoffs. Then isolate the first-stale-key allocation in a Go overlay. Preserve a non-nil empty result, full capacity on demand, entry values, scan order, continuation and the deletion limit. Compare 1,024 keys with zero, one or 1,024 stale keys. Require a saved backing allocation on the all-kept page and no increase in median bytes or allocations elsewhere. Reserve CPU conclusions and production promotion for stable paired controls and full restore evidence.

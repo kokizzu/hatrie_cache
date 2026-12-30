@@ -23,17 +23,16 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-30 10:35 SGT
+## Current audit snapshot — 2026-12-30 10:59 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,093 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 214/214, and supplementary FTS 258/258. It found zero unmapped
-IDs, 1,372 source-to-mechanism edges, and 1,096 distinct mechanisms
-after merging FTS-229 and FTS-256 for Lucene #17219. The totals are
-589 represented, 268 excluded, 239 held, zero unresolved, and zero
-eligible. CP4860 adds excluded FTS-258 for Tantivy PR #3292's terms-bucket
-tie-break. It changes visible ordering for tied results, and Hatrie has no
-matching terms-facet owner. See CP4860 in `GOAL_PROGRESS.md`.
+IDs, 1,373 source-to-mechanism edges, and 1,097 distinct mechanisms
+after merging FTS-229 and FTS-256 and adding the CP4861 restore page.
+The totals are 589 represented, 268 excluded, 240 held, zero unresolved,
+and zero eligible. RPD-066 covers both replay and restore reservations.
+See CP4860a and CP4861 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -811,6 +810,7 @@ matching terms-facet owner. See CP4860 in `GOAL_PROGRESS.md`.
 | token-length-filter | FTS-085 | excluded | CP4259 | Length filtering loses required long terms. |
 | language-stemming | FTS-086 | excluded | CP4259 | Stems change exact token identity and ranking. |
 | filtered-replay-reservation | RPD-066 | held | CP4611 | CP4262 public parity and race passed. All nine median heap checks passed. Paired timing pending. |
+| sorted-restore-page-reservation | RPD-066 | held | CP4861 | Delay the private deletion buffer until a stale key appears. The all-kept page saved 27,264 B and one allocation. Require stable CPU controls and complete restore measurements. |
 | consumer-debounce | RPD-069 | excluded | CP4261 | Waiting for minimum bytes changes prompt delivery. |
 | fetch-delay-feedback | RPD-070 | held | CP4261 | No isolated scheduler utilization signal or measured target. |
 | shared-fetch-budget | RPD-071 | excluded | CP4261 | Shared admission changes independent subscriber limits. |

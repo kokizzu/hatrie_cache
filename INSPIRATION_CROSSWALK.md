@@ -1086,6 +1086,9 @@ or partial overlaps, fifty-eight conditional or parked patterns, and ninety-one 
   RPD-075). Jitter, timed rolls and advance reservation change retention
   or admission. RPD-076 needs independent startup streams.
 - RPD-066 defers filtered replay allocation until the first match.
+  CP4861 applies the same reservation principle to a separate private
+  restore page. Snapshot and LevelDB loads scan sorted keys after apply.
+  The replay cursor and overflow tests do not cover deletion pagination.
   RPD-067 and RPD-068 map to existing per-call prefetch and live
   notification. RPD-069 and RPD-071 change reader behavior. RPD-070
   lacks an isolated utilization signal. See CP4261 for tests and limits.

@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4861 sorted restore allocation — 2026-12-30 10:59 SGT
+
+On 46c45c9e6 the shared test helper passed 33 existing checks in 2.93s,
+then 34 with the sorted page characterization in 16.93s after waiting
+131.81s for another benchmark. The bench helper waited 1.12s and ran
+`inspect-restore-stale-page` in 54.87s. Primary and overlay parity took
+3.18s and 45.27s, followed by allocation runs of 3.00s and 3.16s.
+Only the two fixture inputs remained between stages. The private directory
+was removed and verified absent. All three owned-temp audits returned zero.
+
 ## CP4860 source-inventory validation — 2026-12-30
 
 - Resume preflight fetched verified `origin/master` at `b574e30d2d42e3f81cf9f857185ecdaf5630f187`; `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, only local `master`, and no staged, modified, or non-ignored untracked paths. The 27 previously classified ignored roots remain preserved.

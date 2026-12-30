@@ -3053,12 +3053,11 @@ def adoption_snapshot_cp4860(snapshot_at: str) -> str:
 `make -s verify-catalog-adoption` reconciled 1,093 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 214/214, and supplementary FTS 258/258. It found zero unmapped
-IDs, 1,372 source-to-mechanism edges, and 1,096 distinct mechanisms
-after merging FTS-229 and FTS-256 for Lucene #17219. The totals are
-589 represented, 268 excluded, 239 held, zero unresolved, and zero
-eligible. CP4860 adds excluded FTS-258 for Tantivy PR #3292's terms-bucket
-tie-break. It changes visible ordering for tied results, and Hatrie has no
-matching terms-facet owner. See CP4860 in `GOAL_PROGRESS.md`."""
+IDs, 1,373 source-to-mechanism edges, and 1,097 distinct mechanisms
+after merging FTS-229 and FTS-256 and adding the CP4861 restore page.
+The totals are 589 represented, 268 excluded, 240 held, zero unresolved,
+and zero eligible. RPD-066 covers both replay and restore reservations.
+See CP4860a and CP4861 in `GOAL_PROGRESS.md`."""
 
 BENCHMARK_SECTION_CP4858 = """<a id="cp4858-source-screen-lucene-pr-17219-sortedset-ordinal-streaming-2026-12-30"></a>
 ## CP4858 source screen: Lucene PR #17219 sorted-set ordinal streaming — 2026-12-30

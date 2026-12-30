@@ -65898,3 +65898,27 @@ Hatrie's FTS implementation has row-set token postings, not a terms-facet or nes
 The five-catalog crosswalk found no exact Product, Engine, Backlog, Round 2, or Redpanda owner. FTS-018 concerns terms-bucket storage/top-k, FTS-033 nested sub-aggregation pruning, FTS-066/222 composite aggregation, and CH-U46 ASOF duplicate-key semantics; these are adjacent and distinct.
 
 Exclude direct transfer because it changes visible tie ordering and Hatrie has no compatible owner. No Hatrie code, API, contract, or behavior changed.
+
+## CP4861 — Sorted restore page allocation, 2026-12-30
+
+Redpanda [v25.3.17 #30314](https://github.com/redpanda-data/redpanda/releases/tag/v25.3.17)
+addresses inflated fetch reservations. The release gives no matched Hatrie
+timing. Here the fixed maximum is 1,024 entries even when restore retains
+every key. Delay that private reservation until the first stale key.
+The same RPD-066 principle applies to CP4611 replay, with different callers.
+
+Run `make -s inspect-restore-stale-page` under the shared bench scheduler.
+Go 1.26.11, one P, primary 46c45c9e6 and a temporary snapshot.go overlay.
+Both passed focused parity before measurement. Each median covers five
+50-operation samples of the first sorted page over 1,024 live keys.
+
+| Stale keys | Primary B/op | Trial B/op | Primary allocs/op | Trial allocs/op | Bytes saved (█ = 3,408 B) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 50,496 | 23,232 | 11 | 10 | ████████ 27,264 |
+| 1 | 50,496 | 50,496 | 11 | 11 | 0 |
+| 1,024 | 50,496 | 50,496 | 11 | 11 | 0 |
+
+This excludes deletion, subsequent pages and snapshot I/O. The experiment
+measures allocations only. Before promotion require stable unchanged
+controls, paired full restores including sparse and dense deletion, and
+preserved failure rollback. No prior sorted page reservation failure found.
