@@ -79636,7 +79636,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 16:27 (0:01) CP4926 — Both builds passed 91 untimed checks each. All 13 cases matched byte for byte. See [workload evidence](BENCHMARK.md#cp4926--roaring-benchmark-workload-parity).
 - [x] 2026-12-30 16:32 (0:03) CP4927 — Verified the [Roaring schedule](BENCHMARK.md#cp4927--roaring-snapshot-cpu-schedule) with 10 runner and 336 shared tests. A failed last control stopped after 221 simulated primary calls without starting comparison.
 - [x] 2026-12-30 16:35 (0:01) CP4928 — Traced JSON and direct binary HLL paths, checked prior restore and stack failures, and verified 51 wire cases plus zero value. See [screen and plan](BENCHMARK.md#cp4928--hyperloglog-portable-snapshot-encoding).
-- [ ] CP4929 — Compare a disposable HLL writer with primary under the published ownership, parity and stack requirements before heap or CPU comparisons.
+- [x] 2026-12-30 16:41 (0:03) CP4929 — Both builds passed 66 race checks and package vet. The compiled path fell from 1,488 to 1,456 bytes. See [experiment and controls](BENCHMARK.md#cp4929--hyperloglog-owned-output-experiment).
+- [ ] CP4930 — Check HLL primary allocation stability before measuring the isolated writer across all 51 wire cases.
 - [ ] Roaring split CPU timing — Await FTS-205, CP4493 host checks and stable controls. Loads 15.10/16.70/17.23 at 16:30 SGT exceeded 8. No production adoption.
 - [ ] Sparse split CPU timing — Both FTS-205 receipts absent and load 16.12/16.05/16.77 at 16:03 SGT. Require FTS-205, CP4493 host checks and stable unchanged arms before comparing or adopting.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.

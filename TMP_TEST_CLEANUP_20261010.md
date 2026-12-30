@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4929 HyperLogLog owned output — 2026-12-30 16:41 SGT
+
+On 0a442cb0d test-rpd197-frames failed for the missing HLL parser
+(0.60s, diagnostic rerun 0.64s), then passed 119 checks in 0.78s and
+120 in 0.62s after adding inlining and growth coverage. The scheduled
+test-hll-snapshot-owned passed in 134.78s with zero wait. Race builds
+and tests took 35s primary and 16s owned. Vet took 2s and 1s. Ordinary
+cache builds took 54s and 24s. Reuse this result for unchanged writer
+and caller code. Heap checks only need the data structure package.
+Verified /tmp/hatrie-primary-fixtures.LSWFB2lJ absent and owned count zero.
+
 ## CP4928 HyperLogLog wire tests — 2026-12-30 16:35 SGT
 
 On 128e95040 with Go 1.26.11 the agent-tools test target for

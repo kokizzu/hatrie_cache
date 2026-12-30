@@ -67618,3 +67618,30 @@ the actual caller and writer paths including any new helper. Stop on
 failure. Before adoption require stable same-source heap controls,
 lower bytes and allocations at precisions 14 and 20, no increases on
 other cases, and stable paired CPU results with no regression.
+
+## CP4929 — HyperLogLog owned output experiment
+
+On 0a442cb0d with Go 1.26.11 linux/amd64, `make -s test-hll-snapshot-owned`
+passed the same 66 race checks and package vet on both builds. The fixture
+uses unsafe.String only on a fresh, fully encoded buffer with no retained
+mutable alias. No input storage is shared. The candidate stays in testdata.
+
+Ordinary cache binaries showed the following compiled frames through the
+call to the common Base64 Encode function. The primary inlined the HLL
+writer into the cache caller and called EncodeToString. The candidate
+called the HLL writer directly. Totals include saved BP and the intervening
+8-byte return address. Each block represents 16 bytes of callee frame.
+
+| Build | Cache caller B | Callee | Callee B | Total B | Callee frame |
+| --- | ---: | --- | ---: | ---: | --- |
+| Primary | 1352 | EncodeToString | 128 | 1488 | ████████ |
+| Owned | 1352 | HyperLogLog.Snapshot | 96 | 1456 | ██████ |
+
+The path shrank by 32 bytes. Peak runtime stack, heap and CPU remain
+unmeasured. For CP4930 use all 51 CP4928 cases and one P in ordinary
+builds. Use six batches of ten live outputs per case, automatic GC off,
+explicit collection and warmup outside each batch. Require no GC during
+sampling, exact outputs, and identical raw Mallocs and TotalAlloc deltas
+across six batches per case and build. Finish unchanged controls first.
+Require both metrics lower for populated precisions 14 and 20 with no
+increases elsewhere. Keep CPU timing separate.

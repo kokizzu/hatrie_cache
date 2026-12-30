@@ -839,6 +839,41 @@ def compare_tail_memory(spec=RPD101, overlay=tail_reservation_overlay):
 
 COUNT_MIN_PATH = ("(*HatTrie).snapshotEntryForStoreLockedWithStats", "CountMinSketch.Snapshot")
 
+HLL_CALLER = CALL_PACKAGE + COUNT_MIN_PATH[0]
+HLL_WRAPPER = CALL_PACKAGE + "hyperLogLogData.Snapshot"
+HLL_WRITER = PACKAGE + "HyperLogLog.Snapshot"
+BASE64_ENCODE = "encoding/base64.(*Encoding).Encode"
+
+
+def hll_frames(assembly, arm):
+    path = [HLL_CALLER]
+    for target in (HLL_WRAPPER, HLL_WRITER):
+        if "CALL " + target + "(SB)" in symbol_body(assembly, path[-1], ""):
+            path.append(target)
+    encoder = BASE64_ENCODE + ("ToString" if arm == "primary" else "")
+    body = symbol_body(assembly, path[-1], "")
+    if path[-1] != HLL_WRITER and not re.search(
+            r"(?:hyperloglog|hll_owned)\.go:\d+[^\n]*CALL " + re.escape(encoder + "(SB)"), body):
+        raise ValueError("missing inlined HLL encoder call")
+    if arm == "primary":
+        path.append(encoder)
+    return tuple(frame_size(assembly, name, target, package="")
+                 for name, target in zip(path, [*path[1:], BASE64_ENCODE], strict=True))
+
+
+def inspect_hll(primary, owned):
+    symbols = (HLL_CALLER, HLL_WRAPPER, HLL_WRITER, BASE64_ENCODE + "ToString")
+    selector = "^(" + "|".join(map(re.escape, symbols)) + ")$"
+    paths = []
+    for arm, binary in (("primary", primary), ("owned", owned)):
+        assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], text=True)
+        frames = hll_frames(assembly, arm)
+        total = sum(frames) + 8 * (len(frames) - 1)
+        print(arm, "frames", frames, "through caller of Encode", total)
+        paths.append((frames[0], total))
+    if any(new > old for old, new in zip(*paths, strict=True)):
+        raise ValueError("HLL snapshot frame growth")
+
 
 def count_min_frames(assembly):
     caller, writer = COUNT_MIN_PATH
@@ -1035,6 +1070,7 @@ def main():
     group.add_argument("--frames", choices=(*ranked, *boolean, "fts109", "fts109disjoint", "fts109unary"))
     group.add_argument("--combined-frames", action="store_true")
     group.add_argument("--compact-frames", action="store_true")
+    group.add_argument("--hll-frames", nargs=2, metavar=("PRIMARY", "OWNED"))
     group.add_argument("--count-min-frames", nargs=2, metavar=("PRIMARY", "BOUNDED"))
     group.add_argument("--command-distance-frames", nargs=2, metavar=("PRIMARY", "PREFIX"))
     group.add_argument("--sparse-snapshot-frames", nargs=2, metavar=("PRIMARY", "REUSE"))
@@ -1065,6 +1101,9 @@ def main():
         return compare_sparse_split(args.sparse_split_frames)
     if args.sparse_snapshot_frames:
         return compare_path_frames(args.sparse_snapshot_frames, PACKAGE, SPARSE_SNAPSHOT_PATH, sparse_snapshot_frames)
+    if args.hll_frames:
+        inspect_hll(*args.hll_frames)
+        return
     if args.check_count_min_frames:
         check_count_min_frames(*(inspect_count_min(binary) for binary in args.check_count_min_frames))
         return

@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-hll-snapshot-owned
+test-hll-snapshot-owned:
+	bash scripts/test_primary_fixtures.sh hll-owned
+
 .PHONY: test-roaring-snapshot-frames
 test-roaring-snapshot-frames:
 	bash scripts/test_primary_fixtures.sh roaring-frames

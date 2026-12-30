@@ -24,6 +24,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    hll-owned) fixtures=(hat/hatDataStructure/hyperloglog_snapshot_wire_test.go hat/hatDataStructure/testdata/hll_owned.go) ;;
     roaring-frames|roaring-split|roaring-heap|roaring-race|roaring-inputs|roaring-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go hat/hatDataStructure/roaring_snapshot_wire_test.go) ;;
     sparse-snapshot|sparse-reuse|sparse-split|sparse-heap|sparse-race|sparse-inputs|sparse-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
@@ -103,6 +104,33 @@ compare_snapshot_heap() {
     paste primary.heap split.heap | awk '$1 != $4 || $5 > $2 || $6 > $3 { print "heap gate failed", $0; bad=1 } END { exit bad }'
 }
 
+if [[ ${1:-} == hll-owned ]]; then
+    src=hat/hatDataStructure/hyperloglog.go
+    go version
+    for arm in primary owned; do
+        if [[ $arm == owned ]]; then
+            printf '%s  %s\n' a2c8df81120e2a86bfbe9766be12b1c372477733e7c1ced7f2df20ddc2492ead "$src" | sha256sum -c -
+            sed -i '/^func (hll HyperLogLog) Snapshot()/,/^}/d' "$src"
+            cp "${fixtures[1]}" hat/hatDataStructure/
+        fi
+        started=$SECONDS
+        go test -mod=readonly -race -count=1 -v -run '^TestHyperLogLog(SummaryLayoutAndSnapshotIsolation|EstimateMatchesFullScanAfterSnapshotRestore|SnapshotRestoreCandidateParity|SnapshotWire)$' \
+            ./hat/hatDataStructure > "$arm.log" || { cat "$arm.log" >&2; exit 1; }
+        awk '$1 == "---" && $2 == "PASS:" {print $3}' "$arm.log" | sort > "$arm.passed"
+        test "$(wc -l < "$arm.passed")" -eq 66
+        test "$(grep -c '^TestHyperLogLogSnapshotWire/' "$arm.passed")" -eq 51
+        echo "$arm race 66 passed in $((SECONDS-started))s"
+        started=$SECONDS
+        go vet -mod=readonly -race ./hat/hatDataStructure
+        echo "$arm vet passed in $((SECONDS-started))s"
+        started=$SECONDS
+        go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
+        echo "$arm cache build in $((SECONDS-started))s"
+    done
+    cmp primary.passed owned.passed
+    python3 -B "$repo/scripts/bloom_restore_frames.py" --hll-frames primary.test owned.test
+    exit 0
+fi
 if [[ ${1:-} == roaring-* ]]; then
     src=hat/hatDataStructure/roaring.go
     flags=()
