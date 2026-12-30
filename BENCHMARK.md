@@ -68250,3 +68250,28 @@ the backing array reachable after dropping the sketch. Include retained
 and detached controls. Check the first GC separately from any later
 diagnostic collection. This cannot establish whole-cache neutrality.
 Do not repeat CP4953 to seek favorable medians.
+
+## CP4954 — Quantile backing array reachability
+
+On 2aae04976 with Go 1.26.11 linux/amd64, `make -s test-quantile-reachability`
+ran the same diagnostic in primary and borrowed builds. Each probe copied
+the full backing array to a fresh allocation and tracked its first element
+with a weak pointer. The probe returned before the first explicit GC.
+The second GC was diagnostic only. Both builds gave identical results on
+singleton, spare, extreme, compressed, wide and nonfinite error fixtures.
+
+| Probe across both builds | Cases | Reachable after first GC | Reachable after second GC |
+| --- | ---: | ---: | ---: |
+| Original array held live | 12 | 12 | 12 |
+| Detached snapshot held live | 12 | 0 | 0 |
+| One EncodedSize call | 12 | 0 | 0 |
+| 64 EncodedSize calls | 12 | 0 | 0 |
+
+The original array was collectible on the first GC for all 24 encoding
+probes. This narrows one possible cause of retention. It does not explain
+the six CP4953 increases with a live cache. Keep the diagnostic opt-in
+because weak pointer clearing is runtime-dependent. No production change.
+
+For CP4955 verify the remaining monitoring preview and LevelDB hot-value
+size callers against both isolated builds. Check exact output and input
+ownership before any resource comparison. Preserve CP4953 warnings.

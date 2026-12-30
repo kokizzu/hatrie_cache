@@ -1,5 +1,9 @@
 # Sketch and filter benchmark coverage
 
+.PHONY: test-quantile-reachability
+test-quantile-reachability:
+	bash scripts/test_primary_fixtures.sh quantile-reach
+
 .PHONY: test-quantile-cache-memory
 test-quantile-cache-memory:
 	bash scripts/test_primary_fixtures.sh quantile-memory

@@ -28,6 +28,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    quantile-reach) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatDataStructure/quantile_reachability_test.go) ;;
     quantile-memory) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatCache/quantile_memory_test.go) ;;
     quantile-size|quantile-heap|quantile-inputs|quantile-cpu) fixtures=(hat/hatDataStructure/quantile_size_test.go) ;;
     bloom-owned|bloom-heap|bloom-inputs|bloom-cpu) fixtures=(hat/hatDataStructure/bloom_snapshot_wire_test.go hat/hatDataStructure/testdata/bloom_owned.go) ;;
@@ -103,7 +104,7 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
-if [[ ${1:-} == quantile-inputs || ${1:-} == quantile-cpu || ${1:-} == quantile-memory ]]; then
+if [[ ${1:-} == quantile-inputs || ${1:-} == quantile-cpu || ${1:-} == quantile-memory || ${1:-} == quantile-reach ]]; then
     source_file=hat/hatDataStructure/quantile.go
     fixture=hat/hatDataStructure/quantile_size_test.go
     for arm in primary borrowed; do
@@ -116,6 +117,14 @@ if [[ ${1:-} == quantile-inputs || ${1:-} == quantile-cpu || ${1:-} == quantile-
             sed -i '/^func marshalQuantileView(/,/^}/d' "$fixture"
             sed -i 's/data, err := json.Marshal(sketch\.Snapshot())/var view QuantileSketchSnapshot\n\tdata, err := marshalQuantileView(sketch, \&view)/' "$source_file"
             grep -Fq 'data, err := marshalQuantileView(sketch, &view)' "$source_file"
+        fi
+        if [[ $1 == quantile-reach ]]; then
+            go test -mod=readonly -tags=quantile_reachability -c -o "$arm.test" ./hat/hatDataStructure
+            GOMAXPROCS=1 ./"$arm.test" -test.v -test.run '^TestQuantileSketchReachability$' | tee "$arm.log"
+            sed -n 's/^.*: quantile-probe //p' "$arm.log" > "$arm.probes"
+            test "$(wc -l < "$arm.probes")" -eq 24
+            echo "$arm reachability verified in $((SECONDS-started))s including build"
+            continue
         fi
         if [[ $1 == quantile-memory ]]; then
             go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
@@ -137,6 +146,10 @@ if [[ ${1:-} == quantile-inputs || ${1:-} == quantile-cpu || ${1:-} == quantile-
         test "$(wc -l < "$arm.inputs")" -eq 8
         echo "$arm inputs verified in $((SECONDS-started))s including build"
     done
+    if [[ $1 == quantile-reach ]]; then
+        cmp primary.probes borrowed.probes
+        exit 0
+    fi
     if [[ $1 == quantile-memory ]]; then
         python3 -B "$repo/scripts/quantile_memory.py"
         exit 0
