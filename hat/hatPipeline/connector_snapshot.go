@@ -55,6 +55,10 @@ type ConnectorRegistrySnapshot struct {
 // SnapshotState returns connector statuses and bounded transition history in
 // ID order. The returned slices are detached from the live registry.
 func (r *ConnectorRegistry) SnapshotState() ConnectorRegistrySnapshot {
+	return r.snapshotState(false)
+}
+
+func (r *ConnectorRegistry) snapshotState(forMarshal bool) ConnectorRegistrySnapshot {
 	if r == nil {
 		return ConnectorRegistrySnapshot{}
 	}
@@ -71,11 +75,34 @@ func (r *ConnectorRegistry) SnapshotState() ConnectorRegistrySnapshot {
 		HistoryLimit: historyLimit,
 		Connectors:   make([]ConnectorSnapshot, 0, len(entries)),
 	}
-	for _, entry := range entries {
+	// Only the encoder can share temporary storage across histories. Keep
+	// public snapshots independently allocated and avoid batching sparse
+	// histories until short histories have filled one block's worth.
+	// Six is divisible by 1, 2 and 3. Keep any tail for a later fit so
+	// at most one block has unused slots, even with mixed history lengths.
+	const blockSize = 6
+	var spare []ConnectorEvent
+	shortEvents := 0
+	for i, entry := range entries {
 		entry.mu.Lock()
+		n := len(entry.events)
+		var events []ConnectorEvent
+		if forMarshal && n > 0 && n <= blockSize/2 {
+			if shortEvents >= blockSize && len(spare) == 0 && i+1 < len(entries) {
+				spare = make([]ConnectorEvent, blockSize)
+			}
+			shortEvents += n
+			if len(spare) >= n {
+				events, spare = spare[:n:n], spare[n:]
+			}
+		}
+		if events == nil {
+			events = make([]ConnectorEvent, n)
+		}
+		copyConnectorEventsLocked(events, entry, historyLimit)
 		snapshot.Connectors = append(snapshot.Connectors, ConnectorSnapshot{
 			Status: entry.status,
-			Events: connectorEventsLocked(entry, historyLimit),
+			Events: events,
 		})
 		entry.mu.Unlock()
 	}
@@ -89,7 +116,7 @@ func (r *ConnectorRegistry) MarshalSnapshot() ([]byte, error) {
 	if r == nil {
 		return nil, ErrConnectorSnapshotInvalid
 	}
-	return marshalConnectorRegistrySnapshot(r.SnapshotState())
+	return marshalConnectorRegistrySnapshot(r.snapshotState(true))
 }
 
 // UnmarshalConnectorRegistrySnapshot decodes and validates a connector
@@ -448,15 +475,13 @@ func connectorSnapshotEncodedSize(connectors []ConnectorSnapshot, historyLimit i
 	return size, true
 }
 
-func connectorEventsLocked(entry *managedConnector, historyLimit int) []ConnectorEvent {
-	events := make([]ConnectorEvent, len(entry.events))
+func copyConnectorEventsLocked(events []ConnectorEvent, entry *managedConnector, historyLimit int) {
 	if len(entry.events) == historyLimit && len(entry.events) > 0 {
 		copied := copy(events, entry.events[entry.eventNext:])
 		copy(events[copied:], entry.events[:entry.eventNext])
-		return events
+		return
 	}
 	copy(events, entry.events)
-	return events
 }
 
 func appendConnectorSnapshotUvarint(payload []byte, value uint64) []byte {

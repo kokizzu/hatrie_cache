@@ -72189,3 +72189,27 @@ A nonadjacent duplicate still fails before connector mismatch. Ownership,
 failed restore atomicity and the 4331-byte fixture passed. CP5109 stayed
 at 198 allocations and 262 with subsequent stops. No CPU comparison
 pending CP4493 and FTS-205 (13.54/12.47/12.76).
+
+## CP5122 — Public connector snapshot history storage
+
+CP5105–5109 addressed ordering, validation, decoding and restore. No
+earlier rejected marshal history batching was found. TestMU01ConnectorMarshalHistoryCost
+compares 100 public calls per fixture against the detached state codec
+with 64 connectors, checking exact bytes and unchanged registry state.
+
+| History | 867e5d695 allocations | After two short histories | After six short events |
+| --- | ---: | ---: | ---: |
+| Empty | 3 | 3 | 3 |
+| One started connector | 4 | 4 | 4 |
+| Alternating two and one events | 67 | 21 | 22 |
+| Wrapped three of eleven | 67 | 36 | 36 |
+| Wrapped eight of eleven | 67 | 67 | 67 |
+
+Rejected the earlier start because it reserved 99 slots for 96 events.
+The retained threshold uses 96 slots on that fixture. Histories of one
+to three events can share six-slot blocks during encoding. A tail is
+kept for later fits, so at most five event slots can remain unused per
+call on other inputs. Each view has capacity equal to its length.
+SnapshotState retains separate slices. The same per-entry lock covers
+copying, with no additional lock acquisitions. CPU timing awaits CP4493
+and FTS-205 (9.74/11.21/12.21).

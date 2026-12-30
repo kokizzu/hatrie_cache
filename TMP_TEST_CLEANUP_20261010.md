@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5122 Public connector snapshot history storage — 2026-12-31 05:47 SGT
+
+GOFLAGS=-v make -s test-mu01 on 867e5d695 failed only the mixed and
+wrapped allocation ceilings (1.67s). All eleven tests passed with the
+initial threshold (1.57s) and the retained threshold (1.48s). Agent-tools
+heavy TARGET=verify-mu43 passed with zero wait and 8.34s execution
+including ordinary (0.949s), race (3.590s) and vet. In-memory fixtures.
+optimization-tmp-current-status found zero owned paths after each target.
+
 ## CP5121 Connector snapshot restore validation — 2026-12-31 05:44 SGT
 
 GOFLAGS=-v make -s test-mu01 failed only the unordered validation budget

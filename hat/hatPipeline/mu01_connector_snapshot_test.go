@@ -268,6 +268,74 @@ func TestMU01ConnectorSnapshotIDValidation(t *testing.T) {
 	}
 }
 
+func TestMU01ConnectorMarshalHistoryCost(t *testing.T) {
+	ctx := context.Background()
+	for _, tc := range []struct {
+		name string
+		max  float64
+	}{
+		{"empty", 3}, {"sparse", 4}, {"mixed", 22}, {"wrapped", 36}, {"long", 67},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var r *ConnectorRegistry
+			if tc.name == "mixed" {
+				r = newMU01BenchmarkRegistry(t)
+			} else {
+				limit := 3
+				if tc.name == "long" {
+					limit = 8
+				}
+				other, err := NewConnectorRegistry(ConnectorRegistryOptions{HistoryLimit: limit})
+				if err != nil {
+					t.Fatal(err)
+				}
+				r = other
+				for i := 0; i < 64; i++ {
+					id := fmt.Sprintf("connector-%03d", i)
+					if err := r.Register(id, benchmarkLifecycleConnector{}); err != nil {
+						t.Fatal(err)
+					}
+					if tc.name == "empty" || (tc.name == "sparse" && i != 0) {
+						continue
+					}
+					if err := r.Start(ctx, id); err != nil {
+						t.Fatal(err)
+					}
+					if tc.name != "sparse" {
+						for j := 0; j < 5; j++ {
+							if err := r.Pause(ctx, id); err != nil {
+								t.Fatal(err)
+							}
+							if err := r.Resume(ctx, id); err != nil {
+								t.Fatal(err)
+							}
+						}
+					}
+				}
+			}
+			defer r.Close(ctx)
+			state := r.SnapshotState()
+			want, err := marshalConnectorRegistrySnapshot(state)
+			if err != nil {
+				t.Fatal(err)
+			}
+			n := testing.AllocsPerRun(100, func() {
+				got, err := r.MarshalSnapshot()
+				if err != nil || !bytes.Equal(got, want) {
+					t.Fatalf("snapshot mismatch: %v", err)
+				}
+			})
+			if !reflect.DeepEqual(state, r.SnapshotState()) {
+				t.Fatal("marshal changed registry or detached snapshot")
+			}
+			t.Logf("public marshal allocations=%g", n)
+			if n > tc.max {
+				t.Errorf("want at most %g allocations", tc.max)
+			}
+		})
+	}
+}
+
 func TestMU01ConnectorSnapshotMarshalAllocations(t *testing.T) {
 	r := newMU01BenchmarkRegistry(t)
 	defer r.Close(context.Background())
