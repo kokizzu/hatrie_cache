@@ -66982,3 +66982,39 @@ of cache construction at all three observed sites in each build and
 report setup separately. Keep all 12 workloads, exact raw totals and
 CP4899 pair counts. Never subtract runtime costs from measured batches.
 Require all primary controls before any candidate profile. No CPU result.
+
+## CP4901 FTS-259 steady allocation profiles — 2026-12-30
+
+On d5fb2c4d5 plus the fixture, `make -s inspect-fts259-keyset-steady`
+ran 16,384 warmup calls per build on two partitions of two rows with
+GC every 256 calls. Both profiles showed six assertion cache allocations
+of 48 bytes each during setup (288 bytes per build), including all three
+CP4900 sites. This counts only the assertion caches during warmup.
+
+Both builds matched 12 cursor records and four errors. On one P with
+automatic GC off and memprofilerate=1, force GC, warm once outside the
+batch and profile eight public page calls. Check each result, reject GC
+during sampling and require identical unadjusted byte and object counts
+across repetitions. All 36 primary pairs passed before profiling the
+candidate. All three candidate samples agreed per case. Divide each
+batch by eight for bytes per page. One block rounds to one percentage
+point of reduction. A dot indicates a tie.
+
+| Case | Primary B | Two-head B | Saved B | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| parts1/tiedfalse/page1 | 28736 | 28736 | 0 | 0.00% · |
+| parts1/tiedfalse/page2 | 29264 | 29264 | 0 | 0.00% · |
+| parts1/tiedtrue/page1 | 45216 | 45216 | 0 | 0.00% · |
+| parts1/tiedtrue/page2 | 45744 | 45744 | 0 | 0.00% · |
+| parts2/tiedfalse/page1 | 29064 | 25800 | 3264 | 11.23% ███████████ |
+| parts2/tiedfalse/page2 | 29640 | 26376 | 3264 | 11.01% ███████████ |
+| parts2/tiedtrue/page1 | 45544 | 40648 | 4896 | 10.75% ███████████ |
+| parts2/tiedtrue/page2 | 46488 | 41496 | 4992 | 10.74% ███████████ |
+| parts16/tiedfalse/page1 | 34544 | 34544 | 0 | 0.00% · |
+| parts16/tiedfalse/page2 | 36064 | 36064 | 0 | 0.00% · |
+| parts16/tiedtrue/page1 | 51024 | 51024 | 0 | 0.00% · |
+| parts16/tiedtrue/page2 | 52544 | 52544 | 0 | 0.00% · |
+
+All four two-partition savings equal 48 bytes per allocation eliminated
+in CP4899. This measures allocated bytes on the page call stack. Race
+checks and stable CPU measurements remain open. No production change.

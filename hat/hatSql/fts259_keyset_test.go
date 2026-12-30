@@ -73,7 +73,57 @@ func TestFTS259Sites(t *testing.T) {
 	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
 		t.Fatal("requires full allocation profiles on one P")
 	}
-	fts259Pages(t, false, 96)
+	fts259Pages(t, false, diagnosticBatches)
+}
+
+const diagnosticBatches = 96
+
+//go:noinline
+func fts259Warm(t *testing.T) {
+	resolver := &partitionedKeysetResolver{partitions: benchmarkOrderedPartitions(2, 2)}
+	const query = "SELECT e.id, e.score FROM CACHE('events') AS e ORDER BY e.score"
+	for i := range 16384 {
+		if i%256 == 0 {
+			runtime.GC()
+		}
+		got, err := hatSql.ExecuteSQLQueryKeysetPage(context.Background(), query, resolver, nil, hatSql.SQLQueryOptions{}, 1, "")
+		if err != nil || len(got.Rows) != 1 || got.Rows[0]["id"] != "0-0" || !got.HasMore || got.NextCursor == "" {
+			t.Fatalf("warmup %d: %+v %v", i, got, err)
+		}
+	}
+}
+
+func TestFTS259Steady(t *testing.T) {
+	var samples int
+	switch os.Getenv("HATRIE_FTS259_STEADY") {
+	case "primary":
+		samples = 6
+	case "pair":
+		samples = 3
+	default:
+		t.Skip("requires isolated primary or candidate")
+	}
+	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("requires full allocation profiles on one P")
+	}
+	fts259Warm(t)
+	required := []string{"lockSQLSnapshot:5676", "executeSQLPartitionedKeysetPage:162", "sqlKeysetQueryStreamable:174"}
+	seen := make(map[string]bool)
+	for path, cost := range fts259Sites(t, fts259Warm) {
+		if !strings.Contains(path, "runtime.buildTypeAssertCache:") {
+			continue
+		}
+		t.Logf("cache setup objects=%d bytes=%d site=%s", cost.objects, cost.bytes, path)
+		for _, site := range required {
+			if strings.Contains(path, "."+site+" ") && cost.objects > 0 && cost.bytes > 0 {
+				seen[site] = true
+			}
+		}
+	}
+	if len(seen) != len(required) {
+		t.Fatalf("incomplete CP4900 cache warmup: %v", seen)
+	}
+	fts259Pages(t, false, samples)
 }
 
 //go:noinline
@@ -85,7 +135,7 @@ func fts259Batch(run func() hatSql.SQLQueryResult, pages *[8]hatSql.SQLQueryResu
 
 type fts259Cost struct{ objects, bytes int64 }
 
-func fts259Sites(t *testing.T) map[string]fts259Cost {
+func fts259Sites(t *testing.T, batch any) map[string]fts259Cost {
 	for range 3 {
 		runtime.GC()
 	}
@@ -95,7 +145,7 @@ func fts259Sites(t *testing.T) map[string]fts259Cost {
 	if !ok {
 		t.Fatal("incomplete memory profile")
 	}
-	anchor := runtime.FuncForPC(reflect.ValueOf(fts259Batch).Pointer()).Name()
+	anchor := runtime.FuncForPC(reflect.ValueOf(batch).Pointer()).Name()
 	sites := make(map[string]fts259Cost)
 	for _, r := range records[:n] {
 		frames := runtime.CallersFrames(r.Stack())
@@ -118,7 +168,7 @@ func fts259Sites(t *testing.T) map[string]fts259Cost {
 }
 
 func fts259Bytes(t *testing.T, name string, samples int, run func() hatSql.SQLQueryResult, want hatSql.SQLQueryResult) {
-	prev := fts259Sites(t)
+	prev := fts259Sites(t, fts259Batch)
 	hist := make(map[fts259Cost]int)
 	for sample := range samples {
 		var before, after runtime.MemStats
@@ -137,7 +187,7 @@ func fts259Bytes(t *testing.T, name string, samples int, run func() hatSql.SQLQu
 				t.Fatalf("%s page mismatch", name)
 			}
 		}
-		next := fts259Sites(t)
+		next := fts259Sites(t, fts259Batch)
 		var total fts259Cost
 		for path, cost := range next {
 			old := prev[path]
@@ -160,9 +210,16 @@ func fts259Bytes(t *testing.T, name string, samples int, run func() hatSql.SQLQu
 			t.Fatal("missing allocations")
 		}
 		hist[total]++
+		if samples != diagnosticBatches && len(hist) != 1 {
+			t.Fatalf("%s unstable batch %d: %+v", name, sample+1, hist)
+		}
 		prev = next
 	}
 	for cost, n := range hist {
+		if samples != diagnosticBatches {
+			t.Logf("FTS259 bytes %s %d", name, cost.bytes)
+			continue
+		}
 		t.Logf("FTS259 sites %s batches=%d objects=%d bytes=%d", name, n, cost.objects, cost.bytes)
 	}
 }
@@ -219,7 +276,7 @@ func fts259Pages(t *testing.T, measure bool, samples int) {
 				}
 				fts259Cursor(t, got.NextCursor, 32*page, offsets)
 				if samples > 0 {
-					if name == "parts1/tiedtrue/page2" {
+					if samples != diagnosticBatches || name == "parts1/tiedtrue/page2" {
 						fts259Bytes(t, name, samples, run, got)
 					}
 				} else if !measure {

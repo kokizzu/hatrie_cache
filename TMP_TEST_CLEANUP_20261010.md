@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4901 FTS-259 steady profiles — 2026-12-30 14:33 SGT
+
+On d5fb2c4d5 inspect-fts259-keyset-steady passed through the heavy
+scheduler with zero wait and 169.16s execution. Primary and candidate
+profiles took 60.08s and 33.49s. Verified removal of
+/tmp/hatrie-primary-fixtures.5e8QSn15 and immediate owned-temp count zero.
+
 ## CP4900 FTS-259 byte diagnosis — 2026-12-30 14:27 SGT
 
 On 5c6f93d94 inspect-fts259-keyset-bytes stopped at primary case four

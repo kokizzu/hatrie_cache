@@ -45,7 +45,7 @@ case ${1:-restore-multiset} in
     ip-json) fixtures=(hat/hatSql/ip_json_test.go hat/hatSql/ip_json_profile_test.go hat/hatSql/json_profile_test.go) ;;
     fill-clone) fixtures=(hat/hatSql/with_fill_clone_test.go) ;;
     fts259|fts259-sites) fixtures=(hat/hatSql/fts259_keyset_test.go) ;;
-    fts259-pair) fixtures=(hat/hatSql/fts259_keyset_test.go hat/hatSql/testdata/fts259_pair.go) ;;
+    fts259-pair|fts259-steady) fixtures=(hat/hatSql/fts259_keyset_test.go hat/hatSql/testdata/fts259_pair.go) ;;
     bitmap-json) fixtures=(hat/hatSql/bitmap_json_test.go hat/hatSql/json_profile_test.go hat/hatSql/ip_json_profile_test.go) ;;
     tr31) fixtures=(hat/hatSql/tr31_adaptive_key_test.go hat/hatSql/tr31_result_test.go
                     hat/hatSql/tr31_scalar_workload_test.go hat/hatSql/testdata/tr31_equality.go) ;;
@@ -387,6 +387,7 @@ if [[ ${1:-} == fill-clone ]]; then
     exit 0
 fi
 if [[ ${1:-} == fts259* ]]; then
+    keyset_mode=$1
     keyset_checks() {
         local arm=$1
         go test -c -o "$arm.test" ./hat/hatSql
@@ -399,8 +400,14 @@ if [[ ${1:-} == fts259* ]]; then
     }
     keyset_allocations() {
         local arm=$1
-        GOMAXPROCS=1 GOGC=off HATRIE_FTS259_ALLOC=1 ./"$arm.test" -test.v -test.run '^TestFTS259Allocations$' | tee "$arm.alloc"
-        sed -n 's/^.*FTS259 allocations //p' "$arm.alloc" > "$arm.counts"
+        if [[ $keyset_mode == fts259-steady ]]; then
+            GOMAXPROCS=1 GOGC=off GODEBUG=memprofilerate=1 HATRIE_FTS259_STEADY="$arm" \
+                ./"$arm.test" -test.v -test.run '^TestFTS259Steady$' | tee "$arm.alloc"
+            sed -n 's/^.*FTS259 bytes //p' "$arm.alloc" > "$arm.counts"
+        else
+            GOMAXPROCS=1 GOGC=off HATRIE_FTS259_ALLOC=1 ./"$arm.test" -test.v -test.run '^TestFTS259Allocations$' | tee "$arm.alloc"
+            sed -n 's/^.*FTS259 allocations //p' "$arm.alloc" > "$arm.counts"
+        fi
         test "$(wc -l < "$arm.counts")" -eq 12
     }
     keyset_checks primary
@@ -411,7 +418,7 @@ if [[ ${1:-} == fts259* ]]; then
         exit 0
     fi
     keyset_allocations primary
-    if [[ $1 == fts259-pair ]]; then
+    if [[ $1 == fts259-pair || $1 == fts259-steady ]]; then
         src=hat/hatSql/partitioned_keyset.go
         printf '%s  %s\n' a1d9ed7798901653ea6106492e98734a663c7785d4c1eb4396887511b832a07b "$src" | sha256sum -c -
         cp hat/hatSql/testdata/fts259_pair.go hat/hatSql/
