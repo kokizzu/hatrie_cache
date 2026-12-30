@@ -11,6 +11,39 @@ import (
 	"github.com/syndtr/goleveldb/leveldb/util"
 )
 
+func TestReplicationOutboxJobEncodingAllocations(t *testing.T) {
+	record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(300, 4096))
+	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecJSON, ReplicationOutboxCodecBinary} {
+		store := &ReplicationOutboxStore{codec: codec}
+		cost := func(encode func() ([]byte, error)) float64 {
+			return testing.AllocsPerRun(100, func() {
+				data, err := encode()
+				if err != nil || len(data) == 0 {
+					t.Fatalf("%s encode: %v", codec, err)
+				}
+			})
+		}
+		full := cost(func() ([]byte, error) { return store.marshalJob(record) })
+		before := cost(func() ([]byte, error) {
+			if codec == ReplicationOutboxCodecJSON {
+				return json.Marshal(record)
+			}
+			return marshalReplicationOutboxJobBinary(record)
+		})
+		ref := cost(func() ([]byte, error) { return store.marshalReference(300, 2) })
+		oldRef := cost(func() ([]byte, error) {
+			if codec == ReplicationOutboxCodecJSON {
+				return store.marshalJob(replicationOutboxJob{ID: 300, JournalSequence: 2})
+			}
+			return marshalReplicationOutboxReferenceBinary(300, 2), nil
+		})
+		t.Logf("%s allocations: full %.0f to %.0f, reference %.0f to %.0f", codec, before, full, oldRef, ref)
+		if full > before || ref > oldRef || ref != 1 {
+			t.Errorf("%s allocation budget: full %.0f to %.0f, reference %.0f to %.0f", codec, before, full, oldRef, ref)
+		}
+	}
+}
+
 func TestReplicationOutboxDeadLetterWriterGrowth(t *testing.T) {
 	fixture := outboxDeadLetterFixture()
 	for _, n := range []int{1, 3, 8, 9, 128} {

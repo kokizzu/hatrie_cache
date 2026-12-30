@@ -479,10 +479,38 @@ func (store *ReplicationOutboxStore) setDeadLetters(deadSeq uint64, deadLetters 
 	return store.saveLocked()
 }
 
+const (
+	outboxReferenceID       = `{"id":`
+	outboxReferenceSequence = `,"journal_sequence":`
+)
+
+// Only the two IDs vary in journal references. Derive the remaining fields
+// from the normal codec and fall back if the schema no longer starts this way.
+var outboxReferenceJSONTail = sync.OnceValue(func() []byte {
+	data, err := json.Marshal(replicationOutboxJob{JournalSequence: 1})
+	tail, ok := bytes.CutPrefix(data, []byte(outboxReferenceID+"0"+outboxReferenceSequence+"1"))
+	if err != nil || !ok {
+		return nil
+	}
+	return tail
+})
+
 func (store *ReplicationOutboxStore) marshalReference(id, sequence uint64) ([]byte, error) {
 	// These records contain only IDs, so there is no result to validate.
 	if sequence != 0 && store.codec == ReplicationOutboxCodecBinary {
 		return marshalReplicationOutboxReferenceBinary(id, sequence), nil
+	}
+	if sequence != 0 && store.codec == ReplicationOutboxCodecJSON {
+		if tail := outboxReferenceJSONTail(); tail != nil {
+			size := len(outboxReferenceID) + commandFastUint64Digits(id) +
+				len(outboxReferenceSequence) + commandFastUint64Digits(sequence) + len(tail)
+			data := make([]byte, 0, size)
+			data = append(data, outboxReferenceID...)
+			data = strconv.AppendUint(data, id, 10)
+			data = append(data, outboxReferenceSequence...)
+			data = strconv.AppendUint(data, sequence, 10)
+			return append(data, tail...), nil
+		}
 	}
 	return store.marshalJob(replicationOutboxJob{ID: id, JournalSequence: sequence})
 }

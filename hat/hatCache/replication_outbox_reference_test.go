@@ -338,6 +338,41 @@ func TestReplicationOutboxResolveReferences(t *testing.T) {
 	}
 }
 
+func TestReplicationOutboxJobEncodingParity(t *testing.T) {
+	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecJSON, ReplicationOutboxCodecBinary} {
+		store := &ReplicationOutboxStore{codec: codec}
+		control := marshalReplicationOutboxJobBinary
+		if codec == ReplicationOutboxCodecJSON {
+			control = func(r replicationOutboxJob) ([]byte, error) { return json.Marshal(r) }
+		}
+		for _, id := range []uint64{0, 1, 9, 10, 300, 1 << 63, ^uint64(0)} {
+			for _, seq := range []uint64{0, 1, 10, 127, 128, ^uint64(0)} {
+				want, err := control(replicationOutboxJob{ID: id, JournalSequence: seq})
+				if err != nil {
+					t.Fatal(err)
+				}
+				for range 2 {
+					got, err := store.marshalReference(id, seq)
+					if err != nil || !bytes.Equal(got, want) || cap(got) > cap(want) {
+						t.Fatalf("%s reference %d/%d: bytes or capacity changed adversely, %v", codec, id, seq, err)
+					}
+					clear(got)
+				}
+			}
+		}
+		record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(300, 4096))
+		for _, value := range []any{"<escaped>&", make(chan int)} {
+			record.Tasks[0].Payload.Pairs = Map{"field": value}
+			want, wantErr := control(record)
+			got, err := store.marshalJob(record)
+			if !bytes.Equal(got, want) || (err == nil) != (wantErr == nil) ||
+				(err != nil && (got != nil || err.Error() != wantErr.Error())) {
+				t.Fatalf("%s full record mismatch: %v vs %v", codec, err, wantErr)
+			}
+		}
+	}
+}
+
 func TestReplicationOutboxAttachJournal(t *testing.T) {
 	journal := newOutboxReferenceJournal(t)
 	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecBinary, ReplicationOutboxCodecJSON} {

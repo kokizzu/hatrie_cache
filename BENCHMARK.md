@@ -72626,3 +72626,29 @@ TestReplicationOutboxDeadLetterFraming checks repeated byte equality,
 escaping, invalid UTF-8, count boundaries through 129 records and identical
 errors with nil output for an invalid final timestamp. CPU timing remains
 deferred under CP4493 and FTS-205 (load 14.58/11.11/10.89).
+
+## CP5141 — JSON outbox journal references
+
+On fdd04c85e, encoding ID 300 and sequence 2 through marshalReference
+used three allocations. Marshaling a literal directly used two and missed
+the cost of passing the record through the store. The regression test
+therefore compares against the original store.marshalJob call.
+
+For nonzero JSON references, derive the fixed fields once from the normal
+encoder and append them after the two decimal IDs in a fresh exact-size
+slice. A schema prefix mismatch falls back to the existing encoder.
+Zero sequences, full jobs and binary records keep their existing paths.
+
+| Operation | Baseline allocations per call | Verified candidate |
+| --- | ---: | ---: |
+| JSON journal reference | 3 | 1 |
+| Binary journal reference | 1 | 1 |
+| JSON full job, 4096-byte fixture | 10 | No increase vs same-run control |
+| Binary full job, 4096-byte fixture | 3 | No increase vs same-run control |
+
+TestReplicationOutboxJobEncodingAllocations passed ten repetitions of
+100 calls per arm after warmup. The one-time schema encoding is outside
+these steady-state counts. TestReplicationOutboxJobEncodingParity checks
+42 ID and sequence pairs per codec, including maximum uint64, byte equality,
+output ownership, capacity and full-job errors. CPU timing remains deferred
+under CP4493 and FTS-205 (load 12.99/10.99/10.83).

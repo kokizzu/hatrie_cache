@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5141 JSON outbox journal references — 2026-12-31 07:27 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxJobEncoding(Parity|Allocations)' GOFLAGS='-count=1 -v'` passed parity and failed the one-allocation budget on the original store (14.44s). Replaced the direct literal control with the original store call. Ten repetitions passed after implementation (101.55s shared queue, 15.35s run).
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Outbox|DeadLetter|CommandJournalBinary|CommandJournalRejectsOversizedBinary|JournalReplicationJobs|ReplicationRegion|ReplicationSequence|ReplicationFencing|LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|TR050ReplicationByteBudget|ReplicationJobEstimatedBytes|AsyncOutboxQueues|JournalBackedReplicationOutbox)'` passed 211 tests in 2.83s. The same selection with GOFLAGS=-race passed 185 in 35.72s.
+- Owned-temp status returned zero after each run. Outbox and HTTP replicator scans were empty.
+
 ## CP5140 Binary dead-letter record copies — 2026-12-31 07:22 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxDeadLetter(Framing|WriterGrowth)' GOFLAGS='-count=1 -v'` passed baseline parity and capacity checks in 14.79s. Requiring one fewer allocation per record failed on the original loop as expected in 14.82s.
