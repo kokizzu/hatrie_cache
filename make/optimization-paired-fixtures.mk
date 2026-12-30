@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-bloom-snapshot-owned
+test-bloom-snapshot-owned:
+	bash scripts/test_primary_fixtures.sh bloom-owned
+
 .PHONY: test-hll-snapshot-owned
 test-hll-snapshot-owned:
 	bash scripts/test_primary_fixtures.sh hll-owned

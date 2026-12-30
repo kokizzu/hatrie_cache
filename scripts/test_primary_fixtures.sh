@@ -26,6 +26,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    bloom-owned) fixtures=(hat/hatDataStructure/bloom_snapshot_wire_test.go hat/hatDataStructure/testdata/bloom_owned.go) ;;
     bitmap-interop) fixtures=(hat/hatCache/bitmap_snapshot_interop_test.go) ;;
     hll-interop) fixtures=(hat/hatCache/hll_snapshot_interop_test.go hat/hatDataStructure/testdata/hll_owned.go) ;;
     hll-owned|hll-heap|hll-inputs|hll-cpu) fixtures=(hat/hatDataStructure/hyperloglog_snapshot_wire_test.go hat/hatDataStructure/testdata/hll_owned.go
@@ -109,13 +110,25 @@ compare_snapshot_heap() {
     paste primary.heap split.heap | awk '$1 != $4 || $5 > $2 || $6 > $3 { print "heap gate failed", $0; bad=1 } END { exit bad }'
 }
 
-if [[ ${1:-} == hll-* ]]; then
+if [[ ${1:-} == hll-* || ${1:-} == bloom-owned ]]; then
     src=hat/hatDataStructure/hyperloglog.go
+    run='^TestHyperLogLog(SummaryLayoutAndSnapshotIsolation|EstimateMatchesFullScanAfterSnapshotRestore|SnapshotRestoreCandidateParity|SnapshotWire)$'
+    wire=TestHyperLogLogSnapshotWire cases=51 total=66 frame_flag=--hll-frames
+    if [[ $1 == bloom-owned ]]; then
+        src=hat/hatDataStructure/bloom_filter.go
+        run='^Test(BloomFilter(PublicCoreRoundTrip|HeaderLayoutIsCompact|ShapeIsUsableByImporters|SnapshotWire)|TokenBloomFilter(MatchesNormalizedWordsAndRoundTrips|ZeroValueAndEmptyTokenBehavior))$'
+        wire=TestBloomFilterSnapshotWire cases=13 total=19 frame_flag=--bloom-writer-frames
+    fi
     go version
     for arm in primary owned; do
         if [[ $arm == owned ]]; then
-            printf '%s  %s\n' a2c8df81120e2a86bfbe9766be12b1c372477733e7c1ced7f2df20ddc2492ead "$src" | sha256sum -c -
-            sed -i '/^func (hll HyperLogLog) Snapshot()/,/^}/d' "$src"
+            if [[ $1 == bloom-owned ]]; then
+                printf '%s  %s\n' d2ce75b34769802b362bfdc42b399a05087f439f73cd12f20df0087f526b01bd "$src" | sha256sum -c -
+                sed -i '/^func (filter BloomFilter) Snapshot()/,/^}/d' "$src"
+            else
+                printf '%s  %s\n' a2c8df81120e2a86bfbe9766be12b1c372477733e7c1ced7f2df20ddc2492ead "$src" | sha256sum -c -
+                sed -i '/^func (hll HyperLogLog) Snapshot()/,/^}/d' "$src"
+            fi
             cp "${fixtures[1]}" hat/hatDataStructure/
         fi
         started=$SECONDS
@@ -158,12 +171,12 @@ if [[ ${1:-} == hll-* ]]; then
             cat "$arm.heap"
             continue
         fi
-        go test -mod=readonly -race -count=1 -v -run '^TestHyperLogLog(SummaryLayoutAndSnapshotIsolation|EstimateMatchesFullScanAfterSnapshotRestore|SnapshotRestoreCandidateParity|SnapshotWire)$' \
+        go test -mod=readonly -race -count=1 -v -run "$run" \
             ./hat/hatDataStructure > "$arm.log" || { cat "$arm.log" >&2; exit 1; }
         awk '$1 == "---" && $2 == "PASS:" {print $3}' "$arm.log" | sort > "$arm.passed"
-        test "$(wc -l < "$arm.passed")" -eq 66
-        test "$(grep -c '^TestHyperLogLogSnapshotWire/' "$arm.passed")" -eq 51
-        echo "$arm race 66 passed in $((SECONDS-started))s"
+        test "$(wc -l < "$arm.passed")" -eq "$total"
+        test "$(grep -c "^$wire/" "$arm.passed")" -eq "$cases"
+        echo "$arm race $total passed in $((SECONDS-started))s"
         started=$SECONDS
         go vet -mod=readonly -race ./hat/hatDataStructure
         echo "$arm vet passed in $((SECONDS-started))s"
@@ -201,7 +214,7 @@ if [[ ${1:-} == hll-* ]]; then
         exit 0
     fi
     cmp primary.passed owned.passed
-    python3 -B "$repo/scripts/bloom_restore_frames.py" --hll-frames primary.test owned.test
+    python3 -B "$repo/scripts/bloom_restore_frames.py" "$frame_flag" primary.test owned.test
     exit 0
 fi
 split_roaring_writer() {

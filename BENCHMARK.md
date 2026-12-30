@@ -67773,3 +67773,32 @@ on the cache caller and encoding path. Stop on failure. Before adoption
 require stable primary controls, fewer allocations and bytes on large
 and large-tail, no increases elsewhere, stable paired CPU comparisons
 without regression and public snapshot interoperability.
+
+## CP4936 — Bloom snapshot owned output
+
+On bd0c6684b with Go 1.26.11 linux/amd64, `make -s test-bloom-snapshot-owned`
+passed the same 19 race checks and vet in both builds. All 13 wire
+cases matched the independent reference through both APIs and remained
+unchanged after source mutation. The isolated writer retains word packing
+and gives the string exclusive ownership of a fresh Base64 buffer.
+
+Compiled bytes through the caller of Encode include eight bytes per
+intervening return address. Each block shows eight bytes beyond the
+common cache caller.
+
+| Build | Cache caller | Writer | EncodeToString | Returns | Total | Beyond caller |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Primary | 1352 | 120 | 128 | 16 | 1616 | █████████████████████████████████ |
+| Owned | 1352 | 216 | — | 8 | 1576 | ████████████████████████████ |
+
+The writer frame grew by 96 bytes. Removing the intermediate call
+reduced the complete measured path by 40 bytes with unchanged caller.
+This passes the two compiled stack checks. Runtime performance is unknown.
+
+For CP4937 use one P and six batches of ten retained snapshots per
+case, with automatic GC disabled. Validate every output and require
+no GC during sampling and identical allocation and byte totals across
+batches. Finish all 13 primary controls before testing the isolated
+writer. Require strictly fewer allocations and bytes on large and
+large-tail and no increases elsewhere. Keep CPU and interoperability
+checks pending before production use.

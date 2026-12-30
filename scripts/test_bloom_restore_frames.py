@@ -246,29 +246,42 @@ class BloomFrameTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "frame growth"):
                 frames.check_count_min_frames((1352, 120), trial)
 
+    def test_bloom_snapshot_encoder_path(self):
+        encoder = frames.BASE64_ENCODE + "ToString"
+        chain = self.example("BloomFilter.Snapshot").replace(frames.PACKAGE + frames.ROOT, frames.SNAPSHOT_CALLER)
+        owned = chain + "  d  CALL " + frames.BASE64_ENCODE + "(SB)\n"
+        baseline = chain + "  d  CALL " + encoder + "(SB)\n"
+        baseline += self.example("Encode").replace(frames.PACKAGE + frames.ROOT, encoder).replace(
+            frames.PACKAGE + "Encode", frames.BASE64_ENCODE)
+        self.assertEqual(frames.snapshot_frames(baseline, "primary", "bloom"), (144, 88, 144))
+        self.assertEqual(frames.snapshot_frames(owned, "owned", "bloom"), (144, 88))
+        for bad in (owned.replace("BloomFilter", "HyperLogLog"), owned.replace("CALL ", "JMP "), owned + owned):
+            with self.assertRaises(ValueError):
+                frames.snapshot_frames(bad, "owned", "bloom")
+
     def test_hll_snapshot_direct_path(self):
         caller = "(*HatTrie).snapshotEntryForStoreLockedWithStats"
         writer = "HyperLogLog.Snapshot"
         chain = self.example(writer).replace(frames.PACKAGE + frames.ROOT, frames.CALL_PACKAGE + caller)
         chain += "  d  CALL encoding/base64.(*Encoding).Encode(SB)\n"
-        self.assertEqual(frames.hll_frames(chain, "owned"), (144, 88))
+        self.assertEqual(frames.snapshot_frames(chain, "owned", "hll"), (144, 88))
         for bad in (chain.replace("CALL ", "JMP "), chain + chain, chain.replace(writer, "other")):
             with self.assertRaises(ValueError):
-                frames.hll_frames(bad, "owned")
+                frames.snapshot_frames(bad, "owned", "hll")
 
     def test_hll_inlined_writer_and_growth(self):
         encoder = frames.BASE64_ENCODE + "ToString"
-        baseline = self.example("encoder").replace(frames.PACKAGE + frames.ROOT, frames.HLL_CALLER)
+        baseline = self.example("encoder").replace(frames.PACKAGE + frames.ROOT, frames.SNAPSHOT_CALLER)
         baseline = baseline.replace(frames.PACKAGE + "encoder", encoder).replace("d  CALL", "hyperloglog.go:280 CALL")
         baseline += "  d  CALL " + frames.BASE64_ENCODE + "(SB)\n"
-        self.assertEqual(frames.hll_frames(baseline, "primary"), (144, 88))
+        self.assertEqual(frames.snapshot_frames(baseline, "primary", "hll"), (144, 88))
         with self.assertRaises(ValueError):
-            frames.hll_frames(baseline.replace("hyperloglog.go", "unrelated.go"), "primary")
+            frames.snapshot_frames(baseline.replace("hyperloglog.go", "unrelated.go"), "primary", "hll")
         with patch.object(frames.subprocess, "check_output", return_value=""), \
-                patch.object(frames, "hll_frames", side_effect=[(144, 88), (144, 96), (144, 88), (152, 40)]):
+                patch.object(frames, "snapshot_frames", side_effect=[(144, 88), (144, 96), (144, 88), (152, 40)]):
             for _ in range(2):
                 with self.assertRaisesRegex(ValueError, "frame growth"):
-                    frames.inspect_hll("primary", "owned")
+                    frames.inspect_snapshot("primary", "owned", "hll")
 
     def test_count_min_snapshot_direct_call(self):
         caller = "(*HatTrie).snapshotEntryForStoreLockedWithStats"
