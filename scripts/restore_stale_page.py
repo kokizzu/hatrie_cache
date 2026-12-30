@@ -525,7 +525,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
     restore_costs, restore_frames = [], []
     if restore:
         source = source.with_name("xor_filter.go")
-        tests += ("XorFilterRestoreOwnership", "XorFilterRestoreErrorPrecedence", "XorFilterSnapshotRoundTrip",
+        tests += ("XorRestoreInputs", "XorFilterRestoreOwnership", "XorFilterRestoreErrorPrecedence", "XorFilterSnapshotRoundTrip",
                   "XorFilterSnapshotValidationRejectsInvalidStagedKey", "XorFilterSnapshotValidationRejectsInvalidBuiltShape")
     fixed_costs, xor_costs = [], []
     pattern = "^Test(" + "|".join(tests) + ")$"
@@ -604,6 +604,15 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
                 xor_costs.append(counts)
                 print(arm, "XOR allocations", counts, flush=True)
             if restore:
+                restore_rows = re.findall(r"hot-restore-input (.+)", result.stdout)
+                xor_rows = (root / f"{arm}.xor.inputs").read_text().splitlines()
+                stores = [row for row in xor_rows if row.startswith(("leveldb/", "pebble/"))]
+                if (result.stdout.count("--- PASS: TestXorRestoreInputs/") != 61
+                        or len(restore_rows) != 61 or len({row.split()[0] for row in restore_rows}) != 61
+                        or len(stores) != 40 or restore_rows[21:] != stores):
+                    raise ValueError("unexpected XOR restore workloads or public store inputs")
+                (root / f"{arm}.restore.inputs").write_text("\n".join(restore_rows) + "\n")
+                print(arm, len(restore_rows), "XOR restore workloads verified", flush=True)
                 rows = re.findall(r"xor-restore-cost (\w+) (\d+)", result.stdout)
                 counts = {name: int(n) for name, n in rows}
                 if (result.stdout.count("--- PASS: TestXorFilterRestoreOwnership/") != 6 or len(rows) != 6
@@ -645,6 +654,8 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
             print("Fixed hot inputs", storage_inputs(root, gate.HOTFIXED_LOAD), flush=True)
         if xor:
             print("XOR hot inputs", storage_inputs(root, gate.HOTXOR_LOAD), flush=True)
+        if restore and (root / "primary.restore.inputs").read_bytes() != (root / "trial.restore.inputs").read_bytes():
+            raise ValueError("XOR restore workloads differ")
         if safety:
             return
         if restore:

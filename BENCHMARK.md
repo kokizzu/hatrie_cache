@@ -69241,3 +69241,22 @@ decoder errors. No invalid case returned partial data. Both builds passed
 `test-xor-restore-safety` with vet and race checks. All 168 inputs matched.
 Ordinary builds reproduced CP4985 allocation counts. Instrumented counts
 were excluded. No CPU timing or production changes.
+
+## CP4987 — XOR restoration inputs
+
+`inspect-xor-restore` matched 61 ordered `BenchmarkXorRestore` inputs
+between ab3be15eb and the CP4986 direct pointer trial. The constructor,
+standalone validator and entry field validator each cover two-item and
+4,096-item builds, aligned CRLF, a three-byte decoded result, empty and
+staged filters and a corrupt fingerprint at byte 1,024. The fixture
+checks the decoder error, absence of partial data, exact restored
+snapshot and retained fingerprint capacity before timing.
+
+The other 40 cases reuse only the LevelDB and Pebble rows of CP4983.
+The runner checks their exact order, record hashes, policies, clock
+and placement against the published XOR inputs on each build. The full
+restoration manifest SHA-256 is
+`947e2f08bc5512b69149949c083cbab85ab8b43f35fdd671c6d92d476881e0bc`.
+The 40 reused rows overlap the existing 168 workloads. CP4984 sizing
+remains disabled in this trial. CP4986 frames and allocation counts
+were reproduced. No CPU timing or production change.

@@ -2,6 +2,7 @@ package hatCache
 
 import (
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"reflect"
@@ -30,6 +31,19 @@ func hotFixedWorkloads(tb testing.TB) []hotFixedWorkload {
 func hotXorWorkloads(tb testing.TB) []hotFixedWorkload {
 	tb.Helper()
 	built, staged, _ := hotXorSnapshots(tb)
+	large := largeXorSnapshot(tb)
+	stats := &KeyStats{Reads: 1000, Hits: 1000, LastHit: time.Unix(1700000000, 0).UTC()}
+	return hotRecordWorkloads(tb, []snapshotEntry{
+		{Key: "built", Type: "xor_filter", XorFilter: &built, Stats: stats},
+		{Key: "large", Type: "xor_filter", XorFilter: &large, Stats: stats},
+		{Key: "empty", Type: "xor_filter", XorFilter: &xorFilterSnapshot{Built: true, ExpectedItems: 8}, Stats: stats},
+		{Key: "staged", Type: "xor_filter", XorFilter: &staged, Stats: stats},
+		{Key: "s", Type: "string", String: strings.Repeat("control", 32), Stats: stats},
+	})
+}
+
+func largeXorSnapshot(tb testing.TB) xorFilterSnapshot {
+	tb.Helper()
 	filter, err := newXorFilterData(4096)
 	if err != nil {
 		tb.Fatal(err)
@@ -42,15 +56,7 @@ func hotXorWorkloads(tb testing.TB) []hotFixedWorkload {
 	if err := filter.Build(); err != nil {
 		tb.Fatal(err)
 	}
-	large := filter.Snapshot()
-	stats := &KeyStats{Reads: 1000, Hits: 1000, LastHit: time.Unix(1700000000, 0).UTC()}
-	return hotRecordWorkloads(tb, []snapshotEntry{
-		{Key: "built", Type: "xor_filter", XorFilter: &built, Stats: stats},
-		{Key: "large", Type: "xor_filter", XorFilter: &large, Stats: stats},
-		{Key: "empty", Type: "xor_filter", XorFilter: &xorFilterSnapshot{Built: true, ExpectedItems: 8}, Stats: stats},
-		{Key: "staged", Type: "xor_filter", XorFilter: &staged, Stats: stats},
-		{Key: "s", Type: "string", String: strings.Repeat("control", 32), Stats: stats},
-	})
+	return filter.Snapshot()
 }
 
 func hotRecordWorkloads(tb testing.TB, entries []snapshotEntry) []hotFixedWorkload {
@@ -148,8 +154,14 @@ func TestHotXorInputs(t *testing.T) {
 func checkHotInputs(t *testing.T, cases []hotFixedWorkload, kind, expected string) {
 	t.Helper()
 	var manifest strings.Builder
+	checkHotRecords(t, cases, &manifest)
+	checkHotManifest(t, manifest.String(), kind, expected)
+}
+
+func checkHotRecords(t *testing.T, cases []hotFixedWorkload, manifest *strings.Builder) {
+	t.Helper()
 	for _, w := range cases {
-		fmt.Fprintf(&manifest, "%s %d %x %d %t %d %d %d %t\n", w.name, len(w.record), sha256.Sum256(w.record),
+		fmt.Fprintf(manifest, "%s %d %x %d %t %d %d %d %t\n", w.name, len(w.record), sha256.Sum256(w.record),
 			w.now.Unix(), w.policy.HotValuesOnly, w.policy.MaxValueBytes, w.policy.MaxLastHitAge, w.policy.MinHits, w.cold)
 		t.Run(w.name, func(t *testing.T) {
 			if w.backend != "" {
@@ -162,12 +174,124 @@ func checkHotInputs(t *testing.T, cases []hotFixedWorkload, kind, expected strin
 			}
 		})
 	}
-	if got := fmt.Sprintf("%x", sha256.Sum256([]byte(manifest.String()))); got != expected {
+}
+
+func checkHotManifest(t *testing.T, manifest, kind, expected string) {
+	t.Helper()
+	if got := fmt.Sprintf("%x", sha256.Sum256([]byte(manifest))); got != expected {
 		t.Fatalf("unexpected hot %s digest %s", kind, got)
 	}
-	for _, row := range strings.Split(strings.TrimSpace(manifest.String()), "\n") {
+	for _, row := range strings.Split(strings.TrimSpace(manifest), "\n") {
 		t.Logf("hot-%s-input %s", kind, row)
 	}
+}
+
+type xorRestoreCase struct {
+	name    string
+	input   xorFilterSnapshot
+	wantErr error
+}
+
+func xorRestoreCases(tb testing.TB) []xorRestoreCase {
+	tb.Helper()
+	built, staged, aligned := hotXorSnapshots(tb)
+	large := largeXorSnapshot(tb)
+	short := large
+	short.Fingerprints = "AQID" + strings.Repeat("\r\n\r\n", int(large.BlockLength)-1)
+	bad := large
+	bad.Fingerprints = large.Fingerprints[:1024] + "!" + large.Fingerprints[1025:]
+	return []xorRestoreCase{
+		{"built", built, nil}, {"large", large, nil}, {"aligned", aligned, nil},
+		{"short", short, nil}, {"empty", xorFilterSnapshot{Built: true, ExpectedItems: 8}, nil},
+		{"staged", staged, nil}, {"corrupt", bad, base64.CorruptInputError(1024)},
+	}
+}
+
+func xorRestoreStores(tb testing.TB) []hotFixedWorkload {
+	tb.Helper()
+	var stores []hotFixedWorkload
+	for _, w := range hotXorWorkloads(tb) {
+		if w.backend != "" {
+			stores = append(stores, w)
+		}
+	}
+	return stores
+}
+
+func TestXorRestoreInputs(t *testing.T) {
+	var manifest strings.Builder
+	for _, tc := range xorRestoreCases(t) {
+		record, err := json.Marshal(tc.input)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, path := range []string{"restore", "validate", "entry"} {
+			name := path + "/" + tc.name
+			fmt.Fprintf(&manifest, "%s %d %x %T %v\n", name, len(record), sha256.Sum256(record), tc.wantErr, tc.wantErr)
+			t.Run(name, func(t *testing.T) {
+				var got error
+				switch path {
+				case "restore":
+					data, err := newXorFilterDataFromSnapshot(tc.input)
+					got = err
+					if tc.wantErr != nil {
+						if !reflect.DeepEqual(data, xorFilterData{}) {
+							t.Fatal("partial restore")
+						}
+						break
+					}
+					want := tc.input
+					raw, err := base64.StdEncoding.DecodeString(want.Fingerprints)
+					want.Fingerprints = base64.StdEncoding.EncodeToString(raw)
+					if err != nil || cap(data.fingerprints) != len(raw) || !reflect.DeepEqual(data.Snapshot(), want) {
+						t.Fatal("unexpected restored payload or capacity")
+					}
+				case "validate":
+					got = validateXorFilterSnapshot(tc.input)
+				case "entry":
+					got = validateSnapshotEntryFields(snapshotEntry{Key: "xf", Type: "xor_filter", XorFilter: &tc.input}, false)
+				}
+				if got != tc.wantErr {
+					t.Fatalf("got %v, want %v", got, tc.wantErr)
+				}
+			})
+		}
+	}
+	checkHotRecords(t, xorRestoreStores(t), &manifest)
+	checkHotManifest(t, manifest.String(), "restore", "947e2f08bc5512b69149949c083cbab85ab8b43f35fdd671c6d92d476881e0bc")
+}
+
+func BenchmarkXorRestore(b *testing.B) {
+	for _, tc := range xorRestoreCases(b) {
+		b.Run("restore/"+tc.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				data, err := newXorFilterDataFromSnapshot(tc.input)
+				if err != tc.wantErr {
+					b.Fatalf("unexpected restore error %v", err)
+				}
+				benchmarkXorFilterFingerprintsSink = data.fingerprints
+			}
+		})
+		b.Run("validate/"+tc.name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				if err := validateXorFilterSnapshot(tc.input); err != tc.wantErr {
+					b.Fatalf("unexpected validation error %v", err)
+				}
+			}
+		})
+		b.Run("entry/"+tc.name, func(b *testing.B) {
+			entry := snapshotEntry{Key: "xf", Type: "xor_filter", XorFilter: &tc.input}
+			b.ReportAllocs()
+			for b.Loop() {
+				if err := validateSnapshotEntryFields(entry, false); err != tc.wantErr {
+					b.Fatalf("unexpected entry error %v", err)
+				}
+			}
+		})
+	}
+	benchmarkHotRecords(b, xorRestoreStores(b))
 }
 
 func BenchmarkPopulatedHotFixed(b *testing.B) {
