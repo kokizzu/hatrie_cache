@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4956 Quantile class accounting — 2026-12-30 18:35 SGT
+
+On b49f520a2 four tests detected missing helpers in 0.003s. The final
+five passed in 0.002s including a simulated rejection by the original
+memory gate. The heavy target `test-quantile-cache-classes` waited 70.41s
+for a slot and ran for 84.36s (154.77s combined). Builds took 57s and 25s.
+All 72 observations completed in 1.98s. Verified removal of
+`/tmp/hatrie-primary-fixtures.q03Vmaof` and zero owned paths after each
+run. Keep the diagnostics separate from CP4953 acceptance.
+
 ## CP4955 Quantile consumers — 2026-12-30 18:30 SGT
 
 On 5ec9a7828 the focused cache baseline passed 13 checks in 19.57s

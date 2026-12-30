@@ -68296,3 +68296,65 @@ sample, the unclassified byte remainder and the unchanged-reference
 spread. Cover all eight CP4953 workloads with the same rotations. Check
 that the accounting reconciles before interpreting differences. Keep
 this diagnostic separate from acceptance and preserve CP4953 results.
+
+## CP4956 — Quantile retained heap hold
+
+On b49f520a2, `make -s test-quantile-cache-classes` collected 72 fresh
+process observations under the CP4953 rotations. All replies matched.
+For each of 144 samples, subtract frees from allocations per reported
+size class. Subtract class bytes from cumulative allocation and free
+bytes separately. Validate the remainder against the unclassified live
+object count and check the totals against HeapAlloc and HeapObjects.
+These checks establish accounting consistency, not object ownership.
+
+Post-GC ranges below are bytes. The difference is borrowed median minus
+primary median. One block represents approximately 100 bytes.
+
+| Workload | Six primary | Three borrowed | Difference | Change |
+| --- | ---: | ---: | ---: | --- |
+| INFOQ/compressed/cold | 1845184–1851560 | 1846400–1851432 | 1096 | +███████████ |
+| INFOQ/compressed/warm | 1844912–1846784 | 1845344–1847632 | 772 | +████████ |
+| INFOQ/wide/cold | 2104728–2106968 | 2105192–2105688 | -252 | −███ |
+| INFOQ/wide/warm | 2056968–2059160 | 2057256–2057704 | -732 | −███████ |
+| GET/compressed/cold | 1844704–1847312 | 1844632–1846672 | 1312 | +█████████████ |
+| GET/compressed/warm | 1845464–1846144 | 1846176–1846544 | 768 | +████████ |
+| GET/wide/cold | 2104592–2105736 | 2104344–2105048 | -504 | −█████ |
+| GET/wide/warm | 2057496–2058208 | 2057296–2058328 | 104 | +█ |
+
+Warm compressed GET retained 1,846,472 bytes versus 1,845,704 at the
+median. The smallest candidate exceeded the largest reference by 32 bytes.
+The earlier CP4953 run had overlapping ranges. Preserve its six warnings.
+This diagnostic adds a reason to hold the candidate, without establishing
+causality. No production rollback was needed because the candidate was
+only installed in scratch builds. Defer CP4951 timing for this version.
+
+For each process subtract pre-query heap from post-GC heap. The table
+shows ranges and medians of those changes in bytes. The first two columns
+after workload and the last two are differences of medians between
+builds. Medians need not add. Warm pre-query samples include warmup
+garbage, so a smaller decline need not mean more retained objects.
+
+| Workload | Pre-query diff | Post-GC diff | Primary range | Median | Borrowed range | Median | Class diff | Residual diff |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| INFOQ/compressed/cold | 936 | 1096 | 509408 to 509408 | 509408 | 509568 to 509568 | 509568 | 160 | 0 |
+| INFOQ/compressed/warm | -2304 | 772 | -457152 to -457064 | -457152 | -454032 to -454032 | -454032 | 3120 | 0 |
+| INFOQ/wide/cold | -400 | -252 | 481568 to 481592 | 481568 | 481728 to 481760 | 481728 | 160 | 0 |
+| INFOQ/wide/warm | -419280 | -732 | -1432016 to -1431976 | -1432000 | -1013600 to -1013440 | -1013584 | 216432 | 201984 |
+| GET/compressed/cold | 1152 | 1312 | 509408 to 509408 | 509408 | 509568 to 509728 | 509656 | 248 | 0 |
+| GET/compressed/warm | -2376 | 768 | -457152 to -457128 | -457152 | -454032 to -454008 | -454032 | 3120 | 0 |
+| GET/wide/cold | -688 | -504 | 481568 to 481600 | 481580 | 481728 to 481888 | 481752 | 172 | 0 |
+| GET/wide/warm | -418380 | 104 | -1432016 to -1431992 | -1431996 | -1013600 to -1013120 | -1013560 | 216452 | 201984 |
+
+Both warm compressed workloads lost one 3,200-byte class object on
+primary and none on borrowed. Their median changes differed by 3,120
+bytes, entirely in reported classes. Both warm wide workloads started
+over 418,000 bytes lower on borrowed, with a 201,984-byte difference in
+residual changes. Cold workloads had no residual difference. Do not
+repeat this comparison unchanged or infer a leak from these counters.
+Revisit only with new allocation-site evidence or a different mechanism
+addressing retained heap. CP4954 already ruled out source array retention
+in its dropped-sketch probes.
+
+Next screen TDigest.Info for actual production callers and prior failures
+before considering any experiment. Avoid repeating the borrowed encoder
+under another sketch name.

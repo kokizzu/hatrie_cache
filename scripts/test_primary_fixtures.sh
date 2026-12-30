@@ -30,7 +30,7 @@ git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
     quantile-consumers) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatCache/quantile_consumers_test.go) ;;
     quantile-reach) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatDataStructure/quantile_reachability_test.go) ;;
-    quantile-memory) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatCache/quantile_memory_test.go) ;;
+    quantile-memory|quantile-classes) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatCache/quantile_memory_test.go) ;;
     quantile-size|quantile-heap|quantile-inputs|quantile-cpu) fixtures=(hat/hatDataStructure/quantile_size_test.go) ;;
     bloom-owned|bloom-heap|bloom-inputs|bloom-cpu) fixtures=(hat/hatDataStructure/bloom_snapshot_wire_test.go hat/hatDataStructure/testdata/bloom_owned.go) ;;
     bitmap-interop) fixtures=(hat/hatCache/bitmap_snapshot_interop_test.go) ;;
@@ -106,7 +106,7 @@ cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
 if [[ ${1:-} == quantile-inputs || ${1:-} == quantile-cpu || ${1:-} == quantile-memory ||
-      ${1:-} == quantile-reach || ${1:-} == quantile-consumers ]]; then
+      ${1:-} == quantile-reach || ${1:-} == quantile-consumers || ${1:-} == quantile-classes ]]; then
     source_file=hat/hatDataStructure/quantile.go
     fixture=hat/hatDataStructure/quantile_size_test.go
     for arm in primary borrowed; do
@@ -128,7 +128,7 @@ if [[ ${1:-} == quantile-inputs || ${1:-} == quantile-cpu || ${1:-} == quantile-
             echo "$arm reachability verified in $((SECONDS-started))s including build"
             continue
         fi
-        if [[ $1 == quantile-memory || $1 == quantile-consumers ]]; then
+        if [[ $1 == quantile-memory || $1 == quantile-consumers || $1 == quantile-classes ]]; then
             go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
             echo "$arm cache build in $((SECONDS-started))s"
             if [[ $1 == quantile-consumers ]]; then
@@ -161,6 +161,10 @@ if [[ ${1:-} == quantile-inputs || ${1:-} == quantile-cpu || ${1:-} == quantile-
     fi
     if [[ $1 == quantile-reach ]]; then
         cmp primary.probes borrowed.probes
+        exit 0
+    fi
+    if [[ $1 == quantile-classes ]]; then
+        python3 -B "$repo/scripts/quantile_memory.py" --classes
         exit 0
     fi
     if [[ $1 == quantile-memory ]]; then

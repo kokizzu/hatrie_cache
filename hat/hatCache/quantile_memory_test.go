@@ -64,4 +64,22 @@ func TestQuantileCacheMemory(t *testing.T) {
 	}
 	t.Logf("quantile-memory %d %d %d %d %s", after.TotalAlloc-before.TotalAlloc,
 		after.HeapAlloc, retained.HeapAlloc, after.NumGC-before.NumGC, reply.Value)
+	if os.Getenv("HATRIE_QUANTILE_CLASSES") == "1" {
+		// Format only after both observations to avoid measuring the report.
+		sample := func(stats *runtime.MemStats) map[string]any {
+			classes := make([][3]uint64, len(stats.BySize))
+			for i, c := range stats.BySize {
+				classes[i] = [3]uint64{uint64(c.Size), c.Mallocs, c.Frees}
+			}
+			return map[string]any{
+				"heap": stats.HeapAlloc, "objects": stats.HeapObjects, "mallocs": stats.Mallocs,
+				"frees": stats.Frees, "total": stats.TotalAlloc, "classes": classes,
+			}
+		}
+		data, err := json.Marshal([]map[string]any{sample(&before), sample(&retained)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Logf("quantile-classes %s", data)
+	}
 }

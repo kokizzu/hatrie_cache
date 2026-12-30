@@ -1,5 +1,12 @@
 # Sketch and filter benchmark coverage
 
+.PHONY: test-quantile-class-accounting test-quantile-cache-classes
+test-quantile-class-accounting:
+	python3 -B -m unittest discover -s scripts -p 'test_quantile_memory.py'
+
+test-quantile-cache-classes: test-quantile-class-accounting
+	bash scripts/test_primary_fixtures.sh quantile-classes
+
 .PHONY: test-quantile-size-consumers
 test-quantile-size-consumers:
 	bash scripts/test_primary_fixtures.sh quantile-consumers
