@@ -23,14 +23,14 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-30 15:03 SGT
+## Current audit snapshot — 2026-12-30 15:32 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,095 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,096 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 215/215, and supplementary FTS 259/259. It found zero unmapped
-IDs, 1,375 source-to-mechanism edges, and 1,099 distinct mechanisms
-including the CP4904 Count-Min snapshot writer.
-The totals are 589 represented, 268 excluded, 242 held, zero unresolved,
+Redpanda 215/215, and supplementary FTS 260/260. It found zero unmapped
+IDs, 1,376 source-to-mechanism edges, and 1,100 distinct mechanisms
+including CP4910 command suggestion prefix skipping.
+The totals are 589 represented, 268 excluded, 243 held, zero unresolved,
 and zero eligible. RPD-066 covers both replay and restore reservations.
 See CP4860a, CP4861 and CP4897 in `GOAL_PROGRESS.md`.
 
@@ -799,6 +799,7 @@ See CP4860a, CP4861 and CP4897 in `GOAL_PROGRESS.md`.
 | durable-sequence | T250 | represented | CP4254 | DurableSequence persists a candidate before advancing. |
 | posting-update-repair | TT-024 | held | CP4254 | CP4210 rejected stale positions after an update. |
 | roaring-snapshot-decode | TR-58 | held | CP4254 | Lookup timings do not validate decoding. Require materially different stable controls. |
+| command-distance-common-prefix | FTS-260 | held | CP4910 | A common byte prefix can reduce the matrix for unknown public CALL commands. Require exact diagnostics and independent frame, allocation and timing evidence. |
 | suggestion-edit-band | FTS-081 | held | CP4618 | Integer schedule 001 closed for stack growth. Byte rows passed parity and race, four heap wins and one tie. Combined frames down 88 B. Timing 002 pending. |
 | wal-append-chunks | RPD-060 | represented | CP4257 | Existing 128 KiB chunks balance heap and write count while preserving a single final sync. |
 | audit-line-buffer | RPD-061 | held | CP4614 | Direct JSONL encoding saved 144 to 163840 bytes in five warmed cases. Both controls tied. Race passed, timing pending. |

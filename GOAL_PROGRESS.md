@@ -79573,7 +79573,11 @@ First compare the sorted path with the map scan, including the empty key and exa
 ## CP4909 — Count-Min direct-output rejection
 
 - [x] 2026-12-30 15:27 (0:02) Both builds passed all nine wire cases on a1beee05d. The caller remained 1,352 bytes. Direct encoding grew the writer frame from 120 to 176 bytes. Rejected before allocation checks and CPU timing. No production edit.
-- [ ] CP4910 — Screen a distinct leading FTS mechanism against production use, local overlap and prior failures while CPU timing remains deferred.
+
+## CP4910 — SQLite spellfix common prefix
+
+- [x] 2026-12-30 15:32 (0:02) Added FTS-260 on e546316d8. Fourteen existing checks and 25 expanded checks passed on unchanged hatCache. Unknown CALL diagnostics scan 286 names. This is separate from FTS-081 and FTS-087. No candidate timing or production change.
+- [ ] CP4911 — Compare prefix trimming inside hatCache.sqlEditDistance in an isolated build. Require exact byte distances, suggestions and diagnostic spans across callers and no frame growth before allocation checks.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.

@@ -67214,3 +67214,34 @@ The writer exceeded the primary frame by 56 bytes. The gate stopped
 before allocation checks or timing. The CP4907 heap measurements belong
 only to the earlier builder. Neither design qualifies for adoption.
 Keep both closed and retain the production writer unchanged.
+
+## CP4910 — FTS-260 command suggestion work estimate
+
+On e546316d8, `hatCache.CompileSQL` computes byte edit distance against
+286 public command names when an unknown CALL identifier reaches
+`sqlParser.expected`. For each candidate, let m and n be the uppercase
+byte lengths and p the common byte prefix length. Sum m×n for the current
+inner loop and (m−p)×(n−p) for the proposed loop. This counts matrix
+cells only. It excludes prefix comparison, row initialization and other
+parser work. Each block is one rounded percentage point of avoided cells.
+A dot indicates no reduction. These are estimates, not timings.
+
+| CALL token | Current cells | Proposed cells | Avoided |
+| --- | ---: | ---: | --- |
+| CREATESPARSEBITSEX | 35730 | 32379 | 9.38% █████████ |
+| createQuantil | 25805 | 23271 | 9.82% ██████████ |
+| CREATEFENWICKXX | 29775 | 26953 | 9.48% █████████ |
+| CREATEFENWICKXXX | 31760 | 28787 | 9.36% █████████ |
+| XREATEFENWICK | 25805 | 25597 | 0.81% █ |
+| GETX | 7940 | 7718 | 2.80% ███ |
+| XET | 5955 | 5857 | 1.65% ██ |
+| ZZZZZZZZ | 15880 | 15880 | 0.00% · |
+
+`TestFTS260CommandDiagnostic` also checks GET.missing, where the suggestion
+uses GET but the span covers the entire dotted command. `TestFTS260DistanceBytes`
+checks 40 combinations including NUL, invalid UTF-8 and long shared prefixes.
+CP4911 will test skipping matching leading bytes only. Keep uppercasing,
+unit costs and tie suppression unchanged. Compare the normal parser and
+the isolated version on the same commands, CALL fields and syntax errors.
+Reject changed output or growth in the distance or caller frames. Require
+unchanged controls before timing, including the zero-savings input.
