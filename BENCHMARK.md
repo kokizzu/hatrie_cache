@@ -71436,3 +71436,24 @@ passed the bounds. CPU timing deferred at load 8.70/9.51/9.52.
 | 1 | 9 | 8 |
 | 4 | 12 | 8 |
 | 256 | 267 | 12 |
+
+## CP5086 — Ordered ownership votes
+
+When trimmed policy IDs increase strictly, match votes as an ordered
+subsequence as in CP5069. A second walk emits policy IDs. Other orders
+use CP5085 indexing, which can now incur a prefix scan before fallback.
+The fallback reports errors in input order. TestPartitionOwnershipOrderedFallbackErrors
+checks malformed metadata before a later duplicate, duplicate vote IDs
+before malformed ownership and policy duplicates before empty names.
+
+TestPartitionOwnershipOrderedVotes uses AllocsPerRun(20), 256 padded
+policy IDs, padded vote IDs and suffixes including explicit rejection
+and stale metadata. Twenty repeats checked complete decisions and the
+bounds below. CPU timing deferred at load 9.94/9.04/9.26.
+
+| Ordered votes | Allocations on 0dc9c9d83 | New upper bound |
+| --- | ---: | ---: |
+| 256 | 11 | 4 |
+| 129 | 11 | 4 |
+| 1 | 8 | 4 |
+| 0 | 6 | 2 |

@@ -50,38 +50,60 @@ func EvaluatePartitionOwnershipConsensus(policy TopologyConsensusPolicy, expecte
 		return PartitionOwnershipConsensusDecision{}, err
 	}
 
-	// Keep only the input index. The sorted policy supplies the output IDs.
-	voteByNode := make(map[string]int, len(votes))
+	// A strictly ordered subsequence proves both membership and uniqueness.
+	// A failed match selects the indexed path, which reports errors in input order.
+	if voterSet == nil && !orderedOwnershipVotes(voters, votes) {
+		voterSet = ownershipVoterSet(voters, len(voters))
+	}
+	var voteByNode map[string]int
+	if voterSet != nil {
+		voteByNode = make(map[string]int, len(votes))
+	}
 	for i := range votes {
 		vote := &votes[i]
-		nodeID := strings.TrimSpace(vote.NodeID)
-		if nodeID == "" {
-			return PartitionOwnershipConsensusDecision{}, fmt.Errorf("%w: vote node name is empty", ErrPartitionOwnershipConsensusInvalid)
-		}
-		if _, exists := voterSet[nodeID]; !exists {
-			return PartitionOwnershipConsensusDecision{}, fmt.Errorf("%w: %q is not a voter", ErrPartitionOwnershipConsensusInvalid, nodeID)
-		}
-		if _, exists := voteByNode[nodeID]; exists {
-			return PartitionOwnershipConsensusDecision{}, fmt.Errorf("%w: duplicate vote from %q", ErrPartitionOwnershipConsensusInvalid, nodeID)
+		if voterSet != nil {
+			nodeID := strings.TrimSpace(vote.NodeID)
+			if nodeID == "" {
+				return PartitionOwnershipConsensusDecision{}, fmt.Errorf("%w: vote node name is empty", ErrPartitionOwnershipConsensusInvalid)
+			}
+			if _, exists := voterSet[nodeID]; !exists {
+				return PartitionOwnershipConsensusDecision{}, fmt.Errorf("%w: %q is not a voter", ErrPartitionOwnershipConsensusInvalid, nodeID)
+			}
+			if _, exists := voteByNode[nodeID]; exists {
+				return PartitionOwnershipConsensusDecision{}, fmt.Errorf("%w: duplicate vote from %q", ErrPartitionOwnershipConsensusInvalid, nodeID)
+			}
+			voteByNode[nodeID] = i
 		}
 		if err := validatePartitionOwnershipConsensusMetadata(vote.Ownership); err != nil {
-			return PartitionOwnershipConsensusDecision{}, fmt.Errorf("%w: vote from %q: %v", ErrPartitionOwnershipConsensusInvalid, nodeID, err)
+			return PartitionOwnershipConsensusDecision{}, fmt.Errorf("%w: vote from %q: %v", ErrPartitionOwnershipConsensusInvalid, strings.TrimSpace(vote.NodeID), err)
 		}
-		voteByNode[nodeID] = i
 	}
 
-	acknowledged := make([]string, 0, len(voteByNode))
-	rejected := make([]string, 0, len(voteByNode))
-	for _, nodeID := range voters {
-		index, exists := voteByNode[nodeID]
-		if !exists {
-			continue
-		}
-		vote := &votes[index]
+	acknowledged := make([]string, 0, len(votes))
+	rejected := make([]string, 0, len(votes))
+	record := func(nodeID string, vote *PartitionOwnershipConsensusVote) {
 		if vote.Accepted && partitionOwnershipConsensusMetadataEqual(expected, vote.Ownership) {
 			acknowledged = append(acknowledged, nodeID)
 		} else {
 			rejected = append(rejected, nodeID)
+		}
+	}
+	if voterSet == nil {
+		// Emit policy IDs so the result does not retain padded vote strings.
+		next := 0
+		for i := range votes {
+			id := strings.TrimSpace(votes[i].NodeID)
+			for voters[next] != id {
+				next++
+			}
+			record(voters[next], &votes[i])
+			next++
+		}
+	} else {
+		for _, id := range voters {
+			if index, exists := voteByNode[id]; exists {
+				record(id, &votes[index])
+			}
 		}
 	}
 
@@ -144,24 +166,55 @@ func ValidatePartitionOwnershipConsensusDecision(decision PartitionOwnershipCons
 	return nil
 }
 
+func orderedOwnershipVotes(voters []string, votes []PartitionOwnershipConsensusVote) bool {
+	next := 0
+	for i := range votes {
+		id := strings.TrimSpace(votes[i].NodeID)
+		for next < len(voters) && voters[next] < id {
+			next++
+		}
+		if next == len(voters) || voters[next] != id {
+			return false
+		}
+		next++
+	}
+	return true
+}
+
+func ownershipVoterSet(voters []string, size int) map[string]struct{} {
+	set := make(map[string]struct{}, size)
+	for _, id := range voters {
+		set[id] = struct{}{}
+	}
+	return set
+}
+
+// A nil set indicates that the trimmed policy was already strictly ordered.
 func preparePartitionOwnershipConsensusVoters(policy TopologyConsensusPolicy) ([]string, map[string]struct{}, int, error) {
 	if len(policy.Voters) == 0 {
 		return nil, nil, 0, fmt.Errorf("%w: voters are empty", ErrPartitionOwnershipConsensusInvalid)
 	}
 	voters := make([]string, 0, len(policy.Voters))
-	voterSet := make(map[string]struct{}, len(policy.Voters))
+	var voterSet map[string]struct{}
 	for _, voter := range policy.Voters {
 		voter = strings.TrimSpace(voter)
 		if voter == "" {
 			return nil, nil, 0, fmt.Errorf("%w: voter name is empty", ErrPartitionOwnershipConsensusInvalid)
 		}
-		if _, exists := voterSet[voter]; exists {
-			return nil, nil, 0, fmt.Errorf("%w: duplicate voter %q", ErrPartitionOwnershipConsensusInvalid, voter)
+		if voterSet == nil && len(voters) > 0 && voter <= voters[len(voters)-1] {
+			voterSet = ownershipVoterSet(voters, len(policy.Voters))
 		}
-		voterSet[voter] = struct{}{}
+		if voterSet != nil {
+			if _, exists := voterSet[voter]; exists {
+				return nil, nil, 0, fmt.Errorf("%w: duplicate voter %q", ErrPartitionOwnershipConsensusInvalid, voter)
+			}
+			voterSet[voter] = struct{}{}
+		}
 		voters = append(voters, voter)
 	}
-	sort.Strings(voters)
+	if voterSet != nil {
+		sort.Strings(voters)
+	}
 	required := policy.Required
 	if required == 0 {
 		required = len(voters)/2 + 1

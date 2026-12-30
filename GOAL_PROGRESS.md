@@ -79793,7 +79793,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 03:50 (0:01) CP5083 — [Private migration replica storage](BENCHMARK.md#cp5083--private-migration-replica-storage) cut fresh Start allocations from five to at most four for six small pairs. Kept public copies separate. Passed 260 repeated and 176 topology race checks.
 - [x] 2026-12-31 03:53 (0:02) CP5084 — [Ownership replica validation](BENCHMARK.md#cp5084--ownership-replica-validation) made duplicate detection linear on ordered lists. Passed 1,160 repeated, 178 topology race and 309 cache race checks. Unordered worst case remains quadratic.
 - [x] 2026-12-31 03:57 (0:02) CP5085 — [Ownership vote indexing](BENCHMARK.md#cp5085--ownership-vote-indexing) reduced 256-vote evaluation from 267 allocations to at most 12. Passed 940 repeated, 180 topology race and 309 cache race checks.
-- [ ] CP5086 — Screen ordered ownership votes for a map-free path using the CP5069 precedent. Preserve input error order, trimmed policy IDs and sparse decision semantics.
+- [x] 2026-12-31 04:01 (0:02) CP5086 — [Ordered ownership votes](BENCHMARK.md#cp5086--ordered-ownership-votes) reduced 256 ordered votes from 11 allocations to at most four. Passed 980 repeated, 182 topology race and 309 cache race checks.
+- [ ] CP5087 — Screen ordered partition ownership decision validation using the CP5068 subset check. Preserve rejection membership, overlap errors and threshold order.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.
