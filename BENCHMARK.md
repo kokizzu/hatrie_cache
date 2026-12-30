@@ -66743,3 +66743,15 @@ public parsing and execution. Verify all 70 unique cases and expected
 outputs on both builds before timing. The scalar lookup benchmarks
 cover a different workload. No CPU timing on this host at load
 20.99/18.71/18.77 (13:33 SGT).
+
+## CP4889 SQL 76 shared benchmark workloads — 2026-12-30
+
+On d32b60e1d, BenchmarkSQLScalarProjection and the correctness matrix
+share the same 70 unique shape_rows_workers cases. Construct the SQL
+string before the loop and call ExecuteSQLQueryContext inside it to
+include parsing. The matrix checks every row, type and output name.
+After extracting the fixture, `make -s inspect-sql-single-add-isolated`
+passed all 41 correlated tests per build and all 70 allocation gates.
+Regenerating the CP4887 table and bars produced identical values for
+all 20 targets. All 50 fallbacks matched. The benchmark compiled but
+was not timed. Host loads were 17.08/18.06/18.51 at 13:37 SGT.

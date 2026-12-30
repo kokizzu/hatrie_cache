@@ -164,6 +164,57 @@ func checkScalarProjectionControls(t *testing.T, query string) {
 	}
 }
 
+type projectionCase struct {
+	name, query string
+	n, workers  int
+	want        interface{}
+}
+
+func (tc projectionCase) label() string {
+	return fmt.Sprintf("%s_%d_%d", tc.name, tc.n, tc.workers)
+}
+
+func projectionCases(yield func(projectionCase) bool) {
+	for _, n := range []int{1, 2, 16, 256, 1024} {
+		from := "FROM VALUES " + strings.Repeat("(7),", n-1) + "(7) AS src(id) SELECT "
+		for _, tc := range []struct {
+			name, expression string
+			want             interface{}
+		}{
+			{"direct", "src.id", int64(7)},
+			{"literal", "(FROM VALUES (40) AS v(n) SELECT 42)", int64(42)},
+			{"field", "(FROM VALUES (40) AS v(n) SELECT v.n)", int64(40)},
+			{"add", "(FROM VALUES (40) AS v(n) SELECT v.n + 2)", int64(42)},
+			{"correlated", "(FROM VALUES (40) AS v(n) SELECT v.n + src.id)", int64(47)},
+			{"null", "(FROM VALUES (NULL) AS v(n) SELECT v.n)", nil},
+			{"empty", "(FROM VALUES (40) AS v(n) WHERE v.n = 0 SELECT v.n)", nil},
+		} {
+			query := from + tc.expression + " AS answer"
+			for _, workers := range []int{0, 4} {
+				if !yield(projectionCase{tc.name, query, n, workers, tc.want}) {
+					return
+				}
+			}
+		}
+	}
+}
+
+// Construct SQL outside the loop. Include parsing and execution in every call.
+func BenchmarkSQLScalarProjection(b *testing.B) {
+	for tc := range projectionCases {
+		b.Run(tc.label(), func(b *testing.B) {
+			opts := hatSql.SQLQueryOptions{Workers: tc.workers}
+			b.ReportAllocs()
+			for b.Loop() {
+				result, err := hatSql.ExecuteSQLQueryContext(context.Background(), tc.query, nil, opts)
+				if err != nil || len(result.Rows) != tc.n {
+					b.Fatalf("rows=%d err=%v", len(result.Rows), err)
+				}
+			}
+		})
+	}
+}
+
 // TestSQLCorrelatedProjectionMatrix covers serial and parallel fallback shapes.
 // Only collect allocation deltas in an isolated, single-CPU test process.
 func TestSQLCorrelatedProjectionMatrix(t *testing.T) {
@@ -184,77 +235,70 @@ func TestSQLCorrelatedProjectionMatrix(t *testing.T) {
 	if measure && runtime.GOMAXPROCS(0) != 1 {
 		t.Fatal("SQL76_SCREEN=heap requires one logical processor")
 	}
-	for _, n := range []int{1, 2, 16, 256, 1024} {
-		from := "FROM VALUES " + strings.Repeat("(7),", n-1) + "(7) AS src(id) SELECT "
-		for _, tc := range []struct {
-			name, expression string
-			want             interface{}
-		}{
-			{"direct", "src.id", int64(7)},
-			{"literal", "(FROM VALUES (40) AS v(n) SELECT 42)", int64(42)},
-			{"field", "(FROM VALUES (40) AS v(n) SELECT v.n)", int64(40)},
-			{"add", "(FROM VALUES (40) AS v(n) SELECT v.n + 2)", int64(42)},
-			{"correlated", "(FROM VALUES (40) AS v(n) SELECT v.n + src.id)", int64(47)},
-			{"null", "(FROM VALUES (NULL) AS v(n) SELECT v.n)", nil},
-			{"empty", "(FROM VALUES (40) AS v(n) WHERE v.n = 0 SELECT v.n)", nil},
-		} {
-			query := from + tc.expression + " AS answer"
-			for _, workers := range []int{0, 4} {
-				if isolate && (n != 1024 || workers != 4 || tc.name != "literal") {
-					continue
-				}
-				opts := hatSql.SQLQueryOptions{Workers: workers}
-				run := func() {
-					result, err := hatSql.ExecuteSQLQueryContext(context.Background(), query, nil, opts)
-					if err != nil || len(result.Rows) != n || len(result.Columns) != 1 || result.Columns[0] != "answer" {
-						t.Fatalf("%s/%d/%d rows=%d err=%v", tc.name, n, workers, len(result.Rows), err)
-					}
-					for _, row := range result.Rows {
-						if value, ok := row["answer"]; !ok || value != tc.want {
-							t.Fatalf("%s/%d/%d row=%v", tc.name, n, workers, row)
-						}
-					}
-				}
-				run()
-				if isolate {
-					profileLiteralFallback(t, run)
-				}
-				if sites {
-					route := serial
-					if workers > 1 && n > 1 {
-						route = worker
-					}
-					before := projectionScalarCost(t, route)
-					var samples [2][2]int64
-					for i := range samples {
-						run()
-						after := projectionScalarCost(t, route)
-						if after[2] != before[2] {
-							t.Errorf("unexpected or missing caller %s/%d/%d: %d objects", tc.name, n, workers, after[2]-before[2])
-						}
-						for j := range samples[i] {
-							samples[i][j] = after[j] - before[j]
-						}
-						before = after
-					}
-					fmt.Printf("sites %s %d %d %v\n", tc.name, n, workers, samples)
-					if samples[0] != samples[1] || (tc.name == "direct" && samples[0] != [2]int64{}) ||
-						((tc.name == "field" && !fieldTrial || tc.name == "add" && !addTrial) && samples[0][1] < int64(n)) {
-						t.Errorf("unexpected scalar profile %s/%d/%d %v", tc.name, n, workers, samples)
-					}
-				}
-				if measure {
-					var before, after runtime.MemStats
-					runtime.ReadMemStats(&before)
-					for range 4 {
-						run()
-					}
-					runtime.ReadMemStats(&after)
-					fmt.Printf("sql76 %s %d %d %d %d\n", tc.name, n, workers,
-						after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs)
+	seen := make(map[string]bool)
+	for tc := range projectionCases {
+		n, workers, query := tc.n, tc.workers, tc.query
+		label := tc.label()
+		if seen[label] {
+			t.Fatalf("duplicate projection %s", label)
+		}
+		seen[label] = true
+		if isolate && (n != 1024 || workers != 4 || tc.name != "literal") {
+			continue
+		}
+		opts := hatSql.SQLQueryOptions{Workers: workers}
+		run := func() {
+			result, err := hatSql.ExecuteSQLQueryContext(context.Background(), query, nil, opts)
+			if err != nil || len(result.Rows) != n || len(result.Columns) != 1 || result.Columns[0] != "answer" {
+				t.Fatalf("%s/%d/%d rows=%d err=%v", tc.name, n, workers, len(result.Rows), err)
+			}
+			for _, row := range result.Rows {
+				if value, ok := row["answer"]; !ok || value != tc.want {
+					t.Fatalf("%s/%d/%d row=%v", tc.name, n, workers, row)
 				}
 			}
 		}
+		run()
+		if isolate {
+			profileLiteralFallback(t, run)
+		}
+		if sites {
+			route := serial
+			if workers > 1 && n > 1 {
+				route = worker
+			}
+			before := projectionScalarCost(t, route)
+			var samples [2][2]int64
+			for i := range samples {
+				run()
+				after := projectionScalarCost(t, route)
+				if after[2] != before[2] {
+					t.Errorf("unexpected or missing caller %s/%d/%d: %d objects", tc.name, n, workers, after[2]-before[2])
+				}
+				for j := range samples[i] {
+					samples[i][j] = after[j] - before[j]
+				}
+				before = after
+			}
+			fmt.Printf("sites %s %d %d %v\n", tc.name, n, workers, samples)
+			if samples[0] != samples[1] || (tc.name == "direct" && samples[0] != [2]int64{}) ||
+				((tc.name == "field" && !fieldTrial || tc.name == "add" && !addTrial) && samples[0][1] < int64(n)) {
+				t.Errorf("unexpected scalar profile %s/%d/%d %v", tc.name, n, workers, samples)
+			}
+		}
+		if measure {
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			for range 4 {
+				run()
+			}
+			runtime.ReadMemStats(&after)
+			fmt.Printf("sql76 %s %d %d %d %d\n", tc.name, n, workers,
+				after.TotalAlloc-before.TotalAlloc, after.Mallocs-before.Mallocs)
+		}
+	}
+	if len(seen) != 70 {
+		t.Fatalf("got %d projection cases, want 70", len(seen))
 	}
 }
 
