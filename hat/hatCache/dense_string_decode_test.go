@@ -46,6 +46,14 @@ func BenchmarkDenseDecode(b *testing.B) {
 }
 
 func TestDenseStringDecodeResources(t *testing.T) {
+	checkDenseResources(t, false)
+}
+
+func TestDenseReplicationResources(t *testing.T) {
+	checkDenseResources(t, true)
+}
+
+func checkDenseResources(t *testing.T, replication bool) {
 	if os.Getenv("HATRIE_DECODE_RESOURCES") != "1" {
 		t.Skip("use make inspect-restore-decode-resources")
 	}
@@ -53,16 +61,24 @@ func TestDenseStringDecodeResources(t *testing.T) {
 		t.Fatal("require one P and no automatic GC")
 	}
 	for _, entry := range denseDecodeEntries() {
-		raw, err := marshalLevelDBEntryBinary(entry)
+		encode := marshalLevelDBEntryBinary
+		reference := referenceDenseStringDecode
+		actual := unmarshalLevelDBEntryBinary
+		if replication {
+			encode = marshalReplicationValueBinary
+			reference = func(data []byte) (snapshotEntry, error) { return referenceReplicationDecode(entry.Key, data) }
+			actual = func(data []byte) (snapshotEntry, error) { return unmarshalReplicationValueBinary(entry.Key, data) }
+		}
+		raw, err := encode(entry)
 		if err != nil {
 			t.Fatal(err)
 		}
-		want, err := referenceDenseStringDecode(raw)
+		want, err := reference(raw)
 		if err != nil {
 			t.Fatal(err)
 		}
 		decode := func() snapshotEntry {
-			value, err := unmarshalLevelDBEntryBinary(raw)
+			value, err := actual(raw)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -88,7 +104,112 @@ func TestDenseStringDecodeResources(t *testing.T) {
 		}
 		slices.Sort(sizes[:])
 		slices.Sort(counts[:])
-		t.Logf("decode-cost %s %d %d", entry.Key, sizes[2], counts[2])
+		name := entry.Key
+		if replication {
+			name = "replication/" + name
+		}
+		t.Logf("decode-cost %s %d %d", name, sizes[2], counts[2])
+	}
+}
+
+// Keep c23c47785 dispatch independent of changes to the shared reader.
+func (reader *levelDBBinaryReader) referenceSnapshotEntryValue(entry *snapshotEntry) error {
+	switch entry.Type {
+	case "counter":
+		value, err := reader.readVarint()
+		if err != nil {
+			return err
+		}
+		if value < int64(-1<<31) || value > int64(1<<31-1) {
+			return errors.New("hatriecache: binary counter is outside int32 range")
+		}
+		entry.Counter = int32(value)
+	case "string":
+		value, err := reader.readString()
+		if err != nil {
+			return err
+		}
+		entry.String = value
+	case "bytes":
+		value, err := reader.readBytes()
+		if err != nil {
+			return err
+		}
+		entry.rawBytes = value
+	default:
+		payload, err := reader.readBytes()
+		if err != nil {
+			return err
+		}
+		return unmarshalSnapshotEntryValueJSON(payload, entry)
+	}
+	return nil
+}
+
+func referenceReplicationDecode(key string, data []byte) (snapshotEntry, error) {
+	if !replicationValueDataIsBinary(data) {
+		return snapshotEntry{}, errors.New("hatriecache: invalid binary replication value")
+	}
+	reader := levelDBBinaryReader{binaryFieldReader: newBinaryFieldReader(data[len(replicationValueBinaryMagic):])}
+	entryType, err := reader.readString()
+	if err != nil {
+		return snapshotEntry{}, err
+	}
+	entry := snapshotEntry{Key: key, Type: entryType}
+	if err := reader.referenceSnapshotEntryValue(&entry); err != nil {
+		return snapshotEntry{}, err
+	}
+	entry.ExpiresAt, err = reader.readTimePtr()
+	if err != nil {
+		return snapshotEntry{}, err
+	}
+	if !reader.done() {
+		return snapshotEntry{}, errors.New("hatriecache: invalid trailing binary replication value data")
+	}
+	return entry, nil
+}
+
+func TestDenseReplicationDecode(t *testing.T) {
+	expiry := time.Unix(1900000000, 123)
+	for _, entry := range denseDecodeEntries() {
+		t.Run(entry.Key, func(t *testing.T) {
+			entry.ExpiresAt = &expiry
+			entry.Stats = &KeyStats{Reads: 7}
+			raw, err := marshalReplicationValueBinary(entry)
+			if err != nil {
+				t.Fatal(err)
+			}
+			const key = "external-key"
+			check := func(data []byte, valid bool) {
+				t.Helper()
+				want, refErr := referenceReplicationDecode(key, data)
+				buf := bytes.Clone(data)
+				got, err := unmarshalReplicationValueBinary(key, buf)
+				if (err == nil) != valid || reflect.TypeOf(err) != reflect.TypeOf(refErr) ||
+					fmt.Sprint(err) != fmt.Sprint(refErr) || !reflect.DeepEqual(got, want) {
+					t.Fatalf("length %d: got %v, want %v", len(data), err, refErr)
+				}
+				if !valid {
+					return
+				}
+				if got.Key != key || got.Stats != nil || got.ExpiresAt == nil || !got.ExpiresAt.Equal(expiry) {
+					t.Fatal("replication metadata mismatch")
+				}
+				clear(buf)
+				if entry.Type == "bytes" {
+					if len(got.rawBytes) == 0 || !bytes.Equal(got.rawBytes, make([]byte, len(got.rawBytes))) {
+						t.Fatal("replication byte payload lost input alias")
+					}
+				} else if entry.Type == "string" && !reflect.DeepEqual(got, want) {
+					t.Fatal("replication string borrows input")
+				}
+			}
+			check(raw, true)
+			for i := range raw {
+				check(raw[:i], false)
+			}
+			check(append(bytes.Clone(raw), 0), false)
+		})
 	}
 }
 
@@ -110,7 +231,7 @@ func referenceDenseStringDecode(data []byte) (snapshotEntry, error) {
 		Key:  key,
 		Type: entryType,
 	}
-	if err := reader.readSnapshotEntryValue(&entry); err != nil {
+	if err := reader.referenceSnapshotEntryValue(&entry); err != nil {
 		return snapshotEntry{}, err
 	}
 	entry.ExpiresAt, err = reader.readTimePtr()

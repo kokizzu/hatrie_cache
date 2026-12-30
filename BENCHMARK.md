@@ -66308,3 +66308,33 @@ and mixed loads saved 746–823. CPU performance remains unverified.
 The overlay generates scalar cases from the production reader. A shared
 implementation must also preserve replication behavior and keep the
 test reference independent of the changed reader.
+
+## CP4872 — Shared reader frame regression, 2026-12-30
+
+Reject the overlay that copies the entry inside the structured branch
+and uses named results in both callers. On c23c47785 with Go 1.26.11
+linux/amd64, `test-shared-decode-baseline` passed first. Both builds
+then passed the independent dispatch checks including counter limits,
+ownership and ten replication fixtures with truncation and trailing data.
+`inspect-shared-decode-resources` failed the frame requirement.
+
+| Frame including saved BP | Primary | Trial | Trial at 8 B per block |
+| --- | ---: | ---: | --- |
+| Storage decoder | 192 B | 168 B | █████████████████████ |
+| Replication decoder | 176 B | 152 B | ███████████████████ |
+| Shared reader | 40 B | 88 B | ███████████ |
+
+The caller plus reader grew by 24 B on each path. Under CP4865
+settings the seven structured fixtures tied on both metrics in both
+callers. Scalar medians below are bytes / allocations per 32 decodes.
+
+| Caller | Value | Primary | Trial |
+| --- | --- | ---: | ---: |
+| Storage | bytes | 10592 / 96 | 352 / 64 |
+| Storage | counter | 10752 / 96 | 512 / 64 |
+| Storage | string | 11264 / 128 | 1024 / 96 |
+| Replication | bytes | 10416 / 64 | 176 / 32 |
+| Replication | counter | 10496 / 64 | 256 / 32 |
+| Replication | string | 11008 / 96 | 768 / 64 |
+
+Do not rerun this layout unchanged. No CPU timing or production change.

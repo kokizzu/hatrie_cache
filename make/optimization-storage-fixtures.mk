@@ -10,6 +10,13 @@ profile-restore-stale-store:
 	python3 -B scripts/restore_stale_page.py --profile
 
 # Persistent store binary decoding
+.PHONY: test-shared-decode-baseline inspect-shared-decode-resources
+test-shared-decode-baseline:
+	python3 -B scripts/restore_stale_page.py --shared-baseline
+
+inspect-shared-decode-resources:
+	python3 -B scripts/restore_stale_page.py --shared
+
 .PHONY: test-restore-decode-lengths
 test-restore-decode-lengths:
 	python3 -B scripts/restore_stale_page.py --decode-lengths

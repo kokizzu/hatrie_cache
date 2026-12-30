@@ -186,12 +186,52 @@ def scalar_trial(primary=False):
         compare_store(overlay.parent, overlay, string_decode=True, mixed=True, baseline=baseline, both=primary)
 
 
-def decoder_resources(root, overlay, baseline=None, scalar=False):
+def shared_trial():
+    with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
+        root = Path(directory)
+        overlay = root / "overlay.json"
+        print("Disposable fixture", root, overlay, flush=True)
+        replacements = {}
+        for name, signature, init in (
+            ("leveldb_storage_format.go", "unmarshalLevelDBEntryBinary(data []byte)",
+             "entry := snapshotEntry{\n\t\tKey:  key,\n\t\tType: entryType,\n\t}"),
+            ("replication_value_binary.go", "unmarshalReplicationValueBinary(key string, data []byte)",
+             "entry := snapshotEntry{Key: key, Type: entryType}"),
+        ):
+            source = Path("hat/hatCache", name).resolve()
+            contents = source.read_text()
+            changes = [(signature + " (snapshotEntry, error)", signature + " (entry snapshotEntry, err error)"),
+                       (init + "\n\tif err := reader.readSnapshotEntryValue",
+                        "entry.Key = key\n\tentry.Type = entryType\n\tif err := reader.readSnapshotEntryValue")]
+            if name == "leveldb_storage_format.go":
+                changes.append(("return unmarshalSnapshotEntryValueJSON(payload, entry)",
+                                "other := *entry\n\t\terr = unmarshalSnapshotEntryValueJSON(payload, &other)"
+                                "\n\t\t*entry = other\n\t\treturn err"))
+            for old, new in changes:
+                if contents.count(old) != 1:
+                    raise SystemExit("review changed shared dispatch in " + name)
+                contents = contents.replace(old, new)
+            trial = root / name
+            print("Disposable source", trial, flush=True)
+            trial.write_text(contents)
+            replacements[str(source)] = str(trial)
+        overlay.write_text(json.dumps({"Replace": replacements}))
+        decoder_resources(root, overlay, scalar=True, shared=True)
+
+
+def decoder_resources(root, overlay, baseline=None, scalar=False, shared=False):
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
-    symbol = "unmarshalLevelDBEntryBinary"
-    selector = "^" + re.escape(CALL_PACKAGE + symbol) + "$"
+    symbols = ["unmarshalLevelDBEntryBinary"]
+    expected = {"leveldb_storage_format.go", "overlay.json"}
+    tests = "^TestDenseStringDecode(Resources)?$"
     cases = {"string", "counter", "bytes", "small", "map", "queue", "top-k", "radix", "sample", "xor"}
+    if shared:
+        symbols.extend(["unmarshalReplicationValueBinary", "(*levelDBBinaryReader).readSnapshotEntryValue"])
+        expected.add("replication_value_binary.go")
+        tests = "^TestDense(StringDecode(Resources)?|ReplicationResources)$"
+        cases |= {"replication/" + key for key in cases}
+    selector = "^(" + "|".join(re.escape(CALL_PACKAGE + symbol) for symbol in symbols) + ")$"
     frames, costs = [], []
     for arm, build in (("named" if baseline else "primary", baseline), ("trial", overlay)):
         directory = build.parent if build else root
@@ -203,7 +243,11 @@ def decoder_resources(root, overlay, baseline=None, scalar=False):
         if build:
             command.append("-overlay=" + str(build))
         subprocess.run([*command, "./hat/hatCache"], env=env, check=True)
-        if scalar:
+        if shared:
+            check_shared(subprocess.run(
+                [binary, "-test.v", "-test.run=" + SHARED_TESTS], env=dict(env, GOMAXPROCS="1"),
+                text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT))
+        elif scalar:
             parity = subprocess.run(
                 [binary, "-test.v", "-test.run=^TestDense(StringDecode|DecodeLengths|DecodeCounterBounds)$"],
                 env=dict(env, GOMAXPROCS="1"), text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -213,9 +257,9 @@ def decoder_resources(root, overlay, baseline=None, scalar=False):
                 raise SystemExit(parity.stdout)
         assembly = subprocess.check_output(
             ["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
-        frames.append(frame_size(assembly, symbol, package=CALL_PACKAGE))
+        frames.append([frame_size(assembly, symbol, package=CALL_PACKAGE) for symbol in symbols])
         result = subprocess.run(
-            [str(binary), "-test.v", "-test.run=^TestDenseStringDecode(Resources)?$"],
+            [str(binary), "-test.v", "-test.run=" + tests],
             env=dict(env, GOMAXPROCS="1", GOGC="off", GOMEMLIMIT="off", HATRIE_DECODE_RESOURCES="1"),
             text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         print(arm, "frame", frames[-1], f"{time.monotonic() - start:.2f}s", flush=True)
@@ -225,19 +269,31 @@ def decoder_resources(root, overlay, baseline=None, scalar=False):
             raise SystemExit(result.stdout)
         costs.append({key: (int(size), int(count)) for key, size, count in rows})
         binary.unlink()
-        if {p.name for p in directory.iterdir()} != {"leveldb_storage_format.go", "overlay.json"}:
+        if {p.name for p in directory.iterdir()} != expected:
             raise SystemExit("unexpected decoder fixture residue")
-    failed = ["frame"] if frames[1] > frames[0] else []
+    failed = [name for name, base, trial in zip(symbols, *frames) if trial > base]
     improve = {"bytes", "counter"} if scalar else set()
     if not baseline:
         improve.add("string")
     for key in sorted(cases):
         base, trial = (arm[key] for arm in costs)
         print(key, base, trial)
-        if any(b > a or (key in improve and b == a) for a, b in zip(base, trial)):
+        if any(b > a or (key.removeprefix("replication/") in improve and b == a) for a, b in zip(base, trial)):
             failed.append(key)
     if failed:
         raise SystemExit("decoder resource gate failed: " + ", ".join(failed))
+
+
+SHARED_TESTS = "^Test(Dense(StringDecode|ReplicationDecode|DecodeLengths|DecodeCounterBounds)|ReplicationValueBinaryRoundTripOmitsKeyAndStats)$"
+
+
+def check_shared(result):
+    if (result.returncode or result.stdout.count("--- PASS: TestDenseReplicationDecode/") != 10
+            or result.stdout.count("--- PASS: TestDenseDecodeLengths/") != 8
+            or "--- PASS: TestDenseDecodeCounterBounds (" not in result.stdout
+            or "--- PASS: TestDenseStringDecode (" not in result.stdout
+            or "--- PASS: TestReplicationValueBinaryRoundTripOmitsKeyAndStats (" not in result.stdout):
+        raise SystemExit(result.stdout or "missing shared decoder checks")
 
 
 def main():
@@ -250,6 +306,8 @@ def main():
     mode.add_argument("--decode-lengths", action="store_true")
     mode.add_argument("--scalar", action="store_true")
     mode.add_argument("--scalar-primary", action="store_true")
+    mode.add_argument("--shared-baseline", action="store_true")
+    mode.add_argument("--shared", action="store_true")
     parser.add_argument("--named-result", action="store_true")
     parser.add_argument("--mixed", action="store_true")
     args = parser.parse_args()
@@ -257,6 +315,17 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
+    if args.shared:
+        shared_trial()
+        return
+    if args.shared_baseline:
+        with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
+            print("Disposable fixture", directory, flush=True)
+            check_shared(subprocess.run(
+                ["go", "test", "-v", "-count=1", "-run=" + SHARED_TESTS, "./hat/hatCache"],
+                env=dict(os.environ, TMPDIR=directory, GOTMPDIR=directory),
+                text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT))
+        return
     if args.scalar or args.scalar_primary:
         scalar_trial(primary=args.scalar_primary)
         return

@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4872 shared reader — 2026-12-30 12:22 SGT
+
+On c23c47785, Go 1.26.11, test-shared-decode-baseline passed within
+the 12:20–12:21 window (about 23s including monitoring). The subsequent
+inspect-shared-decode-resources ran primary in 20.36s and trial in
+20.58s. Make exited 2 on reader frame growth after parity passed.
+Both immediate audits returned zero and both fixtures were absent.
+
 ## CP4871 direct scalar comparison — 2026-12-30 12:17 SGT
 
 On 8976a60f1, Go 1.26.11, inspect-restore-scalar-primary waited

@@ -79498,7 +79498,15 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 12:07 (0:04) CP4869 both builds passed parity and rollback. All 16 mixed restores saved 5.17–7.28% of bytes and 210–308 allocations per load. See BENCHMARK.md.
 - [x] 2026-12-30 12:13 (0:04) CP4870 passed counter, ownership, frame, fallback and rollback checks. All 16 mixed restores saved another 11.38–16.07% of allocated bytes against CP4866. See BENCHMARK.md.
 - [x] 2026-12-30 12:17 (0:02) CP4871 passed all 32 direct comparisons against 8976a60f1. Allocated bytes fell 25.01–32.82% on strings and 16.73–21.78% on mixed loads. No production change. See BENCHMARK.md.
-- [ ] CP4872 — Freeze the scalar reader independently of shared dispatch and check replication parity before testing a shared scalar helper. Require no stack or heap regressions on either caller. Keep CPU timing deferred until stable controls pass.
+- [x] 2026-12-30 12:22 (0:03) CP4872 froze dispatch and verified storage and replication parity. Rejected the structured copy inside the reader after its frame grew from 40 to 88 B. See BENCHMARK.md.
+- [ ] CP4873 — Isolate scalar dispatch in a shared helper with structured fallback in the callers. Compare frames and total active stack along both paths as well as parity and heap costs. Do not retry CP4872 unchanged.
+
+CP4872 plan (2026-12-30 12:20 SGT) — Freeze c23c47785 dispatch and
+replication framing. Test both paths before isolating structured
+address-taking in the shared reader with named returns in both callers.
+Require exact parity, no growth in either caller or the shared frame,
+lower bytes and counts for all scalars and no growth on seven other
+fixtures per caller using CP4865 settings. No CPU timing.
 
 CP4871 plan (2026-12-30 12:15 SGT) — Compare 8976a60f1 directly
 to the exact CP4870 overlay. Require dispatch, counter, ownership and
