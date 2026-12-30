@@ -11,6 +11,31 @@ import (
 	"github.com/syndtr/goleveldb/leveldb/util"
 )
 
+func TestReplicationOutboxStoredResultAllocations(t *testing.T) {
+	plain := replicationOutboxBenchmarkJob(300, 4096)
+	planned := plain
+	planned.result.Targets = []ReplicationTargetResult{{Node: "a"}}
+	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecJSON, ReplicationOutboxCodecBinary} {
+		store := &ReplicationOutboxStore{codec: codec, levelDB: true}
+		for i, job := range []replicationJob{plain, planned, outboxNestedJob()} {
+			cost := func(build func(replicationJob) replicationOutboxJob) float64 {
+				return testing.AllocsPerRun(100, func() {
+					data, err := store.marshalJob(build(job))
+					if err != nil || len(data) == 0 {
+						t.Fatalf("%s encode: %v", codec, err)
+					}
+				})
+			}
+			before := cost(newReplicationOutboxJob)
+			after := cost(outboxJobForEncoding)
+			t.Logf("%s case %d allocations %.0f to %.0f", codec, i, before, after)
+			if before-after < [...]float64{0, 1, 10}[i] {
+				t.Errorf("%s case %d: insufficient savings", codec, i)
+			}
+		}
+	}
+}
+
 func TestReplicationOutboxJSONDecodeAllocations(t *testing.T) {
 	full := newReplicationOutboxJob(replicationOutboxBenchmarkJob(300, 4096))
 	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecJSON, ReplicationOutboxCodecBinary} {

@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5143 LevelDB outbox result copies — 2026-12-31 07:37 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxStoredResult(Ownership|Allocations)' GOFLAGS='-count=1 -v'` failed the initial savings gate and binary map-order comparison in 15.20s. The corrected ownership fixture passed three baseline runs in 24.89s. Five combined runs passed after implementation in 16.10s.
+- Five allocation-only runs in 2.77s captured all 30 measurements. Reviewed and removed the private 12031-byte JSON log `/tmp/hatrie-cp5143.W9kfCxCK` and verified absence.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Outbox|DeadLetter|CommandJournalBinary|CommandJournalRejectsOversizedBinary|JournalReplicationJobs|ReplicationRegion|ReplicationSequence|ReplicationFencing|LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|TR050ReplicationByteBudget|ReplicationJobEstimatedBytes|AsyncOutboxQueues|JournalBackedReplicationOutbox)'` passed 218 tests in 4.63s. The same selection with GOFLAGS=-race passed 190 in 36.42s after a 31.65s queue wait.
+- Owned-temp status returned zero after every run. Outbox and HTTP replicator scans were empty.
+
 ## CP5142 JSON outbox reference decoding — 2026-12-31 07:31 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxJSONDecode(Parity|Allocations)' GOFLAGS='-count=1 -v'` passed parity and failed the JSON allocation gate as expected (6.81s queue, 14.56s run). Ten repetitions passed after implementation (25.64s queue, 15.43s run).

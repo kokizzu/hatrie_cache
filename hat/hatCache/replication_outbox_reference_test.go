@@ -338,6 +338,72 @@ func TestReplicationOutboxResolveReferences(t *testing.T) {
 	}
 }
 
+func outboxNestedJob() replicationJob {
+	job := replicationOutboxBenchmarkJob(300, 4096)
+	stamp := job.enqueuedAt
+	job.result.StartedAt = &stamp
+	job.result.Targets = []ReplicationTargetResult{{Node: "a", CircuitOpenUntil: &stamp}}
+	job.result.CircuitBreakers = []ReplicationCircuitBreakerTarget{{Node: "a", OpenedAt: &stamp}}
+	job.result.DeadLetters = outboxDeadLetterFixture()
+	job.result.Queue = &ReplicationQueueStats{
+		OldestQueuedTargets: []string{"a"},
+		DroppedByTarget:     map[string]uint64{"a": 2},
+	}
+	return job
+}
+
+func TestReplicationOutboxStoredResultOwnership(t *testing.T) {
+	for _, kind := range []string{"json", "binary", "snapshot"} {
+		t.Run(kind, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "outbox")
+			var store *ReplicationOutboxStore
+			var err error
+			if kind == "snapshot" {
+				store, err = OpenReplicationOutbox(path)
+			} else {
+				store, err = OpenLevelDBReplicationOutboxWithOptions(path, ReplicationOutboxOptions{Codec: ReplicationOutboxCodec(kind)})
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			job := outboxNestedJob()
+			// Compact commands iterate the map directly. Fix its order for byte parity.
+			job.tasks[0].payload.Pairs = Map{"field": "value"}
+			want := newReplicationOutboxJob(job)
+			if err := store.putJob(job); err != nil {
+				t.Fatal(err)
+			}
+			job.result.Queue.DroppedByTarget["a"]++
+			job.result.Queue.OldestQueuedTargets[0] = "changed"
+			job.result.Targets[0].Node = "changed"
+			job.result.CircuitBreakers[0].Node = "changed"
+			job.result.DeadLetters[0].Targets[0].Node = "changed"
+			*job.result.StartedAt = time.Time{}
+			if kind == "snapshot" {
+				if !reflect.DeepEqual(store.snapshot.Jobs[0], want) {
+					t.Fatal("snapshot retained caller result")
+				}
+				return
+			}
+			before, err := store.marshalJob(want)
+			if err != nil {
+				t.Fatal(err)
+			}
+			bad := outboxNestedJob()
+			*bad.result.StartedAt = time.Date(10000, 1, 1, 0, 0, 0, 0, time.UTC)
+			_, wantErr := store.marshalJob(newReplicationOutboxJob(bad))
+			if err := store.putJob(bad); err == nil || !reflect.DeepEqual(err, wantErr) {
+				t.Fatalf("invalid result error %v, want %v", err, wantErr)
+			}
+			got, err := store.db.Get(replicationOutboxLevelDBJobKey(job.id), nil)
+			if err != nil || !bytes.Equal(got, before) {
+				t.Fatalf("stored bytes changed: %v", err)
+			}
+		})
+	}
+}
+
 func TestReplicationOutboxJSONDecodeParity(t *testing.T) {
 	check := func(data []byte) {
 		t.Helper()

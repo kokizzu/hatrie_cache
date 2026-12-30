@@ -372,8 +372,9 @@ func (store *ReplicationOutboxStore) putJob(job replicationJob) error {
 		}
 		return store.writeLevelDBReference(replicationOutboxLevelDBJobKey(job.id), data)
 	}
-	record := newReplicationOutboxJob(job)
 	if store.levelDB {
+		// Only the encoded bytes enter the write queue.
+		record := outboxJobForEncoding(job)
 		data, err := store.marshalJob(record)
 		if err != nil {
 			return err
@@ -385,6 +386,7 @@ func (store *ReplicationOutboxStore) putJob(job replicationJob) error {
 			puts: []replicationOutboxKeyValue{{key: replicationOutboxLevelDBJobKey(job.id), value: data}},
 		})
 	}
+	record := newReplicationOutboxJob(job)
 	store.mu.Lock()
 	defer store.mu.Unlock()
 	if idx := store.snapshotJobIndexLocked(job.id); idx >= 0 {
@@ -784,6 +786,14 @@ func replicationOutboxLevelDBJobID(key []byte) (uint64, bool) {
 }
 
 func newReplicationOutboxJob(job replicationJob) replicationOutboxJob {
+	record := outboxJobForEncoding(job)
+	record.Result = cloneReplicationResult(job.result)
+	return record
+}
+
+// outboxJobForEncoding borrows the result for synchronous encoding only.
+// Retained records must use newReplicationOutboxJob.
+func outboxJobForEncoding(job replicationJob) replicationOutboxJob {
 	tasks := make([]replicationOutboxTask, 0, len(job.tasks))
 	for _, task := range job.tasks {
 		tasks = append(tasks, replicationOutboxTask{
@@ -795,7 +805,7 @@ func newReplicationOutboxJob(job replicationJob) replicationOutboxJob {
 	return replicationOutboxJob{
 		ID:              job.id,
 		JournalSequence: job.journalSeq,
-		Result:          cloneReplicationResult(job.result),
+		Result:          job.result,
 		Tasks:           tasks,
 		EnqueuedAt:      job.enqueuedAt,
 	}

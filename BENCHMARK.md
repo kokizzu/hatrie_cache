@@ -72678,3 +72678,28 @@ TestReplicationOutboxJSONDecodeParity compares complete records and errors
 against json.Unmarshal for boundary values, alternate layouts, duplicate
 fields, invalid numbers, every truncation and a bit flip at each byte of a
 reference. CPU timing awaits CP4493 and FTS-205 (load 12.94/11.77/11.23).
+
+## CP5143 — LevelDB outbox result copies
+
+The enqueue path already clones its planned result before persistence.
+LevelDB encodes the job synchronously and queues only bytes. Borrow the
+result during encoding. File snapshots and journal callers still get an
+owned copy from newReplicationOutboxJob.
+
+TestReplicationOutboxStoredResultAllocations compares construction and
+encoding with the original deep copy at 380552f36 against the borrowed
+result in the same process. Each arm uses AllocsPerRun(100) with a 4096-byte
+job. Five captured repetitions agreed. Counts exclude database I/O.
+
+| Result | JSON allocations before → after | Binary allocations before → after |
+| --- | ---: | ---: |
+| Plain | 11 → 11 | 4 → 4 |
+| One planned target | 12 → 11 | 5 → 4 |
+| Targets, timestamps, breaker, queue and three dead letters | 42 → 23 | 35 → 16 |
+
+TestReplicationOutboxStoredResultOwnership checks persisted bytes after
+caller mutations and a failed overwrite, matching timestamp errors and
+snapshot isolation. The initial binary baseline compared separate iterations
+of a multi-entry payload map. Its byte order varied. Use one payload pair
+for exact comparison and retain the original payload for allocation tests.
+CPU timing awaits CP4493 and FTS-205 (load 12.83/11.34/11.11).
