@@ -72164,3 +72164,28 @@ remained intact. Invalid domains following an equal pair still preceded
 worker errors. High replication stayed at nine allocations. Different
 lists with long common prefixes may incur extra comparisons. CPU timing
 awaits CP4493 and FTS-205 (12.14/12.19/12.75).
+
+## CP5121 — Connector snapshot restore validation
+
+Skipped changing the private unordered encoder. Its only production caller
+uses SnapshotState in ID order. Frozen bytes and caller ownership passed.
+The CP5106 fixture still took one allocation ordered and eight reversed.
+CP5107's rejected inline map was left closed.
+
+Both public restore paths already validate before matching implementations,
+via the constructor or the decoder. Removed the second validation from
+their private installer. TestMU01ConnectorRestoreValidationCost used
+50 fresh destinations per case, 64 IDs without events and a checksummed
+binary fixture with the first and last IDs swapped for unordered input.
+
+| Allocations per call | 459895f5b | CP5121 |
+| --- | ---: | ---: |
+| Ordered constructor | 71 | 71 |
+| Unordered constructor | 77 | 74 |
+| Ordered binary restore | 134 | 134 |
+| Unordered binary restore | 140 | 137 |
+
+A nonadjacent duplicate still fails before connector mismatch. Ownership,
+failed restore atomicity and the 4331-byte fixture passed. CP5109 stayed
+at 198 allocations and 262 with subsequent stops. No CPU comparison
+pending CP4493 and FTS-205 (13.54/12.47/12.76).

@@ -219,7 +219,7 @@ func NewConnectorRegistryFromSnapshot(snapshot ConnectorRegistrySnapshot, connec
 	if err != nil {
 		return nil, err
 	}
-	if err := registry.restoreSnapshot(snapshot, connectors, false); err != nil {
+	if err := registry.restoreValidatedSnapshot(snapshot, connectors, false); err != nil {
 		return nil, err
 	}
 	return registry, nil
@@ -236,13 +236,12 @@ func (r *ConnectorRegistry) RestoreSnapshot(payload []byte, connectors map[strin
 	if err != nil {
 		return err
 	}
-	return r.restoreSnapshot(snapshot, connectors, true)
+	return r.restoreValidatedSnapshot(snapshot, connectors, true)
 }
 
-func (r *ConnectorRegistry) restoreSnapshot(snapshot ConnectorRegistrySnapshot, connectors map[string]Connector, ownsHistory bool) error {
-	if err := validateConnectorRegistrySnapshot(snapshot); err != nil {
-		return err
-	}
+// restoreValidatedSnapshot requires validation by the constructor or the
+// binary decoder before matching implementations and publishing entries.
+func (r *ConnectorRegistry) restoreValidatedSnapshot(snapshot ConnectorRegistrySnapshot, connectors map[string]Connector, ownsHistory bool) error {
 	if len(connectors) != len(snapshot.Connectors) {
 		return ErrConnectorSnapshotConnectorMismatch
 	}

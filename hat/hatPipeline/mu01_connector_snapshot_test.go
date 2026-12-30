@@ -159,6 +159,63 @@ func TestMU01ConnectorSnapshotCanonicalBytes(t *testing.T) {
 	}
 }
 
+func TestMU01ConnectorRestoreValidationCost(t *testing.T) {
+	var state ConnectorRegistrySnapshot
+	impl := make(map[string]Connector)
+	for i := 0; i < 64; i++ {
+		id := fmt.Sprintf("row-%02d", i)
+		state.Connectors = append(state.Connectors, ConnectorSnapshot{Status: ConnectorStatus{ID: id}})
+		impl[id] = benchmarkLifecycleConnector{}
+	}
+	wire, err := marshalConnectorRegistrySnapshot(state)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := wire[:len(wire)-connectorSnapshotChecksumSize]
+	first := bytes.Index(body, []byte("row-00"))
+	last := bytes.Index(body, []byte("row-63"))
+	if first < 0 || last < 0 {
+		t.Fatal("missing fixture IDs")
+	}
+	var orderedConstructor, orderedRestore float64
+	for _, swap := range []bool{false, true} {
+		if swap {
+			state.Connectors[0], state.Connectors[63] = state.Connectors[63], state.Connectors[0]
+			copy(body[first:], "row-63")
+			copy(body[last:], "row-00")
+			binary.LittleEndian.PutUint32(wire[len(body):], crc32.Checksum(body, connectorSnapshotCRCTable))
+		}
+		constructor := testing.AllocsPerRun(50, func() {
+			if _, err := NewConnectorRegistryFromSnapshot(state, impl); err != nil {
+				t.Fatal(err)
+			}
+		})
+		restore := testing.AllocsPerRun(50, func() {
+			var dst ConnectorRegistry
+			if err := dst.RestoreSnapshot(wire, impl); err != nil {
+				t.Fatal(err)
+			}
+		})
+		t.Logf("swap=%v constructor=%g restore=%g", swap, constructor, restore)
+		if !swap {
+			orderedConstructor, orderedRestore = constructor, restore
+		} else if constructor > orderedConstructor+3 || restore > orderedRestore+3 {
+			t.Error("unordered restore should pay for just one ID validation map")
+		}
+	}
+	// A nonadjacent duplicate after an inversion precedes connector mismatch.
+	state.Connectors[63] = state.Connectors[0]
+	copy(body[last:], "row-63")
+	binary.LittleEndian.PutUint32(wire[len(body):], crc32.Checksum(body, connectorSnapshotCRCTable))
+	if r, err := NewConnectorRegistryFromSnapshot(state, nil); r != nil || err != ErrConnectorSnapshotInvalid {
+		t.Fatalf("constructor accepted duplicate or returned wrong error: %v", err)
+	}
+	var dst ConnectorRegistry
+	if err := dst.RestoreSnapshot(wire, nil); err != ErrConnectorSnapshotInvalid || len(dst.Snapshot()) != 0 {
+		t.Fatalf("invalid restore changed state or returned wrong error: %v", err)
+	}
+}
+
 func TestMU01ConnectorSnapshotIDValidation(t *testing.T) {
 	// Start with a valid checkpoint and change only equal-width IDs.
 	var state ConnectorRegistrySnapshot

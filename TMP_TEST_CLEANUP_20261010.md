@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5121 Connector snapshot restore validation — 2026-12-31 05:44 SGT
+
+GOFLAGS=-v make -s test-mu01 failed only the unordered validation budget
+on 459895f5b (1.38s). All ten focused tests passed after the change
+(1.53s). Agent-tools heavy TARGET=verify-mu43 passed with zero wait and
+8.01s execution including ordinary (0.668s), race (3.311s) and vet.
+In-memory fixtures. optimization-tmp-current-status returned zero owned
+paths after each target.
+
 ## CP5120 Repeated placement domain lists — 2026-12-31 05:41 SGT
 
 GOFLAGS=-v make -s test-mz036-dataflow-placement failed only the tighter
