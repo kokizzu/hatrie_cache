@@ -5,9 +5,70 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"reflect"
+	"slices"
 	"testing"
+	"time"
 )
+
+func TestMU01ConnectorSnapshotCanonicalBytes(t *testing.T) {
+	at := time.Unix(0, 42).UTC()
+	a := ConnectorSnapshot{
+		Status: ConnectorStatus{ID: "A", State: ConnectorRunning, Generation: 1, UpdatedAt: at},
+		Events: []ConnectorEvent{{ID: "A", Sequence: 1, To: ConnectorRunning, At: at}},
+	}
+	b := ConnectorSnapshot{Status: ConnectorStatus{ID: "b", UpdatedAt: at}}
+	for _, rows := range [][]ConnectorSnapshot{{a, b}, {b, a}} {
+		before := slices.Clone(rows)
+		payload, err := marshalConnectorRegistrySnapshot(ConnectorRegistrySnapshot{Connectors: rows})
+		if err != nil || !reflect.DeepEqual(rows, before) {
+			t.Fatalf("rows=%v err=%v", rows, err)
+		}
+		// Frozen on 87caa0a0a, including the trailing checksum.
+		if got := fmt.Sprintf("%x", payload); got != "48435331012002014101015400010101410001540001620000540000c9b82a03" {
+			t.Errorf("encoded %s", got)
+		}
+	}
+	for _, rows := range [][]ConnectorSnapshot{{a, a}, {b, a, b}, {a, {}}} {
+		payload, err := marshalConnectorRegistrySnapshot(ConnectorRegistrySnapshot{Connectors: rows})
+		if payload != nil || err != ErrConnectorSnapshotInvalid {
+			t.Fatalf("invalid rows=%v payload=%x err=%v", rows, payload, err)
+		}
+	}
+}
+
+func TestMU01ConnectorSnapshotMarshalAllocations(t *testing.T) {
+	r := newMU01BenchmarkRegistry(t)
+	defer r.Close(context.Background())
+	state := r.SnapshotState()
+	want, err := r.MarshalSnapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, shuffled := range []bool{false, true} {
+		if shuffled {
+			slices.Reverse(state.Connectors)
+		}
+		before := r.SnapshotState()
+		if shuffled {
+			slices.Reverse(before.Connectors)
+		}
+		n := testing.AllocsPerRun(100, func() {
+			got, err := marshalConnectorRegistrySnapshot(state)
+			if err != nil || !bytes.Equal(got, want) {
+				t.Fatalf("wire mismatch, err=%v", err)
+			}
+		})
+		if !reflect.DeepEqual(state, before) {
+			t.Fatal("encoder mutated caller state")
+		}
+		t.Logf("shuffled=%v allocations=%g", shuffled, n)
+		if (!shuffled && n > 4) || (shuffled && n > 8) {
+			t.Errorf("shuffled=%v allocations=%g", shuffled, n)
+		}
+	}
+}
 
 func TestMU01ConnectorRegistrySnapshotRoundTrip(t *testing.T) {
 	sourceConnector := &lifecycleTestConnector{}

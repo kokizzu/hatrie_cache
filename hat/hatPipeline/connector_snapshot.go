@@ -268,8 +268,16 @@ func marshalConnectorRegistrySnapshot(snapshot ConnectorRegistrySnapshot) ([]byt
 	if err := validateConnectorRegistrySnapshot(snapshot); err != nil {
 		return nil, err
 	}
-	connectors := append([]ConnectorSnapshot(nil), snapshot.Connectors...)
-	sort.Slice(connectors, func(i, j int) bool { return connectors[i].Status.ID < connectors[j].Status.ID })
+	// SnapshotState already emits ID order. Only copy caller data when
+	// canonicalizing an out-of-order snapshot.
+	connectors := snapshot.Connectors
+	for i := 1; i < len(connectors); i++ {
+		if connectors[i-1].Status.ID > connectors[i].Status.ID {
+			connectors = append([]ConnectorSnapshot(nil), connectors...)
+			sort.Slice(connectors, func(i, j int) bool { return connectors[i].Status.ID < connectors[j].Status.ID })
+			break
+		}
+	}
 	historyLimit := normalizedConnectorHistoryLimit(snapshot.HistoryLimit)
 	encodedSize, ok := connectorSnapshotEncodedSize(connectors, historyLimit)
 	if !ok {

@@ -71827,3 +71827,24 @@ Only allocation checks failed before the change. Both versions passed
 bytewise ID ordering, detached wrapped history and first-error reporting
 while invoking all stop callbacks in order. CPU timing deferred under
 CP4493 at load 11.17/10.79/10.25 pending FTS-205.
+
+## CP5106 — Ordered connector encoding
+
+M-U01 marshalConnectorRegistrySnapshot now reads validated connectors
+directly until it finds an inversion. Only then does it copy and sort.
+No matching prior rejection found. Validation still precedes ordering.
+
+TestMU01ConnectorSnapshotMarshalAllocations measured 100 encodes per
+case on 87caa0a0a and the candidate. Snapshot collection is outside
+the measurement. Both versions used 64 connectors and 96 events.
+
+| Connector order | Baseline allocations | Candidate allocations |
+| --- | ---: | ---: |
+| SnapshotState order | 8 | 4 |
+| Reversed | 8 | 8 |
+
+The binary fixture remained 4331 bytes. Both input orders matched a
+fixed two-connector baseline including checksum in the separate wire
+test. Duplicate and empty IDs still fail. Caller rows and histories
+remained unchanged. A late inversion can add a scan before sorting.
+CPU timing awaits FTS-205 and CP4493 (10.72/10.70/10.28).
