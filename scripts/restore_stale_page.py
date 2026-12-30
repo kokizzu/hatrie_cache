@@ -429,7 +429,7 @@ def storage_runner(mode):
     return runner
 
 
-def fixed_size_trial(text, body):
+def fixed_size_trial(text, body, xor=False):
     anchor = "operation, err := validateSnapshotEntry(entry)"
     if body.count(anchor) != 1:
         raise ValueError("unexpected fixed entry validation")
@@ -457,10 +457,16 @@ def fixed_size_trial(text, body):
 		}
 	}
 generalSize:"""
+    if xor:
+        fast = """
+	if policy.HotValuesOnly && policy.MaxValueBytes > 0 && entry.Type == "xor_filter" && entry.XorFilter.Built {
+		size := int64(entry.XorFilter.BlockLength) * 3
+		return levelDBLoadEntry{operation: operation, entry: entry, reference: size > policy.MaxValueBytes}, true, nil
+	}"""
     return text.replace(body, before + anchor + check + fast + "\n\treturn levelDBLoadEntry{" + tail, 1)
 
 
-def hot_bytes(safety=False, cpu=False, fixed=False):
+def hot_bytes(safety=False, cpu=False, fixed=False, xor=False):
     """Compare one sizing change at a time after byte or structured validation."""
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
@@ -487,7 +493,11 @@ def hot_bytes(safety=False, cpu=False, fixed=False):
         tests += ("HotFixedSizing", "PopulatedHotFixedLoad", "PopulatedHotFixedCosts", "HotFixedInputs",
                   "FixedStructuredBinaryRecordsAcceptBase64Newlines",
                   "FixedStructuredStorageRejectsMalformedBase64")
-    fixed_costs = []
+    if xor:
+        tests += ("HotXorSizing", "SnapshotOperationValueSizeSupportsXorFilter",
+                  "LevelDBBinaryXorFilterUsesBinaryValuePayload", "LevelDBBinaryXorFilterEncodesStagedValues",
+                  "LevelDBBinaryXorFilterStillReadsLegacyJSONPayload")
+    fixed_costs, xor_costs = [], []
     pattern = "^Test(" + "|".join(tests) + ")$"
     frames, costs = [], []
     with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
@@ -495,7 +505,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False):
         root = Path(directory)
         env = dict(os.environ, TMPDIR=directory, GOTMPDIR=directory)
         trial = root / source.name
-        trial.write_text(fixed_size_trial(text, body) if fixed else text.replace(old, new, 1))
+        trial.write_text(fixed_size_trial(text, body, xor) if fixed else text.replace(old, new, 1))
         overlay = root / "overlay.json"
         overlay.write_text(json.dumps({"Replace": {str(source): str(trial)}}))
         for arm in ("primary", "trial"):
@@ -539,6 +549,14 @@ def hot_bytes(safety=False, cpu=False, fixed=False):
                     raise ValueError("missing fixed sizing coverage")
                 fixed_costs.append([int(n) for _, _, n in sorted(samples)])
                 print(arm, "fixed allocations", sorted(samples), flush=True)
+            if xor:
+                rows = re.findall(r"xor-size-cost (\w+) (\d+)", result.stdout)
+                counts = {name: int(n) for name, n in rows}
+                if (result.stdout.count("--- PASS: TestHotXorSizing/") != 10 or len(rows) != 4
+                        or set(counts) != {"built", "empty", "aligned", "staged"}):
+                    raise ValueError("missing XOR sizing coverage")
+                xor_costs.append(counts)
+                print(arm, "XOR allocations", counts, flush=True)
             if safety:
                 print(arm, "24 public cases passed under race",
                       f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
@@ -560,7 +578,13 @@ def hot_bytes(safety=False, cpu=False, fixed=False):
             print("Fixed hot inputs", storage_inputs(root, gate.HOTFIXED_LOAD), flush=True)
         if safety:
             return
-        if fixed:
+        if xor:
+            primary, trial_counts = xor_costs
+            if (frames[1] > frames[0] or costs[0] != costs[1] or fixed_costs[0] != fixed_costs[1]
+                    or primary["staged"] != trial_counts["staged"]
+                    or any(trial_counts[k] >= primary[k] for k in ("built", "empty", "aligned"))):
+                raise SystemExit("reject XOR sizing resource tradeoff")
+        elif fixed:
             if (frames[1] > frames[0] or costs[0] != costs[1]
                     or any(b >= a for a, b in zip(*fixed_costs))):
                 raise SystemExit("reject fixed sizing resource tradeoff")
@@ -677,6 +701,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--hot-bytes", action="store_true")
     mode.add_argument("--hot-fixed", action="store_true")
+    mode.add_argument("--hot-xor", action="store_true")
     mode.add_argument("--hot-fixed-safety", action="store_true")
     mode.add_argument("--hot-fixed-cpu", action="store_true")
     mode.add_argument("--hot-bytes-safety", action="store_true")
@@ -703,8 +728,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.hot_fixed or args.hot_fixed_safety or args.hot_fixed_cpu:
-        hot_bytes(fixed=True, safety=args.hot_fixed_safety, cpu=args.hot_fixed_cpu)
+    if args.hot_fixed or args.hot_fixed_safety or args.hot_fixed_cpu or args.hot_xor:
+        hot_bytes(fixed=True, safety=args.hot_fixed_safety, cpu=args.hot_fixed_cpu, xor=args.hot_xor)
         return
     if args.hot_bytes or args.hot_bytes_safety or args.hot_bytes_cpu:
         hot_bytes(safety=args.hot_bytes_safety, cpu=args.hot_bytes_cpu)

@@ -1,12 +1,106 @@
 package hatCache
 
 import (
+	"encoding/base64"
 	"fmt"
 	"reflect"
 	"strings"
 	"testing"
 	"time"
 )
+
+func TestHotXorSizing(t *testing.T) {
+	filter, err := newXorFilterData(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := filter.AddOne("alpha", "beta"); err != nil {
+		t.Fatal(err)
+	}
+	staged := filter.Snapshot()
+	if err := filter.Build(); err != nil {
+		t.Fatal(err)
+	}
+	built := filter.Snapshot()
+	empty := xorFilterSnapshot{Built: true, ExpectedItems: 8}
+	raw := built.Fingerprints
+	with := func(encoded string) xorFilterSnapshot {
+		v := built
+		v.Fingerprints = encoded
+		return v
+	}
+	// Four ignored characters can replace a whole quartet. Preserve the
+	// historical size decision even though the payload decodes shorter.
+	aligned := with(raw[:4] + "\r\n\r\n" + raw[8:])
+	decoded, err := base64.StdEncoding.DecodeString(aligned.Fingerprints)
+	if err != nil || int64(len(decoded)) != int64(built.BlockLength)*3-3 {
+		t.Fatal("expected one fewer decoded triple")
+	}
+	invalidStage := staged
+	invalidStage.Fingerprints = raw
+	now := time.Unix(1700000000, 0).UTC()
+	for _, tc := range []struct {
+		name  string
+		value xorFilterSnapshot
+		valid bool
+	}{
+		{"built", built, true},
+		{"empty", empty, true},
+		{"staged", staged, true},
+		{"aligned", aligned, true},
+		{"newline", with(raw + "\r\n"), false},
+		{"extra-quartet", with(raw + "\r\n\r\n"), false},
+		{"invalid", with("!" + raw[1:]), false},
+		{"truncated", with(raw[:len(raw)-1]), false},
+		{"padded", with(raw[:len(raw)-1] + "="), false},
+		{"invalid-stage", invalidStage, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			entry := snapshotEntry{Type: "xor_filter", Key: "xf", XorFilter: &tc.value,
+				Stats: &KeyStats{Reads: 1000, Hits: 1000, LastHit: now}}
+			op, wantErr := validateSnapshotEntry(entry)
+			if (wantErr == nil) != tc.valid {
+				t.Fatalf("unexpected validation result %v", wantErr)
+			}
+			size, err := snapshotOperationValueSize(snapshotOperation{entry: entry})
+			if tc.name == "invalid" && err == nil {
+				t.Fatal("standalone sizing accepted corrupt Base64")
+			}
+			if tc.valid && (err != nil || (tc.value.Built && size != int64(tc.value.BlockLength)*3)) {
+				t.Fatalf("unexpected size %d, error %v", size, err)
+			}
+			for _, limit := range []int64{0, 1, size - 1, size, size + 1, 1024} {
+				policy := DefaultLevelDBHotLoadPolicy()
+				policy.MaxValueBytes = limit
+				got, active, err := prepareLevelDBLoadEntry(entry, now, policy, true)
+				if limit < 0 {
+					if !reflect.DeepEqual(err, wantErr) || active != tc.valid || (active && !got.reference) {
+						t.Fatal("negative cap changed metadata fallback")
+					}
+					continue
+				}
+				if !reflect.DeepEqual(err, wantErr) || active != tc.valid {
+					t.Fatalf("limit %d active %t error %v, want %v", limit, active, err, wantErr)
+				}
+				if tc.valid {
+					want := levelDBLoadEntry{entry: entry, operation: op, reference: limit > 0 && size > limit}
+					if !reflect.DeepEqual(got, want) {
+						t.Fatalf("unexpected operation or placement for cap %d", limit)
+					}
+				}
+			}
+			if tc.valid {
+				count := testing.AllocsPerRun(20, func() {
+					got, active, err := prepareLevelDBLoadEntry(entry, now, DefaultLevelDBHotLoadPolicy(), true)
+					if err != nil || !active || got.reference {
+						t.Fatal("unexpected default policy decision")
+					}
+				})
+				t.Logf("xor-size-cost %s %.0f", tc.name, count)
+			}
+		})
+	}
+}
 
 func fixedHotSnapshot(tb testing.TB, trie *HatTrie, key string) snapshotEntry {
 	tb.Helper()

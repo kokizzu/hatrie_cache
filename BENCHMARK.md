@@ -69071,3 +69071,39 @@ growth in bytes or allocations in any pair. Never rerun a claimed schedule.
 wrong or reordered inputs, instability on the last control, regressions
 and receipt reuse. Live preflight stopped before build on missing FTS-205.
 Loads 20.41/21.65/19.88 exceeded 8. No receipt, CPU result or production change.
+
+## CP4981 — Built XOR hot sizing
+
+`inspect-leveldb-hot-xor` compares 704802936 with an isolated overlay
+after successful snapshot validation. With a positive hot cap, built
+filters use three times the validated block length. Staged filters
+retain JSON sizing. Standalone sizing still checks Base64. This leaves
+single-decode binary writing and the rejected staging marker and
+two-pass storage approaches untouched.
+
+Ten shapes at six cap settings per build covered empty and populated
+filters, staged values, invalid staging, malformed and padded input,
+truncation and line breaks. Replacing one quartet with two CRLF pairs
+passes validation and decodes three bytes shorter. Preserve the original
+placement based on encoded length even in that case. This screen checks
+preparation only. Public hydration and rollback still need verification.
+
+Allocations per preparation, 20 runs with one P and the default hot policy.
+
+| XOR snapshot | Primary | Trial | Saved |
+|---|---:|---:|---:|
+| Built | 4 | 1 | 3 |
+| Empty built | 3 | 0 | 3 |
+| Built with aligned CRLF | 4 | 1 | 3 |
+| Staged | 6 | 6 | 0 |
+
+Built filter, one block per allocation
+
+```text
+Primary  ████
+Trial    █
+```
+
+The frame remained 1,384 B. All 48 byte and 60 fixed inputs matched,
+with unchanged allocation counts on eight byte and twelve fixed fixtures.
+No CPU timing or production change.
