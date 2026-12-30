@@ -14,6 +14,10 @@ profile-restore-stale-store:
 inspect-leveldb-hot-bytes:
 	python3 -B scripts/restore_stale_page.py --hot-bytes
 
+.PHONY: test-leveldb-hot-bytes-safety
+test-leveldb-hot-bytes-safety:
+	python3 -B scripts/restore_stale_page.py --hot-bytes-safety
+
 .PHONY: inspect-snapshot-base64-validation
 inspect-snapshot-base64-validation:
 	python3 -B scripts/restore_stale_page.py --base64-validation

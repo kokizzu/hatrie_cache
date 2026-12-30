@@ -1,13 +1,134 @@
 package hatCache
 
 import (
+	"bytes"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
+	"io/fs"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 	"time"
 )
+
+// Seed legacy JSON directly so the normal binary writer cannot bypass the
+// streaming validation path, and allow a malformed last record for rollback.
+func seedHotByteRecord(t *testing.T, store PersistentStore, entry snapshotEntry) {
+	t.Helper()
+	data, err := json.Marshal(entry)
+	if err != nil {
+		t.Fatal(err)
+	}
+	switch db := store.(type) {
+	case *LevelDBStore:
+		handle, release, err := db.lockDB()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer release()
+		if err := handle.Put(levelDBKey(entry.Key), data, nil); err != nil {
+			t.Fatal(err)
+		}
+	case *PebbleStore:
+		handle, release, err := db.lockDB()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer release()
+		if err := handle.Set(pebbleGenerationEntryKey(db.activeGeneration, entry.Key), data, nil); err != nil {
+			t.Fatal(err)
+		}
+	default:
+		t.Fatalf("unexpected backend %T", db)
+	}
+}
+
+func TestStreamedHotByteLoad(t *testing.T) {
+	const size = DiskBytesThreshold + 1
+	for _, backend := range []StorageBackend{StorageBackendLevelDB, StorageBackendPebble} {
+		for _, parts := range []int{0, 8} {
+			for _, limit := range []int64{size - 1, size, size + 1} {
+				for _, corrupt := range []bool{false, true} {
+					t.Run(fmt.Sprintf("%s/p%d/limit%d/corrupt%t", backend, parts, limit, corrupt), func(t *testing.T) {
+						checkStreamedHotByteLoad(t, backend, parts, limit, corrupt)
+					})
+				}
+			}
+		}
+	}
+}
+
+func checkStreamedHotByteLoad(t *testing.T, backend StorageBackend, parts int, limit int64, corrupt bool) {
+	const size = DiskBytesThreshold + 1
+	payload := testPayload(size)
+	encoded := base64.StdEncoding.EncodeToString(payload)
+	store, err := OpenPersistentStoreWithFormat(t.TempDir(), backend, DefaultStorageFormat)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := store.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	disk := t.TempDir()
+	t.Setenv("TMPDIR", disk)
+	target := newTestTrie(t)
+	if parts > 0 {
+		if err := target.ConfigureLocalPartitions(parts); err != nil {
+			t.Fatal(err)
+		}
+	}
+	target.UpsertString("a", "original")
+	target.UpsertString("stale", "untouched")
+	entry := snapshotEntry{Type: "bytes", Bytes: encoded,
+		Stats: &KeyStats{Reads: 1, Hits: 1, LastHit: time.Unix(5000, 0)}}
+	for _, key := range []string{"a", "b"} {
+		entry.Key = key
+		seedHotByteRecord(t, store, entry)
+	}
+	if corrupt {
+		entry.Key = "z"
+		entry.Bytes = encoded[:len(encoded)-4] + "!AAA"
+		seedHotByteRecord(t, store, entry)
+	}
+	result, err := store.LoadWithPolicy(target, LevelDBLoadPolicy{HotValuesOnly: true, MinHits: 1, MaxValueBytes: limit})
+	if corrupt {
+		want := snapshotBase64Reference(entry.Bytes)
+		if want == nil || err != want || result != (LevelDBLoadResult{}) {
+			t.Fatalf("got %+v, %T %v, want zero and %T %v", result, err, err, want, want)
+		}
+		if target.Size() != 2 || target.GetString("a") != "original" || target.GetString("stale") != "untouched" ||
+			target.Exists("b") || target.Exists("z") {
+			t.Fatal("corruption changed the destination")
+		}
+		if err := filepath.WalkDir(disk, func(path string, d fs.DirEntry, err error) error {
+			if err == nil && !d.IsDir() {
+				return fmt.Errorf("rollback left %s", path)
+			}
+			return err
+		}); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	want := LevelDBLoadResult{KeysLoaded: 2}
+	if limit >= size {
+		want.ValuesLoaded = 2
+	}
+	entries := target.Entries(true)
+	if err != nil || result != want || len(entries) != 2 || target.Exists("stale") {
+		t.Fatalf("got %+v, %v, want %+v and two fresh entries", result, err, want)
+	}
+	for i, key := range []string{"a", "b"} {
+		if entries[i].Key != key || entries[i].Value.IsLevelDBReference() != (limit < size) ||
+			!bytes.Equal(target.GetBytes(key), payload) || !target.Get(key).OnDisk() {
+			t.Fatalf("unexpected placement or content for %q", key)
+		}
+	}
+}
 
 func TestLevelDBPreparedBytePolicy(t *testing.T) {
 	now := time.Unix(5000, 0)

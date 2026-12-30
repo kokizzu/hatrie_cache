@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4974 Public hot loads — 2026-12-30 20:07 SGT
+
+- Four existing rollback and reference tests passed in 2.28 s. The primary public matrix passed in 16.14 s.
+- `test-leveldb-hot-bytes-safety` took 124.63 s. Primary vet/build/check took 15.78/46.87/3.58 s and trial 16.87/37.88/3.31 s. Verified `/tmp/hatrie-sql-in-cubwibt8` absent.
+- The shared runner changed, so repeated `inspect-leveldb-hot-bytes` with the new matrix in 11.86 s. Primary build/check took 4.73/1.07 s and trial 4.69/1.00 s. Verified `/tmp/hatrie-sql-in-_hmg2brb` absent. All four owned temporary audits returned zero.
+
 ## CP4973 Streamed hot bytes — 2026-12-30 20:01 SGT
 
 - Existing policy tests passed 11 checks in 2.54 s. The new primary characterization passed 19 checks in 16.61 s.

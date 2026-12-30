@@ -68875,3 +68875,26 @@ Trial    ███
 Both compiled preparation frames measured 1,384 B. This result covers
 entry preparation only. Require public store parity and matched timing
 before adoption. No production change or latency claim.
+
+## CP4974 — Public streamed hot-load rollback
+
+On 2673a256a plus the fixture, `test-leveldb-hot-bytes-safety` passed
+package vet and 24 public `LoadWithPolicy` cases under the race detector
+in both the primary and CP4973 builds. Seed legacy JSON directly in
+LevelDB and Pebble so binary serialization cannot skip the decoder.
+Use unpartitioned and eight-partition targets and 65,537-byte values.
+
+At a 65,536-byte limit both keys stayed references until access.
+Limits of 65,537 and 65,538 loaded both values. All 12 successful
+cases per build removed the stale key, returned the expected counts
+and preserved the bytes and on-disk placement after access.
+
+In the other 12 cases per build a malformed final quartet in the
+third record returned the original streaming decoder error and zero
+counts. Rollback restored the overwritten string, retained the stale
+key, removed the new entry and left no files in the trie scratch tree.
+
+`inspect-leveldb-hot-bytes` repeated the matrix without race
+instrumentation and reproduced CP4973's frame and allocation table.
+The savings remain specific to entry preparation. No public latency
+result or production change.
