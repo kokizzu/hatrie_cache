@@ -21,6 +21,11 @@ func seedHotByteRecord(t *testing.T, store PersistentStore, entry snapshotEntry)
 	if err != nil {
 		t.Fatal(err)
 	}
+	putHotByteRecord(t, store, entry.Key, data)
+}
+
+func putHotByteRecord(t testing.TB, store PersistentStore, key string, data []byte) {
+	t.Helper()
 	switch db := store.(type) {
 	case *LevelDBStore:
 		handle, release, err := db.lockDB()
@@ -28,7 +33,7 @@ func seedHotByteRecord(t *testing.T, store PersistentStore, entry snapshotEntry)
 			t.Fatal(err)
 		}
 		defer release()
-		if err := handle.Put(levelDBKey(entry.Key), data, nil); err != nil {
+		if err := handle.Put(levelDBKey(key), data, nil); err != nil {
 			t.Fatal(err)
 		}
 	case *PebbleStore:
@@ -37,7 +42,7 @@ func seedHotByteRecord(t *testing.T, store PersistentStore, entry snapshotEntry)
 			t.Fatal(err)
 		}
 		defer release()
-		if err := handle.Set(pebbleGenerationEntryKey(db.activeGeneration, entry.Key), data, nil); err != nil {
+		if err := handle.Set(pebbleGenerationEntryKey(db.activeGeneration, key), data, nil); err != nil {
 			t.Fatal(err)
 		}
 	default:

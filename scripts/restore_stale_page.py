@@ -434,7 +434,7 @@ def hot_bytes(safety=False):
             or not body.index("levelDBEntryExceedsMaxValueBytes") < body.index("prepareSnapshotBytesOperation") < body.index(old)):
         raise ValueError("unexpected byte load policy")
     new = old.replace("policy.HotValuesOnly &&", "policy.HotValuesOnly && operation.bytes != nil &&")
-    tests = ("LevelDBPreparedBytePolicy", "StreamedHotByteLoad",
+    tests = ("LevelDBPreparedBytePolicy", "StreamedHotByteLoad", "HotByteInputs",
              "LevelDBStoreHotLoadRejectsCorruptColdBytesWithoutMutation",
              "LevelDBStoreHotLoadKeepsLargeBytesColdWithoutMaterializing",
              "LoadLevelDBRollsBackExistingKeysAfterApplyFailure",
@@ -468,8 +468,17 @@ def hot_bytes(safety=False):
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if (result.returncode or result.stdout.count("--- PASS: TestLevelDBPreparedBytePolicy/") != 9
                     or result.stdout.count("--- PASS: TestStreamedHotByteLoad/") != 24
+                    or result.stdout.count("--- PASS: TestHotByteInputs/") != 48
                     or any("--- PASS: Test" + name + " (" not in result.stdout for name in tests)):
                 raise SystemExit("missing hot load parity\n" + result.stdout)
+            inputs = re.findall(r"hot-byte-input (.+)", result.stdout)
+            if len(inputs) != 48 or len({row.split()[0] for row in inputs}) != 48:
+                raise ValueError("incomplete hot byte manifest")
+            if arm == "primary":
+                baseline = inputs
+            elif inputs != baseline:
+                raise ValueError("hot byte workloads differ")
+            print(arm, len(inputs), "hot byte workloads verified", flush=True)
             if safety:
                 print(arm, "24 public cases passed under race",
                       f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)

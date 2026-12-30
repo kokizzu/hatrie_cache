@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4975 Streamed byte workloads — 2026-12-30 20:11 SGT
+
+- All 48 primary cases passed before the intentional unset digest failure in 17.10 s. Owned temporary count was zero.
+- The expanded `inspect-leveldb-hot-bytes` check took 38.54 s. Primary build/check took 17.16/1.39 s and overlay 18.36/1.26 s. Verified `/tmp/hatrie-sql-in-295k4_jr` absent and zero owned paths.
+
 ## CP4974 Public hot loads — 2026-12-30 20:07 SGT
 
 - Four existing rollback and reference tests passed in 2.28 s. The primary public matrix passed in 16.14 s.

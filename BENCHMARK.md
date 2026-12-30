@@ -68898,3 +68898,31 @@ key, removed the new entry and left no files in the trie scratch tree.
 instrumentation and reproduced CP4973's frame and allocation table.
 The savings remain specific to entry preparation. No public latency
 result or production change.
+
+## CP4975 — Streamed hot byte workload parity
+
+On 60f3bbd88 plus the fixture, `inspect-leveldb-hot-bytes` verified
+48 distinct rows per build. The primary and CP4973 overlay produced
+identical ordered manifests. `TestHotByteInputs` pins the SHA-256 to
+`29eec0b16a4bdaa2ef46e41977f3e8cb77818dac278b012e87e1640526e8f518`.
+Each row records the case name, encoded length, record and payload
+hashes, fixed clock, policy and expected reference decision.
+
+| Dimension | Cases |
+|---|---|
+| Path | Entry preparation, LevelDB, Pebble |
+| Record | Legacy JSON, binary raw bytes |
+| Payload bytes | 31, 65,536, 65,537, 262,144 |
+| Policy | Default 1,024-byte limit, exact payload size limit |
+
+Use 1,000 hits and a last hit one minute before the fixed clock.
+Check binary versus encoded representation after decoding. Verify
+placement before hydration, exact bytes on access and load counts.
+Only the two largest JSON sizes at the exact limit exercise the
+removed scan. The other 42 rows provide controls.
+
+`BenchmarkStreamedHotBytes` uses the same fixtures. Prepare a decoded
+entry outside the helper loop. For each public load, reuse the seeded
+store and time only `LoadWithPolicy` on a fresh trie. Exclude creation,
+verification, hydration and destruction. CP4973's allocation and frame
+table reproduced. No CPU timing, production edit or public speedup claim.

@@ -79682,7 +79682,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 19:57 (0:02) CP4972 — [Snapshot Base64 paired controls](BENCHMARK.md#cp4972--snapshot-base64-paired-controls) reproduced both 18-row manifests and passed 51 simulated tests.
 - [x] 2026-12-30 20:01 (0:02) CP4973 — [Streamed byte sizing](BENCHMARK.md#cp4973--streamed-byte-sizing-during-hot-loads) matched 432 cases and saved three allocations on two custom-limit inputs. Default limit unchanged.
 - [x] 2026-12-30 20:07 (0:04) CP4974 — [Public streamed hot-load rollback](BENCHMARK.md#cp4974--public-streamed-hot-load-rollback) passed 24 LevelDB and Pebble cases per build under race and ordinary checks plus vet.
-- [ ] CP4975 — Pin matched streamed byte workloads for both public stores and entry preparation. Include default-limit and binary controls before timing.
+- [x] 2026-12-30 20:11 (0:02) CP4975 — [Streamed hot byte workload parity](BENCHMARK.md#cp4975--streamed-hot-byte-workload-parity) verified all 48 ordered rows in both builds, including binary and default-limit controls.
+- [ ] CP4976 — Register paired CPU controls for all 48 streamed hot byte workloads. Verify input identity, resource and slowdown rejection before timing.
 - [ ] Snapshot Base64 timing — Missing FTS-205 result and quiet host. Require CP4972 controls on all 18 cells.
 - [ ] Count-Min row timing — Missing FTS-205 receipt and quiet host. Require CP4967 controls and 5% ordinary improvement.
 - [ ] HyperLogLog payload timing — Await FTS-205, quiet host and CP4963 unchanged controls. Separate from snapshot writer timing.
