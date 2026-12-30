@@ -79521,7 +79521,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 13:50 (0:03) CP4892 on 319fa6b18 passed 18 writer failures per build and ten matched HTTP responses. No production change. CP4380 and CP4634 remain closed.
 - [x] 2026-12-30 13:56 (0:04) CP4893 verified CP4406 entries-json-002 controls, comparisons and early stops on 97f3dd96f. All 336 runner tests passed. Loads 13.83/16.09/17.09 and 15 runnable precluded timing.
 - [x] 2026-12-30 13:59 (0:02) CP4894 on 2874d199f verified 2,400 generated cases per encoder. All 24 allocation and capacity comparisons reproduced. CP4381 remains closed and CP4406 timing awaits stable controls.
-- [ ] CP4895 — Verify SQL bitmap JSON visitor sizing at decimal width changes across sparse and dense containers, preserving the six timed fixtures and closed CP4383 schedule.
+- [x] 2026-12-30 14:03 (0:02) CP4895 on 96e1b5f82 passed 27 bitmap width and storage cases with exact capacity. Six allocation summaries reproduced. No timing. CP4383 remains closed.
+- [ ] CP4896 — Reconcile FTS-205 byte evidence for the eight CP4480 workloads. If missing, preregister an untimed allocation profile using the existing typed overlay and check unchanged controls first. Preserve CP4493 timing gates.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.

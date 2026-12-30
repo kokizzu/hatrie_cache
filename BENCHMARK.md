@@ -66830,3 +66830,14 @@ bit changes to the mapped prefix. These counts include repeated inputs.
 The public SQLIPv6 array permits mapped addresses even though the parser
 rejects them. The eight benchmark inputs stayed fixed and all 24 pairs
 reproduced the same allocation counts and capacities. No CPU timing.
+
+## CP4895 SQL bitmap decimal widths — 2026-12-30
+
+On 96e1b5f82 run `make -s test-sql-bitmap-json-primary` through the
+heavy scheduler before and after adding TestSQLBitmapJSONDecimalBoundaries.
+At every power of ten from 10 through 1,000,000,000, verify one container
+with 3 and 4,096 array members and then 4,097 bitset members. Inspect the
+actual representation. Both encoders matched JSON of the original sorted
+input in all 27 cases. Visitor capacity equaled encoded length throughout.
+The six fixed workloads reproduced their allocation, length and capacity
+summaries. Capacity does not measure allocated bytes. CP4406 timing remains open.

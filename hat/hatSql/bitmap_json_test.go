@@ -7,6 +7,8 @@ import (
 	"os"
 	"strconv"
 	"testing"
+
+	"hatrie_cache/hat/hatDataStructure"
 )
 
 func TestSQLBitmapJSONParity(t *testing.T) {
@@ -41,6 +43,49 @@ func TestSQLBitmapJSONParity(t *testing.T) {
 			got, err = json.Marshal(Row{"bitmap": bitmapJSONVisitor(bitmap)})
 			if err != nil || string(got) != `{"bitmap":`+string(want)+"}" {
 				t.Fatalf("visitor row encoding differs: %v", err)
+			}
+		})
+	}
+}
+
+func TestSQLBitmapJSONDecimalBoundaries(t *testing.T) {
+	const limit = hatDataStructure.RoaringBitmapArrayMaxSize
+	for power := uint64(10); power <= 1_000_000_000; power *= 10 {
+		t.Run(strconv.FormatUint(power, 10), func(t *testing.T) {
+			for _, count := range []int{3, limit, limit + 1} {
+				// Center the transition without crossing a high-word boundary.
+				base := uint32(power) & 0xffff0000
+				low := int(power & 0xffff)
+				start := min(max(low-count/2, 0), 65536-count)
+				members := make([]uint32, count)
+				for i := range members {
+					members[i] = base + uint32(start+i)
+				}
+				var bitmap SQLBitmap
+				bitmap.Add(members...)
+				containers := 0
+				bitmap.bitmap.VisitContainers(func(_ uint16, n uint32, values []uint16, words []uint64) bool {
+					containers++
+					if int(n) != count || (words != nil) != (count > limit) || (values != nil) != (count <= limit) {
+						t.Fatalf("count=%d cardinality=%d values=%d words=%d", count, n, len(values), len(words))
+					}
+					return true
+				})
+				if containers != 1 {
+					t.Fatalf("count=%d containers=%d", count, containers)
+				}
+				want, err := json.Marshal(members)
+				if err != nil {
+					t.Fatal(err)
+				}
+				primary, err := bitmap.MarshalJSON()
+				if err != nil || !bytes.Equal(primary, want) {
+					t.Fatalf("count=%d primary differs: %v", count, err)
+				}
+				got := bitmapJSONVisitor(bitmap)
+				if !bytes.Equal(got, want) || cap(got) != len(want) {
+					t.Fatalf("count=%d visitor length=%d capacity=%d want=%d", count, len(got), cap(got), len(want))
+				}
 			}
 		})
 	}
