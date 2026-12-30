@@ -453,7 +453,7 @@ func (store *ReplicationOutboxStore) marshalJob(record replicationOutboxJob) ([]
 }
 
 func (store *ReplicationOutboxStore) marshalDeadLetters(deadSeq uint64, deadLetters []ReplicationDeadLetter) ([]byte, []byte, error) {
-	deadLetters = cloneReplicationDeadLetters(deadLetters)
+	// Only encoded bytes enter the write queue. Neither encoder retains the input.
 	if store != nil && store.codec == ReplicationOutboxCodecJSON {
 		data, err := json.Marshal(deadLetters)
 		return []byte(strconv.FormatUint(deadSeq, 10)), data, err
@@ -679,7 +679,7 @@ func (store *ReplicationOutboxStore) levelDBDeadLettersLocked() (uint64, []Repli
 	if data, err := store.db.Get(replicationOutboxLevelDBDeadLettersKey, nil); err == nil {
 		deadLetters, _ = unmarshalReplicationOutboxDeadLetters(data)
 	}
-	return deadSeq, cloneReplicationDeadLetters(deadLetters)
+	return deadSeq, decodedOutboxDeadLetters(deadLetters)
 }
 
 func replicationOutboxLevelDBJobKey(id uint64) []byte {
@@ -726,15 +726,20 @@ func (record *replicationOutboxJob) decodedReplicationJob() replicationJob {
 	result := &record.Result
 	result.Targets = exactOutboxSlice(result.Targets)
 	result.CircuitBreakers = exactOutboxSlice(result.CircuitBreakers)
-	result.DeadLetters = exactOutboxSlice(result.DeadLetters)
-	for i := range result.DeadLetters {
-		letter := &result.DeadLetters[i]
-		letter.Targets = exactOutboxSlice(letter.Targets)
-	}
+	result.DeadLetters = decodedOutboxDeadLetters(result.DeadLetters)
 	if q := result.Queue; q != nil {
 		q.OldestQueuedTargets = append([]string(nil), q.OldestQueuedTargets...)
 	}
 	return record.jobWithOwnedResult()
+}
+
+// Only use on freshly decoded records. Snapshot reads still need a deep copy.
+func decodedOutboxDeadLetters(letters []ReplicationDeadLetter) []ReplicationDeadLetter {
+	letters = exactOutboxSlice(letters)
+	for i := range letters {
+		letters[i].Targets = exactOutboxSlice(letters[i].Targets)
+	}
+	return letters
 }
 
 func exactOutboxSlice[T any](values []T) []T {

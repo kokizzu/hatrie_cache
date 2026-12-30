@@ -3,11 +3,75 @@
 package hatCache
 
 import (
+	"encoding/json"
 	"runtime"
+	"strconv"
 	"testing"
 
 	"github.com/syndtr/goleveldb/leveldb/util"
 )
+
+func marshalClonedDeadLetters(codec ReplicationOutboxCodec, seq uint64, input []ReplicationDeadLetter) ([]byte, []byte, error) {
+	letters := cloneReplicationDeadLetters(input)
+	if codec == ReplicationOutboxCodecJSON {
+		data, err := json.Marshal(letters)
+		return []byte(strconv.FormatUint(seq, 10)), data, err
+	}
+	data, err := marshalReplicationOutboxDeadLettersBinary(letters)
+	return marshalReplicationOutboxDeadSeqBinary(seq), data, err
+}
+
+func TestReplicationOutboxDeadLetterAllocations(t *testing.T) {
+	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecJSON, ReplicationOutboxCodecBinary} {
+		t.Run(string(codec), func(t *testing.T) {
+			store, err := OpenLevelDBReplicationOutboxWithOptions(t.TempDir(), ReplicationOutboxOptions{Codec: codec})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			input := outboxDeadLetterFixture()
+			if err := store.setDeadLetters(3, input); err != nil {
+				t.Fatal(err)
+			}
+			// Match the original deep-copy path on the same input and database.
+			writeControl := testing.AllocsPerRun(50, func() {
+				if _, _, err := marshalClonedDeadLetters(codec, 3, input); err != nil {
+					t.Fatal(err)
+				}
+			})
+			write := testing.AllocsPerRun(50, func() {
+				if _, _, err := store.marshalDeadLetters(3, input); err != nil {
+					t.Fatal(err)
+				}
+			})
+			readControl := testing.AllocsPerRun(50, func() {
+				raw, err := store.db.Get(replicationOutboxLevelDBDeadSeqKey, nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if seq, err := unmarshalReplicationOutboxDeadSeq(raw); err != nil || seq != 3 {
+					t.Fatal("bad sequence")
+				}
+				raw, err = store.db.Get(replicationOutboxLevelDBDeadLettersKey, nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				letters, err := unmarshalReplicationOutboxDeadLetters(raw)
+				if err != nil || len(cloneReplicationDeadLetters(letters)) != len(input) {
+					t.Fatal("bad control read")
+				}
+			})
+			read := testing.AllocsPerRun(50, func() {
+				if seq, letters := store.deadLetters(); seq != 3 || len(letters) != len(input) {
+					t.Fatal("bad read")
+				}
+			})
+			if writeControl-write < 6 || readControl-read < 6 {
+				t.Errorf("want six allocations saved each way, encode %.0f vs %.0f control, read %.0f vs %.0f control", write, writeControl, read, readControl)
+			}
+		})
+	}
+}
 
 func TestReplicationOutboxJournalSuffixAllocations(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatJSON, CommandJournalFormatBinary} {

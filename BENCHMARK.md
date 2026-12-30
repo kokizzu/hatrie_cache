@@ -70575,3 +70575,28 @@ Segmented tests verified early matches, missing jobs and matches across
 archives with an invalid active tail. InspectCommandJournal accepted
 each original journal and rejected each corrupted one. No latency claim
 at load 13.17/12.98/12.98.
+
+## CP5040 — LevelDB dead-letter ownership
+
+Only bytes leave marshalDeadLetters. The asynchronous caller supplies a
+private copy from recordDeadLetter. On reads both codecs produce private
+records. Reuse CP5035 capacity normalization for the outer list and each
+target list. File snapshots retain deep copies on both paths.
+
+TestReplicationOutboxDeadLetterAllocations uses three dead letters with
+three targets each, a failure time and a circuit deadline. Compare 50
+calls per arm on Go 1.26.11 against the original deep-copy operations.
+The initial JSON control discarded the sequence differently (18 vs 19
+allocations). Returning both byte slices matched all four baselines on
+67a2af4da. All 20 repetitions passed the relative savings gate.
+
+| Operation | Baseline allocations | Matched control | Minimum saved per call |
+| --- | ---: | ---: | ---: |
+| JSON encode | 19 | 19 | 6 |
+| JSON LevelDB read | 49 | 49 | 6 |
+| Binary encode | 25 | 25 | 6 |
+| Binary LevelDB read | 60 | 60 | 6 |
+
+Exact stored bytes, nil and empty lists, nested mutations, malformed
+records and snapshot isolation passed. Encoding excludes the database
+write. No latency claim at load 12.38/13.33/13.18.
