@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4952 Fenwick size screen — 2026-12-30 18:17 SGT
+
+On 729b9c350 the agent-tools test target passed three FenwickTree
+baseline tests (0.40s), 11 with permanent wire coverage (4.43s) and
+five cache tests (2.46s). Owned temporary paths were zero after every
+run. No October resource experiment or timing job was restarted.
+
 ## CP4951 Quantile CPU schedule — 2026-12-30 18:13 SGT
 
 On 26f21c0e7 the six new tests detected the missing quantile protocol

@@ -79659,7 +79659,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 18:06 (0:01) CP4949 — [Quantile heap comparison](BENCHMARK.md#cp4949--quantile-encoded-size-allocations) passed all eight fixtures. Five improved and three tied.
 - [x] 2026-12-30 18:10 (0:01) CP4950 — [Quantile benchmark inputs](BENCHMARK.md#cp4950--quantile-cpu-benchmark-inputs) matched in both builds. All 112 sizes passed without timing.
 - [x] 2026-12-30 18:13 (0:02) CP4951 — [Quantile paired CPU schedule](BENCHMARK.md#cp4951--quantile-paired-cpu-schedule) passed 33 focused and 336 shared checks.
-- [ ] CP4952 — Screen FenwickTree.EncodedSize callers and prior attempts, then characterize wire size, zero elision and snapshot ownership.
+- [x] 2026-12-30 18:17 (0:01) CP4952 — [Fenwick size screen](BENCHMARK.md#cp4952--fenwick-encoded-size-remains-on-hold) passed 11 structure and five cache checks. Preserve both resource holds and the rejected reference-clearing experiment.
+- [ ] CP4953 — Check quantile cache callers and establish cold and warm memory coverage for the isolated builds before adoption.
 - [ ] Quantile timing — FTS-205 receipt absent and loads 14.13/15.57/16.88 exceeded 8 at 18:12 SGT. Require CP4950 controls before comparison.
 - [ ] Count-Min timing — Await terminal FTS-205 receipt, quiet host and stable controls.
 - [ ] Bloom CPU timing — Await terminal FTS-205 receipt, quiet host and stable primary controls.

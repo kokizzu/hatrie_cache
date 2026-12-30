@@ -68166,3 +68166,31 @@ For CP4952 screen FenwickTree.EncodedSize separately. Its snapshot
 omits all-zero backing arrays and copies nonzero trees. Check the
 callers, previous attempts and exact empty-array semantics before
 considering a borrowed view. Live DUMP results cover a different path.
+
+## CP4952 — Fenwick encoded size remains on hold
+
+`FenwickTree.Info` calls `EncodedSize`, which marshals a detached
+snapshot. Cache adapters forward both methods. INFOFW takes the cache
+lock through `FenwickTreeInfoChecked`. GET and monitoring also use Info,
+and LevelDB hot-value accounting uses EncodedSize directly.
+
+The October 18 records in GOAL_PROGRESS.md change the decision.
+HOLD-FENWICK-SIZE-RESOURCE-001 and HOLD-FENWICK-SIZE-CACHE-RESOURCE-002
+cover an exact decimal size calculation that passed 2,478 parity cases.
+Across 3,744 cache observations, eight cold retained-heap and four warm
+post-query heap regressions remained. Cold dense GET median retained
+bytes rose from 14,130,412 to 28,706,056. REJ-FENWICK-SIZE-RELEASE-REFS-003
+found that clearing serializer references did not resolve those twelve
+regressions. Saving a copy alone offers no evidence that those lifetimes
+improve. Neither experiment was repeated. Require materially different
+evidence addressing both groups before reconsidering Fenwick.
+
+Seven permanent wire cases now distinguish zero, lazy, cancelled,
+allocated-zero, balanced, last-index and integer-limit states. A balanced
+tree with total zero still encodes nonzero counters. An allocated zero
+tree reports backing bytes but encodes an empty array. The tests also
+check snapshot and restore independence. Production is unchanged.
+
+For CP4953 inspect the quantile cache callers and define cold and warm
+retention checks for the CP4950 builds before adoption. Keep post-query
+heap and retained heap separate from CP4949 allocation totals.
