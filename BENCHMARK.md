@@ -69344,3 +69344,25 @@ a string control). Verify hot or cold placement, load counts and
 hydrated data. Only LoadWithPolicy is inside the store timer.
 The 108 earlier inputs still matched. CP4989 allocation and frame
 results reproduced. No CPU samples or production changes.
+
+## CP4992 — Cuckoo restoration paired controls
+
+`benchmark-cuckoo-restore` requires finished or rejected FTS-205,
+clean primary, unused receipts under `cuckoo-restore-001`, quiet host,
+CP4989 resource checks and the CP4991 digest and order. Recheck host
+after build and before warmup. Screen 12 core intervals and monitor
+siblings. Use one P and eight alternating pairs of 200 ms samples per
+case per phase. Require max/min at most 1.05 for each arm and paired
+ratios. All 50 unchanged controls must pass before trial warmup, with
+each ratio in [0.95, 1.05] and identical bytes and allocations.
+
+For populated, large, explicit zero and short constructors require
+at least 5% lower time by both median paired ratio and ratio of medians,
+fewer bytes and at least one fewer allocation in every pair. The other
+46 cases permit no increase in either timing statistic or in bytes or
+allocations for any pair.
+
+On 2026-12-30, all 66 simulations passed, including changed inputs,
+late instability, missed savings and receipt reuse. The three ordered
+manifests matched. Live preflight stopped before build on missing FTS-205.
+Loads 23.18/22.11/21.20 exceeded 8. No CPU samples or production change.

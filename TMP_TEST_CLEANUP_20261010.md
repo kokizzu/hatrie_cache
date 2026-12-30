@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4992 Cuckoo controls — 2026-12-30 21:30 SGT
+
+`test-fts259-controls` first failed on three missing schedule tests in
+3.73s, then passed 66 in 1.61s. Verified all 31 and 32 reported scratch
+paths absent. `inspect-cuckoo-restore` waited 44.60s and passed in 34.21s
+(build/check 3.97/4.26s and 19.41/6.18s). Verified removal of
+`/tmp/hatrie-sql-in-nnj15p9_`. Live preflight stopped in 0.42s before
+build or receipt creation. Each owned-temp audit returned zero.
+
 ## CP4991 Cuckoo inputs — 2026-12-30 21:26 SGT
 
 Baseline digest capture took 17.89s. All 50 subtests passed and the

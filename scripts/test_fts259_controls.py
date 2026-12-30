@@ -41,7 +41,7 @@ class SparseControls(unittest.TestCase):
             tmp = Path(directory)
             spec = replace(getattr(gate, self.protocol), receipt=tmp / "controls.jsonl")
             suffix = {"HOTFIXED_LOAD": ".fixed.inputs", "HOTXOR_LOAD": ".xor.inputs",
-                      "XORRESTORE": ".restore.inputs"}.get(self.protocol, ".inputs")
+                      "XORRESTORE": ".restore.inputs", "CUCKOORESTORE": ".cuckoo.inputs"}.get(self.protocol, ".inputs")
             for arm in ("primary", spec.candidate):
                 (tmp / (arm + ".test")).write_text(arm)
                 (tmp / (arm + suffix)).write_text("".join(f"{cell} 7 deadbeef\n" for cell in spec.cells))
@@ -53,7 +53,7 @@ class SparseControls(unittest.TestCase):
 
             def sample(commands, cpu, cwd, name):
                 calls.append(name)
-                if self.protocol == "XORRESTORE":
+                if self.protocol in ("XORRESTORE", "CUCKOORESTORE"):
                     saving = self.savings.get(name.removesuffix("/trial"), 0)
                     return (95, 34, 3 - saving) if saving else (100, 68, 3)
                 if self.protocol in ("HOTFIXED_LOAD", "HOTXOR_LOAD"):
@@ -255,12 +255,15 @@ class XorRestoreControls(RoaringControls):
         self.assertEqual(len(set(spec.cells)), 61)
         self.assertTrue(self.savings.keys() <= set(spec.cells))
         self.assertEqual(spec.cells[21:], tuple(c for c in gate.HOTXOR_LOAD.cells if not c.startswith("prepare/")))
+        self.check_restore_limits(runner, spec, "BenchmarkXorRestore")
+
+    def check_restore_limits(self, runner, spec, benchmark):
         a = (100, 68, 3)
         with patch.object(runner, "PLAN", spec), patch.object(runner.subprocess, "check_output") as run:
             for cell in spec.cells:
-                run.return_value = f"BenchmarkXorRestore/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
+                run.return_value = f"{benchmark}/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
                 runner.measure({"trial": "trial.test"}, 3, Path("/tmp"), cell + "/trial")
-                self.assertIn(f"-test.bench=^BenchmarkXorRestore$/^{cell.replace('/', '$/^')}$", run.call_args.args[0])
+                self.assertIn(f"-test.bench=^{benchmark}$/^{cell.replace('/', '$/^')}$", run.call_args.args[0])
                 saving = self.savings.get(cell, 0)
                 best = (95, 34, 3 - saving) if saving else a
                 self.assertTrue(gate.stable([(a, best)] * 8, cell, spec))
@@ -269,6 +272,24 @@ class XorRestoreControls(RoaringControls):
                     self.assertFalse(gate.stable([(a, bad)] * 8, cell, spec))
                 missed = (best[0], 34, 4 - saving)
                 self.assertFalse(gate.stable([(a, best)] * 7 + [(a, missed)], cell, spec))
+
+
+class CuckooRestoreControls(XorRestoreControls):
+    protocol = "CUCKOORESTORE"
+    savings = {"restore/populated": 1, "restore/large": 1, "restore/zero": 1, "restore/short": 1}
+
+    def test_selection_and_limits(self):
+        import fts259_controls as runner
+        spec = gate.CUCKOORESTORE
+        self.assertEqual(runner.CUCKOORESTORE_INPUTS_SHA256, "0169cc36b2de57839f7bd16c38d09ce807ef32eb1224b7a87b012656674ff350")
+        self.assertEqual((spec.package, spec.candidate, spec.test), ("./hat/hatCache", "trial", "TestCuckooRestoreInputs"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/cuckoo-restore-001/controls.jsonl"))
+        self.assertEqual((spec.pairs, spec.duration, spec.core_intervals, spec.quiet_core), (8, "200ms", 12, True))
+        self.assertEqual(len(set(spec.cells)), 50)
+        self.assertTrue(self.savings.keys() <= set(spec.cells))
+        self.assertEqual(spec.cells[18:], tuple(c.replace("/built/", "/populated/") for c in gate.XORRESTORE.cells[21:]
+                                                if "/staged/" not in c))
+        self.check_restore_limits(runner, spec, "BenchmarkCuckooRestore")
 
 
 class HotByteControls(RoaringControls):

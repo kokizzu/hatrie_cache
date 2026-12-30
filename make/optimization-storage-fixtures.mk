@@ -18,6 +18,10 @@ inspect-cuckoo-restore:
 test-cuckoo-restore-safety:
 	python3 -B scripts/restore_stale_page.py --cuckoo-restore-safety
 
+.PHONY: benchmark-cuckoo-restore
+benchmark-cuckoo-restore:
+	python3 -B scripts/restore_stale_page.py --cuckoo-restore-cpu
+
 .PHONY: inspect-xor-restore
 inspect-xor-restore:
 	python3 -B scripts/restore_stale_page.py --xor-restore

@@ -1196,6 +1196,18 @@ XORRESTORE = replace(
     receipt=Path("recovery-artifacts/xor-restore-001/controls.jsonl"))
 
 
+CUCKOORESTORE = replace(
+    HOTFIXED_LOAD, benchmark="BenchmarkCuckooRestore", test="TestCuckooRestoreInputs",
+    cells=tuple(f"{path}/{kind}" for kind in ("populated", "large", "empty", "zero", "short", "corrupt")
+                for path in ("restore", "validate", "entry"))
+    + tuple(f"{path}/{fmt}/{kind}/{limit}"
+            for kind in ("populated", "large", "empty", "string")
+            for fmt in ("json", "binary")
+            for limit in (("unlimited", "one") if kind == "empty" else ("below", "exact"))
+            for path in ("leveldb", "pebble")),
+    receipt=Path("recovery-artifacts/cuckoo-restore-001/controls.jsonl"))
+
+
 HLLPAYLOAD_VIEW = replace(
     HLL_OWNED, benchmark="BenchmarkHyperLogLogPayloadDecode", test="TestHyperLogLogAggregateStateOwnership",
     cells=HLL_OWNED.cells + ("p14/keys20000",), candidate="view",
@@ -1335,9 +1347,12 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec in (HOTBYTE_LOAD, HOTFIXED_LOAD, HOTXOR_LOAD, XORRESTORE):
+        if spec in (HOTBYTE_LOAD, HOTFIXED_LOAD, HOTXOR_LOAD, XORRESTORE, CUCKOORESTORE):
             saving = 3
-            if spec == XORRESTORE:
+            if spec == CUCKOORESTORE:
+                target = cell in ("restore/populated", "restore/large", "restore/zero", "restore/short")
+                saving = 1
+            elif spec == XORRESTORE:
                 saving = {"restore/built": 2, "restore/large": 2, "restore/aligned": 1, "restore/short": 1}.get(cell, 0)
                 target = saving > 0
             elif spec == HOTXOR_LOAD:
