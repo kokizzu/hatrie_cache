@@ -141,7 +141,7 @@ def sample_queries(binary, child, arm, test, names):
     return costs
 
 
-def check(tmp, arm, race, queries=False, *, lateral=False):
+def check(tmp, arm, race, queries=False, *, lateral=False, sites=False):
     env = dict(os.environ, TMPDIR=tmp, GOTMPDIR=tmp, GOFLAGS="", GOWORK="off")
     env.pop("SQL76_SCREEN", None)
     env.pop("SQL_SCOPE_HEAP", None)
@@ -166,6 +166,19 @@ def check(tmp, arm, race, queries=False, *, lateral=False):
                                   env=env, cwd=tmp, text=True)
     gate.verify_checks(out, plan)
     print(arm, "passed", len(plan.cells), "queries and", len(plan.required), "checks", flush=True)
+    if sites:
+        env.update(SQL76_SCREEN="sites", GOMAXPROCS="1", GODEBUG="memprofilerate=1", GOGC="off")
+        lines = Path("hat/hatSql/query.go").read_text().splitlines()
+        for key, call in (("SQL76_SERIAL", "projectGroup(group)"), ("SQL76_WORKER", "projectGroup(groups[index])")):
+            line, = [i for i, src in enumerate(lines, 1) if src.strip().endswith(call)]
+            env[key] = str(line)
+        start = time.monotonic()
+        try:
+            subprocess.run([binary, "-test.v", "-test.cpu=1", "-test.run=^TestSQLCorrelatedProjectionMatrix$"],
+                           cwd=tmp, env=env, check=True)
+        finally:
+            print("projection profile seconds", round(time.monotonic()-start, 2), flush=True)
+        return
     if race:
         return
     return resources(binary, env, arm, out, queries, lateral=lateral)
@@ -238,9 +251,12 @@ if __name__ == "__main__":
     variants.add_argument("--lateral", action="store_true")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--queries", action="store_true")
+    modes.add_argument("--projection-sites", action="store_true")
     modes.add_argument("--pair-check", action="store_true")
     modes.add_argument("--paired", action="store_true")
     args = parser.parse_args()
+    if args.projection_sites and (args.cte or args.lateral):
+        parser.error("--projection-sites requires primary")
     plan = LATERAL if args.lateral else CTE if args.cte else SPEC
     if args.pair_check:
         trial = trial_overlay(plan)
@@ -252,7 +268,9 @@ if __name__ == "__main__":
             raise SystemExit(str(error)) from None
     with tempfile.TemporaryDirectory(prefix="sql-expression-scope-", dir="/tmp") as directory:
         try:
-            if args.lateral:
+            if args.projection_sites:
+                check(directory, "primary", False, sites=True)
+            elif args.lateral:
                 primary = check(directory, "primary", False, True, lateral=True)
                 trial = check(directory, "lateral", False, True, lateral=True)
                 compare(primary, trial, lateral=True)

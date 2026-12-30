@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -15,6 +16,12 @@ import (
 // Only collect allocation deltas in an isolated, single-CPU test process.
 func TestSQLCorrelatedProjectionMatrix(t *testing.T) {
 	measure := os.Getenv("SQL76_SCREEN") == "heap"
+	sites := os.Getenv("SQL76_SCREEN") == "sites"
+	serial, _ := strconv.Atoi(os.Getenv("SQL76_SERIAL"))
+	worker, _ := strconv.Atoi(os.Getenv("SQL76_WORKER"))
+	if sites && (runtime.GOMAXPROCS(0) != 1 || runtime.MemProfileRate != 1 || serial <= 0 || worker <= 0 || worker == serial) {
+		t.Fatal("use inspect-sql-projection-sites for isolated full profiling")
+	}
 	if measure && runtime.GOMAXPROCS(0) != 1 {
 		t.Fatal("SQL76_SCREEN=heap requires one logical processor")
 	}
@@ -47,6 +54,30 @@ func TestSQLCorrelatedProjectionMatrix(t *testing.T) {
 					}
 				}
 				run()
+				if sites {
+					route := serial
+					if workers > 1 && n > 1 {
+						route = worker
+					}
+					before := projectionScalarCost(t, route)
+					var samples [2][2]int64
+					for i := range samples {
+						run()
+						after := projectionScalarCost(t, route)
+						if after[2] != before[2] {
+							t.Errorf("unexpected or missing caller %s/%d/%d: %d objects", tc.name, n, workers, after[2]-before[2])
+						}
+						for j := range samples[i] {
+							samples[i][j] = after[j] - before[j]
+						}
+						before = after
+					}
+					fmt.Printf("sites %s %d %d %v\n", tc.name, n, workers, samples)
+					if samples[0] != samples[1] || (tc.name == "direct" && samples[0] != [2]int64{}) ||
+						((tc.name == "field" || tc.name == "add") && samples[0][1] < int64(n)) {
+						t.Errorf("unexpected scalar profile %s/%d/%d %v", tc.name, n, workers, samples)
+					}
+				}
 				if measure {
 					var before, after runtime.MemStats
 					runtime.ReadMemStats(&before)
@@ -60,4 +91,41 @@ func TestSQLCorrelatedProjectionMatrix(t *testing.T) {
 			}
 		}
 	}
+}
+
+// Count cumulative bytes and objects below the scalar evaluator. Reject
+// ambiguous stacks instead of treating a missing caller as a worker.
+func projectionScalarCost(t *testing.T, route int) [3]int64 {
+	for range 3 {
+		runtime.GC()
+	}
+	n, _ := runtime.MemProfile(nil, true)
+	records := make([]runtime.MemProfileRecord, n+128)
+	n, ok := runtime.MemProfile(records, true)
+	if !ok {
+		t.Fatal("incomplete allocation profile")
+	}
+	var cost [3]int64
+	for _, record := range records[:n] {
+		frames := runtime.CallersFrames(record.Stack())
+		scalar := false
+		for {
+			frame, more := frames.Next()
+			if strings.HasSuffix(frame.Function, ".evalSQLScalarSubquery") {
+				scalar = true
+			}
+			if scalar && strings.HasSuffix(frame.File, "/query.go") && frame.Line == route {
+				cost[0] += record.AllocBytes
+				cost[1] += record.AllocObjects
+				break
+			}
+			if !more {
+				if scalar {
+					cost[2] += record.AllocObjects
+				}
+				break
+			}
+		}
+	}
+	return cost
 }

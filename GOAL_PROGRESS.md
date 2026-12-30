@@ -79504,7 +79504,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 12:35 (0:03) CP4875 evaluated process CPU and wall controls. Parity passed. All 52 cases missed on both clocks. Closed this schedule without candidate timing. See BENCHMARK.md.
 - [x] 2026-12-30 12:39 (0:02) CP4876 passed on 0cc2b64da and CP4874 under Go 1.26.11 with -race and four Ps. Each build passed 5,120 concurrent decodes, shared parity, 32 restores and two rollback checks. No input mutations or reported races.
 - [x] 2026-12-30 12:42 (0:01) CP4877 found no isolated runtime available in the checkout or assigned CPUs. No decoder timing attempted.
-- [ ] CP4878 — Isolate SQL row 76 worker allocations in the unchanged public projection matrix before considering a new scalar design. Keep CP4692 and the historical cache closed.
+- [x] 2026-12-30 12:49 (0:04) CP4878 isolated SQL 76 scalar allocations. All 70 cells repeated exactly with automatic GC off. All 35 serial/worker setting pairs agreed.
+- [ ] CP4879 — Check whether a single VALUES field projection can avoid inner execution without changing scope, options, errors or observation. Check previous attempts first. Keep CP4692 and the historical cache closed.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.
 
 CP4877 evidence on 77c3961b9 — The allowed and effective CPU sets
@@ -79521,6 +79522,12 @@ under evalSQLScalarSubquery separately for the calling goroutine and
 projection workers. Use full heap profiling, one P and isolated
 measurements. Verify actual worker routing and repeatability before
 using attribution. Keep whole-query costs separate. No timing.
+
+CP4878 first pass at 12:46 SGT — Scope parity passed. All 70 cases
+routed correctly, but six varied by one 16-byte object between runs.
+Reject that sample. Test whether disabling automatic GC within a
+query stabilizes attribution. Retain three explicit GCs per snapshot,
+full sampling and exact agreement on both measures in every cell.
 
 CP4876 plan (2026-12-30 12:38 SGT) — Run primary 0cc2b64da first
 then the unmodified CP4874 overlay with Go's race detector and four Ps.

@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4878 projection attribution — 2026-12-30 12:49 SGT
+
+On 24a10d445 with Go 1.26.11, inspect-sql-projection-sites under
+the heavy scheduler passed 20 queries and 16 checks before each profile.
+At 12:46 automatic GC failed repeatability (0s wait, 31.91s run,
+13.43s build, 18.03s profile). At 12:49 explicit GC only passed
+(89.09s wait, 22.01s run, 4.09s build, 17.48s profile). Both exact
+temporary directories were absent and both immediate audits found zero.
+
 ## CP4876 concurrent reader checks — 2026-12-30 12:39 SGT
 
 On 0cc2b64da, Go 1.26.11, test-restore-readers-race waited 0.00s and

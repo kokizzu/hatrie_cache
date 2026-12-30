@@ -66455,3 +66455,32 @@ about ten percentage points of spread.
 Process CPU time also varied substantially, so excluding time off CPU
 was insufficient. Do not retry this schedule unchanged. No CP4874
 candidate timing or production change.
+
+## CP4878 SQL 76 scalar allocations by projection caller
+
+On 24a10d445 with Go 1.26.11, `make -s inspect-sql-projection-sites`
+checks public query parity before profiling. The first run with automatic
+GC failed exact agreement in six cells by one 16-byte object each.
+Do not use that run. With automatic GC disabled and three explicit
+collections per snapshot, two single-query deltas agreed in all 70
+cells on one P at MemProfileRate 1. Both worker settings agreed for
+all 35 shape/size pairs (1, 2, 16, 256 and 1024 rows).
+
+Counts include only stacks under evalSQLScalarSubquery reaching the
+expected projectGroup call site. Four workers use the serial site for
+one row. No unmatched scalar objects were observed. At 1024 rows each
+column applies to both serial and worker execution.
+
+| Projection | Bytes/query | Objects/query | Bytes (100 KiB/block, rounded) |
+|---|---:|---:|---|
+| direct | 0 | 0 | 0 |
+| literal | 1490944 | 17920 | ███████████████ |
+| field | 1482752 | 17408 | ██████████████ |
+| add | 1490944 | 17920 | ███████████████ |
+| correlated | 1490944 | 17920 | ███████████████ |
+| null | 1482752 | 17408 | ██████████████ |
+| empty | 1073152 | 12288 | ██████████ |
+
+Field projection accounts for 1448 bytes and 17 objects per row here.
+These are attributed costs only. No whole-query savings or CPU speedup
+have been established.
