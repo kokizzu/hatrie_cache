@@ -68048,3 +68048,28 @@ which first copies the summary. Check caller ownership and prior failures
 before testing a synchronous read of the summary. Preserve independent
 public snapshots, empty array encoding, exact encoded length and error
 behavior. The earlier live DUMP measurements cover a different path.
+
+## CP4947 — Quantile encoded size and ownership
+
+`QuantileSketch.EncodedSize` copies the summary via `Snapshot` just to
+measure its JSON length. `Info` exposes that length. Cache callers include
+checked info under the cache lock, command values, monitoring previews
+and LevelDB hot-value accounting. Prior DUMP, merge-copy and insertion
+results do not measure this copy. No matching rejection was found.
+
+The unchanged implementation passed eight fixtures covering zero, empty,
+restored empty, singleton, spare capacity, float extremes, compressed and
+4,096-sample summaries. The tests compare both size APIs with public
+snapshot JSON, check empty arrays, guard spare capacity and mutate each
+side independently. NaN and both infinities must yield size zero.
+
+In go-json v0.10.6, `encode.go` appends the input pointer to `KeepRefs`.
+`internal/encoder/context.go` pools the context and reslices the references
+on reuse. Borrowing a summary by value could retain the entire backing
+array. A capacity limit alone cannot release it.
+
+CP4948 will test a local snapshot pointer in isolation. Normalize nil to
+an empty array and clear the borrowed summary immediately after synchronous
+encoding on success and error. Check encoder references, exact bytes and
+errors against the public snapshot, ownership, race and vet before heap
+comparisons. Keep public snapshots independent. No speedup is claimed.

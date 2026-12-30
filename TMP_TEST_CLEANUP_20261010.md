@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4947 Quantile size — 2026-12-30 18:00 SGT
+
+The agent-tools test target passed two baseline tests (7.43s), 11 with
+new coverage (4.44s), 12 including spare capacity (5.52s) and four cache
+checks (18.81s). Owned temporary paths remaining after each run were zero.
+The lookup build took 5.74s and its scratch directory was absent afterward.
+
 ## CP4946 Count-Min CPU schedule — 2026-12-30 17:54 SGT
 
 On d7cbf7a59 test-fts259-controls detected the missing protocol and
