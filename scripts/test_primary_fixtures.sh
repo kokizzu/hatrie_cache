@@ -45,7 +45,7 @@ case ${1:-restore-multiset} in
     ip-json) fixtures=(hat/hatSql/ip_json_test.go hat/hatSql/ip_json_profile_test.go hat/hatSql/json_profile_test.go) ;;
     fill-clone) fixtures=(hat/hatSql/with_fill_clone_test.go) ;;
     fts259|fts259-sites) fixtures=(hat/hatSql/fts259_keyset_test.go) ;;
-    fts259-pair|fts259-steady) fixtures=(hat/hatSql/fts259_keyset_test.go hat/hatSql/testdata/fts259_pair.go) ;;
+    fts259-pair|fts259-steady|fts259-race) fixtures=(hat/hatSql/fts259_keyset_test.go hat/hatSql/testdata/fts259_pair.go) ;;
     bitmap-json) fixtures=(hat/hatSql/bitmap_json_test.go hat/hatSql/json_profile_test.go hat/hatSql/ip_json_profile_test.go) ;;
     tr31) fixtures=(hat/hatSql/tr31_adaptive_key_test.go hat/hatSql/tr31_result_test.go
                     hat/hatSql/tr31_scalar_workload_test.go hat/hatSql/testdata/tr31_equality.go) ;;
@@ -390,13 +390,17 @@ if [[ ${1:-} == fts259* ]]; then
     keyset_mode=$1
     keyset_checks() {
         local arm=$1
-        go test -c -o "$arm.test" ./hat/hatSql
-        ./"$arm.test" -test.v -test.run '^Test(SQLPartitionedKeysetPagination|FTS259Pages|FTS259Errors)' > "$arm.log" ||
+        local flags=()
+        if [[ $keyset_mode == fts259-race ]]; then flags=(-race); fi
+        go test "${flags[@]}" -c -o "$arm.test" ./hat/hatSql
+        HATRIE_FTS259_CAPTURE=1 ./"$arm.test" -test.v -test.parallel=8 \
+            -test.run '^Test(SQLPartitionedKeysetPagination|FTS259Pages|FTS259Errors|FTS259Concurrent)' > "$arm.log" ||
             { cat "$arm.log" >&2; exit 1; }
         sed -n 's/^.*FTS259 wire //p' "$arm.log" > "$arm.wire"
         test "$(grep -c '^cursor ' "$arm.wire")" -eq 12
         test "$(grep -c '^error ' "$arm.wire")" -eq 4
-        printf '%s: 12 cursors, 4 errors\n' "$arm"
+        test "$(grep -c '^reader ' "$arm.wire")" -eq 316
+        printf '%s: 12 cursors, 4 errors, 316 concurrent resumes\n' "$arm"
     }
     keyset_allocations() {
         local arm=$1
@@ -417,8 +421,8 @@ if [[ ${1:-} == fts259* ]]; then
         grep -Fq 'FTS259 sites parts1/tiedtrue/page2' sites.log
         exit 0
     fi
-    keyset_allocations primary
-    if [[ $1 == fts259-pair || $1 == fts259-steady ]]; then
+    if [[ $1 != fts259-race ]]; then keyset_allocations primary; fi
+    if [[ $1 != fts259 ]]; then
         src=hat/hatSql/partitioned_keyset.go
         printf '%s  %s\n' a1d9ed7798901653ea6106492e98734a663c7785d4c1eb4396887511b832a07b "$src" | sha256sum -c -
         cp hat/hatSql/testdata/fts259_pair.go hat/hatSql/
@@ -428,6 +432,7 @@ if [[ ${1:-} == fts259* ]]; then
         grep -Fq 'ordered.popHead(len(partitions) == 2)' "$src"
         keyset_checks pair
         cmp primary.wire pair.wire
+        if [[ $1 == fts259-race ]]; then exit 0; fi
         keyset_allocations pair
         paste primary.counts pair.counts | awk '
             NF != 4 || $1 != $3 || seen[$1]++ || $2 !~ /^[0-9]+$/ || $4 !~ /^[0-9]+$/ { exit 1 }

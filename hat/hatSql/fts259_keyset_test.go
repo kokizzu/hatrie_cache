@@ -18,6 +18,79 @@ func TestFTS259Pages(t *testing.T) {
 	fts259Pages(t, false, 0)
 }
 
+func TestFTS259Concurrent(t *testing.T) {
+	parts := benchmarkOrderedPartitions(2, 64)
+	type hit struct {
+		id      string
+		offsets [2]int
+	}
+	var expected [2][]hit
+	var offsets [2]int
+	for i := range 64 {
+		for p := range parts {
+			row := parts[p].Rows[i]
+			row["score"] = int64(i)
+			offsets[p]++
+			h := hit{fmt.Sprintf("%d-%d", p, i), offsets}
+			expected[0] = append(expected[0], h)
+			row["kind"] = "skip"
+			if (i+p)%3 != 0 {
+				row["kind"] = "keep"
+				expected[1] = append(expected[1], h)
+			}
+		}
+	}
+
+	// Share immutable rows, but keep resolver counters and cursors per reader.
+	var tokens [8][]string
+	t.Run("readers", func(t *testing.T) {
+		for reader := range tokens {
+			t.Run(fmt.Sprint(reader), func(t *testing.T) {
+				t.Parallel()
+				size := [...]int{1, 3, 7, 32}[reader/2]
+				query := "SELECT e.id FROM CACHE('events') AS e"
+				if reader%2 != 0 {
+					query += " WHERE e.kind = 'keep'"
+				}
+				query += " ORDER BY e.score"
+				resolver := &partitionedKeysetResolver{partitions: parts}
+				want := expected[reader%2]
+				cursor := ""
+				for start := 0; start < len(want); start += size {
+					end := min(start+size, len(want))
+					got, err := hatSql.ExecuteSQLQueryKeysetPage(context.Background(), query, resolver, nil, hatSql.SQLQueryOptions{}, size, cursor)
+					if err != nil || len(got.Rows) != end-start || got.HasMore != (end < len(want)) {
+						t.Fatalf("start=%d rows=%d more=%t error=%v", start, len(got.Rows), got.HasMore, err)
+					}
+					for i, row := range got.Rows {
+						if row["id"] != want[start+i].id {
+							t.Fatalf("row %d: %v, want %s", start+i, row, want[start+i].id)
+						}
+					}
+					cursor = got.NextCursor
+					if got.HasMore {
+						fts259Cursor(t, cursor, end, want[end-1].offsets[:])
+						tokens[reader] = append(tokens[reader], cursor)
+					} else if cursor != "" {
+						t.Fatal("unexpected final cursor")
+					}
+				}
+			})
+		}
+	})
+	// Compare captures in reader order regardless of goroutine scheduling.
+	for reader, cursors := range tokens {
+		if len(cursors) == 0 {
+			t.Fatalf("reader %d did not resume", reader)
+		}
+		if os.Getenv("HATRIE_FTS259_CAPTURE") == "1" {
+			for page, cursor := range cursors {
+				t.Logf("FTS259 wire reader %d %d %s", reader, page, cursor)
+			}
+		}
+	}
+}
+
 type fts259Resolver struct {
 	partitionedKeysetResolver
 	cancel context.CancelFunc

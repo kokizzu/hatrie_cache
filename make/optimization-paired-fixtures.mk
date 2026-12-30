@@ -981,6 +981,10 @@ test-sql-ip-json-primary:
 test-sql-fill-clone-primary:
 	bash scripts/test_primary_fixtures.sh fill-clone
 
+.PHONY: test-fts259-keyset-race
+test-fts259-keyset-race:
+	bash scripts/test_primary_fixtures.sh fts259-race
+
 .PHONY: inspect-fts259-keyset-steady
 inspect-fts259-keyset-steady:
 	bash scripts/test_primary_fixtures.sh fts259-steady

@@ -79539,7 +79539,11 @@ First compare the sorted path with the map scan, including the empty key and exa
 ## CP4901 — FTS-259 steady allocation profiles
 
 - [x] 2026-12-30 14:33 (0:04) On d5fb2c4d5 both builds proved cache setup before profiling. All 36 primary pairs and 36 candidate samples passed. Saved 3,264–4,992 bytes per two-partition page. Eight other pages tied. Keep CP4900's short warmup closed.
-- [ ] CP4902 — Check primary and two-head builds under the race detector, including concurrent pagination with independent cursors and shared immutable input. Keep CPU timing gated on FTS-205 and a quiet host.
+
+## CP4902 — FTS-259 concurrent pagination
+
+- [x] 2026-12-30 14:38 (0:03) Both race builds passed on 20aefe95c. Eight readers checked 324 pages per build. All 316 resumes, 12 reference cursors and four errors matched byte for byte. No production edit.
+- [ ] CP4903 — Validate a paired CPU runner with synthetic pass and failure cases before timing. Require FTS-205 and a quiet host. Load averages 20.36, 20.22 and 19.82 exceeded the limit of 8 at 14:37 SGT.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.

@@ -67018,3 +67018,27 @@ point of reduction. A dot indicates a tie.
 All four two-partition savings equal 48 bytes per allocation eliminated
 in CP4899. This measures allocated bytes on the page call stack. Race
 checks and stable CPU measurements remain open. No production change.
+
+## CP4902 — FTS-259 concurrent cursor parity
+
+`make -s test-fts259-keyset-race` passed on 20aefe95c and the isolated
+two-head variant. Eight parallel readers shared two immutable partitions
+with tied scores. Each reader used a separate resolver and cursor. With
+page sizes 1, 3, 7 and 32, the unfiltered and filtered queries returned
+128 and 85 rows respectively per walk. Both builds checked row order,
+offsets and termination over 324 pages. The 316 continuation tokens in
+reader order, 12 reference cursors and four errors matched exactly.
+Neither build reported a race. No CPU timing was taken.
+
+### CP4903 CPU plan
+
+Require FTS-205 and the CP4493 host checks before timing. Use the same
+12 CP4901 cases on one pinned core with one P. Run ten alternating AB/BA
+pairs per case with one second per arm. Complete all unchanged-primary
+controls before comparing builds. Require max/min at most 1.05 for each
+arm and paired ratios, every control ratio within 0.95–1.05 and matching
+control allocation counts and bytes. Apply the same stability limits to
+comparisons. Require both the median paired time ratio and the ratio of
+medians at most 0.95 on two partitions and at most 1 elsewhere. Require
+lower allocation counts and bytes on two partitions and no increase
+elsewhere. Stop on instability or parity failure and record the case.
