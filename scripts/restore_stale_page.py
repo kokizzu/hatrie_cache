@@ -491,6 +491,21 @@ func checkXorSnapshot(snapshot *xorFilterSnapshot, validateBytes bool) error {""
 		}""")
 
 
+def cuckoo_heap(binary, arm, env, cwd, costs):
+    start = time.monotonic()
+    result = subprocess.run([binary, "-test.v", "-test.run=^TestCuckooSnapshotWire$"], cwd=cwd,
+                            env=dict(env, GOMAXPROCS="1", GOGC="off", HATRIE_CUCKOO_HEAP="isolated"),
+                            text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    rows = re.findall(r"cuckoo-heap (\w+) batches=6 calls=10 allocs=(\d+) bytes=(\d+)", result.stdout)
+    batches = {name: (int(n), int(size)) for name, n, size in rows}
+    if (result.returncode or "Cuckoo timer restored" not in result.stdout
+            or len(rows) != len(costs) or batches.keys() != costs.keys()
+            or any(batches[name][0] != 10 * n for name, n in costs.items())):
+        raise SystemExit("invalid Cuckoo heap controls\n" + result.stdout)
+    print(arm, "allocations and bytes per ten snapshots", batches, f"{time.monotonic()-start:.2f}s", flush=True)
+    return batches
+
+
 def cuckoo_writer_frames(binary, arm, env):
     from bloom_restore_frames import BASE64_ENCODE, CALL_PACKAGE, SNAPSHOT_CALLER, frame_size
 
@@ -564,6 +579,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
                   "LevelDBBinaryXorFilterUsesBinaryValuePayload", "LevelDBBinaryXorFilterEncodesStagedValues",
                   "LevelDBBinaryXorFilterStillReadsLegacyJSONPayload")
     restore_costs, restore_frames = [], []
+    snapshot_batches = []
     if owned:
         source = source.with_name("cuckoo_filter.go")
         tests += ("CuckooSnapshotWire", "CuckooSnapshotRetention", "CuckooBinaryWriterParity",
@@ -733,6 +749,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
                 restore_costs.append(counts)
                 print(arm, "snapshot allocations", counts, flush=True)
                 restore_frames.append(cuckoo_writer_frames(binary, arm, env))
+                snapshot_batches.append(cuckoo_heap(binary, arm, env, source.parent, counts))
             if cuckoo:
                 samples = re.findall(r"cuckoo-restore-cost (\w+) (\d+)", result.stdout)
                 counts = {name: int(n) for name, n in samples}
@@ -772,6 +789,13 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
         if owned:
             primary, trial_counts = restore_costs
             old, new = restore_frames
+            baseline_heap, trial_heap = snapshot_batches
+            for name, (n, size) in baseline_heap.items():
+                trial_n, trial_size = trial_heap[name]
+                if (trial_n > n or trial_size > size
+                        or (name in ("padded", "dense", "sparse", "large")
+                            and (trial_n > n - 10 or trial_size >= size))):
+                    raise SystemExit(f"reject Cuckoo heap tradeoff for {name}")
             if (frames[1] > frames[0] or costs[0] != costs[1] or fixed_costs[0] != fixed_costs[1]
                     or any(b > a for a, b in zip(old[:2], new[:2])) or sum(new) > sum(old)
                     or any(trial_counts[k] > primary[k] for k in primary)

@@ -1,11 +1,17 @@
 package hatCache
 
 import (
+	"context"
 	"encoding/base64"
+	"os"
 	"reflect"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/kpango/fastime"
 )
 
 func TestCuckooSnapshotRetention(t *testing.T) {
@@ -79,6 +85,24 @@ func TestCuckooSnapshotRetention(t *testing.T) {
 }
 
 func TestCuckooSnapshotWire(t *testing.T) {
+	measure := os.Getenv("HATRIE_CUCKOO_HEAP") == "isolated"
+	if measure {
+		// This mode runs only the clock-independent writer in its own process.
+		if runtime.GOMAXPROCS(0) != 1 || !fastime.IsDaemonRunning() {
+			t.Fatal("expected one P and the default timer")
+		}
+		fastime.Stop()
+		t.Cleanup(func() {
+			fastime.StartTimerD(context.Background(), 5*time.Millisecond)
+			if !fastime.IsDaemonRunning() {
+				t.Fatal("timer restart failed")
+			}
+			t.Log("Cuckoo timer restored")
+		})
+		if fastime.IsDaemonRunning() {
+			t.Fatal("timer stop failed")
+		}
+	}
 	for _, tc := range []struct {
 		name    string
 		buckets uint64
@@ -115,6 +139,10 @@ func TestCuckooSnapshotWire(t *testing.T) {
 			if err != nil || !reflect.DeepEqual(restored, expected) {
 				t.Fatalf("round trip failed: %v", err)
 			}
+			if measure {
+				checkCuckooHeap(t, tc.name, f, want)
+				return
+			}
 			var held cuckooFilterSnapshot
 			allocs := testing.AllocsPerRun(30, func() { held = f.Snapshot() })
 			for i := range f.fingerprints {
@@ -130,4 +158,41 @@ func TestCuckooSnapshotWire(t *testing.T) {
 			t.Logf("cuckoo-wire-cost %s %.0f", tc.name, allocs)
 		})
 	}
+}
+
+func checkCuckooHeap(t *testing.T, name string, f cuckooFilterData, want cuckooFilterSnapshot) {
+	t.Helper()
+	source := slices.Clone(f.fingerprints)
+	var before, after runtime.MemStats
+	var results [10]cuckooFilterSnapshot
+	var counts, allocated [6]uint64
+	for batch := range counts {
+		if f.Snapshot() != want {
+			t.Fatal("warmup changed snapshot")
+		}
+		runtime.ReadMemStats(&before)
+		for i := range results {
+			results[i] = f.Snapshot()
+		}
+		runtime.ReadMemStats(&after)
+		if after.NumGC != before.NumGC || fastime.IsDaemonRunning() {
+			t.Fatalf("GC or timer active during batch %d", batch)
+		}
+		counts[batch] = after.Mallocs - before.Mallocs
+		allocated[batch] = after.TotalAlloc - before.TotalAlloc
+		for i, result := range results {
+			if result != want {
+				t.Fatalf("snapshot changed in batch %d, call %d", batch, i)
+			}
+		}
+		if !slices.Equal(source, f.fingerprints) {
+			t.Fatal("writer mutated source")
+		}
+	}
+	for i := range counts {
+		if counts[i] != counts[0] || allocated[i] != allocated[0] {
+			t.Fatalf("unstable batches: allocations %v bytes %v", counts, allocated)
+		}
+	}
+	t.Logf("cuckoo-heap %s batches=%d calls=%d allocs=%d bytes=%d", name, len(counts), len(results), counts[0], allocated[0])
 }

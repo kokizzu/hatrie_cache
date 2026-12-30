@@ -79703,7 +79703,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 21:34 (0:02) CP4993 — [Cuckoo binary writer overlap](BENCHMARK.md#cp4993--cuckoo-binary-writer-overlap) closed after eight parity cases. Direct decoding already exists on both canonical paths.
 - [x] 2026-12-30 21:40 (0:04) CP4994 — [Cuckoo snapshot output ownership](BENCHMARK.md#cp4994--cuckoo-snapshot-output-ownership) saved one allocation in four shapes and reduced the measured stack path by 56 B.
 - [x] 2026-12-30 21:45 (0:03) CP4995 — [Cuckoo snapshot retention](BENCHMARK.md#cp4995--cuckoo-snapshot-retention) passed vet and focused race checks on both builds with 128 retained snapshots each.
-- [ ] CP4996 — Measure allocated bytes and allocations for seven Cuckoo snapshot shapes with retained results. Require stable unchanged controls and no regressions.
+- [x] 2026-12-30 21:49 (0:03) CP4996 — [Cuckoo snapshot heap comparison](BENCHMARK.md#cp4996--cuckoo-snapshot-heap-comparison) passed all 84 batches. Four shapes saved 36.7–50% allocated bytes, three unchanged.
+- [ ] CP4997 — Pin Cuckoo snapshot encoding inputs and expected outputs across both builds for the seven measured shapes before CPU controls.
 - [ ] Cuckoo restore timing — Await FTS-205 and quiet host. Require CP4992 controls for all 50 cases.
 - [ ] XOR restore timing — Await FTS-205 and quiet host. Require CP4988 controls on 61 cases.
 - [ ] XOR hot load timing — Await FTS-205 and quiet host. Require CP4984 controls for all 60 cases.

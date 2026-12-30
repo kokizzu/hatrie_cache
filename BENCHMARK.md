@@ -69427,3 +69427,30 @@ string copies. All 128 restored and re-encoded exactly.
 Both builds passed seven wire and eight binary writer cases, journal
 replay and LevelDB compatibility checks. The 48 byte and 60 fixed
 workload manifests matched. No CPU timing or production change.
+
+## CP4996 — Cuckoo snapshot heap comparison
+
+On 63b6dfb52, Go 1.26.11 linux/amd64, `test-cuckoo-snapshot-owned`
+verified all seven baseline shapes before building the CP4994 overlay.
+Each isolated process used one P, disabled automatic GC, stopped the
+timer for the wire test and verified its restart. All six batches per
+shape had identical allocation and byte totals within each build. No
+collection occurred during measurement. All 840 snapshots matched the
+reference with ten outputs retained per batch. Source data stayed intact.
+
+Per snapshot, dividing batch totals by ten. Each block represents five
+percentage points of allocated bytes saved, rounded to the nearest block.
+
+| Shape | Baseline allocs | Baseline B | Trial allocs | Trial B | Saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Omitted | 0 | 0 | 0 | 0 | 0.0% · |
+| Zero | 1 | 24 | 1 | 24 | 0.0% · |
+| Tiny | 1 | 24 | 1 | 24 | 0.0% · |
+| Padded | 2 | 96 | 1 | 48 | 50.0% ██████████ |
+| Dense | 3 | 1920 | 2 | 1216 | 36.7% ███████ |
+| Sparse | 3 | 1920 | 2 | 1216 | 36.7% ███████ |
+| Large | 3 | 245760 | 2 | 155648 | 36.7% ███████ |
+
+The large case allocated 88 KiB less per snapshot. The 108 workload
+inputs matched and the CP4994 stack measurements reproduced. These
+figures measure allocation traffic. CPU timing and adoption remain open.
