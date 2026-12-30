@@ -66108,3 +66108,49 @@ represents about two percentage points of byte savings.
 | Pebble | 8 | 1025 | 1299435 / 5969 | 979417 / 4997 | ████████████ 24.6% |
 
 All 16 cases reduced both metrics. CPU performance remains unmeasured.
+
+## CP4867 — Identical binary timing controls, 2026-12-30
+
+On f7b8570d8 plus test fixtures, Go 1.26.11 linux/amd64, the exclusive
+`check-restore-decode-controls` run pinned both arms to CPU 4 with one P
+and GOGC=100. Dispatch and all restore parity checks passed. Six pairs
+alternated AB and BA in fresh processes using one primary executable.
+Each decoder ran for 250ms per arm and each store ran 32 loads per arm.
+All 156 pairs were present. Spread is range / median in percent. Each
+block represents about 10 percentage points of the larger arm spread.
+Ratios are B/A in ns/op.
+
+| Case | A % | B % | Min | Median | Max | Larger spread |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| string | 47.91 | 70.34 | 0.8072 | 0.9242 | 1.3911 | ███████ |
+| counter | 44.03 | 58.54 | 0.8543 | 1.0142 | 1.1588 | ██████ |
+| bytes | 41.71 | 47.77 | 0.9682 | 1.0540 | 1.1025 | █████ |
+| small | 83.65 | 29.77 | 0.4969 | 0.9636 | 1.1357 | ████████ |
+| map | 38.11 | 36.79 | 0.6772 | 1.1070 | 1.3851 | ████ |
+| queue | 36.82 | 65.43 | 0.8043 | 1.0978 | 1.6794 | ███████ |
+| top-k | 22.90 | 41.32 | 0.8351 | 0.9809 | 1.1490 | ████ |
+| radix | 159.99 | 34.13 | 0.5080 | 1.0198 | 1.2885 | ████████████████ |
+| sample | 38.42 | 46.41 | 0.7736 | 0.9985 | 1.1121 | █████ |
+| xor | 39.32 | 42.22 | 0.7522 | 0.9153 | 1.3579 | ████ |
+| leveldb/p0/stale0 | 15.02 | 33.37 | 0.8804 | 1.0423 | 1.2126 | ███ |
+| leveldb/p0/stale1 | 33.83 | 46.19 | 0.8088 | 0.8269 | 1.0807 | █████ |
+| leveldb/p0/stale1024 | 21.00 | 25.67 | 0.8128 | 0.9270 | 1.2993 | ███ |
+| leveldb/p0/stale1025 | 31.28 | 14.58 | 0.8844 | 1.0353 | 1.1975 | ███ |
+| leveldb/p8/stale0 | 24.12 | 23.71 | 0.9207 | 0.9873 | 1.1820 | ██ |
+| leveldb/p8/stale1 | 18.86 | 40.88 | 0.9327 | 1.0958 | 1.4970 | ████ |
+| leveldb/p8/stale1024 | 16.90 | 47.20 | 1.0136 | 1.1172 | 1.6971 | █████ |
+| leveldb/p8/stale1025 | 18.87 | 42.51 | 0.9430 | 1.0587 | 1.3195 | ████ |
+| pebble/p0/stale0 | 30.40 | 22.62 | 0.7638 | 1.0002 | 1.0922 | ███ |
+| pebble/p0/stale1 | 21.95 | 49.30 | 0.7784 | 0.9703 | 1.2556 | █████ |
+| pebble/p0/stale1024 | 11.86 | 50.95 | 0.8789 | 1.0406 | 1.3462 | █████ |
+| pebble/p0/stale1025 | 17.13 | 41.89 | 0.7409 | 1.0149 | 1.2001 | ████ |
+| pebble/p8/stale0 | 36.76 | 44.32 | 0.6217 | 0.9082 | 1.4372 | ████ |
+| pebble/p8/stale1 | 13.49 | 43.92 | 1.0084 | 1.0782 | 1.3530 | ████ |
+| pebble/p8/stale1024 | 27.79 | 28.45 | 0.7545 | 0.9185 | 1.2476 | ███ |
+| pebble/p8/stale1025 | 23.03 | 35.91 | 0.8117 | 0.9172 | 1.2608 | ████ |
+
+All 26 cases exceeded the 5% spread limit and had at least one ratio
+outside 0.95–1.05. The median limit was 0.98–1.02. Close this schedule.
+No candidate timing or production change. The CP4866 allocation savings
+remain valid. A new run needs a controlled runtime or a materially
+different preregistered method.

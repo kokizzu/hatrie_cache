@@ -24,6 +24,10 @@ inspect-restore-decode-result:
 inspect-restore-string-result:
 	python3 -B scripts/restore_stale_page.py --string-decode --named-result
 
+.PHONY: check-restore-decode-controls
+check-restore-decode-controls:
+	python3 -B scripts/restore_decode_controls.py
+
 # Pebble generation capture and replay
 .PHONY: test-rpd167-profile rpd167-profile
 test-rpd167-profile:

@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4867 unchanged decoder controls — 2026-12-30 11:57 SGT
+
+On f7b8570d8, Go 1.26.11, check-restore-decode-controls waited 0.00s
+and ran for 87.26s under the exclusive benchmark scheduler. Build and
+pin took 17.70s, decoder controls 38.65s, restores 30.31s. Parity passed,
+Make exited 2 on 26 unstable cases. Immediate temp audit zero and exact
+fixture absence verified.
+
 ## CP4866 named result — 2026-12-30 11:48 SGT
 
 On a998ca5c4, Go 1.26.11, inspect-restore-decode-result passed in

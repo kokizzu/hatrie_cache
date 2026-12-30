@@ -12,6 +12,38 @@ import (
 	"time"
 )
 
+func denseDecodeEntries() []snapshotEntry {
+	return append(benchmarkStructuredFallbackEntries(),
+		snapshotEntry{Key: "string", Type: "string", String: "saved:string"},
+		snapshotEntry{Key: "counter", Type: "counter", Counter: -12},
+		snapshotEntry{Key: "bytes", Type: "bytes", rawBytes: []byte("payload")})
+}
+
+func BenchmarkDenseDecode(b *testing.B) {
+	for _, entry := range denseDecodeEntries() {
+		b.Run(entry.Key, func(b *testing.B) {
+			raw, err := marshalLevelDBEntryBinary(entry)
+			if err != nil {
+				b.Fatal(err)
+			}
+			want, err := referenceDenseStringDecode(raw)
+			if err != nil {
+				b.Fatal(err)
+			}
+			var got snapshotEntry
+			for b.Loop() {
+				got, err = unmarshalLevelDBEntryBinary(raw)
+				if err != nil {
+					b.Fatal(err)
+				}
+			}
+			if !reflect.DeepEqual(got, want) {
+				b.Fatal("decode mismatch")
+			}
+		})
+	}
+}
+
 func TestDenseStringDecodeResources(t *testing.T) {
 	if os.Getenv("HATRIE_DECODE_RESOURCES") != "1" {
 		t.Skip("use make inspect-restore-decode-resources")
@@ -19,11 +51,7 @@ func TestDenseStringDecodeResources(t *testing.T) {
 	if runtime.GOMAXPROCS(0) != 1 || os.Getenv("GOGC") != "off" || os.Getenv("GOMEMLIMIT") != "off" {
 		t.Fatal("require one P and no automatic GC")
 	}
-	entries := append(benchmarkStructuredFallbackEntries(),
-		snapshotEntry{Key: "string", Type: "string", String: "saved:string"},
-		snapshotEntry{Key: "counter", Type: "counter", Counter: -12},
-		snapshotEntry{Key: "bytes", Type: "bytes", rawBytes: []byte("payload")})
-	for _, entry := range entries {
+	for _, entry := range denseDecodeEntries() {
 		raw, err := marshalLevelDBEntryBinary(entry)
 		if err != nil {
 			t.Fatal(err)

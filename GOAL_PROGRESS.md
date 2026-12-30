@@ -79493,7 +79493,18 @@ First compare the sorted path with the map scan, including the empty key and exa
 
 - [x] 2026-12-30 11:44 (0:02) CP4865 rejected CP4864 after amd64 frame growth from 192 to 464 B. All nine fallback heap checks tied. No timing. See BENCHMARK.md.
 - [x] 2026-12-30 11:53 (0:06) CP4866 named result passed parity, matched the 192 B frame and all nine fallback costs. All 16 restore cases saved 24.6–32.3% of bytes and reduced allocations. See BENCHMARK.md.
-- [ ] CP4867 — Preregister and qualify unchanged-source timing controls before paired decoder and restore timing. Keep the named result outside production until verified.
+- [x] 2026-12-30 11:57 (0:03) CP4867 evaluated identical-source controls. All 26 missed stability limits. Schedule closed, no candidate timing. See BENCHMARK.md.
+- [ ] CP4868 — Check runtime suitability before new decoder controls. Require sustained CPU and sibling idleness before pinning. Defer timing on a busy host and continue independent compatibility checks.
+
+CP4867 plan (2026-12-30 11:55 SGT) — Compile f7b8570d8 once with
+test-only fixtures. Require dispatch and all restore parity cases first.
+Pin fresh processes to one least-busy allowed CPU, one P, default GC.
+Run six alternating AB/BA pairs of identical binaries per suite, 250ms
+per decoder case (all ten CP4865 fixtures) and 32 loads per CP4866 cell.
+Check both suites independently. Require every B/A within 0.95–1.05,
+median within 0.98–1.02 and each arm's range divided by median at most
+5% per case. Missing observations invalidate the run. Stop before any
+candidate timing on a miss. Do not repeat an unstable schedule unchanged.
 
 CP4866 plan (2026-12-30 11:47 SGT) — Keep the frozen parity suite and
 CP4865 measurements unchanged against a998ca5c4. Write string fields
