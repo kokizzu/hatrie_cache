@@ -67058,3 +67058,20 @@ resumes. The benchmark reuses the page fixtures and validates the last
 page after the measured loop. `make -s benchmark-fts259-keyset` stopped
 before building because the FTS-205 receipt was absent. No CPU samples,
 timing receipts or production changes.
+
+## CP4904 — RPD-215 Count-Min portable snapshots
+
+On 78a04a65a the writer packs a complete byte slice before calling
+`EncodeToString`. A populated default sketch has 8,192 counters and
+32,768 raw bytes. These are shape calculations, not measured savings.
+`TestCountMinSketchSnapshotWire` independently packs the counters and
+checks exact metadata, padded Base64, restore and ownership.
+
+For CP4905 use one P and three unchanged pairs of ten calls per arm.
+Keep results live and compare exact snapshots outside the measurement.
+Require identical allocation counts across all six readings per shape
+before testing an isolated encoder. Keep 1, 2, 3, 191, 192 and 193
+counters, 2048×4, 8193×4 and a lazy maximum-width sketch. Require fewer
+allocations on both large populated shapes, no increase elsewhere and
+exact byte parity. Measure allocated bytes and stable CPU separately
+before adoption. No changes to restore, replication or JSON output.

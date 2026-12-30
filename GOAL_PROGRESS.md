@@ -79548,8 +79548,12 @@ First compare the sorted path with the map scan, including the empty key and exa
 
 - [x] 2026-12-30 14:49 (0:09) Five synthetic tests passed, including rejection on the last unchanged control pair and prevention of receipt reuse. Both builds exposed the same benchmark and matched 332 wire records.
 - [x] 2026-12-30 14:58 (0:14) All 336 shared controls tests passed. Queue wait 754.03s, execution 93.40s. Verified removal of all 309 reported scratch paths.
-- [ ] CP4904 — Screen a distinct Redpanda mechanism against local production use and prior failures while timing is deferred.
 - [ ] FTS-259 timing requires FTS-205 first. Preflight stopped before building. Host loads 20.23, 20.69 and 19.96 at 14:45 exceeded 8.
+
+## CP4904 — Count-Min snapshot output
+
+- [x] 2026-12-30 15:03 (0:03) RPD-215 maps fragmented Base64 encoding to the portable snapshot writer. Five existing checks passed on 78a04a65a. Expanded primary coverage passed 16 checks including nine exact wire, round-trip and source ownership cases. No production edit.
+- [ ] CP4905 — Measure unchanged allocation controls on the nine shapes before testing a bounded encoder. Keep the restore decoder and raw-byte JSON schedule closed.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.

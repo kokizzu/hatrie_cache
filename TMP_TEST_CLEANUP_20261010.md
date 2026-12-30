@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4904 Count-Min writer screen — 2026-12-30 15:03 SGT
+
+- On 78a04a65a the agent-tools test target for `./hat/hatCache` passed five existing Count-Min snapshot checks in 16.14s and 16 expanded checks in 17.35s. Both waits were zero. Both owned-temp audits returned zero.
+- Reviewed the 5,410-byte Redpanda source file and removed its private directory `/tmp/hatrie-cp4904.6b5Xa04h` via the exact cleanup preview, apply and verify targets. Verified the directory and plan were absent.
+
 ## CP4903 FTS-259 CPU runner — 2026-12-30 14:49 SGT
 
 - At 14:58 SGT the shared `test-fts073-controls` suite passed 336 tests on bb2ccf00a with the pending protocol. Scheduler wait 754.03s, execution 93.40s. All 309 distinct reported scratch paths were absent, no `/tmp/fts073-test-*` remained and the owned-temp audit returned zero. Reuse this result until shared controls change.
