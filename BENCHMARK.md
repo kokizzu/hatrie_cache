@@ -72728,3 +72728,25 @@ and does not estimate typical savings. TestReplicationOutboxJournalHandoff
 checks exact binary and JSON bytes, replay, queue delivery, independence
 from caller edits, batch and spare-capacity paths, and rollback when the
 last entry fails. CPU timing awaits CP4493 and FTS-205 (load 9.81/11.09/11.15).
+
+## CP5145 — Journal fingerprint copy
+
+The synchronous writer copied the caller's fingerprint immediately before
+encoding. Both codecs produce independent bytes before writing. Borrow
+the input for that call and keep fingerprint generation unchanged.
+
+TestCommandJournalFingerprintAppendAllocations compares the copied write
+from 524dad4d3 with writeWithoutSyncLockedWithIdempotency. Each arm
+appends 100 INC records to a temporary journal using equal-width sequences
+starting at 1000. Five repetitions agreed. Counts exclude fingerprint
+generation, sync and replay.
+
+| Fingerprint | Binary allocations before → after | JSON allocations before → after |
+| --- | ---: | ---: |
+| Nil | 1 → 1 | 3 → 3 |
+| Empty slice | 1 → 1 | 3 → 3 |
+| 32 bytes | 2 → 1 | 4 → 3 |
+
+TestCommandJournalFingerprintAppend checks input ownership, exact bytes,
+rollback, retry and replay in both formats. CPU timing awaits CP4493 and
+FTS-205 (load 12.23/10.87/10.94).

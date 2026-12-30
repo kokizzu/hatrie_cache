@@ -1808,11 +1808,13 @@ func (journal *CommandJournal) writeWithOutboxWithoutSyncLockedAndIdempotency(re
 		}
 		outbox.JournalSequence = sequence
 	}
+	// Both encoders consume the fingerprint synchronously. Only the
+	// independently encoded bytes reach the record writer.
 	entry := commandJournalEntry{
 		Version:                commandJournalVersion,
 		Sequence:               sequence,
 		Request:                request,
-		IdempotencyFingerprint: append([]byte(nil), fingerprint...),
+		IdempotencyFingerprint: fingerprint,
 		Outbox:                 outbox,
 	}
 	data, err := marshalCommandJournalEntry(entry, journal.format)

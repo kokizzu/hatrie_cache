@@ -441,6 +441,69 @@ func TestCommandJournalIdempotencyReplicatedRecordIsRemembered(t *testing.T) {
 	}
 }
 
+func TestCommandJournalFingerprintAppend(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		t.Run(string(format), func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "commands.journal")
+			j, err := OpenCommandJournalWithOptions(path, CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer j.Close()
+			j.mu.Lock()
+			defer j.mu.Unlock()
+			req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1"}
+			var want []byte
+			var fingerprints [][]byte
+			for i, fp := range [][]byte{nil, {}, bytes.Repeat([]byte{0xab}, commandIdempotencyFingerprintSize)} {
+				if len(fp) > 0 {
+					req.IdempotencyKey = "retry"
+				}
+				saved := append([]byte(nil), fp...)
+				fingerprints = append(fingerprints, saved)
+				entry := commandJournalEntry{Version: commandJournalVersion, Sequence: uint64(i + 1), Request: req, IdempotencyFingerprint: saved}
+				encoded, err := marshalCommandJournalEntry(entry, format)
+				if err != nil {
+					t.Fatal(err)
+				}
+				want = append(want, encoded...)
+				state, err := j.appendWithoutSyncLockedWithIdempotency(req, fp)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(fp) != 0 {
+					if err := j.rollbackAppendWithoutSyncLocked(state); err != nil {
+						t.Fatal(err)
+					}
+					if _, err := j.appendWithoutSyncLockedWithIdempotency(req, fp); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if !bytes.Equal(fp, saved) {
+					t.Fatal("append changed caller bytes")
+				}
+				clear(fp)
+			}
+			raw, err := os.ReadFile(path)
+			if err != nil || !bytes.Equal(raw, want) {
+				t.Fatalf("journal bytes changed: %v", err)
+			}
+			seen := 0
+			_, err = scanCommandJournalEntries(path, func(entry commandJournalEntry) error {
+				if seen >= len(fingerprints) || entry.Sequence != uint64(seen+1) ||
+					!bytes.Equal(entry.IdempotencyFingerprint, fingerprints[seen]) {
+					t.Fatalf("unexpected replay at entry %d", seen)
+				}
+				seen++
+				return nil
+			})
+			if err != nil || seen != len(fingerprints) {
+				t.Fatalf("replayed %d entries: %v", seen, err)
+			}
+		})
+	}
+}
+
 func TestCommandJournalIdempotencyOutboxPathIsRemembered(t *testing.T) {
 	journal, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{
 		GroupCommitMaxBatch: DefaultJournalGroupCommitMaxBatch,

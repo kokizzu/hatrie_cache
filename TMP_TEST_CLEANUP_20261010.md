@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5145 Journal fingerprint copy — 2026-12-31 07:48 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalFingerprintAppend' GOFLAGS='-count=1 -v'` passed baseline correctness and failed the savings check as expected in 15.85s. Five repetitions with the change passed in 15.25s. All 30 measurements were captured.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Idempotency|Outbox|PublicCommandBatch)'` initially failed two wrapper checks in 3.81s. `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test(MonitoringWrapper|StorageWrappers|ServerWrapper|ClusterStatusWrapper|VerifyCScript|VerifyOpsScript)' GOFLAGS='-count=1 -v'` reproduced 13 stale Makefile checks in 1.99s. All 15 passed in 14.92s after updating module lookup in f77674145.
+- Broader rerun passed (451 tests, 3 skipped, 16.82s queue, 3.65s run). GOFLAGS=-race passed (423 tests, 3 skipped, 35.28s). The skips are opt-in journal heap inspections.
+- Reviewed and removed private logs `/tmp/hatrie-cp5145.o1HKVGcN` and `/tmp/hatrie-cp5145-race.ukpMz8mA` and verified absence. Owned-temp status returned zero and journal and HTTP replicator scans were empty after each run. Final outbox and idempotency scans were empty.
+
 ## CP5144 Deferred journal handoff — 2026-12-31 07:42 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxJournalHandoff' GOFLAGS='-count=1 -v'` passed the behavioral baseline and failed the savings gate as expected in 14.88s. Five repetitions passed after implementation in 14.63s. Reviewed all ten measurements and removed the 42682-byte private log `/tmp/hatrie-cp5144.XS1Yydnv`. Verified absence.
