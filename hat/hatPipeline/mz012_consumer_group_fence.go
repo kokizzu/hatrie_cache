@@ -1,8 +1,9 @@
 package hatPipeline
 
 import (
+	"cmp"
 	"errors"
-	"sort"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -176,8 +177,8 @@ func normalizeConsumerGroupAssignments(assignments []ConsumerGroupPartitionOwner
 		}
 		normalized[index].Member = member
 	}
-	sort.Slice(normalized, func(left, right int) bool {
-		return normalized[left].Partition < normalized[right].Partition
+	slices.SortFunc(normalized, func(left, right ConsumerGroupPartitionOwner) int {
+		return cmp.Compare(left.Partition, right.Partition)
 	})
 	for index := 1; index < len(normalized); index++ {
 		if normalized[index-1].Partition == normalized[index].Partition {

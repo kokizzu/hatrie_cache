@@ -72086,3 +72086,20 @@ input and result ownership, generation mapping and repeated zero
 progress passed. Sparse status reads can touch larger entries when
 scanning for received IDs. No CPU claim pending CP4493 and FTS-205
 (10.79/13.25/13.08).
+
+## CP5117 — Consumer group rebalance
+
+CP4091 mapped MZ-12 fencing. No earlier failed sparse sort was found.
+TestMZ012ConsumerGroupFenceRebalanceOrder measures 100 Rebalance calls
+per fence with four padded member names and fixed partition order.
+
+| Partition IDs | 3baa02f3e allocs/op | Typed partition sort allocs/op |
+| --- | ---: | ---: |
+| 0, 1, 2, 3 | 3 | 3 |
+| 2, 0, 3, 1 | 7 | 4 |
+| 2147483647, 8, 0, 12 | 8 | 5 |
+
+Only the owned copy uses the typed sort. The ordered dense path bypasses
+sorting. Normalization, duplicate rejection, detached snapshots and lease
+validation passed. The earlier sparse benchmark also reported eight
+allocations. No CPU comparison pending CP4493 and FTS-205 (13.85/13.55/13.29).

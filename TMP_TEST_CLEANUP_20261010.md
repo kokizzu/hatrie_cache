@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5117 Consumer group rebalance — 2026-12-31 05:33 SGT
+
+GOFLAGS=-v make -s test-mz012-consumer-group-fence failed only the two
+new allocation ceilings on 3baa02f3e (1.55s). All seven tests passed
+after the change (1.60s). Agent-tools heavy TARGET=verify-mu43 passed
+(zero wait, 8.29s execution), including ordinary (0.660s), race (3.396s)
+and vet. In-memory inputs. optimization-tmp-current-status returned
+zero owned paths after each run.
+
 ## CP5116 Snapshot cutover preparation — 2026-12-31 05:30 SGT
 
 GOFLAGS=-v test-mz010-snapshot-cutover failed allocation ceilings on

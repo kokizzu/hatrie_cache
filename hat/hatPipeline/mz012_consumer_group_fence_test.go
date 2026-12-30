@@ -2,9 +2,63 @@ package hatPipeline
 
 import (
 	"errors"
+	"slices"
 	"sync"
 	"testing"
 )
+
+func TestMZ012ConsumerGroupFenceRebalanceOrder(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		ids  []int32
+		want []int32
+		max  float64
+	}{
+		{"dense", []int32{0, 1, 2, 3}, []int32{0, 1, 2, 3}, 3},
+		{"permuted", []int32{2, 0, 3, 1}, []int32{0, 1, 2, 3}, 4},
+		{"sparse", []int32{1<<31 - 1, 8, 0, 12}, []int32{0, 8, 12, 1<<31 - 1}, 5},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fence, err := NewConsumerGroupFence("orders", ConsumerGroupFenceOptions{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			input := make([]ConsumerGroupPartitionOwner, len(tc.ids))
+			want := make([]ConsumerGroupPartitionOwner, len(input))
+			for i, id := range tc.ids {
+				member := string(rune('a' + i))
+				input[i] = ConsumerGroupPartitionOwner{id, " " + member + " "}
+				want[slices.Index(tc.want, id)] = ConsumerGroupPartitionOwner{id, member}
+			}
+			before := slices.Clone(input)
+			var got ConsumerGroupFenceSnapshot
+			allocs := testing.AllocsPerRun(100, func() {
+				got, err = fence.Rebalance(input)
+				if err != nil {
+					t.Fatal(err)
+				}
+			})
+			if !slices.Equal(input, before) || !slices.Equal(got.Assignments, want) {
+				t.Fatalf("input %v, result %v, want %v", input, got.Assignments, want)
+			}
+			clear(input)
+			clear(got.Assignments)
+			if !slices.Equal(fence.Snapshot().Assignments, want) {
+				t.Fatal("caller mutation changed published state")
+			}
+			for _, owner := range want {
+				lease, err := fence.Lease(owner.Member, owner.Partition)
+				if err != nil || lease.Generation != got.Generation || fence.Validate(lease) != nil {
+					t.Fatalf("owner %v, lease %v, error %v", owner, lease, err)
+				}
+			}
+			t.Logf("Rebalance allocations = %g", allocs)
+			if allocs > tc.max {
+				t.Errorf("want at most %g allocations", tc.max)
+			}
+		})
+	}
+}
 
 func TestMZ012ConsumerGroupFenceLifecycle(t *testing.T) {
 	fence, err := NewConsumerGroupFence("orders", ConsumerGroupFenceOptions{MaxPartitions: 4})
