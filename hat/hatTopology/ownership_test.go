@@ -195,6 +195,85 @@ func TestPartitionOwnershipValidatesSnapshotAndWrite(t *testing.T) {
 	}
 }
 
+func TestPartitionOwnershipValidationOrder(t *testing.T) {
+	nodes := []TopologyNode{{ID: "c"}, {ID: " b "}, {ID: "a"}}
+	for _, input := range []ClusterTopology{
+		{Nodes: nodes, Self: " b ", FencingToken: 9},
+		{Nodes: nodes, Shards: []TopologyShard{{Primary: "b", Replicas: []string{"c", " a "}}}, FencingToken: 9},
+	} {
+		before := Clone(input)
+		valid, ok := input.OwnershipForShard(0)
+		if !ok || !reflect.DeepEqual(valid.Replicas, []string{"a", "c"}) {
+			t.Fatal("unexpected ownership")
+		}
+		check := func(snapshot PartitionOwnership, node, want string) {
+			t.Helper()
+			err := input.ValidatePartitionWrite(snapshot, node, 0)
+			if err == nil || err.Error() != "hatriecache: "+want {
+				t.Fatalf("got %v, want %q", err, want)
+			}
+		}
+		stale := valid
+		stale.ShardID = 5
+		stale.Primary = "wrong"
+		stale.Replicas = nil
+		stale.TopologyFingerprint = "stale"
+		stale.FencingToken = 1
+		check(stale, "x", "partition 5 is not present in topology")
+		stale.ShardID = 0
+		check(stale, "x", `partition 0 primary changed from "wrong" to "b"`)
+		stale.Primary = "b"
+		check(stale, "x", "partition 0 replica set changed")
+		stale.Replicas = []string{"c", "a"}
+		check(stale, "x", "partition 0 replica set changed")
+		stale.Replicas = valid.Replicas
+		check(stale, "x", "partition 0 topology fingerprint is stale")
+		stale.TopologyFingerprint = valid.TopologyFingerprint
+		check(stale, "x", "partition 0 fencing token is stale")
+		check(valid, " x ", `node "x" is not the primary for partition 0`)
+		check(valid, " b ", "partition 0 fencing token 0 does not match current token 9")
+		if !reflect.DeepEqual(before, input) {
+			t.Fatal("validation changed topology")
+		}
+	}
+}
+
+func TestPartitionOwnershipValidationAllocations(t *testing.T) {
+	nodes := []TopologyNode{{ID: "a"}, {ID: "b"}, {ID: "c"}}
+	for _, input := range []ClusterTopology{
+		{Nodes: nodes[:1]},
+		{Nodes: nodes},
+		{Nodes: nodes, Self: "b"},
+		{Nodes: nodes, Shards: []TopologyShard{{Primary: "a", Replicas: []string{"b", "c"}}}},
+	} {
+		snapshot, ok := input.OwnershipForShard(0)
+		if !ok {
+			t.Fatal("missing snapshot")
+		}
+		base := testing.AllocsPerRun(100, func() {
+			if _, err := Normalize(input); err != nil {
+				t.Fatal(err)
+			}
+		})
+		for _, write := range []bool{false, true} {
+			cost := testing.AllocsPerRun(100, func() {
+				var err error
+				if write {
+					err = input.ValidatePartitionWrite(snapshot, snapshot.Primary, snapshot.FencingToken)
+				} else {
+					err = input.ValidatePartitionOwnership(snapshot)
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+			})
+			if cost > base+1 {
+				t.Errorf("nodes=%d shards=%d self=%q write=%v: %.0f allocations, normalization %.0f", len(input.Nodes), len(input.Shards), input.Self, write, cost, base)
+			}
+		}
+	}
+}
+
 func BenchmarkPartitionOwnershipForShard(b *testing.B) {
 	topology := ClusterTopology{
 		Version:      Version,

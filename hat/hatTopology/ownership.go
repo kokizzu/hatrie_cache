@@ -2,6 +2,7 @@ package hatTopology
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -57,17 +58,21 @@ func partitionOwnershipForNormalizedShard(topology ClusterTopology, shardID uint
 		}
 	} else {
 		var found bool
-		for _, candidate := range topology.Shards {
-			if candidate.ID == shardID {
-				shard, found = candidate, true
-				break
-			}
-		}
+		shard, found = findOwnershipShard(topology.Shards, shardID)
 		if !found {
 			return PartitionOwnership{}, false
 		}
 	}
 	return ownershipSnapshot(topology, shard), true
+}
+
+func findOwnershipShard(shards []TopologyShard, id uint32) (TopologyShard, bool) {
+	for _, shard := range shards {
+		if shard.ID == id {
+			return shard, true
+		}
+	}
+	return TopologyShard{}, false
 }
 
 func ownershipSnapshot(topology ClusterTopology, shard TopologyShard) PartitionOwnership {
@@ -119,28 +124,57 @@ func (topology ClusterTopology) ValidatePartitionOwnership(ownership PartitionOw
 	if err != nil {
 		return err
 	}
-	expected, ok := partitionOwnershipForNormalizedShard(normalized, ownership.ShardID)
+	full := normalized.Mode == TopologyModeFullReplica
+	var expected TopologyShard
+	var ok bool
+	if full {
+		ok = ownership.ShardID == 0
+		expected.Primary = normalized.Self
+		if expected.Primary == "" {
+			expected.Primary = normalized.Nodes[0].ID
+		}
+	} else {
+		expected, ok = findOwnershipShard(normalized.Shards, ownership.ShardID)
+	}
 	if !ok {
 		return fmt.Errorf("hatriecache: partition %d is not present in topology", ownership.ShardID)
 	}
 	if ownership.Primary != expected.Primary {
 		return fmt.Errorf("hatriecache: partition %d primary changed from %q to %q", ownership.ShardID, ownership.Primary, expected.Primary)
 	}
-	if len(ownership.Replicas) != len(expected.Replicas) {
+	if full {
+		ok = matchesFullReplicas(normalized.Nodes, ownership)
+	} else {
+		ok = slices.Equal(ownership.Replicas, expected.Replicas)
+	}
+	if !ok {
 		return fmt.Errorf("hatriecache: partition %d replica set changed", ownership.ShardID)
 	}
-	for index := range expected.Replicas {
-		if ownership.Replicas[index] != expected.Replicas[index] {
-			return fmt.Errorf("hatriecache: partition %d replica set changed", ownership.ShardID)
-		}
-	}
-	if ownership.TopologyFingerprint != expected.TopologyFingerprint {
+	if ownership.TopologyFingerprint != fingerprintNormalized(normalized) {
 		return fmt.Errorf("hatriecache: partition %d topology fingerprint is stale", ownership.ShardID)
 	}
-	if ownership.FencingToken != expected.FencingToken {
+	if ownership.FencingToken != normalized.FencingToken {
 		return fmt.Errorf("hatriecache: partition %d fencing token is stale", ownership.ShardID)
 	}
 	return nil
+}
+
+// Normalization guarantees sorted unique node IDs and a registered primary.
+func matchesFullReplicas(nodes []TopologyNode, ownership PartitionOwnership) bool {
+	if len(ownership.Replicas) != len(nodes)-1 {
+		return false
+	}
+	next := 0
+	for i := range nodes {
+		if nodes[i].ID == ownership.Primary {
+			continue
+		}
+		if nodes[i].ID != ownership.Replicas[next] {
+			return false
+		}
+		next++
+	}
+	return true
 }
 
 // ValidatePartitionWrite verifies that nodeID is the current primary and that

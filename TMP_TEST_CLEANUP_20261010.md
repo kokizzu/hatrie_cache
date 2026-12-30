@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5071 Generic partition validation — 2026-12-31 03:17 SGT
+
+Agent-tools TestPartitionOwnershipValid on e29aacb35 passed error
+parity and exceeded six allocation limits (0.72s). After the change
+the CP5070 ownership and routing selection passed 420 checks at count
+20 (1.41s). Topology race passed 145 (3.12s). CP5070 cache race passed
+309 (50.36s including 17.58s of tests). Scheduler waits were zero.
+New fixtures stayed in memory. Immediate optimization-tmp-current-status
+returned zero after each run.
+
 ## CP5070 Generic ownership by key — 2026-12-31 03:14 SGT
 
 Agent-tools TestOwnershipForKey on 2e3ee93d4 passed parity and exceeded

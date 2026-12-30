@@ -71199,3 +71199,23 @@ buckets. Twenty repeats passed. CPU timing deferred at 10.01/9.40/9.31.
 | Hash | 7 | 5 |
 | Modulo | 8 | 5 |
 | Explicit range | 9 | 6 |
+
+## CP5071 — Generic partition validation
+
+ClusterTopology validates an existing ownership snapshot against normalized
+shard replicas or sorted full-replica nodes. It computes the fingerprint
+after checking primary and replicas. Exact error tests cover missing
+partitions, changed primary, replica count and order, stale fingerprint,
+stale fence, wrong node and write token in order.
+
+TestPartitionOwnershipValidationAllocations uses AllocsPerRun(100) for
+both ownership and write validation. The last column bounds allocations
+above Normalize for each operation. Twenty repeats passed. CPU timing
+deferred at load 9.19/9.30/9.28.
+
+| Topology | Total on e29aacb35 | Normalize on e29aacb35 | Extra after, upper bound |
+| --- | ---: | ---: | ---: |
+| Single node | ≤2 | 1 | 1 |
+| Three nodes, implicit primary | 4 | 1 | 1 |
+| Three nodes, middle primary | 4 | 1 | 1 |
+| One shard, two replicas | 5 | 3 | 1 |
