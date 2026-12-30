@@ -23,14 +23,14 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-30 15:32 SGT
+## Current audit snapshot — 2026-12-30 15:40 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,096 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,097 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 215/215, and supplementary FTS 260/260. It found zero unmapped
-IDs, 1,376 source-to-mechanism edges, and 1,100 distinct mechanisms
-including CP4910 command suggestion prefix skipping.
-The totals are 589 represented, 268 excluded, 243 held, zero unresolved,
+Redpanda 216/216, and supplementary FTS 260/260. It found zero unmapped
+IDs, 1,377 source-to-mechanism edges, and 1,101 distinct mechanisms
+including CP4912 bitmap storage.
+The totals are 590 represented, 268 excluded, 243 held, zero unresolved,
 and zero eligible. RPD-066 covers both replay and restore reservations.
 See CP4860a, CP4861 and CP4897 in `GOAL_PROGRESS.md`.
 
@@ -309,6 +309,7 @@ See CP4860a, CP4861 and CP4897 in `GOAL_PROGRESS.md`.
 | hll-register-merge | C223 C223a FTS-172 | represented | CP4251 | Matching precision allows per-register maxima. |
 | count-min-merge | C223 C223b | represented | CP4251 | Matching shapes allow saturating counter merges. |
 | count-min-base64-writer | RPD-215 | held | CP4909 | CP4905 normal timer controls closed. CP4908 rejected the 192-counter builder (+1,888 B writer frame) and CP4909 rejected direct three-counter output (+56 B). Require a distinct design without frame growth. |
+| bitmap-storage-fragment-decode | RPD-216 | represented | CP4912 | LevelDB decodes independently padded Roaring and sparse containers directly into record space with checked length and fallback. No replication claim. |
 | tdigest-centroid-codec | C223 C223d | represented | CP4251 | Compact centroid frames validate order and compression before merging. |
 | bounded-topk-merge | C222 | represented | CP4251 | TopK.Merge combines partition states with bounded capacity. |
 | streaming-sketches | CH-039 | represented | CP4251 | Global approximate distinct and percentile queries stream. Grouped shapes retain fallback. |

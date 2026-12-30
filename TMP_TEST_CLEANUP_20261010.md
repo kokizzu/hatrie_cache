@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4912 Fixed bitmap storage — 2026-12-30 15:40 SGT
+
+On 93032e9ff the agent-tools test target ran PKG=./hat/hatCache with
+`RUN=^Test(BitmapFixedStructured|FixedStructured|CanonicalFixedStructured)`.
+Wait 0.00s, execution 15.56s, 35 passed. Immediate
+`make -s optimization-tmp-current-status` returned zero owned paths.
+The first adoption audit caught a stale crosswalk total of 1,096.
+Owned paths remained zero. Updated both primary and combined totals.
+
 ## CP4911 Command distance — 2026-12-30 15:36 SGT
 
 On 9163e01b0, `make -s test-rpd197-frames` failed on the missing checker
