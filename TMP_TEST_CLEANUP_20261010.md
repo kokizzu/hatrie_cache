@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5127 Async replication byte admission — 2026-12-31 06:16 SGT
+
+Used agent-tools Makefile test PKG=./hat/hatCache on 6dec9942c and the changed queue path.
+Times below give scheduling wait plus execution in seconds.
+
+- RUN=^TestTR050ReplicationByteBudget passed 8 before (48.34 + 15.27) and 80 with GOFLAGS=-count=10 after (47.87 + 15.25).
+- RUN=^TestTR050ReplicationByteBudgetAdmissionWork with -count=1 -covermode=count and private profiles passed before (12.42 + 24.25) and after (22.63 + 18.73).
+- GOFLAGS=-race make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|TR050ReplicationByteBudget|ReplicationJobEstimatedBytes|AsyncOutboxQueues|JournalBackedReplicationOutbox)' passed 106 (0 + 51.94).
+- Removed both profiles and cleanup plans via exact-path preview, apply and verification. Five optimization-tmp-current-status checks returned zero. Final scoped /tmp scan empty.
+
 ## CP5126 Async replication target planning — 2026-12-31 06:08 SGT
 
 Agent-tools test PKG=./hat/hatCache RUN=^TestReplicationPlannedTargets

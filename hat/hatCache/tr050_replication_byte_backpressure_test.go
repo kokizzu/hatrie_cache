@@ -31,6 +31,67 @@ func tr050LegacyPrepareAsyncJobForQueue(replicator *HTTPReplicator, job replicat
 	return false
 }
 
+func TestTR050ReplicationByteBudgetAdmissionWork(t *testing.T) {
+	job := tr050ReplicationJob(129, 0)
+	job.tasks = replicationGroupingBenchmarkTasks(8, 64)
+	for i := range job.tasks {
+		job.tasks[i].payload.Batch = []CacheCommandRequest{{Key: "nested", BinaryValue: []byte("data")}}
+	}
+	r := &HTTPReplicator{
+		queue: make(chan replicationJob, 1), maxQueueBytes: ^uint64(0),
+		pending: make([]replicationQueueMeta, 128, 129),
+	}
+	for i := range r.pending {
+		r.pending[i].id = uint64(i + 1)
+	}
+	restore, admitted := r.prepareAsyncJobForQueue(job)
+	if restore || !admitted || len(r.pending) != 129 {
+		t.Fatal("expected one new pending job")
+	}
+	meta := r.pending[128]
+	if meta.id != job.id || meta.key != job.result.Key || meta.enqueuedAt != job.enqueuedAt ||
+		meta.estimatedBytes == 0 || meta.estimatedBytes != r.queueStats.EstimatedQueuedBytes || len(meta.targets) != len(job.tasks) {
+		t.Fatal("incorrect queue metadata")
+	}
+	for i := range job.tasks {
+		if meta.targets[i] != job.tasks[i].target.ID {
+			t.Fatal("target order or multiplicity changed")
+		}
+	}
+}
+
+func TestTR050ReplicationByteBudgetRestoreAndDuplicate(t *testing.T) {
+	job := tr050ReplicationJob(4, 128)
+	size := replicationJobEstimatedBytes(job)
+	for _, budget := range []uint64{0, size} {
+		r := &HTTPReplicator{
+			queue: make(chan replicationJob, 2), maxQueueBytes: budget,
+			outboxRestoreCursor: job.id,
+		}
+		if restore, ok := r.prepareAsyncJobForQueue(job); !restore || !ok {
+			t.Fatal("cursor should defer the admitted job")
+		}
+		r.outboxRestoreCursor = 0
+		duplicate := tr050ReplicationJob(job.id, 4096)
+		if restore, ok := r.prepareAsyncJobForQueue(duplicate); restore || !ok {
+			t.Fatal("duplicate should bypass the exhausted budget")
+		}
+		r.outboxRestoreBacklog = true
+		if restore, ok := r.prepareAsyncJobForQueue(duplicate); !restore || !ok {
+			t.Fatal("backlog should defer duplicate")
+		}
+		if len(r.pending) != 1 || r.removePendingLocked(job.id) != size || r.queueStats.EstimatedQueuedBytes != 0 {
+			t.Fatal("duplicate changed accounting")
+		}
+	}
+	r := &HTTPReplicator{queue: make(chan replicationJob, 1), maxQueueBytes: ^uint64(0)}
+	r.queueStats.EstimatedQueuedBytes = ^uint64(0) - 1
+	r.queueStats.EstimatedInFlightBytes = 2
+	if restore, ok := r.prepareAsyncJobForQueue(job); restore || ok || len(r.pending) != 0 {
+		t.Fatal("saturated byte sum must reject admission")
+	}
+}
+
 func TestTR050ReplicationByteBudgetAdmission(t *testing.T) {
 	first := tr050ReplicationJob(1, 128)
 	firstEstimate := replicationJobEstimatedBytes(first)

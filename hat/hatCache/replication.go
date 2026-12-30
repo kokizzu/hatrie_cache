@@ -1280,19 +1280,17 @@ func (replicator *HTTPReplicator) prepareAsyncJobForQueue(job replicationJob) (r
 	if replicator.pendingAsyncJobLocked(job.id) {
 		return replicator.outboxRestoreBacklog || job.id <= replicator.outboxRestoreCursor, true
 	}
-	if !replicator.asyncQueueBytesAvailableLocked(replicationJobEstimatedBytes(job)) {
+	estimatedBytes := replicationJobEstimatedBytes(job)
+	if !replicator.asyncQueueBytesAvailableLocked(estimatedBytes) {
 		return false, false
 	}
-	replicator.appendPendingAsyncJobLocked(job)
-	if replicator.outboxRestoreBacklog || job.id <= replicator.outboxRestoreCursor {
-		return true, true
-	}
-	return false, true
+	replicator.appendNewPendingAsyncJobLocked(&job, estimatedBytes)
+	return replicator.outboxRestoreBacklog || job.id <= replicator.outboxRestoreCursor, true
 }
 
 func (replicator *HTTPReplicator) pendingAsyncJobLocked(id uint64) bool {
-	for _, meta := range replicator.pending {
-		if meta.id == id {
+	for i := range replicator.pending {
+		if replicator.pending[i].id == id {
 			return true
 		}
 	}
@@ -1396,12 +1394,14 @@ func replicationCommandValueResidentBytes(value any) uint64 {
 }
 
 func (replicator *HTTPReplicator) appendPendingAsyncJobLocked(job replicationJob) {
-	for _, meta := range replicator.pending {
-		if meta.id == job.id {
-			return
-		}
+	if !replicator.pendingAsyncJobLocked(job.id) {
+		replicator.appendNewPendingAsyncJobLocked(&job, replicationJobEstimatedBytes(job))
 	}
-	estimatedBytes := replicationJobEstimatedBytes(job)
+}
+
+// The caller checked that the ID is absent under the same lock. Charge
+// exactly the estimate used for admission, including for nested payloads.
+func (replicator *HTTPReplicator) appendNewPendingAsyncJobLocked(job *replicationJob, estimatedBytes uint64) {
 	replicator.pending = append(replicator.pending, replicationQueueMeta{
 		id:             job.id,
 		key:            job.result.Key,

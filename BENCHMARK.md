@@ -72317,3 +72317,24 @@ bytes were at least 50% lower for 1/1, 3/12, 16/64, 64/1024 and 128/128
 targets/tasks in all three focused repeats. These are planning costs only.
 CPU timing including the shared splitter awaits CP4493 and FTS-205
 (14.80/14.27/13.51).
+
+## CP5127 — Async replication byte admission
+
+TestTR050ReplicationByteBudgetAdmissionWork admits one new ID under a
+configured byte limit with 128 pending IDs, 64 tasks across eight targets,
+one nested command per task and no cached estimate. Count-mode coverage
+on 6dec9942c and the same fixture after reusing the admission estimate
+and absence check under the queue lock gave these execution counts.
+
+| Work per admission | Before | After |
+| --- | ---: | ---: |
+| Pending ID comparisons | 256 | 128 |
+| Job estimates | 2 | 1 |
+| Task visits during estimation | 128 | 64 |
+| Saturating byte additions | 1924 | 963 |
+
+Disabled limits and outbox refill retain duplicate checks. Tests cover
+restore decisions, duplicate IDs at capacity, target order, saturation
+and accounting on removal. CP4798 concerns transport buffer lifetime
+after timeout and remains separate. CPU timing awaits CP4493 and FTS-205
+with lower host load (14.68/15.09/14.06). No latency claim.
