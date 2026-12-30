@@ -79819,7 +79819,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 05:07 (0:02) CP5109 — [Connector restore history ownership](BENCHMARK.md#cp5109--connector-restore-history-ownership). Saved 64 allocations with and without subsequent stops in ordinary builds. Race instrumentation showed no savings. Passed 380 focused and 235 pipeline race checks.
 - [x] 2026-12-31 05:10 (0:01) CP5110 — [Async insert deduplication snapshot sorting](BENCHMARK.md#cp5110--async-insert-deduplication-snapshot-sorting). Four allocations fell to at most one for 2, 64 and 1024 records. Passed 20 focused repeats and 236 pipeline race checks.
 - [x] 2026-12-31 05:13 (0:01) CP5111 — [Direct HAD1 frame encoding](BENCHMARK.md#cp5111--direct-had1-frame-encoding). Recovered the encoder from 78d5d9b78. Two allocations fell to at most one across five sizes. Passed 40 focused and 238 pipeline race checks.
-- [ ] CP5112 — Screen direct append of HAD1 frames into the compaction buffer. Check failed attempts, mixed-size byte parity, size and invalid-input error precedence, atomicity, replay and allocations first.
+- [x] 2026-12-31 05:15 (0:01) CP5112 — [Direct HAD1 compaction](BENCHMARK.md#cp5112--direct-had1-compaction). Compact fell from 96 allocations to 32 for 64 mixed records. File parity, replay, failed replacement checks and 239 pipeline race checks passed.
+- [ ] CP5113 — Screen HAD1 replay for excess record slice growth. Compare mixed, tiny and maximum frames, corrupt and truncated tails, ownership and memory costs before implementation.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

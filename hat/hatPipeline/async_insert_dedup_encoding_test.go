@@ -2,8 +2,12 @@ package hatPipeline
 
 import (
 	"bytes"
+	"context"
 	"encoding/binary"
 	"hash/crc32"
+	"os"
+	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -15,6 +19,69 @@ func dedupEncodingFixture(n int) AsyncInsertDedupRecord {
 		r.Digest[i] = byte(i)
 	}
 	return r
+}
+
+func TestAsyncInsertDedupCompactFrames(t *testing.T) {
+	ctx := context.Background()
+	var records, want []AsyncInsertDedupRecord
+	var wire []byte
+	for i := 0; i < 64; i++ {
+		n := []int{1, 127, 128, 256, 512}[i%5]
+		r := dedupEncodingFixture(n)
+		r.ID = string(rune('A'+i%26)) + r.ID[1:]
+		r.Digest[0] = byte(i)
+		frame, err := encodeAsyncInsertDedupFrame(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		wire = append(wire, frame...)
+		r.ExpiresAt = r.ExpiresAt.UTC()
+		want = append(want, r)
+		r.Source = " " + r.Source + "\t"
+		records = append(records, r)
+	}
+	path := filepath.Join(t.TempDir(), "ledger")
+	store, err := NewAsyncInsertDedupFileStore(AsyncInsertDedupFileStoreOptions{Path: path, MaxBytes: len(wire)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	allocs := testing.AllocsPerRun(5, func() {
+		if err := store.Compact(ctx, records); err != nil {
+			t.Fatal(err)
+		}
+	})
+	t.Logf("64 records, %d bytes: %g allocations", len(wire), allocs)
+	if allocs >= 64 {
+		t.Errorf("expected fewer allocations than records, got %g", allocs)
+	}
+	check := func() {
+		t.Helper()
+		if got, err := os.ReadFile(path); err != nil || !bytes.Equal(got, wire) {
+			t.Fatalf("compacted bytes changed: %v", err)
+		}
+		if got, err := store.Load(ctx); err != nil || !slices.Equal(got, want) {
+			t.Fatalf("replay mismatch: %v", err)
+		}
+	}
+	check()
+	invalid := append(slices.Clone(records), AsyncInsertDedupRecord{})
+	if err := store.Compact(ctx, invalid); err != ErrAsyncInsertDedupInvalid {
+		t.Fatalf("invalid next record at exact limit: %v", err)
+	}
+	check()
+	small, err := NewAsyncInsertDedupFileStore(AsyncInsertDedupFileStoreOptions{Path: path, MaxBytes: len(wire) - 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := small.Compact(ctx, invalid); err != ErrAsyncInsertDedupFileTooLarge {
+		t.Fatalf("overflow before invalid record: %v", err)
+	}
+	check()
+	if err := store.Compact(ctx, nil); err != nil {
+		t.Fatal(err)
+	}
+	wire, want = nil, nil
+	check()
 }
 
 func TestAsyncInsertDedupFrameExactEncoding(t *testing.T) {

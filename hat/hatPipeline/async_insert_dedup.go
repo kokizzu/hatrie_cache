@@ -461,14 +461,11 @@ func (store *AsyncInsertDedupFileStore) Compact(ctx context.Context, records []A
 	}
 	data := make([]byte, 0)
 	for _, record := range records {
-		frame, err := encodeAsyncInsertDedupFrame(record)
+		var err error
+		data, err = appendAsyncInsertDedupFrame(data, record, store.maxBytes)
 		if err != nil {
 			return err
 		}
-		if len(data) > store.maxBytes-len(frame) {
-			return ErrAsyncInsertDedupFileTooLarge
-		}
-		data = append(data, frame...)
 	}
 	store.mu.Lock()
 	defer store.mu.Unlock()
@@ -536,6 +533,10 @@ func normalizeAsyncInsertDedupRecord(record AsyncInsertDedupRecord) (AsyncInsert
 }
 
 func encodeAsyncInsertDedupFrame(record AsyncInsertDedupRecord) ([]byte, error) {
+	return appendAsyncInsertDedupFrame(nil, record, MaxAsyncInsertDedupFileMaxBytes)
+}
+
+func appendAsyncInsertDedupFrame(dst []byte, record AsyncInsertDedupRecord, maxBytes int) ([]byte, error) {
 	record, err := normalizeAsyncInsertDedupRecord(record)
 	if err != nil {
 		return nil, err
@@ -547,7 +548,17 @@ func encodeAsyncInsertDedupFrame(record AsyncInsertDedupRecord) ([]byte, error) 
 	if uint64(payloadLength) > uint64(^uint32(0)) {
 		return nil, ErrAsyncInsertDedupFileTooLarge
 	}
-	frame := make([]byte, 12+payloadLength)
+	frameLength := 12 + payloadLength
+	if len(dst) > maxBytes-frameLength {
+		return nil, ErrAsyncInsertDedupFileTooLarge
+	}
+	start := len(dst)
+	if dst == nil {
+		dst = make([]byte, frameLength)
+	} else {
+		dst = slices.Grow(dst, frameLength)[:start+frameLength]
+	}
+	frame := dst[start:]
 	copy(frame, "HAD1")
 	binary.LittleEndian.PutUint32(frame[4:8], uint32(payloadLength))
 	position := 8
@@ -559,7 +570,7 @@ func encodeAsyncInsertDedupFrame(record AsyncInsertDedupRecord) ([]byte, error) 
 	position += 8
 	position += copy(frame[position:], record.Digest[:])
 	binary.LittleEndian.PutUint32(frame[position:], crc32.Checksum(frame[8:position], asyncInsertDedupCRCTable))
-	return frame, nil
+	return dst, nil
 }
 
 func decodeAsyncInsertDedupFrames(data []byte) ([]AsyncInsertDedupRecord, error) {

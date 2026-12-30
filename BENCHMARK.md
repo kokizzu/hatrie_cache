@@ -71960,3 +71960,28 @@ Castagnoli CRC, replay, normalization, invalid records, pre-epoch time
 and output isolation passed before and after. The historical five-sample
 CPU results in 78d5d9b78 were sequential and unpinned. No fresh CPU or
 filesystem speed claim pending FTS-205 and CP4493 (12.70/13.50/11.93).
+
+## CP5112 — Direct HAD1 compaction
+
+CH-U01 Compact now writes each frame directly into the growing ledger
+buffer. Validation still precedes the per-record size check. The file
+replacement and sync sequence is unchanged. No matching prior rejection
+found. This change does not revisit the expiry heap.
+
+TestAsyncInsertDedupCompactFrames used five measured Compact calls
+after warm-up with 64 records cycling through ID lengths 1, 127, 128,
+256 and 512. The file limit was set to the exact encoded size.
+
+| Ledger bytes | c110a49da allocations per call | Candidate |
+| ---: | ---: | ---: |
+| 26060 | 96 | 32 |
+
+Only the allocation threshold failed before the change. Both versions
+matched concatenated standalone frames and replayed all records. An
+invalid next record at the limit and an earlier one-byte overflow
+returned their original errors without replacing the file. Empty
+compaction cleared the ledger. The fixture took 0.01s before and 2.85s
+after on a busy host, including file syncs. Three follow-up runs of
+the whole deduplication test group took 0.161s combined. Test durations
+cannot establish throughput. CPU timing awaits CP4493 and FTS-205
+(12.15/13.18/12.06).
