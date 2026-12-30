@@ -1,14 +1,39 @@
 package hatCache
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"reflect"
 	"testing"
 )
+
+type entriesFailWriter struct {
+	rec      *httptest.ResponseRecorder
+	accept   int
+	attempt  []byte
+	writes   int
+	statuses []int
+}
+
+func (w *entriesFailWriter) Header() http.Header { return w.rec.Header() }
+
+func (w *entriesFailWriter) WriteHeader(code int) {
+	w.statuses = append(w.statuses, code)
+	w.rec.WriteHeader(code)
+}
+
+func (w *entriesFailWriter) Write(p []byte) (int, error) {
+	w.writes++
+	w.attempt = bytes.Clone(p)
+	n, _ := w.rec.Write(p[:min(w.accept, len(p))])
+	return n, io.ErrClosedPipe
+}
 
 func TestMonitoringEntriesRouteWire(t *testing.T) {
 	ht := newTestTrie(t)
@@ -69,6 +94,20 @@ func TestMonitoringEntriesRouteWire(t *testing.T) {
 					tc.name == "emptyNext" && (page.Next == nil || *page.Next != "") ||
 					tc.name == "full" && (page.Next == nil || *page.Next != "page:255") {
 					t.Fatal("wrong cursor")
+				}
+				// Both builds must attempt the same complete response once,
+				// even if the connection fails just before the newline.
+				for _, accept := range []int{0, len(body) / 2, len(body) - 1} {
+					w := &entriesFailWriter{rec: httptest.NewRecorder(), accept: accept}
+					handler.ServeHTTP(w, httptest.NewRequest(req.Method, req.URL.String(), nil))
+					got := w.rec.Result()
+					got.Body.Close()
+					if len(w.statuses) != 1 || w.statuses[0] != tc.status || got.StatusCode != tc.status ||
+						!reflect.DeepEqual(got.Header, resp.Header) || w.writes != 1 ||
+						!bytes.Equal(w.attempt, body) || !bytes.Equal(w.rec.Body.Bytes(), body[:accept]) {
+						t.Fatalf("accept=%d statuses=%v writes=%d attempted=%d accepted=%d",
+							accept, w.statuses, w.writes, len(w.attempt), w.rec.Body.Len())
+					}
 				}
 			}
 			if os.Getenv("HATRIE_ENTRIES_CAPTURE") == "1" {

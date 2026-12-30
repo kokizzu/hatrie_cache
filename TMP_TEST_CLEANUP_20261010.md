@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4892 interrupted writes — 2026-12-30 13:50 SGT
+
+On 319fa6b18 test-monitoring-entries-json-primary ENTRIES_ROUTE_CHECK=1
+passed at 13:49 (81.22s baseline) and 13:50 (63.87s expanded).
+Both builds matched ten responses and the expanded run passed 36 failure
+checks. Both immediate owned-temp audits returned zero. Verified absence
+of /tmp/hatrie-primary-fixtures.6JTkfJXn and /tmp/hatrie-primary-fixtures.rwhQ1z8o.
+
 ## CP4891 paired runner — 2026-12-30 13:44 SGT
 
 On 6c0270c30 test-sql-projection-pairs failed on the missing binary

@@ -66792,3 +66792,14 @@ parallel projection target is unchanged. After the prerequisite, use
 a clean synchronized master and the exclusive scheduler. Preserve
 recovery-artifacts/sql76-combined-001/controls.jsonl for review, including
 any incomplete or rejected run. No CPU result or production change.
+
+## CP4892 Monitoring entries interrupted writes — 2026-12-30
+
+On 319fa6b18 run `make -s test-monitoring-entries-json-primary ENTRIES_ROUTE_CHECK=1`.
+The original ten responses matched before and after extending CP4633.
+For each of six successful pages, the test writer returned io.ErrClosedPipe
+after accepting zero bytes, half the body or everything except the newline.
+Both builds passed all 18 cases independently against their matched responses.
+Each sent one explicit status, identical headers and one complete write
+attempt. The accepted bytes matched the expected prefix without a retry.
+This covers handler behavior only. CP4406 CPU and byte gates remain open.
