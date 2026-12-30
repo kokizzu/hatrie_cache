@@ -143,7 +143,9 @@ func TestFixedBinaryDecodeRetention(t *testing.T) {
 }
 
 func TestFixedBinaryDecodeOwnership(t *testing.T) {
-	for _, want := range fixedBinaryEntries(t) {
+	entries := fixedBinaryEntries(t)
+	measure := isolateSnapshotHeap(t, "FIXED")
+	for _, want := range entries {
 		t.Run(want.Key, func(t *testing.T) {
 			wire, err := marshalLevelDBEntryBinary(want)
 			if err != nil || !levelDBEntryDataIsBinary(wire) {
@@ -153,6 +155,18 @@ func TestFixedBinaryDecodeOwnership(t *testing.T) {
 			got, err := decodeLevelDBEntryForKey(want.Key, wire)
 			if err != nil || !reflect.DeepEqual(got, want) {
 				t.Fatalf("initial decode mismatch: %v", err)
+			}
+			if measure {
+				checkSnapshotHeap(t, "fixed", want.Key, func() snapshotEntry {
+					entry, err := decodeLevelDBEntryForKey(want.Key, wire)
+					if err != nil {
+						t.Fatal(err)
+					}
+					return entry
+				}, func(entry snapshotEntry) bool {
+					return bytes.Equal(wire, before) && reflect.DeepEqual(entry, want)
+				})
+				return
 			}
 			var held snapshotEntry
 			allocs := testing.AllocsPerRun(30, func() {

@@ -69753,3 +69753,34 @@ no partial results. All five legacy JSON payload tests passed.
 The non-race run reproduced CP5009 allocation counts and stack frames.
 Dynamic byte controls matched the CP5007 manifest and baseline costs.
 Fixed payload heap bytes and CPU timing remain open.
+
+## CP5011 — Fixed binary decode heap comparison
+
+On 0930fa770, `test-fixed-binary-decode-owned` compared primary and
+the CP5009 overlay with one P and automatic GC disabled. Each process
+stopped the timer after fixture setup and verified its restart. All six
+batches of ten retained entries per case agreed exactly within each
+build. No collection occurred during measurement. All 1080 entries
+matched their references and the source records stayed unchanged.
+Allocation counts matched the independent 30-run checks.
+
+Averages per `decodeLevelDBEntryForKey` from ten calls follow. Each
+block represents five percentage points of allocated bytes saved,
+rounded to the nearest block.
+
+| Record | Primary allocs | Primary B | Trial allocs | Trial B | Saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Bloom | 7 | 880 | 6 | 656 | 25.5% █████ |
+| Count-Min | 7 | 6579.2 | 6 | 3507.2 | 46.7% █████████ |
+| HyperLogLog | 7 | 6544 | 6 | 3472 | 46.9% █████████ |
+| Cuckoo | 7 | 1840 | 6 | 1136 | 38.3% ████████ |
+| Built XOR | 7 | 592 | 6 | 544 | 8.1% ██ |
+| Large XOR | 7 | 14064 | 6 | 7280 | 48.2% ██████████ |
+| Empty XOR | 5 | 496 | 5 | 496 | 0.0% · |
+| Staged XOR | 12 | 624 | 12 | 624 | 0.0% · |
+| String | 4 | 344 | 4 | 344 | 0.0% · |
+
+The large XOR record saved 6784 B per decode. Count-Min and HyperLogLog
+each saved 3072 B. The three controls and all 18 dynamic byte cases
+kept their original heap costs. These figures measure allocation
+traffic. CPU timing and production adoption remain open.

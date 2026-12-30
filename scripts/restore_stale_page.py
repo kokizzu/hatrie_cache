@@ -494,7 +494,7 @@ func checkXorSnapshot(snapshot *xorFilterSnapshot, validateBytes bool) error {""
 def snapshot_heap(binary, arm, env, cwd, costs, family):
     start = time.monotonic()
     test = {"CUCKOO": "TestCuckooSnapshotWire", "XOR": "TestXorSnapshotWriterOwnership",
-            "BINARY": "TestSnapshotValueBinaryBytesOwnership"}[family]
+            "BINARY": "TestSnapshotValueBinaryBytesOwnership", "FIXED": "TestFixedBinaryDecodeOwnership"}[family]
     isolated = dict(env, GOMAXPROCS="1", GOGC="off")
     isolated[f"HATRIE_{family}_HEAP"] = "isolated"
     result = subprocess.run([binary, "-test.v", f"-test.run=^{test}$"], cwd=cwd, env=isolated,
@@ -555,7 +555,7 @@ def binary_value_bytes(safety=False, cpu=False, fixed=False):
         tests += tuple(f"LevelDBBinary{kind}{suffix}" for kind in
                        ("BloomFilter", "CountMinSketch", "HyperLogLog", "CuckooFilter", "XorFilter")
                        for suffix in ("UsesBinaryValuePayload", "StillReadsLegacyJSONPayload"))
-    fixed_costs = []
+    fixed_batches = []
     targets = ("bf", "cms", "hll", "cf", "built", "large")
     controls = ("empty", "staged", "control")
     sizes = (0, 1, 2, 3, 24, 25, 127, 128, 65536)
@@ -601,8 +601,9 @@ def binary_value_bytes(safety=False, cpu=False, fixed=False):
                 samples = re.findall(r"fixed-binary-cost (\w+) (\d+)", result.stdout)
                 if tuple(name for name, _ in samples) != targets + controls:
                     raise ValueError("missing fixed binary decoder cases")
-                fixed_costs.append({name: int(n) for name, n in samples})
-                print(arm, "fixed decode allocations", fixed_costs[-1], flush=True)
+                if not safety:
+                    counts = {name: int(n) for name, n in samples}
+                    fixed_batches.append(snapshot_heap(binary, arm, env, source.parent, counts, "FIXED"))
             for version in (1, 2):
                 prefix = f"--- PASS: TestSnapshotValueBinaryBytesRetention/v{version}/concurrent/reader"
                 if result.stdout.count(prefix) != 4:
@@ -622,10 +623,10 @@ def binary_value_bytes(safety=False, cpu=False, fixed=False):
             raise SystemExit("reject binary snapshot stack growth")
         primary, trial = batches
         if fixed:
-            old, new = fixed_costs
-            if (primary != trial or any(new[k] >= old[k] for k in targets)
+            old, new = fixed_batches
+            if (primary != trial or any(new[k][0] > old[k][0] - 10 or new[k][1] >= old[k][1] for k in targets)
                     or any(new[k] != old[k] for k in controls)):
-                raise SystemExit("reject fixed binary decoder allocation tradeoff")
+                raise SystemExit("reject fixed binary decoder heap tradeoff")
             return
         for v, n in expected:
             name = f"v{v}_{n}"

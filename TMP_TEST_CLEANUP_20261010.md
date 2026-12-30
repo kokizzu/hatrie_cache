@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5011 Fixed binary decode heap comparison — 2026-12-30 22:53 SGT
+
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=test-fixed-binary-decode-owned` passed in 100.08s after a 14.63s wait. Primary build/checks took 51.36/0.52s and trial took 47.33/0.47s. Fixed heap checks took 0.02s per build within those checks.
+- [x] Verified removal of `/tmp/hatrie-sql-in-jdy_dl4q`. `make -s optimization-tmp-current-status` reported zero.
+
 ## CP5010 Fixed binary decode concurrency — 2026-12-30 22:49 SGT
 
 - [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestFixedBinaryDecodeRetention$'` passed 55 baseline tests in 17.55s after a 2.60s wait.
