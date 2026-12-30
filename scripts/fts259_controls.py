@@ -12,6 +12,7 @@ from sql_secondary_controls import require_fts205
 
 
 PLAN = gate.FTS259
+TDIGEST_INPUTS_SHA256 = "2c4d9e7bd83f7bde4a311462b3d200c2ec9cc25bff0de6c1a244a3a3a83fa65c"
 # CP4926 ordered names, values and JSON outputs.
 ROARING_INPUTS_SHA256 = "c364090ee44b6dc98b5781ea885b70dd865a779d08d1a011e5cdf7b0a33d0952"
 
@@ -55,7 +56,7 @@ def run(head, tmp):
     if metadata["primary_sha256"] == metadata[PLAN.candidate + "_sha256"]:
         raise ValueError("identical binaries")
     if PLAN in (gate.SPARSE_SPLIT, gate.ROARING_SPLIT, gate.HLL_OWNED, gate.BLOOM_OWNED,
-                gate.CMS_OWNED, gate.QUANTILE_BORROWED):
+                gate.CMS_OWNED, gate.QUANTILE_BORROWED, gate.TDIGEST_VIEW):
         manifest = (tmp / "primary.inputs").read_bytes()
         rows = [line.split() for line in manifest.decode().splitlines()]
         digest = hashlib.sha256(manifest).hexdigest()
@@ -64,6 +65,7 @@ def run(head, tmp):
                 or (PLAN == gate.BLOOM_OWNED and digest != BLOOM_INPUTS_SHA256)
                 or (PLAN == gate.CMS_OWNED and digest != CMS_INPUTS_SHA256)
                 or (PLAN == gate.QUANTILE_BORROWED and digest != QUANTILE_INPUTS_SHA256)
+                or (PLAN == gate.TDIGEST_VIEW and digest != TDIGEST_INPUTS_SHA256)
                 or (PLAN == gate.ROARING_SPLIT and digest != ROARING_INPUTS_SHA256)
                 or (PLAN == gate.SPARSE_SPLIT and any(len(row) != 3 or row[1] != "7" for row in rows))
                 or any(not row for row in rows)
@@ -96,6 +98,9 @@ if __name__ == "__main__":
         del sys.argv[1]
     elif sys.argv[1:2] == ["--cms"]:
         PLAN = gate.CMS_OWNED
+        del sys.argv[1]
+    elif sys.argv[1:2] == ["--tdigest"]:
+        PLAN = gate.TDIGEST_VIEW
         del sys.argv[1]
     elif sys.argv[1:2] == ["--quantile"]:
         PLAN = gate.QUANTILE_BORROWED

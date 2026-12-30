@@ -2,6 +2,7 @@ package hatDataStructure
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/binary"
 	"errors"
 	"math"
@@ -149,24 +150,45 @@ func TestAggregateStateEnvelopeDetachedPayload(t *testing.T) {
 	}
 }
 
+func tdigestDecodeWire(t testing.TB, n int) []byte {
+	t.Helper()
+	digest, err := NewTDigest(100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	values := make([]float64, n)
+	for i := range values {
+		values[i] = float64((i*37)%10000) + float64(i%11)/11
+	}
+	if n > 0 {
+		digest.AddValidBatch(values)
+	}
+	wire, err := digest.MarshalAggregateState()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return wire
+}
+
+func BenchmarkTDigestPayloadDecode(b *testing.B) {
+	for _, n := range []int{0, 1, 4096, 16384} {
+		b.Run(strconv.Itoa(n), func(b *testing.B) {
+			wire := tdigestDecodeWire(b, n)
+			b.ReportAllocs()
+			for b.Loop() {
+				d, err := NewTDigestFromAggregateState(wire)
+				if err != nil || d.count != uint64(n) {
+					b.Fatalf("decode count %d, error %v", d.count, err)
+				}
+			}
+		})
+	}
+}
+
 func TestTDigestAggregateStateDecodeOwnership(t *testing.T) {
 	for _, n := range []int{0, 1, 4096, 16384} {
 		t.Run(strconv.Itoa(n), func(t *testing.T) {
-			digest, err := NewTDigest(100)
-			if err != nil {
-				t.Fatal(err)
-			}
-			values := make([]float64, n)
-			for i := range values {
-				values[i] = float64((i*37)%10000) + float64(i%11)/11
-			}
-			if n > 0 {
-				digest.AddValidBatch(values)
-			}
-			wire, err := digest.MarshalAggregateState()
-			if err != nil {
-				t.Fatal(err)
-			}
+			wire := tdigestDecodeWire(t, n)
 			original := bytes.Clone(wire)
 			decode := func() TDigest {
 				d, err := NewTDigestFromAggregateState(wire)
@@ -176,6 +198,7 @@ func TestTDigestAggregateStateDecodeOwnership(t *testing.T) {
 				return d
 			}
 			first, second := decode(), decode()
+			t.Logf("tdigest-input %d %d %d %x", n, len(first.centroids), len(wire), sha256.Sum256(wire))
 			if first.centroids == nil || cap(first.centroids) != len(first.centroids) || first.count != uint64(n) {
 				t.Fatal("unexpected decoded shape")
 			}

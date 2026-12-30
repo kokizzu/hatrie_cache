@@ -12,7 +12,7 @@ elif [[ ${1:-} == roaring-cpu ]]; then
     python3 -B scripts/fts259_controls.py --roaring "$base"
 elif [[ ${1:-} == rpd215-owned-cpu ]]; then
     python3 -B scripts/fts259_controls.py --cms "$base"
-elif [[ ${1:-} == hll-cpu || ${1:-} == bloom-cpu || ${1:-} == quantile-cpu ]]; then
+elif [[ ${1:-} == hll-cpu || ${1:-} == bloom-cpu || ${1:-} == quantile-cpu || ${1:-} == tdigest-cpu ]]; then
     python3 -B scripts/fts259_controls.py "--${1%-cpu}" "$base"
 fi
 scratch=$(mktemp -d /tmp/hatrie-primary-fixtures.XXXXXXXX)
@@ -28,7 +28,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    tdigest-decode|tdigest-payload|tdigest-safety) fixtures=(hat/hatDataStructure/tdigest_decode_test.go) ;;
+    tdigest-decode|tdigest-payload|tdigest-safety|tdigest-inputs|tdigest-cpu) fixtures=(hat/hatDataStructure/tdigest_decode_test.go) ;;
     quantile-consumers) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatCache/quantile_consumers_test.go) ;;
     quantile-reach) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatDataStructure/quantile_reachability_test.go) ;;
     quantile-memory|quantile-classes) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatCache/quantile_memory_test.go) ;;
@@ -106,7 +106,7 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
-if [[ ${1:-} == tdigest-decode || ${1:-} == tdigest-payload || ${1:-} == tdigest-safety ]]; then
+if [[ ${1:-} == tdigest-* ]]; then
     codec=hat/hatDataStructure/tdigest_aggregate_state.go
     candidate=owned
     if [[ $1 != tdigest-decode ]]; then candidate=view; fi
@@ -150,6 +150,17 @@ func decodeAggregateStateEnvelope(data []byte, detach bool) (AggregateStateEnvel
             continue
         fi
         go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
+        if [[ $1 == tdigest-inputs || $1 == tdigest-cpu ]]; then
+            ./"$arm.test" -test.list '^BenchmarkTDigestPayloadDecode$' | grep -Fx BenchmarkTDigestPayloadDecode
+            GOMAXPROCS=1 ./"$arm.test" -test.v -test.run '^TestTDigestAggregateState' > "$arm.log" || { cat "$arm.log"; exit 1; }
+            awk '$2 == "tdigest-input" {
+                if (NF != 6 || seen[$3]++ || length($6) != 64) exit 1
+                print $3, $4, $5, $6
+            }' "$arm.log" > "$arm.inputs"
+            test "$(wc -l < "$arm.inputs")" -eq 4
+            echo "$arm inputs including build in $((SECONDS-started))s"
+            continue
+        fi
         GOMAXPROCS=1 HATRIE_TDIGEST_DECODE_HEAP=1 ./"$arm.test" -test.v -test.run '^Test(TDigestAggregateState|AggregateStateEnvelope|AggregateStateRegistry)' | tee "$arm.log"
         grep -q '^--- PASS: TestAggregateStateEnvelopeDetachedPayload ' "$arm.log"
         sed -n 's/^.*: tdigest-decode-heap //p' "$arm.log" > "$arm.heap"
@@ -160,6 +171,16 @@ func decodeAggregateStateEnvelope(data []byte, detach bool) (AggregateStateEnvel
         test "$(grep -c '^--- PASS: TestSQLTDigest' "$arm.sql")" -eq 7
         echo "$arm SQL tests including build in $((SECONDS-started))s"
     done
+    if [[ $1 == tdigest-inputs || $1 == tdigest-cpu ]]; then
+        cmp primary.inputs view.inputs
+        cat primary.inputs
+        sha256sum primary.inputs view.inputs
+        if [[ $1 == tdigest-cpu ]]; then
+            cd "$repo"
+            python3 -B scripts/fts259_controls.py --tdigest "$base" "$scratch"
+        fi
+        exit 0
+    fi
     if [[ $1 == tdigest-safety ]]; then
         diff -u primary.errors view.errors
         wc -l primary.errors

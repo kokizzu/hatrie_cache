@@ -51,7 +51,7 @@ class SparseControls(unittest.TestCase):
 
             def sample(commands, cpu, cwd, name):
                 calls.append(name)
-                if name.endswith(("/owned", "/borrowed")):
+                if name.endswith(("/owned", "/borrowed", "/view")):
                     return (100, 34, 1)
                 return (100, 68, 2)
 
@@ -168,6 +168,21 @@ class HLLControls(RoaringControls):
         self.assertFalse(gate.stable([(a, b), (b, a)] * 4, None, spec))
         for other in ((106, 68, 2), (94, 68, 2), (100, 69, 2), (100, 68, 1)):
             self.assertFalse(gate.stable([(a, other)] * 8, None, spec))
+
+
+class TDigestControls(HLLControls):
+    protocol = "TDIGEST_VIEW"
+    benchmark = "BenchmarkTDigestPayloadDecode"
+    targets = ("0", "1", "4096", "16384")
+    count = 4
+
+    def test_manifest_contract(self):
+        import fts259_controls as runner
+        spec = gate.TDIGEST_VIEW
+        self.assertEqual(runner.TDIGEST_INPUTS_SHA256, "2c4d9e7bd83f7bde4a311462b3d200c2ec9cc25bff0de6c1a244a3a3a83fa65c")
+        self.assertEqual((spec.package, spec.candidate), ("./hat/hatDataStructure", "view"))
+        self.assertEqual(spec.cells, self.targets)
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/tdigest-payload-001/controls.jsonl"))
 
 
 class QuantileControls(HLLControls):

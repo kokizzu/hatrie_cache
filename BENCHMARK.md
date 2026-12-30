@@ -68438,3 +68438,31 @@ to exercise ordering and overflow. Reuse CP4958 allocation evidence.
 The existing compact decode benchmark lacks empty and singleton cases.
 Prepare those inputs before timing. The FTS-205 receipt was absent and
 load 20.54/20.08/19.43 exceeded 8. Production remains unchanged.
+
+## CP4960 — TDigest payload CPU controls
+
+On 631e4f98a, `make -s test-tdigest-payload-inputs` listed
+`BenchmarkTDigestPayloadDecode` in primary and view builds. It uses
+the CP4958 allocation fixture builder. Both passed the TDigest decode
+tests and produced matching ordered inputs (values, centroids, wire
+bytes and wire SHA-256). Manifest SHA-256 was
+`2c4d9e7bd83f7bde4a311462b3d200c2ec9cc25bff0de6c1a244a3a3a83fa65c`.
+
+| Values | Centroids | Wire bytes |
+| ---: | ---: | ---: |
+| 0 | 0 | 35 |
+| 1 | 1 | 51 |
+| 4,096 | 309 | 4,980 |
+| 16,384 | 805 | 12,916 |
+
+Require the FTS-205 receipt, host checks and a screened CPU. Run eight
+alternating pairs at 200 ms per arm for each size. Before warming the
+view, require all primary controls to match heap metrics, arm and ratio
+spreads within 5% and each ratio within 5% of one. Reject any increase
+in median paired CPU ratio or ratio of CPU medians. Require fewer bytes
+and allocations in every pair at every size, including empty.
+
+`make -s test-fts259-controls` passed 39 tests with simulated timings.
+`make -s benchmark-tdigest-payload` stopped before build on missing
+FTS-205. Load 15.35/17.39/18.53 also exceeded 8. No timing, receipt
+or production change. Keep CP4957 closed.

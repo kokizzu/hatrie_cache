@@ -79667,7 +79667,9 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 18:44 (0:06) CP4957 — [TDigest decode screen](BENCHMARK.md#cp4957--tdigest-binary-decode-ownership) rejected the private centroid transfer. Singleton allocations stayed flat despite 33.3% byte savings on larger inputs.
 - [x] 2026-12-30 18:48 (0:02) CP4958 — [TDigest HAG1 payload view](BENCHMARK.md#cp4958--tdigest-hag1-payload-view) saved one allocation on all four inputs. Public payloads stayed independent. Scratch only.
 - [x] 2026-12-30 18:53 (0:03) CP4959 — [TDigest payload safety](BENCHMARK.md#cp4959--tdigest-payload-safety) matched 81 errors and passed 27 race checks per build plus vet.
-- [ ] CP4960 — Verify empty and singleton compact decode fixtures alongside both large inputs and register CPU controls without timing.
+- [x] 2026-12-30 18:57 (0:02) CP4960 — [TDigest CPU controls](BENCHMARK.md#cp4960--tdigest-payload-cpu-controls) matched four fixtures and passed 39 simulated checks.
+- [ ] CP4961 — Check HAG1 HyperLogLog decode ownership and prior failures independently of snapshot writer timing.
+- [ ] TDigest payload timing — Missing FTS-205 receipt and host load above 8. Require CP4960 controls before candidate timing.
 - [ ] Quantile timing — CP4956 memory hold supersedes the scheduling order. No unchanged replay. Require new retention evidence or a materially different mechanism before FTS-205, host and CP4950 checks.
 - [ ] Count-Min timing — Await terminal FTS-205 receipt, quiet host and stable controls.
 - [ ] Bloom CPU timing — Await terminal FTS-205 receipt, quiet host and stable primary controls.

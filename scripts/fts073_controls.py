@@ -1146,6 +1146,12 @@ CMS_OWNED = replace(
     receipt=Path("recovery-artifacts/cms-owned-001/controls.jsonl"))
 
 
+TDIGEST_VIEW = replace(
+    SPARSE_SPLIT, benchmark="BenchmarkTDigestPayloadDecode", test="TestTDigestAggregateStateDecodeOwnership",
+    cells=("0", "1", "4096", "16384"), candidate="view",
+    receipt=Path("recovery-artifacts/tdigest-payload-001/controls.jsonl"))
+
+
 QUANTILE_BORROWED = replace(
     SPARSE_SPLIT, benchmark="BenchmarkQuantileSketchSize", test="TestQuantileSketchSizeBenchmarkInputs",
     cells=("zero", "empty", "restored-empty", "one", "spare", "extremes", "compressed", "wide"),
@@ -1276,8 +1282,10 @@ def stable(pairs, cell=None, spec=BITMAP):
         if spec in (SPARSE_SPLIT, ROARING_SPLIT):
             return (max(median(ratios), median(b) / median(a)) <= 1.0
                     and all(x[1:] == y[1:] for x, y in pairs))
-        if spec in (FTS259, HLL_OWNED, BLOOM_OWNED, CMS_OWNED, QUANTILE_BORROWED):
-            if spec == FTS259:
+        if spec in (FTS259, HLL_OWNED, BLOOM_OWNED, CMS_OWNED, QUANTILE_BORROWED, TDIGEST_VIEW):
+            if spec == TDIGEST_VIEW:
+                target = True
+            elif spec == FTS259:
                 target = cell.startswith("parts2/")
             elif spec == HLL_OWNED:
                 target = cell in ("p14/populated", "p20/populated")

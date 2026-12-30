@@ -1,5 +1,12 @@
 # Sketch and filter benchmark coverage
 
+.PHONY: test-tdigest-payload-inputs benchmark-tdigest-payload
+benchmark-tdigest-payload:
+	bash scripts/test_primary_fixtures.sh tdigest-cpu
+
+test-tdigest-payload-inputs:
+	bash scripts/test_primary_fixtures.sh tdigest-inputs
+
 .PHONY: test-tdigest-payload-heap test-tdigest-payload-safety
 test-tdigest-payload-safety:
 	bash scripts/test_primary_fixtures.sh tdigest-safety
