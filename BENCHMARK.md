@@ -70022,3 +70022,41 @@ checks passed eight workloads and 26 extra checks per build.
 No production change. Require component qualification, unchanged
 controls and CPU comparisons against primary and both components,
 including uncovered queries, before adoption. No timing schedule opened.
+
+## CP5020 — Ranked sparse array allocation sites
+
+On 6b826f644 with Go 1.26.11 linux/amd64, fts206borrow-positions
+reproduced all 20 CP5019 totals. Each isolated process profiled eight
+queries on one P with memprofilerate=1. All profiles had zero live
+query bytes. The existing FTS109 site collector groups each stack by
+its innermost roaring.go function. The runner rejects malformed or
+duplicate rows and requires the sum to equal the full query total.
+
+Bytes per query. Array means (*roaringBitmapContainer).add, which
+appends sparse values. Other covers remaining stacks passing through
+roaring.go, including visitor callbacks. Outside includes no such
+frame. The last three byte columns partition CP5019. Blocks round
+the array share of CP5019 to ten percentage points.
+
+| Case | Primary | Array | CP5019 | Array | Other | Outside | Array share |
+|---|---:|---:|---:|---:|---:|---:|---|
+| wide | 9664 | 6520 | 8448 | 6520 | 48 | 1880 | 77.2% ████████ |
+| repeated | 12848 | 10616 | 11776 | 10616 | 48 | 1112 | 90.1% █████████ |
+| boundary | 7232 | 3832 | 6016 | 3832 | 48 | 2136 | 63.7% ██████ |
+| above | 7232 | 3832 | 6016 | 3832 | 48 | 2136 | 63.7% ██████ |
+| large | 3392 | 248 | 2176 | 248 | 48 | 1880 | 11.4% █ |
+| tiny | 496 | 16 | 216 | 0 | 0 | 216 | 0.0% |
+| single | 2336 | 1008 | 344 | 0 | 0 | 344 | 0.0% |
+| missing | 132 | 0 | 132 | 0 | 0 | 132 | 0.0% |
+| spread | 19344 | 16760 | 18128 | 16760 | 48 | 1320 | 92.5% █████████ |
+| collision | 19344 | 16760 | 18128 | 16760 | 48 | 1320 | 92.5% █████████ |
+
+Spread and collision each merge 16 postings with one distinct seed row
+and 2,048 shared rows per posting. Their 2,064-row unions stay below
+the 4,096 promotion threshold. Array growth alone costs 16,760 B.
+CP4628 saved 288 B with narrower positions and zero from prefix
+skipping on these two queries. Keep CP4627's rejected loop allocation
+and int-map layouts closed. CP4334 merged two sparse lists and
+CP4645–4648 targeted dense seeds. A private sparse seed can instead
+avoid repeated growth on these overlapping lists. No production
+change or CPU measurement.

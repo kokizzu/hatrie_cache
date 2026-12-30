@@ -377,6 +377,23 @@ def audit_ranked_splits(arm, binary, env):
     return samples
 
 
+def ranked_union_bytes(output, total):
+    """Partition a ranked profile by the innermost roaring.go frame."""
+    sites = {}
+    for line in output.splitlines():
+        if "union-site " not in line:
+            continue
+        match = re.fullmatch(r".*union-site (\S*) objects=\d+ bytes=(\d+)", line)
+        if not match or match[1] in sites:
+            raise ValueError("invalid or duplicate ranked allocation site")
+        sites[match[1]] = int(match[2])
+    if not sites or sum(sites.values()) != total:
+        raise ValueError("incomplete ranked allocation profile")
+    other = sites.pop("", 0)
+    growth = sum(size for name, size in sites.items() if name.endswith(".(*roaringBitmapContainer).add"))
+    return growth, total - growth - other, other
+
+
 def compare_query_memory(spec, overlay, kind, *, inspect_binary=None):
     samples = {}
     allocations = {}
@@ -399,6 +416,8 @@ def compare_query_memory(spec, overlay, kind, *, inspect_binary=None):
             except subprocess.CalledProcessError as error:
                 raise RuntimeError(f"{arm} {cell} profile failed: {(error.output or '')[-2000:]}") from error
             size = query_bytes(output, cell, kind)
+            if kind == "positions":
+                print(arm, cell, "array/other-roaring/non-roaring", *ranked_union_bytes(output, size), flush=True)
             if kind in ("dense", "unary"):
                 allocations[arm, cell] = dense_allocs(output, cell, kind)
                 print(arm, cell, "allocs", allocations[arm, cell], flush=True)

@@ -11,6 +11,16 @@ import sql_posting_tail as posting
 
 
 class RetentionTests(unittest.TestCase):
+    def test_ranked_union_sites(self):
+        rows = ("    profile.go:1: union-site pkg.(*roaringBitmapContainer).add objects=80 bytes=6400\n"
+                "    profile.go:1: union-site pkg.insertRoaringContainer objects=8 bytes=512\n"
+                "    profile.go:1: union-site  objects=32 bytes=1024\n")
+        self.assertEqual(frames.ranked_union_bytes(rows, 7936), (6400, 512, 1024))
+        self.assertEqual(frames.ranked_union_bytes(rows.splitlines()[-1], 1024), (0, 0, 1024))
+        for bad in ("", rows + rows, rows.replace("6400", "6401"), rows.replace("80", "bad")):
+            with self.assertRaises(ValueError):
+                frames.ranked_union_bytes(bad, 7936)
+
     def test_controlled_profiles(self):
         base = {"x": (32, 16), "y": (32, 16)}
         rows, _ = posting.retention_pairs(lambda: (64, 32))

@@ -110,6 +110,9 @@ func profileRankedFixture(t *testing.T, kind, cell string, opts TokenPostingsRan
 			}
 		}
 		allocated, live := chU13UpdateBytes(t, name)
+		if kind == "positions" {
+			fts109AllocationSites(t, name, allocated)
+		}
 		runtime.KeepAlive(idx)
 		t.Logf("%s-memory %s calls=8 allocated=%d live=%d", kind, cell, allocated, live)
 	})
