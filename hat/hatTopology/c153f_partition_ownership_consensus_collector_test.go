@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -28,6 +29,70 @@ func c153fTestPolicy(required int) TopologyConsensusPolicy {
 
 func c153fTestVote(voter string, ownership PartitionOwnership) PartitionOwnershipConsensusVote {
 	return PartitionOwnershipConsensusVote{NodeID: voter, Ownership: ownership, Accepted: true}
+}
+
+func TestCollectPartitionOwnershipConsensusFinalDecision(t *testing.T) {
+	for _, change := range []string{"unchanged", "replace", "invalid policy", "invalid ownership"} {
+		expected := c153fTestOwnership()
+		policy := TopologyConsensusPolicy{Voters: []string{" node-a "}}
+		got, err := CollectPartitionOwnershipConsensus(context.Background(), policy, expected, func(context.Context, string, PartitionOwnership) (PartitionOwnershipConsensusVote, error) {
+			switch change {
+			case "replace":
+				policy.Voters[0] = "node-z"
+			case "invalid policy":
+				policy.Voters[0] = ""
+			case "invalid ownership":
+				expected.Replicas[0] = expected.Primary
+			}
+			return PartitionOwnershipConsensusVote{}, context.DeadlineExceeded
+		}, PartitionOwnershipConsensusCollectorOptions{})
+		want, cause := EvaluatePartitionOwnershipConsensus(policy, expected, nil)
+		if cause != nil {
+			if !errors.Is(err, ErrPartitionOwnershipConsensusInvalid) || err.Error() != cause.Error() || !reflect.DeepEqual(got, PartitionOwnershipConsensusCollection{}) {
+				t.Fatalf("%s: got %+v, %v, want empty result and %v", change, got, err, cause)
+			}
+			continue
+		}
+		policy.Voters[0] = "changed"
+		expected.Replicas[0] = "changed"
+		if err != nil || !reflect.DeepEqual(got.Decision, want) || len(got.Failures) != 1 || got.Failures[0].NodeID != "node-a" {
+			t.Fatalf("%s: got %+v, %v, want decision %+v", change, got, err, want)
+		}
+	}
+}
+
+func TestCollectPartitionOwnershipConsensusFailedFetchAllocations(t *testing.T) {
+	expected := c153fTestOwnership()
+	policy := TopologyConsensusPolicy{Voters: make([]string, 128)}
+	fetch := func(context.Context, string, PartitionOwnership) (PartitionOwnershipConsensusVote, error) {
+		return PartitionOwnershipConsensusVote{}, context.DeadlineExceeded
+	}
+	for _, padded := range []bool{false, true} {
+		for i := range policy.Voters {
+			policy.Voters[i] = fmt.Sprintf("v%03d", i)
+			if padded {
+				policy.Voters[i] = fmt.Sprintf(" v%03d ", 127-i)
+			}
+		}
+		want, err := EvaluatePartitionOwnershipConsensus(policy, expected, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got PartitionOwnershipConsensusCollection
+		n := testing.AllocsPerRun(20, func() {
+			got, err = CollectPartitionOwnershipConsensus(context.Background(), policy, expected, fetch, PartitionOwnershipConsensusCollectorOptions{MaxConcurrent: 1})
+		})
+		if err != nil || !reflect.DeepEqual(got.Decision, want) || len(got.Failures) != 128 {
+			t.Fatalf("padded=%v: got %+v, %v", padded, got, err)
+		}
+		limit := 150
+		if padded {
+			limit = 156
+		}
+		if n > float64(limit) {
+			t.Errorf("padded=%v: %v allocations, want at most %d", padded, n, limit)
+		}
+	}
 }
 
 func TestCollectPartitionOwnershipConsensusReplyParity(t *testing.T) {

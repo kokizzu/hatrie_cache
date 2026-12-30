@@ -71510,3 +71510,21 @@ precedence. The final evaluation is unchanged. Comparing every reply
 still takes quadratic work for a full collection. Unsorted or padded
 policies cost one extra slice copy even if every fetch fails. No CPU
 claim pending FTS-205 and quieter load (10.89/9.91/9.50).
+
+## CP5090 — Final ownership evaluation
+
+TestCollectPartitionOwnershipConsensusFailedFetchAllocations uses 128
+failed fetches, one worker, two replicas and testing.AllocsPerRun(20).
+The diagnostic probe measured these allocations per collection.
+
+| Policy | 4899f3860 | Reused sorted voters | Regression limit |
+| --- | ---: | ---: | ---: |
+| Sorted | 150 | 149 | 150 |
+| Reversed with padding | 159 | 154 | 156 |
+
+After worker exit the decision takes ownership of the sorted private
+list. The original policy snapshot still costs one copy for noncanonical
+inputs, but unchanged policies avoid rebuilding the list and membership
+index. Changed policies use the public evaluator. Tests cover invalid
+replicas, voter replacement, invalid policy and caller mutation after
+return. CPU timing awaits FTS-205 and quieter load (10.04/9.79/9.51).

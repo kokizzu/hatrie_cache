@@ -49,7 +49,12 @@ func EvaluatePartitionOwnershipConsensus(policy TopologyConsensusPolicy, expecte
 	if err != nil {
 		return PartitionOwnershipConsensusDecision{}, err
 	}
+	return evaluatePreparedOwnershipVotes(expected, votes, voters, voterSet, required)
+}
 
+// The caller validates expected and transfers its private sorted voter list
+// to the decision. The optional membership index can be rebuilt on demand.
+func evaluatePreparedOwnershipVotes(expected PartitionOwnership, votes []PartitionOwnershipConsensusVote, voters []string, voterSet map[string]struct{}, required int) (PartitionOwnershipConsensusDecision, error) {
 	// A strictly ordered subsequence proves both membership and uniqueness.
 	// A failed match selects the indexed path, which reports errors in input order.
 	if voterSet == nil && !orderedOwnershipVotes(voters, votes) {

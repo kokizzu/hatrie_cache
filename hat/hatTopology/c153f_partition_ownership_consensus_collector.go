@@ -196,7 +196,16 @@ func CollectPartitionOwnershipConsensus(
 	slices.SortFunc(failures, func(a, b PartitionOwnershipConsensusVoteFailure) int {
 		return cmp.Compare(a.NodeID, b.NodeID)
 	})
-	decision, err := EvaluatePartitionOwnershipConsensus(policy, expected, validVotes)
+	var decision PartitionOwnershipConsensusDecision
+	if slices.Equal(policy.Voters, originalVoters) {
+		// All workers have exited. Transfer the private sorted list, but
+		// revalidate caller-owned replicas after the fetch callbacks.
+		if err = validatePartitionOwnershipConsensusMetadata(expected); err == nil {
+			decision, err = evaluatePreparedOwnershipVotes(expected, validVotes, voters, nil, required)
+		}
+	} else {
+		decision, err = EvaluatePartitionOwnershipConsensus(policy, expected, validVotes)
+	}
 	if err != nil {
 		return PartitionOwnershipConsensusCollection{}, err
 	}
