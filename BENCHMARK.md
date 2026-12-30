@@ -66950,3 +66950,35 @@ identical primary pairs per case before candidate profiles. Require
 three identical candidate samples, lower totals for two partitions
 and no increase elsewhere. Stop on instability. Keep CP4897 CPU and
 byte checks before adoption. No latency or production change claimed.
+
+## CP4900 FTS-259 primary byte controls rejected — 2026-12-30
+
+On 5c6f93d94 with Go 1.26.11 linux/amd64 the first three cases passed
+all pairs. The one-partition filtered second page measured 366,000 then
+365,952 bytes per eight calls. Stop before candidate profiling. Retire
+the single warmup method. The original profile lacks site information.
+
+Run `make -s inspect-fts259-keyset-sites` for the separate primary-only
+diagnostic. Keep all 96 batches of eight calls on that page. After GC
+warm once outside the measured stack. With one P, automatic GC off and
+memprofilerate=1, check each result and subtract cumulative profiles
+including freed objects. Reject collections during sampling.
+
+| Batches | Objects/batch | Bytes/batch | Frequency (one block per three batches) |
+| ---: | ---: | ---: | --- |
+| 93 | 3616 | 365952 | ███████████████████████████████ |
+| 3 | 3617 | 366000 | █ |
+
+Each higher batch included one 48-byte runtime.buildTypeAssertCache
+allocation. Batch 14 reached lockSQLSnapshot (query.go:5676), batch 26
+executeSQLPartitionedKeysetPage (partitioned_keyset.go:162), and batch
+61 sqlKeysetQueryStreamable (keyset.go:174). This reproduces the size
+of the variation without establishing the original allocation site.
+
+For a new steady-state comparison, exercise the same resolver through
+the public API before sampling. Use a small two-partition fixture and
+up to 32,768 warmup calls with periodic GC. Require profile evidence
+of cache construction at all three observed sites in each build and
+report setup separately. Keep all 12 workloads, exact raw totals and
+CP4899 pair counts. Never subtract runtime costs from measured batches.
+Require all primary controls before any candidate profile. No CPU result.

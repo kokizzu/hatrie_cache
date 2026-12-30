@@ -44,7 +44,7 @@ case ${1:-restore-multiset} in
                             hat/hatCache/entries_route_test.go hat/hatCache/testdata/entries_direct.go) ;;
     ip-json) fixtures=(hat/hatSql/ip_json_test.go hat/hatSql/ip_json_profile_test.go hat/hatSql/json_profile_test.go) ;;
     fill-clone) fixtures=(hat/hatSql/with_fill_clone_test.go) ;;
-    fts259) fixtures=(hat/hatSql/fts259_keyset_test.go) ;;
+    fts259|fts259-sites) fixtures=(hat/hatSql/fts259_keyset_test.go) ;;
     fts259-pair) fixtures=(hat/hatSql/fts259_keyset_test.go hat/hatSql/testdata/fts259_pair.go) ;;
     bitmap-json) fixtures=(hat/hatSql/bitmap_json_test.go hat/hatSql/json_profile_test.go hat/hatSql/ip_json_profile_test.go) ;;
     tr31) fixtures=(hat/hatSql/tr31_adaptive_key_test.go hat/hatSql/tr31_result_test.go
@@ -386,7 +386,7 @@ if [[ ${1:-} == fill-clone ]]; then
     done
     exit 0
 fi
-if [[ ${1:-} == fts259 || ${1:-} == fts259-pair ]]; then
+if [[ ${1:-} == fts259* ]]; then
     keyset_checks() {
         local arm=$1
         go test -c -o "$arm.test" ./hat/hatSql
@@ -404,6 +404,12 @@ if [[ ${1:-} == fts259 || ${1:-} == fts259-pair ]]; then
         test "$(wc -l < "$arm.counts")" -eq 12
     }
     keyset_checks primary
+    if [[ $1 == fts259-sites ]]; then
+        GOMAXPROCS=1 GOGC=off GODEBUG=memprofilerate=1 HATRIE_FTS259_SITES=1 \
+            ./primary.test -test.v -test.run '^TestFTS259Sites$' | tee sites.log
+        grep -Fq 'FTS259 sites parts1/tiedtrue/page2' sites.log
+        exit 0
+    fi
     keyset_allocations primary
     if [[ $1 == fts259-pair ]]; then
         src=hat/hatSql/partitioned_keyset.go

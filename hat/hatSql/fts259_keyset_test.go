@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -14,7 +15,7 @@ import (
 )
 
 func TestFTS259Pages(t *testing.T) {
-	fts259Pages(t, false)
+	fts259Pages(t, false, 0)
 }
 
 type fts259Resolver struct {
@@ -62,10 +63,111 @@ func TestFTS259Allocations(t *testing.T) {
 	if os.Getenv("HATRIE_FTS259_ALLOC") != "1" {
 		t.Skip("isolated allocation controls only")
 	}
-	fts259Pages(t, true)
+	fts259Pages(t, true, 0)
 }
 
-func fts259Pages(t *testing.T, measure bool) {
+func TestFTS259Sites(t *testing.T) {
+	if os.Getenv("HATRIE_FTS259_SITES") != "1" {
+		t.Skip("isolated allocation profiles only")
+	}
+	if runtime.MemProfileRate != 1 || runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("requires full allocation profiles on one P")
+	}
+	fts259Pages(t, false, 96)
+}
+
+//go:noinline
+func fts259Batch(run func() hatSql.SQLQueryResult, pages *[8]hatSql.SQLQueryResult) {
+	for i := range pages {
+		pages[i] = run()
+	}
+}
+
+type fts259Cost struct{ objects, bytes int64 }
+
+func fts259Sites(t *testing.T) map[string]fts259Cost {
+	for range 3 {
+		runtime.GC()
+	}
+	n, _ := runtime.MemProfile(nil, true)
+	records := make([]runtime.MemProfileRecord, n+256)
+	n, ok := runtime.MemProfile(records, true)
+	if !ok {
+		t.Fatal("incomplete memory profile")
+	}
+	anchor := runtime.FuncForPC(reflect.ValueOf(fts259Batch).Pointer()).Name()
+	sites := make(map[string]fts259Cost)
+	for _, r := range records[:n] {
+		frames := runtime.CallersFrames(r.Stack())
+		var path []string
+		for {
+			f, more := frames.Next()
+			path = append(path, fmt.Sprintf("%s:%d", f.Function, f.Line))
+			if f.Function == anchor {
+				key := strings.Join(path, " ")
+				c := sites[key]
+				sites[key] = fts259Cost{c.objects + r.AllocObjects, c.bytes + r.AllocBytes}
+				break
+			}
+			if !more {
+				break
+			}
+		}
+	}
+	return sites
+}
+
+func fts259Bytes(t *testing.T, name string, samples int, run func() hatSql.SQLQueryResult, want hatSql.SQLQueryResult) {
+	prev := fts259Sites(t)
+	hist := make(map[fts259Cost]int)
+	for sample := range samples {
+		var before, after runtime.MemStats
+		var pages [8]hatSql.SQLQueryResult
+		runtime.GC()
+		runtime.ReadMemStats(&before)
+		run() // Warm pools outside the measured stack.
+		fts259Batch(run, &pages)
+		runtime.ReadMemStats(&after)
+		if after.NumGC != before.NumGC {
+			t.Fatalf("%s collection during batch", name)
+		}
+		for _, page := range pages {
+			if page.HasMore != want.HasMore || page.NextCursor != want.NextCursor ||
+				!reflect.DeepEqual(page.Columns, want.Columns) || !reflect.DeepEqual(page.Rows, want.Rows) {
+				t.Fatalf("%s page mismatch", name)
+			}
+		}
+		next := fts259Sites(t)
+		var total fts259Cost
+		for path, cost := range next {
+			old := prev[path]
+			d := fts259Cost{cost.objects - old.objects, cost.bytes - old.bytes}
+			if d.objects < 0 || d.bytes < 0 {
+				t.Fatal("nonmonotonic profile")
+			}
+			if d.objects%8 != 0 {
+				t.Logf("batch=%d objects=%d bytes=%d site=%s", sample+1, d.objects, d.bytes, path)
+			}
+			total.objects += d.objects
+			total.bytes += d.bytes
+		}
+		for path := range prev {
+			if _, ok := next[path]; !ok {
+				t.Fatal("allocation site disappeared")
+			}
+		}
+		if total.bytes <= 0 || total.objects <= 0 {
+			t.Fatal("missing allocations")
+		}
+		hist[total]++
+		prev = next
+	}
+	for cost, n := range hist {
+		t.Logf("FTS259 sites %s batches=%d objects=%d bytes=%d", name, n, cost.objects, cost.bytes)
+	}
+}
+
+func fts259Pages(t *testing.T, measure bool, samples int) {
 	for _, count := range []int{1, 2, 16} {
 		for _, tied := range []bool{false, true} {
 			parts := benchmarkOrderedPartitions(count, 256)
@@ -116,7 +218,11 @@ func fts259Pages(t *testing.T, measure bool) {
 					t.Fatalf("%s unexpected page: %+v", name, got)
 				}
 				fts259Cursor(t, got.NextCursor, 32*page, offsets)
-				if !measure {
+				if samples > 0 {
+					if name == "parts1/tiedtrue/page2" {
+						fts259Bytes(t, name, samples, run, got)
+					}
+				} else if !measure {
 					t.Logf("FTS259 wire cursor %s %s", name, got.NextCursor)
 				}
 				if measure {

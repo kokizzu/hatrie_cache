@@ -79531,7 +79531,11 @@ First compare the sorted path with the map scan, including the empty key and exa
 
 - [x] 2026-12-30 14:15 (0:02) Primary rows and decoded cursors matched across 12 cases on 7a26e24c9. All 36 unchanged allocation pairs passed. FTS-259 is eligible for isolated evaluation.
 - [x] 2026-12-30 14:21 (0:04) CP4899 on 3484fe321 matched 12 cursors and four errors. The isolated two-head merge saved 68–104 allocations on each two-partition page. All eight fallback cases tied. Production unchanged.
-- [ ] CP4900 — Qualify FTS-259 allocated bytes on the same 12 cases per CP4899. Require stable primary profiles before comparing. Preserve CP4897 CPU controls and check both race builds before promotion.
+
+## CP4900 — FTS-259 primary byte instability
+
+- [x] 2026-12-30 14:27 (0:05) Closed CP4899's initial profiling method before candidate measurement on 5c6f93d94. A separate 96-batch diagnostic traced three 48-byte variations to runtime type assertion caches.
+- [ ] CP4901 — Qualify FTS-259 bytes on all 12 cases under the steady-state plan in CP4900. Keep CP4900's short warmup closed. Require both race builds and stable CPU before adoption.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.
