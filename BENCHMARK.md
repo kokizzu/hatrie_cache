@@ -72550,3 +72550,22 @@ destination reuse. Discarded exact growth on insufficient capacity during
 review because it could copy the entire batch on every append. The final
 32-frame test verifies bytes and requires fewer than 32 growths.
 CPU timing awaits CP4493 and FTS-205 (load 15.25/12.19/11.56).
+
+## CP5138 — Mixed outbox task validation
+
+TestCommandJournalMixedOutboxWork encodes and decodes a journal entry
+with 63 single-string-pair tasks and one numeric pair requiring JSON.
+Count-mode coverage compared 04e63ef45 with a single sizing pass that
+returns the number of leading tasks verified for compact encoding.
+
+| Work per journal entry | Before | After |
+| --- | ---: | ---: |
+| Sizing calls | 2 | 1 |
+| Task visits during sizing | 128 | 64 |
+| Pair visits during sizing | 128 | 64 |
+| Pair checks during fallback selection | 64 | 1 |
+
+The first fallback and all later tasks still use normal command selection.
+Tests cover first, middle and last fallback positions, dynamic values,
+nested batches, binary payloads, unsupported JSON values and byte parity.
+CPU timing awaits CP4493 and FTS-205 (load 11.63/11.31/11.25).

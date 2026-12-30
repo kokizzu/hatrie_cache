@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5138 Mixed outbox task validation — 2026-12-31 07:12 SGT
+
+- Discarded two TestCommandJournalMixedOutboxWork fixtures on 04e63ef45. The first lacked a journalable request (15.43s scheduling wait plus 20.51s execution). The second lacked a matching outbox sequence (zero wait plus 18.17s). Use SETSTR and sequence 5 on both records.
+- make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalMixedOutbox' GOFLAGS='-count=1 -v' passed two baseline checks (zero wait plus 14.90s). With RUN=^TestCommandJournalMixedOutboxWork$ and -count=1 -covermode=count the corrected private profile runs passed before (18.58s) and after (18.75s), both without scheduling wait.
+- make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test(CommandJournal(Mixed|Direct)Outbox|ReplicationOutbox(Writer|Reference|Decode))' GOFLAGS='-count=3 -v' passed 48 (zero wait plus 14.59s).
+- GOFLAGS=-race make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Outbox|CommandJournalBinary|CommandJournalRejectsOversizedBinary|JournalReplicationJobs|ReplicationRegion|ReplicationSequence|ReplicationFencing|LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|TR050ReplicationByteBudget|ReplicationJobEstimatedBytes|AsyncOutboxQueues|JournalBackedReplicationOutbox)' passed 181 (zero wait plus 33.90s).
+- Verified all four profile directories removed via exact-path preview, apply and verify. Seven optimization-tmp-current-status checks returned zero. Final scoped /tmp scan empty.
+
 ## CP5137 Direct journal outbox encoding — 2026-12-31 07:06 SGT
 
 - make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalDirectOutbox' GOFLAGS='-count=1 -v' passed parity and overlap with expected allocation gate failure on c97e9e132 (zero wait plus 14.71s execution). With -count=5 the first implementation passed 15 (34.05s wait plus 15.28s execution). After switching to slices.Grow and adding batch coverage, 20 passed (zero wait plus 14.91s).

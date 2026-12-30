@@ -185,7 +185,7 @@ func appendCommandJournalEntryBinary(data []byte, entry commandJournalEntry) ([]
 		} else if journalOutboxOverlaps(data[len(data):len(data)+n], entry.Outbox) {
 			// Preserve aliased payloads before writing even the frame header.
 			buffer := newBinaryFieldWriter(replicationOutboxBinaryJobMagic, fields.outboxSize)
-			if err := writeOutboxJobBody(&buffer, entry.Outbox, fields.outbox, true); err != nil {
+			if err := writeOutboxJobBody(&buffer, entry.Outbox, fields.outbox, len(entry.Outbox.Tasks)); err != nil {
 				return nil, err
 			}
 			fields.outbox = buffer.bytes()
@@ -229,7 +229,7 @@ func writePreparedCommandJournalEntryDirectBinaryPayload(writer *binaryFieldWrit
 	if fields.directOutbox {
 		writer.writeUvarint(uint64(fields.outboxSize))
 		writer.buf = append(writer.buf, replicationOutboxBinaryJobMagic...)
-		return writeOutboxJobBody(writer, entry.Outbox, fields.outbox, true)
+		return writeOutboxJobBody(writer, entry.Outbox, fields.outbox, len(entry.Outbox.Tasks))
 	}
 	writer.writeBytes(fields.outbox)
 	return nil

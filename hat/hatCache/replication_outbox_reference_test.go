@@ -61,6 +61,59 @@ func legacyOutboxWriter(record replicationOutboxJob) ([]byte, error) {
 	return writer.bytes(), nil
 }
 
+func TestCommandJournalMixedOutboxWork(t *testing.T) {
+	record := replicationOutboxJob{ID: 7, JournalSequence: 5, Tasks: make([]replicationOutboxTask, 64)}
+	for i := range record.Tasks {
+		record.Tasks[i].Payload = CacheCommandRequest{Command: "PUTMAP", Pairs: Map{"field": "value"}}
+	}
+	record.Tasks[63].Payload.Pairs["field"] = 123
+	raw, err := marshalCommandJournalEntryBinary(commandJournalEntry{Sequence: 5, Request: CacheCommandRequest{Command: "SETSTR", Key: "key", Value: "value"}, Outbox: &record})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := decodeCommandJournalEntryBinary(raw)
+	if err != nil || got.Outbox == nil || len(got.Outbox.Tasks) != 64 {
+		t.Fatalf("mixed decode: %v", err)
+	}
+	for i, task := range got.Outbox.Tasks {
+		if i < 63 && task.Payload.Pairs["field"] != "value" {
+			t.Fatalf("wrong compact task %d", i)
+		}
+	}
+	value, err := json.Marshal(got.Outbox.Tasks[63].Payload.Pairs["field"])
+	if err != nil || string(value) != "123" {
+		t.Fatal("lost numeric value")
+	}
+}
+
+func TestCommandJournalMixedOutboxParity(t *testing.T) {
+	for _, dynamic := range []CacheCommandRequest{
+		{Values: Slice{true, "value"}},
+		{Batch: []CacheCommandRequest{{Command: "GET", Key: "nested"}}},
+		{Pairs: Map{"count": 17}, BinaryValue: []byte("binary")},
+		{Pairs: Map{"invalid": make(chan int)}},
+	} {
+		for index := range 3 {
+			record := replicationOutboxJob{ID: 1, Tasks: make([]replicationOutboxTask, 3)}
+			for i := range record.Tasks {
+				record.Tasks[i].Payload = CacheCommandRequest{Command: "PUTMAP", Pairs: Map{"key": "value"}}
+			}
+			record.Tasks[index].Payload = dynamic
+			want, wantErr := legacyOutboxWriter(record)
+			got, err := marshalReplicationOutboxJobBinary(record)
+			if !bytes.Equal(got, want) || (err == nil) != (wantErr == nil) || err != nil && err.Error() != wantErr.Error() {
+				t.Fatalf("task %d standalone mismatch: %v vs %v", index, err, wantErr)
+			}
+			entry := commandJournalEntry{Sequence: 7, Outbox: &record}
+			want, wantErr = marshalCommandJournalEntryBinaryBufferedForTest(nil, entry)
+			got, err = marshalCommandJournalEntryBinary(entry)
+			if !bytes.Equal(got, want) || (err == nil) != (wantErr == nil) || err != nil && err.Error() != wantErr.Error() {
+				t.Fatalf("task %d journal mismatch: %v vs %v", index, err, wantErr)
+			}
+		}
+	}
+}
+
 func TestCommandJournalDirectOutboxParity(t *testing.T) {
 	for _, pairs := range []Map{nil, {"one": "value"}, {"json": 7}, {"bad": make(chan int)}} {
 		record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(42, 4096))
@@ -137,7 +190,7 @@ func TestCommandJournalDirectOutboxOverlap(t *testing.T) {
 
 func TestReplicationOutboxWriterSize(t *testing.T) {
 	record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(300, 4096))
-	if _, ok := outboxJobBinarySize(&record, int(^uint(0)>>1)); ok {
+	if size, _ := outboxJobBinarySize(&record, int(^uint(0)>>1)); size != 0 {
 		t.Fatal("size overflow accepted")
 	}
 	for _, n := range []int{1, 4, 8} {
