@@ -36153,7 +36153,7 @@ M052ae/controller/Go-test paths. The retained output is
 - The updated 336-benchmark, best-of-three alternating Apple-silicon comparison reports -3.7% overall, metrics -12.6%, terms -0.3%, multi_terms -2.3%, range/histogram -1.8%, and filter -3.2%. Follow-up alternating runs confirmed terms-with-histogram regressions around +7% full and +4% multivalue. A dense composite_histogram outlier did not reproduce; filter_agg changed with build placement. No Hatrie result is inferred.
 - Local owners are `ColumnarBatch.Value`, `sqlColumnarNumericAggregate.add`, and the columnar group aggregation loops. They use per-row nullable reads; no matching mutable fetch-then-get accessor or typed block result exists. FTS-253's whole-column metadata aggregation is adjacent but different. No exact FTS-244 Hatrie attempt, failed candidate, or matched timing exists. Keep FTS-244 held pending a profiled hot caller, exact NULL/aggregate parity, and stable matched controls. No Hatrie code, contract, behavior, parity test, or candidate benchmark changed.
 - Final post-edit validation passed: updater self-test; FTS map and crosswalk 255/255; adoption tests 8/8; 1,090 IDs, zero unmapped, 1,369 edges, 1,094 mechanisms (589 represented, 266 excluded, 239 held), zero unresolved, zero eligible; inspiration 652 primary IDs; and benchmark Markdown validation. Every immediate owned-temp audit returned total 0 and `remaining: []`.
-- Source commit publication and completion receipt remain pending.
+- Source commit 4178dc1e7da0a0216eb5b5dbda78631a8c388c1e is verified on origin/master with zero ahead/behind; CP4857 is complete and CP4858 remains open.
 
 ## CP4856 source-inventory validation — 2026-12-30
 
