@@ -38,7 +38,7 @@ case ${1:-restore-multiset} in
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
     rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
-    rpd215-owned|rpd215-owned-heap) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_owned.go) ;;
+    rpd215-owned|rpd215-owned-heap|rpd215-owned-race) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_owned.go) ;;
     rpd215-direct) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_direct.go) ;;
     rpd215-bounded|rpd215-frames) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_bounded.go) ;;
     rpd101) mkdir -p "$scratch/hat/hatCache/testdata"
@@ -421,9 +421,25 @@ if [[ ${1:-} == rpd216 ]]; then
     test "$(grep -c 'RPD216 containers=' results)" -eq 4
     exit 0
 fi
+count_min_tests='^Test(CountMinSketchSnapshot.*|CountMinSketchEmptyCountersAllocatesLazily|SnapshotOperationValueSizeSupportsCountMinSketch)$'
+
+check_count_min_race() {
+    local arm=$1 started=$SECONDS
+    HATRIE_RPD215_ALLOC=normal go test -race -mod=readonly -count=1 -v -run "$count_min_tests" ./hat/hatCache \
+        > "$arm.race" || { cat "$arm.race" >&2; return 1; }
+    awk '$1 == "---" && $2 == "PASS:" {print $3}' "$arm.race" | sort > "$arm.passed"
+    test "$(wc -l < "$arm.passed")" -eq 16
+    test "$(grep -c '^TestCountMinSketchSnapshotWire/' "$arm.passed")" -eq 9
+    test "$(grep -c 'RPD215 normal timer verified' "$arm.race")" -eq 1
+    echo "$arm passed 16 race checks with normal timer in $((SECONDS-started))s"
+    started=$SECONDS
+    go vet -mod=readonly -race ./hat/hatCache
+    echo "$arm vet passed in $((SECONDS-started))s"
+}
+
 check_count_min_heap() {
     HATRIE_RPD215_ALLOC=isolated GOMAXPROCS=1 GOGC=off ./"$1.test" -test.v \
-        -test.run '^Test(CountMinSketchSnapshot.*|CountMinSketchEmptyCountersAllocatesLazily|SnapshotOperationValueSizeSupportsCountMinSketch)$' \
+        -test.run "$count_min_tests" \
         | tee "$1.heap.log"
     test "$(grep -c 'RPD215 shape=' "$1.heap.log")" -eq 9
     test "$(grep -c 'RPD215 timer restored' "$1.heap.log")" -eq 1
@@ -463,7 +479,10 @@ check_count_min_heap() {
 }
 
 if [[ ${1:-} == rpd215* ]]; then
-    if [[ $1 == rpd215-frames || $1 == rpd215-direct || $1 == rpd215-owned* ]]; then
+    if [[ $1 == rpd215-owned-race ]]; then
+        go version
+        check_count_min_race primary
+    elif [[ $1 == rpd215-frames || $1 == rpd215-direct || $1 == rpd215-owned* ]]; then
         go version
         started=$SECONDS
         go test -mod=readonly -c -o primary.test ./hat/hatCache
@@ -483,6 +502,11 @@ if [[ ${1:-} == rpd215* ]]; then
         else
             sed -i '/^func (sketch countMinSketchData) Snapshot()/,/^}/d' "$src"
         fi
+    fi
+    if [[ $1 == rpd215-owned-race ]]; then
+        check_count_min_race owned
+        cmp primary.passed owned.passed
+        exit 0
     fi
     started=$SECONDS
     go test -mod=readonly -c -o snapshot.test ./hat/hatCache

@@ -67963,3 +67963,20 @@ These are heap measurements only. Keep the helper isolated. CP4943
 will compare the same 16 checks in both builds with normal timers
 and race detection, then run vet on both. Public interchange and
 paired CPU timing remain required.
+
+## CP4943 — Count-Min snapshot race and vet checks
+
+On 33261f712 with Go 1.26.11 linux/amd64,
+`make -s test-rpd215-snapshot-owned-race` passed the same 16 named
+checks on primary and the isolated helper with race detection enabled.
+The nine wire cases verified metadata, counters, round trips and
+ownership. Other coverage included mergeability, lazy storage,
+snapshot sizing, invalid totals, empty state and saturation.
+Both builds verified fastime was running before and after the wire
+cases. Package-wide `go vet -mod=readonly -race ./hat/hatCache` passed
+in both builds. The CP4942 isolated heap protocol remains unchanged.
+
+For CP4944 use SaveSnapshotWithFormat and LoadSnapshot across both
+builds. Check all six binary and JSON compression combinations,
+including lazy and saturated states, raw counters, metadata and
+estimates. Keep the helper isolated pending interchange and CPU checks.

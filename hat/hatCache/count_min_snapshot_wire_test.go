@@ -15,7 +15,19 @@ import (
 )
 
 func TestCountMinSketchSnapshotWire(t *testing.T) {
-	measure := os.Getenv("HATRIE_RPD215_ALLOC") == "isolated"
+	mode := os.Getenv("HATRIE_RPD215_ALLOC")
+	measure := mode == "isolated"
+	if mode == "normal" {
+		if !fastime.IsDaemonRunning() {
+			t.Fatal("expected running timer before wire checks")
+		}
+		t.Cleanup(func() {
+			if !fastime.IsDaemonRunning() {
+				t.Fatal("timer stopped during wire checks")
+			}
+			t.Log("RPD215 normal timer verified")
+		})
+	}
 	if measure {
 		// Only the dedicated allocation process can opt into this mode.
 		// The snapshot writer does not read the clock.

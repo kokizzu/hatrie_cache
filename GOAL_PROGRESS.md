@@ -79650,7 +79650,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 17:28 (0:04) CP4940 — Verified [Bloom snapshot interchange](BENCHMARK.md#cp4940--bloom-snapshot-interoperability) across six formats, 24 loads and 288 filters.
 - [x] 2026-12-30 17:32 (0:02) CP4941 — Both builds passed nine Count-Min wire cases. The caller stayed unchanged and the [compiled path](BENCHMARK.md#cp4941--count-min-snapshot-output-helper) shrank by 56 bytes.
 - [x] 2026-12-30 17:35 (0:02) CP4942 — Reproduced nine CP4906 controls. Five shapes improved and four tied across 1,080 exact snapshots. See [heap results](BENCHMARK.md#cp4942--count-min-snapshot-heap-comparison).
-- [ ] CP4943 — Compare Count-Min checks with race detection and normal timers, then run vet on both builds.
+- [x] 2026-12-30 17:39 (0:02) CP4943 — Both builds passed the same 16 [Count-Min race checks and vet](BENCHMARK.md#cp4943--count-min-snapshot-race-and-vet-checks) with normal timers.
+- [ ] CP4944 — Verify public Count-Min snapshot interchange in both directions across six formats.
 - [ ] Bloom CPU timing — Await terminal FTS-205 receipt, quiet host and stable primary controls.
 - [ ] HLL owned writer timing — Missing FTS-205 receipt. Loads 17.18/18.02/17.83 at 16:51 SGT exceeded 8. Require CP4931 controls before adoption.
 - [ ] Roaring split CPU timing — Await FTS-205, CP4493 host checks and stable controls. Loads 15.10/16.70/17.23 at 16:30 SGT exceeded 8. No production adoption.
