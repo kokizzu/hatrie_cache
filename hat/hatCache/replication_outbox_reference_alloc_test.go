@@ -3,10 +3,54 @@
 package hatCache
 
 import (
+	"runtime"
 	"testing"
 
 	"github.com/syndtr/goleveldb/leveldb/util"
 )
+
+func TestReplicationOutboxResolveIndexCost(t *testing.T) {
+	// A closed journal stops after reference discovery, excluding decoding and I/O.
+	journal := &CommandJournal{closed: true}
+	for _, shape := range []string{"unique", "duplicates", "mixed"} {
+		t.Run(shape, func(t *testing.T) {
+			jobs := make([]replicationJob, 256)
+			for i := range jobs {
+				jobs[i].journalSeq = uint64(i + 1)
+				switch shape {
+				case "duplicates":
+					jobs[i].journalSeq = 1
+				case "mixed":
+					if i%2 == 0 {
+						jobs[i].journalSeq = 0
+					}
+				}
+			}
+			const runs = 50
+			resolveJournalReplicationJobs(journal, jobs)
+			// MemStats is process-wide. Require two clean batches so a single
+			// background allocation spike cannot determine the result.
+			passed := 0
+			for range 3 {
+				var before, after runtime.MemStats
+				runtime.ReadMemStats(&before)
+				for range runs {
+					resolveJournalReplicationJobs(journal, jobs)
+				}
+				runtime.ReadMemStats(&after)
+				allocs := after.Mallocs - before.Mallocs
+				size := after.TotalAlloc - before.TotalAlloc
+				if allocs <= runs && size <= 64*runs {
+					passed++
+				}
+				t.Logf("reference discovery: %d allocations, %d bytes in %d calls", allocs, size, runs)
+			}
+			if passed < 2 {
+				t.Error("reference discovery exceeded one allocation or 64 bytes per call")
+			}
+		})
+	}
+}
 
 func TestReplicationOutboxReconcileAllocations(t *testing.T) {
 	store := &ReplicationOutboxStore{codec: ReplicationOutboxCodecBinary}

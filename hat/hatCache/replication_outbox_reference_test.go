@@ -6,16 +6,18 @@ import (
 	"encoding/json"
 	"errors"
 	"path/filepath"
+	"reflect"
 	"testing"
 	"time"
 )
 
-func TestReplicationOutboxAttachJournal(t *testing.T) {
+func newOutboxReferenceJournal(t *testing.T) *CommandJournal {
+	t.Helper()
 	journal, err := OpenCommandJournal(filepath.Join(t.TempDir(), "commands.journal"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer journal.Close()
+	t.Cleanup(func() { journal.Close() })
 	for _, id := range []uint64{17, 300} {
 		record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(id, 32))
 		request := CacheCommandRequest{Command: "SETSTR", Key: record.Result.Key, Value: "value"}
@@ -26,6 +28,62 @@ func TestReplicationOutboxAttachJournal(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	return journal
+}
+
+func TestReplicationOutboxResolveReferences(t *testing.T) {
+	journal := newOutboxReferenceJournal(t)
+	first, second := replicationOutboxBenchmarkJob(17, 32), replicationOutboxBenchmarkJob(300, 32)
+	// Sequence 3 has no outbox. It must not block a later matching reference.
+	record := newReplicationOutboxJob(second)
+	for _, outbox := range []*replicationOutboxJob{nil, &record} {
+		journal.mu.Lock()
+		_, _, err := journal.writeWithOutboxWithoutSyncLocked(CacheCommandRequest{Command: "SETSTR", Key: "gap", Value: "v"}, outbox)
+		journal.mu.Unlock()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tc := range []struct {
+		name string
+		seqs []uint64
+	}{
+		{"unique", []uint64{1, 2}},
+		{"gap", []uint64{2, 3, 3, 4}},
+		{"mixed", []uint64{0, 1, 0, 1, 2, 2, 9}},
+		{"unordered", []uint64{2, 1, 2, 0, 9, 1}},
+		{"missing", []uint64{3, 3, ^uint64(0)}},
+		{"full", []uint64{0, 0}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var jobs, want []replicationJob
+			for i, seq := range tc.seqs {
+				job := replicationJob{id: uint64(100 + i), journalSeq: seq}
+				if seq == 0 && i != 0 {
+					job = replicationOutboxBenchmarkJob(job.id, 64)
+					job.journalSeq = 1 // Already populated, even if the sequence matches.
+				}
+				jobs = append(jobs, job)
+				expected := job
+				switch seq {
+				case 1:
+					expected = first
+				case 2, 4:
+					expected = second
+				}
+				expected.id, expected.journalSeq = job.id, job.journalSeq
+				want = append(want, expected)
+			}
+			got := resolveJournalReplicationJobs(journal, jobs)
+			if !reflect.DeepEqual(got, want) || &got[0] != &jobs[0] {
+				t.Fatal("resolution changed order, identity, or payload")
+			}
+		})
+	}
+}
+
+func TestReplicationOutboxAttachJournal(t *testing.T) {
+	journal := newOutboxReferenceJournal(t)
 	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecBinary, ReplicationOutboxCodecJSON} {
 		t.Run(string(codec), func(t *testing.T) {
 			store, err := OpenLevelDBReplicationOutboxWithOptions(t.TempDir(), ReplicationOutboxOptions{Codec: codec})

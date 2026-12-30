@@ -70498,3 +70498,29 @@ each codec. The full job at ID 17 stayed byte-identical and the missing
 ID 300 matched the general encoder. Zero sequence fallback was checked
 separately since valid journal entries require matching sequence IDs.
 No end-to-end timing at load 13.73/13.34/13.74.
+
+## CP5037 — Ordered journal reference discovery
+
+Both single-file and segmented journal scans validate increasing
+sequences before delivery. Match nondecreasing outbox references with
+a forward cursor, skipping full jobs and preserving unresolved jobs.
+On an inversion, build the existing sequence index from the first
+reference. Unordered jobs pay an extra order check up to that inversion.
+
+TestReplicationOutboxResolveIndexCost isolates discovery with a closed
+journal, Go 1.26.11 and 256 jobs. Read process-wide Mallocs and TotalAlloc
+around 50 calls after warmup. Baseline fda7fefe2 averages are rounded
+down. Each ordered case passed the new limits over 20 repetitions.
+The final check requires both limits in at least two of three batches
+to tolerate background activity.
+
+| Input | Before allocs/call | Before B/call | Max allocs/call in passing batch | Max B/call in passing batch |
+| --- | ---: | ---: | ---: | ---: |
+| Unique | 272 | 40494 | 1 | 64 |
+| One repeated sequence | 9 | 4088 | 1 | 64 |
+| Half zero sequences | 139 | 19560 | 1 | 64 |
+
+Real journal tests covered distinct IDs sharing a sequence, gaps without
+an outbox, populated jobs, missing and unordered references, input
+order and payload identity. No I/O or unordered timing claim at load
+9.93/11.75/12.87.

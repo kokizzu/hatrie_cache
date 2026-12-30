@@ -79744,7 +79744,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 00:38 (0:02) CP5034 — [Direct journal reference writes](BENCHMARK.md#cp5034--direct-journal-reference-writes) removed at least two preparation allocations per codec. Exact bytes and sync counts preserved. 420 repeated checks and 20 race checks passed.
 - [x] 2026-12-31 00:43 (0:03) CP5035 — [LevelDB outbox recovery](BENCHMARK.md#cp5035--leveldb-outbox-recovery) saved at least eight allocations per populated job for both codecs. Full and paged isolation checked. 560 repeated and 24 race checks passed.
 - [x] 2026-12-31 00:48 (0:02) CP5036 — [Journal reconciliation encoding](BENCHMARK.md#cp5036--journal-reconciliation-encoding) cut binary reference allocations from three to at most one. Existing jobs and missing records verified across both codecs. 640 repeated checks and 27 race checks passed.
-- [ ] CP5037 — Screen per-sequence index slices in resolveJournalReplicationJobs. Test duplicate, missing, mixed and unique references before comparing allocations and memory.
+- [x] 2026-12-31 00:54 (0:04) CP5037 — [Ordered journal reference discovery](BENCHMARK.md#cp5037--ordered-journal-reference-discovery) passed one allocation and 64 B per call limits for three 256-job shapes. Unordered fallback and gaps checked. 860 repeated, 44 race and 280 final focused checks passed.
+- [ ] CP5038 — Check ownership of fresh journal outbox results during resolution. Verify JSON and binary entry lifetime, duplicate sharing and isolation before reusing CP5035 conversion.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

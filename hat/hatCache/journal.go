@@ -1876,18 +1876,35 @@ func (journal *CommandJournal) visitOutboxJobsAfter(afterSequence uint64, visit 
 	return err
 }
 
+func nextJournalReference(jobs []replicationJob, i int) int {
+	for i < len(jobs) && (jobs[i].journalSeq == 0 || len(jobs[i].tasks) != 0) {
+		i++
+	}
+	return i
+}
+
 func resolveJournalReplicationJobs(journal *CommandJournal, jobs []replicationJob) []replicationJob {
 	if journal == nil || len(jobs) == 0 {
 		return jobs
 	}
-	wanted := make(map[uint64][]int)
-	for index, job := range jobs {
-		if job.journalSeq != 0 && len(job.tasks) == 0 {
-			wanted[job.journalSeq] = append(wanted[job.journalSeq], index)
-		}
-	}
-	if len(wanted) == 0 {
+	cursor := nextJournalReference(jobs, 0)
+	if cursor == len(jobs) {
 		return jobs
+	}
+	// The journal validates increasing sequences before each visit. Only
+	// out-of-order references need an index to match that stream.
+	var wanted map[uint64][]int
+	previous := jobs[cursor].journalSeq
+	for i := nextJournalReference(jobs, cursor+1); i < len(jobs); i = nextJournalReference(jobs, i+1) {
+		if jobs[i].journalSeq < previous {
+			wanted = make(map[uint64][]int)
+			for j := cursor; j < len(jobs); j = nextJournalReference(jobs, j+1) {
+				seq := jobs[j].journalSeq
+				wanted[seq] = append(wanted[seq], j)
+			}
+			break
+		}
+		previous = jobs[i].journalSeq
 	}
 	journal.mu.Lock()
 	defer journal.mu.Unlock()
@@ -1895,17 +1912,32 @@ func resolveJournalReplicationJobs(journal *CommandJournal, jobs []replicationJo
 		return jobs
 	}
 	_, _ = scanCommandJournalSetWithEncryption(journal.path, journal.segmented(), journal.encryption, func(entry commandJournalEntry) error {
-		indexes := wanted[entry.Sequence]
-		if len(indexes) == 0 || entry.Outbox == nil {
+		if entry.Outbox == nil {
 			return nil
 		}
-		resolved := entry.Outbox.replicationJob()
-		for _, index := range indexes {
-			resolved.id = jobs[index].id
-			resolved.journalSeq = jobs[index].journalSeq
-			jobs[index] = resolved
+		if wanted == nil {
+			for cursor < len(jobs) && jobs[cursor].journalSeq < entry.Sequence {
+				cursor = nextJournalReference(jobs, cursor+1)
+			}
+			if cursor == len(jobs) || jobs[cursor].journalSeq != entry.Sequence {
+				return nil
+			}
+			resolved := entry.Outbox.replicationJob()
+			for cursor < len(jobs) && jobs[cursor].journalSeq == entry.Sequence {
+				resolved.id = jobs[cursor].id
+				resolved.journalSeq = entry.Sequence
+				jobs[cursor] = resolved
+				cursor = nextJournalReference(jobs, cursor+1)
+			}
+		} else if indexes := wanted[entry.Sequence]; len(indexes) != 0 {
+			resolved := entry.Outbox.replicationJob()
+			for _, index := range indexes {
+				resolved.id = jobs[index].id
+				resolved.journalSeq = entry.Sequence
+				jobs[index] = resolved
+			}
+			delete(wanted, entry.Sequence)
 		}
-		delete(wanted, entry.Sequence)
 		return nil
 	})
 	return jobs
