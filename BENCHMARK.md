@@ -72103,3 +72103,24 @@ Only the owned copy uses the typed sort. The ordered dense path bypasses
 sorting. Normalization, duplicate rejection, detached snapshots and lease
 validation passed. The earlier sparse benchmark also reported eight
 allocations. No CPU comparison pending CP4493 and FTS-205 (13.85/13.55/13.29).
+
+## CP5118 — Dataflow placement ordering
+
+TestDataflowOperatorPlacementOrderingCost uses 50 calls per case on
+the MZ-036 solver fixture (32 operators, three replicas, 16 workers).
+The last case adds padded and duplicate allowed domains on each operator.
+CP2199 deferred a different fixpoint API. No failed placement sort was found.
+
+| Fixture | 71f5ebe2d allocations/plan | CP5118 allocations/plan |
+| --- | ---: | ---: |
+| Original | 15 | 9 |
+| Both inputs reversed | 15 | 9 |
+| Reversed with allowed domains | 111 | 73 |
+
+The planner sorts normalized operators by ID with a typed comparator.
+Worker selection already scans all candidates and resolves load ties
+by unique ID. It needs no presort. Domain membership uses the validated
+map directly, eliminating an unused sorted list per restricted operator.
+All 96 assignments matched in each case and inputs stayed intact. Invalid
+and unsatisfiable plans passed existing checks. Reversed worker order may
+change scan cost. CPU timing awaits CP4493 and FTS-205 (12.87/13.34/13.25).

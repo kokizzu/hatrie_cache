@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5118 Dataflow placement ordering — 2026-12-31 05:36 SGT
+
+GOFLAGS=-v make -s test-mz036-dataflow-placement on 71f5ebe2d failed
+only the new allocation ceilings (4.55s, then 1.47s after deepening
+the domain ownership check). All four tests passed after changes (1.77s).
+Agent-tools heavy TARGET=verify-mu43 passed with zero wait and 7.84s
+execution including ordinary (0.722s), race (3.161s) and vet. In-memory
+fixtures. optimization-tmp-current-status showed zero after each run.
+
 ## CP5117 Consumer group rebalance — 2026-12-31 05:33 SGT
 
 GOFLAGS=-v make -s test-mz012-consumer-group-fence failed only the two

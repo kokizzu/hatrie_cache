@@ -3,8 +3,66 @@ package hatPipeline
 import (
 	"errors"
 	"reflect"
+	"slices"
 	"testing"
 )
+
+func TestDataflowOperatorPlacementOrderingCost(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		reversed   bool
+		restricted bool
+		maxAllocs  float64
+	}{
+		{"benchmark", false, false, 9},
+		{"reversed", true, false, 9},
+		{"allowed", true, true, 73},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			workers, operators := mz036BenchmarkInput()
+			var want []DataflowPlacementAssignment
+			for i, op := range operators {
+				if tc.restricted {
+					operators[i].AllowedFailureDomains = []string{"zone-d", " zone-a ", "zone-c", "zone-b", "zone-a"}
+				}
+				// Equal capacities and four cyclic domains give three distinct
+				// domains per operator, even when wrapping around the worker list.
+				for replica := 0; replica < op.Replicas; replica++ {
+					w := workers[len(want)%len(workers)]
+					want = append(want, DataflowPlacementAssignment{
+						OperatorID: op.ID, Replica: replica, WorkerID: w.ID, FailureDomain: w.FailureDomain,
+					})
+				}
+			}
+			if tc.reversed {
+				slices.Reverse(workers)
+				slices.Reverse(operators)
+			}
+			beforeWorkers, beforeOperators := slices.Clone(workers), slices.Clone(operators)
+			for i := range beforeOperators {
+				beforeOperators[i].AllowedFailureDomains = slices.Clone(operators[i].AllowedFailureDomains)
+			}
+			var plan DataflowPlacementPlan
+			allocs := testing.AllocsPerRun(50, func() {
+				var err error
+				plan, err = PlanDataflowOperatorPlacement(operators, workers, DataflowPlacementOptions{})
+				if err != nil {
+					t.Fatal(err)
+				}
+			})
+			if !slices.Equal(workers, beforeWorkers) || !reflect.DeepEqual(operators, beforeOperators) {
+				t.Fatal("planner mutated inputs")
+			}
+			if !slices.Equal(plan.Assignments, want) {
+				t.Fatalf("unexpected assignment order: %v", plan.Assignments)
+			}
+			t.Logf("plan allocations = %g", allocs)
+			if allocs > tc.maxAllocs {
+				t.Errorf("want at most %g allocations", tc.maxAllocs)
+			}
+		})
+	}
+}
 
 func TestDataflowOperatorPlacementSpreadsReplicasAndIsDeterministic(t *testing.T) {
 	workers := []DataflowPlacementWorker{

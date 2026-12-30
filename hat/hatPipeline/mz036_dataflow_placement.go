@@ -1,9 +1,10 @@
 package hatPipeline
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
-	"sort"
+	"slices"
 	"strings"
 )
 
@@ -83,8 +84,10 @@ type normalizedDataflowPlacementWorker struct {
 }
 
 type normalizedDataflowPlacementOperator struct {
-	DataflowPlacementOperator
-	allowed map[string]struct{}
+	ID                string
+	Replicas          int
+	MinFailureDomains int
+	allowed           map[string]struct{}
 }
 
 // PlanDataflowOperatorPlacement assigns every requested replica to a distinct
@@ -202,18 +205,15 @@ func normalizeDataflowPlacementOperators(input []DataflowPlacementOperator, maxA
 			return nil, 0, fmt.Errorf("%w: operator %q allowed domains", ErrDataflowPlacementInvalid, id)
 		}
 		operators = append(operators, normalizedDataflowPlacementOperator{
-			DataflowPlacementOperator: DataflowPlacementOperator{
-				ID:                    id,
-				Replicas:              replicas,
-				MinFailureDomains:     minDomains,
-				AllowedFailureDomains: allowedList(allowed),
-			},
-			allowed: allowed,
+			ID:                id,
+			Replicas:          replicas,
+			MinFailureDomains: minDomains,
+			allowed:           allowed,
 		})
 		totalAssignments += replicas
 	}
-	sort.Slice(operators, func(i, j int) bool {
-		return operators[i].ID < operators[j].ID
+	slices.SortFunc(operators, func(a, b normalizedDataflowPlacementOperator) int {
+		return cmp.Compare(a.ID, b.ID)
 	})
 	return operators, totalAssignments, nil
 }
@@ -243,12 +243,8 @@ func normalizeDataflowPlacementWorkers(input []DataflowPlacementWorker) ([]norma
 			remaining:               capacity,
 		})
 	}
-	sort.Slice(workers, func(i, j int) bool {
-		if workers[i].ID != workers[j].ID {
-			return workers[i].ID < workers[j].ID
-		}
-		return workers[i].FailureDomain < workers[j].FailureDomain
-	})
+	// Selection scans every eligible worker and breaks load ties by unique ID.
+	// Input order therefore cannot affect the chosen worker.
 	return workers, nil
 }
 
@@ -265,18 +261,6 @@ func normalizeDataflowPlacementDomains(input []string) (map[string]struct{}, err
 		domains[domain] = struct{}{}
 	}
 	return domains, nil
-}
-
-func allowedList(domains map[string]struct{}) []string {
-	if len(domains) == 0 {
-		return nil
-	}
-	result := make([]string, 0, len(domains))
-	for domain := range domains {
-		result = append(result, domain)
-	}
-	sort.Strings(result)
-	return result
 }
 
 func chooseDataflowPlacementWorker(
