@@ -69784,3 +69784,19 @@ The large XOR record saved 6784 B per decode. Count-Min and HyperLogLog
 each saved 3072 B. The three controls and all 18 dynamic byte cases
 kept their original heap costs. These figures measure allocation
 traffic. CPU timing and production adoption remain open.
+
+## CP5012 — Fixed binary decode benchmark inputs
+
+On c667ed04e, `test-fixed-binary-decode-owned` verified seven calls
+per LevelDB record across all nine CP5011 cases in each build. Each
+call preserved the input bytes and returned the full expected entry.
+The ownership, retention and input tests share record construction
+with `BenchmarkFixedBinaryDecode`. Setup, warmup and final validation
+stay outside the benchmark loop.
+
+The ordered manifests matched byte for byte. Each row records the key,
+call count, lengths and SHA-256 digests of the binary record and JSON
+reference entry. The baseline manifest digest was
+`8318ddac7f529f3c7574165a98fbca761ce6bd78b226a466c7d5d5f484b9c57d`.
+CP5011 heap costs and CP5009 stack frames reproduced. No CPU comparison
+or production change.

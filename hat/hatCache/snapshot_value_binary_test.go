@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"io"
 	"reflect"
@@ -84,13 +85,60 @@ func fixedBinaryEntries(tb testing.TB) []snapshotEntry {
 		snapshotEntry{Key: "control", Type: "string", String: "unchanged"})
 }
 
+func fixedBinaryRecord(tb testing.TB, want snapshotEntry) []byte {
+	tb.Helper()
+	wire, err := marshalLevelDBEntryBinary(want)
+	if err != nil || !levelDBEntryDataIsBinary(wire) {
+		tb.Fatalf("%s binary encoding: %v", want.Key, err)
+	}
+	return wire
+}
+
+func TestFixedBinaryDecodeInputs(t *testing.T) {
+	var manifest strings.Builder
+	for _, want := range fixedBinaryEntries(t) {
+		wire := fixedBinaryRecord(t, want)
+		before := bytes.Clone(wire)
+		expected, err := json.Marshal(want)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i := range 7 {
+			got, err := decodeLevelDBEntryForKey(want.Key, wire)
+			if err != nil || !reflect.DeepEqual(got, want) || !bytes.Equal(wire, before) {
+				t.Fatalf("%s call %d changed input or output: %v", want.Key, i, err)
+			}
+		}
+		fmt.Fprintf(&manifest, "%s 7 %d %d %x %x\n", want.Key, len(wire), len(expected),
+			sha256.Sum256(wire), sha256.Sum256(expected))
+	}
+	checkHotManifest(t, manifest.String(), "fixed-binary", "8318ddac7f529f3c7574165a98fbca761ce6bd78b226a466c7d5d5f484b9c57d")
+}
+
+func BenchmarkFixedBinaryDecode(b *testing.B) {
+	for _, want := range fixedBinaryEntries(b) {
+		b.Run(want.Key, func(b *testing.B) {
+			wire := fixedBinaryRecord(b, want)
+			before := bytes.Clone(wire)
+			got, err := decodeLevelDBEntryForKey(want.Key, wire)
+			if err != nil || !reflect.DeepEqual(got, want) {
+				b.Fatalf("warmup mismatch: %v", err)
+			}
+			b.ReportAllocs()
+			for b.Loop() {
+				got, err = decodeLevelDBEntryForKey(want.Key, wire)
+			}
+			if err != nil || !reflect.DeepEqual(got, want) || !bytes.Equal(wire, before) {
+				b.Fatalf("record or output mismatch: %v", err)
+			}
+		})
+	}
+}
+
 func TestFixedBinaryDecodeRetention(t *testing.T) {
 	for _, want := range fixedBinaryEntries(t) {
 		t.Run(want.Key, func(t *testing.T) {
-			wire, err := marshalLevelDBEntryBinary(want)
-			if err != nil {
-				t.Fatal(err)
-			}
+			wire := fixedBinaryRecord(t, want)
 			before := bytes.Clone(wire)
 			trailing := append(bytes.Clone(wire), 0)
 			if want.Type != "string" {
@@ -147,10 +195,7 @@ func TestFixedBinaryDecodeOwnership(t *testing.T) {
 	measure := isolateSnapshotHeap(t, "FIXED")
 	for _, want := range entries {
 		t.Run(want.Key, func(t *testing.T) {
-			wire, err := marshalLevelDBEntryBinary(want)
-			if err != nil || !levelDBEntryDataIsBinary(wire) {
-				t.Fatalf("binary encoding: %v", err)
-			}
+			wire := fixedBinaryRecord(t, want)
 			before := bytes.Clone(wire)
 			got, err := decodeLevelDBEntryForKey(want.Key, wire)
 			if err != nil || !reflect.DeepEqual(got, want) {

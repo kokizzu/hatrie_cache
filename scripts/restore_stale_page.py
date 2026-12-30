@@ -551,7 +551,8 @@ def binary_value_bytes(safety=False, cpu=False, fixed=False):
              "SnapshotValueBinaryRejectsImpossibleCollectionCountsBeforeAllocation",
              "LevelDBBinaryMapSliceSetUseBinaryValuePayloads", "CommandJournalBinaryPreservesDynamicValues")
     if fixed:
-        tests += ("FixedBinaryDecodeOwnership", "FixedBinaryDecodeRetention", "LevelDBBinaryXorFilterEncodesStagedValues")
+        tests += ("FixedBinaryDecodeInputs", "FixedBinaryDecodeOwnership", "FixedBinaryDecodeRetention",
+                  "LevelDBBinaryXorFilterEncodesStagedValues")
         tests += tuple(f"LevelDBBinary{kind}{suffix}" for kind in
                        ("BloomFilter", "CountMinSketch", "HyperLogLog", "CuckooFilter", "XorFilter")
                        for suffix in ("UsesBinaryValuePayload", "StillReadsLegacyJSONPayload"))
@@ -592,6 +593,10 @@ def binary_value_bytes(safety=False, cpu=False, fixed=False):
                 raise ValueError("unexpected binary byte input order or call count")
             (root / f"{arm}.binary-owned.inputs").write_text("\n".join(manifest) + "\n")
             if fixed:
+                fixed_manifest = re.findall(r"hot-fixed-binary-input (.+)", result.stdout)
+                if [row.split()[:2] for row in fixed_manifest] != [[key, "7"] for key in targets + controls]:
+                    raise ValueError("unexpected fixed binary input order or call count")
+                (root / f"{arm}.fixed-binary.inputs").write_text("\n".join(fixed_manifest) + "\n")
                 for key in targets + controls:
                     prefix = f"--- PASS: TestFixedBinaryDecodeRetention/{key}/concurrent/reader"
                     if result.stdout.count(prefix) != 4:
@@ -617,6 +622,10 @@ def binary_value_bytes(safety=False, cpu=False, fixed=False):
             frames.append(snapshot_writer_frames(binary, arm, env, "binary-value"))
             print(arm, f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
         print("Binary byte inputs", storage_inputs(root, gate.BINARY_OWNED), flush=True)
+        if fixed:
+            if (root / "primary.fixed-binary.inputs").read_bytes() != (root / "trial.fixed-binary.inputs").read_bytes():
+                raise ValueError("fixed binary manifests differ")
+            print("9 fixed binary inputs and 63 calls matched per build", flush=True)
         if safety:
             return
         if any(b > a for a, b in zip(*frames)):

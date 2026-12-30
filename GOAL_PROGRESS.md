@@ -79719,7 +79719,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 22:43 (0:03) CP5009 — [Fixed binary payload decoding](BENCHMARK.md#cp5009--fixed-binary-payload-decoding) reduced six populated cases from seven allocations to six in the trial. All three controls held flat.
 - [x] 2026-12-30 22:49 (0:04) CP5010 — [Fixed binary decode concurrency](BENCHMARK.md#cp5010--fixed-binary-decode-concurrency) passed vet and race checks on both builds and reproduced CP5009.
 - [x] 2026-12-30 22:53 (0:02) CP5011 — [Fixed binary decode heap comparison](BENCHMARK.md#cp5011--fixed-binary-decode-heap-comparison) verified 1080 entries. Six populated cases saved 8.1–48.2% of allocated bytes.
-- [ ] CP5012 — Verify matched LevelDB record bytes and decoded entries for all nine fixed binary benchmark cases before CPU calibration.
+- [x] 2026-12-30 22:58 (0:02) CP5012 — [Fixed binary decode benchmark inputs](BENCHMARK.md#cp5012--fixed-binary-decode-benchmark-inputs) matched across nine LevelDB cases with 63 calls per build.
+- [ ] CP5013 — Register and simulate fixed binary decode CPU controls across all nine LevelDB cases before timing.
 - [ ] Binary byte decode timing — Missing FTS-205. Load 18.42/20.11/20.20 above 8. Require CP5008 controls.
 - [ ] XOR snapshot encoding timing — Missing FTS-205. Load 18.83/20.30/20.70 above 8. Require CP5003 controls.
 - [ ] Cuckoo encoding timing — Await FTS-205 and a quiet host. Require CP4998 controls for all seven cases.
