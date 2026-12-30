@@ -484,7 +484,8 @@ def hot_bytes(safety=False, cpu=False, fixed=False):
     if not safety:
         tests += ("LevelDBPreparedByteCosts",)
     if fixed:
-        tests += ("HotFixedSizing", "FixedStructuredBinaryRecordsAcceptBase64Newlines",
+        tests += ("HotFixedSizing", "PopulatedHotFixedLoad", "PopulatedHotFixedCosts",
+                  "FixedStructuredBinaryRecordsAcceptBase64Newlines",
                   "FixedStructuredStorageRejectsMalformedBase64")
     fixed_costs = []
     pattern = "^Test(" + "|".join(tests) + ")$"
@@ -524,8 +525,10 @@ def hot_bytes(safety=False, cpu=False, fixed=False):
             if fixed:
                 samples = re.findall(r"fixed-size-cost (\w+) (\w+) (\d+)", result.stdout)
                 expected = {(kind, shape) for kind in ("bloom_filter", "count_min_sketch", "hyperloglog", "cuckoo_filter")
-                            for shape in ("zero", "omitted")}
-                if (result.stdout.count("--- PASS: TestHotFixedSizing/") != 28 or len(samples) != 8
+                            for shape in ("zero", "omitted", "populated")}
+                if (result.stdout.count("--- PASS: TestHotFixedSizing/") != 28
+                        or result.stdout.count("--- PASS: TestPopulatedHotFixedLoad/") != 96
+                        or len(samples) != len(expected)
                         or {(kind, shape) for kind, shape, _ in samples} != expected):
                     raise ValueError("missing fixed sizing coverage")
                 fixed_costs.append([int(n) for _, _, n in sorted(samples)])
@@ -667,6 +670,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--hot-bytes", action="store_true")
     mode.add_argument("--hot-fixed", action="store_true")
+    mode.add_argument("--hot-fixed-safety", action="store_true")
     mode.add_argument("--hot-bytes-safety", action="store_true")
     mode.add_argument("--hot-bytes-cpu", action="store_true")
     mode.add_argument("--base64-validation", action="store_true")
@@ -691,8 +695,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.hot_fixed:
-        hot_bytes(fixed=True)
+    if args.hot_fixed or args.hot_fixed_safety:
+        hot_bytes(fixed=True, safety=args.hot_fixed_safety)
         return
     if args.hot_bytes or args.hot_bytes_safety or args.hot_bytes_cpu:
         hot_bytes(safety=args.hot_bytes_safety, cpu=args.hot_bytes_cpu)

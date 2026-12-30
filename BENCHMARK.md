@@ -68995,3 +68995,35 @@ The preparation frame remained 1,384 B. All 48 byte workloads matched
 and the eight byte allocation counts were unchanged. The CP4973
 candidate was excluded. No populated-state or public fixed-load
 performance claim, CPU timing or production change.
+
+## CP4978 — Populated fixed hot loads
+
+`inspect-leveldb-hot-fixed` and `test-leveldb-hot-fixed-safety` passed
+on primary and the CP4977 overlay. Both builds passed vet and the
+race detector. The 96 public cases per build cover four populated
+types, LevelDB and Pebble, zero or eight local partitions, and caps
+one byte below, at and above the value size. The 48 successes checked
+placement, stale removal and hydrated payloads. The 48 failures checked
+the validation error, zero counts and rollback when a later record
+contradicted its population metadata.
+
+Allocations per preparation for a populated entry under a 1 MiB cap,
+20 runs with one P, without race instrumentation.
+
+| Type | Primary | Trial | Saved |
+|---|---:|---:|---:|
+| Bloom | 4 | 1 | 3 |
+| Count-Min | 4 | 1 | 3 |
+| HyperLogLog | 4 | 1 | 3 |
+| Cuckoo | 4 | 1 | 3 |
+
+Each type, one block per allocation
+
+```text
+Primary  ████
+Trial    █
+```
+
+The frame stayed at 1,384 B. All 48 byte workload inputs matched and
+eight byte allocation counts stayed unchanged. These measurements
+cover preparation only. CPU timing and production adoption remain open.

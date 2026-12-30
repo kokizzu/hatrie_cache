@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4978 Populated fixed hot loads — 2026-12-30 20:27 SGT
+
+- Existing tests passed 31 checks in 2.36 s. Primary characterization passed 97 checks in 21.89 s.
+- The heavy helper ran `inspect-leveldb-hot-fixed` in 43.48 s. Primary build/check took 19.02/2.26 s and trial 19.62/2.21 s. Verified `/tmp/hatrie-sql-in-ot5etqa5` absent.
+- `test-leveldb-hot-fixed-safety` passed in 95.82 s. Primary vet/build/check took 3.10/38.61/6.19 s and trial 3.33/38.31/5.91 s. Verified `/tmp/hatrie-sql-in-ltxqywg0` absent. All four temporary audits returned zero owned paths.
+
 ## CP4977 Fixed payload sizing — 2026-12-30 20:20 SGT
 
 - Existing sizing tests passed 10 checks in 2.59 s. Primary characterization passed 29 checks in 28.04 s.

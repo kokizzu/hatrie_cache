@@ -14,6 +14,10 @@ profile-restore-stale-store:
 inspect-leveldb-hot-fixed:
 	python3 -B scripts/restore_stale_page.py --hot-fixed
 
+.PHONY: test-leveldb-hot-fixed-safety
+test-leveldb-hot-fixed-safety:
+	python3 -B scripts/restore_stale_page.py --hot-fixed-safety
+
 .PHONY: inspect-leveldb-hot-bytes
 inspect-leveldb-hot-bytes:
 	python3 -B scripts/restore_stale_page.py --hot-bytes
