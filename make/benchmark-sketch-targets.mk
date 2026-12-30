@@ -1,5 +1,9 @@
 # Sketch and filter benchmark coverage
 
+.PHONY: test-tdigest-decode-heap
+test-tdigest-decode-heap:
+	bash scripts/test_primary_fixtures.sh tdigest-decode
+
 .PHONY: test-quantile-class-accounting test-quantile-cache-classes
 test-quantile-class-accounting:
 	python3 -B -m unittest discover -s scripts -p 'test_quantile_memory.py'

@@ -28,6 +28,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    tdigest-decode) fixtures=(hat/hatDataStructure/tdigest_decode_test.go) ;;
     quantile-consumers) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatCache/quantile_consumers_test.go) ;;
     quantile-reach) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatDataStructure/quantile_reachability_test.go) ;;
     quantile-memory|quantile-classes) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatCache/quantile_memory_test.go) ;;
@@ -105,6 +106,33 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == tdigest-decode ]]; then
+    codec=hat/hatDataStructure/tdigest_aggregate_state.go
+    for arm in primary owned; do
+        started=$SECONDS
+        if [[ $arm == owned ]]; then
+            # Only the decoder owns its fresh slice. Public snapshot restore still copies.
+            test "$(grep -Fc 'digest, err := NewTDigestFromSnapshot(snapshot)' "$codec")" -eq 1
+            test "$(grep -Fc 'return digest, nil' "$codec")" -eq 1
+            sed -i 's/digest, err := NewTDigestFromSnapshot(snapshot)/err = ValidateTDigestSnapshot(snapshot)/
+                s/return digest, nil/return TDigest{compression: snapshot.Compression, count: snapshot.Count, centroids: snapshot.Centroids}, nil/' "$codec"
+        fi
+        go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
+        GOMAXPROCS=1 HATRIE_TDIGEST_DECODE_HEAP=1 ./"$arm.test" -test.v -test.run '^TestTDigestAggregateState' | tee "$arm.log"
+        sed -n 's/^.*: tdigest-decode-heap //p' "$arm.log" > "$arm.heap"
+        test "$(wc -l < "$arm.heap")" -eq 4
+        echo "$arm structure tests including build in $((SECONDS-started))s"
+        started=$SECONDS
+        go test -mod=readonly -count=1 -v -run '^TestSQLTDigest' ./hat/hatSql > "$arm.sql" || { cat "$arm.sql"; exit 1; }
+        test "$(grep -c '^--- PASS: TestSQLTDigest' "$arm.sql")" -eq 7
+        echo "$arm SQL tests including build in $((SECONDS-started))s"
+    done
+    paste primary.heap owned.heap | awk '
+        NF != 6 || $1 != $4 || seen[$1]++ || $5 > $2 || $6 > $3 {exit 1}
+        $1 != 0 && ($5 >= $2 || $6 >= $3) {exit 1}
+        END {if (length(seen) != 4) exit 1}'
+    exit 0
+fi
 if [[ ${1:-} == quantile-inputs || ${1:-} == quantile-cpu || ${1:-} == quantile-memory ||
       ${1:-} == quantile-reach || ${1:-} == quantile-consumers || ${1:-} == quantile-classes ]]; then
     source_file=hat/hatDataStructure/quantile.go

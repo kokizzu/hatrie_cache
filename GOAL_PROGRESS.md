@@ -79664,7 +79664,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 18:24 (0:01) CP4954 — [Quantile backing array reachability](BENCHMARK.md#cp4954--quantile-backing-array-reachability) matched across both builds. All 24 encoding probes released the source by the first GC and all 24 controls behaved as expected.
 - [x] 2026-12-30 18:30 (0:03) CP4955 — [Monitoring and LevelDB parity](BENCHMARK.md#cp4955--quantile-monitoring-and-leveldb-parity) passed four exact spill boundaries and reloads in each build.
 - [x] 2026-12-30 18:35 (0:04) CP4956 — [Quantile retained heap hold](BENCHMARK.md#cp4956--quantile-retained-heap-hold) reconciled 144 samples. Warm compressed GET retained 768 more bytes at the median with disjoint ranges. Preserve all six CP4953 warnings.
-- [ ] CP4957 — Screen TDigest.Info for production callers, distinct mechanisms and failed attempts before testing.
+- [x] 2026-12-30 18:44 (0:06) CP4957 — [TDigest decode screen](BENCHMARK.md#cp4957--tdigest-binary-decode-ownership) rejected the private centroid transfer. Singleton allocations stayed flat despite 33.3% byte savings on larger inputs.
+- [ ] CP4958 — Screen HAG1 payload copying separately for overlap, failure history and ownership constraints before testing.
 - [ ] Quantile timing — CP4956 memory hold supersedes the scheduling order. No unchanged replay. Require new retention evidence or a materially different mechanism before FTS-205, host and CP4950 checks.
 - [ ] Count-Min timing — Await terminal FTS-205 receipt, quiet host and stable controls.
 - [ ] Bloom CPU timing — Await terminal FTS-205 receipt, quiet host and stable primary controls.

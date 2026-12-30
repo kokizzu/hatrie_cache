@@ -68358,3 +68358,35 @@ in its dropped-sketch probes.
 Next screen TDigest.Info for actual production callers and prior failures
 before considering any experiment. Avoid repeating the borrowed encoder
 under another sketch name.
+
+## CP4957 — TDigest binary decode ownership
+
+No tracked production caller of TDigest.Info was found. SQL streaming
+and grouped merges do call NewTDigestFromAggregateState. The decoder
+allocates centroids and then copies them through NewTDigestFromSnapshot.
+Test validating the same snapshot and transferring its private slice
+directly in scratch. Preserve public restore copies and wrapped errors.
+This changes neither the CP3266 insertion path nor the held CP4956 JSON
+encoder. Keep the CH-063 rejected 65,536-value builder case closed.
+
+Require exact round trips, independent ownership, atomic rejection of
+invalid centroids, and SQL parity before adoption. Compare six identical
+100-decode batches per build with one P and no GC during measurement.
+Use empty, singleton and CH-063 inputs of 4,096 and 16,384 values. Require
+no increases and strictly fewer bytes and allocations on nonempty inputs.
+
+On 62213a10e, `make -s test-tdigest-decode-heap` passed ownership,
+round trips, invalid-state atomicity and seven SQL tests in both builds.
+All six batches agreed in each cell. Per decode, each block represents
+about five percentage points of byte savings.
+
+| Values | Allocations primary → candidate | Bytes primary → candidate | Saved |
+| ---: | ---: | ---: | :--- |
+| 0 | 2 → 2 | 24 → 24 | 0% |
+| 1 | 3 → 3 | 56 → 56 | 0% |
+| 4,096 | 4 → 3 | 16,136 → 10,760 | ███████ 33.3% |
+| 16,384 | 4 → 3 | 40,712 → 27,144 | ███████ 33.3% |
+
+Rejected at the allocation gate (Make exit 2). The singleton saved
+neither bytes nor allocations. Do not repeat this change alone.
+No CPU timing or production change.

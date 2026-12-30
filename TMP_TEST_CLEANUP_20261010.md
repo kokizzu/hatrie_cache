@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4957 TDigest decode — 2026-12-30 18:44 SGT
+
+On 62213a10e the baseline aggregate test passed in 0.57s, expanded
+coverage in 5.62s and seven SQL tests in 4.24s. The heavy target
+`test-tdigest-decode-heap` waited 79.80s and ran 76.53s (156.33s total).
+Primary structure and SQL checks took 18s and 33s including builds.
+Candidate checks took 4s and 21s. Only the singleton allocation gate
+failed. Verified removal of `/tmp/hatrie-primary-fixtures.Q30dwjJb`
+and zero owned paths after each run.
+
 ## CP4956 Quantile class accounting — 2026-12-30 18:35 SGT
 
 On b49f520a2 four tests detected missing helpers in 0.003s. The final
