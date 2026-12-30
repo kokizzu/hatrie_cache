@@ -71312,3 +71312,22 @@ Both tests use AllocsPerRun(100). Twenty repeats passed the bounds.
 | Full plan, 65,536 buckets | 28 | 24 |
 
 CPU timing deferred at load 9.21/9.54/9.43.
+
+## CP5079 — Rebalance source normalization
+
+Automatic rebalance now passes its already normalized source to the
+migration planner. Public PlanBucketMigrations still validates the source
+first. Both paths normalize the target because replica selection order
+can differ from canonical order. Tests check exact validation errors,
+input preservation and independent snapshots with unsorted ranges,
+shards and replicas and whitespace in node IDs.
+
+TestTT001RebalanceAllocations and TestTT001MovedReplicaAllocations use
+AllocsPerRun(100). Twenty repeats passed both allocation limits.
+
+| Full planner workload | Allocations on 868ecbc6d | New upper bound |
+| --- | ---: | ---: |
+| Stable two-node plan, 65,536 buckets | 24 | 19 |
+| One move, 26 nodes and three replicas | 47 | 43 |
+
+CPU timing deferred at load 7.94/8.96/9.23.

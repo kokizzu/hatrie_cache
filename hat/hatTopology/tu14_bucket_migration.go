@@ -88,7 +88,13 @@ func PlanBucketMigrations(current, target ClusterTopology) ([]BucketMigrationPla
 	if err != nil {
 		return nil, fmt.Errorf("%w: current topology: %v", ErrBucketMigrationPlanInvalid, err)
 	}
-	target, err = Normalize(target)
+	return planBucketMigrationsFromNormalized(current, target)
+}
+
+// Only current is normalized. Rebalance targets can still have replicas in
+// selection order, so validate and normalize target before comparing owners.
+func planBucketMigrationsFromNormalized(current, target ClusterTopology) ([]BucketMigrationPlan, error) {
+	target, err := Normalize(target)
 	if err != nil {
 		return nil, fmt.Errorf("%w: target topology: %v", ErrBucketMigrationPlanInvalid, err)
 	}

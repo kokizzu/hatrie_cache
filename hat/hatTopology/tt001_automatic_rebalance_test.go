@@ -138,6 +138,46 @@ func TestTT001RebalanceReplicaOrder(t *testing.T) {
 	}
 }
 
+func TestTT001RebalanceMigrationNormalization(t *testing.T) {
+	current := tu14Topology([]TopologyBucketRange{{Start: 2, End: 3, Shard: 2}, {Start: 0, End: 1, Shard: 1}}, 7)
+	current.Nodes[0].Maintenance = true
+	current.Nodes[0].ID = " node-a "
+	current.Shards[0].Primary = " node-a "
+	current.Shards[0].Replicas = []string{"node-d", " node-b "}
+	current.Shards[0], current.Shards[1] = current.Shards[1], current.Shards[0]
+	original := Clone(current)
+	plan, err := PlanAutomaticBucketRebalance(current, AutomaticBucketRebalanceOptions{})
+	if err != nil || len(plan.Migrations) == 0 {
+		t.Fatalf("expected migrations, got %#v, %v", plan, err)
+	}
+	want, err := PlanBucketMigrations(current, plan.Target)
+	if err != nil || !reflect.DeepEqual(plan.Migrations, want) || !reflect.DeepEqual(current, original) {
+		t.Fatalf("migrations = %#v, want %#v, input = %#v, err = %v", plan.Migrations, want, current, err)
+	}
+	current.Shards[1].Replicas[0] = "changed"
+	plan.Target.Shards[0].Replicas[0] = "changed"
+	if !reflect.DeepEqual(plan.Migrations, want) {
+		t.Fatal("migration snapshots changed with source or target")
+	}
+}
+
+func TestTT001MigrationValidationOrder(t *testing.T) {
+	valid := tu14Topology(nil, 1)
+	invalid := Clone(valid)
+	invalid.Shards[0].Primary = "missing"
+	for _, side := range []string{"current", "target"} {
+		source := valid
+		if side == "current" {
+			source = invalid
+		}
+		plans, err := PlanBucketMigrations(source, invalid)
+		want := ErrBucketMigrationPlanInvalid.Error() + ": " + side + " topology: hatriecache: topology shard primary is not registered"
+		if plans != nil || !errors.Is(err, ErrBucketMigrationPlanInvalid) || err.Error() != want {
+			t.Fatalf("plans = %v, err = %v, want %s", plans, err, want)
+		}
+	}
+}
+
 func TestTT001MovedReplicaAllocations(t *testing.T) {
 	current := ClusterTopology{
 		Version: Version, Mode: TopologyModeSharded, BucketCount: 1, FencingToken: 7,
@@ -152,8 +192,8 @@ func TestTT001MovedReplicaAllocations(t *testing.T) {
 			t.Fatalf("expected one move, got %#v, %v", plan, err)
 		}
 	})
-	if got > 65 {
-		t.Fatalf("moved replica allocations = %v, want at most 65", got)
+	if got > 43 {
+		t.Fatalf("moved replica allocations = %v, want at most 43", got)
 	}
 }
 
@@ -226,8 +266,8 @@ func TestTT001RebalanceAllocations(t *testing.T) {
 			t.Fatalf("expected stable assignment, got %#v, %v", plan, err)
 		}
 	})
-	if got > 24 {
-		t.Fatalf("rebalance allocations = %v, want at most 24", got)
+	if got > 19 {
+		t.Fatalf("rebalance allocations = %v, want at most 19", got)
 	}
 }
 

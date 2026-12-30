@@ -117,7 +117,7 @@ func PlanAutomaticBucketRebalance(current ClusterTopology, options AutomaticBuck
 	if primaryMoves == 0 {
 		target.FencingToken = normalized.FencingToken
 	}
-	migrations, err := PlanBucketMigrations(normalized, target)
+	migrations, err := planBucketMigrationsFromNormalized(normalized, target)
 	if err != nil {
 		return AutomaticBucketRebalancePlan{}, fmt.Errorf("%w: migration plan: %v", ErrAutomaticBucketRebalanceInvalid, err)
 	}
