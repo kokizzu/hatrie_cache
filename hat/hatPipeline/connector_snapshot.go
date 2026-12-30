@@ -148,8 +148,9 @@ func UnmarshalConnectorRegistrySnapshot(payload []byte) (ConnectorRegistrySnapsh
 			if !ok {
 				return ConnectorRegistrySnapshot{}, ErrConnectorSnapshotInvalid
 			}
-			eventID, ok := readConnectorSnapshotString(body, &offset, maxConnectorSnapshotIDBytes)
-			if !ok {
+			// Validate the wire ID before reusing the owned status string.
+			eventID, ok := readConnectorSnapshotBytes(body, &offset, maxConnectorSnapshotIDBytes)
+			if !ok || string(eventID) != id {
 				return ConnectorRegistrySnapshot{}, ErrConnectorSnapshotInvalid
 			}
 			from, ok := readConnectorSnapshotByte(body, &offset)
@@ -170,7 +171,7 @@ func UnmarshalConnectorRegistrySnapshot(payload []byte) (ConnectorRegistrySnapsh
 			}
 			events = append(events, ConnectorEvent{
 				Sequence: sequence,
-				ID:       eventID,
+				ID:       id,
 				From:     ConnectorState(from),
 				To:       ConnectorState(to),
 				At:       connectorSnapshotTime(eventAt),
@@ -496,12 +497,18 @@ func readConnectorSnapshotByte(payload []byte, offset *int) (byte, bool) {
 }
 
 func readConnectorSnapshotString(payload []byte, offset *int, maxLength int) (string, bool) {
+	value, ok := readConnectorSnapshotBytes(payload, offset, maxLength)
+	return string(value), ok
+}
+
+// readConnectorSnapshotBytes returns a view valid only during decoding.
+func readConnectorSnapshotBytes(payload []byte, offset *int, maxLength int) ([]byte, bool) {
 	length, ok := readConnectorSnapshotUvarint(payload, offset)
 	if !ok || length > uint64(maxLength) || length > uint64(len(payload)-*offset) {
-		return "", false
+		return nil, false
 	}
 	end := *offset + int(length)
-	value := string(payload[*offset:end])
+	value := payload[*offset:end]
 	*offset = end
 	return value, true
 }

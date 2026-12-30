@@ -14,6 +14,64 @@ import (
 	"time"
 )
 
+func TestMU01ConnectorSnapshotEventIDs(t *testing.T) {
+	r := newMU01BenchmarkRegistry(t)
+	defer r.Close(context.Background())
+	wire, err := r.MarshalSnapshot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	payload := bytes.Clone(wire)
+	state, err := UnmarshalConnectorRegistrySnapshot(payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	clear(payload)
+	if !reflect.DeepEqual(state, r.SnapshotState()) {
+		t.Fatal("decoded snapshot differs after clearing input")
+	}
+	if encoded, err := marshalConnectorRegistrySnapshot(state); err != nil || !bytes.Equal(encoded, wire) {
+		t.Fatalf("snapshot did not round trip, err=%v", err)
+	}
+
+	// The first connector has a start and a pause. Corrupt only the
+	// second event, retaining a valid checksum in each case.
+	id := []byte(state.Connectors[0].Status.ID)
+	body := wire[:len(wire)-connectorSnapshotChecksumSize]
+	at := bytes.LastIndex(body, id)
+	if bytes.Count(body, id) != 3 || at < 1 || int(body[at-1]) != len(id) {
+		t.Fatal("unexpected event ID fixture")
+	}
+	for _, fault := range []string{"mismatch", "truncated", "oversize"} {
+		bad := bytes.Clone(body)
+		switch fault {
+		case "mismatch":
+			bad[at+len(id)-1] ^= 1
+		case "truncated":
+			bad = bad[:at+len(id)-1]
+		case "oversize":
+			bad = binary.AppendUvarint(bad[:at-1], maxConnectorSnapshotIDBytes+1)
+		}
+		bad = binary.LittleEndian.AppendUint32(bad, crc32.Checksum(bad, connectorSnapshotCRCTable))
+		got, err := UnmarshalConnectorRegistrySnapshot(bad)
+		if err != ErrConnectorSnapshotInvalid || got.Connectors != nil || got.HistoryLimit != 0 {
+			t.Fatalf("%s: got partial result or wrong error %v", fault, err)
+		}
+	}
+
+	allocs := testing.AllocsPerRun(100, func() {
+		got, err := UnmarshalConnectorRegistrySnapshot(wire)
+		if err != nil || len(got.Connectors) != 64 || totalConnectorSnapshotEvents(got) != 96 {
+			t.Fatalf("decode failed or lost events: %v", err)
+		}
+	})
+	t.Logf("64 connectors, 96 events: %g allocations", allocs)
+	// One connector slice, one ID and one history slice per connector.
+	if allocs > 129 {
+		t.Errorf("decode allocations=%g, want at most 129", allocs)
+	}
+}
+
 func TestMU01ConnectorSnapshotCanonicalBytes(t *testing.T) {
 	at := time.Unix(0, 42).UTC()
 	a := ConnectorSnapshot{

@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5108 Connector event ID reuse — 2026-12-31 05:04 SGT
+
+test-mu01-verbose failed only the allocation ceiling on 44d192aa1
+(1.54s) and passed after the edit (1.36s). Agent-tools hatPipeline
+^Test(ConnectorRegistry|MU01Connector) with GOFLAGS=-count=20 passed
+340 checks (0.39s). GOFLAGS='-race -count=1' passed 234 pipeline checks
+(6.14s). No scheduler waits. Passed vet-m-u33-retention (0.38s).
+In-memory fixtures, zero owned paths from optimization-tmp-current-status
+after each run.
+
 ## CP5107 Ordered connector validation — 2026-12-31 05:02 SGT
 
 test-mu01-verbose failed only ordered allocation gates on 6e5df480c

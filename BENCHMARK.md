@@ -71872,3 +71872,22 @@ and can detect a nonadjacent duplicate later. Decode and restore kept
 the same errors across eight ID layouts including checksummed unordered
 payloads. Frozen wire bytes passed. No CPU claim pending FTS-205 and
 CP4493 (8.03/9.44/9.85).
+
+## CP5108 — Connector event ID reuse
+
+M-U01 decode now compares the bounded wire bytes of each event ID with
+the owned connector ID before storing that string in the event. No
+payload slice escapes into the result. No matching prior rejection found.
+
+TestMU01ConnectorSnapshotEventIDs measured 100 decodes of the existing
+4331-byte fixture with 64 connectors and 96 events.
+
+| Operation | 44d192aa1 allocations | Candidate allocations |
+| --- | ---: | ---: |
+| UnmarshalConnectorRegistrySnapshot | 225 | 129 |
+
+Only the allocation ceiling failed before the edit. Both revisions
+rejected mismatched, truncated and oversized event IDs with valid
+checksums and returned no partial snapshot. After clearing the input,
+the decoded state matched the source and re-encoded byte for byte.
+No CPU claim pending FTS-205 and CP4493 (14.87/10.81/10.25).
