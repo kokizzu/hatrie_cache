@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4928 HyperLogLog wire tests — 2026-12-30 16:35 SGT
+
+On 128e95040 with Go 1.26.11 the agent-tools test target for
+`./hat/hatDataStructure` ran
+`^TestHyperLogLog(SummaryLayoutAndSnapshotIsolation|EstimateMatchesFullScanAfterSnapshotRestore|SnapshotRestoreCandidateParity|SnapshotWire)$`.
+Baseline passed 14 checks in 4.43s. With wire coverage 66 passed in 4.33s.
+Both queue waits and both owned temporary file counts were zero.
+
 ## CP4927 Roaring CPU scheduler — 2026-12-30 16:32 SGT
 
 On a880d167c test-fts259-controls failed for the missing protocol

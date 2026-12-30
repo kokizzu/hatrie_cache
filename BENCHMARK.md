@@ -67592,3 +67592,29 @@ median ratio nor the ratio of medians may exceed one in any comparison.
 On a880d167c preflight stopped before building because FTS-205 had no
 receipt. No CPU samples or receipts were produced. The 455 simulated
 calls cover scheduling only.
+
+## CP4928 — HyperLogLog portable snapshot encoding
+
+On 128e95040, live JSON export calls writeSnapshotEntryJSONLocked,
+snapshotEntryLocked and snapshotEntryForStoreLockedWithStats. Its HLL
+case delegates through hyperLogLogData.Snapshot to HyperLogLog.Snapshot.
+Live binary DUMP already passes RawRegisters to the binary writer.
+Leave that path and the unstable single-decode restore schedules closed.
+
+Go 1.26.11 EncodeToString fills a new byte buffer then converts it to a
+string. At precision 14, 16,384 registers yield 21,848 padded Base64
+bytes. This is a size calculation. Actual heap cost remains unmeasured.
+TestHyperLogLogSnapshotWire passed the zero value and 51 cases covering
+precisions 4 through 20, lazy, allocated-zero and populated states.
+The streaming reference checks exact padding, metadata and ownership.
+Restore normalizes allocated-zero registers to lazy storage.
+
+For CP4929 test a disposable writer transferring only its freshly
+allocated, fully encoded output to an immutable string. Never alias the
+registers, pool the output or retain a mutable reference. Keep empty
+output unchanged. Avoid the CP4908 and CP4909 stack buffers. Require
+wire parity, race and vet checks, and no compiled stack growth across
+the actual caller and writer paths including any new helper. Stop on
+failure. Before adoption require stable same-source heap controls,
+lower bytes and allocations at precisions 14 and 20, no increases on
+other cases, and stable paired CPU results with no regression.
