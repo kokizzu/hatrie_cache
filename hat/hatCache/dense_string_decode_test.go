@@ -127,6 +127,28 @@ func referenceDenseStringDecode(data []byte) (snapshotEntry, error) {
 	return entry, nil
 }
 
+func TestDenseDecodeCounterBounds(t *testing.T) {
+	header := append([]byte(levelDBBinaryMagic), "\x01k\x07counter"...)
+	check := func(data []byte, valid bool, value int32) {
+		t.Helper()
+		want, refErr := referenceDenseStringDecode(data)
+		got, err := unmarshalLevelDBEntryBinary(data)
+		if (err == nil) != valid || reflect.TypeOf(err) != reflect.TypeOf(refErr) ||
+			fmt.Sprint(err) != fmt.Sprint(refErr) || !reflect.DeepEqual(got, want) {
+			t.Fatalf("%x: got %v, want %v, valid=%t", data, err, refErr, valid)
+		}
+		if valid && (got.Counter != value || got.Type != "counter" || got.Key != "k") {
+			t.Fatalf("wrong counter entry for %d", value)
+		}
+	}
+	for _, n := range []int64{-1 << 63, -1<<31 - 1, -1 << 31, -1, 0, 1, 1<<31 - 1, 1 << 31, 1<<63 - 1} {
+		raw := binary.AppendVarint(bytes.Clone(header), n)
+		check(raw[:len(raw)-1], false, 0)
+		check(append(raw, 0, 0), n == int64(int32(n)), int32(n))
+	}
+	check(append(header, bytes.Repeat([]byte{0xff}, 11)...), false, 0)
+}
+
 func TestDenseDecodeLengths(t *testing.T) {
 	for _, kind := range []string{"string", "bytes"} {
 		for _, size := range []int{127, 128, 16383, 16384} {

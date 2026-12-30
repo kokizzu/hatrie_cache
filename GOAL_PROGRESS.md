@@ -79496,7 +79496,16 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 11:57 (0:03) CP4867 evaluated identical-source controls. All 26 missed stability limits. Schedule closed, no candidate timing. See BENCHMARK.md.
 - [x] 2026-12-30 12:02 (0:03) CP4868 found zero eligible physical cores. Both builds passed all eight length and ownership cases including 40 malformed inputs each.
 - [x] 2026-12-30 12:07 (0:04) CP4869 both builds passed parity and rollback. All 16 mixed restores saved 5.17–7.28% of bytes and 210–308 allocations per load. See BENCHMARK.md.
-- [ ] CP4870 — Screen direct byte and counter decoding into the named result. Test counter limits and byte ownership before checking frame size, fallback costs and incremental mixed restore savings against CP4866. CPU timing remains deferred.
+- [x] 2026-12-30 12:13 (0:04) CP4870 passed counter, ownership, frame, fallback and rollback checks. All 16 mixed restores saved another 11.38–16.07% of allocated bytes against CP4866. See BENCHMARK.md.
+- [ ] CP4871 — Compare the full scalar candidate directly to current primary on both string and mixed loads. Check resource parity and avoid duplicating the scalar reader in production. Timing still requires stable unchanged controls.
+
+CP4870 plan (2026-12-30 12:09 SGT) — First check primary and CP4866
+on signed counter bounds, bad varints and the CP4868 ownership suite.
+Compare a disposable scalar dispatch against CP4866, requiring matching
+values and errors, no frame growth, lower bytes and allocation counts
+for bytes and counters and no growth on any other CP4865 fixture.
+If these pass, require both metrics to fall in every CP4869 mixed cell
+against CP4866 on fresh runs with identical settings. No CPU timing.
 
 CP4869 plan (2026-12-30 12:04 SGT) — Compare d4a344a5b against the
 CP4866 overlay. Save 256 each of strings, bytes, counters and maps.

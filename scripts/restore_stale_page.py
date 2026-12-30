@@ -50,7 +50,7 @@ def compare(root, overlay):
             raise SystemExit("allocation gate failed")
 
 
-def compare_store(root, overlay, string_decode=False, mixed=False):
+def compare_store(root, overlay, string_decode=False, mixed=False, baseline=None):
     suite = "RestoreMixedStore" if mixed else "RestoreStaleStore"
     required = ("TestRestoreStaleStore", "TestSortedStalePageParity",
                 "TestLoadLevelDBRollsBackExistingKeysAfterApplyFailure",
@@ -64,14 +64,15 @@ def compare_store(root, overlay, string_decode=False, mixed=False):
         tests += "|RestoreMixedStore"
     cases = [f"{db}/p{parts}/stale{stale}" for db in ("leveldb", "pebble")
              for parts in (0, 8) for stale in (0, 1, 1024, 1025)]
-    for build in (None, overlay):
-        result = run(root, build, f"-run=Test({tests})", "-count=1", "-v", source_name=source_name)
+    builds = [(baseline.parent if baseline else root, baseline), (root, overlay)]
+    for directory, build in builds:
+        result = run(directory, build, f"-run=Test({tests})", "-count=1", "-v", source_name=source_name)
         for name in [*required, *("Test" + suite + "/" + case for case in cases)]:
             if f"--- PASS: {name} (" not in result:
                 raise SystemExit(f"missing parity test {name}")
     samples = {}
-    for build in (None, overlay):
-        output = run(root, build, "-run=^$", f"-bench=^Benchmark{suite}$",
+    for directory, build in builds:
+        output = run(directory, build, "-run=^$", f"-bench=^Benchmark{suite}$",
                      "-benchmem", "-benchtime=5x", "-count=5", source_name=source_name)
         for case in cases:
             pairs = re.findall(rf"^Benchmark{suite}/{case}(?:-\d+)?\s+5\s+.*?\s+(\d+) B/op\s+(\d+) allocs/op", output, re.M)
@@ -80,7 +81,7 @@ def compare_store(root, overlay, string_decode=False, mixed=False):
             samples[build, case] = tuple(median(map(int, col)) for col in zip(*pairs))
     failed = []
     for case in cases:
-        base, trial = samples[None, case], samples[overlay, case]
+        base, trial = samples[baseline, case], samples[overlay, case]
         print(case, "median (B/op, allocs/op)", base, trial)
         if string_decode:
             if any(b >= a for a, b in zip(base, trial)):
@@ -152,22 +153,60 @@ def string_decode_trial(named_result=False):
     return source, original.replace(old, new)
 
 
-def decoder_resources(root, overlay):
+def scalar_trial():
+    source, named = string_decode_trial(named_result=True)
+    # Reuse the production scalar cases, including the signed range check.
+    reader = named.index("func (reader *levelDBBinaryReader) readSnapshotEntryValue(")
+    cases = named[named.index('\tcase "counter":', reader):named.index("\tdefault:", reader)]
+    if cases.count("\tcase ") != 3 or cases.count("return ") != 4:
+        raise SystemExit("review changed scalar cases")
+    cases = cases.replace("return ", "return snapshotEntry{}, ")
+    decoder = named.index("func unmarshalLevelDBEntryBinary(")
+    start = named.index('\tif entryType == "string" {', decoder)
+    end = named.index("\t\tother := snapshotEntry", start)
+    switch = "\tentry.Key = key\n\tentry.Type = entryType\n\tswitch entryType {\n"
+    scalar = named[:start] + switch + cases + "\tdefault:\n" + named[end:]
+    with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
+        builds = []
+        for label, contents in (("named", named), ("scalar", scalar)):
+            root = Path(directory) / label
+            root.mkdir()
+            trial = root / source.name
+            overlay = root / "overlay.json"
+            print("Disposable fixture", root, trial, overlay, flush=True)
+            trial.write_text(contents)
+            overlay.write_text(json.dumps({"Replace": {str(source): str(trial)}}))
+            builds.append(overlay)
+        baseline, overlay = builds
+        decoder_resources(overlay.parent, overlay, baseline)
+        compare_store(overlay.parent, overlay, string_decode=True, mixed=True, baseline=baseline)
+
+
+def decoder_resources(root, overlay, baseline=None):
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
     symbol = "unmarshalLevelDBEntryBinary"
     selector = "^" + re.escape(CALL_PACKAGE + symbol) + "$"
-    env = dict(os.environ, TMPDIR=str(root), GOTMPDIR=str(root))
     cases = {"string", "counter", "bytes", "small", "map", "queue", "top-k", "radix", "sample", "xor"}
     frames, costs = [], []
-    for arm in ("primary", "trial"):
-        binary = root / (arm + ".test")
+    for arm, build in (("named" if baseline else "primary", baseline), ("trial", overlay)):
+        directory = build.parent if build else root
+        env = dict(os.environ, TMPDIR=str(directory), GOTMPDIR=str(directory))
+        binary = directory / (arm + ".test")
         print("Disposable binary", binary, flush=True)
         start = time.monotonic()
         command = ["go", "test", "-c", "-o", str(binary)]
-        if arm == "trial":
-            command.append("-overlay=" + str(overlay))
+        if build:
+            command.append("-overlay=" + str(build))
         subprocess.run([*command, "./hat/hatCache"], env=env, check=True)
+        if baseline:
+            parity = subprocess.run(
+                [binary, "-test.v", "-test.run=^TestDense(StringDecode|DecodeLengths|DecodeCounterBounds)$"],
+                env=dict(env, GOMAXPROCS="1"), text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if (parity.returncode or parity.stdout.count("--- PASS: TestDenseDecodeLengths/") != 8
+                    or "--- PASS: TestDenseDecodeCounterBounds (" not in parity.stdout
+                    or "--- PASS: TestDenseStringDecode (" not in parity.stdout):
+                raise SystemExit(parity.stdout)
         assembly = subprocess.check_output(
             ["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
         frames.append(frame_size(assembly, symbol, package=CALL_PACKAGE))
@@ -182,13 +221,14 @@ def decoder_resources(root, overlay):
             raise SystemExit(result.stdout)
         costs.append({key: (int(size), int(count)) for key, size, count in rows})
         binary.unlink()
-        if {p.name for p in root.iterdir()} != {"leveldb_storage_format.go", "overlay.json"}:
+        if {p.name for p in directory.iterdir()} != {"leveldb_storage_format.go", "overlay.json"}:
             raise SystemExit("unexpected decoder fixture residue")
     failed = ["frame"] if frames[1] > frames[0] else []
+    improve = {"bytes", "counter"} if baseline else {"string"}
     for key in sorted(cases):
         base, trial = (arm[key] for arm in costs)
         print(key, base, trial)
-        if any(b > a or (key == "string" and b == a) for a, b in zip(base, trial)):
+        if any(b > a or (key in improve and b == a) for a, b in zip(base, trial)):
             failed.append(key)
     if failed:
         raise SystemExit("decoder resource gate failed: " + ", ".join(failed))
@@ -202,6 +242,7 @@ def main():
     mode.add_argument("--string-decode", action="store_true")
     mode.add_argument("--decode-resources", action="store_true")
     mode.add_argument("--decode-lengths", action="store_true")
+    mode.add_argument("--scalar", action="store_true")
     parser.add_argument("--named-result", action="store_true")
     parser.add_argument("--mixed", action="store_true")
     args = parser.parse_args()
@@ -209,6 +250,9 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
+    if args.scalar:
+        scalar_trial()
+        return
     if args.profile:
         profile_store()
         return
@@ -223,9 +267,10 @@ def main():
             overlay.write_text(json.dumps({"Replace": {str(source): str(trial)}}))
             if args.decode_lengths:
                 for build in (None, overlay):
-                    result = run(root, build, "-run=^TestDenseDecodeLengths$", "-count=1",
+                    result = run(root, build, "-run=^TestDenseDecode(Lengths|CounterBounds)$", "-count=1",
                                  "-v", source_name=source.name)
-                    if result.count("--- PASS: TestDenseDecodeLengths/") != 8:
+                    if (result.count("--- PASS: TestDenseDecodeLengths/") != 8 or
+                            "--- PASS: TestDenseDecodeCounterBounds (" not in result):
                         raise SystemExit(result)
             elif args.decode_resources:
                 decoder_resources(root, overlay)

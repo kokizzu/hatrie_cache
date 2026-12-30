@@ -66211,3 +66211,45 @@ point of byte savings. The p suffix gives the local partition count.
 Both measures fell in all 16 cases. LevelDB saved one allocation per
 string, consistent with CP4866. Pebble savings varied by case. CPU
 timing remains deferred. No production change.
+
+## CP4870 — Direct scalar decoding, 2026-12-30
+
+On 9485955a3, Go 1.26.11 linux/amd64, `test-restore-decode-lengths`
+passed on primary and CP4866. The new checks cover both int32 limits,
+out-of-range int64 values, truncated varints and overflow.
+`inspect-restore-scalar-result` then compared two disposable overlays.
+CP4866 writes strings into the named result. The scalar overlay also
+writes bytes and counters there using the existing reader cases.
+
+Both passed dispatch, ownership and counter checks. The decoder frame
+stayed at 192 B. Under CP4865 settings, median bytes / allocations per
+32 decodes fell from 10592 / 96 to 352 / 64 for bytes and from
+10752 / 96 to 512 / 64 for counters. Strings and all seven structured
+fixtures tied on both metrics.
+
+Both builds passed restore and rollback checks before fresh CP4869
+mixed loads. One P, five samples of five loads. Median bytes /
+allocations per load. Each block represents about one percentage point
+of savings against the string-only overlay.
+
+| Case | CP4866 | Scalar | Allocations saved | Bytes saved |
+| --- | ---: | ---: | ---: | --- |
+| leveldb/p0/stale0 | 1046600 / 7020 | 882756 / 6508 | 512 | ████████████████ 15.65% |
+| leveldb/p0/stale1 | 1046707 / 7023 | 882868 / 6511 | 512 | ████████████████ 15.65% |
+| leveldb/p0/stale1024 | 1119944 / 7057 | 956100 / 6545 | 512 | ███████████████ 14.63% |
+| leveldb/p0/stale1025 | 1120179 / 7060 | 956348 / 6548 | 512 | ███████████████ 14.63% |
+| leveldb/p8/stale0 | 1352864 / 7544 | 1189028 / 7032 | 512 | ████████████ 12.11% |
+| leveldb/p8/stale1 | 1352996 / 7544 | 1189155 / 7032 | 512 | ████████████ 12.11% |
+| leveldb/p8/stale1024 | 1376388 / 7593 | 1212548 / 7081 | 512 | ████████████ 11.90% |
+| leveldb/p8/stale1025 | 1376400 / 7593 | 1212568 / 7081 | 512 | ████████████ 11.90% |
+| pebble/p0/stale0 | 1055155 / 7080 | 885635 / 6534 | 546 | ████████████████ 16.07% |
+| pebble/p0/stale1 | 1048401 / 7030 | 885030 / 6525 | 505 | ████████████████ 15.58% |
+| pebble/p0/stale1024 | 1125006 / 7094 | 957468 / 6555 | 539 | ███████████████ 14.89% |
+| pebble/p0/stale1025 | 1122928 / 7085 | 960993 / 6581 | 504 | ██████████████ 14.42% |
+| pebble/p8/stale0 | 1354512 / 7555 | 1197763 / 7095 | 460 | ████████████ 11.57% |
+| pebble/p8/stale1 | 1355174 / 7558 | 1200926 / 7100 | 458 | ███████████ 11.38% |
+| pebble/p8/stale1024 | 1388297 / 7661 | 1215009 / 7097 | 564 | ████████████ 12.48% |
+| pebble/p8/stale1025 | 1379340 / 7616 | 1214790 / 7096 | 520 | ████████████ 11.93% |
+
+All 16 cases improved on both measures. These are incremental savings
+against CP4866. CPU timing and production adoption remain deferred.
