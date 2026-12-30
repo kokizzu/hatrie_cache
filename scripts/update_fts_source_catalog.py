@@ -2868,6 +2868,57 @@ Hatrie's `SQLQueryConditionCache` caches bounded, source-versioned row-position 
 Hold only a separately scoped cold-restore study. It needs evidence that a representative workload restores many bitmap values that remain unused, a matched baseline, and exact parity including unchanged load-time rejection of malformed snapshots. There is no exact FTS-255 attempt, candidate test, or matched local timing; no Hatrie implementation or behavior changed. Do not reuse FTS-030, FTS-039, or upstream Meilisearch benchmark numbers as evidence for this path.
 """
 
+PENDING_CP4857 = """## CP4857 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+
+FTS_244_CP4857 = """| FTS-244 | Draft Tantivy PR [#3402](https://github.com/quickwit-oss/tantivy/pull/3402), updated 2026-12-29 21:04 UTC at head `379b02949773a0d53691fb16b1d84d17618e8047`, remains stacked on #3394. It replaces mutable fetch-then-get column access with typed `DocValueBlock` results (`Full`, `Optional`, `Multivalued`) and `LoadedValues`; reusable buffers may hold stale data, and clearing them in the caller is reported 10–16% slower on full columns. For stats, extended_stats, and percentiles with missing values it counts missing once per block; string cardinality tracks missing presence without a fake term ordinal. The PR marks `sorted_ords_to_term_cb` inline after the other changes caused small multi_terms to run up to 20% slower. The upstream `ValueSource::load_block` signature changes; results are intended to remain the same except last-digit rounding in stats/extended_stats with missing. | Hatrie's `ColumnarBatch.Value` is stateless and returns one logical value per row across plain, dictionary, packed, boolean, numeric, list, nested, and map columns. SQL columnar group paths scan 1,024-row blocks but fetch selected group and aggregate values per row; `sqlColumnarNumericAggregate.add` also fetches each matched field per row and skips NULLs. There is no matching mutable block accessor or typed block-result API. FTS-253's exact whole-column COUNT/MIN/MAX metadata path is already implemented and is not this block-local missing-value method. | Keep FTS-244 held as a possible private SQL block-aggregation optimization only if a profiled hot caller exists. The PR's 336-benchmark, best-of-three alternating Apple-silicon comparison against stacked #3394 reports -3.7% overall, metrics -12.6%, terms -0.3%, multi_terms -2.3%, range/histogram -1.8%, filter -3.2%, and full/dense/sparse/multivalue -1.0%/-5.0%/-7.6%/-2.0%. It also reports confirmed terms-with-histogram regressions of about +7% full and +4% multivalue in five follow-up alternating runs; filter_agg varied by build, and a one-run composite_histogram slowdown was not reproduced. These are source results, not Hatrie measurements. No exact FTS-244 Hatrie attempt or matched timing exists. Require a named local caller, exact NULL/count/aggregate parity, and stable same-workload controls before candidate timing. No API, behavior, or contract change is accepted for Hatrie."""
+
+FTS_244_CROSSWALK_CP4857 = """| FTS-244 | CH-U44 covers aggregate functions and CH-U16 dictionary representation, not query-local typed block results or block-scoped missing counts. | MZ-026 owns columnar grouping and CH-042 is an adjacent SQL execution path; neither replaces per-row access with a typed block-result API. | CH-38 covers bitmap aggregation/set operations, not field-block reads in aggregation. | C216 covers column-layout selection and C223 mergeable aggregate states; neither owns a borrowed block accessor or per-block missing-value reduction. | None: no matching Redpanda query-column accessor. | Updated draft Tantivy #3402 at head `379b02949773a0d53691fb16b1d84d17618e8047` returns typed full/optional/multivalued blocks, avoids caller buffer clearing, and counts missing once per block for selected metrics. Its 336-benchmark upstream comparison reports -3.7% overall but confirms +7%/+4% terms-with-histogram regressions in five follow-up runs; filter results vary by build. Hatrie has stateless `ColumnarBatch.Value`, per-row nullable aggregation, and no matching block accessor. FTS-253 is the existing whole-column metadata fast path; FTS-014/036/069/222 are adjacent but distinct. | Hold pending a profiled hot Hatrie caller, exact NULL and aggregate parity, and stable matched local controls. Do not port the upstream API or treat its mixed aggregate results as local performance evidence. No exact Hatrie attempt or matched timing exists. |"""
+
+ADOPTION_COLUMN_BLOCK_CP4857 = """| column-block-borrowed-values | FTS-244 | held | CP4857 | Updated draft Tantivy #3402 returns typed column blocks and `LoadedValues`, reuses stale block buffers without caller clearing, and counts missing values once per block for selected metrics. Hatrie's SQL aggregate paths still read selected values through stateless `ColumnarBatch.Value` per row; FTS-253 is the separate whole-column metadata path. The upstream 336-benchmark comparison reports -3.7% overall with repeatable +7%/+4% terms-with-histogram regressions. Hold for a profiled local caller, exact NULL/aggregate parity, and stable controls; no exact Hatrie attempt or matched timing exists. |"""
+
+CP4857_CLEANUP_PENDING = """## CP4857 source-inventory validation — 2026-12-30
+
+- Resume preflight fetched the verified `origin/master`: `HEAD == FETCH_HEAD == origin/master` at `177550045522c18cb52b5a631fcc5c2fca544c28`, zero ahead/behind, only local `master`. The worktree and index were clean; 27 previously classified ignored roots remain preserved. No non-ignored stray files were present.
+- The first baseline `make -s test-fts-source-catalog-update` failed before source edits because its completed CP4855 full-plan fixture replayed against the later crosswalk total and could not find the historical `Adding 254 supplementary FTS IDs...` anchor. Immediate `optimization-tmp-current-status` returned total 0; the worktree remained clean. Removed that obsolete replay while retaining CP4855 receipt-recognition checks. The rerun passed, and its immediate temp audit returned total 0 and `remaining: []`.
+- One post-edit updater self-test failed before catalog writes because a new CP4857 crosswalk assertion expected a phrase absent from the evidence text. The immediate owned-temp audit returned total 0; the assertion now checks the recorded per-block missing-value wording.
+- A following updater self-test also stopped before catalog writes because its benchmark assertion expected `+7% full`, while the detailed source text records the five-run confirmation as `about +7% and +4%`. Immediate owned-temp status again returned total 0; the assertion now checks that exact confirmed-regression phrase.
+- A third assertion stopped the updater self-test because the cleanup check expected the word `stale`, while the note calls the replay obsolete. The immediate owned-temp audit was total 0; the assertion now matches the documented obsolete-replay wording.
+- The first read-only CP4857 plan exposed a malformed Makefile replacement that duplicated `FTS_SOURCE_SCREEN`; it was not applied. The updater now replaces only the old `cp4855` token, and the plan is being rechecked before apply.
+- Baseline FTS parser tests passed 15 cases; FTS map and crosswalk passed 255/255; catalog-adoption tests passed 8 cases; the full ledger reconciled 1,090 IDs, zero unmapped, 1,369 edges, and 1,094 mechanisms (589 represented, 266 excluded, 239 held), zero unresolved and zero eligible; the inspiration audit passed 652 primary IDs; benchmark Markdown validation passed. Each target's immediate owned-temp audit returned total 0 and `remaining: []`.
+- Current GitHub metadata confirms Tantivy PR #3402 is open and draft, updated 2026-12-29 21:04 UTC, head `379b02949773a0d53691fb16b1d84d17618e8047`, based on `paul.masurel/sorted-docs` and stacked on #3394. The source returns typed full/optional/multivalued block results and loaded values, avoids caller-side buffer clears (reported 10–16% slower on full columns), and adds block-level missing-value handling for selected metrics. Its signature changes and last-digit rounding exception remain upstream compatibility notes, not an acceptable Hatrie contract change.
+- The updated 336-benchmark, best-of-three alternating Apple-silicon comparison reports -3.7% overall, metrics -12.6%, terms -0.3%, multi_terms -2.3%, range/histogram -1.8%, and filter -3.2%. Follow-up alternating runs confirmed terms-with-histogram regressions around +7% full and +4% multivalue. A dense composite_histogram outlier did not reproduce; filter_agg changed with build placement. No Hatrie result is inferred.
+- Local owners are `ColumnarBatch.Value`, `sqlColumnarNumericAggregate.add`, and the columnar group aggregation loops. They use per-row nullable reads; no matching mutable fetch-then-get accessor or typed block result exists. FTS-253's whole-column metadata aggregation is adjacent but different. No exact FTS-244 Hatrie attempt, failed candidate, or matched timing exists. Keep FTS-244 held pending a profiled hot caller, exact NULL/aggregate parity, and stable matched controls. No Hatrie code, contract, behavior, parity test, or candidate benchmark changed.
+- Final post-edit validation passed: updater self-test; FTS map and crosswalk 255/255; adoption tests 8/8; 1,090 IDs, zero unmapped, 1,369 edges, 1,094 mechanisms (589 represented, 266 excluded, 239 held), zero unresolved, zero eligible; inspiration 652 primary IDs; and benchmark Markdown validation. Every immediate owned-temp audit returned total 0 and `remaining: []`.
+- Source commit publication and completion receipt remain pending."""
+
+def adoption_snapshot_cp4857(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,090 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 214/214, and supplementary FTS 255/255. It found zero unmapped
+IDs, 1,369 source-to-mechanism edges, and 1,094 distinct mechanisms:
+589 represented, 266 excluded, 239 held, zero unresolved, and zero
+eligible. CP4857 refreshes existing FTS-244 with Tantivy #3402's updated
+draft results; it adds no source ID or mechanism and leaves the global
+eligible count at zero. The block-result API has no direct Hatrie owner;
+keep the possible private SQL adaptation held pending a profiled caller,
+parity, and stable matched controls. See CP4857 in `GOAL_PROGRESS.md`."""
+
+BENCHMARK_SECTION_CP4857 = """<a id="cp4857-source-screen-tantivy-pr-3402-updated-column-block-results-2026-12-30"></a>
+## CP4857 source screen: updated Tantivy PR #3402 column-block results — 2026-12-30
+
+Current GitHub metadata records [Tantivy PR #3402](https://github.com/quickwit-oss/tantivy/pull/3402) as open and draft, updated 2026-12-29 21:04 UTC at head `379b02949773a0d53691fb16b1d84d17618e8047`, based on `paul.masurel/sorted-docs` and stacked on #3394. This refreshes existing FTS-244; it does not add an ID. The changed abstraction removes `ColumnBlockAccessor`: `ValueSource::load_block` returns a typed `DocValueBlock` (`Full`, `Optional`, or `Multivalued`), while `load_values` returns present values and the number of documents with no value. Reusable buffers retain stale contents on entry, with each source clearing or overwriting the buffers it uses; the PR reports caller-side clearing is 10–16% slower on full columns. For metrics with missing values, `stats`, `extended_stats`, and `percentiles` account for missing once per block; string cardinality tracks missing presence without a fake term ordinal. `Dictionary::sorted_ords_to_term_cb` is marked inline because the other changes made small multi_terms requests up to 20% slower. The PR states that results are expected to remain unchanged except for rounding in the last digits of stats/extended_stats with missing values. `ValueSource::load_block` changes signature, which is an upstream API change and is not acceptable as a Hatrie contract change.
+
+The PR reports 336 `agg_bench` cases, best of three alternating runs per binary on Apple silicon, comparing this head with stacked #3394. Its geometric-mean change is -3.7% overall: metrics -12.6%, terms -0.3%, multi_terms vs nested -2.3%, multi_terms with a 1% term query -1.8%, range/histogram -1.8%, and filter -3.2%. By column shape, full/dense/sparse/multivalue are -1.0%/-5.0%/-7.6%/-2.0%. Largest reported changes are sparse `percentiles_f64_with_missing` 8.26 to 1.46 ms (-82%), `extendedstats_f64_with_missing` 3.51 to 1.25 ms (-64%), and `stats_f64_with_missing` 2.80 to 1.19 ms (-57%). The PR also reports `terms_zipf_1000_with_histogram` slower by 8% full and 4% multivalue; five more alternating runs confirmed about +7% and +4%. Dense `composite_histogram` was 28% slower in one noisy run and showed no difference over five follow-ups. `filter_agg` changed with build placement; an earlier build was 10% slower on that group and up to 35% slower on `filter_agg_all_query_count_agg`. No full test-suite results are supplied in the updated body. All of these measurements are upstream results, not Hatrie measurements.
+
+Hatrie's `ColumnarBatch.Value` returns a stateless per-row logical value across plain and encoded columns. The SQL numeric aggregate and columnar grouped aggregate paths call it for selected rows; NULLs are handled per row. They do not expose Tantivy's mutable fetch-then-get accessor, and the local grouping block size alone does not provide a typed block-value result. FTS-253's whole-column COUNT/MIN/MAX metadata path is already represented but is not the same block-level missing-value optimization. No exact FTS-244 local attempt, failure, or matched timing exists.
+
+Keep FTS-244 held. A private local candidate would first need a named profiled caller, exact NULL/count/aggregate parity, and stable matched controls for full, sparse, multivalue, and missing-value workloads. Preserve existing Hatrie API and SQL behavior; do not transplant the upstream signature or infer a local gain from the mixed benchmark.
+"""
+
 
 def adoption_snapshot_cp4854(snapshot_at: str) -> str:
     return f"""## Current audit snapshot — {snapshot_at} SGT
@@ -2975,6 +3026,21 @@ def source_edits_cp4855(snapshot_at: str) -> list[Edit]:
         Edit("BENCHMARK.md", "append", "## CP4855 source screen:", BENCHMARK_SECTION_CP4855),
         Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP4854 source-inventory validation — 2026-12-30", CP4855_CLEANUP_PENDING),
         Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "FTS_SOURCE_SCREEN ?= cp4855", old="FTS_SOURCE_SCREEN ?= cp4854"),
+    ]
+
+
+def source_edits_cp4857(snapshot_at: str) -> list[Edit]:
+    old_summary = "CP4855 adds held FTS-255 for Meilisearch PR #6807's lazy query-cache bitmap materialization, pending a distinct cold-restore use/cost and parity screen; `verify-fts-catalog-crosswalk` maps 255/255 across the four core catalogs and Redpanda."
+    new_summary = "CP4855 adds held FTS-255 for Meilisearch PR #6807's lazy query-cache bitmap materialization, pending a distinct cold-restore use/cost and parity screen; CP4857 refreshes existing FTS-244 with updated Tantivy PR #3402 block-result and missing-value benchmark evidence, retaining its held status and adding no ID; `verify-fts-catalog-crosswalk` maps 255/255 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "line-set", "| FTS-244 |", FTS_244_CP4857),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", old_summary, new_summary),
+        Edit("INSPIRATION_CROSSWALK.md", "line-set", "| FTS-244 |", FTS_244_CROSSWALK_CP4857),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4857(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "line-set", "| column-block-borrowed-values |", ADOPTION_COLUMN_BLOCK_CP4857),
+        Edit("BENCHMARK.md", "append", "## CP4857 source screen:", BENCHMARK_SECTION_CP4857),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4857 source-inventory validation — 2026-12-30", CP4857_CLEANUP_PENDING, end_marker="## CP4856 source-inventory validation — 2026-12-30"),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "cp4857", old="cp4855"),
     ]
 
 
@@ -3520,6 +3586,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810", skip_pending_cleanup
         edits_for_screen = source_edits_cp4854(snapshot_at)
     elif screen == "cp4855":
         edits_for_screen = source_edits_cp4855(snapshot_at)
+    elif screen == "cp4857":
+        edits_for_screen = source_edits_cp4857(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -5829,6 +5897,60 @@ def receipt_cp4855(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4855 publication receipt and final validation")
 
 
+def receipt_cp4857(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4857 — Tantivy PR #3402 updated column-block screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Refreshed existing FTS-244 using open draft Tantivy PR #3402 at head `379b02949773a0d53691fb16b1d84d17618e8047`. Its typed full/optional/multivalued block and `LoadedValues` results reuse buffers and count missing values per block for selected metrics; `ValueSource::load_block` changes signature upstream. The 336-benchmark best-of-three alternating comparison reports -3.7% overall, but five follow-up alternating runs confirmed `terms_zipf_1000_with_histogram` regressions around +7% full and +4% multivalue. Hatrie's `ColumnarBatch.Value` and SQL aggregate/group paths remain per-row with NULL handling; no matching typed block accessor exists. FTS-253's whole-column aggregate metadata is distinct. No exact FTS-244 local attempt or matched Hatrie timing exists. Kept FTS-244 held pending a profiled caller, exact NULL/aggregate parity, and stable matched controls. No Hatrie API, behavior, contract, parity test, or candidate benchmark changed. Final validation passed at FTS 255/255, 1,090 IDs, zero unmapped, 1,369 edges, 1,094 mechanisms (589 represented, 266 excluded, 239 held), zero unresolved, and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4857, done))
+    next_item = """## CP4858 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record current source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4858 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = CP4857_CLEANUP_PENDING.replace(
+        "- Source commit publication and completion receipt remain pending.",
+        f"- Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4857 is complete and CP4858 remains open.",
+    )
+    cleanup_text = apply_edit(
+        cleanup_text,
+        Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP4857 source-inventory validation — 2026-12-30",
+            cleanup_done,
+            end_marker="## CP4856 source-inventory validation — 2026-12-30",
+        ),
+    )
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4857 publication receipt and final validation")
+
+
 def self_test() -> None:
     global ROOT
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
@@ -6270,32 +6392,52 @@ def self_test() -> None:
         raise AssertionError("CP4855 completed receipt recognition self-test failed")
     if source_update_receipt_is_complete(CP4855_CLEANUP_PENDING, "cp4855"):
         raise AssertionError("CP4855 pending cleanup was mistaken for a completed receipt")
-    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4855-verify-test-") as scratch:
+    cp4857_edits = source_edits_cp4857("2026-12-30 08:55")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "line-set" and edit.anchor == "| FTS-244 |" and "379b02949773a0d53691fb16b1d84d17618e8047" in edit.replacement and "+7% full" in edit.replacement for edit in cp4857_edits):
+        raise AssertionError("CP4857 FTS-244 source and regression evidence self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "line-set" and edit.anchor == "| FTS-244 |" and "counts missing once per block" in edit.replacement for edit in cp4857_edits):
+        raise AssertionError("CP4857 FTS-244 crosswalk row self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.operation == "line-set" and edit.anchor == "| column-block-borrowed-values |" and "CP4857" in edit.replacement and "held" in edit.replacement for edit in cp4857_edits):
+        raise AssertionError("CP4857 adoption row self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "Tantivy PR #3402" in edit.replacement and "-3.7% overall" in edit.replacement and "about +7% and +4%" in edit.replacement for edit in cp4857_edits):
+        raise AssertionError("CP4857 benchmark source and regression evidence self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "section-replace" and edit.anchor == "## CP4857 source-inventory validation — 2026-12-30" and edit.end_marker == "## CP4856 source-inventory validation — 2026-12-30" and "obsolete replay" in edit.replacement for edit in cp4857_edits):
+        raise AssertionError("CP4857 cleanup and baseline-failure evidence self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4857" in edit.replacement for edit in cp4857_edits):
+        raise AssertionError("CP4857 Makefile default self-test failed")
+    if any("FTS-256" in edit.replacement for edit in cp4857_edits):
+        raise AssertionError("CP4857 must refresh FTS-244 without adding a duplicate ID")
+    if any(edit.path == "GOAL_PROGRESS.md" for edit in cp4857_edits):
+        raise AssertionError("CP4857 must remain open until publication receipt")
+    completed_receipt_cp4857 = "## CP4857 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4857 is complete and CP4858 remains open."
+    if not source_update_receipt_is_complete(completed_receipt_cp4857, "cp4857"):
+        raise AssertionError("CP4857 completed receipt recognition self-test failed")
+    if source_update_receipt_is_complete(CP4857_CLEANUP_PENDING, "cp4857"):
+        raise AssertionError("CP4857 pending cleanup was mistaken for a completed receipt")
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4857-verify-test-") as scratch:
         fixture_root = Path(scratch)
-        source_paths = {edit.path for edit in cp4855_edits} | {"GOAL_PROGRESS.md"}
+        source_paths = {edit.path for edit in cp4857_edits} | {"GOAL_PROGRESS.md"}
         for relative in source_paths:
             source_path = ROOT / relative
             fixture_path = fixture_root / relative
             fixture_path.parent.mkdir(parents=True, exist_ok=True)
             atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
-        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4855 + "\n").encode("utf-8"), 0o600)
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4857 + "\n").encode("utf-8"), 0o600)
         original_root = ROOT
         ROOT = fixture_root
         try:
-            plan("2026-12-30 08:00", True, "cp4855")
-            verify_source_update("2026-12-30 08:00", "cp4855")
-            receipt_cp4855("abcdef1234567890", "2026-12-30 08:10", "0:10")
+            plan("2026-12-30 08:55", True, "cp4857")
+            verify_source_update("2026-12-30 08:55", "cp4857")
+            receipt_cp4857("abcdef1234567890", "2026-12-30 09:05", "0:10")
             goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
             cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
-            if "Screened saved Meilisearch PR #6807 metadata" not in goal_result:
-                raise AssertionError("CP4855 receipt completion self-test failed")
-            if "## CP4856 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
-                raise AssertionError("CP4856 receipt handoff self-test failed")
+            if "Refreshed existing FTS-244 using open draft Tantivy PR #3402" not in goal_result:
+                raise AssertionError("CP4857 receipt completion self-test failed")
+            if "## CP4858 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4858 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result:
-                raise AssertionError("CP4855 cleanup receipt source commit self-test failed")
-            if "CP4854 source-inventory validation" not in cleanup_result:
-                raise AssertionError("CP4855 cleanup receipt historical evidence self-test failed")
-            verify_source_update("2026-12-30 08:00", "cp4855")
+                raise AssertionError("CP4857 cleanup receipt source commit self-test failed")
+            verify_source_update("2026-12-30 08:55", "cp4857")
         finally:
             ROOT = original_root
     completed_receipt_cp4851 = "## CP4851 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4851 is complete and CP4852 remains open."
@@ -6987,7 +7129,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855"), default="cp4855")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855", "cp4857"), default="cp4857")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -7074,6 +7216,8 @@ def main() -> int:
             receipt_cp4854(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4855":
             receipt_cp4855(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4857":
+            receipt_cp4857(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
