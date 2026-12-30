@@ -1316,6 +1316,66 @@ func TestReplicationLastResultTimingOwnershipIsIsolated(t *testing.T) {
 	}
 }
 
+func TestReplicationCircuitSnapshot(t *testing.T) {
+	r := &HTTPReplicator{breakers: make(map[string]replicationCircuitBreakerState)}
+	if r.replicationCircuitBreakers() != nil {
+		t.Fatal("empty map must yield nil")
+	}
+	r.breakers["healthy"] = replicationCircuitBreakerState{}
+	want := []ReplicationCircuitBreakerTarget{}
+	stamp := time.Unix(123, 0).UTC()
+	for n := 0; n <= 64; n++ {
+		if n > 0 {
+			node := strconv.Itoa(65 - n)
+			state := replicationCircuitBreakerState{failures: 2, lastFailureAt: &stamp}
+			expected := ReplicationCircuitBreakerTarget{Node: node, State: replicationCircuitClosed, Failures: 2, LastFailureAt: &stamp}
+			if n <= 2 {
+				state.failures, expected.Failures = 0, 0
+				state.state = replicationCircuitOpen
+				if n == 2 {
+					state.state = replicationCircuitHalfOpen
+				}
+				expected.State = state.state
+			}
+			r.breakers[node] = state
+			want = append(want, expected)
+			sort.Slice(want, func(i, j int) bool { return want[i].Node < want[j].Node })
+		}
+		got := r.LastResult().CircuitBreakers
+		if !reflect.DeepEqual(got, want) || cap(got) != len(r.breakers) {
+			t.Fatalf("wrong snapshot for %d visible nodes: %+v", n, got)
+		}
+		for i := range got {
+			got[i].Node = "changed"
+			*got[i].LastFailureAt = time.Time{}
+		}
+		if stamp.IsZero() || !reflect.DeepEqual(r.replicationCircuitBreakers(), want) {
+			t.Fatal("caller mutation reached breaker state")
+		}
+	}
+}
+
+func TestReplicationCircuitSnapshotAllocations(t *testing.T) {
+	r := &HTTPReplicator{breakers: map[string]replicationCircuitBreakerState{"healthy": {}}}
+	for _, n := range []int{0, 1, 2, 3, 4, 16, 64} {
+		for i := range n {
+			r.breakers[strconv.Itoa(i)] = replicationCircuitBreakerState{failures: 1}
+		}
+		cost := testing.AllocsPerRun(100, func() {
+			if len(r.replicationCircuitBreakers()) != n {
+				t.Fatal("wrong visible count")
+			}
+		})
+		limit := 1
+		if n > 3 {
+			limit = 4
+		}
+		if cost > float64(limit) {
+			t.Errorf("%d visible nodes: %.0f allocations, want at most %d", n, cost, limit)
+		}
+	}
+}
+
 func TestReplicationLastResultLiveState(t *testing.T) {
 	for _, async := range []bool{false, true} {
 		r := &HTTPReplicator{}

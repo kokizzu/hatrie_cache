@@ -70710,3 +70710,21 @@ passed. CPU timing deferred at load 12.82/11.82/12.80.
 | 1 | 7 | 0 |
 | 16 | 26 | 0 |
 | 64 | 74 | 0 |
+
+## CP5046 — Circuit-breaker snapshot sorting
+
+Use insertion sort through three visible nodes, with at most three
+comparisons. Keep the existing reflective sorter above that boundary
+given earlier [routing results](#adaptive-replication-target-sorting).
+TestReplicationCircuitSnapshot checks nil versus filtered empty output,
+capacity, order, states and timestamp isolation through 64 visible nodes.
+
+TestReplicationCircuitSnapshotAllocations takes 100 snapshots per size
+with one additional healthy node and no timestamps. All 20 repeats
+passed. CPU timing deferred at load 12.82/11.44/12.37.
+
+| Visible nodes | Allocations on bfc6d5161 | Verified upper bound |
+| ---: | ---: | ---: |
+| 0, 1 | 2 | 1 |
+| 2, 3 | 4 | 1 |
+| 4, 16, 64 | ≤4 | 4 |

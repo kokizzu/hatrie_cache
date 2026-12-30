@@ -4678,9 +4678,18 @@ func (replicator *HTTPReplicator) replicationCircuitBreakersLocked() []Replicati
 			LastFailureReason: state.lastFailureReason,
 		})
 	}
-	sort.Slice(out, func(i, j int) bool {
-		return out[i].Node < out[j].Node
-	})
+	// At most three comparisons for a small set of visible breakers.
+	if len(out) <= 3 {
+		for i := 1; i < len(out); i++ {
+			for j := i; j > 0 && out[j].Node < out[j-1].Node; j-- {
+				out[j-1], out[j] = out[j], out[j-1]
+			}
+		}
+	} else {
+		sort.Slice(out, func(i, j int) bool {
+			return out[i].Node < out[j].Node
+		})
+	}
 	return out
 }
 

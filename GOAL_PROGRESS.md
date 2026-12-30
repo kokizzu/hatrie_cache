@@ -79753,7 +79753,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 01:27 (0:03) CP5043 — [Regional replication status](BENCHMARK.md#cp5043--regional-replication-status) reduced allocations from 80 to at most ten for 64 shards and three remote targets. 100 final repeated and 49 race checks passed.
 - [x] 2026-12-31 01:32 (0:02) CP5044 — [Async outbox restore](BENCHMARK.md#cp5044--async-outbox-restore) cut snapshot allocations by at least half at all three sizes. 160 repeated and 48 race checks passed.
 - [x] 2026-12-31 01:35 (0:02) CP5045 — [Live replication statistics](BENCHMARK.md#cp5045--live-replication-statistics) removed 7–74 allocations per store for async statistics alone. 80 repeated and 90 race checks passed.
-- [ ] CP5046 — Screen circuit-breaker snapshots for redundant sorting allocations. Preserve node order, filtered empty slices and timestamp isolation. Check small and large target sets.
+- [x] 2026-12-31 01:39 (0:02) CP5046 — [Circuit-breaker snapshot sorting](BENCHMARK.md#cp5046--circuit-breaker-snapshot-sorting) reduced 2–4 allocations to at most one for up to three visible nodes without timestamps. 40 repeated and 92 race checks passed.
+- [ ] CP5047 — Check direct HTTPReplicator.replicationTargets sorting against adaptive routing history. Verify production callers, owner filtering, fallback and output order before measuring allocations.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.
