@@ -1609,8 +1609,8 @@ func (replicator *HTTPReplicator) refreshReplicationLagLocked() {
 
 func replicationJobSequence(job replicationJob) uint64 {
 	sequence := uint64(0)
-	for _, task := range job.tasks {
-		_, candidate, _ := replicationSafetyMetadata(task.payload)
+	for i := range job.tasks {
+		candidate := replicationSequenceFromPairs(job.tasks[i].payload.Pairs)
 		if candidate > sequence {
 			sequence = candidate
 		}
@@ -4638,13 +4638,17 @@ func replicationCommandPayloadLocked(trie *HatTrie, key string, kind replication
 
 func replicationSafetyMetadata(request CacheCommandRequest) (string, uint64, string) {
 	source := commandPairString(request.Pairs, replicationMetaSourceNode)
-	sequence := uint64(0)
-	if value, ok := request.Pairs[replicationMetaSequence]; ok {
+	sequence := replicationSequenceFromPairs(request.Pairs)
+	return source, sequence, commandPairString(request.Pairs, replicationMetaTopologyFingerprint)
+}
+
+func replicationSequenceFromPairs(pairs Map) uint64 {
+	if value, ok := pairs[replicationMetaSequence]; ok {
 		if parsed, err := commandUint64Value(value); err == nil {
-			sequence = parsed
+			return parsed
 		}
 	}
-	return source, sequence, commandPairString(request.Pairs, replicationMetaTopologyFingerprint)
+	return 0
 }
 
 func replicationFencingToken(request CacheCommandRequest) (uint64, bool, error) {

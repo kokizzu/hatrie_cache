@@ -2715,6 +2715,45 @@ func TestJournalBackedReplicationOutboxPersistsReferenceAndRestoresExactPayload(
 	}
 }
 
+func TestHTTPReplicatorRetrySequence(t *testing.T) {
+	r := &HTTPReplicator{queue: make(chan replicationJob, 1)}
+	job := replicationJob{tasks: replicationGroupingBenchmarkTasks(2, 64)}
+	for i := range job.tasks {
+		job.tasks[i].payload.Pairs = Map{
+			replicationMetaSourceNode:          "source",
+			replicationMetaTopologyFingerprint: "topology",
+			replicationMetaSequence:            strconv.Itoa(i),
+		}
+	}
+	job.tasks[3].payload.Pairs[replicationMetaSequence] = " 91 "
+	job.tasks[4].payload.Pairs[replicationMetaSequence] = "18446744073709551616"
+	job.tasks[5].payload.Pairs[replicationMetaSequence] = -1
+	job.tasks[6].payload.Pairs = nil
+	r.observeAsyncJob(job)
+	result := ReplicationResult{Targets: []ReplicationTargetResult{{Node: "node-0", OK: true}, {Node: "node-1"}}}
+	r.recordAsyncAttempt(job, result, true)
+	stats := &r.queueStats
+	if stats.SourceSequence != 91 || stats.LastAcknowledgedSequenceByTarget["node-0"] != 91 ||
+		stats.ReplicationLagByTarget["node-1"] != 91 {
+		t.Fatalf("first attempt stats = %+v", stats)
+	}
+	job.tasks[7].payload.Pairs[replicationMetaSequence] = json.Number("103")
+	result.Targets[0].OK, result.Targets[1].OK = false, true
+	r.recordAsyncAttempt(job, result, true)
+	if stats.SourceSequence != 103 || stats.LastAcknowledgedSequenceByTarget["node-1"] != 103 ||
+		stats.ReplicationLagByTarget["node-0"] != 12 || stats.ReplicationLagByTarget["node-1"] != 0 {
+		t.Fatalf("second attempt stats = %+v", stats)
+	}
+	job.tasks[7].payload.Pairs[replicationMetaSequence] = uint64(99)
+	result.Targets[0].OK = true
+	r.recordAsyncAttempt(job, result, false)
+	if stats.SourceSequence != 103 || stats.LastAcknowledgedSequenceByTarget["node-0"] != 99 ||
+		stats.LastAcknowledgedSequenceByTarget["node-1"] != 103 || stats.ReplicationLagByTarget["node-0"] != 4 ||
+		stats.Attempts != 6 || stats.Retried != 2 || stats.Successes != 4 || stats.Failures != 2 {
+		t.Fatalf("final stats = %+v", stats)
+	}
+}
+
 func TestHTTPReplicatorAsyncRetriesFailedDelivery(t *testing.T) {
 	attempts := make(chan struct{}, 2)
 	client := &http.Client{

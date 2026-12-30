@@ -79835,7 +79835,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 06:02 (0:03) CP5125 — [Replication vector clock sizing](BENCHMARK.md#cp5125--replication-vector-clock-sizing). Six overlap cases met union-map budgets after rejecting a duplicate self write. Passed 60 focused checks and 97 race checks.
 - [x] 2026-12-31 06:08 (0:04) CP5126 — [Async replication target planning](BENCHMARK.md#cp5126--async-replication-target-planning). Planning 1024 tasks for 64 targets fell from 2056 allocations to at most 16. Five heap comparisons saved at least half. Passed 45 focused and 127 race checks.
 - [x] 2026-12-31 06:16 (0:06) CP5127 — [Async replication byte admission](BENCHMARK.md#cp5127--async-replication-byte-admission). Pending ID comparisons fell from 256 to 128 and job estimates from two to one. Passed 80 focused and 106 race checks.
-- [ ] CP5128 — Screen repeated replicationJobSequence scans during async retries. Check retry task stability, maximum sequence, lag, acknowledgments, prior failures and lock scope before implementation.
+- [x] 2026-12-31 06:21 (0:03) CP5128 — [Async replication sequence reads](BENCHMARK.md#cp5128--async-replication-sequence-reads). Removed 512 unused source and topology reads across four scans. Preserved all sequence parses. Passed baseline, parity and 109 race checks.
+- [ ] CP5129 — Screen redundant full lag-map refreshes on failed attempts and unchanged acknowledgments. Verify source advances, partial success, target discovery, snapshot isolation and prior attempts.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

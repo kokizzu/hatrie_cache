@@ -72338,3 +72338,24 @@ restore decisions, duplicate IDs at capacity, target order, saturation
 and accounting on removal. CP4798 concerns transport buffer lifetime
 after timeout and remains separate. CPU timing awaits CP4493 and FTS-205
 with lower host load (14.68/15.09/14.06). No latency claim.
+
+## CP5128 — Async replication sequence reads
+
+TestHTTPReplicatorRetrySequence observes 64 tasks once and records three
+attempts with changing maxima, partial success, missing metadata, overflow
+and negative input. Count-mode coverage compared 9e4ce2328 with indexed
+sequence reads using the same parser as replicationSafetyMetadata.
+
+| Work across four scans | Before | After |
+| --- | ---: | ---: |
+| Task visits | 256 | 256 |
+| Source and topology commandPairString calls | 512 | 0 |
+| Sequence parses | 252 | 252 |
+| Successful parses | 244 | 244 |
+
+Rejected caching the first maximum across attempts at design review.
+The task slice alone does not prove its nested Pairs maps immutable.
+The fixture changes the maximum from 91 to 103 to 99. Source stays at
+103 and the last acknowledgments are 99 and 103 with lags 4 and 0.
+Keep the original lock scope and read each attempt's current sequence.
+CPU timing awaits CP4493 and FTS-205 (load 12.03/13.68/13.75).
