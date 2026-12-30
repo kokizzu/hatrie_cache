@@ -36140,6 +36140,10 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5043 Regional status — 2026-12-31 01:27 SGT
+
+- [x] Agent helper test PKG=./hat/hatCache RUN=^Test.*ReplicationRegion passed behavior and failed all six budgets on 0c069530d in 16.17s. GOFLAGS=-count=20 passed 100 checks in 18.83s. After adding concurrent sequence updates, GOFLAGS=-race RUN=^Test(.*ReplicationRegion|.*VectorClock|ReplicationRoutingSnapshotBorrowedTopology|TopologyStore|HTTPReplicatorAsync) passed 49 in 38.22s. Final focused repeat passed 100 (25.24s wait + 16.58s). New fixtures use memory only. All four immediate optimization-tmp-current-status audits returned zero.
+
 ## CP5042 Replication vector clock — 2026-12-31 01:22 SGT
 
 - [x] Agent helper test PKG=./hat/hatCache RUN=^Test.*VectorClock on 35dd36c47 passed behavior and failed all six allocation budgets in 17.24s. GOFLAGS=-count=20 passed 60 checks in 24.40s. GOFLAGS=-race RUN=^Test(.*VectorClock|ReplicationRoutingSnapshotBorrowedTopology|TopologyStore|HTTPReplicatorAsync) passed 44 in 41.22s. No scheduler waits. New fixtures use memory only. All three immediate optimization-tmp-current-status audits returned zero.

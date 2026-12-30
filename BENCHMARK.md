@@ -70647,3 +70647,26 @@ TestReplicationVectorClockGeneration exercised LastResult during 500
 alternating replacements, including topology-derived self, a removed
 target, old maps held across updates and caller mutation. Race checks
 passed. No CPU timing at load 18.66/14.80/13.83.
+
+## CP5043 — Regional replication status
+
+RegionReplicationStatus reads the same immutable topology generation
+as CP5042. It snapshots only the source sequence and acknowledgment map
+under one read lock. Use the sorted region lists directly and check
+coverage against the target map. Keep the required list nil when empty.
+
+TestReplicationRegionStatusAllocations on Go 1.26.11 holds output at
+three remote targets in two regions and varies local membership.
+All six cases exceeded ten allocations per call on 0c069530d. All 20
+repetitions passed afterward, measuring 100 calls per case.
+
+| Nodes | Full replica before | Sharded before | Verified upper bound |
+| ---: | ---: | ---: | ---: |
+| 4 | 13 | 18 | 10 |
+| 16 | 15 | 32 | 10 |
+| 64 | 15 | 80 | 10 |
+
+TestReplicationRegionStatusGeneration checks concurrent topology
+replacement and acknowledgment updates, caller mutations, sorted
+coverage, missing regions, unrestricted selection and lag clamping.
+No CPU timing at load 16.15/14.86/14.08.

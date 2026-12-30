@@ -3,6 +3,7 @@ package hatCache
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"sort"
 	"strings"
 	"time"
@@ -113,16 +114,16 @@ func (replicator *HTTPReplicator) RegionReplicationStatus() ReplicationRegionSta
 	}
 	status.Configured = true
 	status.LocalRegion = policy.LocalRegion
-	status.RequiredRemoteRegions = append([]string(nil), policy.RequiredRemoteRegions...)
+	if len(policy.RequiredRemoteRegions) > 0 {
+		// Normalization already built a sorted, private slice.
+		status.RequiredRemoteRegions = policy.RequiredRemoteRegions
+	}
 	status.MaxRPOLagSequences = policy.MaxRPOLagSequences
 	if policy.MaxRTO > 0 {
 		status.MaxRTOMillis = policy.MaxRTO.Milliseconds()
 	}
 
-	var topology ClusterTopology
-	if replicator.topology != nil {
-		topology, _ = replicator.topology.replicationSnapshot()
-	}
+	topology, _ := replicator.topology.replicationRoutingGeneration()
 	remoteTargetsByRegion := make(map[string][]string)
 	self := strings.TrimSpace(replicator.self)
 	for _, node := range topology.Nodes {
@@ -153,33 +154,27 @@ func (replicator *HTTPReplicator) RegionReplicationStatus() ReplicationRegionSta
 	}
 	sort.Strings(status.AvailableRemoteRegions)
 
-	available := make(map[string]struct{}, len(remoteTargetsByRegion))
-	for region := range remoteTargetsByRegion {
-		available[region] = struct{}{}
-	}
 	for _, region := range policy.RequiredRemoteRegions {
-		if _, ok := available[region]; !ok {
+		if _, ok := remoteTargetsByRegion[region]; !ok {
 			status.MissingRemoteRegions = append(status.MissingRemoteRegions, region)
 		}
 	}
 
 	replicator.mu.RLock()
-	queue := replicator.queueStatsLocked()
+	source := replicator.queueStats.SourceSequence
+	acknowledgments := maps.Clone(replicator.queueStats.LastAcknowledgedSequenceByTarget)
 	replicator.mu.RUnlock()
 	status.ReplicationLagByTarget = make(map[string]uint64)
-	selectedRegions := available
-	if len(policy.RequiredRemoteRegions) > 0 {
-		selectedRegions = make(map[string]struct{}, len(policy.RequiredRemoteRegions))
-		for _, region := range policy.RequiredRemoteRegions {
-			selectedRegions[region] = struct{}{}
-		}
+	selectedRegions := status.RequiredRemoteRegions
+	if len(selectedRegions) == 0 {
+		selectedRegions = status.AvailableRemoteRegions
 	}
-	for region := range selectedRegions {
+	for _, region := range selectedRegions {
 		for _, target := range remoteTargetsByRegion[region] {
-			acknowledged := queue.LastAcknowledgedSequenceByTarget[target]
+			acknowledged := acknowledgments[target]
 			lag := uint64(0)
-			if queue.SourceSequence > acknowledged {
-				lag = queue.SourceSequence - acknowledged
+			if source > acknowledged {
+				lag = source - acknowledged
 			}
 			status.ReplicationLagByTarget[target] = lag
 			if lag > status.CurrentMaxRPOLagSequences {
