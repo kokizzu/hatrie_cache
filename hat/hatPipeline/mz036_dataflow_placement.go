@@ -79,8 +79,8 @@ type DataflowPlacementPlan struct {
 
 type normalizedDataflowPlacementWorker struct {
 	DataflowPlacementWorker
-	remaining int
-	load      int
+	selectedFor int // One-based operator position, zero until first selected.
+	load        int
 }
 
 type normalizedDataflowPlacementOperator struct {
@@ -118,21 +118,24 @@ func PlanDataflowOperatorPlacement(
 	}
 
 	assignments := make([]DataflowPlacementAssignment, 0, totalAssignments)
-	for _, operator := range normalizedOperators {
-		selectedWorkers := make(map[string]struct{}, operator.Replicas)
-		usedDomains := make(map[string]struct{}, operator.MinFailureDomains)
+	for i, operator := range normalizedOperators {
+		position := i + 1
+		// The first MinFailureDomains replicas must each use a new domain.
+		// Only the earlier domains need recording for the last such choice.
+		usedDomains := make(map[string]struct{}, min(operator.MinFailureDomains-1, len(normalizedWorkers)))
 		for replica := 0; replica < operator.Replicas; replica++ {
-			needNewDomain := len(usedDomains) < operator.MinFailureDomains
-			workerIndex := chooseDataflowPlacementWorker(normalizedWorkers, operator, selectedWorkers, usedDomains, needNewDomain)
+			needNewDomain := replica < operator.MinFailureDomains
+			workerIndex := chooseDataflowPlacementWorker(normalizedWorkers, operator, position, usedDomains, needNewDomain)
 			if workerIndex < 0 {
 				return DataflowPlacementPlan{}, fmt.Errorf("%w: operator %q replica %d", ErrDataflowPlacementUnsatisfied, operator.ID, replica)
 			}
 
 			worker := &normalizedWorkers[workerIndex]
-			worker.remaining--
+			worker.selectedFor = position
 			worker.load++
-			selectedWorkers[worker.ID] = struct{}{}
-			usedDomains[worker.FailureDomain] = struct{}{}
+			if replica+1 < operator.MinFailureDomains {
+				usedDomains[worker.FailureDomain] = struct{}{}
+			}
 			assignments = append(assignments, DataflowPlacementAssignment{
 				OperatorID:    operator.ID,
 				Replica:       replica,
@@ -240,7 +243,6 @@ func normalizeDataflowPlacementWorkers(input []DataflowPlacementWorker) ([]norma
 		}
 		workers = append(workers, normalizedDataflowPlacementWorker{
 			DataflowPlacementWorker: DataflowPlacementWorker{ID: id, FailureDomain: domain, Capacity: capacity},
-			remaining:               capacity,
 		})
 	}
 	// Selection scans every eligible worker and breaks load ties by unique ID.
@@ -266,17 +268,14 @@ func normalizeDataflowPlacementDomains(input []string) (map[string]struct{}, err
 func chooseDataflowPlacementWorker(
 	workers []normalizedDataflowPlacementWorker,
 	operator normalizedDataflowPlacementOperator,
-	selectedWorkers map[string]struct{},
+	position int,
 	usedDomains map[string]struct{},
 	needNewDomain bool,
 ) int {
 	best := -1
 	for index := range workers {
 		worker := workers[index]
-		if worker.remaining == 0 {
-			continue
-		}
-		if _, selected := selectedWorkers[worker.ID]; selected {
+		if worker.load == worker.Capacity || worker.selectedFor == position {
 			continue
 		}
 		if len(operator.allowed) > 0 {

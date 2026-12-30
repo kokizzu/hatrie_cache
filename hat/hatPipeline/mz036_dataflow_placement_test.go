@@ -7,6 +7,59 @@ import (
 	"testing"
 )
 
+func TestDataflowOperatorPlacementHighReplication(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		minDomains int
+	}{
+		{"shared", 4},
+		{"unique", 1},
+		{"nineRequired", 9},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			workers, operators := mz036BenchmarkInput()
+			for i := range workers {
+				workers[i].Capacity = len(operators)
+				if tc.name != "shared" {
+					workers[i].FailureDomain = workers[i].ID
+				}
+			}
+			var want []DataflowPlacementAssignment
+			for i := range operators {
+				operators[i].Replicas = len(workers)
+				operators[i].MinFailureDomains = tc.minDomains
+				for replica, w := range workers {
+					want = append(want, DataflowPlacementAssignment{
+						OperatorID: operators[i].ID, Replica: replica, WorkerID: w.ID, FailureDomain: w.FailureDomain,
+					})
+				}
+			}
+			slices.Reverse(workers)
+			var plan DataflowPlacementPlan
+			allocs := testing.AllocsPerRun(50, func() {
+				var err error
+				plan, err = PlanDataflowOperatorPlacement(operators, workers, DataflowPlacementOptions{})
+				if err != nil {
+					t.Fatal(err)
+				}
+			})
+			if !slices.Equal(plan.Assignments, want) {
+				t.Fatal("expected every worker exactly once per operator in ID order")
+			}
+			// The final operator cannot reuse an earlier worker to fill the gap.
+			workers[0].Capacity--
+			partial, err := PlanDataflowOperatorPlacement(operators, workers, DataflowPlacementOptions{})
+			if !errors.Is(err, ErrDataflowPlacementUnsatisfied) || partial.Assignments != nil {
+				t.Fatalf("exhausted capacity returned %v, %v", partial, err)
+			}
+			t.Logf("plan allocations = %g", allocs)
+			if allocs > 9 {
+				t.Error("expected no more allocations than the three-replica fixture")
+			}
+		})
+	}
+}
+
 func TestDataflowOperatorPlacementOrderingCost(t *testing.T) {
 	for _, tc := range []struct {
 		name       string

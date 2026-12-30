@@ -72124,3 +72124,25 @@ map directly, eliminating an unused sorted list per restricted operator.
 All 96 assignments matched in each case and inputs stayed intact. Invalid
 and unsatisfiable plans passed existing checks. Reversed worker order may
 change scan cost. CPU timing awaits CP4493 and FTS-205 (12.87/13.34/13.25).
+
+## CP5119 — High replication placement
+
+TestDataflowOperatorPlacementHighReplication uses 50 plans per case,
+32 operators and 16 reversed workers with capacity 32 each. All 512
+assignments matched per case. Reducing one capacity by one returned
+ErrDataflowPlacementUnsatisfied and no partial plan. No earlier rejection
+of this worker selection change was found.
+
+| Available domains | Required | c1763372a allocations/plan | CP5119 allocations/plan |
+| ---: | ---: | ---: | ---: |
+| 4 | 4 | 105 | 9 |
+| 16 | 1 | 265 | 9 |
+| 16 | 9 | 265 | 9 |
+
+Worker load already determines capacity exhaustion. Reusing the remaining
+capacity field for the last operator position avoids a selected-worker
+map per operator without growing the worker record. Each of the first
+required replicas must use a fresh domain, so only their predecessors
+need recording. Larger domain requirements can still allocate a map.
+CP5118 controls remained at 9, 9 and 73 allocations. CPU timing awaits
+CP4493 and FTS-205 (10.33/12.23/12.87).
