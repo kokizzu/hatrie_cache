@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4921 Sparse scheduler — 2026-12-30 16:10 SGT
+
+On 87ab2e9d8 test-fts259-controls failed on the missing sparse protocol
+(0.36s), then passed seven tests (0.45s). The shared scheduler change
+required test-fts073-controls, which passed 336 tests in 72.382s.
+benchmark-sparse-snapshot-split stopped before scratch creation on
+missing FTS-205. Neither sparse timing receipt exists. Owned temp
+counts returned zero and no fts073-test directories remained.
+
 ## CP4920 Sparse benchmark inputs — 2026-12-30 16:06 SGT
 
 On 835ca7450 agent-tools TestSparseSnapshotBenchmarkInputs failed on

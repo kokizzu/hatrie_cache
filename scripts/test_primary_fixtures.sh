@@ -6,6 +6,8 @@ base=$(git rev-parse HEAD)
 repo=$PWD
 if [[ ${1:-} == fts259-cpu ]]; then
     python3 -B scripts/fts259_controls.py "$base"
+elif [[ ${1:-} == sparse-cpu ]]; then
+    python3 -B scripts/fts259_controls.py --sparse "$base"
 fi
 scratch=$(mktemp -d /tmp/hatrie-primary-fixtures.XXXXXXXX)
 cleanup() {
@@ -20,7 +22,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    sparse-snapshot|sparse-reuse|sparse-split|sparse-heap|sparse-race|sparse-inputs) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
+    sparse-snapshot|sparse-reuse|sparse-split|sparse-heap|sparse-race|sparse-inputs|sparse-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
     rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
@@ -85,7 +87,7 @@ export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GO
 if [[ ${1:-} == sparse-* ]]; then
     src=hat/hatDataStructure/sparse_bitset.go
     candidate=${1#sparse-}
-    if [[ $candidate == heap || $candidate == race || $candidate == inputs ]]; then candidate=split; fi
+    if [[ $candidate == heap || $candidate == race || $candidate == inputs || $candidate == cpu ]]; then candidate=split; fi
     flags=()
     if [[ $1 == sparse-race ]]; then flags=(-race); fi
     for arm in primary "$candidate"; do
@@ -146,7 +148,7 @@ if [[ ${1:-} == sparse-* ]]; then
     flag=--sparse-snapshot-frames
     if [[ $candidate == split ]]; then flag=--sparse-split-frames; fi
     python3 -B "$repo/scripts/bloom_restore_frames.py" "$flag" primary.test "$candidate.test"
-    if [[ $1 == sparse-inputs ]]; then
+    if [[ $1 == sparse-inputs || $1 == sparse-cpu ]]; then
         for arm in primary split; do
             ./"$arm.test" -test.list '^BenchmarkSparseBitsetSnapshot$' | grep -Fx BenchmarkSparseBitsetSnapshot
             ./"$arm.test" -test.v -test.run '^TestSparseSnapshotBenchmarkInputs$' > "$arm.inputs.log" || { cat "$arm.inputs.log" >&2; exit 1; }
@@ -158,6 +160,9 @@ if [[ ${1:-} == sparse-* ]]; then
         done
         cmp primary.inputs split.inputs
         cat primary.inputs
+        if [[ $1 == sparse-cpu ]]; then
+            (cd "$repo" && python3 -B scripts/fts259_controls.py --sparse "$base" "$scratch")
+        fi
         exit 0
     fi
     if [[ $1 == sparse-heap ]]; then

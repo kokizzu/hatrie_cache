@@ -67466,3 +67466,12 @@ GC, eight alternating 200 ms pairs per case, all unchanged controls first,
 then primary versus split. Require at most 5% spread within each arm and
 paired ratios, unchanged allocation costs and no median slowdown per case.
 Report any failure before adoption.
+
+### CP4921 — Sparse snapshot timing entry point
+
+Use `make -s benchmark-sparse-snapshot-split` under the exclusive benchmark
+scheduler. It checks FTS-205 and the host before creating a fixture, then
+verifies parity, both call paths and CP4920 input order before scheduling.
+On 87ab2e9d8 the entry point stopped at the missing FTS-205 receipt.
+Neither phase produced a receipt. The 455 simulated calls in runner tests
+verify ordering only and supply no performance evidence.

@@ -1,4 +1,4 @@
-"""Run CP4903 only on the parity-checked primary and two-head binaries."""
+"""Run paired controls on parity-checked keyset or sparse snapshot binaries."""
 
 from functools import partial
 import hashlib
@@ -44,8 +44,16 @@ def run(head, tmp):
     for arm, binary in commands.items():
         with binary.open("rb") as stream:
             metadata[arm + "_sha256"] = hashlib.file_digest(stream, "sha256").hexdigest()
-    if metadata["primary_sha256"] == metadata["pair_sha256"]:
+    if metadata["primary_sha256"] == metadata[PLAN.candidate + "_sha256"]:
         raise ValueError("identical binaries")
+    if PLAN == gate.SPARSE_SPLIT:
+        manifest = (tmp / "primary.inputs").read_bytes()
+        rows = [line.split() for line in manifest.decode().splitlines()]
+        if (manifest != (tmp / "split.inputs").read_bytes()
+                or any(len(row) != 3 or row[1] != "7" for row in rows)
+                or tuple(row[0] for row in rows) != PLAN.cells):
+            raise ValueError("sparse benchmark inputs differ")
+        metadata["inputs_sha256"] = hashlib.sha256(manifest).hexdigest()
     metadata.update(benchmark=PLAN.benchmark, cells=PLAN.cells, pairs=PLAN.pairs,
                     go=subprocess.check_output(["go", "version"], text=True).strip(),
                     postbuild=gate.postbuild_ready_samples())
@@ -58,6 +66,9 @@ def run(head, tmp):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--sparse"]:
+        PLAN = gate.SPARSE_SPLIT
+        del sys.argv[1]
     try:
         if len(sys.argv) == 2:
             ready(sys.argv[1])

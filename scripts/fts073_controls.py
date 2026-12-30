@@ -1112,6 +1112,15 @@ STRICT_TARGETS = {
 }
 
 
+SPARSE_SPLIT = Protocol(
+    "BenchmarkSparseBitsetSnapshot",
+    ("empty", "singleton", "pair", "promoted", "array-limit", "bitmap", "mixed",
+     "singletons-256", "pairs-256", "distinct", "alternating", "pair-tail", "count-change"),
+    Path("recovery-artifacts/sparse-split-001/controls.jsonl"), "TestSparseBitsetSnapshotWire", (),
+    package="./hat/hatDataStructure", candidate="split", duration="200ms", pairs=8,
+    quiet_core=True, core_intervals=12, wait_after_build=True)
+
+
 FTS259 = Protocol(
     "BenchmarkFTS259Pages",
     tuple(f"parts{parts}/tied{tied}/page{page}" for parts in (1, 2, 16)
@@ -1233,6 +1242,9 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
+        if spec == SPARSE_SPLIT:
+            return (max(median(ratios), median(b) / median(a)) <= 1.0
+                    and all(x[1:] == y[1:] for x, y in pairs))
         if spec == FTS259:
             target = cell.startswith("parts2/")
             limit = 0.95 if target else 1.0

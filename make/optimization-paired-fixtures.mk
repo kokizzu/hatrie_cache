@@ -19,6 +19,10 @@ test-sparse-snapshot-race-vet:
 test-sparse-snapshot-inputs:
 	bash scripts/test_primary_fixtures.sh sparse-inputs
 
+.PHONY: benchmark-sparse-snapshot-split
+benchmark-sparse-snapshot-split:
+	bash scripts/test_primary_fixtures.sh sparse-cpu
+
 .PHONY: test-sparse-snapshot-reuse
 test-sparse-snapshot-reuse:
 	bash scripts/test_primary_fixtures.sh sparse-reuse

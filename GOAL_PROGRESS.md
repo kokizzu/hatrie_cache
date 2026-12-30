@@ -79617,7 +79617,11 @@ First compare the sorted path with the map scan, including the empty key and exa
 ## CP4920 — Sparse snapshot CPU workload
 
 - [x] 2026-12-30 16:06 (0:01) Both builds listed the benchmark and matched on all 13 names, seven calls each and CRC32 values. All 182 untimed outputs passed exact checks. See [input evidence](BENCHMARK.md#cp4920--sparse-snapshot-cpu-workload-verification).
-- [ ] CP4921 — Connect the verified cases to the existing paired CPU scheduler. Test selection and prerequisite failures without launching timed runs.
+
+## CP4921 — Sparse paired scheduler
+
+- [x] 2026-12-30 16:10 (0:02) Connected the 13 CP4920 cases to the paired scheduler. Seven runner tests and 336 shared checks passed. Simulated 221 primary calls before comparison, 455 calls including warmups overall. Verified refusal of incomplete prerequisites, mismatched input order, replay, instability, median slowdown and changed allocation costs. No measured CPU result.
+- [ ] CP4922 — Check the separate Roaring bitmap snapshot writer for the same bitmap scratch reservation. Review prior failures and verify current production callers and wire tests before considering an isolated change. Keep restore calibrations closed.
 - [ ] Sparse split CPU timing — Both FTS-205 receipts absent and load 16.12/16.05/16.77 at 16:03 SGT. Require FTS-205, CP4493 host checks and stable unchanged arms before comparing or adopting.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.

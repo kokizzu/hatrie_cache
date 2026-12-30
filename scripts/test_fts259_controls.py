@@ -8,6 +8,74 @@ from unittest.mock import patch
 import fts073_controls as gate
 
 
+class SparseControls(unittest.TestCase):
+    def test_selection_and_limits(self):
+        import fts259_controls as runner
+        spec = gate.SPARSE_SPLIT
+        self.assertEqual((len(set(spec.cells)), spec.pairs, spec.duration, spec.core_intervals),
+                         (13, 8, "200ms", 12))
+        with patch.object(runner, "PLAN", spec), patch.object(runner.subprocess, "check_output") as run:
+            for cell in spec.cells:
+                run.return_value = f"BenchmarkSparseBitsetSnapshot/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
+                runner.measure({"split": "split.test"}, 3, Path("/tmp"), cell + "/split")
+                self.assertIn("-test.benchtime=200ms", run.call_args.args[0])
+                self.assertIn("-test.bench=" + gate.selector(spec, cell), run.call_args.args[0])
+            with self.assertRaises(ValueError):
+                runner.measure({"split": "split.test"}, 3, Path("/tmp"), "unknown/split")
+        a = (100, 68, 2)
+        self.assertTrue(gate.stable([(a, a)] * 8, "singleton", spec))
+        for b in ((101, 68, 2), (100, 69, 2), (100, 68, 3)):
+            self.assertFalse(gate.stable([(a, b)] * 8, "singleton", spec))
+        self.assertFalse(gate.stable([(a, a)] * 7 + [(a, (106, 68, 2))], None, spec))
+
+    def test_sparse_schedule(self):
+        import fts259_controls as runner
+        with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-") as directory:
+            print("cleanup_preview", directory)
+            tmp = Path(directory)
+            spec = replace(gate.SPARSE_SPLIT, receipt=tmp / "controls.jsonl")
+            for arm in ("primary", "split"):
+                (tmp / (arm + ".test")).write_text(arm)
+                (tmp / (arm + ".inputs")).write_text("".join(f"{cell} 7 deadbeef\n" for cell in spec.cells))
+            calls = []
+
+            def screen(plan, metadata):
+                metadata.update(siblings=[4])
+                return 3, "physical-core-peak"
+
+            def sample(commands, cpu, cwd, name):
+                calls.append(name)
+                return (100, 68, 2)
+
+            with patch.object(runner, "PLAN", spec), patch.object(gate, "SPARSE_SPLIT", spec), \
+                    patch.object(runner, "require_fts205") as prerequisite, \
+                    patch.object(gate, "primary", return_value="head"), \
+                    patch.object(gate, "check_host", return_value={}), \
+                    patch.object(gate, "postbuild_ready_samples", return_value=[{}, {}]), \
+                    patch.object(gate, "screened_cpu", side_effect=screen), \
+                    patch.object(gate, "sibling_monitor", return_value=dict), \
+                    patch.object(runner.subprocess, "check_output", return_value="go version"), \
+                    patch.object(gate.os, "fsync"), patch.object(runner, "measure", side_effect=sample):
+                prerequisite.return_value = {"status": "incomplete"}
+                with self.assertRaisesRegex(RuntimeError, "FTS-205"):
+                    runner.run("head", tmp)
+                self.assertFalse(calls)
+                self.assertFalse(spec.receipt.exists())
+                prerequisite.return_value = {"status": "finished"}
+                with patch.object(runner, "PLAN", replace(spec, cells=spec.cells[::-1])), \
+                        patch.object(gate, "SPARSE_SPLIT", replace(spec, cells=spec.cells[::-1])):
+                    with self.assertRaisesRegex(ValueError, "inputs differ"):
+                        runner.run("head", tmp)
+                self.assertFalse(calls)
+                self.assertTrue(runner.run("head", tmp))
+                self.assertEqual(len(calls), 455)
+                self.assertTrue(all(name.endswith("/primary") for name in calls[:221]))
+                self.assertEqual(sum(name.endswith("/split") for name in calls), 117)
+                with self.assertRaises(FileExistsError):
+                    runner.run("head", tmp)
+        self.assertFalse(tmp.exists())
+
+
 class KeysetControls(unittest.TestCase):
     def test_launch(self):
         import fts259_controls as runner
