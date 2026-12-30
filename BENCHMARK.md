@@ -71004,3 +71004,21 @@ Twenty repeats passed. CPU timing deferred at load 9.17/10.40/10.29.
 | 1 | 9 | 8 | 1 | 1 |
 | 16 | 61 | 45 | 16 | 1 |
 | 256 | 789 | 533 | 256 | 1 |
+
+## CP5061 — Replica normalization
+
+Normalize copies shard headers and builds private replica lists during
+validation. Tests cover shared source lists, nil and empty shards, blank
+replicas, spare capacity, output ordering, caller isolation and competing
+errors. Clone retains its deep-copy behavior.
+
+TestNormalizeReplicaAllocations uses AllocsPerRun(100) on two nodes with
+one primary per shard, first without replicas and then with one replica
+per shard. The last column bounds the difference on the changed code.
+Twenty repeats passed. CPU timing deferred at load 9.51/10.36/10.31.
+
+| Shards | No replicas on d5a6bc9ce | With replicas on d5a6bc9ce | Extra before | Extra after, upper bound |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 6 | 8 | 2 | 1 |
+| 16 | 13 | 45 | 32 | 16 |
+| 256 | 21 | 533 | 512 | 256 |

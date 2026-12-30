@@ -143,7 +143,8 @@ func Normalize(topology ClusterTopology) (ClusterTopology, error) {
 	if topology.Mode == TopologyModeFullReplica && topology.BucketCount != 0 {
 		return ClusterTopology{}, errors.New("hatriecache: full replica topology cannot define bucket_count")
 	}
-	out := Clone(topology)
+	out := topology
+	out.Nodes = cloneNodes(topology.Nodes)
 	out.Self = strings.TrimSpace(out.Self)
 	nodeIDs := map[string]bool{}
 	for idx := range out.Nodes {
@@ -168,6 +169,12 @@ func Normalize(topology ClusterTopology) (ClusterTopology, error) {
 	}
 	if out.Self != "" && !nodeIDs[out.Self] {
 		return ClusterTopology{}, errors.New("hatriecache: topology self node is not registered")
+	}
+	// Copy only shard headers here. The loop reads each source replica
+	// list and replaces it with an independently owned normalized list.
+	if topology.Shards != nil {
+		out.Shards = make([]TopologyShard, len(topology.Shards))
+		copy(out.Shards, topology.Shards)
 	}
 	shardIDs := map[uint32]bool{}
 	for idx := range out.Shards {
@@ -202,6 +209,7 @@ func Normalize(topology ClusterTopology) (ClusterTopology, error) {
 			shard.Replicas = replicas
 		}
 	}
+	out.BucketRanges = cloneBucketRanges(topology.BucketRanges)
 	if err := normalizeBucketRanges(&out, shardIDs); err != nil {
 		return ClusterTopology{}, err
 	}
