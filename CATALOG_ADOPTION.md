@@ -23,15 +23,15 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-30 14:10 SGT
+## Current audit snapshot — 2026-12-30 14:15 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,094 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 214/214, and supplementary FTS 259/259. It found zero unmapped
 IDs, 1,374 source-to-mechanism edges, and 1,098 distinct mechanisms
 after merging FTS-229 and FTS-256 and adding the CP4861 restore page.
-The totals are 589 represented, 268 excluded, 241 held, zero unresolved,
-and zero eligible. RPD-066 covers both replay and restore reservations.
+The totals are 589 represented, 268 excluded, 240 held, zero unresolved,
+and one eligible for evaluation. RPD-066 covers both replay and restore reservations.
 See CP4860a, CP4861 and CP4897 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
@@ -212,7 +212,7 @@ See CP4860a, CP4861 and CP4897 in `GOAL_PROGRESS.md`.
 | sortedset-ordinal-streaming-write | FTS-229 FTS-256 | excluded | CP4858 | CP4811 and CP4858 describe the same adapter. Lucene #17219 defers multi-valued `SortedSetDocValues` ordinal reads until the consumer asks for them, avoiding an intermediate buffer and merge-time global-ordinal mapping. Hatrie has no persisted multi-valued sorted-set writer; `MergeColumnarParts` is a row-materializing test-only utility, while `TypedTable.EncodeRepeatedStrings` builds an in-memory layout. FTS-252 and FTS-244 are different codec and query-read stages. No exact local attempt or matched Hatrie timing exists. |
 | no-op-word-fst-rebuild | FTS-257 | excluded | CP4859 | Meilisearch #6770 skips rebuilding its persistent word FST when the vocabulary delta is empty, while separately updating prefix document IDs for changed documents. Hatrie has no persisted word FST rebuild path; `TokenPostingsIndex.Upsert` changes one in-memory row and returns when its normalized terms and optional derived state are unchanged. FTS-019 and FTS-021 are adjacent owners. No higher-level caller, exact local attempt, or matched timing exists. |
 | terms-bucket-key-tiebreak | FTS-258 | excluded | CP4860 | Tantivy #3292 breaks equal-count/equal-metric bucket ties by ascending key before pruning so shard merge order cannot change terms-aggregation results. Hatrie has flat SQL GROUP BY and row-set token postings, but no terms-facet or nested bucket collector. This tie-break changes observable result ordering. FTS-018/033 are adjacent; FTS-066/222 cover composite aggregation. The PR adds correctness tests but no comparative benchmark. No exact local attempt or matched timing exists. |
-| two-partition-keyset-merge | FTS-259 | held | CP4897 | Specialize the two ordered SQL heads while retaining equal-key rows and cursor offsets. The existing 16-partition benchmark does not measure this case. |
+| two-partition-keyset-merge | FTS-259 | eligible | CP4898 | Stable primary controls on all 12 pages. Test a two-head merge retaining equal-key rows and cursor offsets. Require matched comparison before adoption. |
 | density-aware-union | FTS-039 | held | CP4792 | PR #3224 closed and folded into open PR #3304, which adds adaptive buffering and posting-block bitset fill. Open PR #3228 separately uses whole-segment bitsets for wider sparse-to-moderate term unions in Count and unscored bulk collection; its upstream 53-term sparse Count improves 250 to 92 microseconds while peak allocation rises 276 to 544 KB, with broader slower cases and x86/segment validation pending. Its review summary still flags Count short-circuit and consumed-bitset correctness. These upstream results are not Hatrie evidence. Hatrie has no scorer or segment Count path; local unchanged-source controls failed before candidate timing. No non-test caller or matched local workload exists. |
 | range-complement | FTS-040 | held | CP4150 | Initial NOT BETWEEN complement admitted NaN. Preserve NULL and ordering checks. |
 | lazy-query-graph | FTS-041 | excluded | CP4150 | Current query terms are flat. Graph traversal would require new semantics. |

@@ -981,6 +981,10 @@ test-sql-ip-json-primary:
 test-sql-fill-clone-primary:
 	bash scripts/test_primary_fixtures.sh fill-clone
 
+.PHONY: test-fts259-keyset-primary
+test-fts259-keyset-primary:
+	bash scripts/test_primary_fixtures.sh fts259
+
 .PHONY: test-sql-bitmap-json-primary
 test-sql-bitmap-json-primary:
 	bash scripts/test_primary_fixtures.sh bitmap-json

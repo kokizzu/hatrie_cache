@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4898 FTS-259 baseline — 2026-12-30 14:14 SGT
+
+On 7a26e24c9 test-fts259-keyset-primary passed through the heavy
+scheduler with zero wait and 47.90s execution. Page checks took 0.01s
+and allocation checks 0.09s. Verified /tmp/hatrie-primary-fixtures.MZXTSZJa
+removed and immediate owned-temp count zero.
+
 ## CP4897 partitioned keyset review — 2026-12-30 14:10 SGT
 
 On 38d64804a the agent-tools Make test target for ./hat/hatSql with

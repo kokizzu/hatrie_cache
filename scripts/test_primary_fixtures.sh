@@ -44,6 +44,7 @@ case ${1:-restore-multiset} in
                             hat/hatCache/entries_route_test.go hat/hatCache/testdata/entries_direct.go) ;;
     ip-json) fixtures=(hat/hatSql/ip_json_test.go hat/hatSql/ip_json_profile_test.go hat/hatSql/json_profile_test.go) ;;
     fill-clone) fixtures=(hat/hatSql/with_fill_clone_test.go) ;;
+    fts259) fixtures=(hat/hatSql/fts259_keyset_test.go) ;;
     bitmap-json) fixtures=(hat/hatSql/bitmap_json_test.go hat/hatSql/json_profile_test.go hat/hatSql/ip_json_profile_test.go) ;;
     tr31) fixtures=(hat/hatSql/tr31_adaptive_key_test.go hat/hatSql/tr31_result_test.go
                     hat/hatSql/tr31_scalar_workload_test.go hat/hatSql/testdata/tr31_equality.go) ;;
@@ -382,6 +383,14 @@ if [[ ${1:-} == fill-clone ]]; then
     for name in FillSQLRowsAddsMissingOrderedTimeBuckets SQLWithFillEnforcesResultLimit C218WithFillSQLSyntaxInterpolatesProjectedValues SQLFillCloneOwnership; do
         grep -Fq -- "--- PASS: Test$name " checks.log
     done
+    exit 0
+fi
+if [[ ${1:-} == fts259 ]]; then
+    go test -c -o keyset.test ./hat/hatSql
+    ./keyset.test -test.v -test.run '^Test(SQLPartitionedKeysetPagination|FTS259Pages)' | tee checks.log
+    grep -Fq -- '--- PASS: TestFTS259Pages ' checks.log
+    GOMAXPROCS=1 GOGC=off HATRIE_FTS259_ALLOC=1 ./keyset.test -test.v -test.run '^TestFTS259Allocations$' | tee alloc.log
+    test "$(grep -c 'FTS259 allocations ' alloc.log)" -eq 12
     exit 0
 fi
 if [[ ${1:-} == bitmap-json ]]; then

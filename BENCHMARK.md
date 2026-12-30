@@ -66876,3 +66876,36 @@ Require exact repeated counts before considering a two-partition
 overlay. Require fewer allocations for two and no increase elsewhere,
 exact cursor bytes, cancellation and error parity, and stable matched
 CPU and byte controls before adoption. No timing or production change.
+
+## CP4898 FTS-259 primary controls — 2026-12-30
+
+On 7a26e24c9 with the fixture, run `make -s test-fts259-keyset-primary`.
+All six existing tests and CP4897 page checks passed. Independent
+enumeration matched the IDs, scores, columns and continuation flag.
+Decoded cursors matched returned counts, partition names and offsets
+before lookahead. Each partition has 256 rows. The filtered workload
+ties scores across partitions and drops rows where the sum of partition
+and row indices is divisible by three. Page two resumes from page one.
+
+All three unchanged pairs per case agreed with automatic GC off and
+one P. Each arm used AllocsPerRun(10) for the public 32-row page call.
+One block represents 25 allocations rounded to the nearest block.
+
+| Partitions | Keys | Page | Allocations/call | Baseline |
+| ---: | --- | ---: | ---: | --- |
+| 1 | Alternating | 1 | 254 | ██████████ |
+| 1 | Alternating | 2 | 266 | ███████████ |
+| 1 | Tied + filter | 1 | 441 | ██████████████████ |
+| 1 | Tied + filter | 2 | 453 | ██████████████████ |
+| 2 | Alternating | 1 | 257 | ██████████ |
+| 2 | Alternating | 2 | 270 | ███████████ |
+| 2 | Tied + filter | 1 | 444 | ██████████████████ |
+| 2 | Tied + filter | 2 | 462 | ██████████████████ |
+| 16 | Alternating | 1 | 277 | ███████████ |
+| 16 | Alternating | 2 | 307 | ████████████ |
+| 16 | Tied + filter | 1 | 464 | ███████████████████ |
+| 16 | Tied + filter | 2 | 494 | ████████████████████ |
+
+These counts include query parsing and result construction. No isolated
+heap cost or candidate speedup follows from them. The two-partition
+comparison can proceed under CP4897.
