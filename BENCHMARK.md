@@ -69518,3 +69518,14 @@ fell from 128 to 80 B. With two return addresses the path through
 the caller of Encode fell from 1912 to 1864 B. The byte, fixed, XOR
 hot load and XOR restore manifests matched and sizing allocations
 were unchanged. No CPU timing or production change.
+
+## CP5000 — XOR snapshot retention
+
+Both primary and the CP4999 trial passed vet and focused race checks.
+Four readers retained 16 snapshots each during each of two phases,
+build and replacement. All 128 snapshots per build matched a valid
+serial state and round-tripped after replacement and garbage collection.
+Five ownership cases and 24 public cases passed per build. The input
+manifests matched for hot bytes (48), fixed hot loads (60), XOR hot
+loads (60) and XOR restores (61). These checks establish parity for
+the tested cases. CPU performance remains unmeasured.

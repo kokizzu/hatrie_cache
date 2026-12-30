@@ -546,6 +546,100 @@ func TestXorFilterRestoreOwnership(t *testing.T) {
 	}
 }
 
+func TestXorSnapshotRetention(t *testing.T) {
+	trie := CreateHatTrie()
+	t.Cleanup(trie.Destroy)
+	const key = "retained-xor"
+	if err := trie.UpsertXorFilter(key, 256); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := trie.AddXorFilterChecked(key, "z", []byte{1, 2}, "a"); err != nil || n != 3 {
+		t.Fatalf("seed added %d: %v", n, err)
+	}
+	type retained struct {
+		snapshot xorFilterSnapshot
+		wire     string
+	}
+	capture := func(t *testing.T) retained {
+		t.Helper()
+		s := fixedHotSnapshot(t, trie, key).XorFilter
+		if s == nil {
+			t.Fatal("missing XOR snapshot")
+		}
+		wire, err := json.Marshal(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return retained{*s, string(wire)}
+	}
+	const readers = 4
+	var saved [2][readers][16]retained
+	staged := capture(t)
+	if staged.snapshot.Built || len(staged.snapshot.Staged) != 3 {
+		t.Fatal("expected staged filter")
+	}
+	run := func(phase int, name string, update func(*testing.T)) {
+		t.Run(name, func(t *testing.T) {
+			for i := range readers {
+				t.Run("reader", func(t *testing.T) {
+					t.Parallel()
+					for j := range saved[phase][i] {
+						saved[phase][i][j] = capture(t)
+					}
+				})
+			}
+			t.Run("writer", func(t *testing.T) {
+				t.Parallel()
+				update(t)
+			})
+		})
+	}
+	run(0, "build", func(t *testing.T) {
+		if info, ok, err := trie.BuildXorFilter(key); err != nil || !ok || !info.Built {
+			t.Fatalf("build failed: %+v %v %v", info, ok, err)
+		}
+	})
+	built := capture(t)
+	if !built.snapshot.Built || built.snapshot.Fingerprints == "" || built.snapshot.Items != 3 {
+		t.Fatal("expected populated built filter")
+	}
+	run(1, "replace", func(t *testing.T) {
+		if err := trie.UpsertXorFilter(key, 64); err != nil {
+			t.Fatal(err)
+		}
+	})
+	replacement := capture(t)
+	if replacement.snapshot.ExpectedItems != 64 || replacement.snapshot.Items != 0 || replacement.snapshot.Built {
+		t.Fatal("expected empty replacement")
+	}
+	runtime.GC()
+	check := func(r retained) {
+		t.Helper()
+		wire, err := json.Marshal(r.snapshot)
+		if err != nil || string(wire) != r.wire {
+			t.Fatalf("retained snapshot changed: %v", err)
+		}
+		f, err := newXorFilterDataFromSnapshot(r.snapshot)
+		if err != nil || !reflect.DeepEqual(f.Snapshot(), r.snapshot) {
+			t.Fatalf("retained snapshot failed round trip: %v", err)
+		}
+	}
+	states := []retained{staged, built, replacement}
+	for _, state := range states {
+		check(state)
+	}
+	for phase, rows := range saved {
+		for _, row := range rows {
+			for _, r := range row {
+				if r.wire != states[phase].wire && r.wire != states[phase+1].wire {
+					t.Fatalf("partial transition in phase %d", phase)
+				}
+				check(r)
+			}
+		}
+	}
+}
+
 func TestXorSnapshotWriterOwnership(t *testing.T) {
 	for _, tc := range []struct {
 		name string

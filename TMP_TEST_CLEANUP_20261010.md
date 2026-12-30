@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5000 XOR snapshot retention — 2026-12-30 22:06 SGT
+
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestXorSnapshotRetention$'` passed on primary in 22.34s. No owned fixtures remained.
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=test-xor-snapshot-safety` passed in 134.39s. Primary race build/checks took 39.43/9.79s and trial took 39.35/24.23s. Verified the disposable fixture was absent and `make -s optimization-tmp-current-status` reported zero.
+
 ## CP4999 XOR snapshot output — 2026-12-30 22:01 SGT
 
 Focused baseline passed 127 checks in 3.77s and the new ownership

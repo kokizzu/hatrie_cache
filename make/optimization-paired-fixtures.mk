@@ -3,6 +3,10 @@
 test-xor-snapshot-owned:
 	python3 -B scripts/restore_stale_page.py --xor-owned
 
+.PHONY: test-xor-snapshot-safety
+test-xor-snapshot-safety:
+	python3 -B scripts/restore_stale_page.py --xor-owned-safety
+
 .PHONY: test-cuckoo-snapshot-owned
 test-cuckoo-snapshot-owned:
 	python3 -B scripts/restore_stale_page.py --cuckoo-owned

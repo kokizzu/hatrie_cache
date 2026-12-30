@@ -584,7 +584,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
     snapshot_batches = []
     if xor_owned:
         source = source.with_name("xor_filter.go")
-        tests += ("XorSnapshotWriterOwnership", "XorFilterSnapshotRoundTrip", "XorRestoreInputs")
+        tests += ("XorSnapshotWriterOwnership", "XorSnapshotRetention", "XorFilterSnapshotRoundTrip", "XorRestoreInputs")
     if owned:
         source = source.with_name("cuckoo_filter.go")
         tests += ("CuckooSnapshotInputs", "CuckooSnapshotWire", "CuckooSnapshotRetention", "CuckooBinaryWriterParity",
@@ -728,6 +728,14 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
                     if result.stdout.count("--- PASS: TestCuckooFilter" + case + "/") != expected_count:
                         raise ValueError("incomplete Cuckoo coverage: " + case)
                 print(arm, "11 ownership, 9 error, 4 concurrent Cuckoo cases passed", flush=True)
+            if xor_owned:
+                if result.stdout.count("--- PASS: TestXorSnapshotWriterOwnership/") != 5:
+                    raise ValueError("missing XOR writer ownership cases")
+                for phase in ("build", "replace"):
+                    prefix = f"--- PASS: TestXorSnapshotRetention/{phase}/"
+                    if result.stdout.count(prefix + "reader") != 4 or result.stdout.count(prefix + "writer") != 1:
+                        raise ValueError("missing XOR retention coverage: " + phase)
+                print(arm, "5 XOR ownership cases and 128 retained snapshots passed", flush=True)
             if owned:
                 manifest = re.findall(r"hot-cuckoo-owned-input (.+)", result.stdout)
                 names = ["omitted", "zero", "tiny", "padded", "dense", "sparse", "large"]
@@ -973,6 +981,7 @@ def main():
     mode.add_argument("--cuckoo-restore", action="store_true")
     mode.add_argument("--cuckoo-owned", action="store_true")
     mode.add_argument("--xor-owned", action="store_true")
+    mode.add_argument("--xor-owned-safety", action="store_true")
     mode.add_argument("--cuckoo-owned-safety", action="store_true")
     mode.add_argument("--cuckoo-owned-cpu", action="store_true")
     mode.add_argument("--cuckoo-restore-safety", action="store_true")
@@ -1007,8 +1016,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.xor_owned:
-        hot_bytes(fixed=True, xor=True, xor_owned=True)
+    if args.xor_owned or args.xor_owned_safety:
+        hot_bytes(fixed=True, xor=True, xor_owned=True, safety=args.xor_owned_safety)
         return
     if args.cuckoo_owned or args.cuckoo_owned_safety or args.cuckoo_owned_cpu:
         hot_bytes(fixed=True, owned=True, safety=args.cuckoo_owned_safety, cpu=args.cuckoo_owned_cpu)
