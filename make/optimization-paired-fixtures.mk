@@ -404,12 +404,12 @@ inspect-fts205-frames:
 .PHONY: fts207rank-parity fts207rank-race fts207rank-paired
 .PHONY: fts031rank-parity fts031rank-race fts031rank-paired
 .PHONY: fts205-parity fts205-race fts205-paired
-.PHONY: fts205-preflight fts205-report
+.PHONY: fts205-preflight fts205-report fts147sparse-report
 fts205-preflight:
 	python3 -B scripts/fts073_controls.py --fts205-preflight
 
-fts205-report:
-	python3 -B scripts/sql_secondary_controls.py fts205-report
+fts205-report fts147sparse-report:
+	python3 -B scripts/sql_secondary_controls.py $@
 
 .PHONY: fts206-parity fts206-race fts206-paired
 .PHONY: fts206init-parity fts206init-race fts206init-paired

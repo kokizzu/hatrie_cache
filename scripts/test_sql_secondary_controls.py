@@ -41,6 +41,65 @@ class RankedDependency(unittest.TestCase):
             check = self.quiet
         return control.gate.json_schedule(self.path, measure, check, self.metadata, self.spec)
 
+    def sparse_trial(self, measure):
+        self.path = self.root / control.gate.FTS147SPARSE.receipt
+        self.comparison = self.path.with_name("comparison.jsonl")
+        self.spec = replace(control.gate.FTS147SPARSE, receipt=self.path)
+        self.enterContext(patch.object(control.gate, "FTS147SPARSE", self.spec))
+        self.metadata.update(benchmark=self.spec.benchmark, sparseSeed_sha256="c"*64)
+        with patch.object(control.gate.os, "fsync"):
+            return self.schedule(measure)
+
+    def sparse_report(self):
+        return subprocess.run(
+            [sys.executable, "-B", str(Path(control.__file__).resolve()), "fts147sparse-report"],
+            cwd=self.root, text=True, capture_output=True)
+
+    def test_sparse_complete_and_invalid_evidence(self):
+        self.assertTrue(self.sparse_trial(lambda key: (85, 16, 1) if key.endswith("/sparseSeed") else (100, 48, 3)))
+        before = self.comparison.read_text()
+        result = self.sparse_report()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("1"*40, result.stdout)
+        self.assertEqual(result.stdout.count("| -32 | -2 | −15.0% ███ |"), 30)
+        self.assertEqual(result.stdout.count("| 100 | 100 | 1.0000 |"), 30)
+        self.assertEqual(self.comparison.read_text(), before)
+        for invalid in (before.replace("1"*40, "2"*40), before.replace("c"*64, "d"*64),
+                        before.replace("c"*64, "a"*64), before.replace("[85, 16, 1]", "[85, 49, 1]", 1),
+                        "\n".join(before.splitlines()[:7] + before.splitlines()[8:])):
+            self.comparison.write_text(invalid)
+            result = self.sparse_report()
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, "")
+            self.assertNotIn("Traceback", result.stderr)
+
+    def test_sparse_rejected_comparison(self):
+        def measure(key):
+            return (100, 48, 3) if key.endswith("/primary") else (99, 48, 2)
+        self.assertFalse(self.sparse_trial(measure))
+        result = self.sparse_report()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Rejected `fit` due to B/op did not decrease on pair 1", result.stdout)
+        self.assertIn("Unmeasured (28) — over, double", result.stdout)
+        self.assertEqual(result.stdout.count("| over |"), 1)
+
+    def test_sparse_rejected_controls(self):
+        samples = iter([100]*31 + [110] + [100]*14)
+        self.assertFalse(self.sparse_trial(lambda key: (next(samples), 48, 3)))
+        result = self.sparse_report()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Unmeasured (29) — fit, over", result.stdout)
+        self.assertIn("control ratio outside 95–105% on pair 1", result.stdout)
+        self.assertFalse(self.comparison.exists())
+
+    def test_sparse_report_time_thresholds(self):
+        for cell, ns, limit in (("middleFit", 91, "90%"), ("below", 101, "100%")):
+            pairs = [((100, 48, 3), (ns, 16, 1))] * 8
+            reason = control.ranked_rejection("comparison", cell, pairs, [100]*8, [ns]*8,
+                                              [ns/100]*8, sparse=True)
+            self.assertIn("median time above " + limit, reason)
+            self.assertIn("median paired ratio above " + limit, reason)
+
     def test_report_entry_point(self):
         # Use the live relative receipt layout only inside the fixture.
         path = self.root / "recovery-artifacts/fts205-001/controls.jsonl"

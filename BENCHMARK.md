@@ -70266,3 +70266,20 @@ tables. Synthetic tests stopped a failing first control before candidate
 warmup and retained all 480 comparison samples when the last workload
 failed. The FTS-205 receipt was absent and host loads were
 12.72/15.35/17.98. No CPU measurements or production changes.
+
+## CP5027 — Sparse union receipt replay
+
+After the paired run use `make -s fts147sparse-report` to generate
+the table and chart from the same validated pairs. The reader checks
+phase order, revision, binary hashes, host checks, sample order and
+all eight pairs per measured case. A rejected phase identifies the
+failed threshold and lists the remaining cases. A control rejection
+precludes comparison.
+
+On 19857190d synthetic complete evidence covered 30 cases per phase.
+A first-case control rejection left 29 controls unmeasured. Equal
+bytes on fit rejected comparison with 28 cases remaining. Changed
+revision, changed or identical binary hashes, a missing sample and
+a falsified resource verdict all failed replay. The live report
+exited 2 as expected with no receipt. These are reporting tests only.
+Host loads 13.94/14.35/16.48 still exceeded the CP4493 ceiling.

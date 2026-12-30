@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5027 Sparse receipt replay — 2026-12-31 00:04 SGT
+
+- [x] test-sql-secondary-controls passed 35 baseline tests in 6.528s. Three new cases exposed the missing report command in 5.628s. After implementation 38 passed in 6.565s and 39 including threshold diagnostics in 6.145s. Verified all 22, 25, 25 and 26 reported dependency directories absent after their runs.
+- [x] fts147sparse-report exited 2 in 0.25s without a live receipt. test-rpd197-frames passed 131 tests in 0.68s. Immediate owned-temp audits returned zero. CP5026 parity and race still apply because neither fixtures nor the overlay changed.
+
 ## CP5026 Paired sparse runner — 2026-12-31 00:00 SGT
 
 - [x] test-rpd197-frames caught the absent schedule (0.71s) and the incomplete dependency gap (0.76s). Final 131 tests passed in 0.65s. test-fts073-controls passed 337 tests in 73.934s. The final sparse-only dependency change was covered by the focused suite.

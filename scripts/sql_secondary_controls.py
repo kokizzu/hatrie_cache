@@ -453,13 +453,17 @@ def require_passing_trial(spec):
 
 
 def require_fts205(report=None):
-    path = gate.FTS205.receipt
+    return read_ranked_trial(gate.FTS205, report)
+
+
+def read_ranked_trial(spec, report):
+    path = spec.receipt
     if not path.is_file():
         raise RuntimeError("FTS-205 must run first")
-    identity, status = ranked_phase(path, "controls", report)
+    identity, status = ranked_phase(path, "controls", report, spec=spec)
     comparison = path.with_name("comparison.jsonl")
     if status == "finished":
-        other, status = ranked_phase(comparison, "comparison", report)
+        other, status = ranked_phase(comparison, "comparison", report, spec=spec)
         if other != identity:
             raise ValueError("FTS-205 comparison used different binaries, revision, core or host setup")
     elif comparison.exists():
@@ -467,8 +471,8 @@ def require_fts205(report=None):
     return dict(head=identity[0], status=status)
 
 
-def ranked_rejection(phase, cell, pairs, a, b, ratios):
-    """Explain gate.stable's FTS-205 decision before display rounding."""
+def ranked_rejection(phase, cell, pairs, a, b, ratios, *, sparse=False):
+    """Explain the ranked decision before display rounding."""
     reasons = []
     for label, series in (("A", a), ("B", b), ("paired ratio", ratios)):
         if max(series) / min(series) > 1.05:
@@ -480,13 +484,19 @@ def ranked_rejection(phase, cell, pairs, a, b, ratios):
                 reasons.append(f"control ratio outside 95–105% on pair {number}")
                 break
     else:
-        limit = 0.90 if cell in gate.STRICT_TARGETS[gate.FTS205.benchmark] else 1.05
+        if sparse:
+            limit = 0.90 if cell in gate.SPARSE_TARGETS else 1.00
+        else:
+            limit = 0.90 if cell in gate.STRICT_TARGETS[gate.FTS205.benchmark] else 1.05
         if median(b) > limit * median(a):
             reasons.append(f"median time above {limit:.0%}")
         if median(ratios) > limit:
             reasons.append(f"median paired ratio above {limit:.0%}")
     for index, label in ((1, "B/op"), (2, "allocs/op")):
         for number, (x, y) in enumerate(pairs, 1):
+            if sparse and not controls and index == 1 and cell in gate.SPARSE_SAVINGS and y[index] == x[index]:
+                reasons.append(f"B/op did not decrease on pair {number}")
+                break
             if y[index] > x[index] or (controls and y[index] != x[index]):
                 issue = "mismatch" if controls else "growth"
                 reasons.append(f"{label} {issue} on pair {number}")
@@ -496,16 +506,19 @@ def ranked_rejection(phase, cell, pairs, a, b, ratios):
     return f"Rejected `{cell}` due to " + ", ".join(reasons) + "."
 
 
-def ranked_report():
-    """Render exactly the samples replayed by the SQL prerequisite."""
+def ranked_report(*, sparse=False):
+    """Render both phases from verified receipts only."""
     phases = []
-    result = require_fts205(phases)
-    lines = [f"FTS-205 at `{result['head']}` with {gate.FTS205.pairs} pairs per measured case.",
-             "A is primary. B is primary for controls and typed insertion for comparison.",
+    spec = gate.FTS147SPARSE if sparse else gate.FTS205
+    title = "Bounded sparse union" if sparse else "FTS-205"
+    candidate = "bounded sparse seed" if sparse else "typed insertion"
+    result = read_ranked_trial(spec, phases)
+    lines = [f"{title} at `{result['head']}` with {spec.pairs} pairs per measured case.",
+             f"A is primary. B is primary for controls and {candidate} for comparison.",
              "Times and paired B/A ratios are medians. Spread is max/min minus one.",
              "Resource deltas are the largest paired B minus A. Each block is 5% of paired time change, capped at 20 blocks."]
     for phase, status, cells in phases:
-        lines.extend(["", f"### FTS-205 {phase} ({status})", ""])
+        lines.extend(["", f"### {title} {phase} ({status})", ""])
         if not cells:
             lines.append("Interrupted phase. No validated summary.")
             continue
@@ -524,15 +537,22 @@ def ranked_report():
             lines.append(f"| {cell} | {median(a):.12g} | {median(b):.12g} | {ratio:.4f} | {spread} | "
                          f"{size} | {count} | {label} {bar or '·'} |")
             if status == "rejected" and cell == next(reversed(cells)):
-                lines.extend(["", ranked_rejection(phase, cell, pairs, a, b, ratios)])
+                lines.extend(["", ranked_rejection(phase, cell, pairs, a, b, ratios, sparse=sparse)])
+                if sparse:
+                    remaining = spec.cells[len(cells):]
+                    lines.append(f"Unmeasured ({len(remaining)}) — " + (", ".join(remaining) or "none"))
     return "\n".join(lines)
 
 
 def main(mode):
-    if mode == "fts205-report":
+    if mode in ("fts205-report", "fts147sparse-report"):
+        sparse = mode == "fts147sparse-report"
         try:
-            print(ranked_report())
-        except (RuntimeError, ValueError, OSError) as exc:
+            print(ranked_report(sparse=sparse))
+        except (RuntimeError, ValueError, OSError, AttributeError, TypeError, KeyError) as exc:
+            if sparse:
+                reason = str(exc).replace("FTS-205", "bounded sparse union")
+                raise SystemExit(f"Sparse report unavailable. {reason}") from None
             raise SystemExit(f"FTS-205 report unavailable. {exc}") from None
         return
     os.umask(0o077)
@@ -576,6 +596,6 @@ def main(mode):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("fts205-report", "verify", "race", "paired", "union-verify", "union-race", "union-paired",
+    parser.add_argument("mode", choices=("fts205-report", "fts147sparse-report", "verify", "race", "paired", "union-verify", "union-race", "union-paired",
                                          "single-verify", "single-race", "single-paired"))
     main(parser.parse_args().mode)
