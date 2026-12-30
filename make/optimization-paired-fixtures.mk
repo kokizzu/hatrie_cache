@@ -11,6 +11,10 @@ test-roaring-snapshot-split:
 test-roaring-snapshot-heap:
 	bash scripts/test_primary_fixtures.sh roaring-heap
 
+.PHONY: test-roaring-snapshot-race-vet
+test-roaring-snapshot-race-vet:
+	bash scripts/test_primary_fixtures.sh roaring-race
+
 .PHONY: test-sparse-snapshot-primary
 test-sparse-snapshot-primary:
 	bash scripts/test_primary_fixtures.sh sparse-snapshot

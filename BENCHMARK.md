@@ -67554,3 +67554,12 @@ reference. Each block represents 512 KiB rounded up.
 The shared sampler also reproduced all 26 CP4918 sparse rows with
 `TARGET=test-sparse-snapshot-heap`. This establishes heap parity only.
 CPU performance remains unmeasured.
+
+## CP4925 — Roaring race and vet checks
+
+On 48ca73cf0 with Go 1.26.11 linux/amd64,
+`make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=test-roaring-snapshot-race-vet`
+passed the same 21 checks per build under the race detector. These cover
+13 wire cases, restore characterization, backing transitions and importer
+use. Package vet with `-race` passed on both sources. Race instrumentation
+is excluded from stack, heap and CPU comparisons.

@@ -22,7 +22,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    roaring-frames|roaring-split|roaring-heap) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go hat/hatDataStructure/roaring_snapshot_wire_test.go) ;;
+    roaring-frames|roaring-split|roaring-heap|roaring-race) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go hat/hatDataStructure/roaring_snapshot_wire_test.go) ;;
     sparse-snapshot|sparse-reuse|sparse-split|sparse-heap|sparse-race|sparse-inputs|sparse-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
@@ -103,6 +103,8 @@ compare_snapshot_heap() {
 
 if [[ ${1:-} == roaring-* ]]; then
     src=hat/hatDataStructure/roaring.go
+    flags=()
+    if [[ $1 == roaring-race ]]; then flags=(-race); fi
     go version
     for arm in primary split; do
         if [[ $arm == split ]]; then
@@ -124,17 +126,25 @@ if [[ ${1:-} == roaring-* ]]; then
             ' "$src"
             gofmt -w "$src"
         fi
-        go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
+        started=$SECONDS
+        go test -mod=readonly "${flags[@]}" -c -o "$arm.test" ./hat/hatDataStructure
         ./"$arm.test" -test.v -test.run '^TestRoaringBitmap(SnapshotWire|SnapshotRestoreCharacterization|FixedBitmapBackingPreservesTransitions|IsUsableByImporters)$' | tee "$arm.log"
         test "$(grep -c -- '--- PASS: TestRoaringBitmapSnapshotWire/' "$arm.log")" -eq 13
         grep -F -- '--- PASS: TestRoaringBitmap' "$arm.log" | awk '{print $3}' | sort > "$arm.passed"
         test "$(wc -l < "$arm.passed")" -eq 21
+        if [[ $1 == roaring-race ]]; then
+            printf '%s race passed 21 checks in %ds including build\n' "$arm" "$((SECONDS-started))"
+            started=$SECONDS
+            go vet -mod=readonly -race ./hat/hatDataStructure
+            printf '%s race vet passed in %ds\n' "$arm" "$((SECONDS-started))"
+        fi
         if [[ $1 == roaring-frames ]]; then
             go tool objdump -s '^hatrie_cache/hat/hatDataStructure\.(RoaringBitmap\.Snapshot|roaringBitmapContainer\.snapshot)$' primary.test
             exit 0
         fi
     done
     cmp primary.passed split.passed
+    if [[ $1 == roaring-race ]]; then exit 0; fi
     python3 -B "$repo/scripts/bloom_restore_frames.py" --roaring-split-frames primary.test split.test
     if [[ $1 == roaring-heap ]]; then compare_snapshot_heap RoaringBitmap roaring; fi
     exit 0
