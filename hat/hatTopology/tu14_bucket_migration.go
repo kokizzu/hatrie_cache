@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -130,8 +131,10 @@ func planBucketMigrationsFromNormalized(current, target ClusterTopology) ([]Buck
 			kind = BucketMigrationMove
 		}
 		for ; bucket < next; bucket++ {
+			var digits [10]byte // Maximum decimal width of a uint32.
+			id := "bucket-" + string(strconv.AppendUint(digits[:0], uint64(bucket), 10)) + "-" + currentFingerprint + "-" + targetFingerprint
 			plans = append(plans, BucketMigrationPlan{
-				ID:              fmt.Sprintf("bucket-%d-%s-%s", bucket, currentFingerprint, targetFingerprint),
+				ID:              id,
 				Kind:            kind,
 				Bucket:          bucket,
 				SourceOwnership: bucketMigrationOwnership(current, currentShard, currentFingerprint),

@@ -7,6 +7,48 @@ import (
 	"testing"
 )
 
+func TestTU14MigrationIDs(t *testing.T) {
+	for _, count := range []uint32{1024, ^uint32(0)} {
+		first := count - 1024
+		current := tu14Topology([]TopologyBucketRange{{Start: 0, End: count - 1, Shard: 1}}, 1)
+		target := tu14Topology([]TopologyBucketRange{{Start: first, End: count - 1, Shard: 2}}, 2)
+		if first != 0 {
+			target.BucketRanges = append(target.BucketRanges, TopologyBucketRange{Start: 0, End: first - 1, Shard: 1})
+		}
+		current.BucketCount, target.BucketCount = count, count
+		plans, err := PlanBucketMigrations(current, target)
+		if err != nil || len(plans) != 1024 {
+			t.Fatalf("count %d: got %d plans, err %v", count, len(plans), err)
+		}
+		from, to := current.Fingerprint(), target.Fingerprint()
+		for i, plan := range plans {
+			bucket := first + uint32(i)
+			want := fmt.Sprintf("bucket-%d-%s-%s", bucket, from, to)
+			if plan.Bucket != bucket || plan.ID != want || plan.Kind != BucketMigrationMove ||
+				plan.SourceOwnership.TopologyFingerprint != from || plan.TargetOwnership.TopologyFingerprint != to {
+				t.Fatalf("want %s, got %#v", want, plan)
+			}
+		}
+	}
+}
+
+func TestTU14LargeMoveAllocations(t *testing.T) {
+	const count = 1024
+	current := tu14Topology([]TopologyBucketRange{{Start: 0, End: count - 1, Shard: 1}}, 1)
+	target := tu14Topology([]TopologyBucketRange{{Start: 0, End: count - 1, Shard: 2}}, 2)
+	current.BucketCount, target.BucketCount = count, count
+	got := testing.AllocsPerRun(10, func() {
+		plans, err := PlanBucketMigrations(current, target)
+		if err != nil || len(plans) != count {
+			t.Fatalf("got %d plans, err %v", len(plans), err)
+		}
+	})
+	// One ID and two independent replica slices per plan, plus setup and growth.
+	if got > 3*count+32 {
+		t.Fatalf("large move allocated %v, want at most %d", got, 3*count+32)
+	}
+}
+
 func TestTU14PlanRangeIntersections(t *testing.T) {
 	layouts := [][]TopologyBucketRange{
 		nil,

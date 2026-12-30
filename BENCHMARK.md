@@ -71331,3 +71331,18 @@ AllocsPerRun(100). Twenty repeats passed both allocation limits.
 | One move, 26 nodes and three replicas | 47 | 43 |
 
 CPU timing deferred at load 7.94/8.96/9.23.
+
+## CP5080 — Bucket migration IDs
+
+TestTU14LargeMoveAllocations measures the complete planner with
+AllocsPerRun(10) for 1,024 buckets moving from shard 1 to shard 2,
+each with one replica. The baseline on 16b2226d6 allocated 5,912 times.
+With decimal digits appended into a ten-byte buffer and the final ID
+concatenated directly, twenty repeats passed the 3,104 allocation limit.
+That allows one ID and two independent replica slices per bucket plus
+32 allocations for normalization, fingerprints and plan growth.
+
+TestTU14MigrationIDs checks the old formatting expression against all
+IDs for buckets 0 through 1,023 and the last 1,024 buckets of a topology
+with 4,294,967,295 buckets. It checks ordering, move kind and both
+fingerprints. CPU timing deferred at load 10.31/9.23/9.27.

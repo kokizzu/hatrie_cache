@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5080 Bucket migration IDs — 2026-12-31 03:42 SGT
+
+Agent-tools hatTopology ^Test(TT001|TU14) initially failed to compile
+the test (17.83s wait, 0.14s run). Corrected Fingerprint to a method.
+On 16b2226d6 parity passed and only the allocation limit failed (0.78s).
+After the change GOFLAGS=-count=20 passed 740 checks in 0.85s and
+GOFLAGS='-race -count=1' passed 173 topology checks in 3.15s. No other
+waits. In-memory fixtures only. All four optimization-tmp-current-status
+checks returned zero.
+
 ## CP5079 Rebalance source normalization — 2026-12-31 03:40 SGT
 
 Agent-tools hatTopology ^Test(TT001|TU14) on 868ecbc6d passed parity
