@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-binary-value-bytes-owned
+test-binary-value-bytes-owned:
+	python3 -B scripts/restore_stale_page.py --binary-value-bytes
+
 .PHONY: test-xor-snapshot-owned
 test-xor-snapshot-owned:
 	python3 -B scripts/restore_stale_page.py --xor-owned

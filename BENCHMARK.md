@@ -69593,3 +69593,34 @@ an unstable last control, mismatched inputs and receipt reuse. Both
 builds reproduced the heap and stack results and five manifests.
 FTS-205 was missing and host loads exceeded 8. No CPU samples or
 production changes.
+
+## CP5004 — Binary snapshot byte decoding
+
+On d820a071a, Go 1.26.11 linux/amd64, `test-binary-value-bytes-owned`
+compared the existing decoder with an overlay using the RPD-215 helper
+only for the dynamic byte tag. The earlier map sort and CP4972 validator
+experiments cover different paths. The reader borrows its input. Only
+the fresh Base64 output buffer becomes an immutable string in the trial.
+
+Both wire versions produced the same allocation counts per decode over
+30 runs with one P. Each block represents one saved allocation.
+
+| Input B | Primary | Trial | Saved |
+| ---: | ---: | ---: | ---: |
+| 0 | 0 | 0 | 0 · |
+| 1 | 2 | 2 | 0 · |
+| 2 | 2 | 2 | 0 · |
+| 3 | 2 | 2 | 0 · |
+| 24 | 2 | 2 | 0 · |
+| 25 | 3 | 2 | 1 █ |
+| 127 | 3 | 2 | 1 █ |
+| 128 | 3 | 2 | 1 █ |
+| 65536 | 3 | 2 | 1 █ |
+
+The 24 and 25 byte cases produce 32 and 36 encoded bytes respectively.
+The unmarshal and recursive reader frames held at 72 and 1872 B.
+The encoder wrapper fell from 128 to 80 B, reducing this path through
+the caller of Encode from 2088 to 2040 B including two return addresses.
+Both builds passed source clearing and GC checks, truncation and trailing
+data checks, nested LevelDB maps, collections and journal coverage.
+CPU timing and production adoption remain open.

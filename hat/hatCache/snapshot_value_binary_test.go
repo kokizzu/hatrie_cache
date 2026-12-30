@@ -2,9 +2,63 @@ package hatCache
 
 import (
 	"bytes"
+	"encoding/base64"
 	"fmt"
+	"io"
+	"runtime"
 	"testing"
 )
+
+func TestSnapshotValueBinaryBytesOwnership(t *testing.T) {
+	for _, n := range []int{0, 1, 2, 3, 24, 25, 127, 128, 65536} {
+		t.Run(fmt.Sprint(n), func(t *testing.T) {
+			raw := make([]byte, n)
+			for i := range raw {
+				raw[i] = byte(i*137 + 251)
+			}
+			want := base64.StdEncoding.EncodeToString(raw)
+			entry := snapshotEntry{Key: "nested", Type: "map", Map: Map{"payload": raw}}
+			record, err := marshalLevelDBEntry(entry, StorageFormatBinary)
+			if err != nil {
+				t.Fatal(err)
+			}
+			decoded, err := decodeLevelDBEntry(record)
+			if err != nil {
+				t.Fatal(err)
+			}
+			clear(record)
+			for _, magic := range [][]byte{snapshotValueBinaryMagicV1, snapshotValueBinaryMagic} {
+				writer := newBinaryFieldWriter(magic, len(magic)+n+12)
+				writer.buf = append(writer.buf, snapshotValueBinaryBytes)
+				writer.writeBytes(raw)
+				wire := writer.bytes()
+				before := bytes.Clone(wire)
+				if _, err := unmarshalSnapshotValueBinary(wire[:len(wire)-1]); err != io.ErrUnexpectedEOF {
+					t.Fatalf("truncation error = %v", err)
+				}
+				if _, err := unmarshalSnapshotValueBinary(append(wire, 0)); err == nil || err.Error() != "hatriecache: invalid trailing binary snapshot value data" {
+					t.Fatalf("trailing error = %v", err)
+				}
+				var held any
+				allocs := testing.AllocsPerRun(30, func() {
+					held, err = unmarshalSnapshotValueBinary(wire)
+					if err != nil || held != want {
+						t.Fatalf("decode mismatch: %v", err)
+					}
+				})
+				if !bytes.Equal(wire, before) {
+					t.Fatal("decoder mutated input")
+				}
+				clear(wire)
+				runtime.GC()
+				if held != want || decoded.Map["payload"] != want {
+					t.Fatal("decoded string changed after input reuse")
+				}
+				t.Logf("binary-byte-cost %d %d %.0f", magic[len(magic)-1], n, allocs)
+			}
+		})
+	}
+}
 
 func TestSnapshotValueBinaryMapOrderIsDeterministic(t *testing.T) {
 	ascending := make(Map, 16)

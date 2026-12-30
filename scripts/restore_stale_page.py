@@ -512,13 +512,61 @@ def snapshot_writer_frames(binary, arm, env, family):
     from bloom_restore_frames import BASE64_ENCODE, CALL_PACKAGE, SNAPSHOT_CALLER, frame_size
 
     encoder = BASE64_ENCODE + "ToString" if arm == "primary" else CALL_PACKAGE + "encodeCountMinOwned"
-    path = (SNAPSHOT_CALLER, CALL_PACKAGE + family + "FilterData.Snapshot", encoder, BASE64_ENCODE)
+    if family == "binary-value":
+        path = (CALL_PACKAGE + "unmarshalSnapshotValueBinary", CALL_PACKAGE + "readSnapshotValueBinary",
+                encoder, BASE64_ENCODE)
+    else:
+        path = (SNAPSHOT_CALLER, CALL_PACKAGE + family + "FilterData.Snapshot", encoder, BASE64_ENCODE)
     selector = "^(" + "|".join(map(re.escape, path[:-1])) + ")$"
     assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], env=env, text=True)
     sizes = tuple(frame_size(assembly, name, callee, package="")
                   for name, callee in zip(path[:-1], path[1:], strict=True))
     print(arm, "snapshot frames", sizes, "through caller of Encode", sum(sizes) + 16, flush=True)
     return sizes
+
+
+def binary_value_bytes():
+    source = Path("hat/hatCache/snapshot_value_binary.go").resolve()
+    extra = source.with_name("snapshot_owned_trial.go")
+    helper = source.parent / "testdata" / "rpd215_owned.go"
+    text = source.read_text()
+    call = "return base64.StdEncoding.EncodeToString(value), nil"
+    if text.count(call) != 1 or extra.exists():
+        raise ValueError("unexpected binary value decoder or helper collision")
+    tests = ("SnapshotValueBinaryBytesOwnership", "LevelDBBinaryCollectionEncodesBytesAsBase64String",
+             "SnapshotValueBinaryRejectsImpossibleCollectionCountsBeforeAllocation",
+             "LevelDBBinaryMapSliceSetUseBinaryValuePayloads", "CommandJournalBinaryPreservesDynamicValues")
+    sizes = (0, 1, 2, 3, 24, 25, 127, 128, 65536)
+    expected = [(v, n) for n in sizes for v in (1, 2)]
+    frames, costs = [], []
+    with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
+        print("Disposable fixture", directory, flush=True)
+        root = Path(directory)
+        env = dict(os.environ, TMPDIR=directory, GOTMPDIR=directory, GOMAXPROCS="1")
+        trial = root / source.name
+        trial.write_text(text.replace(call, "return encodeCountMinOwned(value), nil"))
+        overlay = root / "overlay.json"
+        overlay.write_text(json.dumps({"Replace": {str(source): str(trial), str(extra): str(helper)}}))
+        for arm in ("primary", "trial"):
+            start = time.monotonic()
+            binary = root / (arm + ".test")
+            flags = [] if arm == "primary" else ["-overlay=" + str(overlay)]
+            subprocess.run(["go", "test", "-c", "-o", str(binary), *flags, "./hat/hatCache"], env=env, check=True)
+            built = time.monotonic()
+            result = subprocess.run([binary, "-test.v", "-test.run=^Test(" + "|".join(tests) + ")$"],
+                                    cwd=source.parent, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            rows = re.findall(r"binary-byte-cost (\d+) (\d+) (\d+)", result.stdout)
+            if (result.returncode or any("--- PASS: Test" + name + " (" not in result.stdout for name in tests)
+                    or [(int(v), int(n)) for v, n, _ in rows] != expected):
+                raise SystemExit("incomplete binary byte coverage\n" + result.stdout)
+            costs.append([int(count) for _, _, count in rows])
+            frames.append(snapshot_writer_frames(binary, arm, env, "binary-value"))
+            print(arm, "allocations", costs[-1], f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
+    if any(b > a for a, b in zip(*frames)):
+        raise SystemExit("reject binary snapshot stack growth")
+    for (_, n), a, b in zip(expected, *costs, strict=True):
+        if b > a or (n >= 128 and b >= a):
+            raise SystemExit(f"reject binary snapshot allocation tradeoff at {n}")
 
 
 def cuckoo_restore_trial(source):
@@ -994,6 +1042,7 @@ def base64_validation(safety=False, cpu=False):
 def main():
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--binary-value-bytes", action="store_true")
     mode.add_argument("--hot-bytes", action="store_true")
     mode.add_argument("--hot-fixed", action="store_true")
     mode.add_argument("--hot-xor", action="store_true")
@@ -1037,6 +1086,9 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
+    if args.binary_value_bytes:
+        binary_value_bytes()
+        return
     if args.xor_owned or args.xor_owned_safety or args.xor_owned_cpu:
         hot_bytes(fixed=True, xor=True, xor_owned=True, safety=args.xor_owned_safety, cpu=args.xor_owned_cpu)
         return
