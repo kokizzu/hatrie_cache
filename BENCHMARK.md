@@ -69669,3 +69669,18 @@ of allocated bytes saved, rounded to the nearest block.
 The 64 KiB payload saved 90,112 B per decode. This measures allocation
 traffic while holding the decoded strings. The measured stack path
 again fell from 2088 to 2040 B. CPU timing and production adoption remain open.
+
+## CP5007 — Binary snapshot decode benchmark inputs
+
+On cc6a71c5d, `test-binary-value-bytes-owned` verified 126 calls per
+build across both wire versions and the nine CP5006 payload sizes.
+Each call returned the reference Base64 string and left the full wire
+input unchanged. The test and `BenchmarkSnapshotValueBinaryBytes` use
+the same cases. Setup, warmup and final checks stay outside the loop.
+
+The ordered manifests matched byte for byte. They record case names,
+call counts, lengths and SHA-256 digests of wire data and expected
+strings. The baseline manifest SHA-256 was
+`36f01b5b002f3973eda837a0f862f39765b7ebbeb1ef93669039de76cae997e9`.
+The CP5006 heap totals and CP5004 stack measurements reproduced.
+No CPU timing or production change.

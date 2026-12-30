@@ -2,11 +2,13 @@ package hatCache
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
 	"io"
 	"reflect"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -66,15 +68,74 @@ func TestSnapshotValueBinaryBytesRetention(t *testing.T) {
 	}
 }
 
+func binaryByteSizes() []int {
+	return []int{0, 1, 2, 3, 24, 25, 127, 128, 65536}
+}
+
+func binaryBytePayload(n int) ([]byte, string) {
+	raw := make([]byte, n)
+	for i := range raw {
+		raw[i] = byte(i*137 + 251)
+	}
+	return raw, base64.StdEncoding.EncodeToString(raw)
+}
+
+func binaryByteWire(magic, raw []byte) []byte {
+	writer := newBinaryFieldWriter(magic, len(magic)+len(raw)+12)
+	writer.buf = append(writer.buf, snapshotValueBinaryBytes)
+	writer.writeBytes(raw)
+	return writer.bytes()
+}
+
+func binaryByteCases(visit func(name string, wire []byte, want string)) {
+	for _, n := range binaryByteSizes() {
+		raw, want := binaryBytePayload(n)
+		for _, magic := range [][]byte{snapshotValueBinaryMagicV1, snapshotValueBinaryMagic} {
+			visit(fmt.Sprintf("v%d_%d", magic[len(magic)-1], n), binaryByteWire(magic, raw), want)
+		}
+	}
+}
+
+func TestSnapshotValueBinaryBytesInputs(t *testing.T) {
+	var manifest strings.Builder
+	binaryByteCases(func(name string, wire []byte, want string) {
+		before := bytes.Clone(wire)
+		for i := range 7 {
+			got, err := unmarshalSnapshotValueBinary(wire)
+			if err != nil || got != want || !bytes.Equal(wire, before) {
+				t.Fatalf("%s call %d changed input or output: %v", name, i, err)
+			}
+		}
+		fmt.Fprintf(&manifest, "%s 7 %d %d %x %x\n", name, len(wire), len(want),
+			sha256.Sum256(wire), sha256.Sum256([]byte(want)))
+	})
+	checkHotManifest(t, manifest.String(), "binary-owned", "36f01b5b002f3973eda837a0f862f39765b7ebbeb1ef93669039de76cae997e9")
+}
+
+func BenchmarkSnapshotValueBinaryBytes(b *testing.B) {
+	binaryByteCases(func(name string, wire []byte, want string) {
+		b.Run(name, func(b *testing.B) {
+			before := bytes.Clone(wire)
+			got, err := unmarshalSnapshotValueBinary(wire)
+			if err != nil || got != want {
+				b.Fatalf("warmup mismatch: %v", err)
+			}
+			b.ReportAllocs()
+			for b.Loop() {
+				got, err = unmarshalSnapshotValueBinary(wire)
+			}
+			if err != nil || got != want || !bytes.Equal(before, wire) {
+				b.Fatalf("snapshot or input mismatch: %v", err)
+			}
+		})
+	})
+}
+
 func TestSnapshotValueBinaryBytesOwnership(t *testing.T) {
 	measure := isolateSnapshotHeap(t, "BINARY")
-	for _, n := range []int{0, 1, 2, 3, 24, 25, 127, 128, 65536} {
+	for _, n := range binaryByteSizes() {
 		t.Run(fmt.Sprint(n), func(t *testing.T) {
-			raw := make([]byte, n)
-			for i := range raw {
-				raw[i] = byte(i*137 + 251)
-			}
-			want := base64.StdEncoding.EncodeToString(raw)
+			raw, want := binaryBytePayload(n)
 			entry := snapshotEntry{Key: "nested", Type: "map", Map: Map{"payload": raw}}
 			record, err := marshalLevelDBEntry(entry, StorageFormatBinary)
 			if err != nil {
@@ -86,10 +147,7 @@ func TestSnapshotValueBinaryBytesOwnership(t *testing.T) {
 			}
 			clear(record)
 			for _, magic := range [][]byte{snapshotValueBinaryMagicV1, snapshotValueBinaryMagic} {
-				writer := newBinaryFieldWriter(magic, len(magic)+n+12)
-				writer.buf = append(writer.buf, snapshotValueBinaryBytes)
-				writer.writeBytes(raw)
-				wire := writer.bytes()
+				wire := binaryByteWire(magic, raw)
 				before := bytes.Clone(wire)
 				if _, err := unmarshalSnapshotValueBinary(wire[:len(wire)-1]); err != io.ErrUnexpectedEOF {
 					t.Fatalf("truncation error = %v", err)

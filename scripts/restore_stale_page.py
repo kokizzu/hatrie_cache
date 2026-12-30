@@ -534,7 +534,7 @@ def binary_value_bytes(safety=False):
     call = "return base64.StdEncoding.EncodeToString(value), nil"
     if text.count(call) != 1 or extra.exists():
         raise ValueError("unexpected binary value decoder or helper collision")
-    tests = ("SnapshotValueBinaryBytesOwnership", "SnapshotValueBinaryBytesRetention",
+    tests = ("SnapshotValueBinaryBytesInputs", "SnapshotValueBinaryBytesOwnership", "SnapshotValueBinaryBytesRetention",
              "LevelDBBinaryCollectionEncodesBytesAsBase64String",
              "SnapshotValueBinaryRejectsImpossibleCollectionCountsBeforeAllocation",
              "LevelDBBinaryMapSliceSetUseBinaryValuePayloads", "CommandJournalBinaryPreservesDynamicValues")
@@ -567,6 +567,10 @@ def binary_value_bytes(safety=False):
             if (result.returncode or any("--- PASS: Test" + name + " (" not in result.stdout for name in tests)
                     or [(int(v), int(n)) for v, n, _ in rows] != expected):
                 raise SystemExit("incomplete binary byte coverage\n" + result.stdout)
+            manifest = re.findall(r"hot-binary-owned-input (.+)", result.stdout)
+            if [row.split()[:2] for row in manifest] != [[f"v{v}_{n}", "7"] for v, n in expected]:
+                raise ValueError("unexpected binary byte input order or call count")
+            (root / f"{arm}.binary-owned.inputs").write_text("\n".join(manifest) + "\n")
             for version in (1, 2):
                 prefix = f"--- PASS: TestSnapshotValueBinaryBytesRetention/v{version}/concurrent/reader"
                 if result.stdout.count(prefix) != 4:
@@ -579,6 +583,9 @@ def binary_value_bytes(safety=False):
             batches.append(snapshot_heap(binary, arm, env, source.parent, counts, "BINARY"))
             frames.append(snapshot_writer_frames(binary, arm, env, "binary-value"))
             print(arm, f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
+        if (root / "primary.binary-owned.inputs").read_bytes() != (root / "trial.binary-owned.inputs").read_bytes():
+            raise ValueError("binary byte manifests differ")
+        print("18 binary byte inputs and 126 calls matched per build", flush=True)
     if safety:
         return
     if any(b > a for a, b in zip(*frames)):
