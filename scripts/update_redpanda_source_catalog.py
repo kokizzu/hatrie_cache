@@ -127,6 +127,18 @@ def apply_edit(text: str, edit: Edit) -> str:
             raise ValueError(f"line text is not unique in {edit.path}: {edit.old!r}")
         lines[matches[0]] = line.replace(edit.old, edit.replacement, 1)
         return "".join(lines)
+    if edit.operation == "section-upsert":
+        if edit.replacement.rstrip("\n") in text:
+            return text
+        if matches:
+            return apply_edit(
+                text,
+                Edit(edit.path, "section-replace", edit.anchor, edit.replacement, end_marker=edit.end_marker),
+            )
+        end = [idx for idx, line in enumerate(lines) if line.startswith(edit.end_marker)]
+        if len(end) != 1:
+            raise ValueError(f"section insertion anchor is not unique in {edit.path}: {edit.end_marker!r}")
+        return "".join(lines[: end[0]]) + edit.replacement.rstrip("\n") + "\n\n" + "".join(lines[end[0] :])
     if edit.operation == "section-replace":
         if edit.replacement.rstrip("\n") in text:
             return text
@@ -177,9 +189,52 @@ def source_edits_cp4853(snapshot_at: str, include_progress: bool = True) -> list
     return edits
 
 
+def source_edits_cp4856(snapshot_at: str, include_progress: bool = True) -> list[Edit]:
+    summary_old = (
+        "CP4832 adds RPD-213 for ENA IRQ queue-index parsing, bringing\n"
+        "the inventory to 213 rows at that checkpoint; it is a host-tuning correctness fix without a\n"
+        "matching Hatrie owner or comparative performance result. CP4853 refreshes RPD-002 "
+        "with PR #31615's Iceberg I/O evidence; no source ID is added."
+    )
+    summary_new = summary_old + " CP4856 adds RPD-214 for PR #30236's streamed segment-index materialization, bringing the inventory to 214 rows total; Hatrie's existing snapshot reader already streams and bounds records."
+    redpanda_crosswalk_old = "CP4853 refreshes RPD-002 with Redpanda PR #31615's bounded Iceberg I/O evidence; no ID is added."
+    redpanda_crosswalk_new = redpanda_crosswalk_old + " CP4856 screens PR #30236 under represented RPD-214; its streamed read maps to existing TT-007 snapshot restore, adding one ID but no mechanism."
+    old_totals = (
+        "The primary gross total is 833 rows. Including CH-014b gives 834 IDs.\n"
+        "Adding 255 supplementary FTS IDs gives 1089 audited IDs."
+    )
+    new_totals = (
+        "The primary gross total is 834 rows. Including CH-014b gives 835 IDs.\n"
+        "Adding 255 supplementary FTS IDs gives 1090 audited IDs."
+    )
+    cp4856_crosswalk = """CP4856 screens merged Redpanda PR #30236, which replaced a bulk segment-index read with `make_file_input_stream` and `read_iobuf_exactly()` to avoid contiguous allocation failure on large or damaged index files. Hatrie's `LoadSnapshotWithMetadata` path already reads through `scanSnapshotIntoRestoreStage` and `scanSnapshotFileReader`, using a buffered reader and bounded per-record decode. `JoinCommandJournalSnapshot` is the current journal-join caller. Map the broad streaming materialization mechanism to represented TT-007; RPD-120's unreadable-index rebuild is a different error-recovery behavior. The PR reports no comparative timing. The closed raw-byte JSON serialization A/A has a different owner and is not retried or reused as evidence."""
+    edits = [
+        Edit("REDPANDA_IDEAS.md", "line-replace", "the inventory to 213 rows", "the inventory to 213 rows at that checkpoint;", old="the inventory to 213 rows total;"),
+        Edit("REDPANDA_IDEAS.md", "replace", summary_old, summary_new),
+        Edit("REDPANDA_IDEAS.md", "insert-after", "| RPD-213 |", RPD_214_ROW),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [Redpanda Ideas]", "| 214 |", old="| 213 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "line-replace", "| [Redpanda Ideas]", redpanda_crosswalk_new, old=redpanda_crosswalk_old),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", old_totals, new_totals),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "measurement; RPD-213 is excluded without a local attempt or candidate timing.", cp4856_crosswalk),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4856(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "line-replace", "| snapshot-wal-join |", ADOPTION_RPD_214, old="| snapshot-wal-join | TT-007 | represented | CP4254 | JoinCommandJournalSnapshot validates the snapshot before replay. |"),
+        Edit("BENCHMARK.md", "append", "## CP4856 source screen:", BENCHMARK_CP4856),
+    ]
+    if include_progress:
+        edits.extend(
+            [
+                Edit("GOAL_PROGRESS.md", "replace", OLD_CP4856, PENDING_CP4856),
+                Edit("TMP_TEST_CLEANUP_20261010.md", "section-upsert", "## CP4856 source-inventory validation — 2026-12-30", CP4856_CLEANUP_PENDING, end_marker="## CP4855 source-inventory validation — 2026-12-30"),
+            ]
+        )
+    return edits
+
+
 def source_edits(snapshot_at: str, include_progress: bool = True, screen: str = "cp4832") -> list[Edit]:
     if screen == "cp4853":
         return source_edits_cp4853(snapshot_at, include_progress)
+    if screen == "cp4856":
+        return source_edits_cp4856(snapshot_at, include_progress)
     if screen != "cp4832":
         raise ValueError(f"unknown Redpanda source screen {screen!r}")
     summary_old = "CP4822 screens rpk --output-script NIC channel mutation under RPD-212."
@@ -268,6 +323,8 @@ def has_receipt(root: Path, screen: str = "cp4832") -> bool:
     goal_text = read_text(root / "GOAL_PROGRESS.md")
     if screen == "cp4853":
         return "## CP4853 — Redpanda PR #31615 bounded Iceberg I/O screen" in goal_text and "- [x] 2026-12-30" in goal_text
+    if screen == "cp4856":
+        return "## CP4856 — Redpanda PR #30236 streamed segment-index screen" in goal_text and "- [x] 2026-12-30" in goal_text
     return "## CP4832 — Redpanda PR #31672 ENA IRQ queue-index screen" in goal_text and "- [x] 2026-12-29" in goal_text
 
 
@@ -315,6 +372,9 @@ def run_stage(stage: str, snapshot_at: str, root: Path = ROOT, screen: str = "cp
 def record_receipt(root: Path, source_commit: str, completed_at: str, elapsed: str, screen: str = "cp4832") -> None:
     if screen == "cp4853":
         record_receipt_cp4853(root, source_commit, completed_at, elapsed)
+        return
+    if screen == "cp4856":
+        record_receipt_cp4856(root, source_commit, completed_at, elapsed)
         return
     if screen != "cp4832":
         raise ValueError(f"unknown Redpanda source screen {screen!r}")
@@ -461,6 +521,69 @@ CP4853_CLEANUP_PENDING = """## CP4853 source-inventory validation — 2026-12-30
 - Final CP4853 updater verification passed. `verify-redpanda-ideas` passed at 213 rows; Redpanda self-test passed 9 cases; inspiration crosswalk self-test passed 12 cases; catalog-adoption tests passed 8; `verify-fts-catalog-crosswalk` passed at 253/253; `verify-catalog-adoption` passed at 1,087 IDs, zero unmapped, 1,366 edges, 1,092 mechanisms (589 represented, 265 excluded, 238 held), zero unresolved, and zero eligible; and benchmark Markdown validation passed. Immediate owned-temp audits after each run returned total 0 and `remaining: []`. No Hatrie code, candidate timing, contract, or behavior changed. Source commit publication and the completion receipt remain pending."""
 
 
+OLD_CP4856 = """## CP4856 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+PENDING_CP4856 = """## CP4856 — Redpanda PR #30236 streamed segment-index screen
+
+- [ ] Screened merged Redpanda PR #30236 and added RPD-214 as represented by the existing TT-007 snapshot-restore mechanism. The source replaced a bulk segment-index read with `make_file_input_stream` and `read_iobuf_exactly()`, closing the stream and checking short reads before decoding; its stated goal is avoiding contiguous allocation failure on large or damaged index files. Hatrie's `LoadSnapshotWithMetadata` streams through `loadSnapshotStagedWithProgress`, `scanSnapshotIntoRestoreStage`, and `scanSnapshotFileReader`; the binary parser uses a buffered reader and bounded per-record buffers. `JoinCommandJournalSnapshot` is the current journal-join caller. RPD-120's derived-index rebuild behavior is adjacent but distinct. The PR reports no comparative timing. The closed snapshot raw-byte JSON serialization A/A (23.04%/33.80% arm spreads, 34.20% paired spread) is a different owner and must not be retried or used as evidence for this file-read mechanism. No RPD-214-specific attempt or Hatrie timing exists. No Hatrie code or behavior changed. Catalog validation passed; source publication and receipt are pending."""
+RPD_214_ROW = """| RPD-214 | Merged Redpanda PR [#30236](https://github.com/redpanda-data/redpanda/pull/30236), merged 2026-04-23 at commit `2a5ffceadaccd58f3adcc406a63add1507242200`, replaces a bulk DMA segment-index read with `make_file_input_stream` and `read_iobuf_exactly()`, closes the stream, checks short reads, and then decodes. The stated reason is avoiding contiguous allocation failure on large or damaged `.index` files. No comparative timing is reported. | Hatrie's `HatTrie.LoadSnapshotWithMetadata` reaches `loadSnapshotStagedWithProgress`, `scanSnapshotIntoRestoreStage`, and `scanSnapshotFileReader`; `snapshot_binary.go` uses a buffered reader and bounded reusable record buffers. `JoinCommandJournalSnapshot` is the current journal-join caller. | Represent under existing TT-007 `snapshot-wal-join`: the broad whole-file streaming and bounded-record mechanism already exists. RPD-120 concerns rebuilding an unreadable derived index, a distinct recovery behavior. The closed raw-byte JSON serialization A/A is a separate writer owner and is not evidence for this file-reader path. No RPD-214-specific Hatrie attempt or timing exists. |"""
+ADOPTION_RPD_214 = """| snapshot-wal-join | TT-007 RPD-214 | represented | CP4856 | `JoinCommandJournalSnapshot` validates the snapshot before replay. `LoadSnapshotWithMetadata` streams input through a buffered reader and bounded record decoder; PR #30236's broad input-stream mechanism is already present. The existing TT-007 disposition is refreshed here. |"""
+BENCHMARK_CP4856 = """## CP4856 source screen: Redpanda PR #30236 streamed segment-index materialization — 2026-12-30
+
+Merged [Redpanda PR #30236](https://github.com/redpanda-data/redpanda/pull/30236)
+replaced the segment index's bulk DMA read with `make_file_input_stream` and
+`read_iobuf_exactly()`. It closes the input stream, rejects a short read, then
+decodes the bytes. The stated motivation is to avoid contiguous allocation
+failure on a large or damaged `.index` file. The PR/release note provides no
+comparative timing or allocation measurements.
+
+Hatrie already follows this broad streaming mechanism for snapshot restore:
+`LoadSnapshotWithMetadata` calls `loadSnapshotStagedWithProgress`, which
+passes an `io.Reader` into `scanSnapshotIntoRestoreStage` and
+`scanSnapshotFileReader`. The binary parser uses `bufio.Reader` and bounded
+reusable per-record buffers; the staged loader validates before adopting the
+restored state. `JoinCommandJournalSnapshot` is the current journal-join
+caller. Map RPD-214 to represented TT-007, with no new mechanism or Hatrie
+timing. RPD-120's unreadable derived-index rebuild is a different recovery
+behavior.
+
+The saved `SNAPSHOT-RAW-BYTES-JSON-STREAM-001` attempt concerns snapshot
+serialization of captured in-memory byte values, not whole-file restore. Its
+unchanged-source controls failed at 23.04%/33.80% arm spreads and 34.20%
+paired spread before candidate timing, and its unchanged schedule is closed.
+Do not retry it or reuse it as evidence for RPD-214. No RPD-214-specific
+attempt, local matched benchmark, implementation, contract change, or behavior
+change exists.
+"""
+CP4856_CLEANUP_PENDING = """## CP4856 source-inventory validation — 2026-12-30
+
+- Resume preflight fetched the verified `origin/master`: `HEAD == FETCH_HEAD == origin/master` at `a9f23947138d9dfe00806077dcf67219dceba41c`, zero ahead/behind, only local `master`. No staged, modified, or non-ignored untracked paths were found. The existing 27 ignored roots remain classified and preserved; no unknown path was added or removed.
+- Before updater edits, the Redpanda updater self-test, 213-row source audit, 9-case Redpanda self-test, 15-case FTS self-test, FTS crosswalk, 8-case adoption test, full adoption audit, benchmark Markdown, and inspiration validator passed. The owned temporary-file status returned total 0.
+- The first CP4856 updater self-test failed its RPD-214 insertion assertion because the source row's prose repeats the identifier. No catalog files were applied; the immediate owned-temp audit returned total 0. The assertion now counts the exact `| RPD-214 |` row marker, and the rerun passed.
+- Post-apply `verify-redpanda-ideas` selected the historical 213-row `rows total` phrase before the new current total. The historical wording now says “at that checkpoint,” leaving 214 as the only current `rows total` declaration. `verify-catalog-adoption` also rejected the combined checkpoint cell `CP4254/CP4856`; it now uses the single current evidence checkpoint `CP4856`. Immediate owned-temp audits after both failures returned total 0.
+- Repeated source plans stopped before writing because the partially applied ledger row no longer matched its original anchor. The row was reconciled to a single CP4856 checkpoint; later previews found and corrected differences in its explanatory suffix and wording. The final preview changed only this cleanup section; plan and source verification passed without duplicates. Immediate temp audits after all plan failures returned total 0.
+- Post-fix source verification exposed a non-idempotent count-normalization anchor: it matched the old wording, which disappeared after the first apply. The anchor now uses the stable line prefix, and a focused repeated-application assertion covers both states. The failed verify wrote no files; its immediate temp audit returned total 0. The updater self-test and final source verification passed after the correction.
+- The receipt self-test then failed in its temporary fixture because the cleanup placeholder sentence had changed while the receipt replacement still matched the old sentence. No project files changed; the immediate temp audit returned total 0. The receipt now replaces the final-validation-passed placeholder; its fixture rerun passed twice with repeated receipt updates.
+- Source review confirmed merged PR #30236's streamed segment-index materialization and short-read check, with no comparative benchmark. Hatrie's current snapshot restore already streams the file through a buffered reader and bounded per-record decode; `JoinCommandJournalSnapshot` calls it. RPD-120 is a distinct index-recovery behavior. The November raw-byte JSON serialization candidate failed unchanged-source control stability at 23.04%/33.80% arm spreads and 34.20% paired spread before candidate timing; it is a different owner and remains closed. No RPD-214-specific attempt or matched local timing exists.
+- Catalog update is applied; the updater self-test and verify passed, Redpanda validation passed at 214 rows, FTS validation/crosswalk passed at 255 rows, and the full adoption audit passed at 1,090 IDs, zero unmapped, 1,369 edges, 1,094 mechanisms (589 represented, 266 excluded, 239 held), zero unresolved, and zero eligible. Benchmark Markdown and inspiration validation passed. Immediate owned-temp audits after every run returned total 0 and `remaining: []`. No Hatrie source, test, contract, or behavior changed. Source publication and receipt are pending."""
+
+
+def adoption_snapshot_cp4856(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,090 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 214/214, and supplementary FTS 255/255. It found zero unmapped
+IDs, 1,369 source-to-mechanism edges, and 1,094 distinct mechanisms:
+589 represented, 266 excluded, 239 held, zero unresolved, and zero
+eligible. CP4856 adds RPD-214 for Redpanda PR #30236 and maps its streamed
+segment-index materialization to existing represented TT-007 snapshot
+restore. Hatrie already streams snapshot files through a buffered reader
+with bounded record decoding. No mechanism or eligible candidate is added;
+the global eligible count remains zero. See CP4856 in `GOAL_PROGRESS.md`."""
+
+
 def adoption_snapshot_cp4853(snapshot_at: str) -> str:
     return f"""## Current audit snapshot — {snapshot_at} SGT
 
@@ -543,9 +666,101 @@ def record_receipt_cp4853(root: Path, source_commit: str, completed_at: str, ela
     print("Recorded CP4853 publication receipt and final validation")
 
 
+def record_receipt_cp4856(root: Path, source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4856 — Redpanda PR #30236 streamed segment-index screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened merged Redpanda PR #30236 and added RPD-214 as represented by existing TT-007 snapshot restore. The PR replaces a bulk segment-index read with `make_file_input_stream` and `read_iobuf_exactly()`, closes the stream, rejects short reads, then decodes; it reports no comparative timing. Hatrie's `LoadSnapshotWithMetadata` already streams through a buffered reader with bounded per-record decode, and `JoinCommandJournalSnapshot` is the current caller. RPD-120's derived-index recovery is distinct. The closed raw-byte JSON serialization A/A is a different owner (23.04%/33.80% arm spreads, 34.20% paired) and was not rerun or reused. No RPD-214-specific Hatrie attempt or matched timing exists. Validation passed at 1,090 IDs, zero unmapped, 1,369 edges, 1,094 mechanisms (589 represented, 266 excluded, 239 held), zero unresolved, and zero eligible. No Hatrie code or behavior changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = root / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if "## CP4857 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        if PENDING_CP4856 in goal_text:
+            goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4856, done))
+        elif OLD_CP4856 in goal_text:
+            goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", OLD_CP4856, done))
+        else:
+            raise ValueError("CP4856 checkpoint is missing before receipt")
+        goal_text = goal_text.rstrip() + "\n\n" + "## CP4857 — next distinct Redpanda or FTS/Tantivy source screen\n\n- [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation.\n"
+    else:
+        goal_text = apply_edit(
+            goal_text,
+            Edit(
+                "GOAL_PROGRESS.md",
+                "section-replace",
+                "## CP4856 — Redpanda PR #30236 streamed segment-index screen",
+                done,
+                end_marker="## CP4857 — next distinct Redpanda or FTS/Tantivy source screen",
+            ),
+        )
+
+    cleanup_path = root / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = CP4856_CLEANUP_PENDING.replace(
+        "- Catalog update is applied; the updater self-test and verify passed, Redpanda validation passed at 214 rows, FTS validation/crosswalk passed at 255 rows, and the full adoption audit passed at 1,090 IDs, zero unmapped, 1,369 edges, 1,094 mechanisms (589 represented, 266 excluded, 239 held), zero unresolved, and zero eligible. Benchmark Markdown and inspiration validation passed. Immediate owned-temp audits after every run returned total 0 and `remaining: []`. No Hatrie source, test, contract, or behavior changed. Source publication and receipt are pending.",
+        f"- Final Redpanda/source/crosswalk/adoption and benchmark Markdown validation passed at 214 Redpanda rows, 255 FTS rows, 1,090 IDs, zero unmapped, 1,369 edges, 1,094 mechanisms (589 represented, 266 excluded, 239 held), zero unresolved, and zero eligible. Immediate owned-temp audits returned total 0 and `remaining: []`. No Hatrie source, test, contract, or behavior changed; no local candidate timing ran. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4856 is complete and CP4857 remains open.",
+    )
+    cleanup_text = apply_edit(
+        cleanup_text,
+        Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP4856 source-inventory validation — 2026-12-30",
+            cleanup_done,
+            end_marker="## CP4855 source-inventory validation — 2026-12-30",
+        ),
+    )
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4856 publication receipt and final validation")
+
+
 def self_test() -> None:
     edits = source_edits("2026-12-29 20:45")
     cp4853_edits = source_edits_cp4853("2026-12-30 06:10")
+    cp4856_edits = source_edits_cp4856("2026-12-30 08:25")
+    if not any(edit.path == "REDPANDA_IDEAS.md" and "PR #30236" in edit.replacement and "RPD-214" in edit.replacement for edit in cp4856_edits):
+        raise AssertionError("CP4856 RPD-214 source row self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and "1090 audited IDs" in edit.replacement for edit in cp4856_edits):
+        raise AssertionError("CP4856 global source-total self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and "1,090 unique IDs" in edit.replacement and "1,369 source-to-mechanism edges" in edit.replacement and "eligible count remains zero" in edit.replacement for edit in cp4856_edits):
+        raise AssertionError("CP4856 adoption-count self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.old.startswith("| snapshot-wal-join | TT-007 |") and "RPD-214" in edit.replacement for edit in cp4856_edits):
+        raise AssertionError("CP4856 represented ledger mapping self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and "PR #30236" in edit.replacement and "23.04%/33.80%" in edit.replacement for edit in cp4856_edits):
+        raise AssertionError("CP4856 source/failure evidence self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "section-upsert" and "CP4856 source-inventory validation" in edit.replacement for edit in cp4856_edits):
+        raise AssertionError("CP4856 cleanup-plan self-test failed")
+    cleanup_upsert = next(edit for edit in cp4856_edits if edit.path == "TMP_TEST_CLEANUP_20261010.md")
+    cleanup_existing = "## CP4856 source-inventory validation — 2026-12-30\nold\n\n## CP4855 source-inventory validation — 2026-12-30\nprior\n"
+    cleanup_replaced = apply_edit(cleanup_existing, cleanup_upsert)
+    cleanup_inserted = apply_edit("## CP4855 source-inventory validation — 2026-12-30\nprior\n", cleanup_upsert)
+    if cleanup_replaced.count("## CP4856 source-inventory validation") != 1 or cleanup_inserted.count("## CP4856 source-inventory validation") != 1 or apply_edit(cleanup_replaced, cleanup_upsert) != cleanup_replaced:
+        raise AssertionError("CP4856 cleanup section upsert self-test failed")
+    count_edit = next(edit for edit in cp4856_edits if edit.path == "REDPANDA_IDEAS.md" and edit.operation == "line-replace")
+    count_line = "the inventory to 213 rows total; it is historical\n"
+    count_fixed = apply_edit(count_line, count_edit)
+    if count_fixed != "the inventory to 213 rows at that checkpoint; it is historical\n" or apply_edit(count_fixed, count_edit) != count_fixed:
+        raise AssertionError("CP4856 historical-count normalization idempotence self-test failed")
+    rpd214_edit = next(edit for edit in cp4856_edits if edit.path == "REDPANDA_IDEAS.md" and edit.operation == "insert-after")
+    rpd214_preview = apply_edit("| RPD-213 | prior row\n", rpd214_edit)
+    if rpd214_preview.count("| RPD-214 |") != 1 or apply_edit(rpd214_preview, rpd214_edit) != rpd214_preview:
+        raise AssertionError("CP4856 RPD-214 insertion idempotence self-test failed")
     if not any(edit.path == "REDPANDA_IDEAS.md" and "#31615" in edit.replacement and "RPD-002" in edit.replacement for edit in cp4853_edits):
         raise AssertionError("CP4853 existing RPD-002 screen self-test failed")
     rpd002_edit = next(edit for edit in cp4853_edits if edit.path == "REDPANDA_IDEAS.md" and edit.anchor == "| RPD-002 |")
@@ -640,13 +855,28 @@ def self_test() -> None:
             raise AssertionError("CP4853 publication receipt self-test failed")
         if not has_receipt(root, "cp4853") or any(edit.path in {"GOAL_PROGRESS.md", "TMP_TEST_CLEANUP_20261010.md"} for edit in source_edits_cp4853("2026-12-30 06:10", include_progress=False)):
             raise AssertionError("CP4853 receipt-aware verification self-test failed")
+    with tempfile.TemporaryDirectory(prefix="hatrie-rpd-source-cp4856-test-") as scratch:
+        root = Path(scratch)
+        (root / "GOAL_PROGRESS.md").write_text(PENDING_CP4856 + "\n", encoding="utf-8")
+        (root / "TMP_TEST_CLEANUP_20261010.md").write_text(
+            CP4856_CLEANUP_PENDING + "\n\n## CP4855 source-inventory validation — 2026-12-30\nprevious checkpoint\n",
+            encoding="utf-8",
+        )
+        record_receipt(root, "abcdef1234567890", "2026-12-30 08:30", "0:12", screen="cp4856")
+        record_receipt(root, "abcdef1234567890", "2026-12-30 08:31", "0:13", screen="cp4856")
+        goal = read_text(root / "GOAL_PROGRESS.md")
+        cleanup = read_text(root / "TMP_TEST_CLEANUP_20261010.md")
+        if "CP4857 — next distinct Redpanda" not in goal or "2026-12-30 08:31 (0:13)" not in goal or "CP4856 is complete" not in cleanup:
+            raise AssertionError("CP4856 publication receipt self-test failed")
+        if not has_receipt(root, "cp4856") or any(edit.path in {"GOAL_PROGRESS.md", "TMP_TEST_CLEANUP_20261010.md"} for edit in source_edits_cp4856("2026-12-30 08:25", include_progress=False)):
+            raise AssertionError("CP4856 receipt-aware verification self-test failed")
     print("Redpanda source update helper self-test: passed")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4832", "cp4853"), default="cp4832")
+    parser.add_argument("--screen", choices=("cp4832", "cp4853", "cp4856"), default="cp4856")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -659,7 +889,7 @@ def main() -> int:
     if args.stage == "receipt":
         record_receipt(ROOT, args.source_commit, args.completed_at, args.elapsed, screen=args.screen)
         return 0
-    expected_day = "2026-12-30" if args.screen == "cp4853" else "2026-12-29"
+    expected_day = "2026-12-29" if args.screen == "cp4832" else "2026-12-30"
     if not re.fullmatch(re.escape(expected_day) + r" [0-2][0-9]:[0-5][0-9]", args.snapshot_at):
         parser.error(f"--snapshot-at must be {expected_day} HH:MM in Asia/Singapore")
     if args.stage not in {"plan", "apply", "verify"}:

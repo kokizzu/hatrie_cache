@@ -23,18 +23,18 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-30 07:49 SGT
+## Current audit snapshot — 2026-12-30 08:29 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,089 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,090 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 213/213, and supplementary FTS 255/255. It found zero unmapped
-IDs, 1,368 source-to-mechanism edges, and 1,094 distinct mechanisms:
+Redpanda 214/214, and supplementary FTS 255/255. It found zero unmapped
+IDs, 1,369 source-to-mechanism edges, and 1,094 distinct mechanisms:
 589 represented, 266 excluded, 239 held, zero unresolved, and zero
-eligible. CP4855 adds held FTS-255 for Meilisearch PR #6807's lazy query-cache
-bitmap materialization. Hatrie's adjacent path is eager Roaring snapshot and
-LevelDB restore into mutable bitmaps, a different lifecycle. Preserve that
-candidate as a restore-time follow-up pending usage/cost and parity evidence.
-See CP4855 in `GOAL_PROGRESS.md`.
+eligible. CP4856 adds RPD-214 for Redpanda PR #30236 and maps its streamed
+segment-index materialization to existing represented TT-007 snapshot
+restore. Hatrie already streams snapshot files through a buffered reader
+with bounded record decoding. No mechanism or eligible candidate is added;
+the global eligible count remains zero. See CP4856 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -622,7 +622,7 @@ See CP4855 in `GOAL_PROGRESS.md`.
 | journal-write-quorum | TT-004 T-U10 T201 | represented | CP4254 | JournalWriteQuorum tracks exact sequence and fence acknowledgments before caller commit. |
 | atomic-cluster-commit | TT-004 | excluded | CP4254 | Acknowledgments alone cannot roll back applied writes across the cluster. |
 | hot-standby | TT-006 | represented | CP4254 | HotStandby supports bounded WAL catch-up. |
-| snapshot-wal-join | TT-007 | represented | CP4254 | JoinCommandJournalSnapshot validates the snapshot before replay. |
+| snapshot-wal-join | TT-007 RPD-214 | represented | CP4856 | `JoinCommandJournalSnapshot` validates the snapshot before replay. `LoadSnapshotWithMetadata` streams input through a buffered reader and bounded record decoder; PR #30236's broad input-stream mechanism is already present. The existing TT-007 disposition is refreshed here. |
 | prefix-backup | TT-010 | represented | CP4254 | Explicit logical prefixes constrain snapshot contents. |
 | incremental-restore-cutoff | TT-011 | represented | CP4254 | Snapshot bundles support committed journal sequence cutoffs. |
 | restore-metadata-scan | TT-011 | held | CP4254 | CP4209 rejected changed error precedence on corrupt snapshot values. |

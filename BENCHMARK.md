@@ -65825,3 +65825,30 @@ The PR body reports no numeric comparison. A benchmark bot lists six workloads (
 Hatrie's `SQLQueryConditionCache` caches bounded, source-versioned row-position selections, mapped to FTS-030/CH-013/C207; it does not cache serialized database values. A separate adjacent path exists in HatCache snapshot and LevelDB restoration: the decoder produces a `roaringBitmapSnapshot`, and `applySnapshotEntryLocked` calls `newRoaringBitmapDataFromSnapshot` to create each mutable resident bitmap. Meilisearch's repeatedly used query-local cache and Hatrie's cold restore therefore have different owners and lifetimes. FTS-254 concerns postings-enum scratch buffers and is distinct.
 
 Hold only a separately scoped cold-restore study. It needs evidence that a representative workload restores many bitmap values that remain unused, a matched baseline, and exact parity including unchanged load-time rejection of malformed snapshots. There is no exact FTS-255 attempt, candidate test, or matched local timing; no Hatrie implementation or behavior changed. Do not reuse FTS-030, FTS-039, or upstream Meilisearch benchmark numbers as evidence for this path.
+
+## CP4856 source screen: Redpanda PR #30236 streamed segment-index materialization — 2026-12-30
+
+Merged [Redpanda PR #30236](https://github.com/redpanda-data/redpanda/pull/30236)
+replaced the segment index's bulk DMA read with `make_file_input_stream` and
+`read_iobuf_exactly()`. It closes the input stream, rejects a short read, then
+decodes the bytes. The stated motivation is to avoid contiguous allocation
+failure on a large or damaged `.index` file. The PR/release note provides no
+comparative timing or allocation measurements.
+
+Hatrie already follows this broad streaming mechanism for snapshot restore:
+`LoadSnapshotWithMetadata` calls `loadSnapshotStagedWithProgress`, which
+passes an `io.Reader` into `scanSnapshotIntoRestoreStage` and
+`scanSnapshotFileReader`. The binary parser uses `bufio.Reader` and bounded
+reusable per-record buffers; the staged loader validates before adopting the
+restored state. `JoinCommandJournalSnapshot` is the current journal-join
+caller. Map RPD-214 to represented TT-007, with no new mechanism or Hatrie
+timing. RPD-120's unreadable derived-index rebuild is a different recovery
+behavior.
+
+The saved `SNAPSHOT-RAW-BYTES-JSON-STREAM-001` attempt concerns snapshot
+serialization of captured in-memory byte values, not whole-file restore. Its
+unchanged-source controls failed at 23.04%/33.80% arm spreads and 34.20%
+paired spread before candidate timing, and its unchanged schedule is closed.
+Do not retry it or reuse it as evidence for RPD-214. No RPD-214-specific
+attempt, local matched benchmark, implementation, contract change, or behavior
+change exists.
