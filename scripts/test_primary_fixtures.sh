@@ -26,6 +26,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    bitmap-interop) fixtures=(hat/hatCache/bitmap_snapshot_interop_test.go) ;;
     hll-interop) fixtures=(hat/hatCache/hll_snapshot_interop_test.go hat/hatDataStructure/testdata/hll_owned.go) ;;
     hll-owned|hll-heap|hll-inputs|hll-cpu) fixtures=(hat/hatDataStructure/hyperloglog_snapshot_wire_test.go hat/hatDataStructure/testdata/hll_owned.go
                                  hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
@@ -203,30 +204,84 @@ if [[ ${1:-} == hll-* ]]; then
     python3 -B "$repo/scripts/bloom_restore_frames.py" --hll-frames primary.test owned.test
     exit 0
 fi
+split_roaring_writer() {
+    local src=hat/hatDataStructure/roaring.go
+    printf '%s  %s\n' c51d06c8fa39df35112f35ab59a17e636a8954131ac1e88a5a1adadd561b6112 "$src" | sha256sum -c -
+    sed -i '
+        320c\
+            c := \&bitmap.containers[idx]\
+            if c.bits == nil { containers[idx] = c.snapshotArray() } else { containers[idx] = c.snapshotBitmap() }
+        465,466c\
+            if container.bits == nil { return container.snapshotArray() }\
+            return container.snapshotBitmap()\
+        }\
+        func (container *roaringBitmapContainer) snapshotBitmap() RoaringBitmapContainerSnapshot {\
+            snapshot := RoaringBitmapContainerSnapshot{Key: container.key, Cardinality: container.cardinality}
+        473c\
+        }\
+        func (container *roaringBitmapContainer) snapshotArray() RoaringBitmapContainerSnapshot {\
+            snapshot := RoaringBitmapContainerSnapshot{Key: container.key, Cardinality: container.cardinality}
+    ' "$src"
+    gofmt -w "$src"
+}
+
+split_sparse_writer() {
+    local src=hat/hatDataStructure/sparse_bitset.go
+    sed -i '
+        291c\
+            c := \&bitset.containers[idx]\
+            if c.bits == nil { containers[idx] = c.snapshotArray() } else { containers[idx] = c.snapshotBitmap() }
+        498,500c\
+        func (container *sparseBitsetContainer) snapshotBitmap() SparseBitsetContainerSnapshot {\
+            snapshot := SparseBitsetContainerSnapshot{Key: container.key, Cardinality: container.cardinality}
+        508c\
+        }\
+        func (container *sparseBitsetContainer) snapshotArray() SparseBitsetContainerSnapshot {\
+            snapshot := SparseBitsetContainerSnapshot{Key: container.key, Cardinality: container.cardinality}
+        529c\
+            if container.bits != nil { return container.snapshotBitmap() }\
+            return container.snapshotArray()
+    ' "$src"
+    gofmt -w "$src"
+}
+
+if [[ ${1:-} == bitmap-interop ]]; then
+    go version
+    for arm in primary roaring sparse; do
+        if [[ $arm == roaring ]]; then
+            split_roaring_writer
+        elif [[ $arm == sparse ]]; then
+            # Restore only the scratch copy so the two experiments stay independent.
+            git -C "$repo" show "$base:hat/hatDataStructure/roaring.go" > hat/hatDataStructure/roaring.go
+            printf '%s  %s\n' 275462af74ae37b3e43d85a40f829ac3d8062ca1f75d29f295b9cbf9c20a3cc5 hat/hatDataStructure/sparse_bitset.go | sha256sum -c -
+            split_sparse_writer
+        fi
+        started=$SECONDS
+        go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
+        echo "$arm cache build in $((SECONDS-started))s"
+        HATRIE_BITMAP_SAVE_DIR="$scratch/$arm.files" ./"$arm.test" -test.v -test.run '^TestBitmapSnapshotInterop$' \
+            > "$arm.self" || { cat "$arm.self" >&2; exit 1; }
+        test "$(grep -c -- '--- PASS: TestBitmapSnapshotInterop/' "$arm.self")" -eq 6
+        echo "$arm read six own snapshots"
+    done
+    for reader in primary roaring sparse; do
+        for writer in primary roaring sparse; do
+            if [[ $reader == "$writer" ]]; then continue; fi
+            HATRIE_BITMAP_LOAD_DIR="$scratch/$writer.files" ./"$reader.test" -test.v -test.run '^TestBitmapSnapshotInterop$' \
+                > "$reader.cross" || { cat "$reader.cross" >&2; exit 1; }
+            test "$(grep -c -- '--- PASS: TestBitmapSnapshotInterop/' "$reader.cross")" -eq 6
+            echo "$reader read six $writer snapshots"
+        done
+    done
+    exit 0
+fi
 if [[ ${1:-} == roaring-* ]]; then
-    src=hat/hatDataStructure/roaring.go
     flags=()
     if [[ $1 == roaring-race ]]; then flags=(-race); fi
     go version
     for arm in primary split; do
         if [[ $arm == split ]]; then
-            printf '%s  %s\n' c51d06c8fa39df35112f35ab59a17e636a8954131ac1e88a5a1adadd561b6112 "$src" | sha256sum -c -
-            sed -i '
-                320c\
-                    c := \&bitmap.containers[idx]\
-                    if c.bits == nil { containers[idx] = c.snapshotArray() } else { containers[idx] = c.snapshotBitmap() }
-                465,466c\
-                    if container.bits == nil { return container.snapshotArray() }\
-                    return container.snapshotBitmap()\
-                }\
-                func (container *roaringBitmapContainer) snapshotBitmap() RoaringBitmapContainerSnapshot {\
-                    snapshot := RoaringBitmapContainerSnapshot{Key: container.key, Cardinality: container.cardinality}
-                473c\
-                }\
-                func (container *roaringBitmapContainer) snapshotArray() RoaringBitmapContainerSnapshot {\
-                    snapshot := RoaringBitmapContainerSnapshot{Key: container.key, Cardinality: container.cardinality}
-            ' "$src"
-            gofmt -w "$src"
+            split_roaring_writer
         fi
         started=$SECONDS
         go test -mod=readonly "${flags[@]}" -c -o "$arm.test" ./hat/hatDataStructure
@@ -277,22 +332,7 @@ if [[ ${1:-} == sparse-* ]]; then
             printf '%s  %s\n' 275462af74ae37b3e43d85a40f829ac3d8062ca1f75d29f295b9cbf9c20a3cc5 "$src" | sha256sum -c -
         fi
         if [[ $arm == split ]]; then
-            sed -i '
-                291c\
-                    c := \&bitset.containers[idx]\
-                    if c.bits == nil { containers[idx] = c.snapshotArray() } else { containers[idx] = c.snapshotBitmap() }
-                498,500c\
-                func (container *sparseBitsetContainer) snapshotBitmap() SparseBitsetContainerSnapshot {\
-                    snapshot := SparseBitsetContainerSnapshot{Key: container.key, Cardinality: container.cardinality}
-                508c\
-                }\
-                func (container *sparseBitsetContainer) snapshotArray() SparseBitsetContainerSnapshot {\
-                    snapshot := SparseBitsetContainerSnapshot{Key: container.key, Cardinality: container.cardinality}
-                529c\
-                    if container.bits != nil { return container.snapshotBitmap() }\
-                    return container.snapshotArray()
-            ' "$src"
-            gofmt -w "$src"
+            split_sparse_writer
         elif [[ $arm == reuse ]]; then
             sed -i '/containers\[idx\] = bitset.containers\[idx\].snapshot()/i\
                 if idx > 0 {\

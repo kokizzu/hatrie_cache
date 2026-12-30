@@ -67731,3 +67731,17 @@ All 24 loads matched the original metadata and exact raw registers
 for all 34 keys (816 comparisons). Each build also passed the six
 existing all-value backup bundle round trips. This verifies restored
 state. CPU timing and production adoption remain pending.
+
+## CP4934 — Bitmap snapshot interoperability
+
+On e877921e7 with Go 1.26.11 linux/amd64, `make -s test-bitmap-snapshot-interop`
+built primary, Roaring split only and sparse split only. Each wrote six
+files with SaveSnapshotWithFormat (binary and JSON, plain, gzip and best
+gzip). All three builds read every file with LoadSnapshot. All 54 loads
+passed, including 36 across builds.
+
+Each file contained empty and mixed keys for both types. The mixed
+keys each held 8,200 ordered values in five array containers and one
+dense container, including the 4,096 and 4,097 boundaries and the
+maximum 32-bit or 64-bit value. Both empty keys remained present.
+All values and container metadata matched. CPU timing remains deferred.

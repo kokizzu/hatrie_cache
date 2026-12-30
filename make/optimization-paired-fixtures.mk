@@ -19,6 +19,10 @@ test-hll-snapshot-interop:
 benchmark-hll-snapshot-owned:
 	bash scripts/test_primary_fixtures.sh hll-cpu
 
+.PHONY: test-bitmap-snapshot-interop
+test-bitmap-snapshot-interop:
+	bash scripts/test_primary_fixtures.sh bitmap-interop
+
 .PHONY: test-roaring-snapshot-frames
 test-roaring-snapshot-frames:
 	bash scripts/test_primary_fixtures.sh roaring-frames

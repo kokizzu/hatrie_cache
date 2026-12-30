@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4934 Bitmap snapshot interoperability — 2026-12-30 17:01 SGT
+
+On e877921e7 the agent-tools test target for ./hat/hatCache passed
+`^TestBitmapSnapshotInterop$` (seven checks, 16.33s). Scheduled
+test-bitmap-snapshot-interop passed in 93.73s. One shared scratch cache
+served the primary (45s), Roaring (24s) and sparse (24s) builds. Both
+queue waits and owned counts were zero. Verified removal of
+/tmp/hatrie-primary-fixtures.1b4wfqkB including all 18 snapshots.
+
 ## CP4933 HyperLogLog snapshot interoperability — 2026-12-30 16:57 SGT
 
 On e86bc5aba the agent-tools test target for ./hat/hatCache passed
