@@ -65991,3 +65991,47 @@ local_partition.go:1028 was the largest single site. The snapshotEntry
 at leveldb_storage_format.go:1076 cost 320 B per saved string on both
 stores. Investigate that allocation separately. These primary-only
 profiles cannot explain CP4862's historical differences. Keep it closed.
+
+## CP4864 — Binary string dispatch during persistent restores, 2026-12-30
+
+On daeebc7df, Go 1.26.11, `make -s inspect-restore-string-decode`
+used an overlay to read a string directly with the existing copying
+reader. Only other types pass a temporary entry address into the
+generic reader, whose JSON fallback takes addresses of fields.
+The metadata and trailing-data checks remain shared. Replication uses
+the unchanged reader. The CP4862 deletion trial was absent.
+
+Both builds passed focused binary, rollback and exact restore tests.
+The characterization compares values and error type/text with frozen
+dispatch on prefixes, byte mutations and trailing bytes, then clears
+valid string input to check ownership. The reference shares lower-level
+readers, so this checks dispatch changes only.
+
+Same full Load fixture as CP4862, fresh measurements on both builds.
+One P, medians of five samples of five loads. P0 is unpartitioned.
+Each block represents approximately two percentage points of bytes saved.
+
+| Store | P | Stale | Base B | Trial B | Base allocs | Trial allocs | Bytes saved |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| leveldb | 0 | 0 | 1014264 | 686584 | 5715 | 4691 | 32.3% ████████████████ |
+| leveldb | 0 | 1 | 1014376 | 686696 | 5718 | 4694 | 32.3% ████████████████ |
+| leveldb | 0 | 1024 | 1050728 | 723052 | 5758 | 4734 | 31.2% ████████████████ |
+| leveldb | 0 | 1025 | 1050972 | 723288 | 5761 | 4737 | 31.2% ████████████████ |
+| leveldb | 8 | 0 | 1290320 | 962640 | 5880 | 4856 | 25.4% █████████████ |
+| leveldb | 8 | 1 | 1295312 | 967636 | 5881 | 4857 | 25.3% █████████████ |
+| leveldb | 8 | 1024 | 1296148 | 968464 | 5951 | 4927 | 25.3% █████████████ |
+| leveldb | 8 | 1025 | 1297188 | 969508 | 5952 | 4928 | 25.3% █████████████ |
+| pebble | 0 | 0 | 1016083 | 688033 | 5729 | 4697 | 32.3% ████████████████ |
+| pebble | 0 | 1 | 1015392 | 688145 | 5724 | 4700 | 32.2% ████████████████ |
+| pebble | 0 | 1024 | 1053260 | 725819 | 5781 | 4756 | 31.1% ████████████████ |
+| pebble | 0 | 1025 | 1052795 | 724737 | 5772 | 4743 | 31.2% ████████████████ |
+| pebble | 8 | 0 | 1292824 | 964342 | 5897 | 4863 | 25.4% █████████████ |
+| pebble | 8 | 1 | 1305483 | 969332 | 5942 | 4864 | 25.7% █████████████ |
+| pebble | 8 | 1024 | 1299859 | 973956 | 5982 | 4966 | 25.1% █████████████ |
+| pebble | 8 | 1025 | 1306494 | 972003 | 6013 | 4945 | 25.6% █████████████ |
+
+All 16 cases reduced both metrics. LevelDB saved exactly 1,024
+allocations per load, consistent with CP4863's one object per entry.
+Pebble totals include background allocations. These string workloads
+do not establish non-string costs, stack usage or CPU gains. Hold
+production changes pending those checks and stable paired timing.

@@ -79484,7 +79484,22 @@ First compare the sorted path with the map scan, including the empty key and exa
 
 - [x] 2026-12-30 11:26 (0:24) CP4862 — Both builds passed restore parity. Rejected first-stale reservation after five of 16 full-load allocation gates failed. No CPU qualification or production change. See BENCHMARK.md for all medians. Do not retry unchanged.
 - [x] 2026-12-30 11:31 (0:03) CP4863 — Four isolated primary profiles passed exact restore checks and page counts. Rollback slice growth cost 384,416–388,352 B and binary entries 327,680 B per load. See BENCHMARK.md. No candidate timing.
-- [ ] CP4864 — Investigate the binary string entry allocation on both stores. Check decoding errors, ownership and full-load resources before considering promotion. Keep CP4862 closed.
+
+## CP4864 — Binary string dispatch
+
+- [x] 2026-12-30 11:40 (0:07) Both builds passed focused parity. Median full-load bytes fell 25.1–32.3% and allocations fell in all 16 string cases. See BENCHMARK.md and TMP_TEST_CLEANUP_20261010.md. Overlay only.
+- [ ] CP4865 — Check decoder frame size and non-string fallback resources against primary. Require stable unchanged controls before CPU timing. Keep CP4862 closed.
+
+CP4864 plan (2026-12-30 11:34 SGT) — The binary decoder passes the
+entry address to a shared switch whose structured fallback can pass
+field addresses to JSON. Test isolating the string read before taking
+the address. Keep shared replication decoding unchanged. Compare to
+frozen dispatch on valid data, prefixes, byte mutations and trailing
+data, including error type and text, expiry, stats and input ownership.
+Only after parity, reuse the 16 CP4862 store cases with this distinct
+decoder overlay. Require lower median bytes and allocations for every
+string workload. Check non-string costs, stack and stable paired CPU
+separately before production. No prior exact decoder trial found.
 
 CP4863 plan (2026-12-30 11:29 SGT) — Profile primary only, one P,
 every Go heap allocation, one fresh process per store and partition

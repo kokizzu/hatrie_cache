@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4864 binary string restore — 2026-12-30 11:40 SGT
+
+On daeebc7df with Go 1.26.11 the focused baseline passed 67 checks
+in 2.77s. The new dispatch test passed with 68 checks after 77.13s
+queued and 17.76s execution. The shared bench helper waited 151.23s
+and ran inspect-restore-string-decode in 64.43s. Primary and overlay
+parity passed in 3.52s and 44.70s. Both measured all 16 cases in
+7.84s and 8.11s respectively. Each stage checked its scratch contents,
+all three owned-temp checks returned zero and the fixture was absent.
+
 ## CP4863 dense restore attribution — 2026-12-30 11:31 SGT
 
 Go 1.26.11, ad83f88d1, profile-restore-stale-store. The initial 4.53s

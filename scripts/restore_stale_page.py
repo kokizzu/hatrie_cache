@@ -1,4 +1,4 @@
-"""Compare sorted restore page allocations in two builds with identical input."""
+"""Profile persistent loads and compare isolated restore candidates."""
 import argparse
 import json
 import os
@@ -10,7 +10,7 @@ import tempfile
 import time
 
 
-def run(root, overlay, *flags):
+def run(root, overlay, *flags, source_name="snapshot.go"):
     command = ["go", "test"]
     if overlay:
         command.append("-overlay=" + str(overlay))
@@ -22,7 +22,7 @@ def run(root, overlay, *flags):
     )
     print("overlay" if overlay else "primary", flags[0], result.returncode,
           f"{time.monotonic() - start:.2f}s", flush=True)
-    if {p.name for p in root.iterdir()} != {"snapshot.go", "overlay.json"}:
+    if {p.name for p in root.iterdir()} != {source_name, "overlay.json"}:
         raise SystemExit("unexpected Go test residue")
     if result.returncode:
         raise SystemExit(result.stdout)
@@ -50,21 +50,26 @@ def compare(root, overlay):
             raise SystemExit("allocation gate failed")
 
 
-def compare_store(root, overlay):
+def compare_store(root, overlay, string_decode=False):
     required = ("TestRestoreStaleStore", "TestSortedStalePageParity",
                 "TestLoadLevelDBRollsBackExistingKeysAfterApplyFailure",
                 "TestLocalPartitionPersistentRestoreRollsBackAllPartitionsOnError")
+    source_name = "leveldb_storage_format.go" if string_decode else "snapshot.go"
+    tests = "SortedStalePageParity|LoadLevelDB|LocalPartitionPersistentRestore|LevelDBStoreHotLoadRejectsCorrupt|RestoreStaleStore"
+    if string_decode:
+        tests += "|DenseStringDecode|LevelDBBinary"
+        required += ("TestDenseStringDecode",)
     cases = [f"{db}/p{parts}/stale{stale}" for db in ("leveldb", "pebble")
              for parts in (0, 8) for stale in (0, 1, 1024, 1025)]
     for build in (None, overlay):
-        result = run(root, build, "-run=Test(SortedStalePageParity|LoadLevelDB|LocalPartitionPersistentRestore|LevelDBStoreHotLoadRejectsCorrupt|RestoreStaleStore)", "-count=1", "-v")
+        result = run(root, build, f"-run=Test({tests})", "-count=1", "-v", source_name=source_name)
         for name in [*required, *("TestRestoreStaleStore/" + case for case in cases)]:
             if f"--- PASS: {name} (" not in result:
                 raise SystemExit(f"missing parity test {name}")
     samples = {}
     for build in (None, overlay):
         output = run(root, build, "-run=^$", "-bench=^BenchmarkRestoreStaleStore$",
-                     "-benchmem", "-benchtime=5x", "-count=5")
+                     "-benchmem", "-benchtime=5x", "-count=5", source_name=source_name)
         for case in cases:
             pairs = re.findall(rf"^BenchmarkRestoreStaleStore/{case}(?:-\d+)?\s+5\s+.*?\s+(\d+) B/op\s+(\d+) allocs/op", output, re.M)
             if len(pairs) != 5:
@@ -74,7 +79,10 @@ def compare_store(root, overlay):
     for case in cases:
         base, trial = samples[None, case], samples[overlay, case]
         print(case, "median (B/op, allocs/op)", base, trial)
-        if any(b > a for a, b in zip(base, trial)) or (case.endswith("/stale0") and trial[0] >= base[0]):
+        if string_decode:
+            if any(b >= a for a, b in zip(base, trial)):
+                failed.append(case)
+        elif any(b > a for a, b in zip(base, trial)) or (case.endswith("/stale0") and trial[0] >= base[0]):
             failed.append(case)
     if failed:
         raise SystemExit("allocation gate failed for " + ", ".join(failed))
@@ -103,14 +111,55 @@ def profile_store():
                     raise SystemExit("unexpected profile residue")
 
 
+def string_decode_trial():
+    source = Path("hat/hatCache/leveldb_storage_format.go").resolve()
+    original = source.read_text()
+    old = """\tentry := snapshotEntry{
+\t\tKey:  key,
+\t\tType: entryType,
+\t}
+\tif err := reader.readSnapshotEntryValue(&entry); err != nil {
+\t\treturn snapshotEntry{}, err
+\t}"""
+    new = """\tvar entry snapshotEntry
+\tif entryType == "string" {
+\t\tvalue, err := reader.readString()
+\t\tif err != nil {
+\t\t\treturn snapshotEntry{}, err
+\t\t}
+\t\tentry = snapshotEntry{Key: key, Type: entryType, String: value}
+\t} else {
+\t\tother := snapshotEntry{Key: key, Type: entryType}
+\t\tif err := reader.readSnapshotEntryValue(&other); err != nil {
+\t\t\treturn snapshotEntry{}, err
+\t\t}
+\t\tentry = other
+\t}"""
+    if original.count(old) != 1:
+        raise SystemExit("review changed binary entry dispatch")
+    return source, original.replace(old, new)
+
+
 def main():
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--store", action="store_true")
     mode.add_argument("--profile", action="store_true")
+    mode.add_argument("--string-decode", action="store_true")
     args = parser.parse_args()
     if args.profile:
         profile_store()
+        return
+    if args.string_decode:
+        source, contents = string_decode_trial()
+        with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
+            root = Path(directory)
+            trial = root / source.name
+            overlay = root / "overlay.json"
+            print("Disposable fixture", root, trial, overlay, flush=True)
+            trial.write_text(contents)
+            overlay.write_text(json.dumps({"Replace": {str(source): str(trial)}}))
+            compare_store(root, overlay, string_decode=True)
         return
     source = Path("hat/hatCache/snapshot.go").resolve()
     original = source.read_text()
