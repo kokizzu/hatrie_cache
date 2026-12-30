@@ -70549,3 +70549,29 @@ All 20 repetitions after the change cleared the relative threshold.
 
 This measures allocations on ordered resolution. CPU timing remained
 deferred at load 11.87/12.33/12.83.
+
+## CP5039 — Stop journal lookup after the final match
+
+Only resolveJournalReplicationJobs ends its visitor early. This lookup
+already returns partial results on scan failure. Ordered scans can pass
+missing sequences because both readers validate increasing order.
+Unordered scans stop when the last index entry is removed. Full inspection,
+replay, startup and reconciliation keep their original validation paths.
+
+TestReplicationOutboxJournalSuffixAllocations on Go 1.26.11 compared
+two requests on the same four 4096-byte jobs. Duplicate references
+use sequences (1,1) versus (4,4), unordered pairs (2,1) versus (4,3).
+Both arms matched on dba16880d. All 20 repetitions after the change
+met the relative savings below over 20 calls per arm.
+
+| Format and requests | Baseline early allocs | Baseline late allocs | Minimum saved vs late after change |
+| --- | ---: | ---: | ---: |
+| JSON duplicate | 265 | 265 | 50% |
+| Binary duplicate | 244 | 244 | 50% |
+| JSON unordered | 271 | 271 | 25% |
+| Binary unordered | 252 | 252 | 25% |
+
+Segmented tests verified early matches, missing jobs and matches across
+archives with an invalid active tail. InspectCommandJournal accepted
+each original journal and rejected each corrupted one. No latency claim
+at load 13.17/12.98/12.98.

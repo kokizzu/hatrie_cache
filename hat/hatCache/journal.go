@@ -1911,6 +1911,8 @@ func resolveJournalReplicationJobs(journal *CommandJournal, jobs []replicationJo
 	if journal.closed {
 		return jobs
 	}
+	// This lookup keeps partial results on scan errors. Once no references
+	// remain, stop the visitor without decoding unrelated later records.
 	_, _ = scanCommandJournalSetWithEncryption(journal.path, journal.segmented(), journal.encryption, func(entry commandJournalEntry) error {
 		if entry.Outbox == nil {
 			return nil
@@ -1919,7 +1921,10 @@ func resolveJournalReplicationJobs(journal *CommandJournal, jobs []replicationJo
 			for cursor < len(jobs) && jobs[cursor].journalSeq < entry.Sequence {
 				cursor = nextJournalReference(jobs, cursor+1)
 			}
-			if cursor == len(jobs) || jobs[cursor].journalSeq != entry.Sequence {
+			if cursor == len(jobs) {
+				return io.EOF
+			}
+			if jobs[cursor].journalSeq != entry.Sequence {
 				return nil
 			}
 			resolved := entry.Outbox.decodedReplicationJob()
@@ -1929,6 +1934,9 @@ func resolveJournalReplicationJobs(journal *CommandJournal, jobs []replicationJo
 				jobs[cursor] = resolved
 				cursor = nextJournalReference(jobs, cursor+1)
 			}
+			if cursor == len(jobs) {
+				return io.EOF
+			}
 		} else if indexes := wanted[entry.Sequence]; len(indexes) != 0 {
 			resolved := entry.Outbox.decodedReplicationJob()
 			for _, index := range indexes {
@@ -1937,6 +1945,9 @@ func resolveJournalReplicationJobs(journal *CommandJournal, jobs []replicationJo
 				jobs[index] = resolved
 			}
 			delete(wanted, entry.Sequence)
+			if len(wanted) == 0 {
+				return io.EOF
+			}
 		}
 		return nil
 	})

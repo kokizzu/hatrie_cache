@@ -9,6 +9,31 @@ import (
 	"github.com/syndtr/goleveldb/leveldb/util"
 )
 
+func TestReplicationOutboxJournalSuffixAllocations(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatJSON, CommandJournalFormatBinary} {
+		t.Run(string(format), func(t *testing.T) {
+			journal := newOutboxRecoveryJournal(t, format)
+			cost := func(a, b uint64) float64 {
+				return testing.AllocsPerRun(20, func() {
+					jobs := []replicationJob{{id: 10, journalSeq: a}, {id: 11, journalSeq: b}}
+					got := resolveJournalReplicationJobs(journal, jobs)
+					if got[0].result.Queue == nil || got[1].result.Queue == nil {
+						t.Fatal("incomplete resolution")
+					}
+				})
+			}
+			first, last := cost(1, 1), cost(4, 4)
+			if first*2 > last {
+				t.Errorf("duplicate references: first %.0f, last %.0f allocations, want at least 50%% saved", first, last)
+			}
+			early, late := cost(2, 1), cost(4, 3)
+			if early*4 > late*3 {
+				t.Errorf("unordered references: early %.0f, late %.0f allocations, want at least 25%% saved", early, late)
+			}
+		})
+	}
+}
+
 func TestReplicationOutboxJournalResolutionAllocations(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatJSON, CommandJournalFormatBinary} {
 		t.Run(string(format), func(t *testing.T) {

@@ -36140,6 +36140,10 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5039 Journal suffix — 2026-12-31 01:04 SGT
+
+- [x] Agent helper test PKG=./hat/hatCache RUN=^TestReplicationOutboxJournal passed nine baseline checks in 16.03s. Both new allocation comparisons failed on equal arms in 14.71s. GOFLAGS=-count=20 RUN=^Test.*Outbox passed 1,100 checks in 27.10s. GOFLAGS=-race RUN=^Test(.*Outbox|SegmentedCommandJournal|CommandJournal|InspectCommandJournal) passed 230 in 34.73s. No scheduler waits. Test journals and archived segments stayed inside t.TempDir with registered close. All four immediate optimization-tmp-current-status audits returned zero.
+
 ## CP5038 Journal result ownership — 2026-12-31 01:00 SGT
 
 - [x] Agent helper test PKG=./hat/hatCache RUN=^TestReplicationOutboxJournal exposed missing group commit defaults in 15.94s. OpenCommandJournalWithFormat fixed the fixture and three baseline checks passed in 16.03s. Allocation gates failed as expected on equal controls (29.24s wait + 15.15s). GOFLAGS=-count=20 RUN=^Test.*Outbox passed 980 checks in 23.60s. GOFLAGS=-race including segmented journal and noncontiguous sequence checks passed 47 (19.83s wait + 34.70s). Registered journal close and t.TempDir cleanup. All five immediate optimization-tmp-current-status audits returned zero.

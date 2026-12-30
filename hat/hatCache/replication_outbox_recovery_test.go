@@ -23,7 +23,14 @@ func outboxRecoveryJob(id uint64) replicationJob {
 
 func newOutboxRecoveryJournal(t *testing.T, format CommandJournalFormat) *CommandJournal {
 	t.Helper()
-	journal, err := OpenCommandJournalWithFormat(filepath.Join(t.TempDir(), "commands.journal"), format)
+	return newOutboxJournalWithOptions(t, CommandJournalOptions{
+		Format: format, GroupCommitWindow: DefaultJournalGroupCommitWindow, GroupCommitMaxBatch: DefaultJournalGroupCommitMaxBatch,
+	})
+}
+
+func newOutboxJournalWithOptions(t *testing.T, options CommandJournalOptions) *CommandJournal {
+	t.Helper()
+	journal, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), options)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -32,13 +39,56 @@ func newOutboxRecoveryJournal(t *testing.T, format CommandJournalFormat) *Comman
 		record := newReplicationOutboxJob(outboxRecoveryJob(id))
 		request := CacheCommandRequest{Command: "SETSTR", Key: record.Result.Key, Value: "value"}
 		journal.mu.Lock()
-		_, _, err := journal.writeWithOutboxWithoutSyncLocked(request, &record)
+		_, err := journal.currentAppendStateLocked()
+		if err == nil {
+			_, _, err = journal.writeWithOutboxWithoutSyncLocked(request, &record)
+		}
 		journal.mu.Unlock()
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
 	return journal
+}
+
+func TestReplicationOutboxJournalSuffix(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatJSON, CommandJournalFormatBinary} {
+		t.Run(string(format), func(t *testing.T) {
+			options := CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, SegmentMaxBytes: 256, RetainedSegments: 8}
+			journal := newOutboxJournalWithOptions(t, options)
+			segments, err := listCommandJournalSegments(journal.path)
+			if err != nil || len(segments) < 2 {
+				t.Fatalf("expected multiple archived segments, got %d: %v", len(segments), err)
+			}
+			if _, err := InspectCommandJournal(journal.path, options); err != nil {
+				t.Fatal(err)
+			}
+			// Resolution is best effort. Full inspection must still reject a corrupt tail.
+			if _, err := journal.file.Write([]byte("invalid journal record\n")); err != nil {
+				t.Fatal(err)
+			}
+			for _, seqs := range [][]uint64{{1, 1}, {2, 1}, {1, 4, 5}, {5, 4, 1}} {
+				jobs := make([]replicationJob, len(seqs))
+				for i, seq := range seqs {
+					jobs[i] = replicationJob{id: uint64(100 + i), journalSeq: seq}
+				}
+				got := resolveJournalReplicationJobs(journal, jobs)
+				for i, seq := range seqs {
+					want := replicationJob{}
+					if seq <= 4 {
+						want = outboxRecoveryJob(seq)
+					}
+					want.id, want.journalSeq = uint64(100+i), seq
+					if !reflect.DeepEqual(got[i], want) {
+						t.Fatalf("sequence %d changed in %v", seq, seqs)
+					}
+				}
+			}
+			if _, err := InspectCommandJournal(journal.path, options); err == nil {
+				t.Fatal("inspection accepted corrupt suffix")
+			}
+		})
+	}
 }
 
 func TestReplicationOutboxJournalResultOwnership(t *testing.T) {
