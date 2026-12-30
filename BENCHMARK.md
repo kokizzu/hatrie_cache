@@ -68598,3 +68598,39 @@ saved space. The constructor leaves counters nil and restore normalizes
 zeros back to nil. The test constructed these arrays internally. Require
 evidence of a representative producer or a distinct populated-state
 benefit before further qualification. No CPU timing or production edit.
+
+## CP4965 — Count-Min snapshot row validation
+
+REJ-CMS-RESTORE-NATIVE-001 in TMP_TEST_CLEANUP_20261010.md closed
+constructor-only decode reuse after its stack reservation grew from 160
+to 176 bytes. Preserve both decodes and all prior gates. Snapshot field
+validation and application both reach the row validator, as does the
+root snapshot constructor. CP4964 concerned a separate binary format.
+
+Test only adjacent little-endian counter pairs in the row sum. Widen
+both halves before addition. Preserve scalar tails and the original
+slice operations on short data. Require equal results, errors and panic
+diagnostics on the same inputs, snapshot interop and no native frame
+growth in the constructor, validator or row loop. Compare matching
+amd64 binaries including saved BP in both. No timing or adoption here.
+
+On dcad22748 with Go 1.26.11 linux/amd64, `make -s test-cms-row-pairs`
+passed both builds. At ten widths (1 through 5, 191 through 193, 2048
+and 8193) and depths 1, 4 and 64, 150 total checks and 472 short slices
+with and without spare capacity produced matching diagnostic hashes.
+All 30 maximum-counter sums passed. The 622 diagnostic results had
+SHA-256 `a21df983d3df3f91b4238e8c51f0c32601525e3f78df15accf3a4ddce84774e2`.
+Snapshot validation, interop, mergeability and size checks also passed.
+
+| Direct call path | Primary bytes | Pairs bytes | Change |
+| --- | ---: | ---: | ---: |
+| newCountMinSketchDataFromSnapshot | 168 | 168 | 0 |
+| validateCountMinSketchSnapshot | 56 | 56 | 0 |
+| validateCountMinSketchCounterTotals | 24 | 24 | 0 |
+
+Subtracting 8 bytes per saved BP gives the original reservations
+160, 48 and 16. The 176-byte constructor remains rejected. All 123
+frame-tool tests passed, including missing calls and growth in each
+frame. This static check establishes neither peak stack nor CPU speed.
+Keep the paired row loop isolated for public malformed-state and
+resource checks. Do not transfer results to constructor decode reuse.

@@ -1,5 +1,9 @@
 # Sketch and filter benchmark coverage
 
+.PHONY: test-cms-row-pairs
+test-cms-row-pairs:
+	bash scripts/test_primary_fixtures.sh cms-row-pairs
+
 .PHONY: test-cms-decode-heap
 test-cms-decode-heap:
 	bash scripts/test_primary_fixtures.sh cms-decode

@@ -283,6 +283,22 @@ class BloomFrameTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "frame growth"):
                     frames.inspect_snapshot("primary", "owned", "hll")
 
+    def test_count_min_restore_path(self):
+        constructor, validator, rows = frames.COUNT_MIN_RESTORE
+        package = frames.CALL_PACKAGE
+        chain = self.example(validator).replace(frames.ROOT, constructor).replace(frames.PACKAGE, package)
+        chain += (f"  d  CALL {package}{rows}(SB)\nTEXT {package}{rows}(SB) file.go\n"
+                  "  a  PUSHQ BP\n  b  MOVQ SP, BP\n  c  SUBQ $0x10, SP\n")
+        self.assertEqual(frames.count_min_restore_frames(chain), (144, 88, 24))
+        for symbol in (validator, rows):
+            with self.assertRaisesRegex(ValueError, "missing direct call"):
+                frames.count_min_restore_frames(chain.replace("CALL " + package + symbol, "CALL other"))
+        for size in ("0x88", "0x50", "0x10"):
+            with patch.object(frames.subprocess, "check_output", side_effect=[chain, chain.replace(size, "0x98")]):
+                with self.assertRaisesRegex(ValueError, "frame growth"):
+                    frames.compare_path_frames(("primary", "pairs"), package, frames.COUNT_MIN_RESTORE,
+                                               frames.count_min_restore_frames)
+
     def test_count_min_owned_path(self):
         caller, writer = frames.COUNT_MIN_PATH
         chain = self.example(writer).replace(frames.ROOT, caller).replace(frames.PACKAGE, frames.CALL_PACKAGE)

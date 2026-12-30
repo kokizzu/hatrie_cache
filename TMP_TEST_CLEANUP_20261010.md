@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4965 Count-Min row validation — 2026-12-30 19:23 SGT
+
+On dcad22748, 12 baseline checks took 16.37s and 13 expanded checks
+took 16.90s. The heavy target `test-cms-row-pairs` passed in 69.86s
+without queueing (50s primary, 18s pairs including builds). Verified
+removal of `/tmp/hatrie-primary-fixtures.gEOdWD7U`. The frame suite
+passed 122 tests in 1.954s and 123 in 0.340s after dedicated direct-call
+and growth checks. Zero owned paths after every run. Reuse the frames
+while the source, candidate and toolchain match.
+
 ## CP4964 Count-Min HAG1 — 2026-12-30 19:18 SGT
 
 On 4496170ae, seven baseline checks passed in 16.03s and 16 expanded

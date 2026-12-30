@@ -29,7 +29,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    cms-decode) fixtures=(hat/hatCache/count_min_decode_test.go) ;;
+    cms-decode|cms-row-pairs) fixtures=(hat/hatCache/count_min_decode_test.go) ;;
     hll-payload|hll-payload-safety|hll-payload-inputs|hll-payload-cpu)
         fixtures=(hat/hatDataStructure/hyperloglog_decode_test.go hat/hatDataStructure/partial_aggregate_envelope_benchmark_test.go) ;;
     tdigest-decode|tdigest-payload|tdigest-safety|tdigest-inputs|tdigest-cpu) fixtures=(hat/hatDataStructure/tdigest_decode_test.go) ;;
@@ -110,6 +110,37 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == cms-row-pairs ]]; then
+    codec=hat/hatCache/count_min_sketch.go
+    for arm in primary pairs; do
+        started=$SECONDS
+        if [[ $arm == pairs ]]; then
+            test "$(grep -Fc 'counterOffset := (rowOffset + column) * 4' "$codec")" -eq 1
+            sed -i '/^func validateCountMinSketchCounterTotals(/,/^}/ {
+                /for column := uint64(0); column < width; column++ {/c\
+        column := uint64(0)\
+        for ; column+1 < width; column += 2 {\
+            offset := (rowOffset + column) * 4\
+            if offset+8 > uint64(len(data)) { break }\
+            pair := binary.LittleEndian.Uint64(data[offset:offset+8])\
+            rowTotal += uint64(uint32(pair)) + (pair >> 32)\
+        }\
+        for ; column < width; column++ {
+            }' "$codec"
+            grep -q 'pair := binary.LittleEndian.Uint64(data' "$codec"
+        fi
+        go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
+        ./"$arm.test" -test.v -test.run '^Test(CountMinSketchSnapshot(RowParity|Validation|RoundTrip|Interop)|SnapshotOperationValueSizeSupportsCountMinSketch)' \
+            > "$arm.log" || { cat "$arm.log"; exit 1; }
+        sed -n 's/^.*: cms-row-parity //p' "$arm.log" > "$arm.parity"
+        grep -Eq '^652 [0-9a-f]{64}$' "$arm.parity"
+        echo "$arm checks including build in $((SECONDS-started))s"
+    done
+    diff -u primary.parity pairs.parity
+    cat primary.parity
+    python3 -B "$repo/scripts/bloom_restore_frames.py" --count-min-rows primary.test pairs.test
+    exit 0
+fi
 if [[ ${1:-} == cms-decode ]]; then
     codec=hat/hatCache/partial_aggregate_state.go
     for arm in primary early; do

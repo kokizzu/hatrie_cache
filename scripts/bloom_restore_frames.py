@@ -879,6 +879,17 @@ def inspect_snapshot(primary, owned, family):
         raise ValueError(f"{family} snapshot frame growth")
 
 
+COUNT_MIN_RESTORE = ("newCountMinSketchDataFromSnapshot", "validateCountMinSketchSnapshot",
+                     "validateCountMinSketchCounterTotals")
+
+
+def count_min_restore_frames(assembly):
+    constructor, validator, rows = COUNT_MIN_RESTORE
+    return (frame_size(assembly, constructor, validator, package=CALL_PACKAGE),
+            frame_size(assembly, validator, rows, package=CALL_PACKAGE),
+            frame_size(assembly, rows, package=CALL_PACKAGE))
+
+
 def count_min_encoder_path(owned):
     helper = CALL_PACKAGE + "encodeCountMinOwned" if owned else BASE64_ENCODE + "ToString"
     return SNAPSHOT_CALLER, CALL_PACKAGE + COUNT_MIN_PATH[1], helper, BASE64_ENCODE
@@ -1103,6 +1114,7 @@ def main():
     group.add_argument("--hll-frames", nargs=2, metavar=("PRIMARY", "OWNED"))
     group.add_argument("--bloom-writer-frames", nargs=2, metavar=("PRIMARY", "OWNED"))
     group.add_argument("--count-min-owned", nargs=2, metavar=("PRIMARY", "OWNED"))
+    group.add_argument("--count-min-rows", nargs=2, metavar=("PRIMARY", "PAIRS"))
     group.add_argument("--count-min-frames", nargs=2, metavar=("PRIMARY", "BOUNDED"))
     group.add_argument("--command-distance-frames", nargs=2, metavar=("PRIMARY", "PREFIX"))
     group.add_argument("--sparse-snapshot-frames", nargs=2, metavar=("PRIMARY", "REUSE"))
@@ -1139,6 +1151,8 @@ def main():
     if args.bloom_writer_frames:
         inspect_snapshot(*args.bloom_writer_frames, "bloom")
         return
+    if args.count_min_rows:
+        return compare_path_frames(args.count_min_rows, CALL_PACKAGE, COUNT_MIN_RESTORE, count_min_restore_frames)
     if args.count_min_owned:
         primary, owned = args.count_min_owned
         check_count_min_encoder(inspect_count_min_encoder(primary, False), inspect_count_min_encoder(owned, True))
