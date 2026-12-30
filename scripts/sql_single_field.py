@@ -11,7 +11,7 @@ import time
 from sql_subquery_scope import SPEC, TRIGRAM_PACKAGE, frame_size, gate, replace_once, write_position_overlay
 
 
-def overlay(tmp, probe):
+def overlay(tmp, probe, add=False):
     source = Path("hat/hatSql/subquery.go").resolve()
     text = replace_once(source.read_text(), 'import "fmt"', 'import ("fmt"; "context"; "reflect")')
     signature = "func evalSQLScalarSubquery(expr sqlExpr, row sqlExecRow) interface{} {"
@@ -54,14 +54,38 @@ func sqlSingleField(q *sqlQuery, env *sqlEvalEnvironment) (interface{}, bool) {
     return value, reflect.ValueOf(&options).Elem().IsZero()
 }
 """
+    if add:
+        marker = "src, field := q.from, &q.selects[0].expr"
+        text = replace_once(text, marker, marker + """
+    var literal interface{}
+    if field.kind == "binary" {
+        if field.op != "+" || field.left == nil || field.right == nil ||
+            field.right.kind != "literal" || field.collation != "" || field.likeProgram != nil ||
+            field.window != nil || field.filter != nil || field.windowName != "" {
+            return nil, false
+        }
+        if _, ok := field.right.value.(int64); !ok {
+            return nil, false
+        }
+        literal = field.right.value
+        field = field.left
+    }""")
+        text = replace_once(text, "return value, reflect.ValueOf(&options).Elem().IsZero()", """
+    if !reflect.ValueOf(&options).Elem().IsZero() {
+        return nil, false
+    }
+    if literal != nil {
+        return sqlArithmeticValue("+", value, literal), true
+    }
+    return value, true""")
     return write_position_overlay(tmp, source, text)
 
 
-def build(tmp, env, arm, race):
+def build(tmp, env, arm, race, add=False):
     binary = tmp / f"{arm}-{race}.test"
     flags = ["-race"] if race else []
     if arm != "primary":
-        flags.append(overlay(tmp, arm == "probe"))
+        flags.append(overlay(tmp, arm == "probe", add))
     start = time.monotonic()
     try:
         subprocess.run(["go", "test", "-mod=readonly", "-c", *flags, "-o", binary, "./hat/hatSql"],
@@ -83,7 +107,7 @@ def run(binary, env, pattern, cpu=4):
 def parity(binary, env):
     out = run(binary, env, SPEC.test_pattern)
     gate.verify_checks(out, SPEC)
-    if "--- PASS: TestSQLCorrelatedSingleValueField " not in out:
+    if any(f"--- PASS: TestSQLCorrelatedSingleValue{name} " not in out for name in ("Field", "Add")):
         raise ValueError("missing field controls")
     print(binary.name, out.count("--- PASS:"), "checks passed", flush=True)
 
@@ -150,23 +174,27 @@ def heap(tmp, env):
         raise ValueError(f"allocation gate missed {len(misses)} cases")
 
 
-def screen(tmp, measure):
+def screen(tmp, measure, add):
     env = dict(os.environ, TMPDIR=str(tmp), GOTMPDIR=str(tmp), GOFLAGS="", GOWORK="off")
     env.pop("SQL76_SCREEN", None)
     env.pop("SQL_SCOPE_HEAP", None)
     if measure:
         return heap(tmp, env)
-    probe = build(tmp, env, "probe", False)
+    probe = build(tmp, env, "probe", False, add)
     # Two eligible calls per query. All other inputs must take the fallback.
-    out = run(probe, env, "^TestSQLCorrelatedSingleValueField$")
-    hits = sorted(line for line in out.splitlines() if line.startswith("sql76-hit"))
-    if hits != ["sql76-hit 0 40"] * 2 + ["sql76-hit 4 40"] * 2 or "--- PASS: TestSQLCorrelatedSingleValueField " not in out:
-        raise ValueError(out)
+    for name, values in (("Field", [40]), ("Add", [42, 9007199254740995, -(1 << 63)] if add else [])):
+        test = "TestSQLCorrelatedSingleValue" + name
+        out = run(probe, env, "^" + test + "$")
+        hits = sorted(line for line in out.splitlines() if line.startswith("sql76-hit"))
+        expected = sorted(f"sql76-hit {w} {v}" for w in (0, 4) for v in values for _ in range(2))
+        if hits != expected or f"--- PASS: {test} " not in out:
+            raise ValueError(out)
+        print(name, len(hits), "hits", flush=True)
     print("probe passed", flush=True)
     sizes = {}
     for race in (False, True):
         for arm in ("primary", "field"):
-            binary = build(tmp, env, arm, race)
+            binary = build(tmp, env, arm, race, add)
             parity(binary, env)
             if not race:
                 sizes[arm] = frames(binary, env)
@@ -176,10 +204,12 @@ def screen(tmp, measure):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--heap", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--heap", action="store_true")
+    mode.add_argument("--add", action="store_true")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
         try:
-            screen(Path(directory), args.heap)
+            screen(Path(directory), args.heap, args.add)
         finally:
             print("cleanup_preview", directory, flush=True)

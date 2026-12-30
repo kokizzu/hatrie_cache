@@ -79509,7 +79509,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 13:00 (0:03) CP4880 verified direct field dispatch and fallback on 060cd8b95. Both builds passed 39 ordinary and 39 race checks with unchanged evaluator and executor frames. Test overlay only.
 - [x] 2026-12-30 13:03 (0:01) CP4881 passed all 70 allocation gates. Field cases saved 15.9–61.4% of whole-query bytes. See BENCHMARK.md for variation and attribution.
 - [x] 2026-12-30 13:05 (0:00) CP4882 on 867e00dc0 passed 40 correlated tests including 22 arithmetic cases and shared observer and budget checks.
-- [ ] CP4883 — Verify isolated field plus literal dispatch, ordinary and race parity and frame sizes per BENCHMARK.md. No timing or production edits. Keep CP4692 and the historical cache closed.
+- [x] 2026-12-30 13:09 (0:02) CP4883 on 1bfa1e98b matched 16 expected dispatches and passed all 40 correlated tests per build, ordinary and race. No shared frame growth.
+- [ ] CP4884 — Compare the combined overlay against primary on 20 field and addition cases and 50 fallback cases using CP4881 gates. Keep CP4692 and the historical cache closed.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.
 

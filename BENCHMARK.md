@@ -66583,3 +66583,12 @@ and retain the direct field probe. Require all correlated tests on
 both ordinary and race builds and no CP4880 frame growth. Only then
 extend CP4881 heap comparisons to both targets with 50 fallback cells.
 Retain the CP4691 timing gates.
+
+## CP4883 SQL 76 addition parity — 2026-12-30
+
+On 1bfa1e98b, Go 1.26.11, `make -s inspect-sql-single-add` recorded
+four field and twelve addition hits with the exact expected values.
+Uninstrumented primary and combined builds each passed 40 ordinary
+and 40 race checks with four Ps. The evaluator, expression subquery
+and outer executor frames matched the CP4880 table exactly at 888,
+472 and 13448 bytes respectively. The candidate remains an overlay.
