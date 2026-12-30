@@ -42,6 +42,12 @@ func fts135SmallSites(records []runtime.MemProfileRecord) map[string]int64 {
 	return sites
 }
 
+// IsolateProjectionTimer exposes the same stop and restart checks to
+// the external SQL test package. It is absent from production builds.
+func IsolateProjectionTimer(t testing.TB) {
+	fts135IsolateTimer(t)
+}
+
 // Only for dedicated processes running clock-independent projections.
 func fts135IsolateTimer(t testing.TB) {
 	if !fastime.IsDaemonRunning() {

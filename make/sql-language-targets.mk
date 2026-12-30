@@ -32,6 +32,10 @@ inspect-sql-scope-queries:
 inspect-sql-expression-scope:
 	python3 -B scripts/sql_subquery_scope.py
 
+.PHONY: inspect-sql-projection-timer
+inspect-sql-projection-timer:
+	python3 -B scripts/sql_single_field.py --timer-control
+
 .PHONY: inspect-sql-literal-profile
 inspect-sql-literal-profile:
 	python3 -B scripts/sql_single_field.py --literal-profile

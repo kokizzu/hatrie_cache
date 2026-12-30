@@ -66667,3 +66667,23 @@ Keep CP4885 settings, four calls and three fresh primary processes.
 Require identical caller, worker and process counts. If stable, require
 three identical unprofiled primary runs across all 70 cells before
 another combined comparison. Retain the original no-growth criterion.
+
+## CP4886 SQL 76 timer control — 2026-12-30
+
+On f2947ce71, Go 1.26.11, `make -s inspect-sql-projection-timer`
+passed 40 correlated tests. Each dedicated test process stopped
+fastime before clock-independent projection work and verified restart
+at cleanup. CP4885 caller and worker counts were unchanged in all
+three processes. The other and process totals now repeated exactly.
+
+| Four literal calls | Caller B/objects | Worker B/objects | Other B/objects | Process B/mallocs | Process byte spread (24 B/block) |
+|---|---:|---:|---:|---:|---|
+| CP4885 timer running | 2565536/12460 | 7340032/79872 | 2400–2424/81–82 | 9907896–9907968/94458–94461 | ███ |
+| CP4886 isolated | 2565536/12460 | 7340032/79872 | 480/1 | 9906048/94381 | 0 |
+
+All 70 unprofiled cells matched in bytes and allocations across three
+additional fresh processes. This supports isolating timer activity
+without attributing the historical miss to a particular allocation.
+CP4887 will use identical isolation in both builds, require exact
+whole-query repeats in both, and retain all CP4884 site and median
+gates. No timing or production changes.

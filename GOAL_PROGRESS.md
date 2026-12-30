@@ -79512,7 +79512,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 13:09 (0:02) CP4883 on 1bfa1e98b matched 16 expected dispatches and passed all 40 correlated tests per build, ordinary and race. No shared frame growth.
 - [x] 2026-12-30 13:13 (0:03) CP4884 rejected combined heap qualification. All 20 target cases improved but literal 1024/4 increased by 6 B and 0.25 allocations per call. No production edit or timing. Do not repeat unchanged.
 - [x] 2026-12-30 13:19 (0:04) CP4885 primary literal 1024/4 matched caller and worker totals across three isolated processes. Process totals varied by 72 bytes and three allocations. Keep CP4884 rejected.
-- [ ] CP4886 — Test unchanged primary with timer isolation and verified restart. Require stable counts before considering any new overlay comparison.
+- [x] 2026-12-30 13:25 (0:04) CP4886 on f2947ce71 passed all three isolated timer profiles, 70/70 repeatable whole-query controls and verified restart.
+- [ ] CP4887 — Apply CP4886 isolation to both builds for CP4883 heap comparison. Keep CP4884 rejected, require exact repeats and retain all no-growth gates.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.
 
