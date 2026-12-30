@@ -71691,3 +71691,22 @@ publishes that list only after validation and persistence. Tests cover
 duplicate and missing IDs, unchanged previous views, failed persistence
 and concurrent Save. CPU timing awaits FTS-205 and lower load
 (8.19/9.43/9.62).
+
+## CP5100 — Incremental membership validation
+
+TestMembershipJournalHistoryAllocations repeats the CP5095 in-memory
+leave with 128 existing records and testing.AllocsPerRun(20).
+
+| History limit | Allocations on f9c591fae | New upper bound |
+| --- | ---: | ---: |
+| 128, compacting | 6 | 3 |
+| 256, growing | 6 | 3 |
+
+Apply checks the incoming change against the retained operation IDs,
+generation and fence. Previously validated records are immutable. Dropping
+the oldest record preserves uniqueness and order, so the candidate only
+needs the remaining size checks. Restore and public encoding retain full
+validation. The sparse restore test checks each change with the full
+validator and verifies retries and ID reuse after compaction. History
+lookup and copying remain linear. CPU timing awaits FTS-205 and lower
+load (12.13/10.24/9.87).

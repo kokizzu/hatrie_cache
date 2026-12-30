@@ -176,10 +176,11 @@ func (journal *MembershipJournal) Apply(change MembershipChange) (MembershipReco
 
 	journal.mu.Lock()
 	defer journal.mu.Unlock()
-	for _, record := range journal.records {
-		if record.OperationID != normalized.OperationID {
+	for i := range journal.records {
+		if journal.records[i].OperationID != normalized.OperationID {
 			continue
 		}
+		record := journal.records[i]
 		if membershipRecordMatchesChange(record, normalized) {
 			return record, nil
 		}
@@ -228,7 +229,11 @@ func (journal *MembershipJournal) Apply(change MembershipChange) (MembershipReco
 		Nodes:            nodes,
 		Records:          records,
 	}
-	if err := validateMembershipJournalSnapshot(candidate, journal.maxHistory); err != nil {
+	// Restore validates the complete snapshot and published slices are
+	// immutable. Dropping a prefix preserves record order and uniqueness.
+	// The checks above establish a fresh operation ID, increasing counters
+	// and fence, and an ordered node edit. Only the size bounds remain.
+	if err := validateMembershipJournalBounds(candidate, journal.maxHistory); err != nil {
 		return MembershipRecord{}, err
 	}
 	if journal.path != "" {
@@ -409,9 +414,16 @@ func membershipRecordMatchesChange(record MembershipRecord, change MembershipCha
 		record.Node == change.Node
 }
 
-func validateMembershipJournalSnapshot(snapshot MembershipJournalSnapshot, maxHistory int) error {
+func validateMembershipJournalBounds(snapshot MembershipJournalSnapshot, maxHistory int) error {
 	if snapshot.Version != MembershipJournalVersion || maxHistory < 1 || len(snapshot.Records) > maxHistory || len(snapshot.Nodes) > MaxMembershipJournalNodes {
 		return ErrMembershipJournalVersion
+	}
+	return nil
+}
+
+func validateMembershipJournalSnapshot(snapshot MembershipJournalSnapshot, maxHistory int) error {
+	if err := validateMembershipJournalBounds(snapshot, maxHistory); err != nil {
+		return err
 	}
 	if snapshot.CompactedThrough > snapshot.LastSequence {
 		return ErrMembershipJournalFormat

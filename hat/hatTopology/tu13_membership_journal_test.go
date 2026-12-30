@@ -292,6 +292,72 @@ func TestMembershipJournalCompactionRetry(t *testing.T) {
 	}
 }
 
+func TestMembershipJournalApplyAfterSparseRestore(t *testing.T) {
+	j, err := NewMembershipJournal(MembershipJournalOptions{MaxHistory: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := MembershipJournalSnapshot{
+		Version: MembershipJournalVersion, CompactedThrough: 4, LastSequence: 30, Generation: 9, FencingToken: 40,
+		Nodes: []TopologyNode{{ID: "a"}, {ID: "b"}},
+		Records: []MembershipRecord{
+			{Sequence: 8, Generation: 5, ExpectedGeneration: 4, FencingToken: 12, Operation: "join", OperationID: "first", Node: TopologyNode{ID: "a"}},
+			{Sequence: 30, Generation: 9, ExpectedGeneration: 8, FencingToken: 40, Operation: "join", OperationID: "second", Node: TopologyNode{ID: "b"}},
+		},
+	}
+	data, err := marshalMembershipJournalSnapshot(s, DefaultMembershipJournalBytes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := j.UnmarshalBinary(data); err != nil {
+		t.Fatal(err)
+	}
+	change := MembershipChange{Operation: " LEAVE ", OperationID: " first ", ExpectedGeneration: 9, FencingToken: 41, Node: TopologyNode{ID: " b "}}
+	if _, err := j.Apply(change); !errors.Is(err, ErrMembershipJournalOperationConflict) || !reflect.DeepEqual(j.Snapshot(), s) {
+		t.Fatalf("conflict with oldest retained operation: %v", err)
+	}
+	change.OperationID = "third"
+	for i, op := range []string{"leave", "rejoin", "evict", "join"} {
+		if i > 0 {
+			change.Operation = op
+			change.OperationID = fmt.Sprint(i)
+			if i == 1 {
+				change.OperationID = "first" // Already compacted.
+			}
+			change.ExpectedGeneration++
+			change.FencingToken++
+		}
+		record, err := j.Apply(change)
+		if err != nil || record.Sequence != uint64(31+i) || record.Operation != op {
+			t.Fatalf("apply %s: %+v, %v", op, record, err)
+		}
+		if retry, err := j.Apply(change); err != nil || retry != record {
+			t.Fatalf("retry %s: %+v, %v", op, retry, err)
+		}
+		snap := j.Snapshot()
+		if err := validateMembershipJournalSnapshot(snap, 2); err != nil || snap.CompactedThrough != s.Records[0].Sequence {
+			t.Fatalf("full validation after %s: %+v, %v", op, snap, err)
+		}
+		s = snap
+	}
+}
+
+func TestMembershipJournalApplyBounds(t *testing.T) {
+	change := MembershipChange{Operation: "join", OperationID: "join", FencingToken: 1, Node: TopologyNode{ID: "z"}}
+	var j MembershipJournal
+	if _, err := j.Apply(change); err != ErrMembershipJournalVersion {
+		t.Fatalf("zero history limit: %v", err)
+	}
+	j.maxHistory = 1
+	j.nodes = make([]TopologyNode, MaxMembershipJournalNodes)
+	for i := range j.nodes {
+		j.nodes[i].ID = fmt.Sprintf("n%05d", i)
+	}
+	if _, err := j.Apply(change); err != ErrMembershipJournalVersion || len(j.nodes) != MaxMembershipJournalNodes || j.generation != 0 {
+		t.Fatalf("node limit: %v", err)
+	}
+}
+
 func TestMembershipJournalHistoryAllocations(t *testing.T) {
 	journal, err := NewMembershipJournal(MembershipJournalOptions{MaxHistory: 128})
 	if err != nil {
@@ -316,7 +382,7 @@ func TestMembershipJournalHistoryAllocations(t *testing.T) {
 				t.Fatalf("history limit %d: %v", limit, err)
 			}
 		})
-		if n > 8 {
+		if n > 3 {
 			t.Errorf("limit %d: %v allocations", limit, n)
 		}
 	}

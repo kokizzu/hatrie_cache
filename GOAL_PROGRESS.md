@@ -79807,7 +79807,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 04:35 (0:02) CP5097 — [Membership binary snapshot ownership](BENCHMARK.md#cp5097--membership-binary-snapshot-ownership) reduced encode from five allocations to three and restore from 13 to 11. Passed 240 repeated checks and 200 topology race checks.
 - [x] 2026-12-31 04:38 (0:01) CP5098 — [Persistent membership validation](BENCHMARK.md#cp5098--persistent-membership-validation) reduced the 128-node persistent leave probe from 37 allocations to 28. Passed 280 repeated checks and 201 topology race checks.
 - [x] 2026-12-31 04:40 (0:01) CP5099 — [Ordered membership changes](BENCHMARK.md#cp5099--ordered-membership-changes) reduced inserts from eight allocations and removals from seven to at most three. Passed 300 repeated checks and 202 topology race checks.
-- [ ] CP5100 — Screen incremental TU13 Apply validation of a new record against verified history. Preserve full restore validation, duplicate operation checks, fencing, limits and rollback.
+- [x] 2026-12-31 04:43 (0:01) CP5100 — [Incremental membership validation](BENCHMARK.md#cp5100--incremental-membership-validation) reduced Apply from six allocations to at most three with and without compaction. Passed 340 repeated checks and 204 topology race checks.
+- [ ] CP5101 — Reconcile the prior typed-sort claim with current hatPipeline FrontierRegistry.SnapshotAll using sort.Slice. Check branch history and failed attempts before testing the actual SnapshotAll128 path. Exclude the mislabeled retention timings.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.
