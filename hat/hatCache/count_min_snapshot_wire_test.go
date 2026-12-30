@@ -1,6 +1,7 @@
 package hatCache
 
 import (
+	"context"
 	"encoding/base64"
 	"encoding/binary"
 	"fmt"
@@ -8,9 +9,31 @@ import (
 	"runtime"
 	"slices"
 	"testing"
+	"time"
+
+	"github.com/kpango/fastime"
 )
 
 func TestCountMinSketchSnapshotWire(t *testing.T) {
+	measure := os.Getenv("HATRIE_RPD215_ALLOC") == "isolated"
+	if measure {
+		// Only the dedicated allocation process can opt into this mode.
+		// The snapshot writer does not read the clock.
+		if !fastime.IsDaemonRunning() {
+			t.Fatal("expected default timer")
+		}
+		fastime.Stop()
+		t.Cleanup(func() {
+			fastime.StartTimerD(context.Background(), 5*time.Millisecond)
+			if !fastime.IsDaemonRunning() {
+				t.Fatal("RPD215 timer restart failed")
+			}
+			t.Log("RPD215 timer restored")
+		})
+		if fastime.IsDaemonRunning() {
+			t.Fatal("RPD215 timer stop failed")
+		}
+	}
 	// Exercise all padding lengths around a 768-byte block, plus the
 	// default shape, multiple blocks, saturation and lazy storage.
 	for _, shape := range []struct {
@@ -47,7 +70,7 @@ func TestCountMinSketchSnapshotWire(t *testing.T) {
 			if err != nil || !slices.Equal(restored.counters, before) || restored.total != want.TotalCount {
 				t.Fatalf("snapshot did not round trip: %v", err)
 			}
-			if os.Getenv("HATRIE_RPD215_ALLOC") == "1" {
+			if measure {
 				checkCountMinSnapshotAllocations(t, s, want)
 				if !slices.Equal(s.counters, before) {
 					t.Fatal("allocation checks mutated source counters")
@@ -79,6 +102,9 @@ func checkCountMinSnapshotAllocations(t *testing.T, s CountMinSketch, want Count
 			results[i] = s.Snapshot()
 		}
 		runtime.ReadMemStats(&after)
+		if fastime.IsDaemonRunning() || after.NumGC != before.NumGC {
+			t.Fatalf("arm %d timer or GC active during allocation checks", arm+1)
+		}
 		counts[arm] = after.Mallocs - before.Mallocs
 		bytes[arm] = after.TotalAlloc - before.TotalAlloc
 		for i, got := range results {
@@ -89,8 +115,8 @@ func checkCountMinSnapshotAllocations(t *testing.T, s CountMinSketch, want Count
 	}
 	t.Logf("RPD215 shape=%dx%d calls=%d allocations=%v bytes=%v", s.width, s.depth, len(results), counts, bytes)
 	for arm, count := range counts {
-		if count != counts[0] {
-			t.Fatalf("pair %d arm %d unstable allocation count", arm/2+1, arm%2+1)
+		if count != counts[0] || bytes[arm] != bytes[0] {
+			t.Fatalf("pair %d arm %d unstable allocation count or bytes", arm/2+1, arm%2+1)
 		}
 	}
 }

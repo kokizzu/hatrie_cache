@@ -79,10 +79,11 @@ mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
 if [[ ${1:-} == rpd215 ]]; then
     go test -mod=readonly -c -o primary.test ./hat/hatCache
-    HATRIE_RPD215_ALLOC=1 GOMAXPROCS=1 GOGC=off ./primary.test -test.v \
+    HATRIE_RPD215_ALLOC=isolated GOMAXPROCS=1 GOGC=off ./primary.test -test.v \
         -test.run '^Test(CountMinSketchSnapshot.*|CountMinSketchEmptyCountersAllocatesLazily|SnapshotOperationValueSizeSupportsCountMinSketch)$' \
         | tee primary.log
     test "$(grep -c 'RPD215 shape=' primary.log)" -eq 9
+    test "$(grep -c 'RPD215 timer restored' primary.log)" -eq 1
     exit 0
 fi
 if [[ ${1:-} == rpd101 ]]; then

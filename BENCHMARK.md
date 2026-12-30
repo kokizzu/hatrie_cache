@@ -67109,3 +67109,31 @@ Verify running state before stopping, stopped state during the test
 and restart at cleanup. Keep the nine shapes, warmups, raw counters,
 one P and ten calls per arm. Require all six counts and byte totals
 to match exactly per shape. Do not use this timer setting for latency.
+
+## CP4906 — RPD-215 isolated primary controls
+
+On d4486ecad with Go 1.26.11, `make -s test-rpd215-snapshot-primary`
+passed all 27 pairs. The disposable test stopped fastime for the wire
+test and verified restart. No batch saw a GC. All 540 outputs matched.
+Each row shows the identical total for each of six ten-call batches.
+Each block represents ten allocations and a dot means zero.
+
+| Width × depth | Allocations per ten | Bytes per ten | Allocations |
+| --- | --- | --- | --- |
+| 1x1 | 10 | 80 | █ |
+| 2x1 | 10 | 160 | █ |
+| 3x1 | 10 | 160 | █ |
+| 191x1 | 30 | 28160 | ███ |
+| 192x1 | 30 | 28160 | ███ |
+| 193x1 | 30 | 32000 | ███ |
+| 2048x4 | 30 | 1310720 | ███ |
+| 8193x4 | 30 | 4997120 | ███ |
+| 16777216x1 | 0 | 0 | · |
+
+This qualifies the isolated method without attributing the CP4905
+variation. CP4907 will compare an isolated writer using a pre-sized
+string builder and blocks of 192 little-endian counters. Only the last
+block can need padding. Require exact output and ownership checks,
+six identical readings per shape, fewer allocations and bytes on both
+large populated shapes and no increases elsewhere. Compare to these
+primary totals before considering CPU timing with the normal timer.

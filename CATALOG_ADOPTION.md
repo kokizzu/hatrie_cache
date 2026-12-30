@@ -308,7 +308,7 @@ See CP4860a, CP4861 and CP4897 in `GOAL_PROGRESS.md`.
 | aggregate-registry | CH-U03 | represented | CP4251 | Typed dispatch validates exact kind and version with extra cost over direct framing. |
 | hll-register-merge | C223 C223a FTS-172 | represented | CP4251 | Matching precision allows per-register maxima. |
 | count-min-merge | C223 C223b | represented | CP4251 | Matching shapes allow saturating counter merges. |
-| count-min-base64-writer | RPD-215 | held | CP4905 | Nine wire cases passed. Normal timer controls closed after one extra allocation on 8193×4. Require stable isolated primary measurements before testing bounded encoding. |
+| count-min-base64-writer | RPD-215 | held | CP4906 | CP4905 normal timer controls closed. All 27 isolated primary pairs passed. Bounded encoding still requires matched resource, parity and CPU evidence. |
 | tdigest-centroid-codec | C223 C223d | represented | CP4251 | Compact centroid frames validate order and compression before merging. |
 | bounded-topk-merge | C222 | represented | CP4251 | TopK.Merge combines partition states with bounded capacity. |
 | streaming-sketches | CH-039 | represented | CP4251 | Global approximate distinct and percentile queries stream. Grouped shapes retain fallback. |
