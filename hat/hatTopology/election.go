@@ -175,19 +175,35 @@ func (store *ElectionStore) Status() ElectionStatus {
 	}
 }
 
-// LeaderForKey reports the selected route and its current available leader.
-func (store *ElectionStore) LeaderForKey(key string) (ElectionKeyRoute, bool) {
+// An electionRouteProvider returns a caller-owned route and immutable
+// nodes from the same generation. The node view never leaves LeaderForKey.
+type electionRouteProvider interface {
+	ElectionRouteSnapshot(key string) (TopologyRoute, []TopologyNode, bool)
+}
+
+func (store *ElectionStore) routeSnapshot(key string) (TopologyRoute, []TopologyNode, bool) {
+	if store != nil {
+		if provider, ok := store.topology.(electionRouteProvider); ok {
+			return provider.ElectionRouteSnapshot(key)
+		}
+	}
 	topology, ok := store.topologySnapshot()
 	if !ok {
-		return ElectionKeyRoute{}, false
+		return TopologyRoute{}, nil, false
 	}
 	route, ok := topology.RouteForKey(key)
+	return route, topology.Nodes, ok
+}
+
+// LeaderForKey reports the selected route and its current available leader.
+func (store *ElectionStore) LeaderForKey(key string) (ElectionKeyRoute, bool) {
+	route, nodes, ok := store.routeSnapshot(key)
 	if !ok {
 		return ElectionKeyRoute{}, false
 	}
 	store.mu.RLock()
 	defer store.mu.RUnlock()
-	return ElectionKeyRoute{Key: key, Route: route, Leader: store.electShardLeaderLocked(route.Shard, topology.Nodes, store.now())}, true
+	return ElectionKeyRoute{Key: key, Route: route, Leader: store.electShardLeaderLocked(route.Shard, nodes, store.now())}, true
 }
 
 // ActiveNodes returns a snapshot of the current liveness state for topology.

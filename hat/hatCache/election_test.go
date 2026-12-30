@@ -8,6 +8,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"hatrie_cache/hat/hatTopology"
 )
 
 func TestElectionStoreKeepsHealthyPrimaryAndPromotesReplica(t *testing.T) {
@@ -187,6 +189,60 @@ func TestElectionStoreNodeUpdatesFollowTopologyGeneration(t *testing.T) {
 	}
 }
 
+func TestElectionStoreLeaderForKeyAllocations(t *testing.T) {
+	for _, size := range []int{4, 16, 64} {
+		for _, mode := range []string{"hash", "bucket", "full"} {
+			topology := replicationRoutingBenchmarkTopology(size)
+			switch mode {
+			case "bucket":
+				topology.BucketCount = 128
+			case "full":
+				topology.Mode, topology.Shards = TopologyModeFullReplica, nil
+			}
+			store, err := NewTopologyStore(topology)
+			if err != nil {
+				t.Fatal(err)
+			}
+			now := time.Unix(1700000000, 0)
+			options := ElectionOptions{Timeout: time.Second, Now: func() time.Time { return now }}
+			direct := NewElectionStore(store, options)
+			control := hatTopology.NewElectionStore(store, options)
+			route, _ := store.Route("key")
+			for _, election := range []*hatTopology.ElectionStore{direct.core, control} {
+				if err := election.MarkOffline(route.Shard.Primary); err != nil {
+					t.Fatal(err)
+				}
+				if err := election.Heartbeat(route.Shard.Replicas[0]); err != nil {
+					t.Fatal(err)
+				}
+			}
+			for _, age := range []time.Duration{time.Second, time.Nanosecond} {
+				now = now.Add(age)
+				got, ok := direct.LeaderForKey("key")
+				want, found := control.LeaderForKey("key")
+				if !found || !ok || !reflect.DeepEqual(got, want) {
+					t.Fatalf("%s/%d: got %+v, want %+v", mode, size, got, want)
+				}
+				got.Route.Owners[0] = "changed"
+				got.Route.Shard.Replicas[0] = "edited"
+				if !reflect.DeepEqual(got.Leader, want.Leader) {
+					t.Fatal("route aliases leader candidates")
+				}
+			}
+			cost := testing.AllocsPerRun(100, func() {
+				benchmarkElectionKeyRouteSink, _ = direct.LeaderForKey("key")
+			})
+			limit := 3
+			if mode == "bucket" {
+				limit++
+			}
+			if cost > float64(limit) {
+				t.Errorf("%s/%d: %.0f allocations, want at most %d", mode, size, cost, limit)
+			}
+		}
+	}
+}
+
 func TestElectionStoreLeaderForKeyMatchesSnapshotControl(t *testing.T) {
 	now := time.Unix(1_700_000_000, 0)
 	for _, tt := range topologyStoreRouteBenchmarkCases() {
@@ -195,10 +251,12 @@ func TestElectionStoreLeaderForKeyMatchesSnapshotControl(t *testing.T) {
 			if err != nil {
 				t.Fatalf("NewTopologyStore() error = %v", err)
 			}
-			store := NewElectionStore(topology, ElectionOptions{
+			options := ElectionOptions{
 				Timeout: time.Second,
 				Now:     func() time.Time { return now },
-			})
+			}
+			store := NewElectionStore(topology, options)
+			control := hatTopology.NewElectionStore(topology, options)
 			firstRoute, ok := topology.Route("session:0")
 			if !ok {
 				t.Fatal("Route(session:0) = false, want true")
@@ -206,10 +264,13 @@ func TestElectionStoreLeaderForKeyMatchesSnapshotControl(t *testing.T) {
 			if err := store.MarkOffline(firstRoute.Shard.Primary); err != nil {
 				t.Fatalf("MarkOffline(%q) error = %v", firstRoute.Shard.Primary, err)
 			}
+			if err := control.MarkOffline(firstRoute.Shard.Primary); err != nil {
+				t.Fatal(err)
+			}
 			for index := 0; index < 4096; index++ {
 				key := "session:" + strconv.Itoa(index)
 				got, gotOK := store.LeaderForKey(key)
-				want, wantOK := electionLeaderForKeySnapshotControl(store, key)
+				want, wantOK := control.LeaderForKey(key)
 				if gotOK != wantOK || !reflect.DeepEqual(got, want) {
 					t.Fatalf("LeaderForKey(%q) = %#v/%v, snapshot control = %#v/%v", key, got, gotOK, want, wantOK)
 				}
@@ -225,7 +286,7 @@ func TestElectionStoreLeaderForKeyMatchesSnapshotControl(t *testing.T) {
 			}
 			got.Leader.Candidates[0] = "mutated-candidate"
 			after, afterOK := store.LeaderForKey("session:0")
-			want, wantOK := electionLeaderForKeySnapshotControl(store, "session:0")
+			want, wantOK := control.LeaderForKey("session:0")
 			if afterOK != wantOK || !reflect.DeepEqual(after, want) {
 				t.Fatalf("LeaderForKey() after returned-value mutation = %#v/%v, want %#v/%v", after, afterOK, want, wantOK)
 			}
@@ -429,10 +490,6 @@ func electionShardsSnapshotControl(topology ClusterTopology) []TopologyShard {
 	return shards
 }
 
-func electionLeaderForKeySnapshotControl(store *ElectionStore, key string) (ElectionKeyRoute, bool) {
-	return store.LeaderForKey(key)
-}
-
 var benchmarkElectionKeyRouteSink ElectionKeyRoute
 var benchmarkElectionStatusSink ElectionStatus
 
@@ -468,6 +525,13 @@ func BenchmarkElectionStoreLeaderForKeyAlternating(b *testing.B) {
 			}
 			b.Run(tt.name+"/"+state, func(b *testing.B) {
 				store, keys := newBenchmarkElectionStore(b, tt, offline)
+				control := hatTopology.NewElectionStore(store.topology, benchmarkElectionOptions())
+				if offline {
+					route, _ := store.topology.Route(keys[0])
+					if err := control.MarkOffline(route.Shard.Primary); err != nil {
+						b.Fatal(err)
+					}
+				}
 				var directDuration, snapshotDuration time.Duration
 				b.ResetTimer()
 				for iteration := 0; iteration < b.N; iteration++ {
@@ -480,7 +544,7 @@ func BenchmarkElectionStoreLeaderForKeyAlternating(b *testing.B) {
 							route, ok = store.LeaderForKey(keys[iteration&1023])
 							directDuration += time.Since(started)
 						} else {
-							route, ok = electionLeaderForKeySnapshotControl(store, keys[iteration&1023])
+							route, ok = control.LeaderForKey(keys[iteration&1023])
 							snapshotDuration += time.Since(started)
 						}
 						if !ok {
@@ -772,17 +836,18 @@ func electionStoreSetNodeSnapshotControl(store *ElectionStore, nodeID string, of
 	return store.Heartbeat(nodeID)
 }
 
+func benchmarkElectionOptions() ElectionOptions {
+	now := time.Unix(1_700_000_000, 0)
+	return ElectionOptions{Timeout: time.Second, Now: func() time.Time { return now }}
+}
+
 func newBenchmarkElectionStore(b *testing.B, tt topologyStoreRouteBenchmarkCase, offline bool) (*ElectionStore, []string) {
 	b.Helper()
 	topology, err := NewTopologyStore(tt.topology)
 	if err != nil {
 		b.Fatal(err)
 	}
-	now := time.Unix(1_700_000_000, 0)
-	store := NewElectionStore(topology, ElectionOptions{
-		Timeout: time.Second,
-		Now:     func() time.Time { return now },
-	})
+	store := NewElectionStore(topology, benchmarkElectionOptions())
 	keys := make([]string, 1024)
 	for index := range keys {
 		keys[index] = "session:" + strconv.Itoa(index)

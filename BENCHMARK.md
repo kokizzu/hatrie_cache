@@ -70833,3 +70833,26 @@ The initial race build failed the one-allocation check from eight nodes
 upward. The instrumented snapshot used two allocations, within the cost
 of isolated slices.Grow at those sizes. Only race builds use that control.
 No race-build savings claimed. CPU timing deferred at load 9.58/9.11/9.98.
+
+## CP5052 — Election lookup through the topology adapter
+
+On 6c2422162 the election core requested a public topology copy and
+ran the generic router, despite the earlier direct election-key work.
+The alternating benchmark and parity control both called the production
+method on both arms. Do not use that comparison for current CPU claims.
+The restored control uses a separate core with the original snapshot
+provider, matching clock and offline state.
+
+The private cache adapter now gives the core an owned route and immutable
+nodes from one generation. Generic providers retain snapshot routing.
+TestElectionStoreLeaderForKeyAllocations checks an offline primary and
+the first replica at and just beyond timeout, then measures 100 lookups
+of the same key. The route and candidate lists remain independent.
+
+| Mode | Allocations on 6c2422162 at 4 / 16 / 64 nodes | Upper bound at each size |
+| --- | ---: | ---: |
+| Hash | 18 / 42 / 138 | 3 |
+| Bucket | 19 / 43 / 139 | 4 |
+| Full replica | 8 / 8 / 8 | 3 |
+
+Ten repeats passed. CPU timing deferred at load 10.53/10.30/10.25.

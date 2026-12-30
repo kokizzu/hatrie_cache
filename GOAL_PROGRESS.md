@@ -79759,7 +79759,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 01:54 (0:03) CP5049 — [Ownership by key](BENCHMARK.md#cp5049--ownership-by-key) reduced bucket lookup allocations from four to at most one. 520 final repeated and 122 race checks passed.
 - [x] 2026-12-31 01:58 (0:02) CP5050 — [Partition ownership validation](BENCHMARK.md#cp5050--partition-ownership-validation) removed one or two allocations per valid multi-node write check. 120 final repeated and 192 race checks passed.
 - [x] 2026-12-31 02:03 (0:03) CP5051 — [Full-replica ownership snapshots](BENCHMARK.md#cp5051--full-replica-ownership-snapshots) reduced two allocations to at most one on ten multi-node fixtures. 140 final repeated and 193 race checks passed.
-- [ ] CP5052 — Trace ElectionStore.LeaderForKey through the current core and topology callback. Check for full-generation copies despite prior routing work. Require exact liveness, ordering and caller isolation before measuring.
+- [x] 2026-12-31 02:07 (0:03) CP5052 — [Election lookup through the topology adapter](BENCHMARK.md#cp5052--election-lookup-through-the-topology-adapter) reduced 64-shard hash lookups from 138 allocations to at most three. Restored independent snapshot control. 590 repeated, 116 topology and 202 race checks passed.
+- [ ] CP5053 — Audit remaining election snapshot consumers for immutable generation reuse through the private adapter. Verify health, node updates, status, orphan handling and public isolation against the generic core before measuring.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

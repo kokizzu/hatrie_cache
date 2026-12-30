@@ -24,6 +24,14 @@ type ElectionStore struct {
 	timeout  time.Duration
 }
 
+// Keep the borrowed node view private to the election core. Public
+// TopologySnapshot calls must continue to return independent copies.
+type electionTopology struct{ *TopologyStore }
+
+func (provider electionTopology) ElectionRouteSnapshot(key string) (TopologyRoute, []TopologyNode, bool) {
+	return provider.electionRouteSnapshot(key)
+}
+
 func NewElectionStore(topology *TopologyStore, options ElectionOptions) *ElectionStore {
 	timeout := options.Timeout
 	if timeout == 0 {
@@ -31,7 +39,7 @@ func NewElectionStore(topology *TopologyStore, options ElectionOptions) *Electio
 	}
 	return &ElectionStore{
 		topology: topology,
-		core:     hatTopology.NewElectionStore(topology, options),
+		core:     hatTopology.NewElectionStore(electionTopology{topology}, options),
 		timeout:  timeout,
 	}
 }
