@@ -2,6 +2,7 @@ package hatPipeline
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 )
 
@@ -12,6 +13,55 @@ func ExamplePartitionOffsetFrontier() {
 	offset, watermark, ready := frontier.Common()
 	fmt.Println(offset, watermark, ready)
 	// Output: 10 100 true
+}
+
+func TestMZ011PartitionOffsetFrontierConstructor(t *testing.T) {
+	for _, tc := range []struct {
+		ids     []int32
+		wantErr error
+		ceiling float64
+	}{
+		{[]int32{0}, nil, 2},
+		{[]int32{0, 1, 2}, nil, 2},
+		{[]int32{2, 0, 1}, nil, 3},
+		{[]int32{0, 8, 1<<31 - 1}, nil, 4},
+		{[]int32{8, 1<<31 - 1, 0}, nil, 5},
+		{[]int32{7, 7, -1}, ErrPartitionOffsetPartitionInvalid, 2},
+		{[]int32{7, 0, 7}, ErrPartitionOffsetPartitionDuplicate, 2},
+	} {
+		input := slices.Clone(tc.ids)
+		var f *PartitionOffsetFrontier
+		allocs := testing.AllocsPerRun(100, func() {
+			var err error
+			f, err = NewPartitionOffsetFrontier(input, PartitionOffsetFrontierOptions{})
+			if err != tc.wantErr || (f == nil) != (err != nil) || !slices.Equal(input, tc.ids) {
+				t.Fatalf("ids=%v input=%v result=%v err=%v want=%v", tc.ids, input, f, err, tc.wantErr)
+			}
+		})
+		if allocs > tc.ceiling {
+			t.Errorf("ids=%v allocations=%g ceiling=%g", tc.ids, allocs, tc.ceiling)
+		}
+		if f == nil {
+			continue
+		}
+		input[0] = -1
+		want := slices.Clone(tc.ids)
+		slices.Sort(want)
+		for i, id := range want {
+			if err := f.Advance(id, uint64(i+1), 10); err != nil {
+				t.Fatal(err)
+			}
+		}
+		got := f.Snapshot()
+		if !got.Ready || len(got.Entries) != len(want) {
+			t.Fatalf("ids=%v snapshot=%v", tc.ids, got)
+		}
+		for i, row := range got.Entries {
+			if row.Partition != want[i] || row.Offset != uint64(i+1) {
+				t.Fatalf("ids=%v row %d=%v", tc.ids, i, row)
+			}
+		}
+	}
 }
 
 func TestMZ011PartitionOffsetFrontierTracksExactCompleteness(t *testing.T) {

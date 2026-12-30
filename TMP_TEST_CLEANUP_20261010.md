@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5104 Partition frontier construction — 2026-12-31 04:54 SGT
+
+test-mz011-partition-frontier failed only allocation ceilings on
+963f7bbe0 (1.32s) and passed after the edit (1.67s). Agent-tools
+hatPipeline ^TestMZ011PartitionOffsetFrontier with GOFLAGS=-count=20
+passed 80 checks (0.23s). GOFLAGS='-race -count=1' passed 228 pipeline
+checks (7.88s). No scheduler waits. Passed test-mz011-package (3.06s)
+and vet-mz011-partition-frontier (0.42s). In-memory fixtures, zero
+owned paths from optimization-tmp-current-status after each run.
+
 ## CP5103 Active lease sorting — 2026-12-31 04:52 SGT
 
 test-mz027 failed only the allocation gate on 216451bc8 (1.43s) and

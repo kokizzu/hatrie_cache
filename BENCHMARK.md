@@ -71782,3 +71782,26 @@ timestamp on each call. A separate case crosses uint64 wraparound.
 Only the allocation gate failed before the edit. Numeric order, nil
 empty results and caller ownership passed on both versions. CPU timing
 deferred under CP4493 at load 9.79/9.92/9.88 pending FTS-205.
+
+## CP5104 — Partition frontier construction
+
+NewPartitionOffsetFrontier reads sorted IDs directly into owned entries.
+For unordered IDs it clones before slices.Sort. Validation and direct
+versus indexed selection are unchanged. No prior rejection found for
+this constructor. The MZ011 durable connector rejection is unrelated.
+
+TestMZ011PartitionOffsetFrontierConstructor uses 100 calls per input
+on 963f7bbe0 and the candidate. Only the allocation ceilings failed
+before the edit. All cases verify unchanged caller inputs. Successful
+cases mutate the original after construction and check advances through
+the snapshot. Sparse inputs include the maximum signed int32.
+
+| Input | Baseline allocations per call | Verified ceiling after |
+| --- | ---: | ---: |
+| Single zero | 4 | 2 |
+| Three dense IDs, sorted / shuffled | 5 / 5 | 2 / 3 |
+| Three sparse IDs, sorted / shuffled | 7 / 7 | 4 / 5 |
+| Negative with duplicate / duplicate only | 4 / 4 | 2 / 2 |
+
+No CPU claim. A nearly sorted input can require an extra scan before
+sorting. Timing remains gated by FTS-205 and CP4493 (9.88/9.96/9.91).

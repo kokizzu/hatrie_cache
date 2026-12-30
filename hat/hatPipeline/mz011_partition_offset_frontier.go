@@ -2,7 +2,7 @@ package hatPipeline
 
 import (
 	"errors"
-	"sort"
+	"slices"
 )
 
 const (
@@ -77,8 +77,12 @@ func NewPartitionOffsetFrontier(partitions []int32, options PartitionOffsetFront
 	if maxPartitions < 1 || maxPartitions > maxPartitionOffsetFrontierPartitions || len(partitions) == 0 || len(partitions) > maxPartitions {
 		return nil, ErrPartitionOffsetFrontierOptionsInvalid
 	}
-	partitionIDs := append([]int32(nil), partitions...)
-	sort.Slice(partitionIDs, func(left, right int) bool { return partitionIDs[left] < partitionIDs[right] })
+	// Entries own the IDs. Only an out-of-order input needs a scratch copy.
+	partitionIDs := partitions
+	if !slices.IsSorted(partitionIDs) {
+		partitionIDs = slices.Clone(partitions)
+		slices.Sort(partitionIDs)
+	}
 	entries := make([]PartitionOffsetFrontierEntry, len(partitionIDs))
 	direct := true
 	for index, partition := range partitionIDs {
