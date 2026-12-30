@@ -2,10 +2,94 @@ package hatTopology
 
 import (
 	"errors"
+	"reflect"
 	"slices"
 	"strconv"
 	"testing"
 )
+
+func TestEvaluateTopologyConsensusParity(t *testing.T) {
+	policy := TopologyConsensusPolicy{Voters: []string{" c ", "a", "d", "b"}}
+	votes := []TopologyConsensusVote{
+		{NodeID: " d ", Accepted: true, ExpectedFingerprint: "old", CandidateFingerprint: " new "},
+		{NodeID: "b", Accepted: true, ExpectedFingerprint: "other", CandidateFingerprint: "new"},
+		{NodeID: "a", Accepted: true, ExpectedFingerprint: " old ", CandidateFingerprint: "new"},
+		{NodeID: "c"},
+	}
+	want := TopologyConsensusDecision{
+		ExpectedFingerprint: "old", CandidateFingerprint: "new", Required: 3,
+		Voters: []string{"a", "b", "c", "d"}, Acknowledged: []string{"a", "d"}, Rejected: []string{"b", "c"},
+	}
+	for _, required := range []int{0, 2} {
+		policy.Required = required
+		if required != 0 {
+			want.Required, want.Satisfied = required, true
+		}
+		got, err := EvaluateTopologyConsensus(policy, " old ", "new ", votes)
+		if err != nil || !reflect.DeepEqual(got, want) || cap(got.Acknowledged) != 4 || cap(got.Rejected) != 4 {
+			t.Fatalf("got %+v, %v, want %+v", got, err, want)
+		}
+		got.Voters[0] = "changed"
+		got.Acknowledged[0] = "changed"
+		if policy.Voters[0] != " c " || votes[0].NodeID != " d " {
+			t.Fatal("changed caller input")
+		}
+	}
+	for _, tc := range []struct {
+		voters, ids []string
+		want        string
+	}{
+		{[]string{"a", " b ", "a", ""}, nil, `duplicate voter "a"`},
+		{[]string{"a", "b"}, []string{" b ", "b", "x"}, `duplicate vote from "b"`},
+		{[]string{"a", "b"}, []string{" x ", "x"}, `"x" is not a voter`},
+		{[]string{"a", "b"}, []string{" ", "x"}, "vote node name is empty"},
+	} {
+		var invalid []TopologyConsensusVote
+		for _, id := range tc.ids {
+			invalid = append(invalid, TopologyConsensusVote{NodeID: id})
+		}
+		got, err := EvaluateTopologyConsensus(TopologyConsensusPolicy{Voters: tc.voters}, "a", "b", invalid)
+		if !errors.Is(err, ErrTopologyConsensusInvalid) || err.Error() != ErrTopologyConsensusInvalid.Error()+": "+tc.want || !reflect.DeepEqual(got, TopologyConsensusDecision{}) {
+			t.Fatalf("%+v: got %+v, %v", tc, got, err)
+		}
+	}
+}
+
+func TestEvaluateTopologyConsensusAllocations(t *testing.T) {
+	for _, n := range []int{3, 16, 256} {
+		var policy TopologyConsensusPolicy
+		var votes []TopologyConsensusVote
+		for i := range n {
+			id := strconv.Itoa(1000 + i)
+			policy.Voters = append(policy.Voters, id)
+			votes = append(votes, TopologyConsensusVote{NodeID: id, ExpectedFingerprint: "a", CandidateFingerprint: "b", Accepted: true})
+		}
+		for _, count := range []int{0, 1, n} {
+			for _, reverse := range []bool{false, true} {
+				batch := slices.Clone(votes[n-count:])
+				if reverse {
+					slices.Reverse(batch)
+				}
+				cost := testing.AllocsPerRun(100, func() {
+					got, err := EvaluateTopologyConsensus(policy, "a", "b", batch)
+					if err != nil || !slices.Equal(got.Acknowledged, policy.Voters[n-count:]) || got.Rejected == nil ||
+						got.Acknowledged == nil || len(got.Rejected) != 0 || got.Satisfied != (count > n/2) {
+						t.Fatalf("got %+v, %v", got, err)
+					}
+				})
+				limit := 3
+				if count == 0 {
+					limit = 1
+				} else if reverse && count > 8 {
+					limit = 6
+				}
+				if cost > float64(limit) {
+					t.Errorf("%d voters %d votes reverse=%v: %.0f allocations, want <=%d", n, count, reverse, cost, limit)
+				}
+			}
+		}
+	}
+}
 
 func TestValidateTopologyConsensusDecisionOrder(t *testing.T) {
 	for _, tc := range []struct {

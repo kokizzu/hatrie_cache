@@ -71157,3 +71157,25 @@ orders passed 20 repeats. CPU timing deferred at 9.78/9.76/9.48.
 | 3 | 0 | 0 | 0 | 0 |
 | 16 | 6 | 0 | 6 | 3 |
 | 256 | 6 | 0 | 6 | 3 |
+
+## CP5069 — Consensus evaluation
+
+EvaluateTopologyConsensus checks ordered votes against strictly ordered
+voters without maps. Other orders use one voter-to-index map instead of
+copying full vote records. The ordered path walks the matched prefix
+again to emit policy IDs. The first draft risked retaining padded vote
+strings. The unordered index can use more space per voter than the old
+membership set alone. CPU time and bytes remain unmeasured.
+
+TestEvaluateTopologyConsensusAllocations uses AllocsPerRun(100) with
+ordered policies and accepted votes. The sparse case uses the last voter.
+Twenty repeats passed. CPU timing deferred at load 10.76/9.33/9.29.
+
+| Votes for 16 or 256 voters | Allocations on 79ed217fd | Verified upper bound |
+| --- | ---: | ---: |
+| None | 4 | 1 |
+| One | 6 | 3 |
+| All ordered | 9 | 3 |
+| All reversed | 9 | 6 |
+
+Three voters stayed within one allocation without votes and three with votes.

@@ -133,22 +133,34 @@ func EvaluateTopologyConsensus(policy TopologyConsensusPolicy, expectedFingerpri
 	}
 
 	voters := make([]string, 0, len(policy.Voters))
-	voterSet := make(map[string]struct{}, len(policy.Voters))
+	// Ordered input needs no index. For unordered input zero means a
+	// registered voter without a vote, otherwise the value is index + 1.
+	var voteIndex map[string]int
 	for _, voter := range policy.Voters {
 		voter = strings.TrimSpace(voter)
 		if voter == "" {
 			return TopologyConsensusDecision{}, fmt.Errorf("%w: voter name is empty", ErrTopologyConsensusInvalid)
 		}
-		if _, exists := voterSet[voter]; exists {
-			return TopologyConsensusDecision{}, fmt.Errorf("%w: duplicate voter %q", ErrTopologyConsensusInvalid, voter)
+		if voteIndex == nil && len(voters) > 0 && voter <= voters[len(voters)-1] {
+			voteIndex = make(map[string]int, len(policy.Voters))
+			for _, id := range voters {
+				voteIndex[id] = 0
+			}
 		}
-		voterSet[voter] = struct{}{}
+		if voteIndex != nil {
+			if _, exists := voteIndex[voter]; exists {
+				return TopologyConsensusDecision{}, fmt.Errorf("%w: duplicate voter %q", ErrTopologyConsensusInvalid, voter)
+			}
+			voteIndex[voter] = 0
+		}
 		voters = append(voters, voter)
 	}
 	if len(voters) == 0 {
 		return TopologyConsensusDecision{}, fmt.Errorf("%w: voters are empty", ErrTopologyConsensusInvalid)
 	}
-	sort.Strings(voters)
+	if voteIndex != nil {
+		sort.Strings(voters)
+	}
 	required := policy.Required
 	if required == 0 {
 		required = len(voters)/2 + 1
@@ -157,32 +169,55 @@ func EvaluateTopologyConsensus(policy TopologyConsensusPolicy, expectedFingerpri
 		return TopologyConsensusDecision{}, fmt.Errorf("%w: required acknowledgements %d outside 1..%d", ErrTopologyConsensusInvalid, required, len(voters))
 	}
 
-	voteByNode := make(map[string]TopologyConsensusVote, len(votes))
-	for _, vote := range votes {
-		nodeID := strings.TrimSpace(vote.NodeID)
-		if nodeID == "" {
-			return TopologyConsensusDecision{}, fmt.Errorf("%w: vote node name is empty", ErrTopologyConsensusInvalid)
+	if voteIndex == nil && !orderedVotes(voters, votes) {
+		voteIndex = make(map[string]int, len(voters))
+		for _, id := range voters {
+			voteIndex[id] = 0
 		}
-		if _, exists := voterSet[nodeID]; !exists {
-			return TopologyConsensusDecision{}, fmt.Errorf("%w: %q is not a voter", ErrTopologyConsensusInvalid, nodeID)
+	}
+	if voteIndex != nil {
+		for i := range votes {
+			nodeID := strings.TrimSpace(votes[i].NodeID)
+			if nodeID == "" {
+				return TopologyConsensusDecision{}, fmt.Errorf("%w: vote node name is empty", ErrTopologyConsensusInvalid)
+			}
+			index, exists := voteIndex[nodeID]
+			if !exists {
+				return TopologyConsensusDecision{}, fmt.Errorf("%w: %q is not a voter", ErrTopologyConsensusInvalid, nodeID)
+			}
+			if index != 0 {
+				return TopologyConsensusDecision{}, fmt.Errorf("%w: duplicate vote from %q", ErrTopologyConsensusInvalid, nodeID)
+			}
+			voteIndex[nodeID] = i + 1
 		}
-		if _, exists := voteByNode[nodeID]; exists {
-			return TopologyConsensusDecision{}, fmt.Errorf("%w: duplicate vote from %q", ErrTopologyConsensusInvalid, nodeID)
-		}
-		voteByNode[nodeID] = vote
 	}
 
-	acknowledged := make([]string, 0, len(voteByNode))
-	rejected := make([]string, 0, len(voteByNode))
-	for _, nodeID := range voters {
-		vote, exists := voteByNode[nodeID]
-		if !exists {
-			continue
-		}
+	acknowledged := make([]string, 0, len(votes))
+	rejected := make([]string, 0, len(votes))
+	record := func(nodeID string, vote *TopologyConsensusVote) {
 		if vote.Accepted && strings.TrimSpace(vote.ExpectedFingerprint) == expectedFingerprint && strings.TrimSpace(vote.CandidateFingerprint) == candidateFingerprint {
 			acknowledged = append(acknowledged, nodeID)
 		} else {
 			rejected = append(rejected, nodeID)
+		}
+	}
+	if voteIndex == nil {
+		// Use the policy's IDs so the decision cannot retain padded vote
+		// strings. orderedVotes already proved this is a subsequence.
+		next := 0
+		for i := range votes {
+			id := strings.TrimSpace(votes[i].NodeID)
+			for voters[next] != id {
+				next++
+			}
+			record(voters[next], &votes[i])
+			next++
+		}
+	} else {
+		for _, id := range voters {
+			if index := voteIndex[id]; index != 0 {
+				record(id, &votes[index-1])
+			}
 		}
 	}
 	return TopologyConsensusDecision{
@@ -194,6 +229,22 @@ func EvaluateTopologyConsensus(policy TopologyConsensusPolicy, expectedFingerpri
 		Rejected:             rejected,
 		Satisfied:            len(acknowledged) >= required,
 	}, nil
+}
+
+// orderedVotes matches each vote to a distinct voter in increasing order.
+func orderedVotes(voters []string, votes []TopologyConsensusVote) bool {
+	next := 0
+	for i := range votes {
+		id := strings.TrimSpace(votes[i].NodeID)
+		for next < len(voters) && voters[next] < id {
+			next++
+		}
+		if next == len(voters) || voters[next] != id {
+			return false
+		}
+		next++
+	}
+	return true
 }
 
 // ValidateTopologyConsensusDecision verifies that a quorum decision is bound

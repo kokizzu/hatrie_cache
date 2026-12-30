@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5069 Consensus evaluation — 2026-12-31 03:10 SGT
+
+Agent-tools TestEvaluateTopologyConsensus on 79ed217fd passed parity
+and exceeded the 16 and 256 voter limits (0.69s). At count 20 the
+initial draft passed 40 checks (78.14s scheduler wait, 0.80s run).
+After retaining policy IDs instead of vote strings, 40 checks passed
+(2.40s wait, 0.81s run). Topology race passed 141 (2.93s). CP5065
+cache race passed 245 (53.35s including 17.52s of tests). Other waits
+were zero. New fixtures stayed in memory. Immediate
+optimization-tmp-current-status returned zero after each run.
+
 ## CP5068 Consensus voter validation — 2026-12-31 03:05 SGT
 
 Agent-tools TestValidateTopologyConsensusDecision on db86bfb6a passed
