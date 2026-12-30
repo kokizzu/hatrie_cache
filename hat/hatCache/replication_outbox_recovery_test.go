@@ -127,6 +127,104 @@ func TestReplicationOutboxJournalResultOwnership(t *testing.T) {
 	}
 }
 
+func TestReplicationOutboxSnapshotPageTail(t *testing.T) {
+	store := &ReplicationOutboxStore{}
+	store.snapshot.Jobs = make([]replicationOutboxJob, 4096)
+	for i := range store.snapshot.Jobs {
+		store.snapshot.Jobs[i].ID = uint64(i + 1)
+	}
+	if store.maxJobID() != 4096 {
+		t.Fatal("wrong restore maximum")
+	}
+	page, cursor, more := store.jobPage(4093, 1024)
+	if len(page) != 3 || page[0].id != 4094 || page[1].id != 4095 || page[2].id != 4096 || cursor != 4096 || more {
+		t.Fatal("wrong last page")
+	}
+	empty, cursor, more := store.jobPage(cursor, 1024)
+	if empty == nil || len(empty) != 0 || cursor != 4096 || more {
+		t.Fatal("wrong exhausted page")
+	}
+	if cap(page) != 3 || cap(empty) != 0 {
+		t.Fatalf("page capacities %d and %d", cap(page), cap(empty))
+	}
+}
+
+func TestReplicationOutboxSnapshotPageOrder(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "outbox")
+	store, err := OpenReplicationOutbox(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func() {
+		t.Helper()
+		for _, after := range []uint64{0, 1, 2, 3, 6, 8, 9, ^uint64(0)} {
+			for _, limit := range []int{-1, 0, 1, 2, 8} {
+				var want []uint64
+				cursor, more := after, false
+				if limit > 0 {
+					for _, record := range store.snapshot.Jobs {
+						if record.ID > after {
+							if len(want) == limit {
+								more = true
+								break
+							}
+							want = append(want, record.ID)
+							cursor = record.ID
+						}
+					}
+				}
+				page, got, hasMore := store.jobPage(after, limit)
+				if (page == nil) != (limit <= 0) || got != cursor || more != hasMore || len(page) != len(want) {
+					t.Fatalf("after=%d limit=%d cursor=%d more=%t length=%d", after, limit, got, hasMore, len(page))
+				}
+				for i, id := range want {
+					if page[i].id != id {
+						t.Fatalf("after=%d limit=%d want %v", after, limit, want)
+					}
+				}
+			}
+		}
+	}
+	reload := func() {
+		t.Helper()
+		store, err = OpenReplicationOutbox(path)
+		if err != nil || store.maxJobID() != 9 {
+			t.Fatalf("restore failed: %v", err)
+		}
+		check()
+	}
+	check()
+	for _, id := range []uint64{1, 3, 9} {
+		if err := store.putJob(replicationJob{id: id}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reload()
+	for _, id := range []uint64{3, 2, 7} {
+		if err := store.putJob(replicationJob{id: id}); err != nil {
+			t.Fatal(err)
+		}
+		check()
+	}
+	reload()
+	if err := store.deleteJob(3); err != nil {
+		t.Fatal(err)
+	}
+	check()
+}
+
+func TestReplicationOutboxSnapshotPageJournal(t *testing.T) {
+	store := &ReplicationOutboxStore{journal: newOutboxRecoveryJournal(t, CommandJournalFormatBinary)}
+	for _, id := range []uint64{1, 2, 2, 3, 4} {
+		store.snapshot.Jobs = append(store.snapshot.Jobs, replicationOutboxJob{ID: id, JournalSequence: id})
+	}
+	store.maxJobID()
+	page, cursor, more := store.jobPage(2, 1)
+	if len(page) != 1 || cursor != 3 || !more || page[0].journalSeq != 3 || len(page[0].tasks) == 0 {
+		t.Fatal("journal reference after duplicate boundary did not resolve")
+	}
+}
+
 func TestReplicationOutboxRecoveryIsolation(t *testing.T) {
 	for _, kind := range []string{"binary", "json", "snapshot"} {
 		t.Run(kind, func(t *testing.T) {

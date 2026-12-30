@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"sync"
 	"time"
@@ -24,6 +25,7 @@ type ReplicationOutboxStore struct {
 	snapshot          replicationOutboxSnapshot
 	db                *leveldb.DB
 	levelDB           bool
+	snapshotOrdered   bool
 	codec             ReplicationOutboxCodec
 	batchWindow       time.Duration
 	writeLeader       bool
@@ -264,10 +266,16 @@ func (store *ReplicationOutboxStore) maxJobID() uint64 {
 	if store.levelDB {
 		return store.levelDBMaxJobIDLocked()
 	}
+	// Verify order during restore's existing maximum scan. Older files
+	// and concurrent reservations can have IDs in insertion order only.
+	store.snapshotOrdered = true
 	var maxID uint64
-	for _, job := range store.snapshot.Jobs {
-		if job.ID > maxID {
-			maxID = job.ID
+	for i := range store.snapshot.Jobs {
+		id := store.snapshot.Jobs[i].ID
+		if id < maxID {
+			store.snapshotOrdered = false
+		} else {
+			maxID = id
 		}
 	}
 	return maxID
@@ -284,14 +292,18 @@ func (store *ReplicationOutboxStore) jobPage(afterID uint64, limit int) ([]repli
 		store.mu.Unlock()
 		return resolveJournalReplicationJobs(journal, jobs), cursor, hasMore
 	}
-	capacity := limit
-	if len(store.snapshot.Jobs) < capacity {
-		capacity = len(store.snapshot.Jobs)
+	records := store.snapshot.Jobs
+	if store.snapshotOrdered && len(records) > 0 && records[0].ID <= afterID {
+		start := sort.Search(len(records), func(i int) bool {
+			return records[i].ID > afterID
+		})
+		records = records[start:]
 	}
-	jobs := make([]replicationJob, 0, capacity)
+	jobs := make([]replicationJob, 0, min(limit, len(records)))
 	cursor := afterID
 	hasMore := false
-	for _, record := range store.snapshot.Jobs {
+	for i := range records {
+		record := &records[i]
 		if record.ID <= afterID {
 			continue
 		}
@@ -350,6 +362,12 @@ func (store *ReplicationOutboxStore) putJob(job replicationJob) error {
 			store.snapshot.Jobs[idx] = record
 			return store.saveLocked()
 		}
+	}
+	// Replacement and deletion preserve order. Only an append can break it.
+	if n := len(store.snapshot.Jobs); n == 0 {
+		store.snapshotOrdered = true
+	} else if record.ID < store.snapshot.Jobs[n-1].ID {
+		store.snapshotOrdered = false
 	}
 	store.snapshot.Jobs = append(store.snapshot.Jobs, record)
 	return store.saveLocked()

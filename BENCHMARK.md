@@ -72423,3 +72423,25 @@ use exact lookup, including out-of-order reservations and restore overlap.
 The overlap test covers ring wrap, removal, maximum uint64 followed by
 zero and a fresh queue after draining. CPU timing awaits CP4493 and
 FTS-205 (load 13.57/14.02/14.09).
+
+## CP5132 — Snapshot outbox pagination
+
+TestReplicationOutboxSnapshotPageTail compared 5319ee511 with ordered
+pagination using count-mode coverage. After the existing restore maximum
+scan of IDs 1 through 4096, the test requests 1024 jobs after 4093 and
+then requests the next page after 4096. The pages return three jobs
+and a non-nil empty slice. Both report no more records.
+
+| Work across both page requests | Before | After |
+| --- | ---: | ---: |
+| First ID checks before search | 0 | 2 |
+| Binary search comparisons | 0 | 24 |
+| Page loop visits | 8192 | 3 |
+| Combined job slice capacity | 2048 | 3 |
+
+Restore verifies nondecreasing IDs during the existing maximum scan.
+Out-of-order appends invalidate the flag under the store lock. Unverified
+and unsorted snapshots retain insertion-order filtering. Tests cover
+reload, replacement, deletion, duplicate boundaries and journal resolution.
+LevelDB pagination is unchanged. CPU timing awaits CP4493 and FTS-205
+(load 13.88/12.53/13.29).
