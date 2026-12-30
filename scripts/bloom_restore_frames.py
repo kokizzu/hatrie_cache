@@ -160,15 +160,23 @@ def command_distance_frames(assembly):
                  for name, callee in zip(COMMAND_DISTANCE_PATH, (nearest, nearest, distance, None), strict=True))
 
 
-def compare_command_distance(binaries):
-    selector = "^(" + "|".join(re.escape(CALL_PACKAGE + name) for name in COMMAND_DISTANCE_PATH) + ")$"
+SPARSE_SNAPSHOT_PATH = ("SparseBitset.Snapshot", "sparseBitsetContainer.snapshot")
+
+
+def sparse_snapshot_frames(assembly):
+    root, leaf = SPARSE_SNAPSHOT_PATH
+    return frame_size(assembly, root, leaf), frame_size(assembly, leaf)
+
+
+def compare_path_frames(binaries, package, path, measure_path):
+    selector = "^(" + "|".join(re.escape(package + name) for name in path) + ")$"
     results = []
     for binary in binaries:
         assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], text=True)
-        sizes = command_distance_frames(assembly)
+        sizes = measure_path(assembly)
         print(binary, "frames", *sizes, flush=True)
         results.append(sizes)
-    for name, old, new in zip(COMMAND_DISTANCE_PATH, *results, strict=True):
+    for name, old, new in zip(path, *results, strict=True):
         if new > old:
             raise ValueError(f"frame growth in {name}: {old} to {new}")
 
@@ -995,6 +1003,7 @@ def main():
     group.add_argument("--compact-frames", action="store_true")
     group.add_argument("--count-min-frames", nargs=2, metavar=("PRIMARY", "BOUNDED"))
     group.add_argument("--command-distance-frames", nargs=2, metavar=("PRIMARY", "PREFIX"))
+    group.add_argument("--sparse-snapshot-frames", nargs=2, metavar=("PRIMARY", "REUSE"))
     group.add_argument("--check-count-min-frames", nargs=2, metavar=("PRIMARY", "TRIAL"))
     group.add_argument("--tail-memory", action="store_true")
     group.add_argument("--tail-snapshot", action="store_true")
@@ -1013,7 +1022,9 @@ def main():
     group.add_argument("--functional-indexed", choices=("storage", "race"))
     args = parser.parse_args()
     if args.command_distance_frames:
-        return compare_command_distance(args.command_distance_frames)
+        return compare_path_frames(args.command_distance_frames, CALL_PACKAGE, COMMAND_DISTANCE_PATH, command_distance_frames)
+    if args.sparse_snapshot_frames:
+        return compare_path_frames(args.sparse_snapshot_frames, PACKAGE, SPARSE_SNAPSHOT_PATH, sparse_snapshot_frames)
     if args.check_count_min_frames:
         check_count_min_frames(*(inspect_count_min(binary) for binary in args.check_count_min_frames))
         return

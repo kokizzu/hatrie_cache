@@ -3,6 +3,10 @@
 test-sparse-snapshot-primary:
 	bash scripts/test_primary_fixtures.sh sparse-snapshot
 
+.PHONY: test-sparse-snapshot-reuse
+test-sparse-snapshot-reuse:
+	bash scripts/test_primary_fixtures.sh sparse-reuse
+
 .PHONY: test-rpd216-sparse-replication
 test-rpd216-sparse-replication:
 	bash scripts/test_primary_fixtures.sh rpd216

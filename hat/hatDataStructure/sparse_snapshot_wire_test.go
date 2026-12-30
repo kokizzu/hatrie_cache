@@ -22,6 +22,10 @@ func TestSparseBitsetSnapshotWire(t *testing.T) {
 		{"mixed", []int{1, 2, 3, 4096, 4097}},
 		{"singletons-256", slices.Repeat([]int{1}, 256)},
 		{"pairs-256", slices.Repeat([]int{2}, 256)},
+		{"distinct", slices.Repeat([]int{1}, 256)},
+		{"alternating", slices.Repeat([]int{2}, 256)},
+		{"pair-tail", slices.Repeat([]int{2}, 256)},
+		{"count-change", []int{1, 1, 2, 2, 1, 3, 1, 4097, 1, 1}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			set := NewSparseBitset()
@@ -37,6 +41,18 @@ func TestSparseBitsetSnapshotWire(t *testing.T) {
 					low := uint16(0x1234 + j)
 					if j == n-1 {
 						low = 65535
+					}
+					switch tc.name {
+					case "distinct", "pair-tail":
+						if j == n-1 {
+							low -= uint16(i)
+						}
+					case "alternating":
+						if j == 0 {
+							low += uint16(i % 2)
+						}
+					case "count-change":
+						low = uint16(j)
 					}
 					set.Add(key<<16 | uint64(low))
 					if n > 4096 {

@@ -67328,3 +67328,23 @@ controls. Reject output differences, frame growth or increased heap cost.
 Require stable same-source controls before CPU timing. Keep the generic
 search regression, sparse restore chunk rejection and Count-Min writer
 stack regressions closed. No speed claim from allocation counts.
+
+## CP4915 — Adjacent sparse snapshot reuse rejected
+
+On af715d79c with Go 1.26.11 linux/amd64, the isolated candidate copied
+the preceding snapshot descriptor and replaced its key only when both
+containers were inline with identical cardinality and inline words.
+`make -s test-sparse-snapshot-reuse` passed the same 17 checks per build
+before the frame gate failed. Four added controls cover distinct singleton
+values, alternating pair heads, varying pair tails and transitions between
+counts and representations. The reference builds each payload separately.
+
+| Go objdump frame | Primary B | Reuse B | Growth (one block per 8 B) |
+|---|---:|---:|---|
+| SparseBitset.Snapshot | 240 | 256 | +16 ██ |
+| sparseBitsetContainer.snapshot | 8456 | 8456 | 0 |
+
+Reject this adjacent descriptor copy. No heap comparison or CPU timing.
+The 8,456-byte leaf frame warrants separate inspection. Check whether
+bitmap packing reserves the same space on the inline path. Any split
+must account for the nested call chain on bitmap inputs as well.

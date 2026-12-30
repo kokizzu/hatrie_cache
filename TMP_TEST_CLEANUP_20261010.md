@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4915 Sparse reuse — 2026-12-30 15:51 SGT
+
+On af715d79c, test-rpd197-frames failed before implementation (0.60s,
+0.61s with complete diagnostics confirming the missing checker), then
+passed 116 checks in 0.61s. The expanded agent-tools TestSparseBitsetSnapshotWire
+baseline passed in 3.87s. Heavy test-sparse-snapshot-reuse passed parity
+then rejected frame growth in 24.72s. Both scheduled jobs waited 0.00s.
+Verified /tmp/hatrie-primary-fixtures.5TxP1MCY absent at 15:51:52.
+Owned temp totals were zero after each run.
+
 ## CP4914 Sparse snapshots — 2026-12-30 15:48 SGT
 
 On cd82ec955, agent-tools test PKG=./hat/hatDataStructure passed the

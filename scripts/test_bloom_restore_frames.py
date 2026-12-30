@@ -192,6 +192,12 @@ class BloomFrameTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             frames.tail_frames(pair.replace("CALL ", "JMP "), "primary")
 
+    def test_sparse_snapshot_frames(self):
+        source = self.example("sparseBitsetContainer.snapshot").replace(frames.ROOT, "SparseBitset.Snapshot")
+        self.assertEqual(frames.sparse_snapshot_frames(source), (144, 88))
+        with self.assertRaisesRegex(ValueError, "missing direct call"):
+            frames.sparse_snapshot_frames(source.replace("CALL ", "JMP "))
+
     def test_command_distance_frames(self):
         nearest, distance = "nearestSQLName", "sqlEditDistance"
         source = self.example(distance).replace(frames.ROOT, nearest)
