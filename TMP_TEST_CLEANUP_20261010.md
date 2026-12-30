@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5022 Disjoint sparse unions — 2026-12-30 23:43 SGT
+
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatDataStructure 'RUN=^TestFTS150SparseGrowth$'` passed 15 checks on primary in 5.00s. test-rpd197-frames rejected the missing growth option in 0.86s then passed 127 tests in 0.82s.
+- [x] Heavy helper fts147sparse-growth ran 14.60s with no wait (builds 0.70/5.48s). Both passed parity. Allocation gate rejected over, double, skew, odd and middleOver. Verified /tmp/fts150map-001-6lt8eq8o absent. Four immediate optimization-tmp-current-status checks returned zero.
+
 ## CP5021 Private sparse seed — 2026-12-30 23:39 SGT
 
 - [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatDataStructure 'RUN=^Test(FTS150SparseSeedOwnership|FTS150Positions|FTS147SeedOwnership|FTS148Concurrent)$'` passed 14 checks on unchanged production in 5.16s. test-rpd197-frames caught the missing sparse overlay in 0.75s then passed 126 tests in 0.75s. test-fts073-controls passed 337 tests in 74.569s.

@@ -70063,6 +70063,8 @@ change or CPU measurement.
 
 ## CP5021 — Private sparse seed for ranked unions
 
+Rejected by [CP5022](#cp5022--reject-fixed-sparse-headroom) on disjoint queries.
+
 On 7a0a6fb66, Go 1.26.11 linux/amd64, test the sparse array cost
 identified in CP5020 independently of CP5019. For two or more resolved
 terms, copy the first posting only when it has one sparse container
@@ -70098,3 +70100,42 @@ trial totals. Caller and scoring frames remained 736 and 248 B.
 The 64 B setup helper returns before traversal. Check disjoint inputs
 and growth beyond the reserved capacity before scheduling CPU tests.
 No production edit or CPU timing.
+
+## CP5022 — Reject fixed sparse headroom
+
+On 3a46c4b79 with Go 1.26.11 linux/amd64, make fts147sparse-growth
+compared CP5021 with primary on disjoint alpha and beta postings.
+Both builds passed 14 cases and 11 additional checks. Compare top
+ten and full results against the exhaustive reference, including
+score bits, order, destination reuse and unchanged posting snapshots.
+Profile the top ten for eight calls per isolated single-P process at
+memprofilerate=1. All 28 profiles retained zero query bytes.
+
+Allocated bytes per query. Delta is trial minus primary. Arrows show
+direction and each block represents up to 2 KiB of absolute change.
+
+| Case | First rows | Union rows | Primary | Trial | Delta | Change |
+|---|---:|---:|---:|---:|---:|---|
+| below | 31 | 48 | 1568 | 1568 | 0 | – |
+| fit | 32 | 48 | 1568 | 1416 | -152 | ↓█ |
+| over | 32 | 49 | 1568 | 1608 | +40 | ↑█ |
+| double | 32 | 64 | 1568 | 1608 | +40 | ↑█ |
+| skew | 32 | 2048 | 11936 | 14792 | +2856 | ↑██ |
+| odd | 65 | 98 | 1824 | 1944 | +120 | ↑█ |
+| middleFit | 512 | 768 | 5152 | 2856 | -2296 | ↓██ |
+| middleOver | 512 | 769 | 5152 | 5160 | +8 | ↑█ |
+| largeFit | 2049 | 3073 | 26272 | 7848 | -18424 | ↓█████████ |
+| largeOver | 2049 | 3074 | 26272 | 16040 | -10232 | ↓█████ |
+| lastSparse | 2048 | 4096 | 26272 | 15656 | -10616 | ↓██████ |
+| promote | 2048 | 4097 | 45344 | 34728 | -10616 | ↓██████ |
+| capped | 3072 | 4097 | 45344 | 18984 | -26360 | ↓█████████████ |
+| denseFirst | 4097 | 4098 | 45344 | 45344 | 0 | – |
+
+Reject CP5021 despite seven reductions and two ties. The initial
+32-row copy reserves 48 slots. One extra row forces another allocation,
+turning a 152 B saving into a 40 B regression. A much larger second
+posting increased allocation by 2,856 B. Five cases failed the
+no-growth rule. Caller and callback frames remained 736 and 248 B.
+The diagnostic target exits nonzero on these regressions. Keep the
+fixtures for changed designs. Do not repeat fixed 50% headroom or
+schedule CPU timing for it. No production change required rollback.

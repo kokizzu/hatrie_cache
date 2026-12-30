@@ -1129,7 +1129,7 @@ def main():
     destinations = ("fts113", "fts201", "fts205", "fts205drain", "fts206drain", "fts206spare",
                     "fts206init", "fts194suffix", "fts205initsuffix")
     group.add_argument("--spare-drain-race", action="store_true")
-    group.add_argument("--sparse-seed", choices=("positions", "race"))
+    group.add_argument("--sparse-seed", choices=("positions", "race", "growth"))
     group.add_argument("--borrow-spare", choices=("reuse", "short", "ranked", "positions", "single", "race"))
     group.add_argument("--reserved-drain-race", action="store_true")
     group.add_argument("--typed-drain-race", action="store_true")
@@ -1186,7 +1186,11 @@ def main():
             if arm != "primary" and not fits(frames["primary"], frames[arm]):
                 raise RuntimeError("sparse seed frame growth")
 
-        compare_query_memory(spec, ranked_sparse_seed_overlay, "positions", inspect_binary=inspect_sparse)
+        if args.sparse_seed == "growth":
+            spec = replace(spec, parity_prefix="FTS150SparseGrowth/",
+                           cells=("below", "fit", "over", "double", "skew", "odd", "middleFit", "middleOver",
+                                  "largeFit", "largeOver", "lastSparse", "promote", "capped", "denseFirst"))
+        compare_query_memory(spec, ranked_sparse_seed_overlay, args.sparse_seed, inspect_binary=inspect_sparse)
         return
     if args.borrow_spare:
         base, _ = ranked["fts206spare"]

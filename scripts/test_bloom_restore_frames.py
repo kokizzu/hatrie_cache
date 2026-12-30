@@ -808,6 +808,18 @@ class BloomFrameTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             frames.ranked_frames(source + fix, words=True)
 
+    def test_sparse_growth_requires_disjoint_parity(self):
+        with patch("sys.argv", ["frames", "--sparse-seed", "growth"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+        spec, overlay, kind = run.call_args.args
+        self.assertEqual(kind, "growth")
+        self.assertIs(overlay, frames.ranked_sparse_seed_overlay)
+        self.assertEqual(spec.parity_prefix, "FTS150SparseGrowth/")
+        self.assertEqual(len(set(spec.cells)), 14)
+        self.assertIn("promote", spec.cells)
+        self.assertIn("over", spec.cells)
+        self.assertRegex("TestFTS150SparseGrowth", spec.test_pattern)
+
     def test_sparse_seed_preserves_scoring_and_copies_values(self):
         source = frames.ranked_insertion_source()
         with tempfile.TemporaryDirectory() as tmp:

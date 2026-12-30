@@ -6,6 +6,57 @@ import (
 	"testing"
 )
 
+var sparseGrowthCases = []struct {
+	name         string
+	first, total int
+}{
+	{"below", 31, 48}, {"fit", 32, 48}, {"over", 32, 49},
+	{"double", 32, 64}, {"skew", 32, 2048}, {"odd", 65, 98},
+	{"middleFit", 512, 768}, {"middleOver", 512, 769},
+	{"largeFit", 2049, 3073}, {"largeOver", 2049, 3074},
+	{"lastSparse", 2048, 4096}, {"promote", 2048, 4097},
+	{"capped", 3072, 4097}, {"denseFirst", 4097, 4098},
+}
+
+func sparseGrowthFixture(first, total int) (*TokenPostingsIndex, string) {
+	idx := NewRankedTokenPostingsIndex()
+	for row := range total {
+		word := "beta"
+		if row < first {
+			word = "alpha"
+		}
+		idx.Upsert(uint32(row), word)
+	}
+	return idx, "alpha beta"
+}
+
+func TestFTS150SparseGrowth(t *testing.T) {
+	for _, tc := range sparseGrowthCases {
+		t.Run(tc.name, func(t *testing.T) {
+			idx, query := sparseGrowthFixture(tc.first, tc.total)
+			a, b := idx.termIDs["alpha"], idx.termIDs["beta"]
+			left, right := idx.postings[a].Snapshot(), idx.postings[b].Snapshot()
+			if left.Cardinality != uint64(tc.first) || right.Cardinality != uint64(tc.total-tc.first) {
+				t.Fatal("unexpected disjoint posting sizes")
+			}
+			for _, limit := range []int{10, tc.total} {
+				checkFTS112(t, idx, query, TokenPostingsRankOptions{Limit: limit})
+			}
+			if !reflect.DeepEqual(left, idx.postings[a].Snapshot()) || !reflect.DeepEqual(right, idx.postings[b].Snapshot()) {
+				t.Fatal("query changed a source posting")
+			}
+		})
+	}
+}
+
+func TestGrowthQueryMemory(t *testing.T) {
+	for _, tc := range sparseGrowthCases {
+		profileRankedFixture(t, "growth", tc.name, TokenPostingsRankOptions{Limit: 10}, func(*testing.T) (*TokenPostingsIndex, string) {
+			return sparseGrowthFixture(tc.first, tc.total)
+		})
+	}
+}
+
 func TestFTS150SparseSeedOwnership(t *testing.T) {
 	for _, size := range []int{31, 32, 2049, 4095, 4096, 4097} {
 		idx := NewRankedTokenPostingsIndex()

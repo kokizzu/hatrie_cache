@@ -79729,7 +79729,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 23:31 (0:05) CP5019 — [Borrowed ranked postings with spare output](BENCHMARK.md#cp5019--borrowed-ranked-postings-with-spare-output) passed race and 44 heap comparisons. Large reuse saved another 44,380 B over CP4690. Caller frame 8 B above CP4690, 16 B below primary.
 - [x] 2026-12-30 23:34 (0:01) CP5020 — [Ranked sparse array allocation sites](BENCHMARK.md#cp5020--ranked-sparse-array-allocation-sites) reproduced all 20 totals. Sparse array growth used 16,760 of 18,128 B on spread and collision.
 - [x] 2026-12-30 23:39 (0:03) CP5021 — [Private sparse seed for ranked unions](BENCHMARK.md#cp5021--private-sparse-seed-for-ranked-unions) passed race, seven byte reductions and three ties. No caller or callback frame growth.
-- [ ] CP5022 — Stress CP5021 with disjoint sparse unions and growth just past the reserved capacity, including promotion. Reject byte regressions before timing.
+- [x] 2026-12-30 23:43 (0:02) CP5022 — [Rejected CP5021](BENCHMARK.md#cp5022--reject-fixed-sparse-headroom) after five disjoint byte regressions in 14 cases, worst +2,856 B/query. Skip fixed headroom and CPU timing.
+- [ ] CP5023 — Test a distinct sparse reservation only when the union has a proven size bound within budget. Fall back otherwise. Require all 14 disjoint and ten position cases with no byte growth.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.
 - [ ] FTS-205 measurement window — At 23:18 SGT loads were 25.76/23.37/21.60. Check preflight after sustained recovery before reserving a slot. Keep CP4493 gates.
 - [ ] Fixed binary decode timing — Missing FTS-205. Load 22.13/21.12/20.14 above 8. Require CP5013 controls.
