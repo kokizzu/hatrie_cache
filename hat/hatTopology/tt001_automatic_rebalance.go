@@ -1,9 +1,10 @@
 package hatTopology
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
-	"sort"
+	"slices"
 )
 
 // ErrAutomaticBucketRebalanceInvalid reports an invalid input or a rebalance
@@ -31,7 +32,8 @@ type AutomaticBucketRebalancePlan struct {
 }
 
 type automaticRebalanceShard struct {
-	shard  TopologyShard
+	index  int
+	id     uint32
 	weight uint32
 }
 
@@ -167,35 +169,56 @@ func automaticRebalancePrimaries(shards []TopologyShard, weights map[uint32]uint
 	for _, node := range nodes {
 		loads[node.ID] = 0
 	}
-	for _, shard := range shards {
+	// Modulo routing already yields descending weights in shard ID order.
+	// Check the order while computing loads so that case needs no scratch.
+	ordered := true
+	var previous uint32
+	for i, shard := range shards {
+		weight := weights[shard.ID]
+		if i > 0 && (weight > previous || (weight == previous && shard.ID < shards[i-1].ID)) {
+			ordered = false
+		}
+		previous = weight
 		if _, exists := loads[shard.Primary]; exists {
-			loads[shard.Primary] += weights[shard.ID]
+			loads[shard.Primary] += weight
 		}
 	}
-	ordered := append([]TopologyShard(nil), shards...)
-	sort.Slice(ordered, func(left, right int) bool {
-		leftWeight, rightWeight := weights[ordered[left].ID], weights[ordered[right].ID]
-		if leftWeight != rightWeight {
-			return leftWeight > rightWeight
+	var order []automaticRebalanceShard
+	if !ordered {
+		order = make([]automaticRebalanceShard, len(shards))
+		for i, shard := range shards {
+			order[i] = automaticRebalanceShard{index: i, id: shard.ID, weight: weights[shard.ID]}
 		}
-		return ordered[left].ID < ordered[right].ID
-	})
+		slices.SortFunc(order, func(a, b automaticRebalanceShard) int {
+			if a.weight != b.weight {
+				return cmp.Compare(b.weight, a.weight)
+			}
+			return cmp.Compare(a.id, b.id)
+		})
+	}
 	desired := make(map[uint32]string, len(shards))
-	for _, shard := range ordered {
+	for i := range shards {
+		index := i
+		if !ordered {
+			index = order[i].index
+		}
+		shard := shards[index]
+		weight := weights[shard.ID]
 		if current, exists := loads[shard.Primary]; exists {
-			loads[shard.Primary] = current - weights[shard.ID]
+			loads[shard.Primary] = current - weight
 		}
 		best := nodes[0].ID
-		bestLoad := loads[best] + weights[shard.ID]
-		for _, node := range nodes[1:] {
-			candidateLoad := loads[node.ID] + weights[shard.ID]
-			if candidateLoad < bestLoad || (candidateLoad == bestLoad && node.ID < best) {
-				best = node.ID
+		bestLoad := loads[best] + weight
+		for j := 1; j < len(nodes); j++ {
+			id := nodes[j].ID
+			candidateLoad := loads[id] + weight
+			if candidateLoad < bestLoad || (candidateLoad == bestLoad && id < best) {
+				best = id
 				bestLoad = candidateLoad
 			}
 		}
 		desired[shard.ID] = best
-		loads[best] += weights[shard.ID]
+		loads[best] += weight
 	}
 	return desired
 }

@@ -6,6 +6,40 @@ import (
 	"testing"
 )
 
+func TestTT001PrimaryAssignmentOrder(t *testing.T) {
+	nodes := []TopologyNode{{ID: "a"}, {ID: "b"}, {ID: "c"}}
+	for _, tc := range []struct {
+		name    string
+		ids     [4]uint32
+		weights map[uint32]uint32
+		want    map[uint32]string
+		budget  float64
+	}{
+		{"descending", [4]uint32{1, 2, 3, 4}, map[uint32]uint32{1: 4, 2: 3, 3: 2, 4: 1}, map[uint32]string{1: "a", 2: "b", 3: "c", 4: "c"}, 2},
+		{"mixed", [4]uint32{1, 2, 3, 4}, map[uint32]uint32{1: 1, 2: 3, 3: 4, 4: 2}, map[uint32]string{1: "c", 2: "b", 3: "a", 4: "c"}, 3},
+		{"ties", [4]uint32{4, 2, 1, 3}, map[uint32]uint32{1: 2, 2: 2, 3: 2, 4: 2}, map[uint32]string{1: "a", 2: "b", 3: "c", 4: "a"}, 3},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// Evacuating z starts all three eligible nodes at zero load.
+			shards := make([]TopologyShard, len(tc.ids))
+			for i, id := range tc.ids {
+				shards[i] = TopologyShard{ID: id, Primary: "z", Replicas: []string{"a"}}
+			}
+			original := cloneShards(shards)
+			var got map[uint32]string
+			allocs := testing.AllocsPerRun(100, func() {
+				got = automaticRebalancePrimaries(shards, tc.weights, nodes)
+			})
+			if !reflect.DeepEqual(got, tc.want) || !reflect.DeepEqual(shards, original) {
+				t.Fatalf("assignment = %v, want %v, input = %v", got, tc.want, shards)
+			}
+			if allocs > tc.budget {
+				t.Fatalf("assignment allocated %v, want at most %v", allocs, tc.budget)
+			}
+		})
+	}
+}
+
 func TestTT001EligibleNodes(t *testing.T) {
 	nodes := []TopologyNode{{ID: "a"}, {ID: "b"}, {ID: "c"}, {ID: "d"}}
 	for _, tc := range []struct {
@@ -192,8 +226,8 @@ func TestTT001RebalanceAllocations(t *testing.T) {
 			t.Fatalf("expected stable assignment, got %#v, %v", plan, err)
 		}
 	})
-	if got > 28 {
-		t.Fatalf("rebalance allocations = %v, want at most 28", got)
+	if got > 24 {
+		t.Fatalf("rebalance allocations = %v, want at most 24", got)
 	}
 }
 

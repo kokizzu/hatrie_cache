@@ -79785,7 +79785,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 03:29 (0:00) CP5075 — Reproduced one quorum test failure in 1,000 race runs. Wait for node-b to start before node-a reaches quorum and require node-b cancellation. All 1,000 repeats and 153 topology race checks passed. No production changes.
 - [x] 2026-12-31 03:32 (0:01) CP5076 — [Rebalance replica selection](BENCHMARK.md#cp5076--rebalance-replica-selection) reduced 26-node planning from 82 allocations to at most 65 for one move. Passed 300 repeated and 159 topology race checks.
 - [x] 2026-12-31 03:35 (0:01) CP5077 — [Eligible rebalance nodes](BENCHMARK.md#cp5077--eligible-rebalance-nodes) removed four allocations when all nodes qualify. Stable planning fell from 32 allocations to at most 28. Passed 420 repeated and 165 topology race checks.
-- [ ] CP5078 — Screen shard copying and sorting in automaticRebalancePrimaries. Preserve descending weights, ID tie-breaks and deterministic primary moves.
+- [x] 2026-12-31 03:37 (0:01) CP5078 — [Rebalance primary ordering](BENCHMARK.md#cp5078--rebalance-primary-ordering) reduced stable planning from 28 allocations to at most 24. Passed 500 repeated and 169 topology race checks.
+- [ ] CP5079 — Check repeated source normalization when automatic rebalance calls PlanBucketMigrations. Preserve target validation, public errors and exact ownership snapshots.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

@@ -71294,3 +71294,21 @@ planner fixture is the same stable two-node case as CP5074.
 TestTT001MaintenanceErrors verifies exact errors and empty results for
 blocked evacuation and no eligible nodes. CPU timing remains deferred
 at load 9.23/9.73/9.46.
+
+## CP5078 — Rebalance primary ordering
+
+TestTT001PrimaryAssignmentOrder evacuates four shards to three eligible
+nodes. It verifies the entire assignment and unchanged input, including
+ID tie-breaks. The planner checks order while totaling loads. Only an
+inversion requires sorting a separate slice of indices, IDs and weights.
+TestTT001RebalanceAllocations retains the CP5077 stable planner fixture.
+Both tests use AllocsPerRun(100). Twenty repeats passed the bounds.
+
+| Case | Allocations on bd261112a | New upper bound |
+| --- | ---: | ---: |
+| Descending weights | 6 | 2 |
+| Mixed weights | 6 | 3 |
+| Equal weights, unordered IDs | 6 | 3 |
+| Full plan, 65,536 buckets | 28 | 24 |
+
+CPU timing deferred at load 9.21/9.54/9.43.

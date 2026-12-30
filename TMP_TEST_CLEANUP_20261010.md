@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5078 Rebalance primary ordering — 2026-12-31 03:37 SGT
+
+Agent-tools hatTopology ^TestTT001 on bd261112a passed assignment
+and input checks and failed four allocation bounds (0.80s). After
+the change GOFLAGS=-count=20 passed 500 checks (15.42s wait, 0.74s
+run). GOFLAGS='-race -count=1' passed 169 topology checks in 3.28s.
+No other scheduler waits. Fixtures stayed in memory. All three
+optimization-tmp-current-status checks returned zero.
+
 ## CP5077 Eligible rebalance nodes — 2026-12-31 03:35 SGT
 
 Agent-tools hatTopology ^TestTT001 on 0fa4e2f92 passed behavior checks
