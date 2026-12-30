@@ -1,5 +1,9 @@
 # Sketch and filter benchmark coverage
 
+.PHONY: test-tdigest-payload-heap
+test-tdigest-payload-heap:
+	bash scripts/test_primary_fixtures.sh tdigest-payload
+
 .PHONY: test-tdigest-decode-heap
 test-tdigest-decode-heap:
 	bash scripts/test_primary_fixtures.sh tdigest-decode

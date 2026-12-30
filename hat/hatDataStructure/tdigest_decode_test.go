@@ -10,6 +10,36 @@ import (
 	"testing"
 )
 
+func TestAggregateStateEnvelopeDetachedPayload(t *testing.T) {
+	for _, n := range []int{0, 1, 127, 128, 16384} {
+		payload := bytes.Repeat([]byte{42}, n)
+		wire, err := MarshalAggregateStateEnvelope("future.aggregate", 7, payload)
+		if err != nil {
+			t.Fatal(err)
+		}
+		original := bytes.Clone(wire)
+		first, err := UnmarshalAggregateStateEnvelope(wire)
+		if err != nil {
+			t.Fatal(err)
+		}
+		second, err := UnmarshalAggregateStateEnvelope(wire)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n == 0 && first.Payload != nil {
+			t.Fatal("empty payload must remain nil")
+		}
+		clear(first.Payload)
+		if !bytes.Equal(wire, original) {
+			t.Fatalf("decoded payload aliases %d-byte input payload", n)
+		}
+		clear(wire)
+		if !bytes.Equal(second.Payload, payload) {
+			t.Fatalf("second payload changed for length %d", n)
+		}
+	}
+}
+
 func TestTDigestAggregateStateDecodeOwnership(t *testing.T) {
 	for _, n := range []int{0, 1, 4096, 16384} {
 		t.Run(strconv.Itoa(n), func(t *testing.T) {

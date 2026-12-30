@@ -68390,3 +68390,33 @@ about five percentage points of byte savings.
 Rejected at the allocation gate (Make exit 2). The singleton saved
 neither bytes nor allocations. Do not repeat this change alone.
 No CPU timing or production change.
+
+## CP4958 — TDigest HAG1 payload view
+
+Keep the CP4957 centroid copy. Test a separate, capacity-limited view
+only while the TDigest decoder reads scalar fields from validated HAG1
+bytes. Public unmarshal and registry callbacks require detached payloads.
+Keep their copy and nil empty payload. The CH-U03 overlapping encoder
+repair concerns writes. Registry versus JSON timings cannot qualify this
+read path. No prior rejection of this exact mechanism was found.
+
+Use the CP4957 inputs, six equal 100-decode batches, ownership checks,
+SQL tests and allocation gate. Add envelope and registry tests, including
+independent public results across the 127/128 length boundary. Require
+strictly lower allocations and bytes for every nonempty case and no
+increase for empty. Run only in an isolated archive.
+
+On 556d9205e, `make -s test-tdigest-payload-heap` passed 18 structure
+checks and seven SQL tests per build. All six batches agreed in each
+cell. Per decode, each block shows about five percentage points saved.
+
+| Values | Allocations primary → view | Bytes primary → view | Saved |
+| ---: | ---: | ---: | :--- |
+| 0 | 2 → 1 | 24 → 8 | █████████████ 66.7% |
+| 1 | 3 → 2 | 56 → 24 | ███████████ 57.1% |
+| 4,096 | 4 → 3 | 16,136 → 10,760 | ███████ 33.3% |
+| 16,384 | 4 → 3 | 40,712 → 27,144 | ███████ 33.3% |
+
+Passed the allocation gate. Keep the view isolated pending malformed
+input parity, race checks, vet and controlled CPU comparison. Host load
+23.53/21.05/19.59 exceeded 8. No timing or production change.
