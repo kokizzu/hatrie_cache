@@ -66640,3 +66640,30 @@ fresh processes. Use full profiling, one P and explicit GC between
 snapshots, with separate counts for query, worker and other stacks.
 Require identical query and worker counts before using this method.
 Do not subtract observed variation or relax the whole-query gate.
+
+## CP4885 SQL 76 literal fallback attribution — 2026-12-30
+
+On ba975ed0a with Go 1.26.11, `make -s inspect-sql-literal-profile`
+passed 40 correlated tests and three fresh primary processes. Each
+performed one warmup then four public literal queries of 1024 rows
+with four workers on one P. Full profiles use explicit GC and resolve
+frames after both snapshots. Process counters enclose only the calls.
+
+| Run | Caller B | Objects | Worker B | Objects | Other B | Objects | Process B | Mallocs | Mallocs above minimum |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | 2565536 | 12460 | 7340032 | 79872 | 2400 | 81 | 9907896 | 94458 | 0 |
+| 2 | 2565536 | 12460 | 7340032 | 79872 | 2424 | 82 | 9907968 | 94461 | ███ |
+| 3 | 2565536 | 12460 | 7340032 | 79872 | 2424 | 82 | 9907920 | 94459 | █ |
+
+Both SQL buckets matched exactly. Other stacks varied by one object
+and 24 bytes. Process counts varied by three allocations and 72 bytes.
+Profile objects and process mallocs differ in their handling of tiny
+allocations and their measurement intervals. These results do not
+identify the source of the earlier CP4884 difference.
+
+CP4886 will test the background timer hypothesis from CP4660 using
+fts135IsolateTimer with verified restart in disposable test processes.
+Keep CP4885 settings, four calls and three fresh primary processes.
+Require identical caller, worker and process counts. If stable, require
+three identical unprofiled primary runs across all 70 cells before
+another combined comparison. Retain the original no-growth criterion.

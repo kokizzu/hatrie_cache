@@ -176,10 +176,28 @@ def heap(tmp, env, add):
         raise ValueError(f"allocation gate missed {len(misses)} cases")
 
 
-def screen(tmp, measure, add):
+def literal_profile(tmp, env):
+    binary = build(tmp, env, "primary", False)
+    parity(binary, env)
+    child = dict(env, GOMAXPROCS="1", GOGC="off", GODEBUG="memprofilerate=1", SQL76_SCREEN="literal-profile")
+    samples = []
+    for i in range(3):
+        start = time.monotonic()
+        out = run(binary, child, "^TestSQLCorrelatedProjectionMatrix$", 1)
+        row, = re.findall(r"^literal-profile((?: [0-9]+){8})$", out, re.M)
+        sample = tuple(map(int, row.split()))
+        print(i, "caller worker other process", sample, round(time.monotonic()-start, 2), flush=True)
+        samples.append(sample[:4])
+    if len(set(samples)) != 1:
+        raise ValueError("unstable query or worker allocation counts")
+
+
+def screen(tmp, measure, add, profile):
     env = dict(os.environ, TMPDIR=str(tmp), GOTMPDIR=str(tmp), GOFLAGS="", GOWORK="off")
     env.pop("SQL76_SCREEN", None)
     env.pop("SQL_SCOPE_HEAP", None)
+    if profile:
+        return literal_profile(tmp, env)
     if measure:
         return heap(tmp, env, add)
     probe = build(tmp, env, "probe", False, add)
@@ -208,9 +226,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--heap", action="store_true")
     parser.add_argument("--add", action="store_true")
+    parser.add_argument("--literal-profile", action="store_true")
     args = parser.parse_args()
+    if args.literal_profile and (args.heap or args.add):
+        parser.error("literal profile requires unchanged primary")
     with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
         try:
-            screen(Path(directory), args.heap, args.add)
+            screen(Path(directory), args.heap, args.add, args.literal_profile)
         finally:
             print("cleanup_preview", directory, flush=True)

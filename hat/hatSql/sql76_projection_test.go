@@ -102,6 +102,7 @@ func checkScalarProjectionControls(t *testing.T, query string) {
 // TestSQLCorrelatedProjectionMatrix covers serial and parallel fallback shapes.
 // Only collect allocation deltas in an isolated, single-CPU test process.
 func TestSQLCorrelatedProjectionMatrix(t *testing.T) {
+	isolate := os.Getenv("SQL76_SCREEN") == "literal-profile"
 	measure := os.Getenv("SQL76_SCREEN") == "heap"
 	addTrial := os.Getenv("SQL76_SCREEN") == "add-sites"
 	fieldTrial := addTrial || os.Getenv("SQL76_SCREEN") == "field-sites"
@@ -130,6 +131,9 @@ func TestSQLCorrelatedProjectionMatrix(t *testing.T) {
 		} {
 			query := from + tc.expression + " AS answer"
 			for _, workers := range []int{0, 4} {
+				if isolate && (n != 1024 || workers != 4 || tc.name != "literal") {
+					continue
+				}
 				opts := hatSql.SQLQueryOptions{Workers: workers}
 				run := func() {
 					result, err := hatSql.ExecuteSQLQueryContext(context.Background(), query, nil, opts)
@@ -143,6 +147,9 @@ func TestSQLCorrelatedProjectionMatrix(t *testing.T) {
 					}
 				}
 				run()
+				if isolate {
+					profileLiteralFallback(t, run)
+				}
 				if sites {
 					route := serial
 					if workers > 1 && n > 1 {
@@ -180,6 +187,83 @@ func TestSQLCorrelatedProjectionMatrix(t *testing.T) {
 			}
 		}
 	}
+}
+
+// Resolve frames only after both snapshots so profile processing cannot
+// contribute to the measured interval. Keep process counters independent.
+func profileLiteralFallback(t *testing.T, run func()) {
+	if runtime.GOMAXPROCS(0) != 1 || runtime.MemProfileRate != 1 {
+		t.Fatal("use inspect-sql-literal-profile for isolated profiling")
+	}
+	n, _ := runtime.MemProfile(nil, true)
+	before := make([]runtime.MemProfileRecord, n+512)
+	after := make([]runtime.MemProfileRecord, len(before))
+	snapshot := func(records []runtime.MemProfileRecord) []runtime.MemProfileRecord {
+		for range 3 {
+			runtime.GC()
+		}
+		count, ok := runtime.MemProfile(records, true)
+		if !ok {
+			t.Fatal("incomplete literal profile")
+		}
+		return records[:count]
+	}
+	before = snapshot(before)
+	var start, end runtime.MemStats
+	runtime.ReadMemStats(&start)
+	for range 4 {
+		run()
+	}
+	runtime.ReadMemStats(&end)
+	after = snapshot(after)
+	type totals struct{ bytes, objects int64 }
+	deltas := make(map[[32]uintptr]totals)
+	for i, records := range [][]runtime.MemProfileRecord{before, after} {
+		sign := int64(2*i - 1)
+		for _, r := range records {
+			d := deltas[r.Stack0]
+			d.bytes += sign * r.AllocBytes
+			d.objects += sign * r.AllocObjects
+			deltas[r.Stack0] = d
+		}
+	}
+	var query, worker, other totals
+	for stack, d := range deltas {
+		if d == (totals{}) {
+			continue
+		}
+		if d.bytes <= 0 || d.objects <= 0 {
+			t.Fatalf("invalid allocation delta %+v", d)
+		}
+		record := runtime.MemProfileRecord{Stack0: stack}
+		frames := runtime.CallersFrames(record.Stack())
+		bucket := &other
+		var sqlRoot string
+		for {
+			frame, more := frames.Next()
+			if strings.HasPrefix(frame.Function, "hatrie_cache/hat/hatSql.") {
+				sqlRoot = frame.Function
+			}
+			if !more {
+				break
+			}
+		}
+		switch {
+		case strings.HasSuffix(sqlRoot, ".ExecuteSQLQueryContext"), strings.HasSuffix(sqlRoot, ".ExecuteSQLQueryParameters"):
+			bucket = &query
+		case strings.Contains(sqlRoot, ".executeSQLQueryWithMetricsOuter.func"), strings.Contains(sqlRoot, ".wrapSQLSourceWorkers.func"):
+			bucket = &worker
+		case sqlRoot != "":
+			t.Fatalf("unclassified SQL stack %s", sqlRoot)
+		}
+		bucket.bytes += d.bytes
+		bucket.objects += d.objects
+	}
+	if query.objects == 0 || worker.objects == 0 {
+		t.Fatal("missing SQL caller or worker")
+	}
+	fmt.Printf("literal-profile %d %d %d %d %d %d %d %d\n", query.bytes, query.objects, worker.bytes, worker.objects,
+		other.bytes, other.objects, end.TotalAlloc-start.TotalAlloc, end.Mallocs-start.Mallocs)
 }
 
 // Count cumulative bytes and objects below the scalar evaluator. Reject
