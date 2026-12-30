@@ -39,7 +39,8 @@ case ${1:-restore-multiset} in
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
     rpd215-owned-interop) fixtures=(hat/hatCache/count_min_snapshot_interop_test.go hat/hatCache/testdata/rpd215_owned.go) ;;
     rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
-    rpd215-owned|rpd215-owned-heap|rpd215-owned-race) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_owned.go) ;;
+    rpd215-owned|rpd215-owned-heap|rpd215-owned-race|rpd215-owned-inputs)
+        fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_owned.go) ;;
     rpd215-direct) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_direct.go) ;;
     rpd215-bounded|rpd215-frames) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_bounded.go) ;;
     rpd101) mkdir -p "$scratch/hat/hatCache/testdata"
@@ -126,14 +127,17 @@ install_count_min_writer() {
     fi
 }
 
-if [[ ${1:-} == hll-* || ${1:-} == bloom-* || ${1:-} == rpd215-owned-interop ]]; then
+if [[ ${1:-} == hll-* || ${1:-} == bloom-* || ${1:-} == rpd215-owned-interop || ${1:-} == rpd215-owned-inputs ]]; then
     family=${1%%-*}
+    snapshot_pkg=./hat/hatDataStructure
     src=hat/hatDataStructure/hyperloglog.go
     run='^TestHyperLogLog(SummaryLayoutAndSnapshotIsolation|EstimateMatchesFullScanAfterSnapshotRestore|SnapshotRestoreCandidateParity|SnapshotWire)$'
     wire=TestHyperLogLogSnapshotWire cases=51 total=66 frame_flag=--hll-frames
     if [[ $family == rpd215 ]]; then
         family=cms
-        wire=TestCountMinSketchSnapshotWire
+        wire=TestCountMinSketchSnapshotWire cases=9
+        snapshot_pkg=./hat/hatCache
+        export HATRIE_RPD215_ALLOC=normal
     elif [[ $family == bloom ]]; then
         src=hat/hatDataStructure/bloom_filter.go
         run='^Test(BloomFilter(PublicCoreRoundTrip|HeaderLayoutIsCompact|ShapeIsUsableByImporters|SnapshotWire)|TokenBloomFilter(MatchesNormalizedWordsAndRoundTrips|ZeroValueAndEmptyTokenBehavior))$'
@@ -169,7 +173,7 @@ if [[ ${1:-} == hll-* || ${1:-} == bloom-* || ${1:-} == rpd215-owned-interop ]];
             continue
         fi
         if [[ $1 == *-heap || $1 == *-inputs || $1 == *-cpu ]]; then
-            go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
+            go test -mod=readonly -c -o "$arm.test" "$snapshot_pkg"
             if [[ $1 == *-inputs || $1 == *-cpu ]]; then
                 suite=${wire%Wire}
                 benchmark=Benchmark${suite#Test}
@@ -177,6 +181,9 @@ if [[ ${1:-} == hll-* || ${1:-} == bloom-* || ${1:-} == rpd215-owned-interop ]];
                 ./"$arm.test" -test.v -test.run "^${suite}(BenchmarkInputs|Wire)$" \
                     > "$arm.log" || { cat "$arm.log" >&2; exit 1; }
                 test "$(grep -c -- "--- PASS: $wire/" "$arm.log")" -eq "$cases"
+                if [[ $family == cms ]]; then
+                    test "$(grep -c 'RPD215 normal timer verified' "$arm.log")" -eq 1
+                fi
                 awk -v tag="$family-input" '$2 == tag {
                     if (NF != 8 || seen[$3]++ || $4 != 7 || length($7) != 64 || length($8) != 64) exit 1
                     print $3, $4, $5, $6, $7, $8

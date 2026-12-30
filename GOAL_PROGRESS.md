@@ -79652,7 +79652,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 17:35 (0:02) CP4942 — Reproduced nine CP4906 controls. Five shapes improved and four tied across 1,080 exact snapshots. See [heap results](BENCHMARK.md#cp4942--count-min-snapshot-heap-comparison).
 - [x] 2026-12-30 17:39 (0:02) CP4943 — Both builds passed the same 16 [Count-Min race checks and vet](BENCHMARK.md#cp4943--count-min-snapshot-race-and-vet-checks) with normal timers.
 - [x] 2026-12-30 17:44 (0:02) CP4944 — Verified [Count-Min snapshot interchange](BENCHMARK.md#cp4944--count-min-snapshot-interoperability) across six formats with 24 loads, 408 sketches and 1,224 estimate comparisons.
-- [ ] CP4945 — Verify Count-Min benchmark registration, ordered inputs and seven untimed outputs per shape per build.
+- [x] 2026-12-30 17:50 (0:03) CP4945 — Both builds registered the benchmark and matched [ordered inputs](BENCHMARK.md#cp4945--count-min-snapshot-benchmark-inputs). Verified 126 outputs and reproduced all 18 heap rows.
+- [ ] CP4946 — Integrate Count-Min paired CPU scheduling, test rejection conditions and check prerequisites before timing.
 - [ ] Bloom CPU timing — Await terminal FTS-205 receipt, quiet host and stable primary controls.
 - [ ] HLL owned writer timing — Missing FTS-205 receipt. Loads 17.18/18.02/17.83 at 16:51 SGT exceeded 8. Require CP4931 controls before adoption.
 - [ ] Roaring split CPU timing — Await FTS-205, CP4493 host checks and stable controls. Loads 15.10/16.70/17.23 at 16:30 SGT exceeded 8. No production adoption.

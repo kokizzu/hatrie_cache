@@ -68001,3 +68001,28 @@ without timing. Use the nine CP4942 shapes in order with normal timers.
 Check seven untimed outputs and unchanged input counters per shape per
 build against the wire reference. Compare ordered input and output
 manifests before scheduling paired measurements.
+
+## CP4945 — Count-Min snapshot benchmark inputs
+
+On 63cfa1eeb with Go 1.26.11 linux/amd64,
+`make -s test-rpd215-snapshot-inputs` listed BenchmarkCountMinSketchSnapshot
+in both builds without timing it. The benchmark shares the wire fixture
+and calls only Snapshot inside b.Loop. Both builds passed the nine wire
+cases with normal timers. Seven calls per shape per build produced 126
+exact snapshots and preserved the input counters.
+
+The manifests matched byte for byte in CP4942 order. Each row records
+shape, call count, counter count, total count and SHA-256 digests of
+little-endian counters and the final encoded output. The manifest
+SHA-256 was `bc5258e4c6d8d95eebd750592da65a7bf339192a4d8822ebf961d06d35015cc0`.
+After fixture extraction `make -s test-rpd215-snapshot-owned-heap`
+reproduced all 18 CP4942 rows, including every batch total.
+
+For CP4946 require FTS-205, CP4927 host checks, normal timers, verified
+digest and order, and separate control and comparison receipts. Use one
+screened CPU and eight alternating pairs of 200 ms per arm per shape.
+Pass all nine unchanged-source controls before candidate warmup. Require
+arm and ratio spreads within 5%, control ratios within 5% of one and
+equal control heap metrics. Reject any increase in the median of paired
+CPU ratios, ratio of CPU medians, allocations or bytes. Require strictly
+fewer allocations and bytes on 2048x4 and 8193x4.
