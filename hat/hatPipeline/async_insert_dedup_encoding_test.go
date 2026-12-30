@@ -21,6 +21,82 @@ func dedupEncodingFixture(n int) AsyncInsertDedupRecord {
 	return r
 }
 
+func TestAsyncInsertDedupReplayCapacity(t *testing.T) {
+	for _, tc := range []struct {
+		count int
+		sizes []int
+	}{
+		{0, nil}, {1, []int{512}}, {64, []int{1}}, {64, []int{512}},
+		{1024, []int{1, 127, 128, 256, 512}}, {1025, []int{1}}, {4097, []int{1}},
+	} {
+		var wire []byte
+		var want []AsyncInsertDedupRecord
+		stringAllocs := 0
+		for i := 0; i < tc.count; i++ {
+			n := tc.sizes[i%len(tc.sizes)]
+			r := dedupEncodingFixture(n)
+			r.ExpiresAt = time.Unix(int64(i), 0).UTC()
+			frame, err := encodeAsyncInsertDedupFrame(r)
+			if err != nil {
+				t.Fatal(err)
+			}
+			wire = append(wire, frame...)
+			want = append(want, r)
+			if n > 1 {
+				stringAllocs += 2
+			}
+		}
+		var got []AsyncInsertDedupRecord
+		allocs := testing.AllocsPerRun(10, func() {
+			var err error
+			got, err = decodeAsyncInsertDedupFrames(wire)
+			if err != nil || got == nil || !slices.Equal(got, want) {
+				t.Fatalf("count=%d replay mismatch: %v", tc.count, err)
+			}
+		})
+		clear(wire)
+		if !slices.Equal(got, want) {
+			t.Fatal("replay retained input storage")
+		}
+		t.Logf("count=%d sizes=%v capacity=%d allocations=%g", tc.count, tc.sizes, cap(got), allocs)
+		if tc.count <= 1024 && (cap(got) != tc.count || allocs > float64(stringAllocs+min(tc.count, 1))) {
+			t.Errorf("count=%d excess replay storage", tc.count)
+		}
+		if tc.count > 1024 {
+			var previous []AsyncInsertDedupRecord
+			for _, r := range want {
+				previous = append(previous, r)
+			}
+			if cap(got) > cap(previous) {
+				t.Errorf("count=%d increased capacity from %d to %d", tc.count, cap(previous), cap(got))
+			}
+		}
+	}
+}
+
+func TestAsyncInsertDedupReplayTailErrors(t *testing.T) {
+	frame, err := encodeAsyncInsertDedupFrame(dedupEncodingFixture(128))
+	if err != nil {
+		t.Fatal(err)
+	}
+	prefix := bytes.Repeat(frame, 32)
+	bad := bytes.Clone(frame)
+	bad[len(bad)-1] ^= 1
+	invalid := bytes.Clone(frame)
+	invalid[8] = 0
+	binary.LittleEndian.PutUint32(invalid[len(invalid)-4:], crc32.Checksum(invalid[8:len(invalid)-4], asyncInsertDedupCRCTable))
+	for _, tail := range [][]byte{frame[:7], frame[:len(frame)-1], bad, []byte("bad!12345678")} {
+		if rows, err := decodeAsyncInsertDedupFrames(append(prefix, tail...)); rows != nil || err != ErrAsyncInsertDedupCorrupt {
+			t.Fatalf("tail length %d: rows=%d err=%v", len(tail), len(rows), err)
+		}
+	}
+	// A later truncated header must not mask an earlier invalid record.
+	want := ErrAsyncInsertDedupCorrupt.Error() + ": " + ErrAsyncInsertDedupInvalid.Error()
+	if rows, err := decodeAsyncInsertDedupFrames(append(append(prefix, invalid...), 0)); rows != nil || err == nil || err.Error() != want {
+		t.Fatalf("error precedence: rows=%d err=%v", len(rows), err)
+	}
+}
+
 func TestAsyncInsertDedupCompactFrames(t *testing.T) {
 	ctx := context.Background()
 	var records, want []AsyncInsertDedupRecord

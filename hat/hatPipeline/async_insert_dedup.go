@@ -573,6 +573,27 @@ func appendAsyncInsertDedupFrame(dst []byte, record AsyncInsertDedupRecord, maxB
 	return dst, nil
 }
 
+// Count only complete frame envelopes, without deciding validity or
+// error precedence. Bound speculative storage even on a corrupt ledger.
+func asyncInsertDedupReplayCapacity(data []byte) int {
+	// The caller has validated the first record.
+	count := 1
+	for len(data) >= 12 && string(data[:4]) == "HAD1" {
+		if count == 1024 {
+			// Resume the original doubling sequence at eight slots.
+			// Starting large shifts later growth to larger size classes.
+			return 8
+		}
+		n := int(binary.LittleEndian.Uint32(data[4:8]))
+		if n < 2+8+sha256.Size || n > len(data)-12 {
+			break
+		}
+		count++
+		data = data[12+n:]
+	}
+	return count
+}
+
 func decodeAsyncInsertDedupFrames(data []byte) ([]AsyncInsertDedupRecord, error) {
 	records := make([]AsyncInsertDedupRecord, 0)
 	for len(data) > 0 {
@@ -592,8 +613,11 @@ func decodeAsyncInsertDedupFrames(data []byte) ([]AsyncInsertDedupRecord, error)
 		if err != nil {
 			return nil, fmt.Errorf("%w: %v", ErrAsyncInsertDedupCorrupt, err)
 		}
-		records = append(records, record)
 		data = data[12+payloadLength:]
+		if len(records) == 0 {
+			records = make([]AsyncInsertDedupRecord, 0, asyncInsertDedupReplayCapacity(data))
+		}
+		records = append(records, record)
 	}
 	return records, nil
 }

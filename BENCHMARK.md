@@ -71985,3 +71985,32 @@ after on a busy host, including file syncs. Three follow-up runs of
 the whole deduplication test group took 0.161s combined. Test durations
 cannot establish throughput. CPU timing awaits CP4493 and FTS-205
 (12.15/13.18/12.06).
+
+## CP5113 — Bounded HAD1 replay sizing
+
+After validating the first record, count frame envelopes up to 1024
+records for a capacity hint. The decoder remains responsible for all
+errors in input order. No matching prior rejection found.
+
+TestAsyncInsertDedupReplayCapacity measured ten decodes per case.
+Capacity is retained record slots, not total allocated bytes.
+
+| Records / ID sizes | 42ea00a1c allocs | Retained allocs | Capacity before / after |
+| --- | ---: | ---: | ---: |
+| Empty | 0 | 0 | 0 / 0 |
+| 1 maximum | 3 | 3 | 1 / 1 |
+| 64 tiny | 7 | 1 | 69 / 64 |
+| 64 maximum | 135 | 129 | 69 / 64 |
+| 1024 mixed | 1650 | 1639 | 1396 / 1024 |
+| 4097 tiny | 16 | 13 | 4747 / 4747 |
+
+Rejected always starting larger ledgers at 1024 slots. That took six
+allocations for 4097 tiny records but retained 5026 slots. Start at
+eight instead to resume normal growth. Checked 1025 and 4097 against
+append growth. Do not retry the fixed 1024 seed unchanged.
+
+Clearing input left decoded records intact. Truncated and corrupt tails
+returned no partial rows and an earlier invalid record retained error
+precedence. Header lookahead can reserve unused slots on corrupt tails
+and adds work before replay. No CPU claim pending CP4493 and FTS-205
+(15.92/14.41/12.74).
