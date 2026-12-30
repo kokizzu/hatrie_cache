@@ -3,6 +3,7 @@ package hatDataStructure
 import (
 	"encoding/base64"
 	"fmt"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -43,6 +44,10 @@ func TestHyperLogLogSnapshotWire(t *testing.T) {
 				got := hll.Snapshot()
 				if got != want || !slices.Equal(raw, hll.registers) || (hll.registers == nil) != (state == "lazy") {
 					t.Fatal("snapshot bytes, metadata or source registers changed")
+				}
+				if os.Getenv("HATRIE_HLL_SNAPSHOT_HEAP") == "1" {
+					var results [10]HyperLogLogSnapshot
+					checkSnapshotHeapBatch(t, "hll", fmt.Sprintf("p%d/%s", p, state), hll.Snapshot, want, results[:])
 				}
 				if len(hll.registers) > 0 {
 					hll.registers[0] ^= 1

@@ -24,7 +24,8 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    hll-owned) fixtures=(hat/hatDataStructure/hyperloglog_snapshot_wire_test.go hat/hatDataStructure/testdata/hll_owned.go) ;;
+    hll-owned|hll-heap) fixtures=(hat/hatDataStructure/hyperloglog_snapshot_wire_test.go hat/hatDataStructure/testdata/hll_owned.go
+                                 hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     roaring-frames|roaring-split|roaring-heap|roaring-race|roaring-inputs|roaring-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go hat/hatDataStructure/roaring_snapshot_wire_test.go) ;;
     sparse-snapshot|sparse-reuse|sparse-split|sparse-heap|sparse-race|sparse-inputs|sparse-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
@@ -104,7 +105,7 @@ compare_snapshot_heap() {
     paste primary.heap split.heap | awk '$1 != $4 || $5 > $2 || $6 > $3 { print "heap gate failed", $0; bad=1 } END { exit bad }'
 }
 
-if [[ ${1:-} == hll-owned ]]; then
+if [[ ${1:-} == hll-owned || ${1:-} == hll-heap ]]; then
     src=hat/hatDataStructure/hyperloglog.go
     go version
     for arm in primary owned; do
@@ -114,6 +115,19 @@ if [[ ${1:-} == hll-owned ]]; then
             cp "${fixtures[1]}" hat/hatDataStructure/
         fi
         started=$SECONDS
+        if [[ $1 == hll-heap ]]; then
+            go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
+            GOMAXPROCS=1 HATRIE_HLL_SNAPSHOT_HEAP=1 ./"$arm.test" -test.v -test.run '^TestHyperLogLogSnapshotWire$' \
+                > "$arm.log" || { cat "$arm.log" >&2; exit 1; }
+            awk '$2 == "hll-heap" {
+                if (NF != 5 || seen[$3]++ || $4 !~ /^[0-9]+$/ || $5 !~ /^[0-9]+$/) exit 1
+                print $3, $4, $5
+            }' "$arm.log" > "$arm.heap"
+            test "$(wc -l < "$arm.heap")" -eq 51
+            echo "$arm allocations and bytes per ten snapshots in $((SECONDS-started))s including build"
+            cat "$arm.heap"
+            continue
+        fi
         go test -mod=readonly -race -count=1 -v -run '^TestHyperLogLog(SummaryLayoutAndSnapshotIsolation|EstimateMatchesFullScanAfterSnapshotRestore|SnapshotRestoreCandidateParity|SnapshotWire)$' \
             ./hat/hatDataStructure > "$arm.log" || { cat "$arm.log" >&2; exit 1; }
         awk '$1 == "---" && $2 == "PASS:" {print $3}' "$arm.log" | sort > "$arm.passed"
@@ -127,6 +141,16 @@ if [[ ${1:-} == hll-owned ]]; then
         go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
         echo "$arm cache build in $((SECONDS-started))s"
     done
+    if [[ $1 == hll-heap ]]; then
+        paste primary.heap owned.heap | awk '
+            $1 != $4 || $5 > $2 || $6 > $3 { print "heap regression", $0; bad=1 }
+            $1 == "p14/populated" || $1 == "p20/populated" {
+                targets++
+                if ($5 >= $2 || $6 >= $3) { print "missing reduction", $0; bad=1 }
+            }
+            END { exit (bad || targets != 2) }'
+        exit 0
+    fi
     cmp primary.passed owned.passed
     python3 -B "$repo/scripts/bloom_restore_frames.py" --hll-frames primary.test owned.test
     exit 0

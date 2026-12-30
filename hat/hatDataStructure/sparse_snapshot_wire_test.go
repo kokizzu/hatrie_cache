@@ -162,11 +162,18 @@ func TestSparseBitsetSnapshotWire(t *testing.T) {
 }
 
 func checkSnapshotHeap[T any](t *testing.T, family, name string, snapshot func() T, want T) {
+	var results [100]T
+	checkSnapshotHeapBatch(t, family, name, snapshot, want, results[:])
+}
+
+func checkSnapshotHeapBatch[T any](t *testing.T, family, name string, snapshot func() T, want T, results []T) {
+	if len(results) == 0 {
+		t.Fatal("heap comparison requires live outputs")
+	}
 	if runtime.GOMAXPROCS(0) != 1 {
 		t.Fatal("heap comparison requires one P")
 	}
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	var results [100]T
 	var before, after runtime.MemStats
 	var allocations, allocated [6]uint64
 	for sample := range allocations {

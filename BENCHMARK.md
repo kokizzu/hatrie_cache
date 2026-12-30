@@ -67645,3 +67645,43 @@ sampling, exact outputs, and identical raw Mallocs and TotalAlloc deltas
 across six batches per case and build. Finish unchanged controls first.
 Require both metrics lower for populated precisions 14 and 20 with no
 increases elsewhere. Keep CPU timing separate.
+
+## CP4930 — HyperLogLog snapshot heap comparison
+
+On 93b523d9a, Go 1.26.11 linux/amd64, `make -s test-hll-snapshot-heap`
+passed all 51 primary controls before building the owned writer. Six
+batches per case and build gave identical raw allocation counts and
+bytes within each build. All 6,120 retained snapshots matched the
+reference. One P, automatic GC disabled, no GC during measurement.
+
+Each row applies separately to allocated-zero and populated inputs.
+Values are the batch totals divided by ten. Lazy inputs at every
+precision used zero allocations and bytes in both builds. Each block
+represents ten percentage points of heap bytes saved.
+
+| Precision | Primary allocs | Primary B | Owned allocs | Owned B | Saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 4 | 1 | 24 | 1 | 24 | 0% · |
+| 5 | 2 | 96 | 1 | 48 | 50% █████ |
+| 6 | 2 | 192 | 1 | 96 | 50% █████ |
+| 7 | 2 | 352 | 1 | 176 | 50% █████ |
+| 8 | 2 | 704 | 1 | 352 | 50% █████ |
+| 9 | 2 | 1408 | 1 | 704 | 50% █████ |
+| 10 | 2 | 2816 | 1 | 1408 | 50% █████ |
+| 11 | 2 | 6144 | 1 | 3072 | 50% █████ |
+| 12 | 2 | 12288 | 1 | 6144 | 50% █████ |
+| 13 | 2 | 24576 | 1 | 12288 | 50% █████ |
+| 14 | 2 | 49152 | 1 | 24576 | 50% █████ |
+| 15 | 2 | 98304 | 1 | 49152 | 50% █████ |
+| 16 | 2 | 180224 | 1 | 90112 | 50% █████ |
+| 17 | 2 | 360448 | 1 | 180224 | 50% █████ |
+| 18 | 2 | 704512 | 1 | 352256 | 50% █████ |
+| 19 | 2 | 1409024 | 1 | 704512 | 50% █████ |
+| 20 | 2 | 2801664 | 1 | 1400832 | 50% █████ |
+
+The default populated case saved 24,576 bytes per snapshot and the
+maximum saved 1,400,832. Precision 4 tied. All 26 sparse and 26 Roaring
+rows reproduced their earlier totals after sharing the batch sampler.
+The isolated writer remains in testdata pending CPU and integration
+checks. CP4931 will check benchmark registration, ordered inputs and
+seven untimed outputs per case in each build before scheduling CPU work.

@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4930 HyperLogLog heap comparison — 2026-12-30 16:45 SGT
+
+On 93b523d9a confirmed missing test-hll-snapshot-heap (0.09s).
+Focused HLL tests failed on missing checkSnapshotHeapBatch (0.41s)
+then passed 66 checks (5.30s). HLL heap comparison passed in 23.72s
+including primary 18s and owned 5s. The sampler changed, so reran sparse
+(24.43s) and Roaring (25.06s) heap targets. Both matched prior totals.
+All scheduler waits and owned counts were zero. Verified removal of
+/tmp/hatrie-primary-fixtures.m7B1qJpR, /tmp/hatrie-primary-fixtures.Qv3GYfpK
+and /tmp/hatrie-primary-fixtures.1dyv0MpD.
+
 ## CP4929 HyperLogLog owned output — 2026-12-30 16:41 SGT
 
 On 0a442cb0d test-rpd197-frames failed for the missing HLL parser
