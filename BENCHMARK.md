@@ -71848,3 +71848,27 @@ fixed two-connector baseline including checksum in the separate wire
 test. Duplicate and empty IDs still fail. Caller rows and histories
 remained unchanged. A late inversion can add a scan before sorting.
 CPU timing awaits FTS-205 and CP4493 (10.72/10.70/10.28).
+
+## CP5107 — Ordered connector validation
+
+M-U01 validation reports strict ID order to the encoder. Ordered rows
+need no duplicate map. For unordered rows a separate pass checks every
+ID after field validation. No matching prior rejection found.
+
+TestMU01ConnectorSnapshotMarshalAllocations used 100 calls per case,
+64 connectors and 96 events. Counts below are allocations per call.
+
+| Operation | 6e5df480c | Rejected | Retained |
+| --- | ---: | ---: | ---: |
+| Ordered validation | 3 | 0 | 0 |
+| Ordered encoding | 4 | 1 | 1 |
+| Reversed validation | 3 | 4 | 3 |
+| Reversed encoding | 8 | 9 | 8 |
+
+Rejected allocating and populating the map inside the validation loop
+at the first inversion. It added one allocation on reversed input.
+Do not retry unchanged. The retained pass adds an unordered traversal
+and can detect a nonadjacent duplicate later. Decode and restore kept
+the same errors across eight ID layouts including checksummed unordered
+payloads. Frozen wire bytes passed. No CPU claim pending FTS-205 and
+CP4493 (8.03/9.44/9.85).

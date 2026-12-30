@@ -265,18 +265,16 @@ func (r *ConnectorRegistry) restoreSnapshot(snapshot ConnectorRegistrySnapshot, 
 }
 
 func marshalConnectorRegistrySnapshot(snapshot ConnectorRegistrySnapshot) ([]byte, error) {
-	if err := validateConnectorRegistrySnapshot(snapshot); err != nil {
+	ordered, err := validateConnectorSnapshotOrder(snapshot)
+	if err != nil {
 		return nil, err
 	}
 	// SnapshotState already emits ID order. Only copy caller data when
 	// canonicalizing an out-of-order snapshot.
 	connectors := snapshot.Connectors
-	for i := 1; i < len(connectors); i++ {
-		if connectors[i-1].Status.ID > connectors[i].Status.ID {
-			connectors = append([]ConnectorSnapshot(nil), connectors...)
-			sort.Slice(connectors, func(i, j int) bool { return connectors[i].Status.ID < connectors[j].Status.ID })
-			break
-		}
+	if !ordered {
+		connectors = append([]ConnectorSnapshot(nil), connectors...)
+		sort.Slice(connectors, func(i, j int) bool { return connectors[i].Status.ID < connectors[j].Status.ID })
 	}
 	historyLimit := normalizedConnectorHistoryLimit(snapshot.HistoryLimit)
 	encodedSize, ok := connectorSnapshotEncodedSize(connectors, historyLimit)
@@ -318,38 +316,66 @@ func marshalConnectorRegistrySnapshot(snapshot ConnectorRegistrySnapshot) ([]byt
 }
 
 func validateConnectorRegistrySnapshot(snapshot ConnectorRegistrySnapshot) error {
+	_, err := validateConnectorSnapshotOrder(snapshot)
+	return err
+}
+
+// validateConnectorSnapshotOrder also reports whether valid rows are in ID order.
+func validateConnectorSnapshotOrder(snapshot ConnectorRegistrySnapshot) (bool, error) {
 	if snapshot.HistoryLimit < 0 || snapshot.HistoryLimit > maxConnectorHistoryLimit || len(snapshot.Connectors) > maxConnectorSnapshotIDs {
-		return ErrConnectorSnapshotInvalid
+		return false, ErrConnectorSnapshotInvalid
 	}
 	historyLimit := normalizedConnectorHistoryLimit(snapshot.HistoryLimit)
-	seen := make(map[string]struct{}, len(snapshot.Connectors))
-	for _, saved := range snapshot.Connectors {
+	ordered := true
+	for i, saved := range snapshot.Connectors {
 		status := saved.Status
 		if status.ID == "" || len(status.ID) > maxConnectorSnapshotIDBytes || status.State > ConnectorStopped {
-			return ErrConnectorSnapshotInvalid
+			return false, ErrConnectorSnapshotInvalid
 		}
-		if _, exists := seen[status.ID]; exists {
-			return ErrConnectorSnapshotInvalid
+		if ordered && i > 0 {
+			previous := snapshot.Connectors[i-1].Status.ID
+			if status.ID == previous {
+				return false, ErrConnectorSnapshotInvalid
+			}
+			if status.ID < previous {
+				ordered = false
+			}
 		}
-		seen[status.ID] = struct{}{}
 		if len(status.LastError) > maxConnectorSnapshotErrBytes || len(saved.Events) > historyLimit {
-			return ErrConnectorSnapshotInvalid
+			return false, ErrConnectorSnapshotInvalid
 		}
 		previousSequence := uint64(0)
 		for _, event := range saved.Events {
 			if event.Sequence == 0 || event.Sequence <= previousSequence || event.Sequence > status.Generation || event.ID != status.ID || len(event.ID) > maxConnectorSnapshotIDBytes || event.From > ConnectorStopped || event.To > ConnectorStopped || len(event.Error) > maxConnectorSnapshotErrBytes {
-				return ErrConnectorSnapshotInvalid
+				return false, ErrConnectorSnapshotInvalid
 			}
 			previousSequence = event.Sequence
 		}
 		if len(saved.Events) > 0 && (saved.Events[len(saved.Events)-1].Sequence != status.Generation || saved.Events[len(saved.Events)-1].To != status.State) {
-			return ErrConnectorSnapshotInvalid
+			return false, ErrConnectorSnapshotInvalid
 		}
 	}
 	if totalConnectorSnapshotEvents(snapshot) > maxConnectorSnapshotEvents {
-		return ErrConnectorSnapshotInvalid
+		return false, ErrConnectorSnapshotInvalid
 	}
-	return nil
+	// Strictly increasing IDs are unique. For any other order, check
+	// all IDs after validating their lengths and the event bounds.
+	if !ordered && !uniqueConnectorIDs(snapshot.Connectors) {
+		return false, ErrConnectorSnapshotInvalid
+	}
+	return ordered, nil
+}
+
+func uniqueConnectorIDs(rows []ConnectorSnapshot) bool {
+	seen := make(map[string]struct{}, len(rows))
+	for i := range rows {
+		id := rows[i].Status.ID
+		if _, exists := seen[id]; exists {
+			return false
+		}
+		seen[id] = struct{}{}
+	}
+	return true
 }
 
 func normalizedConnectorHistoryLimit(historyLimit int) int {
