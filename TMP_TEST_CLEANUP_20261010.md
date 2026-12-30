@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5008 Binary snapshot decode controls — 2026-12-30 22:38 SGT
+
+- [x] `test-fts259-controls` failed on three missing schedule tests in 1.67s then passed all 75 in 1.69s. Verified 37 and 38 reported paths absent.
+- [x] `benchmark-binary-value-bytes-owned` stopped before build in 0.61s on missing FTS-205. Its receipt directory remained absent. `fts205-preflight` stopped in 0.26s on load 18.42/20.11/20.20.
+- [x] `test-binary-value-bytes-owned` passed in 13.48s. Primary build/checks took 6.12/0.45s and trial took 6.04/0.48s. Verified removal of `/tmp/hatrie-sql-in-rcj5xkep`. All temporary path audits returned zero.
+
 ## CP5007 Binary snapshot decode benchmark inputs — 2026-12-30 22:35 SGT
 
 - [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestSnapshotValueBinaryBytesInputs$'` reached the expected digest placeholder failure after 126 checks in 29.32s. Pinned the observed baseline digest.

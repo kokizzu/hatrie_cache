@@ -69684,3 +69684,26 @@ strings. The baseline manifest SHA-256 was
 `36f01b5b002f3973eda837a0f862f39765b7ebbeb1ef93669039de76cae997e9`.
 The CP5006 heap totals and CP5004 stack measurements reproduced.
 No CPU timing or production change.
+
+## CP5008 — Binary snapshot decode CPU controls
+
+Run `benchmark-binary-value-bytes-owned` on clean synchronized master
+after FTS-205 finishes or is rejected and host load permits timing.
+Require unused receipts under `binary-owned-001`, CP5006 heap and stack
+checks and the pinned CP5007 manifest in both builds. Screen 12 core
+intervals, monitor siblings and repeat readiness checks after building.
+
+Use one P and eight alternating pairs of 200 ms samples per case per
+phase. Require max/min at most 1.05 for both arms and paired ratios.
+All 18 same-source controls must pass before candidate warmup. Require
+each control ratio in [0.95, 1.05] and equal bytes and allocations.
+For both wire versions at 25, 127, 128 and 65536 bytes, require at least
+5% lower time by both median paired ratio and ratio of medians, fewer
+bytes and at least one fewer allocation in every pair. For the ten
+smaller cases reject increases in either timing metric or any pair's
+bytes or allocations.
+
+All 75 simulations passed, including 306 primary calls before comparison,
+an unstable last control, changed inputs and receipt reuse. Both builds
+reproduced the pinned manifest and resource results. Missing FTS-205
+and host loads above 8 prevented timing. No production change.

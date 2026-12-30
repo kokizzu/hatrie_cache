@@ -79715,7 +79715,9 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 22:26 (0:04) CP5005 — [Binary snapshot concurrent decoding](BENCHMARK.md#cp5005--binary-snapshot-concurrent-decoding) passed vet and race checks on both builds and reproduced CP5004.
 - [x] 2026-12-30 22:30 (0:02) CP5006 — [Binary snapshot decode heap comparison](BENCHMARK.md#cp5006--binary-snapshot-decode-heap-comparison) verified 2160 outputs. Four sizes per version saved 42.9–50.0% of allocated bytes.
 - [x] 2026-12-30 22:35 (0:03) CP5007 — [Binary snapshot decode benchmark inputs](BENCHMARK.md#cp5007--binary-snapshot-decode-benchmark-inputs) matched in all 18 cases with 126 calls per build.
-- [ ] CP5008 — Register binary byte decode CPU controls for all 18 cases and verify the schedule with simulations before timing.
+- [x] 2026-12-30 22:38 (0:01) CP5008 — [Binary snapshot decode CPU controls](BENCHMARK.md#cp5008--binary-snapshot-decode-cpu-controls) passed 75 simulations and verified all 18 inputs.
+- [ ] CP5009 — Screen binary decoding of fixed filter and sketch payloads for redundant Base64 allocations. Check prior failures and ownership before a paired trial.
+- [ ] Binary byte decode timing — Missing FTS-205. Load 18.42/20.11/20.20 above 8. Require CP5008 controls.
 - [ ] XOR snapshot encoding timing — Missing FTS-205. Load 18.83/20.30/20.70 above 8. Require CP5003 controls.
 - [ ] Cuckoo encoding timing — Await FTS-205 and a quiet host. Require CP4998 controls for all seven cases.
 - [ ] Cuckoo restore timing — Await FTS-205 and quiet host. Require CP4992 controls for all 50 cases.

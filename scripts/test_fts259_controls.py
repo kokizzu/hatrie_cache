@@ -42,7 +42,8 @@ class SparseControls(unittest.TestCase):
             spec = replace(getattr(gate, self.protocol), receipt=tmp / "controls.jsonl")
             suffix = {"HOTFIXED_LOAD": ".fixed.inputs", "HOTXOR_LOAD": ".xor.inputs",
                       "XORRESTORE": ".restore.inputs", "CUCKOORESTORE": ".cuckoo.inputs",
-                      "CUCKOO_OWNED": ".owned.inputs", "XOR_OWNED": ".xor-owned.inputs"}.get(self.protocol, ".inputs")
+                      "CUCKOO_OWNED": ".owned.inputs", "XOR_OWNED": ".xor-owned.inputs",
+                      "BINARY_OWNED": ".binary-owned.inputs"}.get(self.protocol, ".inputs")
             for arm in ("primary", spec.candidate):
                 (tmp / (arm + ".test")).write_text(arm)
                 (tmp / (arm + suffix)).write_text("".join(f"{cell} 7 deadbeef\n" for cell in spec.cells))
@@ -54,7 +55,7 @@ class SparseControls(unittest.TestCase):
 
             def sample(commands, cpu, cwd, name):
                 calls.append(name)
-                if self.protocol in ("XORRESTORE", "CUCKOORESTORE", "CUCKOO_OWNED", "XOR_OWNED"):
+                if self.protocol in ("XORRESTORE", "CUCKOORESTORE", "CUCKOO_OWNED", "XOR_OWNED", "BINARY_OWNED"):
                     saving = self.savings.get(name.removesuffix("/trial"), 0)
                     return (95, 34, 3 - saving) if saving else (100, 68, 3)
                 if self.protocol in ("HOTFIXED_LOAD", "HOTXOR_LOAD"):
@@ -291,6 +292,22 @@ class CuckooRestoreControls(XorRestoreControls):
         self.assertEqual(spec.cells[18:], tuple(c.replace("/built/", "/populated/") for c in gate.XORRESTORE.cells[21:]
                                                 if "/staged/" not in c))
         self.check_restore_limits(runner, spec, "BenchmarkCuckooRestore")
+
+
+class BinaryByteControls(XorRestoreControls):
+    protocol = "BINARY_OWNED"
+    savings = {f"v{v}_{n}": 1 for v in (1, 2) for n in (25, 127, 128, 65536)}
+
+    def test_selection_and_limits(self):
+        import fts259_controls as runner
+        spec = gate.BINARY_OWNED
+        self.assertEqual(runner.BINARY_INPUTS_SHA256, "36f01b5b002f3973eda837a0f862f39765b7ebbeb1ef93669039de76cae997e9")
+        self.assertEqual((spec.package, spec.candidate, spec.test),
+                         ("./hat/hatCache", "trial", "TestSnapshotValueBinaryBytesInputs"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/binary-owned-001/controls.jsonl"))
+        self.assertEqual((spec.pairs, spec.duration, spec.core_intervals, spec.quiet_core), (8, "200ms", 12, True))
+        self.assertEqual(spec.cells, tuple(f"v{v}_{n}" for n in (0, 1, 2, 3, 24, 25, 127, 128, 65536) for v in (1, 2)))
+        self.check_restore_limits(runner, spec, "BenchmarkSnapshotValueBinaryBytes")
 
 
 class XorSnapshotControls(XorRestoreControls):
