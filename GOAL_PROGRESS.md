@@ -79698,7 +79698,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 21:10 (0:01) CP4988 — [XOR restoration paired controls](BENCHMARK.md#cp4988--xor-restoration-paired-controls) passed 63 simulations and verified four manifests.
 - [x] 2026-12-30 21:17 (0:04) CP4989 — [Cuckoo snapshot restoration](BENCHMARK.md#cp4989--cuckoo-snapshot-restoration) saved one allocation on encoded inputs. Rejected the 64 B validator frame. Output parameter retained 40 B.
 - [x] 2026-12-30 21:22 (0:03) CP4990 — [Cuckoo restore safety](BENCHMARK.md#cp4990--cuckoo-restore-safety) passed vet, focused race checks and 24 Cuckoo cases per build.
-- [ ] CP4991 — Pin matched Cuckoo constructor, validator, entry and public store workloads across both builds before CPU controls.
+- [x] 2026-12-30 21:26 (0:02) CP4991 — [Cuckoo restoration inputs](BENCHMARK.md#cp4991--cuckoo-restoration-inputs) matched 18 direct and 32 public store cases in both builds.
+- [ ] CP4992 — Register and simulate paired Cuckoo CPU controls for all 50 cases. Require FTS-205 and a quiet host before timing.
 - [ ] XOR restore timing — Await FTS-205 and quiet host. Require CP4988 controls on 61 cases.
 - [ ] XOR hot load timing — Await FTS-205 and quiet host. Require CP4984 controls for all 60 cases.
 - [ ] Populated hot load timing — Await FTS-205 and quiet host. Require CP4980 controls on all 60 cases.

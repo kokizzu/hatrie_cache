@@ -69324,3 +69324,23 @@ operations returned zero values without changing the input.
 The 48 byte and 60 fixed workload manifests matched across builds.
 These checks establish parity for the tested cases. Direct Cuckoo
 benchmark inputs and stable CPU controls remain outstanding.
+
+## CP4991 — Cuckoo restoration inputs
+
+On 2026-12-30, `inspect-cuckoo-restore` matched all 50 ordered
+`BenchmarkCuckooRestore` inputs on 7dbeb7253 and the CP4989 overlay.
+The manifest SHA-256 is
+`0169cc36b2de57839f7bd16c38d09ce807ef32eb1224b7a87b012656674ff350`.
+
+The constructor, standalone validator and entry validator each cover
+64 and 8192 buckets at 75% occupancy, omitted and explicit zero data,
+a CRLF payload decoding to five bytes, and corruption at byte 1024.
+The 18 checks pin error offsets, zero results on failure and the
+constructor's normalized payload, nil state and fingerprint capacity.
+
+The 32 public loads cross LevelDB and Pebble with JSON and binary,
+two value limits and four records (both populated sizes, empty and
+a string control). Verify hot or cold placement, load counts and
+hydrated data. Only LoadWithPolicy is inside the store timer.
+The 108 earlier inputs still matched. CP4989 allocation and frame
+results reproduced. No CPU samples or production changes.

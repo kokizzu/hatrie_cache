@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4991 Cuckoo inputs — 2026-12-30 21:26 SGT
+
+Baseline digest capture took 17.89s. All 50 subtests passed and the
+placeholder digest failed as intended. Owned temp count was zero.
+After pinning the digest, `inspect-cuckoo-restore` passed in 57.08s
+(baseline build/check 19.09/4.11s, trial 30.28/3.23s). The concurrent
+XOR regression run passed 123 tests in 18.36s. Its cleanup audit
+reported only the running comparison's `/tmp/hatrie-sql-in-u0mc5psy`.
+Verified that exact path absent and owned temp count zero after exit.
+
 ## CP4990 Cuckoo safety — 2026-12-30 21:22 SGT
 
 The focused baseline passed 15 checks in 17.77s. The two-build

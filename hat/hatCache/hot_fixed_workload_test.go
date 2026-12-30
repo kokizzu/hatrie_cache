@@ -25,7 +25,7 @@ func hotFixedWorkloads(tb testing.TB) []hotFixedWorkload {
 	tb.Helper()
 	entries := populatedHotEntries(tb)
 	entries = append(entries, snapshotEntry{Key: "s", Type: "string", String: strings.Repeat("control", 32), Stats: entries[0].Stats})
-	return hotRecordWorkloads(tb, entries)
+	return hotRecordWorkloads(tb, entries, "")
 }
 
 func hotXorWorkloads(tb testing.TB) []hotFixedWorkload {
@@ -39,7 +39,7 @@ func hotXorWorkloads(tb testing.TB) []hotFixedWorkload {
 		{Key: "empty", Type: "xor_filter", XorFilter: &xorFilterSnapshot{Built: true, ExpectedItems: 8}, Stats: stats},
 		{Key: "staged", Type: "xor_filter", XorFilter: &staged, Stats: stats},
 		{Key: "s", Type: "string", String: strings.Repeat("control", 32), Stats: stats},
-	})
+	}, "xor_filter")
 }
 
 func largeXorSnapshot(tb testing.TB) xorFilterSnapshot {
@@ -59,12 +59,12 @@ func largeXorSnapshot(tb testing.TB) xorFilterSnapshot {
 	return filter.Snapshot()
 }
 
-func hotRecordWorkloads(tb testing.TB, entries []snapshotEntry) []hotFixedWorkload {
+func hotRecordWorkloads(tb testing.TB, entries []snapshotEntry, labelByKeyType string) []hotFixedWorkload {
 	tb.Helper()
 	var cases []hotFixedWorkload
 	for _, original := range entries {
 		label := original.Type
-		if original.Type == "xor_filter" {
+		if original.Type == labelByKeyType {
 			label = original.Key
 		}
 		size, err := snapshotOperationValueSize(snapshotOperation{entry: original})

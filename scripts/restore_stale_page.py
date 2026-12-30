@@ -549,7 +549,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
     restore_costs, restore_frames = [], []
     if cuckoo:
         source = source.with_name("cuckoo_filter.go")
-        tests += ("CuckooFilterRestoreOwnership", "CuckooFilterRestoreErrorPrecedence",
+        tests += ("CuckooRestoreInputs", "CuckooFilterRestoreOwnership", "CuckooFilterRestoreErrorPrecedence",
                   "CuckooFilterConcurrentRestore", "CuckooFilterSnapshotValidationRejectsCorruptPayload",
                   "CuckooFilterSnapshotValidationRejectsInconsistentEmptyState")
     if restore:
@@ -661,6 +661,11 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
                 restore_costs.append(counts)
                 print(arm, "restore allocations", counts, flush=True)
             if cuckoo:
+                manifest = re.findall(r"hot-cuckoo-input (.+)", result.stdout)
+                if (result.stdout.count("--- PASS: TestCuckooRestoreInputs/") != 50
+                        or len(manifest) != 50 or len({row.split()[0] for row in manifest}) != 50):
+                    raise ValueError("incomplete Cuckoo restore manifest")
+                (root / f"{arm}.cuckoo.inputs").write_text("\n".join(manifest) + "\n")
                 for case, expected_count in (("RestoreOwnership", 11), ("RestoreErrorPrecedence", 9),
                                              ("ConcurrentRestore", 4)):
                     if result.stdout.count("--- PASS: TestCuckooFilter" + case + "/") != expected_count:
@@ -705,6 +710,10 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
                   f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
         from fts259_controls import gate, storage_inputs
         print("Hot byte inputs", storage_inputs(root, gate.HOTBYTE_LOAD), flush=True)
+        if cuckoo:
+            if (root / "primary.cuckoo.inputs").read_bytes() != (root / "trial.cuckoo.inputs").read_bytes():
+                raise ValueError("Cuckoo restore workloads differ")
+            print("50 Cuckoo restore inputs matched", flush=True)
         if fixed:
             print("Fixed hot inputs", storage_inputs(root, gate.HOTFIXED_LOAD), flush=True)
         if xor:
