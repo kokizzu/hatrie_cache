@@ -66818,3 +66818,15 @@ ties and ratios above 0.90 for full or 1.03 elsewhere failed as required.
 A failed empty control prevented comparison. A failed escaped comparison
 left full unmeasured. No schedule 002 receipts existed. At 13:56 SGT
 loads were 13.83/16.09/17.09 with 15 runnable. No timing or promotion.
+
+## CP4894 CH-34 IP JSON boundary parity — 2026-12-30
+
+On 2874d199f run `make -s test-sql-ip-json-primary` through the heavy
+scheduler before and after adding TestSQLIPJSONBoundaries. Primary and
+append matched JSON encoding of the canonical address string on all
+2,400 generated cases each. The cases cover 256 IPv6 zero-group masks,
+1,024 IPv4 octet variations and their 1,024 mapped forms, plus 96 single
+bit changes to the mapped prefix. These counts include repeated inputs.
+The public SQLIPv6 array permits mapped addresses even though the parser
+rejects them. The eight benchmark inputs stayed fixed and all 24 pairs
+reproduced the same allocation counts and capacities. No CPU timing.

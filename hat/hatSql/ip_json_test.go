@@ -86,6 +86,51 @@ func TestSQLIPJSONParity(t *testing.T) {
 	}
 }
 
+// Keep the broader correctness matrix separate from the eight timed cases.
+func TestSQLIPJSONBoundaries(t *testing.T) {
+	check := func(ip json.Marshaler, addr netip.Addr) {
+		t.Helper()
+		want, err := json.Marshal(addr.String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, encoder := range []json.Marshaler{ip, (ipJSONCase{ip: ip}).candidate()} {
+			got, err := encoder.MarshalJSON()
+			if err != nil || !bytes.Equal(got, want) {
+				t.Fatalf("%T %s = %q, %v, want %q", encoder, addr, got, err, want)
+			}
+		}
+	}
+
+	// Exercise every zero-run placement, including ties and isolated zeros.
+	for mask := range 256 {
+		var ip SQLIPv6
+		for i, group := range [...]uint16{1, 0xf, 0x10, 0xff, 0x100, 0xfff, 0x1000, 0xffff} {
+			if mask&(1<<i) != 0 {
+				binary.BigEndian.PutUint16(ip[2*i:], group)
+			}
+		}
+		check(ip, netip.AddrFrom16(ip))
+	}
+
+	// The public array can contain mapped addresses even though parsing
+	// rejects them. Check every decimal width at each octet position.
+	for i := range 4 {
+		for value := range 256 {
+			octets := [4]byte{9, 10, 99, 100}
+			octets[i] = byte(value)
+			addr := netip.AddrFrom4(octets)
+			check(SQLIPv4(binary.BigEndian.Uint32(octets[:])), addr)
+			check(SQLIPv6(addr.As16()), netip.AddrFrom16(addr.As16()))
+		}
+	}
+	for bit := range 96 {
+		ip := netip.AddrFrom4([4]byte{192, 0, 2, 1}).As16()
+		ip[bit/8] ^= 1 << (bit % 8)
+		check(SQLIPv6(ip), netip.AddrFrom16(ip))
+	}
+}
+
 func TestSQLIPJSONAllocations(t *testing.T) {
 	if os.Getenv("HATRIE_IP_JSON_ALLOC") != "1" {
 		t.Skip("isolated allocation screen only")

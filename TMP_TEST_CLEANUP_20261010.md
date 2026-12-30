@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4894 IP JSON boundaries — 2026-12-30 13:59 SGT
+
+On 2874d199f test-sql-ip-json-primary passed at 13:58 and 13:59.
+The heavy scheduler reported no wait and 42.34s baseline, 43.95s
+expanded. Both immediate audits returned zero. Confirmed removal of
+/tmp/hatrie-primary-fixtures.3kdRp1fQ and /tmp/hatrie-primary-fixtures.HgXcSED8.
+
 ## CP4893 entries schedule — 2026-12-30 13:56 SGT
 
 On 97f3dd96f test-fts073-controls passed 334 tests at 13:54 (61.78s)
