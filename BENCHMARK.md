@@ -69739,3 +69739,17 @@ and 1872 B. The fixed path through the caller of Encode fell from
 controls matched primary heap totals and the CP5007 manifest. A
 separate dynamic-only regression run reproduced CP5006. Fixed payload
 heap bytes, race checks and CPU timing remain open.
+
+## CP5010 — Fixed binary decode concurrency
+
+On 5fcd25166, primary and the CP5009 overlay passed package vet and
+focused race checks with four Ps. For each of nine records, four
+readers each retained eight entries. All 288 entries per build matched
+before and after clearing the shared source and forcing GC. The input
+remained unchanged. Both builds rejected 576 truncated or extended
+records and 16 malformed inner payloads with the expected errors and
+no partial results. All five legacy JSON payload tests passed.
+
+The non-race run reproduced CP5009 allocation counts and stack frames.
+Dynamic byte controls matched the CP5007 manifest and baseline costs.
+Fixed payload heap bytes and CPU timing remain open.

@@ -551,9 +551,10 @@ def binary_value_bytes(safety=False, cpu=False, fixed=False):
              "SnapshotValueBinaryRejectsImpossibleCollectionCountsBeforeAllocation",
              "LevelDBBinaryMapSliceSetUseBinaryValuePayloads", "CommandJournalBinaryPreservesDynamicValues")
     if fixed:
-        tests += ("FixedBinaryDecodeOwnership", "LevelDBBinaryXorFilterEncodesStagedValues")
-        tests += tuple(f"LevelDBBinary{kind}UsesBinaryValuePayload" for kind in
-                       ("BloomFilter", "CountMinSketch", "HyperLogLog", "CuckooFilter", "XorFilter"))
+        tests += ("FixedBinaryDecodeOwnership", "FixedBinaryDecodeRetention", "LevelDBBinaryXorFilterEncodesStagedValues")
+        tests += tuple(f"LevelDBBinary{kind}{suffix}" for kind in
+                       ("BloomFilter", "CountMinSketch", "HyperLogLog", "CuckooFilter", "XorFilter")
+                       for suffix in ("UsesBinaryValuePayload", "StillReadsLegacyJSONPayload"))
     fixed_costs = []
     targets = ("bf", "cms", "hll", "cf", "built", "large")
     controls = ("empty", "staged", "control")
@@ -591,6 +592,12 @@ def binary_value_bytes(safety=False, cpu=False, fixed=False):
                 raise ValueError("unexpected binary byte input order or call count")
             (root / f"{arm}.binary-owned.inputs").write_text("\n".join(manifest) + "\n")
             if fixed:
+                for key in targets + controls:
+                    prefix = f"--- PASS: TestFixedBinaryDecodeRetention/{key}/concurrent/reader"
+                    if result.stdout.count(prefix) != 4:
+                        raise ValueError(f"missing concurrent readers for {key}")
+                print(arm, "288 fixed entries retained, 576 malformed records and 16 malformed payloads rejected",
+                      flush=True)
                 samples = re.findall(r"fixed-binary-cost (\w+) (\d+)", result.stdout)
                 if tuple(name for name, _ in samples) != targets + controls:
                     raise ValueError("missing fixed binary decoder cases")
@@ -1105,6 +1112,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--binary-value-bytes", action="store_true")
     mode.add_argument("--fixed-binary-decode", action="store_true")
+    mode.add_argument("--fixed-binary-decode-safety", action="store_true")
     mode.add_argument("--binary-value-bytes-safety", action="store_true")
     mode.add_argument("--binary-value-bytes-cpu", action="store_true")
     mode.add_argument("--hot-bytes", action="store_true")
@@ -1150,8 +1158,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.fixed_binary_decode:
-        binary_value_bytes(fixed=True)
+    if args.fixed_binary_decode or args.fixed_binary_decode_safety:
+        binary_value_bytes(fixed=True, safety=args.fixed_binary_decode_safety)
         return
     if args.binary_value_bytes or args.binary_value_bytes_safety or args.binary_value_bytes_cpu:
         binary_value_bytes(safety=args.binary_value_bytes_safety, cpu=args.binary_value_bytes_cpu)

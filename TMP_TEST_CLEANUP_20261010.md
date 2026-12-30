@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5010 Fixed binary decode concurrency — 2026-12-30 22:49 SGT
+
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestFixedBinaryDecodeRetention$'` passed 55 baseline tests in 17.55s after a 2.60s wait.
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=test-fixed-binary-decode-safety` passed in 158.37s. Primary vet/build/checks took 6.84/52.28/1.46s and trial took 43.54/52.44/1.42s. Verified removal of `/tmp/hatrie-sql-in-x1f96ak9`.
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=test-fixed-binary-decode-owned` verified the expanded non-race suite in 16.10s after a 17.43s wait. Primary build/checks took 5.13/0.48s and trial took 9.67/0.47s. Verified removal of `/tmp/hatrie-sql-in-6l3geg4z`. All three temporary path audits returned zero.
+
 ## CP5009 Fixed binary payload decoding — 2026-12-30 22:43 SGT
 
 - [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestFixedBinaryDecodeOwnership$'` passed 10 baseline tests in 16.81s.

@@ -84,6 +84,64 @@ func fixedBinaryEntries(tb testing.TB) []snapshotEntry {
 		snapshotEntry{Key: "control", Type: "string", String: "unchanged"})
 }
 
+func TestFixedBinaryDecodeRetention(t *testing.T) {
+	for _, want := range fixedBinaryEntries(t) {
+		t.Run(want.Key, func(t *testing.T) {
+			wire, err := marshalLevelDBEntryBinary(want)
+			if err != nil {
+				t.Fatal(err)
+			}
+			before := bytes.Clone(wire)
+			trailing := append(bytes.Clone(wire), 0)
+			if want.Type != "string" {
+				_, payload := levelDBBinaryValuePayloadForTest(t, wire)
+				if !snapshotValueDataIsBinary(payload) {
+					t.Fatal("expected binary snapshot payload")
+				}
+				if got, err := unmarshalSnapshotValueBinary(payload[:len(payload)-1]); got != nil || err != io.ErrUnexpectedEOF {
+					t.Fatalf("truncated payload: %v", err)
+				}
+				if got, err := unmarshalSnapshotValueBinary(append(bytes.Clone(payload), 0)); got != nil || err == nil || err.Error() != "hatriecache: invalid trailing binary snapshot value data" {
+					t.Fatalf("trailing payload: %v", err)
+				}
+			}
+			var saved [4][8]snapshotEntry
+			t.Run("concurrent", func(t *testing.T) {
+				for i := range saved {
+					t.Run("reader", func(t *testing.T) {
+						t.Parallel()
+						for j := range saved[i] {
+							got, err := decodeLevelDBEntryForKey(want.Key, wire)
+							if err != nil || !reflect.DeepEqual(got, want) {
+								t.Fatalf("decode %d: %v", j, err)
+							}
+							saved[i][j] = got
+							if partial, err := decodeLevelDBEntryForKey(want.Key, wire[:len(wire)-1]); err != io.ErrUnexpectedEOF || !reflect.DeepEqual(partial, snapshotEntry{}) {
+								t.Fatalf("truncated record: %v", err)
+							}
+							if partial, err := decodeLevelDBEntryForKey(want.Key, trailing); err == nil || err.Error() != "hatriecache: invalid trailing binary leveldb entry data" || !reflect.DeepEqual(partial, snapshotEntry{}) {
+								t.Fatalf("trailing record: %v", err)
+							}
+						}
+					})
+				}
+			})
+			if !bytes.Equal(wire, before) {
+				t.Fatal("shared record changed")
+			}
+			clear(wire)
+			runtime.GC()
+			for _, row := range saved {
+				for _, got := range row {
+					if !reflect.DeepEqual(got, want) {
+						t.Fatal("retained entry changed after source reuse")
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestFixedBinaryDecodeOwnership(t *testing.T) {
 	for _, want := range fixedBinaryEntries(t) {
 		t.Run(want.Key, func(t *testing.T) {
