@@ -36140,6 +36140,10 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5036 Journal reconciliation — 2026-12-31 00:48 SGT
+
+- [x] Agent helper test PKG=./hat/hatCache RUN=^Test.*Outbox passed 31 baseline checks in 17.88s. RUN=^TestReplicationOutbox(AttachJournal|Reconcile) failed only the new allocation ceiling in 15.29s. After sharing the encoder, GOFLAGS=-count=20 passed 640 outbox checks in 31.71s and GOFLAGS=-race passed 27 in 33.84s. No scheduler waits. Deferred close and t.TempDir handled both journal and store. All four immediate optimization-tmp-current-status audits returned zero.
+
 ## CP5035 Outbox recovery — 2026-12-31 00:43 SGT
 
 - [x] Agent helper test PKG=./hat/hatCache RUN=^Test.*Outbox passed 25 baseline checks in 16.76s. RUN=^TestReplicationOutboxRecovery found matching control and recovery counts below the savings gate in 15.19s. GOFLAGS=-count=20 passed 560 checks in 23.44s and again in 23.26s after changing receivers to avoid struct copies. GOFLAGS=-race passed 24 in 35.15s. No scheduler waits. Deferred close and t.TempDir handled fixtures. All five immediate optimization-tmp-current-status audits returned zero.

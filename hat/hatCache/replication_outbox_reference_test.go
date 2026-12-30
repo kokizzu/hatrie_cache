@@ -5,9 +5,69 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"path/filepath"
 	"testing"
 	"time"
 )
+
+func TestReplicationOutboxAttachJournal(t *testing.T) {
+	journal, err := OpenCommandJournal(filepath.Join(t.TempDir(), "commands.journal"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer journal.Close()
+	for _, id := range []uint64{17, 300} {
+		record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(id, 32))
+		request := CacheCommandRequest{Command: "SETSTR", Key: record.Result.Key, Value: "value"}
+		journal.mu.Lock()
+		_, _, err := journal.writeWithOutboxWithoutSyncLocked(request, &record)
+		journal.mu.Unlock()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecBinary, ReplicationOutboxCodecJSON} {
+		t.Run(string(codec), func(t *testing.T) {
+			store, err := OpenLevelDBReplicationOutboxWithOptions(t.TempDir(), ReplicationOutboxOptions{Codec: codec})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			if err := store.putJob(replicationOutboxBenchmarkJob(17, 64)); err != nil {
+				t.Fatal(err)
+			}
+			read := func(id uint64) []byte {
+				t.Helper()
+				data, err := store.db.Get(replicationOutboxLevelDBJobKey(id), nil)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return data
+			}
+			existing := read(17)
+			zero, err := store.marshalReference(300, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			full, err := store.marshalJob(replicationOutboxJob{ID: 300})
+			if err != nil || !bytes.Equal(zero, full) {
+				t.Fatalf("zero sequence must retain full encoding: %v", err)
+			}
+			want, err := store.marshalJob(replicationOutboxJob{ID: 300, JournalSequence: 2})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for range 2 {
+				if err := store.AttachJournal(journal); err != nil {
+					t.Fatal(err)
+				}
+				if !bytes.Equal(read(17), existing) || !bytes.Equal(read(300), want) {
+					t.Fatal("reconciliation replaced an existing job or wrote different reference bytes")
+				}
+			}
+		})
+	}
+}
 
 func TestReplicationOutboxReferenceV2(t *testing.T) {
 	store, err := OpenLevelDBReplicationOutbox(t.TempDir())

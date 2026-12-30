@@ -201,10 +201,7 @@ func (store *ReplicationOutboxStore) AttachJournal(journal *CommandJournal) erro
 		if err != nil || exists {
 			return err
 		}
-		data, err := store.marshalJob(replicationOutboxJob{
-			ID:              record.ID,
-			JournalSequence: record.JournalSequence,
-		})
+		data, err := store.marshalReference(record.ID, record.JournalSequence)
 		if err != nil {
 			return err
 		}
@@ -326,24 +323,18 @@ func (store *ReplicationOutboxStore) putJob(job replicationJob) error {
 	if store == nil || job.id == 0 {
 		return nil
 	}
-	var record replicationOutboxJob
-	reference := store.levelDB && job.journalSeq != 0 && store.journal != nil
-	if reference {
-		record = replicationOutboxJob{ID: job.id, JournalSequence: job.journalSeq}
-	} else {
-		record = newReplicationOutboxJob(job)
+	if store.levelDB && job.journalSeq != 0 && store.journal != nil {
+		data, err := store.marshalReference(job.id, job.journalSeq)
+		if err != nil {
+			return err
+		}
+		return store.writeLevelDBReference(replicationOutboxLevelDBJobKey(job.id), data)
 	}
+	record := newReplicationOutboxJob(job)
 	if store.levelDB {
-		var data []byte
-		if reference && store.codec == ReplicationOutboxCodecBinary {
-			// Only a journal-backed reference has a guaranteed empty result.
-			data = marshalReplicationOutboxReferenceBinary(job.id, job.journalSeq)
-		} else {
-			var err error
-			data, err = store.marshalJob(record)
-			if err != nil {
-				return err
-			}
+		data, err := store.marshalJob(record)
+		if err != nil {
+			return err
 		}
 		if record.JournalSequence != 0 && len(record.Tasks) == 0 {
 			return store.writeLevelDBReference(replicationOutboxLevelDBJobKey(job.id), data)
@@ -444,6 +435,14 @@ func (store *ReplicationOutboxStore) setDeadLetters(deadSeq uint64, deadLetters 
 	store.snapshot.DeadSeq = deadSeq
 	store.snapshot.DeadLetters = cloneReplicationDeadLetters(deadLetters)
 	return store.saveLocked()
+}
+
+func (store *ReplicationOutboxStore) marshalReference(id, sequence uint64) ([]byte, error) {
+	// These records contain only IDs, so there is no result to validate.
+	if sequence != 0 && store.codec == ReplicationOutboxCodecBinary {
+		return marshalReplicationOutboxReferenceBinary(id, sequence), nil
+	}
+	return store.marshalJob(replicationOutboxJob{ID: id, JournalSequence: sequence})
 }
 
 func (store *ReplicationOutboxStore) marshalJob(record replicationOutboxJob) ([]byte, error) {

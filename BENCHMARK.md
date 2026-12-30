@@ -70476,3 +70476,25 @@ Mutation isolation and page cursors passed for both codecs and file
 snapshots. Explicit empty lists in older JSON retained their expected
 shape. This is an allocation result for populated jobs. No timing at
 load 12.21/13.66/14.00.
+
+## CP5036 — Journal reconciliation encoding
+
+AttachJournal used the general encoder even when only two IDs were
+present. Share the binary reference encoder with putJob for nonzero
+sequences. JSON and zero sequences still use the general encoder.
+The journal scan, existence check and 512-record flush are unchanged.
+
+TestReplicationOutboxReconcileAllocations measured the extracted
+d3dab4c88 encoding step on Go 1.26.11 with ID 300 and sequence 2.
+The original path exceeded the one-allocation ceiling. All 20 repeats
+passed after the change, with 100 calls per run.
+
+| Binary encoding | Before | Verified upper bound | Minimum saving |
+| --- | ---: | ---: | ---: |
+| Allocations per missing reference | 3 | 1 | 2 |
+
+TestReplicationOutboxAttachJournal attached a real journal twice for
+each codec. The full job at ID 17 stayed byte-identical and the missing
+ID 300 matched the general encoder. Zero sequence fallback was checked
+separately since valid journal entries require matching sequence IDs.
+No end-to-end timing at load 13.73/13.34/13.74.

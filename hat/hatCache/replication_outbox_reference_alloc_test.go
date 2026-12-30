@@ -8,6 +8,19 @@ import (
 	"github.com/syndtr/goleveldb/leveldb/util"
 )
 
+func TestReplicationOutboxReconcileAllocations(t *testing.T) {
+	store := &ReplicationOutboxStore{codec: ReplicationOutboxCodecBinary}
+	allocs := testing.AllocsPerRun(100, func() {
+		data, err := store.marshalReference(300, 2)
+		if err != nil || len(data) == 0 {
+			t.Fatalf("encode reference: %v", err)
+		}
+	})
+	if allocs > 1 {
+		t.Errorf("binary reconciliation used %.0f allocations, want at most one", allocs)
+	}
+}
+
 func TestReplicationOutboxRecoveryAllocations(t *testing.T) {
 	const count = 8
 	for _, codec := range []ReplicationOutboxCodec{ReplicationOutboxCodecBinary, ReplicationOutboxCodecJSON} {
