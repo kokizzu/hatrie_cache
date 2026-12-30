@@ -195,6 +195,11 @@ func TestFixedBinaryDecodeOwnership(t *testing.T) {
 }
 
 func TestContainerBinaryDecodeOwnership(t *testing.T) {
+	checkBinaryDecodeOwnership(t, containerBinaryEntries(t), "container", false)
+}
+
+func containerBinaryEntries(t *testing.T) []snapshotEntry {
+	t.Helper()
 	var entries []snapshotEntry
 	for _, tc := range []struct {
 		name string
@@ -230,7 +235,70 @@ func TestContainerBinaryDecodeOwnership(t *testing.T) {
 			snapshotEntry{Key: "roaring_" + tc.name, Type: "roaring_bitmap", RoaringBitmap: &rs},
 			snapshotEntry{Key: "sparse_" + tc.name, Type: "sparse_bitset", SparseBitset: &ss})
 	}
-	checkBinaryDecodeOwnership(t, entries, "container", false)
+	return entries
+}
+
+func TestContainerBinaryWriterParity(t *testing.T) {
+	for _, entry := range containerBinaryEntries(t) {
+		t.Run(entry.Key, func(t *testing.T) {
+			want, err := marshalFixedLevelDBEntryBinaryBufferedForTest(entry)
+			if err != nil {
+				t.Fatal(err)
+			}
+			prefix := []byte("prefix")
+			wire, err := appendReplicationValueBinary(bytes.Clone(prefix), entry)
+			if err != nil {
+				t.Fatal(err)
+			}
+			dst := make([]byte, len(prefix), len(wire))
+			copy(dst, prefix)
+			var record, got []byte
+			storage := testing.AllocsPerRun(30, func() {
+				record, err = marshalLevelDBEntryBinary(entry)
+				if err != nil || !bytes.Equal(record, want) {
+					t.Fatalf("storage differs from buffered encoding: %v", err)
+				}
+			})
+			reuse := testing.AllocsPerRun(30, func() {
+				got, err = appendCanonicalReplicationValueBinary(dst, entry)
+				if err != nil || !bytes.Equal(got, wire) || &got[0] != &dst[0] {
+					t.Fatalf("replication differs from validated encoding or replaced destination: %v", err)
+				}
+			})
+			if !raceEnabled && (storage != 1 || reuse != 0) {
+				t.Errorf("allocations for storage/reuse = %.0f/%.0f, want 1/0", storage, reuse)
+			}
+			// Two extra characters invalidate the length hint. Four preserve
+			// alignment but make the predicted decoded size too large.
+			var payload *string
+			if entry.RoaringBitmap != nil {
+				c := &entry.RoaringBitmap.Containers[0]
+				payload = &c.Values
+				if c.Kind == roaringBitmapContainerKindBits {
+					payload = &c.Bits
+				}
+			} else {
+				c := &entry.SparseBitset.Containers[0]
+				payload = &c.Values
+				if c.Kind == sparseBitsetContainerKindBits {
+					payload = &c.Bits
+				}
+			}
+			original := *payload
+			for _, wrap := range []string{"\r\n", "\r\n\r\n"} {
+				*payload = original[:2] + wrap + original[2:]
+				record, err = marshalLevelDBEntryBinary(entry)
+				if err != nil || !bytes.Equal(record, want) {
+					t.Fatalf("%q storage fallback changed bytes: %v", wrap, err)
+				}
+				clear(dst[len(dst):cap(dst)])
+				got, err = appendCanonicalReplicationValueBinary(dst, entry)
+				if err != nil || !bytes.Equal(got, wire) || &got[0] != &dst[0] {
+					t.Fatalf("%q replication fallback changed bytes or destination: %v", wrap, err)
+				}
+			}
+		})
+	}
 }
 
 func checkBinaryDecodeOwnership(t *testing.T, entries []snapshotEntry, family string, measure bool) {

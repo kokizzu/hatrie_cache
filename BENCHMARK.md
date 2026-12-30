@@ -69878,3 +69878,29 @@ hint. Base64 errors retain their byte offsets, including after a wrapped
 first container. Storage returns no partial record. Replication preserves
 the visible prefix, backing pointer and capacity. Spare bytes beyond the
 returned length are outside this check.
+
+## CP5016 — Bitmap writer size hints
+
+On b1d7a96fb, the size and write loops in zz_leveldb_base64_storage.go
+both call snapshotBase64DecodedSizeHint. Canonical replication shares
+these loops. Each hint reads the length and at most two padding bytes.
+Only the write loop decodes the payload.
+
+TestContainerBinaryWriterParity used testing.AllocsPerRun(30) with an
+exact-capacity replication destination and compared every output against
+buffered storage or validated replication. Both families passed these
+allocation checks. Each block represents one allocation per record.
+
+| Containers per family | Storage | Reused replication |
+|---|---:|---:|
+| Singleton array | 1 █ | 0 |
+| 4096 values | 1 █ | 0 |
+| 4097 values | 1 █ | 0 |
+| Mixed 1, 4096, 4097 | 1 █ | 0 |
+
+All eight inputs also matched with two or four inserted newline bytes.
+These exercise an unavailable hint and an overestimated size respectively.
+Storage already allocates only the returned buffer and reused replication
+allocates nothing. Closed the allocation proposal. A CPU-only trial would
+need evidence that repeating a constant-time padding check matters.
+No production change or timing claim.

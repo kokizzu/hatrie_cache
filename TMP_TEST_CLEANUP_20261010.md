@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5016 Bitmap writer size hints — 2026-12-30 23:15 SGT
+
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test(ContainerBinary.*|BitmapFixedStructured.*|CanonicalFixedStructuredReplicationFallsBackForBase64Newlines|FixedStructuredReplicationErrorPreservesDestination)$'` passed 34 checks in 20.01s and again in 20.67s after adding newline fallbacks and guarding allocation assertions under race instrumentation. Both waits were zero.
+- [x] fts205-preflight stopped in 0.27s before build at loads 24.55/22.52/21.02 above 8. All three immediate optimization-tmp-current-status audits returned zero.
+
 ## CP5015 Bitmap writer error order — 2026-12-30 23:12 SGT
 
 - [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test(BitmapFixedStructured.*|CanonicalFixedStructuredReplicationFallsBackForBase64Newlines|FixedStructuredReplicationErrorPreservesDestination)$'` failed in 20.97s because four cases used the wrong kind "bits". Correcting the fixture to "bitmap" gave 16 passing checks in 21.42s. Both waits were zero. Immediate optimization-tmp-current-status audits found zero leftovers each time.
