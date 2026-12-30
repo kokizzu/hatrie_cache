@@ -1146,6 +1146,12 @@ CMS_OWNED = replace(
     receipt=Path("recovery-artifacts/cms-owned-001/controls.jsonl"))
 
 
+CMSROW_PAIRS = replace(
+    CMS_OWNED, benchmark="BenchmarkCountMinRowRestore", test="TestCountMinSketchSnapshotPublicRestore",
+    cells=CMS_OWNED.cells + ("4x1", "1024x1", "262144x1", "2097152x1", "zero", "ordinary"),
+    candidate="pairs", receipt=Path("recovery-artifacts/cms-row-001/controls.jsonl"))
+
+
 HLLPAYLOAD_VIEW = replace(
     HLL_OWNED, benchmark="BenchmarkHyperLogLogPayloadDecode", test="TestHyperLogLogAggregateStateOwnership",
     cells=HLL_OWNED.cells + ("p14/keys20000",), candidate="view",
@@ -1285,8 +1291,9 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec in (SPARSE_SPLIT, ROARING_SPLIT):
-            return (max(median(ratios), median(b) / median(a)) <= 1.0
+        if spec in (SPARSE_SPLIT, ROARING_SPLIT, CMSROW_PAIRS):
+            limit = 0.95 if spec == CMSROW_PAIRS and cell == "ordinary" else 1.0
+            return (max(median(ratios), median(b) / median(a)) <= limit
                     and all(x[1:] == y[1:] for x, y in pairs))
         if spec in (FTS259, HLL_OWNED, BLOOM_OWNED, CMS_OWNED, QUANTILE_BORROWED, TDIGEST_VIEW, HLLPAYLOAD_VIEW):
             if spec in (TDIGEST_VIEW, HLLPAYLOAD_VIEW):

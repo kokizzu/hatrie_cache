@@ -13,7 +13,7 @@ elif [[ ${1:-} == roaring-cpu ]]; then
 elif [[ ${1:-} == rpd215-owned-cpu ]]; then
     python3 -B scripts/fts259_controls.py --cms "$base"
 elif [[ ${1:-} == hll-cpu || ${1:-} == bloom-cpu || ${1:-} == quantile-cpu ||
-        ${1:-} == tdigest-cpu || ${1:-} == hll-payload-cpu ]]; then
+        ${1:-} == tdigest-cpu || ${1:-} == hll-payload-cpu || ${1:-} == cms-row-cpu ]]; then
     python3 -B scripts/fts259_controls.py "--${1%-cpu}" "$base"
 fi
 scratch=$(mktemp -d /tmp/hatrie-primary-fixtures.XXXXXXXX)
@@ -29,7 +29,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    cms-decode|cms-row-pairs|cms-row-safety) fixtures=(hat/hatCache/count_min_decode_test.go) ;;
+    cms-decode|cms-row-pairs|cms-row-safety|cms-row-inputs|cms-row-cpu) fixtures=(hat/hatCache/count_min_decode_test.go) ;;
     hll-payload|hll-payload-safety|hll-payload-inputs|hll-payload-cpu)
         fixtures=(hat/hatDataStructure/hyperloglog_decode_test.go hat/hatDataStructure/partial_aggregate_envelope_benchmark_test.go) ;;
     tdigest-decode|tdigest-payload|tdigest-safety|tdigest-inputs|tdigest-cpu) fixtures=(hat/hatDataStructure/tdigest_decode_test.go) ;;
@@ -110,7 +110,7 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
-if [[ ${1:-} == cms-row-pairs || ${1:-} == cms-row-safety ]]; then
+if [[ ${1:-} == cms-row-* ]]; then
     codec=hat/hatCache/count_min_sketch.go
     for arm in primary pairs; do
         started=$SECONDS
@@ -153,12 +153,34 @@ if [[ ${1:-} == cms-row-pairs || ${1:-} == cms-row-safety ]]; then
             continue
         fi
         go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
+        if [[ $1 == cms-row-inputs || $1 == cms-row-cpu ]]; then
+            ./"$arm.test" -test.list '^BenchmarkCountMinRowRestore$' | grep -Fx BenchmarkCountMinRowRestore
+            GOMAXPROCS=1 ./"$arm.test" -test.v -test.run '^TestCountMinSketchSnapshotPublicRestore$' \
+                > "$arm.log" || { cat "$arm.log"; exit 1; }
+            awk '$2 == "cms-row-input" {
+                if (NF != 8 || seen[$3]++ || length($8) != 64) exit 1
+                print $3, $4, $5, $6, $7, $8
+            }' "$arm.log" > "$arm.inputs"
+            test "$(wc -l < "$arm.inputs")" -eq 15
+            echo "$arm inputs including build in $((SECONDS-started))s"
+            continue
+        fi
         ./"$arm.test" -test.v -test.run '^Test(CountMinSketchSnapshot(RowParity|Validation|RoundTrip|Interop)|SnapshotOperationValueSizeSupportsCountMinSketch)' \
             > "$arm.log" || { cat "$arm.log"; exit 1; }
         sed -n 's/^.*: cms-row-parity //p' "$arm.log" > "$arm.parity"
         grep -Eq '^652 [0-9a-f]{64}$' "$arm.parity"
         echo "$arm checks including build in $((SECONDS-started))s"
     done
+    if [[ $1 == cms-row-inputs || $1 == cms-row-cpu ]]; then
+        cmp primary.inputs pairs.inputs
+        cat primary.inputs
+        sha256sum primary.inputs pairs.inputs
+        if [[ $1 == cms-row-cpu ]]; then
+            cd "$repo"
+            python3 -B scripts/fts259_controls.py --cms-row "$base" "$scratch"
+        fi
+        exit 0
+    fi
     if [[ $1 == cms-row-safety ]]; then
         diff -u primary.errors pairs.errors
         diff -u primary.heap pairs.heap

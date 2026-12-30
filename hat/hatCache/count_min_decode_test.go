@@ -18,25 +18,51 @@ import (
 	"hatrie_cache/hat/hatDataStructure"
 )
 
-func TestCountMinSketchSnapshotPublicRestore(t *testing.T) {
+func countMinRestoreCases(visit func(string, func(testing.TB) (CountMinSketch, CountMinSketchSnapshot))) {
 	shapes := append(countMinSnapshotShapes(), countMinSnapshotShape{4, 1}, countMinSnapshotShape{1024, 1},
 		countMinSnapshotShape{262144, 1}, countMinSnapshotShape{2097152, 1})
 	for _, shape := range shapes {
-		t.Run(shape.name(), func(t *testing.T) {
+		visit(shape.name(), func(t testing.TB) (CountMinSketch, CountMinSketchSnapshot) {
 			want, snapshot, _ := shape.fixture(t)
-			checkCountMinRestore(t, shape.name(), snapshot, want)
+			return want, snapshot
 		})
 	}
-	t.Run("zero", func(t *testing.T) {
+	visit("zero", func(testing.TB) (CountMinSketch, CountMinSketchSnapshot) {
 		snapshot := CountMinSketchSnapshot{Width: 1024, Depth: 1, Counters: base64.StdEncoding.EncodeToString(make([]byte, 4096))}
-		checkCountMinRestore(t, "zero", snapshot, CountMinSketch{width: 1024, depth: 1})
+		return CountMinSketch{width: 1024, depth: 1}, snapshot
 	})
-	t.Run("ordinary", func(t *testing.T) {
+	visit("ordinary", func(testing.TB) (CountMinSketch, CountMinSketchSnapshot) {
 		want := NewDefaultCountMinSketch()
 		for i := 0; i < 20000; i++ {
 			want.Add("aggregate-key-"+strconv.Itoa(i), 1)
 		}
-		checkCountMinRestore(t, "ordinary", want.Snapshot(), want)
+		return want, want.Snapshot()
+	})
+}
+
+func TestCountMinSketchSnapshotPublicRestore(t *testing.T) {
+	countMinRestoreCases(func(name string, fixture func(testing.TB) (CountMinSketch, CountMinSketchSnapshot)) {
+		t.Run(name, func(t *testing.T) {
+			want, snapshot := fixture(t)
+			checkCountMinRestore(t, name, snapshot, want)
+			t.Logf("cms-row-input %s %d %d %d %d %x", name, snapshot.Width, snapshot.Depth,
+				snapshot.TotalCount, len(snapshot.Counters), sha256.Sum256([]byte(snapshot.Counters)))
+		})
+	})
+}
+
+func BenchmarkCountMinRowRestore(b *testing.B) {
+	countMinRestoreCases(func(name string, fixture func(testing.TB) (CountMinSketch, CountMinSketchSnapshot)) {
+		b.Run(name, func(b *testing.B) {
+			want, snapshot := fixture(b)
+			b.ReportAllocs()
+			for b.Loop() {
+				got, err := NewCountMinSketchFromSnapshot(snapshot)
+				if err != nil || got.total != want.total {
+					b.Fatalf("restore total %d, error %v", got.total, err)
+				}
+			}
+		})
 	})
 }
 

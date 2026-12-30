@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4967 Count-Min restore inputs — 2026-12-30 19:34 SGT
+
+On 734b3bcf6, 30 baseline checks passed in 16.05s.
+`test-cms-row-inputs` passed in 67.26s without queueing, including
+49s primary and 17s pairs builds and checks. Verified removal of
+`/tmp/hatrie-primary-fixtures.7lW1ogq9`. Three new tests first detected
+the absent protocol in 0.480s. All 48 passed in 0.434s after registration.
+The timing preflight stopped before scratch creation. Zero owned paths
+after every run.
+
 ## CP4966 Count-Min restore safety — 2026-12-30 19:29 SGT
 
 On e0949246c, 30 focused baseline checks passed in 18.15s.

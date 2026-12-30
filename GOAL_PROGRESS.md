@@ -79674,7 +79674,9 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 19:18 (0:04) CP4964 — [Count-Min HAG1 zero counters](BENCHMARK.md#cp4964--count-min-hag1-zero-counters) parked. Only three explicit-zero inputs saved allocations. Omitted counters and populated inputs were unchanged.
 - [x] 2026-12-30 19:23 (0:03) CP4965 — [Count-Min row validation](BENCHMARK.md#cp4965--count-min-snapshot-row-validation) matched 652 cases with no native frame growth. Constructor decode reuse stays rejected.
 - [x] 2026-12-30 19:29 (0:04) CP4966 — [Count-Min public restore safety](BENCHMARK.md#cp4966--count-min-public-restore-safety) matched 33 invalid inputs and 15 allocation workloads. Race checks and vet passed in both builds.
-- [ ] CP4967 — Pin the 15 public Count-Min restore workloads and register unchanged-source CPU controls for the paired row loop.
+- [x] 2026-12-30 19:34 (0:02) CP4967 — [Count-Min restore CPU controls](BENCHMARK.md#cp4967--count-min-public-restore-cpu-controls) matched all 15 workloads and passed 48 simulated checks.
+- [ ] CP4968 — Audit the shared FTS-205 timing dependency and available controlled runtime evidence. Preserve host and stability requirements and closed schedules.
+- [ ] Count-Min row timing — Missing FTS-205 receipt and quiet host. Require CP4967 controls and 5% ordinary improvement.
 - [ ] HyperLogLog payload timing — Await FTS-205, quiet host and CP4963 unchanged controls. Separate from snapshot writer timing.
 - [ ] TDigest payload timing — Missing FTS-205 receipt and host load above 8. Require CP4960 controls before candidate timing.
 - [ ] Quantile timing — CP4956 memory hold supersedes the scheduling order. No unchanged replay. Require new retention evidence or a materially different mechanism before FTS-205, host and CP4950 checks.

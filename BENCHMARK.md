@@ -68677,3 +68677,28 @@ The explicit zero case contains 4 KiB of zero counters.
 
 These checks cover the paired row loop only. They do not reopen
 constructor decode reuse or establish CPU performance.
+
+## CP4967 — Count-Min public restore CPU controls
+
+On 734b3bcf6, `make -s test-cms-row-inputs` listed
+`BenchmarkCountMinRowRestore` and exercised the exact CP4966 public
+fixtures in both builds. The ordered 15-case manifests matched on name,
+width, depth, total count, encoded length and SHA-256 of counter text.
+The manifest SHA-256 was
+`713b7b80aaa8525d6d670fd05f26507cd3b22d691e0b6150c0c291b363fc9bda`.
+The ordinary workload has 20,000 updates, 2048×4 counters and 43,692
+encoded bytes. Setup stays outside the measured loop.
+
+Require FTS-205, a quiet screened CPU and matching inputs. Run eight
+alternating pairs of 200 ms per arm per case. Before candidate warmup
+require unchanged primary controls with equal heap counts, individual
+ratios within 5% of one and arm and ratio spreads within 5%. For the
+ordinary workload require at least 5% improvement in both median paired
+ratio and ratio of medians. Allow no slowdown by either measure elsewhere.
+Require equal bytes and allocations in every pair.
+
+`make -s test-fts259-controls` passed 48 simulated checks, including
+rejection before candidate warmup on unstable primary samples.
+`make -s benchmark-cms-row-restore` stopped before build on the missing
+FTS-205 receipt. Loads 19.44/19.91/19.68 exceeded 8. No CPU timing,
+receipt claim or production change.

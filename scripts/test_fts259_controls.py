@@ -51,6 +51,8 @@ class SparseControls(unittest.TestCase):
 
             def sample(commands, cpu, cwd, name):
                 calls.append(name)
+                if name == "ordinary/pairs":
+                    return (95, 68, 2)
                 if name.endswith(("/owned", "/borrowed", "/view")):
                     return (100, 34, 1)
                 return (100, 68, 2)
@@ -168,6 +170,33 @@ class HLLControls(RoaringControls):
         self.assertFalse(gate.stable([(a, b), (b, a)] * 4, None, spec))
         for other in ((106, 68, 2), (94, 68, 2), (100, 69, 2), (100, 68, 1)):
             self.assertFalse(gate.stable([(a, other)] * 8, None, spec))
+
+
+class CountMinRestoreControls(RoaringControls):
+    protocol = "CMSROW_PAIRS"
+    benchmark = "BenchmarkCountMinRowRestore"
+
+    def test_selection_and_limits(self):
+        import fts259_controls as runner
+        spec = gate.CMSROW_PAIRS
+        self.assertEqual(runner.CMSROW_INPUTS_SHA256, "713b7b80aaa8525d6d670fd05f26507cd3b22d691e0b6150c0c291b363fc9bda")
+        self.assertEqual(spec.cells, ("1x1", "2x1", "3x1", "191x1", "192x1", "193x1", "2048x4", "8193x4",
+                                      "16777216x1", "4x1", "1024x1", "262144x1", "2097152x1", "zero", "ordinary"))
+        self.assertEqual((spec.package, spec.candidate), ("./hat/hatCache", "pairs"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/cms-row-001/controls.jsonl"))
+        self.assertEqual((spec.pairs, spec.duration, spec.core_intervals), (8, "200ms", 12))
+        a = (100, 68, 2)
+        with patch.object(runner, "PLAN", spec), patch.object(runner.subprocess, "check_output") as run:
+            for cell in spec.cells:
+                run.return_value = f"{self.benchmark}/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
+                runner.measure({"pairs": "pairs.test"}, 3, Path("/tmp"), cell + "/pairs")
+                self.assertIn(f"-test.bench=^{self.benchmark}$/^{cell}$", run.call_args.args[0])
+                self.assertTrue(gate.stable([(a, (95, 68, 2))] * 8, cell, spec))
+                self.assertEqual(gate.stable([(a, a)] * 8, cell, spec), cell != "ordinary")
+                for b in ((101, 68, 2), (95, 69, 2), (95, 68, 3), (95, 67, 1)):
+                    self.assertFalse(gate.stable([(a, b)] * 8, cell, spec))
+        self.assertFalse(gate.stable([(a, (96, 68, 2))] * 8, "ordinary", spec))
+        self.assertFalse(gate.stable([(a, (106, 68, 2))] * 8, None, spec))
 
 
 class HLLPayloadControls(HLLControls):

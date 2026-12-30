@@ -1,5 +1,12 @@
 # Sketch and filter benchmark coverage
 
+.PHONY: test-cms-row-inputs benchmark-cms-row-restore
+benchmark-cms-row-restore:
+	bash scripts/test_primary_fixtures.sh cms-row-cpu
+
+test-cms-row-inputs:
+	bash scripts/test_primary_fixtures.sh cms-row-inputs
+
 .PHONY: test-cms-row-pairs test-cms-row-safety
 test-cms-row-safety:
 	bash scripts/test_primary_fixtures.sh cms-row-safety
