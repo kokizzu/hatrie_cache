@@ -7,6 +7,10 @@ test-bloom-snapshot-owned:
 test-bloom-snapshot-heap:
 	bash scripts/test_primary_fixtures.sh bloom-heap
 
+.PHONY: test-bloom-snapshot-inputs
+test-bloom-snapshot-inputs:
+	bash scripts/test_primary_fixtures.sh bloom-inputs
+
 .PHONY: test-hll-snapshot-owned
 test-hll-snapshot-owned:
 	bash scripts/test_primary_fixtures.sh hll-owned

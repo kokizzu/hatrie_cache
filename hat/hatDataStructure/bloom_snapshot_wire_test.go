@@ -1,7 +1,9 @@
 package hatDataStructure
 
 import (
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/binary"
 	"os"
 	"slices"
 	"strings"
@@ -58,6 +60,53 @@ func (tc bloomWireCase) fixture(t testing.TB) (BloomFilter, BloomFilterSnapshot)
 	}
 	return filter, BloomFilterSnapshot{
 		BitCount: tc.bits, HashCount: MaxBloomFilterHashes, Insertions: filter.insertions, Bits: encoded.String(),
+	}
+}
+
+func TestBloomFilterSnapshotBenchmarkInputs(t *testing.T) {
+	names := strings.Fields("lazy-max allocated-zero one-word partial two-words three-words four-words five-words before-block block after-block large large-tail")
+	cases := bloomWireCases()
+	if len(cases) != len(names) {
+		t.Fatalf("got %d cases, want %d", len(cases), len(names))
+	}
+	for i, tc := range cases {
+		if tc.name != names[i] {
+			t.Fatalf("case %d got %s, want %s", i, tc.name, names[i])
+		}
+		filter, want := tc.fixture(t)
+		words := slices.Clone(filter.words)
+		raw := make([]byte, 0, 8*len(words))
+		for _, word := range words {
+			raw = binary.LittleEndian.AppendUint64(raw, word)
+		}
+		var got BloomFilterSnapshot
+		for j := range 7 {
+			got = filter.Snapshot()
+			if got != want || !slices.Equal(words, filter.words) {
+				t.Fatalf("%s snapshot %d changed input or output", tc.name, j)
+			}
+		}
+		t.Logf("bloom-input %s 7 %d %d/%d %x %x", tc.name, got.BitCount, got.HashCount, got.Insertions,
+			sha256.Sum256(raw), sha256.Sum256([]byte(got.Bits)))
+	}
+}
+
+func BenchmarkBloomFilterSnapshot(b *testing.B) {
+	for _, tc := range bloomWireCases() {
+		b.Run(tc.name, func(b *testing.B) {
+			filter, want := tc.fixture(b)
+			if filter.Snapshot() != want {
+				b.Fatal("warmup mismatch")
+			}
+			b.ReportAllocs()
+			var got BloomFilterSnapshot
+			for b.Loop() {
+				got = filter.Snapshot()
+			}
+			if got != want {
+				b.Fatal("snapshot mismatch")
+			}
+		})
 	}
 }
 

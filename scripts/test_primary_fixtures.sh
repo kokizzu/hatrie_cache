@@ -26,7 +26,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    bloom-owned|bloom-heap) fixtures=(hat/hatDataStructure/bloom_snapshot_wire_test.go hat/hatDataStructure/testdata/bloom_owned.go) ;;
+    bloom-owned|bloom-heap|bloom-inputs) fixtures=(hat/hatDataStructure/bloom_snapshot_wire_test.go hat/hatDataStructure/testdata/bloom_owned.go) ;;
     bitmap-interop) fixtures=(hat/hatCache/bitmap_snapshot_interop_test.go) ;;
     hll-interop) fixtures=(hat/hatCache/hll_snapshot_interop_test.go hat/hatDataStructure/testdata/hll_owned.go) ;;
     hll-owned|hll-heap|hll-inputs|hll-cpu) fixtures=(hat/hatDataStructure/hyperloglog_snapshot_wire_test.go hat/hatDataStructure/testdata/hll_owned.go
@@ -146,18 +146,20 @@ if [[ ${1:-} == hll-* || ${1:-} == bloom-* ]]; then
             echo "$arm six backup and six self round trips passed in $((SECONDS-started))s"
             continue
         fi
-        if [[ $1 == *-heap || $1 == hll-inputs || $1 == hll-cpu ]]; then
+        if [[ $1 == *-heap || $1 == *-inputs || $1 == hll-cpu ]]; then
             go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
-            if [[ $1 == hll-inputs || $1 == hll-cpu ]]; then
-                ./"$arm.test" -test.list '^BenchmarkHyperLogLogSnapshot$' | grep -Fx BenchmarkHyperLogLogSnapshot
-                ./"$arm.test" -test.v -test.run '^TestHyperLogLogSnapshot(BenchmarkInputs|Wire)$' \
+            if [[ $1 == *-inputs || $1 == hll-cpu ]]; then
+                suite=${wire%Wire}
+                benchmark=Benchmark${suite#Test}
+                ./"$arm.test" -test.list "^$benchmark$" | grep -Fx "$benchmark" || { echo "missing $benchmark" >&2; exit 1; }
+                ./"$arm.test" -test.v -test.run "^${suite}(BenchmarkInputs|Wire)$" \
                     > "$arm.log" || { cat "$arm.log" >&2; exit 1; }
-                test "$(grep -c -- '--- PASS: TestHyperLogLogSnapshotWire/' "$arm.log")" -eq 51
-                awk '$2 == "hll-input" {
+                test "$(grep -c -- "--- PASS: $wire/" "$arm.log")" -eq "$cases"
+                awk -v tag="$family-input" '$2 == tag {
                     if (NF != 8 || seen[$3]++ || $4 != 7 || length($7) != 64 || length($8) != 64) exit 1
                     print $3, $4, $5, $6, $7, $8
                 }' "$arm.log" > "$arm.inputs"
-                test "$(wc -l < "$arm.inputs")" -eq 51
+                test "$(wc -l < "$arm.inputs")" -eq "$cases"
                 echo "$arm inputs verified in $((SECONDS-started))s including build"
                 continue
             fi
@@ -196,7 +198,7 @@ if [[ ${1:-} == hll-* || ${1:-} == bloom-* ]]; then
         done
         exit 0
     fi
-    if [[ $1 == hll-inputs || $1 == hll-cpu ]]; then
+    if [[ $1 == *-inputs || $1 == hll-cpu ]]; then
         cmp primary.inputs owned.inputs
         sha256sum primary.inputs owned.inputs
         if [[ $1 == hll-cpu ]]; then

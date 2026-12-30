@@ -67840,3 +67840,25 @@ For CP4938 verify benchmark registration, ordered input equality and
 seven untimed outputs per case per build before scheduling paired CPU
 timing. Keep the writer isolated pending timing and public snapshot
 interoperability.
+
+## CP4938 — Bloom snapshot benchmark inputs
+
+On 840f84af6 with Go 1.26.11 linux/amd64, `make -s test-bloom-snapshot-inputs`
+listed BenchmarkBloomFilterSnapshot in both builds. The benchmark uses
+the CP4937 fixtures and only calls Snapshot inside b.Loop. Both builds
+passed all 13 wire cases. Seven untimed calls per case per build
+matched the streaming reference and preserved the input words (182 calls).
+
+The manifests matched byte for byte in CP4937 order. Each row records
+name, call count, bit count, hash count and insertions, plus SHA-256
+of little-endian words and final encoded output. The manifest SHA-256 was
+`0f4c72e64979d5ff73218c695cdbdd316310b041bb0542934cc4b60cd9222cc9`.
+The shared runner also reproduced the CP4931 HyperLogLog digest.
+
+For CP4939 require FTS-205 and the CP4927 host and control checks.
+Verify this digest and order before sampling. Use separate control
+and comparison receipts, eight alternating pairs of 200 ms per arm
+per case and one screened CPU. Pass all 13 primary controls before
+candidate warmup. Require both CPU median ratios at most one, no heap
+increases and strictly fewer allocations and bytes on large and
+large-tail. Public snapshot interoperability remains required.
