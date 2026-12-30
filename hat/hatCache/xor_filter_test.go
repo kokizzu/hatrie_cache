@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"runtime"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -541,6 +543,69 @@ func TestXorFilterRestoreOwnership(t *testing.T) {
 		if err != want || validateXorFilterSnapshot(bad) != want || !reflect.DeepEqual(got, xorFilterData{}) {
 			t.Fatalf("offset %d: error %v, want %v and no partial data", offset, err, want)
 		}
+	}
+}
+
+func TestXorSnapshotWriterOwnership(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		n    int
+	}{
+		{"empty", 0}, {"built", 2}, {"boundary", 64}, {"large", 4096}, {"staged", -1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, err := newXorFilterData(4096)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := xorFilterSnapshot{ExpectedItems: 4096}
+			if tc.name == "staged" {
+				if n, err := f.AddOne("z", []byte{1, 2}, "a"); err != nil || n != 3 {
+					t.Fatalf("added %d: %v", n, err)
+				}
+				want.Items = 3
+				want.Staged = []xorFilterStagedItem{
+					{Key: `"AQI="`, Value: []byte{1, 2}},
+					{Key: `"a"`, Value: "a"},
+					{Key: `"z"`, Value: "z"},
+				}
+			} else {
+				for i := range tc.n {
+					if added, err := f.Add(fmt.Sprintf("item-%04d", i)); err != nil || !added {
+						t.Fatalf("add %d: %v", i, err)
+					}
+				}
+				if err := f.Build(); err != nil {
+					t.Fatal(err)
+				}
+				want.Built, want.Items, want.Seed, want.BlockLength = true, uint64(tc.n), f.seed, f.blockLength
+				want.Fingerprints = base64.StdEncoding.EncodeToString(f.fingerprints)
+			}
+			before := slices.Clone(f.fingerprints)
+			got := f.Snapshot()
+			if !reflect.DeepEqual(got, want) {
+				t.Fatal("unexpected wire data or staging order")
+			}
+			restored, err := newXorFilterDataFromSnapshot(got)
+			if err != nil || !reflect.DeepEqual(restored.Snapshot(), want) {
+				t.Fatalf("round trip failed: %v", err)
+			}
+			var held xorFilterSnapshot
+			allocs := testing.AllocsPerRun(30, func() { held = f.Snapshot() })
+			if !slices.Equal(before, f.fingerprints) {
+				t.Fatal("writer changed fingerprints")
+			}
+			if tc.name == "staged" {
+				f.staged[`"AQI="`].([]byte)[0]++
+			} else if len(f.fingerprints) > 0 {
+				f.fingerprints[0] ^= 1
+			}
+			runtime.GC()
+			if !reflect.DeepEqual(got, want) || !reflect.DeepEqual(held, want) {
+				t.Fatal("snapshot retained mutable input")
+			}
+			t.Logf("xor-wire-cost %s %.0f", tc.name, allocs)
+		})
 	}
 }
 

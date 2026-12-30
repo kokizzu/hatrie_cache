@@ -69492,3 +69492,29 @@ before comparison, instability in the final control, changed inputs,
 receipt reuse and missed savings. Both builds reproduced the heap and
 stack results and all three manifests. FTS-205 preflight rejected
 loads 22.93/20.14/19.75 above 8. No CPU samples or production changes.
+
+## CP4999 — Built XOR snapshot encoding
+
+On 383a7e38b, Go 1.26.11 linux/amd64, `test-xor-snapshot-owned`
+reused the CP4941 helper only for built fingerprints. The overlay
+encodes into a new buffer owned by the output string. It never exposes
+the mutable input as a string. The staged sorting and cloning path
+stayed unchanged. CP4985 and CP4986 addressed restoration separately.
+
+Both builds passed exact snapshot, round-trip and mutation checks
+including staged byte slices. Each block represents one allocation
+per snapshot across 30 measured calls on one P.
+
+| Shape | Baseline | Trial | Baseline → trial |
+| --- | ---: | ---: | --- |
+| Empty built | 0 | 0 | empty → empty |
+| 2 items | 2 | 1 | ██ → █ |
+| 64 items | 2 | 1 | ██ → █ |
+| 4096 items | 2 | 1 | ██ → █ |
+| 3 staged | 4 | 4 | ████ → ████ |
+
+The cache caller and writer stayed at 1352 and 416 B. The helper
+fell from 128 to 80 B. With two return addresses the path through
+the caller of Encode fell from 1912 to 1864 B. The byte, fixed, XOR
+hot load and XOR restore manifests matched and sizing allocations
+were unchanged. No CPU timing or production change.

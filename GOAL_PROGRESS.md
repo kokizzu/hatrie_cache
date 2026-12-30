@@ -79706,7 +79706,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 21:49 (0:03) CP4996 — [Cuckoo snapshot heap comparison](BENCHMARK.md#cp4996--cuckoo-snapshot-heap-comparison) passed all 84 batches. Four shapes saved 36.7–50% allocated bytes, three unchanged.
 - [x] 2026-12-30 21:52 (0:02) CP4997 — [Cuckoo snapshot benchmark inputs](BENCHMARK.md#cp4997--cuckoo-snapshot-benchmark-inputs) matched seven shapes and 49 calls per build.
 - [x] 2026-12-30 21:56 (0:02) CP4998 — [Cuckoo snapshot encoding CPU controls](BENCHMARK.md#cp4998--cuckoo-snapshot-encoding-cpu-controls) passed 69 simulations and verified three manifests.
-- [ ] CP4999 — Screen built XOR snapshot encoding for output ownership. Check prior failures, built and staged wire parity, input isolation, allocations and caller frames.
+- [x] 2026-12-30 22:01 (0:04) CP4999 — [Built XOR snapshot encoding](BENCHMARK.md#cp4999--built-xor-snapshot-encoding) reduced allocations from two to one for three populated shapes. Empty and staged unchanged.
+- [ ] CP5000 — Test retained XOR snapshots across concurrent reads, build and replacement. Run vet and focused race checks on both builds.
 - [ ] Cuckoo encoding timing — Await FTS-205 and a quiet host. Require CP4998 controls for all seven cases.
 - [ ] Cuckoo restore timing — Await FTS-205 and quiet host. Require CP4992 controls for all 50 cases.
 - [ ] XOR restore timing — Await FTS-205 and quiet host. Require CP4988 controls on 61 cases.

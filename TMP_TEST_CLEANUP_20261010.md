@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4999 XOR snapshot output — 2026-12-30 22:01 SGT
+
+Focused baseline passed 127 checks in 3.77s and the new ownership
+test passed six in 17.17s. `test-xor-snapshot-owned` passed in 46.06s
+(baseline build/check 5.25/10.80s, trial 23.15/6.47s). Rechecked
+`test-cuckoo-snapshot-owned` because the encoder overlay and frame
+inspection are shared. It waited 50.88s and passed in 31.52s
+(4.61/3.12s and 20.24/3.13s). Verified removal of
+`/tmp/hatrie-sql-in-y_shbofg` and `/tmp/hatrie-sql-in-7gpffh24`
+after their respective runs. All four owned-temp audits returned zero.
+
 ## CP4998 Cuckoo encoding controls — 2026-12-30 21:56 SGT
 
 `test-fts259-controls` failed on three missing schedule tests in 1.46s,
