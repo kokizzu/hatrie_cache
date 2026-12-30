@@ -69171,3 +69171,41 @@ reordered cases, final control instability, regression and receipt reuse.
 `inspect-leveldb-hot-xor` verified all 168 inputs across both builds.
 Live preflight stopped before build on missing FTS-205. Host loads
 16.12/18.30/19.27 exceeded 8. No receipt, CPU result or production change.
+
+## CP4985 — XOR snapshot restoration
+
+`inspect-xor-restore` compares d836fa96f with an isolated change to
+`xor_filter.go`. The constructor checks metadata, decodes fingerprints
+once and keeps the decoder's own output when capacity matches length.
+It copies shorter CRLF results to exact storage. Standalone validation
+still decodes, and staged values still use the existing clone path.
+The CP4981 sizing shortcut is absent from both builds.
+
+Rejected the by-value helper despite fewer allocations. Its constructor
+frame grew from 288 to 296 B. Passing a pointer to the local snapshot
+instead reduced that frame to 240 B. The validation helper stayed at
+344 B and hot preparation at 1,384 B. These are compiled function frames,
+not peak stack usage. Check the enclosing validation caller separately.
+
+Allocations per constructor call, one P and 20 runs per fixture.
+
+| Snapshot | Primary | Rejected by value | Pointer trial |
+|---|---:|---:|---:|
+| Two items | 3 | 1 | 1 |
+| 4,096-item metadata with synthetic fingerprints | 3 | 1 | 1 |
+| Aligned CRLF | 3 | 2 | 2 |
+| CRLF with three decoded bytes | 3 | 2 | 2 |
+| Empty built | 0 | 0 | 0 |
+| Staged | 6 | 6 | 6 |
+
+Ordinary built restore, one block per allocation
+
+```text
+Primary  ███
+Pointer  █
+```
+
+Both builds passed independent mutation, non-nil empty storage, exact
+capacity, six corrupt offsets with no partial result and 88 public XOR
+load cases. All 168 workload inputs matched. No CPU timing or production
+change. CP4984 remains a separate sizing experiment.

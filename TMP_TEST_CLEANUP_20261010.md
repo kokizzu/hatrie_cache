@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4985 XOR snapshot restoration — 2026-12-30 20:56 SGT
+
+- Baseline passed 162 checks in 3.85 s. Primary ownership characterization passed seven checks in 16.64 s.
+- The heavy helper ran `inspect-xor-restore` in 49.61 s. Rejected by-value frame growth. Primary build/check took 4.34/4.21 s and trial 35.28/5.41 s. Verified `/tmp/hatrie-sql-in-cnyy9pje` absent.
+- The pointer version passed in 30.62 s. Primary build/check took 4.03/4.10 s and trial 18.01/4.14 s. Verified `/tmp/hatrie-sql-in-z3kfm2fp` absent. All four owned temporary audits returned zero.
+
 ## CP4984 XOR hot load controls — 2026-12-30 20:51 SGT
 
 - `test-fts259-controls` passed 57 baseline checks in 1.26 s. Three new tests failed on the missing plan in 1.12 s. All 60 passed in 1.14 s. Verified all 26, 27 and 28 reported temporary paths absent respectively.

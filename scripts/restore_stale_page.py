@@ -466,7 +466,32 @@ generalSize:"""
     return text.replace(body, before + anchor + check + fast + "\n\treturn levelDBLoadEntry{" + tail, 1)
 
 
-def hot_bytes(safety=False, cpu=False, fixed=False, xor=False):
+def xor_restore_trial(source):
+    """Defer the decoder to construction, keeping standalone validation intact."""
+    text = source.read_text()
+    signature = "func validateXorFilterSnapshot(snapshot xorFilterSnapshot) error {"
+    decode = "if _, err := base64.StdEncoding.DecodeString(snapshot.Fingerprints); err != nil {"
+    check = "if err := validateXorFilterSnapshot(snapshot); err != nil {"
+    copy = "data.fingerprints = make([]uint8, len(raw))\n\t\tcopy(data.fingerprints, raw)"
+    raw = "raw, err := base64.StdEncoding.DecodeString(snapshot.Fingerprints)"
+    anchors = (signature, decode, check, raw, copy)
+    if any(text.count(s) != 1 for s in anchors) or list(map(text.index, anchors)) != sorted(map(text.index, anchors)):
+        raise ValueError("unexpected XOR restoration path")
+    text = text.replace(signature, signature + """
+	return checkXorSnapshot(&snapshot, true)
+}
+
+func checkXorSnapshot(snapshot *xorFilterSnapshot, validateBytes bool) error {""")
+    text = text.replace(decode, "if !validateBytes { return nil }\n\t\t" + decode)
+    text = text.replace(check, "if err := checkXorSnapshot(&snapshot, false); err != nil {")
+    return text.replace(copy, """data.fingerprints = raw
+		if cap(raw) != len(raw) || raw == nil {
+			data.fingerprints = make([]uint8, len(raw))
+			copy(data.fingerprints, raw)
+		}""")
+
+
+def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
     """Compare one sizing change at a time after byte or structured validation."""
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
@@ -497,6 +522,11 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False):
         tests += ("HotXorSizing", "HotXorLoad", "HotXorInputs", "SnapshotOperationValueSizeSupportsXorFilter",
                   "LevelDBBinaryXorFilterUsesBinaryValuePayload", "LevelDBBinaryXorFilterEncodesStagedValues",
                   "LevelDBBinaryXorFilterStillReadsLegacyJSONPayload")
+    restore_costs, restore_frames = [], []
+    if restore:
+        source = source.with_name("xor_filter.go")
+        tests += ("XorFilterRestoreOwnership", "XorFilterSnapshotRoundTrip",
+                  "XorFilterSnapshotValidationRejectsInvalidStagedKey")
     fixed_costs, xor_costs = [], []
     pattern = "^Test(" + "|".join(tests) + ")$"
     frames, costs = [], []
@@ -505,7 +535,10 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False):
         root = Path(directory)
         env = dict(os.environ, TMPDIR=directory, GOTMPDIR=directory)
         trial = root / source.name
-        trial.write_text(fixed_size_trial(text, body, xor) if fixed else text.replace(old, new, 1))
+        if restore:
+            trial.write_text(xor_restore_trial(source))
+        else:
+            trial.write_text(fixed_size_trial(text, body, xor) if fixed else text.replace(old, new, 1))
         overlay = root / "overlay.json"
         overlay.write_text(json.dumps({"Replace": {str(source): str(trial)}}))
         for arm in ("primary", "trial"):
@@ -559,6 +592,14 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False):
                     raise ValueError("missing XOR sizing coverage")
                 xor_costs.append(counts)
                 print(arm, "XOR allocations", counts, flush=True)
+            if restore:
+                rows = re.findall(r"xor-restore-cost (\w+) (\d+)", result.stdout)
+                counts = {name: int(n) for name, n in rows}
+                if (result.stdout.count("--- PASS: TestXorFilterRestoreOwnership/") != 6 or len(rows) != 6
+                        or set(counts) != {"built", "large", "aligned", "short", "empty", "staged"}):
+                    raise ValueError("missing XOR restore coverage")
+                restore_costs.append(counts)
+                print(arm, "restore allocations", counts, flush=True)
             if safety:
                 print(arm, "24 public cases passed under race",
                       f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
@@ -572,6 +613,14 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False):
                 ["go", "tool", "objdump", "-s", "^" + re.escape(CALL_PACKAGE + symbol) + "$", binary],
                 env=env, text=True)
             frames.append(frame_size(assembly, symbol, package=CALL_PACKAGE))
+            if restore:
+                names = ("newXorFilterDataFromSnapshot",
+                         "validateXorFilterSnapshot" if arm == "primary" else "checkXorSnapshot")
+                assembly = subprocess.check_output(
+                    ["go", "tool", "objdump", "-s", "^" + re.escape(CALL_PACKAGE) + "(" + "|".join(names) + ")$", binary],
+                    env=env, text=True)
+                restore_frames.append([frame_size(assembly, name, package=CALL_PACKAGE) for name in names])
+                print(arm, "restore and validation frames", restore_frames[-1], flush=True)
             print(arm, "frame", frames[-1], "allocations", costs[-1],
                   f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
         from fts259_controls import gate, storage_inputs
@@ -582,7 +631,14 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False):
             print("XOR hot inputs", storage_inputs(root, gate.HOTXOR_LOAD), flush=True)
         if safety:
             return
-        if xor:
+        if restore:
+            primary, trial_counts = restore_costs
+            if (frames[1] > frames[0] or costs[0] != costs[1] or fixed_costs[0] != fixed_costs[1]
+                    or xor_costs[0] != xor_costs[1] or any(b > a for a, b in zip(*restore_frames))
+                    or any(trial_counts[k] != primary[k] for k in ("empty", "staged"))
+                    or any(trial_counts[k] >= primary[k] for k in ("built", "large", "aligned", "short"))):
+                raise SystemExit("reject XOR restore resource tradeoff")
+        elif xor:
             primary, trial_counts = xor_costs
             if (frames[1] > frames[0] or costs[0] != costs[1] or fixed_costs[0] != fixed_costs[1]
                     or primary["staged"] != trial_counts["staged"]
@@ -706,6 +762,7 @@ def main():
     mode.add_argument("--hot-bytes", action="store_true")
     mode.add_argument("--hot-fixed", action="store_true")
     mode.add_argument("--hot-xor", action="store_true")
+    mode.add_argument("--xor-restore", action="store_true")
     mode.add_argument("--hot-xor-safety", action="store_true")
     mode.add_argument("--hot-xor-cpu", action="store_true")
     mode.add_argument("--hot-fixed-safety", action="store_true")
@@ -734,6 +791,9 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
+    if args.xor_restore:
+        hot_bytes(fixed=True, xor=True, restore=True)
+        return
     if args.hot_xor or args.hot_xor_safety or args.hot_xor_cpu:
         hot_bytes(fixed=True, safety=args.hot_xor_safety, xor=True, cpu=args.hot_xor_cpu)
         return

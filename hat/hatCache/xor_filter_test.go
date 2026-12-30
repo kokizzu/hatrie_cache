@@ -442,6 +442,71 @@ func addXorFilterBatchMapControl(filter *xorFilterData, value interface{}, value
 	return len(pending), nil
 }
 
+func TestXorFilterRestoreOwnership(t *testing.T) {
+	built, staged, aligned := hotXorSnapshots(t)
+	large := built
+	large.Items, large.ExpectedItems = 4096, 4096
+	large.BlockLength = xorFilterBlockLength(large.Items)
+	large.Fingerprints = strings.Repeat("AQID", int(large.BlockLength))
+	short := large
+	short.Fingerprints = "AQID" + strings.Repeat("\r\n\r\n", int(large.BlockLength)-1)
+	for _, tc := range []struct {
+		name  string
+		value xorFilterSnapshot
+	}{
+		{"built", built}, {"large", large}, {"aligned", aligned}, {"short", short},
+		{"empty", xorFilterSnapshot{Built: true, ExpectedItems: 8}}, {"staged", staged},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := tc.value
+			raw, err := base64.StdEncoding.DecodeString(input.Fingerprints)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := input
+			want.Fingerprints = base64.StdEncoding.EncodeToString(raw)
+			a, err := newXorFilterDataFromSnapshot(input)
+			if err != nil || !reflect.DeepEqual(a.Snapshot(), want) {
+				t.Fatalf("unexpected restore: %v", err)
+			}
+			b, err := newXorFilterDataFromSnapshot(input)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if input.Built {
+				if a.fingerprints == nil || len(a.fingerprints) != len(raw) || cap(a.fingerprints) != len(raw) {
+					t.Fatalf("length/capacity %d/%d, want %d", len(a.fingerprints), cap(a.fingerprints), len(raw))
+				}
+				if len(raw) > 0 {
+					a.fingerprints[0] ^= 1
+				}
+			} else {
+				delete(a.staged, input.Staged[0].Key)
+			}
+			if !reflect.DeepEqual(b.Snapshot(), want) || !reflect.DeepEqual(input, tc.value) {
+				t.Fatal("restores share mutable storage")
+			}
+			allocs := testing.AllocsPerRun(20, func() {
+				got, err := newXorFilterDataFromSnapshot(input)
+				if err != nil {
+					t.Fatal(err)
+				}
+				benchmarkXorFilterFingerprintsSink = got.fingerprints
+			})
+			t.Logf("xor-restore-cost %s %.0f", tc.name, allocs)
+		})
+	}
+	for _, offset := range []int{0, 1, 3, 1023, 1024, len(large.Fingerprints) - 1} {
+		bad := large
+		bad.Fingerprints = large.Fingerprints[:offset] + "!" + large.Fingerprints[offset+1:]
+		want := base64.CorruptInputError(offset)
+		got, err := newXorFilterDataFromSnapshot(bad)
+		if err != want || validateXorFilterSnapshot(bad) != want || !reflect.DeepEqual(got, xorFilterData{}) {
+			t.Fatalf("offset %d: error %v, want %v and no partial data", offset, err, want)
+		}
+	}
+}
+
 func TestXorFilterSnapshotRoundTrip(t *testing.T) {
 	pending, err := newXorFilterData(8)
 	if err != nil {

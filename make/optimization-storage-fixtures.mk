@@ -10,6 +10,10 @@ profile-restore-stale-store:
 	python3 -B scripts/restore_stale_page.py --profile
 
 # Persistent store binary decoding
+.PHONY: inspect-xor-restore
+inspect-xor-restore:
+	python3 -B scripts/restore_stale_page.py --xor-restore
+
 .PHONY: inspect-leveldb-hot-xor
 inspect-leveldb-hot-xor:
 	python3 -B scripts/restore_stale_page.py --hot-xor
