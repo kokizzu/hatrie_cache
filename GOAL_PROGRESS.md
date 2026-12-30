@@ -79516,7 +79516,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 13:29 (0:03) CP4887 on d5536f0d4 passed 70/70 isolated heap comparisons. Both builds repeated exactly. All 20 targets improved and 50 fallbacks matched. CP4884 remains rejected.
 - [x] 2026-12-30 13:34 (0:03) CP4888 on ca0594a07 verified both scalar shapes. Zero shortcut hits in 44 fallback executions. All 41 tests passed on both builds, ordinary and race. See BENCHMARK.md.
 - [x] 2026-12-30 13:37 (0:01) CP4889 on d32b60e1d shared all 70 cases between BenchmarkSQLScalarProjection and TestSQLCorrelatedProjectionMatrix. Both builds passed output and repeatability checks. No CPU timing.
-- [ ] CP4890 — Check the existing paired runner against CP4691 and verify the SQL 76 workload selection and rejection gates without timing. Keep FTS-205 and host prerequisites.
+- [x] 2026-12-30 13:41 (0:02) CP4890 verified 70 selectors and CP4691 rejection rules with eight synthetic tests on 55c38b750. No timed samples. See BENCHMARK.md.
+- [ ] CP4891 — Connect the SQL 76 schedule to the primary and combined binaries with durable receipts. Test the entry point, failure handling and cleanup without live timing until FTS-205 and host gates pass.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.

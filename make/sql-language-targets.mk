@@ -32,6 +32,10 @@ inspect-sql-scope-queries:
 inspect-sql-expression-scope:
 	python3 -B scripts/sql_subquery_scope.py
 
+.PHONY: test-sql-projection-pairs
+test-sql-projection-pairs:
+	python3 -B -m unittest discover -s scripts -p 'test_sql_projection_pairs.py'
+
 .PHONY: inspect-sql-single-add-isolated
 inspect-sql-single-add-isolated:
 	python3 -B scripts/sql_single_field.py --add --heap --isolate

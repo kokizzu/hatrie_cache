@@ -66755,3 +66755,25 @@ passed all 41 correlated tests per build and all 70 allocation gates.
 Regenerating the CP4887 table and bars produced identical values for
 all 20 targets. All 50 fallbacks matched. The benchmark compiled but
 was not timed. Host loads were 17.08/18.06/18.51 at 13:37 SGT.
+
+## CP4890 SQL 76 paired schedule — 2026-12-30
+
+The shared paired runner pins a single CPU and expects unsuffixed
+benchmark names. CP4691 requires four Ps and one second per arm.
+Reuse its anchored selector, sample parser and host check with SQL 76
+settings. Require the Go -4 suffix. Keep all 70 cells, ten alternating
+pairs per cell, unchanged primary on both arms before any comparison.
+Check host load before each arm and after each pair.
+
+Both control sample CVs and every absolute ratio deviation must be at
+most 5%, with equal byte and allocation counts within each pair. For
+comparison, check both the ratio of medians and median of paired ratios.
+Require at least 10% savings on field and add at 256 and 1024 rows in
+both worker settings. Reject any median slowdown or paired resource
+increase. These conservative checks preserve the CP4691 minimums.
+
+On 55c38b750, `make -s test-sql-projection-pairs` passed eight synthetic
+tests covering the complete 2800-arm schedule, matrix agreement,
+malformed or missing data, prerequisite and host failures, and stopping
+on the last bad control before any candidate measurement. No FTS-205
+receipt was available. No CPU measurements or performance claims.
