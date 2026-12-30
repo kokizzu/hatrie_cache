@@ -23,18 +23,17 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-30 08:55 SGT
+## Current audit snapshot — 2026-12-30 09:39 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,090 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,091 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 214/214, and supplementary FTS 255/255. It found zero unmapped
-IDs, 1,369 source-to-mechanism edges, and 1,094 distinct mechanisms:
-589 represented, 266 excluded, 239 held, zero unresolved, and zero
-eligible. CP4857 refreshes existing FTS-244 with Tantivy #3402's updated
-draft results; it adds no source ID or mechanism and leaves the global
-eligible count at zero. The block-result API has no direct Hatrie owner;
-keep the possible private SQL adaptation held pending a profiled caller,
-parity, and stable matched controls. See CP4857 in `GOAL_PROGRESS.md`.
+Redpanda 214/214, and supplementary FTS 256/256. It found zero unmapped
+IDs, 1,370 source-to-mechanism edges, and 1,095 distinct mechanisms:
+589 represented, 267 excluded, 239 held, zero unresolved, and zero
+eligible. CP4858 adds excluded FTS-256 for Lucene PR #17219's on-demand
+multi-valued sorted-set ordinal reads during flush and merge. Hatrie has
+no matching persistent writer; the nearest logical row merge is test-only.
+See CP4858 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -211,6 +210,7 @@ parity, and stable matched controls. See CP4857 in `GOAL_PROGRESS.md`.
 | whole-column-aggregate-metadata | FTS-253 | represented | CP4852 | Existing `executeSQLColumnarNumericAggregate` reconstructs unfiltered `COUNT(*)`, `MIN`, and `MAX` from complete `ColumnarNumericSegments`; unsupported, filtered, incomplete, NaN, and infinite metadata retain the row-scan fallback. Eleven focused parity tests passed. The existing five-sample MIN/MAX benchmark's 360.2x median ratio is descriptive because arm spreads were 14.8% and 12.5%, above the 5% stability gate; COUNT was not benchmarked. No source-specific Hatrie implementation attempt or behavior change exists. |
 | lazy-postings-enum-buffers | FTS-254 | excluded | CP4854 | Lucene #17024 removes unconditional per-`BlockPostingsEnum` allocation of the dense block bitset and shares the all-ones frequency array when frequencies are unused. Hatrie's mutable in-memory Roaring postings have no matching block enum or frequency buffer; the only non-test in-repository call constructs an index from `NewTokenPostingsIndexWithPhrases`, with no higher-level application call site found. FTS-039 and FTS-214 are adjacent but different. Lucene's JMH and luceneutil results are not Hatrie evidence; no exact local attempt or matched timing exists. |
 | cold-roaring-restore-materialization | FTS-255 | held | CP4855 | Meilisearch #6807 keeps serialized query-cache values unmaterialized until needed. Hatrie's distinct adjacent owner is snapshot/LevelDB restore through `applySnapshotEntryLocked` and `newRoaringBitmapDataFromSnapshot`; SQLQueryConditionCache is a separate row-position cache. Hold a restore-time adaptation until usage/cost evidence and a design preserving eager corruption rejection and exact mutable bitmap behavior are available. No exact local attempt or matched timing exists; the linked upstream report was inaccessible. |
+| sortedset-ordinal-streaming-write | FTS-256 | excluded | CP4858 | Lucene #17219 defers multi-valued `SortedSetDocValues` ordinal reads until the consumer asks for them, avoiding an intermediate buffer and merge-time global-ordinal mapping. Hatrie has no persisted multi-valued sorted-set writer; `MergeColumnarParts` is a row-materializing test-only utility, while `TypedTable.EncodeRepeatedStrings` builds an in-memory layout. FTS-252 and FTS-244 are different codec and query-read stages. No exact local attempt or matched Hatrie timing exists. |
 | density-aware-union | FTS-039 | held | CP4792 | PR #3224 closed and folded into open PR #3304, which adds adaptive buffering and posting-block bitset fill. Open PR #3228 separately uses whole-segment bitsets for wider sparse-to-moderate term unions in Count and unscored bulk collection; its upstream 53-term sparse Count improves 250 to 92 microseconds while peak allocation rises 276 to 544 KB, with broader slower cases and x86/segment validation pending. Its review summary still flags Count short-circuit and consumed-bitset correctness. These upstream results are not Hatrie evidence. Hatrie has no scorer or segment Count path; local unchanged-source controls failed before candidate timing. No non-test caller or matched local workload exists. |
 | range-complement | FTS-040 | held | CP4150 | Initial NOT BETWEEN complement admitted NaN. Preserve NULL and ordering checks. |
 | lazy-query-graph | FTS-041 | excluded | CP4150 | Current query terms are flat. Graph traversal would require new semantics. |

@@ -2872,6 +2872,10 @@ PENDING_CP4857 = """## CP4857 — next distinct Redpanda or FTS/Tantivy source s
 
 - [ ] Screen the next unreviewed source mechanism; record source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
 
+PENDING_CP4858 = """## CP4858 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record current source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+
 FTS_244_CP4857 = """| FTS-244 | Draft Tantivy PR [#3402](https://github.com/quickwit-oss/tantivy/pull/3402), updated 2026-12-29 21:04 UTC at head `379b02949773a0d53691fb16b1d84d17618e8047`, remains stacked on #3394. It replaces mutable fetch-then-get column access with typed `DocValueBlock` results (`Full`, `Optional`, `Multivalued`) and `LoadedValues`; reusable buffers may hold stale data, and clearing them in the caller is reported 10–16% slower on full columns. For stats, extended_stats, and percentiles with missing values it counts missing once per block; string cardinality tracks missing presence without a fake term ordinal. The PR marks `sorted_ords_to_term_cb` inline after the other changes caused small multi_terms to run up to 20% slower. The upstream `ValueSource::load_block` signature changes; results are intended to remain the same except last-digit rounding in stats/extended_stats with missing. | Hatrie's `ColumnarBatch.Value` is stateless and returns one logical value per row across plain, dictionary, packed, boolean, numeric, list, nested, and map columns. SQL columnar group paths scan 1,024-row blocks but fetch selected group and aggregate values per row; `sqlColumnarNumericAggregate.add` also fetches each matched field per row and skips NULLs. There is no matching mutable block accessor or typed block-result API. FTS-253's exact whole-column COUNT/MIN/MAX metadata path is already implemented and is not this block-local missing-value method. | Keep FTS-244 held as a possible private SQL block-aggregation optimization only if a profiled hot caller exists. The PR's 336-benchmark, best-of-three alternating Apple-silicon comparison against stacked #3394 reports -3.7% overall, metrics -12.6%, terms -0.3%, multi_terms -2.3%, range/histogram -1.8%, filter -3.2%, and full/dense/sparse/multivalue -1.0%/-5.0%/-7.6%/-2.0%. It also reports confirmed terms-with-histogram regressions of about +7% full and +4% multivalue in five follow-up alternating runs; filter_agg varied by build, and a one-run composite_histogram slowdown was not reproduced. These are source results, not Hatrie measurements. No exact FTS-244 Hatrie attempt or matched timing exists. Require a named local caller, exact NULL/count/aggregate parity, and stable same-workload controls before candidate timing. No API, behavior, or contract change is accepted for Hatrie."""
 
 FTS_244_CROSSWALK_CP4857 = """| FTS-244 | CH-U44 covers aggregate functions and CH-U16 dictionary representation, not query-local typed block results or block-scoped missing counts. | MZ-026 owns columnar grouping and CH-042 is an adjacent SQL execution path; neither replaces per-row access with a typed block-result API. | CH-38 covers bitmap aggregation/set operations, not field-block reads in aggregation. | C216 covers column-layout selection and C223 mergeable aggregate states; neither owns a borrowed block accessor or per-block missing-value reduction. | None: no matching Redpanda query-column accessor. | Updated draft Tantivy #3402 at head `379b02949773a0d53691fb16b1d84d17618e8047` returns typed full/optional/multivalued blocks, avoids caller buffer clearing, and counts missing once per block for selected metrics. Its 336-benchmark upstream comparison reports -3.7% overall but confirms +7%/+4% terms-with-histogram regressions in five follow-up runs; filter results vary by build. Hatrie has stateless `ColumnarBatch.Value`, per-row nullable aggregation, and no matching block accessor. FTS-253 is the existing whole-column metadata fast path; FTS-014/036/069/222 are adjacent but distinct. | Hold pending a profiled hot Hatrie caller, exact NULL and aggregate parity, and stable matched local controls. Do not port the upstream API or treat its mixed aggregate results as local performance evidence. No exact Hatrie attempt or matched timing exists. |"""
@@ -2917,6 +2921,54 @@ The PR reports 336 `agg_bench` cases, best of three alternating runs per binary 
 Hatrie's `ColumnarBatch.Value` returns a stateless per-row logical value across plain and encoded columns. The SQL numeric aggregate and columnar grouped aggregate paths call it for selected rows; NULLs are handled per row. They do not expose Tantivy's mutable fetch-then-get accessor, and the local grouping block size alone does not provide a typed block-value result. FTS-253's whole-column COUNT/MIN/MAX metadata path is already represented but is not the same block-level missing-value optimization. No exact FTS-244 local attempt, failure, or matched timing exists.
 
 Keep FTS-244 held. A private local candidate would first need a named profiled caller, exact NULL/count/aggregate parity, and stable matched controls for full, sparse, multivalue, and missing-value workloads. Preserve existing Hatrie API and SQL behavior; do not transplant the upstream signature or infer a local gain from the mixed benchmark.
+"""
+
+FTS_256_SORTEDSET_WRITE_CP4858 = """| FTS-256 | Open, non-draft Lucene PR [#17219](https://github.com/apache/lucene/pull/17219), created 2026-12-29 03:47 UTC and updated 03:48:59 UTC, avoids buffering multi-valued `SortedSetDocValues` ordinals while writing the `Lucene90DocValuesConsumer` address table. The adapter uses `docValueCount()` for the count and calls `nextOrd()` only when the consumer needs each value, avoiding an intermediate ordinal array and unnecessary global-ordinal mapping during merges without changing the on-disk format. On a 33.3M-document Wikipedia index with 27 segments and 133.3M ordinals in `Date.sortedset`, four interleaved separate-JVM JDK 25 rounds report merge CPU 15.42s→11.78s (-23.6%), flush CPU 8.20s→6.75s (-17.7%), and all 24 DocValues fields 100.47s→96.10s (-4.4%). The PR body supplies no test-run record; metadata showed zero comments, reviews, or inline threads. These are Lucene results, not Hatrie measurements. | Hatrie's `ColumnarBatch` is an in-memory row-aligned SQL representation with logical `Value` reads, dictionary codes, and offset-based list values; it has no persisted multi-valued sorted-set DocValues writer or global-ordinal merge consumer. `MergeColumnarParts` materializes a requested logical field row by row and then re-encodes repeated strings; its only call sites are tests. Production `TypedTable` calls to `EncodeRepeatedStrings` build an in-memory batch layout, not an on-disk ordinal stream. | Exclude direct transfer because the matching persistent multi-valued ordinal write/merge owner is absent. FTS-252's batch u64 codec writer, FTS-244's query-time typed block reads, and FTS-012's range-unpack path are adjacent but different stages. No exact FTS-256 Hatrie attempt or matched local timing exists. Reconsider only if a production persistent multi-valued column writer appears, with exact NULL/list/dictionary parity and stable flush plus partial/full-merge controls. No Hatrie code, API, or behavior changed."""
+
+FTS_256_CROSSWALK_CP4858 = """| FTS-256 | No exact Product Idea Gap owner; CH-U16 dictionary encoding is adjacent but does not stream multi-valued sorted ordinals to a writer. | MZ-026 covers in-memory dictionary arrangement/grouping, not a persistent DocValues write or merge path. | No exact Backlog owner for multi-valued sorted-set ordinal writing. | C216 covers whole-column layout selection and C223 mergeable aggregate states; neither owns a persisted ordinal stream. | RPD-204/205 pack and decode numeric wire payloads, not Lucene-style sorted-set values during flush/merge. | Lucene #17219 streams ordinals on demand from `SortedSetDocValues`, avoiding an intermediate array and merge-time global-ordinal mapping. Its four-interleaved-round JDK 25 results report -23.6% merge CPU for `Date.sortedset`, -17.7% flush CPU, and -4.4% across all 24 DocValues fields. Hatrie has no matching persistent multi-valued writer; `MergeColumnarParts` is row-shaped and test-only. FTS-252's numeric codec writer and FTS-244's query-time block accessor are distinct. | Exclude direct transfer because no matching production owner or local measured workload exists. No exact Hatrie attempt or matched timing exists; retain list cardinality, NULLs, dictionary order, and disk compatibility if a corresponding writer is introduced. |"""
+
+ADOPTION_SORTEDSET_ORDINAL_STREAM_CP4858 = """| sortedset-ordinal-streaming-write | FTS-256 | excluded | CP4858 | Lucene #17219 defers multi-valued `SortedSetDocValues` ordinal reads until the consumer asks for them, avoiding an intermediate buffer and merge-time global-ordinal mapping. Hatrie has no persisted multi-valued sorted-set writer; `MergeColumnarParts` is a row-materializing test-only utility, while `TypedTable.EncodeRepeatedStrings` builds an in-memory layout. FTS-252 and FTS-244 are different codec and query-read stages. No exact local attempt or matched Hatrie timing exists. |"""
+
+CP4858_CLEANUP_PENDING = """## CP4858 source-inventory validation — 2026-12-30
+
+- Resume preflight fetched verified `origin/master` at `d58d39bb211a678ca44dd15b599995757da8c98d`; `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`. No staged, modified, or non-ignored untracked paths were present; 27 classified ignored roots remain preserved.
+- Test-first source screen: `make -s test-columnar-vertical-merge` passed in 3.1 seconds. Its immediate `optimization-tmp-current-status` audit returned total 0 and `remaining: []`. This covers the nearest row-shaped merge behavior; all `MergeColumnarParts` call sites found are tests.
+- The first updater self-test after adding the CP4858 regression gate failed as expected because `source_edits_cp4858` was not implemented yet. It failed before catalog writes; the immediate temporary inventory returned total 0 and `remaining: []`.
+- The next combined updater self-test stopped in the legacy CP4857 fixture because that replay expected the Make default to be `cp4855` but inherited the newly selected `cp4858` default. No catalog apply occurred; the immediate temp audit returned total 0. The CP4857 fixture now seeds its isolated Makefile to the historical default before replay.
+- A CP4858 source-row self-test stopped before catalog writes because its assertion expected plain `Lucene PR #17219`, while the table stores the linked form `Lucene PR [#17219]`. The immediate owned-temp audit returned total 0; the assertion now checks the actual linked title.
+- The FTS crosswalk-denominator self-test also stopped before catalog writes because the assertion read `Edit.old`, while replacement anchors are stored in `Edit.anchor`. The immediate temp audit returned total 0; the assertion now checks the correct field.
+- The first full `verify-fts-catalog-crosswalk` run found the title still ended at FTS-255 after FTS-256 was added. The verifier stopped with `FTS-001 through FTS-255 in order`; the immediate owned-temp audit returned total 0. The CP4858 updater now advances the crosswalk range and global supplementary totals together.
+- After that fix, the updater self-test stopped in its historical CP4857 replay because the current FTS summary is already superseded by CP4858. No catalog writes occurred and the immediate owned-temp audit returned total 0. CP4857 receipt recognition remains covered; the stale replay is removed, while CP4858 retains its full apply/verify/receipt fixture.
+- Current GitHub metadata records Lucene PR #17219 as open and non-draft, created 2026-12-29 03:47 UTC and updated 03:48:59 UTC. Its body says `Lucene90DocValuesConsumer` can count with `docValueCount()` and call `nextOrd()` only when values are requested, avoiding a buffered ordinal array and merge-time global-ordinal mapping without changing the file format. It reports four interleaved separate-JVM JDK 25 rounds on 33.3M documents/27 segments/133.3M ordinals: Date.sortedset merge CPU 15.42s to 11.78s (-23.6%), flush CPU 8.20s to 6.75s (-17.7%), all 24 DocValues fields 100.47s to 96.10s (-4.4%). The PR body gives no test-run record; no review or inline threads were returned. Source measurements are not Hatrie results.
+- Hatrie's nearest code is `ColumnarBatch` and `MergeColumnarParts`, which reads a complete logical field row by row and re-encodes strings. The only `MergeColumnarParts` calls are tests. `TypedTable.EncodeRepeatedStrings` is an in-memory batch-layout step; `ColumnarListColumn` stores offsets plus values, not sorted-set ordinals on disk. No matching production writer, exact local FTS-256 attempt, or matched local benchmark exists. FTS-252's blockwise u64 codec, FTS-244's query-time typed block access, FTS-012 range unpack, CH-U16/MZ-026 dictionary layouts, C216, and RPD-204/205 are adjacent but distinct owners.
+- Exclude direct transfer pending any future production persistent multi-valued writer. Preserve current NULL/list/dictionary semantics and disk compatibility; a future candidate would need parity plus stable flush and partial/full-merge controls. No Hatrie code, API, contract, or behavior changed.
+- Final source/catalog validation and publication receipt remain pending."""
+
+def adoption_snapshot_cp4858(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,091 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 214/214, and supplementary FTS 256/256. It found zero unmapped
+IDs, 1,370 source-to-mechanism edges, and 1,095 distinct mechanisms:
+589 represented, 267 excluded, 239 held, zero unresolved, and zero
+eligible. CP4858 adds excluded FTS-256 for Lucene PR #17219's on-demand
+multi-valued sorted-set ordinal reads during flush and merge. Hatrie has
+no matching persistent writer; the nearest logical row merge is test-only.
+See CP4858 in `GOAL_PROGRESS.md`."""
+
+BENCHMARK_SECTION_CP4858 = """<a id="cp4858-source-screen-lucene-pr-17219-sortedset-ordinal-streaming-2026-12-30"></a>
+## CP4858 source screen: Lucene PR #17219 sorted-set ordinal streaming — 2026-12-30
+
+Current GitHub metadata records [Lucene PR #17219](https://github.com/apache/lucene/pull/17219) as open and non-draft, created 2026-12-29 03:47 UTC and updated 03:48:59 UTC. In `Lucene90DocValuesConsumer`, the `SortedNumericDocValues` adapter currently reads every ordinal into an array in `nextDoc()`, even when only the per-document count is needed to write the address table; during merges it also maps ordinals to global ordinals. The PR delegates the count to `SortedSetDocValues.docValueCount()` and calls `nextOrd()` only when the consumer requests a value. The on-disk format is unchanged.
+
+On a 33.3M-document Wikipedia index across 27 segments, with 133.3M ordinals in `Date.sortedset`, the PR reports four interleaved rounds in separate JDK 25 JVMs: merge `Date.sortedset` CPU time 15.42s to 11.78s (-23.6%), flush CPU time 8.20s to 6.75s (-17.7%), and merge of all 24 DocValues fields 100.47s to 96.10s (-4.4%). No test-run record appears in the PR body. Current issue metadata showed zero comments, submitted reviews, and inline review threads. These are Lucene measurements, not Hatrie results.
+
+Hatrie's `ColumnarBatch` is an in-memory row-aligned SQL representation with logical `Value` reads, dictionary codes, and offset-based list columns. `MergeColumnarParts` materializes each requested logical field row by row and then calls `EncodeRepeatedStrings`; all its in-repository call sites are tests. Production `TypedTable` calls to `EncodeRepeatedStrings` build an in-memory batch layout, not a persisted ordinal stream. Hatrie has no `SortedSetDocValues` writer, multi-valued ordinal buffer, or global-ordinal merge consumer.
+
+Cross-catalog neighbors are CH-U16 and MZ-026 dictionary representations, C216 layout selection, and RPD-204/205 numeric wire codecs; none owns this persistent write path. FTS-252 is blockwise u64 codec serialization and FTS-244 is query-time block reading, also distinct. `test-columnar-vertical-merge` passed on the nearest row-shaped utility, but its tests do not establish a production writer or a local performance result. No exact FTS-256 Hatrie attempt or matched local timing exists.
+
+Exclude direct transfer because no matching production owner or measured Hatrie workload exists. If a persistent multi-valued column writer appears later, require exact NULL/list/dictionary parity and stable flush plus partial/full-merge controls before timing a candidate. No Hatrie code, API, contract, or behavior changed.
 """
 
 
@@ -3041,6 +3093,26 @@ def source_edits_cp4857(snapshot_at: str) -> list[Edit]:
         Edit("BENCHMARK.md", "append", "## CP4857 source screen:", BENCHMARK_SECTION_CP4857),
         Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4857 source-inventory validation — 2026-12-30", CP4857_CLEANUP_PENDING, end_marker="## CP4856 source-inventory validation — 2026-12-30"),
         Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "cp4857", old="cp4855"),
+    ]
+
+
+def source_edits_cp4858(snapshot_at: str) -> list[Edit]:
+    old_summary = "CP4855 adds held FTS-255 for Meilisearch PR #6807's lazy query-cache bitmap materialization, pending a distinct cold-restore use/cost and parity screen; CP4857 refreshes existing FTS-244 with updated Tantivy PR #3402 block-result and missing-value benchmark evidence, retaining its held status and adding no ID; `verify-fts-catalog-crosswalk` maps 255/255 across the four core catalogs and Redpanda."
+    new_summary = "CP4855 adds held FTS-255 for Meilisearch PR #6807's lazy query-cache bitmap materialization, pending a distinct cold-restore use/cost and parity screen; CP4857 refreshes existing FTS-244 with updated Tantivy PR #3402 block-result and missing-value benchmark evidence, retaining its held status and adding no ID; CP4858 adds excluded FTS-256 for Lucene PR #17219's sorted-set ordinal streaming during DocValues flush/merge, with no matching Hatrie persistent writer; `verify-fts-catalog-crosswalk` maps 256/256 across the four core catalogs and Redpanda."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "replace", "Supplementary seed map with 255 patterns reconciled on 2026-12-30.", "Supplementary seed map with 256 patterns reconciled on 2026-12-30."),
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-255 |", FTS_256_SORTEDSET_WRITE_CP4858),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", old_summary, new_summary),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 255 |", "| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 256 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 255 supplementary FTS IDs gives 1090 audited IDs.", "Adding 256 supplementary FTS IDs gives 1091 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "records 255 patterns from\nTantivy, Lucene", "records 256 patterns from\nTantivy, Lucene"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-255)", "## FTS primary-catalog deduplication (FTS-001 through FTS-256)"),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-255 |", FTS_256_CROSSWALK_CP4858),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp4858(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| cold-roaring-restore-materialization |", ADOPTION_SORTEDSET_ORDINAL_STREAM_CP4858),
+        Edit("BENCHMARK.md", "append", "## CP4858 source screen:", BENCHMARK_SECTION_CP4858),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP4858 source-inventory validation — 2026-12-30", CP4858_CLEANUP_PENDING, end_marker="## CP4857 source-inventory validation — 2026-12-30"),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "cp4858", old="cp4857"),
     ]
 
 
@@ -3588,6 +3660,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810", skip_pending_cleanup
         edits_for_screen = source_edits_cp4855(snapshot_at)
     elif screen == "cp4857":
         edits_for_screen = source_edits_cp4857(snapshot_at)
+    elif screen == "cp4858":
+        edits_for_screen = source_edits_cp4858(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -5951,6 +6025,60 @@ def receipt_cp4857(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP4857 publication receipt and final validation")
 
 
+def receipt_cp4858(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2026-12-30 [0-2][0-9]:[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-30 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        "## CP4858 — Lucene PR #17219 sorted-set ordinal screen\n\n"
+        f"- [x] {completed_at} ({elapsed_display}) Screened open non-draft Lucene PR #17219, which defers `SortedSetDocValues.nextOrd()` until the consumer needs values, avoiding a buffer and merge-time global-ordinal mapping. Four interleaved JDK 25 rounds report -23.6% merge CPU on `Date.sortedset`, -17.7% flush CPU, and -4.4% on all 24 DocValues fields; these are Lucene results. Hatrie has no persistent multi-valued sorted-set writer; the nearest `MergeColumnarParts` owner is called only by tests, while `TypedTable.EncodeRepeatedStrings` is an in-memory layout step. The focused vertical-merge test passed and its immediate temp audit returned zero. Excluded FTS-256 from direct transfer; no exact Hatrie attempt or matched timing exists. Final validation passed at FTS 256/256, 1,091 IDs, zero unmapped, 1,370 edges, 1,095 mechanisms (589 represented, 267 excluded, 239 held), zero unresolved, and zero eligible. No Hatrie code, API, contract, or behavior changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP4858, done))
+    next_item = """## CP4859 — next distinct Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed source mechanism; record current source status, Hatrie owner/caller, overlap, prior attempts, and performance evidence before considering implementation."""
+    if "## CP4859 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = CP4858_CLEANUP_PENDING.replace(
+        "- Final source/catalog validation and publication receipt remain pending.",
+        f"- Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP4858 is complete and CP4859 remains open.",
+    )
+    cleanup_text = apply_edit(
+        cleanup_text,
+        Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP4858 source-inventory validation — 2026-12-30",
+            cleanup_done,
+            end_marker="## CP4857 source-inventory validation — 2026-12-30",
+        ),
+    )
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP4858 publication receipt and final validation")
+
+
 def self_test() -> None:
     global ROOT
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
@@ -6414,30 +6542,58 @@ def self_test() -> None:
         raise AssertionError("CP4857 completed receipt recognition self-test failed")
     if source_update_receipt_is_complete(CP4857_CLEANUP_PENDING, "cp4857"):
         raise AssertionError("CP4857 pending cleanup was mistaken for a completed receipt")
-    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4857-verify-test-") as scratch:
+    cp4858_edits = source_edits_cp4858("2026-12-30 09:35")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "insert-after" and edit.anchor == "| FTS-255 |" and "Lucene PR [#17219]" in edit.replacement and "-23.6%" in edit.replacement and "-17.7%" in edit.replacement for edit in cp4858_edits):
+        raise AssertionError("CP4858 source and upstream benchmark evidence self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and edit.anchor == "| FTS-255 |" and "no matching production owner" in edit.replacement and "FTS-252" in edit.replacement for edit in cp4858_edits):
+        raise AssertionError("CP4858 complete-catalog crosswalk self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "replace" and "| 255 |" in edit.anchor and "| 256 |" in edit.replacement for edit in cp4858_edits):
+        raise AssertionError("CP4858 FTS crosswalk denominator self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.anchor == "Adding 255 supplementary FTS IDs gives 1090 audited IDs." and edit.replacement == "Adding 256 supplementary FTS IDs gives 1091 audited IDs." for edit in cp4858_edits):
+        raise AssertionError("CP4858 global audited-ID count self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.anchor == "## FTS primary-catalog deduplication (FTS-001 through FTS-255)" and edit.replacement.endswith("FTS-256)") for edit in cp4858_edits):
+        raise AssertionError("CP4858 crosswalk range self-test failed")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.operation == "insert-after" and edit.anchor == "| cold-roaring-restore-materialization |" and "FTS-256" in edit.replacement and "excluded" in edit.replacement for edit in cp4858_edits):
+        raise AssertionError("CP4858 adoption and exclusion self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "Lucene PR #17219" in edit.replacement and "133.3M ordinals" in edit.replacement for edit in cp4858_edits):
+        raise AssertionError("CP4858 benchmark source and workload self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "section-replace" and edit.anchor == "## CP4858 source-inventory validation — 2026-12-30" and "test-columnar-vertical-merge" in edit.replacement and "first updater self-test" in edit.replacement and "historical CP4857 replay" in edit.replacement for edit in cp4858_edits):
+        raise AssertionError("CP4858 source, baseline failure, and temp cleanup self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp4858" in edit.replacement for edit in cp4858_edits):
+        raise AssertionError("CP4858 Makefile default self-test failed")
+    if any("FTS-257" in edit.replacement for edit in cp4858_edits):
+        raise AssertionError("CP4858 must add only FTS-256")
+    if any(edit.path == "GOAL_PROGRESS.md" for edit in cp4858_edits):
+        raise AssertionError("CP4858 must remain open until publication receipt")
+    completed_receipt_cp4858 = "## CP4858 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4858 is complete and CP4859 remains open."
+    if not source_update_receipt_is_complete(completed_receipt_cp4858, "cp4858"):
+        raise AssertionError("CP4858 completed receipt recognition self-test failed")
+    if source_update_receipt_is_complete(CP4858_CLEANUP_PENDING, "cp4858"):
+        raise AssertionError("CP4858 pending cleanup was mistaken for a completed receipt")
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp4858-verify-test-") as scratch:
         fixture_root = Path(scratch)
-        source_paths = {edit.path for edit in cp4857_edits} | {"GOAL_PROGRESS.md"}
+        source_paths = {edit.path for edit in cp4858_edits} | {"GOAL_PROGRESS.md"}
         for relative in source_paths:
             source_path = ROOT / relative
             fixture_path = fixture_root / relative
             fixture_path.parent.mkdir(parents=True, exist_ok=True)
             atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
-        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4857 + "\n").encode("utf-8"), 0o600)
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", (PENDING_CP4858 + "\n").encode("utf-8"), 0o600)
         original_root = ROOT
         ROOT = fixture_root
         try:
-            plan("2026-12-30 08:55", True, "cp4857")
-            verify_source_update("2026-12-30 08:55", "cp4857")
-            receipt_cp4857("abcdef1234567890", "2026-12-30 09:05", "0:10")
+            plan("2026-12-30 09:35", True, "cp4858")
+            verify_source_update("2026-12-30 09:35", "cp4858")
+            receipt_cp4858("abcdef1234567890", "2026-12-30 09:45", "0:10")
             goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
             cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
-            if "Refreshed existing FTS-244 using open draft Tantivy PR #3402" not in goal_result:
-                raise AssertionError("CP4857 receipt completion self-test failed")
-            if "## CP4858 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
-                raise AssertionError("CP4858 receipt handoff self-test failed")
+            if "Screened open non-draft Lucene PR #17219" not in goal_result:
+                raise AssertionError("CP4858 receipt completion self-test failed")
+            if "## CP4859 — next distinct Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP4859 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result:
-                raise AssertionError("CP4857 cleanup receipt source commit self-test failed")
-            verify_source_update("2026-12-30 08:55", "cp4857")
+                raise AssertionError("CP4858 cleanup receipt source commit self-test failed")
+            verify_source_update("2026-12-30 09:35", "cp4858")
         finally:
             ROOT = original_root
     completed_receipt_cp4851 = "## CP4851 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4851 is complete and CP4852 remains open."
@@ -7129,7 +7285,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855", "cp4857"), default="cp4857")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855", "cp4857", "cp4858"), default="cp4858")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -7218,6 +7374,8 @@ def main() -> int:
             receipt_cp4855(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp4857":
             receipt_cp4857(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp4858":
+            receipt_cp4858(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
