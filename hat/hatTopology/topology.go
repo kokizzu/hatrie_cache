@@ -147,6 +147,8 @@ func Normalize(topology ClusterTopology) (ClusterTopology, error) {
 	out.Nodes = cloneNodes(topology.Nodes)
 	out.Self = strings.TrimSpace(out.Self)
 	nodeIDs := map[string]bool{}
+	indexNodes := out.Self != "" || len(out.Shards) != 0
+	nodesOrdered := true
 	for idx := range out.Nodes {
 		node := &out.Nodes[idx]
 		node.ID, node.Address, node.GRPCAddress, node.Role = strings.TrimSpace(node.ID), strings.TrimSpace(node.Address), strings.TrimSpace(node.GRPCAddress), strings.TrimSpace(node.Role)
@@ -159,13 +161,26 @@ func Normalize(topology ClusterTopology) (ClusterTopology, error) {
 		if node.ID == "" {
 			return ClusterTopology{}, errors.New("hatriecache: topology node id is required")
 		}
-		if nodeIDs[node.ID] {
+		// Strictly increasing IDs prove uniqueness. On the first inversion
+		// index the prefix if no later owner lookup already requires it.
+		if nodesOrdered && idx > 0 && out.Nodes[idx-1].ID >= node.ID {
+			nodesOrdered = false
+			if !indexNodes {
+				for i := range idx {
+					nodeIDs[out.Nodes[i].ID] = true
+				}
+				indexNodes = true
+			}
+		}
+		if !nodesOrdered && nodeIDs[node.ID] {
 			return ClusterTopology{}, errors.New("hatriecache: duplicate topology node")
 		}
 		if node.Role != "" && node.Role != "primary" && node.Role != "replica" {
 			return ClusterTopology{}, errors.New("hatriecache: topology node role must be primary or replica")
 		}
-		nodeIDs[node.ID] = true
+		if indexNodes {
+			nodeIDs[node.ID] = true
+		}
 	}
 	if out.Self != "" && !nodeIDs[out.Self] {
 		return ClusterTopology{}, errors.New("hatriecache: topology self node is not registered")
@@ -177,16 +192,29 @@ func Normalize(topology ClusterTopology) (ClusterTopology, error) {
 		copy(out.Shards, topology.Shards)
 	}
 	shardIDs := map[uint32]bool{}
+	indexShards := len(out.BucketRanges) != 0
+	shardsOrdered := true
 	for idx := range out.Shards {
 		shard := &out.Shards[idx]
 		shard.Primary = strings.TrimSpace(shard.Primary)
-		if shardIDs[shard.ID] {
+		if shardsOrdered && idx > 0 && out.Shards[idx-1].ID >= shard.ID {
+			shardsOrdered = false
+			if !indexShards {
+				for i := range idx {
+					shardIDs[out.Shards[i].ID] = true
+				}
+				indexShards = true
+			}
+		}
+		if !shardsOrdered && shardIDs[shard.ID] {
 			return ClusterTopology{}, errors.New("hatriecache: duplicate topology shard")
 		}
 		if !nodeIDs[shard.Primary] {
 			return ClusterTopology{}, errors.New("hatriecache: topology shard primary is not registered")
 		}
-		shardIDs[shard.ID] = true
+		if indexShards {
+			shardIDs[shard.ID] = true
+		}
 		replicas, seen := make([]string, 0, len(shard.Replicas)), map[string]bool{shard.Primary: true}
 		for _, replica := range shard.Replicas {
 			replica = strings.TrimSpace(replica)
@@ -213,8 +241,12 @@ func Normalize(topology ClusterTopology) (ClusterTopology, error) {
 	if err := normalizeBucketRanges(&out, shardIDs); err != nil {
 		return ClusterTopology{}, err
 	}
-	sort.Slice(out.Nodes, func(i, j int) bool { return out.Nodes[i].ID < out.Nodes[j].ID })
-	sort.Slice(out.Shards, func(i, j int) bool { return out.Shards[i].ID < out.Shards[j].ID })
+	if !nodesOrdered {
+		sort.Slice(out.Nodes, func(i, j int) bool { return out.Nodes[i].ID < out.Nodes[j].ID })
+	}
+	if !shardsOrdered {
+		sort.Slice(out.Shards, func(i, j int) bool { return out.Shards[i].ID < out.Shards[j].ID })
+	}
 	return out, nil
 }
 

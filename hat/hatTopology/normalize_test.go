@@ -2,8 +2,94 @@ package hatTopology
 
 import (
 	"reflect"
+	"strconv"
 	"testing"
 )
+
+func TestNormalizeIDOrder(t *testing.T) {
+	input := ClusterTopology{
+		Self: " c ", Nodes: []TopologyNode{{ID: "b"}, {ID: " c "}, {ID: "a"}},
+		Shards:      []TopologyShard{{ID: 3, Primary: "a"}, {ID: 5, Primary: "b"}, {ID: 1, Primary: "c"}},
+		BucketCount: 1, BucketRanges: []TopologyBucketRange{{Shard: 5}},
+	}
+	check := func(want string) {
+		t.Helper()
+		before := Clone(input)
+		got, err := Normalize(input)
+		if !reflect.DeepEqual(input, before) {
+			t.Fatal("input changed")
+		}
+		if want != "" {
+			if err == nil || err.Error() != want {
+				t.Fatalf("got %v, want %q", err, want)
+			}
+			return
+		}
+		if err != nil || got.Nodes[0].ID != "a" || got.Shards[0].ID != 1 || got.Self != "c" {
+			t.Fatalf("unexpected normalization: %+v, %v", got, err)
+		}
+	}
+	check("")
+	input.Nodes[2] = TopologyNode{ID: " b ", Role: "bad"}
+	check("hatriecache: duplicate topology node")
+	input.Nodes[2] = TopologyNode{ID: "a"}
+	input.Nodes = append(input.Nodes, TopologyNode{ID: "c"})
+	check("hatriecache: duplicate topology node")
+	input.Nodes = input.Nodes[:3]
+	input.Shards = append(input.Shards, TopologyShard{ID: 3, Primary: "missing"})
+	check("hatriecache: duplicate topology shard")
+	input.Shards = input.Shards[:3]
+	input.Shards[2].ID = 3
+	check("hatriecache: duplicate topology shard")
+	input.Shards[2].ID = 1
+	input.Shards[0].Primary = "missing"
+	check("hatriecache: topology shard primary is not registered")
+	input.Shards[0].Primary = "a"
+	input.BucketRanges = nil
+	check("")
+	input.Shards = append(input.Shards, TopologyShard{ID: 5, Primary: "missing"})
+	check("hatriecache: duplicate topology shard")
+	input = ClusterTopology{Nodes: input.Nodes}
+	got, err := Normalize(input)
+	if err != nil || got.Nodes[0].ID != "a" {
+		t.Fatalf("unordered full replica: %+v, %v", got, err)
+	}
+	input.Nodes = append(input.Nodes, TopologyNode{ID: " b ", Role: "bad"})
+	check("hatriecache: duplicate topology node")
+}
+
+func TestNormalizeIDAllocations(t *testing.T) {
+	for _, n := range []int{1, 16, 256} {
+		input := ClusterTopology{}
+		for i := range n {
+			input.Nodes = append(input.Nodes, TopologyNode{ID: strconv.Itoa(1000 + i)})
+		}
+		check := func(name, want string, limit float64) {
+			t.Helper()
+			cost := testing.AllocsPerRun(100, func() {
+				_, err := Normalize(input)
+				if (err == nil) != (want == "") || err != nil && err.Error() != want {
+					t.Fatalf("%s: got %v, want %q", name, err, want)
+				}
+			})
+			t.Logf("%s n=%d: %.0f allocations", name, n, cost)
+			if cost > limit {
+				t.Errorf("%s n=%d: %.0f allocations, want <=%.0f", name, n, cost, limit)
+			}
+		}
+		check("nodes", "", 1)
+		input.Nodes[0].ID = ""
+		check("bad node", "hatriecache: topology node id is required", 2)
+		input.Nodes = input.Nodes[:1]
+		input.Nodes[0].ID = "a"
+		for i := range n {
+			input.Shards = append(input.Shards, TopologyShard{ID: uint32(i), Primary: "a"})
+		}
+		check("shards", "", 2)
+		input.Shards[0].Primary = "missing"
+		check("bad shard", "hatriecache: topology shard primary is not registered", 3)
+	}
+}
 
 func TestNormalizeReplicaOwnership(t *testing.T) {
 	shared := []string{" c ", " ", "b"}

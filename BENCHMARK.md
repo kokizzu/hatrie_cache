@@ -71022,3 +71022,23 @@ Twenty repeats passed. CPU timing deferred at load 9.51/10.36/10.31.
 | 1 | 6 | 8 | 2 | 1 |
 | 16 | 13 | 45 | 32 | 16 |
 | 256 | 21 | 533 | 512 | 256 |
+
+## CP5062 — Ordered topology IDs
+
+Normalize skips sorting strictly increasing IDs. When no later lookup
+needs an index, the first non-increasing ID triggers indexing of the
+preceding IDs. This keeps duplicate checks in input order without
+reserving a full map before early errors. Coverage includes trimmed IDs,
+late duplicates and precedence over invalid roles and missing primaries.
+
+TestNormalizeIDAllocations uses AllocsPerRun(100) for full replication
+without Self and for one node with ordered shards without ranges or
+replicas. The invalid cases replace the first node ID or shard primary.
+Twenty repeats passed. CPU timing deferred at load 7.00/8.44/9.50.
+
+| Input | Allocations on c2ce5521d for 1 / 16 / 256 IDs | Upper bound at each size |
+| --- | ---: | ---: |
+| Nodes | 2 / 9 / 17 | 1 |
+| Shards | 4 / 11 / 19 | 2 |
+| Missing first node ID | 2 / 2 / 2 | 2 |
+| Unknown first primary | 3 / 3 / 3 | 3 |
