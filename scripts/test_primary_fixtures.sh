@@ -28,6 +28,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    hll-payload) fixtures=(hat/hatDataStructure/hyperloglog_decode_test.go) ;;
     tdigest-decode|tdigest-payload|tdigest-safety|tdigest-inputs|tdigest-cpu) fixtures=(hat/hatDataStructure/tdigest_decode_test.go) ;;
     quantile-consumers) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatCache/quantile_consumers_test.go) ;;
     quantile-reach) fixtures=(hat/hatDataStructure/quantile_size_test.go hat/hatDataStructure/quantile_reachability_test.go) ;;
@@ -106,8 +107,9 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
-if [[ ${1:-} == tdigest-* ]]; then
+if [[ ${1:-} == tdigest-* || ${1:-} == hll-payload ]]; then
     codec=hat/hatDataStructure/tdigest_aggregate_state.go
+    if [[ $1 == hll-payload ]]; then codec=hat/hatDataStructure/partial_aggregate_state.go; fi
     candidate=owned
     if [[ $1 != tdigest-decode ]]; then candidate=view; fi
     for arm in primary "$candidate"; do
@@ -131,6 +133,20 @@ func decodeAggregateStateEnvelope(data []byte, detach bool) (AggregateStateEnvel
     if detach { payload = append([]byte(nil), payload...) }\
     envelope := AggregateStateEnvelope{Kind: kind, Version: version, Payload: payload}' "$envelope"
             sed -i 's/UnmarshalAggregateStateEnvelope(data)/decodeAggregateStateEnvelope(data, false)/' "$codec"
+        fi
+        if [[ $1 == hll-payload ]]; then
+            GOMAXPROCS=1 HATRIE_HLL_DECODE_HEAP=1 go test -mod=readonly -count=1 -v \
+                -run '^Test(HyperLogLogAggregateState|AggregateStateEnvelope|AggregateStateRegistry)' \
+                ./hat/hatDataStructure > "$arm.log" || { cat "$arm.log"; exit 1; }
+            sed -n 's/^.*: hll-decode-heap //p' "$arm.log" > "$arm.heap"
+            test "$(wc -l < "$arm.heap")" -eq 51
+            echo "$arm structure tests including build in $((SECONDS-started))s"
+            started=$SECONDS
+            go test -mod=readonly -count=1 -v -run '^TestCH042ApproximateDistinct' ./hat/hatSql \
+                > "$arm.sql" || { cat "$arm.sql"; exit 1; }
+            test "$(grep -c '^--- PASS: TestCH042ApproximateDistinct' "$arm.sql")" -eq 5
+            echo "$arm SQL tests including build in $((SECONDS-started))s"
+            continue
         fi
         if [[ $1 == tdigest-safety ]]; then
             unset HATRIE_TDIGEST_DECODE_HEAP
@@ -171,6 +187,13 @@ func decodeAggregateStateEnvelope(data []byte, detach bool) (AggregateStateEnvel
         test "$(grep -c '^--- PASS: TestSQLTDigest' "$arm.sql")" -eq 7
         echo "$arm SQL tests including build in $((SECONDS-started))s"
     done
+    if [[ $1 == hll-payload ]]; then
+        paste primary.heap view.heap | awk '
+            {print}
+            NF != 6 || $1 != $4 || seen[$1]++ || $5 >= $2 || $6 >= $3 {bad=1}
+            END {if (bad || length(seen) != 51) exit 1}'
+        exit 0
+    fi
     if [[ $1 == tdigest-inputs || $1 == tdigest-cpu ]]; then
         cmp primary.inputs view.inputs
         cat primary.inputs

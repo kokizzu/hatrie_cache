@@ -1,5 +1,9 @@
 # Sketch and filter benchmark coverage
 
+.PHONY: test-hll-payload-heap
+test-hll-payload-heap:
+	bash scripts/test_primary_fixtures.sh hll-payload
+
 .PHONY: test-tdigest-payload-inputs benchmark-tdigest-payload
 benchmark-tdigest-payload:
 	bash scripts/test_primary_fixtures.sh tdigest-cpu

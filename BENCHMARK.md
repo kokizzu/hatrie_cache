@@ -68466,3 +68466,49 @@ and allocations in every pair at every size, including empty.
 `make -s benchmark-tdigest-payload` stopped before build on missing
 FTS-205. Load 15.35/17.39/18.53 also exceeded 8. No timing, receipt
 or production change. Keep CP4957 closed.
+
+## CP4961 — HyperLogLog HAG1 payload view
+
+Both SQL approximate distinct merge paths use the binary decoder. The
+earlier single-decode restore experiment concerned base64 snapshots and
+the owned writer changes snapshot output. Neither tests this HAG1 read.
+No matching failed attempt was found. Apply the CP4958 private view only
+to HyperLogLog in scratch. Keep the final register copy and public
+envelope ownership. Check canonical re-encoding, exact summaries,
+independent results, input isolation and CH042 SQL parity.
+
+For every precision 4 through 20 include lazy, explicit zero registers
+and populated states. Require six identical ten-decode batches per
+build with one P and no GC during sampling. Require fewer bytes and
+allocations in all 51 cases. Do not time or adopt on this evidence alone.
+
+On a9f366ecf, `make -s test-hll-payload-heap` passed all 51 cases and
+five top-level SQL tests per build. Streaming SQL retains its first
+decoded sketch, so its registers must outlive the serialized input.
+Allocations per decode dropped from two to one for lazy and explicit
+zero states and from three to two for populated states. All six batches
+agreed. Bytes per decode below show primary → view. Each block represents
+roughly five percentage points saved for populated inputs.
+
+| Precision | Lazy | Explicit zero | Populated | Populated savings |
+| ---: | ---: | ---: | ---: | :--- |
+| 4 | 24 → 16 | 40 → 16 | 64 → 32 | ██████████ 50.0% |
+| 5 | 24 → 16 | 64 → 16 | 96 → 48 | ██████████ 50.0% |
+| 6 | 24 → 16 | 96 → 16 | 160 → 80 | ██████████ 50.0% |
+| 7 | 24 → 16 | 160 → 16 | 288 → 144 | ██████████ 50.0% |
+| 8 | 24 → 16 | 304 → 16 | 560 → 272 | ██████████ 51.4% |
+| 9 | 24 → 16 | 592 → 16 | 1104 → 528 | ██████████ 52.2% |
+| 10 | 24 → 16 | 1168 → 16 | 2192 → 1040 | ███████████ 52.6% |
+| 11 | 24 → 16 | 2320 → 16 | 4368 → 2064 | ███████████ 52.7% |
+| 12 | 24 → 16 | 4880 → 16 | 8976 → 4112 | ███████████ 54.2% |
+| 13 | 24 → 16 | 9488 → 16 | 17680 → 8208 | ███████████ 53.6% |
+| 14 | 24 → 16 | 18448 → 16 | 34832 → 16400 | ███████████ 52.9% |
+| 15 | 24 → 16 | 40976 → 16 | 73744 → 32784 | ███████████ 55.5% |
+| 16 | 24 → 16 | 73744 → 16 | 139280 → 65552 | ███████████ 52.9% |
+| 17 | 24 → 16 | 139280 → 16 | 270352 → 131088 | ██████████ 51.5% |
+| 18 | 24 → 16 | 270352 → 16 | 532496 → 262160 | ██████████ 50.8% |
+| 19 | 24 → 16 | 532496 → 16 | 1056784 → 524304 | ██████████ 50.4% |
+| 20 | 24 → 16 | 1056784 → 16 | 2105360 → 1048592 | ██████████ 50.2% |
+
+Keep the private view in scratch pending malformed payload parity,
+concurrent ownership checks, vet and controlled CPU comparison.
