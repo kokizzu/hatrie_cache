@@ -827,7 +827,10 @@ class BloomFrameTests(unittest.TestCase):
             text = (Path(tmp) / source.name).read_text()
         loop = "for _, term := range index.seedRanked(&candidates, terms) {"
         self.assertIn("copy(values, cs[0].values)", text)
-        self.assertIn("min(n+n/2, roaringBitmapArrayMaxSize+1)", text)
+        bound = text.index("bound := min(len(index.rows), roaringBitmapArrayMaxSize+1)")
+        guard = text.index("if bound < n || bound > n+n/2 {\n\t\treturn terms", bound)
+        allocation = text.index("values := make([]uint16, n, bound)", guard)
+        self.assertLess(allocation, text.index("copy(values, cs[0].values)"))
         original = source.read_text()
         start = original.index("for _, term := range terms {", original.index("candidates := NewRoaringBitmap()"))
         self.assertTrue(text.startswith(original[:start] + loop + original[original.index("\n", start):]))

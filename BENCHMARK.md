@@ -70139,3 +70139,48 @@ no-growth rule. Caller and callback frames remained 736 and 248 B.
 The diagnostic target exits nonzero on these regressions. Keep the
 fixtures for changed designs. Do not repeat fixed 50% headroom or
 schedule CPU timing for it. No production change required rollback.
+
+## CP5023 — Bound sparse unions by indexed rows
+
+The test overlay caps the first sparse array at the smaller of the
+locked row count and 4,097 entries (promotion). It falls back when
+the bound exceeds 150% of the initial posting or falls below its size.
+Go 1.26.11 linux/amd64, primary 0833d0b37. The growth and positions
+targets each measured eight calls per cell with zero live bytes.
+Fixed uses the saved CP5022 and CP5021 results. All primary totals
+matched those runs. Blocks show about five percentage points saved
+against primary each.
+
+| Workload | Primary B/query | Fixed | Bounded | Saved B/query | Savings |
+|---|---:|---:|---:|---:|---|
+| below | 1568 | 1568 | 1568 | 0 | – |
+| fit | 1568 | 1416 | 1416 | 152 | ██ |
+| over | 1568 | 1608 | 1568 | 0 | – |
+| double | 1568 | 1608 | 1568 | 0 | – |
+| skew | 11936 | 14792 | 11936 | 0 | – |
+| odd | 1824 | 1944 | 1824 | 0 | – |
+| middleFit | 5152 | 2856 | 2856 | 2296 | █████████ |
+| middleOver | 5152 | 5160 | 5152 | 0 | – |
+| largeFit | 26272 | 7848 | 7848 | 18424 | ██████████████ |
+| largeOver | 26272 | 16040 | 26272 | 0 | – |
+| lastSparse | 26272 | 15656 | 26272 | 0 | – |
+| promote | 45344 | 34728 | 45344 | 0 | – |
+| capped | 45344 | 18984 | 18984 | 26360 | ████████████ |
+| denseFirst | 45344 | 45344 | 45344 | 0 | – |
+| wide | 9664 | 6216 | 9664 | 0 | – |
+| repeated | 12848 | 5304 | 12848 | 0 | – |
+| boundary | 7232 | 4936 | 7232 | 0 | – |
+| above | 7232 | 4936 | 7232 | 0 | – |
+| large | 3392 | 3240 | 3392 | 0 | – |
+| tiny | 496 | 496 | 496 | 0 | – |
+| single | 2336 | 2336 | 2336 | 0 | – |
+| missing | 132 | 132 | 132 | 0 | – |
+| spread | 19344 | 9112 | 7448 | 11896 | ████████████ |
+| collision | 19344 | 9112 | 7448 | 11896 | ████████████ |
+
+Six reductions and 18 ties. The five previous regressions now tie.
+The conservative fallback also gives up eight previous savings.
+Spread and collision each save 11,896 B/query (61.5%). Caller and
+callback frames stayed at 736 and 248 B, with a 64 B setup frame.
+Parity and race checks passed. Production is unchanged. Defer CPU
+timing until overlap and mutation tests pass and the host is quiet.

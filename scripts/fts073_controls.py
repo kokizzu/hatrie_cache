@@ -4472,7 +4472,13 @@ func (index *TokenPostingsIndex) seedRanked(out *RoaringBitmap, terms []tokenPos
 		return terms
 	}
 	n := len(cs[0].values)
-	values := make([]uint16, n, min(n+n/2, roaringBitmapArrayMaxSize+1))
+	// The read lock keeps the row count stable. The array stops
+	// growing once the next insertion promotes it to a bitmap.
+	bound := min(len(index.rows), roaringBitmapArrayMaxSize+1)
+	if bound < n || bound > n+n/2 {
+		return terms
+	}
+	values := make([]uint16, n, bound)
 	copy(values, cs[0].values)
 	out.containers = []roaringBitmapContainer{{key: cs[0].key, values: values, cardinality: cs[0].cardinality}}
 	out.count = uint64(cs[0].cardinality)
