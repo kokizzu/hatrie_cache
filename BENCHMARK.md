@@ -69129,3 +69129,21 @@ Ordinary builds reproduced the CP4981 allocation table and 1,384 B
 frame. Race instrumentation changed staged allocations from six to
 nine on both builds. Exclude instrumented counts from the comparison.
 No CPU timing or production change.
+
+## CP4983 — XOR hot load inputs
+
+`inspect-leveldb-hot-xor` verified identical ordered inputs on 7656fe34e
+and the isolated CP4981 overlay. `BenchmarkHotXor` shares the CP4979
+fixture and timing boundaries. The 60 rows cross five snapshots, JSON
+and binary records, two caps, and preparation, LevelDB and Pebble.
+Built filters with two and 4,096 items, a staged filter and the string
+control use caps one byte below and at size. An empty built filter uses
+unlimited and one-byte caps because zero disables the size check.
+
+The fixture checks the actual encoding, record round trip and timestamp
+instants. All 20 preparations and 40 public loads passed, including
+placement and exact hydration for both stores. The ordered record hashes,
+lengths, clock, policy and expected placement produced SHA-256
+`84c3a501b72b44c234affbb0adb832f5fa00fcb175b816a4b9a42c5b334c51ea`.
+Aligned CRLF remains a separate CP4982 compatibility case. The 48 byte
+and 60 fixed controls still matched. No CPU timing or production change.

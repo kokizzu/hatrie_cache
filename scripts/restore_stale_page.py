@@ -494,7 +494,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False):
                   "FixedStructuredBinaryRecordsAcceptBase64Newlines",
                   "FixedStructuredStorageRejectsMalformedBase64")
     if xor:
-        tests += ("HotXorSizing", "HotXorLoad", "SnapshotOperationValueSizeSupportsXorFilter",
+        tests += ("HotXorSizing", "HotXorLoad", "HotXorInputs", "SnapshotOperationValueSizeSupportsXorFilter",
                   "LevelDBBinaryXorFilterUsesBinaryValuePayload", "LevelDBBinaryXorFilterEncodesStagedValues",
                   "LevelDBBinaryXorFilterStillReadsLegacyJSONPayload")
     fixed_costs, xor_costs = [], []
@@ -533,12 +533,13 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False):
             (root / (arm + ".inputs")).write_text("\n".join(inputs) + "\n")
             print(arm, len(inputs), "hot byte workloads verified", flush=True)
             if fixed:
-                fixed_rows = re.findall(r"hot-fixed-input (.+)", result.stdout)
-                if (result.stdout.count("--- PASS: TestHotFixedInputs/") != 60
-                        or len(fixed_rows) != 60 or len({row.split()[0] for row in fixed_rows}) != 60):
-                    raise ValueError("incomplete fixed hot load manifest")
-                (root / (arm + ".fixed.inputs")).write_text("\n".join(fixed_rows) + "\n")
-                print(arm, len(fixed_rows), "fixed hot workloads verified", flush=True)
+                for kind in (("fixed", "xor") if xor else ("fixed",)):
+                    manifest = re.findall(rf"hot-{kind}-input (.+)", result.stdout)
+                    if (result.stdout.count(f"--- PASS: TestHot{kind.title()}Inputs/") != 60
+                            or len(manifest) != 60 or len({row.split()[0] for row in manifest}) != 60):
+                        raise ValueError(f"incomplete {kind} hot load manifest")
+                    (root / f"{arm}.{kind}.inputs").write_text("\n".join(manifest) + "\n")
+                    print(arm, len(manifest), kind, "hot workloads verified", flush=True)
                 samples = re.findall(r"fixed-size-cost (\w+) (\w+) (\d+)", result.stdout)
                 expected = {(kind, shape) for kind in ("bloom_filter", "count_min_sketch", "hyperloglog", "cuckoo_filter")
                             for shape in ("zero", "omitted", "populated")}
@@ -577,6 +578,8 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False):
         print("Hot byte inputs", storage_inputs(root, gate.HOTBYTE_LOAD), flush=True)
         if fixed:
             print("Fixed hot inputs", storage_inputs(root, gate.HOTFIXED_LOAD), flush=True)
+        if xor and (root / "primary.xor.inputs").read_bytes() != (root / "trial.xor.inputs").read_bytes():
+            raise ValueError("XOR hot load workloads differ")
         if safety:
             return
         if xor:
