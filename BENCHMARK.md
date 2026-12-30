@@ -72213,3 +72213,26 @@ call on other inputs. Each view has capacity equal to its length.
 SnapshotState retains separate slices. The same per-entry lock covers
 copying, with no additional lock acquisitions. CPU timing awaits CP4493
 and FTS-205 (9.74/11.21/12.21).
+
+## CP5123 — Replication result timestamp pairs
+
+Keep CP5046 and CP5047 ordering. The all-generic target sorter lost
+at 31 and 63 targets. LastResult rebuilds the visible breaker list on
+each read. Apply the [completed-result technique](#grouped-completed-result-timestamps)
+when cloning result and breaker times. No layout change to HTTPReplicator.
+
+TestReplicationCircuitSnapshotTimes measured 100 LastResult reads with
+start and finish times and four populated timestamps per open node.
+All 20 repeats met the ceilings below.
+
+| Visible nodes | 66a49d017 allocations/read | Verified upper bound |
+| ---: | ---: | ---: |
+| 1 | 7 | 4 |
+| 3 | 15 | 8 |
+| 4 | 22 | 13 |
+| 64 | 262 | 133 |
+
+All 16 presence masks preserved nils and writable isolation even with
+aliased source times. Each populated pair uses one backing array. Keeping
+only one pointer can retain its partner. Singletons still copy one time.
+No CPU claim pending CP4493 and FTS-205 (15.40/13.93/13.03).

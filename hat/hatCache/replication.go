@@ -4662,14 +4662,16 @@ func (replicator *HTTPReplicator) replicationCircuitBreakersLocked() []Replicati
 		if publicState == "" {
 			publicState = replicationCircuitClosed
 		}
+		opened, until := cloneReplicationTimePair(state.openedAt, state.openUntil)
+		failure, success := cloneReplicationTimePair(state.lastFailureAt, state.lastSuccessAt)
 		out = append(out, ReplicationCircuitBreakerTarget{
 			Node:              node,
 			State:             publicState,
 			Failures:          state.failures,
-			OpenedAt:          cloneTimePtr(state.openedAt),
-			OpenUntil:         cloneTimePtr(state.openUntil),
-			LastFailureAt:     cloneTimePtr(state.lastFailureAt),
-			LastSuccessAt:     cloneTimePtr(state.lastSuccessAt),
+			OpenedAt:          opened,
+			OpenUntil:         until,
+			LastFailureAt:     failure,
+			LastSuccessAt:     success,
 			LastFailureReason: state.lastFailureReason,
 		})
 	}
@@ -4688,10 +4690,19 @@ func (replicator *HTTPReplicator) replicationCircuitBreakersLocked() []Replicati
 	return out
 }
 
+// As in finishReplicationResult, paired timestamps can share an allocation
+// while remaining independently writable. Sparse pairs need only one slot.
+func cloneReplicationTimePair(a, b *time.Time) (*time.Time, *time.Time) {
+	if a == nil || b == nil {
+		return cloneTimePtr(a), cloneTimePtr(b)
+	}
+	pair := &[2]time.Time{*a, *b}
+	return &pair[0], &pair[1]
+}
+
 func cloneReplicationResult(result ReplicationResult) ReplicationResult {
 	out := result
-	out.StartedAt = cloneTimePtr(result.StartedAt)
-	out.FinishedAt = cloneTimePtr(result.FinishedAt)
+	out.StartedAt, out.FinishedAt = cloneReplicationTimePair(result.StartedAt, result.FinishedAt)
 	if result.Quorum != nil {
 		quorum := *result.Quorum
 		out.Quorum = &quorum
@@ -4734,10 +4745,8 @@ func cloneReplicationCircuitBreakers(breakers []ReplicationCircuitBreakerTarget)
 	out := make([]ReplicationCircuitBreakerTarget, len(breakers))
 	for idx, breaker := range breakers {
 		out[idx] = breaker
-		out[idx].OpenedAt = cloneTimePtr(breaker.OpenedAt)
-		out[idx].OpenUntil = cloneTimePtr(breaker.OpenUntil)
-		out[idx].LastFailureAt = cloneTimePtr(breaker.LastFailureAt)
-		out[idx].LastSuccessAt = cloneTimePtr(breaker.LastSuccessAt)
+		out[idx].OpenedAt, out[idx].OpenUntil = cloneReplicationTimePair(breaker.OpenedAt, breaker.OpenUntil)
+		out[idx].LastFailureAt, out[idx].LastSuccessAt = cloneReplicationTimePair(breaker.LastFailureAt, breaker.LastSuccessAt)
 	}
 	return out
 }

@@ -1355,6 +1355,57 @@ func TestReplicationCircuitSnapshot(t *testing.T) {
 	}
 }
 
+func TestReplicationCircuitSnapshotTimes(t *testing.T) {
+	stamp := time.Now()
+	for mask := 0; mask < 16; mask++ {
+		var times [4]*time.Time
+		for i := range times {
+			if mask&(1<<i) != 0 {
+				times[i] = &stamp
+			}
+		}
+		state := replicationCircuitBreakerState{
+			failures: 1, openedAt: times[0], openUntil: times[1],
+			lastFailureAt: times[2], lastSuccessAt: times[3],
+		}
+		r := &HTTPReplicator{breakers: map[string]replicationCircuitBreakerState{"a": state}}
+		r.last.StartedAt, r.last.FinishedAt = times[0], times[1]
+		live := r.LastResult()
+		for _, result := range []ReplicationResult{cloneReplicationResult(live), live} {
+			b := result.CircuitBreakers[0]
+			for i, got := range []*time.Time{b.OpenedAt, b.OpenUntil, b.LastFailureAt, b.LastSuccessAt, result.StartedAt, result.FinishedAt} {
+				want := times[i%4]
+				if (got == nil) != (want == nil) || (got != nil && (got == want || *got != *want)) {
+					t.Fatalf("mask %d field %d: timestamp changed or aliased", mask, i)
+				}
+				if got != nil {
+					*got = time.Time{}
+				}
+			}
+		}
+	}
+	for _, n := range []int{1, 3, 4, 64} {
+		r := &HTTPReplicator{breakers: make(map[string]replicationCircuitBreakerState)}
+		for i := range n {
+			r.breakers[strconv.Itoa(i)] = replicationCircuitBreakerState{
+				state: replicationCircuitOpen, failures: 2, openedAt: &stamp,
+				openUntil: &stamp, lastFailureAt: &stamp, lastSuccessAt: &stamp,
+			}
+		}
+		r.last.StartedAt, r.last.FinishedAt = &stamp, &stamp
+		var got ReplicationResult
+		cost := testing.AllocsPerRun(100, func() { got = r.LastResult() })
+		limit := 2*n + 2
+		if n > 3 {
+			limit += 3
+		}
+		t.Logf("%d nodes: %g allocations", n, cost)
+		if len(got.CircuitBreakers) != n || cost > float64(limit) {
+			t.Errorf("%d nodes: %g allocations, want at most %d", n, cost, limit)
+		}
+	}
+}
+
 func TestReplicationCircuitSnapshotAllocations(t *testing.T) {
 	r := &HTTPReplicator{breakers: map[string]replicationCircuitBreakerState{"healthy": {}}}
 	for _, n := range []int{0, 1, 2, 3, 4, 16, 64} {
