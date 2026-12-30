@@ -491,7 +491,30 @@ func checkXorSnapshot(snapshot *xorFilterSnapshot, validateBytes bool) error {""
 		}""")
 
 
-def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
+def cuckoo_restore_trial(source):
+    text = source.read_text()
+    signature = "func validateCuckooFilterSnapshot(snapshot cuckooFilterSnapshot) error {"
+    duplicate = ("\tif err := validateCuckooFilterSnapshot(snapshot); err != nil {\n"
+                 "\t\treturn cuckooFilterData{}, err\n\t}\n"
+                 "\traw, err := base64.StdEncoding.DecodeString(snapshot.Fingerprints)")
+    if text.count(signature) != 1 or text.count(duplicate) != 1:
+        raise ValueError("unexpected Cuckoo restore path")
+    prefix, rest = text.split(signature)
+    body, suffix = rest.split("\n}", 1)
+    if not body.endswith("\n\treturn nil") or body.count("DecodeString(") != 1:
+        raise ValueError("unexpected Cuckoo validator")
+    helper = ("\n\treturn decodeCuckooSnapshot(&snapshot, nil)\n}\n\n"
+              "func decodeCuckooSnapshot(snapshot *cuckooFilterSnapshot, dst *[]byte) error {")
+    occupied = "\toccupied, err := cuckooFilterRawOccupied("
+    if body.count(occupied) != 1:
+        raise ValueError("unexpected occupancy check")
+    # Only the constructor supplies a private destination. It discards it on error.
+    checks = body.replace(occupied, "\tif dst != nil {\n\t\t*dst = raw\n\t}\n" + occupied)
+    return (prefix + signature + helper + checks + "\n}"
+            + suffix.replace(duplicate, "\tvar raw []byte\n\terr := decodeCuckooSnapshot(&snapshot, &raw)"))
+
+
+def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cuckoo=False):
     """Compare one sizing change at a time after byte or structured validation."""
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
@@ -524,6 +547,10 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
                   "LevelDBBinaryXorFilterUsesBinaryValuePayload", "LevelDBBinaryXorFilterEncodesStagedValues",
                   "LevelDBBinaryXorFilterStillReadsLegacyJSONPayload")
     restore_costs, restore_frames = [], []
+    if cuckoo:
+        source = source.with_name("cuckoo_filter.go")
+        tests += ("CuckooFilterRestoreOwnership", "CuckooFilterSnapshotValidationRejectsCorruptPayload",
+                  "CuckooFilterSnapshotValidationRejectsInconsistentEmptyState")
     if restore:
         source = source.with_name("xor_filter.go")
         tests += ("XorRestoreInputs", "XorFilterRestoreOwnership", "XorFilterRestoreErrorPrecedence", "XorFilterSnapshotRoundTrip",
@@ -537,7 +564,17 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
         env = dict(os.environ, TMPDIR=directory, GOTMPDIR=directory)
         trial = root / source.name
         replacements = {str(source): str(trial)}
-        if restore:
+        if cuckoo:
+            trial.write_text(cuckoo_restore_trial(source))
+            caller = source.with_name("snapshot.go")
+            original = caller.read_text()
+            call = "if err := validateCuckooFilterSnapshot(*entry.CuckooFilter)"
+            if original.count(call) != 1:
+                raise ValueError("unexpected Cuckoo validation caller")
+            changed = root / caller.name
+            changed.write_text(original.replace(call, "if err := decodeCuckooSnapshot(entry.CuckooFilter, nil)"))
+            replacements[str(caller)] = str(changed)
+        elif restore:
             trial.write_text(xor_restore_trial(source))
             # Pass the existing pointer through the metadata check. Inlining
             # the value wrapper here grew validateSnapshotEntryFields by 16 B.
@@ -635,9 +672,19 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
                 ["go", "tool", "objdump", "-s", "^" + re.escape(CALL_PACKAGE + symbol) + "$", binary],
                 env=env, text=True)
             frames.append(frame_size(assembly, symbol, package=CALL_PACKAGE))
-            if restore:
-                validator = "validateXorFilterSnapshot" if arm == "primary" else "checkXorSnapshot"
-                constructor = "newXorFilterDataFromSnapshot"
+            if cuckoo:
+                samples = re.findall(r"cuckoo-restore-cost (\w+) (\d+)", result.stdout)
+                counts = {name: int(n) for name, n in samples}
+                if len(samples) != 5 or set(counts) != {"omitted", "zero", "populated", "large", "short"}:
+                    raise ValueError("missing Cuckoo restore coverage")
+                restore_costs.append(counts)
+                print(arm, "Cuckoo allocations", counts, flush=True)
+            if restore or cuckoo:
+                kind = "Cuckoo" if cuckoo else "Xor"
+                validator = "validate" + kind + "FilterSnapshot"
+                if arm == "trial":
+                    validator = "decodeCuckooSnapshot" if cuckoo else "checkXorSnapshot"
+                constructor = "new" + kind + "FilterDataFromSnapshot"
                 calls = {constructor: validator, validator: None, "validateSnapshotEntryFields": validator,
                          "(*HatTrie).applySnapshotOperationAtLocked": constructor}
                 assembly = subprocess.check_output(
@@ -646,7 +693,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
                     env=env, text=True)
                 restore_frames.append([frame_size(assembly, name, callee, package=CALL_PACKAGE)
                                        for name, callee in calls.items()])
-                print(arm, "XOR frames", dict(zip(calls, restore_frames[-1])), flush=True)
+                print(arm, kind, "frames", dict(zip(calls, restore_frames[-1])), flush=True)
             print(arm, "frame", frames[-1], "allocations", costs[-1],
                   f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
         from fts259_controls import gate, storage_inputs
@@ -659,7 +706,14 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
             print("XOR restore inputs", storage_inputs(root, gate.XORRESTORE), flush=True)
         if safety:
             return
-        if restore:
+        if cuckoo:
+            primary, trial_counts = restore_costs
+            if (frames[1] > frames[0] or costs[0] != costs[1] or fixed_costs[0] != fixed_costs[1]
+                    or any(b > a for a, b in zip(*restore_frames))
+                    or trial_counts["omitted"] != primary["omitted"]
+                    or any(trial_counts[k] >= primary[k] for k in ("zero", "populated", "large", "short"))):
+                raise SystemExit("reject Cuckoo restore resource tradeoff")
+        elif restore:
             primary, trial_counts = restore_costs
             if (frames[1] > frames[0] or costs[0] != costs[1] or fixed_costs[0] != fixed_costs[1]
                     or xor_costs[0] != xor_costs[1] or any(b > a for a, b in zip(*restore_frames))
@@ -791,6 +845,7 @@ def main():
     mode.add_argument("--hot-fixed", action="store_true")
     mode.add_argument("--hot-xor", action="store_true")
     mode.add_argument("--xor-restore", action="store_true")
+    mode.add_argument("--cuckoo-restore", action="store_true")
     mode.add_argument("--xor-restore-safety", action="store_true")
     mode.add_argument("--xor-restore-cpu", action="store_true")
     mode.add_argument("--hot-xor-safety", action="store_true")
@@ -821,6 +876,9 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
+    if args.cuckoo_restore:
+        hot_bytes(fixed=True, cuckoo=True)
+        return
     if args.xor_restore or args.xor_restore_safety or args.xor_restore_cpu:
         hot_bytes(fixed=True, xor=True, restore=True, safety=args.xor_restore_safety, cpu=args.xor_restore_cpu)
         return

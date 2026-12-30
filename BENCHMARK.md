@@ -69284,3 +69284,28 @@ missing the allocation threshold, last control instability, changed
 inputs and reused receipts. `inspect-xor-restore` verified all four
 manifests. Live preflight stopped before build on missing FTS-205.
 Loads 19.94/19.54/19.64 exceeded 8. No receipt, timing or production change.
+
+## CP4989 — Cuckoo snapshot restoration
+
+On 2026-12-30, `inspect-cuckoo-restore` compared 464ecd182 with an
+isolated Go overlay. The constructor keeps the validator's decoded
+bytes in a private local and discards them on error. Validation alone
+passes nil. Both builds passed ownership, empty state, count, mask,
+length, corrupt offset and CRLF checks, including the shorter odd
+decoded length. The 48 byte and 60 fixed workloads matched. All 20
+allocation controls were unchanged.
+
+| Restore input | Baseline allocs/op | Trial allocs/op | Baseline → trial (one # per allocation) |
+| --- | ---: | ---: | --- |
+| Omitted | 0 | 0 | empty → empty |
+| Explicit zero | 2 | 1 | `## → #` |
+| Populated | 3 | 2 | `### → ##` |
+| 8192 buckets | 3 | 2 | `### → ##` |
+| Short CRLF | 3 | 2 | `### → ##` |
+
+Each case used 20 measured runs at one P. Reject returning the slice
+alongside the error. It saved the same allocation but grew the validator
+frame from 40 to 64 B. The output parameter kept 40 B and reduced the
+constructor from 168 to 160 B. Entry validation, apply and preparation
+stayed at 216, 1008 and 1384 B. CPU timing and production adoption remain
+deferred pending safety checks, matched inputs and stable controls.

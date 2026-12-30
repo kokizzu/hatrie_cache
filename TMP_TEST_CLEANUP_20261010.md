@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4989 Cuckoo restoration — 2026-12-30 21:17 SGT
+
+The focused baseline passed 160 tests in 5.68s and the new ownership
+suite passed 12 in 17.90s. The first `inspect-cuckoo-restore` rejected
+frame growth in 30.21s (build/check 4.71/3.12s and 19.12/2.85s).
+The output parameter passed in 33.19s (4.63/3.18s and 19.96/5.01s).
+Verified removal of `/tmp/hatrie-sql-in-awwtamg7` and
+`/tmp/hatrie-sql-in-wtlu0d2d` after their respective runs.
+Each owned-temp audit returned zero.
+
 ## CP4988 XOR restoration controls — 2026-12-30 21:10 SGT
 
 - `test-fts259-controls` passed 60 baseline checks in 1.40 s. Three new tests failed on the missing plan in 1.24 s. All 63 passed in 1.75 s. Verified all 28, 29 and 30 reported temporary paths absent respectively.

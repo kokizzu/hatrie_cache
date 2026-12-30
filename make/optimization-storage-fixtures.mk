@@ -10,6 +10,10 @@ profile-restore-stale-store:
 	python3 -B scripts/restore_stale_page.py --profile
 
 # Persistent store binary decoding
+.PHONY: inspect-cuckoo-restore
+inspect-cuckoo-restore:
+	python3 -B scripts/restore_stale_page.py --cuckoo-restore
+
 .PHONY: inspect-xor-restore
 inspect-xor-restore:
 	python3 -B scripts/restore_stale_page.py --xor-restore
