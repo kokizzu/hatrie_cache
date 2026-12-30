@@ -3,14 +3,84 @@ package hatPipeline_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
+	"sort"
 	"sync"
 	"testing"
 	"time"
 
 	"hatrie_cache/hat/hatPipeline"
 )
+
+type snapshotDedupStore struct {
+	appended  []hatPipeline.AsyncInsertDedupRecord
+	compacted []hatPipeline.AsyncInsertDedupRecord
+}
+
+func (*snapshotDedupStore) Load(context.Context) ([]hatPipeline.AsyncInsertDedupRecord, error) {
+	return nil, nil
+}
+
+func (s *snapshotDedupStore) Append(_ context.Context, row hatPipeline.AsyncInsertDedupRecord) error {
+	s.appended = append(s.appended, row)
+	return nil
+}
+
+func (s *snapshotDedupStore) Compact(_ context.Context, rows []hatPipeline.AsyncInsertDedupRecord) error {
+	s.compacted = rows
+	return nil
+}
+
+func TestAsyncInsertDeduplicatorSnapshotOrder(t *testing.T) {
+	ctx := context.Background()
+	for _, count := range []int{0, 1, 2, 64, 1024} {
+		now := time.Unix(100, 0)
+		store := &snapshotDedupStore{}
+		d, err := hatPipeline.NewAsyncInsertDeduplicator(hatPipeline.AsyncInsertDeduplicatorOptions{
+			Capacity: 1024, TTL: time.Hour, Now: func() time.Time { return now }, Store: store,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i := count - 1; i >= 0; i-- {
+			source := []string{"é", "A", "a", "e\u0301"}[i%4]
+			id := fmt.Sprintf("id-%d", i/4)
+			if decision, err := d.Accept(ctx, source, id, []byte{byte(i)}); err != nil || decision != hatPipeline.AsyncInsertAccepted {
+				t.Fatalf("accept %d: %v, %v", i, decision, err)
+			}
+		}
+		want := store.appended
+		sort.Slice(want, func(i, j int) bool {
+			if want[i].Source != want[j].Source {
+				return want[i].Source < want[j].Source
+			}
+			return want[i].ID < want[j].ID
+		})
+		allocs := testing.AllocsPerRun(50, func() {
+			got := d.Snapshot()
+			if got == nil || !slices.Equal(got, want) {
+				t.Fatalf("count=%d: snapshot mismatch", count)
+			}
+			if len(got) != 0 {
+				got[0] = hatPipeline.AsyncInsertDedupRecord{}
+			}
+		})
+		t.Logf("count=%d allocations=%g", count, allocs)
+		if allocs > float64(min(count, 1)) {
+			t.Errorf("count=%d: unexpected sort allocations", count)
+		}
+		if err := d.Compact(ctx); err != nil || store.compacted == nil || !slices.Equal(store.compacted, want) {
+			t.Fatalf("count=%d: compaction mismatch: %v", count, err)
+		}
+		now = now.Add(time.Hour)
+		if got := d.Snapshot(); got == nil || len(got) != 0 || !slices.Equal(store.compacted, want) {
+			t.Fatalf("count=%d: expiry changed retained records", count)
+		}
+	}
+}
 
 func TestAsyncInsertDeduplicatorAcceptsDuplicatesAndDetectsConflicts(t *testing.T) {
 	now := time.Unix(100, 0)

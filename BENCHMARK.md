@@ -71915,3 +71915,25 @@ The ordinary allocation ceilings failed under race instrumentation.
 Both versions measured 262 and 326 with race enabled. Keep this
 allocation test in normal builds and run behavioral checks in both.
 No CPU claim pending FTS-205 and CP4493 (14.20/12.42/10.96).
+
+## CP5110 — Async insert deduplication snapshot sorting
+
+CH-U01 / C250 uses a typed source-then-ID comparator in snapshotLocked.
+The prior duplicate ledger rejection and persisted fingerprint constraints
+are separate. No matching sorting rejection found. Accept, digest format,
+locking and expiry rules are unchanged.
+
+TestAsyncInsertDeduplicatorSnapshotOrder measured 50 public snapshots
+per size with a fixed clock and compared all records against the old
+comparison applied to store appends.
+
+| Live records | 7135e1f82 allocations | Verified ceiling after |
+| --- | ---: | ---: |
+| 0 | 1 | 0 |
+| 1 | 2 | 1 |
+| 2, 64, 1024 | 4 | 1 |
+
+Only allocation checks failed on baseline. Both versions preserved
+bytewise order, detached snapshots, compaction results and expiry at
+the TTL boundary. The typed comparator passes records by value. CPU
+cost remains unmeasured pending FTS-205 and CP4493 (18.05/13.77/11.70).

@@ -2,6 +2,7 @@ package hatPipeline
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/binary"
@@ -11,7 +12,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -321,11 +322,11 @@ func (deduplicator *AsyncInsertDeduplicator) snapshotLocked() []AsyncInsertDedup
 	for _, record := range deduplicator.entries {
 		records = append(records, record)
 	}
-	sort.Slice(records, func(i, j int) bool {
-		if records[i].Source != records[j].Source {
-			return records[i].Source < records[j].Source
+	slices.SortFunc(records, func(a, b AsyncInsertDedupRecord) int {
+		if order := cmp.Compare(a.Source, b.Source); order != 0 {
+			return order
 		}
-		return records[i].ID < records[j].ID
+		return cmp.Compare(a.ID, b.ID)
 	})
 	return records
 }
