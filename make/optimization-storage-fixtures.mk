@@ -10,6 +10,10 @@ profile-restore-stale-store:
 	python3 -B scripts/restore_stale_page.py --profile
 
 # Persistent store binary decoding
+.PHONY: inspect-snapshot-base64-validation
+inspect-snapshot-base64-validation:
+	python3 -B scripts/restore_stale_page.py --base64-validation
+
 .PHONY: test-shared-decode-baseline inspect-shared-decode-resources
 test-shared-decode-baseline:
 	python3 -B scripts/restore_stale_page.py --shared-baseline

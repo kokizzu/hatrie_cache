@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4969 Snapshot Base64 validation — 2026-12-30 19:44 SGT
+
+- Baseline focused tests passed in 2.26 s and new characterization in 16.75 s. Owned temporary counts were zero after each run.
+- First overlay check took 39.88 s across builds and checks. Repeated to include the CP4209 public restore regression and compare allocation counts across binaries. Final primary build/check took 19.17/0.31 s and overlay 18.41/0.30 s.
+- Verified removal of `/tmp/hatrie-sql-in-e1oj7e_8` and `/tmp/hatrie-sql-in-dva7xl9m` after their runs. Both owned temporary audits returned zero.
+
 ## CP4968 Shared timing prerequisite — 2026-12-30 19:38 SGT
 
 - FTS-205 preflight stopped before build. The receipt directory remained absent.

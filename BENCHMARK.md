@@ -68724,3 +68724,37 @@ conditions change. CP4493 still requires the postbuild host and sibling
 checks and stable unchanged controls before candidate warmup.
 `make -s test-sql-secondary-controls` passed 35 tests in 22.888 s.
 No production edits or timing claims.
+
+## CP4969 — Snapshot Base64 validation buffer
+
+On e06f94afd, `ReadSnapshotMetadata` already streams JSON bytes via
+`validateSnapshotEntryFields` and `validateBase64String`. Binary raw
+bytes skip decoding. There is no discarded full decode to remove here.
+The streaming validator does reserve 32 KiB on the stack. Go 1.26.11
+limits each refill to 1,024 encoded bytes, so 768 output bytes preserve
+the refill size. Smaller reads could change chunk-relative errors.
+Recheck this assumption on toolchain changes.
+
+`make -s inspect-snapshot-base64-validation` on linux/amd64 changed
+only that array length in a Go overlay. Both builds passed nine focused
+tests including 195 streaming inputs, 12 metadata cases and the CP4209
+backup error precedence regression. No preliminary canonical scan or
+metadata shortcut. The original decoder remains the oracle.
+
+| Build | Validator frame including saved BP | Allocations per call at 0, 4, 1024, 1028, 65536 encoded bytes |
+|---|---:|---|
+| Primary | 32,856 B | 3, 3, 3, 3, 3 |
+| Overlay | 856 B | 3, 3, 3, 3, 3 |
+
+Frame size in KiB, rounded to nearest KiB (one block per KiB)
+
+```text
+Primary  ████████████████████████████████
+Overlay  █
+```
+
+Each allocation count uses 50 runs with one P. The 32,000 B decrease
+is local to the compiled frame. It does not establish a heap saving,
+peak stack reduction for the whole restore, or faster execution.
+Keep production unchanged pending broader caller safety and stable
+matched CPU controls.

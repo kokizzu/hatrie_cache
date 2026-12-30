@@ -421,9 +421,64 @@ def race_decoders(root, overlay):
             raise SystemExit("unexpected race fixture residue")
 
 
+def base64_validation():
+    from bloom_restore_frames import CALL_PACKAGE, frame_size
+
+    source = Path("hat/hatCache/leveldb_store.go").resolve()
+    text = source.read_text()
+    old = "var buf [32 * 1024]byte"
+    if text.count(old) != 1 or old not in text.split("func validateBase64String(", 1)[1].split("\n}", 1)[0]:
+        raise ValueError("unexpected Base64 validation buffer")
+    tests = ("SnapshotBase64Validation", "SnapshotBase64Metadata", "SnapshotBase64Allocations",
+             "RestoreBackupBundlePointInTimeRejectsSequenceBeforeSnapshot",
+             "ValidatedBase64DecodedSize", "SnapshotOperationValueSizeRejectsInvalidBytesBase64",
+             "LoadSnapshotRejectsInvalidBytesWithoutMutation", "LoadSnapshotRejectsDuplicateActiveKeysWithoutMutation",
+             "PullCommandJournalSnapshotKeepsPreviousFileWhenDownloadIsInvalid")
+    pattern = "^Test(" + "|".join(tests) + ")$"
+    frames = []
+    with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
+        print("Disposable fixture", directory, flush=True)
+        root = Path(directory)
+        env = dict(os.environ, TMPDIR=directory, GOTMPDIR=directory)
+        for arm in ("primary", "trial"):
+            start = time.monotonic()
+            binary = root / (arm + ".test")
+            command = ["go", "test", "-c", "-o", str(binary)]
+            if arm == "trial":
+                trial = root / source.name
+                trial.write_text(text.replace(old, "var buf [768]byte"))
+                overlay = root / "overlay.json"
+                overlay.write_text(json.dumps({"Replace": {str(source): str(trial)}}))
+                command.append("-overlay=" + str(overlay))
+            subprocess.run([*command, "./hat/hatCache"], env=env, check=True)
+            built = time.monotonic()
+            result = subprocess.run([binary, "-test.v", "-test.run=" + pattern],
+                                    env=dict(env, GOMAXPROCS="1"), cwd=source.parent,
+                                    text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if result.returncode or any("--- PASS: Test" + name + " (" not in result.stdout for name in tests):
+                raise SystemExit(result.stdout)
+            costs = re.findall(r"bytes=(\d+) allocs=(\d+)", result.stdout)
+            if [int(n) for n, _ in costs] != [0, 4, 1024, 1028, 65536]:
+                raise ValueError("missing allocation sample")
+            if arm == "primary":
+                baseline = costs
+            elif costs != baseline:
+                raise ValueError(f"allocation mismatch {baseline} vs {costs}")
+            symbol = "validateBase64String"
+            assembly = subprocess.check_output(
+                ["go", "tool", "objdump", "-s", "^" + re.escape(CALL_PACKAGE + symbol) + "$", binary],
+                env=env, text=True)
+            frames.append(frame_size(assembly, symbol, package=CALL_PACKAGE))
+            print(arm, "frame", frames[-1], "allocations", costs,
+                  f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
+    if frames[1] >= frames[0]:
+        raise ValueError("no frame reduction")
+
+
 def main():
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--base64-validation", action="store_true")
     mode.add_argument("--store", action="store_true")
     mode.add_argument("--profile", action="store_true")
     mode.add_argument("--string-decode", action="store_true")
@@ -443,6 +498,9 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
+    if args.base64_validation:
+        base64_validation()
+        return
     if args.race_readers:
         shared_trial(split=True, separate=True, race=True)
         return
