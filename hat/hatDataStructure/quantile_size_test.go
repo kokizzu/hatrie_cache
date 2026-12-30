@@ -3,7 +3,10 @@ package hatDataStructure
 import (
 	"bytes"
 	"math"
+	"os"
 	"reflect"
+	"runtime"
+	"runtime/debug"
 	"slices"
 	"testing"
 
@@ -24,6 +27,72 @@ func marshalQuantileView(s QuantileSketch, view *QuantileSketchSnapshot) ([]byte
 	data, err := json.Marshal(view)
 	view.Summary = nil // Pooled encoder contexts can retain the input pointer.
 	return data, err
+}
+
+func borrowedQuantileSize(s QuantileSketch) int64 {
+	var view QuantileSketchSnapshot
+	data, err := marshalQuantileView(s, &view)
+	if err != nil {
+		return 0
+	}
+	return int64(len(data))
+}
+
+func TestQuantileSketchSizeHeap(t *testing.T) {
+	if os.Getenv("HATRIE_QUANTILE_HEAP") != "1" {
+		t.Skip("use make test-quantile-size-heap")
+	}
+	if runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("heap comparison requires one P")
+	}
+	defer debug.SetGCPercent(debug.SetGCPercent(-1))
+	arms := [...]func(QuantileSketch) int64{QuantileSketch.EncodedSize, borrowedQuantileSize}
+	for _, tc := range quantileSizeCases(t) {
+		data, err := json.Marshal(tc.sketch.Snapshot())
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := int64(len(data))
+		var allocated, allocs [2][5]uint64
+		var before, after runtime.MemStats
+		var sizes [100]int64
+		for pair := range 5 {
+			for step := range arms {
+				arm := (step + pair) % 2
+				size := arms[arm]
+				runtime.GC()
+				if size(tc.sketch) != want {
+					t.Fatalf("%s arm %d warmup mismatch", tc.name, arm)
+				}
+				runtime.ReadMemStats(&before)
+				for i := range sizes {
+					sizes[i] = size(tc.sketch)
+				}
+				runtime.ReadMemStats(&after)
+				if before.NumGC != after.NumGC {
+					t.Fatal("GC during measurement")
+				}
+				allocated[arm][pair] = after.TotalAlloc - before.TotalAlloc
+				allocs[arm][pair] = after.Mallocs - before.Mallocs
+				for i, got := range sizes {
+					if got != want {
+						t.Fatalf("%s arm %d pair %d call %d got %d want %d", tc.name, arm, pair, i, got, want)
+					}
+				}
+			}
+		}
+		for arm := range arms {
+			slices.Sort(allocated[arm][:])
+			slices.Sort(allocs[arm][:])
+		}
+		b0, b1 := allocated[0][2], allocated[1][2]
+		a0, a1 := allocs[0][2], allocs[1][2]
+		t.Logf("quantile-heap %s %d %d %d %d", tc.name, b0, b1, a0, a1)
+		strict := tc.name == "compressed" || tc.name == "wide"
+		if b1 > b0 || a1 > a0 || (strict && (b1 == b0 || a1 == a0)) {
+			t.Errorf("%s failed heap gate: bytes %v allocations %v", tc.name, allocated, allocs)
+		}
+	}
 }
 
 func TestQuantileSketchBorrowedEncoding(t *testing.T) {

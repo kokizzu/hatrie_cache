@@ -28,7 +28,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    quantile-size) fixtures=(hat/hatDataStructure/quantile_size_test.go) ;;
+    quantile-size|quantile-heap) fixtures=(hat/hatDataStructure/quantile_size_test.go) ;;
     bloom-owned|bloom-heap|bloom-inputs|bloom-cpu) fixtures=(hat/hatDataStructure/bloom_snapshot_wire_test.go hat/hatDataStructure/testdata/bloom_owned.go) ;;
     bitmap-interop) fixtures=(hat/hatCache/bitmap_snapshot_interop_test.go) ;;
     bloom-interop) fixtures=(hat/hatCache/bloom_snapshot_interop_test.go hat/hatDataStructure/testdata/bloom_owned.go
@@ -102,6 +102,12 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == quantile-heap ]]; then
+    GOMAXPROCS=1 HATRIE_QUANTILE_HEAP=1 go test -count=1 -v -run '^TestQuantileSketchSizeHeap$' ./hat/hatDataStructure | tee checks.log
+    grep -Fq -- '--- PASS: TestQuantileSketchSizeHeap ' checks.log
+    test "$(grep -c 'quantile-heap ' checks.log)" -eq 8
+    exit 0
+fi
 if [[ ${1:-} == quantile-size ]]; then
     go test -race -count=1 -v -run '^TestQuantileSketch' ./hat/hatDataStructure | tee checks.log
     grep -Fq -- '--- PASS: TestQuantileSketchBorrowedEncoding ' checks.log

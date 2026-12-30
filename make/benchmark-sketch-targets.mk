@@ -1,5 +1,9 @@
 # Sketch and filter benchmark coverage
 
+.PHONY: test-quantile-size-heap
+test-quantile-size-heap:
+	bash scripts/test_primary_fixtures.sh quantile-heap
+
 .PHONY: test-quantile-size-race-vet
 test-quantile-size-race-vet:
 	bash scripts/test_primary_fixtures.sh quantile-size

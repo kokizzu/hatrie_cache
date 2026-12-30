@@ -68096,3 +68096,30 @@ over five paired samples of 100 calls, exclude setup and verify each size.
 Require lower median bytes and allocations for compressed and wide inputs
 and no median increases anywhere. Reserve CPU conclusions for stable
 unchanged-source controls.
+
+## CP4949 — Quantile encoded size allocations
+
+On 4b24ebf52 with Go 1.26.11 linux/amd64, `make -s test-quantile-size-heap`
+compared production `EncodedSize` with the CP4948 local view. Each of five
+pairs alternated starting order on one P. Each arm ran GC and warmed up
+before measuring 100 calls with automatic GC disabled. No collection
+occurred during sampling. All 8,000 measured sizes matched the public
+snapshot JSON length. Values are median batch totals divided by 100.
+Each block represents five percentage points of bytes saved, rounded.
+
+| Fixture | Primary B | View B | Primary allocs | View allocs | Saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| zero | 96 | 96 | 2 | 2 | 0.0% · |
+| empty | 96 | 96 | 2 | 2 | 0.0% · |
+| restored-empty | 96 | 96 | 2 | 2 | 0.0% · |
+| one | 152 | 128 | 3 | 2 | 15.8% ███ |
+| spare | 152 | 128 | 3 | 2 | 15.8% ███ |
+| extremes | 416 | 288 | 3 | 2 | 30.8% ██████ |
+| compressed | 8112 | 4912 | 3 | 2 | 39.4% ████████ |
+| wide | 237616 | 139312 | 3 | 2 | 41.4% ████████ |
+
+The view saved one allocation on every nonempty input and tied on all
+empty inputs. The compressed case saved 3,200 bytes per call and the
+4,096-sample case saved 98,304. The heap gate passed. CPU performance
+remains unknown. Keep the candidate test-only until unchanged controls
+are stable and matched CPU measurements rule out regressions.
