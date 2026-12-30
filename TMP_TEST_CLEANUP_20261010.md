@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4916 Sparse frame attribution — 2026-12-30 15:54 SGT
+
+The CP4915 binary had been cleaned and its frame counts lacked branch
+details. On 7502e4561 heavy test-sparse-snapshot-primary waited 0.00s,
+ran 20.08s and passed 17 checks before objdump. Verified removal of
+/tmp/hatrie-primary-fixtures.29YgaRsG at 15:54:14 and zero owned paths.
+
 ## CP4915 Sparse reuse — 2026-12-30 15:51 SGT
 
 On af715d79c, test-rpd197-frames failed before implementation (0.60s,

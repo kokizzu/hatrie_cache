@@ -103,7 +103,12 @@ if [[ ${1:-} == sparse-snapshot || ${1:-} == sparse-reuse ]]; then
         test "$(grep -c 'snapshot allocations=' "$arm.log")" -eq 13
         grep -E -- '--- PASS: Test' "$arm.log" | awk '{print $3}' | sort > "$arm.passed"
         test "$(wc -l < "$arm.passed")" -eq 17
-        if [[ $1 == sparse-snapshot ]]; then cat "$arm.log"; exit 0; fi
+        if [[ $1 == sparse-snapshot ]]; then
+            cat "$arm.log"
+            go version
+            go tool objdump -s '^hatrie_cache/hat/hatDataStructure\.(SparseBitset\.Snapshot|sparseBitsetContainer\.snapshot)$' "$arm.test"
+            exit 0
+        fi
     done
     cmp primary.passed reuse.passed
     go version

@@ -67348,3 +67348,31 @@ Reject this adjacent descriptor copy. No heap comparison or CPU timing.
 The 8,456-byte leaf frame warrants separate inspection. Check whether
 bitmap packing reserves the same space on the inline path. Any split
 must account for the nested call chain on bitmap inputs as well.
+
+## CP4916 — Sparse snapshot stack attribution
+
+On 7502e4561, `make -s test-sparse-snapshot-primary` passed all 17 checks
+and printed ordinary Go 1.26.11 linux/amd64 objdump output. Frame sizes
+include 8 B for saved BP. Each block below represents 256 B rounded up.
+
+| Function | SP subtraction | Frame B | Reserved |
+|---|---:|---:|---|
+| SparseBitset.Snapshot | 0xe8 | 240 | █ |
+| sparseBitsetContainer.snapshot | 0x2100 | 8456 | ██████████████████████████████████ |
+
+The call at sparse_bitset.go line 291 enters the same function for every
+container. Line 498 reserves the frame before line 500 tests the bitmap
+pointer. The nil branch jumps to line 509. Only the bitmap branch clears
+1,024 eight-byte words starting at SP+0x20 and passes that address with
+length 0x2000 to EncodeToString at line 506. Array payloads up to 32 B
+use separate scratch at SP+0x2030 on line 513. Larger arrays call makeslice.
+Thus 8,192 B of bitmap space is reserved even for a singleton. This is
+stack reservation, with no measured CPU or heap savings.
+
+CP4917 will dispatch to sibling array and bitmap encoders in the snapshot
+loop. Preserve the container method and compare ordinary builds after
+the same 17 checks. Require a smaller array path, caller at most 240 B,
+each encoder at most 8,456 B and each caller plus encoder at most 8,696 B
+before entering the shared Base64 library. Check both direct calls.
+Require no heap growth, then stable controls before CPU timing. Leave
+CP4915 descriptor reuse and the earlier restore and search attempts closed.
