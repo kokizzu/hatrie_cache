@@ -79842,7 +79842,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 06:41 (0:03) CP5132 — [Snapshot outbox pagination](BENCHMARK.md#cp5132--snapshot-outbox-pagination). Ordered tail and empty page capacity fell from 2048 slots to 3. Passed three baseline tests and 160 race checks.
 - [x] 2026-12-31 06:45 (0:03) CP5133 — [Snapshot outbox ID lookup](BENCHMARK.md#cp5133--snapshot-outbox-id-lookup). Five operations fell from 4098 lookup comparisons to 42. Three baseline tests and 163 race checks passed.
 - [x] 2026-12-31 06:49 (0:02) CP5134 — [LevelDB outbox page allocation](BENCHMARK.md#cp5134--leveldb-outbox-page-allocation). Empty and three-job reads reserved zero and three slots instead of 1024 each. Passed 20 focused and 164 race checks.
-- [ ] CP5135 — Measure compact binary outbox reference decoding allocations. Check whether full result JSON decoding forces a heap allocation for references, preserving V1, JSON, invalid input and ownership semantics.
+- [x] 2026-12-31 06:53 (0:02) CP5135 — [Compact outbox reference decoding](BENCHMARK.md#cp5135--compact-outbox-reference-decoding). Removed one heap allocation per compact decode. Passed 20 focused and 165 race checks.
+- [ ] CP5136 — Screen full binary outbox writer growth for large task payloads. Check byte parity, overflow, JSON fallback, memory costs across small and large records, and prior attempts.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

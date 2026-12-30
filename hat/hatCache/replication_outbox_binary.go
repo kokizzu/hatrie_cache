@@ -74,9 +74,9 @@ func unmarshalReplicationOutboxJob(data []byte) (replicationOutboxJob, error) {
 	if err != nil {
 		return replicationOutboxJob{}, err
 	}
-	record := replicationOutboxJob{ID: id}
+	var sequence uint64
 	if version >= 2 {
-		if record.JournalSequence, err = reader.readUvarint(); err != nil {
+		if sequence, err = reader.readUvarint(); err != nil {
 			return replicationOutboxJob{}, err
 		}
 		compactReference, err := reader.readBool()
@@ -84,16 +84,18 @@ func unmarshalReplicationOutboxJob(data []byte) (replicationOutboxJob, error) {
 			return replicationOutboxJob{}, err
 		}
 		if compactReference {
-			if record.JournalSequence == 0 || !reader.done() {
+			if sequence == 0 || !reader.done() {
 				return replicationOutboxJob{}, errors.New("hatriecache: invalid replication outbox journal reference")
 			}
-			return record, nil
+			return replicationOutboxJob{ID: id, JournalSequence: sequence}, nil
 		}
 	}
 	resultData, err := reader.readBytes()
 	if err != nil {
 		return replicationOutboxJob{}, err
 	}
+	// Only full jobs need the addressable record passed to the JSON decoder.
+	record := replicationOutboxJob{ID: id, JournalSequence: sequence}
 	if err := json.Unmarshal(resultData, &record.Result); err != nil {
 		return replicationOutboxJob{}, err
 	}

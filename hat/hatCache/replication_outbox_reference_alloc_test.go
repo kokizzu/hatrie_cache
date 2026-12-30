@@ -236,6 +236,21 @@ func TestReplicationOutboxReconcileAllocations(t *testing.T) {
 	}
 }
 
+func TestReplicationOutboxDecodeReferenceAllocations(t *testing.T) {
+	for _, seq := range []uint64{1, 128, ^uint64(0)} {
+		raw := marshalReplicationOutboxReferenceBinary(300, seq)
+		cost := testing.AllocsPerRun(1000, func() {
+			got, err := unmarshalReplicationOutboxJob(raw)
+			if err != nil || got.ID != 300 || got.JournalSequence != seq {
+				t.Fatal("wrong reference")
+			}
+		})
+		if cost != 0 {
+			t.Errorf("sequence %d: got %g allocations per decode, want zero", seq, cost)
+		}
+	}
+}
+
 func TestReplicationOutboxLevelDBPageAllocations(t *testing.T) {
 	store, err := OpenLevelDBReplicationOutbox(t.TempDir())
 	if err != nil {

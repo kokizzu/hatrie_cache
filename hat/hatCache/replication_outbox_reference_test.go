@@ -31,6 +31,62 @@ func newOutboxReferenceJournal(t *testing.T) *CommandJournal {
 	return journal
 }
 
+func TestReplicationOutboxDecodeFormats(t *testing.T) {
+	for _, id := range []uint64{0, 127, 128, ^uint64(0)} {
+		raw := marshalReplicationOutboxReferenceBinary(id, ^uint64(0))
+		got, err := unmarshalReplicationOutboxJob(raw)
+		clear(raw)
+		if err != nil || !reflect.DeepEqual(got, replicationOutboxJob{ID: id, JournalSequence: ^uint64(0)}) {
+			t.Fatalf("compact ID %d: %+v, %v", id, got, err)
+		}
+	}
+	for _, version := range []int{0, 1, 2} {
+		var raw []byte
+		want := uint64(8)
+		if version == 0 {
+			raw = []byte(`{"id":7,"journal_sequence":8,"result":{"key":"owned"}}`)
+		} else {
+			magic := replicationOutboxBinaryJobMagic
+			if version == 1 {
+				magic = replicationOutboxBinaryJobMagicV1
+				want = 0
+			}
+			writer := newBinaryFieldWriter(magic, 64)
+			writer.writeUvarint(7)
+			if version == 2 {
+				writer.writeUvarint(want)
+				writer.writeBool(false)
+			}
+			writer.writeBytes([]byte(`{"key":"owned"}`))
+			writer.writeBool(false)
+			writer.writeUvarint(0)
+			raw = writer.bytes()
+		}
+		got, err := unmarshalReplicationOutboxJob(raw)
+		clear(raw)
+		if err != nil || got.ID != 7 || got.JournalSequence != want || got.Result.Key != "owned" || (got.Tasks == nil) != (version == 0) {
+			t.Fatalf("format %d: %+v, %v", version, got, err)
+		}
+	}
+	valid := marshalReplicationOutboxReferenceBinary(1, 2)
+	invalid := bytes.Clone(valid)
+	invalid[len(invalid)-1] = 2
+	for _, tc := range []struct {
+		raw  []byte
+		want string
+	}{
+		{valid[:len(valid)-1], "unexpected EOF"},
+		{invalid, "hatriecache: invalid binary boolean"},
+		{marshalReplicationOutboxReferenceBinary(1, 0), "hatriecache: invalid replication outbox journal reference"},
+		{append(valid, 0), "hatriecache: invalid replication outbox journal reference"},
+	} {
+		got, err := unmarshalReplicationOutboxJob(tc.raw)
+		if err == nil || err.Error() != tc.want || !reflect.DeepEqual(got, replicationOutboxJob{}) {
+			t.Fatalf("malformed reference: %+v, %v", got, err)
+		}
+	}
+}
+
 func TestReplicationOutboxResolveReferences(t *testing.T) {
 	journal := newOutboxReferenceJournal(t)
 	first, second := replicationOutboxBenchmarkJob(17, 32), replicationOutboxBenchmarkJob(300, 32)

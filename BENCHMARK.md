@@ -72489,3 +72489,21 @@ against eager allocation at 0/1, 0/64, 61/1024 and 64/1024. Allocation
 counts did not increase in ten repeats. Tests also check cursor movement,
 nil versus empty pages, lookahead and journal resolution. CPU timing
 awaits CP4493 and FTS-205 (load 10.42/10.51/11.95).
+
+## CP5135 — Compact outbox reference decoding
+
+TestReplicationOutboxDecodeReferenceAllocations used 1000 decodes per
+sequence with ID 300 and pre-encoded binary V2 inputs. The zero-allocation
+check failed on 52a89e472 and passed in ten repeats after constructing
+the addressable JSON result record only on the full-job path.
+
+| Journal sequence | Before allocs/decode | After allocs/decode |
+| --- | ---: | ---: |
+| 1 | 1 | 0 |
+| 128 | 1 | 0 |
+| 18446744073709551615 | 1 | 0 |
+
+TestReplicationOutboxDecodeFormats checks V1 and V2 full jobs, JSON,
+compact IDs, input ownership, missing and invalid flags, zero sequence
+and trailing bytes. Measurements exclude encoding, storage and journal
+resolution. CPU timing awaits CP4493 and FTS-205 (load 12.50/10.88/11.83).
