@@ -67745,3 +67745,31 @@ keys each held 8,200 ordered values in five array containers and one
 dense container, including the 4,096 and 4,097 boundaries and the
 maximum 32-bit or 64-bit value. Both empty keys remained present.
 All values and container metadata matched. CPU timing remains deferred.
+
+## CP4935 — Portable Bloom snapshot encoding
+
+On d669ce969, snapshotEntryForStoreLockedWithStats calls
+bloomFilterData.Snapshot, which delegates to BloomFilter.Snapshot.
+TokenBloomFilter.Snapshot uses the same writer. It packs uint64 words
+in little-endian order and calls EncodeToString. Live binary DUMP uses
+RawWords directly in appendCommandDumpBloomFilterBinary.
+
+CP2980 covered AddBytes and ContainsBytes. RPD-197 CP4350 and CP4353
+stopped during restore controls and sibling checks. Leave those trials
+closed. CP4908 and CP4909 rejected extra stack space for Count-Min
+packing. CP4930's HLL heap savings cannot establish Bloom performance
+because Bloom must first serialize words.
+
+TestBloomFilterSnapshotWire checked the zero value and 13 cases through
+both snapshot APIs, using explicit byte shifts and streaming Base64.
+It covered all padding lengths, partial words, lazy maximum size, zero
+storage normalization, saturated insertions and post-save mutation.
+
+For CP4936 keep the current little-endian packing. In a disposable build
+transfer only a fresh, fully encoded output buffer to an immutable
+string. Never alias the input, reuse the buffer or retain mutable access.
+Require exact wire parity, race checks, vet and no compiled stack growth
+on the cache caller and encoding path. Stop on failure. Before adoption
+require stable primary controls, fewer allocations and bytes on large
+and large-tail, no increases elsewhere, stable paired CPU comparisons
+without regression and public snapshot interoperability.

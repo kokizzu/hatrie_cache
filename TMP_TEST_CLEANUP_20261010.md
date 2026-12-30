@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4935 Bloom snapshot coverage — 2026-12-30 17:04 SGT
+
+On d669ce969 the agent-tools test target for ./hat/hatDataStructure
+ran `^Test(BloomFilter(PublicCoreRoundTrip|HeaderLayoutIsCompact|ShapeIsUsableByImporters|SnapshotWire)|TokenBloomFilter(MatchesNormalizedWordsAndRoundTrips|ZeroValueAndEmptyTokenBehavior))$`.
+Five baseline checks passed in 0.40s and 19 passed with the new fixture
+in 4.48s. Both scheduler waits and owned temporary counts were zero.
+
 ## CP4934 Bitmap snapshot interoperability — 2026-12-30 17:01 SGT
 
 On e877921e7 the agent-tools test target for ./hat/hatCache passed
