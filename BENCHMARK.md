@@ -67501,3 +67501,26 @@ CP4923 will compare sibling array and bitmap writers in isolation. Require
 the same 21 checks, both direct calls, caller at most 240 B, each writer
 at most 8,448 B and array path below 8,688 B. Reject any bitmap path
 growth. Check allocation costs and stable CPU controls before adoption.
+
+## CP4923 — Split Roaring snapshot writers
+
+On 83edb08c3 with Go 1.26.11 linux/amd64, `make -s test-roaring-snapshot-split`
+passed the same 21 checks in each build. The isolated variant dispatches
+by bitmap presence in the loop and retains the individual container
+method. All 13 wire cases also checked that method against the reference.
+Go objdump verified both direct calls. Each block represents 256 B rounded up.
+
+| Frame or path | Primary B | Split B | Saved B | Split reservation |
+|---|---:|---:|---:|---|
+| Caller | 240 | 208 | 32 | █ |
+| Array encoder | 8448 | 208 | 8240 | █ |
+| Bitmap encoder | 8448 | 8360 | 88 | █████████████████████████████████ |
+| Array path | 8688 | 416 | 8272 | ██ |
+| Bitmap path | 8688 | 8568 | 120 | ██████████████████████████████████ |
+
+The array path reserved 95.2% fewer stack bytes across these two frames.
+No timing or heap claim. For CP4924 reuse the CP4918 memory protocol on
+these 13 Roaring inputs. Require six identical primary samples before six
+split samples, 100 live outputs per sample, one P, automatic GC disabled,
+no GC during measurement, exact output and no increase in either raw
+Mallocs or TotalAlloc. Keep the restore calibration closed.

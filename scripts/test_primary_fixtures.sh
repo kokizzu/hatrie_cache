@@ -22,7 +22,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    roaring-frames) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go hat/hatDataStructure/roaring_snapshot_wire_test.go) ;;
+    roaring-frames|roaring-split) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go hat/hatDataStructure/roaring_snapshot_wire_test.go) ;;
     sparse-snapshot|sparse-reuse|sparse-split|sparse-heap|sparse-race|sparse-inputs|sparse-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
@@ -85,13 +85,41 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
-if [[ ${1:-} == roaring-frames ]]; then
-    go test -mod=readonly -c -o primary.test ./hat/hatDataStructure
-    ./primary.test -test.v -test.run '^TestRoaringBitmap(SnapshotWire|SnapshotRestoreCharacterization|FixedBitmapBackingPreservesTransitions|IsUsableByImporters)$' | tee primary.log
-    test "$(grep -c -- '--- PASS: TestRoaringBitmapSnapshotWire/' primary.log)" -eq 13
-    test "$(grep -c -- '--- PASS: TestRoaringBitmap' primary.log)" -eq 21
+if [[ ${1:-} == roaring-* ]]; then
+    src=hat/hatDataStructure/roaring.go
     go version
-    go tool objdump -s '^hatrie_cache/hat/hatDataStructure\.(RoaringBitmap\.Snapshot|roaringBitmapContainer\.snapshot)$' primary.test
+    for arm in primary split; do
+        if [[ $arm == split ]]; then
+            printf '%s  %s\n' c51d06c8fa39df35112f35ab59a17e636a8954131ac1e88a5a1adadd561b6112 "$src" | sha256sum -c -
+            sed -i '
+                320c\
+                    c := \&bitmap.containers[idx]\
+                    if c.bits == nil { containers[idx] = c.snapshotArray() } else { containers[idx] = c.snapshotBitmap() }
+                465,466c\
+                    if container.bits == nil { return container.snapshotArray() }\
+                    return container.snapshotBitmap()\
+                }\
+                func (container *roaringBitmapContainer) snapshotBitmap() RoaringBitmapContainerSnapshot {\
+                    snapshot := RoaringBitmapContainerSnapshot{Key: container.key, Cardinality: container.cardinality}
+                473c\
+                }\
+                func (container *roaringBitmapContainer) snapshotArray() RoaringBitmapContainerSnapshot {\
+                    snapshot := RoaringBitmapContainerSnapshot{Key: container.key, Cardinality: container.cardinality}
+            ' "$src"
+            gofmt -w "$src"
+        fi
+        go test -mod=readonly -c -o "$arm.test" ./hat/hatDataStructure
+        ./"$arm.test" -test.v -test.run '^TestRoaringBitmap(SnapshotWire|SnapshotRestoreCharacterization|FixedBitmapBackingPreservesTransitions|IsUsableByImporters)$' | tee "$arm.log"
+        test "$(grep -c -- '--- PASS: TestRoaringBitmapSnapshotWire/' "$arm.log")" -eq 13
+        grep -F -- '--- PASS: TestRoaringBitmap' "$arm.log" | awk '{print $3}' | sort > "$arm.passed"
+        test "$(wc -l < "$arm.passed")" -eq 21
+        if [[ $1 == roaring-frames ]]; then
+            go tool objdump -s '^hatrie_cache/hat/hatDataStructure\.(RoaringBitmap\.Snapshot|roaringBitmapContainer\.snapshot)$' primary.test
+            exit 0
+        fi
+    done
+    cmp primary.passed split.passed
+    python3 -B "$repo/scripts/bloom_restore_frames.py" --roaring-split-frames primary.test split.test
     exit 0
 fi
 if [[ ${1:-} == sparse-* ]]; then

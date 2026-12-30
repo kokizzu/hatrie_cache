@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4923 Roaring split — 2026-12-30 16:16 SGT
+
+On 83edb08c3 test-rpd197-frames failed on the missing Roaring path
+(0.61s), then passed 118 tests (0.65s). The expanded agent-tools
+TestRoaringBitmapSnapshotWire baseline passed in 4.14s. Heavy
+test-roaring-snapshot-split passed 21 checks per build in 23.12s.
+Both scheduler waits were 0.00s. Verified removal of
+/tmp/hatrie-primary-fixtures.jgbGxhRQ at 16:16:45. Each owned temp
+audit returned zero.
+
 ## CP4922 Roaring snapshot frames — 2026-12-30 16:13 SGT
 
 On 9e6d21a9c the agent-tools focused baseline passed seven checks in

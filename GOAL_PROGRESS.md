@@ -79625,7 +79625,11 @@ First compare the sorted path with the map scan, including the empty key and exa
 ## CP4922 — Roaring snapshot writer
 
 - [x] 2026-12-30 16:13 (0:01) Verified the portable snapshot caller and live DUMP bypass. All 21 checks passed. The 8,448 B writer reserves 8 KiB of bitmap storage even for arrays. See [compiled baseline](BENCHMARK.md#cp4922--roaring-snapshot-writer-baseline). No restore calibration or timing.
-- [ ] CP4923 — Test separate Roaring snapshot writers against the published wire and stack limits in an isolated build.
+
+## CP4923 — Roaring split comparison
+
+- [x] 2026-12-30 16:16 (0:01) Both builds passed 21 checks. Array path 8,688 to 416 B and bitmap path 8,688 to 8,568 B. Both direct calls verified. See [frame comparison](BENCHMARK.md#cp4923--split-roaring-snapshot-writers). No production edit.
+- [ ] CP4924 — Apply the published heap controls to the isolated Roaring split and compare raw allocations and bytes for all 13 inputs.
 - [ ] Sparse split CPU timing — Both FTS-205 receipts absent and load 16.12/16.05/16.77 at 16:03 SGT. Require FTS-205, CP4493 host checks and stable unchanged arms before comparing or adopting.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.

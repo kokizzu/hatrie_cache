@@ -213,6 +213,21 @@ class BloomFrameTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 frames.check_sparse_split((240, 8456), sizes)
 
+    def test_roaring_split_frames(self):
+        root, array, bitmap = frames.ROARING_SPLIT_PATH
+        src = self.example(array).replace(frames.ROOT, root)
+        src = src.replace("CALL ", f"CALL {frames.PACKAGE}{bitmap}(SB)\n  e  CALL ")
+        src += "TEXT " + self.example(bitmap).split("TEXT ")[2]
+        self.assertEqual(frames.sparse_split_frames(src, frames.ROARING_SPLIT_PATH), (144, 88, 88))
+        for leaf in (array, bitmap):
+            with self.assertRaisesRegex(ValueError, "missing direct call"):
+                frames.sparse_split_frames(src.replace("CALL " + frames.PACKAGE + leaf, "JMP " + leaf),
+                                           frames.ROARING_SPLIT_PATH)
+        frames.check_sparse_split((240, 8448), (240, 216, 8448), limit=8448)
+        for sizes in ((248, 216, 8400), (240, 8448, 8400), (216, 216, 8456)):
+            with self.assertRaises(ValueError):
+                frames.check_sparse_split((240, 8448), sizes, limit=8448)
+
     def test_command_distance_frames(self):
         nearest, distance = "nearestSQLName", "sqlEditDistance"
         source = self.example(distance).replace(frames.ROOT, nearest)

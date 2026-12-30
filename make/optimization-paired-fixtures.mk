@@ -3,6 +3,10 @@
 test-roaring-snapshot-frames:
 	bash scripts/test_primary_fixtures.sh roaring-frames
 
+.PHONY: test-roaring-snapshot-split
+test-roaring-snapshot-split:
+	bash scripts/test_primary_fixtures.sh roaring-split
+
 .PHONY: test-sparse-snapshot-primary
 test-sparse-snapshot-primary:
 	bash scripts/test_primary_fixtures.sh sparse-snapshot

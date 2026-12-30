@@ -32,6 +32,11 @@ func TestRoaringBitmapSnapshotWire(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			bitmap, want := tc.roaringFixture()
 			got := bitmap.Snapshot()
+			for i, c := range bitmap.containers {
+				if c.snapshot() != want.Containers[i] {
+					t.Fatalf("individual container %d differs", i)
+				}
+			}
 			if !reflect.DeepEqual(got, want) {
 				t.Fatal("snapshot metadata, order or padded bytes differ")
 			}
