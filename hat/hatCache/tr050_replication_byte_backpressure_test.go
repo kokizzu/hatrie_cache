@@ -39,7 +39,7 @@ func TestTR050ReplicationByteBudgetAdmissionWork(t *testing.T) {
 	}
 	r := &HTTPReplicator{
 		queue: make(chan replicationJob, 1), maxQueueBytes: ^uint64(0),
-		pending: make([]replicationQueueMeta, 128, 129),
+		pending: make([]replicationQueueMeta, 128, 129), pendingIDUpper: 128,
 	}
 	for i := range r.pending {
 		r.pending[i].id = uint64(i + 1)

@@ -72402,3 +72402,24 @@ Separate tests cover target references, duplicate suppression, oldest
 job snapshots, wrapped growth, byte accounting and all 3367 cancellation
 positions across heads and occupancies for capacities 1 through 12.
 CPU timing awaits CP4493 and FTS-205 (load 15.48/15.67/14.53).
+
+## CP5131 — Pending replication ID bound
+
+TestHTTPReplicatorPendingIDBurst compared 58d29fa69 with the same two
+1024-job bursts using count-mode coverage. IDs increase from 1 to 1024
+with the byte limit disabled and again with the maximum uint64 budget.
+Both runs verify pending count and total charged bytes.
+
+| Work across both bursts | Before | After |
+| --- | ---: | ---: |
+| Duplicate checks | 2048 | 2048 |
+| Calls to pendingIndexLocked | 2048 | 0 |
+| Pending slot ID comparisons | 1047552 | 0 |
+
+Each replicator stores one additional uint64. Admission compares the ID
+with the largest inserted since the queue was empty. A stale high bound
+after removal can cause extra searches. IDs at or below the bound still
+use exact lookup, including out-of-order reservations and restore overlap.
+The overlap test covers ring wrap, removal, maximum uint64 followed by
+zero and a fresh queue after draining. CPU timing awaits CP4493 and
+FTS-205 (load 13.57/14.02/14.09).

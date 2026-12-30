@@ -154,6 +154,7 @@ type HTTPReplicator struct {
 	deadLimit                int
 	pending                  []replicationQueueMeta // len counts live jobs from pendingHead, wrapping at cap
 	pendingHead              int
+	pendingIDUpper           uint64
 	outboxRestoreCursor      uint64
 	outboxRestoreBacklog     bool
 	deadLetters              []ReplicationDeadLetter
@@ -1290,7 +1291,9 @@ func (replicator *HTTPReplicator) prepareAsyncJobForQueue(job replicationJob) (r
 }
 
 func (replicator *HTTPReplicator) pendingAsyncJobLocked(id uint64) bool {
-	return replicator.pendingIndexLocked(id) >= 0
+	// Reservations can arrive out of order, including during restore.
+	// A removed maximum only makes this bound more conservative.
+	return id <= replicator.pendingIDUpper && replicator.pendingIndexLocked(id) >= 0
 }
 
 func (replicator *HTTPReplicator) pendingIndexLocked(id uint64) int {
@@ -1422,6 +1425,9 @@ func (replicator *HTTPReplicator) appendNewPendingAsyncJobLocked(job *replicatio
 		estimatedBytes: estimatedBytes,
 	}
 	pending := replicator.pending
+	if len(pending) == 0 || job.id > replicator.pendingIDUpper {
+		replicator.pendingIDUpper = job.id
+	}
 	if len(pending) == cap(pending) {
 		// Growth gives us a distinct backing array. Unwrap the old jobs
 		// into it without allocating another temporary slice.

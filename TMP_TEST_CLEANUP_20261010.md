@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5131 Pending replication ID bound — 2026-12-31 06:36 SGT
+
+- make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestHTTPReplicatorPendingID' GOFLAGS='-count=1 -v' passed both tests on 58d29fa69 (13.42s wait plus 15.05s execution).
+- Same target with RUN=^TestHTTPReplicatorPendingIDBurst$ and -count=1 -covermode=count using private profiles passed before (zero wait plus 17.65s) and after (16.02s plus 20.21s).
+- GOFLAGS=-race make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(ReplicationRegion|ReplicationSequence|ReplicationFencing|LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|TR050ReplicationByteBudget|ReplicationJobEstimatedBytes|AsyncOutboxQueues|JournalBackedReplicationOutbox)' passed 120 (zero wait plus 35.79s execution).
+- Exact-path preview, apply and verify removed both coverage directories. Four optimization-tmp-current-status checks returned zero. Final scoped /tmp scan empty.
+
 ## CP5130 FIFO replication dequeue — 2026-12-31 06:31 SGT
 
 - make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestHTTPReplicatorPending' GOFLAGS='-count=1 -v' passed both baseline tests on 892f0722d (20.43s wait plus 18.82s execution). Tightened one-slot check failed as expected with 65536 changes (64.98s plus 15.57s). Both passed after implementation (zero wait plus 15.39s).

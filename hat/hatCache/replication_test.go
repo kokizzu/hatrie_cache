@@ -2715,6 +2715,79 @@ func TestJournalBackedReplicationOutboxPersistsReferenceAndRestoresExactPayload(
 	}
 }
 
+func TestHTTPReplicatorPendingIDBurst(t *testing.T) {
+	const depth = 1024
+	for _, limit := range []uint64{0, math.MaxUint64} {
+		r := &HTTPReplicator{queue: make(chan replicationJob, 1), maxQueueBytes: limit}
+		job := tr050ReplicationJob(1, 128)
+		for id := uint64(1); id <= depth; id++ {
+			job.id = id
+			if restore, ok := r.prepareAsyncJobForQueue(job); restore || !ok {
+				t.Fatalf("unexpected admission for %d", id)
+			}
+		}
+		if len(r.pending) != depth || r.queueStats.EstimatedQueuedBytes != depth*replicationJobEstimatedBytes(job) {
+			t.Fatal("wrong burst accounting")
+		}
+	}
+}
+
+func TestHTTPReplicatorPendingIDOverlap(t *testing.T) {
+	for _, limit := range []uint64{0, math.MaxUint64} {
+		r := &HTTPReplicator{queue: make(chan replicationJob, 1), maxQueueBytes: limit,
+			pending: make([]replicationQueueMeta, 0, 4), outboxRestoreCursor: 8}
+		size := replicationJobEstimatedBytes(tr050ReplicationJob(1, 128))
+		live := map[uint64]bool{}
+		add := func(id uint64, refill bool) {
+			t.Helper()
+			job := tr050ReplicationJob(id, 128)
+			if refill {
+				r.appendPendingAsyncJobLocked(job)
+			} else if restore, ok := r.prepareAsyncJobForQueue(job); !ok || restore != (id <= 8) {
+				t.Fatalf("unexpected restore or rejection for %d", id)
+			}
+			live[id] = true
+			if len(r.pending) != len(live) || r.queueStats.EstimatedQueuedBytes != uint64(len(live))*size {
+				t.Fatalf("duplicate or lost charge for %d", id)
+			}
+			for key := range live {
+				if !r.pendingAsyncJobLocked(key) {
+					t.Fatalf("missing %d after adding %d", key, id)
+				}
+			}
+		}
+		remove := func(id uint64) {
+			t.Helper()
+			if r.removePendingLocked(id) != size || r.pendingAsyncJobLocked(id) {
+				t.Fatalf("failed removal of %d", id)
+			}
+			delete(live, id)
+		}
+		add(8, true)
+		add(12, false)
+		add(7, true)
+		add(12, true)
+		add(8, false)
+		add(9, false)
+		remove(8)
+		add(13, false)
+		add(13, true)
+		remove(13)
+		add(math.MaxUint64, true)
+		add(0, false)
+		add(0, true)
+		add(math.MaxUint64, false)
+		for _, id := range []uint64{12, 7, 9, math.MaxUint64, 0} {
+			remove(id)
+		}
+		add(1, false)
+		add(1, true)
+		if r.pendingIDUpper != 1 {
+			t.Fatal("empty queue retained the previous maximum")
+		}
+	}
+}
+
 func TestHTTPReplicatorPendingOrder(t *testing.T) {
 	r := &HTTPReplicator{queue: make(chan replicationJob, 8), pending: make([]replicationQueueMeta, 0, 8)}
 	var ids []uint64
@@ -2785,7 +2858,7 @@ func TestHTTPReplicatorPendingCancellation(t *testing.T) {
 			for count := 1; count <= capacity; count++ {
 				for cancel := 0; cancel < count; cancel++ {
 					slots := make([]replicationQueueMeta, capacity)
-					r := &HTTPReplicator{pending: slots[:count], pendingHead: head}
+					r := &HTTPReplicator{pending: slots[:count], pendingHead: head, pendingIDUpper: uint64(count)}
 					for i := 0; i < count; i++ {
 						slots[(head+i)%capacity] = replicationQueueMeta{id: uint64(i + 1), key: "live", estimatedBytes: 1}
 					}
