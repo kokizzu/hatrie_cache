@@ -54507,6 +54507,19 @@ Run make fts205-paired with CP4289 controls and thresholds using
 fts205-001 separately from fts113-001. Load 17.12/16.70/20.25
 exceeded 8. No timings, byte savings or production change claimed.
 
+CP4896 evidence check (2026-12-30). Use the **Typed** column in
+[CP4484](#cp4484--ranked-query-allocation-bytes-2026-12-27) for this
+candidate. The Reserved column measures FTS-206. On ec71bb18a the
+ranked index and fts113_heap_test.go were unchanged from cd4488e2b.
+The extracted type_ranked_insertion helper retains the same initial
+push replacement. Matching by workload, primary minus typed bytes
+equaled 16 times the allocation count reduction on all eight rows.
+Seven saved bytes and miss tied. The combined suffix experiment's
+variable miss profile does not replace this standalone result.
+No profiles need repeating for this reconciliation. The separate
+CP4493 timing receipts were absent. Loads 16.50/18.19/17.94 and
+12 runnable prevented timing.
+
 ## CP4481 — FTS-205 incremental insertion order, 2026-12-27
 
 On 20a6f2303 require TestFTS205InsertionOrder in both builds.
