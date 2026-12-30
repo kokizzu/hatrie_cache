@@ -38,7 +38,7 @@ case ${1:-restore-multiset} in
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
     rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
-    rpd215-owned) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_owned.go) ;;
+    rpd215-owned|rpd215-owned-heap) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_owned.go) ;;
     rpd215-direct) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_direct.go) ;;
     rpd215-bounded|rpd215-frames) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_bounded.go) ;;
     rpd101) mkdir -p "$scratch/hat/hatCache/testdata"
@@ -421,18 +421,63 @@ if [[ ${1:-} == rpd216 ]]; then
     test "$(grep -c 'RPD216 containers=' results)" -eq 4
     exit 0
 fi
+check_count_min_heap() {
+    HATRIE_RPD215_ALLOC=isolated GOMAXPROCS=1 GOGC=off ./"$1.test" -test.v \
+        -test.run '^Test(CountMinSketchSnapshot.*|CountMinSketchEmptyCountersAllocatesLazily|SnapshotOperationValueSizeSupportsCountMinSketch)$' \
+        | tee "$1.heap.log"
+    test "$(grep -c 'RPD215 shape=' "$1.heap.log")" -eq 9
+    test "$(grep -c 'RPD215 timer restored' "$1.heap.log")" -eq 1
+    if [[ $2 != report ]]; then
+        # Use the six identical ten-call totals published in CP4906.
+        awk -v mode="$2" '
+            NR == FNR {
+                if (/^## /) active = /^## CP4906 /
+                if (active && /^\| [0-9]+x[0-9]+ /) {
+                    alloc[$2] = $4
+                    bytes[$2] = $6
+                }
+                next
+            }
+            /RPD215 shape=/ {
+                sub(/^.*shape=/, "")
+                gsub(/(allocations|bytes)=\[/, "")
+                shape = $1
+                if (NF != 14 || $2 != "calls=10" || !(shape in alloc) || seen[shape]++) exit 1
+                if (mode == "control") {
+                    if ($3 != alloc[shape] || $9 != bytes[shape]) {
+                        print "RPD215 control differs from CP4906", shape
+                        exit 1
+                    }
+                    next
+                }
+                large = shape == "2048x4" || shape == "8193x4"
+                if ($3 > alloc[shape] || $9 > bytes[shape] ||
+                    (large && ($3 >= alloc[shape] || $9 >= bytes[shape]))) {
+                    print "RPD215 resource gate failed", shape
+                    exit 1
+                }
+            }
+            END { if (length(seen) != 9 || length(alloc) != 9) exit 1 }
+        ' "$repo/BENCHMARK.md" "$1.heap.log"
+    fi
+}
+
 if [[ ${1:-} == rpd215* ]]; then
-    if [[ $1 == rpd215-frames || $1 == rpd215-direct || $1 == rpd215-owned ]]; then
+    if [[ $1 == rpd215-frames || $1 == rpd215-direct || $1 == rpd215-owned* ]]; then
         go version
         started=$SECONDS
         go test -mod=readonly -c -o primary.test ./hat/hatCache
         echo "primary build in $((SECONDS-started))s"
+        if [[ $1 == rpd215-owned-heap ]]; then
+            check_count_min_heap primary control
+            echo "primary matched all nine CP4906 controls"
+        fi
     fi
     if [[ $1 != rpd215 ]]; then
         src=hat/hatCache/count_min_sketch.go
         printf '%s  %s\n' 8b5db373a2e7e83367fa0456cbbc223ab4009dbd2ae9364d50ea783062322e52 "$src" | sha256sum -c -
         cp "${fixtures[1]}" hat/hatCache/
-        if [[ $1 == rpd215-owned ]]; then
+        if [[ $1 == rpd215-owned* ]]; then
             sed -i '/^func (sketch countMinSketchData) Snapshot()/,/^}/s/base64\.StdEncoding\.EncodeToString(data)/encodeCountMinOwned(data)/' "$src"
             grep -Fq 'Counters:   encodeCountMinOwned(data)' "$src"
         else
@@ -441,6 +486,9 @@ if [[ ${1:-} == rpd215* ]]; then
     fi
     started=$SECONDS
     go test -mod=readonly -c -o snapshot.test ./hat/hatCache
+    if [[ $1 == rpd215-owned-heap ]]; then
+        echo "candidate build in $((SECONDS-started))s"
+    fi
     if [[ $1 == rpd215-frames || $1 == rpd215-direct || $1 == rpd215-owned ]]; then
         echo "candidate build in $((SECONDS-started))s"
         for binary in primary.test snapshot.test; do
@@ -458,36 +506,10 @@ if [[ ${1:-} == rpd215* ]]; then
         fi
         python3 -B "$repo/scripts/bloom_restore_frames.py" --check-count-min-frames primary.test snapshot.test
     fi
-    HATRIE_RPD215_ALLOC=isolated GOMAXPROCS=1 GOGC=off ./snapshot.test -test.v \
-        -test.run '^Test(CountMinSketchSnapshot.*|CountMinSketchEmptyCountersAllocatesLazily|SnapshotOperationValueSizeSupportsCountMinSketch)$' \
-        | tee snapshot.log
-    test "$(grep -c 'RPD215 shape=' snapshot.log)" -eq 9
-    test "$(grep -c 'RPD215 timer restored' snapshot.log)" -eq 1
-    if [[ $1 == rpd215-bounded || $1 == rpd215-direct ]]; then
-        # Use the six identical ten-call totals published in CP4906.
-        awk '
-            NR == FNR {
-                if (/^## /) active = /^## CP4906 /
-                if (active && /^\| [0-9]+x[0-9]+ /) {
-                    alloc[$2] = $4
-                    bytes[$2] = $6
-                }
-                next
-            }
-            /RPD215 shape=/ {
-                sub(/^.*shape=/, "")
-                gsub(/(allocations|bytes)=\[/, "")
-                shape = $1
-                if (NF != 14 || $2 != "calls=10" || !(shape in alloc) || seen[shape]++) exit 1
-                large = shape == "2048x4" || shape == "8193x4"
-                if ($3 > alloc[shape] || $9 > bytes[shape] ||
-                    (large && ($3 >= alloc[shape] || $9 >= bytes[shape]))) {
-                    print "RPD215 resource gate failed", shape
-                    exit 1
-                }
-            }
-            END { if (length(seen) != 9 || length(alloc) != 9) exit 1 }
-        ' "$repo/BENCHMARK.md" snapshot.log
+    if [[ $1 == rpd215 ]]; then
+        check_count_min_heap snapshot report
+    else
+        check_count_min_heap snapshot compare
     fi
     exit 0
 fi

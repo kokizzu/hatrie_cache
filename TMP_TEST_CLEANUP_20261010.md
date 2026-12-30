@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4942 Count-Min heap comparison — 2026-12-30 17:35 SGT
+
+On 4396b1802 the agent-tools heavy target test-rpd215-snapshot-owned-heap
+waited 0.00s and passed in 69.61s. Builds took 48s primary and 21s owned.
+Both passed 16 checks and verified timer restart. The runner previewed
+and removed `/tmp/hatrie-primary-fixtures.eoYOqOa6`. Verified absence
+and zero owned temporary paths.
+
 ## CP4941 Count-Min output helper — 2026-12-30 17:32 SGT
 
 On bfeaf95ab the agent-tools test target for ./hat/hatCache passed

@@ -67930,3 +67930,36 @@ no collection during sampling and timer restart. Check the primary
 against CP4906 before measuring the helper. Require fewer allocations
 and bytes on 2048x4 and 8193x4 with no increases elsewhere. Keep race,
 vet, public interoperability and paired CPU checks before adoption.
+
+## CP4942 — Count-Min snapshot heap comparison
+
+On 4396b1802 with Go 1.26.11 linux/amd64,
+`make -s test-rpd215-snapshot-owned-heap` reproduced the CP4906
+allocation and byte totals for all nine primary shapes before building
+the CP4941 helper. Both processes used one P, stopped fastime for the
+wire test and verified its restart. No GC ran during measurement.
+All 1,080 retained snapshots matched the reference. All six ten-call
+batches per shape gave identical totals within each build.
+
+Values below are batch totals divided by ten. Each block represents
+five percentage points of allocated bytes saved, rounded to the nearest
+block. The lazy maximum shape stayed at zero.
+
+| Width × depth | Primary allocs | Primary B | Owned allocs | Owned B | Saved |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 1x1 | 1 | 8 | 1 | 8 | 0.0% · |
+| 2x1 | 1 | 16 | 1 | 16 | 0.0% · |
+| 3x1 | 1 | 16 | 1 | 16 | 0.0% · |
+| 191x1 | 3 | 2816 | 2 | 1792 | 36.4% ███████ |
+| 192x1 | 3 | 2816 | 2 | 1792 | 36.4% ███████ |
+| 193x1 | 3 | 3200 | 2 | 2048 | 36.0% ███████ |
+| 2048x4 | 3 | 131072 | 2 | 81920 | 37.5% ████████ |
+| 8193x4 | 3 | 499712 | 2 | 319488 | 36.1% ███████ |
+| 16777216x1 | 0 | 0 | 0 | 0 | 0.0% · |
+
+Five shapes saved one allocation each and four tied. The 2048x4
+and 8193x4 cases saved 49,152 and 180,224 bytes per snapshot.
+These are heap measurements only. Keep the helper isolated. CP4943
+will compare the same 16 checks in both builds with normal timers
+and race detection, then run vet on both. Public interchange and
+paired CPU timing remain required.
