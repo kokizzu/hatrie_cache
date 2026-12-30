@@ -17,6 +17,47 @@ func TestFTS259Pages(t *testing.T) {
 	fts259Pages(t, false)
 }
 
+type fts259Resolver struct {
+	partitionedKeysetResolver
+	cancel context.CancelFunc
+}
+
+func (r *fts259Resolver) ResolveSQLOrderedSourcePartitions(name, key, field string, desc, first, last bool) ([]hatSql.SQLSourcePartition, bool, error) {
+	parts, ok, err := r.partitionedKeysetResolver.ResolveSQLOrderedSourcePartitions(name, key, field, desc, first, last)
+	if r.cancel != nil {
+		r.cancel()
+	}
+	return parts, ok, err
+}
+
+func TestFTS259Errors(t *testing.T) {
+	const query = "SELECT e.id, e.score FROM CACHE('events') AS e ORDER BY e.score"
+	for _, tc := range []struct {
+		name, cursor, message string
+		options               hatSql.SQLQueryOptions
+	}{
+		{"rows", "", "row limit", hatSql.SQLQueryOptions{MaxRows: 3}},
+		{"bytes", "", "byte budget", hatSql.SQLQueryOptions{MaxResultBytes: 1}},
+		{"cursor", "p:!", "invalid SQL partitioned keyset cursor", hatSql.SQLQueryOptions{}},
+		{"cancel", "", "context canceled", hatSql.SQLQueryOptions{}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			r := &fts259Resolver{}
+			r.partitions = benchmarkOrderedPartitions(2, 16)
+			if tc.name == "cancel" {
+				r.cancel = cancel
+			}
+			got, err := hatSql.ExecuteSQLQueryKeysetPage(ctx, query, r, nil, tc.options, 8, tc.cursor)
+			if err == nil || !strings.Contains(err.Error(), tc.message) || len(got.Rows) != 0 || got.HasMore || got.NextCursor != "" {
+				t.Fatalf("unexpected response %+v, error %v", got, err)
+			}
+			t.Logf("FTS259 wire error %s %T %q", tc.name, err, err.Error())
+		})
+	}
+}
+
 func TestFTS259Allocations(t *testing.T) {
 	if os.Getenv("HATRIE_FTS259_ALLOC") != "1" {
 		t.Skip("isolated allocation controls only")
@@ -75,6 +116,9 @@ func fts259Pages(t *testing.T, measure bool) {
 					t.Fatalf("%s unexpected page: %+v", name, got)
 				}
 				fts259Cursor(t, got.NextCursor, 32*page, offsets)
+				if !measure {
+					t.Logf("FTS259 wire cursor %s %s", name, got.NextCursor)
+				}
 				if measure {
 					var baseline float64
 					for pair := range 3 {

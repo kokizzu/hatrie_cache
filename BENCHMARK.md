@@ -66909,3 +66909,44 @@ One block represents 25 allocations rounded to the nearest block.
 These counts include query parsing and result construction. No isolated
 heap cost or candidate speedup follows from them. The two-partition
 comparison can proceed under CP4897.
+
+## CP4899 FTS-259 two-head merge — 2026-12-30
+
+On 3484fe321 run `make -s test-fts259-keyset-primary` before adding
+the candidate, then `make -s test-fts259-keyset-pair`. The second
+build specializes only two partitions. Append the incoming head,
+compare once using the existing ordering and promote the remaining
+head on pop. Keep the general heap for other counts.
+
+The CP4898 matrix reproduced all primary counts. Both builds passed
+three unchanged allocation pairs per case. All 12 cursors matched
+byte for byte. Error types and messages matched for the row and byte
+limits, malformed cursor and cancellation during partition resolution.
+Descending ties and nulls passed the existing pagination test.
+
+Allocations per public call. Each block represents two percentage
+points saved, rounded to the nearest block. A dot indicates a tie.
+
+| Case | Primary | Two-head build | Saved | Reduction |
+| --- | ---: | ---: | ---: | --- |
+| parts1/tiedfalse/page1 | 254 | 254 | 0 | 0.0% · |
+| parts1/tiedfalse/page2 | 266 | 266 | 0 | 0.0% · |
+| parts1/tiedtrue/page1 | 441 | 441 | 0 | 0.0% · |
+| parts1/tiedtrue/page2 | 453 | 453 | 0 | 0.0% · |
+| parts2/tiedfalse/page1 | 257 | 189 | 68 | 26.5% █████████████ |
+| parts2/tiedfalse/page2 | 270 | 202 | 68 | 25.2% █████████████ |
+| parts2/tiedtrue/page1 | 444 | 342 | 102 | 23.0% ███████████ |
+| parts2/tiedtrue/page2 | 462 | 358 | 104 | 22.5% ███████████ |
+| parts16/tiedfalse/page1 | 277 | 277 | 0 | 0.0% · |
+| parts16/tiedfalse/page2 | 307 | 307 | 0 | 0.0% · |
+| parts16/tiedtrue/page1 | 464 | 464 | 0 | 0.0% · |
+| parts16/tiedtrue/page2 | 494 | 494 | 0 | 0.0% · |
+
+Next profile the same 12 calls in isolated builds with one P,
+memprofilerate=1 and automatic GC off. Exclude fixture construction.
+Warm each case, force GC before each batch and compare cumulative
+allocated bytes on the call stack across eight calls. Require three
+identical primary pairs per case before candidate profiles. Require
+three identical candidate samples, lower totals for two partitions
+and no increase elsewhere. Stop on instability. Keep CP4897 CPU and
+byte checks before adoption. No latency or production change claimed.

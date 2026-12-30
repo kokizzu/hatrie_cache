@@ -45,6 +45,7 @@ case ${1:-restore-multiset} in
     ip-json) fixtures=(hat/hatSql/ip_json_test.go hat/hatSql/ip_json_profile_test.go hat/hatSql/json_profile_test.go) ;;
     fill-clone) fixtures=(hat/hatSql/with_fill_clone_test.go) ;;
     fts259) fixtures=(hat/hatSql/fts259_keyset_test.go) ;;
+    fts259-pair) fixtures=(hat/hatSql/fts259_keyset_test.go hat/hatSql/testdata/fts259_pair.go) ;;
     bitmap-json) fixtures=(hat/hatSql/bitmap_json_test.go hat/hatSql/json_profile_test.go hat/hatSql/ip_json_profile_test.go) ;;
     tr31) fixtures=(hat/hatSql/tr31_adaptive_key_test.go hat/hatSql/tr31_result_test.go
                     hat/hatSql/tr31_scalar_workload_test.go hat/hatSql/testdata/tr31_equality.go) ;;
@@ -385,12 +386,42 @@ if [[ ${1:-} == fill-clone ]]; then
     done
     exit 0
 fi
-if [[ ${1:-} == fts259 ]]; then
-    go test -c -o keyset.test ./hat/hatSql
-    ./keyset.test -test.v -test.run '^Test(SQLPartitionedKeysetPagination|FTS259Pages)' | tee checks.log
-    grep -Fq -- '--- PASS: TestFTS259Pages ' checks.log
-    GOMAXPROCS=1 GOGC=off HATRIE_FTS259_ALLOC=1 ./keyset.test -test.v -test.run '^TestFTS259Allocations$' | tee alloc.log
-    test "$(grep -c 'FTS259 allocations ' alloc.log)" -eq 12
+if [[ ${1:-} == fts259 || ${1:-} == fts259-pair ]]; then
+    keyset_checks() {
+        local arm=$1
+        go test -c -o "$arm.test" ./hat/hatSql
+        ./"$arm.test" -test.v -test.run '^Test(SQLPartitionedKeysetPagination|FTS259Pages|FTS259Errors)' > "$arm.log" ||
+            { cat "$arm.log" >&2; exit 1; }
+        sed -n 's/^.*FTS259 wire //p' "$arm.log" > "$arm.wire"
+        test "$(grep -c '^cursor ' "$arm.wire")" -eq 12
+        test "$(grep -c '^error ' "$arm.wire")" -eq 4
+        printf '%s: 12 cursors, 4 errors\n' "$arm"
+    }
+    keyset_allocations() {
+        local arm=$1
+        GOMAXPROCS=1 GOGC=off HATRIE_FTS259_ALLOC=1 ./"$arm.test" -test.v -test.run '^TestFTS259Allocations$' | tee "$arm.alloc"
+        sed -n 's/^.*FTS259 allocations //p' "$arm.alloc" > "$arm.counts"
+        test "$(wc -l < "$arm.counts")" -eq 12
+    }
+    keyset_checks primary
+    keyset_allocations primary
+    if [[ $1 == fts259-pair ]]; then
+        src=hat/hatSql/partitioned_keyset.go
+        printf '%s  %s\n' a1d9ed7798901653ea6106492e98734a663c7785d4c1eb4396887511b832a07b "$src" | sha256sum -c -
+        cp hat/hatSql/testdata/fts259_pair.go hat/hatSql/
+        sed -i -e 's/heap.Push(ordered, /ordered.pushHead(len(partitions) == 2, /' \
+            -e 's/heap.Pop(ordered)\.(sqlPartitionKeysetHead)/ordered.popHead(len(partitions) == 2)/' "$src"
+        grep -Fq 'ordered.pushHead(len(partitions) == 2,' "$src"
+        grep -Fq 'ordered.popHead(len(partitions) == 2)' "$src"
+        keyset_checks pair
+        cmp primary.wire pair.wire
+        keyset_allocations pair
+        paste primary.counts pair.counts | awk '
+            NF != 4 || $1 != $3 || seen[$1]++ || $2 !~ /^[0-9]+$/ || $4 !~ /^[0-9]+$/ { exit 1 }
+            /^parts2\// { targets++; if ($4 >= $2) exit 1 }
+            $4 > $2 { exit 1 }
+            END { if (targets != 4 || NR != 12) exit 1 }'
+    fi
     exit 0
 fi
 if [[ ${1:-} == bitmap-json ]]; then
