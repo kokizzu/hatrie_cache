@@ -66175,3 +66175,39 @@ passed on primary and the CP4866 overlay at 127, 128, 16383 and 16384
 bytes. Keys and strings survived input clearing. Byte values retained
 the original payload address. Five malformed inputs per type and size
 matched the frozen return value, error type and message.
+
+## CP4869 — Mixed persistent restores, 2026-12-30
+
+On d4a344a5b with Go 1.26.11 linux/amd64, `inspect-restore-mixed-result`
+compared primary with the CP4866 named string result. Each store held
+256 strings, 256 binary values, 256 negative counters and 256 maps.
+For each type, 128 keys replaced old strings and 128 were inserted.
+Both builds passed rollback and exact restore checks before measurement.
+Only Load was measured. Each fresh target was checked for exact count,
+sorted keys and typed values. One P, five samples of five loads per case.
+
+Median bytes / allocations per load. Each block is about half a percentage
+point of byte savings. The p suffix gives the local partition count.
+
+| Case | Primary | Named result | Allocations saved | Bytes saved |
+| --- | ---: | ---: | ---: | --- |
+| leveldb/p0/stale0 | 1128515 / 7276 | 1046596 / 7020 | 256 | ███████████████ 7.26% |
+| leveldb/p0/stale1 | 1128627 / 7279 | 1046704 / 7023 | 256 | ███████████████ 7.26% |
+| leveldb/p0/stale1024 | 1201859 / 7313 | 1119939 / 7057 | 256 | ██████████████ 6.82% |
+| leveldb/p0/stale1025 | 1202104 / 7316 | 1120179 / 7060 | 256 | ██████████████ 6.82% |
+| leveldb/p8/stale0 | 1434788 / 7800 | 1352868 / 7544 | 256 | ███████████ 5.71% |
+| leveldb/p8/stale1 | 1434912 / 7800 | 1352996 / 7544 | 256 | ███████████ 5.71% |
+| leveldb/p8/stale1024 | 1458308 / 7849 | 1376387 / 7593 | 256 | ███████████ 5.62% |
+| leveldb/p8/stale1025 | 1458324 / 7849 | 1376404 / 7593 | 256 | ███████████ 5.62% |
+| pebble/p0/stale0 | 1131147 / 7297 | 1048804 / 7036 | 261 | ███████████████ 7.28% |
+| pebble/p0/stale1 | 1130604 / 7293 | 1049601 / 7049 | 244 | ██████████████ 7.16% |
+| pebble/p0/stale1024 | 1205041 / 7341 | 1121899 / 7070 | 271 | ██████████████ 6.90% |
+| pebble/p0/stale1025 | 1213241 / 7375 | 1129699 / 7127 | 248 | ██████████████ 6.89% |
+| pebble/p8/stale0 | 1444537 / 7869 | 1355161 / 7561 | 308 | ████████████ 6.19% |
+| pebble/p8/stale1 | 1445172 / 7869 | 1362510 / 7610 | 259 | ███████████ 5.72% |
+| pebble/p8/stale1024 | 1460649 / 7866 | 1385137 / 7656 | 210 | ██████████ 5.17% |
+| pebble/p8/stale1025 | 1467992 / 7918 | 1380291 / 7626 | 292 | ████████████ 5.97% |
+
+Both measures fell in all 16 cases. LevelDB saved one allocation per
+string, consistent with CP4866. Pebble savings varied by case. CPU
+timing remains deferred. No production change.

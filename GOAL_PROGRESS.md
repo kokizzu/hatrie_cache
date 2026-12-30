@@ -79495,7 +79495,15 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 11:53 (0:06) CP4866 named result passed parity, matched the 192 B frame and all nine fallback costs. All 16 restore cases saved 24.6–32.3% of bytes and reduced allocations. See BENCHMARK.md.
 - [x] 2026-12-30 11:57 (0:03) CP4867 evaluated identical-source controls. All 26 missed stability limits. Schedule closed, no candidate timing. See BENCHMARK.md.
 - [x] 2026-12-30 12:02 (0:03) CP4868 found zero eligible physical cores. Both builds passed all eight length and ownership cases including 40 malformed inputs each.
-- [ ] CP4869 — Check mixed string, byte and structured restores for parity and allocation regressions with the named result. Keep timing deferred until a controlled runtime is available.
+- [x] 2026-12-30 12:07 (0:04) CP4869 both builds passed parity and rollback. All 16 mixed restores saved 5.17–7.28% of bytes and 210–308 allocations per load. See BENCHMARK.md.
+- [ ] CP4870 — Screen direct byte and counter decoding into the named result. Test counter limits and byte ownership before checking frame size, fallback costs and incremental mixed restore savings against CP4866. CPU timing remains deferred.
+
+CP4869 plan (2026-12-30 12:04 SGT) — Compare d4a344a5b against the
+CP4866 overlay. Save 256 each of strings, bytes, counters and maps.
+Replace half of each type and insert half. Check exact keys, values,
+count and rollback before allocation runs. Reuse CP4866's 16 cells,
+one P and five samples of five loads. Require both median bytes and
+allocation counts to fall in every cell. No CPU comparison.
 
 CP4868 plan (2026-12-30 11:59 SGT) — On 25fe3aa57 require both
 threads of one physical core to be at least 95% idle in each of three

@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4869 mixed restores — 2026-12-30 12:07 SGT
+
+On d4a344a5b, Go 1.26.11, inspect-restore-mixed-result waited 59.25s
+and passed in 123.10s. The primary and overlay test stages dominated
+at 47.77s and 59.17s. Allocation runs took 7.77s and 8.14s. Immediate
+temp audit zero and exact fixture absence verified.
+
 ## CP4868 length and ownership checks — 2026-12-30 12:02 SGT
 
 On 25fe3aa57, Go 1.26.11, test-restore-decode-lengths passed on

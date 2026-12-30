@@ -11,7 +11,15 @@ import (
 	"testing"
 )
 
-func restoreStaleStoreFixture(tb testing.TB, backend StorageBackend) (PersistentStore, []string) {
+// Pair adjacent keys so every type covers both replacement and insertion.
+func restoreFixtureType(i int, mixed bool) string {
+	if !mixed {
+		return "string"
+	}
+	return [...]string{"string", "bytes", "counter", "map"}[(i/2)%4]
+}
+
+func restoreStaleStoreFixture(tb testing.TB, backend StorageBackend, mixed bool) (PersistentStore, []string) {
 	tb.Helper()
 	store, err := OpenPersistentStoreWithFormat(filepath.Join(tb.TempDir(), "store"), backend, DefaultStorageFormat)
 	if err != nil {
@@ -27,7 +35,17 @@ func restoreStaleStoreFixture(tb testing.TB, backend StorageBackend) (Persistent
 	keys := make([]string, 1024)
 	for i := range keys {
 		keys[i] = fmt.Sprintf("keep:%04d", i)
-		source.UpsertString(keys[i], "saved:"+keys[i])
+		key := keys[i]
+		switch restoreFixtureType(i, mixed) {
+		case "string":
+			source.UpsertString(key, "saved:"+key)
+		case "bytes":
+			source.UpsertBytes(key, []byte("\x00\xff"+key))
+		case "counter":
+			source.UpsertCounter(key, -int32(i))
+		case "map":
+			source.UpsertMap(key, Map{"name": key, "value": "saved"})
+		}
 	}
 	if err := store.Save(source); err != nil {
 		tb.Fatal(err)
@@ -35,7 +53,7 @@ func restoreStaleStoreFixture(tb testing.TB, backend StorageBackend) (Persistent
 	return store, keys
 }
 
-func restoreStaleStoreOnce(tb testing.TB, store PersistentStore, keys []string, partitions, stale int, timer *testing.B) {
+func restoreStaleStoreOnce(tb testing.TB, store PersistentStore, keys []string, partitions, stale int, mixed bool, timer *testing.B) {
 	tb.Helper()
 	target := CreateHatTrie()
 	defer target.Destroy()
@@ -63,9 +81,21 @@ func restoreStaleStoreOnce(tb testing.TB, store PersistentStore, keys []string, 
 	if !slices.Equal(target.Keys(true), keys) {
 		tb.Fatal("restored keys differ from saved keys")
 	}
-	for _, key := range keys {
-		if got := target.GetString(key); got != "saved:"+key {
-			tb.Fatalf("wrong restored value for %q: %q", key, got)
+	for i, key := range keys {
+		kind := restoreFixtureType(i, mixed)
+		var ok bool
+		switch kind {
+		case "string":
+			ok = target.GetString(key) == "saved:"+key
+		case "bytes":
+			ok = string(target.GetBytes(key)) == "\x00\xff"+key
+		case "counter":
+			ok = target.GetCounter(key) == -int32(i)
+		case "map":
+			ok = reflect.DeepEqual(target.GetMap(key), Map{"name": key, "value": "saved"})
+		}
+		if !ok {
+			tb.Fatalf("wrong restored %s for %q", kind, key)
 		}
 	}
 }
@@ -81,10 +111,18 @@ func restoreStaleStoreCases(run func(string, StorageBackend, int, int)) {
 }
 
 func TestRestoreStaleStore(t *testing.T) {
+	testRestoreStore(t, false)
+}
+
+func TestRestoreMixedStore(t *testing.T) {
+	testRestoreStore(t, true)
+}
+
+func testRestoreStore(t *testing.T, mixed bool) {
 	restoreStaleStoreCases(func(name string, backend StorageBackend, partitions, stale int) {
 		t.Run(name, func(t *testing.T) {
-			store, keys := restoreStaleStoreFixture(t, backend)
-			restoreStaleStoreOnce(t, store, keys, partitions, stale, nil)
+			store, keys := restoreStaleStoreFixture(t, backend, mixed)
+			restoreStaleStoreOnce(t, store, keys, partitions, stale, mixed, nil)
 		})
 	})
 }
@@ -109,8 +147,8 @@ func TestDenseRestoreProfile(t *testing.T) {
 	if backend == "" {
 		t.Fatal("unknown dense restore case")
 	}
-	store, keys := restoreStaleStoreFixture(t, backend)
-	restoreStaleStoreOnce(t, store, keys, parts, 1025, nil)
+	store, keys := restoreStaleStoreFixture(t, backend, false)
+	restoreStaleStoreOnce(t, store, keys, parts, 1025, false, nil)
 	for range 3 {
 		runtime.GC()
 	}
@@ -163,14 +201,22 @@ func TestDenseRestoreProfile(t *testing.T) {
 }
 
 func BenchmarkRestoreStaleStore(b *testing.B) {
+	benchmarkRestoreStore(b, false)
+}
+
+func BenchmarkRestoreMixedStore(b *testing.B) {
+	benchmarkRestoreStore(b, true)
+}
+
+func benchmarkRestoreStore(b *testing.B, mixed bool) {
 	restoreStaleStoreCases(func(name string, backend StorageBackend, partitions, stale int) {
 		b.Run(name, func(b *testing.B) {
 			b.StopTimer()
-			store, keys := restoreStaleStoreFixture(b, backend)
+			store, keys := restoreStaleStoreFixture(b, backend, mixed)
 			b.ReportAllocs()
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				restoreStaleStoreOnce(b, store, keys, partitions, stale, b)
+				restoreStaleStoreOnce(b, store, keys, partitions, stale, mixed, b)
 			}
 		})
 	})
