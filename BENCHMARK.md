@@ -71472,3 +71472,22 @@ CPU timing awaits FTS-205 and sustained load below eight (8.57/8.72/9.08).
 | 0 | 8 | 0 |
 | 64 | 11 | 0 |
 | 127 | 11 | 0 |
+
+## CP5088 — Ownership collector ordering
+
+TestCollectPartitionOwnershipConsensusMixedReplies uses four unsorted
+voters, one acceptance, one rejection, one transport error and one identity
+mismatch. One worker runs testing.AllocsPerRun(50). Four workers also
+check ordering, error identity and unused vote slots.
+
+| Collection strategy | Allocations per collection |
+| --- | ---: |
+| 56af48a30 reflective sorts | 51 |
+| Indexed votes and DeleteFunc | 45 |
+| Indexed votes and bounded compaction | ≤49 across 20 runs |
+
+Prepared voter indexes already give the required order. The final version
+skips compaction for full and empty results, clears moved slots and sorts
+only failures with slices.SortFunc. Sparse replies can require scanning up
+to the last valid slot. CPU timing awaits FTS-205 and quieter load
+(9.29/9.25/9.24).

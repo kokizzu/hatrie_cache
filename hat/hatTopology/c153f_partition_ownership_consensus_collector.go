@@ -1,10 +1,11 @@
 package hatTopology
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
-	"sort"
+	"slices"
 	"sync"
 )
 
@@ -137,7 +138,10 @@ func CollectPartitionOwnershipConsensus(
 		close(outcomes)
 	}()
 
-	validVotes := make([]PartitionOwnershipConsensusVote, 0, len(voters))
+	// Prepared voters are sorted and each job owns one index. Leave gaps
+	// for failures and canceled requests until quorum processing finishes.
+	validVotes := make([]PartitionOwnershipConsensusVote, len(voters))
+	voteCount := 0
 	failures := make([]PartitionOwnershipConsensusVoteFailure, 0)
 	acknowledged := 0
 	quorumCanceled := false
@@ -154,7 +158,8 @@ func CollectPartitionOwnershipConsensus(
 			failures = append(failures, PartitionOwnershipConsensusVoteFailure{NodeID: voter, Err: err})
 			continue
 		}
-		validVotes = append(validVotes, vote)
+		validVotes[item.index] = vote
+		voteCount++
 		if vote.Accepted && partitionOwnershipConsensusMetadataEqual(expected, vote.Ownership) {
 			acknowledged++
 			if acknowledged >= required && !quorumCanceled {
@@ -164,8 +169,27 @@ func CollectPartitionOwnershipConsensus(
 		}
 	}
 
-	sort.Slice(validVotes, func(left, right int) bool { return validVotes[left].NodeID < validVotes[right].NodeID })
-	sort.Slice(failures, func(left, right int) bool { return failures[left].NodeID < failures[right].NodeID })
+	// A validated reply always has a nonempty voter ID. Skip compaction
+	// when all voters replied successfully or none did.
+	if voteCount != 0 && voteCount != len(voters) {
+		next := 0
+		for i := range validVotes {
+			if validVotes[i].NodeID != "" {
+				if next != i {
+					validVotes[next] = validVotes[i]
+					validVotes[i] = PartitionOwnershipConsensusVote{}
+				}
+				next++
+				if next == voteCount {
+					break
+				}
+			}
+		}
+	}
+	validVotes = validVotes[:voteCount]
+	slices.SortFunc(failures, func(a, b PartitionOwnershipConsensusVoteFailure) int {
+		return cmp.Compare(a.NodeID, b.NodeID)
+	})
 	decision, err := EvaluatePartitionOwnershipConsensus(policy, expected, validVotes)
 	if err != nil {
 		return PartitionOwnershipConsensusCollection{}, err

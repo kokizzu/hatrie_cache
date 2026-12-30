@@ -79795,7 +79795,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 03:57 (0:02) CP5085 — [Ownership vote indexing](BENCHMARK.md#cp5085--ownership-vote-indexing) reduced 256-vote evaluation from 267 allocations to at most 12. Passed 940 repeated, 180 topology race and 309 cache race checks.
 - [x] 2026-12-31 04:01 (0:02) CP5086 — [Ordered ownership votes](BENCHMARK.md#cp5086--ordered-ownership-votes) reduced 256 ordered votes from 11 allocations to at most four. Passed 980 repeated, 182 topology race and 309 cache race checks.
 - [x] 2026-12-31 04:06 (0:03) CP5087 — [Ownership decision membership](BENCHMARK.md#cp5087--ownership-decision-membership) reduced ordered validation from 8–11 allocations to zero. Passed 1,020 repeated checks and 493 race checks.
-- [ ] CP5088 — Screen typed sorting of collected ownership votes and failures. Check mixed reply order and error parity before measuring allocations.
+- [x] 2026-12-31 04:09 (0:02) CP5088 — [Ownership collector ordering](BENCHMARK.md#cp5088--ownership-collector-ordering) used sorted voter indexes and typed failure sorting. Mixed collection fell from 51 allocations to at most 49. Passed 1,040 repeated checks and 494 race checks.
+- [ ] CP5089 — Screen repeated policy preparation inside per-reply validation. Preserve identity, authentication, metadata error wrapping and final evaluation.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

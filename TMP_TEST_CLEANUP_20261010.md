@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5088 Ownership collector ordering — 2026-12-31 04:09 SGT
+
+Agent-tools hatTopology ^Test.*PartitionOwnership passed behavior checks
+on 56af48a30 (0.87s) and the DeleteFunc prototype (0.75s). Only the
+diagnostic zero-allocation probe failed, reporting 51 and 45 respectively.
+Final bounded compaction passed GOFLAGS=-count=20 (1,040 checks, 0.95s).
+GOFLAGS='-race -count=1' passed 185 topology checks (3.16s) and 309
+focused hatCache checks (52.42s). Zero scheduler waits. In-memory fixtures,
+optimization-tmp-current-status zero after each run.
+
 ## CP5087 Ownership decision membership — 2026-12-31 04:06 SGT
 
 Agent-tools hatTopology ^Test.*PartitionOwnership on 117035a25 passed

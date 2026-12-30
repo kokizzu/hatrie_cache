@@ -29,6 +29,42 @@ func c153fTestVote(voter string, ownership PartitionOwnership) PartitionOwnershi
 	return PartitionOwnershipConsensusVote{NodeID: voter, Ownership: ownership, Accepted: true}
 }
 
+func TestCollectPartitionOwnershipConsensusMixedReplies(t *testing.T) {
+	policy := c153fTestPolicy(4)
+	expected := c153fTestOwnership()
+	unavailable := errors.New("offline")
+	fetch := func(_ context.Context, voter string, ownership PartitionOwnership) (PartitionOwnershipConsensusVote, error) {
+		vote := c153fTestVote(voter, ownership)
+		switch voter {
+		case "node-a":
+			return vote, unavailable
+		case "node-c":
+			vote.NodeID = "node-b"
+		case "node-d":
+			vote.Accepted = false
+		}
+		return vote, nil
+	}
+	collect := func(workers int) {
+		got, err := CollectPartitionOwnershipConsensus(context.Background(), policy, expected, fetch, PartitionOwnershipConsensusCollectorOptions{MaxConcurrent: workers})
+		if err != nil || got.Decision.Satisfied || len(got.Votes) != 2 || len(got.Failures) != 2 ||
+			got.Votes[0].NodeID != "node-b" || got.Votes[1].NodeID != "node-d" || got.Votes[1].Accepted ||
+			got.Failures[0].NodeID != "node-a" || got.Failures[0].Err != unavailable ||
+			got.Failures[1].NodeID != "node-c" || !errors.Is(got.Failures[1].Err, ErrPartitionOwnershipConsensusCollectorInvalid) {
+			t.Fatalf("mixed replies: %+v, %v", got, err)
+		}
+		for _, unused := range got.Votes[len(got.Votes):cap(got.Votes)] {
+			if unused.NodeID != "" || unused.Ownership.Replicas != nil {
+				t.Fatal("unused vote slot retained a reply")
+			}
+		}
+	}
+	collect(4)
+	if n := testing.AllocsPerRun(50, func() { collect(1) }); n > 49 {
+		t.Errorf("mixed collection: %v allocations", n)
+	}
+}
+
 func TestCollectPartitionOwnershipConsensusBoundsConcurrencyAndSortsResult(t *testing.T) {
 	policy := c153fTestPolicy(4)
 	expected := c153fTestOwnership()
