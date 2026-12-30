@@ -297,16 +297,19 @@ func normalizedTopologyOwnershipForShard(topology ClusterTopology, fingerprint s
 	if !ok {
 		return PartitionOwnership{}, false
 	}
+	snapshot := ownershipSnapshot(shard, fingerprint, topology.FencingToken)
 	if full {
-		replicas := make([]string, 0, len(topology.Nodes)-1)
+		// Grow from nil just as the snapshot copy would, leaving a
+		// single-node replica list nil.
+		replicas := slices.Grow(snapshot.Replicas, len(topology.Nodes)-1)
 		for _, node := range topology.Nodes {
 			if node.ID != shard.Primary {
 				replicas = append(replicas, node.ID)
 			}
 		}
-		shard.Replicas = replicas
+		snapshot.Replicas = replicas
 	}
-	return ownershipSnapshot(shard, fingerprint, topology.FencingToken), true
+	return snapshot, true
 }
 
 // ownershipShard borrows sharded replicas. In full-replica mode the

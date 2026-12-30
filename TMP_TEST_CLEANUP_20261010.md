@@ -36140,6 +36140,10 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5051 Full-replica ownership snapshots — 2026-12-31 02:03 SGT
+
+- [x] Agent helper test PKG=./hat/hatCache RUN=^TestTopologyStore.*Ownership on 5d7a572d5 passed behavior and failed ten budgets in 14.66s. GOFLAGS=-count=20 passed 140 checks in 16.19s. GOFLAGS=-race RUN=^Test(.*Topology|Election|.*Partition) failed only the allocation test in 38.18s. With an isolated race-only Grow control, 193 passed in 37.87s. Normal repeat passed 140 in 14.92s. In-memory fixtures. All five optimization-tmp-current-status checks returned zero.
+
 ## CP5050 Partition ownership validation — 2026-12-31 01:58 SGT
 
 - [x] Agent helper test PKG=./hat/hatCache RUN=^TestTopologyStore.*Ownership on ecf7ce098 passed behavior and failed three allocation budgets in 15.51s. GOFLAGS=-count=20 passed 120 checks in 15.86s and again in 14.93s after expanding to 128 combinations. GOFLAGS=-race RUN=^Test(.*Topology|Election|.*Partition) passed 192 in 38.01s. New fixtures use memory only. All four optimization-tmp-current-status checks returned zero.

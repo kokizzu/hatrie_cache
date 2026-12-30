@@ -70812,3 +70812,24 @@ CPU timing deferred at load 9.10/9.42/10.23.
 | 16 full replicas, explicit primary | 2 | 0 |
 | 16 full replicas, fallback primary | 2 | 0 |
 | Single node | 0 | 0 |
+
+## CP5051 — Full-replica ownership snapshots
+
+Grow the returned list directly from nil instead of filling a temporary
+list and copying it. Sharded snapshots still copy borrowed replicas.
+TestTopologyStoreFullOwnership compares both public lookups with
+ClusterTopology for fallback, middle and last primaries. It checks
+independent storage, order, nil, capacity and invalid shard rejection.
+The returned capacity matched the original at every tested size.
+
+Normal build, 100 shard lookups per size with fallback primary, 20 repeats.
+
+| Nodes | Allocations per lookup on 5d7a572d5 | Verified upper bound |
+| --- | ---: | ---: |
+| 1 | 0 | 0 |
+| 2, 3, 8, 16, 17, 32, 64, 65, 128, 257 | 2 | 1 |
+
+The initial race build failed the one-allocation check from eight nodes
+upward. The instrumented snapshot used two allocations, within the cost
+of isolated slices.Grow at those sizes. Only race builds use that control.
+No race-build savings claimed. CPU timing deferred at load 9.58/9.11/9.98.

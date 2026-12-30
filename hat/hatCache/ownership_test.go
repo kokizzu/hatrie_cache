@@ -2,11 +2,65 @@ package hatCache
 
 import (
 	"reflect"
+	"slices"
 	"strconv"
 	"testing"
 )
 
 var topologyStorePartitionOwnershipBenchmarkSink PartitionOwnership
+
+func TestTopologyStoreFullOwnership(t *testing.T) {
+	for _, size := range []int{1, 2, 3, 8, 16, 17, 32, 64, 65, 128, 257} {
+		topology := replicationRoutingBenchmarkTopology(size)
+		topology.Mode, topology.Shards = TopologyModeFullReplica, nil
+		topology.FencingToken = 17
+		for _, primary := range []string{"", topology.Nodes[size/2].ID, topology.Nodes[size-1].ID} {
+			topology.Self = primary
+			store, err := NewTopologyStore(topology)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want, ok := topology.OwnershipForShard(0)
+			if !ok {
+				t.Fatal("missing reference ownership")
+			}
+			if _, ok := store.OwnershipForShard(1); ok {
+				t.Fatal("full replicas must reject nonzero shard IDs")
+			}
+			for range 2 {
+				a, byShard := store.OwnershipForShard(0)
+				b, byKey := store.OwnershipForKey("key")
+				if !byShard || !byKey || !reflect.DeepEqual(a, want) || !reflect.DeepEqual(b, want) ||
+					cap(a.Replicas) != cap(want.Replicas) || cap(b.Replicas) != cap(want.Replicas) {
+					t.Fatalf("size %d primary %q: snapshot or capacity changed", size, primary)
+				}
+				if size > 1 {
+					a.Replicas[0] = "edited"
+					if b.Replicas[0] != want.Replicas[0] {
+						t.Fatal("snapshots share replica storage")
+					}
+					b.Replicas[0] = "changed"
+				}
+			}
+			if primary != "" {
+				continue
+			}
+			cost := testing.AllocsPerRun(100, func() {
+				topologyStorePartitionOwnershipBenchmarkSink, _ = store.OwnershipForShard(0)
+			})
+			limit := 1.0
+			if raceEnabled {
+				// Instrumented Grow can allocate a temporary zeroed slice.
+				limit = testing.AllocsPerRun(100, func() {
+					topologyStorePartitionOwnershipBenchmarkSink.Replicas = slices.Grow([]string(nil), size-1)
+				})
+			}
+			if cost > limit || size == 1 && cost != 0 {
+				t.Errorf("%d nodes: %.0f allocations, want only the returned list", size, cost)
+			}
+		}
+	}
+}
 
 func TestTopologyStoreOwnershipValidationParity(t *testing.T) {
 	check := func(got, want error) {
