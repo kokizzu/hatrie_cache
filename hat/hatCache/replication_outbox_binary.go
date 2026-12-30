@@ -75,10 +75,14 @@ func marshalReplicationOutboxJobBinary(record replicationOutboxJob) ([]byte, err
 	if err != nil {
 		return nil, err
 	}
+	return marshalOutboxWithResult(&record, result)
+}
+
+func marshalOutboxWithResult(record *replicationOutboxJob, result []byte) ([]byte, error) {
 	if record.JournalSequence != 0 && len(record.Tasks) == 0 {
 		return marshalReplicationOutboxReferenceBinary(record.ID, record.JournalSequence), nil
 	}
-	size, compact := outboxJobBinarySize(&record, len(result))
+	size, compact := outboxJobBinarySize(record, len(result))
 	if !compact {
 		size = len(result)
 		if size <= math.MaxInt-128 {
@@ -86,6 +90,13 @@ func marshalReplicationOutboxJobBinary(record replicationOutboxJob) ([]byte, err
 		}
 	}
 	writer := newBinaryFieldWriter(replicationOutboxBinaryJobMagic, size)
+	if err := writeOutboxJobBody(&writer, record, result, compact); err != nil {
+		return nil, err
+	}
+	return writer.bytes(), nil
+}
+
+func writeOutboxJobBody(writer *binaryFieldWriter, record *replicationOutboxJob, result []byte, compact bool) error {
 	writer.writeUvarint(record.ID)
 	writer.writeUvarint(record.JournalSequence)
 	writer.writeBool(false)
@@ -101,12 +112,27 @@ func marshalReplicationOutboxJobBinary(record replicationOutboxJob) ([]byte, err
 		writer.writeString(task.Target.GRPCAddress)
 		writer.writeString(task.Target.Role)
 		if compact {
-			writeCompactOutboxCommand(&writer, task.Payload)
-		} else if err := appendReplicationOutboxCommand(&writer, task.Payload); err != nil {
-			return nil, err
+			writeCompactOutboxCommand(writer, task.Payload)
+		} else if err := appendReplicationOutboxCommand(writer, task.Payload); err != nil {
+			return err
 		}
 	}
-	return writer.bytes(), nil
+	return nil
+}
+
+// Keep the outbox's standard JSON codec even when the journal uses another codec.
+func prepareJournalOutbox(record *replicationOutboxJob) (data []byte, size int, direct bool, err error) {
+	result, err := json.Marshal(record.Result)
+	if err != nil {
+		return nil, 0, false, err
+	}
+	if len(record.Tasks) != 0 {
+		if n, ok := outboxJobBinarySize(record, len(result)); ok {
+			return result, n, true, nil
+		}
+	}
+	data, err = marshalOutboxWithResult(record, result)
+	return data, len(data), false, err
 }
 
 func unmarshalReplicationOutboxJob(data []byte) (replicationOutboxJob, error) {

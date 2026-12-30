@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5137 Direct journal outbox encoding — 2026-12-31 07:06 SGT
+
+- make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalDirectOutbox' GOFLAGS='-count=1 -v' passed parity and overlap with expected allocation gate failure on c97e9e132 (zero wait plus 14.71s execution). With -count=5 the first implementation passed 15 (34.05s wait plus 15.28s execution). After switching to slices.Grow and adding batch coverage, 20 passed (zero wait plus 14.91s).
+- GOFLAGS=-race make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Outbox|CommandJournalBinary|CommandJournalRejectsOversizedBinary|JournalReplicationJobs|ReplicationRegion|ReplicationSequence|ReplicationFencing|LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|TR050ReplicationByteBudget|ReplicationJobEstimatedBytes|AsyncOutboxQueues|JournalBackedReplicationOutbox)' passed 179 (zero wait plus 39.26s execution).
+- Four optimization-tmp-current-status checks returned zero. Final scoped /tmp scans empty.
+
 ## CP5136 Binary outbox writer sizing — 2026-12-31 07:00 SGT
 
 - make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestReplicationOutboxWriter' GOFLAGS='-count=1 -v' passed parity and failed the savings check as expected on 7f0ccfb81 (zero wait plus 15.63s execution). With -count=5 after the change, 15 passed (144.33s shared slot wait plus 17.54s execution).

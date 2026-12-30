@@ -61,6 +61,80 @@ func legacyOutboxWriter(record replicationOutboxJob) ([]byte, error) {
 	return writer.bytes(), nil
 }
 
+func TestCommandJournalDirectOutboxParity(t *testing.T) {
+	for _, pairs := range []Map{nil, {"one": "value"}, {"json": 7}, {"bad": make(chan int)}} {
+		record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(42, 4096))
+		record.Tasks[0].Payload.Pairs = pairs
+		for _, outbox := range []*replicationOutboxJob{nil, {ID: 5, JournalSequence: 9}, &record} {
+			entry := commandJournalEntry{Sequence: 300, Request: CacheCommandRequest{Command: "SETSTR", Key: "k"},
+				IdempotencyFingerprint: []byte("fingerprint"), Outbox: outbox}
+			want, wantErr := marshalCommandJournalEntryBinaryBufferedForTest(nil, entry)
+			got, err := marshalCommandJournalEntryBinary(entry)
+			if !bytes.Equal(got, want) || (err == nil) != (wantErr == nil) || err != nil && err.Error() != wantErr.Error() {
+				t.Fatalf("framed length %d vs %d, errors %v vs %v", len(got), len(want), err, wantErr)
+			}
+			if err != nil {
+				continue
+			}
+			payload, err := marshalCommandJournalEntryBinaryPayload(entry)
+			if err != nil || !bytes.Equal(payload, want[len(want)-len(payload):]) {
+				t.Fatal("wrong payload")
+			}
+			for _, spare := range []int{0, len(want) - 1, len(want)} {
+				dst := make([]byte, 3, 3+spare)
+				copy(dst, "pre")
+				appended, err := appendCommandJournalEntryBinary(dst, entry)
+				if err != nil || string(appended[:3]) != "pre" || !bytes.Equal(appended[3:], want) ||
+					spare == len(want) && &appended[0] != &dst[0] {
+					t.Fatalf("append with %d spare bytes: %v", spare, err)
+				}
+			}
+		}
+	}
+}
+
+func TestCommandJournalDirectOutboxBatch(t *testing.T) {
+	record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(5, 4096))
+	record.Tasks[0].Payload.Pairs = nil
+	entry := commandJournalEntry{Sequence: 1, Outbox: &record}
+	frame, err := marshalCommandJournalEntryBinaryBufferedForTest(nil, entry)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var data []byte
+	growths := 0
+	for range 32 {
+		oldCap := cap(data)
+		data, err = appendCommandJournalEntryBinary(data, entry)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cap(data) != oldCap {
+			growths++
+		}
+	}
+	if growths >= 32 || !bytes.Equal(data, bytes.Repeat(frame, 32)) {
+		t.Fatalf("batch growths %d, bytes %d", growths, len(data))
+	}
+}
+
+func TestCommandJournalDirectOutboxOverlap(t *testing.T) {
+	record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(5, 4096))
+	record.Tasks[0].Payload.Pairs = nil
+	entry := commandJournalEntry{Sequence: 1, Outbox: &record}
+	want, err := marshalCommandJournalEntryBinaryBufferedForTest(nil, entry)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dst := make([]byte, len(want))
+	copy(dst, record.Tasks[0].Payload.BinaryValue)
+	record.Tasks[0].Payload.BinaryValue = dst[:4096]
+	got, err := appendCommandJournalEntryBinary(dst[:0], entry)
+	if err != nil || !bytes.Equal(got, want) {
+		t.Fatal("append overwrote an aliased outbox payload before encoding")
+	}
+}
+
 func TestReplicationOutboxWriterSize(t *testing.T) {
 	record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(300, 4096))
 	if _, ok := outboxJobBinarySize(&record, int(^uint(0)>>1)); ok {

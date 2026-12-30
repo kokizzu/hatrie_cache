@@ -72530,3 +72530,23 @@ Tests compare deterministic bytes and errors, reject size overflow, and
 check exact output capacity and decoded multi-pair payloads for one,
 four and eight tasks. CPU timing awaits CP4493 and FTS-205
 (load 9.63/10.22/11.24).
+
+## CP5137 — Direct journal outbox encoding
+
+TestCommandJournalDirectOutboxAllocations compared 50 encodes per arm
+with the buffered journal control. On c97e9e132 both paths allocated
+equally. Five final repeats required fewer allocations in every case.
+
+| Task bytes | Fresh baseline | Fresh upper bound | Reused baseline | Reused upper bound |
+| ---: | ---: | ---: | ---: | ---: |
+| 32 | 4 | 3 | 3 | 2 |
+| 4096 | 4 | 3 | 3 | 2 |
+| 65536 | 4 | 3 | 3 | 2 |
+
+Sized jobs now write into the frame after result JSON validation. Keep
+buffering for overlapping payloads, references and JSON fallback. Tests
+compare frame bytes, payloads, errors, prefix preservation and exact
+destination reuse. Discarded exact growth on insufficient capacity during
+review because it could copy the entire batch on every append. The final
+32-frame test verifies bytes and requires fewer than 32 growths.
+CPU timing awaits CP4493 and FTS-205 (load 15.25/12.19/11.56).

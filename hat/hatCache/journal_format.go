@@ -6,6 +6,8 @@ import (
 	"fmt"
 	json "github.com/goccy/go-json"
 	"io"
+	"slices"
+	"unsafe"
 )
 
 var commandJournalBinaryMagic = []byte{'h', 'c', 'j', 'n', 1}
@@ -59,7 +61,7 @@ func marshalCommandJournalEntryBinary(entry commandJournalEntry) ([]byte, error)
 	if err != nil {
 		return nil, err
 	}
-	payloadBytes, err := commandJournalEntryBinaryPayloadCapacity(entry, fields.values.payloadBytes, fields.pairs.payloadBytes, len(fields.outbox))
+	payloadBytes, err := commandJournalEntryBinaryPayloadCapacity(entry, fields.values.payloadBytes, fields.pairs.payloadBytes, fields.outboxSize)
 	if err != nil {
 		return nil, err
 	}
@@ -73,9 +75,11 @@ type commandJournalDirectBinaryDynamicField struct {
 }
 
 type commandJournalDirectBinaryEntryFields struct {
-	values commandJournalDirectBinaryDynamicField
-	pairs  commandJournalDirectBinaryDynamicField
-	outbox []byte
+	values       commandJournalDirectBinaryDynamicField
+	pairs        commandJournalDirectBinaryDynamicField
+	outbox       []byte // result JSON for direct jobs, complete bytes otherwise
+	outboxSize   int
+	directOutbox bool
 }
 
 func prepareCommandJournalDirectBinaryEntryFields(entry commandJournalEntry) (commandJournalDirectBinaryEntryFields, error) {
@@ -87,14 +91,14 @@ func prepareCommandJournalDirectBinaryEntryFields(entry commandJournalEntry) (co
 	if err != nil {
 		return commandJournalDirectBinaryEntryFields{}, err
 	}
-	var outbox []byte
+	fields := commandJournalDirectBinaryEntryFields{values: values, pairs: pairs}
 	if entry.Outbox != nil {
-		outbox, err = marshalReplicationOutboxJobBinary(*entry.Outbox)
+		fields.outbox, fields.outboxSize, fields.directOutbox, err = prepareJournalOutbox(entry.Outbox)
 		if err != nil {
 			return commandJournalDirectBinaryEntryFields{}, err
 		}
 	}
-	return commandJournalDirectBinaryEntryFields{values: values, pairs: pairs, outbox: outbox}, nil
+	return fields, nil
 }
 
 func prepareCommandJournalDirectBinaryDynamicField(value interface{}) (commandJournalDirectBinaryDynamicField, error) {
@@ -154,7 +158,7 @@ func marshalCommandJournalEntryBinaryPayload(entry commandJournalEntry) ([]byte,
 	if err != nil {
 		return nil, err
 	}
-	payloadBytes, err := commandJournalEntryBinaryPayloadCapacity(entry, fields.values.payloadBytes, fields.pairs.payloadBytes, len(fields.outbox))
+	payloadBytes, err := commandJournalEntryBinaryPayloadCapacity(entry, fields.values.payloadBytes, fields.pairs.payloadBytes, fields.outboxSize)
 	if err != nil {
 		return nil, err
 	}
@@ -170,11 +174,38 @@ func appendCommandJournalEntryBinary(data []byte, entry commandJournalEntry) ([]
 	if err != nil {
 		return nil, err
 	}
-	payloadBytes, err := commandJournalEntryBinaryPayloadCapacity(entry, fields.values.payloadBytes, fields.pairs.payloadBytes, len(fields.outbox))
+	payloadBytes, err := commandJournalEntryBinaryPayloadCapacity(entry, fields.values.payloadBytes, fields.pairs.payloadBytes, fields.outboxSize)
 	if err != nil {
 		return nil, err
 	}
+	if fields.directOutbox {
+		n := commandJournalBinaryRecordCapacity(payloadBytes)
+		if cap(data)-len(data) < n {
+			data = slices.Grow(data, n)
+		} else if journalOutboxOverlaps(data[len(data):len(data)+n], entry.Outbox) {
+			// Preserve aliased payloads before writing even the frame header.
+			buffer := newBinaryFieldWriter(replicationOutboxBinaryJobMagic, fields.outboxSize)
+			if err := writeOutboxJobBody(&buffer, entry.Outbox, fields.outbox, true); err != nil {
+				return nil, err
+			}
+			fields.outbox = buffer.bytes()
+			fields.directOutbox = false
+		}
+	}
 	return appendPreparedCommandJournalEntryDirectBinary(data, entry, fields, payloadBytes)
+}
+
+// Compare the inclusive byte ranges without retaining addresses.
+func journalOutboxOverlaps(dst []byte, record *replicationOutboxJob) bool {
+	for i := range record.Tasks {
+		src := record.Tasks[i].Payload.BinaryValue
+		if len(src) > 0 && len(dst) > 0 &&
+			uintptr(unsafe.Pointer(&src[0])) <= uintptr(unsafe.Pointer(&dst[len(dst)-1])) &&
+			uintptr(unsafe.Pointer(&dst[0])) <= uintptr(unsafe.Pointer(&src[len(src)-1])) {
+			return true
+		}
+	}
+	return false
 }
 
 func appendPreparedCommandJournalEntryDirectBinary(data []byte, entry commandJournalEntry, fields commandJournalDirectBinaryEntryFields, payloadBytes int) ([]byte, error) {
@@ -195,6 +226,11 @@ func writePreparedCommandJournalEntryDirectBinaryPayload(writer *binaryFieldWrit
 		return err
 	}
 	writer.writeBytes(entry.IdempotencyFingerprint)
+	if fields.directOutbox {
+		writer.writeUvarint(uint64(fields.outboxSize))
+		writer.buf = append(writer.buf, replicationOutboxBinaryJobMagic...)
+		return writeOutboxJobBody(writer, entry.Outbox, fields.outbox, true)
+	}
 	writer.writeBytes(fields.outbox)
 	return nil
 }

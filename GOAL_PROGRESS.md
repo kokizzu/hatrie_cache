@@ -79844,7 +79844,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 06:49 (0:02) CP5134 — [LevelDB outbox page allocation](BENCHMARK.md#cp5134--leveldb-outbox-page-allocation). Empty and three-job reads reserved zero and three slots instead of 1024 each. Passed 20 focused and 164 race checks.
 - [x] 2026-12-31 06:53 (0:02) CP5135 — [Compact outbox reference decoding](BENCHMARK.md#cp5135--compact-outbox-reference-decoding). Removed one heap allocation per compact decode. Passed 20 focused and 165 race checks.
 - [x] 2026-12-31 07:00 (0:05) CP5136 — [Binary outbox writer sizing](BENCHMARK.md#cp5136--binary-outbox-writer-sizing). Eight 4096-byte tasks fell from nine allocations to at most three. Passed 15 focused and 167 race checks.
-- [ ] CP5137 — Screen direct journal encoding of sized binary outbox jobs to avoid an intermediate payload copy. Verify framing, errors, overflow, ownership, JSON fallback and prior attempts.
+- [x] 2026-12-31 07:06 (0:04) CP5137 — [Direct journal outbox encoding](BENCHMARK.md#cp5137--direct-journal-outbox-encoding). Saved at least one allocation in all six tested cases. Passed 20 final focused and 179 race checks.
+- [ ] CP5138 — Screen repeated sizing and pair validation on mixed binary and JSON outbox tasks. Check fallback errors, byte parity, dynamic values and prior attempts before changing the encoder.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

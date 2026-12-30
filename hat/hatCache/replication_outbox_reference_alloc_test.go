@@ -236,6 +236,38 @@ func TestReplicationOutboxReconcileAllocations(t *testing.T) {
 	}
 }
 
+func TestCommandJournalDirectOutboxAllocations(t *testing.T) {
+	for _, size := range []int{32, 4096, 65536} {
+		record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(300, size))
+		entry := commandJournalEntry{Sequence: 300, Outbox: &record}
+		raw, err := marshalCommandJournalEntryBinaryBufferedForTest(nil, entry)
+		if err != nil {
+			t.Fatal(err)
+		}
+		dst := make([]byte, 0, len(raw))
+		for _, buf := range [][]byte{nil, dst} {
+			cost := func(encode func([]byte, commandJournalEntry) ([]byte, error)) float64 {
+				return testing.AllocsPerRun(50, func() {
+					got, err := encode(buf, entry)
+					if err != nil || len(got) != len(raw) {
+						t.Fatal("incorrect journal frame")
+					}
+				})
+			}
+			before := cost(marshalCommandJournalEntryBinaryBufferedForTest)
+			after := cost(func(data []byte, e commandJournalEntry) ([]byte, error) {
+				if data == nil {
+					return marshalCommandJournalEntryBinary(e)
+				}
+				return appendCommandJournalEntryBinary(data, e)
+			})
+			if after >= before {
+				t.Errorf("size %d reused %t: allocations %.0f to %.0f", size, buf != nil, before, after)
+			}
+		}
+	}
+}
+
 func TestReplicationOutboxWriterGrowth(t *testing.T) {
 	for _, tc := range []struct{ tasks, size int }{{1, 0}, {1, 32}, {1, 4096}, {8, 4096}, {4, 65536}} {
 		record := newReplicationOutboxJob(replicationOutboxBenchmarkJob(300, tc.size))
