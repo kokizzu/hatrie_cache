@@ -20,6 +20,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
     rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
     rpd215-direct) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_direct.go) ;;
@@ -80,6 +81,11 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == rpd216 ]]; then
+    go test -mod=readonly -count=1 -v -run '^Test(RPD216SparseReplication|FixedCommandDumpDirectMatchesSnapshotEncoding)$' ./hat/hatCache | tee results
+    test "$(grep -c 'RPD216 containers=' results)" -eq 4
+    exit 0
+fi
 if [[ ${1:-} == rpd215* ]]; then
     if [[ $1 == rpd215-frames || $1 == rpd215-direct ]]; then
         go test -mod=readonly -c -o primary.test ./hat/hatCache

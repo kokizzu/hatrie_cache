@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-rpd216-sparse-replication
+test-rpd216-sparse-replication:
+	bash scripts/test_primary_fixtures.sh rpd216
+
 .PHONY: test-fts260-command-prefix
 test-fts260-command-prefix:
 	bash scripts/test_primary_fixtures.sh fts260

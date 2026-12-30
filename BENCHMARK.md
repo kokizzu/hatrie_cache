@@ -67264,3 +67264,31 @@ of growth in the compiled frame measured with Go objdump.
 Reject repeated slicing of both strings before row allocation. Keep the
 fixture for reproduction only. No allocation comparison or CPU timing
 followed the frame failure. Production code stayed unchanged.
+
+## CP4913 — Sparse replication allocation screen
+
+On aa974820c, `make -s test-rpd216-sparse-replication` checked one value
+per container, a reused prefixed destination and identical buffered bytes.
+Each cell reports allocations per append from 100 runs after warmup.
+Fixture setup and snapshot creation are excluded. Each block marks 16
+prepared allocations and each dot marks one.
+
+| Containers | Live DUMP | Canonical | Prepared | Canonical with CR/LF | Prepared allocations |
+|---:|---:|---:|---:|---:|---|
+| 1 | 0 | 0 | 2 | 2 | ·· |
+| 2 | 0 | 0 | 3 | 3 | ··· |
+| 16 | 0 | 0 | 17 | 17 | █· |
+| 256 | 0 | 0 | 257 | 257 | ████████████████· |
+
+Live sparse entries dispatch through appendCommandDumpFixedEntryBinaryLocked
+to appendCommandDumpSparseBitsetBinary. Eligible cold records can use the
+cold binary path. Canonical snapshot output already decodes directly.
+Adding CR/LF to the last array forces fallback to the validated writer,
+which allocates one descriptor slice and one decoded payload per container.
+Corrupting the last payload on that validated path preserved the original
+Base64 error, destination pointer, length and backing bytes.
+
+The generated snapshots use EncodeToString without line breaks. No common
+production workload was found for the fallback cost. Leave it unchanged.
+The earlier canonical validation scan rollback remains closed. No CPU
+timing or candidate implementation.

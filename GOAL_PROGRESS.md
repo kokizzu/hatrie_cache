@@ -79585,7 +79585,11 @@ First compare the sorted path with the map scan, including the empty key and exa
 ## CP4912 — Bitmap storage fragment decoding
 
 - [x] 2026-12-30 15:40 (0:02) On 93032e9ff, 35 fixed-codec checks passed. RPD-216 already exists in LevelDB storage. The prior two-record comparison in [Single-Decode Bitmap Storage](BENCHMARK.md#single-decode-bitmap-storage) measured 37,968 to 18,944 B and six to two allocations. No new timing. Keep the canonical scan rollback closed.
-- [ ] CP4913 — Check the prepared sparse replication path separately. Establish which callers bypass it and whether many small independently padded containers still allocate per payload. Require destination and error parity before any prototype.
+
+## CP4913 — Sparse replication allocation screen
+
+- [x] 2026-12-30 15:45 (0:02) Live and canonical reused appends allocated zero at 1, 2, 16 and 256 containers. Prepared and CR/LF fallback allocated N+1. Buffered bytes and validated error ownership passed. No demonstrated hot fallback caller. See [allocation results](BENCHMARK.md#cp4913--sparse-replication-allocation-screen).
+- [ ] CP4914 — Measure portable SparseBitset.Snapshot output for inline, promoted and bitmap containers. Check exact padding, ownership and prior failures before evaluating any change to array encoding.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.

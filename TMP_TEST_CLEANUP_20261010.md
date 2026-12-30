@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4913 Sparse replication — 2026-12-30 15:45 SGT
+
+The local hatCache lookup index built in 22.12s. On aa974820c the heavy
+scheduler waited 0.00s and ran test-rpd216-sparse-replication in 46.49s.
+Both tests passed. Verified removal of /tmp/hatrie-primary-fixtures.ZRwHdIgz
+and zero owned paths at 15:45:07.
+
 ## CP4912 Fixed bitmap storage — 2026-12-30 15:40 SGT
 
 On 93032e9ff the agent-tools test target ran PKG=./hat/hatCache with
