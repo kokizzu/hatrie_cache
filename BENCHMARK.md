@@ -69366,3 +69366,25 @@ On 2026-12-30, all 66 simulations passed, including changed inputs,
 late instability, missed savings and receipt reuse. The three ordered
 manifests matched. Live preflight stopped before build on missing FTS-205.
 Loads 23.18/22.11/21.20 exceeded 8. No CPU samples or production change.
+
+## CP4993 — Cuckoo binary writer overlap
+
+On 36171fce3 the proposed direct decode already exists. The LevelDB
+and replication switches dispatch Cuckoo records before the generic
+`prepareLevelDBBinaryEntryValue` call. The buffered Cuckoo helper
+`marshalSnapshotCuckooFilterValueBinary` supplies the storage test
+reference. Optimizing that reference would not speed up these writers.
+Keep it independent. See [trusted single-decode replication](#trusted-single-decode-replication).
+
+Both `marshalLevelDBCuckooFilterEntryBase64` and
+`appendCanonicalReplicationCuckooFilterValueBinary` already call
+`writeSnapshotValueBinaryCuckooFilterBase64` to decode into the destination.
+Retain fallback for incompatible size hints and shorter CRLF results.
+The validated replication writer also serves as the fallback and
+decodes before writing to the caller's buffer.
+
+`TestCuckooBinaryWriterParity` passed the six CP4991 shapes plus wrapped
+Base64 and a malformed final group. It checks exact bytes, storage
+capacity and independence, replication prefix and destination reuse,
+input preservation and decoder offsets 4 and 1024. Closed as overlap
+without a trial, CPU timing or production change.

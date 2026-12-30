@@ -8,6 +8,53 @@ import (
 	"time"
 )
 
+func TestCuckooBinaryWriterParity(t *testing.T) {
+	cases := cuckooRestoreCases()
+	wrapped := cases[0].input
+	wrapped.Fingerprints = wrapped.Fingerprints[:8] + "\r\n" + wrapped.Fingerprints[8:]
+	bad := cases[0].input
+	bad.Fingerprints = "AAAA!"
+	cases = append(cases, cuckooRestoreCase{"wrapped", wrapped, nil},
+		cuckooRestoreCase{"invalidLength", bad, base64.CorruptInputError(4)})
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			snapshot := tc.input
+			entry := snapshotEntry{Key: "cf", Type: "cuckoo_filter", CuckooFilter: &snapshot}
+			want, wantErr := marshalFixedLevelDBEntryBinaryBufferedForTest(entry)
+			got, err := marshalLevelDBEntryBinary(entry)
+			if err != tc.wantErr || wantErr != tc.wantErr || !bytes.Equal(got, want) ||
+				cap(got) != cap(want) || (got == nil) != (want == nil) {
+				t.Fatalf("storage len/cap/error %d/%d/%v, buffered %d/%d/%v, expected error %v",
+					len(got), cap(got), err, len(want), cap(want), wantErr, tc.wantErr)
+			}
+			if err == nil {
+				if cap(got) != len(got) {
+					t.Fatal("storage retained excess capacity")
+				}
+				got[0] ^= 1
+				again, err := marshalLevelDBEntryBinary(entry)
+				if err != nil || !bytes.Equal(again, want) {
+					t.Fatal("storage output aliases another record")
+				}
+			}
+
+			prefix := []byte("prefix")
+			ref, refErr := appendReplicationValueBinary(bytes.Clone(prefix), entry)
+			dst := make([]byte, len(prefix), len(ref))
+			copy(dst, prefix)
+			out, outErr := appendCanonicalReplicationValueBinary(dst, entry)
+			if outErr != tc.wantErr || refErr != tc.wantErr || !bytes.Equal(out, ref) ||
+				!bytes.Equal(dst, prefix) || cap(out) != cap(dst) || &out[0] != &dst[0] {
+				t.Fatalf("replication len/cap/error %d/%d/%v, reference %d/%v, expected error %v",
+					len(out), cap(out), outErr, len(ref), refErr, tc.wantErr)
+			}
+			if snapshot != tc.input {
+				t.Fatal("input mutated")
+			}
+		})
+	}
+}
+
 func TestFixedStructuredBinaryRecordsMatchBufferedEncoding(t *testing.T) {
 	for _, entry := range benchmarkFixedBinaryEntries() {
 		t.Run(entry.Type, func(t *testing.T) {

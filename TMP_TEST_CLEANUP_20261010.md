@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4993 Cuckoo binary writer — 2026-12-30 21:34 SGT
+
+The focused hatCache baseline waited 41.90s for a shared slot and
+passed 34 fixed codec and Cuckoo storage checks in 2.95s. The new
+`TestCuckooBinaryWriterParity` passed its parent and eight subtests
+in 17.16s. Both owned-temp audits returned zero. No trial fixture.
+
 ## CP4992 Cuckoo controls — 2026-12-30 21:30 SGT
 
 `test-fts259-controls` first failed on three missing schedule tests in
