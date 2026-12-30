@@ -28,6 +28,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    quantile-size) fixtures=(hat/hatDataStructure/quantile_size_test.go) ;;
     bloom-owned|bloom-heap|bloom-inputs|bloom-cpu) fixtures=(hat/hatDataStructure/bloom_snapshot_wire_test.go hat/hatDataStructure/testdata/bloom_owned.go) ;;
     bitmap-interop) fixtures=(hat/hatCache/bitmap_snapshot_interop_test.go) ;;
     bloom-interop) fixtures=(hat/hatCache/bloom_snapshot_interop_test.go hat/hatDataStructure/testdata/bloom_owned.go
@@ -101,6 +102,14 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == quantile-size ]]; then
+    go test -race -count=1 -v -run '^TestQuantileSketch' ./hat/hatDataStructure | tee checks.log
+    grep -Fq -- '--- PASS: TestQuantileSketchBorrowedEncoding ' checks.log
+    grep -Fq -- '--- PASS: TestQuantileSketchEncodedSizeError ' checks.log
+    grep -Fq -- '--- PASS: TestQuantileSketchEncodedSize ' checks.log
+    go vet ./hat/hatDataStructure
+    exit 0
+fi
 compare_snapshot_heap() {
     local arm
     for arm in primary split; do

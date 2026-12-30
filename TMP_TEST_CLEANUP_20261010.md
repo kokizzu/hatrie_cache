@@ -36140,6 +36140,14 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4948 Quantile borrowed summary — 2026-12-30 18:03 SGT
+
+Agent-tools reported the missing helper (0.41s), then the omitted release
+failed all 11 cases (4.54s). The corrected test passed (4.23s). The heavy
+target `test-quantile-size-race-vet` passed in 51.44s, including a fresh
+build and package vet. Verified `/tmp/hatrie-primary-fixtures.SL8bJmWN`
+absent and the owned-temp audit empty after each run.
+
 ## CP4947 Quantile size — 2026-12-30 18:00 SGT
 
 The agent-tools test target passed two baseline tests (7.43s), 11 with

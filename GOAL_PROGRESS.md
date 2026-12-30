@@ -79655,7 +79655,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 17:50 (0:03) CP4945 — Both builds registered the benchmark and matched [ordered inputs](BENCHMARK.md#cp4945--count-min-snapshot-benchmark-inputs). Verified 126 outputs and reproduced all 18 heap rows.
 - [x] 2026-12-30 17:54 (0:02) CP4946 — Integrated and tested the [Count-Min CPU schedule](BENCHMARK.md#cp4946--count-min-paired-cpu-schedule). Preflight stopped before building.
 - [x] 2026-12-30 18:00 (0:04) CP4947 — [Quantile encoded size and ownership](BENCHMARK.md#cp4947--quantile-encoded-size-and-ownership) passed 12 data-structure and four cache tests on unchanged production code.
-- [ ] CP4948 — Test an isolated quantile snapshot pointer with explicit summary release. Check retention, byte and error parity, ownership, race and vet before measuring allocations.
+- [x] 2026-12-30 18:03 (0:02) CP4948 — [Quantile borrowed summary parity](BENCHMARK.md#cp4948--quantile-borrowed-summary-parity) passed 24 focused tests, race and vet. Rejected the variant that retained the summary.
+- [ ] CP4949 — Compare quantile size allocations on all eight valid fixtures under the CP4948 plan before considering production changes.
 - [ ] Count-Min timing — Await terminal FTS-205 receipt, quiet host and stable controls.
 - [ ] Bloom CPU timing — Await terminal FTS-205 receipt, quiet host and stable primary controls.
 - [ ] HLL owned writer timing — Missing FTS-205 receipt. Loads 17.18/18.02/17.83 at 16:51 SGT exceeded 8. Require CP4931 controls before adoption.

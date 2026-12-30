@@ -1,5 +1,9 @@
 # Sketch and filter benchmark coverage
 
+.PHONY: test-quantile-size-race-vet
+test-quantile-size-race-vet:
+	bash scripts/test_primary_fixtures.sh quantile-size
+
 .PHONY: test-tdigest-strict-right-tail-aa-harness test-tdigest-strict-right-tail-aa
 test-tdigest-strict-right-tail-aa-harness:
 	PYTHONDONTWRITEBYTECODE=1 python3 scripts/optimization_fixture_syntax.py \

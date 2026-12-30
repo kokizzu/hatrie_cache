@@ -68073,3 +68073,26 @@ an empty array and clear the borrowed summary immediately after synchronous
 encoding on success and error. Check encoder references, exact bytes and
 errors against the public snapshot, ownership, race and vet before heap
 comparisons. Keep public snapshots independent. No speedup is claimed.
+
+## CP4948 — Quantile borrowed summary parity
+
+The test-only pointer variant without a release failed the reference
+check in all 11 cases. Do not reuse it. Clearing `view.Summary` immediately
+after `json.Marshal` passed three encodes per case against public snapshots.
+All eight valid outputs matched byte for byte. NaN and both infinities
+matched error types and messages. Sample bits and spare capacity stayed
+intact. The check observes the input pointer directly, without relying on
+GC timing. In go-json v0.10.6 the default VM adds extra `KeepRefs` for
+interfaces and maps, neither of which occurs inside this numeric snapshot.
+Revisit that assumption on encoder or schema changes.
+
+All 24 focused tests passed. `make -s test-quantile-size-race-vet` also
+passed against f08cd1962 with the test fixture overlaid. Production
+`EncodedSize` still uses an independent snapshot.
+
+CP4949 will compare the original size method and a fresh local view per
+call on the eight valid fixtures. Use one P, warm each arm, alternate order
+over five paired samples of 100 calls, exclude setup and verify each size.
+Require lower median bytes and allocations for compressed and wide inputs
+and no median increases anywhere. Reserve CPU conclusions for stable
+unchanged-source controls.

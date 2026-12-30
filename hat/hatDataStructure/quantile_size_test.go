@@ -3,6 +3,7 @@ package hatDataStructure
 import (
 	"bytes"
 	"math"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -12,6 +13,55 @@ import (
 type quantileSizeCase struct {
 	name   string
 	sketch QuantileSketch
+}
+
+// Keep the candidate test-only until its allocation and CPU gates pass.
+func marshalQuantileView(s QuantileSketch, view *QuantileSketchSnapshot) ([]byte, error) {
+	*view = QuantileSketchSnapshot{Epsilon: s.epsilon, Count: s.count, Summary: s.summary}
+	if view.Summary == nil {
+		view.Summary = []QuantileSketchSample{}
+	}
+	data, err := json.Marshal(view)
+	view.Summary = nil // Pooled encoder contexts can retain the input pointer.
+	return data, err
+}
+
+func TestQuantileSketchBorrowedEncoding(t *testing.T) {
+	cases := quantileSizeCases(t)
+	for _, value := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+		cases = append(cases, quantileSizeCase{"invalid", QuantileSketch{
+			epsilon: DefaultQuantileSketchEpsilon, count: 1,
+			summary: []QuantileSketchSample{{Value: value, Gap: 1}},
+		}})
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			s := tc.sketch
+			snap := s.Snapshot()
+			want, wantErr := json.Marshal(snap)
+			for range 3 {
+				var view QuantileSketchSnapshot
+				got, err := marshalQuantileView(s, &view)
+				if view.Summary != nil {
+					t.Fatal("encoder input still references the summary")
+				}
+				if !bytes.Equal(got, want) || reflect.TypeOf(err) != reflect.TypeOf(wantErr) ||
+					(err != nil && err.Error() != wantErr.Error()) {
+					t.Fatalf("different encoding or error: %d/%v vs %d/%v", len(got), err, len(want), wantErr)
+				}
+			}
+			for i, sample := range snap.Summary {
+				got := s.summary[i]
+				if math.Float64bits(got.Value) != math.Float64bits(sample.Value) ||
+					got.Gap != sample.Gap || got.Delta != sample.Delta {
+					t.Fatalf("modified sample %d", i)
+				}
+			}
+			if tc.name == "spare" && !math.IsInf(s.summary[:2][1].Value, 1) {
+				t.Fatal("modified spare capacity")
+			}
+		})
+	}
 }
 
 func quantileSizeCases(t testing.TB) []quantileSizeCase {
