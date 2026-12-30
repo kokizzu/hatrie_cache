@@ -71042,3 +71042,20 @@ Twenty repeats passed. CPU timing deferred at load 7.00/8.44/9.50.
 | Shards | 4 / 11 / 19 | 2 |
 | Missing first node ID | 2 / 2 / 2 | 2 |
 | Unknown first primary | 3 / 3 / 3 | 3 |
+
+## CP5063 — Bucket range normalization
+
+Normalize checks increasing starts during validation and uses a typed
+sort by start then end when needed. Validation still reports individual
+range errors in input order before coverage errors. Tests check exact
+messages, sorted results and caller isolation.
+
+TestNormalizeBucketRangeAllocations uses AllocsPerRun(100) with one node,
+one shard and two buckets per range. Both input directions passed 20
+repeats. CPU timing deferred at load 10.08/9.25/9.64.
+
+| Ranges | Ordered on 4fd68f38c | Reversed on 4fd68f38c | Upper bound either way |
+| --- | ---: | ---: | ---: |
+| 1 | 4 | 4 | 3 |
+| 16 | 6 | 6 | 3 |
+| 256 | 6 | 6 | 3 |

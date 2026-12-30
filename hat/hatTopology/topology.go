@@ -4,12 +4,14 @@ package hatTopology
 
 import (
 	"bufio"
+	"cmp"
 	"errors"
 	"fmt"
 	"hash/fnv"
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -509,6 +511,7 @@ func normalizeBucketRanges(topology *ClusterTopology, shardIDs map[uint32]bool) 
 	if topology.BucketCount == 0 {
 		return errors.New("hatriecache: bucket_count is required for bucket ranges")
 	}
+	ordered := true
 	for idx := range topology.BucketRanges {
 		item := &topology.BucketRanges[idx]
 		if item.Start > item.End {
@@ -520,13 +523,18 @@ func normalizeBucketRanges(topology *ClusterTopology, shardIDs map[uint32]bool) 
 		if !shardIDs[item.Shard] {
 			return errors.New("hatriecache: topology bucket range shard is not registered")
 		}
-	}
-	sort.Slice(topology.BucketRanges, func(i, j int) bool {
-		if topology.BucketRanges[i].Start == topology.BucketRanges[j].Start {
-			return topology.BucketRanges[i].End < topology.BucketRanges[j].End
+		if idx > 0 && item.Start <= topology.BucketRanges[idx-1].Start {
+			ordered = false
 		}
-		return topology.BucketRanges[i].Start < topology.BucketRanges[j].Start
-	})
+	}
+	if !ordered {
+		slices.SortFunc(topology.BucketRanges, func(a, b TopologyBucketRange) int {
+			if a.Start == b.Start {
+				return cmp.Compare(a.End, b.End)
+			}
+			return cmp.Compare(a.Start, b.Start)
+		})
+	}
 	if topology.BucketRanges[0].Start != 0 {
 		return errors.New("hatriecache: topology bucket ranges must start at zero")
 	}

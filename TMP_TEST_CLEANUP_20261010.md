@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5063 Bucket range normalization — 2026-12-31 02:45 SGT
+
+Agent-tools TestNormalizeBucketRange on 4fd68f38c passed error parity
+and failed the six new allocation limits (0.62s). Normalize and
+FailureDomainPlacement passed 280 checks at count 20 (0.96s).
+Topology race passed 134 (2.78s). The CP5061 cache selection extended
+with .*BucketRange passed 230 (17.66s). Scheduler waits were zero.
+Fixtures stayed in memory. Immediate optimization-tmp-current-status
+returned zero after each run.
+
 ## CP5062 Ordered topology IDs — 2026-12-31 02:42 SGT
 
 Agent-tools TestNormalizeID on c2ce5521d passed parity and early-error

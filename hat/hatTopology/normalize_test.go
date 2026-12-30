@@ -2,9 +2,70 @@ package hatTopology
 
 import (
 	"reflect"
+	"slices"
 	"strconv"
 	"testing"
 )
+
+func TestNormalizeBucketRangeErrors(t *testing.T) {
+	input := ClusterTopology{
+		Nodes:       []TopologyNode{{ID: "a"}},
+		Shards:      []TopologyShard{{Primary: "a"}},
+		BucketCount: 4,
+	}
+	for _, tc := range []struct {
+		ranges []TopologyBucketRange
+		want   string
+	}{
+		{[]TopologyBucketRange{{2, 3, 0}, {0, 0, 0}, {1, 0, 1}}, "range start exceeds end"},
+		{[]TopologyBucketRange{{2, 3, 0}, {0, 4, 1}}, "range exceeds bucket_count"},
+		{[]TopologyBucketRange{{2, 3, 1}, {0, 4, 0}}, "range shard is not registered"},
+		{[]TopologyBucketRange{{3, 3, 0}, {1, 1, 0}}, "ranges must start at zero"},
+		{[]TopologyBucketRange{{0, 3, 0}, {0, 1, 0}}, "ranges must not overlap or leave gaps"},
+		{[]TopologyBucketRange{{0, 0, 0}, {2, 2, 0}}, "ranges must not overlap or leave gaps"},
+		{[]TopologyBucketRange{{0, 2, 0}}, "ranges must cover every bucket"},
+	} {
+		input.BucketRanges = tc.ranges
+		before := Clone(input)
+		got, err := Normalize(input)
+		if err == nil || err.Error() != "hatriecache: topology bucket "+tc.want ||
+			!reflect.DeepEqual(got, ClusterTopology{}) || !reflect.DeepEqual(input, before) {
+			t.Fatalf("ranges %v: got %+v, %v, want %q", tc.ranges, got, err, tc.want)
+		}
+	}
+}
+
+func TestNormalizeBucketRangeAllocations(t *testing.T) {
+	for _, n := range []int{1, 16, 256} {
+		input := ClusterTopology{
+			Nodes:       []TopologyNode{{ID: "a"}},
+			Shards:      []TopologyShard{{Primary: "a"}},
+			BucketCount: uint32(n * 2),
+		}
+		for i := range n {
+			input.BucketRanges = append(input.BucketRanges, TopologyBucketRange{Start: uint32(2 * i), End: uint32(2*i + 1)})
+		}
+		want := slices.Clone(input.BucketRanges)
+		for _, reverse := range []bool{false, true} {
+			if reverse {
+				slices.Reverse(input.BucketRanges)
+			}
+			before := Clone(input)
+			cost := testing.AllocsPerRun(100, func() {
+				got, err := Normalize(input)
+				if err != nil || !slices.Equal(got.BucketRanges, want) {
+					t.Fatalf("ranges=%d reverse=%v: unexpected result %v, %v", n, reverse, got.BucketRanges, err)
+				}
+			})
+			if !reflect.DeepEqual(input, before) {
+				t.Fatal("normalization changed caller ranges")
+			}
+			if cost > 3 {
+				t.Errorf("ranges=%d reverse=%v: %.0f allocations, want at most three", n, reverse, cost)
+			}
+		}
+	}
+}
 
 func TestNormalizeIDOrder(t *testing.T) {
 	input := ClusterTopology{
