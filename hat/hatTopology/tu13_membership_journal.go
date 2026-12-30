@@ -192,33 +192,10 @@ func (journal *MembershipJournal) Apply(change MembershipChange) (MembershipReco
 		return MembershipRecord{}, fmt.Errorf("%w: proposed=%d current=%d", ErrMembershipJournalFenceStale, normalized.FencingToken, journal.fencingToken)
 	}
 
-	nodes := cloneMembershipNodes(journal.nodes)
-	switch normalized.Operation {
-	case MembershipOperationJoin:
-		if membershipNodeIndex(nodes, normalized.Node.ID) >= 0 {
-			return MembershipRecord{}, fmt.Errorf("%w: node=%q", ErrMembershipJournalNodeExists, normalized.Node.ID)
-		}
-		nodes = append(nodes, normalized.Node)
-	case MembershipOperationLeave:
-		index := membershipNodeIndex(nodes, normalized.Node.ID)
-		if index < 0 {
-			return MembershipRecord{}, fmt.Errorf("%w: node=%q", ErrMembershipJournalNodeMissing, normalized.Node.ID)
-		}
-		if len(nodes) == 1 {
-			return MembershipRecord{}, ErrMembershipJournalLastNode
-		}
-		nodes = append(nodes[:index], nodes[index+1:]...)
-	case MembershipOperationRejoin:
-		nodes, err = addMembershipNode(nodes, normalized.Node)
-	case MembershipOperationEvict:
-		nodes, err = removeMembershipNode(nodes, normalized.Node.ID)
-	default:
-		return MembershipRecord{}, ErrMembershipJournalInvalidChange
-	}
+	nodes, err := changedMembershipNodes(journal.nodes, normalized)
 	if err != nil {
 		return MembershipRecord{}, err
 	}
-	sort.Slice(nodes, func(left, right int) bool { return nodes[left].ID < nodes[right].ID })
 	if journal.lastSequence == ^uint64(0) || journal.generation == ^uint64(0) {
 		return MembershipRecord{}, ErrMembershipJournalInvalidProposal
 	}
@@ -267,7 +244,7 @@ func (journal *MembershipJournal) Apply(change MembershipChange) (MembershipReco
 	journal.fencingToken = candidate.FencingToken
 	journal.lastSequence = candidate.LastSequence
 	journal.compactedThrough = candidate.CompactedThrough
-	journal.nodes = cloneMembershipNodes(candidate.Nodes)
+	journal.nodes = candidate.Nodes
 	journal.records = candidate.Records
 	return record, nil
 }
@@ -598,31 +575,36 @@ func persistMembershipJournalFile(path string, data []byte) error {
 	return nil
 }
 
-func membershipNodeIndex(nodes []TopologyNode, id string) int {
-	for index, node := range nodes {
-		if node.ID == id {
-			return index
+// Published nodes are strictly ordered. Build a private replacement so
+// failed writes and concurrent saves keep the previous list intact.
+func changedMembershipNodes(nodes []TopologyNode, change MembershipChange) ([]TopologyNode, error) {
+	id := change.Node.ID
+	index := sort.Search(len(nodes), func(i int) bool { return nodes[i].ID >= id })
+	found := index < len(nodes) && nodes[index].ID == id
+	switch change.Operation {
+	case MembershipOperationJoin, MembershipOperationRejoin:
+		if found {
+			return nil, fmt.Errorf("%w: node=%q", ErrMembershipJournalNodeExists, id)
 		}
+		next := make([]TopologyNode, len(nodes)+1)
+		copy(next, nodes[:index])
+		next[index] = change.Node
+		copy(next[index+1:], nodes[index:])
+		return next, nil
+	case MembershipOperationLeave, MembershipOperationEvict:
+		if !found {
+			return nil, fmt.Errorf("%w: node=%q", ErrMembershipJournalNodeMissing, id)
+		}
+		if len(nodes) == 1 {
+			return nil, ErrMembershipJournalLastNode
+		}
+		next := make([]TopologyNode, len(nodes)-1)
+		copy(next, nodes[:index])
+		copy(next[index:], nodes[index+1:])
+		return next, nil
+	default:
+		return nil, ErrMembershipJournalInvalidChange
 	}
-	return -1
-}
-
-func addMembershipNode(nodes []TopologyNode, node TopologyNode) ([]TopologyNode, error) {
-	if membershipNodeIndex(nodes, node.ID) >= 0 {
-		return nil, fmt.Errorf("%w: node=%q", ErrMembershipJournalNodeExists, node.ID)
-	}
-	return append(nodes, node), nil
-}
-
-func removeMembershipNode(nodes []TopologyNode, id string) ([]TopologyNode, error) {
-	index := membershipNodeIndex(nodes, id)
-	if index < 0 {
-		return nil, fmt.Errorf("%w: node=%q", ErrMembershipJournalNodeMissing, id)
-	}
-	if len(nodes) == 1 {
-		return nil, ErrMembershipJournalLastNode
-	}
-	return append(nodes[:index], nodes[index+1:]...), nil
 }
 
 func cloneMembershipNodes(nodes []TopologyNode) []TopologyNode {

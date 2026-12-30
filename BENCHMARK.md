@@ -71673,3 +71673,21 @@ cover adjacent and separated duplicates, descending IDs, invalid node
 precedence, duplicate operation IDs and persisted byte equality. The limit
 allows filesystem and encoder variation. CPU timing awaits FTS-205 and
 lower load (9.79/9.75/9.71).
+
+## CP5099 — Ordered membership changes
+
+TestMembershipJournalOrderedChanges uses testing.AllocsPerRun(20) on
+three nodes b, d and f with a four-record limit. Each iteration starts
+from the same published lists. The new limits passed 20 repetitions.
+
+| Change | Allocations on 1366b6d21 | New upper bound |
+| --- | ---: | ---: |
+| Join a or c, rejoin g | 8 | 3 |
+| Leave b or f, evict d | 7 | 3 |
+
+Binary search finds the change position. Copying the prefix and suffix
+into a private list preserves strict order without a full sort. Apply
+publishes that list only after validation and persistence. Tests cover
+duplicate and missing IDs, unchanged previous views, failed persistence
+and concurrent Save. CPU timing awaits FTS-205 and lower load
+(8.19/9.43/9.62).

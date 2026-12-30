@@ -28,6 +28,63 @@ func membershipBinaryFixture(t *testing.T) (*MembershipJournal, MembershipJourna
 	return journal, want, wire
 }
 
+func TestMembershipJournalOrderedChanges(t *testing.T) {
+	seed, err := NewMembershipJournal(MembershipJournalOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, id := range []string{"d", "b", "f"} {
+		if _, err := seed.Apply(MembershipChange{Operation: "join", OperationID: id, ExpectedGeneration: uint64(i), FencingToken: uint64(i + 1), Node: TopologyNode{ID: id}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	before := seed.Snapshot()
+	for _, tc := range []struct {
+		op, id, want string
+		err          error
+	}{
+		{"join", "a", "abdf", nil},
+		{"join", "c", "bcdf", nil},
+		{"rejoin", "g", "bdfg", nil},
+		{"leave", "b", "df", nil},
+		{"evict", "d", "bf", nil},
+		{"leave", "f", "bd", nil},
+		{"join", "b", "", ErrMembershipJournalNodeExists},
+		{"rejoin", "f", "", ErrMembershipJournalNodeExists},
+		{"leave", "a", "", ErrMembershipJournalNodeMissing},
+		{"evict", "g", "", ErrMembershipJournalNodeMissing},
+	} {
+		change := MembershipChange{Operation: tc.op, OperationID: "change", ExpectedGeneration: 3, FencingToken: 4, Node: TopologyNode{ID: tc.id}}
+		n := testing.AllocsPerRun(20, func() {
+			j := MembershipJournal{maxHistory: 4, generation: 3, fencingToken: 3, lastSequence: 3, nodes: seed.nodes, records: seed.records}
+			record, err := j.Apply(change)
+			if !errors.Is(err, tc.err) {
+				t.Fatalf("%s %s: %v, want %v", tc.op, tc.id, err, tc.err)
+			}
+			if err != nil {
+				if record != (MembershipRecord{}) || !reflect.DeepEqual(j.Snapshot(), before) {
+					t.Fatalf("failed %s changed state", tc.op)
+				}
+				return
+			}
+			if record.Operation != tc.op || len(j.nodes) != len(tc.want) {
+				t.Fatalf("%s %s: %+v, %+v", tc.op, tc.id, record, j.nodes)
+			}
+			for i := range j.nodes {
+				if j.nodes[i].ID != tc.want[i:i+1] {
+					t.Fatalf("%s %s: %+v, want %s", tc.op, tc.id, j.nodes, tc.want)
+				}
+			}
+		})
+		if tc.err == nil && n > 3 {
+			t.Errorf("%s %s: %v allocations, want at most 3", tc.op, tc.id, n)
+		}
+		if !reflect.DeepEqual(seed.Snapshot(), before) {
+			t.Fatal("modified previously published membership")
+		}
+	}
+}
+
 func TestMembershipJournalValidationOrder(t *testing.T) {
 	journal, _, _ := membershipBinaryFixture(t)
 	path := filepath.Join(t.TempDir(), "journal")
