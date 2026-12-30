@@ -68833,3 +68833,45 @@ manifests, reordered cells, either median failing and instability on
 the last control. The benchmark stopped before build on missing FTS-205.
 Loads 14.80/17.54/18.15 also exceeded 8. No timing samples, receipt
 claim or production change.
+
+## CP4973 — Streamed byte sizing during hot loads
+
+On f3afbde6c, LevelDB and Pebble share `prepareLevelDBLoadEntry`.
+The hot policy checks metadata and known size before preparing bytes.
+`prepareSnapshotBytesOperation` validates the encoded bytes and leaves
+the operation's byte slice nil only for a known size above 64 KiB.
+The final policy check then streamed the same bytes a second time
+when the limit was positive. The default 1 KiB limit rejects such
+values earlier. Raw binary input already supplies materialized bytes.
+
+`inspect-leveldb-hot-bytes` skips only the last policy call for that
+nil slice in an isolated build. Retain the first validation, the final
+check for materialized bytes including unknown encoded lengths, and
+the independent size helper's corruption checks. CP4209's metadata
+shortcut and the rejected canonical Base64 prescan remain closed.
+No buffer-size change from CP4969 was included.
+
+Both builds matched the original results and errors for nine byte
+shapes, eight limits and six states (432 combinations). Tests include
+padding across refills, late corruption, expiry, invalid stats, cold
+references, rollback and CP4209 backup error precedence.
+
+Allocations per preparation, 10 runs with one P on Go 1.26.11 linux/amd64.
+
+| Decoded bytes | 1 KiB limit primary → trial | Exact limit primary → trial |
+|---:|---:|---:|
+| 31 | 4 → 4 | 4 → 4 |
+| 65,536 | 3 → 3 | 4 → 4 |
+| 65,537 | 3 → 3 | 6 → 3 |
+| 262,144 | 3 → 3 | 6 → 3 |
+
+Exact-limit streamed inputs, one block per allocation
+
+```text
+Primary  ██████
+Trial    ███
+```
+
+Both compiled preparation frames measured 1,384 B. This result covers
+entry preparation only. Require public store parity and matched timing
+before adoption. No production change or latency claim.

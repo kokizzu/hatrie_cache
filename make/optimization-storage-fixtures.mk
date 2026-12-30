@@ -10,6 +10,10 @@ profile-restore-stale-store:
 	python3 -B scripts/restore_stale_page.py --profile
 
 # Persistent store binary decoding
+.PHONY: inspect-leveldb-hot-bytes
+inspect-leveldb-hot-bytes:
+	python3 -B scripts/restore_stale_page.py --hot-bytes
+
 .PHONY: inspect-snapshot-base64-validation
 inspect-snapshot-base64-validation:
 	python3 -B scripts/restore_stale_page.py --base64-validation

@@ -421,6 +421,63 @@ def race_decoders(root, overlay):
             raise SystemExit("unexpected race fixture residue")
 
 
+def hot_bytes():
+    """Skip only the second sizing pass for validated streaming byte entries."""
+    from bloom_restore_frames import CALL_PACKAGE, frame_size
+
+    source = Path("hat/hatCache/leveldb_store.go").resolve()
+    text = source.read_text()
+    symbol = "prepareLevelDBLoadEntry"
+    body = text.split("func " + symbol + "(", 1)[1].split("\n}", 1)[0]
+    old = "reference: policy.HotValuesOnly && !levelDBShouldHotLoad(operation, now, policy),"
+    if (text.count(old) != 2 or body.count(old) != 2
+            or not body.index("levelDBEntryExceedsMaxValueBytes") < body.index("prepareSnapshotBytesOperation") < body.index(old)):
+        raise ValueError("unexpected byte load policy")
+    new = old.replace("policy.HotValuesOnly &&", "policy.HotValuesOnly && operation.bytes != nil &&")
+    tests = ("LevelDBPreparedBytePolicy", "LevelDBPreparedByteCosts",
+             "LevelDBStoreHotLoadRejectsCorruptColdBytesWithoutMutation",
+             "LevelDBStoreHotLoadKeepsLargeBytesColdWithoutMaterializing",
+             "LoadLevelDBRollsBackExistingKeysAfterApplyFailure",
+             "LocalPartitionPersistentRestoreRollsBackAllPartitionsOnError",
+             "RestoreBackupBundlePointInTimeRejectsSequenceBeforeSnapshot")
+    pattern = "^Test(" + "|".join(tests) + ")$"
+    frames, costs = [], []
+    with tempfile.TemporaryDirectory(prefix="hatrie-sql-in-", dir="/tmp") as directory:
+        print("Disposable fixture", directory, flush=True)
+        root = Path(directory)
+        env = dict(os.environ, TMPDIR=directory, GOTMPDIR=directory)
+        trial = root / source.name
+        trial.write_text(text.replace(old, new, 1))
+        overlay = root / "overlay.json"
+        overlay.write_text(json.dumps({"Replace": {str(source): str(trial)}}))
+        for arm in ("primary", "trial"):
+            start = time.monotonic()
+            binary = root / (arm + ".test")
+            flags = [] if arm == "primary" else ["-overlay=" + str(overlay)]
+            subprocess.run(["go", "test", "-c", "-o", str(binary), *flags, "./hat/hatCache"], env=env, check=True)
+            built = time.monotonic()
+            result = subprocess.run([binary, "-test.v", "-test.run=" + pattern], cwd=source.parent,
+                                    env=dict(env, GOMAXPROCS="1"), text=True,
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            if (result.returncode or result.stdout.count("--- PASS: TestLevelDBPreparedBytePolicy/") != 9
+                    or any("--- PASS: Test" + name + " (" not in result.stdout for name in tests)):
+                raise SystemExit("missing hot load parity\n" + result.stdout)
+            rows = re.findall(r"hot-byte-cost (\d+) (\d+) (\d+)", result.stdout)
+            if [(int(n), int(limit)) for n, limit, _ in rows] != [
+                    (n, limit) for n in (31, 65536, 65537, 262144) for limit in (1024, n)]:
+                raise ValueError("unexpected allocation cases")
+            costs.append([int(count) for _, _, count in rows])
+            assembly = subprocess.check_output(
+                ["go", "tool", "objdump", "-s", "^" + re.escape(CALL_PACKAGE + symbol) + "$", binary],
+                env=env, text=True)
+            frames.append(frame_size(assembly, symbol, package=CALL_PACKAGE))
+            print(arm, "frame", frames[-1], "allocations", costs[-1],
+                  f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
+    if frames[1] > frames[0] or any(b >= a if i in (5, 7) else b > a
+                                    for i, (a, b) in enumerate(zip(*costs))):
+        raise SystemExit("reject hot byte resource tradeoff")
+
+
 def base64_safety(arm, flags, tests, env):
     tests = tuple(name for name in tests if name != "SnapshotBase64Allocations") + (
         "LevelDBStoreDefaultFormatWritesBinaryAndLoadsLegacyJSON",
@@ -528,6 +585,7 @@ def base64_validation(safety=False, cpu=False):
 def main():
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--hot-bytes", action="store_true")
     mode.add_argument("--base64-validation", action="store_true")
     mode.add_argument("--base64-safety", action="store_true")
     mode.add_argument("--base64-cpu", action="store_true")
@@ -550,6 +608,9 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
+    if args.hot_bytes:
+        hot_bytes()
+        return
     if args.base64_validation or args.base64_safety or args.base64_cpu:
         base64_validation(safety=args.base64_safety, cpu=args.base64_cpu)
         return

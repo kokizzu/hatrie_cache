@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4973 Streamed hot bytes — 2026-12-30 20:01 SGT
+
+- Existing policy tests passed 11 checks in 2.54 s. The new primary characterization passed 19 checks in 16.61 s.
+- The heavy helper ran `inspect-leveldb-hot-bytes` in 22.97 s. Primary build/check took 4.31/0.43 s and trial 17.43/0.45 s. Verified `/tmp/hatrie-sql-in-7moqaoy9` absent. All three owned path audits returned zero.
+
 ## CP4972 Snapshot Base64 controls — 2026-12-30 19:57 SGT
 
 - Three new tests failed on the missing protocol in 0.544 s. All 51 passed in 0.511 s and again in 0.509 s after sharing the manifest reader.
