@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5013 Fixed binary decode controls — 2026-12-30 23:02 SGT
+
+- [x] `test-fts259-controls` failed on three missing schedule tests in 1.73s then passed all 78 in 1.57s. Verified 39 and 40 reported paths absent.
+- [x] `benchmark-fixed-binary-decode-owned` waited 75.93s then stopped before build in 0.61s on missing FTS-205. Its receipt directory remained absent. `fts205-preflight` stopped in 0.33s on load 22.13/21.12/20.14. The existing `fts205-report` returned the same missing prerequisite in 0.24s without a slot.
+- [x] `test-fixed-binary-decode-owned` passed in 14.14s after a 70.48s wait. Primary build/checks took 6.43/0.69s and trial took 5.99/0.64s. Verified removal of `/tmp/hatrie-sql-in-rps16t3f`. All temporary path audits returned zero.
+
 ## CP5012 Fixed binary decode benchmark inputs — 2026-12-30 22:58 SGT
 
 - [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestFixedBinaryDecodeInputs$'` reached the expected digest placeholder failure after 63 checks in 16.63s. Pinned the baseline digest.

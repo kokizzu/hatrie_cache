@@ -1196,6 +1196,12 @@ XORRESTORE = replace(
     receipt=Path("recovery-artifacts/xor-restore-001/controls.jsonl"))
 
 
+FIXED_BINARY = replace(
+    HOTFIXED_LOAD, benchmark="BenchmarkFixedBinaryDecode", test="TestFixedBinaryDecodeInputs",
+    cells=("bf", "cms", "hll", "cf", "built", "large", "empty", "staged", "control"),
+    receipt=Path("recovery-artifacts/fixed-binary-001/controls.jsonl"))
+
+
 BINARY_OWNED = replace(
     HOTFIXED_LOAD, benchmark="BenchmarkSnapshotValueBinaryBytes", test="TestSnapshotValueBinaryBytesInputs",
     cells=tuple(f"v{v}_{n}" for n in (0, 1, 2, 3, 24, 25, 127, 128, 65536) for v in (1, 2)),
@@ -1366,9 +1372,12 @@ def stable(pairs, cell=None, spec=BITMAP):
         if cell not in spec.cells:
             return False
         if spec in (HOTBYTE_LOAD, HOTFIXED_LOAD, HOTXOR_LOAD, XORRESTORE, CUCKOORESTORE,
-                    CUCKOO_OWNED, XOR_OWNED, BINARY_OWNED):
+                    CUCKOO_OWNED, XOR_OWNED, BINARY_OWNED, FIXED_BINARY):
             saving = 3
-            if spec == BINARY_OWNED:
+            if spec == FIXED_BINARY:
+                target = cell in ("bf", "cms", "hll", "cf", "built", "large")
+                saving = 1
+            elif spec == BINARY_OWNED:
                 target = int(cell.split("_")[1]) >= 25
                 saving = 1
             elif spec == XOR_OWNED:

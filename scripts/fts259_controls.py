@@ -12,6 +12,7 @@ from sql_secondary_controls import require_fts205
 
 
 PLAN = gate.FTS259
+FIXED_INPUTS_SHA256 = "8318ddac7f529f3c7574165a98fbca761ce6bd78b226a466c7d5d5f484b9c57d"
 BINARY_INPUTS_SHA256 = "36f01b5b002f3973eda837a0f862f39765b7ebbeb1ef93669039de76cae997e9"
 XOR_INPUTS_SHA256 = "7d6ff424df4e0299574a45a0633d1c4540c34efd617f3e42b60bb136423f9912"
 CUCKOO_INPUTS_SHA256 = "2975434e4fd15692a5fe8bd74e9223edcc6db94447bce7692a292ee91d33552c"
@@ -69,6 +70,7 @@ def storage_inputs(tmp, plan):
         gate.CUCKOO_OWNED: (".owned.inputs", CUCKOO_INPUTS_SHA256),
         gate.XOR_OWNED: (".xor-owned.inputs", XOR_INPUTS_SHA256),
         gate.BINARY_OWNED: (".binary-owned.inputs", BINARY_INPUTS_SHA256),
+        gate.FIXED_BINARY: (".fixed-binary.inputs", FIXED_INPUTS_SHA256),
     }[plan]
     manifest = (tmp / ("primary" + suffix)).read_bytes()
     digest = hashlib.sha256(manifest).hexdigest()
@@ -88,7 +90,8 @@ def run(head, tmp):
     if metadata["primary_sha256"] == metadata[PLAN.candidate + "_sha256"]:
         raise ValueError("identical binaries")
     if PLAN in (gate.BASE64_BUFFER, gate.HOTBYTE_LOAD, gate.HOTFIXED_LOAD, gate.HOTXOR_LOAD,
-                gate.XORRESTORE, gate.CUCKOORESTORE, gate.CUCKOO_OWNED, gate.XOR_OWNED, gate.BINARY_OWNED):
+                gate.XORRESTORE, gate.CUCKOORESTORE, gate.CUCKOO_OWNED, gate.XOR_OWNED,
+                gate.BINARY_OWNED, gate.FIXED_BINARY):
         metadata["inputs_sha256"] = storage_inputs(tmp, PLAN)
     elif PLAN in (gate.SPARSE_SPLIT, gate.ROARING_SPLIT, gate.HLL_OWNED, gate.BLOOM_OWNED,
                 gate.CMS_OWNED, gate.CMSROW_PAIRS, gate.QUANTILE_BORROWED, gate.TDIGEST_VIEW, gate.HLLPAYLOAD_VIEW):
@@ -132,6 +135,9 @@ if __name__ == "__main__":
         del sys.argv[1]
     elif sys.argv[1:2] == ["--bloom"]:
         PLAN = gate.BLOOM_OWNED
+        del sys.argv[1]
+    elif sys.argv[1:2] == ["--fixed-binary"]:
+        PLAN = gate.FIXED_BINARY
         del sys.argv[1]
     elif sys.argv[1:2] == ["--binary-owned"]:
         PLAN = gate.BINARY_OWNED

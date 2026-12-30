@@ -530,7 +530,7 @@ def binary_value_bytes(safety=False, cpu=False, fixed=False):
     from fts259_controls import gate, storage_inputs
 
     if cpu:
-        runner = storage_runner("--binary-owned")
+        runner = storage_runner("--fixed-binary" if fixed else "--binary-owned")
     source = Path("hat/hatCache/snapshot_value_binary.go").resolve()
     extra = source.with_name("snapshot_owned_trial.go")
     helper = source.parent / "testdata" / "rpd215_owned.go"
@@ -623,9 +623,7 @@ def binary_value_bytes(safety=False, cpu=False, fixed=False):
             print(arm, f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
         print("Binary byte inputs", storage_inputs(root, gate.BINARY_OWNED), flush=True)
         if fixed:
-            if (root / "primary.fixed-binary.inputs").read_bytes() != (root / "trial.fixed-binary.inputs").read_bytes():
-                raise ValueError("fixed binary manifests differ")
-            print("9 fixed binary inputs and 63 calls matched per build", flush=True)
+            print("Fixed binary inputs", storage_inputs(root, gate.FIXED_BINARY), flush=True)
         if safety:
             return
         if any(b > a for a, b in zip(*frames)):
@@ -636,13 +634,13 @@ def binary_value_bytes(safety=False, cpu=False, fixed=False):
             if (primary != trial or any(new[k][0] > old[k][0] - 10 or new[k][1] >= old[k][1] for k in targets)
                     or any(new[k] != old[k] for k in controls)):
                 raise SystemExit("reject fixed binary decoder heap tradeoff")
-            return
-        for v, n in expected:
-            name = f"v{v}_{n}"
-            a, size = primary[name]
-            b, trial_size = trial[name]
-            if b > a or trial_size > size or (n >= 25 and (b > a - 10 or trial_size >= size)):
-                raise SystemExit(f"reject binary snapshot heap tradeoff at {name}")
+        else:
+            for v, n in expected:
+                name = f"v{v}_{n}"
+                a, size = primary[name]
+                b, trial_size = trial[name]
+                if b > a or trial_size > size or (n >= 25 and (b > a - 10 or trial_size >= size)):
+                    raise SystemExit(f"reject binary snapshot heap tradeoff at {name}")
         if cpu:
             subprocess.run([*runner, directory], env=env, check=True)
 
@@ -1123,6 +1121,7 @@ def main():
     mode.add_argument("--binary-value-bytes", action="store_true")
     mode.add_argument("--fixed-binary-decode", action="store_true")
     mode.add_argument("--fixed-binary-decode-safety", action="store_true")
+    mode.add_argument("--fixed-binary-decode-cpu", action="store_true")
     mode.add_argument("--binary-value-bytes-safety", action="store_true")
     mode.add_argument("--binary-value-bytes-cpu", action="store_true")
     mode.add_argument("--hot-bytes", action="store_true")
@@ -1168,8 +1167,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.fixed_binary_decode or args.fixed_binary_decode_safety:
-        binary_value_bytes(fixed=True, safety=args.fixed_binary_decode_safety)
+    if args.fixed_binary_decode or args.fixed_binary_decode_safety or args.fixed_binary_decode_cpu:
+        binary_value_bytes(fixed=True, safety=args.fixed_binary_decode_safety, cpu=args.fixed_binary_decode_cpu)
         return
     if args.binary_value_bytes or args.binary_value_bytes_safety or args.binary_value_bytes_cpu:
         binary_value_bytes(safety=args.binary_value_bytes_safety, cpu=args.binary_value_bytes_cpu)

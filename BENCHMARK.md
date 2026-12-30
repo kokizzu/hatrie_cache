@@ -69800,3 +69800,29 @@ reference entry. The baseline manifest digest was
 `8318ddac7f529f3c7574165a98fbca761ce6bd78b226a466c7d5d5f484b9c57d`.
 CP5011 heap costs and CP5009 stack frames reproduced. No CPU comparison
 or production change.
+
+## CP5013 — Fixed binary decode CPU controls
+
+Check `make -s fts205-report` before reserving an exclusive slot for
+dependent benchmarks. The report and runner share `require_fts205`.
+If the receipt is missing or incomplete, defer timing. Keep the runner's
+own checks in place. Run `benchmark-fixed-binary-decode-owned` on clean
+synchronized master after FTS-205 finishes or is rejected and host load
+permits timing. Require unused receipts under `fixed-binary-001`, CP5011
+resource checks and both CP5007 and CP5012 manifests. Screen 12 core
+intervals, monitor siblings and repeat readiness checks after building.
+
+Use one P and eight alternating pairs of 200 ms samples per case per
+phase. Require max/min at most 1.05 for both arms and paired ratios.
+All nine same-source controls must pass before candidate warmup. Require
+each control ratio in [0.95, 1.05] and equal bytes and allocations.
+For Bloom, Count-Min, HyperLogLog, Cuckoo and both populated XOR cases
+require at least 5% lower time by median paired ratio and ratio of
+medians, fewer bytes and at least one fewer allocation in every pair.
+For empty XOR, staged XOR and string reject increases in either timing
+metric or any pair's bytes or allocations.
+
+All 78 simulations passed, including 153 primary calls before comparison,
+an unstable last control, changed inputs and receipt reuse. Both builds
+reproduced both manifests and the resource results. FTS-205 was missing
+and host loads exceeded 8. No CPU samples or production changes.
