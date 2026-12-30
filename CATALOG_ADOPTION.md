@@ -799,7 +799,7 @@ See CP4860a, CP4861 and CP4897 in `GOAL_PROGRESS.md`.
 | durable-sequence | T250 | represented | CP4254 | DurableSequence persists a candidate before advancing. |
 | posting-update-repair | TT-024 | held | CP4254 | CP4210 rejected stale positions after an update. |
 | roaring-snapshot-decode | TR-58 | held | CP4254 | Lookup timings do not validate decoding. Require materially different stable controls. |
-| command-distance-common-prefix | FTS-260 | held | CP4910 | A common byte prefix can reduce the matrix for unknown public CALL commands. Require exact diagnostics and independent frame, allocation and timing evidence. |
+| command-distance-common-prefix | FTS-260 | held | CP4911 | Repeated slicing passed parity but grew the sqlEditDistance frame by 32 B. Require a distinct design with no frame growth before allocation and timing checks. |
 | suggestion-edit-band | FTS-081 | held | CP4618 | Integer schedule 001 closed for stack growth. Byte rows passed parity and race, four heap wins and one tie. Combined frames down 88 B. Timing 002 pending. |
 | wal-append-chunks | RPD-060 | represented | CP4257 | Existing 128 KiB chunks balance heap and write count while preserving a single final sync. |
 | audit-line-buffer | RPD-061 | held | CP4614 | Direct JSONL encoding saved 144 to 163840 bytes in five warmed cases. Both controls tied. Race passed, timing pending. |

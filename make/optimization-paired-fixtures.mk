@@ -1,4 +1,8 @@
 # Verify pending test fixtures independently of production edits.
+.PHONY: test-fts260-command-prefix
+test-fts260-command-prefix:
+	bash scripts/test_primary_fixtures.sh fts260
+
 .PHONY: test-fts087-call
 test-fts087-call:
 	bash scripts/test_primary_fixtures.sh fts087

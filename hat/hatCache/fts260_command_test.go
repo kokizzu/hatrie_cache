@@ -38,6 +38,40 @@ func TestFTS260CommandDiagnostic(t *testing.T) {
 	}
 }
 
+func TestFTS260CommandPairs(t *testing.T) {
+	// Use a full matrix for the short command vocabulary. This reference
+	// neither trims prefixes nor reuses the two production distance rows.
+	names := publicSQLCommandNames()
+	longest := 0
+	for _, name := range names {
+		longest = max(longest, len(name))
+	}
+	stride := longest + 1
+	matrix := make([]int, stride*stride)
+	for i := range stride {
+		matrix[i], matrix[i*stride] = i, i
+	}
+	for _, left := range names {
+		for _, right := range names {
+			for i := 0; i < len(left); i++ {
+				for j := 0; j < len(right); j++ {
+					k := i*stride + j
+					sub := matrix[k]
+					if left[i] != right[j] {
+						sub++
+					}
+					matrix[k+stride+1] = min(sub, matrix[k+1]+1, matrix[k+stride]+1)
+				}
+			}
+			want := matrix[len(left)*stride+len(right)]
+			if got := sqlEditDistance(left, right); got != want {
+				t.Fatalf("%q to %q: got %d, want %d", left, right, got, want)
+			}
+		}
+	}
+	t.Logf("FTS260 checked %d ordered pairs", len(names)*len(names))
+}
+
 func TestFTS260DistanceBytes(t *testing.T) {
 	for _, prefix := range []string{"", "CREATE", "a\x00b", "\xff", strings.Repeat("a", 256)} {
 		for _, tc := range []struct {

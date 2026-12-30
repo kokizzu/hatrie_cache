@@ -192,6 +192,17 @@ class BloomFrameTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             frames.tail_frames(pair.replace("CALL ", "JMP "), "primary")
 
+    def test_command_distance_frames(self):
+        nearest, distance = "nearestSQLName", "sqlEditDistance"
+        source = self.example(distance).replace(frames.ROOT, nearest)
+        for root in ("compileSQLNamedCall", "(*sqlParser).expected"):
+            source += self.example(nearest).split("TEXT " + frames.PACKAGE + nearest)[0].replace(frames.ROOT, root)
+        source = source.replace(frames.PACKAGE, frames.CALL_PACKAGE)
+        self.assertEqual(frames.command_distance_frames(source), (144, 144, 144, 88))
+        for name in (distance, nearest):
+            with self.assertRaises(ValueError):
+                frames.command_distance_frames(source.replace("CALL " + frames.CALL_PACKAGE + name, "JMP " + name, 1))
+
     def test_count_min_frame_limits(self):
         for trial in [(1352, 120), (1336, 104)]:
             frames.check_count_min_frames((1352, 120), trial)

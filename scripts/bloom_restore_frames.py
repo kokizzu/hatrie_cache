@@ -151,6 +151,28 @@ def call_frames(assembly, *, dedicated=False):
             frame_size(assembly, distance, package=CALL_PACKAGE))
 
 
+COMMAND_DISTANCE_PATH = ("compileSQLNamedCall", "(*sqlParser).expected", "nearestSQLName", "sqlEditDistance")
+
+
+def command_distance_frames(assembly):
+    _, _, nearest, distance = COMMAND_DISTANCE_PATH
+    return tuple(frame_size(assembly, name, callee, package=CALL_PACKAGE)
+                 for name, callee in zip(COMMAND_DISTANCE_PATH, (nearest, nearest, distance, None), strict=True))
+
+
+def compare_command_distance(binaries):
+    selector = "^(" + "|".join(re.escape(CALL_PACKAGE + name) for name in COMMAND_DISTANCE_PATH) + ")$"
+    results = []
+    for binary in binaries:
+        assembly = subprocess.check_output(["go", "tool", "objdump", "-s", selector, binary], text=True)
+        sizes = command_distance_frames(assembly)
+        print(binary, "frames", *sizes, flush=True)
+        results.append(sizes)
+    for name, old, new in zip(COMMAND_DISTANCE_PATH, *results, strict=True):
+        if new > old:
+            raise ValueError(f"frame growth in {name}: {old} to {new}")
+
+
 def compare_call_costs(dedicated=False):
     totals = {}
 
@@ -972,6 +994,7 @@ def main():
     group.add_argument("--combined-frames", action="store_true")
     group.add_argument("--compact-frames", action="store_true")
     group.add_argument("--count-min-frames", nargs=2, metavar=("PRIMARY", "BOUNDED"))
+    group.add_argument("--command-distance-frames", nargs=2, metavar=("PRIMARY", "PREFIX"))
     group.add_argument("--check-count-min-frames", nargs=2, metavar=("PRIMARY", "TRIAL"))
     group.add_argument("--tail-memory", action="store_true")
     group.add_argument("--tail-snapshot", action="store_true")
@@ -989,6 +1012,8 @@ def main():
     group.add_argument("--subscription-storage", action="store_true")
     group.add_argument("--functional-indexed", choices=("storage", "race"))
     args = parser.parse_args()
+    if args.command_distance_frames:
+        return compare_command_distance(args.command_distance_frames)
     if args.check_count_min_frames:
         check_count_min_frames(*(inspect_count_min(binary) for binary in args.check_count_min_frames))
         return

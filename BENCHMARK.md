@@ -67245,3 +67245,22 @@ unit costs and tie suppression unchanged. Compare the normal parser and
 the isolated version on the same commands, CALL fields and syntax errors.
 Reject changed output or growth in the distance or caller frames. Require
 unchanged controls before timing, including the zero-savings input.
+
+## CP4911 — FTS-260 common-prefix rejection
+
+On 9163e01b0 with Go 1.26.11 linux/amd64, `make -s test-fts260-command-prefix`
+passed the same 26 checks in each build, including 81,796 ordered command
+pairs against an independent matrix, 40 byte cases and nine diagnostics.
+The frame check then failed as designed. Each block below represents 8 B
+of growth in the compiled frame measured with Go objdump.
+
+| Function | Primary B | Trimmed B | Growth B |
+|---|---:|---:|---:|
+| compileSQLNamedCall | 808 | 808 | 0 |
+| (*sqlParser).expected | 112 | 112 | 0 |
+| nearestSQLName | 120 | 120 | 0 |
+| sqlEditDistance | 136 | 168 | +32 ████ |
+
+Reject repeated slicing of both strings before row allocation. Keep the
+fixture for reproduction only. No allocation comparison or CPU timing
+followed the frame failure. Production code stayed unchanged.

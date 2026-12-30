@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4911 Command distance — 2026-12-30 15:36 SGT
+
+On 9163e01b0, `make -s test-rpd197-frames` failed on the missing checker
+(0.84s), then passed 115 tests (0.62s). The heavy scheduler waited 0.00s
+and ran test-fts260-command-prefix for 67.62s. Both builds passed parity
+before the frame gate rejected the candidate. Verified removal of
+`/tmp/hatrie-primary-fixtures.JkYhzCWP` at 15:36:10. Owned temp counts
+were zero after each run.
+
 ## CP4910 Command suggestions — 2026-12-30 15:32 SGT
 
 - On e546316d8, the agent-tools test target for `./hat/hatCache` passed 14 existing checks in 16.46s and 25 expanded checks in 15.36s. Both scheduler waits were zero and both immediate owned-temp audits returned zero.

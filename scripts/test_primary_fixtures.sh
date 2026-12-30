@@ -20,6 +20,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
     rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
     rpd215-direct) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_direct.go) ;;
     rpd215-bounded|rpd215-frames) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_bounded.go) ;;
@@ -206,6 +207,28 @@ if [[ ${1:-} == producer-order ]]; then
     for keys in ABA ABCA ABCB ABACA ABACB; do
         grep -Fq -- "--- PASS: TestCommandJournalIdempotencyInsertionOrder/$keys " "$scratch/results"
     done
+    exit 0
+fi
+if [[ ${1:-} == fts260 ]]; then
+    src=hat/hatCache/sql.go
+    printf '%s  %s\n' f9f6f3356d9234face6aab9b884e1c3f4057e41e387379a6472b2eaf5227cc0c "$src" | sha256sum -c -
+    for arm in primary prefix; do
+        if [[ $arm == prefix ]]; then
+            sed -i '/^func sqlEditDistance(left string, right string) int {$/a\
+                for len(left) > 0 && len(right) > 0 && left[0] == right[0] { left, right = left[1:], right[1:] }' "$src"
+            grep -Fq 'left, right = left[1:], right[1:]' "$src"
+        fi
+        go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
+        ./"$arm.test" -test.v -test.run '^Test(FTS260.*|FTS087Call|FormatSQLDiagnosticSuggestsKeywordAndShowsSourceSpan|CompileSQLRejectsInternalReplicationCommands)$' \
+            > "$arm.log" || { cat "$arm.log" >&2; exit 1; }
+        test "$(grep -c -- '--- PASS: TestFTS260CommandDiagnostic/' "$arm.log")" -eq 9
+        test "$(grep -c -- '--- PASS: TestFTS087Call/' "$arm.log")" -eq 11
+        grep -F 'FTS260 checked' "$arm.log"
+        grep -E -- '--- PASS: Test' "$arm.log" | awk '{print $3}' | sort > "$arm.passed"
+        test "$(wc -l < "$arm.passed")" -eq 26
+    done
+    cmp primary.passed prefix.passed
+    python3 -B "$repo/scripts/bloom_restore_frames.py" --command-distance-frames primary.test prefix.test
     exit 0
 fi
 if [[ ${1:-} == fts087 ]]; then
