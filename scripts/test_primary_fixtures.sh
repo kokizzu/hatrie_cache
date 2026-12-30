@@ -10,6 +10,8 @@ elif [[ ${1:-} == sparse-cpu ]]; then
     python3 -B scripts/fts259_controls.py --sparse "$base"
 elif [[ ${1:-} == roaring-cpu ]]; then
     python3 -B scripts/fts259_controls.py --roaring "$base"
+elif [[ ${1:-} == rpd215-owned-cpu ]]; then
+    python3 -B scripts/fts259_controls.py --cms "$base"
 elif [[ ${1:-} == hll-cpu || ${1:-} == bloom-cpu ]]; then
     python3 -B scripts/fts259_controls.py "--${1%-cpu}" "$base"
 fi
@@ -39,7 +41,7 @@ case ${1:-restore-multiset} in
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
     rpd215-owned-interop) fixtures=(hat/hatCache/count_min_snapshot_interop_test.go hat/hatCache/testdata/rpd215_owned.go) ;;
     rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
-    rpd215-owned|rpd215-owned-heap|rpd215-owned-race|rpd215-owned-inputs)
+    rpd215-owned|rpd215-owned-heap|rpd215-owned-race|rpd215-owned-inputs|rpd215-owned-cpu)
         fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_owned.go) ;;
     rpd215-direct) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_direct.go) ;;
     rpd215-bounded|rpd215-frames) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go hat/hatCache/testdata/rpd215_bounded.go) ;;
@@ -127,7 +129,8 @@ install_count_min_writer() {
     fi
 }
 
-if [[ ${1:-} == hll-* || ${1:-} == bloom-* || ${1:-} == rpd215-owned-interop || ${1:-} == rpd215-owned-inputs ]]; then
+if [[ ${1:-} == hll-* || ${1:-} == bloom-* || ${1:-} == rpd215-owned-interop ||
+      ${1:-} == rpd215-owned-inputs || ${1:-} == rpd215-owned-cpu ]]; then
     family=${1%%-*}
     snapshot_pkg=./hat/hatDataStructure
     src=hat/hatDataStructure/hyperloglog.go

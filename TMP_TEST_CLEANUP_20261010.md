@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4946 Count-Min CPU schedule — 2026-12-30 17:54 SGT
+
+On d7cbf7a59 test-fts259-controls detected the missing protocol and
+digest in 0.50s, then passed all 25 checks in 0.73s. Shared thresholds
+changed, so the heavy target test-fts073-controls ran 336 tests in
+70.591s (71.09s scheduled). All passed. Verified 309 previewed paths
+absent and no fts073-test directories. Reuse until shared controls change.
+Exclusive benchmark-rpd215-snapshot-owned stopped on FTS-205 in 0.33s
+before scratch or receipt creation. All waits and owned leftovers were zero.
+
 ## CP4945 Count-Min benchmark inputs — 2026-12-30 17:50 SGT
 
 On 63cfa1eeb the agent-tools heavy target test-rpd215-snapshot-inputs

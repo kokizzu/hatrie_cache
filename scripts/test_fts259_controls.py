@@ -73,7 +73,7 @@ class SparseControls(unittest.TestCase):
                 with patch.object(gate, "check_host", side_effect=RuntimeError("busy")):
                     with self.assertRaisesRegex(RuntimeError, "busy"):
                         runner.run("head", tmp)
-                if self.protocol in ("ROARING_SPLIT", "HLL_OWNED", "BLOOM_OWNED"):
+                if self.protocol in ("ROARING_SPLIT", "HLL_OWNED", "BLOOM_OWNED", "CMS_OWNED"):
                     with self.assertRaisesRegex(ValueError, "inputs differ"):
                         runner.run("head", tmp)
                     digest = hashlib.sha256((tmp / "primary.inputs").read_bytes()).hexdigest()
@@ -174,6 +174,30 @@ class BloomControls(HLLControls):
         self.assertEqual(gate.BLOOM_OWNED.cells, (
             "lazy-max", "allocated-zero", "one-word", "partial", "two-words", "three-words", "four-words",
             "five-words", "before-block", "block", "after-block", "large", "large-tail"))
+
+
+class CountMinControls(HLLControls):
+    protocol = "CMS_OWNED"
+    benchmark = "BenchmarkCountMinSketchSnapshot"
+    targets = ("2048x4", "8193x4")
+    count = 9
+
+    def test_manifest_contract(self):
+        import fts259_controls as runner
+        self.assertEqual(runner.CMS_INPUTS_SHA256, "bc5258e4c6d8d95eebd750592da65a7bf339192a4d8822ebf961d06d35015cc0")
+        spec = gate.CMS_OWNED
+        self.assertEqual(spec.package, "./hat/hatCache")
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/cms-owned-001/controls.jsonl"))
+        self.assertEqual(spec.cells, ("1x1", "2x1", "3x1", "191x1", "192x1", "193x1",
+                                      "2048x4", "8193x4", "16777216x1"))
+
+    def test_control_limits(self):
+        a = (100, 68, 2)
+        b = (104, 68, 2)
+        self.assertTrue(gate.stable([(a, b)] * 8, None, gate.CMS_OWNED))
+        self.assertFalse(gate.stable([(a, b), (b, a)] * 4, None, gate.CMS_OWNED))
+        for other in ((106, 68, 2), (94, 68, 2), (100, 69, 2), (100, 68, 1)):
+            self.assertFalse(gate.stable([(a, other)] * 8, None, gate.CMS_OWNED))
 
 
 class KeysetControls(unittest.TestCase):

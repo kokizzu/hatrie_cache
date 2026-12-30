@@ -1139,6 +1139,13 @@ BLOOM_OWNED = replace(
     receipt=Path("recovery-artifacts/bloom-owned-001/controls.jsonl"))
 
 
+CMS_OWNED = replace(
+    HLL_OWNED, package="./hat/hatCache", benchmark="BenchmarkCountMinSketchSnapshot",
+    test="TestCountMinSketchSnapshotWire",
+    cells=("1x1", "2x1", "3x1", "191x1", "192x1", "193x1", "2048x4", "8193x4", "16777216x1"),
+    receipt=Path("recovery-artifacts/cms-owned-001/controls.jsonl"))
+
+
 FTS259 = Protocol(
     "BenchmarkFTS259Pages",
     tuple(f"parts{parts}/tied{tied}/page{page}" for parts in (1, 2, 16)
@@ -1263,11 +1270,13 @@ def stable(pairs, cell=None, spec=BITMAP):
         if spec in (SPARSE_SPLIT, ROARING_SPLIT):
             return (max(median(ratios), median(b) / median(a)) <= 1.0
                     and all(x[1:] == y[1:] for x, y in pairs))
-        if spec in (FTS259, HLL_OWNED, BLOOM_OWNED):
+        if spec in (FTS259, HLL_OWNED, BLOOM_OWNED, CMS_OWNED):
             if spec == FTS259:
                 target = cell.startswith("parts2/")
             elif spec == HLL_OWNED:
                 target = cell in ("p14/populated", "p20/populated")
+            elif spec == CMS_OWNED:
+                target = cell in ("2048x4", "8193x4")
             else:
                 target = cell in ("large", "large-tail")
             limit = 0.95 if spec == FTS259 and target else 1.0

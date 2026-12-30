@@ -68026,3 +68026,25 @@ arm and ratio spreads within 5%, control ratios within 5% of one and
 equal control heap metrics. Reject any increase in the median of paired
 CPU ratios, ratio of CPU medians, allocations or bytes. Require strictly
 fewer allocations and bytes on 2048x4 and 8193x4.
+
+## CP4946 — Count-Min paired CPU schedule
+
+Run `make -s -f /home/kyz/.local/opt/agent-tools/Makefile bench TARGET=benchmark-rpd215-snapshot-owned`.
+The runner checks the CP4945 manifest digest, order and equality
+and uses separate control and comparison files in
+`recovery-artifacts/cms-owned-001`. The simulation verified 153
+primary-only calls before comparison, 315 total calls including
+warmups and 36 ABBA blocks per phase. An unstable final control
+prevented every candidate call. Tests also rejected a slowdown in
+either CPU median metric and missing reductions on the two large shapes.
+
+On d7cbf7a59 preflight stopped before building because FTS-205 had no
+receipt. Loads of 16.46, 18.43 and 19.41 exceeded the limit of 8.
+No CPU samples or receipts were produced. Keep the writer isolated
+until FTS-205 terminates and host, control and comparison checks pass.
+
+For CP4947 screen QuantileSketch.EncodedSize. It marshals Snapshot,
+which first copies the summary. Check caller ownership and prior failures
+before testing a synchronous read of the summary. Preserve independent
+public snapshots, empty array encoding, exact encoded length and error
+behavior. The earlier live DUMP measurements cover a different path.

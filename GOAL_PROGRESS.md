@@ -79653,7 +79653,9 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 17:39 (0:02) CP4943 — Both builds passed the same 16 [Count-Min race checks and vet](BENCHMARK.md#cp4943--count-min-snapshot-race-and-vet-checks) with normal timers.
 - [x] 2026-12-30 17:44 (0:02) CP4944 — Verified [Count-Min snapshot interchange](BENCHMARK.md#cp4944--count-min-snapshot-interoperability) across six formats with 24 loads, 408 sketches and 1,224 estimate comparisons.
 - [x] 2026-12-30 17:50 (0:03) CP4945 — Both builds registered the benchmark and matched [ordered inputs](BENCHMARK.md#cp4945--count-min-snapshot-benchmark-inputs). Verified 126 outputs and reproduced all 18 heap rows.
-- [ ] CP4946 — Integrate Count-Min paired CPU scheduling, test rejection conditions and check prerequisites before timing.
+- [x] 2026-12-30 17:54 (0:02) CP4946 — Integrated and tested the [Count-Min CPU schedule](BENCHMARK.md#cp4946--count-min-paired-cpu-schedule). Preflight stopped before building.
+- [ ] CP4947 — Screen QuantileSketch.EncodedSize callers, ownership and prior attempts, then characterize exact behavior before optimization.
+- [ ] Count-Min timing — Await terminal FTS-205 receipt, quiet host and stable controls.
 - [ ] Bloom CPU timing — Await terminal FTS-205 receipt, quiet host and stable primary controls.
 - [ ] HLL owned writer timing — Missing FTS-205 receipt. Loads 17.18/18.02/17.83 at 16:51 SGT exceeded 8. Require CP4931 controls before adoption.
 - [ ] Roaring split CPU timing — Await FTS-205, CP4493 host checks and stable controls. Loads 15.10/16.70/17.23 at 16:30 SGT exceeded 8. No production adoption.
