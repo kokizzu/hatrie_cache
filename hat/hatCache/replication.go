@@ -1623,14 +1623,25 @@ func (replicator *HTTPReplicator) recordDeadLetter(result ReplicationResult, att
 	if replicator == nil || replicator.queue == nil || replicator.deadLimit <= 0 {
 		return 0, nil, false
 	}
-	failedTargets := make([]ReplicationTargetResult, 0, len(result.Targets))
-	for _, target := range result.Targets {
-		if !target.OK {
-			failedTargets = append(failedTargets, target)
+	failures := 0
+	for i := range result.Targets {
+		if !result.Targets[i].OK {
+			failures++
 		}
 	}
-	if len(failedTargets) == 0 {
+	if failures == 0 {
 		return 0, nil, false
+	}
+	// Retain only the failed targets, even when a large fan-out has one failure.
+	failedTargets := make([]ReplicationTargetResult, 0, failures)
+	if failures == len(result.Targets) {
+		failedTargets = append(failedTargets, result.Targets...)
+	} else {
+		for i := range result.Targets {
+			if !result.Targets[i].OK {
+				failedTargets = append(failedTargets, result.Targets[i])
+			}
+		}
 	}
 	failedAt := time.Now().UTC()
 	replicator.mu.Lock()
@@ -1643,7 +1654,7 @@ func (replicator *HTTPReplicator) recordDeadLetter(result ReplicationResult, att
 		FailedAt: cloneTimePtr(&failedAt),
 		Attempts: attempts,
 		Reason:   replicationDeadLetterReason(failedTargets),
-		Targets:  append([]ReplicationTargetResult(nil), failedTargets...),
+		Targets:  failedTargets,
 	}
 	replicator.deadLetters = append(replicator.deadLetters, deadLetter)
 	if len(replicator.deadLetters) > replicator.deadLimit {

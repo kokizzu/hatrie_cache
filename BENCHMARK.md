@@ -70600,3 +70600,26 @@ allocations). Returning both byte slices matched all four baselines on
 Exact stored bytes, nil and empty lists, nested mutations, malformed
 records and snapshot isolation passed. Encoding excludes the database
 write. No latency claim at load 12.38/13.33/13.18.
+
+## CP5041 — Failed target collection
+
+Count failures before allocating the retained target list. All-failure
+results copy in bulk. Mixed results scan the flags again to avoid
+retaining space for successful targets. The returned history still
+uses a deep copy. Order, first failure reason, retention and mutation
+isolation passed TestRecordDeadLetterTargets.
+
+TestRecordDeadLetterAllocations uses Go 1.26.11, 32 targets, a fixed
+error string and a warmed one-letter history. Measure 100 calls per
+case. All four limits failed on 88efde9b7 and passed in 20 repetitions
+after the change.
+
+| Failed targets | Baseline allocations/call | Verified upper bound |
+| ---: | ---: | ---: |
+| 0 | 1 | 0 |
+| 1 | 6 | 5 |
+| 16 | 6 | 5 |
+| 32 | 6 | 5 |
+
+The zero-failure case exercises the helper directly. No CPU claim for
+the second pass at load 12.93/13.85/13.49.

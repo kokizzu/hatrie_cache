@@ -36140,6 +36140,10 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5041 Failed target collection — 2026-12-31 01:18 SGT
+
+- [x] Agent helper test PKG=./hat/hatCache RUN=^Test.*DeadLetter passed behavioral checks and failed only the new allocation limits on 88efde9b7 (99.53s wait + 17.43s). RUN=^Test.*(Outbox|DeadLetter) passed 1,340 checks with GOFLAGS=-count=20 (44.55s wait + 27.43s) and 48 with GOFLAGS=-race (8.81s wait + 34.27s). New fixtures use memory only. All three immediate optimization-tmp-current-status audits returned zero.
+
 ## CP5040 Dead-letter copies — 2026-12-31 01:12 SGT
 
 - [x] Agent helper test PKG=./hat/hatCache RUN=^Test.*DeadLetter passed ten baseline checks (16.63s wait + 14.89s). Initial allocation comparison exposed mismatched JSON control (81.93s wait + 15.40s). Corrected controls matched the original and failed the savings gate as expected (1.80s wait + 14.59s). RUN=^Test.*(Outbox|DeadLetter) passed 1,300 checks with GOFLAGS=-count=20 in 26.28s and 47 with GOFLAGS=-race (61.69s wait + 33.49s). Fixtures used deferred close and t.TempDir. All five immediate optimization-tmp-current-status audits returned zero.

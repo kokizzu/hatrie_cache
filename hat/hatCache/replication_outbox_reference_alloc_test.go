@@ -11,6 +11,31 @@ import (
 	"github.com/syndtr/goleveldb/leveldb/util"
 )
 
+func TestRecordDeadLetterAllocations(t *testing.T) {
+	for _, failures := range []int{0, 1, 16, 32} {
+		r := &HTTPReplicator{queue: make(chan replicationJob), deadLimit: 1}
+		result := ReplicationResult{Targets: make([]ReplicationTargetResult, 32)}
+		for i := range result.Targets {
+			result.Targets[i] = ReplicationTargetResult{OK: i < 32-failures, Error: "timeout"}
+		}
+		// Fill the bounded history before measuring steady-state replacement.
+		r.recordDeadLetter(result, 3)
+		allocs := testing.AllocsPerRun(100, func() {
+			_, letters, changed := r.recordDeadLetter(result, 3)
+			if changed != (failures > 0) || (changed && len(letters[0].Targets) != failures) {
+				t.Fatal("unexpected failure count")
+			}
+		})
+		limit := 5.0
+		if failures == 0 {
+			limit = 0
+		}
+		if allocs > limit {
+			t.Errorf("%d failures: %.0f allocations, want at most %.0f", failures, allocs, limit)
+		}
+	}
+}
+
 func marshalClonedDeadLetters(codec ReplicationOutboxCodec, seq uint64, input []ReplicationDeadLetter) ([]byte, []byte, error) {
 	letters := cloneReplicationDeadLetters(input)
 	if codec == ReplicationOutboxCodecJSON {

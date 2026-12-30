@@ -9,6 +9,47 @@ import (
 	"time"
 )
 
+func TestRecordDeadLetterTargets(t *testing.T) {
+	r := &HTTPReplicator{queue: make(chan replicationJob), deadLimit: 2}
+	succeeded := ReplicationTargetResult{Node: "ok", OK: true}
+	if seq, letters, changed := r.recordDeadLetter(ReplicationResult{Targets: []ReplicationTargetResult{succeeded}}, 1); changed || seq != 0 || letters != nil {
+		t.Fatal("successful delivery created a dead letter")
+	}
+	until := time.Unix(1700000000, 0).UTC()
+	first := ReplicationTargetResult{Node: "a", Status: 503, CircuitOpenUntil: &until}
+	second := ReplicationTargetResult{Node: "b", Error: "timeout"}
+	for i, tc := range []struct {
+		input  []ReplicationTargetResult
+		want   []ReplicationTargetResult
+		reason string
+	}{
+		{[]ReplicationTargetResult{succeeded, first, succeeded, second}, []ReplicationTargetResult{first, second}, "target returned HTTP 503"},
+		{[]ReplicationTargetResult{second, first}, []ReplicationTargetResult{second, first}, "timeout"},
+		{[]ReplicationTargetResult{succeeded, {Node: "c"}}, []ReplicationTargetResult{{Node: "c"}}, "replication target delivery failed"},
+	} {
+		seq, letters, changed := r.recordDeadLetter(ReplicationResult{Targets: tc.input}, 3)
+		if !changed || seq != uint64(i+1) || len(letters) != min(i+1, 2) || letters[0].ID != seq-uint64(len(letters))+1 {
+			t.Fatalf("incorrect sequence or retention at step %d", i)
+		}
+		last := letters[len(letters)-1]
+		if last.ID != seq || last.Attempts != 3 || last.Reason != tc.reason || !reflect.DeepEqual(last.Targets, tc.want) {
+			t.Fatalf("incorrect failure details at step %d", i)
+		}
+		for j := range tc.input {
+			tc.input[j].Node = "changed"
+		}
+		for j := range last.Targets {
+			last.Targets[j].Node = "edited"
+			if deadline := last.Targets[j].CircuitOpenUntil; deadline != nil {
+				*deadline = time.Time{}
+			}
+		}
+		if until.IsZero() || !reflect.DeepEqual(r.deadLetters[len(letters)-1].Targets, tc.want) {
+			t.Fatal("caller mutation reached retained targets")
+		}
+	}
+}
+
 func outboxDeadLetterFixture() []ReplicationDeadLetter {
 	letters := make([]ReplicationDeadLetter, 3)
 	for i := range letters {
