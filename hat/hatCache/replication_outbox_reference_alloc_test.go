@@ -11,6 +11,29 @@ import (
 	"github.com/syndtr/goleveldb/leveldb/util"
 )
 
+func TestRestoreDeadLetterAllocations(t *testing.T) {
+	for _, n := range []int{1, 3, 30} {
+		store := &ReplicationOutboxStore{}
+		store.snapshot.DeadSeq = uint64(n)
+		for i := range n {
+			letter := outboxDeadLetterFixture()[0]
+			letter.ID = uint64(i + 1)
+			store.snapshot.DeadLetters = append(store.snapshot.DeadLetters, letter)
+		}
+		r := &HTTPReplicator{outbox: store}
+		cost := testing.AllocsPerRun(100, func() {
+			r.restoreAsyncOutbox()
+			if r.deadSeq != uint64(n) || len(r.deadLetters) != n {
+				t.Fatal("incomplete restore")
+			}
+		})
+		// One slice plus a timestamp, target slice and circuit deadline per letter.
+		if cost > float64(1+3*n) {
+			t.Errorf("%d letters: %.0f allocations, want at most %d", n, cost, 1+3*n)
+		}
+	}
+}
+
 func TestRecordDeadLetterAllocations(t *testing.T) {
 	for _, failures := range []int{0, 1, 16, 32} {
 		r := &HTTPReplicator{queue: make(chan replicationJob), deadLimit: 1}

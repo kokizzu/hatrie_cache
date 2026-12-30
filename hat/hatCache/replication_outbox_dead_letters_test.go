@@ -77,6 +77,9 @@ func TestReplicationOutboxDeadLetterOwnership(t *testing.T) {
 				t.Fatal(err)
 			}
 			defer store.Close()
+			if err := store.putJob(replicationJob{id: 17}); err != nil {
+				t.Fatal(err)
+			}
 			for _, input := range [][]ReplicationDeadLetter{nil, {}, outboxDeadLetterFixture()} {
 				want := cloneReplicationDeadLetters(input)
 				if err := store.setDeadLetters(3, input); err != nil {
@@ -113,6 +116,19 @@ func TestReplicationOutboxDeadLetterOwnership(t *testing.T) {
 					for _, letter := range got {
 						if cap(letter.Targets) != len(letter.Targets) {
 							t.Fatal("spare target capacity")
+						}
+					}
+					r := &HTTPReplicator{outbox: store}
+					if id := r.restoreAsyncOutbox(); id != 17 || r.deadSeq != 3 || !reflect.DeepEqual(r.deadLetters, want) {
+						t.Fatal("restore changed job ID, sequence or dead letters")
+					}
+					if len(r.deadLetters) > 0 {
+						r.deadLetters[0].Command = "edited"
+						*r.deadLetters[0].FailedAt = time.Time{}
+						r.deadLetters[0].Targets[0].Node = "edited"
+						*r.deadLetters[0].Targets[0].CircuitOpenUntil = time.Time{}
+						if !reflect.DeepEqual(got, want) {
+							t.Fatal("restore mutated a prior read")
 						}
 					}
 					input = got

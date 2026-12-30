@@ -70670,3 +70670,23 @@ TestReplicationRegionStatusGeneration checks concurrent topology
 replacement and acknowledgment updates, caller mutations, sorted
 coverage, missing regions, unrestricted selection and lag clamping.
 No CPU timing at load 16.15/14.86/14.08.
+
+## CP5044 — Async outbox restore
+
+The snapshot store already copies its dead letters. LevelDB returns
+privately decoded records (CP5040). Transfer these directly on restore.
+TestReplicationOutboxDeadLetterOwnership verifies both LevelDB codecs
+and file snapshots with nil, empty and populated data, distinct job and
+dead-letter sequences, and edits to restored records and nested fields.
+
+TestRestoreDeadLetterAllocations compares the in-memory snapshot restore
+against d9479ac76 with three targets, one deadline and one failure time
+per letter. Each case measures 100 restores. All ten repeats passed.
+
+| Letters | Baseline allocations per restore | Verified upper bound |
+| ---: | ---: | ---: |
+| 1 | 8 | 4 |
+| 3 | 20 | 10 |
+| 30 | 182 | 91 |
+
+No LevelDB allocation or CPU timing claim. Host load was 8.93/12.34/13.29.

@@ -578,9 +578,8 @@ func (replicator *HTTPReplicator) restoreAsyncOutbox() uint64 {
 	if replicator == nil || replicator.outbox == nil {
 		return 0
 	}
-	deadSeq, deadLetters := replicator.outbox.deadLetters()
-	replicator.deadSeq = deadSeq
-	replicator.deadLetters = cloneReplicationDeadLetters(deadLetters)
+	// The outbox returns a private snapshot or freshly decoded records.
+	replicator.deadSeq, replicator.deadLetters = replicator.outbox.deadLetters()
 	return replicator.outbox.maxJobID()
 }
 
