@@ -149,7 +149,7 @@ func TestSparseBitsetSnapshotWire(t *testing.T) {
 			}
 			allocs := testing.AllocsPerRun(100, func() { got = set.Snapshot() })
 			if os.Getenv("HATRIE_SPARSE_SNAPSHOT_HEAP") == "1" {
-				checkSparseSnapshotHeap(t, tc.name, set, want)
+				checkSnapshotHeap(t, "sparse", tc.name, set.Snapshot, want)
 			}
 			set.Remove(^uint64(0))
 			set.Add(0)
@@ -161,22 +161,22 @@ func TestSparseBitsetSnapshotWire(t *testing.T) {
 	}
 }
 
-func checkSparseSnapshotHeap(t *testing.T, name string, set SparseBitset, want SparseBitsetSnapshot) {
+func checkSnapshotHeap[T any](t *testing.T, family, name string, snapshot func() T, want T) {
 	if runtime.GOMAXPROCS(0) != 1 {
 		t.Fatal("heap comparison requires one P")
 	}
 	defer debug.SetGCPercent(debug.SetGCPercent(-1))
-	var results [100]SparseBitsetSnapshot
+	var results [100]T
 	var before, after runtime.MemStats
 	var allocations, allocated [6]uint64
 	for sample := range allocations {
 		runtime.GC()
-		if !reflect.DeepEqual(set.Snapshot(), want) {
+		if !reflect.DeepEqual(snapshot(), want) {
 			t.Fatal("warmup changed snapshot")
 		}
 		runtime.ReadMemStats(&before)
 		for i := range results {
-			results[i] = set.Snapshot()
+			results[i] = snapshot()
 		}
 		runtime.ReadMemStats(&after)
 		if before.NumGC != after.NumGC {
@@ -195,5 +195,5 @@ func checkSparseSnapshotHeap(t *testing.T, name string, set SparseBitset, want S
 			t.Fatalf("unstable allocations=%v bytes=%v", allocations, allocated)
 		}
 	}
-	t.Logf("sparse-heap %s %d %d", name, allocations[0], allocated[0])
+	t.Logf("%s-heap %s %d %d", family, name, allocations[0], allocated[0])
 }

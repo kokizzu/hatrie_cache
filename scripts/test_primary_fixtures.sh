@@ -22,7 +22,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    roaring-frames|roaring-split) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go hat/hatDataStructure/roaring_snapshot_wire_test.go) ;;
+    roaring-frames|roaring-split|roaring-heap) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go hat/hatDataStructure/roaring_snapshot_wire_test.go) ;;
     sparse-snapshot|sparse-reuse|sparse-split|sparse-heap|sparse-race|sparse-inputs|sparse-cpu) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
@@ -85,6 +85,22 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+compare_snapshot_heap() {
+    local arm
+    for arm in primary split; do
+        GOMAXPROCS=1 HATRIE_SPARSE_SNAPSHOT_HEAP=1 HATRIE_ROARING_SNAPSHOT_HEAP=1 ./"$arm.test" -test.v -test.run "^Test${1}SnapshotWire$" \
+            > "$arm.heap.log" || { cat "$arm.heap.log" >&2; exit 1; }
+        awk -v marker="$2-heap" '$2 == marker {
+            if (NF != 5 || seen[$3]++ || $4 !~ /^[0-9]+$/ || $5 !~ /^[0-9]+$/) exit 1
+            print $3, $4, $5
+        }' "$arm.heap.log" > "$arm.heap"
+        test "$(wc -l < "$arm.heap")" -eq 13
+        echo "$arm allocations and bytes per 100 snapshots"
+        cat "$arm.heap"
+    done
+    paste primary.heap split.heap | awk '$1 != $4 || $5 > $2 || $6 > $3 { print "heap gate failed", $0; bad=1 } END { exit bad }'
+}
+
 if [[ ${1:-} == roaring-* ]]; then
     src=hat/hatDataStructure/roaring.go
     go version
@@ -120,6 +136,7 @@ if [[ ${1:-} == roaring-* ]]; then
     done
     cmp primary.passed split.passed
     python3 -B "$repo/scripts/bloom_restore_frames.py" --roaring-split-frames primary.test split.test
+    if [[ $1 == roaring-heap ]]; then compare_snapshot_heap RoaringBitmap roaring; fi
     exit 0
 fi
 if [[ ${1:-} == sparse-* ]]; then
@@ -204,18 +221,7 @@ if [[ ${1:-} == sparse-* ]]; then
         exit 0
     fi
     if [[ $1 == sparse-heap ]]; then
-        for arm in primary split; do
-            GOMAXPROCS=1 HATRIE_SPARSE_SNAPSHOT_HEAP=1 ./"$arm.test" -test.v -test.run '^TestSparseBitsetSnapshotWire$' \
-                > "$arm.heap.log" || { cat "$arm.heap.log" >&2; exit 1; }
-            awk '$2 == "sparse-heap" {
-                if (NF != 5 || seen[$3]++ || $4 !~ /^[0-9]+$/ || $5 !~ /^[0-9]+$/) exit 1
-                print $3, $4, $5
-            }' "$arm.heap.log" > "$arm.heap"
-            test "$(wc -l < "$arm.heap")" -eq 13
-            echo "$arm allocations and bytes per 100 snapshots"
-            cat "$arm.heap"
-        done
-        paste primary.heap split.heap | awk '$1 != $4 || $5 > $2 || $6 > $3 { print "heap gate failed", $0; bad=1 } END { exit bad }'
+        compare_snapshot_heap SparseBitset sparse
         exit 0
     fi
     cat primary.log "$candidate.log"

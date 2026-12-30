@@ -1,6 +1,7 @@
 package hatDataStructure
 
 import (
+	"os"
 	"reflect"
 	"slices"
 	"testing"
@@ -43,6 +44,9 @@ func TestRoaringBitmapSnapshotWire(t *testing.T) {
 			restored, err := NewRoaringBitmapFromSnapshot(got)
 			if err != nil || !slices.Equal(restored.Values(), bitmap.Values()) {
 				t.Fatalf("round trip mismatch, err=%v", err)
+			}
+			if os.Getenv("HATRIE_ROARING_SNAPSHOT_HEAP") == "1" {
+				checkSnapshotHeap(t, "roaring", tc.name, bitmap.Snapshot, want)
 			}
 			bitmap.Remove(^uint32(0))
 			bitmap.Add(0)

@@ -7,6 +7,10 @@ test-roaring-snapshot-frames:
 test-roaring-snapshot-split:
 	bash scripts/test_primary_fixtures.sh roaring-split
 
+.PHONY: test-roaring-snapshot-heap
+test-roaring-snapshot-heap:
+	bash scripts/test_primary_fixtures.sh roaring-heap
+
 .PHONY: test-sparse-snapshot-primary
 test-sparse-snapshot-primary:
 	bash scripts/test_primary_fixtures.sh sparse-snapshot

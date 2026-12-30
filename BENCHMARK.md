@@ -67524,3 +67524,33 @@ these 13 Roaring inputs. Require six identical primary samples before six
 split samples, 100 live outputs per sample, one P, automatic GC disabled,
 no GC during measurement, exact output and no increase in either raw
 Mallocs or TotalAlloc. Keep the restore calibration closed.
+
+## CP4924 — Roaring split heap parity
+
+On c4a3a843f with Go 1.26.11 linux/amd64, run
+`make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=test-roaring-snapshot-heap`.
+All six primary samples agreed before measuring six split samples.
+Both builds returned identical counts per 100 live outputs in every sample.
+One P, automatic GC disabled, warmup and collection outside each sample,
+zero collections during measurement. All 15,600 snapshots matched the wire
+reference. Each block represents 512 KiB rounded up.
+
+| Input | Allocations | Bytes | Heap per 100 |
+| --- | ---: | ---: | --- |
+| empty | 0 | 0 | 0 |
+| singleton | 200 | 6800 | █ |
+| pair | 200 | 7200 | █ |
+| promoted | 200 | 7200 | █ |
+| array-limit | 400 | 3283200 | ███████ |
+| bitmap | 300 | 2464000 | █████ |
+| mixed | 900 | 5768800 | ████████████ |
+| singletons-256 | 25700 | 1945600 | ████ |
+| pairs-256 | 25700 | 2048000 | ████ |
+| distinct | 25700 | 1945600 | ████ |
+| alternating | 25700 | 2048000 | ████ |
+| pair-tail | 25700 | 2048000 | ████ |
+| count-change | 1200 | 2533600 | █████ |
+
+The shared sampler also reproduced all 26 CP4918 sparse rows with
+`TARGET=test-sparse-snapshot-heap`. This establishes heap parity only.
+CPU performance remains unmeasured.
