@@ -69260,3 +69260,27 @@ restoration manifest SHA-256 is
 The 40 reused rows overlap the existing 168 workloads. CP4984 sizing
 remains disabled in this trial. CP4986 frames and allocation counts
 were reproduced. No CPU timing or production change.
+
+## CP4988 — XOR restoration paired controls
+
+Use the exclusive bench helper with `benchmark-xor-restore` after FTS-205
+finishes or rejects. Require synchronized clean master, CP4986 resource
+and parity checks and CP4987 ordered inputs. This uses the direct pointer
+overlay and a separate receipt from CP4984. Check readiness after build,
+screen 12 quiet core intervals and monitor siblings. Use one P and eight
+alternating pairs of 200 ms arms per case per phase. Require max/min at
+most 1.05 for both arms and paired ratios. All 61 unchanged controls
+must pass before trial warmup, with every ratio within 0.95–1.05 and
+equal bytes and allocations in each pair.
+
+Require at least 5% lower time by median paired ratio and ratio of
+medians on built, large, aligned and short constructors. Require fewer
+bytes in each pair and at least two fewer allocations on built and large
+or one fewer on aligned and short. For the other 57 cases reject either
+median slowing down or any pair increasing bytes or allocations.
+
+`test-fts259-controls` passed 63 simulations including the final pair
+missing the allocation threshold, last control instability, changed
+inputs and reused receipts. `inspect-xor-restore` verified all four
+manifests. Live preflight stopped before build on missing FTS-205.
+Loads 19.94/19.54/19.64 exceeded 8. No receipt, timing or production change.

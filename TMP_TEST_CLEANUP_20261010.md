@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4988 XOR restoration controls — 2026-12-30 21:10 SGT
+
+- `test-fts259-controls` passed 60 baseline checks in 1.40 s. Three new tests failed on the missing plan in 1.24 s. All 63 passed in 1.75 s. Verified all 28, 29 and 30 reported temporary paths absent respectively.
+- The exclusive helper stopped `benchmark-xor-restore` before build in 0.59 s on missing FTS-205. No receipt was created.
+- `inspect-xor-restore` verified the updated manifest reader in 20.33 s. Trial build/check took 4.59/5.74 s. Primary stage times were truncated. Verified `/tmp/hatrie-sql-in-djd81op9` absent. All five owned temporary audits returned zero.
+
 ## CP4987 XOR restoration inputs — 2026-12-30 21:07 SGT
 
 - Baseline passed 79 checks in 2.85 s. After a 1.26 s wait, TestXorRestoreInputs passed 61 cases and stopped at the empty digest guard in 16.76 s as intended.

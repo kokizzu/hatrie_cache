@@ -496,7 +496,8 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
     if cpu:
-        runner = storage_runner("--hot-xor" if xor else "--hot-fixed" if fixed else "--hot-bytes")
+        mode = "--hot-xor" if xor else "--hot-fixed" if fixed else "--hot-bytes"
+        runner = storage_runner("--xor-restore" if restore else mode)
     source = Path("hat/hatCache/leveldb_store.go").resolve()
     text = source.read_text()
     symbol = "prepareLevelDBLoadEntry"
@@ -654,8 +655,8 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False):
             print("Fixed hot inputs", storage_inputs(root, gate.HOTFIXED_LOAD), flush=True)
         if xor:
             print("XOR hot inputs", storage_inputs(root, gate.HOTXOR_LOAD), flush=True)
-        if restore and (root / "primary.restore.inputs").read_bytes() != (root / "trial.restore.inputs").read_bytes():
-            raise ValueError("XOR restore workloads differ")
+        if restore:
+            print("XOR restore inputs", storage_inputs(root, gate.XORRESTORE), flush=True)
         if safety:
             return
         if restore:
@@ -791,6 +792,7 @@ def main():
     mode.add_argument("--hot-xor", action="store_true")
     mode.add_argument("--xor-restore", action="store_true")
     mode.add_argument("--xor-restore-safety", action="store_true")
+    mode.add_argument("--xor-restore-cpu", action="store_true")
     mode.add_argument("--hot-xor-safety", action="store_true")
     mode.add_argument("--hot-xor-cpu", action="store_true")
     mode.add_argument("--hot-fixed-safety", action="store_true")
@@ -819,8 +821,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.xor_restore or args.xor_restore_safety:
-        hot_bytes(fixed=True, xor=True, restore=True, safety=args.xor_restore_safety)
+    if args.xor_restore or args.xor_restore_safety or args.xor_restore_cpu:
+        hot_bytes(fixed=True, xor=True, restore=True, safety=args.xor_restore_safety, cpu=args.xor_restore_cpu)
         return
     if args.hot_xor or args.hot_xor_safety or args.hot_xor_cpu:
         hot_bytes(fixed=True, safety=args.hot_xor_safety, xor=True, cpu=args.hot_xor_cpu)

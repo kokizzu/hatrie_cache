@@ -1188,6 +1188,14 @@ HOTXOR_LOAD = replace(
     receipt=Path("recovery-artifacts/hot-xor-001/controls.jsonl"))
 
 
+XORRESTORE = replace(
+    HOTXOR_LOAD, benchmark="BenchmarkXorRestore", test="TestXorRestoreInputs",
+    cells=tuple(f"{path}/{kind}" for kind in ("built", "large", "aligned", "short", "empty", "staged", "corrupt")
+                for path in ("restore", "validate", "entry"))
+    + tuple(cell for cell in HOTXOR_LOAD.cells if cell.startswith(("leveldb/", "pebble/"))),
+    receipt=Path("recovery-artifacts/xor-restore-001/controls.jsonl"))
+
+
 HLLPAYLOAD_VIEW = replace(
     HLL_OWNED, benchmark="BenchmarkHyperLogLogPayloadDecode", test="TestHyperLogLogAggregateStateOwnership",
     cells=HLL_OWNED.cells + ("p14/keys20000",), candidate="view",
@@ -1327,8 +1335,12 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec in (HOTBYTE_LOAD, HOTFIXED_LOAD, HOTXOR_LOAD):
-            if spec == HOTXOR_LOAD:
+        if spec in (HOTBYTE_LOAD, HOTFIXED_LOAD, HOTXOR_LOAD, XORRESTORE):
+            saving = 3
+            if spec == XORRESTORE:
+                saving = {"restore/built": 2, "restore/large": 2, "restore/aligned": 1, "restore/short": 1}.get(cell, 0)
+                target = saving > 0
+            elif spec == HOTXOR_LOAD:
                 target = cell.startswith("prepare/") and cell.endswith((
                     "/built/below", "/built/exact", "/large/below", "/large/exact", "/empty/one"))
             elif spec == HOTFIXED_LOAD:
@@ -1336,7 +1348,7 @@ def stable(pairs, cell=None, spec=BITMAP):
             else:
                 target = cell in ("prepare/json/65537/exact", "prepare/json/262144/exact")
             return (max(median(ratios), median(b) / median(a)) <= (0.95 if target else 1.0)
-                    and all(y[1] < x[1] and y[2] <= x[2] - 3 if target
+                    and all(y[1] < x[1] and y[2] <= x[2] - saving if target
                             else y[1] <= x[1] and y[2] <= x[2] for x, y in pairs))
         if spec in (SPARSE_SPLIT, ROARING_SPLIT, CMSROW_PAIRS, BASE64_BUFFER):
             limit = 0.95 if spec == CMSROW_PAIRS and cell == "ordinary" else 1.0

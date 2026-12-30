@@ -40,7 +40,8 @@ class SparseControls(unittest.TestCase):
             print("cleanup_preview", directory)
             tmp = Path(directory)
             spec = replace(getattr(gate, self.protocol), receipt=tmp / "controls.jsonl")
-            suffix = {"HOTFIXED_LOAD": ".fixed.inputs", "HOTXOR_LOAD": ".xor.inputs"}.get(self.protocol, ".inputs")
+            suffix = {"HOTFIXED_LOAD": ".fixed.inputs", "HOTXOR_LOAD": ".xor.inputs",
+                      "XORRESTORE": ".restore.inputs"}.get(self.protocol, ".inputs")
             for arm in ("primary", spec.candidate):
                 (tmp / (arm + ".test")).write_text(arm)
                 (tmp / (arm + suffix)).write_text("".join(f"{cell} 7 deadbeef\n" for cell in spec.cells))
@@ -52,6 +53,9 @@ class SparseControls(unittest.TestCase):
 
             def sample(commands, cpu, cwd, name):
                 calls.append(name)
+                if self.protocol == "XORRESTORE":
+                    saving = self.savings.get(name.removesuffix("/trial"), 0)
+                    return (95, 34, 3 - saving) if saving else (100, 68, 3)
                 if self.protocol in ("HOTFIXED_LOAD", "HOTXOR_LOAD"):
                     if name.endswith("/trial") and self.is_target(name.removesuffix("/trial")):
                         return (95, 34, 1)
@@ -235,6 +239,36 @@ class HotXorControls(HotFixedControls):
         self.assertEqual((spec.package, spec.candidate, spec.test), ("./hat/hatCache", "trial", "TestHotXorInputs"))
         self.assertEqual(spec.receipt, Path("recovery-artifacts/hot-xor-001/controls.jsonl"))
         self.check_limits(spec)
+
+
+class XorRestoreControls(RoaringControls):
+    protocol = "XORRESTORE"
+    savings = {"restore/built": 2, "restore/large": 2, "restore/aligned": 1, "restore/short": 1}
+
+    def test_selection_and_limits(self):
+        import fts259_controls as runner
+        spec = gate.XORRESTORE
+        self.assertEqual(runner.XORRESTORE_INPUTS_SHA256, "947e2f08bc5512b69149949c083cbab85ab8b43f35fdd671c6d92d476881e0bc")
+        self.assertEqual((spec.package, spec.candidate, spec.test), ("./hat/hatCache", "trial", "TestXorRestoreInputs"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/xor-restore-001/controls.jsonl"))
+        self.assertEqual((spec.pairs, spec.duration, spec.core_intervals, spec.quiet_core), (8, "200ms", 12, True))
+        self.assertEqual(len(set(spec.cells)), 61)
+        self.assertTrue(self.savings.keys() <= set(spec.cells))
+        self.assertEqual(spec.cells[21:], tuple(c for c in gate.HOTXOR_LOAD.cells if not c.startswith("prepare/")))
+        a = (100, 68, 3)
+        with patch.object(runner, "PLAN", spec), patch.object(runner.subprocess, "check_output") as run:
+            for cell in spec.cells:
+                run.return_value = f"BenchmarkXorRestore/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
+                runner.measure({"trial": "trial.test"}, 3, Path("/tmp"), cell + "/trial")
+                self.assertIn(f"-test.bench=^BenchmarkXorRestore$/^{cell.replace('/', '$/^')}$", run.call_args.args[0])
+                saving = self.savings.get(cell, 0)
+                best = (95, 34, 3 - saving) if saving else a
+                self.assertTrue(gate.stable([(a, best)] * 8, cell, spec))
+                for bad in ((96 if saving else 101, 34, 1), (best[0], 68 if saving else 69, 1),
+                            (best[0], 34, 4 - saving)):
+                    self.assertFalse(gate.stable([(a, bad)] * 8, cell, spec))
+                missed = (best[0], 34, 4 - saving)
+                self.assertFalse(gate.stable([(a, best)] * 7 + [(a, missed)], cell, spec))
 
 
 class HotByteControls(RoaringControls):
