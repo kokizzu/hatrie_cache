@@ -71417,3 +71417,22 @@ Nil, singleton, unordered three-name and ordered 256-name lists stayed
 at zero allocations before and after. TestPartitionOwnershipReplicaValidation
 checks duplicate, primary and whitespace error precedence through consensus
 evaluation, including duplicates crossing the ordered prefix.
+
+## CP5085 — Ownership vote indexing
+
+EvaluatePartitionOwnershipConsensus now stores input indices instead of
+copying votes into the map. As in CP5069, sorted policy IDs supply the
+output. The separate membership set remains unchanged for sparse votes.
+Validation still precedes decision construction. TestPartitionOwnershipSparseVotes
+checks missing votes, stale metadata, padded IDs and failure precedence
+for unknown and duplicate voters.
+
+TestPartitionOwnershipVoteAllocations uses AllocsPerRun(20) with a
+256-voter policy and accepted votes in reverse order. Twenty repeats
+passed the bounds. CPU timing deferred at load 8.70/9.51/9.52.
+
+| Submitted votes | Allocations on 1e65f6f25 | New upper bound |
+| --- | ---: | ---: |
+| 1 | 9 | 8 |
+| 4 | 12 | 8 |
+| 256 | 267 | 12 |

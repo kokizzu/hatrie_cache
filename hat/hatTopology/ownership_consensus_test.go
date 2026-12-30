@@ -7,6 +7,62 @@ import (
 	"testing"
 )
 
+func TestPartitionOwnershipSparseVotes(t *testing.T) {
+	expected := PartitionOwnership{Primary: "a", TopologyFingerprint: "fp", Replicas: []string{"b"}}
+	policy := TopologyConsensusPolicy{Voters: []string{"d", " c ", "b", "a"}, Required: 2}
+	stale := expected
+	stale.FencingToken++
+	votes := []PartitionOwnershipConsensusVote{
+		{NodeID: " d ", Ownership: expected},
+		{NodeID: "c", Ownership: stale, Accepted: true},
+		{NodeID: " a ", Ownership: expected, Accepted: true},
+	}
+	got, err := EvaluatePartitionOwnershipConsensus(policy, expected, votes)
+	want := PartitionOwnershipConsensusDecision{
+		Ownership: expected, Voters: []string{"a", "b", "c", "d"}, Required: 2,
+		Acknowledged: []string{"a"}, Rejected: []string{"c", "d"},
+	}
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("sparse decision = %#v, %v, want %#v", got, err, want)
+	}
+	// A rejected vote still occupies its slot. Duplicate and unknown IDs
+	// must fail before the malformed ownership on the extra vote.
+	for id, message := range map[string]string{"d": `duplicate vote from "d"`, "x": `"x" is not a voter`} {
+		invalid := append(votes, PartitionOwnershipConsensusVote{NodeID: id})
+		decision, err := EvaluatePartitionOwnershipConsensus(policy, expected, invalid)
+		if !errors.Is(err, ErrPartitionOwnershipConsensusInvalid) || err.Error() != ErrPartitionOwnershipConsensusInvalid.Error()+": "+message ||
+			!reflect.DeepEqual(decision, PartitionOwnershipConsensusDecision{}) {
+			t.Fatalf("extra vote %q: %#v, %v", id, decision, err)
+		}
+	}
+}
+
+func TestPartitionOwnershipVoteAllocations(t *testing.T) {
+	expected := PartitionOwnership{Primary: "a", TopologyFingerprint: "fp", Replicas: []string{"b"}}
+	policy := TopologyConsensusPolicy{Voters: make([]string, 256)}
+	votes := make([]PartitionOwnershipConsensusVote, len(policy.Voters))
+	for i := range votes {
+		id := fmt.Sprintf("v%03d", i)
+		policy.Voters[i] = id
+		votes[len(votes)-1-i] = PartitionOwnershipConsensusVote{NodeID: id, Ownership: expected, Accepted: true}
+	}
+	for _, n := range []int{1, 4, 256} {
+		got := testing.AllocsPerRun(20, func() {
+			decision, err := EvaluatePartitionOwnershipConsensus(policy, expected, votes[:n])
+			if err != nil || len(decision.Acknowledged) != n || len(decision.Rejected) != 0 || decision.Satisfied != (n >= 129) {
+				t.Fatalf("%d votes: %#v, %v", n, decision, err)
+			}
+		})
+		limit := 8
+		if n == len(votes) {
+			limit = 12
+		}
+		if got > float64(limit) {
+			t.Errorf("%d votes: %v allocations, want at most %d", n, got, limit)
+		}
+	}
+}
+
 func TestPartitionOwnershipReplicaValidation(t *testing.T) {
 	ownership := PartitionOwnership{Primary: "p", TopologyFingerprint: "fp"}
 	for _, tc := range []struct {

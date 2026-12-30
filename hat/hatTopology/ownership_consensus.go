@@ -50,8 +50,10 @@ func EvaluatePartitionOwnershipConsensus(policy TopologyConsensusPolicy, expecte
 		return PartitionOwnershipConsensusDecision{}, err
 	}
 
-	voteByNode := make(map[string]PartitionOwnershipConsensusVote, len(votes))
-	for _, vote := range votes {
+	// Keep only the input index. The sorted policy supplies the output IDs.
+	voteByNode := make(map[string]int, len(votes))
+	for i := range votes {
+		vote := &votes[i]
 		nodeID := strings.TrimSpace(vote.NodeID)
 		if nodeID == "" {
 			return PartitionOwnershipConsensusDecision{}, fmt.Errorf("%w: vote node name is empty", ErrPartitionOwnershipConsensusInvalid)
@@ -65,16 +67,17 @@ func EvaluatePartitionOwnershipConsensus(policy TopologyConsensusPolicy, expecte
 		if err := validatePartitionOwnershipConsensusMetadata(vote.Ownership); err != nil {
 			return PartitionOwnershipConsensusDecision{}, fmt.Errorf("%w: vote from %q: %v", ErrPartitionOwnershipConsensusInvalid, nodeID, err)
 		}
-		voteByNode[nodeID] = vote
+		voteByNode[nodeID] = i
 	}
 
 	acknowledged := make([]string, 0, len(voteByNode))
 	rejected := make([]string, 0, len(voteByNode))
 	for _, nodeID := range voters {
-		vote, exists := voteByNode[nodeID]
+		index, exists := voteByNode[nodeID]
 		if !exists {
 			continue
 		}
+		vote := &votes[index]
 		if vote.Accepted && partitionOwnershipConsensusMetadataEqual(expected, vote.Ownership) {
 			acknowledged = append(acknowledged, nodeID)
 		} else {
