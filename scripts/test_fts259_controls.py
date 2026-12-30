@@ -51,7 +51,7 @@ class SparseControls(unittest.TestCase):
 
             def sample(commands, cpu, cwd, name):
                 calls.append(name)
-                if name.endswith("/owned"):
+                if name.endswith(("/owned", "/borrowed")):
                     return (100, 34, 1)
                 return (100, 68, 2)
 
@@ -73,7 +73,7 @@ class SparseControls(unittest.TestCase):
                 with patch.object(gate, "check_host", side_effect=RuntimeError("busy")):
                     with self.assertRaisesRegex(RuntimeError, "busy"):
                         runner.run("head", tmp)
-                if self.protocol in ("ROARING_SPLIT", "HLL_OWNED", "BLOOM_OWNED", "CMS_OWNED"):
+                if self.protocol != "SPARSE_SPLIT":
                     with self.assertRaisesRegex(ValueError, "inputs differ"):
                         runner.run("head", tmp)
                     digest = hashlib.sha256((tmp / "primary.inputs").read_bytes()).hexdigest()
@@ -149,7 +149,7 @@ class HLLControls(RoaringControls):
         with patch.object(runner, "PLAN", spec), patch.object(runner.subprocess, "check_output") as run:
             for cell in spec.cells:
                 run.return_value = f"{self.benchmark}/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
-                runner.measure({"owned": "owned.test"}, 3, Path("/tmp"), cell + "/owned")
+                runner.measure({spec.candidate: spec.candidate + ".test"}, 3, Path("/tmp"), cell + "/" + spec.candidate)
                 path = "$/^".join(map(re.escape, cell.split("/")))
                 self.assertIn(f"-test.bench=^{self.benchmark}$/^{path}$", run.call_args.args[0])
                 strict = cell in self.targets
@@ -159,6 +159,30 @@ class HLLControls(RoaringControls):
                     self.assertEqual(gate.stable([(a, b)] * 8, cell, spec), not strict)
                 for b in ((101, 34, 1), (100, 69, 1), (100, 34, 3)):
                     self.assertFalse(gate.stable([(a, b)] * 8, cell, spec))
+
+    def test_control_limits(self):
+        spec = getattr(gate, self.protocol)
+        a = (100, 68, 2)
+        b = (104, 68, 2)
+        self.assertTrue(gate.stable([(a, b)] * 8, None, spec))
+        self.assertFalse(gate.stable([(a, b), (b, a)] * 4, None, spec))
+        for other in ((106, 68, 2), (94, 68, 2), (100, 69, 2), (100, 68, 1)):
+            self.assertFalse(gate.stable([(a, other)] * 8, None, spec))
+
+
+class QuantileControls(HLLControls):
+    protocol = "QUANTILE_BORROWED"
+    benchmark = "BenchmarkQuantileSketchSize"
+    targets = ("compressed", "wide")
+    count = 8
+
+    def test_manifest_contract(self):
+        import fts259_controls as runner
+        self.assertEqual(runner.QUANTILE_INPUTS_SHA256, "af3c8df1419f704f176b545af00aa3a7a539fe85834706f13ce31112fbf08386")
+        spec = gate.QUANTILE_BORROWED
+        self.assertEqual((spec.package, spec.candidate), ("./hat/hatDataStructure", "borrowed"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/quantile-size-001/controls.jsonl"))
+        self.assertEqual(spec.cells, ("zero", "empty", "restored-empty", "one", "spare", "extremes", "compressed", "wide"))
 
 
 class BloomControls(HLLControls):
@@ -190,14 +214,6 @@ class CountMinControls(HLLControls):
         self.assertEqual(spec.receipt, Path("recovery-artifacts/cms-owned-001/controls.jsonl"))
         self.assertEqual(spec.cells, ("1x1", "2x1", "3x1", "191x1", "192x1", "193x1",
                                       "2048x4", "8193x4", "16777216x1"))
-
-    def test_control_limits(self):
-        a = (100, 68, 2)
-        b = (104, 68, 2)
-        self.assertTrue(gate.stable([(a, b)] * 8, None, gate.CMS_OWNED))
-        self.assertFalse(gate.stable([(a, b), (b, a)] * 4, None, gate.CMS_OWNED))
-        for other in ((106, 68, 2), (94, 68, 2), (100, 69, 2), (100, 68, 1)):
-            self.assertFalse(gate.stable([(a, other)] * 8, None, gate.CMS_OWNED))
 
 
 class KeysetControls(unittest.TestCase):

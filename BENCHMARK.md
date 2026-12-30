@@ -68149,3 +68149,20 @@ ratios within 5% of one. Reject any increase in median paired CPU ratio,
 ratio of CPU medians, bytes or allocations. Require strictly lower bytes
 and allocations on compressed and wide. Keep production unchanged pending
 these checks.
+
+## CP4951 — Quantile paired CPU schedule
+
+Use `make -s -f "$HOME/.local/opt/agent-tools/Makefile" bench TARGET=benchmark-quantile-size`
+after FTS-205 and host recovery. The runner verifies the CP4950 digest,
+ordered fixtures and distinct builds before timing. It uses separate
+`controls.jsonl` and `comparison.jsonl` under `recovery-artifacts/quantile-size-001/`.
+The simulated schedule checks all 136 primary calls before the first
+candidate call and rejects an unstable last control without comparison.
+The 33 focused and 336 shared tests passed. Live preflight stopped in
+0.35s on missing FTS-205 before building or claiming a receipt. There
+is no CPU result or production change.
+
+For CP4952 screen FenwickTree.EncodedSize separately. Its snapshot
+omits all-zero backing arrays and copies nonzero trees. Check the
+callers, previous attempts and exact empty-array semantics before
+considering a borrowed view. Live DUMP results cover a different path.

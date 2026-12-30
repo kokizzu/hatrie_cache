@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4951 Quantile CPU schedule — 2026-12-30 18:13 SGT
+
+On 26f21c0e7 the six new tests detected the missing quantile protocol
+and digest in 0.303s. All 33 passed in 0.319s after integration.
+Changes to shared thresholds required `test-fts073-controls` (336 tests
+in 51.723s, 52.21s scheduled). All passed. Reuse until shared gates
+change. All 309 previewed paths were absent and no fts073-test paths
+remained. The exclusive benchmark stopped in 0.35s at FTS-205 before
+scratch or receipt creation. Owned-temp audits returned zero each time.
+
 ## CP4950 Quantile benchmark inputs — 2026-12-30 18:10 SGT
 
 The focused run passed 25 checks in 3.98s. The opt-in heap check was

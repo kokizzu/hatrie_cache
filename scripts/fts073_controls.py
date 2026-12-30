@@ -1146,6 +1146,12 @@ CMS_OWNED = replace(
     receipt=Path("recovery-artifacts/cms-owned-001/controls.jsonl"))
 
 
+QUANTILE_BORROWED = replace(
+    SPARSE_SPLIT, benchmark="BenchmarkQuantileSketchSize", test="TestQuantileSketchSizeBenchmarkInputs",
+    cells=("zero", "empty", "restored-empty", "one", "spare", "extremes", "compressed", "wide"),
+    candidate="borrowed", receipt=Path("recovery-artifacts/quantile-size-001/controls.jsonl"))
+
+
 FTS259 = Protocol(
     "BenchmarkFTS259Pages",
     tuple(f"parts{parts}/tied{tied}/page{page}" for parts in (1, 2, 16)
@@ -1270,13 +1276,15 @@ def stable(pairs, cell=None, spec=BITMAP):
         if spec in (SPARSE_SPLIT, ROARING_SPLIT):
             return (max(median(ratios), median(b) / median(a)) <= 1.0
                     and all(x[1:] == y[1:] for x, y in pairs))
-        if spec in (FTS259, HLL_OWNED, BLOOM_OWNED, CMS_OWNED):
+        if spec in (FTS259, HLL_OWNED, BLOOM_OWNED, CMS_OWNED, QUANTILE_BORROWED):
             if spec == FTS259:
                 target = cell.startswith("parts2/")
             elif spec == HLL_OWNED:
                 target = cell in ("p14/populated", "p20/populated")
             elif spec == CMS_OWNED:
                 target = cell in ("2048x4", "8193x4")
+            elif spec == QUANTILE_BORROWED:
+                target = cell in ("compressed", "wide")
             else:
                 target = cell in ("large", "large-tail")
             limit = 0.95 if spec == FTS259 and target else 1.0

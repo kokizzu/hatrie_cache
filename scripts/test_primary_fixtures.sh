@@ -12,7 +12,7 @@ elif [[ ${1:-} == roaring-cpu ]]; then
     python3 -B scripts/fts259_controls.py --roaring "$base"
 elif [[ ${1:-} == rpd215-owned-cpu ]]; then
     python3 -B scripts/fts259_controls.py --cms "$base"
-elif [[ ${1:-} == hll-cpu || ${1:-} == bloom-cpu ]]; then
+elif [[ ${1:-} == hll-cpu || ${1:-} == bloom-cpu || ${1:-} == quantile-cpu ]]; then
     python3 -B scripts/fts259_controls.py "--${1%-cpu}" "$base"
 fi
 scratch=$(mktemp -d /tmp/hatrie-primary-fixtures.XXXXXXXX)
@@ -28,7 +28,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    quantile-size|quantile-heap|quantile-inputs) fixtures=(hat/hatDataStructure/quantile_size_test.go) ;;
+    quantile-size|quantile-heap|quantile-inputs|quantile-cpu) fixtures=(hat/hatDataStructure/quantile_size_test.go) ;;
     bloom-owned|bloom-heap|bloom-inputs|bloom-cpu) fixtures=(hat/hatDataStructure/bloom_snapshot_wire_test.go hat/hatDataStructure/testdata/bloom_owned.go) ;;
     bitmap-interop) fixtures=(hat/hatCache/bitmap_snapshot_interop_test.go) ;;
     bloom-interop) fixtures=(hat/hatCache/bloom_snapshot_interop_test.go hat/hatDataStructure/testdata/bloom_owned.go
@@ -102,7 +102,7 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
-if [[ ${1:-} == quantile-inputs ]]; then
+if [[ ${1:-} == quantile-inputs || ${1:-} == quantile-cpu ]]; then
     source_file=hat/hatDataStructure/quantile.go
     fixture=hat/hatDataStructure/quantile_size_test.go
     for arm in primary borrowed; do
@@ -131,6 +131,10 @@ if [[ ${1:-} == quantile-inputs ]]; then
     cmp primary.inputs borrowed.inputs
     cat primary.inputs
     sha256sum primary.inputs borrowed.inputs
+    if [[ $1 == quantile-cpu ]]; then
+        cd "$repo"
+        python3 -B scripts/fts259_controls.py --quantile "$base" "$scratch"
+    fi
     exit 0
 fi
 if [[ ${1:-} == quantile-heap ]]; then
