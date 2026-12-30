@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5014 Binary container ownership — 2026-12-30 23:08 SGT
+
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test(FixedBinaryDecodeOwnership|ContainerBinaryDecodeOwnership|LevelDBBinary(RoaringBitmap|SparseBitset).*)$'` passed 23 checks in 17.93s and again after trial removal in 0.39s cached.
+- [x] Temporary test-container-binary-decode-owned ran 56.48s with no wait. Primary build/checks 5.84/0.84s, trial 48.78/0.74s. Allocation gate failed on tied singletons. Verified /tmp/hatrie-sql-in-1u4l46a3 absent. All three optimization-tmp-current-status audits returned zero. Missing FTS-205 report precludes timing.
+
 ## CP5013 Fixed binary decode controls — 2026-12-30 23:02 SGT
 
 - [x] `test-fts259-controls` failed on three missing schedule tests in 1.73s then passed all 78 in 1.57s. Verified 39 and 40 reported paths absent.

@@ -191,8 +191,50 @@ func TestFixedBinaryDecodeRetention(t *testing.T) {
 }
 
 func TestFixedBinaryDecodeOwnership(t *testing.T) {
-	entries := fixedBinaryEntries(t)
-	measure := isolateSnapshotHeap(t, "FIXED")
+	checkBinaryDecodeOwnership(t, fixedBinaryEntries(t), "fixed", isolateSnapshotHeap(t, "FIXED"))
+}
+
+func TestContainerBinaryDecodeOwnership(t *testing.T) {
+	var entries []snapshotEntry
+	for _, tc := range []struct {
+		name string
+		keys []int
+	}{
+		{"single", []int{1}},
+		{"array", []int{4096}},
+		{"bitmap", []int{4097}},
+		{"mixed", []int{1, 4096, 4097}},
+	} {
+		r, s := newRoaringBitmapData(), newSparseBitsetData()
+		for key, count := range tc.keys {
+			for i := 0; i < count; i++ {
+				value := key<<16 | i
+				r.Add(uint32(value))
+				s.Add(uint64(value))
+			}
+		}
+		rs, ss := r.Snapshot(), s.Snapshot()
+		if len(rs.Containers) != len(tc.keys) || len(ss.Containers) != len(tc.keys) {
+			t.Fatalf("%s container count changed", tc.name)
+		}
+		for i, count := range tc.keys {
+			rk, sk := roaringBitmapContainerKindArray, sparseBitsetContainerKindArray
+			if count > 4096 {
+				rk, sk = roaringBitmapContainerKindBits, sparseBitsetContainerKindBits
+			}
+			if rs.Containers[i].Kind != rk || ss.Containers[i].Kind != sk {
+				t.Fatalf("%s unexpected container kind at %d", tc.name, i)
+			}
+		}
+		entries = append(entries,
+			snapshotEntry{Key: "roaring_" + tc.name, Type: "roaring_bitmap", RoaringBitmap: &rs},
+			snapshotEntry{Key: "sparse_" + tc.name, Type: "sparse_bitset", SparseBitset: &ss})
+	}
+	checkBinaryDecodeOwnership(t, entries, "container", false)
+}
+
+func checkBinaryDecodeOwnership(t *testing.T, entries []snapshotEntry, family string, measure bool) {
+	t.Helper()
 	for _, want := range entries {
 		t.Run(want.Key, func(t *testing.T) {
 			wire := fixedBinaryRecord(t, want)
@@ -202,7 +244,7 @@ func TestFixedBinaryDecodeOwnership(t *testing.T) {
 				t.Fatalf("initial decode mismatch: %v", err)
 			}
 			if measure {
-				checkSnapshotHeap(t, "fixed", want.Key, func() snapshotEntry {
+				checkSnapshotHeap(t, family, want.Key, func() snapshotEntry {
 					entry, err := decodeLevelDBEntryForKey(want.Key, wire)
 					if err != nil {
 						t.Fatal(err)
@@ -228,7 +270,7 @@ func TestFixedBinaryDecodeOwnership(t *testing.T) {
 			if !reflect.DeepEqual(got, want) || !reflect.DeepEqual(held, want) {
 				t.Fatal("retained entry differs after source reuse")
 			}
-			t.Logf("fixed-binary-cost %s %.0f", want.Key, allocs)
+			t.Logf("%s-binary-cost %s %.0f", family, want.Key, allocs)
 		})
 	}
 }

@@ -69826,3 +69826,37 @@ All 78 simulations passed, including 153 primary calls before comparison,
 an unstable last control, changed inputs and receipt reuse. Both builds
 reproduced both manifests and the resource results. FTS-205 was missing
 and host loads exceeded 8. No CPU samples or production changes.
+
+## CP5014 — Binary container decode ownership
+
+The LevelDB readers in snapshot_roaring_binary.go and snapshot_sparse_bitset_binary.go
+encode borrowed readBytes slices into Values or Bits. CP4923–4927 covered
+snapshot writers. The December 24 failed Roaring calibration concerned
+validation during restore. Neither schedule was repeated.
+
+TestContainerBinaryDecodeOwnership compares complete entries before and
+after clearing the input and forcing GC. Both builds passed all eight cases
+and the legacy and binary payload tests. An isolated overlay replaced the
+four EncodeToString(payload) calls with testdata/rpd215_owned.go's
+encodeCountMinOwned(payload), which retains only fresh encoded bytes.
+
+Allocations per decode from testing.AllocsPerRun(30), GOMAXPROCS=1.
+Each block represents one saved allocation.
+
+| Case | Primary | Trial | Saved |
+|---|---:|---:|---|
+| roaring_single | 7 | 7 | 0 |
+| sparse_single | 7 | 7 | 0 |
+| roaring_array | 8 | 7 | █ |
+| sparse_array | 8 | 7 | █ |
+| roaring_bitmap | 8 | 7 | █ |
+| sparse_bitmap | 8 | 7 | █ |
+| roaring_mixed | 11 | 9 | ██ |
+| sparse_mixed | 11 | 9 | ██ |
+
+Both measured call paths through the caller of Encode fell from 2296 to
+2248 bytes. The trial required strictly fewer allocations in every case.
+Both singleton arrays tied, so the trial failed. No regression was measured
+in these counts. The combined gate did not independently report fixed
+control parity. Removed the overlay runner. Do not rerun this design
+unchanged. No CPU timing, production change or throughput claim.

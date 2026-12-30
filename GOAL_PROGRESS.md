@@ -79721,7 +79721,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 22:53 (0:02) CP5011 — [Fixed binary decode heap comparison](BENCHMARK.md#cp5011--fixed-binary-decode-heap-comparison) verified 1080 entries. Six populated cases saved 8.1–48.2% of allocated bytes.
 - [x] 2026-12-30 22:58 (0:02) CP5012 — [Fixed binary decode benchmark inputs](BENCHMARK.md#cp5012--fixed-binary-decode-benchmark-inputs) matched across nine LevelDB cases with 63 calls per build.
 - [x] 2026-12-30 23:02 (0:02) CP5013 — [Fixed binary decode CPU controls](BENCHMARK.md#cp5013--fixed-binary-decode-cpu-controls) passed 78 simulations and verified both manifests. Check fts205-report before reserving a benchmark slot.
-- [ ] CP5014 — Screen sparse bitset and Roaring binary container decoders for redundant Base64 allocations. Check prior failures and ownership before a trial.
+- [x] 2026-12-30 23:08 (0:04) CP5014 — [Binary container decode ownership](BENCHMARK.md#cp5014--binary-container-decode-ownership) passed parity. Rejected the overlay after both singleton cases tied at seven allocations.
+- [ ] CP5015 — Screen binary container writers for temporary Base64 decode buffers and verify error ordering before a trial.
 - [ ] Fixed binary decode timing — Missing FTS-205. Load 22.13/21.12/20.14 above 8. Require CP5013 controls.
 - [ ] Binary byte decode timing — Missing FTS-205. Load 18.42/20.11/20.20 above 8. Require CP5008 controls.
 - [ ] XOR snapshot encoding timing — Missing FTS-205. Load 18.83/20.30/20.70 above 8. Require CP5003 controls.
