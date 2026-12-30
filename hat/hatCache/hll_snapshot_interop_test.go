@@ -8,9 +8,9 @@ import (
 	"testing"
 )
 
-func TestHyperLogLogSnapshotInterop(t *testing.T) {
+func checkSnapshotInterop(t *testing.T, family string, source *HatTrie, verify func(*testing.T, *HatTrie)) {
 	// The paired fixture keeps each build's files for the opposite reader.
-	save, load := os.Getenv("HATRIE_HLL_SAVE_DIR"), os.Getenv("HATRIE_HLL_LOAD_DIR")
+	save, load := os.Getenv("HATRIE_"+family+"_SAVE_DIR"), os.Getenv("HATRIE_"+family+"_LOAD_DIR")
 	if save != "" && load != "" {
 		t.Fatal("select one snapshot directory")
 	}
@@ -22,6 +22,28 @@ func TestHyperLogLogSnapshotInterop(t *testing.T) {
 		save = t.TempDir()
 	}
 
+	for _, format := range []SnapshotFormat{
+		SnapshotFormatBinary, SnapshotFormatGzipBinary, SnapshotFormatGzipBestBinary,
+		SnapshotFormatJSON, SnapshotFormatGzipJSON, SnapshotFormatGzipBestJSON,
+	} {
+		t.Run(string(format), func(t *testing.T) {
+			path := filepath.Join(load, string(format))
+			if save != "" {
+				path = filepath.Join(save, string(format))
+				if err := source.SaveSnapshotWithFormat(path, format); err != nil {
+					t.Fatal(err)
+				}
+			}
+			restored := newTestTrie(t)
+			if err := restored.LoadSnapshot(path); err != nil {
+				t.Fatal(err)
+			}
+			verify(t, restored)
+		})
+	}
+}
+
+func TestHyperLogLogSnapshotInterop(t *testing.T) {
 	source := newTestTrie(t)
 	type expected struct {
 		info HyperLogLogInfo
@@ -53,28 +75,12 @@ func TestHyperLogLogSnapshotInterop(t *testing.T) {
 			want[key] = expected{info, registers(source, key)}
 		}
 	}
-	for _, format := range []SnapshotFormat{
-		SnapshotFormatBinary, SnapshotFormatGzipBinary, SnapshotFormatGzipBestBinary,
-		SnapshotFormatJSON, SnapshotFormatGzipJSON, SnapshotFormatGzipBestJSON,
-	} {
-		t.Run(string(format), func(t *testing.T) {
-			path := filepath.Join(load, string(format))
-			if save != "" {
-				path = filepath.Join(save, string(format))
-				if err := source.SaveSnapshotWithFormat(path, format); err != nil {
-					t.Fatal(err)
-				}
+	checkSnapshotInterop(t, "HLL", source, func(t *testing.T, restored *HatTrie) {
+		for key, expected := range want {
+			info, ok := restored.HyperLogLogInfo(key)
+			if !ok || info != expected.info || !bytes.Equal(registers(restored, key), expected.raw) {
+				t.Fatalf("%s metadata or registers differ", key)
 			}
-			restored := newTestTrie(t)
-			if err := restored.LoadSnapshot(path); err != nil {
-				t.Fatal(err)
-			}
-			for key, expected := range want {
-				info, ok := restored.HyperLogLogInfo(key)
-				if !ok || info != expected.info || !bytes.Equal(registers(restored, key), expected.raw) {
-					t.Fatalf("%s metadata or registers differ", key)
-				}
-			}
-		})
-	}
+		}
+	})
 }

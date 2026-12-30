@@ -67880,3 +67880,26 @@ Observed loads of 17.33, 17.11 and 17.71 also exceeded the limit of 8.
 Keep timing deferred until FTS-205 terminates and host checks pass.
 CP4940 can independently verify public snapshot interchange across
 builds for binary and JSON with each supported compression setting.
+
+## CP4940 — Bloom snapshot interoperability
+
+On b35b10b94 with Go 1.26.11 linux/amd64, `make -s test-bloom-snapshot-interop`
+used SaveSnapshotWithFormat and LoadSnapshot in the primary and isolated
+builds. Each wrote binary and JSON with plain, gzip and best gzip settings.
+Both read all twelve files. Each file carried lazy and populated filters
+for capacities 6, 10, 16, 1000, 27500 and 110000 at a 1% target rate.
+
+All 24 loads passed, including twelve across builds. Metadata and raw
+words matched for 288 filters. All 864 membership comparisons agreed
+with the source, including probes for a value never inserted. Each build
+also passed six all-value backup round trips. The shared helper retained
+all 24 HyperLogLog loads and twelve backup round trips. Bloom CPU timing
+still requires the CP4939 prerequisites before adoption.
+
+For CP4941 screen a distinct Count-Min output helper. Keep the existing
+full little-endian packing and replace only EncodeToString with an
+exclusive fresh output buffer transferred to a string. Keep the CP4908
+builder and CP4909 chunk encoder closed. Require all nine wire and
+ownership cases in both builds, no frame growth in the cache caller
+or writer, and no increase through the caller of Encode including the
+helper and return addresses. Stop before heap checks on any failure.

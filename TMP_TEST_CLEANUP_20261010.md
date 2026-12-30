@@ -36140,6 +36140,18 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4940 Bloom snapshot interchange — 2026-12-30 17:28 SGT
+
+On b35b10b94 the agent-tools test target for ./hat/hatCache passed
+four baseline checks in 2.27s and 18 with interoperability in 17.65s.
+The heavy target test-bloom-snapshot-interop passed in 84.82s (47s
+and 28s builds, 1s and 8s for backup and self reads). The shared helper
+and runner changed, so test-hll-snapshot-interop verified both directions
+again in 72.35s (46s and 25s builds). All waits were zero. The runner
+previewed and removed `/tmp/hatrie-primary-fixtures.ZMuSl31N` and
+`/tmp/hatrie-primary-fixtures.kzRrtBkX`. Both paths were verified absent
+and each run left zero owned temporary paths.
+
 ## CP4939 Bloom CPU schedule — 2026-12-30 17:22 SGT
 
 On 62b20b46d test-fts259-controls first caught the missing Bloom
