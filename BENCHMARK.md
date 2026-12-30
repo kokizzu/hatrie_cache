@@ -71179,3 +71179,23 @@ Twenty repeats passed. CPU timing deferred at load 10.76/9.33/9.29.
 | All reversed | 9 | 6 |
 
 Three voters stayed within one allocation without votes and three with votes.
+
+## CP5070 — Generic ownership by key
+
+ClusterTopology.OwnershipForKey selects a shard directly from normalized
+input. It avoids building a route and finding the selected shard again.
+Full replication uses shard zero. The ownership snapshot still copies
+replicas. The parity test checks 128 keys against frozen routing and
+fingerprint controls, including invalid inputs and replica capacity.
+
+TestOwnershipForKeyAllocations uses AllocsPerRun(100) with key "key".
+The sharded cases use one shard and one replica. Bucket cases use 16
+buckets. Twenty repeats passed. CPU timing deferred at 10.01/9.40/9.31.
+
+| Lookup | Allocations on 2e3ee93d4 | Verified upper bound |
+| --- | ---: | ---: |
+| Single node | 3 | 2 |
+| Two nodes, full replica | 6 | 4 |
+| Hash | 7 | 5 |
+| Modulo | 8 | 5 |
+| Explicit range | 9 | 6 |

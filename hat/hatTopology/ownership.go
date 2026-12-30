@@ -34,11 +34,14 @@ func (topology ClusterTopology) OwnershipForKey(key string) (PartitionOwnership,
 	if err != nil {
 		return PartitionOwnership{}, false
 	}
-	route, ok := normalized.RouteForKey(key)
+	if normalized.Mode == TopologyModeFullReplica {
+		return partitionOwnershipForNormalizedShard(normalized, 0)
+	}
+	shard, _, ok := normalized.selectOrderedShard(key, normalized.Shards)
 	if !ok {
 		return PartitionOwnership{}, false
 	}
-	return partitionOwnershipForNormalizedShard(normalized, route.Shard.ID)
+	return ownershipSnapshot(normalized, shard), true
 }
 
 func partitionOwnershipForNormalizedShard(topology ClusterTopology, shardID uint32) (PartitionOwnership, bool) {
@@ -64,13 +67,17 @@ func partitionOwnershipForNormalizedShard(topology ClusterTopology, shardID uint
 			return PartitionOwnership{}, false
 		}
 	}
+	return ownershipSnapshot(topology, shard), true
+}
+
+func ownershipSnapshot(topology ClusterTopology, shard TopologyShard) PartitionOwnership {
 	return PartitionOwnership{
 		ShardID:             shard.ID,
 		Primary:             shard.Primary,
 		Replicas:            append([]string(nil), shard.Replicas...),
 		TopologyFingerprint: fingerprintNormalized(topology),
 		FencingToken:        topology.FencingToken,
-	}, true
+	}
 }
 
 // Owners returns primary first, followed by replicas, as an independent

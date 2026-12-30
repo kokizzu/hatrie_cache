@@ -432,16 +432,21 @@ func (topology *ClusterTopology) selectShard(key string) (TopologyShard, uint32,
 			break
 		}
 	}
+	shard, bucket, ok := topology.selectOrderedShard(key, shards)
+	if !ok {
+		return TopologyShard{}, 0, false
+	}
+	return cloneShard(shard), bucket, true
+}
+
+// selectOrderedShard borrows the selected shard from a nonempty, sorted slice.
+func (topology *ClusterTopology) selectOrderedShard(key string, shards []TopologyShard) (TopologyShard, uint32, bool) {
 	if topology.BucketCount > 0 {
 		bucket := HashKeyToBucket(key, topology.BucketCount)
 		shard, ok := topology.shardForBucket(bucket, shards)
-		if !ok {
-			return TopologyShard{}, 0, false
-		}
-		return cloneShard(shard), bucket, true
+		return shard, bucket, ok
 	}
-	shard := shards[HashKeyToShardIndex(key, len(shards))]
-	return cloneShard(shard), 0, true
+	return shards[HashKeyToShardIndex(key, len(shards))], 0, true
 }
 
 func (topology ClusterTopology) FullReplicaShard() (TopologyShard, bool) {

@@ -79777,7 +79777,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 03:01 (0:02) CP5067 — [Applying consensus commits](BENCHMARK.md#cp5067--applying-consensus-commits) reduced 256-shard install and retry allocations from 518 to at most 259, unsatisfied decisions from 259 to zero. Passed 180 repeated and 245 cache race checks.
 - [x] 2026-12-31 03:05 (0:02) CP5068 — [Consensus voter validation](BENCHMARK.md#cp5068--consensus-voter-validation) reduced 256-voter allocations from six to zero in order and at most three for reversed acknowledgements. Passed 40 repeated, 139 topology race and 245 cache race checks.
 - [x] 2026-12-31 03:10 (0:04) CP5069 — [Consensus evaluation](BENCHMARK.md#cp5069--consensus-evaluation) reduced allocations for 256 ordered votes from nine to at most three. Passed 40 repeated, 141 topology race and 245 cache race checks.
-- [ ] CP5070 — Check redundant route construction and shard lookup in ClusterTopology.OwnershipForKey. Preserve replica independence, fingerprint, fencing and invalid input behavior.
+- [x] 2026-12-31 03:14 (0:02) CP5070 — [Generic ownership by key](BENCHMARK.md#cp5070--generic-ownership-by-key) reduced modulo lookup from eight allocations to at most five. Passed 380 repeated, 143 topology race and 309 cache race checks.
+- [ ] CP5071 — Check unnecessary snapshot copies in ClusterTopology.ValidatePartitionOwnership and ValidatePartitionWrite. Preserve exact validation order, error text, fingerprint and fencing.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5070 Generic ownership by key — 2026-12-31 03:14 SGT
+
+Agent-tools TestOwnershipForKey on 2e3ee93d4 passed parity and exceeded
+all five allocation budgets (0.65s). At count 20 the ownership and route
+selection passed 380 checks with the original comparison (1.27s) and
+380 with independent controls (1.23s). Topology race passed 143 (2.93s).
+CP5065 cache race extended with .*Ownership and .*PartitionWrite passed
+309 (51.52s including 18.75s of tests). Scheduler waits were zero.
+New fixtures stayed in memory. Immediate optimization-tmp-current-status
+returned zero after each run.
+
 ## CP5069 Consensus evaluation — 2026-12-31 03:10 SGT
 
 Agent-tools TestEvaluateTopologyConsensus on 79ed217fd passed parity
