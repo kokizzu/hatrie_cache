@@ -359,6 +359,86 @@ func TestElectionStoreLeaderForKeyDuringTopologyAndHeartbeatUpdates(t *testing.T
 	}
 }
 
+func TestElectionStoreGeneration(t *testing.T) {
+	base := replicationRoutingBenchmarkTopology(64)
+	topology, err := NewTopologyStore(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Unix(1700000000, 0)
+	options := ElectionOptions{Timeout: time.Second, Now: func() time.Time { return now }}
+	store := NewElectionStore(topology, options)
+	control := hatTopology.NewElectionStore(topology, options)
+	for _, core := range []*hatTopology.ElectionStore{store.core, control} {
+		if err := core.Heartbeat("node-000"); err != nil {
+			t.Fatal(err)
+		}
+		if err := core.MarkOffline("node-063"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := func() {
+		t.Helper()
+		for _, id := range []string{"node-000", "node-001", "node-063", "missing"} {
+			if store.IsHealthy(id) != control.IsHealthy(id) {
+				t.Fatalf("health mismatch for %q", id)
+			}
+		}
+		got, want := store.Status(), control.Status()
+		if !reflect.DeepEqual(got, want) || !reflect.DeepEqual(store.OrphanNodes(), control.OrphanNodes()) {
+			t.Fatal("election state mismatch")
+		}
+		got.Leaders[0].Candidates[0] = "changed"
+		got.Nodes[0].ID = "changed"
+		public := topology.TopologySnapshot()
+		public.Nodes[0].ID = "changed"
+		public.Shards[0].Replicas[0] = "edited"
+		if !reflect.DeepEqual(store.Status(), want) {
+			t.Fatal("public mutation reached election data")
+		}
+	}
+	check()
+	now = now.Add(2 * time.Second)
+	next := replicationRoutingBenchmarkTopology(16)
+	next.Nodes[1].Maintenance = true
+	if err := topology.Set(next); err != nil {
+		t.Fatal(err)
+	}
+	check()
+	if got := store.PruneOrphanNodes(); !reflect.DeepEqual(got, []string{"node-063"}) || !reflect.DeepEqual(got, control.PruneOrphanNodes()) {
+		t.Fatal("orphan pruning mismatch")
+	}
+	check()
+}
+
+func TestElectionStoreGenerationAllocations(t *testing.T) {
+	for _, n := range []int{4, 16, 64} {
+		topology, err := NewTopologyStore(replicationRoutingBenchmarkTopology(n))
+		if err != nil {
+			t.Fatal(err)
+		}
+		store := NewElectionStore(topology, benchmarkElectionOptions())
+		for _, test := range []struct {
+			name string
+			op   func()
+		}{
+			{"health", func() { store.IsHealthy("node-000") }},
+			{"heartbeat", func() { store.Heartbeat("node-000") }},
+			{"offline", func() { store.MarkOffline("node-000") }},
+			{"orphans", func() { store.OrphanNodes() }},
+			{"prune", func() { store.PruneOrphanNodes() }},
+		} {
+			if cost := testing.AllocsPerRun(100, test.op); cost != 0 {
+				t.Errorf("%s/%d: %.0f allocations, want zero", test.name, n, cost)
+			}
+		}
+		cost := testing.AllocsPerRun(100, func() { benchmarkElectionStatusSink = store.Status() })
+		if cost > float64(n+3) {
+			t.Errorf("status/%d: %.0f allocations, want at most %d", n, cost, n+3)
+		}
+	}
+}
+
 func TestElectionStoreStatusMatchesSnapshotControl(t *testing.T) {
 	for _, tt := range electionStatusBenchmarkCases() {
 		for _, state := range electionStatusBenchmarkStates(len(tt.topology.Nodes)) {
@@ -389,7 +469,7 @@ func TestElectionStoreStatusMatchesSnapshotControl(t *testing.T) {
 				if !reflect.DeepEqual(got, activeMapWant) {
 					t.Fatalf("Status() = %#v, normalized active-map control = %#v", got, activeMapWant)
 				}
-				want := electionStatusSnapshotControl(store)
+				want := electionStatusSnapshotControl(t, store, tt.topology, state).Status()
 				if !reflect.DeepEqual(got, want) {
 					t.Fatalf("Status() = %#v, snapshot control = %#v", got, want)
 				}
@@ -473,8 +553,27 @@ func TestElectionStoreStatusDuringTopologyUpdates(t *testing.T) {
 	}
 }
 
-func electionStatusSnapshotControl(store *ElectionStore) ElectionStatus {
-	return store.Status()
+func electionStatusSnapshotControl(tb testing.TB, store *ElectionStore, topology ClusterTopology, state electionStatusBenchmarkState) *hatTopology.ElectionStore {
+	tb.Helper()
+	options := benchmarkElectionOptions()
+	options.Timeout = store.timeout
+	control := hatTopology.NewElectionStore(store.topology, options)
+	if state.primaryOffline {
+		route, _ := store.topology.Route("session:0")
+		if err := control.MarkOffline(route.Shard.Primary); err != nil {
+			tb.Fatal(err)
+		}
+	}
+	count := state.offlinePrefix
+	if state.allOffline {
+		count = len(topology.Nodes)
+	}
+	for _, node := range topology.Nodes[:count] {
+		if err := control.MarkOffline(node.ID); err != nil {
+			tb.Fatal(err)
+		}
+	}
+	return control
 }
 
 func electionShardsSnapshotControl(topology ClusterTopology) []TopologyShard {
@@ -609,6 +708,7 @@ func BenchmarkElectionStoreNodeUpdateAlternating(b *testing.B) {
 				now := time.Unix(1_700_000_000, 0)
 				store := NewElectionStore(topology, ElectionOptions{Now: func() time.Time { return now }})
 				nodeID := tt.topology.Nodes[0].ID
+				control := hatTopology.NewElectionStore(topology, ElectionOptions{Now: func() time.Time { return now }})
 				var directDuration, snapshotDuration time.Duration
 				b.ResetTimer()
 				for iteration := 0; iteration < b.N; iteration++ {
@@ -624,7 +724,7 @@ func BenchmarkElectionStoreNodeUpdateAlternating(b *testing.B) {
 							}
 							directDuration += time.Since(started)
 						} else {
-							err = electionStoreSetNodeSnapshotControl(store, nodeID, offline)
+							err = electionStoreSetNodeSnapshotControl(control, nodeID, offline)
 							snapshotDuration += time.Since(started)
 						}
 						if err != nil {
@@ -672,6 +772,7 @@ func BenchmarkElectionStoreStatusAlternating(b *testing.B) {
 				if state.offlinePrefix > 0 {
 					markElectionNodePrefixOffline(b, store, tt.topology, state.offlinePrefix)
 				}
+				control := electionStatusSnapshotControl(b, store, tt.topology, state)
 				var normalizedDuration, snapshotDuration time.Duration
 				b.ResetTimer()
 				for iteration := 0; iteration < b.N; iteration++ {
@@ -682,7 +783,7 @@ func BenchmarkElectionStoreStatusAlternating(b *testing.B) {
 							benchmarkElectionStatusSink = store.Status()
 							normalizedDuration += time.Since(started)
 						} else {
-							benchmarkElectionStatusSink = electionStatusSnapshotControl(store)
+							benchmarkElectionStatusSink = control.Status()
 							snapshotDuration += time.Since(started)
 						}
 					}
@@ -829,7 +930,7 @@ func electionStatusBenchmarkCases() []topologyStoreRouteBenchmarkCase {
 	return cases
 }
 
-func electionStoreSetNodeSnapshotControl(store *ElectionStore, nodeID string, offline bool) error {
+func electionStoreSetNodeSnapshotControl(store *hatTopology.ElectionStore, nodeID string, offline bool) error {
 	if offline {
 		return store.MarkOffline(nodeID)
 	}

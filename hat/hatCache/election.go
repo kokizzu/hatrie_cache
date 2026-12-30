@@ -28,6 +28,13 @@ type ElectionStore struct {
 // TopologySnapshot calls must continue to return independent copies.
 type electionTopology struct{ *TopologyStore }
 
+func (provider electionTopology) TopologySnapshot() ClusterTopology {
+	// The core reads this generation and builds its own status and orphan
+	// lists. Topology updates replace the generation under the store lock.
+	topology, _ := provider.electionStatusSnapshot()
+	return topology
+}
+
 func (provider electionTopology) ElectionRouteSnapshot(key string) (TopologyRoute, []TopologyNode, bool) {
 	return provider.electionRouteSnapshot(key)
 }

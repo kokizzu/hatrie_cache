@@ -79760,7 +79760,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 01:58 (0:02) CP5050 — [Partition ownership validation](BENCHMARK.md#cp5050--partition-ownership-validation) removed one or two allocations per valid multi-node write check. 120 final repeated and 192 race checks passed.
 - [x] 2026-12-31 02:03 (0:03) CP5051 — [Full-replica ownership snapshots](BENCHMARK.md#cp5051--full-replica-ownership-snapshots) reduced two allocations to at most one on ten multi-node fixtures. 140 final repeated and 193 race checks passed.
 - [x] 2026-12-31 02:07 (0:03) CP5052 — [Election lookup through the topology adapter](BENCHMARK.md#cp5052--election-lookup-through-the-topology-adapter) reduced 64-shard hash lookups from 138 allocations to at most three. Restored independent snapshot control. 590 repeated, 116 topology and 202 race checks passed.
-- [ ] CP5053 — Audit remaining election snapshot consumers for immutable generation reuse through the private adapter. Verify health, node updates, status, orphan handling and public isolation against the generic core before measuring.
+- [x] 2026-12-31 02:12 (0:02) CP5053 — [Election generation reuse](BENCHMARK.md#cp5053--election-generation-reuse) removed 66 allocations per repeated 64-shard node update. 610 repeated and 204 race checks passed.
+- [ ] CP5054 — Recover the independent active-map election status control from history. The current control calls Status on both arms. Verify exact parity before any further full-replica status optimization or CPU comparison.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

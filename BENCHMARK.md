@@ -70856,3 +70856,24 @@ of the same key. The route and candidate lists remain independent.
 | Full replica | 8 / 8 / 8 | 3 |
 
 Ten repeats passed. CPU timing deferred at load 10.53/10.30/10.25.
+
+## CP5053 — Election generation reuse
+
+The private cache adapter now borrows the immutable topology generation
+for the remaining read-only election consumers. Public snapshots still
+copy their data. TestElectionStoreGeneration checks maintenance, expiry,
+topology replacement, orphan pruning and mutation isolation against a
+separate generic core. Status and node-update snapshot benchmarks now
+use that control too. The separate active-map benchmark still compares
+Status with itself. Do not use its timings pending CP5054.
+
+TestElectionStoreGenerationAllocations measures 100 calls per operation
+on sharded stores. Updates reuse a tracked node after warmup. Orphan
+checks have no removals. Status includes one tracked node. Ten repeats
+passed. CPU timing deferred at load 8.89/9.87/10.12.
+
+| Allocations per call | 7739893e6 at 4 / 16 / 64 shards | Verified upper bounds |
+| --- | ---: | ---: |
+| IsHealthy, Heartbeat, MarkOffline (each) | 6 / 18 / 66 | 0 / 0 / 0 |
+| OrphanNodes, PruneOrphanNodes (each) | 6 / 18 / 66 | 0 / 0 / 0 |
+| Status | 13 / 37 / 133 | 7 / 19 / 67 |
