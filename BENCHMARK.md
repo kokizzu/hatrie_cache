@@ -70283,3 +70283,43 @@ revision, changed or identical binary hashes, a missing sample and
 a falsified resource verdict all failed replay. The live report
 exited 2 as expected with no receipt. These are reporting tests only.
 Host loads 13.94/14.35/16.48 still exceeded the CP4493 ceiling.
+
+## CP5029 — Bound two ranked postings independently of unrelated rows
+
+The CH025 MatchAny density schedule 002 failed unchanged controls
+(four-rare paired spread 8.25%). Keep that sort-and-compact experiment
+closed. CP5022 also rejected fixed headroom after five regressions.
+This separate MatchRanked overlay keeps the CP5023 path and scoring.
+Only when the row bound exceeds budget and two terms resolve does it
+check the second posting count. Under the read lock, n plus that count
+bounds the union even with overlap or different high keys. Require
+the count to fit half of n before converting to int. Otherwise retain
+the fallback. CP5025 and its timing receipt remain separate.
+
+On 058d98513 with Go 1.26.11 linux/amd64, fts147sparse-pair first
+measured primary and CP5023. Then fts147bound-pair repeated primary
+with the new overlay. All eight primary totals matched. Each fixture
+has 8,192 indexed rows, limit ten, eight calls on one P and zero live
+query bytes. The small case has 32 and 16 matches, oneOver adds one
+to the second posting. Shared and partial overlap by 16 and 8 rows.
+Remote puts beta at the highest key. Middle uses 512 and 256, big
+2,049 and 1,024, denseTail 32 and 4,097. Blocks show roughly five
+percentage points saved each, minimum one for a reduction.
+
+| Case | Primary B/query | CP5023 | Pair bound | Saved B/query | Savings |
+|---|---:|---:|---:|---:|---|
+| small | 1568 | 1568 | 1416 | 152 | ██ |
+| oneOver | 1568 | 1568 | 1568 | 0 | – |
+| shared | 1440 | 1440 | 1416 | 24 | █ |
+| partial | 1568 | 1568 | 1416 | 152 | ██ |
+| remote | 1592 | 1592 | 1568 | 24 | █ |
+| middle | 5152 | 5152 | 2856 | 2296 | █████████ |
+| big | 26272 | 26272 | 7848 | 18424 | ██████████████ |
+| denseTail | 45344 | 45344 | 45344 | 0 | – |
+
+The 20 growth and ten position cases reproduced all 60 CP5026
+allocation totals. Across 38 cases the new overlay saved bytes on
+17 and tied on 21. Caller, callback and setup frames remained
+736, 248 and 64 B. Both arms passed race and parity including reversed
+and repeated terms and source ownership. No CPU timing or production
+change. The added count lookup still needs CPU qualification.

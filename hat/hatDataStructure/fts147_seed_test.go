@@ -30,6 +30,66 @@ func sparseGrowthFixture(first, total int) (*TokenPostingsIndex, string) {
 	return idx, "alpha beta"
 }
 
+type sparsePairCase struct {
+	name                  string
+	first, second, shared int
+}
+
+var sparsePairCases = []sparsePairCase{
+	{"small", 32, 16, 0}, {"oneOver", 32, 17, 0},
+	{"shared", 32, 16, 16}, {"partial", 32, 16, 8},
+	{"remote", 32, 16, 0}, {"middle", 512, 256, 0},
+	{"big", 2049, 1024, 0}, {"denseTail", 32, 4097, 0},
+}
+
+func (tc sparsePairCase) fixture(t *testing.T) (*TokenPostingsIndex, string) {
+	idx := NewRankedTokenPostingsIndex()
+	for row := range 8192 {
+		id := uint32(row)
+		word := "unrelated"
+		switch {
+		case row < tc.shared:
+			word = "alpha beta"
+		case row < tc.first:
+			word = "alpha"
+		case row < tc.first+tc.second-tc.shared:
+			word = "beta"
+			if tc.name == "remote" {
+				id = math.MaxUint32 - uint32(row-tc.first)
+			}
+		}
+		idx.Upsert(id, word)
+	}
+	if len(idx.rows) != 8192 || idx.postings[idx.termIDs["alpha"]].Count() != uint64(tc.first) ||
+		idx.postings[idx.termIDs["beta"]].Count() != uint64(tc.second) {
+		t.Fatal("unexpected sparse pair fixture")
+	}
+	return idx, "alpha beta"
+}
+
+func TestFTS150SparsePair(t *testing.T) {
+	for _, tc := range sparsePairCases {
+		t.Run(tc.name, func(t *testing.T) {
+			idx, query := tc.fixture(t)
+			a, b := idx.postings[idx.termIDs["alpha"]], idx.postings[idx.termIDs["beta"]]
+			left, right := a.Snapshot(), b.Snapshot()
+			for _, q := range []string{query, "beta alpha", "alpha beta alpha missing"} {
+				checkFTS112(t, idx, q, TokenPostingsRankOptions{Limit: 10})
+				checkFTS112(t, idx, q, TokenPostingsRankOptions{Limit: len(idx.rows)})
+			}
+			if !reflect.DeepEqual(left, a.Snapshot()) || !reflect.DeepEqual(right, b.Snapshot()) {
+				t.Fatal("pair query mutated source postings")
+			}
+		})
+	}
+}
+
+func TestPairQueryMemory(t *testing.T) {
+	for _, tc := range sparsePairCases {
+		profileRankedFixture(t, "pair", tc.name, TokenPostingsRankOptions{Limit: 10}, tc.fixture)
+	}
+}
+
 var sparseOverlapCases = []struct {
 	name string
 	rows int

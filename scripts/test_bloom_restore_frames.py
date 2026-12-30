@@ -889,6 +889,30 @@ class BloomFrameTests(unittest.TestCase):
             self.assertEqual([k for k, passed in last["stable"].items() if not passed], ["collision"])
             self.assertEqual(sum("measurement" in json.loads(row) for row in rows), 480)
 
+    def test_sparse_pair_bounds_only_fallback(self):
+        source = frames.ranked_insertion_source()
+        with tempfile.TemporaryDirectory() as tmp:
+            frames.ranked_pair_bound_overlay(tmp)
+            text = (Path(tmp) / source.name).read_text()
+        start = text.index("if bound > n+n/2 && len(terms) == 2 {")
+        count = text.index("extra := index.postings[terms[1].termID].Count()", start)
+        guard = text.index("if extra <= uint64(n/2) {", count)
+        limit = text.index("bound = n + int(extra)", guard)
+        self.assertLess(limit, text.index("if bound < n || bound > n+n/2 {"))
+        with patch("sys.argv", ["frames", "--pair-bound", "pair"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+        self.assertIs(run.call_args.args[1], frames.ranked_pair_bound_overlay)
+        self.assertEqual(run.call_args.args[0].parity_prefix, "FTS150SparsePair/")
+
+    def test_sparse_pair_baseline(self):
+        with patch("sys.argv", ["frames", "--sparse-seed", "pair"]), patch.object(frames, "compare_query_memory") as run:
+            frames.main()
+        spec, overlay, kind = run.call_args.args
+        self.assertIs(overlay, frames.ranked_sparse_seed_overlay)
+        self.assertEqual((kind, spec.parity_prefix), ("pair", "FTS150SparsePair/"))
+        self.assertEqual(spec.cells, ("small", "oneOver", "shared", "partial", "remote", "middle", "big", "denseTail"))
+        self.assertEqual(len(controls.FTS147SPARSE.cells), 30)
+
     def test_sparse_growth_requires_disjoint_parity(self):
         with patch("sys.argv", ["frames", "--sparse-seed", "growth"]), patch.object(frames, "compare_query_memory") as run:
             frames.main()

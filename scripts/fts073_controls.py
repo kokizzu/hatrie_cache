@@ -4464,7 +4464,7 @@ def ranked_sparse_seed_overlay(tmp):
     return ranked_seed_overlay(tmp, sparse=True)
 
 
-def ranked_seed_overlay(tmp, *, find=False, blocks=False, sparse=False):
+def ranked_seed_overlay(tmp, *, find=False, blocks=False, sparse=False, pair_bound=False):
     source, raw = ranked_sparse_source()
     text = raw.decode()
     start = text.index("\tfor _, term := range terms {", text.index("candidates := NewRoaringBitmap()"))
@@ -4498,6 +4498,14 @@ func (index *TokenPostingsIndex) seedRanked(out *RoaringBitmap, terms []tokenPos
 	// The read lock keeps the row count stable. The array stops
 	// growing once the next insertion promotes it to a bitmap.
 	bound := min(len(index.rows), roaringBitmapArrayMaxSize+1)
+""" + ("""	if bound > n+n/2 && len(terms) == 2 {
+		// The second posting can add at most its cardinality.
+		extra := index.postings[terms[1].termID].Count()
+		if extra <= uint64(n/2) {
+			bound = n + int(extra)
+		}
+	}
+""" if pair_bound else "") + """\
 	if bound < n || bound > n+n/2 {
 		return terms
 	}

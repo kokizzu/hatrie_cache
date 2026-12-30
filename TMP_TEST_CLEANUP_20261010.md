@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5029 Ranked pair bound — 2026-12-31 00:10 SGT
+
+- [x] test-rpd197-frames caught the missing pair profile in 0.72s then passed 132 tests in 0.64s. Agent helper test PKG=./hat/hatDataStructure RUN=^TestFTS150SparsePair$ passed nine in 3.95s. The missing pair overlay failed in 0.69s and all 133 frame tests passed in 0.69s after implementation. test-fts073-controls passed 337 in 68.697s.
+- [x] Heavy helper fts147sparse-pair ran 10.57s (builds 0.48/3.76s) before implementation. fts147bound-pair ran 10.33s (0.43/3.85s), growth 8.61s (0.40/0.48s), positions 7.70s (0.47/0.43s), race 33.12s (9.03/9.52s). Growth and positions waited 3.61s and 8.41s, others zero. Verified /tmp/fts147sparse-001-dm8aa0cb, /tmp/fts147sparse-001-3rtof4kx, /tmp/fts147sparse-001-3_6usjjh, /tmp/fts147sparse-001-fcm18ic6 and /tmp/fts147sparse-001-x8qab8ex absent. Immediate owned-temp checks returned zero.
+
 ## CP5027 Sparse receipt replay — 2026-12-31 00:04 SGT
 
 - [x] test-sql-secondary-controls passed 35 baseline tests in 6.528s. Three new cases exposed the missing report command in 5.628s. After implementation 38 passed in 6.565s and 39 including threshold diagnostics in 6.145s. Verified all 22, 25, 25 and 26 reported dependency directories absent after their runs.
