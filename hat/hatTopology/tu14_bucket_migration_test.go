@@ -2,9 +2,91 @@ package hatTopology
 
 import (
 	"errors"
+	"fmt"
 	"reflect"
 	"testing"
 )
+
+func TestTU14PlanRangeIntersections(t *testing.T) {
+	layouts := [][]TopologyBucketRange{
+		nil,
+		{{Start: 0, End: 3, Shard: 1}},
+		{{Start: 2, End: 3, Shard: 2}, {Start: 0, End: 1, Shard: 1}},
+		{{Start: 0, End: 0, Shard: 2}, {Start: 1, End: 2, Shard: 1}, {Start: 3, End: 3, Shard: 2}},
+	}
+	for i, from := range layouts {
+		for j, to := range layouts {
+			current, target := tu14Topology(from, 1), tu14Topology(to, 2)
+			if i == j {
+				target.Shards[0].Replicas = nil
+			}
+			got, err := PlanBucketMigrations(current, target)
+			if err != nil {
+				t.Fatal(err)
+			}
+			a, err := Normalize(current)
+			if err != nil {
+				t.Fatal(err)
+			}
+			b, err := Normalize(target)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := make([]BucketMigrationPlan, 0)
+			for bucket := uint32(0); bucket < a.BucketCount; bucket++ {
+				left, _ := a.shardForBucket(bucket, a.Shards)
+				right, _ := b.shardForBucket(bucket, b.Shards)
+				if reflect.DeepEqual(left, right) {
+					continue
+				}
+				kind := BucketMigrationMove
+				if left.ID == right.ID {
+					kind = BucketMigrationBackup
+				}
+				want = append(want, BucketMigrationPlan{
+					ID:              fmt.Sprintf("bucket-%d-%s-%s", bucket, fingerprintNormalized(a), fingerprintNormalized(b)),
+					Kind:            kind,
+					Bucket:          bucket,
+					SourceOwnership: ownershipSnapshot(a, left),
+					TargetOwnership: ownershipSnapshot(b, right),
+				})
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("layouts %d -> %d: got %#v, want %#v", i, j, got, want)
+			}
+			for k := range got {
+				if !reflect.DeepEqual(got[k], want[k]) {
+					t.Fatalf("layout %d -> %d: shared replica storage at plan %d", i, j, k)
+				}
+				for _, owners := range []PartitionOwnership{got[k].SourceOwnership, got[k].TargetOwnership} {
+					if len(owners.Replicas) != 0 {
+						owners.Replicas[0] = "mutated"
+					}
+				}
+			}
+		}
+	}
+}
+
+func TestTU14UnchangedPlanAllocations(t *testing.T) {
+	current := tu14Topology([]TopologyBucketRange{{Start: 0, End: 3, Shard: 1}}, 1)
+	target := tu14Topology([]TopologyBucketRange{{Start: 0, End: 1, Shard: 1}, {Start: 2, End: 3, Shard: 1}}, 2)
+	current.BucketCount, target.BucketCount = 65536, 65536
+	current.BucketRanges[0].End, target.BucketRanges[1].End = 65535, 65535
+	base := testing.AllocsPerRun(100, func() {
+		_, _ = Normalize(current)
+		_, _ = Normalize(target)
+	})
+	got := testing.AllocsPerRun(100, func() {
+		plans, err := PlanBucketMigrations(current, target)
+		if err != nil || plans == nil || len(plans) != 0 {
+			t.Fatalf("expected empty plan, got %v, %v", plans, err)
+		}
+	})
+	if got > base {
+		t.Fatalf("unchanged plan allocated %v, want normalization only (%v)", got, base)
+	}
+}
 
 func TestTU14PlansChangedBucketsWithBackupOwnership(t *testing.T) {
 	current := tu14Topology([]TopologyBucketRange{{Start: 0, End: 1, Shard: 1}, {Start: 2, End: 3, Shard: 2}}, 1)

@@ -98,35 +98,57 @@ func PlanBucketMigrations(current, target ClusterTopology) ([]BucketMigrationPla
 	if current.BucketCount != target.BucketCount {
 		return nil, fmt.Errorf("%w: bucket count changed from %d to %d", ErrBucketMigrationPlanInvalid, current.BucketCount, target.BucketCount)
 	}
-	currentFingerprint, targetFingerprint := fingerprintNormalized(current), fingerprintNormalized(target)
+	var currentFingerprint, targetFingerprint string
+	// Advance only the lookup copies. Plan IDs bind the complete topologies.
+	from, to := current, target
 	plans := make([]BucketMigrationPlan, 0)
-	for bucket := uint32(0); bucket < current.BucketCount; bucket++ {
-		currentShard, ok := current.shardForBucket(bucket, current.Shards)
+	for bucket := uint32(0); bucket < current.BucketCount; {
+		currentShard, currentEnd, ok := migrationShardSpan(&from, bucket)
 		if !ok {
 			return nil, fmt.Errorf("%w: current bucket %d has no shard", ErrBucketMigrationPlanInvalid, bucket)
 		}
-		targetShard, ok := target.shardForBucket(bucket, target.Shards)
+		targetShard, targetEnd, ok := migrationShardSpan(&to, bucket)
 		if !ok {
 			return nil, fmt.Errorf("%w: target bucket %d has no shard", ErrBucketMigrationPlanInvalid, bucket)
 		}
+		next := min(currentEnd, targetEnd) + 1
 		if sameBucketOwners(currentShard, targetShard) {
+			bucket = next
 			continue
 		}
-		sourceOwnership := bucketMigrationOwnership(current, currentShard, currentFingerprint)
-		targetOwnership := bucketMigrationOwnership(target, targetShard, targetFingerprint)
+		if len(plans) == 0 {
+			currentFingerprint, targetFingerprint = fingerprintNormalized(current), fingerprintNormalized(target)
+		}
 		kind := BucketMigrationBackup
 		if currentShard.ID != targetShard.ID {
 			kind = BucketMigrationMove
 		}
-		plans = append(plans, BucketMigrationPlan{
-			ID:              fmt.Sprintf("bucket-%d-%s-%s", bucket, currentFingerprint, targetFingerprint),
-			Kind:            kind,
-			Bucket:          bucket,
-			SourceOwnership: sourceOwnership,
-			TargetOwnership: targetOwnership,
-		})
+		for ; bucket < next; bucket++ {
+			plans = append(plans, BucketMigrationPlan{
+				ID:              fmt.Sprintf("bucket-%d-%s-%s", bucket, currentFingerprint, targetFingerprint),
+				Kind:            kind,
+				Bucket:          bucket,
+				SourceOwnership: bucketMigrationOwnership(current, currentShard, currentFingerprint),
+				TargetOwnership: bucketMigrationOwnership(target, targetShard, targetFingerprint),
+			})
+		}
 	}
 	return plans, nil
+}
+
+// Normalized ranges are contiguous and cover every bucket. Modulo routing
+// can change owners at every bucket, so it only guarantees a single bucket.
+func migrationShardSpan(cursor *ClusterTopology, bucket uint32) (TopologyShard, uint32, bool) {
+	if len(cursor.BucketRanges) == 0 {
+		shard, ok := cursor.shardForBucket(bucket, cursor.Shards)
+		return shard, bucket, ok
+	}
+	if bucket > cursor.BucketRanges[0].End {
+		cursor.BucketRanges = cursor.BucketRanges[1:]
+	}
+	span := cursor.BucketRanges[0]
+	shard, ok := findOwnershipShard(cursor.Shards, span.Shard)
+	return shard, span.End, ok
 }
 
 func sameBucketOwners(left, right TopologyShard) bool {

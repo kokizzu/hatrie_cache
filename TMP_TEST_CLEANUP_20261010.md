@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5073 Bucket migration range planning — 2026-12-31 03:25 SGT
+
+Agent-tools test on hatTopology ^TestTU14 passed all layout comparisons
+on 4decbf14c and failed only the new allocation bound (12 vs 10, 0.80s).
+GOFLAGS=-count=20 then passed 160 checks in 0.78s. GOFLAGS=-race passed
+148 topology checks in 3.07s and 309 focused hatCache checks in 32.70s
+using the CP5072 selection. All scheduler waits were zero. In-memory
+fixtures only. optimization-tmp-current-status returned zero each time.
+
 ## CP5072 Bucket migration cutover — 2026-12-31 03:22 SGT
 
 Agent-tools test on hatTopology ^TestTU14 initially failed only the new

@@ -71231,3 +71231,19 @@ the fingerprint. Cutover compares the selected shard directly, borrowing
 replicas only for the comparison. Stored plans still copy them.
 Primary, replica, fence and fingerprint mismatches leave status unchanged.
 CPU timing deferred at load 10.12/9.19/9.22.
+
+## CP5073 — Bucket migration range planning
+
+TestTU14UnchangedPlanAllocations uses AllocsPerRun(100) on 65,536
+buckets with one current range and two target ranges on the same shard.
+On 4decbf14c the planner allocated 12 times, including 10 for the two
+normalizations. Twenty repeats now pass the normalization-only bound.
+The loop compares two intersections instead of 65,536 bucket pairs on
+this fixture. It computes both fingerprints only on the first change.
+
+TestTU14PlanRangeIntersections compares complete ordered plans against
+per-bucket lookups across 16 layout pairs including modulo, unsorted
+ranges and backup changes. Mutating earlier plans checks independent
+replica storage. The old TU14 manual diff omits plan construction and
+cannot serve as the baseline. CPU timing remains deferred at load
+8.60/8.90/9.10, including any effect on modulo-only routing.
