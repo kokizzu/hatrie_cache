@@ -3,7 +3,10 @@ package hatDataStructure
 import (
 	"encoding/base64"
 	"encoding/binary"
+	"os"
 	"reflect"
+	"runtime"
+	"runtime/debug"
 	"slices"
 	"testing"
 )
@@ -83,6 +86,9 @@ func TestSparseBitsetSnapshotWire(t *testing.T) {
 				t.Fatalf("round trip mismatch, err=%v", err)
 			}
 			allocs := testing.AllocsPerRun(100, func() { got = set.Snapshot() })
+			if os.Getenv("HATRIE_SPARSE_SNAPSHOT_HEAP") == "1" {
+				checkSparseSnapshotHeap(t, tc.name, set, want)
+			}
 			set.Remove(^uint64(0))
 			set.Add(0)
 			if !reflect.DeepEqual(got, want) {
@@ -91,4 +97,41 @@ func TestSparseBitsetSnapshotWire(t *testing.T) {
 			t.Logf("snapshot allocations=%g", allocs)
 		})
 	}
+}
+
+func checkSparseSnapshotHeap(t *testing.T, name string, set SparseBitset, want SparseBitsetSnapshot) {
+	if runtime.GOMAXPROCS(0) != 1 {
+		t.Fatal("heap comparison requires one P")
+	}
+	defer debug.SetGCPercent(debug.SetGCPercent(-1))
+	var results [100]SparseBitsetSnapshot
+	var before, after runtime.MemStats
+	var allocations, allocated [6]uint64
+	for sample := range allocations {
+		runtime.GC()
+		if !reflect.DeepEqual(set.Snapshot(), want) {
+			t.Fatal("warmup changed snapshot")
+		}
+		runtime.ReadMemStats(&before)
+		for i := range results {
+			results[i] = set.Snapshot()
+		}
+		runtime.ReadMemStats(&after)
+		if before.NumGC != after.NumGC {
+			t.Fatal("GC ran during heap measurement")
+		}
+		allocations[sample] = after.Mallocs - before.Mallocs
+		allocated[sample] = after.TotalAlloc - before.TotalAlloc
+		for i := range results {
+			if !reflect.DeepEqual(results[i], want) {
+				t.Fatalf("sample %d snapshot %d differs", sample, i)
+			}
+		}
+	}
+	for i := range allocations {
+		if allocations[i] != allocations[0] || allocated[i] != allocated[0] {
+			t.Fatalf("unstable allocations=%v bytes=%v", allocations, allocated)
+		}
+	}
+	t.Logf("sparse-heap %s %d %d", name, allocations[0], allocated[0])
 }

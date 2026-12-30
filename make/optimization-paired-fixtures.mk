@@ -7,6 +7,10 @@ test-sparse-snapshot-primary:
 test-sparse-snapshot-split:
 	bash scripts/test_primary_fixtures.sh sparse-split
 
+.PHONY: test-sparse-snapshot-heap
+test-sparse-snapshot-heap:
+	bash scripts/test_primary_fixtures.sh sparse-heap
+
 .PHONY: test-sparse-snapshot-reuse
 test-sparse-snapshot-reuse:
 	bash scripts/test_primary_fixtures.sh sparse-reuse

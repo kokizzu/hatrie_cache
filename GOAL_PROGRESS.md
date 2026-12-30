@@ -79605,7 +79605,11 @@ First compare the sorted path with the map scan, including the empty key and exa
 ## CP4917 — Split sparse snapshot frames
 
 - [x] 2026-12-30 15:57 (0:01) Both builds passed 17 checks. The array path fell from 8,696 to 424 B, bitmap from 8,696 to 8,568 B. All 13 allocation counts matched. See [compiled comparison](BENCHMARK.md#cp4917--split-sparse-snapshot-encoders). Test-only candidate.
-- [ ] CP4918 — Verify raw heap bytes and allocations for the split against stable primary controls. Require exact parity before timing.
+
+## CP4918 — Sparse split heap parity
+
+- [x] 2026-12-30 16:00 (0:01) All 13 cases had identical primary and split allocation counts and bytes across six samples each. All 15,600 measured outputs matched. See [raw totals](BENCHMARK.md#cp4918--split-snapshot-heap-comparison). Timing deferred with host loads above 8.
+- [ ] CP4919 — Run focused race checks and package vet for both sparse encoder builds before timing. Preserve CP4917 and CP4918 results and leave production unchanged until CPU controls pass.
 - [ ] CP4883 timing — Await FTS-205, CP4691 host and stable unchanged controls. At 13:29:55 SGT loads 20.45, 19.16 and 18.99 exceeded 8. No production adoption.
 - [ ] CP4880 timing — Deferred under CP4691. At 13:03:45 SGT loads were 16.81, 17.11 and 17.63, all above 8. Require FTS-205, host and unchanged controls before any candidate timing.
 - [ ] CP4874 adoption — Deferred until isolated CPU access and fresh stable controls. Retain CP4874 allocation and stack results and CP4876 race checks. CP4867 and CP4875 schedules remain closed.

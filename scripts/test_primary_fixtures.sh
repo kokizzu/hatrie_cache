@@ -20,7 +20,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
-    sparse-snapshot|sparse-reuse|sparse-split) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
+    sparse-snapshot|sparse-reuse|sparse-split|sparse-heap) fixtures=(hat/hatDataStructure/sparse_snapshot_wire_test.go) ;;
     rpd216) fixtures=(hat/hatCache/rpd216_sparse_test.go) ;;
     fts260) fixtures=(hat/hatCache/fts260_command_test.go) ;;
     rpd215) fixtures=(hat/hatCache/count_min_snapshot_wire_test.go) ;;
@@ -82,9 +82,10 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
-if [[ ${1:-} == sparse-snapshot || ${1:-} == sparse-reuse || ${1:-} == sparse-split ]]; then
+if [[ ${1:-} == sparse-snapshot || ${1:-} == sparse-reuse || ${1:-} == sparse-split || ${1:-} == sparse-heap ]]; then
     src=hat/hatDataStructure/sparse_bitset.go
     candidate=${1#sparse-}
+    if [[ $candidate == heap ]]; then candidate=split; fi
     for arm in primary "$candidate"; do
         if [[ $arm != primary ]]; then
             printf '%s  %s\n' 275462af74ae37b3e43d85a40f829ac3d8062ca1f75d29f295b9cbf9c20a3cc5 "$src" | sha256sum -c -
@@ -135,6 +136,21 @@ if [[ ${1:-} == sparse-snapshot || ${1:-} == sparse-reuse || ${1:-} == sparse-sp
     flag=--sparse-snapshot-frames
     if [[ $candidate == split ]]; then flag=--sparse-split-frames; fi
     python3 -B "$repo/scripts/bloom_restore_frames.py" "$flag" primary.test "$candidate.test"
+    if [[ $1 == sparse-heap ]]; then
+        for arm in primary split; do
+            GOMAXPROCS=1 HATRIE_SPARSE_SNAPSHOT_HEAP=1 ./"$arm.test" -test.v -test.run '^TestSparseBitsetSnapshotWire$' \
+                > "$arm.heap.log" || { cat "$arm.heap.log" >&2; exit 1; }
+            awk '$2 == "sparse-heap" {
+                if (NF != 5 || seen[$3]++ || $4 !~ /^[0-9]+$/ || $5 !~ /^[0-9]+$/) exit 1
+                print $3, $4, $5
+            }' "$arm.heap.log" > "$arm.heap"
+            test "$(wc -l < "$arm.heap")" -eq 13
+            echo "$arm allocations and bytes per 100 snapshots"
+            cat "$arm.heap"
+        done
+        paste primary.heap split.heap | awk '$1 != $4 || $5 > $2 || $6 > $3 { print "heap gate failed", $0; bad=1 } END { exit bad }'
+        exit 0
+    fi
     cat primary.log "$candidate.log"
     exit 0
 fi

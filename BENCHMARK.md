@@ -67403,3 +67403,34 @@ with one P, automatic GC off, warmed calls and 100 snapshots per sample.
 Keep outputs live, check exact parity outside measurement and require
 six identical primary samples per case before comparing six split samples.
 Reject increases in either metric. Require stable CPU controls before timing.
+
+## CP4918 — Split snapshot heap comparison
+
+On 4162e9177 with Go 1.26.11 linux/amd64, `make -s test-sparse-snapshot-heap`
+verified 17 checks per build and the CP4917 frame sizes before sampling.
+All six primary samples matched per case before the split samples ran.
+All six split samples matched primary exactly. Each row reports raw deltas
+for **100 snapshots in either build**. Each block represents 512 KiB of
+allocated bytes rounded up. All 15,600 measured snapshots matched the
+independent wire reference outside the measurement window.
+
+| Case | Mallocs | TotalAlloc B | Allocated bytes |
+|---|---:|---:|---|
+| empty | 0 | 0 | 0 |
+| singleton | 200 | 6800 | █ |
+| pair | 200 | 7200 | █ |
+| promoted | 200 | 7200 | █ |
+| array-limit | 400 | 3283200 | ███████ |
+| bitmap | 300 | 2464000 | █████ |
+| mixed | 900 | 5768800 | ████████████ |
+| singletons-256 | 25700 | 1945600 | ████ |
+| pairs-256 | 25700 | 2048000 | ████ |
+| distinct | 25700 | 1945600 | ████ |
+| alternating | 25700 | 2048000 | ████ |
+| pair-tail | 25700 | 2048000 | ████ |
+| count-change | 1200 | 2533600 | █████ |
+
+One P, automatic GC disabled, explicit GC and a warmup before each
+sample. Results remained live through the second ReadMemStats call.
+No GC ran inside a sample. The improvement remains confined to compiled
+stack reservation. Host loads 15.54/15.88/16.86 exceeded 8. No CPU timing.
