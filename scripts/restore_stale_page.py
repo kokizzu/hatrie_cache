@@ -525,7 +525,7 @@ def snapshot_writer_frames(binary, arm, env, family):
     return sizes
 
 
-def binary_value_bytes():
+def binary_value_bytes(safety=False):
     source = Path("hat/hatCache/snapshot_value_binary.go").resolve()
     extra = source.with_name("snapshot_owned_trial.go")
     helper = source.parent / "testdata" / "rpd215_owned.go"
@@ -533,7 +533,8 @@ def binary_value_bytes():
     call = "return base64.StdEncoding.EncodeToString(value), nil"
     if text.count(call) != 1 or extra.exists():
         raise ValueError("unexpected binary value decoder or helper collision")
-    tests = ("SnapshotValueBinaryBytesOwnership", "LevelDBBinaryCollectionEncodesBytesAsBase64String",
+    tests = ("SnapshotValueBinaryBytesOwnership", "SnapshotValueBinaryBytesRetention",
+             "LevelDBBinaryCollectionEncodesBytesAsBase64String",
              "SnapshotValueBinaryRejectsImpossibleCollectionCountsBeforeAllocation",
              "LevelDBBinaryMapSliceSetUseBinaryValuePayloads", "CommandJournalBinaryPreservesDynamicValues")
     sizes = (0, 1, 2, 3, 24, 25, 127, 128, 65536)
@@ -551,17 +552,33 @@ def binary_value_bytes():
             start = time.monotonic()
             binary = root / (arm + ".test")
             flags = [] if arm == "primary" else ["-overlay=" + str(overlay)]
+            if safety:
+                subprocess.run(["go", "vet", *flags, "./hat/hatCache"], env=env, check=True)
+                print(arm, "vet", f"{time.monotonic()-start:.2f}s", flush=True)
+                flags.append("-race")
+                start = time.monotonic()
             subprocess.run(["go", "test", "-c", "-o", str(binary), *flags, "./hat/hatCache"], env=env, check=True)
             built = time.monotonic()
             result = subprocess.run([binary, "-test.v", "-test.run=^Test(" + "|".join(tests) + ")$"],
-                                    cwd=source.parent, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                                    cwd=source.parent, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                    env=dict(env, GOMAXPROCS="4", GORACE="halt_on_error=1") if safety else env)
             rows = re.findall(r"binary-byte-cost (\d+) (\d+) (\d+)", result.stdout)
             if (result.returncode or any("--- PASS: Test" + name + " (" not in result.stdout for name in tests)
                     or [(int(v), int(n)) for v, n, _ in rows] != expected):
                 raise SystemExit("incomplete binary byte coverage\n" + result.stdout)
+            for version in (1, 2):
+                prefix = f"--- PASS: TestSnapshotValueBinaryBytesRetention/v{version}/concurrent/reader"
+                if result.stdout.count(prefix) != 4:
+                    raise ValueError(f"missing concurrent readers for v{version}")
+            if safety:
+                print(arm, "128 retained outputs and 384 malformed inputs passed under race",
+                      f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
+                continue
             costs.append([int(count) for _, _, count in rows])
             frames.append(snapshot_writer_frames(binary, arm, env, "binary-value"))
             print(arm, "allocations", costs[-1], f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
+    if safety:
+        return
     if any(b > a for a, b in zip(*frames)):
         raise SystemExit("reject binary snapshot stack growth")
     for (_, n), a, b in zip(expected, *costs, strict=True):
@@ -1043,6 +1060,7 @@ def main():
     parser = argparse.ArgumentParser()
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--binary-value-bytes", action="store_true")
+    mode.add_argument("--binary-value-bytes-safety", action="store_true")
     mode.add_argument("--hot-bytes", action="store_true")
     mode.add_argument("--hot-fixed", action="store_true")
     mode.add_argument("--hot-xor", action="store_true")
@@ -1086,8 +1104,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.binary_value_bytes:
-        binary_value_bytes()
+    if args.binary_value_bytes or args.binary_value_bytes_safety:
+        binary_value_bytes(safety=args.binary_value_bytes_safety)
         return
     if args.xor_owned or args.xor_owned_safety or args.xor_owned_cpu:
         hot_bytes(fixed=True, xor=True, xor_owned=True, safety=args.xor_owned_safety, cpu=args.xor_owned_cpu)

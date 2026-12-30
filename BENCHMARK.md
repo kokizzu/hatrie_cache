@@ -69624,3 +69624,18 @@ the caller of Encode from 2088 to 2040 B including two return addresses.
 Both builds passed source clearing and GC checks, truncation and trailing
 data checks, nested LevelDB maps, collections and journal coverage.
 CPU timing and production adoption remain open.
+
+## CP5005 — Binary snapshot concurrent decoding
+
+On 98b0020e2, primary and the CP5004 overlay passed package vet and
+focused race checks with four Ps. For each wire version four readers
+each retained 16 decoded maps containing an array of empty, two-byte
+and 4096-byte payloads. All 128 results per build matched before and
+after clearing the shared wire data and forcing garbage collection.
+The input stayed unchanged during reads. Each build rejected 384
+malformed decodes without returning partial data. Truncated lengths
+and payloads returned unexpected EOF. Overflow kept its exact error.
+
+The separate non-race run reproduced CP5004 across all 18 version and
+size combinations, including the 48 B reduction on the measured call
+path. No production code or CPU timing changed.

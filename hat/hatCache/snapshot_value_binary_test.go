@@ -5,9 +5,66 @@ import (
 	"encoding/base64"
 	"fmt"
 	"io"
+	"reflect"
 	"runtime"
 	"testing"
 )
+
+func TestSnapshotValueBinaryBytesRetention(t *testing.T) {
+	raw := bytes.Repeat([]byte{0, 255, 19, 87}, 1024)
+	want := Map{"nested": Slice{"", "AQI=", base64.StdEncoding.EncodeToString(raw)}}
+	for _, magic := range [][]byte{snapshotValueBinaryMagicV1, snapshotValueBinaryMagic} {
+		t.Run(fmt.Sprintf("v%d", magic[len(magic)-1]), func(t *testing.T) {
+			writer := newBinaryFieldWriter(magic, len(raw)+64)
+			writer.buf = append(writer.buf, snapshotValueBinaryObject, 1)
+			writer.writeString("nested")
+			writer.buf = append(writer.buf, snapshotValueBinaryArray, 3)
+			for _, data := range [][]byte{nil, {1, 2}, raw} {
+				writer.buf = append(writer.buf, snapshotValueBinaryBytes)
+				writer.writeBytes(data)
+			}
+			wire := writer.bytes()
+			before := bytes.Clone(wire)
+			end := len(wire) - len(raw)
+			overflow := append(bytes.Clone(wire[:end-2]), bytes.Repeat([]byte{255}, 11)...)
+			var saved [4][16]any
+			t.Run("concurrent", func(t *testing.T) {
+				for i := range saved {
+					t.Run("reader", func(t *testing.T) {
+						t.Parallel()
+						for j := range saved[i] {
+							got, err := unmarshalSnapshotValueBinary(wire)
+							if err != nil || !reflect.DeepEqual(got, want) {
+								t.Fatalf("nested decode %d: %v", j, err)
+							}
+							saved[i][j] = got
+							for _, cut := range []int{end - 1, len(wire) - 1} {
+								if partial, err := unmarshalSnapshotValueBinary(wire[:cut]); partial != nil || err != io.ErrUnexpectedEOF {
+									t.Fatalf("truncation at %d: %v", cut, err)
+								}
+							}
+							if partial, err := unmarshalSnapshotValueBinary(overflow); partial != nil || err == nil || err.Error() != "hatriecache: invalid binary unsigned integer" {
+								t.Fatalf("length overflow: %v", err)
+							}
+						}
+					})
+				}
+			})
+			if !bytes.Equal(before, wire) {
+				t.Fatal("reader modified shared input")
+			}
+			clear(wire)
+			runtime.GC()
+			for _, row := range saved {
+				for _, got := range row {
+					if !reflect.DeepEqual(got, want) {
+						t.Fatal("retained output changed after source reuse")
+					}
+				}
+			}
+		})
+	}
+}
 
 func TestSnapshotValueBinaryBytesOwnership(t *testing.T) {
 	for _, n := range []int{0, 1, 2, 3, 24, 25, 127, 128, 65536} {

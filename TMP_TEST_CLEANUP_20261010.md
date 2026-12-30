@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5005 Binary snapshot concurrent decoding — 2026-12-30 22:26 SGT
+
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestSnapshotValueBinaryBytesRetention$'` passed 13 baseline tests in 18.02s.
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=test-binary-value-bytes-safety` passed in 153.08s. Primary vet/build/checks took 5.61/49.40/1.25s and trial took 41.31/54.02/1.25s. Verified removal of `/tmp/hatrie-sql-in-4m2xhjbj`.
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=test-binary-value-bytes-owned` verified the expanded non-race suite in 15.98s. Primary build/checks took 5.50/0.48s and trial took 9.39/0.37s. Verified removal of `/tmp/hatrie-sql-in-jrkjchpl`. All three temporary path audits returned zero.
+
 ## CP5004 Binary snapshot byte decoding — 2026-12-30 22:21 SGT
 
 - [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test(SnapshotValueBinaryBytesOwnership|LevelDBBinaryCollectionEncodesBytesAsBase64String|SnapshotValueBinaryRejectsImpossibleCollectionCountsBeforeAllocation)$'` passed 15 baseline tests in 16.92s.
