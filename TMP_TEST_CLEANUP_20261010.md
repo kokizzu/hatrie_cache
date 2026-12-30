@@ -36140,6 +36140,10 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5056 Generic sharded routing — 2026-12-31 02:23 SGT
+
+- [x] Agent helper ./hat/hatTopology RUN=^TestRouteForKey on acf8ce47d passed selection and failed 12 budgets in 0.68s. Selection with source order passed in 0.66s. GOFLAGS=-count=20 missed budgets by two in 1.04s. Hash isolation failed at four allocations in 0.64s. After direct writes, 60 repeats passed in 1.09s, GOFLAGS=-race RUN=^Test passed 120 in 2.63s. ./hat/hatCache RUN=^Test(.*Topology|Election|HTTPReplicator|ReplicationDirectRouteOwners|ReplicationRouting) passed 206 in 17.57s. In-memory fixtures. All seven optimization-tmp-current-status checks returned zero.
+
 ## CP5055 Full-replica election status — 2026-12-31 02:20 SGT
 
 - [x] Agent helper on ab0f6f2ff passed behavior but failed eight budgets in ./hat/hatCache RUN=^TestElectionStoreFull (14.31s). ./hat/hatTopology RUN=^TestElectionFullStatus passed in 0.28s. GOFLAGS=-count=10 passed 1,170 topology tests in 1.35s and 630 cache election tests in 15.09s. Cache GOFLAGS=-race RUN=^Test(.*Topology|Election|HTTPReplicator|ReplicationDirectRouteOwners|ReplicationRouting) passed 206 in 48.07s. In-memory fixtures. All five optimization-tmp-current-status checks returned zero.

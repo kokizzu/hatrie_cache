@@ -324,21 +324,29 @@ func (topology ClusterTopology) RouteForKey(key string) (TopologyRoute, bool) {
 		}
 		return TopologyRoute{Key: key, Mode: mode, Shard: shard, Owners: Owners(shard)}, true
 	}
-	shards := cloneShards(topology.Shards)
+	shards := topology.Shards
 	if len(shards) == 0 {
 		return TopologyRoute{}, false
 	}
-	sort.Slice(shards, func(i, j int) bool { return shards[i].ID < shards[j].ID })
+	// Only the selected shard needs an owned replica list. Keep the
+	// original sort for unordered inputs, including ties.
+	for i := 1; i < len(shards); i++ {
+		if shards[i-1].ID >= shards[i].ID {
+			shards = append([]TopologyShard(nil), shards...)
+			sort.Slice(shards, func(i, j int) bool { return shards[i].ID < shards[j].ID })
+			break
+		}
+	}
 	if topology.BucketCount > 0 {
 		bucket := HashKeyToBucket(key, topology.BucketCount)
 		shard, ok := topology.shardForBucket(bucket, shards)
 		if !ok {
 			return TopologyRoute{}, false
 		}
-		return TopologyRoute{Key: key, Mode: mode, Bucket: &bucket, Shard: shard, Owners: Owners(shard)}, true
+		return TopologyRoute{Key: key, Mode: mode, Bucket: &bucket, Shard: cloneShard(shard), Owners: Owners(shard)}, true
 	}
 	shard := shards[HashKeyToShardIndex(key, len(shards))]
-	return TopologyRoute{Key: key, Mode: mode, Shard: shard, Owners: Owners(shard)}, true
+	return TopologyRoute{Key: key, Mode: mode, Shard: cloneShard(shard), Owners: Owners(shard)}, true
 }
 
 func (topology ClusterTopology) FullReplicaShard() (TopologyShard, bool) {
@@ -405,7 +413,7 @@ func HashKeyToBucket(key string, bucketCount uint32) uint32 {
 		return 0
 	}
 	hash := fnv.New32a()
-	_, _ = io.WriteString(hash, key)
+	_, _ = hash.Write([]byte(key))
 	return hash.Sum32() % bucketCount
 }
 func HashKeyToShardIndex(key string, shardCount int) int {
@@ -413,7 +421,7 @@ func HashKeyToShardIndex(key string, shardCount int) int {
 		return 0
 	}
 	hash := fnv.New32a()
-	_, _ = io.WriteString(hash, key)
+	_, _ = hash.Write([]byte(key))
 	return int(hash.Sum32() % uint32(shardCount))
 }
 func Clone(topology ClusterTopology) ClusterTopology {

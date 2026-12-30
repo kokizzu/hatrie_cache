@@ -70913,3 +70913,26 @@ load 8.59/9.23/9.83.
 | 1 | Offline | 6 | 4 |
 | 4, 16, 64 | Healthy | 8 | 3 |
 | 4, 16, 64 | Offline | 9 | 4 |
+
+## CP5056 — Generic sharded routing
+
+ClusterTopology.RouteForKey reads strictly ordered shards directly.
+For unordered or tied IDs it sorts a shallow copy with the original
+comparator. Only the selected replica list is copied. The control from
+acf8ce47d retains deep copies, sorting and the original hash writes.
+TestRouteForKeySelection checks order, ties, missing and overlapping
+ranges, fallback, capacities and mutations across 256 keys per case.
+
+Copying just the selected replicas first missed every budget by two
+allocations per lookup. TestRouteForKeyHash isolated four allocations
+across both io.WriteString calls. Writing bytes directly as in hatCache
+preserved FNV-1a results for empty, binary, Unicode and long keys and
+removed those allocations. Keep this control for future changes.
+
+TestRouteForKeyAllocations measures 100 calls per case with two replicas
+per shard. All 20 repeats passed. CPU timing deferred at 15.02/10.46/10.06.
+
+| Lookup | Allocations on acf8ce47d for 4 / 16 / 64 shards | Ordered upper bound | Reversed upper bound |
+| --- | ---: | ---: | ---: |
+| Hash | 11 / 23 / 71 | 2 | 6 |
+| 128 buckets | 12 / 24 / 72 | 3 | 7 |
