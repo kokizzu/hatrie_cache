@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4980 Populated hot load controls — 2026-12-30 20:35 SGT
+
+- `test-fts259-controls` passed 54 baseline checks in 1.08 s. Three added tests failed as expected on the missing plan in 1.14 s. All 57 passed in 1.07 s. Verified all 24, 25 and 26 reported disposable paths absent respectively.
+- The exclusive helper waited 4.22 s and stopped `benchmark-leveldb-hot-fixed` in 0.55 s before build on missing FTS-205. No schedule claimed.
+- `inspect-leveldb-hot-fixed` checked the shared manifest reader in 16.56 s. Primary build/check took 4.49/3.88 s and trial 4.57/3.24 s. Verified `/tmp/hatrie-sql-in-e0vk884p` absent. All five owned temporary audits returned zero.
+
 ## CP4979 Populated hot load inputs — 2026-12-30 20:32 SGT
 
 - Baseline passed 147 checks in 3.79 s. TestHotFixedInputs rejected the binary timestamp location in 27.93 s. After comparing instants, all 60 cases passed and the empty digest guard stopped as intended in 17.75 s.

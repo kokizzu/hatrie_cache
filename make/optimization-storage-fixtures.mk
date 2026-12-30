@@ -18,6 +18,10 @@ inspect-leveldb-hot-fixed:
 test-leveldb-hot-fixed-safety:
 	python3 -B scripts/restore_stale_page.py --hot-fixed-safety
 
+.PHONY: benchmark-leveldb-hot-fixed
+benchmark-leveldb-hot-fixed:
+	python3 -B scripts/restore_stale_page.py --hot-fixed-cpu
+
 .PHONY: inspect-leveldb-hot-bytes
 inspect-leveldb-hot-bytes:
 	python3 -B scripts/restore_stale_page.py --hot-bytes

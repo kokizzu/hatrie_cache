@@ -40,9 +40,10 @@ class SparseControls(unittest.TestCase):
             print("cleanup_preview", directory)
             tmp = Path(directory)
             spec = replace(getattr(gate, self.protocol), receipt=tmp / "controls.jsonl")
+            suffix = ".fixed.inputs" if self.protocol == "HOTFIXED_LOAD" else ".inputs"
             for arm in ("primary", spec.candidate):
                 (tmp / (arm + ".test")).write_text(arm)
-                (tmp / (arm + ".inputs")).write_text("".join(f"{cell} 7 deadbeef\n" for cell in spec.cells))
+                (tmp / (arm + suffix)).write_text("".join(f"{cell} 7 deadbeef\n" for cell in spec.cells))
             calls = []
 
             def screen(plan, metadata):
@@ -51,6 +52,10 @@ class SparseControls(unittest.TestCase):
 
             def sample(commands, cpu, cwd, name):
                 calls.append(name)
+                if self.protocol == "HOTFIXED_LOAD":
+                    if name.startswith("prepare/") and "/string/" not in name and name.endswith("/trial"):
+                        return (95, 34, 1)
+                    return (100, 68, 4)
                 if name in ("prepare/json/65537/exact/trial", "prepare/json/262144/exact/trial"):
                     return (95, 34, 1)
                 if self.protocol == "HOTBYTE_LOAD":
@@ -82,10 +87,11 @@ class SparseControls(unittest.TestCase):
                 if self.protocol != "SPARSE_SPLIT":
                     with self.assertRaisesRegex(ValueError, "inputs differ"):
                         runner.run("head", tmp)
-                    digest = hashlib.sha256((tmp / "primary.inputs").read_bytes()).hexdigest()
+                    primary = (tmp / ("primary" + suffix)).read_bytes()
+                    digest = hashlib.sha256(primary).hexdigest()
                     key = self.protocol.split("_")[0] + "_INPUTS_SHA256"
                     self.enterContext(patch.object(runner, key, digest))
-                    with patch.object(Path, "read_bytes", side_effect=[(tmp / "primary.inputs").read_bytes(), b"bad"]):
+                    with patch.object(Path, "read_bytes", side_effect=[primary, b"bad"]):
                         with self.assertRaisesRegex(ValueError, "inputs differ"):
                             runner.run("head", tmp)
                 with patch.object(runner, "PLAN", replace(spec, cells=spec.cells[::-1])), \
@@ -174,6 +180,35 @@ class HLLControls(RoaringControls):
         self.assertFalse(gate.stable([(a, b), (b, a)] * 4, None, spec))
         for other in ((106, 68, 2), (94, 68, 2), (100, 69, 2), (100, 68, 1)):
             self.assertFalse(gate.stable([(a, other)] * 8, None, spec))
+
+
+class HotFixedControls(RoaringControls):
+    protocol = "HOTFIXED_LOAD"
+    benchmark = "BenchmarkPopulatedHotFixed"
+
+    def test_selection_and_limits(self):
+        import fts259_controls as runner
+        spec = gate.HOTFIXED_LOAD
+        self.assertEqual(runner.HOTFIXED_INPUTS_SHA256, "8f0e5267e670c61385b9f35294cb4342dfed9cc419272a8655d6aecf13272b10")
+        self.assertEqual((spec.package, spec.candidate, spec.test), ("./hat/hatCache", "trial", "TestHotFixedInputs"))
+        self.assertEqual(spec.receipt, Path("recovery-artifacts/hot-fixed-001/controls.jsonl"))
+        self.assertEqual((spec.pairs, spec.duration, spec.core_intervals, spec.quiet_core), (8, "200ms", 12, True))
+        self.assertEqual(len(set(spec.cells)), 60)
+        a = (100, 68, 4)
+        targets = 0
+        with patch.object(runner, "PLAN", spec), patch.object(runner.subprocess, "check_output") as run:
+            for cell in spec.cells:
+                run.return_value = f"{self.benchmark}/{cell} 100 10 ns/op 0 B/op 0 allocs/op\n"
+                runner.measure({"trial": "trial.test"}, 3, Path("/tmp"), cell + "/trial")
+                self.assertIn(f"-test.bench=^{self.benchmark}$/^{cell.replace('/', '$/^')}$", run.call_args.args[0])
+                target = cell.startswith("prepare/") and "/string/" not in cell
+                targets += target
+                self.assertTrue(gate.stable([(a, (95, 34, 1))] * 8, cell, spec))
+                for b in (a, (96, 34, 1), (95, 68, 1), (95, 34, 2)):
+                    self.assertEqual(gate.stable([(a, b)] * 8, cell, spec), not target)
+                for b in ((101, 34, 1), (95, 69, 1), (95, 34, 5)):
+                    self.assertFalse(gate.stable([(a, b)] * 8, cell, spec))
+        self.assertEqual(targets, 16)
 
 
 class HotByteControls(RoaringControls):

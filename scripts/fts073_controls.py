@@ -1169,6 +1169,15 @@ HOTBYTE_LOAD = replace(
     receipt=Path("recovery-artifacts/hot-bytes-001/controls.jsonl"))
 
 
+HOTFIXED_LOAD = replace(
+    HOTBYTE_LOAD, benchmark="BenchmarkPopulatedHotFixed", test="TestHotFixedInputs",
+    cells=tuple(f"{path}/{fmt}/{kind}/{limit}"
+                for kind in ("bloom_filter", "count_min_sketch", "hyperloglog", "cuckoo_filter", "string")
+                for fmt in ("json", "binary") for limit in ("below", "exact")
+                for path in ("prepare", "leveldb", "pebble")),
+    receipt=Path("recovery-artifacts/hot-fixed-001/controls.jsonl"))
+
+
 HLLPAYLOAD_VIEW = replace(
     HLL_OWNED, benchmark="BenchmarkHyperLogLogPayloadDecode", test="TestHyperLogLogAggregateStateOwnership",
     cells=HLL_OWNED.cells + ("p14/keys20000",), candidate="view",
@@ -1308,8 +1317,11 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
-        if spec == HOTBYTE_LOAD:
-            target = cell in ("prepare/json/65537/exact", "prepare/json/262144/exact")
+        if spec in (HOTBYTE_LOAD, HOTFIXED_LOAD):
+            if spec == HOTFIXED_LOAD:
+                target = cell.startswith("prepare/") and "/string/" not in cell
+            else:
+                target = cell in ("prepare/json/65537/exact", "prepare/json/262144/exact")
             return (max(median(ratios), median(b) / median(a)) <= (0.95 if target else 1.0)
                     and all(y[1] < x[1] and y[2] <= x[2] - 3 if target
                             else y[1] <= x[1] and y[2] <= x[2] for x, y in pairs))

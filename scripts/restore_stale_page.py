@@ -465,7 +465,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False):
     from bloom_restore_frames import CALL_PACKAGE, frame_size
 
     if cpu:
-        runner = storage_runner("--hot-bytes")
+        runner = storage_runner("--hot-fixed" if fixed else "--hot-bytes")
     source = Path("hat/hatCache/leveldb_store.go").resolve()
     text = source.read_text()
     symbol = "prepareLevelDBLoadEntry"
@@ -556,17 +556,16 @@ def hot_bytes(safety=False, cpu=False, fixed=False):
                   f"build {built-start:.2f}s checks {time.monotonic()-built:.2f}s", flush=True)
         from fts259_controls import gate, storage_inputs
         print("Hot byte inputs", storage_inputs(root, gate.HOTBYTE_LOAD), flush=True)
-        if fixed and (root / "primary.fixed.inputs").read_bytes() != (root / "trial.fixed.inputs").read_bytes():
-            raise ValueError("fixed hot load workloads differ")
+        if fixed:
+            print("Fixed hot inputs", storage_inputs(root, gate.HOTFIXED_LOAD), flush=True)
         if safety:
             return
         if fixed:
             if (frames[1] > frames[0] or costs[0] != costs[1]
                     or any(b >= a for a, b in zip(*fixed_costs))):
                 raise SystemExit("reject fixed sizing resource tradeoff")
-            return
-        if frames[1] > frames[0] or any(b >= a if i in (5, 7) else b > a
-                                        for i, (a, b) in enumerate(zip(*costs))):
+        elif frames[1] > frames[0] or any(b >= a if i in (5, 7) else b > a
+                                          for i, (a, b) in enumerate(zip(*costs))):
             raise SystemExit("reject hot byte resource tradeoff")
         if cpu:
             subprocess.run([*runner, directory], env=env, check=True)
@@ -679,6 +678,7 @@ def main():
     mode.add_argument("--hot-bytes", action="store_true")
     mode.add_argument("--hot-fixed", action="store_true")
     mode.add_argument("--hot-fixed-safety", action="store_true")
+    mode.add_argument("--hot-fixed-cpu", action="store_true")
     mode.add_argument("--hot-bytes-safety", action="store_true")
     mode.add_argument("--hot-bytes-cpu", action="store_true")
     mode.add_argument("--base64-validation", action="store_true")
@@ -703,8 +703,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.hot_fixed or args.hot_fixed_safety:
-        hot_bytes(fixed=True, safety=args.hot_fixed_safety)
+    if args.hot_fixed or args.hot_fixed_safety or args.hot_fixed_cpu:
+        hot_bytes(fixed=True, safety=args.hot_fixed_safety, cpu=args.hot_fixed_cpu)
         return
     if args.hot_bytes or args.hot_bytes_safety or args.hot_bytes_cpu:
         hot_bytes(safety=args.hot_bytes_safety, cpu=args.hot_bytes_cpu)

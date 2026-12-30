@@ -69047,3 +69047,27 @@ compare the remaining fields exactly. Keep the decoded input intact.
 
 The 48 byte controls still matched. CP4978 allocation counts and frame
 size were unchanged. No CPU measurements or production changes.
+
+## CP4980 — Populated hot load paired controls
+
+Use the exclusive bench helper with `benchmark-leveldb-hot-fixed` after
+FTS-205 finishes or rejects. Require synchronized clean master, both
+CP4979 and CP4975 manifests, public parity, unchanged byte allocations,
+lower fixed allocations and no frame growth. Check host readiness after
+build, screen 12 quiet core intervals and monitor siblings.
+
+Use one P, 200 ms per arm and eight alternating pairs per case per phase.
+All 60 unchanged primary controls must pass before trial warmup. Require
+max/min at most 1.05 for each arm and the paired ratios, every control
+ratio within 0.95–1.05 and identical control bytes and allocations.
+
+For the 16 filter and sketch preparation cases require at least 5% less
+time by both median paired ratio and ratio of medians, lower bytes and
+at least three fewer allocations in every pair. For the 40 public loads
+and four string preparations reject any slowdown by either median or
+growth in bytes or allocations in any pair. Never rerun a claimed schedule.
+
+`test-fts259-controls` passed 57 simulations covering all selectors,
+wrong or reordered inputs, instability on the last control, regressions
+and receipt reuse. Live preflight stopped before build on missing FTS-205.
+Loads 20.41/21.65/19.88 exceeded 8. No receipt, CPU result or production change.

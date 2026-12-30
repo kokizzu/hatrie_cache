@@ -79687,7 +79687,9 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 20:20 (0:02) CP4977 — [Validated fixed payload sizing](BENCHMARK.md#cp4977--validated-fixed-payload-sizing) matched 140 comparisons and saved three allocations for each omitted and zero payload. Frame unchanged.
 - [x] 2026-12-30 20:27 (0:05) CP4978 — [Populated fixed hot loads](BENCHMARK.md#cp4978--populated-fixed-hot-loads) passed 96 public cases per build, vet and race. Populated preparation saved three allocations for each type.
 - [x] 2026-12-30 20:32 (0:03) CP4979 — [Populated hot load inputs](BENCHMARK.md#cp4979--populated-hot-load-inputs) matched all 60 cases across primary and trial, including 12 string controls.
-- [ ] CP4980 — Register and simulate paired CPU controls for all 60 populated hot load cases. Require FTS-205 and quiet host before timing.
+- [x] 2026-12-30 20:35 (0:02) CP4980 — [Populated hot load paired controls](BENCHMARK.md#cp4980--populated-hot-load-paired-controls) passed 57 simulated checks and both manifest checks.
+- [ ] CP4981 — Screen built XOR filter sizing separately. Check prior attempts, accepted Base64 variants and staged fallback before any trial.
+- [ ] Populated hot load timing — Await FTS-205 and quiet host. Require CP4980 controls on all 60 cases.
 - [ ] Streamed hot byte timing — Missing FTS-205 and quiet host. Require CP4976 controls across 48 cells.
 - [ ] Snapshot Base64 timing — Missing FTS-205 result and quiet host. Require CP4972 controls on all 18 cells.
 - [ ] Count-Min row timing — Missing FTS-205 receipt and quiet host. Require CP4967 controls and 5% ordinary improvement.
