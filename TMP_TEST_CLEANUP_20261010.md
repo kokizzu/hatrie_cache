@@ -36140,6 +36140,17 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5102 Retention snapshot ordering — 2026-12-31 04:49 SGT
+
+Agent-tools hatPipeline ^TestFrontierRetention on 0dc36bdf0 exposed a
+stale historical expectation and allocation failures (1.51s). With
+current snapshot fields only the allocation gate failed (1.46s).
+GOFLAGS=-count=20 passed 140 checks (5.02s). GOFLAGS='-race -count=1'
+passed 225 pipeline checks (5.49s). No scheduler waits. Passed
+test-m-u33-retention (0.44s), test-m-u33-package (0.85s) and
+vet-m-u33-retention (0.31s). In-memory tests, zero owned paths from
+optimization-tmp-current-status after each run.
+
 ## CP5101 Frontier snapshot sorting — 2026-12-31 04:45 SGT
 
 Agent-tools hatPipeline ^TestFrontier(Registry|SnapshotSort) on fccb76d48

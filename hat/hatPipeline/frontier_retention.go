@@ -528,6 +528,8 @@ func (registry *FrontierRetentionRegistry) SnapshotAll() []FrontierRetentionSnap
 	if registry == nil {
 		return []FrontierRetentionSnapshot{}
 	}
+	// SnapshotAll supplies sorted IDs. Snapshot preserves each requested ID,
+	// so skipping failed lookups leaves the remaining rows in order.
 	frontiers := registry.frontiers.SnapshotAll()
 	snapshots := make([]FrontierRetentionSnapshot, 0, len(frontiers))
 	for _, frontier := range frontiers {
@@ -535,7 +537,6 @@ func (registry *FrontierRetentionRegistry) SnapshotAll() []FrontierRetentionSnap
 			snapshots = append(snapshots, snapshot)
 		}
 	}
-	sort.Slice(snapshots, func(i, j int) bool { return snapshots[i].FrontierID < snapshots[j].FrontierID })
 	return snapshots
 }
 

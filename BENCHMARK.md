@@ -71737,3 +71737,27 @@ single-object Snapshot. Exclude those results. The recovery report also
 records an intermittent pipeline cancellation failure. The current package
 race run passed, which does not establish a cancellation fix. No new CPU
 timing pending FTS-205 and quieter load (8.90/10.05/9.89).
+
+## CP5102 — Retention snapshot ordering
+
+On 0dc36bdf0 the registry already sorts unique frontier IDs. Successful
+retention lookups return the requested ID. Skipping a failed lookup
+preserves order, even during unregister and register. Removed only the
+second sort. No changes to lease minima, lock order or snapshot contents.
+
+TestFrontierRetentionSnapshotAllocationCeiling uses 100 calls per size
+with identical fixtures before and after. Results are allocations per call.
+
+| Objects | Baseline | Verified ceiling after removal |
+| --- | ---: | ---: |
+| Nil registry | 0 | 0 |
+| 0 | 1 | 0 |
+| 1 | 3 | 2 |
+| 16, 128, 1024, 4096 | 6 | 3 |
+
+The recovered 78d5d9b78 test omitted current bounds, debt and blocking
+fields. Corrected its oracle before changing production. The original
+4096-object sequential median was 1.81% slower, then seven alternating
+pairs gave ratios 0.9789–0.9915. These historical figures describe a
+different revision. No current CPU claim or retry of closed timing runs
+with host load 9.92/10.01/9.90 and FTS-205 pending.
