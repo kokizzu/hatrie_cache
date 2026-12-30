@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5146 Grouped journal fingerprints — 2026-12-31 07:53 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalGroupedFingerprint' GOFLAGS='-count=3 -v'` passed 12 checks before (16.55s) and after (17.76s). Reviewed all 120 allocation measurements. Removed private logs `/tmp/hatrie-cp5146.LI26z2BC` and `/tmp/hatrie-cp5146.KmxvMIa7` and verified absence.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Idempotency|Outbox|PublicCommandBatch)'` passed with the allocation budgets (455 tests, 3 skipped, 7.01s queue, 20.49s run). GOFLAGS=-race passed (426 tests, 3 skipped, 35.81s).
+- Owned-temp status returned zero and journal and HTTP replicator scans were empty after each run.
+
 ## CP5145 Journal fingerprint copy — 2026-12-31 07:48 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalFingerprintAppend' GOFLAGS='-count=1 -v'` passed baseline correctness and failed the savings check as expected in 15.85s. Five repetitions with the change passed in 15.25s. All 30 measurements were captured.

@@ -441,6 +441,78 @@ func TestCommandJournalIdempotencyReplicatedRecordIsRemembered(t *testing.T) {
 	}
 }
 
+func TestCommandJournalGroupedFingerprints(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		t.Run(string(format), func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "commands.journal")
+			j, err := OpenCommandJournalWithOptions(path, CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer j.Close()
+			trie := newTestTrie(t)
+			var jobs []*commandJournalJob
+			for i, key := range []string{"first", "first", "reject", "", "last"} {
+				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: key}
+				if i == 2 {
+					req.Value = "bad"
+				}
+				check, err := newCommandIdempotencyCheck(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				jobs = append(jobs, &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)})
+			}
+			j.mu.Lock()
+			j.processIdempotentGroupCommitLocked(jobs)
+			j.mu.Unlock()
+			for i, job := range jobs {
+				response := <-job.result
+				if response.OK != (i != 2) {
+					t.Fatalf("job %d: %+v", i, response)
+				}
+				clear(job.idempotency.fingerprint[:])
+			}
+			records := []CommandJournalRecord{{Request: jobs[3].request}, {Request: jobs[4].request}}
+			records[1].Request.IdempotencyKey = "batch"
+			if n, resp := j.executeJournalRecordsBatch(trie, records); n != 2 || !resp.OK {
+				t.Fatalf("batch applied %d: %+v", n, resp)
+			}
+			requests := []CacheCommandRequest{jobs[0].request, jobs[3].request, jobs[4].request, records[0].Request, records[1].Request}
+			var want []byte
+			for i, req := range requests {
+				check, err := newCommandIdempotencyCheck(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				entry := commandJournalEntry{Version: commandJournalVersion, Sequence: uint64(i + 1), Request: req,
+					IdempotencyFingerprint: commandIdempotencyFingerprintData(check)}
+				raw, err := marshalCommandJournalEntry(entry, format)
+				if err != nil {
+					t.Fatal(err)
+				}
+				want = append(want, raw...)
+			}
+			got, err := os.ReadFile(path)
+			if err != nil || !bytes.Equal(got, want) {
+				t.Fatalf("group bytes changed: %v", err)
+			}
+			seen := 0
+			_, err = scanCommandJournalEntries(path, func(entry commandJournalEntry) error {
+				check, err := newCommandIdempotencyCheck(entry.Request)
+				if err != nil || !bytes.Equal(entry.IdempotencyFingerprint, commandIdempotencyFingerprintData(check)) {
+					t.Fatalf("wrong fingerprint at %d", entry.Sequence)
+				}
+				seen++
+				return nil
+			})
+			if err != nil || seen != len(requests) {
+				t.Fatalf("replayed %d: %v", seen, err)
+			}
+		})
+	}
+}
+
 func TestCommandJournalFingerprintAppend(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
 		t.Run(string(format), func(t *testing.T) {

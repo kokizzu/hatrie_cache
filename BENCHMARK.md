@@ -72750,3 +72750,44 @@ generation, sync and replay.
 TestCommandJournalFingerprintAppend checks input ownership, exact bytes,
 rollback, retry and replay in both formats. CPU timing awaits CP4493 and
 FTS-205 (load 12.23/10.87/10.94).
+
+## CP5146 — Grouped journal fingerprints
+
+Group commit entries and record batches already hold stable checks while
+the encoder copies fields into the journal buffer. Borrow each enabled
+check's fingerprint during encoding. Disabled checks still produce nil.
+
+TestCommandJournalGroupedFingerprintAllocations on 14ab99b71 and the
+changed writer used AllocsPerRun(25) with SETSTR, fixed-width sequences,
+idempotency capacity 64 and a no-op sync hook. Reset remembered keys
+between batches. Group jobs arrive with prepared checks. Record batches
+construct checks during application. All three runs per arm agreed.
+
+| Format | Path | Records | Keyed | Allocations before | Allocations after |
+| --- | --- | ---: | ---: | ---: | ---: |
+| binary | Group | 1 | 0 | 3 | 3 |
+| binary | Records | 1 | 0 | 3 | 3 |
+| binary | Group | 1 | 1 | 4 | 3 |
+| binary | Records | 1 | 1 | 7 | 6 |
+| binary | Group | 16 | 0 | 7 | 7 |
+| binary | Records | 16 | 0 | 5 | 5 |
+| binary | Group | 16 | 8 | 15 | 7 |
+| binary | Records | 16 | 8 | 30 | 22 |
+| binary | Group | 16 | 16 | 23 | 7 |
+| binary | Records | 16 | 16 | 54 | 38 |
+| json | Group | 1 | 0 | 6 | 6 |
+| json | Records | 1 | 0 | 7 | 7 |
+| json | Group | 1 | 1 | 8 | 7 |
+| json | Records | 1 | 1 | 10 | 9 |
+| json | Group | 16 | 0 | 55 | 55 |
+| json | Records | 16 | 0 | 55 | 55 |
+| json | Group | 16 | 8 | 64 | 56 |
+| json | Records | 16 | 8 | 80 | 72 |
+| json | Group | 16 | 16 | 73 | 57 |
+| json | Records | 16 | 16 | 105 | 89 |
+
+TestCommandJournalGroupedFingerprints compares exact bytes and replay
+after a duplicate, a rejected middle command, suffix reappend and a
+mixed record batch. Every keyed record saved one allocation. Unkeyed
+controls were unchanged. CPU timing awaits CP4493 and FTS-205
+(load 11.18/9.79/10.28).

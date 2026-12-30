@@ -673,6 +673,15 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 	}
 }
 
+// Batch checks remain stable until encoding finishes. Only use this view
+// for synchronous appends that copy the bytes into the output buffer.
+func (check *commandIdempotencyCheck) batchFingerprint() []byte {
+	if !check.enabled {
+		return nil
+	}
+	return check.fingerprint[:]
+}
+
 type commandJournalIdempotentGroupEntry struct {
 	job      *commandJournalJob
 	check    commandIdempotencyCheck
@@ -730,7 +739,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 				Version:                commandJournalVersion,
 				Sequence:               sequence,
 				Request:                entry.job.journalRequest,
-				IdempotencyFingerprint: commandIdempotencyFingerprintData(entry.check),
+				IdempotencyFingerprint: entry.check.batchFingerprint(),
 			}
 			if commandJournalRecordBatchShouldFlush(encoded, journalEntry.Request, chunkBytes) {
 				if err := journal.writeCommandJournalRecordBatchChunkLocked(encoded); err != nil {
@@ -958,7 +967,7 @@ func (journal *CommandJournal) executeJournalRecordsBatchWithScalarBatch(trie *H
 			}
 			idempotencyChecks[idx] = check
 			idempotencySequences[idx] = sequence
-			entry.IdempotencyFingerprint = commandIdempotencyFingerprintData(check)
+			entry.IdempotencyFingerprint = idempotencyChecks[idx].batchFingerprint()
 		}
 		if commandJournalRecordBatchShouldFlush(encoded, entry.Request, chunkBytes) {
 			if err := journal.writeCommandJournalRecordBatchChunkLocked(encoded); err != nil {
