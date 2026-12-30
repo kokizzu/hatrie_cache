@@ -1526,9 +1526,7 @@ func (replicator *HTTPReplicator) recordAsyncAttempt(job replicationJob, result 
 	replicator.mu.Lock()
 	defer replicator.mu.Unlock()
 	sequence := replicationJobSequence(job)
-	if sequence > replicator.queueStats.SourceSequence {
-		replicator.queueStats.SourceSequence = sequence
-	}
+	refreshAll := replicator.prepareReplicationLagLocked(sequence)
 	replicator.queueStats.Attempts += uint64(len(result.Targets))
 	for _, target := range result.Targets {
 		if target.OK {
@@ -1539,6 +1537,9 @@ func (replicator *HTTPReplicator) recordAsyncAttempt(job replicationJob, result 
 				}
 				if sequence > replicator.queueStats.LastAcknowledgedSequenceByTarget[target.Node] {
 					replicator.queueStats.LastAcknowledgedSequenceByTarget[target.Node] = sequence
+					if !refreshAll {
+						replicator.queueStats.ReplicationLagByTarget[target.Node] = replicator.queueStats.SourceSequence - sequence
+					}
 				}
 			}
 		} else {
@@ -1557,7 +1558,9 @@ func (replicator *HTTPReplicator) recordAsyncAttempt(job replicationJob, result 
 		replicator.queueStats.LastRetryAt = cloneTimePtr(&now)
 		replicator.queueStats.LastRetryKey = result.Key
 	}
-	replicator.refreshReplicationLagLocked()
+	if refreshAll {
+		replicator.refreshReplicationLagLocked()
+	}
 }
 
 func (replicator *HTTPReplicator) observeAsyncJob(job replicationJob) {
@@ -1570,9 +1573,7 @@ func (replicator *HTTPReplicator) observeAsyncJob(job replicationJob) {
 	}
 	replicator.mu.Lock()
 	defer replicator.mu.Unlock()
-	if sequence > replicator.queueStats.SourceSequence {
-		replicator.queueStats.SourceSequence = sequence
-	}
+	refreshAll := replicator.prepareReplicationLagLocked(sequence)
 	for _, target := range job.tasks {
 		if target.target.ID == "" {
 			continue
@@ -1582,9 +1583,24 @@ func (replicator *HTTPReplicator) observeAsyncJob(job replicationJob) {
 		}
 		if _, ok := replicator.queueStats.LastAcknowledgedSequenceByTarget[target.target.ID]; !ok {
 			replicator.queueStats.LastAcknowledgedSequenceByTarget[target.target.ID] = 0
+			if !refreshAll {
+				replicator.queueStats.ReplicationLagByTarget[target.target.ID] = replicator.queueStats.SourceSequence
+			}
 		}
 	}
-	replicator.refreshReplicationLagLocked()
+	if refreshAll {
+		replicator.refreshReplicationLagLocked()
+	}
+}
+
+// A source advance changes every lag. Otherwise an initialized lag map
+// needs updates only for newly observed or advancing targets.
+func (replicator *HTTPReplicator) prepareReplicationLagLocked(sequence uint64) (refreshAll bool) {
+	if sequence > replicator.queueStats.SourceSequence {
+		replicator.queueStats.SourceSequence = sequence
+		return true
+	}
+	return replicator.queueStats.ReplicationLagByTarget == nil
 }
 
 func (replicator *HTTPReplicator) refreshReplicationLagLocked() {

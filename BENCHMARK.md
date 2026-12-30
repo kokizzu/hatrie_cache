@@ -72359,3 +72359,24 @@ The fixture changes the maximum from 91 to 103 to 99. Source stays at
 103 and the last acknowledgments are 99 and 103 with lags 4 and 0.
 Keep the original lock scope and read each attempt's current sequence.
 CPU timing awaits CP4493 and FTS-205 (load 12.03/13.68/13.75).
+
+## CP5129 — Incremental async replication lag
+
+TestHTTPReplicatorIncrementalLag compared bac52563e and the changed
+implementation with count-mode coverage. The same 128-target job runs
+through repeat observation, eight failures, repeated partial success,
+discovery of two more targets and source advances to 110 and 111.
+LastResult snapshots check every target against source minus acknowledged
+sequence and verify that earlier snapshots stay unchanged.
+
+| Work under the queue lock | Before | After |
+| --- | ---: | ---: |
+| Full lag-map scans | 16 | 3 |
+| Writes in full scans | 2055 | 388 |
+| Individual target writes | 0 | 3 |
+| Total lag-map writes | 2055 | 391 |
+
+Source advances and initialization retain full refreshes. At a stable
+source only a new target or advancing acknowledgment changes lag.
+T205 measures separate per-space LSN metrics. CPU timing awaits CP4493
+and FTS-205 (load 17.76/13.95/13.71).

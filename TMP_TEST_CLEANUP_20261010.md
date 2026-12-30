@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5129 Incremental async replication lag — 2026-12-31 06:25 SGT
+
+- agent-tools Makefile test PKG=./hat/hatCache RUN=^TestHTTPReplicatorIncrementalLag$ with -count=1 -covermode=count and private profiles passed on bac52563e (18.23s) and after (26.41s). Both had zero scheduling wait.
+- GOFLAGS=-race make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(ReplicationRegion|ReplicationSequence|ReplicationFencing|LastResult|HTTPReplicator|ReplicationCircuit|ReplicationHealth|ReplicationQueue|ReplicationVectorClock|TR050ReplicationByteBudget|ReplicationJobEstimatedBytes|AsyncOutboxQueues|JournalBackedReplicationOutbox)' passed 115 (zero wait plus 34.42s execution).
+- Exact-path preview, apply and verify removed both coverage directories. All three optimization-tmp-current-status checks returned zero. Final scoped /tmp scan empty.
+
 ## CP5128 Async replication sequence reads — 2026-12-31 06:21 SGT
 
 - agent-tools Makefile test PKG=./hat/hatCache RUN=^TestHTTPReplicatorRetrySequence$ with -count=1 -covermode=count and private profiles passed on 9e4ce2328 (19.23s) and after (20.54s). Both had zero scheduling wait.

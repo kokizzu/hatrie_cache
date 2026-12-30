@@ -2715,6 +2715,55 @@ func TestJournalBackedReplicationOutboxPersistsReferenceAndRestoresExactPayload(
 	}
 }
 
+func TestHTTPReplicatorIncrementalLag(t *testing.T) {
+	r := &HTTPReplicator{queue: make(chan replicationJob, 1)}
+	job := replicationJob{tasks: replicationGroupingBenchmarkTasks(128, 128)}
+	job.tasks[0].payload.Pairs = Map{replicationMetaSequence: uint64(90)}
+	check := func(source uint64, targets int) {
+		t.Helper()
+		stats := r.LastResult().Queue
+		if stats.SourceSequence != source || len(stats.LastAcknowledgedSequenceByTarget) != targets ||
+			len(stats.ReplicationLagByTarget) != targets {
+			t.Fatalf("unexpected source or target count: %+v", stats)
+		}
+		for node, ack := range stats.LastAcknowledgedSequenceByTarget {
+			if lag, ok := stats.ReplicationLagByTarget[node]; !ok || ack > source || lag != source-ack {
+				t.Fatalf("node %s source %d ack %d lag %d present %t", node, source, ack, lag, ok)
+			}
+		}
+	}
+	r.observeAsyncJob(job)
+	check(90, 128)
+	snapshot := r.LastResult().Queue
+	r.observeAsyncJob(job)
+	failed := ReplicationResult{Targets: []ReplicationTargetResult{{Node: "node-1"}}}
+	for i := 0; i < 8; i++ {
+		r.recordAsyncAttempt(job, failed, true)
+	}
+	check(90, 128)
+	partial := ReplicationResult{Targets: []ReplicationTargetResult{
+		{Node: "node-0", OK: true}, {Node: "node-1"}, {Node: "node-0", OK: true}, {OK: true},
+	}}
+	r.recordAsyncAttempt(job, partial, true)
+	r.recordAsyncAttempt(job, partial, false)
+	check(90, 128)
+	if snapshot.ReplicationLagByTarget["node-0"] != 90 || r.LastResult().Queue.ReplicationLagByTarget["node-0"] != 0 {
+		t.Fatal("snapshot changed or acknowledgment missing")
+	}
+	job.tasks[0].target.ID = "new"
+	job.tasks[0].payload.Pairs[replicationMetaSequence] = uint64(75)
+	r.observeAsyncJob(job)
+	check(90, 129)
+	r.recordAsyncAttempt(job, ReplicationResult{Targets: []ReplicationTargetResult{{Node: "restored", OK: true}}}, false)
+	check(90, 130)
+	job.tasks[0].payload.Pairs[replicationMetaSequence] = uint64(110)
+	r.recordAsyncAttempt(job, failed, false)
+	check(110, 130)
+	r.sequence = 110
+	r.nextReplicationSequence()
+	check(111, 130)
+}
+
 func TestHTTPReplicatorRetrySequence(t *testing.T) {
 	r := &HTTPReplicator{queue: make(chan replicationJob, 1)}
 	job := replicationJob{tasks: replicationGroupingBenchmarkTasks(2, 64)}
