@@ -7,6 +7,10 @@ test-cuckoo-snapshot-owned:
 test-cuckoo-snapshot-safety:
 	python3 -B scripts/restore_stale_page.py --cuckoo-owned-safety
 
+.PHONY: benchmark-cuckoo-snapshot-owned
+benchmark-cuckoo-snapshot-owned:
+	python3 -B scripts/restore_stale_page.py --cuckoo-owned-cpu
+
 .PHONY: test-bloom-snapshot-owned
 test-bloom-snapshot-owned:
 	bash scripts/test_primary_fixtures.sh bloom-owned

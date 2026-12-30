@@ -12,6 +12,7 @@ from sql_secondary_controls import require_fts205
 
 
 PLAN = gate.FTS259
+CUCKOO_INPUTS_SHA256 = "2975434e4fd15692a5fe8bd74e9223edcc6db94447bce7692a292ee91d33552c"
 CUCKOORESTORE_INPUTS_SHA256 = "0169cc36b2de57839f7bd16c38d09ce807ef32eb1224b7a87b012656674ff350"
 XORRESTORE_INPUTS_SHA256 = "947e2f08bc5512b69149949c083cbab85ab8b43f35fdd671c6d92d476881e0bc"
 HOTXOR_INPUTS_SHA256 = "84c3a501b72b44c234affbb0adb832f5fa00fcb175b816a4b9a42c5b334c51ea"
@@ -63,6 +64,7 @@ def storage_inputs(tmp, plan):
         gate.HOTXOR_LOAD: (".xor.inputs", HOTXOR_INPUTS_SHA256),
         gate.XORRESTORE: (".restore.inputs", XORRESTORE_INPUTS_SHA256),
         gate.CUCKOORESTORE: (".cuckoo.inputs", CUCKOORESTORE_INPUTS_SHA256),
+        gate.CUCKOO_OWNED: (".owned.inputs", CUCKOO_INPUTS_SHA256),
     }[plan]
     manifest = (tmp / ("primary" + suffix)).read_bytes()
     digest = hashlib.sha256(manifest).hexdigest()
@@ -82,7 +84,7 @@ def run(head, tmp):
     if metadata["primary_sha256"] == metadata[PLAN.candidate + "_sha256"]:
         raise ValueError("identical binaries")
     if PLAN in (gate.BASE64_BUFFER, gate.HOTBYTE_LOAD, gate.HOTFIXED_LOAD, gate.HOTXOR_LOAD,
-                gate.XORRESTORE, gate.CUCKOORESTORE):
+                gate.XORRESTORE, gate.CUCKOORESTORE, gate.CUCKOO_OWNED):
         metadata["inputs_sha256"] = storage_inputs(tmp, PLAN)
     elif PLAN in (gate.SPARSE_SPLIT, gate.ROARING_SPLIT, gate.HLL_OWNED, gate.BLOOM_OWNED,
                 gate.CMS_OWNED, gate.CMSROW_PAIRS, gate.QUANTILE_BORROWED, gate.TDIGEST_VIEW, gate.HLLPAYLOAD_VIEW):
@@ -126,6 +128,9 @@ if __name__ == "__main__":
         del sys.argv[1]
     elif sys.argv[1:2] == ["--bloom"]:
         PLAN = gate.BLOOM_OWNED
+        del sys.argv[1]
+    elif sys.argv[1:2] == ["--cuckoo-owned"]:
+        PLAN = gate.CUCKOO_OWNED
         del sys.argv[1]
     elif sys.argv[1:2] == ["--cuckoo-restore"]:
         PLAN = gate.CUCKOORESTORE

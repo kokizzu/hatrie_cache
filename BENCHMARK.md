@@ -69469,3 +69469,26 @@ reference and verified source fingerprints after each call. Both
 reproduced CP4996 allocation totals and CP4994 stack frames. The
 benchmark loop contains only Snapshot and assignment. CPU timing
 remains deferred pending paired controls.
+
+## CP4998 — Cuckoo snapshot encoding CPU controls
+
+Run `benchmark-cuckoo-snapshot-owned` only after FTS-205 finishes or
+is rejected and the host is quiet. Require synchronized clean master,
+unused receipts under `cuckoo-owned-001`, CP4996 resource checks and
+the ordered CP4997 digest in both builds. Screen 12 core intervals,
+monitor siblings and recheck the host after build and before warmup.
+
+Use one P, eight alternating pairs of 200 ms samples per case per
+phase. Require max/min at most 1.05 for both arms and paired ratios.
+All seven unchanged controls must pass before candidate warmup, with
+each ratio in [0.95, 1.05] and equal bytes and allocations per pair.
+For padded, dense, sparse and large require at least 5% less time by
+both median paired ratio and ratio of medians, fewer bytes and at
+least one fewer allocation in every pair. For omitted, zero and tiny
+reject growth in either timing metric or any pair's bytes or allocations.
+
+On 2026-12-30 all 69 simulations passed, including 119 baseline calls
+before comparison, instability in the final control, changed inputs,
+receipt reuse and missed savings. Both builds reproduced the heap and
+stack results and all three manifests. FTS-205 preflight rejected
+loads 22.93/20.14/19.75 above 8. No CPU samples or production changes.

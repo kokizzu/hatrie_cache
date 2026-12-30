@@ -548,7 +548,9 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
 
     if cpu:
         mode = "--hot-xor" if xor else "--hot-fixed" if fixed else "--hot-bytes"
-        if cuckoo:
+        if owned:
+            mode = "--cuckoo-owned"
+        elif cuckoo:
             mode = "--cuckoo-restore"
         elif restore:
             mode = "--xor-restore"
@@ -782,9 +784,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False, restore=False, cu
         from fts259_controls import gate, storage_inputs
         print("Hot byte inputs", storage_inputs(root, gate.HOTBYTE_LOAD), flush=True)
         if owned:
-            if (root / "primary.owned.inputs").read_bytes() != (root / "trial.owned.inputs").read_bytes():
-                raise ValueError("Cuckoo snapshot workloads differ")
-            print("7 Cuckoo snapshot inputs and expected outputs matched", flush=True)
+            print("Cuckoo snapshot inputs", storage_inputs(root, gate.CUCKOO_OWNED), flush=True)
         if cuckoo:
             print("Cuckoo restore inputs", storage_inputs(root, gate.CUCKOORESTORE), flush=True)
         if fixed:
@@ -952,6 +952,7 @@ def main():
     mode.add_argument("--cuckoo-restore", action="store_true")
     mode.add_argument("--cuckoo-owned", action="store_true")
     mode.add_argument("--cuckoo-owned-safety", action="store_true")
+    mode.add_argument("--cuckoo-owned-cpu", action="store_true")
     mode.add_argument("--cuckoo-restore-safety", action="store_true")
     mode.add_argument("--cuckoo-restore-cpu", action="store_true")
     mode.add_argument("--xor-restore-safety", action="store_true")
@@ -984,8 +985,8 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.cuckoo_owned or args.cuckoo_owned_safety:
-        hot_bytes(fixed=True, owned=True, safety=args.cuckoo_owned_safety)
+    if args.cuckoo_owned or args.cuckoo_owned_safety or args.cuckoo_owned_cpu:
+        hot_bytes(fixed=True, owned=True, safety=args.cuckoo_owned_safety, cpu=args.cuckoo_owned_cpu)
         return
     if args.cuckoo_restore or args.cuckoo_restore_safety or args.cuckoo_restore_cpu:
         hot_bytes(fixed=True, cuckoo=True, safety=args.cuckoo_restore_safety, cpu=args.cuckoo_restore_cpu)
