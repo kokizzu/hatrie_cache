@@ -69107,3 +69107,25 @@ Trial    █
 The frame remained 1,384 B. All 48 byte and 60 fixed inputs matched,
 with unchanged allocation counts on eight byte and twelve fixed fixtures.
 No CPU timing or production change.
+
+## CP4982 — XOR public hot loads
+
+`inspect-leveldb-hot-xor` and `test-leveldb-hot-xor-safety` passed
+on primary and the isolated CP4981 trial. Both passed vet and race
+checks. Each build ran 88 public XOR cases on LevelDB and Pebble with
+zero or eight local partitions. Built, staged and aligned CRLF records
+used caps one byte below, at and above the original size. Empty built
+records used unlimited and one-byte caps.
+
+The 44 successes checked loaded counts, stale removal, initial placement
+and both hydrated snapshots. Aligned CRLF kept the original cutoff and
+hydrated to the shorter fingerprint sequence with the replaced quartet
+removed. This verifies storage behavior only. The 44 failures checked
+the exact validation error and zero counts after a later record with an
+inconsistent item count. Rollback preserved the overwritten and stale
+keys and left neither new key present.
+
+Ordinary builds reproduced the CP4981 allocation table and 1,384 B
+frame. Race instrumentation changed staged allocations from six to
+nine on both builds. Exclude instrumented counts from the comparison.
+No CPU timing or production change.

@@ -494,7 +494,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False):
                   "FixedStructuredBinaryRecordsAcceptBase64Newlines",
                   "FixedStructuredStorageRejectsMalformedBase64")
     if xor:
-        tests += ("HotXorSizing", "SnapshotOperationValueSizeSupportsXorFilter",
+        tests += ("HotXorSizing", "HotXorLoad", "SnapshotOperationValueSizeSupportsXorFilter",
                   "LevelDBBinaryXorFilterUsesBinaryValuePayload", "LevelDBBinaryXorFilterEncodesStagedValues",
                   "LevelDBBinaryXorFilterStillReadsLegacyJSONPayload")
     fixed_costs, xor_costs = [], []
@@ -553,6 +553,7 @@ def hot_bytes(safety=False, cpu=False, fixed=False, xor=False):
                 rows = re.findall(r"xor-size-cost (\w+) (\d+)", result.stdout)
                 counts = {name: int(n) for name, n in rows}
                 if (result.stdout.count("--- PASS: TestHotXorSizing/") != 10 or len(rows) != 4
+                        or result.stdout.count("--- PASS: TestHotXorLoad/") != 88
                         or set(counts) != {"built", "empty", "aligned", "staged"}):
                     raise ValueError("missing XOR sizing coverage")
                 xor_costs.append(counts)
@@ -702,6 +703,7 @@ def main():
     mode.add_argument("--hot-bytes", action="store_true")
     mode.add_argument("--hot-fixed", action="store_true")
     mode.add_argument("--hot-xor", action="store_true")
+    mode.add_argument("--hot-xor-safety", action="store_true")
     mode.add_argument("--hot-fixed-safety", action="store_true")
     mode.add_argument("--hot-fixed-cpu", action="store_true")
     mode.add_argument("--hot-bytes-safety", action="store_true")
@@ -728,8 +730,11 @@ def main():
         parser.error("--mixed requires --string-decode --named-result")
     if args.named_result and not (args.string_decode or args.decode_resources):
         parser.error("--named-result requires a decoder check")
-    if args.hot_fixed or args.hot_fixed_safety or args.hot_fixed_cpu or args.hot_xor:
-        hot_bytes(fixed=True, safety=args.hot_fixed_safety, cpu=args.hot_fixed_cpu, xor=args.hot_xor)
+    if args.hot_xor or args.hot_xor_safety:
+        hot_bytes(fixed=True, safety=args.hot_xor_safety, xor=True)
+        return
+    if args.hot_fixed or args.hot_fixed_safety or args.hot_fixed_cpu:
+        hot_bytes(fixed=True, safety=args.hot_fixed_safety, cpu=args.hot_fixed_cpu)
         return
     if args.hot_bytes or args.hot_bytes_safety or args.hot_bytes_cpu:
         hot_bytes(safety=args.hot_bytes_safety, cpu=args.hot_bytes_cpu)

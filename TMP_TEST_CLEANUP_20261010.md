@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4982 XOR public hot loads — 2026-12-30 20:44 SGT
+
+- Baseline passed 108 checks in 3.87 s. Primary characterization passed 186 checks in 18.82 s.
+- The heavy helper ran `inspect-leveldb-hot-xor` in 30.16 s. Primary build/check took 4.59/3.49 s and trial 18.21/3.50 s. Verified `/tmp/hatrie-sql-in-l4cgmgt9` absent.
+- `test-leveldb-hot-xor-safety` passed in 103.03 s. Primary vet/build/check took 3.07/38.90/7.66 s and trial 3.40/40.49/9.12 s. Verified `/tmp/hatrie-sql-in-z1fybxud` absent. All four owned temporary audits returned zero.
+
 ## CP4981 Built XOR hot sizing — 2026-12-30 20:39 SGT
 
 - Baseline passed 35 checks in 2.63 s. Primary TestHotXorSizing passed 11 checks in 16.39 s.

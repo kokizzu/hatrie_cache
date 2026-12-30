@@ -79689,7 +79689,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 20:32 (0:03) CP4979 — [Populated hot load inputs](BENCHMARK.md#cp4979--populated-hot-load-inputs) matched all 60 cases across primary and trial, including 12 string controls.
 - [x] 2026-12-30 20:35 (0:02) CP4980 — [Populated hot load paired controls](BENCHMARK.md#cp4980--populated-hot-load-paired-controls) passed 57 simulated checks and both manifest checks.
 - [x] 2026-12-30 20:39 (0:02) CP4981 — [Built XOR hot sizing](BENCHMARK.md#cp4981--built-xor-hot-sizing) preserved 60 preparation checks per build and saved three allocations per built case. Staged costs unchanged.
-- [ ] CP4982 — Verify XOR public placement, hydration and rollback through both stores, including staged and aligned CRLF records. Run vet and race before timing.
+- [x] 2026-12-30 20:44 (0:03) CP4982 — [XOR public hot loads](BENCHMARK.md#cp4982--xor-public-hot-loads) passed 88 cases per build, vet and race. Ordinary allocation counts matched CP4981.
+- [ ] CP4983 — Pin matched XOR preparation and public store workloads with built, empty and staged controls. Check supported encodings before timing.
 - [ ] Populated hot load timing — Await FTS-205 and quiet host. Require CP4980 controls on all 60 cases.
 - [ ] Streamed hot byte timing — Missing FTS-205 and quiet host. Require CP4976 controls across 48 cells.
 - [ ] Snapshot Base64 timing — Missing FTS-205 result and quiet host. Require CP4972 controls on all 18 cells.

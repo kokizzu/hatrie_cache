@@ -9,7 +9,8 @@ import (
 	"time"
 )
 
-func TestHotXorSizing(t *testing.T) {
+func hotXorSnapshots(t testing.TB) (built, staged, aligned xorFilterSnapshot) {
+	t.Helper()
 	filter, err := newXorFilterData(8)
 	if err != nil {
 		t.Fatal(err)
@@ -17,11 +18,20 @@ func TestHotXorSizing(t *testing.T) {
 	if _, err := filter.AddOne("alpha", "beta"); err != nil {
 		t.Fatal(err)
 	}
-	staged := filter.Snapshot()
+	staged = filter.Snapshot()
 	if err := filter.Build(); err != nil {
 		t.Fatal(err)
 	}
-	built := filter.Snapshot()
+	built = filter.Snapshot()
+	aligned = built
+	// Four ignored characters replace a whole quartet without changing
+	// the encoded length used for the hot load decision.
+	aligned.Fingerprints = built.Fingerprints[:4] + "\r\n\r\n" + built.Fingerprints[8:]
+	return built, staged, aligned
+}
+
+func TestHotXorSizing(t *testing.T) {
+	built, staged, aligned := hotXorSnapshots(t)
 	empty := xorFilterSnapshot{Built: true, ExpectedItems: 8}
 	raw := built.Fingerprints
 	with := func(encoded string) xorFilterSnapshot {
@@ -29,9 +39,6 @@ func TestHotXorSizing(t *testing.T) {
 		v.Fingerprints = encoded
 		return v
 	}
-	// Four ignored characters can replace a whole quartet. Preserve the
-	// historical size decision even though the payload decodes shorter.
-	aligned := with(raw[:4] + "\r\n\r\n" + raw[8:])
 	decoded, err := base64.StdEncoding.DecodeString(aligned.Fingerprints)
 	if err != nil || int64(len(decoded)) != int64(built.BlockLength)*3-3 {
 		t.Fatal("expected one fewer decoded triple")
@@ -165,6 +172,13 @@ func inconsistentHotEntry(entry snapshotEntry) snapshotEntry {
 		v := *entry.CuckooFilter
 		v.Count = 0
 		entry.CuckooFilter = &v
+	case "xor_filter":
+		v := *entry.XorFilter
+		v.Items = 0
+		if entry.XorFilter.Items == 0 {
+			v.Items = 1
+		}
+		entry.XorFilter = &v
 	}
 	return entry
 }
@@ -185,26 +199,59 @@ func TestPopulatedHotFixedCosts(t *testing.T) {
 
 func TestPopulatedHotFixedLoad(t *testing.T) {
 	for _, entry := range populatedHotEntries(t) {
-		size, err := snapshotOperationValueSize(snapshotOperation{entry: entry})
-		if err != nil || size < 2 {
-			t.Fatalf("%s size %d, error %v", entry.Type, size, err)
+		checkHotLoadBoundaries(t, entry.Type, entry, entry)
+	}
+}
+
+func TestHotXorLoad(t *testing.T) {
+	built, staged, aligned := hotXorSnapshots(t)
+	for _, tc := range []struct {
+		name  string
+		value xorFilterSnapshot
+	}{
+		{"built", built},
+		{"staged", staged},
+		{"aligned", aligned},
+		{"empty", xorFilterSnapshot{Built: true, ExpectedItems: 8}},
+	} {
+		entry := snapshotEntry{Type: "xor_filter", XorFilter: &tc.value,
+			Stats: &KeyStats{Reads: 1000, Hits: 1000, LastHit: time.Unix(1700000000, 0).UTC()}}
+		want := entry
+		if tc.name == "aligned" {
+			// Hydration re-encodes only the bytes present after CRLF removal.
+			v := built
+			v.Fingerprints = built.Fingerprints[:4] + built.Fingerprints[8:]
+			want.XorFilter = &v
 		}
-		for _, backend := range []StorageBackend{StorageBackendLevelDB, StorageBackendPebble} {
-			for _, parts := range []int{0, 8} {
-				for _, limit := range []int64{size - 1, size, size + 1} {
-					for _, bad := range []bool{false, true} {
-						name := fmt.Sprintf("%s/%s/p%d/limit%d/bad%t", entry.Type, backend, parts, limit, bad)
-						t.Run(name, func(t *testing.T) {
-							checkPopulatedHotLoad(t, entry, backend, parts, size, limit, bad)
-						})
-					}
+		checkHotLoadBoundaries(t, tc.name, entry, want)
+	}
+}
+
+func checkHotLoadBoundaries(t *testing.T, label string, entry, hydrated snapshotEntry) {
+	t.Helper()
+	size, err := snapshotOperationValueSize(snapshotOperation{entry: entry})
+	if err != nil || (size < 2 && label != "empty") || (label == "empty" && size != 0) {
+		t.Fatalf("%s size %d, error %v", label, size, err)
+	}
+	limits := []int64{size - 1, size, size + 1}
+	if size == 0 {
+		limits = []int64{0, 1}
+	}
+	for _, backend := range []StorageBackend{StorageBackendLevelDB, StorageBackendPebble} {
+		for _, parts := range []int{0, 8} {
+			for _, limit := range limits {
+				for _, bad := range []bool{false, true} {
+					name := fmt.Sprintf("%s/%s/p%d/limit%d/bad%t", label, backend, parts, limit, bad)
+					t.Run(name, func(t *testing.T) {
+						checkPopulatedHotLoad(t, entry, hydrated, backend, parts, size, limit, bad)
+					})
 				}
 			}
 		}
 	}
 }
 
-func checkPopulatedHotLoad(t *testing.T, entry snapshotEntry, backend StorageBackend, parts int, size, limit int64, bad bool) {
+func checkPopulatedHotLoad(t *testing.T, entry, hydrated snapshotEntry, backend StorageBackend, parts int, size, limit int64, bad bool) {
 	store, err := OpenPersistentStoreWithFormat(t.TempDir(), backend, DefaultStorageFormat)
 	if err != nil {
 		t.Fatal(err)
@@ -249,13 +296,13 @@ func checkPopulatedHotLoad(t *testing.T, entry snapshotEntry, backend StorageBac
 	if result != want || err != nil || len(entries) != 2 || target.Exists("stale") {
 		t.Fatalf("load %+v, %v, want %+v and two fresh keys", result, err, want)
 	}
-	entry.Stats = nil
+	hydrated.Stats = nil
 	for i, key := range []string{"a", "b"} {
 		if entries[i].Key != key || entries[i].Value.IsLevelDBReference() != (limit < size) {
 			t.Fatalf("unexpected initial placement for %q", key)
 		}
-		entry.Key = key
-		if target.Get(key).IsLevelDBReference() || !reflect.DeepEqual(fixedHotSnapshot(t, target, key), entry) {
+		hydrated.Key = key
+		if target.Get(key).IsLevelDBReference() || !reflect.DeepEqual(fixedHotSnapshot(t, target, key), hydrated) {
 			t.Fatalf("hydrated %q differs from original", key)
 		}
 	}

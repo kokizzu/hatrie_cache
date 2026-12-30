@@ -14,6 +14,10 @@ profile-restore-stale-store:
 inspect-leveldb-hot-xor:
 	python3 -B scripts/restore_stale_page.py --hot-xor
 
+.PHONY: test-leveldb-hot-xor-safety
+test-leveldb-hot-xor-safety:
+	python3 -B scripts/restore_stale_page.py --hot-xor-safety
+
 .PHONY: inspect-leveldb-hot-fixed
 inspect-leveldb-hot-fixed:
 	python3 -B scripts/restore_stale_page.py --hot-fixed
