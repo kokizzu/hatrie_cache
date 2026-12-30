@@ -79671,7 +79671,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 19:02 (0:03) CP4961 — [HyperLogLog HAG1 payload view](BENCHMARK.md#cp4961--hyperloglog-hag1-payload-view) saved one allocation in all 51 cases. SQL checks passed in both builds.
 - [x] 2026-12-30 19:07 (0:03) CP4962 — [HyperLogLog payload safety](BENCHMARK.md#cp4962--hyperloglog-payload-safety) matched 61 errors and passed 73 race checks per build plus vet.
 - [x] 2026-12-30 19:12 (0:02) CP4963 — [HyperLogLog CPU controls](BENCHMARK.md#cp4963--hyperloglog-payload-cpu-controls) matched all 52 inputs, reproduced the TDigest manifest and passed 45 simulated checks.
-- [ ] CP4964 — Screen Count-Min HAG1 decode for ownership, package boundaries and previous attempts without expanding the public API.
+- [x] 2026-12-30 19:18 (0:04) CP4964 — [Count-Min HAG1 zero counters](BENCHMARK.md#cp4964--count-min-hag1-zero-counters) parked. Only three explicit-zero inputs saved allocations. Omitted counters and populated inputs were unchanged.
+- [ ] CP4965 — Check the earlier Count-Min restore regression, production callers and failure history before selecting a distinct mechanism.
 - [ ] HyperLogLog payload timing — Await FTS-205, quiet host and CP4963 unchanged controls. Separate from snapshot writer timing.
 - [ ] TDigest payload timing — Missing FTS-205 receipt and host load above 8. Require CP4960 controls before candidate timing.
 - [ ] Quantile timing — CP4956 memory hold supersedes the scheduling order. No unchanged replay. Require new retention evidence or a materially different mechanism before FTS-205, host and CP4950 checks.

@@ -1,5 +1,9 @@
 # Sketch and filter benchmark coverage
 
+.PHONY: test-cms-decode-heap
+test-cms-decode-heap:
+	bash scripts/test_primary_fixtures.sh cms-decode
+
 .PHONY: test-hll-payload-inputs benchmark-hll-payload
 benchmark-hll-payload:
 	bash scripts/test_primary_fixtures.sh hll-payload-cpu

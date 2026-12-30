@@ -29,6 +29,7 @@ trap 'exit 143' TERM
 printf 'base=%s scratch=%s\n' "$base" "$scratch"
 git archive "$base" -- go.mod go.sum hat internal | tar -x -C "$scratch"
 case ${1:-restore-multiset} in
+    cms-decode) fixtures=(hat/hatCache/count_min_decode_test.go) ;;
     hll-payload|hll-payload-safety|hll-payload-inputs|hll-payload-cpu)
         fixtures=(hat/hatDataStructure/hyperloglog_decode_test.go hat/hatDataStructure/partial_aggregate_envelope_benchmark_test.go) ;;
     tdigest-decode|tdigest-payload|tdigest-safety|tdigest-inputs|tdigest-cpu) fixtures=(hat/hatDataStructure/tdigest_decode_test.go) ;;
@@ -109,6 +110,31 @@ done
 cd "$scratch"
 mkdir cache tmp
 export GOCACHE="$scratch/cache" TMPDIR="$scratch/tmp" GOTMPDIR="$scratch/tmp" GOWORK=off
+if [[ ${1:-} == cms-decode ]]; then
+    codec=hat/hatCache/partial_aggregate_state.go
+    for arm in primary early; do
+        started=$SECONDS
+        if [[ $arm == early ]]; then
+            test "$(grep -Fc 'if !countMinSketchRawHasCounters(raw) && total == 0 {' "$codec")" -eq 1
+            test "$(grep -Fc 'out.counters = make([]uint32, expected/4)' "$codec")" -eq 1
+            sed -i '/if !countMinSketchRawHasCounters(raw) && total == 0 {/,/^\s*}/d
+                /out.counters = make(/i\
+    if total == 0 && !countMinSketchRawHasCounters(raw) { return out, nil }' "$codec"
+        fi
+        go test -mod=readonly -c -o "$arm.test" ./hat/hatCache
+        GOMAXPROCS=1 HATRIE_CMS_DECODE_HEAP=1 ./"$arm.test" -test.v \
+            -test.run '^TestCountMinSketch(AggregateState|Merge)' | tee "$arm.log"
+        sed -n 's/^.*: cms-decode-heap //p' "$arm.log" > "$arm.heap"
+        test "$(wc -l < "$arm.heap")" -eq 7
+        echo "$arm checks including build in $((SECONDS-started))s"
+    done
+    paste primary.heap early.heap | awk '
+        {print}
+        NF != 6 || $1 != $4 || seen[$1]++ || $5 > $2 || $6 > $3 {bad=1}
+        /^zero/ {targets++; if ($5 >= $2 || $6 >= $3) bad=1}
+        END {if (bad || targets != 3 || length(seen) != 7) exit 1}'
+    exit 0
+fi
 if [[ ${1:-} == tdigest-* || ${1:-} == hll-payload* ]]; then
     codec=hat/hatDataStructure/tdigest_aggregate_state.go
     if [[ $1 == hll-payload* ]]; then codec=hat/hatDataStructure/partial_aggregate_state.go; fi

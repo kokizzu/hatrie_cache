@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4964 Count-Min HAG1 — 2026-12-30 19:18 SGT
+
+On 4496170ae, seven baseline checks passed in 16.03s and 16 expanded
+checks in 16.91s. The first heavy `test-cms-decode-heap` stopped at
+primary instability after 46.37s. The revised ten-decode batches passed
+in 76.98s (57s primary, 19s early including builds). No queue wait.
+Verified removal of `/tmp/hatrie-primary-fixtures.qCtTF9yL` and
+`/tmp/hatrie-primary-fixtures.kkYjbaG7`. Zero owned paths after each run.
+
 ## CP4963 HyperLogLog inputs — 2026-12-30 19:12 SGT
 
 On 744e3d147, 67 focused checks took 4.89s. The heavy target

@@ -68554,3 +68554,47 @@ Require strictly fewer bytes and allocations in every comparison pair.
 `make -s benchmark-hll-payload` stopped on the missing prerequisite
 before building or claiming a receipt. No CPU measurements or production
 changes. CP4961 allocation results cover the original 51 cases only.
+
+## CP4964 — Count-Min HAG1 zero counters
+
+The root API exposes the decoder. No other tracked production caller
+was found. Keep the public envelope copy across the package boundary.
+The HAG1 reader allocates counters before discarding an explicit zero
+array. Test the snapshot reader's early check after shape and length
+validation. Skip the raw scan for positive totals and preserve row
+validation. Previous compact versus JSON results and snapshot writer
+work did not test this branch. No matching rejection was found.
+
+In scratch require six identical 100-decode batches with one P and no
+GC per sample. Require fewer allocations and bytes on explicit zeros
+at 1×1, 2048×4 and 8193×4. Allow no increases on omitted counters,
+last-column hits, saturation or the original 20,000-key workload.
+Check nil normalization, ownership, malformed lengths and nonzero
+counters at zero total. Keep production unchanged pending CPU evidence.
+
+The primary 8193×4 zero case failed stability on sample 1 (300
+allocations, 27,854,400 bytes). The initial diagnostic omitted the
+previous sample and GC delta, so the cause is unresolved. No candidate
+ran. Use the CP4961 ten-decode batch size on both arms to bound transient
+allocation. Keep all seven workloads and six identical batches per case,
+report both observations and GC delta on failure. Discard initial samples.
+
+On 4496170ae, `make -s test-cms-decode-heap` passed 16 checks in each
+build. All six ten-decode batches agreed. Per-decode averages below use
+only that run. Each block represents about five percentage points saved.
+
+| Input | Allocations primary → early | Bytes primary → early | Saved |
+| --- | ---: | ---: | :--- |
+| Empty, counters omitted | 2 → 2 | 24 → 24 | 0% |
+| Explicit zero 1×1 | 3 → 2 | 32 → 24 | █████ 25% |
+| Explicit zero 2048×4 | 3 → 2 | 73,744 → 40,976 | █████████ 44.4% |
+| Explicit zero 8193×4 | 3 → 2 | 278,544 → 139,280 | ██████████ 50.0% |
+| Last column | 3 → 3 | 73,744 → 73,744 | 0% |
+| 20,000 keys | 3 → 3 | 73,744 → 73,744 | 0% |
+| Saturated | 3 → 3 | 36.8 → 36.8 | 0% |
+
+Park after the allocation screen. Only explicitly encoded zero arrays
+saved space. The constructor leaves counters nil and restore normalizes
+zeros back to nil. The test constructed these arrays internally. Require
+evidence of a representative producer or a distinct populated-state
+benefit before further qualification. No CPU timing or production edit.
