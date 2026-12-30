@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP4995 Cuckoo snapshot retention — 2026-12-30 21:45 SGT
+
+The focused retention baseline waited 33.25s and passed seven checks
+in 15.91s. `test-cuckoo-snapshot-safety` passed in 104.01s. Baseline
+vet/build/race took 2.95/35.10/6.61s and trial stages took
+15.63/36.09/7.26s. Verified removal of `/tmp/hatrie-sql-in-7px5i7kl`.
+Both owned-temp audits returned zero. Reuse until the covered code,
+encoder or safety workload changes.
+
 ## CP4994 Cuckoo snapshot output — 2026-12-30 21:40 SGT
 
 The 64 baseline checks waited 123.57s and passed in 2.70s. The wire

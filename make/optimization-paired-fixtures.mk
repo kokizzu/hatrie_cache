@@ -3,6 +3,10 @@
 test-cuckoo-snapshot-owned:
 	python3 -B scripts/restore_stale_page.py --cuckoo-owned
 
+.PHONY: test-cuckoo-snapshot-safety
+test-cuckoo-snapshot-safety:
+	python3 -B scripts/restore_stale_page.py --cuckoo-owned-safety
+
 .PHONY: test-bloom-snapshot-owned
 test-bloom-snapshot-owned:
 	bash scripts/test_primary_fixtures.sh bloom-owned

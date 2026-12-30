@@ -69413,3 +69413,17 @@ to 112 B and the encoder helper from 128 to 80 B. Including two return
 addresses, the path through the caller of Encode fell from 1616 to
 1560 B. Both builds matched the 48 byte and 60 fixed workload inputs
 and all 20 allocation controls. Production is unchanged. No CPU timing.
+
+## CP4995 — Cuckoo snapshot retention
+
+On 2026-12-30, `test-cuckoo-snapshot-safety` passed vet and focused
+race checks with four Ps on c8644fbcd and the CP4994 isolated encoder.
+Four parallel readers each retained 32 snapshots of a seeded cache
+entry while a writer attempted 128 additions. The live count and
+fingerprints changed. After replacing the filter and forcing GC, the
+initial snapshot and all 128 saved results still matched independent
+string copies. All 128 restored and re-encoded exactly.
+
+Both builds passed seven wire and eight binary writer cases, journal
+replay and LevelDB compatibility checks. The 48 byte and 60 fixed
+workload manifests matched. No CPU timing or production change.
