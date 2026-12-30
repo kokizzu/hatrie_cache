@@ -808,6 +808,18 @@ class BloomFrameTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             frames.ranked_frames(source + fix, words=True)
 
+    def test_sparse_seed_preserves_scoring_and_copies_values(self):
+        source = frames.ranked_insertion_source()
+        with tempfile.TemporaryDirectory() as tmp:
+            frames.ranked_sparse_seed_overlay(tmp)
+            text = (Path(tmp) / source.name).read_text()
+        loop = "for _, term := range index.seedRanked(&candidates, terms) {"
+        self.assertIn("copy(values, cs[0].values)", text)
+        self.assertIn("min(n+n/2, roaringBitmapArrayMaxSize+1)", text)
+        original = source.read_text()
+        start = original.index("for _, term := range terms {", original.index("candidates := NewRoaringBitmap()"))
+        self.assertTrue(text.startswith(original[:start] + loop + original[original.index("\n", start):]))
+
     def test_borrow_spare_changes_only_union(self):
         source = frames.ranked_insertion_source()
         with tempfile.TemporaryDirectory() as tmp:

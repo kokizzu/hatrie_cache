@@ -6,6 +6,37 @@ import (
 	"testing"
 )
 
+func TestFTS150SparseSeedOwnership(t *testing.T) {
+	for _, size := range []int{31, 32, 2049, 4095, 4096, 4097} {
+		idx := NewRankedTokenPostingsIndex()
+		for row := 1; row <= size; row++ {
+			idx.Upsert(uint32(row), "alpha common")
+		}
+		// Inserting a smaller value shifts the original array. At 4096
+		// values the union also promotes and clears its private slice.
+		idx.Upsert(0, "beta common")
+		idx.Upsert(65536, "gamma")
+		idx.Upsert(math.MaxUint32, "gamma")
+		seed := idx.postings[idx.termIDs["alpha"]]
+		if len(seed.containers) != 1 || seed.containers[0].isBitmap() != (size > RoaringBitmapArrayMaxSize) {
+			t.Fatalf("unexpected seed layout at size %d", size)
+		}
+		before := make([]RoaringBitmapSnapshot, len(idx.postings))
+		for id, posting := range idx.postings {
+			before[id] = posting.Snapshot()
+		}
+		for _, query := range []string{"alpha beta", "alpha beta gamma", "alpha common", "alpha", "gamma"} {
+			checkFTS112(t, idx, query, TokenPostingsRankOptions{Limit: 10})
+			checkFTS112(t, idx, query, TokenPostingsRankOptions{Limit: size + 4, K1: 2})
+			for id, posting := range idx.postings {
+				if !reflect.DeepEqual(posting.Snapshot(), before[id]) {
+					t.Fatalf("%q mutated posting %d at size %d", query, id, size)
+				}
+			}
+		}
+	}
+}
+
 func TestFTS147SeedAfterSparse(t *testing.T) {
 	idx := NewRankedTokenPostingsIndex()
 	for i := uint32(0); i <= RoaringBitmapArrayMaxSize; i++ {

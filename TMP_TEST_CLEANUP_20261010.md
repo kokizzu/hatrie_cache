@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5021 Private sparse seed — 2026-12-30 23:39 SGT
+
+- [x] `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatDataStructure 'RUN=^Test(FTS150SparseSeedOwnership|FTS150Positions|FTS147SeedOwnership|FTS148Concurrent)$'` passed 14 checks on unchanged production in 5.16s. test-rpd197-frames caught the missing sparse overlay in 0.75s then passed 126 tests in 0.75s. test-fts073-controls passed 337 tests in 74.569s.
+- [x] Heavy helper fts147sparse-positions took 12.36s (builds 0.64/4.53s), fts147sparse-race 33.06s (10.42/10.66s). Both waits zero. Verified /tmp/fts150map-001-mzmxzcfg and /tmp/fts150map-001-oobf1gm2 absent. Six immediate optimization-tmp-current-status checks returned zero.
+
 ## CP5020 Ranked sparse allocation sites — 2026-12-30 23:34 SGT
 
 - [x] test-rpd197-frames failed on the missing parser in 0.71s then passed 125 tests in 0.71s. The heavy helper ran fts206borrow-positions in 15.21s with zero wait and 4.14s per build. Verified /tmp/fts150map-001-m8j7_q9j absent. All three immediate optimization-tmp-current-status checks returned zero.

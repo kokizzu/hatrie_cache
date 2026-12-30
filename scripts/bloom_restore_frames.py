@@ -648,7 +648,7 @@ def inspect_ranked(arm, binary, env):
     if draining:
         selector += "|^" + re.escape(PACKAGE + drain) + "$"
     seed = "(*TokenPostingsIndex).seedRanked"
-    seeded = arm in (FTS147SEED.candidate, FTS147FIND.candidate, FTS147BLOCKS.candidate)
+    seeded = arm in (FTS147SEED.candidate, FTS147FIND.candidate, FTS147BLOCKS.candidate, "sparseSeed")
     if seeded:
         selector += "|^" + re.escape(PACKAGE + seed) + "$"
     if typed_init or arm == FTS206INIT.candidate:
@@ -1011,6 +1011,10 @@ def ranked_hole_overlay(tmp):
     return write_position_overlay(tmp, source, ranked_hole_repair(type_ranked_insertion(source.read_text())))
 
 
+def ranked_sparse_seed_overlay(tmp):
+    return ranked_seed_overlay(tmp, sparse=True)
+
+
 def ranked_spare_source():
     source, text = ranked_drain_source(narrow=True)
     text = ranked_hole_repair(type_ranked_insertion(text))
@@ -1125,6 +1129,7 @@ def main():
     destinations = ("fts113", "fts201", "fts205", "fts205drain", "fts206drain", "fts206spare",
                     "fts206init", "fts194suffix", "fts205initsuffix")
     group.add_argument("--spare-drain-race", action="store_true")
+    group.add_argument("--sparse-seed", choices=("positions", "race"))
     group.add_argument("--borrow-spare", choices=("reuse", "short", "ranked", "positions", "single", "race"))
     group.add_argument("--reserved-drain-race", action="store_true")
     group.add_argument("--typed-drain-race", action="store_true")
@@ -1168,6 +1173,21 @@ def main():
     group.add_argument("--subscription-storage", action="store_true")
     group.add_argument("--functional-indexed", choices=("storage", "race"))
     args = parser.parse_args()
+    if args.sparse_seed:
+        spec = replace(FTS150MAP, candidate="sparseSeed",
+                       required=(*FTS150MAP.required, "FTS150SparseSeedOwnership", "FTS147SeedOwnership"),
+                       test_pattern=FTS150MAP.test_pattern.replace("FTS150|", "FTS147SeedOwnership|FTS150|"))
+        if args.sparse_seed == "race":
+            paired_binaries(spec, ranked_sparse_seed_overlay, parity_only=True, race=True)
+            return
+
+        def inspect_sparse(arm, binary, env):
+            frames[arm] = inspect_ranked(arm, binary, env)
+            if arm != "primary" and not fits(frames["primary"], frames[arm]):
+                raise RuntimeError("sparse seed frame growth")
+
+        compare_query_memory(spec, ranked_sparse_seed_overlay, "positions", inspect_binary=inspect_sparse)
+        return
     if args.borrow_spare:
         base, _ = ranked["fts206spare"]
         spec = replace(base, required=tuple(dict.fromkeys(base.required + FTS112COVER.required)),

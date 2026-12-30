@@ -70060,3 +70060,41 @@ and int-map layouts closed. CP4334 merged two sparse lists and
 CP4645–4648 targeted dense seeds. A private sparse seed can instead
 avoid repeated growth on these overlapping lists. No production
 change or CPU measurement.
+
+## CP5021 — Private sparse seed for ranked unions
+
+On 7a0a6fb66, Go 1.26.11 linux/amd64, test the sparse array cost
+identified in CP5020 independently of CP5019. For two or more resolved
+terms, copy the first posting only when it has one sparse container
+with at least 32 values. Reserve min(n + floor(n/2), 4097) slots.
+The cap permits the insertion that promotes an array to a bitmap.
+Skip the copied posting only during union construction. The scorer
+still sees every term in order. Keep CP4645's dense clone closed.
+
+Use make fts147sparse-positions and make fts147sparse-race. Both
+builds passed ten workloads and eleven extra checks each, including
+the unchanged scoring oracle, concurrent queries and posting snapshots
+before and after low-key insertion and promotion. AllocsPerRun(5)
+counts come from TestFTS150Positions. Each profile uses eight calls
+in a fresh single-P process with memprofilerate=1. All 20 profiles
+retained zero query bytes. Blocks round savings to ten percentage points.
+
+| Case | Allocations primary → trial | Primary B/query | Trial B/query | Saved B | Reduction |
+|---|---:|---:|---:|---:|---|
+| wide | 40 → 31 | 9664 | 6216 | 3448 | 35.7% ████ |
+| repeated | 40 → 30 | 12848 | 5304 | 7544 | 58.7% ██████ |
+| boundary | 39 → 31 | 7232 | 4936 | 2296 | 31.7% ███ |
+| above | 39 → 31 | 7232 | 4936 | 2296 | 31.7% ███ |
+| large | 35 → 31 | 3392 | 3240 | 152 | 4.5% – |
+| tiny | 15 → 15 | 496 | 496 | 0 | 0.0% – |
+| single | 32 → 32 | 2336 | 2336 | 0 | 0.0% – |
+| missing | 2 → 2 | 132 | 132 | 0 | 0.0% – |
+| spread | 41 → 30 | 19344 | 9112 | 10232 | 52.9% █████ |
+| collision | 41 → 30 | 19344 | 9112 | 10232 | 52.9% █████ |
+
+All ten primary totals reproduced CP5020. Seven cases eliminated
+array growth in add and three tied. The private copy is included in
+trial totals. Caller and scoring frames remained 736 and 248 B.
+The 64 B setup helper returns before traversal. Check disjoint inputs
+and growth beyond the reserved capacity before scheduling CPU tests.
+No production edit or CPU timing.

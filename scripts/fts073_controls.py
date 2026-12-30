@@ -4441,7 +4441,7 @@ def ranked_blocks_overlay(tmp):
     return ranked_seed_overlay(tmp, blocks=True)
 
 
-def ranked_seed_overlay(tmp, *, find=False, blocks=False):
+def ranked_seed_overlay(tmp, *, find=False, blocks=False, sparse=False):
     source, raw = ranked_sparse_source()
     text = raw.decode()
     start = text.index("\tfor _, term := range terms {", text.index("candidates := NewRoaringBitmap()"))
@@ -4465,7 +4465,21 @@ func (index *TokenPostingsIndex) seedRanked(out *RoaringBitmap, terms []tokenPos
 	return terms[1:]
 }
 """
-    if blocks:
+    if sparse:
+        helper = helper.replace("dense payload", "sparse payload")
+        helper = helper[:helper.index("\tcs :=")] + """	cs := index.postings[terms[0].termID].containers
+	if len(cs) != 1 || cs[0].bits != nil || len(cs[0].values) < 32 {
+		return terms
+	}
+	n := len(cs[0].values)
+	values := make([]uint16, n, min(n+n/2, roaringBitmapArrayMaxSize+1))
+	copy(values, cs[0].values)
+	out.containers = []roaringBitmapContainer{{key: cs[0].key, values: values, cardinality: cs[0].cardinality}}
+	out.count = uint64(cs[0].cardinality)
+	return terms[1:]
+}
+"""
+    elif blocks:
         helper = helper[:helper.index("\tcs :=")] + """	first := index.postings[terms[0].termID]
 	if len(first.containers) < 2 {
 		return terms
