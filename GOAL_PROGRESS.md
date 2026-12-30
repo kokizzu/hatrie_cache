@@ -79821,7 +79821,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 05:13 (0:01) CP5111 — [Direct HAD1 frame encoding](BENCHMARK.md#cp5111--direct-had1-frame-encoding). Recovered the encoder from 78d5d9b78. Two allocations fell to at most one across five sizes. Passed 40 focused and 238 pipeline race checks.
 - [x] 2026-12-31 05:15 (0:01) CP5112 — [Direct HAD1 compaction](BENCHMARK.md#cp5112--direct-had1-compaction). Compact fell from 96 allocations to 32 for 64 mixed records. File parity, replay, failed replacement checks and 239 pipeline race checks passed.
 - [x] 2026-12-31 05:19 (0:02) CP5113 — [Bounded HAD1 replay sizing](BENCHMARK.md#cp5113--bounded-had1-replay-sizing). Rejected extra retained capacity on large ledgers. Mixed 1024-record capacity fell from 1396 to 1024. Passed 10 focused checks and 241 pipeline race checks.
-- [ ] CP5114 — Screen repeated source strings during HAD1 replay. Check identical, alternating and unique sources, ownership, malformed inputs and memory costs before implementation.
+- [x] 2026-12-31 05:24 (0:03) CP5114 — [HAD1 source reuse](BENCHMARK.md#cp5114--had1-source-reuse). One and two sources fell from 129 allocations to 66 and 67. Three-way and unique stayed at 129. Passed 20 focused checks and 243 pipeline race checks.
+- [ ] CP5115 — Screen SinkBackpressureRegistry.Snapshot sorting for prior rejections, detached status parity, ordering and allocation baselines before changing production.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

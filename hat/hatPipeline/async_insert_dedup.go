@@ -609,7 +609,7 @@ func decodeAsyncInsertDedupFrames(data []byte) ([]AsyncInsertDedupRecord, error)
 		if crc32.Checksum(payload, asyncInsertDedupCRCTable) != wantChecksum {
 			return nil, ErrAsyncInsertDedupCorrupt
 		}
-		record, err := decodeAsyncInsertDedupRecord(payload)
+		record, err := decodeAsyncInsertDedupRecord(payload, records)
 		if err != nil {
 			return nil, fmt.Errorf("%w: %v", ErrAsyncInsertDedupCorrupt, err)
 		}
@@ -622,12 +622,23 @@ func decodeAsyncInsertDedupFrames(data []byte) ([]AsyncInsertDedupRecord, error)
 	return records, nil
 }
 
-func decodeAsyncInsertDedupRecord(payload []byte) (AsyncInsertDedupRecord, error) {
+// Reuse owned strings for consecutive or alternating sources without
+// retaining the ledger bytes or building a per-ledger dictionary.
+func replayDedupSource(raw []byte, previous []AsyncInsertDedupRecord) string {
+	for i := len(previous) - 1; i >= 0 && i >= len(previous)-2; i-- {
+		if string(raw) == previous[i].Source {
+			return previous[i].Source
+		}
+	}
+	return string(raw)
+}
+
+func decodeAsyncInsertDedupRecord(payload []byte, previous []AsyncInsertDedupRecord) (AsyncInsertDedupRecord, error) {
 	sourceLength, sourceBytes, ok := readAsyncInsertDedupUvarint(payload)
 	if !ok || sourceLength > MaxAsyncInsertDedupSourceBytes || len(sourceBytes) < int(sourceLength) {
 		return AsyncInsertDedupRecord{}, ErrAsyncInsertDedupInvalid
 	}
-	source := string(sourceBytes[:sourceLength])
+	source := replayDedupSource(sourceBytes[:sourceLength], previous)
 	payload = sourceBytes[sourceLength:]
 	idLength, idBytes, ok := readAsyncInsertDedupUvarint(payload)
 	if !ok || idLength > MaxAsyncInsertDedupIDBytes || len(idBytes) < int(idLength) {

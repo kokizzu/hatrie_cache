@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/binary"
+	"errors"
+	"fmt"
 	"hash/crc32"
 	"os"
 	"path/filepath"
@@ -19,6 +21,67 @@ func dedupEncodingFixture(n int) AsyncInsertDedupRecord {
 		r.Digest[i] = byte(i)
 	}
 	return r
+}
+
+func TestAsyncInsertDedupReplaySources(t *testing.T) {
+	for _, sources := range []int{1, 2, 3, 64} {
+		var wire []byte
+		var want []AsyncInsertDedupRecord
+		for i := 0; i < 64; i++ {
+			r := dedupEncodingFixture(16)
+			r.Source = fmt.Sprintf("source-%02d", i%sources)
+			r.ID = fmt.Sprintf("insert-%02d", i)
+			r.ExpiresAt = r.ExpiresAt.UTC()
+			frame, err := encodeAsyncInsertDedupFrame(r)
+			if err != nil {
+				t.Fatal(err)
+			}
+			wire = append(wire, frame...)
+			want = append(want, r)
+		}
+		var got []AsyncInsertDedupRecord
+		n := testing.AllocsPerRun(100, func() {
+			var err error
+			got, err = decodeAsyncInsertDedupFrames(wire)
+			if err != nil || !slices.Equal(got, want) {
+				t.Fatalf("sources=%d replay mismatch: %v", sources, err)
+			}
+		})
+		clear(wire)
+		if !slices.Equal(got, want) {
+			t.Fatal("decoded identities alias the ledger")
+		}
+		limit := 1 + len(want)*2
+		if sources <= 2 {
+			limit = 1 + len(want) + sources
+		}
+		t.Logf("sources=%d allocations=%g", sources, n)
+		if n > float64(limit) {
+			t.Errorf("sources=%d allocations=%g limit=%d", sources, n, limit)
+		}
+	}
+}
+
+func TestAsyncInsertDedupReplaySourceValidation(t *testing.T) {
+	r := dedupEncodingFixture(8)
+	frame, err := encodeAsyncInsertDedupFrame(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, source := range []string{"sssssss\xff", "        ", " ssssss "} {
+		next := bytes.Clone(frame)
+		copy(next[9:17], source)
+		end := len(next) - 4
+		binary.LittleEndian.PutUint32(next[end:], crc32.Checksum(next[8:end], asyncInsertDedupCRCTable))
+		rows, err := decodeAsyncInsertDedupFrames(append(bytes.Clone(frame), next...))
+		if source == " ssssss " {
+			if err != nil || len(rows) != 2 || rows[0].Source != r.Source || rows[1].Source != "ssssss" {
+				t.Fatalf("normalization: %v %v", rows, err)
+			}
+		} else if !errors.Is(err, ErrAsyncInsertDedupCorrupt) || rows != nil {
+			t.Fatalf("invalid source %q: %v %v", source, rows, err)
+		}
+	}
 }
 
 func TestAsyncInsertDedupReplayCapacity(t *testing.T) {

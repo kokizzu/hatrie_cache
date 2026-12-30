@@ -72014,3 +72014,27 @@ returned no partial rows and an earlier invalid record retained error
 precedence. Header lookahead can reserve unused slots on corrupt tails
 and adds work before replay. No CPU claim pending CP4493 and FTS-205
 (15.92/14.41/12.74).
+
+## CP5114 — HAD1 source reuse
+
+During replay compare source bytes against the last two decoded
+sources. On an exact match reuse the owned string. Otherwise copy as
+before. No dictionary or retained input buffer. No matching rejection
+found in the current or recovered benchmark history.
+
+TestAsyncInsertDedupReplaySources measured 100 calls per 64-record
+ledger with unique insert IDs and equal-length source names.
+
+| Source pattern | 1e7ed3878 allocations | Candidate |
+| --- | ---: | ---: |
+| Single | 129 | 66 |
+| Alternating pair | 129 | 67 |
+| Three-way cycle | 129 | 129 |
+| Unique | 129 | 129 |
+
+The previous 1024-record mixed fixture fell from 1639 to 1435
+allocations with unchanged capacity. Both versions rejected blank and
+invalid UTF-8 sources with valid checksums, trimmed whitespace and
+preserved all decoded fields after clearing the input. Unique sources
+can require two extra comparisons. CPU timing awaits CP4493 and FTS-205
+(12.67/13.30/12.62).

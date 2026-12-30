@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5114 HAD1 source reuse — 2026-12-31 05:24 SGT
+
+Agent-tools hatPipeline ^TestAsyncInsertDedupReplaySource failed only
+repeated-source allocation ceilings on 1e7ed3878 (4.61s wait, 1.75s
+execution). GOFLAGS=-v test-chu01-async-dedup passed (3.53s).
+GOFLAGS=-count=10 passed 20 focused checks (12.82s wait, 0.28s execution).
+Pipeline race passed 243 checks (98.66s wait, 6.01s execution).
+vet-m-u33-retention passed (0.46s). No TestAsyncInsertDedup directories
+in /tmp and zero paths from optimization-tmp-current-status after each run.
+
 ## CP5113 Bounded HAD1 replay sizing — 2026-12-31 05:19 SGT
 
 Agent-tools hatPipeline ^TestAsyncInsertDedupReplay failed storage
