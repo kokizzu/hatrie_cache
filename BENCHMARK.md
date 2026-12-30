@@ -71380,3 +71380,22 @@ as equal. The retry check explicitly distinguishes them on both sides
 to preserve the previous reflection behavior. Conflicts also cover
 bucket, fence, fingerprint and replica order. CPU timing deferred at
 load 9.78/9.52/9.38.
+
+## CP5083 — Private migration replica storage
+
+The [combined replication layout](#combined-replication-owner-target-backing)
+reused an owner count. Its standalone predecessor added a costly scan.
+Here both lengths are known. Public lists can outlive each other, so
+sharing their backing could retain unrelated strings. Only a private
+coordinator record keeps both lists for the same lifetime. Cap the
+source slice at its length to prevent appends from overwriting targets.
+Use separate copies for empty sides and totals above four to avoid
+changing nil handling or assuming larger allocation sizes round evenly.
+
+TestTU14StartReplicaStorage uses AllocsPerRun(100) for fresh insertions
+into a reused map. On 8c9ccd157 the six nonempty source/target pairs
+totaling two to four replicas each took five allocations. All passed
+the four-allocation limit in twenty repeats. Empty, one-sided and
+five-replica cases stayed within one, three and five allocations
+respectively. Checks cover appends, input mutation and returned status
+mutation. CPU timing deferred at load 10.88/9.92/9.54.

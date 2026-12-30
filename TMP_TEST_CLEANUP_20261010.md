@@ -36140,6 +36140,15 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5083 Private migration replica storage — 2026-12-31 03:50 SGT
+
+Agent-tools hatTopology ^TestTU14 on 8c9ccd157 failed only six new
+allocation bounds before and after tightening the append check (1.50s
+and 0.75s). GOFLAGS=-count=20 passed 260 checks in 1.22s after the
+change and GOFLAGS='-race -count=1' passed 176 topology checks in 3.44s.
+Zero scheduler waits, memory fixtures only. All four
+optimization-tmp-current-status checks returned zero.
+
 ## CP5082 Repeated migration starts — 2026-12-31 03:47 SGT
 
 Agent-tools hatTopology ^TestTU14 on 4cd9ea6bb passed retry behavior

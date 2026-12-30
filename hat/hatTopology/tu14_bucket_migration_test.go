@@ -7,6 +7,60 @@ import (
 	"testing"
 )
 
+func TestTU14StartReplicaStorage(t *testing.T) {
+	c, err := NewBucketMigrationCoordinator(BucketMigrationCoordinatorOptions{MaxMigrations: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		source, target int
+		budget         float64
+	}{
+		{0, 0, 1}, {0, 1, 3}, {1, 0, 3},
+		{1, 1, 4}, {1, 2, 4}, {2, 1, 4}, {2, 2, 4}, {1, 3, 4}, {3, 1, 4},
+		{3, 2, 5}, {2, 3, 5},
+	} {
+		plan := BucketMigrationPlan{
+			ID: "start", Kind: BucketMigrationMove, Bucket: 1,
+			SourceOwnership: PartitionOwnership{ShardID: 1, Primary: "a", TopologyFingerprint: "old"},
+			TargetOwnership: PartitionOwnership{ShardID: 2, Primary: "b", TopologyFingerprint: "new"},
+		}
+		plan.SourceOwnership.Replicas = []string{"c", "d", "e"}[:tc.source]
+		plan.TargetOwnership.Replicas = []string{"f", "g", "h"}[:tc.target]
+		want := BucketMigrationStatus{Plan: cloneBucketMigrationPlan(plan), Phase: BucketMigrationPlanned}
+		var got BucketMigrationStatus
+		allocs := testing.AllocsPerRun(100, func() {
+			// Reuse the map but exercise insertion, never the retry path.
+			delete(c.migrations, plan.ID)
+			got, err = c.Start(plan)
+			if err != nil {
+				t.Fatal(err)
+			}
+		})
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("start = %#v, want %#v", got, want)
+		}
+		stored := c.migrations[plan.ID].status.Plan
+		for _, snapshot := range []BucketMigrationPlan{got.Plan, stored} {
+			replicas := append(snapshot.SourceOwnership.Replicas, "extra")
+			if replicas[tc.source] != "extra" || !reflect.DeepEqual(snapshot.TargetOwnership.Replicas, want.Plan.TargetOwnership.Replicas) {
+				t.Fatal("source append changed target replicas")
+			}
+		}
+		for _, owners := range []PartitionOwnership{plan.SourceOwnership, plan.TargetOwnership, got.Plan.SourceOwnership, got.Plan.TargetOwnership} {
+			if len(owners.Replicas) > 0 {
+				owners.Replicas[0] = "changed"
+			}
+		}
+		if saved, err := c.Status(plan.ID); err != nil || !reflect.DeepEqual(saved, want) {
+			t.Fatalf("stored snapshot changed: %#v, %v", saved, err)
+		}
+		if allocs > tc.budget {
+			t.Errorf("%d/%d replicas: %v allocations, want at most %v", tc.source, tc.target, allocs, tc.budget)
+		}
+	}
+}
+
 func TestTU14RepeatedStart(t *testing.T) {
 	c, err := NewBucketMigrationCoordinator(BucketMigrationCoordinatorOptions{MaxMigrations: 2})
 	if err != nil {

@@ -260,7 +260,7 @@ func (coordinator *BucketMigrationCoordinator) Start(plan BucketMigrationPlan) (
 	if len(coordinator.migrations) >= coordinator.maxMigrations {
 		return BucketMigrationStatus{}, ErrBucketMigrationCapacity
 	}
-	status := BucketMigrationStatus{Plan: cloneBucketMigrationPlan(plan), Phase: BucketMigrationPlanned}
+	status := BucketMigrationStatus{Plan: storedBucketMigrationPlan(plan), Phase: BucketMigrationPlanned}
 	coordinator.migrations[plan.ID] = &bucketMigrationRecord{status: status}
 	return cloneBucketMigrationStatus(status), nil
 }
@@ -434,6 +434,22 @@ func validateBucketMigrationPlan(plan BucketMigrationPlan) error {
 		return fmt.Errorf("%w: backup must retain shard", ErrBucketMigrationPlanInvalid)
 	}
 	return nil
+}
+
+// The private record always retains both lists together. Keep public snapshots
+// separate so retaining either list cannot keep the other one alive.
+func storedBucketMigrationPlan(plan BucketMigrationPlan) BucketMigrationPlan {
+	source, target := plan.SourceOwnership.Replicas, plan.TargetOwnership.Replicas
+	// Up to four string headers fit the small exact allocation sizes.
+	if len(source) == 0 || len(target) == 0 || len(source)+len(target) > 4 {
+		return cloneBucketMigrationPlan(plan)
+	}
+	replicas := make([]string, len(source)+len(target))
+	n := copy(replicas, source)
+	copy(replicas[n:], target)
+	plan.SourceOwnership.Replicas = replicas[:n:n]
+	plan.TargetOwnership.Replicas = replicas[n:]
+	return plan
 }
 
 func cloneBucketMigrationPlan(plan BucketMigrationPlan) BucketMigrationPlan {
