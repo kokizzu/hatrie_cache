@@ -7,6 +7,7 @@ import subprocess
 from dataclasses import replace
 
 from fts073_controls import (FTS205, FTS205BOTH, FTS205ONCE, FTS206, RPD197, bloom_restore_overlay, paired_binaries,
+                             FTS147SPARSE, SPARSE_GROWTH, ranked_sparse_seed_overlay,
                              TR023G, functional_lookup_overlay,
                              SUB001, subscription_overlay,
                              CALL_VARIANTS, CALL_DIRECT, call_overlay, call_direct_overlay,
@@ -1011,10 +1012,6 @@ def ranked_hole_overlay(tmp):
     return write_position_overlay(tmp, source, ranked_hole_repair(type_ranked_insertion(source.read_text())))
 
 
-def ranked_sparse_seed_overlay(tmp):
-    return ranked_seed_overlay(tmp, sparse=True)
-
-
 def ranked_spare_source():
     source, text = ranked_drain_source(narrow=True)
     text = ranked_hole_repair(type_ranked_insertion(text))
@@ -1129,7 +1126,7 @@ def main():
     destinations = ("fts113", "fts201", "fts205", "fts205drain", "fts206drain", "fts206spare",
                     "fts206init", "fts194suffix", "fts205initsuffix")
     group.add_argument("--spare-drain-race", action="store_true")
-    group.add_argument("--sparse-seed", choices=("positions", "race", "growth"))
+    group.add_argument("--sparse-seed", choices=("positions", "race", "growth", "parity", "paired"))
     group.add_argument("--borrow-spare", choices=("reuse", "short", "ranked", "positions", "single", "race"))
     group.add_argument("--reserved-drain-race", action="store_true")
     group.add_argument("--typed-drain-race", action="store_true")
@@ -1174,12 +1171,12 @@ def main():
     group.add_argument("--functional-indexed", choices=("storage", "race"))
     args = parser.parse_args()
     if args.sparse_seed:
-        spec = replace(FTS150MAP, candidate="sparseSeed",
-                       required=(*FTS150MAP.required, "FTS150SparseSeedOwnership", "FTS147SeedOwnership"),
-                       test_pattern=FTS150MAP.test_pattern.replace("FTS150|", "FTS147SeedOwnership|FTS150|"))
-        if args.sparse_seed == "race":
-            paired_binaries(spec, ranked_sparse_seed_overlay, parity_only=True, race=True)
+        if args.sparse_seed in ("paired", "race", "parity"):
+            if not paired_binaries(FTS147SPARSE, ranked_sparse_seed_overlay,
+                                   parity_only=args.sparse_seed != "paired", race=args.sparse_seed == "race"):
+                raise SystemExit(1)
             return
+        spec = replace(FTS147SPARSE, cells=FTS150MAP.cells, parity_prefix=FTS150MAP.parity_prefix)
 
         def inspect_sparse(arm, binary, env):
             frames[arm] = inspect_ranked(arm, binary, env)
@@ -1187,10 +1184,7 @@ def main():
                 raise RuntimeError("sparse seed frame growth")
 
         if args.sparse_seed == "growth":
-            spec = replace(spec, parity_prefix="FTS150SparseGrowth/",
-                           cells=("below", "fit", "over", "double", "skew", "odd", "middleFit", "middleOver",
-                                  "largeFit", "largeOver", "lastSparse", "promote", "capped", "denseFirst",
-                                  "overlap", "paddingFit", "paddingOver", "highKeys", "replaced", "deleted"))
+            spec = replace(spec, parity_prefix="FTS150SparseGrowth/", cells=SPARSE_GROWTH)
         compare_query_memory(spec, ranked_sparse_seed_overlay, args.sparse_seed, inspect_binary=inspect_sparse)
         return
     if args.borrow_spare:

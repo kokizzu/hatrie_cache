@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5026 Paired sparse runner — 2026-12-31 00:00 SGT
+
+- [x] test-rpd197-frames caught the absent schedule (0.71s) and the incomplete dependency gap (0.76s). Final 131 tests passed in 0.65s. test-fts073-controls passed 337 tests in 73.934s. The final sparse-only dependency change was covered by the focused suite.
+- [x] Heavy helper fts147sparse targets ran without wait. Parity 7.03s (builds 0.56/4.63s), race 15.95s (0.81/0.62s), growth 9.09s (0.57/0.55s), positions 8.31s (0.47/0.46s). Rechecked profiles because dispatch and the parity manifest changed. Verified /tmp/fts147sparse-001-wpaqvkr_, /tmp/fts147sparse-001-sc34w0m2, /tmp/fts147sparse-001-gowff_tk and /tmp/fts147sparse-001-j5fsduz2 absent. Immediate owned-temp checks returned zero. Paired Make dispatch checked by dry run only.
+
 ## CP5025 Sparse benchmark schedule — 2026-12-30 23:55 SGT
 
 - [x] Agent helper test PKG=./hat/hatDataStructure RUN=^TestFTS150SparseSchedule$ caught the missing sparseSchedule in 0.35s then passed 31 checks in 3.80s. Heavy helper fts147sparse-race passed on both arms in 33.35s without waiting (builds 9.66/9.90s). Verified /tmp/fts150map-001-de6s56xs absent. All owned-temp audits returned zero.

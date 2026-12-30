@@ -277,8 +277,9 @@ fts147-parity fts147-race fts147-paired:
 fts205winner-race:
 	python3 -B scripts/bloom_restore_frames.py --winner-race
 
-.PHONY: fts147sparse-positions fts147sparse-race fts147sparse-growth
-fts147sparse-positions fts147sparse-race fts147sparse-growth:
+ranked_sparse_checks := $(addprefix fts147sparse-,positions race growth parity paired)
+.PHONY: $(ranked_sparse_checks)
+$(ranked_sparse_checks):
 	python3 -B scripts/bloom_restore_frames.py --sparse-seed $(lastword $(subst -, ,$@))
 
 ranked_borrow_spare_checks := $(addprefix fts206borrow-,reuse short ranked positions single race)

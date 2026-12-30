@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import bloom_restore_frames as frames
+import fts073_controls as controls
 import delta_history_frames as sql
 import phrase_upsert_frames as phrase
 import sql_posting_tail as posting
@@ -807,6 +808,86 @@ class BloomFrameTests(unittest.TestCase):
         self.assertEqual(frames.ranked_frames(source + score + fix, words=True), (144, 88, 0, 0))
         with self.assertRaises(ValueError):
             frames.ranked_frames(source + fix, words=True)
+
+    def test_sparse_schedule(self):
+        spec = controls.FTS147SPARSE
+        self.assertEqual(spec.cells, tuple(
+            "below fit over double skew odd middleFit middleOver largeFit largeOver lastSparse promote capped denseFirst "
+            "overlap paddingFit paddingOver highKeys replaced deleted wide repeated boundary above large tiny single "
+            "missing spread collision".split()))
+        self.assertEqual((spec.pairs, spec.duration, spec.core_intervals), (8, "200ms", 12))
+        self.assertTrue(spec.quiet_core and spec.wait_after_build)
+        self.assertEqual(str(spec.receipt), "recovery-artifacts/fts147sparse-001/controls.jsonl")
+        with patch("sys.argv", ["frames", "--sparse-seed", "paired"]), \
+                patch("sql_secondary_controls.require_fts205", side_effect=RuntimeError("missing FTS-205")), \
+                patch.object(controls, "check_host") as host:
+            with self.assertRaisesRegex(RuntimeError, "missing FTS-205"):
+                frames.main()
+            host.assert_not_called()
+        with patch("sql_secondary_controls.require_fts205", return_value={"status": "incomplete"}), \
+                patch.object(controls, "check_host", side_effect=AssertionError("unexpected host check")):
+            with self.assertRaisesRegex(RuntimeError, "incomplete FTS-205"):
+                controls.paired_binaries(spec, frames.ranked_sparse_seed_overlay)
+        for changed in (frames.replace(spec, cells=spec.cells[:-1]), frames.replace(spec, pairs=7)):
+            with self.assertRaisesRegex(ValueError, "CP5025"):
+                controls.paired_binaries(changed, frames.ranked_sparse_seed_overlay)
+
+    def test_sparse_resource_and_time_limits(self):
+        spec = controls.FTS147SPARSE
+        def passes(cell, ns, size, allocations=10):
+            return controls.stable([((100, 100, 10), (ns, size, allocations))] * 8, cell, spec)
+        for cell in spec.cells:
+            target = cell in ("middleFit", "largeFit", "capped", "spread", "collision")
+            saves = target or cell in ("fit", "overlap", "paddingFit", "highKeys", "replaced", "deleted")
+            ns, size = (90 if target else 100), (99 if saves else 100)
+            self.assertTrue(passes(cell, ns, size), cell)
+            self.assertFalse(passes(cell, ns + 1, size), cell)
+            self.assertFalse(passes(cell, ns, size + 1), cell)
+            self.assertFalse(passes(cell, ns, size, 11), cell)
+        self.assertFalse(passes(None, 106, 100))
+        self.assertFalse(passes(None, 100, 99))
+
+    def test_sparse_control_failure_stops_before_candidate(self):
+        spec = controls.FTS147SPARSE
+        calls = []
+        def measure(name):
+            calls.append(name)
+            return (106 if len(calls) == len(spec.cells) + 2 else 100, 100, 10)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "controls.jsonl"
+            self.assertFalse(controls.json_schedule(path, measure, dict, {}, spec))
+            self.assertTrue(all(name.endswith("/primary") for name in calls))
+            self.assertFalse(path.with_name("comparison.jsonl").exists())
+            last = json.loads(path.read_text().splitlines()[-1])
+            self.assertEqual(last["status"], "rejected")
+            self.assertEqual(last["unmeasured"], list(spec.cells[1:]))
+
+    def test_sparse_comparison_rejects_last_regression(self):
+        spec = controls.FTS147SPARSE
+        calls = []
+
+        def measure(name):
+            calls.append(name)
+            cell, arm = name.split("/")
+            if arm == "primary":
+                return (100, 100, 10)
+            self.assertEqual(arm, "sparseSeed")
+            return (91 if cell == "collision" else 90, 90, 10)
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(controls.os, "fsync"):
+            path = Path(tmp) / "controls.jsonl"
+            self.assertFalse(controls.json_schedule(path, measure, dict, {}, spec))
+            count = len(spec.cells) * (1 + 2 * spec.pairs)
+            self.assertTrue(all(name.endswith("/primary") for name in calls[:count]))
+            start = count + 2 * len(spec.cells)
+            self.assertEqual(calls[start:start + 4], ["below/primary", "below/sparseSeed",
+                                                      "below/sparseSeed", "below/primary"])
+            rows = path.with_name("comparison.jsonl").read_text().splitlines()
+            last = json.loads(rows[-1])
+            self.assertEqual(last["status"], "rejected")
+            self.assertEqual(last["unmeasured"], [])
+            self.assertEqual([k for k, passed in last["stable"].items() if not passed], ["collision"])
+            self.assertEqual(sum("measurement" in json.loads(row) for row in rows), 480)
 
     def test_sparse_growth_requires_disjoint_parity(self):
         with patch("sys.argv", ["frames", "--sparse-seed", "growth"]), patch.object(frames, "compare_query_memory") as run:

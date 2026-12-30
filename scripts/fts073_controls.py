@@ -453,6 +453,20 @@ FTS150MAP = replace(FTS150LINKS, candidate="narrow", receipt=Path("recovery-arti
                     required=FTS150LINKS.required + RANKED_DESTINATION,
                     test_pattern=FTS150LINKS.test_pattern.replace("FTS150|", "FTS150|FTS194Destination|FTS194LocalBuffer|"))
 
+SPARSE_GROWTH = ("below", "fit", "over", "double", "skew", "odd", "middleFit", "middleOver",
+                 "largeFit", "largeOver", "lastSparse", "promote", "capped", "denseFirst",
+                 "overlap", "paddingFit", "paddingOver", "highKeys", "replaced", "deleted")
+SPARSE_TARGETS = ("middleFit", "largeFit", "capped", "spread", "collision")
+SPARSE_SAVINGS = (*SPARSE_TARGETS, "fit", "overlap", "paddingFit", "highKeys", "replaced", "deleted")
+FTS147SPARSE = replace(
+    FTS150MAP, benchmark="BenchmarkFTS150SparseSchedule", candidate="sparseSeed",
+    receipt=Path("recovery-artifacts/fts147sparse-001/controls.jsonl"),
+    cells=SPARSE_GROWTH + FTS150MAP.cells, parity_prefix="FTS150SparseSchedule/",
+    required=(*FTS150MAP.required, "FTS150SparseSeedOwnership", "FTS147SeedOwnership",
+              "FTS150SparseGrowth", "FTS150Positions"),
+    test_pattern=FTS150MAP.test_pattern.replace("FTS150|", "FTS147SeedOwnership|FTS150|"),
+    quiet_core=True, core_intervals=12, wait_after_build=True)
+
 FTS150DELAY = replace(
     FTS150MAP, benchmark="BenchmarkFTS150Delay", candidate="delay", parity_prefix="FTS150Delay/",
     cells=(*FTS150MAP.cells, "absent128", "last128", "lastPair", "first128", "lateRepeat"),
@@ -1371,6 +1385,11 @@ def stable(pairs, cell=None, spec=BITMAP):
     if cell is not None:
         if cell not in spec.cells:
             return False
+        if spec == FTS147SPARSE:
+            limit = 0.90 if cell in SPARSE_TARGETS else 1.00
+            saving = int(cell in SPARSE_SAVINGS)
+            return (median(b) <= limit * median(a) and median(ratios) <= limit
+                    and all(y[1] + saving <= x[1] and y[2] <= x[2] for x, y in pairs))
         if spec in (HOTBYTE_LOAD, HOTFIXED_LOAD, HOTXOR_LOAD, XORRESTORE, CUCKOORESTORE,
                     CUCKOO_OWNED, XOR_OWNED, BINARY_OWNED, FIXED_BINARY):
             saving = 3
@@ -4441,6 +4460,10 @@ def ranked_blocks_overlay(tmp):
     return ranked_seed_overlay(tmp, blocks=True)
 
 
+def ranked_sparse_seed_overlay(tmp):
+    return ranked_seed_overlay(tmp, sparse=True)
+
+
 def ranked_seed_overlay(tmp, *, find=False, blocks=False, sparse=False):
     source, raw = ranked_sparse_source()
     text = raw.decode()
@@ -6048,6 +6071,7 @@ CONFIGURED_CACHE_BENCHMARKS = frozenset((
     "BenchmarkCombinedCSV",
     "BenchmarkRegisterLookup",
     CSV_SNAPSHOT.benchmark,
+    FTS147SPARSE.benchmark,
     FTS150DELAY.benchmark,
     FTS147BLOCKS.benchmark, *JOURNAL_SAVINGS,
     "BenchmarkFTS087Call",
@@ -6133,6 +6157,12 @@ def paired_binaries(spec, overlay, parity_only=False, race=False, heap=False, *,
         raise ValueError("race builds cannot be timed")
     metadata = {}
     if not parity_only:
+        if spec.benchmark == FTS147SPARSE.benchmark or spec.candidate == "sparseSeed":
+            if spec != FTS147SPARSE or overlay is not ranked_sparse_seed_overlay:
+                raise ValueError("CP5025 requires the registered sparse seed schedule and overlay")
+            from sql_secondary_controls import require_fts205
+            if require_fts205()["status"] not in ("finished", "rejected"):
+                raise RuntimeError("incomplete FTS-205 evidence cannot unlock CP5025")
         # A missing or renamed receipt cannot reopen a rejected layout.
         if spec.benchmark == TR023G.benchmark and (
                 replace(spec, receipt=TR023G_FIXED.receipt) != TR023G_FIXED

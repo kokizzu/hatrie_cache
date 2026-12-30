@@ -70248,3 +70248,21 @@ strictly fewer bytes on those five and fit, overlap, paddingFit,
 highKeys, replaced and deleted. Stop at first failure, record the
 failed gate and unmeasured cases, and keep production unchanged.
 Report both phases from the receipt without dropping samples.
+
+## CP5026 — Paired sparse union runner
+
+The CP5025 protocol is wired through fts147sparse-paired. First verify
+fts205-report and the parity, race, growth and positions targets under
+fts147sparse. Use the agent helper bench TARGET=fts147sparse-paired
+only after the prerequisites pass. Missing and interrupted FTS-205
+reports block timing. The first implementation accepted an interrupted
+report because the reader can return incomplete status without raising.
+The runner now requires finished or rejected evidence.
+
+On c7cd457e7 both Go 1.26.11 builds passed all 30 cases and 13 extra
+checks in ordinary and race modes. The new profile dispatch reproduced
+all 60 allocation totals in the CP5023 position and CP5024 growth
+tables. Synthetic tests stopped a failing first control before candidate
+warmup and retained all 480 comparison samples when the last workload
+failed. The FTS-205 receipt was absent and host loads were
+12.72/15.35/17.98. No CPU measurements or production changes.

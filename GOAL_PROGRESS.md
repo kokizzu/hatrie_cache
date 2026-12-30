@@ -79733,7 +79733,9 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-30 23:48 (0:04) CP5023 — [Bound sparse unions by indexed rows](BENCHMARK.md#cp5023--bound-sparse-unions-by-indexed-rows) passed parity and race. Six allocation reductions, 18 ties, zero regressions. No production edits or CPU timings.
 - [x] 2026-12-30 23:51 (0:01) CP5024 — [Overlap and mutation checks](BENCHMARK.md#cp5024--overlap-and-mutation-checks-for-bounded-unions) passed parity and race. Five new reductions and one fallback tie. All 14 previous growth pairs reproduced.
 - [x] 2026-12-30 23:55 (0:01) CP5025 — [Bounded sparse union CPU protocol](BENCHMARK.md#cp5025--bounded-sparse-union-cpu-protocol) and 30 ordered benchmark fixtures verified. Race passed. FTS-205 report unavailable, no timing.
-- [ ] CP5026 — Implement CP5025 in the paired runner test-first. Verify exact workload order, controls, rejection and FTS-205 dependency with synthetic samples before any timing.
+- [x] 2026-12-31 00:00 (0:04) CP5026 — [Paired sparse union runner](BENCHMARK.md#cp5026--paired-sparse-union-runner) passed synthetic rejection, parity and race. All 60 allocation totals reproduced.
+- [ ] CP5027 — Verify sparse receipt reporting against synthetic complete and rejected phases, including every pair, source identity and unmeasured workloads.
+- [ ] Bounded sparse union timing — Await FTS-205, CP5027 reporting and a quiet host. Use CP5025 gates.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.
 - [ ] FTS-205 measurement window — At 23:18 SGT loads were 25.76/23.37/21.60. Check preflight after sustained recovery before reserving a slot. Keep CP4493 gates.
 - [ ] Fixed binary decode timing — Missing FTS-205. Load 22.13/21.12/20.14 above 8. Require CP5013 controls.
