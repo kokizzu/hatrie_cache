@@ -66565,3 +66565,21 @@ At default workers these were correlated, empty, literal and null at
 6 bytes and 0.25 allocations (correlated 256/4, literal and null 1024/0).
 Treat these three as noise. No median increased. Host load exceeded
 the CP4691 timing gate. The overlay remains experimental.
+
+## CP4882 SQL 76 arithmetic baseline and CP4883 plan
+
+On 867e00dc0 the public query preserves int64 precision beyond 2^53
+and wraps MaxInt64 + 1 to MinInt64. Either fractional operand promotes
+the result to float64. NULL on either side returns NULL. All eleven
+cases agreed with expected types and values at default and four workers.
+Observed PROJECT counts and step errors match the CP4879 controls.
+
+Extend the CP4880 overlay only for binary addition with a direct,
+qualified local int64 field on the left and an int64 literal on the
+right. Reuse sqlArithmeticValue after the existing environment and
+query guards. Require two hits per eligible expression per worker
+setting (ordinary, large integer and overflow), no extra dispatches,
+and retain the direct field probe. Require all correlated tests on
+both ordinary and race builds and no CP4880 frame growth. Only then
+extend CP4881 heap comparisons to both targets with 50 fallback cells.
+Retain the CP4691 timing gates.

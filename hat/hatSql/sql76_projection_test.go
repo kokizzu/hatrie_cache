@@ -35,7 +35,42 @@ func TestSQLCorrelatedSingleValueField(t *testing.T) {
 			}
 		}
 	}
-	query := outer + inner + suffix
+	checkScalarProjectionControls(t, outer+inner+suffix)
+}
+
+func TestSQLCorrelatedSingleValueAdd(t *testing.T) {
+	const outer = "FROM VALUES (7), (9) AS v(n) SELECT ("
+	const inner = "FROM VALUES (40) AS v(n) SELECT v.n + 2"
+	const suffix = ") AS answer"
+	for _, workers := range []int{0, 4} {
+		for _, tc := range []struct {
+			sql  string
+			a, b interface{}
+		}{
+			{inner, int64(42), int64(42)},
+			{"FROM VALUES (9007199254740993) AS v(n) SELECT v.n + 2", int64(9007199254740995), int64(9007199254740995)},
+			{"FROM VALUES (9223372036854775807) AS v(n) SELECT v.n + 1", int64(-1 << 63), int64(-1 << 63)},
+			{"FROM VALUES (40) AS v(n) SELECT v.n + 2.5", 42.5, 42.5},
+			{"FROM VALUES (40.5) AS v(n) SELECT v.n + 2", 42.5, 42.5},
+			{"FROM VALUES (NULL) AS v(n) SELECT v.n + 2", nil, nil},
+			{"FROM VALUES (40) AS v(n) SELECT v.n + NULL", nil, nil},
+			{"FROM VALUES (40) AS w(n) SELECT v.n + 2", int64(9), int64(11)},
+			{"FROM VALUES (40) AS w(n) SELECT w.n + v.n", int64(47), int64(49)},
+			{"FROM VALUES (40) AS v(other) SELECT v.n + 2", nil, nil},
+			{inner + " LIMIT 0", nil, nil},
+		} {
+			result, err := hatSql.ExecuteSQLQueryContext(context.Background(), outer+tc.sql+suffix, nil, hatSql.SQLQueryOptions{Workers: workers})
+			want := []hatSql.SQLRow{{"answer": tc.a}, {"answer": tc.b}}
+			if err != nil || !reflect.DeepEqual(result.Rows, want) {
+				t.Errorf("workers=%d %s rows=%#v err=%v", workers, tc.sql, result.Rows, err)
+			}
+		}
+	}
+	checkScalarProjectionControls(t, outer+inner+suffix)
+}
+
+func checkScalarProjectionControls(t *testing.T, query string) {
+	t.Helper()
 	var projects []int
 	options := hatSql.SQLQueryOptions{Observer: hatSql.SQLQueryObserverFunc(func(event hatSql.SQLQueryEvent) {
 		for _, op := range event.Operators {
