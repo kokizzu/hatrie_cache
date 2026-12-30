@@ -3,6 +3,7 @@ package hatPipeline
 import (
 	"context"
 	"errors"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -63,6 +64,96 @@ func (c *lifecycleTestConnector) callNames() []string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return append([]string(nil), c.calls...)
+}
+
+type orderedStopConnector struct {
+	lifecycleTestConnector
+	id    string
+	calls *[]string
+	err   error
+}
+
+func (c *orderedStopConnector) Stop(context.Context) error {
+	*c.calls = append(*c.calls, c.id)
+	return c.err
+}
+
+func TestConnectorRegistrySnapshotAndCloseOrder(t *testing.T) {
+	r, err := NewConnectorRegistry(ConnectorRegistryOptions{HistoryLimit: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	var calls []string
+	first := errors.New("first stop")
+	want := []string{"A", "a", "é", "\xff"}
+	for i := len(want) - 1; i >= 0; i-- {
+		id := want[i]
+		c := &orderedStopConnector{id: id, calls: &calls, err: errors.New(id)}
+		if i == 0 {
+			c.err = first
+		}
+		if err := r.Register(id, c); err != nil {
+			t.Fatal(err)
+		}
+		if err := r.Start(ctx, id); err != nil {
+			t.Fatal(err)
+		}
+		if err := r.Pause(ctx, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	statuses, state := r.Snapshot(), r.SnapshotState()
+	if len(statuses) != len(want) || len(state.Connectors) != len(want) {
+		t.Fatal("incomplete snapshots")
+	}
+	for i, id := range want {
+		row := state.Connectors[i]
+		if statuses[i].ID != id || row.Status != statuses[i] || len(row.Events) != 1 ||
+			row.Events[0].ID != id || row.Events[0].To != ConnectorPaused {
+			t.Fatalf("unexpected row %d: %+v", i, row)
+		}
+		row.Events[0].ID = "changed"
+		if r.Events(id)[0].ID != id {
+			t.Fatal("snapshot aliased live history")
+		}
+	}
+	if err := r.Close(ctx); err != first || !slices.Equal(calls, want) {
+		t.Fatalf("Close returned %v after %v", err, calls)
+	}
+}
+
+func TestConnectorRegistrySnapshotAndCloseAllocations(t *testing.T) {
+	r := newMU01BenchmarkRegistry(t)
+	defer r.Close(context.Background())
+	if n := testing.AllocsPerRun(100, func() {
+		if len(r.Snapshot()) != 64 {
+			t.Fatal("missing statuses")
+		}
+	}); n > 2 {
+		t.Errorf("Snapshot allocations=%g, want at most 2", n)
+	}
+	if n := testing.AllocsPerRun(100, func() {
+		if len(r.SnapshotState().Connectors) != 64 {
+			t.Fatal("missing connectors")
+		}
+	}); n > 66 {
+		t.Errorf("SnapshotState allocations=%g, want at most 66", n)
+	}
+	// Each Close needs a fresh registry, including the warm-up call.
+	var registries [11]*ConnectorRegistry
+	for i := range registries {
+		registries[i] = newMU01BenchmarkRegistry(t)
+	}
+	i := 0
+	if n := testing.AllocsPerRun(len(registries)-1, func() {
+		if err := registries[i].Close(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		i++
+	}); n > 1 {
+		t.Errorf("Close allocations=%g, want at most 1", n)
+	}
 }
 
 func TestConnectorRegistryLifecycleAndSnapshot(t *testing.T) {

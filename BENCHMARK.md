@@ -71805,3 +71805,25 @@ the snapshot. Sparse inputs include the maximum signed int32.
 
 No CPU claim. A nearly sorted input can require an extra scan before
 sorting. Timing remains gated by FTS-205 and CP4493 (9.88/9.96/9.91).
+
+## CP5105 — Connector registry sorting
+
+M-U01 now uses a shared typed pointer sort by connector ID after
+releasing the registry lock. No matching rejection found for these
+three paths. The separate binary encoder sort is unchanged.
+
+TestConnectorRegistrySnapshotAndCloseAllocations compares c7a1f00c7
+with the candidate using newMU01BenchmarkRegistry (64 started, half
+paused, history limit eight). Each snapshot uses 100 measured calls.
+Close uses ten fresh registries plus a separate warm-up registry.
+
+| Operation | Baseline allocations per call | Verified ceiling after |
+| --- | ---: | ---: |
+| Snapshot | 4 | 2 |
+| SnapshotState | 68 | 66 |
+| Close | 3 | 1 |
+
+Only allocation checks failed before the change. Both versions passed
+bytewise ID ordering, detached wrapped history and first-error reporting
+while invoking all stop callbacks in order. CPU timing deferred under
+CP4493 at load 11.17/10.79/10.25 pending FTS-205.

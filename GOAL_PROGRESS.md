@@ -79812,7 +79812,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 04:49 (0:01) CP5102 — [Retention snapshot ordering](BENCHMARK.md#cp5102--retention-snapshot-ordering). Removed redundant sort after parity against the old traversal. Six allocations fell to at most three for 16, 128, 1024 and 4096 objects. Passed 140 focused and 225 race checks.
 - [x] 2026-12-31 04:52 (0:01) CP5103 — [Active lease sorting](BENCHMARK.md#cp5103--active-lease-sorting). Four allocations fell to at most one for 2, 64 and 128 holds. Empty stays allocation-free. Passed 60 focused checks and 227 pipeline race checks.
 - [x] 2026-12-31 04:54 (0:01) CP5104 — [Partition frontier construction](BENCHMARK.md#cp5104--partition-frontier-construction). Avoided copying sorted IDs and used typed sorting for unordered inputs. Passed 80 focused checks and 228 pipeline race checks.
-- [ ] CP5105 — Screen shared connector pointer sorting in Snapshot, SnapshotState and Close. Check prior failures, callback order, detached history and allocations before implementation.
+- [x] 2026-12-31 04:56 (0:01) CP5105 — [Connector registry sorting](BENCHMARK.md#cp5105--connector-registry-sorting). Saved at least two allocations each for Snapshot, SnapshotState and Close with 64 connectors. Passed 260 focused checks and 230 pipeline race checks.
+- [ ] CP5106 — Screen the second copy and sort in marshalConnectorRegistrySnapshot. Require byte parity for ordered and shuffled snapshots, validation errors, input ownership and allocation checks before implementation.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

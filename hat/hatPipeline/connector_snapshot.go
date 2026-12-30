@@ -64,7 +64,7 @@ func (r *ConnectorRegistry) SnapshotState() ConnectorRegistrySnapshot {
 	}
 	historyLimit := r.historyLimit
 	r.mu.RUnlock()
-	sort.Slice(entries, func(i, j int) bool { return entries[i].id < entries[j].id })
+	sortManagedConnectors(entries)
 
 	snapshot := ConnectorRegistrySnapshot{
 		HistoryLimit: historyLimit,

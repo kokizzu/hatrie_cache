@@ -1,9 +1,10 @@
 package hatPipeline
 
 import (
+	"cmp"
 	"context"
 	"errors"
-	"sort"
+	"slices"
 	"sync"
 	"time"
 )
@@ -109,6 +110,10 @@ type ConnectorEvent struct {
 	To       ConnectorState
 	At       time.Time
 	Error    string
+}
+
+func sortManagedConnectors(entries []*managedConnector) {
+	slices.SortFunc(entries, func(a, b *managedConnector) int { return cmp.Compare(a.id, b.id) })
 }
 
 type managedConnector struct {
@@ -301,7 +306,7 @@ func (r *ConnectorRegistry) Close(ctx context.Context) error {
 		entries = append(entries, entry)
 	}
 	r.mu.Unlock()
-	sort.Slice(entries, func(i, j int) bool { return entries[i].id < entries[j].id })
+	sortManagedConnectors(entries)
 
 	var firstErr error
 	for _, entry := range entries {
@@ -337,7 +342,7 @@ func (r *ConnectorRegistry) Snapshot() []ConnectorStatus {
 		entries = append(entries, entry)
 	}
 	r.mu.RUnlock()
-	sort.Slice(entries, func(i, j int) bool { return entries[i].id < entries[j].id })
+	sortManagedConnectors(entries)
 
 	statuses := make([]ConnectorStatus, 0, len(entries))
 	for _, entry := range entries {

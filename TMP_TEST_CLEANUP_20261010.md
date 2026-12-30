@@ -36140,6 +36140,16 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5105 Connector registry sorting — 2026-12-31 04:56 SGT
+
+test-mu01-connector-lifecycle failed only allocation ceilings on
+c7a1f00c7 (1.37s) and passed after the edit (1.30s). Agent-tools
+hatPipeline ^Test(ConnectorRegistry|MU01Connector) with GOFLAGS=-count=20
+passed 260 checks (0.28s). GOFLAGS='-race -count=1' passed 230 pipeline
+checks (5.84s). No scheduler waits. Passed vet-m-u33-retention (0.33s).
+In-memory fixtures, zero owned paths from optimization-tmp-current-status
+after each run.
+
 ## CP5104 Partition frontier construction — 2026-12-31 04:54 SGT
 
 test-mz011-partition-frontier failed only allocation ceilings on
