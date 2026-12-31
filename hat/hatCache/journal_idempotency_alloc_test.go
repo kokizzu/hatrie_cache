@@ -128,6 +128,11 @@ func TestCommandJournalDenseSparseAllocations(t *testing.T) {
 		[]int{257, 512, 1024, 1025})
 }
 
+func TestCommandJournalDenseExtendedAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"keyed", "pairs", "dense", "alternating", "nine", "sparse129", "sparse256", "sparse257"},
+		[]int{1025, 2047, 2048, 2049})
+}
+
 func TestCommandJournalDenseLargeAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{"keyed", "pairs", "dense", "alternating", "nine", "eight", "suffix", "aliases"},
 		[]int{511, 512, 513, 1023, 1024, 1025})

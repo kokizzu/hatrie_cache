@@ -75553,3 +75553,63 @@ All 18 large paired cases saved bytes. None increased median allocation
 count. The ten controls stayed within five bytes. As in CP5185, single
 allocation differences at large sizes are inconclusive. The additional
 pair comparisons have no verified CPU timing yet.
+
+## CP5188 — Index dense journal groups through 2,048 jobs
+
+CP5181 stopped at 1,024. CP5164 map retention remains rejected. For
+1,025–2,048 jobs with a pending key estimate above 256, allocate
+4,096 uint16 slots per group and discard them after use. Occupancy is
+bounded by actual jobs, at most half the slots. Even the last one-based
+index fits. Keep the original map for smaller estimates in this range
+and for all larger batches. Leave the earlier size tiers unchanged.
+
+TestCommandJournalDenseCollisions forces all 2,048 probes to start at
+the last slot, then looks up every key again. DensePending checks exact
+binary and JSON bytes after execution failure and retry, plain requests,
+duplicate responses, conflicts, sequence and counter through size 2,049.
+DenseExtendedAllocations compares 0fe7b26be plus fixtures with this
+change using eight full binary worker groups and a singleton, stub sync,
+capacity 4,096, one P and five samples per build. Medians use
+AllocsPerRun(10) and ten separate calls for TotalAlloc. Sparse cases
+put eight keys before a plain gap and the remaining keys at the end.
+
+| Mode/size | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| keyed/1025 | 167 → 135 | 1221460 → 850132 |
+| keyed/2047 | 287 → 222 | 2550536 → 1742339 |
+| keyed/2048 | 287 → 222 | 2577162 → 1768960 |
+| keyed/2049 | 287 → 287 | 2587407 → 2587400 |
+| pairs/1025 | 120 → 87 | 1044108 → 672776 |
+| pairs/2047 | 189 → 125 | 1937273 → 1129074 |
+| pairs/2048 | 189 → 125 | 1963892 → 1155698 |
+| pairs/2049 | 208 → 208 | 2132206 → 2132196 |
+| dense/1025 | 127 → 111 | 883505 → 730607 |
+| dense/2047 | 274 → 202 | 2889984 → 2098053 |
+| dense/2048 | 275 → 202 | 2922135 → 2124680 |
+| dense/2049 | 275 → 274 | 2937861 → 2937777 |
+| alternating/1025 | 99 → 83 | 763988 → 578316 |
+| alternating/2047 | 154 → 122 | 1602824 → 1198713 |
+| alternating/2048 | 155 → 122 | 1629450 → 1225340 |
+| alternating/2049 | 155 → 154 | 1639685 → 1639676 |
+| nine/1025 | 55 → 54 | 310156 → 310149 |
+| nine/2047 | 56 → 55 | 480935 → 480923 |
+| nine/2048 | 56 → 55 | 507559 → 507549 |
+| nine/2049 | 56 → 55 | 517794 → 517787 |
+| sparse129/1025 | 67 → 67 | 418812 → 418810 |
+| sparse129/2047 | 68 → 68 | 589596 → 589581 |
+| sparse129/2048 | 68 → 67 | 616220 → 616210 |
+| sparse129/2049 | 68 → 67 | 626462 → 626452 |
+| sparse256/1025 | 67 → 67 | 475135 → 475128 |
+| sparse256/2047 | 68 → 67 | 645911 → 645911 |
+| sparse256/2048 | 68 → 67 | 672532 → 672530 |
+| sparse256/2049 | 67 → 67 | 682772 → 682775 |
+| sparse257/1025 | 79 → 63 | 534890 → 491560 |
+| sparse257/2047 | 80 → 63 | 705668 → 662340 |
+| sparse257/2048 | 80 → 63 | 732292 → 688964 |
+| sparse257/2049 | 80 → 79 | 742532 → 742530 |
+
+All 15 affected workloads saved 16–73 allocations and 43,328–808,202
+bytes per drain. No median allocation count increased. Do not credit
+changes in the 17 map controls. Sparse256/2049 rose three bytes with
+overlapping ranges (682770–682780 and 682768–682775), within CP5175's
+five-byte tolerance. No CPU speedup inferred from suite duration.

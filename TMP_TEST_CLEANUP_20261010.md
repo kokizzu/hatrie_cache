@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5188 Larger dense journal batches — 2026-12-31 11:16 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalDense(Collisions|Pending|ExtendedAllocations)' GOFLAGS='-count=5 -cpu=1 -v'` passed 15 tests each on 0fe7b26be plus fixtures (67.18s) and candidate (53.56s). Previewed, removed and verified absence of /tmp/hatrie-cp5188.jqlWNhmj and /tmp/hatrie-cp5188.Je4chP3q.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (541 tests, 3 skipped, 22.94s). GOFLAGS=-race passed (498 tests, 3 skipped, 38.73s). Owned temp and journal/HTTP replicator checks empty after runs.
+
 ## CP5187 Journal pair prefixes — 2026-12-31 11:11 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalPairPrefix' GOFLAGS='-count=5 -cpu=1 -v'` passed 10 tests each before implementation (82722a995 plus fixtures, 1.40s slot wait and 28.25s run) and after (27.44s). Previewed, removed and verified absence of /tmp/hatrie-cp5187.qPQIexP3 and /tmp/hatrie-cp5187.Rl535S7d.

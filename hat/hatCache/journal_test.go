@@ -1674,7 +1674,7 @@ func TestCommandJournalPeriodicPlainTail(t *testing.T) {
 }
 
 func TestCommandJournalDenseCollisions(t *testing.T) {
-	for _, n := range []int{256, 512, 1024} {
+	for _, n := range []int{256, 512, 1024, 2048} {
 		testJournalDenseCollisions(t, n, 0)
 	}
 	// Sparse groups can store positions up to 1024 in the local table.
@@ -1749,8 +1749,9 @@ func TestCommandJournalDenseSparseBoundary(t *testing.T) {
 
 func TestCommandJournalDensePending(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
-		for _, n := range []int{16, 255, 256, 257, 320, 511, 512, 513, 1023, 1024, 1025} {
-			j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
+		for _, n := range []int{16, 255, 256, 257, 320, 511, 512, 513, 1023, 1024, 1025, 2047, 2048, 2049} {
+			path := filepath.Join(t.TempDir(), "commands.journal")
+			j, err := OpenCommandJournalWithOptions(path, CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -1758,6 +1759,7 @@ func TestCommandJournalDensePending(t *testing.T) {
 			trie := newTestTrie(t)
 			jobs := make([]*commandJournalJob, n)
 			want := make([]string, n)
+			var expected []byte
 			count := 0
 			for i := range jobs {
 				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: strconv.Itoa(i)}
@@ -1783,6 +1785,16 @@ func TestCommandJournalDensePending(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
+				if i < n-3 && i != 9 {
+					raw, err := marshalCommandJournalEntry(commandJournalEntry{
+						Version: commandJournalVersion, Sequence: uint64(count), Request: req,
+						IdempotencyFingerprint: commandIdempotencyFingerprintData(check),
+					}, format)
+					if err != nil {
+						t.Fatal(err)
+					}
+					expected = append(expected, raw...)
+				}
 				jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
 			}
 			j.processGroupCommit(jobs)
@@ -1798,6 +1810,10 @@ func TestCommandJournalDensePending(t *testing.T) {
 			}
 			if j.Sequence() != uint64(count) || int(trie.GetCounter("counter")) != count {
 				t.Fatalf("%s size %d: unexpected counter or sequence", format, n)
+			}
+			actual, err := os.ReadFile(path)
+			if err != nil || !bytes.Equal(actual, expected) {
+				t.Fatalf("%s size %d: journal bytes differ after retry: %v", format, n, err)
 			}
 		}
 	}

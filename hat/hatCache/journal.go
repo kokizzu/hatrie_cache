@@ -1033,9 +1033,10 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	switch {
 	case hint > 8 && len(batch) <= 1024 && len(batch)-plainSeen <= len(local)/2:
 		slots = local[:]
-	case hint > 128 && len(batch) <= 1024:
+	case hint > 128 && len(batch) <= 1024, hint > 256 && len(batch) <= 2048:
 		// Size from the actual job count so even a low hint cannot
-		// exhaust the table. Keep sparse groups on the smaller map.
+		// exhaust the table. The 8 KiB tier needs a higher key count
+		// to justify replacing the map for sparse groups.
 		slots = make(journalPendingSlots, 2<<bits.Len(uint(len(batch)-1)))
 	}
 	if slots != nil {
