@@ -231,7 +231,7 @@ func (handler *MonitoringHandler) admitAsyncCommand(request CacheCommandRequest)
 	// Admission already checked commandShouldJournal. Match markCommand
 	// by marking only the outer key, even when a batch has an empty key.
 	dirtyKey := request.Key
-	submission, err := journal.submitAsyncCommand(handler.trie, request, func(response CacheCommandResponse) {
+	submission, err := journal.submitAsyncCommandWithCheck(handler.trie, request, check, func(response CacheCommandResponse) {
 		if response.OK && handler.options.LevelDBDirtyTracker != nil {
 			handler.options.LevelDBDirtyTracker.Mark(strings.TrimSpace(dirtyKey))
 		}

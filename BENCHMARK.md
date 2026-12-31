@@ -76868,3 +76868,40 @@ metric, stubbed sync. Only the test ceiling changed from 170 to 100.
 
 All five tracked cases improved on both metrics. Both medians were
 unchanged in every tracker-off control. No CPU claim pending CP4493.
+
+## CP5207 — Reuse HTTP admission checks on stable requests
+
+HTTP admission already computes the idempotency check before looking
+up duplicates. Pass it to journal submission for unchanged command
+names with no dynamic values or pairs anywhere in the batch. Cloning
+keeps scalar values intact and the fingerprint omits empty binary data.
+Nonempty dynamic fields can contain custom JSON marshalers or empty byte
+slices whose representation changes. Keep the second check for those,
+normalized command changes and all direct submissions. Preserve the
+journal's independent clone and existing request validation.
+
+Binary and JSON fixtures distinguish reopening (stored relative TTL
+fingerprint) from explicit Replay (recomputed from absolute expiry).
+The relative retry conflicts after Replay on ca1e44230. Kept that behavior.
+Nested Values and Pairs probes still fail on the second marshal and
+leave no receipt or journal entry.
+
+Reused CP5206's five candidate samples on ca1e44230. A fresh baseline
+confirmed all ten allocation counts. Same CP5205 admission and completion
+fixture, one P, five repetitions, 50 calls per metric, stubbed sync.
+
+| Tracking/workload | Median allocations per call | Median bytes per call |
+| --- | ---: | ---: |
+| off/plain | 11 → 9 | 1964 → 1724 |
+| off/TTL | 13 → 11 | 2012 → 1756 |
+| off/1 | 20 → 17 | 3108 → 2612 |
+| off/16 | 35 → 32 | 21582 → 17164 |
+| off/64 | 83 → 80 | 78927 → 61068 |
+| on/plain | 11 → 9 | 1964 → 1724 |
+| on/TTL | 13 → 11 | 2012 → 1756 |
+| on/1 | 20 → 17 | 3108 → 2612 |
+| on/16 | 35 → 32 | 21582 → 17164 |
+| on/64 | 83 → 80 | 78927 → 61071 |
+
+Both metrics improved in all ten cases. The extra batch traversal
+and fallback CPU costs await stable controls under CP4493.

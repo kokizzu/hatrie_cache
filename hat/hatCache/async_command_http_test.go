@@ -11,6 +11,88 @@ import (
 	"time"
 )
 
+type receiptMarshalProbe struct{ calls int }
+
+func (p *receiptMarshalProbe) MarshalJSON() ([]byte, error) {
+	p.calls++
+	if p.calls == 2 {
+		return nil, context.Canceled
+	}
+	return []byte("1"), nil
+}
+
+func TestMonitoringAsyncCommandReceiptFingerprint(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		t.Run(string(format), func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "commands.journal")
+			opts := CommandJournalOptions{Format: format, GroupCommitMaxBatch: 4, IdempotencyCapacity: 16}
+			j, err := OpenCommandJournalWithOptions(path, opts)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer j.Close()
+			h := NewMonitoringHandler(newTestTrie(t), MonitoringOptions{Journal: j, AsyncCommands: true})
+			ttl := int64(3600)
+			req := CacheCommandRequest{Command: "SET", Key: "key", Value: "v", TTLSeconds: &ttl, IdempotencyKey: " receipt "}
+			_, sub, err := h.admitAsyncCommand(req)
+			if err != nil || sub == nil {
+				t.Fatalf("admission: %v", err)
+			}
+			if resp, err := sub.Wait(nil); err != nil || !resp.OK {
+				t.Fatalf("completion: %+v %v", resp, err)
+			}
+			if err := j.Close(); err != nil {
+				t.Fatal(err)
+			}
+			reopened, err := OpenCommandJournalWithOptions(path, opts)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer reopened.Close()
+			trie := newTestTrie(t)
+			h = NewMonitoringHandler(trie, MonitoringOptions{Journal: reopened, AsyncCommands: true})
+			req.Command, req.IdempotencyKey = " set ", "receipt"
+			if dup, pending, err := h.admitAsyncCommand(req); err != nil || pending != nil || dup.Status != "completed" {
+				t.Fatalf("duplicate: %+v %v", dup, err)
+			}
+			ttl++
+			if _, _, err := h.admitAsyncCommand(req); err == nil || reopened.Sequence() != 1 {
+				t.Fatalf("changed TTL accepted: %v", err)
+			}
+			ttl--
+			// Explicit replay rebuilds the check from the absolute expiry.
+			if seq, err := reopened.Replay(trie, 0); err != nil || seq != 1 {
+				t.Fatalf("replay: %d %v", seq, err)
+			}
+			if _, _, err := h.admitAsyncCommand(req); err == nil || err.Error() != "hatriecache: idempotency key was reused with a different command" {
+				t.Fatalf("relative TTL after replay: %v", err)
+			}
+		})
+	}
+}
+
+func TestMonitoringAsyncCommandReceiptDynamicValues(t *testing.T) {
+	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 4, IdempotencyCapacity: 16})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer j.Close()
+	h := NewMonitoringHandler(newTestTrie(t), MonitoringOptions{Journal: j, AsyncCommands: true})
+	for _, pairs := range []bool{false, true} {
+		probe := &receiptMarshalProbe{}
+		child := CacheCommandRequest{Command: "SET", Key: "k", Value: "v"}
+		if pairs {
+			child.Pairs = map[string]any{"field": probe}
+		} else {
+			child.Values = []any{probe}
+		}
+		req := CacheCommandRequest{Command: "BATCH", IdempotencyKey: "dynamic", Batch: []CacheCommandRequest{child}}
+		if _, sub, err := h.admitAsyncCommand(req); err == nil || sub != nil || probe.calls != 2 || len(h.asyncCommands) != 0 || j.Sequence() != 0 {
+			t.Fatalf("second marshal: calls %d error %v", probe.calls, err)
+		}
+	}
+}
+
 func TestMonitoringAsyncCommandReceiptDirtyKeys(t *testing.T) {
 	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 4, IdempotencyCapacity: 16})
 	if err != nil {

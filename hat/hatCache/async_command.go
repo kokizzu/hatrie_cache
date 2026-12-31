@@ -200,13 +200,32 @@ func (journal *CommandJournal) SubmitAsyncCommand(trie *HatTrie, request CacheCo
 }
 
 func (journal *CommandJournal) submitAsyncCommand(trie *HatTrie, request CacheCommandRequest, onComplete func(CacheCommandResponse)) (*CommandJournalSubmission, error) {
+	return journal.submitAsyncCommandWithCheck(trie, request, commandIdempotencyCheck{}, onComplete)
+}
+
+// Dynamic values can change representation during cloning or run custom
+// JSON marshalers. Preserve the journal's separate check for those requests.
+func asyncHasDynamicValues(request *CacheCommandRequest) bool {
+	if len(request.Values) != 0 || len(request.Pairs) != 0 {
+		return true
+	}
+	for i := range request.Batch {
+		if asyncHasDynamicValues(&request.Batch[i]) {
+			return true
+		}
+	}
+	return false
+}
+
+func (journal *CommandJournal) submitAsyncCommandWithCheck(trie *HatTrie, request CacheCommandRequest, check commandIdempotencyCheck, onComplete func(CacheCommandResponse)) (*CommandJournalSubmission, error) {
 	if journal == nil {
 		return nil, ErrNilCommandJournal
 	}
 	if trie == nil {
 		return nil, ErrNilHatTrie
 	}
-	request.Command = normalizedCommand(request.Command)
+	originalCommand := request.Command
+	request.Command = normalizedCommand(originalCommand)
 	if !commandShouldJournal(request) {
 		return nil, ErrCommandJournalAsyncWriteOnly
 	}
@@ -216,9 +235,14 @@ func (journal *CommandJournal) submitAsyncCommand(trie *HatTrie, request CacheCo
 
 	request = cloneAsyncCommandRequest(request)
 	journalRequest := journal.normalizeJournalRequest(request, trie.currentTime())
-	check, err := journal.idempotencyCheck(request)
-	if err != nil {
-		return nil, err
+	// HTTP admission computed check on this same request before cloning.
+	// The relative TTL belongs to request, not the normalized journal record.
+	if !check.enabled || originalCommand != request.Command || asyncHasDynamicValues(&request) {
+		var err error
+		check, err = journal.idempotencyCheck(request)
+		if err != nil {
+			return nil, err
+		}
 	}
 	submission := newCommandJournalSubmission()
 	job := &commandJournalJob{

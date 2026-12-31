@@ -53,6 +53,9 @@ func TestMonitoringAsyncCommandReceiptAllocations(t *testing.T) {
 				}
 			}
 			allocs := testing.AllocsPerRun(50, run)
+			if n == -1 && allocs > 10 {
+				t.Errorf("tracked=%t: plain async receipt used %.0f allocations", tracked, allocs)
+			}
 			if n == 64 && allocs > 100 {
 				t.Errorf("tracked=%t: async batch receipt used %.0f allocations", tracked, allocs)
 			}
