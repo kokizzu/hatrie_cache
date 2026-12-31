@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5171 Interrupted aliases before a repeated tail — 2026-12-31 09:43 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(WorkerKeyedAllocations|LargeAliasGaps|InterleavedAliases)' GOFLAGS='-count=5 -v'` on b7b2217eb plus fixtures had one worker failure in 35 tests (42.94s, first/256 and middle/256 allocation outliers). Reused passing gap and interleaving results. Candidate RUN=^TestCommandJournal(LargeAliasGaps|InterleavedAliases) passed 30 tests (26.47s).
+- RUN=^TestCommandJournalWorkerKeyedAllocations with GOFLAGS='-count=5 -cpu=1 -v' passed five tests per arm (8.49s baseline, 9.70s candidate). Reviewed 1,305 matched observations per metric per arm. Previewed and removed GOTESTSUM_JSONFILE logs `/tmp/hatrie-cp5171.fG3o7rlL`, `/tmp/hatrie-cp5171.LkAL0i8Z`, `/tmp/hatrie-cp5171.dhxmPgJ3`, `/tmp/hatrie-cp5171.Q0t0ool2` and verified absence.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed with unchanged worker limits and a new short-run guard (521 tests, 3 skipped, 20.46s). GOFLAGS=-race passed (487 tests, 3 skipped, 36.93s).
+- Owned-temp reports and journal and HTTP replicator scans were empty after each run.
+
 ## CP5170 Interrupted journal alias storage — 2026-12-31 09:38 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(WorkerKeyedAllocations|LargeAliasGaps|InterleavedAliases)' GOFLAGS='-count=5 -v'` passed 30 tests each on 40c34bfb1 plus fixtures (23.78s) and candidate (24.38s). Reviewed 1,110 observations per metric per arm. Previewed and removed GOTESTSUM_JSONFILE logs `/tmp/hatrie-cp5170.ENDCArH3` and `/tmp/hatrie-cp5170.GZKiEvgT` and verified absence.

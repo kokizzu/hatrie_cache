@@ -19,6 +19,7 @@ func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 		"keyed", "pairs", "first", "middle", "last", "dense", "plain", "alternating",
 		"ends", "eight", "nine", "suffix", "aliases", "repeat", "tail", "switch",
 		"trailing", "split", "plainstart", "bookends",
+		"shorthead", "nearmiss", "interleaved",
 	}, []int{8, 9, 16, 64, 256, 257})
 }
 
@@ -47,6 +48,19 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			for i := range jobs {
 				r := req
 				switch mode {
+				case "shorthead", "nearmiss", "interleaved":
+					pos := i % n
+					second := pos == 2 || (mode == "nearmiss" && pos == n-1)
+					if mode == "interleaved" {
+						second = pos%2 == 1
+					}
+					r.IdempotencyKey = strconv.Itoa(i / n * n)
+					if second {
+						r.IdempotencyKey += "b"
+					}
+					if pos > 0 && !(second && (pos == 1 || pos == 2)) {
+						want--
+					}
 				case "trailing", "split", "plainstart", "bookends":
 					pos := i % n
 					if mode == "plainstart" && pos < n/2 {
@@ -182,7 +196,7 @@ func TestCommandJournalLargeAliasGaps(t *testing.T) {
 	j.nextSequence = 100000
 	trie := newTestTrie(t)
 	for _, n := range []int{16, 64, 128, 256, 512, 1024, 2048} {
-		for _, gap := range []int{4, 7, 8, 9, 15, 16, 31, 32, 63, 64, 127, 128, 144, 255, 256, 257, 287, 288, 320, 384, 512, 576, 768, 1024} {
+		for _, gap := range []int{1, 2, 3, 4, 7, 8, 9, 15, 16, 31, 32, 63, 64, 127, 128, 144, 255, 256, 257, 287, 288, 320, 384, 512, 576, 768, 1024} {
 			if gap+2 >= n {
 				continue
 			}
@@ -223,6 +237,9 @@ func TestCommandJournalLargeAliasGaps(t *testing.T) {
 			t.Logf("jobs=%d gap=%d allocations=%.0f bytes=%d", n, gap, allocs, (after.TotalAlloc-before.TotalAlloc)/10)
 			if n == 64 && gap == 8 && strconv.IntSize == 64 && allocs > 7 {
 				t.Error("unexpected allocation growth after eight interrupted aliases")
+			}
+			if n == 2048 && gap == 1 && strconv.IntSize == 64 && allocs > 8 {
+				t.Error("unexpected allocation growth after a single interrupted alias")
 			}
 			if n == 2048 && gap == 512 && strconv.IntSize == 64 && allocs > 17 {
 				t.Error("unexpected allocation growth after a long duplicate run")

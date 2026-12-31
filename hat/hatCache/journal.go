@@ -791,8 +791,9 @@ func (journal *CommandJournal) completeCommittedJobLocked(job *commandJournalJob
 }
 
 // Size storage only. The caller still processes every alias and conflict.
-func journalGroupReservations(batch []*commandJournalJob, maxKeys int) (int, []*commandJournalJob) {
+func journalGroupReservations(batch []*commandJournalJob, maxKeys int) (int, []*commandJournalJob, int) {
 	reserve := len(batch)
+	tailStart := len(batch)
 	keySpan := batch[len(batch)-min(maxKeys, len(batch)):]
 	if len(batch) > 8 && batch[0].idempotency.enabled {
 		key := batch[0].idempotency.key
@@ -813,11 +814,12 @@ func journalGroupReservations(batch []*commandJournalJob, maxKeys int) (int, []*
 			start--
 		}
 		if n-start > 8 {
+			tailStart = len(batch) - (n - start)
 			reserve -= n - start - 1
 			keySpan = keySpan[:start+1]
 		}
 	}
-	return reserve, keySpan
+	return reserve, keySpan, tailStart
 }
 
 func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*commandJournalJob, maxKeys int, encoded []byte, large []uint32) {
@@ -830,7 +832,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	if len(batch) == 0 {
 		return
 	}
-	reserve, keySpan := journalGroupReservations(batch, maxKeys)
+	reserve, keySpan, tailStart := journalGroupReservations(batch, maxKeys)
 	// Preserve reusable capacity for a different group already queued.
 	if reserve < len(batch) && len(batch) <= 256 && len(journal.groupCommitJobs) > 0 {
 		reserve = len(batch)
@@ -873,10 +875,10 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 					// Extend only a contiguous view of this batch. Cap it so
 					// an append after a gap cannot overwrite another job.
 					entry.aliases = batch[i-n : i+1 : i+1]
-				} else if n == cap(entry.aliases) && n >= 8 && n >= len(batch)/8 {
-					// An interrupted run can cross several growth boundaries.
-					// Count remaining matches once per qualifying key. The
-					// minimum share limits how many keys can trigger a scan.
+				} else if n == cap(entry.aliases) && (i >= tailStart || (n >= 8 && n >= len(batch)/8)) {
+					// The final run has only one key, so even a short list
+					// can count its remaining matches once. Elsewhere the
+					// minimum share bounds scans across keys.
 					total := n + 1
 					for _, later := range batch[i+1:] {
 						if later.idempotency == job.idempotency {
