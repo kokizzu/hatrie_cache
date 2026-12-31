@@ -75440,3 +75440,57 @@ automatic GC, so the cause is unresolved. No CPU speedup claimed.
 | pairs/1024 | 75 → 75 | 686483 → 686483 |
 | nine/1023 | 23 → 23 | 243784 → 243781 |
 | nine/1024 | 23 → 23 | 263493 → 263493 |
+
+## CP5186 — Size the last journal group for its own work
+
+CP5185 carried spare capacity into the final group even when there was
+no queued work left to reuse it. This wasted 1,792 to 9,408 bytes per
+drain in nine cases. Only honor a larger hint while jobs are waiting.
+Do not restore unconditional carry or drop the hint for queued work.
+
+TestCommandJournalQueuedTransitions now also drains two groups. The first
+has n distinct keys. The last has floor(n/4) jobs with adjacent pairs,
+four cycling keys or distinct keys, or just two jobs sharing one key
+(tiny). The queue is empty when the last group starts. Same binary
+fixture, stub sync, sequence and response checks as CP5185. Five samples
+per build on one P, AllocsPerRun(10) and ten separate drains for bytes.
+Medians below follow 9812d3060, b4b4b2dc1, 7038e8346 and this change.
+
+| Mode/size | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| unique/64 | 6 → 5 → 5 → 5 | 9280 → 6976 → 6976 → 6976 |
+| unique/128 | 7 → 6 → 6 → 6 | 18496 → 13632 → 13632 → 13632 |
+| unique/256 | 7 → 6 → 6 → 6 | 35904 → 26432 → 26434 → 26432 |
+| unique/257 | 12 → 8 → 8 → 8 | 59458 → 33344 → 33344 → 33346 |
+| pairs/64 | 6 → 8 → 6 → 6 | 9280 → 10944 → 9280 → 9280 |
+| pairs/128 | 7 → 9 → 7 → 7 | 18496 → 21952 → 18496 → 18496 |
+| pairs/256 | 7 → 9 → 7 → 7 | 35906 → 43072 → 35904 → 35906 |
+| pairs/257 | 12 → 11 → 11 → 11 | 59456 → 49984 → 49984 → 49984 |
+| cycle/64 | 14 → 16 → 14 → 14 | 9632 → 11296 → 9632 → 9632 |
+| cycle/128 | 15 → 17 → 15 → 15 | 19264 → 22720 → 19264 → 19264 |
+| cycle/256 | 15 → 17 → 15 → 15 | 37440 → 44608 → 37440 → 37440 |
+| cycle/257 | 20 → 19 → 19 → 19 | 60992 → 51520 → 51520 → 51520 |
+| grow/64 | 6 → 8 → 6 → 6 | 9280 → 10944 → 9280 → 9280 |
+| grow/128 | 7 → 9 → 7 → 7 | 18496 → 21952 → 18496 → 18496 |
+| grow/256 | 7 → 9 → 7 → 7 | 35904 → 43072 → 35904 → 35904 |
+| grow/257 | 12 → 11 → 11 → 11 | 59456 → 49984 → 49984 → 49986 |
+| finalpairs/64 | 4 → 4 → 4 → 4 | 8864 → 7072 → 8864 → 7072 |
+| finalpairs/128 | 5 → 5 → 5 → 5 | 18080 → 14368 → 18080 → 14368 |
+| finalpairs/256 | 5 → 5 → 5 → 5 | 35488 → 28320 → 35488 → 28320 |
+| finalpairs/257 | 7 → 6 → 6 → 6 | 42656 → 33184 → 33184 → 33184 |
+| finalcycle/64 | 8 → 8 → 8 → 8 | 8960 → 6784 → 8960 → 6784 |
+| finalcycle/128 | 9 → 9 → 9 → 9 | 18336 → 13600 → 18336 → 13600 |
+| finalcycle/256 | 9 → 9 → 9 → 9 | 36000 → 26656 → 36000 → 26656 |
+| finalcycle/257 | 11 → 10 → 10 → 10 | 40992 → 31520 → 31520 → 31520 |
+| finalunique/64 | 4 → 3 → 3 → 3 | 8864 → 6560 → 6560 → 6560 |
+| finalunique/128 | 5 → 4 → 4 → 4 | 18080 → 13216 → 13216 → 13216 |
+| finalunique/256 | 5 → 4 → 4 → 4 | 35488 → 26016 → 26016 → 26016 |
+| finalunique/257 | 7 → 5 → 5 → 5 | 42656 → 30880 → 30880 → 30880 |
+| tiny/64 | 4 → 4 → 4 → 4 | 8864 → 6624 → 8864 → 6624 |
+| tiny/128 | 5 → 5 → 5 → 5 | 18080 → 13280 → 18080 → 13280 |
+| tiny/256 | 5 → 5 → 5 → 5 | 35488 → 26080 → 35488 → 26080 |
+| tiny/257 | 7 → 6 → 6 → 6 | 40416 → 30944 → 30944 → 30944 |
+
+Against CP5185 all 32 allocation counts matched. All 16 short drains
+matched CP5184 bytes. The 16 longer controls stayed within two bytes of
+CP5185. No CPU timing claim.

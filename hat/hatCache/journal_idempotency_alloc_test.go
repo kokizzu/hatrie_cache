@@ -36,26 +36,33 @@ func TestCommandJournalQueuedTransitions(t *testing.T) {
 	// Keep one job queued until the last group. Call the worker's group
 	// handler directly to control batch boundaries without timer noise.
 	queue := make(chan *commandJournalJob, 1)
-	for _, mode := range []string{"unique", "pairs", "cycle", "grow"} {
+	for _, mode := range []string{"unique", "pairs", "cycle", "grow", "finalpairs", "finalcycle", "finalunique", "tiny"} {
 		for _, n := range []int{64, 128, 256, 257} {
 			var groups [][]*commandJournalJob
 			results := make(chan CacheCommandResponse, 4*n)
 			want := 0
-			for round, size := range []int{n, n / 4, n / 2, n} {
+			sizes := []int{n, n / 4, n / 2, n}
+			switch mode {
+			case "finalpairs", "finalcycle", "finalunique":
+				sizes = sizes[:2]
+			case "tiny":
+				sizes = []int{n, 2}
+			}
+			for round, size := range sizes {
 				jobs := make([]*commandJournalJob, size)
 				distinct := size
 				if round == 1 || round == 2 || (round == 3 && mode == "grow") {
 					switch mode {
-					case "pairs", "grow":
+					case "pairs", "grow", "finalpairs", "tiny":
 						distinct = (size + 1) / 2
-					case "cycle":
+					case "cycle", "finalcycle":
 						distinct = 4
 					}
 				}
 				want += distinct
 				for i := range jobs {
 					pos := i % distinct
-					if distinct < size && mode != "cycle" {
+					if distinct < size && mode != "cycle" && mode != "finalcycle" {
 						pos = i / 2
 					}
 					req := CacheCommandRequest{Command: "SETSTR", Key: "key", Value: "value", IdempotencyKey: strconv.Itoa(round*n + pos)}
@@ -72,17 +79,17 @@ func TestCommandJournalQueuedTransitions(t *testing.T) {
 				j.idempotency.order = j.idempotency.order[:0]
 				j.idempotency.orderIndex = 0
 				j.groupCommitJobs = queue
-				queue <- groups[3][0]
+				queue <- groups[len(groups)-1][0]
 				seq := j.Sequence()
 				for i, jobs := range groups {
-					if i == 3 {
+					if i == len(groups)-1 {
 						<-queue
 					}
 					j.processGroupCommit(jobs)
 					if i == 0 && n <= 256 && (int(j.groupCommitEntryHint) != n || j.groupCommitEntries != nil) {
 						t.Fatal("expected a capacity hint without entry storage")
 					}
-					if i == 1 && mode != "unique" && n <= 256 && cap(j.groupCommitEntries) != n {
+					if i == 1 && len(groups) > 2 && mode != "unique" && n <= 256 && cap(j.groupCommitEntries) != n {
 						t.Fatal("lost the previous queued capacity")
 					}
 					for range jobs {

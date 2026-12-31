@@ -998,8 +998,12 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	if reserve < len(batch) && len(batch) <= 256 && len(journal.groupCommitJobs) > 0 {
 		reserve = len(batch)
 	}
+	// A final group cannot reuse spare capacity after the queue drains.
+	entryCapacity := reserve
+	if previous > reserve && len(journal.groupCommitJobs) > 0 {
+		entryCapacity = previous
+	}
 	// A nil slice means the original batch still represents every entry.
-	entryCapacity := max(previous, reserve)
 	if cap(entries) < reserve && (entries != nil || reserve != len(batch) || period != 0) {
 		entries = make([]commandJournalIdempotentGroupEntry, 0, entryCapacity)
 	}
