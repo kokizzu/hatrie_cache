@@ -669,6 +669,10 @@ func TestCommandJournalInterleavedAliases(t *testing.T) {
 			"a", "bad", "b", "a", "a", "a", "a", "a", // index 7 conflicts
 			"a", "a", "bad", "bad", "bad", "b", "b", "a", "b", "b", "bad",
 		}
+		// Force growth past 256 aliases on each key, including the rejected one.
+		for range 512 {
+			keys = append(keys, "a", "bad", "b")
+		}
 		jobs := make([]*commandJournalJob, len(keys))
 		completions := make([]int, len(keys))
 		for i, key := range keys {

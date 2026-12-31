@@ -73142,3 +73142,62 @@ below 256 aliases, resume growth at the next power of two.
 105 allocation samples improved and 535 matched. Other median byte
 counts moved by at most one byte. Larger runs still need separate checks.
 CPU timing awaits CP4493 and FTS-205 (load 7.69/9.37/9.31).
+
+## CP5158 — Large interrupted journal runs
+
+TestCommandJournalLargeAliasGaps submits binary INC jobs with a shared
+key and one different key after the indicated number of duplicates.
+Each batch must commit two increments and return success to every job.
+Reset remembered keys, stub sync, and measure five AllocsPerRun(10)
+observations and five TotalAlloc deltas over ten batches per case.
+
+The table compares CP5156 (395db203d), CP5157 (a538667cd) and the fix
+on identical fixtures. Allocation counts agreed across repeats. Bytes
+are medians per batch. CP5157 regressed at 2048/512 by 3600 bytes and
+at 2048/384 by 16 bytes. Avoid ordinary growth for full alias slices
+with at least 256 duplicates and at least floor(group size / 8).
+Count remaining matches once per qualifying key. This bounds the number
+of scans and reserves space for exactly the remaining aliases.
+
+| Jobs / gap | Allocations CP5156 → CP5157 → fix | Bytes CP5156 → CP5157 → fix |
+| --- | ---: | ---: |
+| 512/4 | 15 → 13 → 13 | 58792 → 58746 → 57976 |
+| 512/128 | 15 → 8 → 8 | 58792 → 56633 → 55864 |
+| 512/144 | 15 → 8 → 8 | 58798 → 56638 → 55870 |
+| 512/255 | 17 → 10 → 10 | 58798 → 56638 → 55870 |
+| 512/256 | 17 → 9 → 9 | 58798 → 54334 → 53566 |
+| 512/257 | 17 → 9 → 9 | 58798 → 54337 → 53566 |
+| 512/287 | 17 → 9 → 9 | 58798 → 54336 → 53566 |
+| 512/288 | 17 → 9 → 9 | 58798 → 54337 → 53568 |
+| 512/320 | 17 → 9 → 9 | 58798 → 54336 → 53568 |
+| 512/384 | 17 → 9 → 9 | 58798 → 55616 → 53566 |
+| 1024/4 | 20 → 18 → 17 | 113496 → 113448 → 108584 |
+| 1024/128 | 20 → 13 → 12 | 113496 → 111334 → 106472 |
+| 1024/144 | 20 → 13 → 12 | 113494 → 111336 → 106470 |
+| 1024/255 | 20 → 13 → 12 | 113496 → 111336 → 106470 |
+| 1024/256 | 20 → 12 → 11 | 113496 → 109032 → 104168 |
+| 1024/257 | 20 → 12 → 11 | 113496 → 109032 → 104168 |
+| 1024/287 | 20 → 12 → 11 | 113496 → 109032 → 104168 |
+| 1024/288 | 20 → 12 → 11 | 113494 → 109030 → 104168 |
+| 1024/320 | 20 → 12 → 11 | 113494 → 109030 → 104168 |
+| 1024/384 | 20 → 12 → 11 | 113496 → 111592 → 104166 |
+| 1024/512 | 20 → 12 → 11 | 113496 → 113000 → 104168 |
+| 1024/576 | 20 → 11 → 11 | 113496 → 104168 → 104166 |
+| 1024/768 | 20 → 11 → 11 | 113496 → 105448 → 104168 |
+| 2048/4 | 26 → 24 → 21 | 239786 → 239738 → 212346 |
+| 2048/128 | 26 → 19 → 16 | 239788 → 237628 → 210234 |
+| 2048/144 | 26 → 19 → 16 | 239788 → 237628 → 210234 |
+| 2048/255 | 26 → 19 → 16 | 239786 → 237628 → 210236 |
+| 2048/256 | 26 → 18 → 15 | 239788 → 235322 → 207930 |
+| 2048/257 | 26 → 18 → 15 | 239786 → 235322 → 207932 |
+| 2048/287 | 26 → 18 → 15 | 239788 → 235324 → 207930 |
+| 2048/288 | 26 → 18 → 15 | 239788 → 235324 → 207930 |
+| 2048/320 | 26 → 18 → 15 | 239790 → 235322 → 207930 |
+| 2048/384 | 26 → 18 → 15 | 239786 → 239802 → 207930 |
+| 2048/512 | 26 → 18 → 15 | 239788 → 243388 → 207930 |
+| 2048/576 | 26 → 17 → 15 | 239786 → 230458 → 207930 |
+| 2048/768 | 26 → 17 → 15 | 239784 → 233658 → 207930 |
+| 2048/1024 | 26 → 16 → 15 | 239789 → 222266 → 207930 |
+
+All 37 cases improved on CP5156 in both metrics. The extra scan has
+unmeasured CPU cost. Timing awaits CP4493 and FTS-205 (load 9.96/9.22/9.23).

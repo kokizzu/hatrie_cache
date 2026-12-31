@@ -9,6 +9,62 @@ import (
 	"testing"
 )
 
+func TestCommandJournalLargeAliasGaps(t *testing.T) {
+	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer j.Close()
+	j.syncHook = func() error { return nil }
+	j.nextSequence = 100000
+	trie := newTestTrie(t)
+	for _, n := range []int{512, 1024, 2048} {
+		for _, gap := range []int{4, 128, 144, 255, 256, 257, 287, 288, 320, 384, 512, 576, 768, 1024} {
+			if gap+2 >= n {
+				continue
+			}
+			jobs := make([]*commandJournalJob, n)
+			for i := range jobs {
+				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: "shared"}
+				if i == gap+1 {
+					req.IdempotencyKey = "gap"
+				}
+				check, err := newCommandIdempotencyCheck(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
+			}
+			run := func() {
+				clear(j.idempotency.entries)
+				j.idempotency.order = j.idempotency.order[:0]
+				j.idempotency.orderIndex = 0
+				seq, value := j.Sequence(), trie.GetCounter("counter")
+				j.processGroupCommit(jobs)
+				for _, job := range jobs {
+					if resp := <-job.result; !resp.OK {
+						t.Fatal(resp.Message)
+					}
+				}
+				if j.Sequence() != seq+2 || trie.GetCounter("counter") != value+2 {
+					t.Fatal("expected two committed increments")
+				}
+			}
+			allocs := testing.AllocsPerRun(10, run)
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			for range 10 {
+				run()
+			}
+			runtime.ReadMemStats(&after)
+			t.Logf("jobs=%d gap=%d allocations=%.0f bytes=%d", n, gap, allocs, (after.TotalAlloc-before.TotalAlloc)/10)
+			if n == 2048 && gap == 512 && strconv.IntSize == 64 && allocs > 17 {
+				t.Error("unexpected allocation growth after a long duplicate run")
+			}
+		}
+	}
+}
+
 func TestCommandJournalSizeBufferAllocations(t *testing.T) {
 	for _, mode := range []string{
 		"group", "keyed", "direct", "compact", "retry", "keyed-retry", "first", "last",
