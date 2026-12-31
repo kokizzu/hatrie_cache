@@ -75258,3 +75258,122 @@ All unique-key sizes, plain controls and changed allocation counts follow.
 | keyed/255 | 28 → 28 | 116135 → 114087 |
 | keyed/258 | 64 → 64 | 292681 → 281401 |
 | keyed/320 | 64 → 64 | 326601 → 305081 |
+
+## CP5184 — Delay journal entry storage until grouping is required
+
+For a full reservation with no retained entries or verified cycle, use
+the original batch positions until the first duplicate, conflict or
+interior committed job. Materialize the preceding entries once at that
+point. The slot and map indices still match. Retain CP5163's limits
+and CP5174's separate alias lists. With no skips or aliases, use the
+distinct-job loop with keyed fingerprints, buffer sizing, remembered
+responses and the keyed rollback error rules.
+
+UniqueRetry checks JSON and binary record bytes, notifications, counters,
+submission sequences, a rejection followed by retry, a plain position
+and a duplicate in the final slot. Existing coverage includes cached
+prefixes, conflicts, write failures and exhaustion. Compare 9812d3060
+(CP5183 candidate) to this layout on all 493 unchanged binary worker
+cases. Eight groups and a singleton, stub sync, one P, five samples per
+arm using AllocsPerRun(10) and ten calls for TotalAlloc.
+
+174 cases saved both allocations and bytes. The other 319 matched
+allocation counts and stayed within five bytes. The largest upward
+movement was two bytes. Some duplicate workloads benefit only on the
+final singleton. Fixed-size drains do not establish performance for
+transitions from large unique groups to smaller duplicate groups.
+CPU timing awaits CP4493 and FTS-205 (load 10.56/11.53/11.97).
+
+| Workload | Cases | Minimum to maximum median bytes saved per drain |
+| --- | ---: | ---: |
+| keyed | 24 | 256 to 327714 |
+| pairs | 24 | -2 to 35 |
+| first | 6 | 256 to 75808 |
+| middle | 6 | 256 to 75808 |
+| last | 6 | 256 to 75811 |
+| dense | 24 | 256 to 327715 |
+| plain | 6 | -2 to 2 |
+| alternating | 24 | 1056 to 163875 |
+| ends | 6 | 256 to 75808 |
+| eight | 12 | 258 to 327715 |
+| nine | 12 | 256 to 327712 |
+| suffix | 12 | 258 to 327714 |
+| aliases | 12 | -2 to 256 |
+| repeat | 6 | -2 to 0 |
+| tail | 6 | 0 to 2 |
+| switch | 6 | 0 to 32 |
+| trailing | 6 | 0 to 3 |
+| split | 6 | -2 to 0 |
+| plainstart | 6 | 0 to 2 |
+| bookends | 6 | 0 to 2 |
+| shorthead | 6 | -2 to 0 |
+| nearmiss | 6 | 0 to 32 |
+| interleaved | 20 | -2 to 2 |
+| three | 20 | -2 to 2 |
+| early | 6 | 0 to 32 |
+| four | 20 | -2 to 2 |
+| five | 20 | -2 to 2 |
+| six | 20 | -2 to 2 |
+| seven | 20 | -2 to 2 |
+| cycleeight | 20 | -2 to 256 |
+| latechange | 6 | 0 to 2 |
+| mixedcycle | 20 | -2 to 32 |
+| sparse128 | 4 | 75808 to 327716 |
+| sparse129 | 4 | 75808 to 327714 |
+| sparse256 | 4 | 75808 to 327714 |
+| sparse257 | 4 | 75810 to 327710 |
+| plainone | 9 | -2 to 2 |
+| plainhalf | 9 | -2 to 290 |
+| plainextra | 9 | -2 to 318 |
+| plaingap | 9 | 0 to 286 |
+| endtwo | 9 | 0 to 2 |
+| endseven | 9 | 0 to 2 |
+| endeight | 9 | 0 to 288 |
+| cachedcycle | 14 | -2 to 0 |
+
+All unique-key sizes and selected mixed and duplicate controls follow.
+
+| Workload/jobs | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| keyed/8 | 15 → 14 | 3760 → 3504 |
+| keyed/9 | 15 → 14 | 4000 → 3712 |
+| keyed/16 | 15 → 14 | 5424 → 4914 |
+| keyed/64 | 15 → 14 | 15922 → 13618 |
+| keyed/256 | 28 → 27 | 117671 → 108199 |
+| keyed/257 | 64 → 55 | 281401 → 205591 |
+| pairs/64 | 15 → 15 | 12850 → 12848 |
+| pairs/256 | 16 → 16 | 45108 → 45108 |
+| pairs/257 | 52 → 51 | 207364 → 207332 |
+| dense/64 | 15 → 14 | 15922 → 13618 |
+| dense/256 | 28 → 27 | 117671 → 108199 |
+| dense/257 | 52 → 43 | 221639 → 145831 |
+| plain/64 | 14 → 14 | 10544 → 10546 |
+| plain/256 | 15 → 15 | 36148 → 36148 |
+| plain/257 | 23 → 23 | 54708 → 54708 |
+| alternating/64 | 19 → 14 | 22866 → 13618 |
+| alternating/256 | 20 → 15 | 86356 → 48439 |
+| alternating/257 | 44 → 39 | 175559 → 137639 |
+| mixedcycle/64 | 32 → 32 | 18354 → 18352 |
+| mixedcycle/256 | 45 → 45 | 126244 → 126244 |
+| mixedcycle/257 | 65 → 64 | 184642 → 184612 |
+| keyed/511 | 76 → 67 | 449712 → 318608 |
+| keyed/512 | 76 → 67 | 481200 → 333710 |
+| keyed/513 | 88 → 79 | 565792 → 418302 |
+| keyed/1023 | 125 → 116 | 957057 → 694879 |
+| keyed/1024 | 125 → 116 | 976772 → 714593 |
+| keyed/1025 | 176 → 167 | 1549176 → 1221462 |
+| pairs/1024 | 76 → 75 | 686520 → 686492 |
+| dense/1024 | 113 → 104 | 917009 → 654831 |
+| alternating/1024 | 69 → 64 | 590268 → 459164 |
+| keyed/10 | 15 → 14 | 4224 → 3904 |
+| keyed/15 | 15 → 14 | 5264 → 4784 |
+| keyed/17 | 15 → 14 | 5760 → 5184 |
+| keyed/31 | 15 → 14 | 8496 → 7472 |
+| keyed/63 | 15 → 14 | 14898 → 12850 |
+| keyed/65 | 16 → 15 | 16658 → 14354 |
+| keyed/127 | 16 → 15 | 28210 → 24116 |
+| keyed/128 | 16 → 15 | 30388 → 25524 |
+| keyed/129 | 28 → 27 | 91490 → 86626 |
+| keyed/255 | 28 → 27 | 114087 → 105895 |
+| keyed/258 | 64 → 55 | 281401 → 205591 |
+| keyed/320 | 64 → 55 | 305081 → 218009 |

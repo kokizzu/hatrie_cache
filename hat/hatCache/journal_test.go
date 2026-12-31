@@ -1219,6 +1219,81 @@ func testCommandJournalInterleavedAliases(t *testing.T, repeats int) {
 	}
 }
 
+func TestCommandJournalUniqueRetry(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		path := filepath.Join(t.TempDir(), "commands.journal")
+		j, err := OpenCommandJournalWithOptions(path, CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.Close()
+		trie := newTestTrie(t)
+		sub := &CommandJournalSubscription{events: make(chan CommandJournalRecord, 512), stop: make(chan struct{})}
+		j.registerCommandJournalSubscription(sub)
+		defer j.unregisterCommandJournalSubscription(sub)
+		var expected []byte
+		var seq uint64
+		for round, n := range []int{8, 64, 257, 65} {
+			jobs := make([]*commandJournalJob, n)
+			want := make([]uint64, n)
+			for i := range jobs {
+				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: fmt.Sprintf("%d-%d", round, i)}
+				if i == 1 {
+					req.IdempotencyKey = ""
+				}
+				if i == 3 {
+					req.Value = "invalid"
+				}
+				if round == 3 && i == n-1 {
+					req.IdempotencyKey = "3-0"
+				}
+				check, err := newCommandIdempotencyCheck(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, submission: newCommandJournalSubmission()}
+				if i == 3 {
+					continue
+				}
+				if round == 3 && i == n-1 {
+					want[i] = want[0]
+					continue
+				}
+				seq++
+				want[i] = seq
+				raw, err := marshalCommandJournalEntry(commandJournalEntry{
+					Version: commandJournalVersion, Sequence: seq, Request: req,
+					IdempotencyFingerprint: commandIdempotencyFingerprintData(check),
+				}, format)
+				if err != nil {
+					t.Fatal(err)
+				}
+				expected = append(expected, raw...)
+			}
+			j.processGroupCommit(jobs)
+			for i, job := range jobs {
+				if job.submission.Sequence() != want[i] {
+					t.Fatalf("%s round %d job %d: sequence %d, want %d", format, round, i, job.submission.Sequence(), want[i])
+				}
+				if i == 3 || (round == 3 && i == n-1) {
+					continue
+				}
+				if len(sub.events) == 0 {
+					t.Fatal("missing notification")
+				}
+				event := <-sub.events
+				if event.Sequence != want[i] || event.Request.IdempotencyKey != job.request.IdempotencyKey {
+					t.Fatal("unexpected notification")
+				}
+			}
+			actual, err := os.ReadFile(path)
+			if err != nil || !bytes.Equal(actual, expected) || j.Sequence() != seq || uint64(trie.GetCounter("counter")) != seq || len(sub.events) != 0 {
+				t.Fatalf("%s round %d: records, sequence, counter or notifications changed: %v", format, round, err)
+			}
+		}
+	}
+}
+
 func TestCommandJournalGroupSequenceBoundary(t *testing.T) {
 	const last = ^uint64(0)
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
@@ -1540,14 +1615,14 @@ func testJournalDenseCollisions(t *testing.T, n, offset int) {
 	// Force every probe to start at the last slot, including on lookup.
 	for i := range n {
 		key := strconv.Itoa(i)
-		if index, found := slots.findOrInsert(entries, key, last); found || index != offset+i {
+		if index, found := slots.findOrInsert(entries, nil, key, last); found || index != offset+i {
 			t.Fatalf("insert %d returned %d, %v", i, index, found)
 		}
 		job := &commandJournalJob{idempotency: commandIdempotencyCheck{enabled: true, key: key}}
 		entries = append(entries, commandJournalIdempotentGroupEntry{job: job})
 	}
 	for i := range n {
-		if index, found := slots.findOrInsert(entries, strconv.Itoa(i), last); !found || index != offset+i {
+		if index, found := slots.findOrInsert(entries, nil, strconv.Itoa(i), last); !found || index != offset+i {
 			t.Fatalf("lookup %d returned %d, %v", i, index, found)
 		}
 	}
