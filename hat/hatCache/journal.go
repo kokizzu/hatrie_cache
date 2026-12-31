@@ -514,6 +514,23 @@ func recycleCommandJournalBatch(batch []*commandJournalJob, queue <-chan *comman
 	return batch[:0]
 }
 
+// A nil batch holds its first job separately until a second job arrives.
+func (journal *CommandJournal) appendGroupJob(batch []*commandJournalJob, first, job *commandJournalJob) []*commandJournalJob {
+	if batch == nil {
+		batch = make([]*commandJournalJob, 1, journal.groupCommitMaxBatch)
+		batch[0] = first
+	}
+	return append(batch, job)
+}
+
+func (journal *CommandJournal) processCollectedGroup(batch []*commandJournalJob, first *commandJournalJob) {
+	if batch == nil {
+		journal.processGroupCommit([]*commandJournalJob{first})
+		return
+	}
+	journal.processGroupCommit(batch)
+}
+
 func (journal *CommandJournal) runGroupCommit() {
 	defer close(journal.groupCommitDone)
 	var batch []*commandJournalJob
@@ -523,10 +540,14 @@ func (journal *CommandJournal) runGroupCommit() {
 		if !ok {
 			return
 		}
-		if batch == nil {
+		// Small batches can be reused across idle periods. Defer larger
+		// allocations until collection actually needs multiple slots.
+		if batch == nil && journal.groupCommitMaxBatch <= 256 {
 			batch = make([]*commandJournalJob, 0, journal.groupCommitMaxBatch)
 		}
-		batch = append(batch, first)
+		if batch != nil {
+			batch = append(batch, first)
+		}
 		window := journal.groupCommitWindow
 		if journal.adaptiveGroupCommit {
 			window = adaptiveGroupCommitWindow(window, journal.groupCommitMaxBatch, len(journal.groupCommitJobs))
@@ -542,12 +563,12 @@ func (journal *CommandJournal) runGroupCommit() {
 						channelClosed = true
 						break drain
 					}
-					batch = append(batch, job)
+					batch = journal.appendGroupJob(batch, first, job)
 				default:
 					break drain
 				}
 			}
-			journal.processGroupCommit(batch)
+			journal.processCollectedGroup(batch, first)
 			if channelClosed {
 				return
 			}
@@ -569,7 +590,7 @@ func (journal *CommandJournal) runGroupCommit() {
 					channelClosed = true
 					break collect
 				}
-				batch = append(batch, job)
+				batch = journal.appendGroupJob(batch, first, job)
 			case <-timer.C:
 				expired = true
 				break collect
@@ -580,7 +601,7 @@ func (journal *CommandJournal) runGroupCommit() {
 		if !expired && !timer.Stop() {
 			<-timer.C
 		}
-		journal.processGroupCommit(batch)
+		journal.processCollectedGroup(batch, first)
 		if channelClosed {
 			return
 		}

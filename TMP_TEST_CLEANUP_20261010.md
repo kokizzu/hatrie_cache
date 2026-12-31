@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5201 Lone journal jobs — 2026-12-31 12:47 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorker(LoneAllocations|Windows|QueuedAliases|ReleasesJobs)' GOFLAGS='-count=5 -cpu=1 -v'` passed 20 tests per build, first fdfe6b0d7 with fixtures (20.50s), then candidate (21.25s). Between runs `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorkerLoneAllocations' GOFLAGS='-count=1 -cpu=1'` failed as expected on the prior full allocation (18.56s).
+- Temporary TestCommandJournalLargeControl with GOGC=off passed five repetitions at 40 drains per sample (candidate 17.47s, baseline 17.67s). Removed diagnostic changes. Previewed, removed and verified absence of /tmp/hatrie-cp5201.g9QJNWjN, /tmp/hatrie-cp5201.BBDiDDaI, /tmp/hatrie-cp5201.jxp0BCYs, /tmp/hatrie-cp5201.H99Si73S.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (569 tests, 3 skipped, 75.67s). GOFLAGS=-race passed (514 tests, 3 skipped, 50.75s). No slot waits. Owned temp and journal/HTTP replicator checks empty after runs.
+
 ## CP5200 Queued rollback sizes — 2026-12-31 12:40 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorker(MixedSizes|BufferLifetime|RollbackAllocations|Windows)' GOFLAGS='-count=5 -cpu=1 -v'` passed 20 tests on f8ba229f8 with fixtures (37.71s). `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorkerRollbackLifetime' GOFLAGS='-count=1 -v'` failed as expected on the prior discard rule (15.52s). Candidate using Rollback in place of RollbackAllocations to include that test passed 25 tests (53.63s).

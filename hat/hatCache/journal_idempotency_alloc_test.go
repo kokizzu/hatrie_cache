@@ -23,6 +23,11 @@ func TestCommandJournalWorkerRollbackAllocations(t *testing.T) {
 		[]int{1024, 1025, 2049, 4096})
 }
 
+func TestCommandJournalWorkerLoneAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"lone", "timedlone", "lonekey", "twojobs", "full",
+		"partial", "timedpartial", "pairs"}, []int{256, 257, 1024, 4096})
+}
+
 func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{
 		"keyed", "pairs", "first", "middle", "last", "dense", "plain", "alternating",
@@ -233,14 +238,21 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			"endtwo": 2, "endseven": 7, "endeight": 8,
 		}[mode]
 		j.groupCommitWindow = 0
-		if mode == "timed" || mode == "timedpartial" {
+		if mode == "timed" || mode == "timedpartial" || mode == "timedlone" {
 			j.groupCommitWindow = time.Hour
 		}
 		for _, n := range sizes {
 			j.groupCommitMaxBatch = n
 			const batches = 8
 			count := batches*n + 1
-			if mode == "partial" || mode == "timedpartial" {
+			switch mode {
+			case "lone", "timedlone", "lonekey":
+				count = 1
+			case "twojobs":
+				count = 2
+			case "full":
+				count = n
+			case "partial", "timedpartial":
 				count = 2*n - 1
 			}
 			results := make(chan CacheCommandResponse, count)
@@ -382,7 +394,7 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 					if i/n%2 == 0 {
 						r.IdempotencyKey = strconv.Itoa(i)
 					}
-				case "keyed":
+				case "keyed", "lonekey":
 					r.IdempotencyKey = strconv.Itoa(i)
 				case "pairtail8", "pairtail9", "pairtail256", "pairtail257", "pairtail512", "pairtail513",
 					"pairtail1024", "pairtail1025", "pairtail2048", "pairtail2049":
@@ -450,7 +462,7 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 					j.idempotency.order = j.idempotency.order[:0]
 					j.idempotency.orderIndex = 0
 				}
-				// A closed, prefilled queue gives eight full groups and a final singleton.
+				// Close the prefilled queue so the final group drains without waiting.
 				j.groupCommitDone = make(chan struct{})
 				j.groupCommitJobs = make(chan *commandJournalJob, count)
 				for _, job := range jobs {
@@ -493,7 +505,11 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 				run()
 			}
 			runtime.ReadMemStats(&after)
-			t.Logf("mode=%s n=%d allocations %.0f bytes %d", mode, n, allocs, (after.TotalAlloc-before.TotalAlloc)/10)
+			bytesPerDrain := (after.TotalAlloc - before.TotalAlloc) / 10
+			if mode == "lone" && n == 4096 && bytesPerDrain >= 4096 {
+				t.Errorf("lone job allocated %d bytes per drain with a 4096-job limit", bytesPerDrain)
+			}
+			t.Logf("mode=%s n=%d allocations %.0f bytes %d", mode, n, allocs, bytesPerDrain)
 		}
 	}
 }

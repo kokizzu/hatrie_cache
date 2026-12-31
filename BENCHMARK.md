@@ -76419,3 +76419,78 @@ movement was one allocation and 24 bytes per 40 drains. No control gains
 credited. Suite wall time rose from 37.71s to 53.63s including build
 and the extra lifetime check. CPU impact remains unresolved pending
 stable controls. Host load at 12:38 SGT was 15.67/13.70/12.28.
+
+## CP5201 — Defer large journal batch allocation until a second job arrives
+
+Keep the first job separately when no reusable slice is available and
+the configured maximum exceeds 256. A second job creates the usual
+full-capacity batch with the first job in slot zero. An isolated job
+uses a one-element slice for synchronous processing only. Small batches
+and the CP5199 queue retention rule are unchanged.
+
+WorkerWindows now checks fixed and adaptive timers, full, partial,
+single-job and shutdown paths with limits 4 and 257. WorkerQueuedAliases
+and WorkerReleasesJobs check borrowed views and cleared storage.
+WorkerLoneAllocations failed its 4 KiB lone-job guard on fdfe6b0d7
+(33,379 bytes per drain). Compare that source plus fixtures with this
+change. Binary SETSTR, stub sync, idempotency capacity 4,096, one P.
+Medians of five samples using AllocsPerRun(10) and ten separate drains
+for TotalAlloc. Lonekey uses an idempotency key. Full drains one group,
+partial drains two groups with the second one job short, and pairs
+drains eight full groups plus a singleton. Timed cases close the queue
+before collection. Virtual time separately checks deadline expiry.
+
+| Mode/limit | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| lone/256 | 6 → 6 | 2792 → 2792 |
+| lone/257 | 6 → 6 | 2792 → 496 |
+| lone/1024 | 6 → 6 | 9960 → 496 |
+| lone/4096 | 6 → 6 | 33256 → 496 |
+| timedlone/256 | 9 → 9 | 3040 → 3040 |
+| timedlone/257 | 9 → 9 | 3040 → 744 |
+| timedlone/1024 | 9 → 9 | 10208 → 744 |
+| timedlone/4096 | 9 → 9 | 33504 → 744 |
+| lonekey/256 | 6 → 6 | 2840 → 2840 |
+| lonekey/257 | 6 → 6 | 2840 → 544 |
+| lonekey/1024 | 6 → 6 | 10008 → 544 |
+| lonekey/4096 | 6 → 6 | 33304 → 544 |
+| twojobs/256 | 6 → 6 | 2848 → 2848 |
+| twojobs/257 | 6 → 6 | 2848 → 2848 |
+| twojobs/1024 | 6 → 6 | 10016 → 10016 |
+| twojobs/4096 | 6 → 6 | 33312 → 33312 |
+| full/256 | 7 → 7 | 18354 → 18352 |
+| full/257 | 7 → 7 | 18480 → 18480 |
+| full/1024 | 7 → 7 | 72626 → 72626 |
+| full/4096 | 7 → 7 | 213436 → 213436 |
+| partial/256 | 8 → 8 | 20352 → 20354 |
+| partial/257 | 9 → 9 | 23554 → 23554 |
+| partial/1024 | 9 → 9 | 89220 → 89220 |
+| partial/4096 | 10 → 11 | 295573 → 295573 |
+| timedpartial/256 | 11 → 11 | 20600 → 20600 |
+| timedpartial/257 | 12 → 12 | 23800 → 23800 |
+| timedpartial/1024 | 12 → 12 | 89466 → 89466 |
+| timedpartial/4096 | 13 → 13 | 295804 → 295807 |
+| pairs/256 | 16 → 16 | 45108 → 45108 |
+| pairs/257 | 36 → 36 | 137956 → 135660 |
+| pairs/1024 | 68 → 68 | 489109 → 479645 |
+| pairs/4096 | 218 → 218 | 2266653 → 2233898 |
+
+All nine isolated cases above 256 saved 2,296–32,760 bytes. The three
+paired workloads above 256 also saved memory on the final singleton.
+Two-job groups still allocate the full slice. Partial/4096 rose one
+median allocation. Rechecked immediate and timed partial groups at
+256 and 4,096 using CP5189's diagnostic, five samples of 40 drains,
+automatic GC disabled, explicit GC and one warmup per cell. Candidate
+first, then verified fdfe6b0d7 journal source.
+
+| Mode/limit | Allocations per 40 drains | Bytes per 40 drains |
+| --- | ---: | ---: |
+| partial/256 | 323 → 322 | 814152 → 814128 |
+| partial/4096 | 441 → 437 | 11823064 → 11822968 |
+| timedpartial/256 | 440 → 440 | 824000 → 824000 |
+| timedpartial/4096 | 531 → 532 | 11832280 → 11832288 |
+
+All four ranges overlapped for both metrics. Largest upward median
+movement was one allocation and eight bytes across 40 drains. No gains
+credited for control variation. Suite wall times were 20.50s and 21.25s
+including build. CPU cost of the append check awaits stable controls.
