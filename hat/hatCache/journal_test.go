@@ -674,6 +674,10 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 				<-j.groupCommitJobs
 			}
 			fail := round == 4 || round == 8
+			run, invalid := 2, 3
+			if round == 5 || round == 8 || round == 10 {
+				run, invalid = 32, 33
+			}
 			j.writeHook = nil
 			if fail {
 				j.writeHook = func([]byte) (int, error) { return 0, errors.New("injected write failure") }
@@ -688,11 +692,11 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 					if round == 1 && i == 2 {
 						req.IdempotencyKey = "0-3"
 					}
-					if i == 1 {
+					if i > 0 && i < run {
 						req = jobs[0].request
 					}
 				}
-				if i == 3 {
+				if i == invalid {
 					req.Value = "invalid"
 				}
 				check, err := newCommandIdempotencyCheck(req)
@@ -700,7 +704,7 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 					t.Fatal(err)
 				}
 				jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
-				if fail || i == 3 || (keyed && i == 1) {
+				if fail || i == invalid || (keyed && i > 0 && i < run) {
 					continue
 				}
 				seq++
@@ -728,7 +732,7 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 				t.Fatalf("round %d retained buffers after failure or drain", round)
 			}
 			for i, job := range jobs {
-				if resp := <-job.result; resp.OK != (!fail && i != 3) {
+				if resp := <-job.result; resp.OK != (!fail && i != invalid) {
 					t.Fatalf("round %d job %d: %+v", round, i, resp)
 				}
 			}
@@ -1086,6 +1090,15 @@ func TestCommandJournalCommittedPrefix(t *testing.T) {
 		gap := append([]string{"a", "b", "c", "d", "e", "f", "g", "h", "i"}, tail...)
 		run(273, append(gap, "j", "k", "b", "k")...)
 		run(273, "k")
+		repeated := []string{"k"}
+		for range 128 {
+			repeated = append(repeated, "a")
+		}
+		repeated[32] = "conflict"
+		run(276, append(repeated, "", "z", "a")...)
+		run(276, "z")
+		run(277, repeated[1:]...)
+		run(277, "a")
 	}
 }
 

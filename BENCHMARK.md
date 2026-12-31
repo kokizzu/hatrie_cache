@@ -73736,3 +73736,128 @@ All 78 median allocation counts matched. Ten cases used fewer bytes.
 At 256, nine saved 105,215 bytes, suffix saved 56,321 and aliases
 saved 56,320. Other byte medians varied by at most four bytes.
 CPU timing awaits CP4493 and FTS-205 (load 9.47/10.38/10.29).
+
+## CP5168 — Repeated leading journal keys
+
+After resolving committed responses, a leading run of more than
+eight jobs sharing a pending key requires just one entry and one map
+slot. This includes conflicting fingerprints. Keep the original job
+order and response processing. Reduce entry reservations on drain
+and above 256 jobs. Keep full capacity for smaller queued batches so
+a following unique group can reuse it. MixedSizes checks exact JSON
+and binary records, write failures, rollback retries and reference
+release. CommittedPrefix covers 128 jobs sharing a key, a conflicting
+fingerprint, a plain job, a distinct key, an alias and retries.
+
+Compared fdedcd26f plus fixtures against the CP5167 binary queue
+workload. Repeat uses one fresh key per group. Tail repeats the first
+key for half the group then uses distinct keys. Switch alternates
+repeated and unique groups. Eight full groups precede a singleton.
+Medians of five samples using AllocsPerRun(10) and ten invocations
+for TotalAlloc per cell.
+
+| Mode / group size | Allocations before → after | Bytes before → after |
+| --- | ---: | ---: |
+| keyed/8 | 15 → 15 | 3824 → 3824 |
+| keyed/9 | 39 → 39 | 7744 → 7744 |
+| keyed/16 | 39 → 39 | 13104 → 13104 |
+| keyed/64 | 39 → 39 | 44274 → 44274 |
+| keyed/256 | 52 → 52 | 227943 → 227943 |
+| keyed/257 | 80 → 80 | 385159 → 385159 |
+| pairs/8 | 15 → 15 | 3440 → 3440 |
+| pairs/9 | 39 → 39 | 7328 → 7328 |
+| pairs/16 | 39 → 39 | 12336 → 12338 |
+| pairs/64 | 39 → 39 | 41202 → 41200 |
+| pairs/256 | 40 → 40 | 155380 → 155380 |
+| pairs/257 | 68 → 68 | 311124 → 311124 |
+| first/8 | 15 → 15 | 3824 → 3824 |
+| first/9 | 15 → 15 | 4096 → 4096 |
+| first/16 | 15 → 15 | 5616 → 5616 |
+| first/64 | 15 → 15 | 16306 → 16304 |
+| first/256 | 16 → 16 | 59316 → 59319 |
+| first/257 | 32 → 32 | 156772 → 156772 |
+| middle/8 | 15 → 15 | 3824 → 3824 |
+| middle/9 | 15 → 15 | 4096 → 4096 |
+| middle/16 | 15 → 15 | 5618 → 5618 |
+| middle/64 | 15 → 15 | 16306 → 16306 |
+| middle/256 | 16 → 16 | 59316 → 59319 |
+| middle/257 | 32 → 32 | 156775 → 156775 |
+| last/8 | 15 → 15 | 3824 → 3824 |
+| last/9 | 15 → 15 | 4096 → 4096 |
+| last/16 | 15 → 15 | 5616 → 5618 |
+| last/64 | 15 → 15 | 16306 → 16306 |
+| last/256 | 16 → 16 | 59319 → 59319 |
+| last/257 | 32 → 32 | 156772 → 156775 |
+| dense/8 | 15 → 15 | 3824 → 3824 |
+| dense/9 | 15 → 15 | 4096 → 4096 |
+| dense/16 | 39 → 39 | 9264 → 9264 |
+| dense/64 | 39 → 39 | 30962 → 30962 |
+| dense/256 | 52 → 52 | 171623 → 171623 |
+| dense/257 | 68 → 68 | 269079 → 269081 |
+| plain/8 | 14 → 14 | 3120 → 3120 |
+| plain/9 | 14 → 14 | 3234 → 3232 |
+| plain/16 | 14 → 14 | 4144 → 4144 |
+| plain/64 | 14 → 14 | 10546 → 10546 |
+| plain/256 | 15 → 15 | 36151 → 36151 |
+| plain/257 | 23 → 23 | 54708 → 54711 |
+| alternating/8 | 19 → 19 | 4832 → 4832 |
+| alternating/9 | 31 → 31 | 7120 → 7120 |
+| alternating/16 | 31 → 31 | 11520 → 11520 |
+| alternating/64 | 31 → 31 | 38402 → 38404 |
+| alternating/256 | 32 → 32 | 146436 → 146439 |
+| alternating/257 | 52 → 52 | 227447 → 227447 |
+| ends/8 | 15 → 15 | 3824 → 3826 |
+| ends/9 | 15 → 15 | 4098 → 4096 |
+| ends/16 | 15 → 15 | 5616 → 5616 |
+| ends/64 | 15 → 15 | 16306 → 16306 |
+| ends/256 | 16 → 16 | 59316 → 59318 |
+| ends/257 | 32 → 32 | 156772 → 156775 |
+| eight/8 | 15 → 15 | 3826 → 3824 |
+| eight/9 | 15 → 15 | 4096 → 4096 |
+| eight/16 | 15 → 15 | 5618 → 5616 |
+| eight/64 | 15 → 15 | 16304 → 16306 |
+| eight/256 | 16 → 16 | 59319 → 59319 |
+| eight/257 | 32 → 32 | 156772 → 156775 |
+| nine/8 | 15 → 15 | 3824 → 3824 |
+| nine/9 | 39 → 39 | 7744 → 7744 |
+| nine/16 | 39 → 39 | 9266 → 9264 |
+| nine/64 | 39 → 39 | 19954 → 19954 |
+| nine/256 | 40 → 40 | 62964 → 62964 |
+| nine/257 | 56 → 56 | 160422 → 160423 |
+| suffix/8 | 15 → 15 | 3824 → 3824 |
+| suffix/9 | 39 → 39 | 7744 → 7744 |
+| suffix/16 | 39 → 39 | 13106 → 13106 |
+| suffix/64 | 39 → 39 | 30962 → 30962 |
+| suffix/256 | 52 → 52 | 171623 → 171624 |
+| suffix/257 | 68 → 68 | 269079 → 269080 |
+| aliases/8 | 15 → 15 | 3824 → 3824 |
+| aliases/9 | 39 → 39 | 7616 → 7617 |
+| aliases/16 | 39 → 39 | 12336 → 12338 |
+| aliases/64 | 39 → 39 | 27888 → 27890 |
+| aliases/256 | 40 → 40 | 99060 → 99060 |
+| aliases/257 | 56 → 56 | 193698 → 193700 |
+| repeat/8 | 15 → 15 | 3152 → 3152 |
+| repeat/9 | 39 → 15 | 6944 → 3296 |
+| repeat/16 | 39 → 15 | 11664 → 4176 |
+| repeat/64 | 39 → 15 | 38224 → 10258 |
+| repeat/256 | 39 → 15 | 142674 → 33810 |
+| repeat/257 | 55 → 23 | 237314 → 41410 |
+| tail/8 | 15 → 15 | 3536 → 3536 |
+| tail/9 | 39 → 39 | 7424 → 7424 |
+| tail/16 | 39 → 39 | 12464 → 12464 |
+| tail/64 | 39 → 39 | 41329 → 28018 |
+| tail/256 | 52 → 52 | 216484 → 160164 |
+| tail/257 | 68 → 60 | 311124 → 173095 |
+| switch/8 | 16 → 16 | 3920 → 3920 |
+| switch/9 | 40 → 28 | 7840 → 6016 |
+| switch/16 | 40 → 28 | 13200 → 9456 |
+| switch/64 | 40 → 28 | 44368 → 30384 |
+| switch/256 | 53 → 41 | 228036 → 173604 |
+| switch/257 | 69 → 57 | 325492 → 227732 |
+
+Thirteen cases saved bytes and eleven also saved allocations.
+At 256, repeat saved 108,864 bytes and 24 allocations, switch saved
+54,432 bytes and 12 allocations, and tail saved 56,320 bytes with
+equal allocations. Other allocation medians matched and their byte
+medians varied by at most four bytes. Checking the run adds key
+comparisons. CPU timing awaits CP4493 and FTS-205 (load 16.75/12.98/11.29).

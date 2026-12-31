@@ -17,7 +17,7 @@ func TestCommandJournalWorkerAllocations(t *testing.T) {
 func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{
 		"keyed", "pairs", "first", "middle", "last", "dense", "plain", "alternating",
-		"ends", "eight", "nine", "suffix", "aliases",
+		"ends", "eight", "nine", "suffix", "aliases", "repeat", "tail", "switch",
 	}, []int{8, 9, 16, 64, 256, 257})
 }
 
@@ -46,6 +46,12 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			for i := range jobs {
 				r := req
 				switch mode {
+				case "repeat", "tail", "switch":
+					r.IdempotencyKey = strconv.Itoa(i)
+					if i%n != 0 && (mode == "repeat" || (mode == "tail" && i%n < n/2) || (mode == "switch" && i/n%2 == 0)) {
+						r.IdempotencyKey = strconv.Itoa(i / n * n)
+						want--
+					}
 				case "suffix", "aliases":
 					if i%n < 8 || i%n >= n/2 {
 						r.IdempotencyKey = strconv.Itoa(i)
@@ -125,8 +131,8 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 				}
 			}
 			allocs := testing.AllocsPerRun(10, run)
-			if (mode == "first" || mode == "middle" || mode == "ends" || mode == "eight") && n <= 256 && allocs > 20 {
-				t.Errorf("unexpected allocations for sparse keys (%s) at size %d: %.0f", mode, n, allocs)
+			if (mode == "first" || mode == "middle" || mode == "ends" || mode == "eight" || mode == "repeat") && n <= 256 && allocs > 20 {
+				t.Errorf("unexpected allocations for %s keys at size %d: %.0f", mode, n, allocs)
 			}
 			if capacity == 0 && (n == 64 || n == 65 || n == 256) && allocs > 20 {
 				t.Errorf("unexpected allocation growth across %s worker batches", mode)

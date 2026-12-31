@@ -800,8 +800,25 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	if len(batch) == 0 {
 		return
 	}
-	if cap(entries) < len(batch) {
-		entries = make([]commandJournalIdempotentGroupEntry, 0, len(batch))
+	// A leading run of the same pending key needs one entry, even
+	// when some requests conflict. Keep the full batch for responses.
+	reserve := len(batch)
+	if len(batch) > 8 && batch[0].idempotency.enabled {
+		key := batch[0].idempotency.key
+		run := 1
+		for run < len(batch) && batch[run].idempotency.enabled && batch[run].idempotency.key == key {
+			run++
+		}
+		if run > 8 {
+			maxKeys = len(batch) - run + 1
+			// Preserve reusable capacity for a different group already queued.
+			if len(batch) > 256 || len(journal.groupCommitJobs) == 0 {
+				reserve = maxKeys
+			}
+		}
+	}
+	if cap(entries) < reserve {
+		entries = make([]commandJournalIdempotentGroupEntry, 0, reserve)
 	}
 	// Plain jobs after the last key still execute but need no map slots.
 	// Stop once the hint fits in a single small map.
