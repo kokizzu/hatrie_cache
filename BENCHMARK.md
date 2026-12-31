@@ -72919,3 +72919,27 @@ TestCommandJournalSizeBufferRollback checks binary and JSON files at
 suffix. Direct and compact batches keep only the accepted prefix. Scans
 verify every persisted key and sequence. CPU timing awaits CP4493 and
 FTS-205 (load 11.19/10.01/9.82).
+
+## CP5150 — Deferred journal rollback offsets
+
+Sum the accepted prefix only when a command fails. Group retries begin
+after the rejected command. Their accepted prefixes are disjoint, so a
+record size contributes at most once. Both scalar and compact successful
+runs skip the former summation loop. Writers still store individual sizes.
+
+TestCommandJournalSizeBufferRollback compares exact bytes, retained keys
+and sequences in JSON and binary against independently marshaled records.
+The counts below follow from the loop bounds and observed accepted prefixes.
+They measure source-level additions, not CPU time.
+
+| Fixture (zero-based rejection indexes) | Group before → after | Direct and compact before → after |
+| --- | ---: | ---: |
+| 64 records, reject 3 and 62 | 62 → 61 | 3 → 3 |
+| 65 records, reject 3 and 63 | 63 → 62 | 3 → 3 |
+| 66 records, reject 0 and 65 | 64 → 64 | 0 → 0 |
+| 67 records, reject 66 | 66 → 66 | 66 → 66 |
+| 68 records, all succeed | 68 → 0 | 68 → 0 |
+
+All 100 allocation measurements matched the [CP5149 results](#cp5149--journal-record-size-buffers)
+at 29c5ebdd8 across four paths, five batch sizes and five repetitions.
+CPU timing awaits CP4493 and FTS-205 (load 10.24/9.47/9.60).

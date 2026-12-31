@@ -571,6 +571,19 @@ func (sizes *journalRecordSizes) forBatch(n int) []uint32 {
 	return make([]uint32, n)
 }
 
+// Only rejected batches need a truncation offset. Each retry starts at
+// the remaining suffix, so accepted sizes are summed at most once.
+func (journal *CommandJournal) rollbackRejectedBatchLocked(base commandJournalAppendState, accepted []uint32) error {
+	offset := base.offset
+	for _, size := range accepted {
+		offset += int64(size)
+	}
+	return journal.rollbackAppendLocked(commandJournalAppendState{
+		offset:       offset,
+		nextSequence: base.nextSequence + uint64(len(accepted)),
+	})
+}
+
 func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 	journal.mu.Lock()
 	defer journal.mu.Unlock()
@@ -649,7 +662,6 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 		}
 
 		rejected := -1
-		rollbackOffset := batchState.offset
 		for idx, job := range pending {
 			response := job.execute()
 			if response.OK {
@@ -658,14 +670,9 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 					Request:  job.journalRequest,
 				})
 				job.complete(response)
-				rollbackOffset += int64(recordSizes[idx])
 				continue
 			}
-			rollbackState := commandJournalAppendState{
-				offset:       rollbackOffset,
-				nextSequence: batchState.nextSequence + uint64(idx),
-			}
-			rollbackErr := journal.rollbackAppendLocked(rollbackState)
+			rollbackErr := journal.rollbackRejectedBatchLocked(batchState, recordSizes[:idx])
 			clearCommandJournalJobSequences(pending[idx:])
 			if rollbackErr != nil {
 				response.Message += "; failed to remove rejected journal entries: " + rollbackErr.Error()
@@ -793,7 +800,6 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		setCommandJournalIdempotentGroupSequences(entries)
 
 		rejected := -1
-		rollbackOffset := batchState.offset
 		for index := range entries {
 			entry := &entries[index]
 			response := entry.job.execute()
@@ -804,14 +810,9 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 					Request:  entry.job.journalRequest,
 				})
 				completeCommandJournalIdempotentGroupEntry(entry, response)
-				rollbackOffset += int64(recordSizes[index])
 				continue
 			}
-			rollbackState := commandJournalAppendState{
-				offset:       rollbackOffset,
-				nextSequence: batchState.nextSequence + uint64(index),
-			}
-			rollbackErr := journal.rollbackAppendLocked(rollbackState)
+			rollbackErr := journal.rollbackRejectedBatchLocked(batchState, recordSizes[:index])
 			clearCommandJournalIdempotentGroupSequences(entries[index:])
 			if rollbackErr != nil {
 				response = commandError(response.Message + "; failed to remove rejected journal entries: " + rollbackErr.Error())
@@ -1010,26 +1011,19 @@ func (journal *CommandJournal) executeJournalRecordsBatchWithScalarBatch(trie *H
 	if err := journal.syncLocked(); err != nil {
 		return 0, commandError(journal.rollbackPreparedBatchLocked(batchState, err).Error())
 	}
-	rollbackOffset := batchState.offset
 	useScalarBatch := scalarBatch && trie.localPartitionSet() == nil
 	for idx := 0; idx < len(records); {
 		if useScalarBatch {
 			if end, ok := journalScalarCommandBatchRun(records, idx); ok {
 				batchStart := idx
 				applied, response, used := trie.executeJournalScalarBatch(records[idx:end])
-				for batchEnd := idx + applied; used && idx < batchEnd; idx++ {
-					rollbackOffset += int64(recordSizes[idx])
-				}
 				if used {
-					journal.rememberJournalIdempotencyRange(idempotencyChecks, batchState.nextSequence, batchStart, batchStart+applied)
+					idx += applied
+					journal.rememberJournalIdempotencyRange(idempotencyChecks, batchState.nextSequence, batchStart, idx)
 					if response.OK {
 						continue
 					}
-					rollbackState := commandJournalAppendState{
-						offset:       rollbackOffset,
-						nextSequence: batchState.nextSequence + uint64(idx),
-					}
-					if rollbackErr := journal.rollbackAppendLocked(rollbackState); rollbackErr != nil {
+					if rollbackErr := journal.rollbackRejectedBatchLocked(batchState, recordSizes[:idx]); rollbackErr != nil {
 						response.Message += "; failed to remove rejected journal entries: " + rollbackErr.Error()
 					}
 					return idx, response
@@ -1039,15 +1033,10 @@ func (journal *CommandJournal) executeJournalRecordsBatchWithScalarBatch(trie *H
 		response := trie.ExecuteCommand(records[idx].Request)
 		if response.OK {
 			journal.rememberJournalIdempotencyRange(idempotencyChecks, batchState.nextSequence, idx, idx+1, response)
-			rollbackOffset += int64(recordSizes[idx])
 			idx++
 			continue
 		}
-		rollbackState := commandJournalAppendState{
-			offset:       rollbackOffset,
-			nextSequence: batchState.nextSequence + uint64(idx),
-		}
-		if rollbackErr := journal.rollbackAppendLocked(rollbackState); rollbackErr != nil {
+		if rollbackErr := journal.rollbackRejectedBatchLocked(batchState, recordSizes[:idx]); rollbackErr != nil {
 			response.Message += "; failed to remove rejected journal entries: " + rollbackErr.Error()
 		}
 		return idx, response
@@ -1151,19 +1140,11 @@ func (journal *CommandJournal) executeCompactJournalRecordsBatch(trie *HatTrie, 
 	}
 
 	applied, response := trie.executeCompactJournalSetBatch(records)
-	rollbackOffset := batchState.offset
-	for idx := 0; idx < applied; idx++ {
-		rollbackOffset += int64(recordSizes[idx])
-	}
 	if response.OK {
 		journal.notifyCommandJournalSubscriptions()
 		return applied, response
 	}
-	rollbackState := commandJournalAppendState{
-		offset:       rollbackOffset,
-		nextSequence: batchState.nextSequence + uint64(applied),
-	}
-	if rollbackErr := journal.rollbackAppendLocked(rollbackState); rollbackErr != nil {
+	if rollbackErr := journal.rollbackRejectedBatchLocked(batchState, recordSizes[:applied]); rollbackErr != nil {
 		response.Message += "; failed to remove rejected journal entries: " + rollbackErr.Error()
 	}
 	return applied, response

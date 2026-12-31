@@ -453,7 +453,11 @@ func TestCommandJournalSizeBufferRollback(t *testing.T) {
 				defer j.Close()
 				trie := newTestTrie(t)
 				var expected []string
-				for _, n := range []int{64, 65} {
+				var expectedBytes []byte
+				for _, tc := range []struct{ n, first, second int }{
+					{64, 3, 62}, {65, 3, 63}, {66, 0, 65}, {67, 66, -1}, {68, -1, -1},
+				} {
+					n := tc.n
 					jobs := make([]*commandJournalJob, n)
 					records := make([]CommandJournalRecord, n)
 					compact := make([]compactCommandJournalRecord, n)
@@ -461,10 +465,9 @@ func TestCommandJournalSizeBufferRollback(t *testing.T) {
 					for i := range records {
 						key := strconv.Itoa(n) + "-" + strconv.Itoa(i)
 						value := strconv.Itoa(i)
-						if i == 3 || i == n-2 {
+						rejected := i == tc.first || i == tc.second
+						if rejected {
 							value = "invalid"
-						} else if group || i < 3 {
-							expected = append(expected, key)
 						}
 						req := CacheCommandRequest{Command: "SETINT", Key: key, Value: value}
 						if mode == "keyed" {
@@ -474,6 +477,16 @@ func TestCommandJournalSizeBufferRollback(t *testing.T) {
 						if err != nil {
 							t.Fatal(err)
 						}
+						if !rejected && (group || tc.first < 0 || i < tc.first) {
+							expected = append(expected, key)
+							entry := commandJournalEntry{Version: commandJournalVersion, Sequence: uint64(len(expected)), Request: req,
+								IdempotencyFingerprint: commandIdempotencyFingerprintData(check)}
+							data, err := marshalCommandJournalEntry(entry, format)
+							if err != nil {
+								t.Fatal(err)
+							}
+							expectedBytes = append(expectedBytes, data...)
+						}
 						jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
 						records[i].Request = req
 						compact[i] = compactCommandJournalRecord{Key: key, Value: value, Command: compactCommandJournalSetCounter}
@@ -481,7 +494,7 @@ func TestCommandJournalSizeBufferRollback(t *testing.T) {
 					if group {
 						j.processGroupCommit(jobs)
 						for i, job := range jobs {
-							if resp := <-job.result; resp.OK != (i != 3 && i != n-2) {
+							if resp := <-job.result; resp.OK != (i != tc.first && i != tc.second) {
 								t.Fatalf("n=%d job %d: %+v", n, i, resp)
 							}
 						}
@@ -493,9 +506,17 @@ func TestCommandJournalSizeBufferRollback(t *testing.T) {
 						} else {
 							applied, resp = j.executeCompactJournalRecordsBatch(trie, compact)
 						}
-						if resp.OK || applied != 3 {
+						want := tc.first
+						if want < 0 {
+							want = n
+						}
+						if resp.OK != (want == n) || applied != want {
 							t.Fatalf("n=%d applied %d: %+v", n, applied, resp)
 						}
+					}
+					raw, err := os.ReadFile(path)
+					if err != nil || !bytes.Equal(raw, expectedBytes) || j.Sequence() != uint64(len(expected)) {
+						t.Fatalf("n=%d retained %d bytes, want %d: %v", n, len(raw), len(expectedBytes), err)
 					}
 				}
 				var got []string
