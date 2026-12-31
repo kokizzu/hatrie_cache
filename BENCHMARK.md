@@ -76616,3 +76616,141 @@ Ranges now overlapped, but pairs/4096 still rose by 35 allocations and
 exceeded CP5175's five-byte tolerance. The measurements do not establish
 a cause. Rolled back production and the candidate-only guard. Retain
 the passing fixtures. Do not repeat this staging design unchanged.
+
+## CP5203 — Complete an immediate two-job group when the queue empties
+
+CP5202 remains rejected. No staging array or queue-size prediction.
+In the zero-window drain, after receiving the second job without reusable
+storage, an empty buffered queue allows the worker to process an exact
+two-element slice. A later arrival is processed in the next group.
+Do not recycle that short slice. Timed collection, singleton handling,
+existing reusable slices and collection with more jobs queued use the
+previous paths.
+
+First ran unchanged a49b57490 twice on the CP5202 controls, one P,
+automatic GC disabled, explicit GC and warmup before each cell, five
+samples. Median totals below. All ranges overlapped. Maximum absolute
+difference was 3.6 bytes per drain within the five-byte tolerance.
+
+| Control | Allocations per 100 drains | Bytes per 100 drains |
+| --- | ---: | ---: |
+| pairs/1024 | 6873 → 6869 | 47964152 → 47964056 |
+| pairs/4096 | 21813 → 21798 | 228493096 → 228492736 |
+| timedpartial/1024 | 1206 → 1205 | 8946544 → 8946520 |
+| timedpartial/4096 | 1324 → 1322 | 29580576 → 29580528 |
+
+WorkerTwoThenFull refills an open queue during the first sync, with
+two duplicate jobs followed by 257 jobs sharing another key. Check
+sync count, responses, counter, sequence and shutdown. WorkerTwoAllocations
+failed its 4 KiB guard on the prior code (33,531 bytes for two distinct
+keys). Compare a49b57490 plus fixtures with this change using CP5201
+and CP5202 workloads plus two distinct keys, a shared key and a timed
+pair. Binary SETSTR, stub sync, idempotency capacity 4,096, one P,
+five samples of AllocsPerRun(10) and ten separate drains for TotalAlloc.
+
+| Mode/limit | Median allocations per drain | Median bytes per drain |
+| --- | ---: | ---: |
+| lone/256 | 6 → 6 | 2792 → 2792 |
+| lone/257 | 6 → 6 | 496 → 496 |
+| lone/1024 | 6 → 6 | 496 → 496 |
+| lone/4096 | 6 → 6 | 496 → 496 |
+| timedlone/256 | 9 → 9 | 3040 → 3040 |
+| timedlone/257 | 9 → 9 | 744 → 744 |
+| timedlone/1024 | 9 → 9 | 744 → 744 |
+| timedlone/4096 | 9 → 9 | 744 → 744 |
+| lonekey/256 | 6 → 6 | 2840 → 2840 |
+| lonekey/257 | 6 → 6 | 544 → 544 |
+| lonekey/1024 | 6 → 6 | 544 → 544 |
+| lonekey/4096 | 6 → 6 | 544 → 544 |
+| twojobs/256 | 6 → 6 | 2848 → 2848 |
+| twojobs/257 | 6 → 6 | 2848 → 560 |
+| twojobs/1024 | 6 → 6 | 10016 → 560 |
+| twojobs/4096 | 6 → 6 | 33312 → 560 |
+| full/256 | 7 → 7 | 18352 → 18352 |
+| full/257 | 7 → 7 | 18482 → 18482 |
+| full/1024 | 7 → 7 | 72626 → 72626 |
+| full/4096 | 7 → 7 | 213433 → 213436 |
+| partial/256 | 8 → 8 | 20352 → 20354 |
+| partial/257 | 9 → 9 | 23554 → 23554 |
+| partial/1024 | 9 → 9 | 89220 → 89220 |
+| partial/4096 | 10 → 11 | 295573 → 295573 |
+| timedpartial/256 | 11 → 11 | 20600 → 20600 |
+| timedpartial/257 | 12 → 12 | 23800 → 23800 |
+| timedpartial/1024 | 12 → 12 | 89466 → 89466 |
+| timedpartial/4096 | 13 → 13 | 295804 → 295807 |
+| pairs/256 | 16 → 16 | 45108 → 45108 |
+| pairs/257 | 36 → 36 | 135660 → 135660 |
+| pairs/1024 | 68 → 68 | 479643 → 479643 |
+| pairs/4096 | 218 → 218 | 2233896 → 2233903 |
+| short3/256 | 6 → 6 | 2904 → 2904 |
+| short3/257 | 6 → 6 | 2904 → 2904 |
+| short3/1024 | 6 → 6 | 10072 → 10072 |
+| short3/4096 | 6 → 6 | 33368 → 33368 |
+| short4/256 | 6 → 6 | 2960 → 2960 |
+| short4/257 | 6 → 6 | 2960 → 2960 |
+| short4/1024 | 6 → 6 | 10128 → 10128 |
+| short4/4096 | 6 → 6 | 33424 → 33424 |
+| short5/256 | 6 → 6 | 3024 → 3024 |
+| short5/257 | 6 → 6 | 3024 → 3024 |
+| short5/1024 | 6 → 6 | 10192 → 10192 |
+| short5/4096 | 6 → 6 | 33488 → 33488 |
+| short6/256 | 6 → 6 | 3072 → 3072 |
+| short6/257 | 6 → 6 | 3072 → 3072 |
+| short6/1024 | 6 → 6 | 10240 → 10240 |
+| short6/4096 | 6 → 6 | 33536 → 33536 |
+| short7/256 | 6 → 6 | 3152 → 3152 |
+| short7/257 | 6 → 6 | 3152 → 3152 |
+| short7/1024 | 6 → 6 | 10320 → 10320 |
+| short7/4096 | 6 → 6 | 33616 → 33616 |
+| short8/256 | 6 → 6 | 3184 → 3184 |
+| short8/257 | 6 → 6 | 3184 → 3184 |
+| short8/1024 | 6 → 6 | 10352 → 10352 |
+| short8/4096 | 6 → 6 | 33648 → 33648 |
+| short9/256 | 6 → 6 | 3232 → 3232 |
+| short9/257 | 6 → 6 | 3232 → 3232 |
+| short9/1024 | 6 → 6 | 10400 → 10400 |
+| short9/4096 | 6 → 6 | 33696 → 33696 |
+| timed8/256 | 9 → 9 | 3432 → 3432 |
+| timed8/257 | 9 → 9 | 3432 → 3432 |
+| timed8/1024 | 9 → 9 | 10600 → 10600 |
+| timed8/4096 | 9 → 9 | 33896 → 33896 |
+| aliases8/256 | 10 → 10 | 3320 → 3320 |
+| aliases8/257 | 10 → 10 | 3320 → 3320 |
+| aliases8/1024 | 10 → 10 | 10488 → 10488 |
+| aliases8/4096 | 10 → 10 | 33784 → 33784 |
+| aliases9/256 | 9 → 9 | 3128 → 3128 |
+| aliases9/257 | 9 → 9 | 3128 → 3128 |
+| aliases9/1024 | 9 → 9 | 10296 → 10296 |
+| aliases9/4096 | 9 → 9 | 33592 → 33592 |
+| twokeys/256 | 6 → 6 | 2944 → 2944 |
+| twokeys/257 | 6 → 6 | 2944 → 656 |
+| twokeys/1024 | 6 → 6 | 10112 → 656 |
+| twokeys/4096 | 6 → 6 | 33408 → 656 |
+| twosame/256 | 7 → 7 | 2912 → 2912 |
+| twosame/257 | 7 → 7 | 2912 → 624 |
+| twosame/1024 | 7 → 7 | 10080 → 624 |
+| twosame/4096 | 7 → 7 | 33376 → 624 |
+| timedtwo/256 | 9 → 9 | 3096 → 3096 |
+| timedtwo/257 | 9 → 9 | 3096 → 3096 |
+| timedtwo/1024 | 9 → 9 | 10264 → 10264 |
+| timedtwo/4096 | 9 → 9 | 33560 → 33560 |
+
+Nine immediate pair cases saved 2,288–32,752 bytes per drain with
+unchanged allocation counts. Groups of three through nine retained
+their previous costs. Partial/4096 rose one median allocation and
+pairs/4096 rose seven bytes. Rechecked with the same 100-drain protocol,
+candidate first then verified a49b57490 journal source.
+
+| Control | Allocations per 100 drains | Bytes per 100 drains |
+| --- | ---: | ---: |
+| pairs/1024 | 6877 → 6884 | 47964248 → 47964416 |
+| pairs/4096 | 21821 → 21827 | 228493288 → 228493432 |
+| timedpartial/1024 | 1205 → 1206 | 8946520 → 8946544 |
+| timedpartial/4096 | 1323 → 1323 | 29580592 → 29580568 |
+| partial/4096 | 1085 → 1082 | 29557240 → 29557168 |
+| full/4096 | 743 → 741 | 21343432 → 21343384 |
+
+All six ranges overlapped for both metrics. Largest upward median
+movement was seven allocations and 168 bytes per 100 drains. No control
+gains credited. Suite wall times were 20.44s and 22.80s including build.
+CPU cost of the queue check awaits stable controls.

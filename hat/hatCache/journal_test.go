@@ -1149,6 +1149,55 @@ func TestCommandJournalWorkerShortGroups(t *testing.T) {
 	}
 }
 
+func TestCommandJournalWorkerTwoThenFull(t *testing.T) {
+	const limit = 257
+	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer j.Close()
+	j.groupCommitMaxBatch = limit
+	j.groupCommitWindow = 0
+	j.groupCommitJobs = make(chan *commandJournalJob, limit)
+	j.groupCommitDone = make(chan struct{})
+	trie := newTestTrie(t)
+	results := make(chan CacheCommandResponse, limit+2)
+	enqueue := func(key string, n int) {
+		req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: key}
+		check, err := newCommandIdempotencyCheck(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for range n {
+			j.groupCommitJobs <- &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: results}
+		}
+	}
+	enqueue("pair", 2)
+	syncs := 0
+	j.syncHook = func() error {
+		syncs++
+		if syncs == 1 {
+			if len(j.groupCommitJobs) != 0 {
+				t.Fatal("pair split across groups")
+			}
+			enqueue("full", limit)
+			close(j.groupCommitJobs)
+		}
+		return nil
+	}
+	j.runGroupCommit()
+	j.groupCommitJobs = nil
+	j.syncHook = nil
+	if syncs != 2 || j.Sequence() != 2 || trie.GetCounter("counter") != 2 || len(results) != limit+2 {
+		t.Fatal("wrong completion after pair followed by full group")
+	}
+	for range limit + 2 {
+		if resp := <-results; !resp.OK {
+			t.Fatal(resp.Message)
+		}
+	}
+}
+
 func TestCommandJournalWorkerQueuedAliases(t *testing.T) {
 	const n = 257
 	for _, window := range []time.Duration{0, time.Hour} {

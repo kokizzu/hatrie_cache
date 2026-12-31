@@ -535,6 +535,7 @@ func (journal *CommandJournal) runGroupCommit() {
 	defer close(journal.groupCommitDone)
 	var batch []*commandJournalJob
 	var timer *time.Timer
+nextGroup:
 	for {
 		first, ok := <-journal.groupCommitJobs
 		if !ok {
@@ -562,6 +563,12 @@ func (journal *CommandJournal) runGroupCommit() {
 					if !open {
 						channelClosed = true
 						break drain
+					}
+					// With no collection window, an empty buffered queue
+					// ends this pair. Never recycle its two-slot slice.
+					if batch == nil && len(journal.groupCommitJobs) == 0 {
+						journal.processGroupCommit([]*commandJournalJob{first, job})
+						continue nextGroup
 					}
 					batch = journal.appendGroupJob(batch, first, job)
 				default:

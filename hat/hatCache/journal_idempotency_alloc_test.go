@@ -33,6 +33,10 @@ func TestCommandJournalWorkerShortAllocations(t *testing.T) {
 		"short9", "timed8", "aliases8", "aliases9"}, []int{256, 257, 1024, 4096})
 }
 
+func TestCommandJournalWorkerTwoAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"twokeys", "twosame", "timedtwo"}, []int{256, 257, 1024, 4096})
+}
+
 func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{
 		"keyed", "pairs", "first", "middle", "last", "dense", "plain", "alternating",
@@ -243,7 +247,7 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			"endtwo": 2, "endseven": 7, "endeight": 8,
 		}[mode]
 		j.groupCommitWindow = 0
-		if mode == "timed" || mode == "timedpartial" || mode == "timedlone" || mode == "timed8" {
+		if mode == "timed" || mode == "timedpartial" || mode == "timedlone" || mode == "timed8" || mode == "timedtwo" {
 			j.groupCommitWindow = time.Hour
 		}
 		for _, n := range sizes {
@@ -253,7 +257,7 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			switch mode {
 			case "lone", "timedlone", "lonekey":
 				count = 1
-			case "twojobs":
+			case "twojobs", "twokeys", "twosame", "timedtwo":
 				count = 2
 			case "short3", "short4", "short5", "short6", "short7", "short8", "short9", "timed8", "aliases8", "aliases9":
 				count = int(mode[len(mode)-1] - '0')
@@ -406,7 +410,12 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 					if i >= 2 {
 						want--
 					}
-				case "keyed", "lonekey":
+				case "twosame":
+					r.IdempotencyKey = "same"
+					if i != 0 {
+						want--
+					}
+				case "keyed", "lonekey", "twokeys":
 					r.IdempotencyKey = strconv.Itoa(i)
 				case "pairtail8", "pairtail9", "pairtail256", "pairtail257", "pairtail512", "pairtail513",
 					"pairtail1024", "pairtail1025", "pairtail2048", "pairtail2049":
@@ -518,8 +527,8 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			}
 			runtime.ReadMemStats(&after)
 			bytesPerDrain := (after.TotalAlloc - before.TotalAlloc) / 10
-			if mode == "lone" && n == 4096 && bytesPerDrain >= 4096 {
-				t.Errorf("lone job allocated %d bytes per drain with a 4096-job limit", bytesPerDrain)
+			if (mode == "lone" || mode == "twokeys") && n == 4096 && bytesPerDrain >= 4096 {
+				t.Errorf("%s allocated %d bytes per drain with a 4096-job limit", mode, bytesPerDrain)
 			}
 			t.Logf("mode=%s n=%d allocations %.0f bytes %d", mode, n, allocs, bytesPerDrain)
 		}

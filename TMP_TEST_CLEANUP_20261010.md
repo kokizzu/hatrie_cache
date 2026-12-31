@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5203 Immediate two-job groups — 2026-12-31 13:05 SGT
+
+- Temporary TestCommandJournalLargeControl with GOGC=off passed five repetitions at 100 drains per sample on unchanged a49b57490 twice (29.33s and 16.29s). After the ordinary suite, six extended controls passed on candidate (33.50s) and baseline (33.10s). Removed diagnostics.
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorker(LoneAllocations|Short|Two|Windows|QueuedAliases|ReleasesJobs)' GOFLAGS='-count=5 -cpu=1 -v'` passed 40 tests per build, first a49b57490 with fixtures (20.44s), then candidate (22.80s). Between runs `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorkerTwoAllocations' GOFLAGS='-count=1 -cpu=1'` failed as expected on prior full allocation (15.60s).
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (573 tests, 3 skipped, 80.79s). GOFLAGS=-race passed (516 tests, 3 skipped, 51.54s). No slot waits. Previewed, removed and verified absence of /tmp/hatrie-cp5203.xN3VQkY0, /tmp/hatrie-cp5203.QWXeFgug, /tmp/hatrie-cp5203.8lqo1Ado, /tmp/hatrie-cp5203.XMnX4per, /tmp/hatrie-cp5203.9bfPFFdl, /tmp/hatrie-cp5203.wpG0WvSQ. Owned temp and journal/HTTP replicator checks empty after runs.
+
 ## CP5202 Rejected short journal staging — 2026-12-31 12:57 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorker(LoneAllocations|Short|Windows|QueuedAliases|ReleasesJobs)' GOFLAGS='-count=5 -cpu=1 -v'` passed 30 tests per build, first 5a073d762 with fixtures (20.89s), then candidate (22.07s). Between runs `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorkerShortAllocations' GOFLAGS='-count=1 -cpu=1'` failed as expected on the prior full allocation (15.56s).
