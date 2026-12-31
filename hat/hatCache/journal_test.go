@@ -441,6 +441,79 @@ func TestCommandJournalIdempotencyReplicatedRecordIsRemembered(t *testing.T) {
 	}
 }
 
+func TestCommandJournalSizeBufferRollback(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		for _, mode := range []string{"group", "keyed", "direct", "compact"} {
+			t.Run(string(format)+"/"+mode, func(t *testing.T) {
+				path := filepath.Join(t.TempDir(), "commands.journal")
+				j, err := OpenCommandJournalWithOptions(path, CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 128})
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer j.Close()
+				trie := newTestTrie(t)
+				var expected []string
+				for _, n := range []int{64, 65} {
+					jobs := make([]*commandJournalJob, n)
+					records := make([]CommandJournalRecord, n)
+					compact := make([]compactCommandJournalRecord, n)
+					group := mode == "group" || mode == "keyed"
+					for i := range records {
+						key := strconv.Itoa(n) + "-" + strconv.Itoa(i)
+						value := strconv.Itoa(i)
+						if i == 3 || i == n-2 {
+							value = "invalid"
+						} else if group || i < 3 {
+							expected = append(expected, key)
+						}
+						req := CacheCommandRequest{Command: "SETINT", Key: key, Value: value}
+						if mode == "keyed" {
+							req.IdempotencyKey = key
+						}
+						check, err := newCommandIdempotencyCheck(req)
+						if err != nil {
+							t.Fatal(err)
+						}
+						jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
+						records[i].Request = req
+						compact[i] = compactCommandJournalRecord{Key: key, Value: value, Command: compactCommandJournalSetCounter}
+					}
+					if group {
+						j.processGroupCommit(jobs)
+						for i, job := range jobs {
+							if resp := <-job.result; resp.OK != (i != 3 && i != n-2) {
+								t.Fatalf("n=%d job %d: %+v", n, i, resp)
+							}
+						}
+					} else {
+						var applied int
+						var resp CacheCommandResponse
+						if mode == "direct" {
+							applied, resp = j.executeJournalRecordsBatch(trie, records)
+						} else {
+							applied, resp = j.executeCompactJournalRecordsBatch(trie, compact)
+						}
+						if resp.OK || applied != 3 {
+							t.Fatalf("n=%d applied %d: %+v", n, applied, resp)
+						}
+					}
+				}
+				var got []string
+				_, err = scanCommandJournalEntries(path, func(entry commandJournalEntry) error {
+					got = append(got, entry.Request.Key)
+					if entry.Sequence != uint64(len(got)) {
+						t.Fatalf("sequence %d at position %d", entry.Sequence, len(got))
+					}
+					return nil
+				})
+				if err != nil || !reflect.DeepEqual(got, expected) || j.Sequence() != uint64(len(expected)) {
+					t.Fatalf("rollback changed retained keys or sequence: %v", err)
+				}
+			})
+		}
+	}
+}
+
 func TestCommandJournalBatchCheckStorageCapacity(t *testing.T) {
 	const n = 256
 	for _, first := range []int{0, 1, 128, 255, n} {

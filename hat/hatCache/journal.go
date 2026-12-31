@@ -560,6 +560,17 @@ func (journal *CommandJournal) runGroupCommit() {
 	}
 }
 
+// Keep rollback sizes for a default group on the caller's stack.
+// Every size is written before the batch can be applied.
+type journalRecordSizes [DefaultJournalGroupCommitMaxBatch]uint32
+
+func (sizes *journalRecordSizes) forBatch(n int) []uint32 {
+	if n <= len(sizes) {
+		return sizes[:n]
+	}
+	return make([]uint32, n)
+}
+
 func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 	journal.mu.Lock()
 	defer journal.mu.Unlock()
@@ -572,6 +583,7 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 		}
 	}
 
+	var sizes journalRecordSizes
 	pending := batch
 	for len(pending) > 0 {
 		chunkBytes := journal.recordBatchChunkLimit()
@@ -580,7 +592,7 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 			failCommandJournalJobs(pending, err)
 			return
 		}
-		recordSizes := make([]uint32, len(pending))
+		recordSizes := sizes.forBatch(len(pending))
 		encoded := make([]byte, 0, commandJournalRequestBatchInitialCapacity(pending, chunkBytes))
 		for idx, job := range pending {
 			sequence, nextErr := journal.nextAppendSequenceLocked()
@@ -717,6 +729,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 			check: job.idempotency,
 		})
 	}
+	var sizes journalRecordSizes
 	for len(entries) > 0 {
 		chunkBytes := journal.recordBatchChunkLimit()
 		batchState, err := journal.currentAppendStateLocked()
@@ -724,7 +737,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 			failCommandJournalIdempotentGroupEntries(entries, err)
 			return
 		}
-		recordSizes := make([]uint32, len(entries))
+		recordSizes := sizes.forBatch(len(entries))
 		encoded := make([]byte, 0, commandJournalRequestBatchInitialCapacityFromIdempotentEntries(entries, chunkBytes))
 		for index := range entries {
 			entry := &entries[index]
@@ -944,7 +957,8 @@ func (journal *CommandJournal) executeJournalRecordsBatchWithScalarBatch(trie *H
 	if err != nil {
 		return 0, commandError(err.Error())
 	}
-	recordSizes := make([]uint32, len(records))
+	var sizes journalRecordSizes
+	recordSizes := sizes.forBatch(len(records))
 	var idempotencyChecks journalBatchChecks
 	chunkBytes := journal.recordBatchChunkLimit()
 	encoded := make([]byte, 0, commandJournalRecordBatchInitialCapacity(records, chunkBytes))
@@ -1094,7 +1108,8 @@ func (journal *CommandJournal) executeCompactJournalRecordsBatch(trie *HatTrie, 
 	if err != nil {
 		return 0, commandError(err.Error())
 	}
-	recordSizes := make([]uint32, len(records))
+	var sizes journalRecordSizes
+	recordSizes := sizes.forBatch(len(records))
 	chunkBytes := journal.recordBatchChunkLimit()
 	encoded := make([]byte, 0, compactCommandJournalRecordBatchInitialCapacity(records, chunkBytes))
 	for idx, record := range records {

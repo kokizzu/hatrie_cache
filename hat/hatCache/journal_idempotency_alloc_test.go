@@ -9,6 +9,63 @@ import (
 	"testing"
 )
 
+func TestCommandJournalSizeBufferAllocations(t *testing.T) {
+	for _, mode := range []string{"group", "keyed", "direct", "compact"} {
+		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.Close()
+		j.syncHook = func() error { return nil }
+		j.nextSequence = 100000
+		trie := newTestTrie(t)
+		for _, n := range []int{1, 16, 64, 65, 256} {
+			jobs := make([]*commandJournalJob, n)
+			records := make([]CommandJournalRecord, n)
+			compact := make([]compactCommandJournalRecord, n)
+			for i := range records {
+				req := CacheCommandRequest{Command: "SETSTR", Key: "key", Value: "value"}
+				if mode == "keyed" {
+					req.IdempotencyKey = strconv.Itoa(i)
+				}
+				check, err := newCommandIdempotencyCheck(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
+				records[i].Request = req
+				compact[i] = compactCommandJournalRecord{Key: "counter", Value: "42", Command: compactCommandJournalSetCounter}
+			}
+			allocs := testing.AllocsPerRun(25, func() {
+				switch mode {
+				case "direct":
+					if applied, resp := j.executeJournalRecordsBatch(trie, records); !resp.OK || applied != n {
+						t.Fatal(resp.Message)
+					}
+				case "compact":
+					if applied, resp := j.executeCompactJournalRecordsBatch(trie, compact); !resp.OK || applied != n {
+						t.Fatal(resp.Message)
+					}
+				default:
+					clear(j.idempotency.entries)
+					j.idempotency.order = j.idempotency.order[:0]
+					j.idempotency.orderIndex = 0
+					j.processGroupCommit(jobs)
+					for _, job := range jobs {
+						if resp := <-job.result; !resp.OK {
+							t.Fatal(resp.Message)
+						}
+					}
+				}
+			})
+			t.Logf("mode=%s n=%d allocations %.0f", mode, n, allocs)
+			if mode == "direct" && n == 16 && allocs > 2 {
+				t.Error("unexpected small batch allocation")
+			}
+		}
+	}
+}
+
 func TestCommandJournalBatchCheckStorageAllocations(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
 		for _, capacity := range []int{0, 64} {

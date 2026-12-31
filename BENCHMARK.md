@@ -72894,3 +72894,28 @@ unchanged controls are consistent with measurement noise.
 | json | 64 | 256 | dense | 1291 | 490237 → 490023 |
 
 CPU timing awaits CP4493 and FTS-205 (load 8.90/9.10/9.63).
+
+## CP5149 — Journal record size buffers
+
+Use a local array of 64 uint32 sizes (256 bytes) per writer for groups
+up to the default batch limit. Larger groups retain the existing heap
+allocation. Every slot is overwritten before use, including on retries.
+
+TestCommandJournalSizeBufferAllocations compares 4e6f9e10c with the
+changed binary writer. Each cell shows heap allocations per batch before
+and after. Five repetitions of AllocsPerRun(25) agreed. Use prepared
+SETSTR jobs for both group paths, SETSTR records for direct writes and
+counter sets for compact writes. The sync hook is a no-op.
+
+| Write path | 1 record | 16 | 64 | 65 | 256 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| group | 2 → 2 | 3 → 2 | 3 → 2 | 3 → 3 | 3 → 3 |
+| keyed | 3 → 3 | 7 → 6 | 7 → 6 | 7 → 7 | 7 → 7 |
+| direct | 2 → 2 | 3 → 2 | 3 → 2 | 3 → 3 | 3 → 3 |
+| compact | 2 → 2 | 3 → 2 | 3 → 2 | 3 → 3 | 3 → 3 |
+
+TestCommandJournalSizeBufferRollback checks binary and JSON files at
+64 and 65 records. Groups reject two commands and reappend the retained
+suffix. Direct and compact batches keep only the accepted prefix. Scans
+verify every persisted key and sequence. CPU timing awaits CP4493 and
+FTS-205 (load 11.19/10.01/9.82).

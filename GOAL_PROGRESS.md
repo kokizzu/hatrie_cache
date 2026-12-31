@@ -79857,7 +79857,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 07:53 (0:03) CP5146 — [Grouped journal fingerprints](BENCHMARK.md#cp5146--grouped-journal-fingerprints). One allocation saved per keyed record across both formats. All 20 workloads agreed in three repetitions.
 - [x] 2026-12-31 07:58 (0:02) CP5147 — [Journal batch check storage](BENCHMARK.md#cp5147--journal-batch-check-storage). Disabled 256-record binary batches fell from 31953 to 13521 median heap bytes. No median regression in 24 workloads.
 - [x] 2026-12-31 08:02 (0:03) CP5148 — [Late journal keys](BENCHMARK.md#cp5148--late-journal-keys). Binary batches of 256 with only the last key fell from 30150 to 13825 median heap bytes. No final median regression in 36 workloads.
-- [ ] CP5149 — Screen record-size scratch storage in journal batch writes. Check small and large batches, rollback offsets, grouped and direct paths, and previous allocation results before adoption.
+- [x] 2026-12-31 08:07 (0:03) CP5149 — [Journal record size buffers](BENCHMARK.md#cp5149--journal-record-size-buffers). Saved one heap allocation at 16 and 64 records on all four paths. Counts unchanged at 1, 65 and 256.
+- [ ] CP5150 — Evaluate deferring journal rollback offset summation until rejection. Verify exact offsets and sequences on partial failures, retry work and allocation controls before adoption.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.
