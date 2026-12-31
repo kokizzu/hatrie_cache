@@ -1031,7 +1031,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	var seed maphash.Seed
 	var pendingByKey map[string]int
 	switch {
-	case hint > 8 && len(batch) <= 1024 && len(batch)-plainSeen <= len(local)/2:
+	case hint > 8 && len(batch) <= 2048 && len(batch)-plainSeen <= len(local)/2:
 		slots = local[:]
 	case hint > 128 && len(batch) <= 1024, hint > 256 && len(batch) <= 2048:
 		// Size from the actual job count so even a low hint cannot

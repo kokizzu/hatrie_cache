@@ -75613,3 +75613,83 @@ bytes per drain. No median allocation count increased. Do not credit
 changes in the 17 map controls. Sparse256/2049 rose three bytes with
 overlapping ranges (682770–682780 and 682768–682775), within CP5175's
 five-byte tolerance. No CPU speedup inferred from suite duration.
+
+## CP5189 — Use local slots after a long plain gap through 2,048 jobs
+
+Extend CP5182 to the CP5188 job limit. Only use 512 local uint16 slots
+when the estimate exceeds eight and subtracting observed plain jobs
+from the full batch leaves at most 256 possible insertions. No new scan
+or retained map. Even the largest one-based position fits. A lower key
+estimate alone cannot establish the occupancy bound.
+
+Forced wraparound probes insert and look up positions 1,793–2,048.
+DenseSparseBoundary compares exact records, individual responses,
+counter and sequence for JSON and binary, including a conflict at the
+last position. It crosses 9, 128, 129, 256 and 257 keyed jobs with
+1,024, 1,025, 2,047, 2,048 and 2,049 total jobs.
+
+Reused CP5188 candidate measurements at be0a0c8aa for the unchanged
+DenseExtendedAllocations fixture. Same one-P binary drains, five samples,
+AllocsPerRun(10) and ten calls for TotalAlloc. Medians below.
+
+| Mode/size | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| keyed/1025 | 135 → 135 | 850132 → 850132 |
+| keyed/2047 | 222 → 223 | 1742339 → 1742341 |
+| keyed/2048 | 222 → 222 | 1768960 → 1768960 |
+| keyed/2049 | 287 → 287 | 2587400 → 2587402 |
+| pairs/1025 | 87 → 88 | 672776 → 672776 |
+| pairs/2047 | 125 → 125 | 1129074 → 1129072 |
+| pairs/2048 | 125 → 125 | 1155698 → 1155698 |
+| pairs/2049 | 208 → 208 | 2132196 → 2132196 |
+| dense/1025 | 111 → 111 | 730607 → 730607 |
+| dense/2047 | 202 → 202 | 2098053 → 2098063 |
+| dense/2048 | 202 → 202 | 2124680 → 2124680 |
+| dense/2049 | 274 → 274 | 2937777 → 2932315 |
+| alternating/1025 | 83 → 83 | 578316 → 578314 |
+| alternating/2047 | 122 → 122 | 1198713 → 1198713 |
+| alternating/2048 | 122 → 122 | 1225340 → 1225337 |
+| alternating/2049 | 154 → 154 | 1639676 → 1639676 |
+| nine/1025 | 54 → 30 | 310149 → 306501 |
+| nine/2047 | 55 → 31 | 480923 → 477277 |
+| nine/2048 | 55 → 31 | 507549 → 503904 |
+| nine/2049 | 55 → 55 | 517787 → 517792 |
+| sparse129/1025 | 67 → 43 | 418810 → 366266 |
+| sparse129/2047 | 68 → 43 | 589581 → 537047 |
+| sparse129/2048 | 67 → 44 | 616210 → 563673 |
+| sparse129/2049 | 67 → 68 | 626452 → 626455 |
+| sparse256/1025 | 67 → 43 | 475128 → 366266 |
+| sparse256/2047 | 67 → 44 | 645911 → 537037 |
+| sparse256/2048 | 67 → 44 | 672530 → 563668 |
+| sparse256/2049 | 67 → 67 | 682775 → 682775 |
+| sparse257/1025 | 63 → 63 | 491560 → 491560 |
+| sparse257/2047 | 63 → 64 | 662340 → 662338 |
+| sparse257/2048 | 63 → 64 | 688964 → 688962 |
+| sparse257/2049 | 79 → 80 | 742530 → 742535 |
+
+All nine affected workloads saved 23–25 allocations and 3,645–108,874
+bytes per drain. Six of the 23 unchanged controls rose by one median
+allocation. Dense/2047 rose ten bytes. All seven retained the same
+index choice because they exceeded the job limit or had too many
+possible keys. Do not count control movements as gains.
+
+Diagnostic on those seven controls only, candidate first then verified
+be0a0c8aa journal source. Same worker fixture with one P, automatic GC
+disabled, explicit GC then one warmup per cell. Five samples of 20
+drains each. Below are median **totals for 20 drains**, using Mallocs
+and TotalAlloc deltas together to avoid integer rounding per drain.
+
+| Control | Allocations per 20 drains | Bytes per 20 drains |
+| --- | ---: | ---: |
+| keyed/2047 | 4451 → 4450 | 34846664 → 34846640 |
+| dense/2047 | 3927 → 3929 | 26394088 → 26394136 |
+| pairs/1025 | 1757 → 1758 | 13455488 → 13455472 |
+| sparse129/2049 | 1360 → 1357 | 12528960 → 12528888 |
+| sparse257/2047 | 1279 → 1277 | 13246696 → 13246648 |
+| sparse257/2048 | 1282 → 1277 | 13779248 → 13779128 |
+| sparse257/2049 | 1598 → 1597 | 14850512 → 14850488 |
+
+All seven sample ranges overlapped for both metrics. Largest upward
+median differences were 0.1 allocations and 2.4 bytes per drain.
+No reproducible whole allocation increase. The source of the variation
+remains unresolved. CPU timing awaits stable controls.

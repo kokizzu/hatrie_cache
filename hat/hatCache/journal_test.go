@@ -1677,8 +1677,9 @@ func TestCommandJournalDenseCollisions(t *testing.T) {
 	for _, n := range []int{256, 512, 1024, 2048} {
 		testJournalDenseCollisions(t, n, 0)
 	}
-	// Sparse groups can store positions up to 1024 in the local table.
+	// Exercise the highest positions occupied by sparse groups.
 	testJournalDenseCollisions(t, 256, 768)
+	testJournalDenseCollisions(t, 256, 1792)
 }
 
 func testJournalDenseCollisions(t *testing.T, n, offset int) {
@@ -1703,15 +1704,23 @@ func testJournalDenseCollisions(t *testing.T, n, offset int) {
 }
 
 func TestCommandJournalDenseSparseBoundary(t *testing.T) {
+	for _, n := range []int{1024, 1025, 2047, 2048, 2049} {
+		t.Run(strconv.Itoa(n), func(t *testing.T) { testJournalDenseSparseBoundary(t, n) })
+	}
+}
+
+func testJournalDenseSparseBoundary(t *testing.T, n int) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
 		for _, keys := range []int{9, 128, 129, 256, 257} {
-			j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
+			path := filepath.Join(t.TempDir(), "commands.journal")
+			j, err := OpenCommandJournalWithOptions(path, CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
 			if err != nil {
 				t.Fatal(err)
 			}
 			defer j.Close()
 			trie := newTestTrie(t)
-			jobs := make([]*commandJournalJob, 1024)
+			jobs := make([]*commandJournalJob, n)
+			var expected []byte
 			for i := range jobs {
 				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1"}
 				if i < 8 || i >= len(jobs)-keys+8 {
@@ -1723,6 +1732,16 @@ func TestCommandJournalDenseSparseBoundary(t *testing.T) {
 				check, err := newCommandIdempotencyCheck(req)
 				if err != nil {
 					t.Fatal(err)
+				}
+				if i != n-1 {
+					raw, err := marshalCommandJournalEntry(commandJournalEntry{
+						Version: commandJournalVersion, Sequence: uint64(i + 1), Request: req,
+						IdempotencyFingerprint: commandIdempotencyFingerprintData(check),
+					}, format)
+					if err != nil {
+						t.Fatal(err)
+					}
+					expected = append(expected, raw...)
 				}
 				jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
 			}
@@ -1740,8 +1759,12 @@ func TestCommandJournalDenseSparseBoundary(t *testing.T) {
 					t.Fatalf("%s keys %d job %d: %+v", format, keys, i, resp)
 				}
 			}
-			if j.Sequence() != 1023 || trie.GetCounter("counter") != 1023 {
+			if j.Sequence() != uint64(n-1) || int(trie.GetCounter("counter")) != n-1 {
 				t.Fatal("unexpected counter or sequence")
+			}
+			actual, err := os.ReadFile(path)
+			if err != nil || !bytes.Equal(actual, expected) {
+				t.Fatalf("%s keys %d: journal bytes differ: %v", format, keys, err)
 			}
 		}
 	}
