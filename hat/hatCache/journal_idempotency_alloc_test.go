@@ -14,6 +14,10 @@ func TestCommandJournalWorkerAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 0, []string{"immediate", "timed"}, []int{2, 16, 64, 65, 256, 257, 1024, 1025})
 }
 
+func TestCommandJournalWorkerQueuedAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"pairs", "partial", "timedpartial"}, []int{256, 257, 1024, 4096})
+}
+
 func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{
 		"keyed", "pairs", "first", "middle", "last", "dense", "plain", "alternating",
@@ -224,13 +228,16 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			"endtwo": 2, "endseven": 7, "endeight": 8,
 		}[mode]
 		j.groupCommitWindow = 0
-		if mode == "timed" {
+		if mode == "timed" || mode == "timedpartial" {
 			j.groupCommitWindow = time.Hour
 		}
 		for _, n := range sizes {
 			j.groupCommitMaxBatch = n
 			const batches = 8
 			count := batches*n + 1
+			if mode == "partial" || mode == "timedpartial" {
+				count = 2*n - 1
+			}
 			results := make(chan CacheCommandResponse, count)
 			jobs := make([]*commandJournalJob, count)
 			want := count

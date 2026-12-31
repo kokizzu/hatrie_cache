@@ -1069,13 +1069,75 @@ func TestCommandJournalWorkerWindows(t *testing.T) {
 	}
 }
 
+func TestCommandJournalWorkerQueuedAliases(t *testing.T) {
+	const n = 257
+	for _, window := range []time.Duration{0, time.Hour} {
+		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.Close()
+		trie := newTestTrie(t)
+		j.groupCommitMaxBatch = n
+		j.groupCommitWindow = window
+		j.groupCommitJobs = make(chan *commandJournalJob, n)
+		j.groupCommitDone = make(chan struct{})
+		var submissions []*CommandJournalSubmission
+		enqueue := func(group, count int) {
+			if len(j.groupCommitJobs) != 0 {
+				t.Fatal("previous group was not fully collected")
+			}
+			req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: strconv.Itoa(group)}
+			check, err := newCommandIdempotencyCheck(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for range count {
+				s := newCommandJournalSubmission()
+				submissions = append(submissions, s)
+				j.groupCommitJobs <- &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, submission: s}
+			}
+		}
+		enqueue(0, n)
+		// Refill the production-sized queue while the previous aliases are live.
+		syncs := 0
+		j.syncHook = func() error {
+			syncs++
+			switch syncs {
+			case 1:
+				enqueue(1, n)
+			case 2:
+				enqueue(2, n-1)
+				close(j.groupCommitJobs)
+			}
+			return nil
+		}
+		j.runGroupCommit()
+		j.groupCommitJobs = nil
+		j.syncHook = nil
+		select {
+		case <-j.groupCommitDone:
+		default:
+			t.Fatal("worker did not signal shutdown")
+		}
+		if syncs != 3 || trie.GetCounter("counter") != 3 || j.Sequence() != 3 || len(submissions) != 3*n-1 {
+			t.Fatalf("window %v: unexpected groups or counter", window)
+		}
+		for i, s := range submissions {
+			if s.Status() != AsyncCommandSubmissionCompleted || s.Sequence() != uint64(i/n+1) {
+				t.Fatalf("window %v: stale alias at %d", window, i)
+			}
+		}
+	}
+}
+
 func TestCommandJournalWorkerReleasesJobs(t *testing.T) {
 	batch := make([]*commandJournalJob, 256)
 	for _, n := range []int{256, 1, 64} {
 		for i := range n {
 			batch[i] = &commandJournalJob{}
 		}
-		reused := recycleCommandJournalBatch(batch[:n])
+		reused := recycleCommandJournalBatch(batch[:n], nil)
 		if len(reused) != 0 || cap(reused) != len(batch) || &reused[:1][0] != &batch[0] {
 			t.Fatal("expected empty view of the same storage")
 		}
@@ -1085,8 +1147,24 @@ func TestCommandJournalWorkerReleasesJobs(t *testing.T) {
 			}
 		}
 	}
-	if recycleCommandJournalBatch(make([]*commandJournalJob, 1, 257)) != nil {
-		t.Fatal("oversized backing array retained")
+	large := make([]*commandJournalJob, 257)
+	queue := make(chan *commandJournalJob, len(large))
+	for i := range large {
+		large[i] = &commandJournalJob{}
+		queue <- &commandJournalJob{}
+	}
+	reused := recycleCommandJournalBatch(large, queue)
+	if len(reused) != 0 || cap(reused) != len(large) || &reused[:1][0] != &large[0] {
+		t.Fatal("expected reuse while a full group is queued")
+	}
+	for i, job := range large {
+		if job != nil {
+			t.Fatalf("large batch retained job %d", i)
+		}
+	}
+	<-queue
+	if recycleCommandJournalBatch(large[:1], queue) != nil || recycleCommandJournalBatch(large[:1], nil) != nil {
+		t.Fatal("oversized backing array retained without a full group")
 	}
 }
 

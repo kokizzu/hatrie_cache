@@ -76286,3 +76286,64 @@ All four ranges overlapped on both metrics. Largest upward median
 movement was four allocations and 96 bytes per 40 drains. No control
 gains credited. Ordinary suite wall times were 37.13s and 34.88s
 including build. CPU cost of the extra scan awaits stable controls.
+
+## CP5199 — Reuse large worker batches when the next group is full
+
+CP5159 discards batches above 256 pointers after each group. The worker
+is the only receiver, so when a full batch is already queued it can
+clear and reuse those slots after all borrowed alias views have been
+processed. Drop oversized storage for empty and partial queues. Neither
+collection window nor the 256-pointer idle limit changes.
+
+WorkerQueuedAliases refills a production-sized 257-slot queue during
+sync, with two full groups and a final 256-job group. It checks duplicate
+sequences, successful submission status, increments and shutdown in both
+windows. WorkerReleasesJobs failed on the previous discard rule and
+now checks identity, clearing and release one slot below the threshold.
+
+Compare 646e5ec55 plus fixtures with the change. Binary SETSTR, stub
+sync, one P, five samples. Medians of AllocsPerRun(10) and ten separate
+drains for TotalAlloc. Immediate and timed disable idempotency. Pairs
+and partial modes use capacity 4,096. A prefilled closed queue supplies
+eight full groups plus a singleton, except partial modes supply one
+full group followed by one job short of a second. Timed modes use a
+one-hour window so collection ends by capacity or closure.
+
+| Mode/size | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| immediate/2 | 14 → 14 | 2352 → 2352 |
+| immediate/16 | 14 → 14 | 4144 → 4144 |
+| immediate/64 | 14 → 14 | 10546 → 10546 |
+| immediate/65 | 15 → 15 | 10898 → 10896 |
+| immediate/256 | 15 → 15 | 36151 → 36148 |
+| immediate/257 | 23 → 16 | 54708 → 38580 |
+| immediate/1024 | 23 → 16 | 214341 → 148035 |
+| immediate/1025 | 30 → 23 | 249157 → 182851 |
+| timed/2 | 17 → 17 | 2600 → 2600 |
+| timed/16 | 17 → 17 | 4392 → 4392 |
+| timed/64 | 17 → 17 | 10792 → 10792 |
+| timed/65 | 18 → 18 | 11144 → 11146 |
+| timed/256 | 18 → 18 | 36394 → 36392 |
+| timed/257 | 26 → 19 | 54954 → 38826 |
+| timed/1024 | 26 → 19 | 214572 → 148268 |
+| timed/1025 | 33 → 26 | 249391 → 183084 |
+| pairs/256 | 16 → 16 | 45108 → 45108 |
+| pairs/257 | 43 → 36 | 154084 → 137956 |
+| pairs/1024 | 76 → 68 | 555418 → 489107 |
+| pairs/4096 | 232 → 225 | 2553383 → 2323997 |
+| partial/256 | 8 → 8 | 20354 → 20352 |
+| partial/257 | 9 → 9 | 23554 → 23552 |
+| partial/1024 | 9 → 9 | 89220 → 89220 |
+| partial/4096 | 11 → 10 | 295573 → 295573 |
+| timedpartial/256 | 11 → 11 | 20600 → 20600 |
+| timedpartial/257 | 12 → 12 | 23800 → 23800 |
+| timedpartial/1024 | 12 → 12 | 89466 → 89464 |
+| timedpartial/4096 | 13 → 13 | 295807 → 295809 |
+
+Nine cases saved 16,128–229,386 bytes per drain. Seven backing arrays
+are avoided across eight full groups. Median allocation counts dropped
+by seven or eight. The extra drop at pairs/1024 and the one-allocation
+movement in partial/4096 are not credited to reuse. No median allocation
+increases. Timed/65 and timedpartial/4096 rose two bytes with overlapping
+ranges. Ordinary suite wall times were 23.90s and 23.32s including build.
+CPU cost of clearing large slices awaits stable controls.

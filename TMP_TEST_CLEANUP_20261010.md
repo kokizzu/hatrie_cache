@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5199 Full queued worker groups — 2026-12-31 12:33 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorker(Queued|Allocations|Windows|ReleasesJobs|Batches)' GOFLAGS='-count=5 -cpu=1 -v'` passed 30 tests per build, first 646e5ec55 with new fixtures (23.90s), then candidate (23.32s). Between runs `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorkerReleasesJobs' GOFLAGS='-count=1 -v'` failed as expected on the previous discard rule (15.17s).
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (566 tests, 3 skipped, 84.59s). GOFLAGS=-race passed (513 tests, 3 skipped, 51.67s). No slot waits. Previewed, removed and verified absence of /tmp/hatrie-cp5199.kzWZITH4 and /tmp/hatrie-cp5199.HHiPvhMg. Owned temp and journal/HTTP replicator checks empty after runs.
+
 ## CP5198 Interior journal runs — 2026-12-31 12:27 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(PairPrefix$|LongRunAllocations|DenseCollisions|PendingKeyBound)' GOFLAGS='-count=5 -cpu=1 -v'` passed 20 tests per build, first 2653ee829 with new tests (37.13s), then candidate (34.88s).

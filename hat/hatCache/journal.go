@@ -503,10 +503,11 @@ func (journal *CommandJournal) submitGroupCommit(job *commandJournalJob) CacheCo
 	return <-job.result
 }
 
-// Keep at most 2 KiB of job pointers on a 64-bit worker. Processing has
-// finished with all borrowed alias slices before we release the jobs.
-func recycleCommandJournalBatch(batch []*commandJournalJob) []*commandJournalJob {
-	if cap(batch) > 256 {
+// The worker is the only receiver, so a full queued group guarantees
+// immediate reuse. Keep at most 256 pointers while waiting for work.
+// Synchronous processing has finished with all borrowed alias slices.
+func recycleCommandJournalBatch(batch []*commandJournalJob, queue <-chan *commandJournalJob) []*commandJournalJob {
+	if cap(batch) > 256 && len(queue) < cap(batch) {
 		return nil
 	}
 	clear(batch)
@@ -550,7 +551,7 @@ func (journal *CommandJournal) runGroupCommit() {
 			if channelClosed {
 				return
 			}
-			batch = recycleCommandJournalBatch(batch)
+			batch = recycleCommandJournalBatch(batch, journal.groupCommitJobs)
 			continue
 		}
 		if timer == nil {
@@ -583,7 +584,7 @@ func (journal *CommandJournal) runGroupCommit() {
 		if channelClosed {
 			return
 		}
-		batch = recycleCommandJournalBatch(batch)
+		batch = recycleCommandJournalBatch(batch, journal.groupCommitJobs)
 	}
 }
 
