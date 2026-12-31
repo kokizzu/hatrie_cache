@@ -77113,3 +77113,16 @@ All 20 warm cases saved one allocation and reduced bytes by 184–192.
 A direct test
 checks reference clearing after successful and failed encoding. CPU
 timing and cold writer creation await stable controls under CP4493.
+
+<a id="cp5217-source-screen-tantivy-pr-3402-current-column-block-results-2026-12-31"></a>
+## CP5217 source screen: current Tantivy PR #3402 column-block results — 2026-12-31
+
+GitHub metadata checked on 2026-12-31 records [Tantivy PR #3402](https://github.com/quickwit-oss/tantivy/pull/3402) as open and non-draft, updated 07:43:33 UTC at head `b425012048f577b4bef60ec9c70182c242e6011c`. It has four commits, 29 changed files (+1,848/-1,541), and is based on main `c945bc11bdc5784e73a7f00a4d1f7516b4e2c116`; its benchmark comparison includes commit `5ab89d2ac`. This is a refresh of existing FTS-244, not a new source mechanism.
+
+The PR removes `ColumnBlockAccessor` in favor of typed `DocValueBlock` results (`Full`, `Optional`, `Multivalued`) and `LoadedValues`. Buffers are cleared when borrowed so callers need not clear them; `load_values` gives present values and the missing-doc count. Metrics count missing values once per block, and string cardinality records missing presence without a fake term ordinal. `sorted_ords_to_term_cb` is marked inline after the surrounding changes made small multi_terms requests up to 20% slower. The PR changes the `ValueSource::load_block` signature and removes `to_f64`. It documents two result differences: `value_count` with `missing` now counts missing Text/IP documents, and last-digit rounding may change in `stats`/`extended_stats` with missing values. No full test-suite result is supplied.
+
+On 364 `agg_bench` cases, best of three alternating runs per binary on Apple silicon, the PR reports -4.6% overall geometric mean (-4.3% by medians): metrics -12.6%, terms -3.9%, multi_terms vs nested -2.8%, the 1% term-query case -0.3%, range/histogram -1.1%, filter -5.4%, and full/dense/sparse/multivalue -2.0%/-8.8%/-6.9%/-1.2%. Repeated alternating follow-ups confirm full `extendedstats_f64` with and without `missing` at +8%, and full `nested_terms_zipf_1000_and_status_with_histogram` at +4%. Other apparent slowdowns were within about 4% noise; filter varies with build placement. These are Tantivy results, not Hatrie measurements.
+
+Hatrie's SQL numeric/group aggregates use stateless per-row `ColumnarBatch.Value` and handle NULLs per row. Group paths may process row ranges in blocks, but do not expose typed block results or a mutable fetch-then-get accessor. FTS-253's whole-column COUNT/MIN/MAX metadata path is already represented and is not the same block-local missing-value method. No exact FTS-244 local attempt, failure, or matched timing exists.
+
+Keep FTS-244 held for a possible private SQL adaptation only if a named profiled caller emerges. Require exact NULL/count/aggregate parity and stable matched controls across full, sparse, multivalue, and missing-value workloads before timing. Preserve Hatrie's current public API and SQL behavior; the upstream contract and result changes are not acceptable. No Hatrie implementation or candidate benchmark ran.

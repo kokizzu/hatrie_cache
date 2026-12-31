@@ -23,17 +23,16 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-31 16:02 SGT
+## Current audit snapshot — 2026-12-31 16:55 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,099 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 216/216, and supplementary FTS 262/262. It found zero unmapped
-IDs, 1,379 source-to-mechanism edges, and 1,103 distinct mechanisms
-including CP4912 bitmap storage, CP5215's automaton matched-term sink, and
-CP5216's regex-phrase expansion-budget early stop.
-The totals are 590 represented, 270 excluded, 243 held, zero unresolved,
-and zero eligible. RPD-066 covers both replay and restore reservations.
-See CP4860a, CP4861, CP4897, CP5213, CP5215 and CP5216 in `GOAL_PROGRESS.md`.
+IDs, 1,379 source-to-mechanism edges, and 1,103 distinct mechanisms:
+590 represented, 270 excluded, 243 held, zero unresolved, and zero
+eligible. CP5217 refreshes existing FTS-244 from the current Tantivy #3402
+results and keeps it held; no source ID or mechanism is added. The global
+eligible count remains zero. See CP5217 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -1132,7 +1131,7 @@ See CP4860a, CP4861, CP4897, CP5213, CP5215 and CP5216 in `GOAL_PROGRESS.md`.
 | facets-partition-reduction | FTS-241 | excluded | CP4834 | Lucene #17127 reduces repeated per-leaf facet document-set and score-array construction. Hatrie has no FacetsCollector or segment-local MatchingDocs; its SQL group aggregation merges worker-local aggregate states by key. FTS-069 per-row collection is different; its CH-042 closures are not evidence for this method. No matched local timing exists. |
 | long-excluded-run-score-skip | FTS-242 | excluded | CP4835 | Lucene #17150 jumps over long `MUST_NOT` runs before scoring required docs and retains window scoring for short runs. Hatrie's `MatchRankedInto` only unions positive-term postings; it has no negative-clause or segment-window scorer. FTS-001/004/005 are adjacent but distinct; the closed WAND A/A schedules remain closed. No matched local timing exists. |
 | adaptive-vector-threshold-exact-scan | FTS-243 | excluded | CP4836 | Lucene #17210 samples match density, then switches dense unfiltered HNSW similarity queries to exact scanning. Hatrie's `VectorIndex.Search` already scores every filter-admitted entry exactly and has no ANN graph or threshold query. FTS-184's filtered exact ranking and FTS-185/186 completeness rules are adjacent. No matched local timing exists. |
-| column-block-borrowed-values | FTS-244 | held | CP4857 | Updated draft Tantivy #3402 returns typed column blocks and `LoadedValues`, reuses stale block buffers without caller clearing, and counts missing values once per block for selected metrics. Hatrie's SQL aggregate paths still read selected values through stateless `ColumnarBatch.Value` per row; FTS-253 is the separate whole-column metadata path. The upstream 336-benchmark comparison reports -3.7% overall with repeatable +7%/+4% terms-with-histogram regressions. Hold for a profiled local caller, exact NULL/aggregate parity, and stable controls; no exact Hatrie attempt or matched timing exists. |
+| column-block-borrowed-values | FTS-244 | held | CP5217 | Refreshed from open, non-draft Tantivy #3402 at head `b425012048f577b4bef60ec9c70182c242e6011c`. Its typed block results and per-block missing counts report -4.6% over 364 upstream benchmarks, with confirmed +8% full extended-stats and +4% full terms-with-histogram medians. The PR changes the `load_block` signature and changes `value_count` with missing for Text/IP; those changes are unacceptable as Hatrie behavior or API changes. Hatrie's SQL numeric/group aggregates still use stateless per-row `ColumnarBatch.Value`; FTS-253 is the separate whole-column metadata path. Keep held for a profiled caller, exact NULL/count/aggregate parity, and stable matched controls; no exact local attempt or timing exists. |
 
 | date-histogram-bool-filter-rewrite | FTS-230 | excluded | CP4814 | OpenSearch #24161 recognizes a date range under `bool.filter` for an existing points-index histogram fast path, with `min_score` and score-dependent subaggregation guards. Hatrie has no points index or SQL date-histogram caller; `TypedTable.Histogram` is a separate snapshot API. FTS-054 interval skipping and FTS-069 collection batching are distinct. |
 
