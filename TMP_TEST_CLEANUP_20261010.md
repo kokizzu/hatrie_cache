@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5191 Journal gap and tail — 2026-12-31 11:35 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(GapTail|DenseSparseBoundary)' GOFLAGS='-count=5 -cpu=1 -v'` passed 50 checks on each build (200581056 with fixtures 38.27s, candidate 47.93s). Temporary TestCommandJournalLargeControl with GOGC=off passed five times each on candidate (17.31s) and baseline (18.09s). Removed diagnostic changes. Previewed, removed and verified absence of /tmp/hatrie-cp5191.PDkKS65N, /tmp/hatrie-cp5191.96wZdWUj, /tmp/hatrie-cp5191.xx9REMus, /tmp/hatrie-cp5191.eIGV0rz3.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (551 tests, 3 skipped, 35.55s). GOFLAGS=-race passed (506 tests, 3 skipped, 44.18s). Owned temp and journal/HTTP replicator checks empty after runs.
+
 ## CP5190 Journal gap sizing — 2026-12-31 11:29 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalDense(Collisions|SparseBoundary|GapAllocations)' GOFLAGS='-count=5 -cpu=1 -v'` passed 40 checks each before (af58a60df with fixtures, 38.99s) and after (49.54s). Temporary TestCommandJournalLargeControl with GOGC=off passed five repetitions each on candidate (23.31s) and baseline (21.82s). Removed diagnostic changes. Previewed and verified removal of /tmp/hatrie-cp5190.25La6MrM, /tmp/hatrie-cp5190.WMdyTtGx, /tmp/hatrie-cp5190.QFsGbCqB, /tmp/hatrie-cp5190.oejybmqe.

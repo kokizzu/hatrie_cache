@@ -75764,3 +75764,66 @@ may require additional probes. The focused suite took 38.99s before and
 49.54s after. These wall times include builds and host variation and
 do not establish CPU performance. Keep CPU qualification open under
 the existing quiet-host gates.
+
+## CP5191 — Account for both a plain gap and a plain tail
+
+CP5165 already trims the trailing plain jobs for the key estimate.
+CP5178 tracks that trim in keyEnd independently of repeated key runs.
+CP5190 subtracts plain jobs counted up to the ninth key. That scan uses
+the remaining span after the trim. In the periodic case its replacement
+span lies inside the untrimmed prefix and is at most nine positions.
+The two plain counts are disjoint, so keyEnd minus plainSeen bounds
+insertions. No further scan, change to execution order or retained table.
+
+GapTail verifies exact JSON and binary records, individual increments,
+a conflicting last key before 768 plain jobs, and sequence counts for
+2,048 jobs with and without eight extra copies of the first key. The
+original DenseSparseBoundary checks still cover groups without tails.
+
+GapTailAllocations compares 200581056 plus fixtures against the change.
+Each full group starts with eight keys, then a gap, the remaining keys,
+and floor((jobs - keys)/2) plain jobs. CP5190 settings, eight full
+groups plus a singleton, binary with stub sync, capacity 4,096, one P,
+five samples per build. Medians of AllocsPerRun(10) and ten separate
+drains for TotalAlloc.
+
+| Keys/jobs | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| mixed8/1024 | 24 → 23 | 263493 → 263493 |
+| mixed8/2048 | 31 → 31 | 503901 → 503899 |
+| mixed8/2049 | 31 → 31 | 514141 → 514139 |
+| mixed129/1024 | 44 → 35 | 356024 → 323253 |
+| mixed129/2048 | 68 → 43 | 616215 → 563666 |
+| mixed129/2049 | 67 → 67 | 626455 → 626450 |
+| mixed256/1024 | 44 → 36 | 356024 → 323256 |
+| mixed256/2048 | 68 → 44 | 672535 → 563659 |
+| mixed256/2049 | 68 → 67 | 682772 → 682770 |
+| mixed257/1024 | 56 → 56 | 415786 → 399397 |
+| mixed257/2048 | 63 → 63 | 688964 → 639808 |
+| mixed257/2049 | 80 → 79 | 742532 → 742530 |
+| mixed512/1024 | 68 → 68 | 475551 → 459162 |
+| mixed512/2048 | 76 → 76 | 748722 → 699570 |
+| mixed512/2049 | 92 → 91 | 911860 → 911863 |
+| mixed513/1024 | 80 → 80 | 535308 → 535316 |
+| mixed513/2048 | 88 → 88 | 808496 → 775728 |
+| mixed513/2049 | 104 → 104 | 971628 → 971632 |
+
+Nine affected workloads saved 16,389–108,876 bytes per drain, including
+four with 8–25 fewer allocations. No median count rose. Mixed513/1024
+still uses 2,048 slots and rose eight median bytes with overlapping
+ranges. Rechecked that control and two affected cases using the CP5189
+diagnostic, candidate first then verified 200581056 journal source,
+one P, automatic GC disabled, explicit GC and one warmup per cell.
+Medians of five samples, each measuring 20 drains together.
+
+| Keys/jobs | Allocations per 20 drains | Bytes per 20 drains |
+| --- | ---: | ---: |
+| mixed513/1024 | 1604 → 1600 | 10706176 → 10706080 |
+| mixed256/2048 | 1360 → 878 | 13450560 → 11273232 |
+| mixed512/2048 | 1521 → 1518 | 14974424 → 13991312 |
+
+The control reversed direction and its ranges still overlap. Do not
+credit its change. Both affected cases retained the memory savings.
+Focused suite wall time increased from 38.27s to 47.93s. This includes
+build and host variation. CPU cost remains unverified and should be
+checked alongside CP5190 when the host gate passes.

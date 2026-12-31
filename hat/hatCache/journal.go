@@ -1030,9 +1030,9 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	var slots journalPendingSlots
 	var seed maphash.Seed
 	var pendingByKey map[string]int
-	// Only observed plain jobs can be safely subtracted from the full
-	// batch here. Keep at least two slots per possible insertion.
-	maxInserts := len(batch) - plainSeen
+	// keyEnd already excludes the plain tail. The ninth-key scan
+	// sees only the remaining span, so its plain jobs are disjoint.
+	maxInserts := keyEnd - plainSeen
 	switch {
 	case hint > 8 && len(batch) <= 2048 && maxInserts <= len(local)/2:
 		slots = local[:]

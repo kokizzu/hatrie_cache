@@ -1707,14 +1707,21 @@ func testJournalDenseCollisions(t *testing.T, n, offset int) {
 
 func TestCommandJournalDenseSparseBoundary(t *testing.T) {
 	for _, n := range []int{1024, 1025, 2047, 2048, 2049} {
-		t.Run(strconv.Itoa(n), func(t *testing.T) { testJournalDenseSparseBoundary(t, n) })
+		t.Run(strconv.Itoa(n), func(t *testing.T) { testJournalDenseSparseBoundary(t, n, 0, 0) })
 	}
 }
 
-func testJournalDenseSparseBoundary(t *testing.T, n int) {
+func TestCommandJournalGapTail(t *testing.T) {
+	for _, repeats := range []int{0, 8} {
+		t.Run(strconv.Itoa(repeats), func(t *testing.T) { testJournalDenseSparseBoundary(t, 2048, 768, repeats) })
+	}
+}
+
+func testJournalDenseSparseBoundary(t *testing.T, n, tail, repeats int) {
+	end := n - tail
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
 		for _, keys := range []int{9, 128, 129, 256, 257, 512, 513, 1024, 1025} {
-			if keys > n {
+			if keys+repeats > end {
 				continue
 			}
 			path := filepath.Join(t.TempDir(), "commands.journal")
@@ -1728,19 +1735,25 @@ func testJournalDenseSparseBoundary(t *testing.T, n int) {
 			var expected []byte
 			for i := range jobs {
 				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1"}
-				if i < 8 || i >= len(jobs)-keys+8 {
+				if i <= repeats {
+					req.IdempotencyKey = "0"
+				} else if i < 8+repeats || (i >= end-keys+8 && i < end) {
 					req.IdempotencyKey = strconv.Itoa(i)
 				}
-				if i == len(jobs)-1 {
+				if i == end-1 {
 					req.IdempotencyKey, req.Value = "0", "2"
 				}
 				check, err := newCommandIdempotencyCheck(req)
 				if err != nil {
 					t.Fatal(err)
 				}
-				if i != n-1 {
+				if i != end-1 && (i == 0 || i > repeats) {
+					seq := max(1, i+1-repeats)
+					if i >= end {
+						seq--
+					}
 					raw, err := marshalCommandJournalEntry(commandJournalEntry{
-						Version: commandJournalVersion, Sequence: uint64(i + 1), Request: req,
+						Version: commandJournalVersion, Sequence: uint64(seq), Request: req,
 						IdempotencyFingerprint: commandIdempotencyFingerprintData(check),
 					}, format)
 					if err != nil {
@@ -1756,15 +1769,19 @@ func testJournalDenseSparseBoundary(t *testing.T, n int) {
 					t.Fatalf("%s keys %d missing job %d", format, keys, i)
 				}
 				resp := <-item.result
-				if i == len(jobs)-1 {
+				want := max(1, i+1-repeats)
+				if i >= end {
+					want-- // The conflict preceding the plain tail did not execute.
+				}
+				if i == end-1 {
 					if resp.OK || !strings.Contains(resp.Message, "idempotency key") {
 						t.Fatalf("expected conflict: %+v", resp)
 					}
-				} else if !resp.OK || resp.Value != strconv.Itoa(i+1) {
+				} else if !resp.OK || resp.Value != strconv.Itoa(want) {
 					t.Fatalf("%s keys %d job %d: %+v", format, keys, i, resp)
 				}
 			}
-			if j.Sequence() != uint64(n-1) || int(trie.GetCounter("counter")) != n-1 {
+			if j.Sequence() != uint64(n-1-repeats) || int(trie.GetCounter("counter")) != n-1-repeats {
 				t.Fatal("unexpected counter or sequence")
 			}
 			actual, err := os.ReadFile(path)
