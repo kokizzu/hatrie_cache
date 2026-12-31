@@ -73047,3 +73047,35 @@ uses five AllocsPerRun(25) runs. Every repeat agreed.
 75 samples improved and 365 matched, including fresh and retry controls.
 Responses requiring deep copies may still allocate. CPU timing awaits
 CP4493 and FTS-205 (load 7.10/8.27/8.93).
+
+## CP5155 — Group journal check ownership
+
+Read the prepared check from the job through encoding and remember it
+before completion. TestCommandJournalGroupedFingerprints now clears the
+check in the completion callback, including on rejection and alias delivery.
+Exact bytes and replay still pass for JSON and binary.
+
+TestCommandJournalSizeBufferAllocations on 69e4ad250 plus fixtures and
+the same jobs after removing the copy. Median allocated bytes per binary
+batch across five runs, each dividing the TotalAlloc delta by 20 batches after warmup
+with sync stubbed. Pairs share one key per two jobs.
+
+| Mode | 16 before → after | 64 before → after | 256 before → after |
+| --- | ---: | ---: | ---: |
+| group | 976 → 976 | 3280 → 3280 | 13521 → 13521 |
+| keyed | 4472 → 3384 | 16377 → 12536 | 66682 → 50298 |
+| direct | 976 → 976 | 3280 → 3280 | 13521 → 13521 |
+| compact | 976 → 976 | 3280 → 3280 | 13521 → 13520 |
+| retry | 1499 → 1499 | 3803 → 3804 | 14045 → 14045 |
+| keyed-retry | 4995 → 3907 | 16900 → 13060 | 67205 → 50821 |
+| first | 4472 → 3384 | 16377 → 12536 | 66682 → 50297 |
+| last | 3536 → 2448 | 12881 → 9040 | 53074 → 36690 |
+| tail | 3536 → 2448 | 14712 → 10872 | 59641 → 43257 |
+| committed | 0 → 0 | 0 → 0 | 0 → 0 |
+| prefix | 400 → 352 | 400 → 352 | 400 → 352 |
+| pairs | 3768 → 2680 | 13560 → 9720 | 54906 → 38521 |
+
+All 480 allocation counts matched (five AllocsPerRun(25) observations
+per mode and size). The unkeyed retry control bypasses the changed path.
+Its 64-job samples spanned 3803–3804 bytes in both arms. CPU timing
+awaits CP4493 and FTS-205 (load 10.03/8.74/8.93).

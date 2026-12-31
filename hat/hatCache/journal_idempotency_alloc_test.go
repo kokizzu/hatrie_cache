@@ -10,7 +10,7 @@ import (
 )
 
 func TestCommandJournalSizeBufferAllocations(t *testing.T) {
-	for _, mode := range []string{"group", "keyed", "direct", "compact", "retry", "keyed-retry", "first", "last", "tail", "committed", "prefix"} {
+	for _, mode := range []string{"group", "keyed", "direct", "compact", "retry", "keyed-retry", "first", "last", "tail", "committed", "prefix", "pairs"} {
 		retry := mode == "retry" || mode == "keyed-retry"
 		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
 		if err != nil {
@@ -33,6 +33,8 @@ func TestCommandJournalSizeBufferAllocations(t *testing.T) {
 					(mode == "prefix" && i < n-1) ||
 					(mode == "first" && i == 0) || (mode == "last" && i == n-1) || (mode == "tail" && i >= n/2) {
 					req.IdempotencyKey = strconv.Itoa(i)
+				} else if mode == "pairs" {
+					req.IdempotencyKey = strconv.Itoa(i / 2)
 				}
 				check, err := newCommandIdempotencyCheck(req)
 				if err != nil {
@@ -42,7 +44,7 @@ func TestCommandJournalSizeBufferAllocations(t *testing.T) {
 				records[i].Request = req
 				compact[i] = compactCommandJournalRecord{Key: "counter", Value: "42", Command: compactCommandJournalSetCounter}
 			}
-			allocs := testing.AllocsPerRun(25, func() {
+			run := func() {
 				switch mode {
 				case "direct":
 					if applied, resp := j.executeJournalRecordsBatch(trie, records); !resp.OK || applied != n {
@@ -66,7 +68,17 @@ func TestCommandJournalSizeBufferAllocations(t *testing.T) {
 						}
 					}
 				}
-			})
+			}
+			allocs := testing.AllocsPerRun(25, run)
+			if n == 16 || n == 64 || n == 256 {
+				var before, after runtime.MemStats
+				runtime.ReadMemStats(&before)
+				for range 20 {
+					run()
+				}
+				runtime.ReadMemStats(&after)
+				t.Logf("mode=%s n=%d bytes %d", mode, n, (after.TotalAlloc-before.TotalAlloc)/20)
+			}
 			t.Logf("mode=%s n=%d allocations %.0f", mode, n, allocs)
 			if mode == "direct" && n == 16 && allocs > 2 {
 				t.Error("unexpected small batch allocation")

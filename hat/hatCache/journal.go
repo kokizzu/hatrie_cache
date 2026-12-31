@@ -714,8 +714,8 @@ func (check *commandIdempotencyCheck) batchFingerprint() []byte {
 }
 
 type commandJournalIdempotentGroupEntry struct {
+	// The job owns its idempotency check until completion.
 	job      *commandJournalJob
-	check    commandIdempotencyCheck
 	aliases  []*commandJournalJob
 	sequence uint64
 }
@@ -750,7 +750,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		if job.idempotency.enabled {
 			if index, ok := pendingByKey[job.idempotency.key]; ok {
 				entry := &entries[index]
-				if entry.check.fingerprint != job.idempotency.fingerprint {
+				if entry.job.idempotency.fingerprint != job.idempotency.fingerprint {
 					job.complete(commandError("hatriecache: idempotency key was reused with a different command"))
 				} else {
 					entry.aliases = append(entry.aliases, job)
@@ -759,10 +759,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 			}
 			pendingByKey[job.idempotency.key] = len(entries)
 		}
-		entries = append(entries, commandJournalIdempotentGroupEntry{
-			job:   job,
-			check: job.idempotency,
-		})
+		entries = append(entries, commandJournalIdempotentGroupEntry{job: job})
 	}
 	var sizes journalRecordSizes
 	var recordSizes []uint32
@@ -795,7 +792,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 				Version:                commandJournalVersion,
 				Sequence:               sequence,
 				Request:                entry.job.journalRequest,
-				IdempotencyFingerprint: entry.check.batchFingerprint(),
+				IdempotencyFingerprint: entry.job.idempotency.batchFingerprint(),
 			}
 			if commandJournalRecordBatchShouldFlush(encoded, journalEntry.Request, chunkBytes) {
 				if err := journal.writeCommandJournalRecordBatchChunkLocked(encoded); err != nil {
@@ -840,7 +837,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 			entry := &entries[index]
 			response := entry.job.execute()
 			if response.OK {
-				journal.idempotency.remember(entry.check, response, entry.sequence)
+				journal.idempotency.remember(entry.job.idempotency, response, entry.sequence)
 				journal.notifyCommandJournalSubscriptions(CommandJournalRecord{
 					Sequence: entry.sequence,
 					Request:  entry.job.journalRequest,

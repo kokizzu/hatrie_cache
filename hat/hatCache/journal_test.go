@@ -775,6 +775,12 @@ func TestCommandJournalGroupedFingerprints(t *testing.T) {
 				}
 				jobs = append(jobs, &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)})
 			}
+			// A completed job must no longer own any live fingerprint data.
+			for _, job := range jobs {
+				job.onComplete = func(CacheCommandResponse) {
+					job.idempotency = commandIdempotencyCheck{}
+				}
+			}
 			j.mu.Lock()
 			j.processIdempotentGroupCommitLocked(jobs, len(jobs))
 			j.mu.Unlock()
@@ -783,7 +789,6 @@ func TestCommandJournalGroupedFingerprints(t *testing.T) {
 				if response.OK != (i != 2) {
 					t.Fatalf("job %d: %+v", i, response)
 				}
-				clear(job.idempotency.fingerprint[:])
 			}
 			records := []CommandJournalRecord{{Request: jobs[3].request}, {Request: jobs[4].request}}
 			records[1].Request.IdempotencyKey = "batch"
