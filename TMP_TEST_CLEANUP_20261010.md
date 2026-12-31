@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5198 Interior journal runs — 2026-12-31 12:27 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(PairPrefix$|LongRunAllocations|DenseCollisions|PendingKeyBound)' GOFLAGS='-count=5 -cpu=1 -v'` passed 20 tests per build, first 2653ee829 with new tests (37.13s), then candidate (34.88s).
+- Temporary TestCommandJournalLargeControl with GOGC=off passed five repetitions at 40 drains per sample (candidate 21.89s, baseline 22.18s). Removed diagnostic changes. Previewed, removed and verified absence of /tmp/hatrie-cp5198.l5bQZVpU, /tmp/hatrie-cp5198.56YDa8Dr, /tmp/hatrie-cp5198.47WW5sgY, /tmp/hatrie-cp5198.z6atcDUh.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (564 tests, 3 skipped, 80.67s). GOFLAGS=-race passed (512 tests, 3 skipped, 49.81s). No slot waits. Owned temp and journal/HTTP replicator checks empty after runs.
+
 ## CP5197 Short journal runs — 2026-12-31 12:20 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(PairPrefix$|ShortRunAllocations|DenseCollisions|PendingKeyBound)' GOFLAGS='-count=5 -cpu=1 -v'` passed 20 tests per build, first 55883f7b3 with new tests (38.36s), then candidate (39.22s).

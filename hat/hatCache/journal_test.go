@@ -1243,6 +1243,10 @@ func TestCommandJournalPairPrefix(t *testing.T) {
 			{4352, 2048, true, nil}, {4352, 2049, true, nil},
 			{769, 0, false, []int{3}}, {2048, 0, false, []int{8}},
 			{4097, 0, false, []int{3, 5, 8, 2, 4, 6, 7}},
+			{576, 0, false, []int{9}}, {577, 0, false, []int{9}},
+			{4096, 0, false, []int{16}}, {4097, 0, false, []int{16}},
+			{1024, 0, false, []int{3, 13}}, {1024, 0, false, []int{13, 3}},
+			{1024, 0, false, []int{16, 1, 15}},
 			{4097, 2048, false, nil},
 		}
 		for round, tc := range cases {
@@ -1460,7 +1464,10 @@ func TestCommandJournalPendingKeyBound(t *testing.T) {
 		}
 		// A cached prefix may already have been removed before sizing.
 		for _, maxKeys := range []int{len(batch) - start, len(batch) + 5} {
-			_, span, _ := journalGroupReservations(batch, maxKeys)
+			_, span, headEnd, tailStart := journalGroupReservations(batch, maxKeys)
+			if headEnd > tailStart {
+				t.Fatalf("overlapping runs: head ends at %d, tail starts at %d", headEnd, tailStart)
+			}
 			end := len(batch)
 			for len(span) > 8 && !span[len(span)-1].idempotency.enabled {
 				span = span[:len(span)-1]

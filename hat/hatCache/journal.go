@@ -824,10 +824,10 @@ func (journal *CommandJournal) completeCommittedJobLocked(job *commandJournalJob
 }
 
 // Size storage only. The caller still processes every alias and conflict.
-func journalGroupReservations(batch []*commandJournalJob, maxKeys int) (int, []*commandJournalJob, int) {
-	reserve := len(batch)
-	tailStart := len(batch)
-	keySpan := batch[len(batch)-min(maxKeys, len(batch)):]
+func journalGroupReservations(batch []*commandJournalJob, maxKeys int) (reserve int, keySpan []*commandJournalJob, headEnd, tailStart int) {
+	reserve = len(batch)
+	tailStart = len(batch)
+	keySpan = batch[len(batch)-min(maxKeys, len(batch)):]
 	if len(batch) > 8 && batch[0].idempotency.enabled {
 		key := batch[0].idempotency.key
 		run := 1
@@ -835,6 +835,7 @@ func journalGroupReservations(batch []*commandJournalJob, maxKeys int) (int, []*
 			run++
 		}
 		if run > 8 {
+			headEnd = run
 			reserve -= run - 1
 			keySpan = batch[run-1:]
 		}
@@ -852,7 +853,7 @@ func journalGroupReservations(batch []*commandJournalJob, maxKeys int) (int, []*
 			keySpan = keySpan[:start+1]
 		}
 	}
-	return reserve, keySpan, tailStart
+	return reserve, keySpan, headEnd, tailStart
 }
 
 // journalKeyPeriod verifies distinct keyed positions and identical repeats.
@@ -999,7 +1000,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	if len(batch) == 0 {
 		return
 	}
-	reserve, keySpan, tailStart := journalGroupReservations(batch, maxKeys)
+	reserve, keySpan, headEnd, tailStart := journalGroupReservations(batch, maxKeys)
 	// Exclude trailing plain jobs from both the map hint and the cycle.
 	// Track only the slots trimmed here: keySpan may already omit runs.
 	keyEnd := len(batch)
@@ -1030,22 +1031,19 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	if previous > reserve && len(journal.groupCommitJobs) > 0 {
 		entryCapacity = previous
 	}
-	// A nil slice means the original batch still represents every entry.
-	if cap(entries) < reserve && (entries != nil || reserve != len(batch) || period != 0) {
-		entries = make([]commandJournalIdempotentGroupEntry, 0, entryCapacity)
-	}
 	maxInserts := journalPendingKeyBound(keySpan, period, suffix)
-	if entries == nil && len(batch) > 256 {
-		// Each consecutive keyed run needs at most one entry, even on conflict.
-		// Take the smaller bound so trimmed keys are not counted twice.
-		for p := 0; p+1 < keyEnd; {
+	if reserve > 256 && period == 0 {
+		// The edge runs are already counted. Compact only the interior,
+		// keeping reserve unchanged for the buffer retention decision.
+		end := min(keyEnd, tailStart)
+		for p := headEnd; p+1 < end; {
 			a, b := &batch[p].idempotency, &batch[p+1].idempotency
 			if !a.enabled || !b.enabled || a.key != b.key {
 				break
 			}
 			entryCapacity--
 			p += 2
-			for p < keyEnd && batch[p].idempotency.enabled && batch[p].idempotency.key == a.key {
+			for p < end && batch[p].idempotency.enabled && batch[p].idempotency.key == a.key {
 				entryCapacity--
 				p++
 			}
@@ -1053,6 +1051,10 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		// Plain trailing jobs need entries but cannot belong to a keyed run.
 		plainTail := len(batch) - keyEnd
 		maxInserts = min(maxInserts, entryCapacity-plainTail)
+	}
+	// A nil slice means the original batch still represents every entry.
+	if cap(entries) < reserve && (entries != nil || reserve != len(batch) || period != 0) {
+		entries = make([]commandJournalIdempotentGroupEntry, 0, entryCapacity)
 	}
 	var local [512]uint16
 	var slots journalPendingSlots

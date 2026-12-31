@@ -46,6 +46,11 @@ func TestCommandJournalShortRunAllocations(t *testing.T) {
 		"runmixed", "pairs", "keyed"}, []int{769, 4097})
 }
 
+func TestCommandJournalLongRunAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"run9", "run16", "run64", "runshift", "repeat", "tail", "run8"},
+		[]int{576, 4096, 4097})
+}
+
 func TestCommandJournalQueuedTransitions(t *testing.T) {
 	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 4096})
 	if err != nil {
@@ -377,10 +382,18 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 						r.IdempotencyKey = strconv.Itoa(i - pos%2)
 						want -= pos % 2
 					}
-				case "run3", "run4", "run5", "run6", "run7", "run8", "runmixed":
+				case "run3", "run4", "run5", "run6", "run7", "run8", "runmixed",
+					"run9", "run16", "run64", "runshift":
 					pos := i % n
 					offset := 0
-					if mode == "runmixed" {
+					switch mode {
+					case "runshift":
+						// A single-key group leaves a reusable slice for the next group.
+						offset = pos
+						if i/n%2 != 0 {
+							offset %= 16
+						}
+					case "runmixed":
 						// Repeat runs of three, five and eight jobs.
 						offset = pos % 16
 						if offset >= 8 {
@@ -388,8 +401,12 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 						} else if offset >= 3 {
 							offset -= 3
 						}
-					} else {
-						offset = pos % int(mode[3]-'0')
+					default:
+						runWidth, err := strconv.Atoi(mode[3:])
+						if err != nil {
+							t.Fatal(err)
+						}
+						offset = pos % runWidth
 					}
 					r.IdempotencyKey = strconv.Itoa(i - offset)
 					if offset != 0 {

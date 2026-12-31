@@ -76223,3 +76223,66 @@ also overlapped. Keyed/769 fell from 4,155–4,166 to 4,152–4,154
 allocations. No reproducible whole allocation increase per drain and
 no control gains credited. Ordinary suite wall times were 38.36s and
 39.22s including build. CPU timing awaits stable controls.
+
+## CP5198 — Count interior journal runs after sizing both edges
+
+The edge scan already accounts for runs longer than eight at either
+end. Return the first uncounted position and stop the CP5197 scan at
+the start of the counted tail or the end of keyed work, whichever comes
+first. Size entries before allocation when the original reservation
+exceeds 256 and no verified cycle applies. Keep that original reservation
+for queue retention. Each compressed run still has one representative,
+even when a request conflicts. A singleton or plain job stops the scan.
+
+PairPrefix adds exact JSON and binary records, submission and counter
+checks for full and partial edge runs, mixed widths, a singleton between
+runs and conflicting requests. PendingKeyBound checks for overlap.
+LongRunAllocations compares 2653ee829 plus fixtures against the change.
+Eight full binary groups and one singleton, stub sync, capacity 4,096,
+one P. Medians of five samples of AllocsPerRun(10) and ten separate
+drains for TotalAlloc. Runshift alternates single-key groups and runs
+of 16. Repeat uses one key per group, tail uses a repeated first half
+then distinct keys, and run8 exercises CP5197 without edge compression.
+
+| Mode/size | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| run9/576 | 38 → 30 | 273204 → 111412 |
+| run9/4096 | 205 → 77 | 3593904 → 945330 |
+| run9/4097 | 205 → 76 | 3667636 → 1019058 |
+| run16/576 | 38 → 30 | 270516 → 100532 |
+| run16/4096 | 180 → 44 | 3448781 → 728520 |
+| run16/4097 | 193 → 64 | 3585088 → 881204 |
+| run64/576 | 38 → 30 | 235186 → 90036 |
+| run64/4096 | 167 → 31 | 3369560 → 591948 |
+| run64/4097 | 168 → 32 | 3443956 → 666351 |
+| runshift/576 | 35 → 31 | 180628 → 95636 |
+| runshift/4096 | 113 → 45 | 2050982 → 690844 |
+| runshift/4097 | 113 → 49 | 2127524 → 775585 |
+| repeat/576 | 23 → 23 | 86962 → 86964 |
+| repeat/4096 | 23 → 24 | 567493 → 567498 |
+| repeat/4097 | 23 → 24 | 641224 → 641226 |
+| tail/576 | 63 → 63 | 328473 → 328473 |
+| tail/4096 | 293 → 293 | 3134230 → 3134235 |
+| tail/4097 | 305 → 305 | 3267711 → 3267716 |
+| run8/576 | 31 → 31 | 115540 → 115540 |
+| run8/4096 | 76 → 76 | 961704 → 961714 |
+| run8/4097 | 89 → 89 | 1120024 → 1120034 |
+
+All 12 affected cases saved 4–136 allocations and 84,992–2,777,612
+bytes per drain. Repeat at 4,096 and 4,097 rose one median allocation,
+and run8 at both sizes rose ten bytes. Rechecked those four controls
+using CP5189's diagnostic, five samples of 40 drains each with automatic
+GC disabled, explicit GC and one warmup per cell. Candidate first,
+then verified 2653ee829 journal source.
+
+| Mode/size | Allocations per 40 drains | Bytes per 40 drains |
+| --- | ---: | ---: |
+| repeat/4096 | 967 → 969 | 22700008 → 22700056 |
+| repeat/4097 | 961 → 965 | 25648984 → 25649080 |
+| run8/4096 | 3082 → 3077 | 38468528 → 38468408 |
+| run8/4097 | 3560 → 3554 | 44801280 → 44801136 |
+
+All four ranges overlapped on both metrics. Largest upward median
+movement was four allocations and 96 bytes per 40 drains. No control
+gains credited. Ordinary suite wall times were 37.13s and 34.88s
+including build. CPU cost of the extra scan awaits stable controls.
