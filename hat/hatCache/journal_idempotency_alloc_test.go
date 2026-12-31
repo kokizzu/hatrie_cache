@@ -128,6 +128,11 @@ func TestCommandJournalDenseSparseAllocations(t *testing.T) {
 		[]int{257, 512, 1024, 1025})
 }
 
+func TestCommandJournalLargeSparseAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"eight", "nine", "sparse256", "sparse257", "sparse2048", "sparse2049", "keyed"},
+		[]int{2049, 4096})
+}
+
 func TestCommandJournalBoundAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{"tail", "trailing", "bookends", "endeight", "cycleeight", "keyed"},
 		[]int{257, 512, 1024, 2048})
@@ -230,7 +235,7 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 					if pos := i % n; pos < 8 || (pos >= end-keys+8 && pos < end) {
 						r.IdempotencyKey = strconv.Itoa(i)
 					}
-				case "sparse128", "sparse129", "sparse256", "sparse257", "sparse512", "sparse513", "sparse1024", "sparse1025":
+				case "sparse128", "sparse129", "sparse256", "sparse257", "sparse512", "sparse513", "sparse1024", "sparse1025", "sparse2048", "sparse2049":
 					// Eight leading keys and a keyed suffix after a plain gap.
 					keys, err := strconv.Atoi(mode[6:])
 					if err != nil {

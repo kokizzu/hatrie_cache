@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5194 Large sparse journal batches — 2026-12-31 11:55 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalLargeSparse(Limits|Records)' GOFLAGS='-count=1 -cpu=1'` passed four checks with the selection predicate first in tests on fa84b4f35 (15.70s) then in production (16.08s). `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalLargeSparseAllocations' GOFLAGS='-count=5 -cpu=1 -v'` passed five repetitions per build (29.25s and 35.02s).
+- Temporary TestCommandJournalLargeControl with GOGC=off passed five repetitions each on candidate (26.19s) and baseline (26.23s). Removed diagnostic changes. Previewed, removed and verified absence of /tmp/hatrie-cp5194.sv47SbRU, /tmp/hatrie-cp5194.w2y8Y5J9, /tmp/hatrie-cp5194.NxGNiyai, /tmp/hatrie-cp5194.ZRPSAqPu.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (560 tests, 3 skipped, 56.28s slot wait plus 46.39s run). GOFLAGS=-race passed (512 tests, 3 skipped, 50.11s). Owned temp and journal/HTTP replicator checks empty after runs.
+
 ## CP5193 Journal insertion bound — 2026-12-31 11:47 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(PendingKeyBound|BoundAllocations|DenseCollisions|KeyPeriod|PlainPrefix$|PeriodicPlainTail|GapTail$|CommittedPrefix)' GOFLAGS='-count=5 -cpu=1 -v'` passed 50 checks each with the bound first in test code on 42de6dd32 (38.44s) then in production (26.75s). Previewed, removed and verified absence of /tmp/hatrie-cp5193.lLfWxfRy and /tmp/hatrie-cp5193.WUCi8pDx.

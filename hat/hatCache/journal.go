@@ -943,6 +943,12 @@ func journalPendingKeyBound(span []*commandJournalJob, period, suffix int) int {
 	return keys
 }
 
+// Slots store one-based positions. Cap the separate table at 4,096
+// uint16 slots while keeping at least two slots per possible key.
+func useJournalPendingSlots(jobs, maxInserts int) bool {
+	return jobs <= 65535 && maxInserts > 8 && maxInserts <= 2048
+}
+
 // At most half of this power-of-two table can be occupied. Zero means
 // vacant, and a stored position is one past the actual entry index.
 // Compare the full key so collisions never merge independent jobs.
@@ -1033,7 +1039,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	var slots journalPendingSlots
 	var seed maphash.Seed
 	var pendingByKey map[string]int
-	if maxInserts > 8 && len(batch) <= 2048 {
+	if useJournalPendingSlots(len(batch), maxInserts) {
 		if maxInserts <= len(local)/2 {
 			slots = local[:]
 		} else {

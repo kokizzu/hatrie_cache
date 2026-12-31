@@ -75952,3 +75952,70 @@ Ten workloads saved 3,646–32,768 bytes per drain. Eight of those saved
 table sizes rose two or three bytes with overlapping ranges, within the
 CP5175 tolerance. Exclude the one-allocation drop in keyed/2048 from
 the gains. No CPU claim.
+
+## CP5194 — Index larger sparse journal groups within 8 KiB
+
+CP5193 bounds the number of insertions separately from job positions.
+Use slots for 9–2,048 possible keys when the pending batch fits in
+65,535 positions. Zero denotes an empty slot. Position 65,536 cannot
+fit, so that batch keeps the map even with very few keys. At most 4,096
+uint16 slots are allocated. The local 512 slots still cover up to 256
+possible keys. No retained maps or cross-group ownership changes.
+
+LargeSparseLimits tests the predicate and forces wraparound collisions
+through position 65,535 in local-sized and maximum-sized tables.
+LargeSparseRecords compares exact JSON and binary records, conflicting
+final key, responses and counter at 4,096 jobs with 9, 256, 257, 2,048
+and 2,049 keyed positions and at 65,535 and 65,536 jobs with 257.
+The predicate ran in test code first, then in production.
+
+LargeSparseAllocations compares fa84b4f35 plus fixtures against this
+change. Eight full groups and a singleton, binary with stub sync,
+capacity 4,096, one P, five samples per build. Medians of AllocsPerRun(10)
+and ten separate drains for TotalAlloc. Sparse modes have eight leading
+keys and a keyed suffix separated by plain jobs. Eight and nine keep the
+last key at the end. Keyed uses distinct keys throughout.
+
+| Mode/size | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| eight/2049 | 31 → 32 | 514146 → 514146 |
+| eight/4096 | 33 → 34 | 829576 → 829574 |
+| nine/2049 | 55 → 32 | 517794 → 514148 |
+| nine/4096 | 57 → 34 | 833222 → 829591 |
+| sparse256/2049 | 68 → 44 | 682768 → 573908 |
+| sparse256/4096 | 69 → 45 | 998210 → 889348 |
+| sparse257/2049 | 80 → 64 | 742528 → 650052 |
+| sparse257/4096 | 81 → 66 | 1057968 → 965490 |
+| sparse2048/2049 | 295 → 231 | 3799820 → 2991624 |
+| sparse2048/4096 | 299 → 235 | 4287386 → 3479194 |
+| sparse2049/2049 | 290 → 291 | 3062629 → 3062634 |
+| sparse2049/4096 | 286 → 287 | 2599731 → 2599736 |
+| keyed/2049 | 291 → 291 | 3062634 → 3062636 |
+| keyed/4096 | 554 → 554 | 5814192 → 5814196 |
+
+All eight affected workloads saved 15–64 allocations and 3,631–808,196
+bytes per drain. The other six retained the map. Both eight-key and both
+2,049-key controls rose by one median allocation, with median byte changes
+from -2 to +5. All four allocation ranges overlapped.
+
+Rechecked those controls and the two 2,048-key cases with CP5189's
+diagnostic, candidate then verified fa84b4f35 journal source. Automatic
+GC off, one P, explicit GC and a warmup per cell. Five samples of 20
+drains. The diagnostic fixture runs a subset of modes, so compare only
+within this table.
+
+| Mode/size | Allocations per 20 drains | Bytes per 20 drains |
+| --- | ---: | ---: |
+| eight/2049 | 637 → 640 | 10282808 → 10282880 |
+| eight/4096 | 673 → 676 | 16591512 → 16591584 |
+| sparse2049/2049 | 5735 → 5734 | 51747880 → 51747856 |
+| sparse2049/4096 | 5981 → 5986 | 87827992 → 87828112 |
+| sparse2048/2049 | 5890 → 4611 | 75996080 → 59832264 |
+| sparse2048/4096 | 5968 → 4695 | 85747392 → 69583720 |
+
+All four control ranges overlapped on both metrics. Largest upward
+median movement was five allocations and 120 bytes across 20 drains
+(sparse2049/4096). Both affected cases still saved over 16 million bytes
+per 20 drains. The ordinary allocation suite ran in 29.25s before and
+35.02s after. Wall time includes build and host variation. CPU timing
+remains open.

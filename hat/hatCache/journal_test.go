@@ -1730,6 +1730,34 @@ func TestCommandJournalPeriodicPlainTail(t *testing.T) {
 	}
 }
 
+func TestCommandJournalLargeSparseLimits(t *testing.T) {
+	for _, tc := range []struct {
+		jobs, keys int
+		slots      bool
+	}{
+		{2049, 8, false}, {2049, 9, true},
+		{4096, 2048, true}, {4096, 2049, false},
+		{65535, 256, true}, {65535, 2048, true},
+		{65536, 9, false}, {65536, 2048, false},
+	} {
+		if useJournalPendingSlots(tc.jobs, tc.keys) != tc.slots {
+			t.Fatalf("unexpected slot selection for %+v", tc)
+		}
+	}
+	// Force wraparound and verify a lookup at the largest legal position.
+	testJournalDenseCollisions(t, 256, 65535-256)
+	testJournalDenseCollisions(t, 2048, 65535-2048)
+}
+
+func TestCommandJournalLargeSparseRecords(t *testing.T) {
+	testJournalSparseRecords(t, 4096, 0, 0, []int{9, 256, 257, 2048, 2049})
+	for _, n := range []int{65535, 65536} {
+		t.Run(strconv.Itoa(n), func(t *testing.T) {
+			testJournalSparseRecords(t, n, 0, 0, []int{257})
+		})
+	}
+}
+
 func TestCommandJournalDenseCollisions(t *testing.T) {
 	for _, n := range []int{256, 512, 1024, 2048} {
 		testJournalDenseCollisions(t, n, 0)
@@ -1861,9 +1889,13 @@ func TestCommandJournalGapTail(t *testing.T) {
 }
 
 func testJournalDenseSparseBoundary(t *testing.T, n, tail, repeats int) {
+	testJournalSparseRecords(t, n, tail, repeats, []int{9, 128, 129, 256, 257, 512, 513, 1024, 1025})
+}
+
+func testJournalSparseRecords(t *testing.T, n, tail, repeats int, keyCounts []int) {
 	end := n - tail
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
-		for _, keys := range []int{9, 128, 129, 256, 257, 512, 513, 1024, 1025} {
+		for _, keys := range keyCounts {
 			if keys+repeats > end {
 				continue
 			}
