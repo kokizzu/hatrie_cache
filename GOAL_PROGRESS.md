@@ -79873,7 +79873,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 09:04 (0:03) CP5162 — [Queued group rollback sizes](BENCHMARK.md#cp5162--queued-group-rollback-sizes). Saved seven median allocations across eight large groups and one singleton. Small and oversized control medians matched.
 - [x] 2026-12-31 09:09 (0:04) CP5163 — [Queued keyed journal entries](BENCHMARK.md#cp5163--queued-keyed-journal-entries). Saved eight median allocations per drain for keyed groups of 16, 64 and 256. Verified reference release and record parity.
 - [x] 2026-12-31 09:14 (0:03) CP5164 — [Rejected pending map reuse](BENCHMARK.md#cp5164--rejected-pending-map-reuse). Rolled back four extra allocations per alternating drain despite 20 fewer on consecutive keyed groups. Keep alternating controls.
-- [ ] CP5165 — Evaluate excluding trailing unkeyed jobs from the pending map size hint. Compare early, middle, late and dense keys with alternating groups. Preserve committed-prefix behavior and avoid retained maps.
+- [x] 2026-12-31 09:18 (0:02) CP5165 — [Journal map sizing for trailing plain jobs](BENCHMARK.md#cp5165--journal-map-sizing-for-trailing-plain-jobs). Nine cases saved 24 allocations per drain. Alternating controls matched. No retained map.
+- [ ] CP5166 — Evaluate a bounded count of up to nine keyed jobs inside the remaining span to avoid oversized maps for widely separated keys. Check sparse endpoints, nine-key boundary, dense and alternating controls, and alias parity.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

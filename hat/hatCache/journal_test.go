@@ -1073,6 +1073,11 @@ func TestCommandJournalCommittedPrefix(t *testing.T) {
 		// The last a above was checked before b evicted it.
 		run(4, "b", "a", "a")
 		run(4, "a")
+		// A cached prefix can leave only plain jobs, or aliases before a long plain tail.
+		tail := make([]string, 64)
+		run(68, append([]string{"a", "conflict"}, tail...)...)
+		run(134, append([]string{"a", "", "b", "b"}, tail...)...)
+		run(134, "b")
 	}
 }
 

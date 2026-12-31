@@ -73468,3 +73468,78 @@ FTS-205 pending (load 10.74/9.57/9.19).
 | timed/257 | 26 → 26 | 54960 → 54960 |
 | timed/1024 | 26 → 26 | 214594 → 214594 |
 | timed/1025 | 33 → 33 | 249408 → 249412 |
+
+## CP5165 — Journal map sizing for trailing plain jobs
+
+After resolving committed jobs, intersect the remaining batch with
+the suffix starting at the first keyed job. Trim trailing plain jobs
+from the map hint until a key is found or the hint fits eight slots.
+The full pending batch still executes. No map survives the call.
+TestCommandJournalCommittedPrefix verifies cached hits, conflicts,
+aliases and 64 trailing plain increments in JSON and binary with one
+idempotency slot, including a batch with no new keys.
+
+Compared a2d0e2962 plus fixtures against the same CP5163 binary queue
+workload. First, middle and last each key one job per group. Dense
+keys the first floor(7n/8) jobs. Alternating uses CP5164's mixed queue.
+Each drain includes eight groups and a keyed singleton in these modes.
+Medians of five runs using AllocsPerRun(10) and ten invocations for
+TotalAlloc per cell.
+
+| Mode / group size | Allocations before → after | Bytes before → after |
+| --- | ---: | ---: |
+| keyed/8 | 15 → 15 | 3824 → 3826 |
+| keyed/9 | 39 → 39 | 7744 → 7744 |
+| keyed/16 | 39 → 39 | 13104 → 13106 |
+| keyed/64 | 39 → 39 | 44274 → 44274 |
+| keyed/256 | 52 → 52 | 227943 → 227943 |
+| keyed/257 | 80 → 80 | 385162 → 385161 |
+| pairs/8 | 15 → 15 | 3442 → 3440 |
+| pairs/9 | 39 → 39 | 7328 → 7328 |
+| pairs/16 | 39 → 39 | 12336 → 12336 |
+| pairs/64 | 39 → 39 | 41202 → 41202 |
+| pairs/256 | 40 → 40 | 155380 → 155380 |
+| pairs/257 | 68 → 68 | 311124 → 311124 |
+| first/8 | 15 → 15 | 3824 → 3824 |
+| first/9 | 39 → 15 | 7744 → 4096 |
+| first/16 | 39 → 15 | 13104 → 5618 |
+| first/64 | 39 → 15 | 44274 → 16306 |
+| first/256 | 40 → 16 | 168180 → 59319 |
+| first/257 | 56 → 32 | 265639 → 156775 |
+| middle/8 | 15 → 15 | 3824 → 3824 |
+| middle/9 | 15 → 15 | 4096 → 4096 |
+| middle/16 | 15 → 15 | 5616 → 5616 |
+| middle/64 | 39 → 15 | 30962 → 16304 |
+| middle/256 | 40 → 16 | 111863 → 59316 |
+| middle/257 | 56 → 32 | 209319 → 156775 |
+| last/8 | 15 → 15 | 3824 → 3824 |
+| last/9 | 15 → 15 | 4096 → 4096 |
+| last/16 | 15 → 15 | 5616 → 5616 |
+| last/64 | 15 → 15 | 16304 → 16306 |
+| last/256 | 16 → 16 | 59316 → 59319 |
+| last/257 | 32 → 32 | 156775 → 156775 |
+| dense/8 | 15 → 15 | 3824 → 3824 |
+| dense/9 | 39 → 15 | 7744 → 4096 |
+| dense/16 | 39 → 39 | 13104 → 9264 |
+| dense/64 | 39 → 39 | 44274 → 30962 |
+| dense/256 | 52 → 52 | 227943 → 171623 |
+| dense/257 | 68 → 68 | 325399 → 269079 |
+| plain/8 | 14 → 14 | 3120 → 3120 |
+| plain/9 | 14 → 14 | 3232 → 3232 |
+| plain/16 | 14 → 14 | 4144 → 4146 |
+| plain/64 | 14 → 14 | 10546 → 10546 |
+| plain/256 | 15 → 15 | 36148 → 36151 |
+| plain/257 | 23 → 23 | 54708 → 54711 |
+| alternating/8 | 19 → 19 | 4832 → 4832 |
+| alternating/9 | 31 → 31 | 7120 → 7120 |
+| alternating/16 | 31 → 31 | 11520 → 11520 |
+| alternating/64 | 31 → 31 | 38402 → 38402 |
+| alternating/256 | 32 → 32 | 146439 → 146439 |
+| alternating/257 | 52 → 52 | 227447 → 227447 |
+
+Nine cells saved 24 allocations each. At 256, first saved 108,861
+bytes, middle saved 52,547 and dense saved 56,320. No allocation
+median increased. Alternating controls matched exactly. Other control
+byte medians varied by at most three bytes. The backward scan adds
+work proportional to the plain tail. CPU timing awaits CP4493 and
+FTS-205 (load 13.69/12.23/10.48).

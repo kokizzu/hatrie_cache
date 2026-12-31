@@ -803,7 +803,13 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	if cap(entries) < len(batch) {
 		entries = make([]commandJournalIdempotentGroupEntry, 0, len(batch))
 	}
-	pendingByKey := make(map[string]int, min(maxKeys, len(batch)))
+	// Plain jobs after the last key still execute but need no map slots.
+	// Stop once the hint fits in a single small map.
+	keySpan := batch[len(batch)-min(maxKeys, len(batch)):]
+	for len(keySpan) > 8 && !keySpan[len(keySpan)-1].idempotency.enabled {
+		keySpan = keySpan[:len(keySpan)-1]
+	}
+	pendingByKey := make(map[string]int, len(keySpan))
 	for i, job := range batch {
 		// The prefix scan already checked the first pending job.
 		if i != 0 && journal.completeCommittedJobLocked(job) {
