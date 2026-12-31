@@ -231,6 +231,7 @@ type CommandJournal struct {
 	activeSegmentStart    uint64
 	groupCommitJobs       chan *commandJournalJob
 	groupCommitDone       chan struct{}
+	groupCommitBuffer     []byte
 	closeDone             chan struct{}
 	subscriptionWakeMu    sync.Mutex
 	subscriptionWake      chan struct{}
@@ -606,14 +607,24 @@ func (journal *CommandJournal) rollbackRejectedBatchLocked(base commandJournalAp
 	})
 }
 
+// Only the worker drains groupCommitJobs. Keep a completed synchronous
+// write buffer for queued work, never for an idle worker or a large record.
+func (journal *CommandJournal) retainGroupBufferLocked(encoded []byte) {
+	if len(journal.groupCommitJobs) > 0 && cap(encoded) <= defaultCommandJournalRecordBatchChunkBytes {
+		journal.groupCommitBuffer = encoded[:0]
+	}
+}
+
 func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 	journal.mu.Lock()
 	defer journal.mu.Unlock()
+	encoded := journal.groupCommitBuffer
+	journal.groupCommitBuffer = nil
 	if journal.idempotency.enabled() {
 		for i, job := range batch {
 			if job.idempotency.enabled {
 				// Only this suffix can contribute keys to the pending map.
-				journal.processIdempotentGroupCommitLocked(batch, len(batch)-i)
+				journal.processIdempotentGroupCommitLocked(batch, len(batch)-i, encoded)
 				return
 			}
 		}
@@ -622,7 +633,6 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 	// Retries only shrink the batch and overwrite every size they use.
 	var sizes journalRecordSizes
 	var recordSizes []uint32
-	var encoded []byte
 	pending := batch
 	for len(pending) > 0 {
 		chunkBytes := journal.recordBatchChunkLimit()
@@ -634,12 +644,14 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 		if recordSizes == nil {
 			recordSizes = sizes.forBatch(len(pending))
 		}
-		// Writes consume the bytes synchronously. Reuse the chunk for the
-		// remaining suffix, but release oversized buffers on retry.
-		if encoded == nil || cap(encoded) > chunkBytes {
-			encoded = make([]byte, 0, commandJournalRequestBatchInitialCapacity(pending, chunkBytes))
-		} else {
-			encoded = encoded[:0]
+		// A retry only shrinks the suffix, so skip its sizing scan unless
+		// the previous chunk outgrew the limit.
+		encoded = encoded[:0]
+		if len(pending) == len(batch) || cap(encoded) > chunkBytes {
+			size := commandJournalRequestBatchInitialCapacity(pending, chunkBytes)
+			if cap(encoded) < size || cap(encoded) > chunkBytes {
+				encoded = make([]byte, 0, size)
+			}
 		}
 		for idx, job := range pending {
 			sequence, nextErr := journal.nextAppendSequenceLocked()
@@ -720,6 +732,7 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 			break
 		}
 		if rejected < 0 {
+			journal.retainGroupBufferLocked(encoded)
 			return
 		}
 		pending = pending[rejected+1:]
@@ -754,7 +767,7 @@ func (journal *CommandJournal) completeCommittedJobLocked(job *commandJournalJob
 	return duplicate
 }
 
-func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*commandJournalJob, maxKeys int) {
+func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*commandJournalJob, maxKeys int, encoded []byte) {
 	// Resolve the committed prefix before reserving space for pending jobs.
 	for len(batch) > 0 && journal.completeCommittedJobLocked(batch[0]) {
 		batch = batch[1:]
@@ -810,7 +823,6 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	}
 	var sizes journalRecordSizes
 	var recordSizes []uint32
-	var encoded []byte
 	for len(entries) > 0 {
 		chunkBytes := journal.recordBatchChunkLimit()
 		batchState, err := journal.currentAppendStateLocked()
@@ -821,8 +833,9 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		if recordSizes == nil {
 			recordSizes = sizes.forBatch(len(entries))
 		}
-		if encoded == nil || cap(encoded) > chunkBytes {
-			encoded = make([]byte, 0, commandJournalRequestBatchInitialCapacityFromIdempotentEntries(entries, chunkBytes))
+		size := commandJournalRequestBatchInitialCapacityFromIdempotentEntries(entries, chunkBytes)
+		if cap(encoded) < size || cap(encoded) > chunkBytes {
+			encoded = make([]byte, 0, size)
 		} else {
 			encoded = encoded[:0]
 		}
@@ -906,6 +919,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 			break
 		}
 		if rejected < 0 {
+			journal.retainGroupBufferLocked(encoded)
 			return
 		}
 		entries = entries[rejected+1:]

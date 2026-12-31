@@ -73265,3 +73265,37 @@ All 25 timed samples saved 24 allocations. All 25 immediate counts
 matched and their median bytes differed by at most three. A timed
 worker keeps one stopped or expired timer until exit. CPU timing awaits
 CP4493 and FTS-205 (load 8.88/9.27/9.30).
+
+## CP5161 — Queued group encoding buffers
+
+Retain the encoding buffer after synchronous writes only when the worker
+already has queued jobs. Take and detach it before dispatch, including
+all-hit groups. Discard capacity above 128 KiB. The journal adds one slice
+header. No encoding array remains attached to an idle journal.
+
+TestCommandJournalWorkerEncoding verifies exact JSON and binary bytes
+through a rejected command, keyed retry, partial write and a 160 KiB
+value. WorkerBufferLifetime checks idle and oversize release.
+
+TestCommandJournalWorkerAllocations used the CP5159 workload at bebda238c
+and after reuse. Each invocation drains eight full groups and a singleton.
+Five AllocsPerRun(10) observations agreed per cell. Bytes are medians
+of five TotalAlloc deltas over ten invocations each.
+
+| Window / capacity | Allocations before → after | Bytes before → after |
+| --- | ---: | ---: |
+| immediate/2 | 22 → 14 | 3072 → 2352 |
+| immediate/16 | 22 → 14 | 9568 → 4146 |
+| immediate/64 | 22 → 14 | 32098 → 10546 |
+| immediate/256 | 30 → 22 | 129380 → 43319 |
+| immediate/257 | 38 → 30 | 148838 → 62772 |
+| timed/2 | 25 → 17 | 3320 → 2600 |
+| timed/16 | 25 → 17 | 9816 → 4394 |
+| timed/64 | 25 → 17 | 32346 → 10794 |
+| timed/256 | 33 → 25 | 129635 → 43567 |
+| timed/257 | 41 → 33 | 149089 → 63023 |
+
+All 50 observations saved eight allocations. The queue fixture measures
+backlogged workers. An empty queue releases the buffer, so isolated
+writes do not receive this saving. CPU timing awaits CP4493 and FTS-205
+(load 8.79/8.71/9.05).

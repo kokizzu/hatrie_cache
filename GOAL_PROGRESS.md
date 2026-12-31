@@ -79869,7 +79869,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 08:46 (0:03) CP5158 — [Large interrupted journal runs](BENCHMARK.md#cp5158--large-interrupted-journal-runs). Fixed CP5157 byte regressions. All 37 cases beat CP5156 in allocations and median bytes.
 - [x] 2026-12-31 08:50 (0:02) CP5159 — [Journal worker batch storage](BENCHMARK.md#cp5159--journal-worker-batch-storage). Saved eight allocations over nine groups through capacity 256. Oversized allocation controls matched.
 - [x] 2026-12-31 08:55 (0:03) CP5160 — [Journal worker timer reuse](BENCHMARK.md#cp5160--journal-worker-timer-reuse). Saved 24 allocations per nine timed groups. Immediate controls matched.
-- [ ] CP5161 — Evaluate bounded encoding buffer reuse across journal worker groups. Verify synchronous ownership, exact bytes, retries, write failure, oversized release and idle memory before adoption.
+- [x] 2026-12-31 08:59 (0:03) CP5161 — [Queued group encoding buffers](BENCHMARK.md#cp5161--queued-group-encoding-buffers). Saved eight allocations per nine queued groups across all 50 samples. Idle workers release the encoding buffer.
+- [ ] CP5162 — Evaluate reusing large record-size slices across queued journal groups. Preserve stack storage for small groups, verify mixed sizes, failures, retries, idle release and allocation controls.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

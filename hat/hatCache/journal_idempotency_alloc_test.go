@@ -52,8 +52,8 @@ func TestCommandJournalWorkerAllocations(t *testing.T) {
 				}
 			}
 			allocs := testing.AllocsPerRun(10, run)
-			if mode == "timed" && n == 64 && allocs > 32 {
-				t.Error("unexpected timer allocation growth across worker batches")
+			if n == 64 && allocs > 20 {
+				t.Errorf("unexpected allocation growth across %s worker batches", mode)
 			}
 			var before, after runtime.MemStats
 			runtime.ReadMemStats(&before)
@@ -303,7 +303,7 @@ func TestCommandJournalGroupedFingerprintAllocations(t *testing.T) {
 						j.idempotency.orderIndex = 0
 						if group {
 							j.mu.Lock()
-							j.processIdempotentGroupCommitLocked(jobs, len(jobs))
+							j.processIdempotentGroupCommitLocked(jobs, len(jobs), nil)
 							j.mu.Unlock()
 							for _, job := range jobs {
 								if resp := <-job.result; !resp.OK {

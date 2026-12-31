@@ -654,6 +654,100 @@ func TestCommandJournalBatchCheckStorage(t *testing.T) {
 	}
 }
 
+func TestCommandJournalWorkerBufferLifetime(t *testing.T) {
+	j := &CommandJournal{groupCommitJobs: make(chan *commandJournalJob, 1)}
+	small := make([]byte, 128)
+	j.retainGroupBufferLocked(small)
+	if j.groupCommitBuffer != nil {
+		t.Fatal("idle worker retained its buffer")
+	}
+	j.groupCommitJobs <- &commandJournalJob{}
+	j.retainGroupBufferLocked(make([]byte, 1, defaultCommandJournalRecordBatchChunkBytes+1))
+	if j.groupCommitBuffer != nil {
+		t.Fatal("worker retained an oversized buffer")
+	}
+	j.retainGroupBufferLocked(small)
+	if len(j.groupCommitBuffer) != 0 || cap(j.groupCommitBuffer) != cap(small) || &j.groupCommitBuffer[:1][0] != &small[0] {
+		t.Fatal("expected empty view for queued group")
+	}
+}
+
+func TestCommandJournalWorkerEncoding(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		path := filepath.Join(t.TempDir(), "commands.journal")
+		j, err := OpenCommandJournalWithOptions(path, CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.Close()
+		trie := newTestTrie(t)
+		j.groupCommitMaxBatch = 2
+		j.groupCommitJobs = make(chan *commandJournalJob, 10)
+		j.groupCommitDone = make(chan struct{})
+		results := make(chan CacheCommandResponse, 10)
+		var expected []byte
+		var seq uint64
+		for i := range 10 {
+			req := CacheCommandRequest{Command: "SETSTR", Key: strconv.Itoa(i), Value: "value"}
+			if i == 2 {
+				req.Command = "SETINT" // Reject and retry job 3.
+			}
+			if i == 3 || i == 9 {
+				req.IdempotencyKey = req.Key
+			}
+			if i == 6 {
+				req.Value = strings.Repeat("z", 160<<10)
+			}
+			check, err := newCommandIdempotencyCheck(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			j.groupCommitJobs <- &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: results}
+			if i == 2 || i == 4 || i == 5 {
+				continue
+			}
+			seq++
+			data, err := marshalCommandJournalEntry(commandJournalEntry{
+				Version: commandJournalVersion, Sequence: seq, Request: req,
+				IdempotencyFingerprint: commandIdempotencyFingerprintData(check),
+			}, format)
+			if err != nil {
+				t.Fatal(err)
+			}
+			expected = append(expected, data...)
+		}
+		writes := 0
+		j.writeHook = func(data []byte) (int, error) {
+			writes++
+			if writes == 4 {
+				n, err := j.file.Write(data[:len(data)/2])
+				if err != nil {
+					return n, err
+				}
+				return n, errors.New("injected partial group write")
+			}
+			return j.file.Write(data)
+		}
+		close(j.groupCommitJobs)
+		j.runGroupCommit()
+		j.groupCommitJobs = nil
+		if j.groupCommitBuffer != nil {
+			t.Fatal("worker retained buffer after draining queue")
+		}
+		if len(results) != 10 || j.Sequence() != seq {
+			t.Fatalf("results=%d sequence=%d", len(results), j.Sequence())
+		}
+		for i := range 10 {
+			if resp := <-results; resp.OK != (i != 2 && i != 4 && i != 5) {
+				t.Fatalf("job %d: %+v", i, resp)
+			}
+		}
+		if raw, err := os.ReadFile(path); err != nil || !bytes.Equal(raw, expected) {
+			t.Fatalf("%s journal bytes differ: %v", format, err)
+		}
+	}
+}
+
 func TestCommandJournalWorkerWindows(t *testing.T) {
 	// synctest requires synchronous timers. WorkerBatches exercises the
 	// caller's timer mode on the real clock.
@@ -975,7 +1069,7 @@ func TestCommandJournalGroupedFingerprints(t *testing.T) {
 				}
 			}
 			j.mu.Lock()
-			j.processIdempotentGroupCommitLocked(jobs, len(jobs))
+			j.processIdempotentGroupCommitLocked(jobs, len(jobs), nil)
 			j.mu.Unlock()
 			for i, job := range jobs {
 				response := <-job.result
