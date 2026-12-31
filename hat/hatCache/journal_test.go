@@ -653,6 +653,64 @@ func TestCommandJournalBatchCheckStorage(t *testing.T) {
 	}
 }
 
+func TestCommandJournalInterleavedAliases(t *testing.T) {
+	for _, failWrite := range []bool{false, true} {
+		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.Close()
+		if failWrite {
+			j.writeHook = func([]byte) (int, error) { return 0, errors.New("injected write failure") }
+		}
+		trie := newTestTrie(t)
+		keys := []string{"a", "bad", "a", "b", "bad", "a", "b", "a", "bad", "b"}
+		jobs := make([]*commandJournalJob, len(keys))
+		for i, key := range keys {
+			req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: key}
+			if key == "bad" {
+				req.Value = "invalid"
+			} else if i == 7 {
+				req.Value = "2" // Conflict with a.
+			}
+			check, err := newCommandIdempotencyCheck(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, submission: newCommandJournalSubmission()}
+		}
+		original := append([]*commandJournalJob(nil), jobs...)
+		j.processGroupCommit(jobs)
+		for i, job := range original {
+			if jobs[i] != job {
+				t.Fatalf("batch slot %d overwritten", i)
+			}
+			want, seq := AsyncCommandSubmissionCompleted, uint64(1)
+			switch {
+			case i == 7:
+				want, seq = AsyncCommandSubmissionRejected, 0
+			case failWrite:
+				want, seq = AsyncCommandSubmissionFailed, 0
+			case keys[i] == "bad":
+				want, seq = AsyncCommandSubmissionRejected, 0
+			case keys[i] == "b":
+				seq = 2
+			}
+			s := job.submission
+			if s.Status() != want || s.Sequence() != seq {
+				t.Fatalf("write failure %t job %d: got %v/%d, want %v/%d", failWrite, i, s.Status(), s.Sequence(), want, seq)
+			}
+		}
+		want := uint64(2)
+		if failWrite {
+			want = 0
+		}
+		if j.Sequence() != want || uint64(trie.GetCounter("counter")) != want {
+			t.Fatal("unexpected journal or counter state")
+		}
+	}
+}
+
 func TestCommandJournalCommittedPrefix(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
 		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 1})

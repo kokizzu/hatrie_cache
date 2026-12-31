@@ -10,7 +10,7 @@ import (
 )
 
 func TestCommandJournalSizeBufferAllocations(t *testing.T) {
-	for _, mode := range []string{"group", "keyed", "direct", "compact", "retry", "keyed-retry", "first", "last", "tail", "committed", "prefix", "pairs"} {
+	for _, mode := range []string{"group", "keyed", "direct", "compact", "retry", "keyed-retry", "first", "last", "tail", "committed", "prefix", "pairs", "triples", "shared"} {
 		retry := mode == "retry" || mode == "keyed-retry"
 		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
 		if err != nil {
@@ -35,6 +35,10 @@ func TestCommandJournalSizeBufferAllocations(t *testing.T) {
 					req.IdempotencyKey = strconv.Itoa(i)
 				} else if mode == "pairs" {
 					req.IdempotencyKey = strconv.Itoa(i / 2)
+				} else if mode == "triples" {
+					req.IdempotencyKey = strconv.Itoa(i / 3)
+				} else if mode == "shared" {
+					req.IdempotencyKey = "shared"
 				}
 				check, err := newCommandIdempotencyCheck(req)
 				if err != nil {
@@ -80,6 +84,9 @@ func TestCommandJournalSizeBufferAllocations(t *testing.T) {
 				t.Logf("mode=%s n=%d bytes %d", mode, n, (after.TotalAlloc-before.TotalAlloc)/20)
 			}
 			t.Logf("mode=%s n=%d allocations %.0f", mode, n, allocs)
+			if mode == "pairs" && n == 256 && allocs > 10 {
+				t.Error("unexpected allocation growth for paired journal requests")
+			}
 			if mode == "direct" && n == 16 && allocs > 2 {
 				t.Error("unexpected small batch allocation")
 			}

@@ -752,6 +752,10 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 				entry := &entries[index]
 				if entry.job.idempotency.fingerprint != job.idempotency.fingerprint {
 					job.complete(commandError("hatriecache: idempotency key was reused with a different command"))
+				} else if entry.aliases == nil {
+					// The batch stays live through completion. Limit capacity
+					// so later aliases cannot overwrite neighboring jobs.
+					entry.aliases = batch[i : i+1 : i+1]
 				} else {
 					entry.aliases = append(entry.aliases, job)
 				}

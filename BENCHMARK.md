@@ -73079,3 +73079,33 @@ All 480 allocation counts matched (five AllocsPerRun(25) observations
 per mode and size). The unkeyed retry control bypasses the changed path.
 Its 64-job samples spanned 3803–3804 bytes in both arms. CPU timing
 awaits CP4493 and FTS-205 (load 10.03/8.74/8.93).
+
+## CP5156 — First journal alias
+
+The group worker finishes processing before reusing any batch slots.
+Borrow the first duplicate's slot with capacity one so a second append
+cannot overwrite another request. TestCommandJournalInterleavedAliases
+checks slot identity and submission status and sequence for interleaved
+duplicates, a conflict, a rejected increment, a retry and a write failure.
+
+TestCommandJournalSizeBufferAllocations compared 360c63565 plus fixtures
+against the same jobs with borrowing. Five AllocsPerRun(25) observations
+agreed for each binary workload with sync stubbed. Bytes are the median
+of five TotalAlloc deltas divided by 20 batches each.
+
+| Mode and size | Allocations before → after | Bytes before → after |
+| --- | ---: | ---: |
+| pairs/16 | 14 → 6 | 2680 → 2616 |
+| pairs/64 | 38 → 6 | 9720 → 9464 |
+| pairs/256 | 135 → 7 | 38521 → 37497 |
+| triples/16 | 16 → 11 | 2544 → 2504 |
+| triples/64 | 48 → 27 | 9200 → 9032 |
+| triples/256 | 177 → 92 | 36561 → 35881 |
+| shared/16 | 11 → 10 | 2192 → 2184 |
+| shared/64 | 13 → 12 | 7504 → 7496 |
+| shared/256 | 15 → 14 | 29264 → 29256 |
+
+Pairs and triples repeat each key twice or three times. Shared uses one
+key throughout. Allocation counts fell in 105 samples and matched in 455.
+Other median byte counts varied by at most one byte. CPU timing awaits
+CP4493 and FTS-205 (load 13.86/10.56/9.52).
