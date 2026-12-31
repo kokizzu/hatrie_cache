@@ -1219,6 +1219,80 @@ func testCommandJournalInterleavedAliases(t *testing.T, repeats int) {
 	}
 }
 
+func TestCommandJournalPairPrefix(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		path := filepath.Join(t.TempDir(), "commands.journal")
+		j, err := OpenCommandJournalWithOptions(path, CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 2048})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.Close()
+		trie := newTestTrie(t)
+		queue := make(chan *commandJournalJob, 1)
+		j.groupCommitJobs = queue
+		var expected []byte
+		var seq uint64
+		for round, pairs := range []int{128, 0, 96, 1} {
+			jobs := make([]*commandJournalJob, 257)
+			want := make([]uint64, len(jobs))
+			for i := range jobs {
+				key := i
+				if i < 2*pairs {
+					key &^= 1
+				}
+				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: fmt.Sprintf("%d-%d", round, key)}
+				if i == 7 && pairs > 3 {
+					req.Value = "2"
+				}
+				if i == 2*pairs {
+					req.IdempotencyKey = ""
+				}
+				check, err := newCommandIdempotencyCheck(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, submission: newCommandJournalSubmission()}
+				if key != i {
+					if i != 7 {
+						want[i] = want[key]
+					}
+					continue
+				}
+				seq++
+				want[i] = seq
+				raw, err := marshalCommandJournalEntry(commandJournalEntry{
+					Version: commandJournalVersion, Sequence: seq, Request: req,
+					IdempotencyFingerprint: commandIdempotencyFingerprintData(check),
+				}, format)
+				if err != nil {
+					t.Fatal(err)
+				}
+				expected = append(expected, raw...)
+			}
+			if round == 0 {
+				queue <- jobs[0]
+			} else if round == 3 {
+				<-queue
+			}
+			j.processGroupCommit(jobs)
+			for i, job := range jobs {
+				status := AsyncCommandSubmissionCompleted
+				if want[i] == 0 {
+					status = AsyncCommandSubmissionRejected
+				}
+				if job.submission.Status() != status || job.submission.Sequence() != want[i] {
+					t.Fatalf("%s round %d job %d: unexpected completion", format, round, i)
+				}
+			}
+			actual, err := os.ReadFile(path)
+			if err != nil || !bytes.Equal(actual, expected) || j.Sequence() != seq || uint64(trie.GetCounter("counter")) != seq || j.groupCommitEntries != nil {
+				t.Fatalf("%s round %d: unexpected records, sequence, counter or retained entries: %v", format, round, err)
+			}
+		}
+		j.groupCommitJobs = nil
+	}
+}
+
 func TestCommandJournalUniqueRetry(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
 		path := filepath.Join(t.TempDir(), "commands.journal")

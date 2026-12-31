@@ -75494,3 +75494,62 @@ Medians below follow 9812d3060, b4b4b2dc1, 7038e8346 and this change.
 Against CP5185 all 32 allocation counts matched. All 16 short drains
 matched CP5184 bytes. The 16 longer controls stayed within two bytes of
 CP5185. No CPU timing claim.
+
+## CP5187 — Reserve fewer journal entries for a prefix of pairs
+
+CP5168 and CP5169 cover long runs of one key. CP5173 covers cycles.
+Neither covers different keys repeated twice in succession. CP5164
+map reuse and CP5174 shared alias storage remain rejected. This change
+only sizes the entry slice on the first duplicate at index one in a
+batch above 256 with no existing entries. Each consecutive disjoint
+pair of enabled jobs sharing a key can add at most one entry, even on
+a fingerprint conflict. Stop at the first mismatch. Preserve the old
+retention decision using the original reservation. Keeping a compacted
+large slice could force a later distinct group to allocate entries.
+
+TestCommandJournalPairPrefix checks exact binary and JSON bytes, sequence,
+counter, submissions and buffer release for four 257-job groups with
+128, zero, 96 and one initial pair, plain boundaries and conflicts.
+TestCommandJournalPairPrefixAllocations runs the CP5186 source
+(82722a995) plus fixtures against the change. Eight full groups and
+one singleton, binary with stub sync, capacity 4096, one P, five samples.
+Pairs repeats adjacent keys. Halfpairs pairs only the first floor(n/2)
+jobs. Switchpairs alternates paired and distinct groups. Keyed uses
+distinct keys. Medians use AllocsPerRun(10) and ten separate drains
+for TotalAlloc.
+
+| Mode/size | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| pairs/256 | 16 → 16 | 45108 → 45108 |
+| pairs/257 | 51 → 51 | 207332 → 170468 |
+| pairs/511 | 51 → 51 | 304553 → 249260 |
+| pairs/512 | 51 → 51 | 336044 → 264361 |
+| pairs/513 | 63 → 63 | 415004 → 343324 |
+| pairs/1024 | 76 → 75 | 686488 → 571797 |
+| pairs/1025 | 120 → 119 | 1224332 → 1044104 |
+| halfpairs/256 | 28 → 28 | 111268 → 111268 |
+| halfpairs/257 | 51 → 51 | 213159 → 189607 |
+| halfpairs/511 | 63 → 63 | 381212 → 358684 |
+| halfpairs/512 | 63 → 63 | 412702 → 373788 |
+| halfpairs/513 | 75 → 75 | 489100 → 450190 |
+| halfpairs/1024 | 100 → 100 | 831612 → 787578 |
+| halfpairs/1025 | 144 → 144 | 1369329 → 1259759 |
+| switchpairs/256 | 30 → 30 | 130468 → 130468 |
+| switchpairs/257 | 49 → 49 | 197863 → 179431 |
+| switchpairs/511 | 61 → 61 | 349980 → 322332 |
+| switchpairs/512 | 61 → 61 | 373276 → 337436 |
+| switchpairs/513 | 73 → 73 | 460684 → 424844 |
+| switchpairs/1024 | 98 → 98 | 777340 → 719994 |
+| switchpairs/1025 | 148 → 148 | 1312879 → 1222764 |
+| keyed/256 | 27 → 27 | 108199 → 108199 |
+| keyed/257 | 55 → 55 | 205591 → 205591 |
+| keyed/511 | 67 → 67 | 318606 → 318608 |
+| keyed/512 | 67 → 67 | 333712 → 333710 |
+| keyed/513 | 79 → 79 | 418302 → 418304 |
+| keyed/1024 | 116 → 116 | 714593 → 714591 |
+| keyed/1025 | 167 → 167 | 1221460 → 1221455 |
+
+All 18 large paired cases saved bytes. None increased median allocation
+count. The ten controls stayed within five bytes. As in CP5185, single
+allocation differences at large sizes are inconclusive. The additional
+pair comparisons have no verified CPU timing yet.

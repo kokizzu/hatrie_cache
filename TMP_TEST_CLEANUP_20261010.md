@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5187 Journal pair prefixes — 2026-12-31 11:11 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalPairPrefix' GOFLAGS='-count=5 -cpu=1 -v'` passed 10 tests each before implementation (82722a995 plus fixtures, 1.40s slot wait and 28.25s run) and after (27.44s). Previewed, removed and verified absence of /tmp/hatrie-cp5187.qPQIexP3 and /tmp/hatrie-cp5187.Rl535S7d.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (540 tests, 3 skipped, 16.74s). GOFLAGS=-race passed (498 tests, 3 skipped, 38.60s). Owned temp and journal/HTTP replicator checks empty after runs.
+
 ## CP5186 Final journal group — 2026-12-31 11:06 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalQueuedTransitions' GOFLAGS='-count=5 -cpu=1 -v'` passed five repeats per build. Tested 7038e8346 (16.49s), b4b4b2dc1 (21.75s), 9812d3060 (16.05s) and fix (15.81s). Verified journal source against each revision and restored test signatures. Previewed, removed and checked absence of /tmp/hatrie-cp5186.BVg8DYaB, /tmp/hatrie-cp5186.k260kNwd, /tmp/hatrie-cp5186.tCRJDyiQ, /tmp/hatrie-cp5186.yg2tdGNP.

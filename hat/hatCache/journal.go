@@ -1069,6 +1069,18 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 			}
 			if ok {
 				if entries == nil {
+					// The first two jobs already share a key. Each further
+					// matching pair needs at most one entry, even on conflict.
+					if i == 1 && len(batch) > 256 {
+						entryCapacity--
+						for p := 2; p+1 < len(batch); p += 2 {
+							a, b := batch[p].idempotency, batch[p+1].idempotency
+							if !a.enabled || !b.enabled || a.key != b.key {
+								break
+							}
+							entryCapacity--
+						}
+					}
 					entries = journalEntriesFromPrefix(batch, i, entryCapacity)
 				}
 				entry := &entries[index]
@@ -1233,7 +1245,8 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		}
 		if rejected < 0 {
 			journal.retainGroupBuffersLocked(encoded, large)
-			if cap(allEntries) <= 256 && len(journal.groupCommitJobs) > 0 {
+			// A compacted large batch must not seed the next small group.
+			if reserve <= 256 && cap(allEntries) <= 256 && len(journal.groupCommitJobs) > 0 {
 				if (owned != 0 || period != 0) && len(batch) <= 256 {
 					keep := min(len(allEntries), len(reusable))
 					clear(allEntries[keep:])
