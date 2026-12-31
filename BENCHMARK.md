@@ -74315,3 +74315,64 @@ The other 187 cases, including the 120 worker controls omitted from
 the table, matched in median count and varied by at most five bytes.
 At 2048 jobs with one initial duplicate, allocations fell from 14 to
 six. CPU timing awaits CP4493 and FTS-205 (load 13.68/12.44/11.48).
+
+## CP5172 — Early interleaved journal aliases
+
+For an interrupted list with one alias, count remaining matches
+when the next duplicate is among the first nine jobs and also
+matches one of the final three jobs still ahead. Each qualifying
+key needs three jobs in the first nine, limiting this rule to three
+extra scans per group. Only matching fingerprints count. The new
+interleaving fixture mixes three keys with a conflict and a rejected
+increment, checking exact completion counts, slot identity, sequence,
+rollback retry and injected write failure.
+
+Compared a71b69b5c plus fixtures with the same CP5171 binary workloads.
+Three and four rotate that many keys. Early rotates three for the first
+12 jobs then uses distinct keys. Both arms use -cpu=1. Medians of five
+samples using AllocsPerRun(10) and ten calls for TotalAlloc per case.
+The table includes all changed allocation counts, early and four
+controls and both historical CP5158 regression cases.
+
+| Mode / group size or jobs / gap | Allocations before → after | Bytes before → after |
+| --- | ---: | ---: |
+| bookends/8 | 39 → 23 | 4240 → 3728 |
+| bookends/9 | 63 → 47 | 8032 → 7520 |
+| shorthead/8 | 39 → 23 | 4144 → 3632 |
+| shorthead/9 | 63 → 47 | 7936 → 7552 |
+| nearmiss/8 | 39 → 23 | 4144 → 3632 |
+| nearmiss/9 | 63 → 47 | 7936 → 7424 |
+| nearmiss/16 | 71 → 47 | 13552 → 12656 |
+| nearmiss/64 | 71 → 47 | 43314 → 42416 |
+| nearmiss/256 | 87 → 47 | 163122 → 159154 |
+| nearmiss/257 | 103 → 63 | 257762 → 253794 |
+| interleaved/8 | 47 → 39 | 4016 → 3824 |
+| interleaved/9 | 71 → 55 | 7808 → 7488 |
+| interleaved/16 | 87 → 55 | 13552 → 12784 |
+| interleaved/64 | 103 → 55 | 44208 → 42416 |
+| interleaved/256 | 135 → 55 | 167090 → 159154 |
+| interleaved/257 | 151 → 71 | 262754 → 254820 |
+| three/16 | 95 → 63 | 13520 → 12752 |
+| three/64 | 135 → 63 | 45072 → 42384 |
+| three/256 | 183 → 63 | 171666 → 159762 |
+| three/257 | 199 → 79 | 266306 → 254402 |
+| early/8 | 31 → 31 | 3600 → 3600 |
+| early/9 | 63 → 63 | 7520 → 7520 |
+| early/16 | 87 → 87 | 13424 → 13424 |
+| early/64 | 87 → 87 | 44658 → 44658 |
+| early/256 | 100 → 100 | 229097 → 229097 |
+| early/257 | 116 → 116 | 323737 → 323735 |
+| four/8 | 15 → 15 | 3440 → 3440 |
+| four/9 | 47 → 47 | 7360 → 7360 |
+| four/16 | 103 → 103 | 13488 → 13488 |
+| four/64 | 167 → 167 | 46192 → 46192 |
+| four/256 | 231 → 231 | 175218 → 175218 |
+| four/257 | 247 → 207 | 269858 → 265890 |
+| 2048/384 | 6 → 6 | 16920 → 16920 |
+| 2048/512 | 6 → 6 | 16920 → 16920 |
+
+21 of 156 worker cases saved allocations. All 123 gap and 135 other
+worker counts matched, with byte medians within five bytes. At 256,
+two alternating keys saved 80 allocations and 7,936 bytes per drain,
+three saved 120 and 11,904 bytes. CPU cost of the extra scans awaits
+CP4493 and FTS-205 (load 15.13/12.89/11.82).

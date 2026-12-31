@@ -822,6 +822,22 @@ func journalGroupReservations(batch []*commandJournalJob, maxKeys int) (int, []*
 	return reserve, keySpan, tailStart
 }
 
+func countJournalAliasesExactly(batch []*commandJournalJob, i, n, tailStart int) bool {
+	if i >= tailStart || (n >= 8 && n >= len(batch)/8) {
+		return true
+	}
+	// A second alias among the first nine jobs can trigger at most
+	// three extra scans. Require a late match to skip short bursts.
+	if n == 1 && i < 9 && len(batch)-i > 3 {
+		for _, last := range batch[len(batch)-3:] {
+			if last.idempotency == batch[i].idempotency {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*commandJournalJob, maxKeys int, encoded []byte, large []uint32) {
 	entries := journal.groupCommitEntries
 	journal.groupCommitEntries = nil
@@ -875,10 +891,8 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 					// Extend only a contiguous view of this batch. Cap it so
 					// an append after a gap cannot overwrite another job.
 					entry.aliases = batch[i-n : i+1 : i+1]
-				} else if n == cap(entry.aliases) && (i >= tailStart || (n >= 8 && n >= len(batch)/8)) {
-					// The final run has only one key, so even a short list
-					// can count its remaining matches once. Elsewhere the
-					// minimum share bounds scans across keys.
+				} else if n == cap(entry.aliases) && countJournalAliasesExactly(batch, i, n, tailStart) {
+					// Reserve once for this key, excluding conflicting fingerprints.
 					total := n + 1
 					for _, later := range batch[i+1:] {
 						if later.idempotency == job.idempotency {

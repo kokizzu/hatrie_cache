@@ -969,7 +969,7 @@ func TestCommandJournalWorkerBatches(t *testing.T) {
 }
 
 func TestCommandJournalInterleavedAliases(t *testing.T) {
-	for _, repeats := range []int{0, 16, 64, 512} {
+	for _, repeats := range []int{0, 3, 16, 64, 512} {
 		t.Run(strconv.Itoa(repeats), func(t *testing.T) {
 			testCommandJournalInterleavedAliases(t, repeats)
 		})
@@ -995,6 +995,12 @@ func testCommandJournalInterleavedAliases(t *testing.T, repeats int) {
 		// Grow each alias list, including the rejected one, across short and long gaps.
 		for range repeats {
 			keys = append(keys, "a", "bad", "b")
+		}
+		if repeats == 3 {
+			keys = nil
+			for range 64 {
+				keys = append(keys, "bad", "a", "b")
+			}
 		}
 		if repeats == 0 {
 			// The last run has one conflicting fingerprint among matching aliases.

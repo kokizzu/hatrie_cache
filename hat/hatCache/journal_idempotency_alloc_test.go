@@ -20,6 +20,7 @@ func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 		"ends", "eight", "nine", "suffix", "aliases", "repeat", "tail", "switch",
 		"trailing", "split", "plainstart", "bookends",
 		"shorthead", "nearmiss", "interleaved",
+		"three", "early", "four",
 	}, []int{8, 9, 16, 64, 256, 257})
 }
 
@@ -48,6 +49,17 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			for i := range jobs {
 				r := req
 				switch mode {
+				case "three", "early", "four":
+					width := 3
+					if mode == "four" {
+						width = 4
+					}
+					pos := i % n
+					r.IdempotencyKey = strconv.Itoa(i)
+					if pos >= width && (mode != "early" || pos < 12) {
+						r.IdempotencyKey = strconv.Itoa(i - pos + pos%width)
+						want--
+					}
 				case "shorthead", "nearmiss", "interleaved":
 					pos := i % n
 					second := pos == 2 || (mode == "nearmiss" && pos == n-1)
@@ -163,6 +175,10 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			}
 			allocs := testing.AllocsPerRun(10, run)
 			switch mode {
+			case "interleaved", "three":
+				if n == 256 && allocs > 80 {
+					t.Errorf("unexpected allocations for %s keys at size %d: %.0f", mode, n, allocs)
+				}
 			case "first", "middle", "ends", "eight", "repeat", "plainstart":
 				if n <= 256 && allocs > 20 {
 					t.Errorf("unexpected allocations for %s keys at size %d: %.0f", mode, n, allocs)
