@@ -181,8 +181,8 @@ func TestCommandJournalLargeAliasGaps(t *testing.T) {
 	j.syncHook = func() error { return nil }
 	j.nextSequence = 100000
 	trie := newTestTrie(t)
-	for _, n := range []int{512, 1024, 2048} {
-		for _, gap := range []int{4, 128, 144, 255, 256, 257, 287, 288, 320, 384, 512, 576, 768, 1024} {
+	for _, n := range []int{16, 64, 128, 256, 512, 1024, 2048} {
+		for _, gap := range []int{4, 7, 8, 9, 15, 16, 31, 32, 63, 64, 127, 128, 144, 255, 256, 257, 287, 288, 320, 384, 512, 576, 768, 1024} {
 			if gap+2 >= n {
 				continue
 			}
@@ -221,6 +221,9 @@ func TestCommandJournalLargeAliasGaps(t *testing.T) {
 			}
 			runtime.ReadMemStats(&after)
 			t.Logf("jobs=%d gap=%d allocations=%.0f bytes=%d", n, gap, allocs, (after.TotalAlloc-before.TotalAlloc)/10)
+			if n == 64 && gap == 8 && strconv.IntSize == 64 && allocs > 7 {
+				t.Error("unexpected allocation growth after eight interrupted aliases")
+			}
 			if n == 2048 && gap == 512 && strconv.IntSize == 64 && allocs > 17 {
 				t.Error("unexpected allocation growth after a long duplicate run")
 			}

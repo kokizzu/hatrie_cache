@@ -873,10 +873,10 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 					// Extend only a contiguous view of this batch. Cap it so
 					// an append after a gap cannot overwrite another job.
 					entry.aliases = batch[i-n : i+1 : i+1]
-				} else if n == cap(entry.aliases) && n >= 256 && n >= len(batch)/8 {
-					// A long interrupted run can overshoot several growth
-					// boundaries. Count its remaining matches once. Requiring
-					// a large share of the group bounds scans across keys.
+				} else if n == cap(entry.aliases) && n >= 8 && n >= len(batch)/8 {
+					// An interrupted run can cross several growth boundaries.
+					// Count remaining matches once per qualifying key. The
+					// minimum share limits how many keys can trigger a scan.
 					total := n + 1
 					for _, later := range batch[i+1:] {
 						if later.idempotency == job.idempotency {

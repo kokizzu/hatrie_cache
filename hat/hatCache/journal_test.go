@@ -969,6 +969,14 @@ func TestCommandJournalWorkerBatches(t *testing.T) {
 }
 
 func TestCommandJournalInterleavedAliases(t *testing.T) {
+	for _, repeats := range []int{16, 64, 512} {
+		t.Run(strconv.Itoa(repeats), func(t *testing.T) {
+			testCommandJournalInterleavedAliases(t, repeats)
+		})
+	}
+}
+
+func testCommandJournalInterleavedAliases(t *testing.T, repeats int) {
 	for _, failWrite := range []bool{false, true} {
 		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})
 		if err != nil {
@@ -984,8 +992,8 @@ func TestCommandJournalInterleavedAliases(t *testing.T) {
 			"a", "bad", "b", "a", "a", "a", "a", "a", // index 7 conflicts
 			"a", "a", "bad", "bad", "bad", "b", "b", "a", "b", "b", "bad",
 		}
-		// Force growth past 256 aliases on each key, including the rejected one.
-		for range 512 {
+		// Grow each alias list, including the rejected one, across short and long gaps.
+		for range repeats {
 			keys = append(keys, "a", "bad", "b")
 		}
 		jobs := make([]*commandJournalJob, len(keys))
