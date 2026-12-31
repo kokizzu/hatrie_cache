@@ -1229,16 +1229,29 @@ func TestCommandJournalKeyPeriod(t *testing.T) {
 		if width > 8 {
 			want = 0
 		}
-		if got := journalKeyPeriod(jobs); got != want {
+		if got, extra := journalKeyPeriod(jobs); got != want || extra != 0 {
 			t.Fatalf("width %d: got %d", width, got)
 		}
 		jobs[30].idempotency.fingerprint[0]++
-		if journalKeyPeriod(jobs) != 0 {
+		if got, extra := journalKeyPeriod(jobs); got != 0 || extra != 0 {
 			t.Fatal("accepted late conflict")
 		}
 		jobs[30].idempotency.fingerprint[0]--
+		jobs[30].idempotency.key = "new"
+		if got, extra := journalKeyPeriod(jobs); got != want || extra != min(want, 1) {
+			t.Fatalf("width %d: got period %d and %d extra keys", width, got, extra)
+		}
+		jobs[30].idempotency.enabled = false
+		if got, extra := journalKeyPeriod(jobs); got != 0 || extra != 0 {
+			t.Fatal("accepted plain final job")
+		}
+		jobs[30].idempotency = jobs[29].idempotency
+		if got, extra := journalKeyPeriod(jobs); got != 0 || extra != 0 {
+			t.Fatal("accepted displaced key")
+		}
+		jobs[30].idempotency = jobs[30%width].idempotency
 		jobs[1].idempotency.enabled = false
-		if journalKeyPeriod(jobs) != 0 {
+		if got, extra := journalKeyPeriod(jobs); got != 0 || extra != 0 {
 			t.Fatal("accepted unkeyed job")
 		}
 	}
@@ -1328,6 +1341,15 @@ func TestCommandJournalCommittedPrefix(t *testing.T) {
 		}
 		run(288, append(cycle, "b", "c")...)
 		run(288, "d")
+		// A partial cycle with a committed position and one new final key.
+		run(292, append(cycle, "b", "c", "end")...)
+		run(292, "end")
+		run(296, append(cycle, "b", "c", "conflict")...)
+		run(299, append(cycle, "b", "c", "d")...)
+		run(303, append(cycle, "b", "c", "")...)
+		// A penultimate mismatch invalidates the prefix.
+		run(308, append(cycle, "b", "other", "last")...)
+		run(308, "last")
 	}
 }
 

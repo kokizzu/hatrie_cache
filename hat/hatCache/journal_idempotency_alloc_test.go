@@ -25,6 +25,11 @@ func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 	}, []int{8, 9, 16, 64, 256, 257})
 }
 
+func TestCommandJournalFinalKeyAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"endtwo", "endseven", "endeight"},
+		[]int{9, 15, 17, 25, 31, 64, 255, 256, 257})
+}
+
 func TestCommandJournalPeriodicAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{
 		"interleaved", "three", "four", "five", "six", "seven", "cycleeight", "mixedcycle", "cachedcycle",
@@ -45,6 +50,7 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 		width := map[string]int{
 			"three": 3, "early": 3, "four": 4, "five": 5, "six": 6,
 			"seven": 7, "cycleeight": 8, "latechange": 4, "mixedcycle": 4,
+			"endtwo": 2, "endseven": 7, "endeight": 8,
 		}[mode]
 		j.groupCommitWindow = 0
 		if mode == "timed" {
@@ -71,10 +77,11 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 					if pos >= 4 || (i >= n && pos > 0) {
 						want--
 					}
-				case "three", "early", "four", "five", "six", "seven", "cycleeight", "latechange", "mixedcycle":
+				case "three", "early", "four", "five", "six", "seven", "cycleeight", "latechange", "mixedcycle", "endtwo", "endseven", "endeight":
 					pos := i % n
 					r.IdempotencyKey = strconv.Itoa(i)
-					if (mode == "latechange" && pos == n-1) || (mode == "mixedcycle" && i/n%2 == 1) {
+					newFinal := mode == "latechange" || mode == "endtwo" || mode == "endseven" || mode == "endeight"
+					if (newFinal && pos == n-1) || (mode == "mixedcycle" && i/n%2 == 1) {
 						break
 					}
 					if pos >= width && (mode != "early" || pos < 12) {

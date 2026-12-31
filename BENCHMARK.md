@@ -74661,3 +74661,61 @@ awaits CP4493 and FTS-205 (load 14.05/12.18/11.88).
 | interleaved/8 | 39 → 32 | 3824 → 3656 |
 | latechange/64 | 167 → 139 | 46160 → 42688 |
 | latechange/256 | 231 → 203 | 175314 → 160976 |
+
+## CP5177 — Periodic journal groups with one new final key
+
+After verifying a repeating prefix of two through eight distinct keys,
+allow a mismatch only on the final job and only for an enabled key
+absent from that cycle. Reserve one extra entry and map position.
+Exclude that job from periodic alias counts. The ninth entry cannot
+have aliases. Preserve full entry capacity for queued groups through
+256. Displaced keys, conflicts, plain jobs and earlier mismatches use
+the original fallback. Binary and JSON checks include cached keys,
+eviction, sequence and counter state.
+
+Compared c26d26ee8 plus fixtures on CP5176's 318 worker cases and
+27 new final-key cases. Each binary drain uses eight full groups and a
+singleton with stub sync on one P. Medians of five samples per arm,
+AllocsPerRun(10) and ten calls for TotalAlloc. 31 of 345 cases saved
+more than five bytes, 29 also saved allocations. No allocation count
+increased. The 42 upward byte movements were at most three bytes with
+overlapping sample ranges, inside the existing five-byte tolerance.
+CPU timing awaits CP4493 and FTS-205 (load 13.85/13.52/12.50).
+
+Final-key cases by cycle width (latechange uses four keys).
+
+| Workload/jobs | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| latechange/8 | 15 → 15 | 3536 → 3536 |
+| latechange/9 | 39 → 15 | 7328 → 3680 |
+| latechange/16 | 95 → 19 | 13328 → 4648 |
+| latechange/64 | 139 → 19 | 42688 → 11136 |
+| latechange/256 | 203 → 19 | 160978 → 36242 |
+| latechange/257 | 247 → 55 | 269954 → 58338 |
+| endtwo/9 | 41 → 17 | 7184 → 3536 |
+| endtwo/15 | 41 → 17 | 11760 → 4272 |
+| endtwo/17 | 41 → 17 | 12000 → 4512 |
+| endtwo/25 | 41 → 17 | 13088 → 5600 |
+| endtwo/31 | 41 → 17 | 20848 → 6192 |
+| endtwo/64 | 41 → 17 | 38912 → 10946 |
+| endtwo/255 | 41 → 17 | 141970 → 33106 |
+| endtwo/256 | 41 → 17 | 144914 → 36048 |
+| endtwo/257 | 71 → 39 | 253890 → 58066 |
+| endseven/9 | 39 → 15 | 7616 → 3968 |
+| endseven/15 | 39 → 15 | 12144 → 4656 |
+| endseven/17 | 55 → 17 | 12608 → 4896 |
+| endseven/25 | 119 → 22 | 15040 → 6024 |
+| endseven/31 | 151 → 22 | 23792 → 6632 |
+| endseven/64 | 207 → 22 | 45168 → 11376 |
+| endseven/255 | 326 → 22 | 170194 → 33554 |
+| endseven/256 | 326 → 22 | 173138 → 36498 |
+| endseven/257 | 391 → 79 | 281892 → 58482 |
+| endeight/9 | 39 → 39 | 7744 → 7744 |
+| endeight/15 | 39 → 39 | 12272 → 8432 |
+| endeight/17 | 39 → 39 | 12480 → 8640 |
+| endeight/25 | 103 → 47 | 14528 → 9792 |
+| endeight/31 | 151 → 47 | 23794 → 10400 |
+| endeight/64 | 231 → 47 | 46192 → 15200 |
+| endeight/255 | 359 → 47 | 172274 → 37330 |
+| endeight/256 | 359 → 47 | 175218 → 40290 |
+| endeight/257 | 375 → 111 | 269858 → 62578 |

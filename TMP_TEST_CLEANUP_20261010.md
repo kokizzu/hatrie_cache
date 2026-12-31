@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5177 New final journal key — 2026-12-31 10:13 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(KeyPeriod|FinalKeyAllocations|WorkerKeyedAllocations|CommittedPrefix|WorkerMixedSizes|WorkerInterruptedLifetime|WorkerPeriodicLifetime|PeriodicAllocations|InterleavedAliases)' GOFLAGS='-count=5 -cpu=1 -v'` passed 70 tests each on c26d26ee8 plus fixtures (29.70s) and candidate (32.31s). Reviewed 1,725 observations per metric per arm. Previewed, removed and verified absence of GOTESTSUM_JSONFILE logs /tmp/hatrie-cp5177.hbodCpRG and /tmp/hatrie-cp5177.WpSb8e24.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (527 tests, 3 skipped, 8.15s). GOFLAGS=-race passed (491 tests, 3 skipped, 41.04s). Owned-temp checks and journal and HTTP replicator scans were empty after each run.
+
 ## CP5176 Interrupted alias reuse — 2026-12-31 10:09 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(WorkerKeyedAllocations|CommittedPrefix|WorkerMixedSizes|WorkerInterruptedLifetime|WorkerPeriodicLifetime|PeriodicAllocations|InterleavedAliases)' GOFLAGS='-count=5 -cpu=1 -v'` passed 60 tests on 9a4be3f56 plus fixtures (28.59s). First candidate run failed five lifetime assertions (30.97s). Restored production to HEAD, verified corrected WorkerInterruptedLifetime parity five times (15.32s) and reused the unchanged allocation baseline. Final candidate passed 60 tests (27.75s). Compared 1,590 observations per metric per arm.
