@@ -1469,27 +1469,74 @@ func TestCommandJournalPeriodicPlainTail(t *testing.T) {
 
 func TestCommandJournalDenseCollisions(t *testing.T) {
 	for _, n := range []int{256, 512, 1024} {
-		testJournalDenseCollisions(t, n)
+		testJournalDenseCollisions(t, n, 0)
 	}
+	// Sparse groups can store positions up to 1024 in the local table.
+	testJournalDenseCollisions(t, 256, 768)
 }
 
-func testJournalDenseCollisions(t *testing.T, n int) {
+func testJournalDenseCollisions(t *testing.T, n, offset int) {
 	t.Helper()
 	slots := make(journalPendingSlots, 2*n)
 	last := uint64(len(slots) - 1)
-	var entries []commandJournalIdempotentGroupEntry
+	entries := make([]commandJournalIdempotentGroupEntry, offset, offset+n)
 	// Force every probe to start at the last slot, including on lookup.
 	for i := range n {
 		key := strconv.Itoa(i)
-		if index, found := slots.findOrInsert(entries, key, last); found || index != i {
+		if index, found := slots.findOrInsert(entries, key, last); found || index != offset+i {
 			t.Fatalf("insert %d returned %d, %v", i, index, found)
 		}
 		job := &commandJournalJob{idempotency: commandIdempotencyCheck{enabled: true, key: key}}
 		entries = append(entries, commandJournalIdempotentGroupEntry{job: job})
 	}
-	for i := range entries {
-		if index, found := slots.findOrInsert(entries, strconv.Itoa(i), last); !found || index != i {
+	for i := range n {
+		if index, found := slots.findOrInsert(entries, strconv.Itoa(i), last); !found || index != offset+i {
 			t.Fatalf("lookup %d returned %d, %v", i, index, found)
+		}
+	}
+}
+
+func TestCommandJournalDenseSparseBoundary(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		for _, keys := range []int{9, 128, 129, 256, 257} {
+			j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer j.Close()
+			trie := newTestTrie(t)
+			jobs := make([]*commandJournalJob, 1024)
+			for i := range jobs {
+				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1"}
+				if i < 8 || i >= len(jobs)-keys+8 {
+					req.IdempotencyKey = strconv.Itoa(i)
+				}
+				if i == len(jobs)-1 {
+					req.IdempotencyKey, req.Value = "0", "2"
+				}
+				check, err := newCommandIdempotencyCheck(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
+			}
+			j.processGroupCommit(jobs)
+			for i, item := range jobs {
+				if len(item.result) != 1 {
+					t.Fatalf("%s keys %d missing job %d", format, keys, i)
+				}
+				resp := <-item.result
+				if i == len(jobs)-1 {
+					if resp.OK || !strings.Contains(resp.Message, "idempotency key") {
+						t.Fatalf("expected conflict: %+v", resp)
+					}
+				} else if !resp.OK || resp.Value != strconv.Itoa(i+1) {
+					t.Fatalf("%s keys %d job %d: %+v", format, keys, i, resp)
+				}
+			}
+			if j.Sequence() != 1023 || trie.GetCounter("counter") != 1023 {
+				t.Fatal("unexpected counter or sequence")
+			}
 		}
 	}
 }

@@ -25,6 +25,11 @@ func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 	}, []int{8, 9, 16, 64, 256, 257})
 }
 
+func TestCommandJournalDenseSparseAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"sparse128", "sparse129", "sparse256", "sparse257"},
+		[]int{257, 512, 1024, 1025})
+}
+
 func TestCommandJournalDenseLargeAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{"keyed", "pairs", "dense", "alternating", "nine", "eight", "suffix", "aliases"},
 		[]int{511, 512, 513, 1023, 1024, 1025})
@@ -81,6 +86,15 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			for i := range jobs {
 				r := req
 				switch mode {
+				case "sparse128", "sparse129", "sparse256", "sparse257":
+					// Eight leading keys and a keyed suffix after a plain gap.
+					keys, err := strconv.Atoi(mode[6:])
+					if err != nil {
+						t.Fatal(err)
+					}
+					if i%n < 8 || i%n >= n-keys+8 {
+						r.IdempotencyKey = strconv.Itoa(i)
+					}
 				case "plainone", "plainhalf", "plainextra", "plaingap":
 					pos, end := i%n, n/2
 					if mode == "plainone" {

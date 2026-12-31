@@ -950,12 +950,16 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	// Stop at the ninth keyed job. Count every unexamined job as a
 	// possible key, but exclude the plain jobs already seen.
 	hint := len(keySpan)
+	plainSeen := 0
 	if hint > 8 {
 		hint = 0
 		for i, job := range keySpan {
 			if job.idempotency.enabled {
 				hint++
 				if hint > 8 {
+					// Only these observed plain jobs are guaranteed not to
+					// insert. The hint may also omit compressed key runs.
+					plainSeen = i + 1 - hint
 					hint += len(keySpan) - i - 1
 					break
 				}
@@ -967,7 +971,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	var seed maphash.Seed
 	var pendingByKey map[string]int
 	switch {
-	case hint > 8 && len(batch) <= len(local)/2:
+	case hint > 8 && len(batch) <= 1024 && len(batch)-plainSeen <= len(local)/2:
 		slots = local[:]
 	case hint > 128 && len(batch) <= 1024:
 		// Size from the actual job count so even a low hint cannot

@@ -75082,3 +75082,66 @@ All improvements and all 48 additional cases follow.
 | alternating/258 | 52 → 44 | 227447 → 181207 |
 | alternating/320 | 52 → 44 | 250615 → 204375 |
 | mixedcycle/258 | 73 → 65 | 236663 → 190420 |
+
+## CP5182 — Sparse journal batches with a long plain gap
+
+At the ninth keyed job, subtract nine from the number of jobs already
+examined. Those observed plain jobs cannot insert. Subtract only that
+count from the entire pending batch length, independently of compressed
+key runs or the map hint. For at most 1,024 jobs and a hint above eight,
+use the 512 local slots when at most 256 jobs can still insert. No extra
+scan or retained storage. Forced collisions test positions 769–1024.
+JSON and binary tests include a conflict on the last key.
+
+Reuse CP5181's 477 candidate measurements at c971027e8 and add 16
+baseline cases with eight leading keys and the rest after a plain gap.
+Compare against 493 candidate cases. Binary drains use eight groups
+and a singleton, stub sync, one P, five samples per arm, AllocsPerRun(10)
+and ten calls for TotalAlloc. 17 reduced both counts and bytes. 56
+upward byte movements were at most three bytes. CPU timing deferred
+under CP4493 and FTS-205 (load 12.36/12.07/12.26).
+
+Pairs/1023 and eight/1023 each increased by one median allocation
+with identical bytes. Neither path changed. Pairs has no plain gap
+and eight never reaches nine keys. Rechecked these and their 1024
+neighbors using 21 samples per arm in isolation. The two increases
+reversed and both arms spanned the same counts. Exclude all four
+controls from gains. Initial results below include the two increases.
+
+| Workload/jobs | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| nine/257 | 56 → 32 | 160423 → 156775 |
+| suffix/257 | 52 → 44 | 232919 → 216535 |
+| aliases/257 | 48 → 24 | 63090 → 59444 |
+| pairs/1023 | 76 → 77 | 732357 → 732357 |
+| pairs/1024 | 76 → 76 | 752067 → 752069 |
+| nine/511 | 56 → 32 | 290476 → 286830 |
+| nine/512 | 56 → 32 | 315820 → 312172 |
+| nine/513 | 56 → 32 | 324268 → 320622 |
+| nine/1023 | 57 → 33 | 575160 → 571512 |
+| nine/1024 | 57 → 33 | 594872 → 591221 |
+| eight/1023 | 32 → 33 | 571516 → 571516 |
+| eight/1024 | 33 → 32 | 591226 → 591224 |
+| sparse128/257 | 56 → 32 | 209319 → 156775 |
+| sparse128/512 | 56 → 32 | 364718 → 312174 |
+| sparse128/1024 | 57 → 33 | 643770 → 591226 |
+| sparse128/1025 | 64 → 64 | 752314 → 752314 |
+| sparse129/257 | 52 → 44 | 232921 → 216535 |
+| sparse129/512 | 52 → 44 | 388316 → 371934 |
+| sparse129/1024 | 53 → 45 | 683752 → 650984 |
+| sparse129/1025 | 76 → 76 | 812074 → 812074 |
+| sparse256/257 | 52 → 44 | 232919 → 216535 |
+| sparse256/512 | 52 → 44 | 388316 → 371934 |
+| sparse256/1024 | 53 → 45 | 683759 → 650986 |
+| sparse256/1025 | 76 → 76 | 868396 → 868396 |
+| sparse257/257 | 64 → 64 | 292681 → 292681 |
+| sparse257/512 | 64 → 64 | 448078 → 448078 |
+| sparse257/1024 | 65 → 65 | 743514 → 743516 |
+| sparse257/1025 | 88 → 88 | 928156 → 928156 |
+
+| 21-sample control | Median allocations | Median bytes |
+| --- | ---: | ---: |
+| pairs/1023 | 77 → 76 | 732360 → 732355 |
+| pairs/1024 | 77 → 76 | 752074 → 752067 |
+| eight/1023 | 33 → 32 | 571514 → 571512 |
+| eight/1024 | 33 → 32 | 591226 → 591224 |
