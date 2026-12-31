@@ -653,6 +653,60 @@ func TestCommandJournalBatchCheckStorage(t *testing.T) {
 	}
 }
 
+func TestCommandJournalMixedGroupKeys(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.Close()
+		trie := newTestTrie(t)
+		var jobs []*commandJournalJob
+		for i := range 64 {
+			req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1"}
+			if i >= 60 {
+				req.IdempotencyKey = "late"
+			}
+			if i == 62 {
+				req.Value = "2"
+			}
+			if i == 63 {
+				req.IdempotencyKey = "last"
+			}
+			check, err := newCommandIdempotencyCheck(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			jobs = append(jobs, &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)})
+		}
+		for _, batch := range [][]*commandJournalJob{jobs, jobs[60:]} {
+			j.processGroupCommit(batch)
+			var original CacheCommandResponse
+			for _, job := range batch {
+				resp := <-job.result
+				if job == jobs[62] {
+					if resp.OK || !strings.Contains(resp.Message, "idempotency key") {
+						t.Fatalf("expected conflict: %+v", resp)
+					}
+					continue
+				}
+				if !resp.OK {
+					t.Fatal(resp.Message)
+				}
+				if job == jobs[60] {
+					original = resp
+				}
+				if job == jobs[61] && !reflect.DeepEqual(resp, original) {
+					t.Fatal("alias response changed")
+				}
+			}
+			if j.Sequence() != 62 || trie.GetCounter("counter") != 62 {
+				t.Fatal("duplicate or conflict changed journal or counter")
+			}
+		}
+	}
+}
+
 func TestCommandJournalGroupedFingerprints(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
 		t.Run(string(format), func(t *testing.T) {
@@ -676,7 +730,7 @@ func TestCommandJournalGroupedFingerprints(t *testing.T) {
 				jobs = append(jobs, &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)})
 			}
 			j.mu.Lock()
-			j.processIdempotentGroupCommitLocked(jobs)
+			j.processIdempotentGroupCommitLocked(jobs, len(jobs))
 			j.mu.Unlock()
 			for i, job := range jobs {
 				response := <-job.result

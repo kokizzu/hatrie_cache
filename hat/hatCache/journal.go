@@ -588,9 +588,10 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 	journal.mu.Lock()
 	defer journal.mu.Unlock()
 	if journal.idempotency.enabled() {
-		for _, job := range batch {
+		for i, job := range batch {
 			if job.idempotency.enabled {
-				journal.processIdempotentGroupCommitLocked(batch)
+				// Only this suffix can contribute keys to the pending map.
+				journal.processIdempotentGroupCommitLocked(batch, len(batch)-i)
 				return
 			}
 		}
@@ -719,9 +720,9 @@ type commandJournalIdempotentGroupEntry struct {
 	sequence uint64
 }
 
-func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*commandJournalJob) {
+func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*commandJournalJob, maxKeys int) {
 	entries := make([]commandJournalIdempotentGroupEntry, 0, len(batch))
-	pendingByKey := make(map[string]int, len(batch))
+	pendingByKey := make(map[string]int, maxKeys)
 	for _, job := range batch {
 		if response, duplicate, err := journal.idempotency.lookup(job.idempotency); err != nil {
 			job.complete(commandError(err.Error()))

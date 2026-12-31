@@ -72994,3 +72994,34 @@ At 130 records the final suffix has 64 records. At 131 it has 65, saving
 one more heap allocation. All 160 successful controls were unchanged.
 JSON and binary rollback bytes, keys and sequence checks passed on both
 sides of this boundary. CPU timing awaits CP4493 and FTS-205 (load 7.55/8.65/9.28).
+
+## CP5153 — Mixed journal group map sizing
+
+Use the existing first-key scan to bound pending map capacity by the
+remaining jobs. Keep the entire group for execution. TestCommandJournalMixedGroupKeys
+verified JSON and binary alias responses, conflicts, committed retries,
+counter values and journal sequences after 60 unkeyed commands.
+
+TestCommandJournalSizeBufferAllocations compared 8db04da9f plus fixtures,
+lazy map creation inside the loop and the final suffix bound. Each cell
+was stable over five binary AllocsPerRun(25) runs with sync stubbed.
+
+| Keys and group size | Baseline | Lazy (rejected) | Suffix |
+| --- | ---: | ---: | ---: |
+| last/16 | 6 | 5 | 3 |
+| last/64 | 6 | 5 | 3 |
+| last/256 | 7 | 6 | 4 |
+| tail/16 | 6 | 5 | 3 |
+| tail/256 | 7 | 8 | 7 |
+| first/256 | 7 | 8 | 7 |
+| keyed/1 | 3 | 5 | 3 |
+| keyed/256 | 7 | 8 | 7 |
+| keyed-retry/256 | 13 | 14 | 13 |
+| committed/256 | 4 | 1 | 4 |
+
+First and last have one key. Tail keys the second half. Committed repeats
+cached requests after warmup. Reject lazy creation because dense groups
+and keyed retries regressed. The suffix bound saved three allocations
+in 40 samples (last at 16, 64, 65, 66, 130, 131 and 256, plus tail at 16).
+The other 360 samples matched. CPU timing awaits CP4493 and FTS-205
+(load 10.68/9.31/9.34).

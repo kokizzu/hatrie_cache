@@ -79861,7 +79861,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 08:11 (0:02) CP5150 — [Deferred journal rollback offsets](BENCHMARK.md#cp5150--deferred-journal-rollback-offsets). Successful batches skip rollback sums. All 100 allocation samples matched CP5149.
 - [x] 2026-12-31 08:17 (0:03) CP5151 — [Group journal retry buffers](BENCHMARK.md#cp5151--group-journal-retry-buffers). Two fewer allocations with two retries. No change to 100 successful controls.
 - [x] 2026-12-31 08:21 (0:02) CP5152 — [Group retry record sizes](BENCHMARK.md#cp5152--group-retry-record-sizes). Saved one allocation per retry over 64 records. All 160 successful controls matched.
-- [ ] CP5153 — Evaluate sizing the pending idempotency map from the first keyed job in mixed journal groups. Check aliases, conflicts, committed duplicates, sparse and dense allocation controls.
+- [x] 2026-12-31 08:25 (0:03) CP5153 — [Mixed journal group map sizing](BENCHMARK.md#cp5153--mixed-journal-group-map-sizing). Saved three allocations in 40 samples. All 360 other samples matched. Rejected lazy map creation.
+- [ ] CP5154 — Evaluate resolving a committed prefix before allocating group entries and the pending map. Check all-hit, mixed hit/miss, conflict, eviction and fresh-key controls without repeating lookups.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

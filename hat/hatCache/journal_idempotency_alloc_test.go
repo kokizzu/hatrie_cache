@@ -10,7 +10,7 @@ import (
 )
 
 func TestCommandJournalSizeBufferAllocations(t *testing.T) {
-	for _, mode := range []string{"group", "keyed", "direct", "compact", "retry", "keyed-retry"} {
+	for _, mode := range []string{"group", "keyed", "direct", "compact", "retry", "keyed-retry", "first", "last", "tail", "committed"} {
 		retry := mode == "retry" || mode == "keyed-retry"
 		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
 		if err != nil {
@@ -29,7 +29,8 @@ func TestCommandJournalSizeBufferAllocations(t *testing.T) {
 				if retry && (i == 0 || i == n/2) {
 					req.Command = "SETINT" // Reject the non-numeric value.
 				}
-				if mode == "keyed" || mode == "keyed-retry" {
+				if mode == "keyed" || mode == "keyed-retry" || mode == "committed" ||
+					(mode == "first" && i == 0) || (mode == "last" && i == n-1) || (mode == "tail" && i >= n/2) {
 					req.IdempotencyKey = strconv.Itoa(i)
 				}
 				check, err := newCommandIdempotencyCheck(req)
@@ -51,9 +52,11 @@ func TestCommandJournalSizeBufferAllocations(t *testing.T) {
 						t.Fatal(resp.Message)
 					}
 				default:
-					clear(j.idempotency.entries)
-					j.idempotency.order = j.idempotency.order[:0]
-					j.idempotency.orderIndex = 0
+					if mode != "committed" {
+						clear(j.idempotency.entries)
+						j.idempotency.order = j.idempotency.order[:0]
+						j.idempotency.orderIndex = 0
+					}
 					j.processGroupCommit(jobs)
 					for i, job := range jobs {
 						rejected := retry && (i == 0 || i == n/2)
@@ -160,7 +163,7 @@ func TestCommandJournalGroupedFingerprintAllocations(t *testing.T) {
 						j.idempotency.orderIndex = 0
 						if group {
 							j.mu.Lock()
-							j.processIdempotentGroupCommitLocked(jobs)
+							j.processIdempotentGroupCommitLocked(jobs, len(jobs))
 							j.mu.Unlock()
 							for _, job := range jobs {
 								if resp := <-job.result; !resp.OK {
