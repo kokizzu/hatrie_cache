@@ -664,8 +664,13 @@ func TestCommandJournalInterleavedAliases(t *testing.T) {
 			j.writeHook = func([]byte) (int, error) { return 0, errors.New("injected write failure") }
 		}
 		trie := newTestTrie(t)
-		keys := []string{"a", "bad", "a", "b", "bad", "a", "b", "a", "bad", "b"}
+		// Break borrowed runs with a conflict, other keys and an execution failure.
+		keys := []string{
+			"a", "bad", "b", "a", "a", "a", "a", "a", // index 7 conflicts
+			"a", "a", "bad", "bad", "bad", "b", "b", "a", "b", "b", "bad",
+		}
 		jobs := make([]*commandJournalJob, len(keys))
+		completions := make([]int, len(keys))
 		for i, key := range keys {
 			req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: key}
 			if key == "bad" {
@@ -678,10 +683,14 @@ func TestCommandJournalInterleavedAliases(t *testing.T) {
 				t.Fatal(err)
 			}
 			jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, submission: newCommandJournalSubmission()}
+			jobs[i].onComplete = func(CacheCommandResponse) { completions[i]++ }
 		}
 		original := append([]*commandJournalJob(nil), jobs...)
 		j.processGroupCommit(jobs)
 		for i, job := range original {
+			if completions[i] != 1 {
+				t.Fatalf("job %d completed %d times", i, completions[i])
+			}
 			if jobs[i] != job {
 				t.Fatalf("batch slot %d overwritten", i)
 			}

@@ -73109,3 +73109,36 @@ Pairs and triples repeat each key twice or three times. Shared uses one
 key throughout. Allocation counts fell in 105 samples and matched in 455.
 Other median byte counts varied by at most one byte. CPU timing awaits
 CP4493 and FTS-205 (load 13.86/10.56/9.52).
+
+## CP5157 — Contiguous journal aliases
+
+Extend a capped view only when the previous alias slot is the preceding
+batch slot. Interleaving switches to owned storage. The strengthened
+TestCommandJournalInterleavedAliases checks exactly one completion per
+job, statuses, sequences and unchanged batch slots through gaps, conflicts,
+retry and write failure.
+
+Compared 395db203d plus fixtures using the CP5156 binary methodology.
+Runs alternate two keys every four jobs. Alternating switches every job.
+Rejected plain append after gaps because runs/256 grew from 29208 to
+31704 median bytes despite fewer allocations. For uneven full slices
+below 256 aliases, resume growth at the next power of two.
+
+| Mode and size | Allocations before → after | Median bytes before → rejected → after |
+| --- | ---: | ---: |
+| triples/16 | 11 → 6 | 2504 → 2424 → 2424 |
+| triples/64 | 27 → 6 | 9032 → 8696 → 8696 |
+| triples/256 | 92 → 7 | 35881 → 34521 → 34521 |
+| shared/16 | 10 → 6 | 2184 → 1944 → 1944 |
+| shared/64 | 12 → 6 | 7496 → 6488 → 6488 |
+| shared/256 | 14 → 6 | 29256 → 24792 → 24792 |
+| alternating/16 | 12 → 12 | 2264 → 2264 → 2264 |
+| alternating/64 | 16 → 16 | 7576 → 7576 → 7576 |
+| alternating/256 | 20 → 20 | 29209 → 29208 → 29208 |
+| runs/16 | 12 → 10 | 2264 → 2328 → 2232 |
+| runs/64 | 16 → 14 | 7576 → 8024 → 7544 |
+| runs/256 | 20 → 18 | 29208 → 31704 → 29176 |
+
+105 allocation samples improved and 535 matched. Other median byte
+counts moved by at most one byte. Larger runs still need separate checks.
+CPU timing awaits CP4493 and FTS-205 (load 7.69/9.37/9.31).

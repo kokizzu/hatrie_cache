@@ -79865,7 +79865,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 08:29 (0:02) CP5154 — [Committed journal prefix](BENCHMARK.md#cp5154--committed-journal-prefix). Fully cached SETSTR groups used zero allocations. 75 samples improved and 365 matched.
 - [x] 2026-12-31 08:32 (0:02) CP5155 — [Group journal check ownership](BENCHMARK.md#cp5155--group-journal-check-ownership). Median 256-key batch fell from 66682 to 50298 bytes. All 480 allocation counts matched.
 - [x] 2026-12-31 08:36 (0:02) CP5156 — [First journal alias](BENCHMARK.md#cp5156--first-journal-alias). Paired requests at 256 jobs fell from 135 to 7 allocations. 105 samples improved and 455 matched.
-- [ ] CP5157 — Evaluate extending borrowed alias slices for consecutive duplicates. Verify interleaving, gaps after conflicts, retries, exact submission sequences and allocation controls.
+- [x] 2026-12-31 08:41 (0:03) CP5157 — [Contiguous journal aliases](BENCHMARK.md#cp5157--contiguous-journal-aliases). Triples at 256 jobs fell from 92 to 7 allocations. Rejected plain append after gaps.
+- [ ] CP5158 — Check larger interrupted duplicate runs beyond the 256-job measurements. Compare against CP5156 for allocation and byte regressions across growth boundaries before advancing to group worker storage.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/bits"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -752,10 +753,17 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 				entry := &entries[index]
 				if entry.job.idempotency.fingerprint != job.idempotency.fingerprint {
 					job.complete(commandError("hatriecache: idempotency key was reused with a different command"))
-				} else if entry.aliases == nil {
-					// The batch stays live through completion. Limit capacity
-					// so later aliases cannot overwrite neighboring jobs.
-					entry.aliases = batch[i : i+1 : i+1]
+				} else if n := len(entry.aliases); n == 0 || &entry.aliases[n-1] == &batch[i-1] {
+					// Extend only a contiguous view of this batch. Cap it so
+					// an append after a gap cannot overwrite another job.
+					entry.aliases = batch[i-n : i+1 : i+1]
+				} else if n < 256 && n == cap(entry.aliases) && n&(n-1) != 0 {
+					// Resume normal power-of-two growth after an uneven run.
+					// Doubling the borrowed length can overallocate on gaps.
+					aliases := make([]*commandJournalJob, n+1, 1<<bits.Len(uint(n)))
+					copy(aliases, entry.aliases)
+					aliases[n] = job
+					entry.aliases = aliases
 				} else {
 					entry.aliases = append(entry.aliases, job)
 				}
