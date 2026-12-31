@@ -511,6 +511,7 @@ func recycleCommandJournalBatch(batch []*commandJournalJob) []*commandJournalJob
 func (journal *CommandJournal) runGroupCommit() {
 	defer close(journal.groupCommitDone)
 	var batch []*commandJournalJob
+	var timer *time.Timer
 	for {
 		first, ok := <-journal.groupCommitJobs
 		if !ok {
@@ -547,7 +548,12 @@ func (journal *CommandJournal) runGroupCommit() {
 			batch = recycleCommandJournalBatch(batch)
 			continue
 		}
-		timer := time.NewTimer(window)
+		if timer == nil {
+			timer = time.NewTimer(window)
+		} else {
+			timer.Reset(window)
+		}
+		expired := false
 		channelClosed := false
 	collect:
 		for len(batch) < journal.groupCommitMaxBatch {
@@ -559,14 +565,14 @@ func (journal *CommandJournal) runGroupCommit() {
 				}
 				batch = append(batch, job)
 			case <-timer.C:
+				expired = true
 				break collect
 			}
 		}
-		if !timer.Stop() {
-			select {
-			case <-timer.C:
-			default:
-			}
+		// The worker is the only receiver. Drain a racing expiration
+		// before reuse even when asynchronous timer channels are enabled.
+		if !expired && !timer.Stop() {
+			<-timer.C
 		}
 		journal.processGroupCommit(batch)
 		if channelClosed {

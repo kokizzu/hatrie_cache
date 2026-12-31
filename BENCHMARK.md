@@ -73234,3 +73234,34 @@ All 40 observations through capacity 256 saved eight allocations.
 The ten oversized controls matched allocation counts. Median bytes
 varied by up to two in those controls. CPU timing awaits CP4493 and
 FTS-205 (load 9.59/9.39/9.29).
+
+## CP5160 — Journal worker timer reuse
+
+Create a timer only for the first positive window. The worker is its
+sole receiver. Consume expiry or stop and drain before resetting it.
+TestCommandJournalWorkerWindows uses virtual time to check deadline,
+full batch, adaptive zero and quarter windows, reset and shutdown.
+The real-clock WorkerBatches test also passed in legacy timer mode.
+
+TestCommandJournalWorkerAllocations used the CP5159 workload at
+a311f2605 and after reuse. Each invocation drains eight full groups
+and a singleton. Five AllocsPerRun(10) observations agreed per cell.
+Bytes are medians of five TotalAlloc deltas over ten invocations each.
+
+| Window / capacity | Allocations before → after | Bytes before → after |
+| --- | ---: | ---: |
+| immediate/2 | 22 → 22 | 3072 → 3072 |
+| immediate/16 | 22 → 22 | 9568 → 9568 |
+| immediate/64 | 22 → 22 | 32098 → 32098 |
+| immediate/256 | 30 → 30 | 129380 → 129380 |
+| immediate/257 | 38 → 38 | 148836 → 148839 |
+| timed/2 | 49 → 25 | 5304 → 3320 |
+| timed/16 | 49 → 25 | 11802 → 9816 |
+| timed/64 | 49 → 25 | 34330 → 32348 |
+| timed/256 | 57 → 33 | 131616 → 129633 |
+| timed/257 | 65 → 41 | 151070 → 149088 |
+
+All 25 timed samples saved 24 allocations. All 25 immediate counts
+matched and their median bytes differed by at most three. A timed
+worker keeps one stopped or expired timer until exit. CPU timing awaits
+CP4493 and FTS-205 (load 8.88/9.27/9.30).

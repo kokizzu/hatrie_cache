@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5160 Journal worker timer reuse — 2026-12-31 08:55 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(Worker|InterleavedAliases)' GOFLAGS='-count=5 -v'` passed 25 tests each on a311f2605 plus fixtures (22.16s) and candidate (16.09s plus 17.42s scheduler wait). Reviewed 50 observations per metric per arm. Removed and verified absence of GOTESTSUM_JSONFILE logs `/tmp/hatrie-cp5160.rgKUnraU` and `/tmp/hatrie-cp5160.iXaFHOJ5`.
+- `GODEBUG=asynctimerchan=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorker(Batches|Windows)$' GOFLAGS='-count=20 -timeout=45s'` initially failed (14.74s). Go 1.26.11 synctest panics with asynchronous timer channels. Set synchronous mode only inside WorkerWindows. Rerun passed (15.22s, 20 virtual checks and 20 real-clock WorkerBatches checks with legacy channels).
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed with the timer allocation guard (513 tests, 3 skipped, 5.95s). GOFLAGS=-race passed (480 tests, 3 skipped, 36.05s).
+- Owned-temp checks returned zero and journal and HTTP replicator scans were empty after each run.
+
 ## CP5159 Journal worker batch storage — 2026-12-31 08:50 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(Worker|InterleavedAliases)' GOFLAGS='-count=5 -v'` passed 15 tests each on a6cf22a0f plus fixtures (15.89s) and candidate (15.62s). Reviewed 50 observations per metric per arm. Removed and verified absence of GOTESTSUM_JSONFILE logs `/tmp/hatrie-cp5159.iXM4Cevm` and `/tmp/hatrie-cp5159.wdQnuHcE`.

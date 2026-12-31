@@ -15,6 +15,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -650,6 +651,69 @@ func TestCommandJournalBatchCheckStorage(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestCommandJournalWorkerWindows(t *testing.T) {
+	// synctest requires synchronous timers. WorkerBatches exercises the
+	// caller's timer mode on the real clock.
+	t.Setenv("GODEBUG", os.Getenv("GODEBUG")+",asynctimerchan=0")
+	for _, adaptive := range []bool{false, true} {
+		synctest.Test(t, func(t *testing.T) {
+			j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 1})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer j.Close()
+			j.groupCommitMaxBatch = 4
+			j.groupCommitWindow = time.Second
+			j.adaptiveGroupCommit = adaptive
+			j.groupCommitJobs = make(chan *commandJournalJob, 4)
+			j.groupCommitDone = make(chan struct{})
+			trie := newTestTrie(t)
+			req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1"}
+			results := make(chan CacheCommandResponse, 16)
+			enqueue := func(n int) {
+				for range n {
+					j.groupCommitJobs <- &commandJournalJob{trie: trie, request: req, journalRequest: req, result: results}
+				}
+			}
+			start := time.Now()
+			var commits []time.Duration
+			j.syncHook = func() error {
+				commits = append(commits, time.Since(start))
+				// Queue the next group before the worker samples queue depth.
+				switch len(commits) {
+				case 1:
+					enqueue(4)
+				case 2:
+					enqueue(2)
+				case 3:
+					enqueue(1)
+				}
+				return nil
+			}
+			enqueue(1)
+			go j.runGroupCommit()
+			for range 8 {
+				if resp := <-results; !resp.OK {
+					t.Fatal(resp.Message)
+				}
+			}
+			enqueue(1)
+			synctest.Wait()
+			if err := j.Close(); err != nil {
+				t.Fatal(err)
+			}
+			third := 2 * time.Second
+			if adaptive {
+				third = time.Second + time.Second/4
+			}
+			want := []time.Duration{time.Second, time.Second, third, third + time.Second, third + time.Second}
+			if !reflect.DeepEqual(commits, want) || len(results) != 1 || j.Sequence() != 9 {
+				t.Fatalf("adaptive=%t commits=%v want=%v pending=%d sequence=%d", adaptive, commits, want, len(results), j.Sequence())
+			}
+		})
 	}
 }
 

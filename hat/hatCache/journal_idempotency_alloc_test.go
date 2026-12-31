@@ -52,6 +52,9 @@ func TestCommandJournalWorkerAllocations(t *testing.T) {
 				}
 			}
 			allocs := testing.AllocsPerRun(10, run)
+			if mode == "timed" && n == 64 && allocs > 32 {
+				t.Error("unexpected timer allocation growth across worker batches")
+			}
 			var before, after runtime.MemStats
 			runtime.ReadMemStats(&before)
 			for range 10 {
