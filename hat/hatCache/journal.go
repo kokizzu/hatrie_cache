@@ -945,7 +945,7 @@ func (journal *CommandJournal) executeJournalRecordsBatchWithScalarBatch(trie *H
 		return 0, commandError(err.Error())
 	}
 	recordSizes := make([]uint32, len(records))
-	var idempotencyChecks []commandIdempotencyCheck
+	var idempotencyChecks journalBatchChecks
 	chunkBytes := journal.recordBatchChunkLimit()
 	encoded := make([]byte, 0, commandJournalRecordBatchInitialCapacity(records, chunkBytes))
 	now := trie.currentTime()
@@ -964,13 +964,7 @@ func (journal *CommandJournal) executeJournalRecordsBatchWithScalarBatch(trie *H
 			if err != nil {
 				return 0, commandError(journal.rollbackPreparedBatchLocked(batchState, err).Error())
 			}
-			if check.enabled {
-				if idempotencyChecks == nil {
-					idempotencyChecks = make([]commandIdempotencyCheck, len(records))
-				}
-				idempotencyChecks[idx] = check
-				entry.IdempotencyFingerprint = idempotencyChecks[idx].batchFingerprint()
-			}
+			entry.IdempotencyFingerprint = idempotencyChecks.add(idx, len(records), check)
 		}
 		if commandJournalRecordBatchShouldFlush(encoded, entry.Request, chunkBytes) {
 			if err := journal.writeCommandJournalRecordBatchChunkLocked(encoded); err != nil {
@@ -1048,24 +1042,38 @@ func (journal *CommandJournal) executeJournalRecordsBatchWithScalarBatch(trie *H
 	return len(records), CacheCommandResponse{OK: true}
 }
 
+// Skip the unkeyed prefix without changing the original record indexes.
+type journalBatchChecks struct {
+	first  int
+	checks []commandIdempotencyCheck
+}
+
+func (batch *journalBatchChecks) add(index, total int, check commandIdempotencyCheck) []byte {
+	if !check.enabled {
+		return nil
+	}
+	if batch.checks == nil {
+		batch.first = index
+		batch.checks = make([]commandIdempotencyCheck, total-index)
+	}
+	slot := &batch.checks[index-batch.first]
+	*slot = check
+	return slot.batchFingerprint()
+}
+
 // The locked append assigns consecutive sequences, including unkeyed
 // records. Use the same base and index as prefix rollback.
-func (journal *CommandJournal) rememberJournalIdempotencyRange(checks []commandIdempotencyCheck, firstSequence uint64, start int, end int, response ...CacheCommandResponse) {
-	if len(checks) == 0 || journal == nil || !journal.idempotency.enabled() {
+func (journal *CommandJournal) rememberJournalIdempotencyRange(batch journalBatchChecks, firstSequence uint64, start int, end int, response ...CacheCommandResponse) {
+	if len(batch.checks) == 0 || journal == nil || !journal.idempotency.enabled() {
 		return
 	}
 	recordedResponse := CacheCommandResponse{OK: true}
 	if len(response) > 0 {
 		recordedResponse = response[0]
 	}
-	if start < 0 {
-		start = 0
-	}
-	if end > len(checks) {
-		end = len(checks)
-	}
-	for index := start; index < end; index++ {
-		journal.idempotency.remember(checks[index], recordedResponse, firstSequence+uint64(index))
+	end = min(end, batch.first+len(batch.checks))
+	for index := max(start, batch.first); index < end; index++ {
+		journal.idempotency.remember(batch.checks[index-batch.first], recordedResponse, firstSequence+uint64(index))
 	}
 }
 

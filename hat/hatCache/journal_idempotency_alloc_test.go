@@ -5,6 +5,7 @@ package hatCache
 import (
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"testing"
 )
 
@@ -20,12 +21,18 @@ func TestCommandJournalBatchCheckStorageAllocations(t *testing.T) {
 			j.nextSequence = 100000
 			trie := newTestTrie(t)
 			for _, n := range []int{1, 16, 256} {
-				for _, keyed := range []bool{false, true} {
+				layouts := []string{"none", "last"}
+				if capacity > 0 && n > 1 {
+					layouts = []string{"none", "first", "middle", "last", "dense"}
+				}
+				var firstBytes uint64
+				for _, layout := range layouts {
 					records := make([]CommandJournalRecord, n)
 					for i := range records {
 						records[i].Request = CacheCommandRequest{Command: "SETSTR", Key: "key", Value: "value"}
-						if keyed && i == n-1 {
-							records[i].Request.IdempotencyKey = "last"
+						if layout == "dense" || (layout == "first" && i == 0) ||
+							(layout == "middle" && i == n/2) || (layout == "last" && i == n-1) {
+							records[i].Request.IdempotencyKey = strconv.Itoa(1000 + i)
 						}
 					}
 					run := func() {
@@ -40,8 +47,15 @@ func TestCommandJournalBatchCheckStorageAllocations(t *testing.T) {
 						run()
 					}
 					runtime.ReadMemStats(&after)
-					t.Logf("%s capacity=%d n=%d keyed=%t allocations %.0f bytes %d", format, capacity, n, keyed, allocs, (after.TotalAlloc-before.TotalAlloc)/20)
-					if format == CommandJournalFormatBinary && n == 16 && (capacity == 0 || !keyed) && allocs > 3 {
+					heap := (after.TotalAlloc - before.TotalAlloc) / 20
+					t.Logf("%s capacity=%d n=%d layout=%s allocations %.0f bytes %d", format, capacity, n, layout, allocs, heap)
+					if layout == "first" {
+						firstBytes = heap
+					}
+					if format == CommandJournalFormatBinary && n == 256 && capacity > 0 && layout == "last" && heap >= firstBytes*3/4 {
+						t.Error("late key retained too much check storage")
+					}
+					if format == CommandJournalFormatBinary && n == 16 && (capacity == 0 || layout == "none") && allocs > 3 {
 						t.Error("unexpected unkeyed batch allocation")
 					}
 				}

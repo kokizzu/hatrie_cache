@@ -441,6 +441,59 @@ func TestCommandJournalIdempotencyReplicatedRecordIsRemembered(t *testing.T) {
 	}
 }
 
+func TestCommandJournalBatchCheckStorageCapacity(t *testing.T) {
+	const n = 256
+	for _, first := range []int{0, 1, 128, 255, n} {
+		var batch journalBatchChecks
+		for i := range n {
+			check := commandIdempotencyCheck{enabled: i >= first}
+			check.fingerprint[0] = byte(i)
+			fp := batch.add(i, n, check)
+			if i < first {
+				if fp != nil || batch.checks != nil {
+					t.Fatal("allocated for unkeyed prefix")
+				}
+			} else if len(fp) != commandIdempotencyFingerprintSize || fp[0] != byte(i) {
+				t.Fatal("wrong fingerprint")
+			}
+		}
+		if cap(batch.checks) != n-first || len(batch.checks) != n-first {
+			t.Fatalf("first key %d: got %d slots", first, cap(batch.checks))
+		}
+	}
+}
+
+func TestCommandJournalBatchCheckStorageOffsets(t *testing.T) {
+	for _, scalar := range []bool{false, true} {
+		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 1, IdempotencyCapacity: 128})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.Close()
+		trie := newTestTrie(t)
+		for _, first := range []int{0, 1, 32, 63} {
+			base := j.Sequence()
+			records := make([]CommandJournalRecord, 64)
+			for i := range records {
+				req := CacheCommandRequest{Command: "SETSTR", Key: "k", Value: "value"}
+				if i == first || i == 63 {
+					req.IdempotencyKey = strconv.FormatUint(base+uint64(i)+1, 10)
+				}
+				records[i].Request = req
+			}
+			if n, resp := j.executeJournalRecordsBatchWithScalarBatch(trie, records, scalar); !resp.OK || n != len(records) {
+				t.Fatalf("scalar=%t first=%d applied=%d: %v", scalar, first, n, resp.Message)
+			}
+			for _, i := range []int{first, 63} {
+				got := j.idempotency.entries[records[i].Request.IdempotencyKey]
+				if got.sequence != base+uint64(i)+1 || !got.response.OK {
+					t.Fatalf("scalar=%t first=%d index=%d sequence=%d", scalar, first, i, got.sequence)
+				}
+			}
+		}
+	}
+}
+
 func TestCommandJournalBatchCheckStorage(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
 		for _, capacity := range []int{0, 16} {

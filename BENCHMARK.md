@@ -72836,3 +72836,61 @@ No median increased. TestCommandJournalBatchCheckStorage verifies prefix
 rollback, remembered keys, retry sequences, persisted fields and replay
 in both formats with both settings. CPU timing awaits CP4493 and FTS-205
 (load 9.40/9.14/9.85).
+
+## CP5148 — Late journal keys
+
+Reserve checks from the first enabled key through the end of the batch.
+Keep sequence and rollback calculations in original record coordinates.
+TestCommandJournalBatchCheckStorageCapacity verifies exact storage for
+first keys at indexes 0, 1, 128 and 255 and no keys in 256 records.
+The offset test covers both scalar batching settings and multiple appends.
+
+Compare 0148db0fb with the final helper using CP5147's SETSTR workload,
+five runs per layout and 20 calls per metric. First, middle and last use
+one four-digit key. Dense uses distinct keys on every record. Capacity
+zero disables idempotency. All median allocation counts were unchanged.
+The initial inline implementation saw four control medians rise by less
+than 0.1% in process-wide TotalAlloc. After extracting the helper to
+verify capacity directly, no final median rose. Small differences in
+unchanged controls are consistent with measurement noise.
+
+| Format | Capacity | Records | Keys | Allocations | Median heap bytes before → after |
+| --- | ---: | ---: | --- | ---: | ---: |
+| binary | 0 | 1 | none | 2 | 256 → 256 |
+| binary | 0 | 1 | last | 2 | 256 → 256 |
+| binary | 0 | 16 | none | 3 | 1040 → 1040 |
+| binary | 0 | 16 | last | 3 | 1040 → 1040 |
+| binary | 0 | 256 | none | 3 | 13521 → 13521 |
+| binary | 0 | 256 | last | 3 | 13521 → 13521 |
+| binary | 64 | 1 | none | 2 | 256 → 256 |
+| binary | 64 | 1 | last | 6 | 656 → 656 |
+| binary | 64 | 16 | none | 3 | 1040 → 1040 |
+| binary | 64 | 16 | first | 6 | 2304 → 2304 |
+| binary | 64 | 16 | middle | 6 | 2304 → 1728 |
+| binary | 64 | 16 | last | 6 | 2304 → 1344 |
+| binary | 64 | 16 | dense | 38 | 8848 → 8848 |
+| binary | 64 | 256 | none | 3 | 13521 → 13521 |
+| binary | 64 | 256 | first | 6 | 30145 → 30145 |
+| binary | 64 | 256 | middle | 6 | 30145 → 21953 |
+| binary | 64 | 256 | last | 6 | 30150 → 13825 |
+| binary | 64 | 256 | dense | 520 | 140441 → 140188 |
+| json | 0 | 1 | none | 6 | 928 → 928 |
+| json | 0 | 1 | last | 6 | 928 → 928 |
+| json | 0 | 16 | none | 53 | 13200 → 13200 |
+| json | 0 | 16 | last | 53 | 13200 → 13200 |
+| json | 0 | 256 | none | 774 | 228480 → 228038 |
+| json | 0 | 256 | last | 774 | 228480 → 228259 |
+| json | 64 | 1 | none | 6 | 928 → 928 |
+| json | 64 | 1 | last | 9 | 1616 → 1616 |
+| json | 64 | 16 | none | 53 | 13200 → 13200 |
+| json | 64 | 16 | first | 56 | 14752 → 14752 |
+| json | 64 | 16 | middle | 56 | 14752 → 14176 |
+| json | 64 | 16 | last | 56 | 14758 → 13792 |
+| json | 64 | 16 | dense | 88 | 29457 → 29456 |
+| json | 64 | 256 | none | 774 | 228259 → 228258 |
+| json | 64 | 256 | first | 777 | 245424 → 245423 |
+| json | 64 | 256 | middle | 777 | 245424 → 237231 |
+| json | 64 | 256 | last | 777 | 245203 → 229103 |
+| json | 64 | 256 | dense | 1291 | 490237 → 490023 |
+
+CPU timing awaits CP4493 and FTS-205 (load 8.90/9.10/9.63).

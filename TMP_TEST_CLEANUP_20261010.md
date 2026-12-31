@@ -36140,6 +36140,13 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5148 Late journal keys — 2026-12-31 08:02 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalBatchCheckStorage' GOFLAGS='-count=5 -v'` passed baseline behavior and failed the late-key memory gate five times (15.60s). The inline version passed 35 checks in 15.97s. The final helper with exact capacity coverage passed 40 in 15.60s.
+- Reviewed 540 samples and removed private logs `/tmp/hatrie-cp5148.2475284x`, `/tmp/hatrie-cp5148.ucXlqqV8` and `/tmp/hatrie-cp5148.Od6p4tU1`. Verified absence.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Idempotency|Outbox|PublicCommandBatch)'` passed (463 tests, 3 skipped, 4.15s). GOFLAGS=-race passed (433 tests, 3 skipped, 35.79s).
+- Owned-temp status returned zero and journal and HTTP replicator scans were empty after each run.
+
 ## CP5147 Journal batch check storage — 2026-12-31 07:58 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalBatchCheckStorage' GOFLAGS='-count=5 -v'` passed baseline parity and failed the unkeyed allocation budget in all five runs (16.11s). All 30 checks passed after implementation (5.01s queue, 16.84s run).
