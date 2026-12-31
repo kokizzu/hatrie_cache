@@ -21,6 +21,7 @@ func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 		"trailing", "split", "plainstart", "bookends",
 		"shorthead", "nearmiss", "interleaved",
 		"three", "early", "four",
+		"five", "six", "seven", "cycleeight", "latechange", "mixedcycle",
 	}, []int{8, 9, 16, 64, 256, 257})
 }
 
@@ -35,6 +36,10 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 	trie := newTestTrie(t)
 	req := CacheCommandRequest{Command: "SETSTR", Key: "key", Value: "value"}
 	for _, mode := range modes {
+		width := map[string]int{
+			"three": 3, "early": 3, "four": 4, "five": 5, "six": 6,
+			"seven": 7, "cycleeight": 8, "latechange": 4, "mixedcycle": 4,
+		}[mode]
 		j.groupCommitWindow = 0
 		if mode == "timed" {
 			j.groupCommitWindow = time.Hour
@@ -49,13 +54,12 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			for i := range jobs {
 				r := req
 				switch mode {
-				case "three", "early", "four":
-					width := 3
-					if mode == "four" {
-						width = 4
-					}
+				case "three", "early", "four", "five", "six", "seven", "cycleeight", "latechange", "mixedcycle":
 					pos := i % n
 					r.IdempotencyKey = strconv.Itoa(i)
+					if (mode == "latechange" && pos == n-1) || (mode == "mixedcycle" && i/n%2 == 1) {
+						break
+					}
 					if pos >= width && (mode != "early" || pos < 12) {
 						r.IdempotencyKey = strconv.Itoa(i - pos + pos%width)
 						want--
@@ -175,8 +179,8 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			}
 			allocs := testing.AllocsPerRun(10, run)
 			switch mode {
-			case "interleaved", "three":
-				if n == 256 && allocs > 80 {
+			case "interleaved", "three", "four", "five", "six", "seven", "cycleeight":
+				if n == 256 && allocs > float64(8*max(width, 2)+24) {
 					t.Errorf("unexpected allocations for %s keys at size %d: %.0f", mode, n, allocs)
 				}
 			case "first", "middle", "ends", "eight", "repeat", "plainstart":

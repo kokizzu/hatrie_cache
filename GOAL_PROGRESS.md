@@ -79881,7 +79881,8 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [x] 2026-12-31 09:38 (0:03) CP5170 — [Interrupted journal alias storage](BENCHMARK.md#cp5170--interrupted-journal-alias-storage). 58 of 222 cases saved allocations. Both CP5158 regression controls matched.
 - [x] 2026-12-31 09:43 (0:04) CP5171 — [Interrupted aliases before a repeated tail](BENCHMARK.md#cp5171--interrupted-aliases-before-a-repeated-tail). 74 of 261 cases saved allocations. Recorded baseline worker outliers and matched single-processor worker runs.
 - [x] 2026-12-31 09:47 (0:03) CP5172 — [Early interleaved journal aliases](BENCHMARK.md#cp5172--early-interleaved-journal-aliases). 21 of 279 cases saved allocations. At 256, alternating two and three keys saved 80 and 120 allocations per drain respectively.
-- [ ] CP5173 — Evaluate a single validation pass for periodic interleaved groups to size entries, maps and aliases without per-key scans. Test two through eight keys, partial cycles, late mismatches, conflicts, cached keys, and mixed queues.
+- [x] 2026-12-31 09:52 (0:03) CP5173 — [Periodic journal groups](BENCHMARK.md#cp5173--periodic-journal-groups). 42 of 315 cases saved allocations and bytes. At 256, eight keys saved 280 allocations and 124,224 bytes per drain.
+- [ ] CP5174 — Evaluate a shared allocation for periodic alias lists, accounting for partial cycles, cached keys, allocator rounding and mixed queues. Roll back any byte or allocation regression.
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.

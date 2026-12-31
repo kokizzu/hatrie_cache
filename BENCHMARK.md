@@ -74376,3 +74376,80 @@ worker counts matched, with byte medians within five bytes. At 256,
 two alternating keys saved 80 allocations and 7,936 bytes per drain,
 three saved 120 and 11,904 bytes. CPU cost of the extra scans awaits
 CP4493 and FTS-205 (load 15.13/12.89/11.82).
+
+## CP5173 — Periodic journal groups
+
+For more than eight pending jobs, look for a cycle of two through
+eight distinct enabled keys. Verify every repeated key and fingerprint
+against its predecessor one period earlier, including a partial final
+cycle. Fall back on any mismatch. Use the period to size the map
+and entry storage, keeping full reusable entry capacity for queued
+groups through 256. At the second alias, calculate the remaining
+matches from the period instead of scanning separately for each key.
+Keep the existing committed lookups and response order.
+
+Compared bbd6330ea plus fixtures with CP5172 binary inputs, adding
+cycles of five through eight keys, a four-key cycle with a new final
+key (latechange), and four-key cycles alternating with all-unique
+groups (mixedcycle). JSON and binary tests cover a committed key
+inside a partial cycle and a late conflict. Medians of five samples
+using AllocsPerRun(10) and ten calls for TotalAlloc, both arms with
+-cpu=1. Worker rows measure eight groups and one singleton.
+
+| Mode / group size | Allocations before → after | Bytes before → after |
+| --- | ---: | ---: |
+| aliases/9 | 39 → 15 | 7616 → 3968 |
+| interleaved/9 | 55 → 31 | 7488 → 3840 |
+| interleaved/16 | 55 → 31 | 12784 → 5296 |
+| interleaved/64 | 55 → 31 | 42416 → 14448 |
+| interleaved/256 | 55 → 31 | 159154 → 50288 |
+| interleaved/257 | 71 → 39 | 254818 → 58946 |
+| three/9 | 63 → 39 | 7520 → 3872 |
+| three/16 | 63 → 39 | 12752 → 5264 |
+| three/64 | 63 → 39 | 42384 → 14416 |
+| three/256 | 63 → 39 | 159762 → 50898 |
+| three/257 | 79 → 47 | 254402 → 58578 |
+| early/9 | 63 → 39 | 7520 → 3872 |
+| four/9 | 47 → 23 | 7360 → 3712 |
+| four/16 | 103 → 47 | 13488 → 5232 |
+| four/64 | 167 → 47 | 46192 → 14642 |
+| four/256 | 231 → 47 | 175218 → 50482 |
+| four/257 | 207 → 55 | 265890 → 58194 |
+| five/9 | 39 → 15 | 7328 → 3680 |
+| five/16 | 87 → 55 | 12944 → 5264 |
+| five/64 | 199 → 55 | 46928 → 14480 |
+| five/256 | 279 → 55 | 179538 → 50834 |
+| five/257 | 295 → 63 | 274178 → 58594 |
+| six/9 | 39 → 15 | 7424 → 3776 |
+| six/16 | 71 → 47 | 12656 → 5168 |
+| six/64 | 231 → 63 | 47920 → 14576 |
+| six/256 | 327 → 63 | 183858 → 51186 |
+| six/257 | 343 → 71 | 278498 → 58978 |
+| seven/9 | 39 → 15 | 7552 → 3904 |
+| seven/16 | 55 → 31 | 12528 → 5040 |
+| seven/64 | 215 → 71 | 45744 → 14576 |
+| seven/256 | 375 → 71 | 187186 → 50546 |
+| seven/257 | 391 → 79 | 281826 → 58386 |
+| cycleeight/9 | 39 → 15 | 7616 → 3970 |
+| cycleeight/16 | 39 → 15 | 12336 → 4848 |
+| cycleeight/64 | 231 → 79 | 46064 → 15026 |
+| cycleeight/256 | 359 → 79 | 175090 → 50866 |
+| cycleeight/257 | 375 → 87 | 269730 → 58736 |
+| latechange/8 | 15 → 15 | 3536 → 3536 |
+| latechange/9 | 39 → 39 | 7330 → 7328 |
+| latechange/16 | 95 → 95 | 13328 → 13328 |
+| latechange/64 | 167 → 167 | 46162 → 46160 |
+| latechange/256 | 231 → 231 | 175314 → 175314 |
+| latechange/257 | 247 → 247 | 269954 → 269954 |
+| mixedcycle/9 | 44 → 32 | 8192 → 6368 |
+| mixedcycle/16 | 72 → 44 | 14256 → 10128 |
+| mixedcycle/64 | 104 → 44 | 48498 → 32722 |
+| mixedcycle/256 | 149 → 57 | 244452 → 182084 |
+| mixedcycle/257 | 145 → 73 | 339924 → 236660 |
+
+42 of 192 worker cases saved allocations and bytes. The remaining
+150 and all 123 gap controls matched in allocation count and varied
+by at most five bytes. The table includes all improvements and the
+late mismatch controls. At 256, eight keys saved 280 allocations and
+124,224 bytes. Validation can scan a full group before discovering a
+late mismatch. CPU timing awaits CP4493 and FTS-205 (load 12.93/12.68/12.00).

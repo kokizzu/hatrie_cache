@@ -822,6 +822,37 @@ func journalGroupReservations(batch []*commandJournalJob, maxKeys int) (int, []*
 	return reserve, keySpan, tailStart
 }
 
+// Return the period only for distinct keyed positions with identical
+// repetitions, including any partial final cycle.
+func journalKeyPeriod(batch []*commandJournalJob) int {
+	if len(batch) <= 8 || !batch[0].idempotency.enabled {
+		return 0
+	}
+	width := 1
+	for width <= 8 && batch[width].idempotency.key != batch[0].idempotency.key {
+		if !batch[width].idempotency.enabled {
+			return 0
+		}
+		width++
+	}
+	if width == 1 || width > 8 {
+		return 0
+	}
+	for i := 2; i < width; i++ {
+		for _, prior := range batch[1:i] {
+			if prior.idempotency.key == batch[i].idempotency.key {
+				return 0
+			}
+		}
+	}
+	for i := width; i < len(batch); i++ {
+		if batch[i].idempotency != batch[i-width].idempotency {
+			return 0
+		}
+	}
+	return width
+}
+
 func countJournalAliasesExactly(batch []*commandJournalJob, i, n, tailStart int) bool {
 	if i >= tailStart || (n >= 8 && n >= len(batch)/8) {
 		return true
@@ -849,6 +880,10 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		return
 	}
 	reserve, keySpan, tailStart := journalGroupReservations(batch, maxKeys)
+	period := journalKeyPeriod(batch)
+	if period != 0 {
+		reserve, keySpan = period, batch[:period]
+	}
 	// Preserve reusable capacity for a different group already queued.
 	if reserve < len(batch) && len(batch) <= 256 && len(journal.groupCommitJobs) > 0 {
 		reserve = len(batch)
@@ -891,6 +926,11 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 					// Extend only a contiguous view of this batch. Cap it so
 					// an append after a gap cannot overwrite another job.
 					entry.aliases = batch[i-n : i+1 : i+1]
+				} else if period != 0 && n == 1 {
+					// The first alias borrowed one slot. All later matches
+					// occur exactly one period apart.
+					total := 2 + (len(batch)-1-i)/period
+					entry.aliases = append(make([]*commandJournalJob, 0, total), entry.aliases[0], job)
 				} else if n == cap(entry.aliases) && countJournalAliasesExactly(batch, i, n, tailStart) {
 					// Reserve once for this key, excluding conflicting fingerprints.
 					total := n + 1

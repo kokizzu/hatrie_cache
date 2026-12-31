@@ -1060,6 +1060,31 @@ func testCommandJournalInterleavedAliases(t *testing.T, repeats int) {
 	}
 }
 
+func TestCommandJournalKeyPeriod(t *testing.T) {
+	for width := 2; width <= 9; width++ {
+		jobs := make([]*commandJournalJob, 31)
+		for i := range jobs {
+			jobs[i] = &commandJournalJob{idempotency: commandIdempotencyCheck{enabled: true, key: strconv.Itoa(i % width)}}
+		}
+		want := width
+		if width > 8 {
+			want = 0
+		}
+		if got := journalKeyPeriod(jobs); got != want {
+			t.Fatalf("width %d: got %d", width, got)
+		}
+		jobs[30].idempotency.fingerprint[0]++
+		if journalKeyPeriod(jobs) != 0 {
+			t.Fatal("accepted late conflict")
+		}
+		jobs[30].idempotency.fingerprint[0]--
+		jobs[1].idempotency.enabled = false
+		if journalKeyPeriod(jobs) != 0 {
+			t.Fatal("accepted unkeyed job")
+		}
+	}
+}
+
 func TestCommandJournalCommittedPrefix(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
 		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 1})
@@ -1128,6 +1153,15 @@ func TestCommandJournalCommittedPrefix(t *testing.T) {
 		run(278, "z")
 		run(281, append([]string{"", ""}, repeated[1:]...)...)
 		run(281, "a")
+		// A cached key can recur inside a partial cycle before eviction.
+		var cycle []string
+		for range 32 {
+			cycle = append(cycle, "b", "a", "c")
+		}
+		run(283, append(cycle, "b", "a")...)
+		run(283, "c")
+		run(285, append(cycle, "b", "conflict")...)
+		run(285, "a")
 	}
 }
 
