@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5192 Plain prefix sizing — 2026-12-31 11:42 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(PlainPrefix|CommittedPrefix|GapTail$)' GOFLAGS='-count=5 -cpu=1 -v'` on d05230b44 plus fixtures passed all five allocation samples but failed five cached sequence expectations (36.06s). Fixed the test only. `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalPlainPrefix$' GOFLAGS='-count=5 -cpu=1'` passed all five before production edits (14.60s). Candidate passed all 30 focused checks (33.89s).
+- Temporary TestCommandJournalLargeControl with GOGC=off passed five repetitions each on candidate (17.97s) and baseline (18.14s). Removed diagnostic changes. Previewed, removed and verified absence of /tmp/hatrie-cp5192.RxeJeluV, /tmp/hatrie-cp5192.8r3ak3im, /tmp/hatrie-cp5192.1nmBCyEd, /tmp/hatrie-cp5192.GvwF26qh.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (553 tests, 3 skipped, 38.51s). GOFLAGS=-race passed (507 tests, 3 skipped, 42.67s). Owned temp and journal/HTTP replicator checks empty after runs.
+
 ## CP5191 Journal gap and tail — 2026-12-31 11:35 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(GapTail|DenseSparseBoundary)' GOFLAGS='-count=5 -cpu=1 -v'` passed 50 checks on each build (200581056 with fixtures 38.27s, candidate 47.93s). Temporary TestCommandJournalLargeControl with GOGC=off passed five times each on candidate (17.31s) and baseline (18.09s). Removed diagnostic changes. Previewed, removed and verified absence of /tmp/hatrie-cp5191.PDkKS65N, /tmp/hatrie-cp5191.96wZdWUj, /tmp/hatrie-cp5191.xx9REMus, /tmp/hatrie-cp5191.eIGV0rz3.

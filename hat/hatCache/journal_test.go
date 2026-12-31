@@ -1711,6 +1711,92 @@ func TestCommandJournalDenseSparseBoundary(t *testing.T) {
 	}
 }
 
+func TestCommandJournalPlainPrefix(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		path := filepath.Join(t.TempDir(), "commands.journal")
+		j, err := OpenCommandJournalWithOptions(path, CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 4096})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.Close()
+		trie := newTestTrie(t)
+		var expected []byte
+		seen := make(map[string]uint64)
+		var seq uint64
+		// A cached first job shortens the batch before sizing. A plain
+		// first job instead leaves the original key offset intact.
+		for round, prefix := range []int{0, 512, 768, 1024} {
+			var jobs []*commandJournalJob
+			var want []uint64
+			add := func(key string) {
+				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: key}
+				check, err := newCommandIdempotencyCheck(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				jobs = append(jobs, &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, submission: newCommandJournalSubmission()})
+				if prev, ok := seen[key]; ok {
+					want = append(want, prev)
+					return
+				}
+				seq++
+				if key != "" {
+					seen[key] = seq
+				}
+				want = append(want, seq)
+				raw, err := marshalCommandJournalEntry(commandJournalEntry{
+					Version: commandJournalVersion, Sequence: seq, Request: req,
+					IdempotencyFingerprint: commandIdempotencyFingerprintData(check),
+				}, format)
+				if err != nil {
+					t.Fatal(err)
+				}
+				expected = append(expected, raw...)
+			}
+			if round == 2 {
+				add("0-0")
+				want[0] = 0 // A cached response assigns no new journal sequence.
+			}
+			for range prefix {
+				add("")
+			}
+			for i := range 256 {
+				if i == 8 {
+					for range 320 {
+						add("")
+					}
+				}
+				key := fmt.Sprintf("%d-%d", round, i)
+				add(key)
+				if i == 0 || i == 255 {
+					for range 8 {
+						add(key)
+					}
+				}
+			}
+			if round%2 == 1 {
+				for range 128 {
+					add("")
+				}
+			}
+			j.processGroupCommit(jobs)
+			for i, job := range jobs {
+				if job.submission.Status() != AsyncCommandSubmissionCompleted || job.submission.Sequence() != want[i] {
+					t.Fatalf("%s round %d job %d: sequence %d, want %d", format, round, i, job.submission.Sequence(), want[i])
+				}
+				resp, err := job.submission.Wait(context.Background())
+				if err != nil || !resp.OK || resp.Value != strconv.FormatUint(max(1, want[i]), 10) {
+					t.Fatalf("%s round %d job %d: unexpected response %+v, %v", format, round, i, resp, err)
+				}
+			}
+			actual, err := os.ReadFile(path)
+			if err != nil || !bytes.Equal(actual, expected) || j.Sequence() != seq || uint64(trie.GetCounter("counter")) != seq {
+				t.Fatalf("%s round %d: unexpected journal or counter: %v", format, round, err)
+			}
+		}
+	}
+}
+
 func TestCommandJournalGapTail(t *testing.T) {
 	for _, repeats := range []int{0, 8} {
 		t.Run(strconv.Itoa(repeats), func(t *testing.T) { testJournalDenseSparseBoundary(t, 2048, 768, repeats) })

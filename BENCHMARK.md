@@ -75827,3 +75827,65 @@ credit its change. Both affected cases retained the memory savings.
 Focused suite wall time increased from 38.27s to 47.93s. This includes
 build and host variation. CPU cost remains unverified and should be
 checked alongside CP5190 when the host gate passes.
+
+## CP5192 — Exclude the known plain prefix from pending journal tables
+
+At dispatch maxKeys covers the suffix starting at the first keyed job.
+If the first job is plain, it cannot complete from the idempotency cache,
+and the original prefix is still present. If committed jobs were removed,
+maxKeys covered the entire original batch and the prefix deduction clamps
+to zero. The ninth-key scan starts after any known plain prefix, while
+the CP5191 tail trim ends before it scans. The three deductions do not overlap.
+
+PlainPrefix compares exact JSON and binary records, responses, submission
+sequences, counter and journal sequence. It includes committed-prefix
+removal, nine copies of each boundary key, a plain gap and optional tail.
+The first test incorrectly expected the original sequence on a cached
+submission. completeCommittedJobLocked returns the cached response without
+assigning a new sequence. Corrected the expectation to zero and verified
+the original response before changing production code.
+
+PlainPrefixAllocations compares d05230b44 plus fixtures with this change.
+Of n jobs with k keys, floor((n-k)/2) start the group without keys and
+floor((n-k)/4) end it without keys. The rest of the plain jobs separate
+the first eight keys from the others. Eight full groups and a singleton,
+binary with stub sync, capacity 4,096, one P, five samples, medians of
+AllocsPerRun(10) and ten separate drains for TotalAlloc.
+
+| Keys/jobs | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| front8/1024 | 24 → 24 | 263498 → 263498 |
+| front8/2048 | 31 → 32 | 503904 → 503901 |
+| front8/2049 | 32 → 31 | 514139 → 514144 |
+| front129/1024 | 44 → 36 | 356024 → 323258 |
+| front129/2048 | 68 → 44 | 616217 → 563673 |
+| front129/2049 | 67 → 67 | 626452 → 626450 |
+| front256/1024 | 44 → 36 | 356026 → 323256 |
+| front256/2048 | 68 → 44 | 672532 → 563664 |
+| front256/2049 | 68 → 67 | 682768 → 682770 |
+| front257/1024 | 56 → 56 | 415788 → 399400 |
+| front257/2048 | 64 → 64 | 688967 → 639810 |
+| front257/2049 | 80 → 79 | 742540 → 742530 |
+| front512/1024 | 68 → 68 | 475551 → 459162 |
+| front512/2048 | 76 → 76 | 748724 → 699565 |
+| front512/2049 | 92 → 91 | 911865 → 911858 |
+| front513/1024 | 80 → 80 | 535311 → 535306 |
+| front513/2048 | 88 → 88 | 808487 → 775716 |
+| front513/2049 | 104 → 104 | 971625 → 971618 |
+
+Nine workloads saved 16,388–108,868 bytes per drain. Four of those
+also saved 8–24 allocations. Front8/2048 uses the same map on both
+builds. Its median rose from 31 to 32 allocations with both ranges
+spanning 31–32. Rechecked it and two affected workloads using the
+CP5189 diagnostic, candidate first then verified d05230b44 journal
+source. Automatic GC off, explicit GC and a warmup per cell, one P,
+five samples each measuring 20 drains together.
+
+| Keys/jobs | Allocations per 20 drains | Bytes per 20 drains |
+| --- | ---: | ---: |
+| front8/2048 | 638 → 637 | 10078032 → 10078008 |
+| front256/2048 | 1364 → 881 | 13450656 → 11273304 |
+| front512/2048 | 1523 → 1518 | 14974472 → 13991312 |
+
+The control difference reversed and its ranges overlap. Both affected
+workloads retained their byte savings. No CPU speedup claimed.

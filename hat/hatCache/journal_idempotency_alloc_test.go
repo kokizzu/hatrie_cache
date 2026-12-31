@@ -128,6 +128,11 @@ func TestCommandJournalDenseSparseAllocations(t *testing.T) {
 		[]int{257, 512, 1024, 1025})
 }
 
+func TestCommandJournalPlainPrefixAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"front8", "front129", "front256", "front257", "front512", "front513"},
+		[]int{1024, 2048, 2049})
+}
+
 func TestCommandJournalGapTailAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{"mixed8", "mixed129", "mixed256", "mixed257", "mixed512", "mixed513"},
 		[]int{1024, 2048, 2049})
@@ -201,6 +206,16 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			for i := range jobs {
 				r := req
 				switch mode {
+				case "front8", "front129", "front256", "front257", "front512", "front513":
+					keys, err := strconv.Atoi(mode[5:])
+					if err != nil {
+						t.Fatal(err)
+					}
+					plain := n - keys
+					start, end := plain/2, n-plain/4
+					if pos := i % n; (pos >= start && pos < start+8) || (pos >= end-keys+8 && pos < end) {
+						r.IdempotencyKey = strconv.Itoa(i)
+					}
 				case "mixed8", "mixed129", "mixed256", "mixed257", "mixed512", "mixed513":
 					keys, err := strconv.Atoi(mode[5:])
 					if err != nil {
