@@ -2935,6 +2935,7 @@ CP5217_CLEANUP_PENDING = """## CP5217 source-inventory validation — 2026-12-31
 - A third post-edit updater self-test failed before catalog writes because its cleanup-history assertion expected `completion receipt remain pending`, while the pending record correctly says `publication receipt remain pending`. The immediate owned-temp audit returned total 0 and `remaining: []`; the assertion now checks the recorded wording.
 - The first post-apply catalog validation stopped because `CATALOG_ADOPTION.md` referenced CP5217 while the pending progress row had no `## CP5217` heading. No catalog edits were made by the validator and the immediate owned-temp audit returned total 0 and `remaining: []`. CP5217 now has its own pending heading so the adoption ledger can validate its evidence checkpoint before publication.
 - The first focused receipt-test run stopped immediately because its fixture helper reassigned the module-level `ROOT` without declaring it global. No test temp files were created; the immediate owned-temp audit returned total 0 and `remaining: []`. The helper now declares the module root explicitly.
+- The first Jan 1 receipt self-test stopped before file writes because the completion-date guard only accepted 2026-12-31. The immediate owned-temp audit returned total 0 and `remaining: []`; the guard now accepts 2027-01-01 and the focused test exercises that date.
 - Current GitHub metadata confirms open, non-draft Tantivy PR #3402 at head `b425012048f577b4bef60ec9c70182c242e6011c`, updated 2026-12-31 07:43 UTC, with four commits and 29 files. The new `DocValueBlock`/`LoadedValues` API and `ClearOnBorrow` buffers reduce missing-value metric work per block; the upstream 364-case benchmark reports -4.6% overall (-4.3% by medians). Follow-up alternating runs confirm +8% full extended-stats and +4% full terms-with-histogram medians. The PR body documents changed `value_count` results for Text/IP missing values and possible final-digit rounding changes; no full test-suite result is supplied.
 - Hatrie has no matching typed block accessor. SQL group aggregation scans row ranges but reads each selected value through stateless `ColumnarBatch.Value`; `sqlColumnarNumericAggregate.add` handles NULL per row. FTS-253 is already implemented whole-column metadata aggregation, a distinct method. FTS-244 stays held; no exact local attempt, failure, or matched timing exists. No Hatrie code, contract, behavior, parity test, or candidate benchmark changed.
 - FTS source helper self-test passed in 0.83s before apply. The focused receipt self-test passed in 0.18s after the checkpoint-heading correction. Baseline and final catalog validators passed with FTS 262/262, 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms, and zero eligible; source-update verification passed. Every immediate owned-temp audit returned total 0 and `remaining: []`. Only the publication receipt remains pending."""
@@ -6425,8 +6426,8 @@ def receipt_cp4860(source_commit: str, completed_at: str, elapsed: str) -> None:
 def receipt_cp5217(source_commit: str, completed_at: str, elapsed: str) -> None:
     if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
         raise ValueError("source commit must be a hexadecimal Git SHA")
-    if not re.fullmatch(r"2026-12-31 [0-2][0-9]:[0-5][0-9]", completed_at):
-        raise ValueError("completion time must be 2026-12-31 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:2026-12-31|2027-01-01) (?:[01][0-9]|2[0-3]):[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2026-12-31 or 2027-01-01 HH:MM in Asia/Singapore")
     if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
         raise ValueError("elapsed time must use H:MM or MM format")
 
@@ -6446,7 +6447,7 @@ def receipt_cp5217(source_commit: str, completed_at: str, elapsed: str) -> None:
     cleanup_text = read_text(cleanup_path)
     cleanup_done = CP5217_CLEANUP_PENDING.replace(
         "Only the publication receipt remains pending.",
-        f"- Final catalog validation passed at 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms (590 represented, 270 excluded, 243 held), and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP5217 is complete and CP5218 remains open.",
+        f"Final catalog validation passed at 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms (590 represented, 270 excluded, 243 held), and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP5217 is complete and CP5218 remains open.",
     )
     cleanup_text = apply_edit(
         cleanup_text,
@@ -6485,7 +6486,7 @@ def self_test_cp5217_receipt() -> None:
         original_root = ROOT
         ROOT = fixture_root
         try:
-            receipt_cp5217("abcdef1234567890", "2026-12-31 16:45", "0:10")
+            receipt_cp5217("abcdef1234567890", "2027-01-01 04:58", "0:10")
             goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
             cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
             if goal_result.count(heading) != 1 or "Refreshed existing FTS-244 from open, non-draft Tantivy PR #3402" not in goal_result:
@@ -6494,6 +6495,8 @@ def self_test_cp5217_receipt() -> None:
                 raise AssertionError("CP5218 receipt handoff self-test failed")
             if "Source commit abcdef1234567890" not in cleanup_result or "CP5217 is complete and CP5218 remains open" not in cleanup_result:
                 raise AssertionError("CP5217 cleanup receipt self-test failed")
+            if ". - Final catalog validation" in cleanup_result:
+                raise AssertionError("CP5217 cleanup receipt bullet formatting self-test failed")
         finally:
             ROOT = original_root
     print("CP5217 receipt self-test: passed")
