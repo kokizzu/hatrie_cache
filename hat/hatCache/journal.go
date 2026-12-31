@@ -774,9 +774,8 @@ func (check *commandIdempotencyCheck) batchFingerprint() []byte {
 
 type commandJournalIdempotentGroupEntry struct {
 	// The job owns its idempotency check until completion.
-	job      *commandJournalJob
-	aliases  []*commandJournalJob
-	sequence uint64
+	job     *commandJournalJob
+	aliases []*commandJournalJob
 }
 
 func (journal *CommandJournal) completeCommittedJobLocked(job *commandJournalJob) bool {
@@ -1082,7 +1081,6 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 				failCommandJournalIdempotentGroupEntries(entries, err)
 				return
 			}
-			entry.sequence = sequence
 			journalEntry := commandJournalEntry{
 				Version:                commandJournalVersion,
 				Sequence:               sequence,
@@ -1125,16 +1123,19 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 			failCommandJournalIdempotentGroupEntries(entries, err)
 			return
 		}
-		setCommandJournalIdempotentGroupSequences(entries)
+		// A synced group has consecutive records. A retry captures its
+		// own starting sequence after rolling back the rejected suffix.
+		setCommandJournalIdempotentGroupSequences(entries, batchState.nextSequence)
 
 		rejected := -1
 		for index := range entries {
 			entry := &entries[index]
 			response := entry.job.execute()
 			if response.OK {
-				journal.idempotency.remember(entry.job.idempotency, response, entry.sequence)
+				sequence := batchState.nextSequence + uint64(index)
+				journal.idempotency.remember(entry.job.idempotency, response, sequence)
 				journal.notifyCommandJournalSubscriptions(CommandJournalRecord{
-					Sequence: entry.sequence,
+					Sequence: sequence,
 					Request:  entry.job.journalRequest,
 				})
 				completeCommandJournalIdempotentGroupEntry(entry, response)
@@ -1213,15 +1214,16 @@ func failCommandJournalIdempotentGroupEntries(entries []commandJournalIdempotent
 	}
 }
 
-func setCommandJournalIdempotentGroupSequences(entries []commandJournalIdempotentGroupEntry) {
+func setCommandJournalIdempotentGroupSequences(entries []commandJournalIdempotentGroupEntry, first uint64) {
 	for index := range entries {
 		entry := &entries[index]
+		sequence := first + uint64(index)
 		if entry.job.submission != nil {
-			entry.job.submission.setSequence(entry.sequence)
+			entry.job.submission.setSequence(sequence)
 		}
 		for _, alias := range entry.aliases {
 			if alias.submission != nil {
-				alias.submission.setSequence(entry.sequence)
+				alias.submission.setSequence(sequence)
 			}
 		}
 	}

@@ -75145,3 +75145,116 @@ controls from gains. Initial results below include the two increases.
 | pairs/1024 | 77 → 76 | 752074 → 752067 |
 | eight/1023 | 33 → 32 | 571514 → 571512 |
 | eight/1024 | 33 → 32 | 591226 → 591224 |
+
+## CP5183 — Derive journal sequence numbers after sync
+
+Each retry takes its own append state. Before sync the existing append
+path checks exhaustion and advances by one for every encoded entry.
+After successful sync the sequence is the captured first number plus
+the pending entry index. Use this for submissions, aliases, idempotency
+records and notifications. Rejected suffixes still clear submissions
+and take a new base after rollback. The serialized record is unchanged.
+Removing the redundant uint64 reduces the amd64 entry from 40 to 32
+bytes. The CP5163 limit stays at 256 entries (8 KiB payload).
+
+GroupSequenceBoundary starts at a checkpoint three below the maximum
+uint64. Preparing the group reaches the limit. Rejection in the middle
+leaves room to retry the suffix and commit one last key. The test
+checks aliases, rejected jobs, exhaustion, notifications, remembered
+sequences and counters in JSON and binary. WorkerMixedSizes checks
+the serialized bytes and every retained slot.
+
+Compare 229eb305d (CP5182 candidate) and this layout on all 493 binary
+worker cases. Eight groups plus a singleton per drain, stub sync, one P,
+medians of five samples using AllocsPerRun(10) and ten calls for
+TotalAlloc. All 487 keyed cases saved more than five bytes. Six plain
+controls bypass entry storage and stayed within three bytes. No median
+allocation count increased. Four moved down by one, within previously
+observed variability. CPU timing awaits CP4493 and FTS-205 (load
+13.51/12.28/12.23).
+
+| Workload | Cases | Minimum to maximum median bytes saved per drain |
+| --- | ---: | ---: |
+| keyed | 24 | 64 to 65552 |
+| pairs | 24 | 64 to 65552 |
+| first | 6 | 64 to 11280 |
+| middle | 6 | 64 to 11283 |
+| last | 6 | 64 to 11280 |
+| dense | 24 | 64 to 65550 |
+| plain | 6 | -2 to 3 |
+| alternating | 24 | 272 to 32784 |
+| ends | 6 | 64 to 11277 |
+| eight | 12 | 62 to 65556 |
+| nine | 12 | 64 to 65552 |
+| suffix | 12 | 62 to 65552 |
+| aliases | 12 | 64 to 26645 |
+| repeat | 6 | 16 to 1410 |
+| tail | 6 | 64 to 1408 |
+| switch | 6 | 64 to 5712 |
+| trailing | 6 | 62 to 1405 |
+| split | 6 | 18 to 1408 |
+| plainstart | 6 | 64 to 1410 |
+| bookends | 6 | 64 to 1406 |
+| shorthead | 6 | 32 to 1408 |
+| nearmiss | 6 | 64 to 11280 |
+| interleaved | 20 | 16 to 2048 |
+| three | 20 | 30 to 2048 |
+| early | 6 | 64 to 11280 |
+| four | 20 | 32 to 2048 |
+| five | 20 | 48 to 2048 |
+| six | 20 | 48 to 2048 |
+| seven | 20 | 64 to 2048 |
+| cycleeight | 20 | 62 to 2050 |
+| latechange | 6 | 48 to 1408 |
+| mixedcycle | 20 | 64 to 5778 |
+| sparse128 | 4 | 11280 to 65550 |
+| sparse129 | 4 | 11280 to 65550 |
+| sparse256 | 4 | 11280 to 65552 |
+| sparse257 | 4 | 11280 to 65554 |
+| plainone | 9 | 48 to 2050 |
+| plainhalf | 9 | 94 to 2048 |
+| plainextra | 9 | 96 to 2048 |
+| plaingap | 9 | 96 to 2046 |
+| endtwo | 9 | 30 to 2048 |
+| endseven | 9 | 64 to 2048 |
+| endeight | 9 | 96 to 2048 |
+| cachedcycle | 14 | 34 to 2050 |
+
+All unique-key sizes, plain controls and changed allocation counts follow.
+
+| Workload/jobs | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| keyed/8 | 15 → 15 | 3824 → 3760 |
+| keyed/9 | 15 → 15 | 4096 → 4000 |
+| keyed/16 | 15 → 15 | 5616 → 5424 |
+| keyed/64 | 15 → 15 | 16306 → 15922 |
+| keyed/256 | 28 → 28 | 119079 → 117671 |
+| keyed/257 | 64 → 64 | 292681 → 281401 |
+| plain/8 | 14 → 14 | 3120 → 3122 |
+| plain/9 | 14 → 14 | 3232 → 3232 |
+| plain/16 | 14 → 14 | 4144 → 4144 |
+| plain/64 | 14 → 14 | 10546 → 10544 |
+| plain/256 | 15 → 15 | 36148 → 36148 |
+| plain/257 | 23 → 23 | 54711 → 54708 |
+| keyed/511 | 76 → 76 | 482496 → 449712 |
+| keyed/512 | 76 → 76 | 507838 → 481200 |
+| keyed/513 | 88 → 88 | 592432 → 565792 |
+| keyed/1023 | 125 → 125 | 1022609 → 957057 |
+| keyed/1024 | 125 → 125 | 1042321 → 976772 |
+| keyed/1025 | 176 → 176 | 1614724 → 1549176 |
+| nine/1023 | 33 → 32 | 571512 → 505960 |
+| nine/1024 | 33 → 32 | 591221 → 525672 |
+| nine/1025 | 64 → 63 | 703416 → 637864 |
+| eight/1023 | 33 → 32 | 571516 → 505960 |
+| keyed/10 | 15 → 15 | 4320 → 4224 |
+| keyed/15 | 15 → 15 | 5424 → 5264 |
+| keyed/17 | 15 → 15 | 5888 → 5760 |
+| keyed/31 | 15 → 15 | 8754 → 8496 |
+| keyed/63 | 15 → 15 | 15536 → 14898 |
+| keyed/65 | 16 → 16 | 17042 → 16658 |
+| keyed/127 | 16 → 16 | 29492 → 28210 |
+| keyed/128 | 16 → 16 | 30900 → 30388 |
+| keyed/129 | 28 → 28 | 92002 → 91490 |
+| keyed/255 | 28 → 28 | 116135 → 114087 |
+| keyed/258 | 64 → 64 | 292681 → 281401 |
+| keyed/320 | 64 → 64 | 326601 → 305081 |

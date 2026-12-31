@@ -780,7 +780,7 @@ func TestCommandJournalWorkerPeriodicLifetime(t *testing.T) {
 			if i < wantLists && (n-1-i)/width >= 2 {
 				wantCap = (n - 1 - i) / width
 			}
-			if entry.job != nil || entry.sequence != 0 || len(entry.aliases) != 0 || cap(entry.aliases) != wantCap {
+			if entry.job != nil || len(entry.aliases) != 0 || cap(entry.aliases) != wantCap {
 				t.Fatalf("round %d: stale entry or incorrect capacity at %d", round, i)
 			}
 			for _, job := range entry.aliases[:wantCap] {
@@ -888,7 +888,7 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 				t.Fatalf("round %d: unexpected entry storage len=%d cap=%d", round, len(entries), cap(entries))
 			}
 			for _, e := range entries[:cap(entries)] {
-				if e.job != nil || e.aliases != nil || e.sequence != 0 {
+				if e.job != nil || e.aliases != nil {
 					t.Fatalf("round %d: stale journal entry", round)
 				}
 			}
@@ -1215,6 +1215,63 @@ func testCommandJournalInterleavedAliases(t *testing.T, repeats int) {
 		}
 		if j.Sequence() != want || uint64(trie.GetCounter("counter")) != want {
 			t.Fatal("unexpected journal or counter state")
+		}
+	}
+}
+
+func TestCommandJournalGroupSequenceBoundary(t *testing.T) {
+	const last = ^uint64(0)
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		path := filepath.Join(t.TempDir(), "commands.journal")
+		j, err := OpenCommandJournalWithOptions(path, CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.Close()
+		j.mu.Lock()
+		err = j.resetToCheckpointLocked(last - 3)
+		j.mu.Unlock()
+		if err != nil {
+			t.Fatal(err)
+		}
+		sub := &CommandJournalSubscription{events: make(chan CommandJournalRecord, 8), stop: make(chan struct{})}
+		j.registerCommandJournalSubscription(sub)
+		defer j.unregisterCommandJournalSubscription(sub)
+		trie := newTestTrie(t)
+		run := func(keys string, want ...uint64) {
+			t.Helper()
+			var jobs []*commandJournalJob
+			for _, key := range keys {
+				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: string(key)}
+				if key == 'x' {
+					req.Value = "bad"
+				}
+				check, err := newCommandIdempotencyCheck(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				jobs = append(jobs, &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, submission: newCommandJournalSubmission()})
+			}
+			j.processGroupCommit(jobs)
+			for i, job := range jobs {
+				if got := job.submission.Sequence(); got != want[i] {
+					t.Fatalf("%s %s job %d: sequence %d, want %d", format, keys, i, got, want[i])
+				}
+			}
+		}
+		// Preparing b reaches the limit. Rejecting x frees a slot for c.
+		run("axbabx", last-2, 0, last-1, last-2, last-1, 0)
+		run("cc", last, last)
+		run("dd", 0, 0)
+		if j.Sequence() != last || trie.GetCounter("counter") != 3 || len(sub.events) != 3 {
+			t.Fatalf("%s: unexpected sequence, counter or notification count", format)
+		}
+		for i, key := range []string{"a", "b", "c"} {
+			event := <-sub.events
+			want := last - 2 + uint64(i)
+			if event.Sequence != want || event.Request.IdempotencyKey != key || j.idempotency.entries[key].sequence != want {
+				t.Fatalf("%s: wrong notification or cached sequence for %s", format, key)
+			}
 		}
 	}
 }

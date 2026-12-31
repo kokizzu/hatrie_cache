@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5183 Journal group sequence storage — 2026-12-31 10:44 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(GroupSequenceBoundary|WorkerMixedSizes|InterleavedAliases)' GOFLAGS='-count=5 -cpu=1 -v'` passed 40 tests before implementation (16.04s). Reused 229eb305d CP5182 measurements for all 493 unchanged allocation fixtures. Candidate `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(GroupSequenceBoundary|Dense|PeriodicPlainTail|PlainTailAllocations|KeyPeriod|FinalKeyAllocations|WorkerKeyedAllocations|CommittedPrefix|WorkerMixedSizes|WorkerInterruptedLifetime|WorkerPeriodicLifetime|PeriodicAllocations|InterleavedAliases)' GOFLAGS='-count=5 -cpu=1 -v'` passed 115 tests (76.22s). Compared 2,465 observations per metric per arm. Previewed, removed and verified absence of GOTESTSUM_JSONFILE log /tmp/hatrie-cp5183.EP3jthhO.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (536 tests, 3 skipped, 16.33s). GOFLAGS=-race passed (496 tests, 3 skipped, 39.45s). Owned-temp checks and journal and HTTP replicator scans were empty after each run.
+
 ## CP5182 Sparse journal indexing — 2026-12-31 10:38 SGT
 
 - Reused c971027e8 CP5181 measurements for 477 unchanged fixtures. Added 16 cases with RUN=^TestCommandJournalDenseSparse (10 tests, 22.58s). Candidate `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(Dense|PeriodicPlainTail|PlainTailAllocations|KeyPeriod|FinalKeyAllocations|WorkerKeyedAllocations|CommittedPrefix|WorkerMixedSizes|WorkerInterruptedLifetime|WorkerPeriodicLifetime|PeriodicAllocations|InterleavedAliases)' GOFLAGS='-count=5 -cpu=1 -v'` passed 110 tests (63.54s). Compared 2,465 observations per metric per arm.
