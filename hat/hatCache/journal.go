@@ -233,6 +233,7 @@ type CommandJournal struct {
 	groupCommitDone       chan struct{}
 	groupCommitBuffer     []byte
 	groupCommitSizes      []uint32
+	groupCommitEntries    []commandJournalIdempotentGroupEntry
 	closeDone             chan struct{}
 	subscriptionWakeMu    sync.Mutex
 	subscriptionWake      chan struct{}
@@ -651,6 +652,7 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 		}
 	}
 
+	journal.groupCommitEntries = nil
 	// Retries only shrink the batch and overwrite every size they use.
 	var sizes journalRecordSizes
 	var recordSizes []uint32
@@ -789,6 +791,8 @@ func (journal *CommandJournal) completeCommittedJobLocked(job *commandJournalJob
 }
 
 func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*commandJournalJob, maxKeys int, encoded []byte, large []uint32) {
+	entries := journal.groupCommitEntries
+	journal.groupCommitEntries = nil
 	// Resolve the committed prefix before reserving space for pending jobs.
 	for len(batch) > 0 && journal.completeCommittedJobLocked(batch[0]) {
 		batch = batch[1:]
@@ -796,7 +800,9 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	if len(batch) == 0 {
 		return
 	}
-	entries := make([]commandJournalIdempotentGroupEntry, 0, len(batch))
+	if cap(entries) < len(batch) {
+		entries = make([]commandJournalIdempotentGroupEntry, 0, len(batch))
+	}
 	pendingByKey := make(map[string]int, min(maxKeys, len(batch)))
 	for i, job := range batch {
 		// The prefix scan already checked the first pending job.
@@ -842,6 +848,8 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		}
 		entries = append(entries, commandJournalIdempotentGroupEntry{job: job})
 	}
+	// Retries advance entries. Keep the original span to release every job and alias.
+	allEntries := entries
 	var sizes journalRecordSizes
 	var recordSizes []uint32
 	for len(entries) > 0 {
@@ -941,6 +949,10 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		}
 		if rejected < 0 {
 			journal.retainGroupBuffersLocked(encoded, large)
+			if cap(allEntries) <= 256 && len(journal.groupCommitJobs) > 0 {
+				clear(allEntries)
+				journal.groupCommitEntries = allEntries[:0]
+			}
 			return
 		}
 		entries = entries[rejected+1:]

@@ -73336,3 +73336,61 @@ Immediate baseline counts at 1024 and 1025 ranged from 30 to 31.
 Control medians through 64 and at 1025 matched in allocation count
 and varied by at most two bytes. CPU timing awaits CP4493 and FTS-205
 (load 10.26/9.17/9.11).
+
+## CP5163 — Queued keyed journal entries
+
+The journal adds one slice header. While jobs remain queued, retain
+at most 256 entries (10 KiB of payload on amd64). Clear the entire
+used span including aliases and rejected prefixes before reuse. Drop
+storage on unkeyed dispatch, failed writes, oversized groups or drain.
+WorkerMixedSizes checks every slot, responses, sequence and exact binary
+and JSON records across retries and changes in group size.
+
+Compared 487640104 plus fixtures against reuse. Each invocation drains
+eight full groups and a singleton in binary format with a stub sync.
+With 4096 idempotency slots, keyed uses unique keys, pairs duplicates
+adjacent keys within each group, last keys only the final job in each
+group and plain has no keys. Immediate and timed disable idempotency.
+Medians of five runs using AllocsPerRun(10) and TotalAlloc over ten
+invocations per cell, excluding fixture creation.
+
+| Mode / group size | Allocations before → after | Bytes before → after |
+| --- | ---: | ---: |
+| immediate/2 | 14 → 14 | 2352 → 2352 |
+| immediate/16 | 14 → 14 | 4144 → 4144 |
+| immediate/64 | 14 → 14 | 10546 → 10546 |
+| immediate/65 | 15 → 15 | 10898 → 10898 |
+| immediate/256 | 15 → 15 | 36151 → 36151 |
+| immediate/257 | 23 → 23 | 54708 → 54711 |
+| immediate/1024 | 24 → 23 | 214346 → 214344 |
+| immediate/1025 | 31 → 31 | 249159 → 249157 |
+| timed/2 | 17 → 17 | 2600 → 2600 |
+| timed/16 | 17 → 17 | 4392 → 4392 |
+| timed/64 | 17 → 17 | 10794 → 10794 |
+| timed/65 | 18 → 18 | 11146 → 11146 |
+| timed/256 | 18 → 18 | 36401 → 36401 |
+| timed/257 | 26 → 26 | 54960 → 54959 |
+| timed/1024 | 26 → 26 | 214592 → 214594 |
+| timed/1025 | 33 → 33 | 249408 → 249408 |
+| keyed/16 | 47 → 39 | 18082 → 13104 |
+| keyed/64 | 47 → 39 | 63138 → 44274 |
+| keyed/256 | 60 → 52 | 304153 → 227944 |
+| keyed/257 | 80 → 80 | 385161 → 385160 |
+| pairs/16 | 47 → 39 | 17312 → 12336 |
+| pairs/64 | 47 → 39 | 60066 → 41202 |
+| pairs/256 | 48 → 40 | 231588 → 155380 |
+| pairs/257 | 68 → 68 | 311124 → 311124 |
+| last/16 | 23 → 15 | 10594 → 5616 |
+| last/64 | 23 → 15 | 35170 → 16306 |
+| last/256 | 24 → 16 | 135526 → 59316 |
+| last/257 | 32 → 32 | 156775 → 156772 |
+| plain/16 | 14 → 14 | 4144 → 4144 |
+| plain/64 | 14 → 14 | 10546 → 10546 |
+| plain/256 | 15 → 15 | 36151 → 36148 |
+| plain/257 | 23 → 23 | 54708 → 54708 |
+
+All nine keyed cells through 256 saved eight allocations per drain.
+At 256 they saved 76,208 to 76,210 bytes. Controls including keyed
+257 varied by at most three bytes. Immediate 1024 ranged from 23 to
+24 allocations in both arms. CPU timing awaits CP4493 and FTS-205
+(load 8.05/8.58/8.90).

@@ -668,11 +668,12 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 		j.groupCommitJobs <- &commandJournalJob{}
 		var expected []byte
 		var seq uint64
-		for round, n := range []int{130, 65, 64, 257, 128, 66, 65} {
-			if round == 6 {
+		for round, n := range []int{130, 65, 64, 257, 128, 66, 65, 256, 128, 66, 65} {
+			keyed := round%2 == 1 || round == 0 || round >= 8
+			if round == 10 {
 				<-j.groupCommitJobs
 			}
-			fail := round == 4
+			fail := round == 4 || round == 8
 			j.writeHook = nil
 			if fail {
 				j.writeHook = func([]byte) (int, error) { return 0, errors.New("injected write failure") }
@@ -681,8 +682,11 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 			for i := range jobs {
 				key := fmt.Sprintf("%d-%d", round, i)
 				req := CacheCommandRequest{Command: "SETINT", Key: key, Value: strconv.Itoa(i)}
-				if round%2 == 1 {
+				if keyed {
 					req.IdempotencyKey = key
+					if i == 1 {
+						req = jobs[0].request
+					}
 				}
 				if i == 3 {
 					req.Value = "invalid"
@@ -692,7 +696,7 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 					t.Fatal(err)
 				}
 				jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
-				if fail || i == 3 {
+				if fail || i == 3 || (keyed && i == 1) {
 					continue
 				}
 				seq++
@@ -706,7 +710,17 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 				expected = append(expected, raw...)
 			}
 			j.processGroupCommit(jobs)
-			if (fail || round == 6) && (j.groupCommitSizes != nil || j.groupCommitBuffer != nil) {
+			keep := keyed && n <= 256 && !fail && round != 10
+			entries := j.groupCommitEntries
+			if (entries != nil) != keep || len(entries) != 0 || cap(entries) > 256 || (keep && cap(entries) < n) {
+				t.Fatalf("round %d: unexpected entry storage len=%d cap=%d", round, len(entries), cap(entries))
+			}
+			for _, e := range entries[:cap(entries)] {
+				if e.job != nil || e.aliases != nil || e.sequence != 0 {
+					t.Fatalf("round %d: stale journal entry", round)
+				}
+			}
+			if (fail || round == 10) && (j.groupCommitSizes != nil || j.groupCommitBuffer != nil) {
 				t.Fatalf("round %d retained buffers after failure or drain", round)
 			}
 			for i, job := range jobs {

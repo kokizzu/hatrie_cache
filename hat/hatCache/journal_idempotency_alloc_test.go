@@ -11,7 +11,15 @@ import (
 )
 
 func TestCommandJournalWorkerAllocations(t *testing.T) {
-	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1})
+	testJournalWorkerAllocations(t, 0, []string{"immediate", "timed"}, []int{2, 16, 64, 65, 256, 257, 1024, 1025})
+}
+
+func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"keyed", "pairs", "last", "plain"}, []int{16, 64, 256, 257})
+}
+
+func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, sizes []int) {
+	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: capacity})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -20,29 +28,56 @@ func TestCommandJournalWorkerAllocations(t *testing.T) {
 	j.nextSequence = 100000
 	trie := newTestTrie(t)
 	req := CacheCommandRequest{Command: "SETSTR", Key: "key", Value: "value"}
-	for _, mode := range []string{"immediate", "timed"} {
+	for _, mode := range modes {
 		j.groupCommitWindow = 0
 		if mode == "timed" {
 			j.groupCommitWindow = time.Hour
 		}
-		for _, n := range []int{2, 16, 64, 65, 256, 257, 1024, 1025} {
+		for _, n := range sizes {
 			j.groupCommitMaxBatch = n
 			const batches = 8
 			count := batches*n + 1
 			results := make(chan CacheCommandResponse, count)
-			job := &commandJournalJob{trie: trie, request: req, journalRequest: req, result: results}
+			jobs := make([]*commandJournalJob, count)
+			want := count
+			for i := range jobs {
+				r := req
+				switch mode {
+				case "keyed":
+					r.IdempotencyKey = strconv.Itoa(i)
+				case "pairs":
+					r.IdempotencyKey = strconv.Itoa(i/n*n + i%n/2)
+					if i%n%2 == 1 {
+						want--
+					}
+				case "last":
+					if i%n == n-1 || i == count-1 {
+						r.IdempotencyKey = strconv.Itoa(i)
+					}
+				}
+				check, err := newCommandIdempotencyCheck(r)
+				if err != nil {
+					t.Fatal(err)
+				}
+				jobs[i] = &commandJournalJob{trie: trie, request: r, journalRequest: r, idempotency: check, result: results}
+			}
 			run := func() {
+				if capacity > 0 {
+					clear(j.idempotency.entries)
+					j.idempotency.order = j.idempotency.order[:0]
+					j.idempotency.orderIndex = 0
+				}
 				// A closed, prefilled queue gives eight full groups and a final singleton.
 				j.groupCommitDone = make(chan struct{})
 				j.groupCommitJobs = make(chan *commandJournalJob, count)
-				for range count {
+				for _, job := range jobs {
 					j.groupCommitJobs <- job
 				}
 				close(j.groupCommitJobs)
 				seq := j.Sequence()
 				j.runGroupCommit()
 				j.groupCommitJobs = nil
-				if len(results) != count || j.Sequence() != seq+uint64(count) {
+				if len(results) != count || j.Sequence() != seq+uint64(want) {
 					t.Fatal("worker did not drain the queue")
 				}
 				for range count {
@@ -52,7 +87,7 @@ func TestCommandJournalWorkerAllocations(t *testing.T) {
 				}
 			}
 			allocs := testing.AllocsPerRun(10, run)
-			if (n == 64 || n == 65 || n == 256) && allocs > 20 {
+			if capacity == 0 && (n == 64 || n == 65 || n == 256) && allocs > 20 {
 				t.Errorf("unexpected allocation growth across %s worker batches", mode)
 			}
 			var before, after runtime.MemStats
