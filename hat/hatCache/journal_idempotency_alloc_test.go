@@ -10,6 +10,39 @@ import (
 	"time"
 )
 
+func TestAsyncCommandBatchTTLAllocations(t *testing.T) {
+	for _, mode := range []string{"dense", "sparse", "none"} {
+		for _, n := range []int{1, 7, 8, 9, 16, 64, 257} {
+			ttl := int64(60)
+			req := CacheCommandRequest{Command: "BATCH", Batch: make([]CacheCommandRequest, n)}
+			for i := range req.Batch {
+				req.Batch[i] = CacheCommandRequest{Command: "SET", Key: strconv.Itoa(i), Value: "v"}
+				if mode == "dense" || (mode == "sparse" && i%8 == 0) {
+					req.Batch[i].TTLSeconds = &ttl
+				}
+			}
+			var out CacheCommandRequest
+			run := func() { out = cloneAsyncCommandRequest(req) }
+			allocs := testing.AllocsPerRun(50, run)
+			if mode == "dense" && n == 64 && allocs > 10 {
+				t.Errorf("64 TTLs used %.0f allocations", allocs)
+			}
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			for range 50 {
+				run()
+			}
+			runtime.ReadMemStats(&after)
+			for i, child := range out.Batch {
+				if (child.TTLSeconds == nil) != (req.Batch[i].TTLSeconds == nil) || child.TTLSeconds != nil && *child.TTLSeconds != ttl {
+					t.Fatalf("%s/%d TTL mismatch at %d", mode, n, i)
+				}
+			}
+			t.Logf("density=%s n=%d allocations %.0f bytes %d", mode, n, allocs, (after.TotalAlloc-before.TotalAlloc)/50)
+		}
+	}
+}
+
 func TestMonitoringAsyncCommandReceiptAllocations(t *testing.T) {
 	for _, tracked := range []bool{false, true} {
 		for _, n := range []int{-1, 0, 1, 16, 64} {

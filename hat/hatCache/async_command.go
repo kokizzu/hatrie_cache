@@ -302,13 +302,39 @@ func (job *commandJournalJob) finishSync(response CacheCommandResponse) {
 	job.result <- response
 }
 
+// Keep dense sibling TTLs in small, pointer-free blocks. Each child owns
+// a distinct slot and retaining one TTL keeps at most 64 bytes alive.
+func cloneBatchTTLBlock(batch []CacheCommandRequest) *[8]int64 {
+	if len(batch) < 8 {
+		return nil
+	}
+	for i := range 8 {
+		if batch[i].TTLSeconds == nil {
+			return nil
+		}
+	}
+	return new([8]int64)
+}
+
 func cloneAsyncCommandRequest(request CacheCommandRequest) CacheCommandRequest {
 	out := request
 	out.Values = cloneAsyncCommandValues(request.Values)
 	if request.Batch != nil {
 		out.Batch = make([]CacheCommandRequest, len(request.Batch))
+		var ttls *[8]int64
 		for index, nested := range request.Batch {
+			slot := index % len(ttls)
+			if slot == 0 {
+				ttls = cloneBatchTTLBlock(request.Batch[index:])
+			}
+			if ttls != nil {
+				ttls[slot] = *nested.TTLSeconds
+				nested.TTLSeconds = nil
+			}
 			out.Batch[index] = cloneAsyncCommandRequest(nested)
+			if ttls != nil {
+				out.Batch[index].TTLSeconds = &ttls[slot]
+			}
 		}
 	}
 	if request.Pairs != nil {

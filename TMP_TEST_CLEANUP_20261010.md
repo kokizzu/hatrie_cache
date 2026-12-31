@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5208 Dense batch TTL copies — 2026-12-31 13:34 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test(AsyncCommandBatchTTL|MonitoringAsyncCommandReceiptAllocations)' GOFLAGS='-count=5 -cpu=1 -v'` passed 15 tests each on b97d95398 with fixtures (15.84s plus 25.84s slot wait) and candidate (15.88s). Between builds `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestAsyncCommandBatchTTLAllocations' GOFLAGS='-count=1 -cpu=1'` failed as expected at 65 allocations (15.06s). Exact cleanup preview, apply and verification removed /tmp/hatrie-cp5208.6UdC9fNO and /tmp/hatrie-cp5208.xxd9BWTW.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(AsyncCommand|SubmitAsync|SlowCommand|DirtyTracker|CommandJournalGroupCommit|MonitoringCommand|Idempotency|SubmissionAllocations|CH009|Atomic|MZ050|JournalSubscription)'` passed 117 tests (2.97s). GOFLAGS=-race passed 114 (34.52s) excluding allocation fixtures. Owned temporary checks empty.
+
 ## CP5207 Async HTTP admission checks — 2026-12-31 13:30 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestMonitoringAsyncCommandReceipt(Fingerprint|DynamicValues)' GOFLAGS='-count=5 -cpu=1 -v'` on ca1e44230 initially failed (15.53s) because both formats rebuild the check from absolute expiry during Replay. Separated reopen from explicit replay and verified 20 baseline tests (14.95s). `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestMonitoringAsyncCommandReceiptAllocations' GOFLAGS='-count=1 -cpu=1'` failed as expected at 11 allocations for plain writes (14.69s).

@@ -76905,3 +76905,58 @@ fixture, one P, five repetitions, 50 calls per metric, stubbed sync.
 
 Both metrics improved in all ten cases. The extra batch traversal
 and fallback CPU costs await stable controls under CP4493.
+
+## CP5208 — Dense batch TTL copies
+
+Compared b97d95398 plus fixtures with eight independent int64 slots
+per full group of eight sibling TTLs. A partial group or one with a
+missing TTL uses the existing per-value copies. Journal subscriptions
+can retain individual values. A single retained pointer can now keep
+64 bytes of scalar storage alive, bounded independently of batch size.
+No pointer to another request or pool is retained by that block.
+
+TestAsyncCommandBatchTTLOwnership checks repeated source pointers,
+missing fields, nested copies, two clones and independent mutations.
+TestAsyncCommandBatchTTLAllocations measures clone alone with TTLs
+on every child, every eighth child or none. The HTTP rows use the
+CP5205 receipt workload with tracking off and on. Five repetitions at
+one P, AllocsPerRun(50) and a separate 50-call TotalAlloc delta.
+
+| Workload/size | Median allocations per call | Median bytes per call |
+| --- | ---: | ---: |
+| dense/1 | 2 → 2 | 232 → 232 |
+| dense/7 | 8 → 8 | 1592 → 1592 |
+| dense/8 | 9 → 2 | 1856 → 1856 |
+| dense/9 | 10 → 3 | 2120 → 2120 |
+| dense/16 | 17 → 3 | 4224 → 4224 |
+| dense/64 | 65 → 9 | 14848 → 14848 |
+| dense/257 | 258 → 34 | 59400 → 59400 |
+| sparse/1 | 2 → 2 | 232 → 232 |
+| sparse/7 | 2 → 2 | 1544 → 1544 |
+| sparse/8 | 2 → 2 | 1800 → 1800 |
+| sparse/9 | 3 → 3 | 2064 → 2064 |
+| sparse/16 | 3 → 3 | 4112 → 4112 |
+| sparse/64 | 9 → 9 | 14400 → 14400 |
+| sparse/257 | 34 → 34 | 57608 → 57608 |
+| none/1 | 1 → 1 | 224 → 224 |
+| none/7 | 1 → 1 | 1536 → 1536 |
+| none/8 | 1 → 1 | 1792 → 1792 |
+| none/9 | 1 → 1 | 2048 → 2048 |
+| none/16 | 1 → 1 | 4096 → 4096 |
+| none/64 | 1 → 1 | 14336 → 14336 |
+| none/257 | 1 → 1 | 57344 → 57344 |
+| off/plain | 9 → 9 | 1724 → 1724 |
+| off/TTL | 11 → 11 | 1756 → 1756 |
+| off/1 | 17 → 17 | 2612 → 2612 |
+| off/16 | 32 → 18 | 17166 → 17166 |
+| off/64 | 80 → 24 | 61071 → 61071 |
+| on/plain | 9 → 9 | 1724 → 1724 |
+| on/TTL | 11 → 11 | 1756 → 1756 |
+| on/1 | 17 → 17 | 2612 → 2612 |
+| on/16 | 32 → 18 | 17167 → 17166 |
+| on/64 | 80 → 24 | 61071 → 61071 |
+
+Five dense clones and four HTTP cases used fewer allocations.
+The other 22 cases were flat. No median bytes increased. Treat the
+one-byte difference as noise. CPU cost of the block checks awaits
+stable controls under CP4493.

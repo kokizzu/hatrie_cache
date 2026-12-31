@@ -11,6 +11,40 @@ import (
 	"time"
 )
 
+func TestAsyncCommandBatchTTLOwnership(t *testing.T) {
+	ttl := int64(42)
+	req := CacheCommandRequest{Batch: make([]CacheCommandRequest, 26)}
+	for i := range req.Batch {
+		if i != 11 {
+			req.Batch[i].TTLSeconds = &ttl
+		}
+	}
+	req.Batch[0].Batch = []CacheCommandRequest{{TTLSeconds: &ttl}}
+	a, b := cloneAsyncCommandRequest(req), cloneAsyncCommandRequest(req)
+	ttl++
+	seen := make(map[*int64]bool)
+	for _, copy := range []CacheCommandRequest{a, b} {
+		for i, child := range copy.Batch {
+			if i == 11 {
+				if child.TTLSeconds != nil {
+					t.Fatal("missing TTL became present")
+				}
+				continue
+			}
+			p := child.TTLSeconds
+			if p == nil || *p != 42 || seen[p] {
+				t.Fatalf("TTL not independent at %d", i)
+			}
+			seen[p] = true
+			*p = int64(i)
+		}
+	}
+	*a.Batch[0].Batch[0].TTLSeconds = 99
+	if ttl != 43 || *b.Batch[0].Batch[0].TTLSeconds != 42 || *a.Batch[0].TTLSeconds != 0 {
+		t.Fatal("nested TTL aliased")
+	}
+}
+
 func TestCommandJournalSubmitAsyncCommandReturnsBeforeDurableApply(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "commands.journal")
 	trie := CreateHatTrie()
