@@ -73861,3 +73861,152 @@ At 256, repeat saved 108,864 bytes and 24 allocations, switch saved
 equal allocations. Other allocation medians matched and their byte
 medians varied by at most four bytes. Checking the run adds key
 comparisons. CPU timing awaits CP4493 and FTS-205 (load 16.75/12.98/11.29).
+
+## CP5169 — Repeated trailing journal keys
+
+Reserve one slot for a trailing run of more than eight identical
+keys. Scan only the span remaining after the leading run to avoid
+double counting. The journal still resolves every job in order.
+Queued groups through 256 keep full reusable entry capacity.
+MixedSizes checks exact JSON and binary bytes across leading and
+trailing runs, rollback, failed writes and drain. CommittedPrefix
+checks a plain prefix before a repeated key with a conflict and retry.
+
+Compared 689530580 plus fixtures against the CP5168 binary queue
+workload. Trailing starts with distinct keys then repeats one new
+key from floor(n/2). Split uses two runs of different keys. Plainstart
+has a plain first half and repeats one key in the second. Bookends
+uses one key in the first quarter and last half with distinct keys
+in between. Each drain has eight full groups and a singleton.
+Medians of five samples using AllocsPerRun(10) and ten invocations
+for TotalAlloc per cell.
+
+| Mode / group size | Allocations before → after | Bytes before → after |
+| --- | ---: | ---: |
+| keyed/8 | 15 → 15 | 3824 → 3824 |
+| keyed/9 | 39 → 39 | 7744 → 7744 |
+| keyed/16 | 39 → 39 | 13104 → 13106 |
+| keyed/64 | 39 → 39 | 44274 → 44274 |
+| keyed/256 | 52 → 52 | 227943 → 227945 |
+| keyed/257 | 80 → 80 | 385159 → 385159 |
+| pairs/8 | 15 → 15 | 3440 → 3440 |
+| pairs/9 | 39 → 39 | 7328 → 7328 |
+| pairs/16 | 39 → 39 | 12336 → 12336 |
+| pairs/64 | 39 → 39 | 41200 → 41202 |
+| pairs/256 | 40 → 40 | 155380 → 155380 |
+| pairs/257 | 68 → 68 | 311124 → 311124 |
+| first/8 | 15 → 15 | 3826 → 3824 |
+| first/9 | 15 → 15 | 4096 → 4096 |
+| first/16 | 15 → 15 | 5616 → 5616 |
+| first/64 | 15 → 15 | 16306 → 16306 |
+| first/256 | 16 → 16 | 59319 → 59316 |
+| first/257 | 32 → 32 | 156775 → 156772 |
+| middle/8 | 15 → 15 | 3824 → 3824 |
+| middle/9 | 15 → 15 | 4098 → 4096 |
+| middle/16 | 15 → 15 | 5616 → 5616 |
+| middle/64 | 15 → 15 | 16306 → 16306 |
+| middle/256 | 16 → 16 | 59319 → 59319 |
+| middle/257 | 32 → 32 | 156775 → 156775 |
+| last/8 | 15 → 15 | 3824 → 3824 |
+| last/9 | 15 → 15 | 4096 → 4096 |
+| last/16 | 15 → 15 | 5616 → 5616 |
+| last/64 | 15 → 15 | 16304 → 16306 |
+| last/256 | 16 → 16 | 59316 → 59319 |
+| last/257 | 32 → 32 | 156775 → 156775 |
+| dense/8 | 15 → 15 | 3824 → 3824 |
+| dense/9 | 15 → 15 | 4096 → 4096 |
+| dense/16 | 39 → 39 | 9264 → 9264 |
+| dense/64 | 39 → 39 | 30962 → 30962 |
+| dense/256 | 52 → 52 | 171623 → 171623 |
+| dense/257 | 68 → 68 | 269079 → 269079 |
+| plain/8 | 14 → 14 | 3120 → 3120 |
+| plain/9 | 14 → 14 | 3232 → 3232 |
+| plain/16 | 14 → 14 | 4144 → 4144 |
+| plain/64 | 14 → 14 | 10544 → 10544 |
+| plain/256 | 15 → 15 | 36148 → 36151 |
+| plain/257 | 23 → 23 | 54708 → 54708 |
+| alternating/8 | 19 → 19 | 4832 → 4832 |
+| alternating/9 | 31 → 31 | 7120 → 7120 |
+| alternating/16 | 31 → 31 | 11522 → 11522 |
+| alternating/64 | 31 → 31 | 38402 → 38402 |
+| alternating/256 | 32 → 32 | 146439 → 146439 |
+| alternating/257 | 52 → 52 | 227444 → 227447 |
+| ends/8 | 15 → 15 | 3824 → 3824 |
+| ends/9 | 15 → 15 | 4096 → 4096 |
+| ends/16 | 15 → 15 | 5616 → 5616 |
+| ends/64 | 15 → 15 | 16306 → 16306 |
+| ends/256 | 16 → 16 | 59316 → 59319 |
+| ends/257 | 32 → 32 | 156772 → 156772 |
+| eight/8 | 15 → 15 | 3826 → 3824 |
+| eight/9 | 15 → 15 | 4096 → 4096 |
+| eight/16 | 15 → 15 | 5618 → 5616 |
+| eight/64 | 15 → 15 | 16306 → 16306 |
+| eight/256 | 16 → 16 | 59316 → 59316 |
+| eight/257 | 32 → 32 | 156772 → 156772 |
+| nine/8 | 15 → 15 | 3824 → 3824 |
+| nine/9 | 39 → 39 | 7744 → 7744 |
+| nine/16 | 39 → 39 | 9264 → 9264 |
+| nine/64 | 39 → 39 | 19954 → 19954 |
+| nine/256 | 40 → 40 | 62964 → 62964 |
+| nine/257 | 56 → 56 | 160423 → 160420 |
+| suffix/8 | 15 → 15 | 3824 → 3824 |
+| suffix/9 | 39 → 39 | 7744 → 7744 |
+| suffix/16 | 39 → 39 | 13104 → 13104 |
+| suffix/64 | 39 → 39 | 30962 → 30962 |
+| suffix/256 | 52 → 52 | 171624 → 171620 |
+| suffix/257 | 68 → 68 | 269079 → 269079 |
+| aliases/8 | 15 → 15 | 3824 → 3824 |
+| aliases/9 | 39 → 39 | 7618 → 7616 |
+| aliases/16 | 39 → 39 | 12336 → 12336 |
+| aliases/64 | 39 → 39 | 27888 → 16882 |
+| aliases/256 | 40 → 40 | 99060 → 50162 |
+| aliases/257 | 56 → 48 | 193698 → 63090 |
+| repeat/8 | 15 → 15 | 3152 → 3152 |
+| repeat/9 | 15 → 15 | 3296 → 3296 |
+| repeat/16 | 15 → 15 | 4176 → 4176 |
+| repeat/64 | 15 → 15 | 10256 → 10256 |
+| repeat/256 | 15 → 15 | 33808 → 33810 |
+| repeat/257 | 23 → 23 | 41410 → 41408 |
+| tail/8 | 15 → 15 | 3536 → 3536 |
+| tail/9 | 39 → 39 | 7424 → 7424 |
+| tail/16 | 39 → 39 | 12464 → 12464 |
+| tail/64 | 39 → 39 | 28016 → 28018 |
+| tail/256 | 52 → 52 | 160164 → 160164 |
+| tail/257 | 60 → 60 | 173092 → 173092 |
+| switch/8 | 16 → 16 | 3920 → 3920 |
+| switch/9 | 28 → 28 | 6016 → 6016 |
+| switch/16 | 28 → 28 | 9456 → 9458 |
+| switch/64 | 28 → 28 | 30384 → 30386 |
+| switch/256 | 41 → 41 | 173604 → 173604 |
+| switch/257 | 57 → 57 | 227732 → 227732 |
+| trailing/8 | 15 → 15 | 3536 → 3536 |
+| trailing/9 | 39 → 39 | 7328 → 7328 |
+| trailing/16 | 39 → 39 | 12464 → 12464 |
+| trailing/64 | 39 → 39 | 41329 → 28016 |
+| trailing/256 | 52 → 52 | 216484 → 160164 |
+| trailing/257 | 68 → 60 | 311124 → 173092 |
+| split/8 | 15 → 15 | 3248 → 3248 |
+| split/9 | 39 → 39 | 7042 → 7040 |
+| split/16 | 39 → 39 | 11760 → 11760 |
+| split/64 | 39 → 15 | 25008 → 10352 |
+| split/256 | 39 → 15 | 86450 → 33906 |
+| split/257 | 47 → 23 | 99378 → 41538 |
+| plainstart/8 | 15 → 15 | 3536 → 3536 |
+| plainstart/9 | 15 → 15 | 3680 → 3680 |
+| plainstart/16 | 15 → 15 | 4976 → 4976 |
+| plainstart/64 | 39 → 15 | 28016 → 13362 |
+| plainstart/256 | 40 → 16 | 100404 → 47858 |
+| plainstart/257 | 55 → 24 | 194996 → 60786 |
+| bookends/8 | 39 → 39 | 4240 → 4240 |
+| bookends/9 | 63 → 63 | 8032 → 8032 |
+| bookends/16 | 63 → 63 | 13840 → 13840 |
+| bookends/64 | 63 → 63 | 33776 → 26610 |
+| bookends/256 | 64 → 64 | 124818 → 100242 |
+| bookends/257 | 72 → 72 | 140564 → 110482 |
+
+Fifteen cases saved bytes and eight also saved allocations. At 256,
+split saved 52,544 bytes and 24 allocations, plainstart saved 52,546
+bytes and 24 allocations, and trailing saved 56,320 bytes with equal
+allocations. Other controls varied by at most four bytes with equal
+allocation counts. The extra scan compares keys in the trailing run.
+CPU timing awaits CP4493 and FTS-205 (load 10.64/10.91/10.80).

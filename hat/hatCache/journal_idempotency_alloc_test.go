@@ -18,6 +18,7 @@ func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{
 		"keyed", "pairs", "first", "middle", "last", "dense", "plain", "alternating",
 		"ends", "eight", "nine", "suffix", "aliases", "repeat", "tail", "switch",
+		"trailing", "split", "plainstart", "bookends",
 	}, []int{8, 9, 16, 64, 256, 257})
 }
 
@@ -46,6 +47,22 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			for i := range jobs {
 				r := req
 				switch mode {
+				case "trailing", "split", "plainstart", "bookends":
+					pos := i % n
+					if mode == "plainstart" && pos < n/2 {
+						break
+					}
+					origin := pos
+					if pos >= n/2 {
+						origin = n / 2
+					}
+					if (mode == "split" && pos < n/2) || (mode == "bookends" && (pos < n/4 || pos >= n/2)) {
+						origin = 0
+					}
+					r.IdempotencyKey = strconv.Itoa(i - pos + origin)
+					if origin != pos {
+						want--
+					}
 				case "repeat", "tail", "switch":
 					r.IdempotencyKey = strconv.Itoa(i)
 					if i%n != 0 && (mode == "repeat" || (mode == "tail" && i%n < n/2) || (mode == "switch" && i/n%2 == 0)) {
@@ -131,8 +148,15 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 				}
 			}
 			allocs := testing.AllocsPerRun(10, run)
-			if (mode == "first" || mode == "middle" || mode == "ends" || mode == "eight" || mode == "repeat") && n <= 256 && allocs > 20 {
-				t.Errorf("unexpected allocations for %s keys at size %d: %.0f", mode, n, allocs)
+			switch mode {
+			case "first", "middle", "ends", "eight", "repeat", "plainstart":
+				if n <= 256 && allocs > 20 {
+					t.Errorf("unexpected allocations for %s keys at size %d: %.0f", mode, n, allocs)
+				}
+			case "split":
+				if n >= 64 && n <= 256 && allocs > 20 {
+					t.Errorf("unexpected allocations for split runs at size %d: %.0f", n, allocs)
+				}
 			}
 			if capacity == 0 && (n == 64 || n == 65 || n == 256) && allocs > 20 {
 				t.Errorf("unexpected allocation growth across %s worker batches", mode)

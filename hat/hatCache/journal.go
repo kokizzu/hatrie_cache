@@ -790,6 +790,36 @@ func (journal *CommandJournal) completeCommittedJobLocked(job *commandJournalJob
 	return duplicate
 }
 
+// Size storage only. The caller still processes every alias and conflict.
+func journalGroupReservations(batch []*commandJournalJob, maxKeys int) (int, []*commandJournalJob) {
+	reserve := len(batch)
+	keySpan := batch[len(batch)-min(maxKeys, len(batch)):]
+	if len(batch) > 8 && batch[0].idempotency.enabled {
+		key := batch[0].idempotency.key
+		run := 1
+		for run < len(batch) && batch[run].idempotency.enabled && batch[run].idempotency.key == key {
+			run++
+		}
+		if run > 8 {
+			reserve -= run - 1
+			keySpan = batch[run-1:]
+		}
+	}
+	// Only inspect the remaining span so a single run cannot be counted twice.
+	if n := len(keySpan); n > 8 && keySpan[n-1].idempotency.enabled {
+		key := keySpan[n-1].idempotency.key
+		start := n - 1
+		for start > 0 && keySpan[start-1].idempotency.enabled && keySpan[start-1].idempotency.key == key {
+			start--
+		}
+		if n-start > 8 {
+			reserve -= n - start - 1
+			keySpan = keySpan[:start+1]
+		}
+	}
+	return reserve, keySpan
+}
+
 func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*commandJournalJob, maxKeys int, encoded []byte, large []uint32) {
 	entries := journal.groupCommitEntries
 	journal.groupCommitEntries = nil
@@ -800,29 +830,16 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	if len(batch) == 0 {
 		return
 	}
-	// A leading run of the same pending key needs one entry, even
-	// when some requests conflict. Keep the full batch for responses.
-	reserve := len(batch)
-	if len(batch) > 8 && batch[0].idempotency.enabled {
-		key := batch[0].idempotency.key
-		run := 1
-		for run < len(batch) && batch[run].idempotency.enabled && batch[run].idempotency.key == key {
-			run++
-		}
-		if run > 8 {
-			maxKeys = len(batch) - run + 1
-			// Preserve reusable capacity for a different group already queued.
-			if len(batch) > 256 || len(journal.groupCommitJobs) == 0 {
-				reserve = maxKeys
-			}
-		}
+	reserve, keySpan := journalGroupReservations(batch, maxKeys)
+	// Preserve reusable capacity for a different group already queued.
+	if reserve < len(batch) && len(batch) <= 256 && len(journal.groupCommitJobs) > 0 {
+		reserve = len(batch)
 	}
 	if cap(entries) < reserve {
 		entries = make([]commandJournalIdempotentGroupEntry, 0, reserve)
 	}
 	// Plain jobs after the last key still execute but need no map slots.
 	// Stop once the hint fits in a single small map.
-	keySpan := batch[len(batch)-min(maxKeys, len(batch)):]
 	for len(keySpan) > 8 && !keySpan[len(keySpan)-1].idempotency.enabled {
 		keySpan = keySpan[:len(keySpan)-1]
 	}

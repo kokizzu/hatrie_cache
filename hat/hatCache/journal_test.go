@@ -675,8 +675,10 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 			}
 			fail := round == 4 || round == 8
 			run, invalid := 2, 3
+			last := n - 1
 			if round == 5 || round == 8 || round == 10 {
 				run, invalid = 32, 33
+				last = n - 16
 			}
 			j.writeHook = nil
 			if fail {
@@ -695,6 +697,9 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 					if i > 0 && i < run {
 						req = jobs[0].request
 					}
+					if i > last {
+						req = jobs[last].request
+					}
 				}
 				if i == invalid {
 					req.Value = "invalid"
@@ -704,7 +709,7 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 					t.Fatal(err)
 				}
 				jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
-				if fail || i == invalid || (keyed && i > 0 && i < run) {
+				if fail || i == invalid || i > last || (keyed && i > 0 && i < run) {
 					continue
 				}
 				seq++
@@ -1099,6 +1104,9 @@ func TestCommandJournalCommittedPrefix(t *testing.T) {
 		run(276, "z")
 		run(277, repeated[1:]...)
 		run(277, "a")
+		run(278, "z")
+		run(281, append([]string{"", ""}, repeated[1:]...)...)
+		run(281, "a")
 	}
 }
 
