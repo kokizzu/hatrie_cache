@@ -1045,7 +1045,9 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 			}
 			entryCapacity--
 		}
-		maxInserts = min(maxInserts, entryCapacity)
+		// Plain trailing jobs need entries but cannot belong to a keyed pair.
+		plainTail := len(batch) - keyEnd
+		maxInserts = min(maxInserts, entryCapacity-plainTail)
 	}
 	var local [512]uint16
 	var slots journalPendingSlots

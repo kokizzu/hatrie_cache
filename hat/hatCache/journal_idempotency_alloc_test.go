@@ -35,6 +35,12 @@ func TestCommandJournalPairPrefixLargeAllocations(t *testing.T) {
 		[]int{2048, 2049, 4096, 4097})
 }
 
+func TestCommandJournalPairTailAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"pairtail8", "pairtail9", "pairtail256", "pairtail257",
+		"pairtail512", "pairtail513", "pairtail1024", "pairtail1025", "pairtail2048", "pairtail2049",
+		"pairs", "keyed"}, []int{4352})
+}
+
 func TestCommandJournalQueuedTransitions(t *testing.T) {
 	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 4096})
 	if err != nil {
@@ -356,6 +362,16 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 					}
 				case "keyed":
 					r.IdempotencyKey = strconv.Itoa(i)
+				case "pairtail8", "pairtail9", "pairtail256", "pairtail257", "pairtail512", "pairtail513",
+					"pairtail1024", "pairtail1025", "pairtail2048", "pairtail2049":
+					pairs, err := strconv.Atoi(mode[len("pairtail"):])
+					if err != nil {
+						t.Fatal(err)
+					}
+					if pos := i % n; pos < 2*pairs {
+						r.IdempotencyKey = strconv.Itoa(i - pos%2)
+						want -= pos % 2
+					}
 				case "pairs", "halfpairs", "switchpairs":
 					if (mode == "halfpairs" && i%n >= n/2) || (mode == "switchpairs" && i/n%2 != 0) {
 						r.IdempotencyKey = strconv.Itoa(i)

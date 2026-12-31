@@ -1232,9 +1232,14 @@ func TestCommandJournalPairPrefix(t *testing.T) {
 		j.groupCommitJobs = queue
 		var expected []byte
 		var seq uint64
-		cases := []struct{ size, pairs int }{
-			{257, 128}, {257, 0}, {257, 96}, {257, 1},
-			{512, 256}, {513, 256}, {2049, 512}, {4096, 2048}, {4097, 2048},
+		cases := []struct {
+			size, pairs int
+			plainTail   bool
+		}{
+			{257, 128, false}, {257, 0, false}, {257, 96, false}, {257, 1, false},
+			{512, 256, false}, {513, 256, false}, {2049, 512, false}, {4096, 2048, false},
+			{257, 8, true}, {257, 9, true}, {768, 256, true}, {768, 257, true},
+			{4352, 2048, true}, {4352, 2049, true}, {4097, 2048, false},
 		}
 		for round, tc := range cases {
 			pairs := tc.pairs
@@ -1249,7 +1254,7 @@ func TestCommandJournalPairPrefix(t *testing.T) {
 				if i == 7 && pairs > 3 {
 					req.Value = "2"
 				}
-				if i == 2*pairs {
+				if i == 2*pairs || (tc.plainTail && i > 2*pairs) {
 					req.IdempotencyKey = ""
 				}
 				check, err := newCommandIdempotencyCheck(req)

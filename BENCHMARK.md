@@ -76113,3 +76113,54 @@ fewer median bytes per 100 drains. The initial upward movements did
 not persist. No gain credited for control variation. The ordinary suite
 took 64.93s before and 68.50s after including build and host variation.
 No throughput or latency claim.
+
+## CP5196 — Exclude trailing plain jobs from paired journal index sizing
+
+The pair scan only counts enabled jobs. The plain suffix already
+identified by keyEnd is disjoint from those pairs. Subtract its length
+from the paired entry bound for index sizing only. Preserve the entry
+reservation for all plain jobs and keep the smaller independent bound
+from journalPendingKeyBound. No new scan or change to retention.
+
+PairPrefix checks exact JSON and binary records, counters, conflicting
+requests, submission status and sequence, and buffer release at 8/9,
+256/257 and 2,048/2,049 pairs followed by plain jobs. Compare 1fed26153
+plus tests against the change. PairTailAllocations uses eight full
+4,352-job binary groups and one singleton, stub sync, capacity 4,096,
+one P, five samples. Medians of AllocsPerRun(10) and ten separate
+drains for TotalAlloc. The number after pairtail counts pairs. Pairs
+and keyed have no plain suffix.
+
+| Mode/size | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| pairtail8/4352 | 42 → 42 | 2050199 → 2050199 |
+| pairtail9/4352 | 42 → 42 | 2050196 → 2050204 |
+| pairtail256/4352 | 62 → 54 | 2044420 → 2028044 |
+| pairtail257/4352 | 74 → 75 | 2120569 → 2104185 |
+| pairtail512/4352 | 86 → 86 | 2114791 → 2098404 |
+| pairtail513/4352 | 98 → 98 | 2207319 → 2174553 |
+| pairtail1024/4352 | 134 → 134 | 2232999 → 2200233 |
+| pairtail1025/4352 | 210 → 146 | 3100960 → 2292764 |
+| pairtail2048/4352 | 306 → 243 | 4912016 → 4103822 |
+| pairtail2049/4352 | 306 → 306 | 4912016 → 4912014 |
+| pairs/4352 | 319 → 318 | 4971781 → 4971776 |
+| keyed/4352 | 580 → 580 | 6343324 → 6343316 |
+
+Seven workloads saved 16,376–808,196 bytes per drain. At 1,025 and
+2,048 pairs the bound now fits the 8 KiB table. The 2,049-pair case
+still uses the map. At nine pairs median bytes rose by eight, and at
+257 pairs median allocations rose by one. Rechecked both plus the
+1,025-pair transition using CP5189's diagnostic with 40 drains per
+sample, five samples, automatic GC disabled, explicit GC and one warmup
+per cell. Candidate first, then verified 1fed26153 journal source.
+
+| Mode/size | Allocations per 40 drains | Bytes per 40 drains |
+| --- | ---: | ---: |
+| pairtail9/4352 | 1680 → 1680 | 82007680 → 82007680 |
+| pairtail257/4352 | 2963 → 2954 | 84822472 → 84166896 |
+| pairtail1025/4352 | 8410 → 5830 | 124038000 → 91709840 |
+
+At nine pairs both medians matched. At 257 pairs allocation ranges
+overlapped (2,957–2,974 vs 2,949–2,976). Neither increase persisted.
+No gain attributed to control variation. Ordinary suite wall times
+were 48.28s and 48.23s including build. CPU timing awaits stable controls.
