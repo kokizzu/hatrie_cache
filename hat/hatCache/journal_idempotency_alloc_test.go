@@ -3,12 +3,60 @@
 package hatCache
 
 import (
+	"encoding/json"
 	"path/filepath"
 	"runtime"
 	"strconv"
 	"testing"
 	"time"
 )
+
+func TestCommandIdempotencyBatchMarshalErrorAllocations(t *testing.T) {
+	req := CacheCommandRequest{Command: "BATCH", Batch: make([]CacheCommandRequest, 16)}
+	req.Batch[15].Values = []any{make(chan int)}
+	measure := func(marshal func(CacheCommandRequest) ([]byte, error)) float64 {
+		return testing.AllocsPerRun(50, func() {
+			if _, err := marshal(req); err == nil {
+				t.Fatal("expected marshal error")
+			}
+		})
+	}
+	base := measure(func(r CacheCommandRequest) ([]byte, error) {
+		return json.Marshal(commandIdempotencyFingerprintRequestFrom(r, true))
+	})
+	if got := measure(marshalCommandFingerprint); got > base {
+		t.Fatalf("marshal failure allocations %.0f > %.0f", got, base)
+	}
+}
+
+func TestCommandIdempotencyBatchAllocations(t *testing.T) {
+	for _, n := range []int{0, 1, 7, 8, 9, 16, 32, 64, 65, 256} {
+		req := CacheCommandRequest{Command: "BATCH", IdempotencyKey: "id", Batch: make([]CacheCommandRequest, n)}
+		for i := range req.Batch {
+			req.Batch[i] = CacheCommandRequest{Command: "SET", Key: strconv.Itoa(i), Value: "value"}
+		}
+		want, err := newCommandIdempotencyCheck(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		run := func() {
+			if got, err := newCommandIdempotencyCheck(req); err != nil || got != want {
+				t.Fatalf("batch %d: %v", n, err)
+			}
+		}
+		allocs := testing.AllocsPerRun(50, run)
+		if n == 64 && allocs > 2 {
+			t.Errorf("64-command check used %.0f allocations", allocs)
+		}
+		var before, after runtime.MemStats
+		runtime.ReadMemStats(&before)
+		for range 50 {
+			run()
+		}
+		runtime.ReadMemStats(&after)
+		t.Logf("density=batch n=%d allocations %.0f bytes %d", n, allocs, (after.TotalAlloc-before.TotalAlloc)/50)
+	}
+}
 
 func TestAsyncCommandBatchTTLAllocations(t *testing.T) {
 	for _, mode := range []string{"dense", "sparse", "none"} {

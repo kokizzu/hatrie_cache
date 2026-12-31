@@ -5,6 +5,7 @@ import (
 	stdjson "encoding/json"
 	"fmt"
 	"strings"
+	"sync"
 )
 
 // MaxCommandJournalIdempotencyKeyBytes bounds the memory and hashing cost of a
@@ -73,8 +74,7 @@ func newCommandIdempotencyCheck(request CacheCommandRequest) (commandIdempotency
 	if err := validateCommandIdempotencyKey(key); err != nil {
 		return commandIdempotencyCheck{}, err
 	}
-	payload := commandIdempotencyFingerprintRequestFrom(request, true)
-	data, err := stdjson.Marshal(payload)
+	data, err := marshalCommandFingerprint(request)
 	if err != nil {
 		return commandIdempotencyCheck{}, fmt.Errorf("hatriecache: cannot fingerprint idempotent command: %w", err)
 	}
@@ -85,6 +85,33 @@ func newCommandIdempotencyCheck(request CacheCommandRequest) (commandIdempotency
 	}, nil
 }
 
+// Only the outer array is reusable. Nested payloads and the encoded
+// bytes have independent lifetimes. Limit the size of each pooled array.
+var fingerprintBatches sync.Pool
+
+func marshalCommandFingerprint(request CacheCommandRequest) ([]byte, error) {
+	n := len(request.Batch)
+	if n < 8 || n > 64 {
+		return stdjson.Marshal(commandIdempotencyFingerprintRequestFrom(request, true))
+	}
+	scratch, _ := fingerprintBatches.Get().(*[]commandIdempotencyFingerprintRequest)
+	var batch []commandIdempotencyFingerprintRequest
+	if scratch != nil {
+		batch = *scratch
+	}
+	payload := fingerprintRequestWithBatch(request, true, batch)
+	data, err := stdjson.Marshal(payload)
+	if err == nil {
+		clear(payload.Batch)
+		if scratch == nil {
+			scratch = new([]commandIdempotencyFingerprintRequest)
+		}
+		*scratch = payload.Batch[:0]
+		fingerprintBatches.Put(scratch)
+	}
+	return data, err
+}
+
 func validateCommandIdempotencyKey(key string) error {
 	if len([]byte(strings.TrimSpace(key))) > MaxCommandJournalIdempotencyKeyBytes {
 		return fmt.Errorf("hatriecache: idempotency key must be <= %d bytes", MaxCommandJournalIdempotencyKeyBytes)
@@ -93,6 +120,10 @@ func validateCommandIdempotencyKey(key string) error {
 }
 
 func commandIdempotencyFingerprintRequestFrom(request CacheCommandRequest, omitKey bool) commandIdempotencyFingerprintRequest {
+	return fingerprintRequestWithBatch(request, omitKey, nil)
+}
+
+func fingerprintRequestWithBatch(request CacheCommandRequest, omitKey bool, batch []commandIdempotencyFingerprintRequest) commandIdempotencyFingerprintRequest {
 	payload := commandIdempotencyFingerprintRequest{
 		Command:     strings.ToUpper(strings.TrimSpace(request.Command)),
 		Atomic:      request.Atomic,
@@ -112,7 +143,10 @@ func commandIdempotencyFingerprintRequestFrom(request CacheCommandRequest, omitK
 		payload.Values = append([]any(nil), request.Values...)
 	}
 	if request.Batch != nil {
-		payload.Batch = make([]commandIdempotencyFingerprintRequest, len(request.Batch))
+		if cap(batch) < len(request.Batch) || batch == nil {
+			batch = make([]commandIdempotencyFingerprintRequest, len(request.Batch))
+		}
+		payload.Batch = batch[:len(request.Batch)]
 		for index, nested := range request.Batch {
 			payload.Batch[index] = commandIdempotencyFingerprintRequestFrom(nested, false)
 		}

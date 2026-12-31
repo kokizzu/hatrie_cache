@@ -76960,3 +76960,49 @@ Five dense clones and four HTTP cases used fewer allocations.
 The other 22 cases were flat. No median bytes increased. Treat the
 one-byte difference as noise. CPU cost of the block checks awaits
 stable controls under CP4493.
+
+## CP5209 — Batch idempotency payload storage
+
+The top-level fingerprint payload is used only through synchronous JSON
+encoding. Reuse that outer array for batches of 8 through 64. Clear all
+populated slots on success and discard failed encodings. Nested arrays
+and returned JSON remain independent. The cap applies per scratch array.
+Pool misses may allocate a slice header and Go can discard cached arrays.
+
+Compared 11463c806 plus fixtures against the revised candidate. Five
+one-P samples using AllocsPerRun(50) and a separate 50-call TotalAlloc
+delta after warmup. Batch rows cover the full check for SET children.
+Tracking rows use the CP5205 HTTP receipt workload. Parallel parity
+tests compare fresh and reused JSON, digests and exact errors with
+nested requests, dynamic fields and alternating sizes.
+
+Rejected allocating the scratch header before marshal. Repeated failures
+on a 16-child batch with an unsupported value used six allocations versus
+five for fresh storage. Allocate the header only after success.
+
+| Workload/size | Median allocations per call | Median bytes per call |
+| --- | ---: | ---: |
+| batch/0 | 2 → 2 | 216 → 216 |
+| batch/1 | 3 → 3 | 464 → 464 |
+| batch/7 | 3 → 3 | 1952 → 1952 |
+| batch/8 | 3 → 2 | 2368 → 576 |
+| batch/9 | 3 → 2 | 2432 → 640 |
+| batch/16 | 3 → 2 | 4160 → 960 |
+| batch/32 | 3 → 2 | 8256 → 1728 |
+| batch/64 | 3 → 2 | 16832 → 3264 |
+| batch/65 | 3 → 3 | 16832 → 16832 |
+| batch/256 | 3 → 3 | 61637 → 61635 |
+| off/plain | 9 → 9 | 1724 → 1724 |
+| off/TTL | 11 → 11 | 1756 → 1756 |
+| off/1 | 17 → 17 | 2612 → 2612 |
+| off/16 | 18 → 17 | 17164 → 13964 |
+| off/64 | 24 → 23 | 61071 → 47506 |
+| on/plain | 9 → 9 | 1724 → 1724 |
+| on/TTL | 11 → 11 | 1756 → 1756 |
+| on/1 | 17 → 17 | 2612 → 2612 |
+| on/16 | 18 → 17 | 17166 → 13964 |
+| on/64 | 24 → 23 | 61071 → 47506 |
+
+Five check workloads and four HTTP cases saved one allocation each.
+The other eleven showed no allocation change. Treat the two-byte shift
+on the 256 control as noise. CPU and cold miss costs await stable controls.
