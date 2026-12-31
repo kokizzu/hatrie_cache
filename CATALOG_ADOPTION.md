@@ -23,16 +23,17 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-31 15:46 SGT
+## Current audit snapshot — 2026-12-31 16:02 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,098 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,099 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 216/216, and supplementary FTS 261/261. It found zero unmapped
-IDs, 1,378 source-to-mechanism edges, and 1,102 distinct mechanisms
-including CP4912 bitmap storage and CP5215's automaton matched-term sink.
-The totals are 590 represented, 269 excluded, 243 held, zero unresolved,
+Redpanda 216/216, and supplementary FTS 262/262. It found zero unmapped
+IDs, 1,379 source-to-mechanism edges, and 1,103 distinct mechanisms
+including CP4912 bitmap storage, CP5215's automaton matched-term sink, and
+CP5216's regex-phrase expansion-budget early stop.
+The totals are 590 represented, 270 excluded, 243 held, zero unresolved,
 and zero eligible. RPD-066 covers both replay and restore reservations.
-See CP4860a, CP4861, CP4897, CP5213 and CP5215 in `GOAL_PROGRESS.md`.
+See CP4860a, CP4861, CP4897, CP5213, CP5215 and CP5216 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -1139,5 +1140,6 @@ See CP4860a, CP4861, CP4897, CP5213 and CP5215 in `GOAL_PROGRESS.md`.
 
 | sparse-regex-phrase-postings-reuse | FTS-232 | excluded | CP4816 | Tantivy #3190 reuses loaded sparse regex-phrase doc IDs while filling a bitset. Hatrie's phrase index handles exact token sequences through pair bitmaps and row verification; SQL regex works on values. FTS-147/148/149 are adjacent but distinct. |
 | automaton-matched-term-sink | FTS-261 | excluded | CP5215 | Tantivy #3212 collects matched dictionary term bytes during an opted-in automaton walk and deduplicates them across segments. Hatrie has exact-token row postings and SQL value regex, with no fuzzy/regex term-expansion caller or term-result API. Adding the sink changes the public contract; no exact local attempt or comparative timing exists. FTS-016, FTS-058, and FTS-232 are adjacent but distinct. |
+| regex-phrase-expansion-budget-early-stop | FTS-262 | excluded | CP5216 | Tantivy #3189 stops the regex-phrase term dictionary stream as soon as the phrase-wide expansion count exceeds its cap. Hatrie has no regex-phrase term expansion owner. FTS-232 reuses already-loaded sparse postings, a different stage; no exact Hatrie attempt or timing exists. |
 | bounded-binary-decode-preallocation | FTS-233 | represented | CP4819 | Hatrie binary readers reject truncated/overflowing Uvarints and lengths beyond remaining payload; snapshot collection preallocation validates representability and minimum encoded bytes before applying its cap. The focused impossible-count test passes; no new performance candidate is selected. |
 | per-segment-string-codec | FTS-234 | held | CP4823 | Tantivy #3375 proposes plain/dictionary selection per segment; Hatrie has whole-column `DictionaryColumn` encoding and per-segment masks over one global dictionary. C216's 1.05x retained-memory reduction came with 1,152 more B/op, one more allocation, and about 1.8x slower generic reads; CH-051's 20k/20k dictionary build was 9.65x slower. Keep held until exact mixed-segment parity and stable same-source controls pass, including broad-range reads and memory limits. No candidate timing exists. |
