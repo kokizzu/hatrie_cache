@@ -224,6 +224,7 @@ type CommandJournal struct {
 	groupCommitWindow     time.Duration
 	groupCommitMaxBatch   int
 	adaptiveGroupCommit   bool
+	groupCommitEntryHint  uint16
 	segmentMaxBytes       int64
 	segmentCompression    CommandJournalSegmentCompression
 	retainedSegments      int
@@ -654,12 +655,13 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 	}
 
 	journal.groupCommitEntries = nil
-	journal.processDistinctGroupLocked(batch, encoded, large, false)
+	journal.groupCommitEntryHint = 0
+	journal.processDistinctGroupLocked(batch, encoded, large, false, 0)
 }
 
 // Distinct jobs already occupy one batch slot per record. Keyed jobs
 // reach this path only after committed and duplicate checks.
-func (journal *CommandJournal) processDistinctGroupLocked(batch []*commandJournalJob, encoded []byte, large []uint32, keyed bool) {
+func (journal *CommandJournal) processDistinctGroupLocked(batch []*commandJournalJob, encoded []byte, large []uint32, keyed bool, entryCapacity int) {
 	// Retries only shrink the batch and overwrite every size they use.
 	var sizes journalRecordSizes
 	var recordSizes []uint32
@@ -783,6 +785,11 @@ func (journal *CommandJournal) processDistinctGroupLocked(batch []*commandJourna
 		}
 		if rejected < 0 {
 			journal.retainGroupBuffersLocked(encoded, large)
+			// Preserve only the capacity that a queued distinct group
+			// would have left for the next group needing alias storage.
+			if keyed && entryCapacity <= 256 && len(journal.groupCommitJobs) > 0 {
+				journal.groupCommitEntryHint = uint16(entryCapacity)
+			}
 			return
 		}
 		pending = pending[rejected+1:]
@@ -944,8 +951,8 @@ func (slots journalPendingSlots) findOrInsert(entries []commandJournalIdempotent
 
 // Until the first skipped or duplicate job, entry indices coincide
 // with the original batch. Existing index slots therefore stay valid.
-func journalEntriesFromPrefix(batch []*commandJournalJob, n int) []commandJournalIdempotentGroupEntry {
-	entries := make([]commandJournalIdempotentGroupEntry, n, len(batch))
+func journalEntriesFromPrefix(batch []*commandJournalJob, n, capacity int) []commandJournalIdempotentGroupEntry {
+	entries := make([]commandJournalIdempotentGroupEntry, n, capacity)
 	for i := range entries {
 		entries[i].job = batch[i]
 	}
@@ -955,6 +962,8 @@ func journalEntriesFromPrefix(batch []*commandJournalJob, n int) []commandJourna
 func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*commandJournalJob, maxKeys int, encoded []byte, large []uint32) {
 	entries := journal.groupCommitEntries
 	journal.groupCommitEntries = nil
+	previous := int(journal.groupCommitEntryHint)
+	journal.groupCommitEntryHint = 0
 	// Resolve the committed prefix before reserving space for pending jobs.
 	for len(batch) > 0 && journal.completeCommittedJobLocked(batch[0]) {
 		batch = batch[1:]
@@ -990,8 +999,9 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		reserve = len(batch)
 	}
 	// A nil slice means the original batch still represents every entry.
+	entryCapacity := max(previous, reserve)
 	if cap(entries) < reserve && (entries != nil || reserve != len(batch) || period != 0) {
-		entries = make([]commandJournalIdempotentGroupEntry, 0, reserve)
+		entries = make([]commandJournalIdempotentGroupEntry, 0, entryCapacity)
 	}
 	// Stop at the ninth keyed job. Count every unexamined job as a
 	// possible key, but exclude the plain jobs already seen.
@@ -1033,7 +1043,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		// The prefix scan already checked the first pending job.
 		if i != 0 && journal.completeCommittedJobLocked(job) {
 			if entries == nil {
-				entries = journalEntriesFromPrefix(batch, i)
+				entries = journalEntriesFromPrefix(batch, i, entryCapacity)
 			}
 			continue
 		}
@@ -1055,7 +1065,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 			}
 			if ok {
 				if entries == nil {
-					entries = journalEntriesFromPrefix(batch, i)
+					entries = journalEntriesFromPrefix(batch, i, entryCapacity)
 				}
 				entry := &entries[index]
 				if entry.job.idempotency.fingerprint != job.idempotency.fingerprint {
@@ -1113,7 +1123,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		}
 	}
 	if entries == nil {
-		journal.processDistinctGroupLocked(batch, encoded, large, true)
+		journal.processDistinctGroupLocked(batch, encoded, large, true, entryCapacity)
 		return
 	}
 	// Retries advance entries. Keep the original span to release every job and alias.

@@ -25,6 +25,92 @@ func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 	}, []int{8, 9, 16, 64, 256, 257})
 }
 
+func TestCommandJournalQueuedTransitions(t *testing.T) {
+	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 4096})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer j.Close()
+	j.syncHook = func() error { return nil }
+	trie := newTestTrie(t)
+	// Keep one job queued until the last group. Call the worker's group
+	// handler directly to control batch boundaries without timer noise.
+	queue := make(chan *commandJournalJob, 1)
+	for _, mode := range []string{"unique", "pairs", "cycle", "grow"} {
+		for _, n := range []int{64, 128, 256, 257} {
+			var groups [][]*commandJournalJob
+			results := make(chan CacheCommandResponse, 4*n)
+			want := 0
+			for round, size := range []int{n, n / 4, n / 2, n} {
+				jobs := make([]*commandJournalJob, size)
+				distinct := size
+				if round == 1 || round == 2 || (round == 3 && mode == "grow") {
+					switch mode {
+					case "pairs", "grow":
+						distinct = (size + 1) / 2
+					case "cycle":
+						distinct = 4
+					}
+				}
+				want += distinct
+				for i := range jobs {
+					pos := i % distinct
+					if distinct < size && mode != "cycle" {
+						pos = i / 2
+					}
+					req := CacheCommandRequest{Command: "SETSTR", Key: "key", Value: "value", IdempotencyKey: strconv.Itoa(round*n + pos)}
+					check, err := newCommandIdempotencyCheck(req)
+					if err != nil {
+						t.Fatal(err)
+					}
+					jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: results}
+				}
+				groups = append(groups, jobs)
+			}
+			run := func() {
+				clear(j.idempotency.entries)
+				j.idempotency.order = j.idempotency.order[:0]
+				j.idempotency.orderIndex = 0
+				j.groupCommitJobs = queue
+				queue <- groups[3][0]
+				seq := j.Sequence()
+				for i, jobs := range groups {
+					if i == 3 {
+						<-queue
+					}
+					j.processGroupCommit(jobs)
+					if i == 0 && n <= 256 && (int(j.groupCommitEntryHint) != n || j.groupCommitEntries != nil) {
+						t.Fatal("expected a capacity hint without entry storage")
+					}
+					if i == 1 && mode != "unique" && n <= 256 && cap(j.groupCommitEntries) != n {
+						t.Fatal("lost the previous queued capacity")
+					}
+					for range jobs {
+						if len(results) == 0 || !(<-results).OK {
+							t.Fatal("missing or failed response")
+						}
+					}
+					if len(results) != 0 || cap(j.groupCommitEntries) > 256 {
+						t.Fatal("unexpected response count or entry capacity")
+					}
+				}
+				j.groupCommitJobs = nil
+				if j.Sequence() != seq+uint64(want) || j.groupCommitEntries != nil || j.groupCommitEntryHint != 0 {
+					t.Fatal("unexpected sequence or retained entries after drain")
+				}
+			}
+			allocs := testing.AllocsPerRun(10, run)
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			for range 10 {
+				run()
+			}
+			runtime.ReadMemStats(&after)
+			t.Logf("mode=%s n=%d allocations %.0f bytes %d", mode, n, allocs, (after.TotalAlloc-before.TotalAlloc)/10)
+		}
+	}
+}
+
 func TestCommandJournalDenseSparseAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{"sparse128", "sparse129", "sparse256", "sparse257"},
 		[]int{257, 512, 1024, 1025})

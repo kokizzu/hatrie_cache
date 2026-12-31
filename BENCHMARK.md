@@ -75377,3 +75377,66 @@ All unique-key sizes and selected mixed and duplicate controls follow.
 | keyed/255 | 28 → 27 | 114087 → 105895 |
 | keyed/258 | 64 → 55 | 281401 → 205591 |
 | keyed/320 | 64 → 55 | 305081 → 218009 |
+
+## CP5185 — Preserve queued capacity across distinct and duplicate groups
+
+CP5184 removed the entry buffer from distinct batches. That regressed
+nine mixed-size transitions. A smaller duplicate group had to allocate
+its own storage, then grow it twice. Do not repeat the unhinted policy.
+Remember only the capacity (up to 256) after successful queued distinct
+groups. Consume it on the next keyed group, carry it through consecutive
+distinct groups and drop it on drain, failure or plain dispatch. The
+hint contains no job references.
+
+TestCommandJournalQueuedTransitions calls the worker group handler with
+one queued job until the final group. Sizes are n, floor(n/4), floor(n/2)
+and n. Unique uses distinct keys throughout. Pairs and cycle use adjacent
+pairs or four repeating keys in both middle groups. Grow uses pairs in
+the final group too. Binary format, stub sync, one P, five samples per
+arm using AllocsPerRun(10) and ten calls for TotalAlloc. Responses,
+sequence, capacity bounds and final release are checked.
+
+All nine regressions returned to the original allocation counts and
+within two bytes of the original medians. All seven other transitions
+kept CP5184's gains. The columns show pre-CP5184 (9812d3060), CP5184
+(b4b4b2dc1) and the fix, respectively.
+
+| Mode/size | Allocations per four groups | Bytes per four groups |
+| --- | ---: | ---: |
+| unique/64 | 6 → 5 → 5 | 9280 → 6976 → 6976 |
+| unique/128 | 7 → 6 → 6 | 18496 → 13632 → 13632 |
+| unique/256 | 7 → 6 → 6 | 35904 → 26432 → 26432 |
+| unique/257 | 12 → 8 → 8 | 59456 → 33344 → 33344 |
+| pairs/64 | 6 → 8 → 6 | 9280 → 10944 → 9280 |
+| pairs/128 | 7 → 9 → 7 | 18496 → 21954 → 18496 |
+| pairs/256 | 7 → 9 → 7 | 35906 → 43072 → 35904 |
+| pairs/257 | 12 → 11 → 11 | 59456 → 49984 → 49984 |
+| cycle/64 | 14 → 16 → 14 | 9632 → 11296 → 9632 |
+| cycle/128 | 15 → 17 → 15 | 19264 → 22720 → 19264 |
+| cycle/256 | 15 → 17 → 15 | 37440 → 44610 → 37440 |
+| cycle/257 | 20 → 19 → 19 | 60992 → 51520 → 51520 |
+| grow/64 | 6 → 8 → 6 | 9280 → 10944 → 9280 |
+| grow/128 | 7 → 9 → 7 | 18496 → 21952 → 18496 |
+| grow/256 | 7 → 9 → 7 | 35904 → 43072 → 35904 |
+| grow/257 | 12 → 11 → 11 | 59456 → 49984 → 49984 |
+
+The 493 fixed-size controls used the CP5184 fixtures and five samples
+per cell. Median allocations matched in 487, fell by one in four and
+rose by one in pairs/1023 (75 to 76) and nine/1024 (23 to 24). Median
+bytes rose in 74 cells by at most three bytes. Those two allocation
+increases had lower or equal median bytes. In 21 isolated repeats of
+10 drains, pairs/1024 also rose by one. Both builds spanned 75–76
+allocations for pairs and 23–24 for nine. These groups exceed the
+256-entry limit and cannot pass a hint to the final singleton.
+
+Diagnostic only, same helper with automatic GC off, explicit GC before
+each cell and five samples of AllocsPerRun(100). Bytes still use ten
+drains. The differences did not persist. Counts varied even without
+automatic GC, so the cause is unresolved. No CPU speedup claimed.
+
+| Control | CP5184 → fix allocations | CP5184 → fix bytes |
+| --- | ---: | ---: |
+| pairs/1023 | 76 → 75 | 666773 → 666771 |
+| pairs/1024 | 75 → 75 | 686483 → 686483 |
+| nine/1023 | 23 → 23 | 243784 → 243781 |
+| nine/1024 | 23 → 23 | 263493 → 263493 |
