@@ -74983,3 +74983,102 @@ All improvements and all four dense workload families follow.
 | mixedcycle/129 | 45 → 33 | 62994 → 36722 |
 | mixedcycle/130 | 45 → 33 | 62994 → 36722 |
 | mixedcycle/255 | 57 → 45 | 179140 → 124708 |
+
+## CP5181 — Bounded indexing of larger journal batches
+
+Keep CP5180's 512 local uint16 slots. For 257–1024 pending jobs with
+a key hint above 128, allocate a per-call table of 1,024 slots through
+512 jobs or 2,048 slots above that. The maximum occupancy follows from
+the actual job count, independent of the hint. The table costs 2 or
+4 KiB per indexed group and is not retained. Sparse hints in this
+range and groups above 1,024 use the original map. CP5164 stays closed.
+
+Extended forced wraparound collisions through 1,024 entries and
+verified binary and JSON duplicates, conflicts, plain jobs and retry
+order at 511/512/513 and 1023/1024/1025. Compared 0b4240d72 plus
+fixtures with the same 429 CP5180 controls and 48 additional cases.
+Binary drains use eight groups and a singleton with stub sync and one
+P. Medians of five samples per arm, AllocsPerRun(10) and ten calls
+for TotalAlloc.
+
+45 of 477 cases reduced both allocations and bytes. No median count
+increased. The unchanged sparse eight/1023 control moved from 33 to
+32 allocations but varied from 32 to 38 with two more median bytes.
+Exclude it from improvements. All 52 upward byte movements were at
+most three bytes with overlapping ranges inside CP5175's tolerance.
+The overall test run took 58.58s before and 66.07s after, including
+additional forced collisions. CPU timing awaits CP4493 and FTS-205
+(load 12.21/12.48/12.56). No throughput claim.
+
+All improvements and all 48 additional cases follow.
+
+| Workload/jobs | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| keyed/257 | 80 → 64 | 385159 → 292679 |
+| pairs/257 | 68 → 52 | 311124 → 218644 |
+| dense/257 | 68 → 52 | 269079 → 232919 |
+| alternating/257 | 52 → 44 | 227447 → 181207 |
+| suffix/257 | 68 → 52 | 269079 → 232919 |
+| tail/257 | 60 → 44 | 173092 → 136932 |
+| switch/257 | 57 → 49 | 227735 → 181492 |
+| trailing/257 | 60 → 44 | 173092 → 136932 |
+| nearmiss/257 | 63 → 47 | 253794 → 161314 |
+| early/257 | 116 → 100 | 323737 → 231257 |
+| mixedcycle/257 | 73 → 65 | 236660 → 190420 |
+| keyed/511 | 92 → 76 | 684547 → 482494 |
+| keyed/512 | 92 → 76 | 709888 → 507838 |
+| keyed/513 | 104 → 88 | 778099 → 592432 |
+| keyed/1023 | 157 → 125 | 1426705 → 1022607 |
+| keyed/1024 | 157 → 125 | 1446422 → 1042319 |
+| keyed/1025 | 176 → 176 | 1614726 → 1614726 |
+| pairs/511 | 68 → 52 | 539420 → 337372 |
+| pairs/512 | 68 → 52 | 564764 → 362716 |
+| pairs/513 | 80 → 64 | 627340 → 441676 |
+| pairs/1023 | 109 → 76 | 1136456 → 732357 |
+| pairs/1024 | 109 → 76 | 1156170 → 752067 |
+| pairs/1025 | 121 → 121 | 1289912 → 1289909 |
+| dense/511 | 92 → 76 | 574976 → 482494 |
+| dense/512 | 92 → 76 | 600320 → 507840 |
+| dense/513 | 92 → 76 | 608768 → 532670 |
+| dense/1023 | 129 → 113 | 1148513 → 962849 |
+| dense/1024 | 129 → 113 | 1168225 → 982559 |
+| dense/1025 | 136 → 136 | 1276772 → 1276772 |
+| alternating/511 | 52 → 44 | 373886 → 272860 |
+| alternating/512 | 52 → 44 | 394110 → 293086 |
+| alternating/513 | 64 → 56 | 462318 → 369486 |
+| alternating/1023 | 85 → 69 | 805391 → 603338 |
+| alternating/1024 | 85 → 69 | 825103 → 623050 |
+| alternating/1025 | 104 → 104 | 960639 → 960636 |
+| nine/511 | 56 → 56 | 290476 → 290476 |
+| nine/512 | 56 → 56 | 315820 → 315820 |
+| nine/513 | 56 → 56 | 324268 → 324268 |
+| nine/1023 | 57 → 57 | 575162 → 575160 |
+| nine/1024 | 57 → 57 | 594872 → 594872 |
+| nine/1025 | 64 → 64 | 703416 → 703416 |
+| eight/511 | 32 → 32 | 286828 → 286830 |
+| eight/512 | 32 → 32 | 312172 → 312172 |
+| eight/513 | 32 → 32 | 320620 → 320617 |
+| eight/1023 | 33 → 32 | 571514 → 571516 |
+| eight/1024 | 33 → 33 | 591226 → 591226 |
+| eight/1025 | 40 → 40 | 699768 → 699765 |
+| suffix/511 | 80 → 64 | 515214 → 422736 |
+| suffix/512 | 80 → 64 | 540558 → 448078 |
+| suffix/513 | 80 → 64 | 549006 → 472910 |
+| suffix/1023 | 105 → 89 | 1028991 → 843322 |
+| suffix/1024 | 105 → 89 | 1048703 → 863041 |
+| suffix/1025 | 112 → 112 | 1157247 → 1157247 |
+| aliases/511 | 48 → 48 | 111863 → 111863 |
+| aliases/512 | 56 → 56 | 203175 → 203177 |
+| aliases/513 | 56 → 56 | 203175 → 203175 |
+| aliases/1023 | 56 → 56 | 370350 → 370350 |
+| aliases/1024 | 56 → 56 | 390064 → 390064 |
+| aliases/1025 | 56 → 56 | 390067 → 390064 |
+| keyed/258 | 80 → 64 | 385161 → 292679 |
+| keyed/320 | 80 → 64 | 419081 → 326601 |
+| pairs/258 | 68 → 52 | 311127 → 218644 |
+| pairs/320 | 68 → 52 | 342295 → 249815 |
+| dense/258 | 68 → 52 | 325401 → 232919 |
+| dense/320 | 80 → 64 | 419081 → 326601 |
+| alternating/258 | 52 → 44 | 227447 → 181207 |
+| alternating/320 | 52 → 44 | 250615 → 204375 |
+| mixedcycle/258 | 73 → 65 | 236663 → 190420 |

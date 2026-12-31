@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5181 Larger dense journal groups — 2026-12-31 10:32 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(Dense|PeriodicPlainTail|PlainTailAllocations|KeyPeriod|FinalKeyAllocations|WorkerKeyedAllocations|CommittedPrefix|WorkerMixedSizes|WorkerInterruptedLifetime|WorkerPeriodicLifetime|PeriodicAllocations|InterleavedAliases)' GOFLAGS='-count=5 -cpu=1 -v'` passed 100 tests each on 0b4240d72 plus fixtures (58.58s) and candidate with expanded forced collisions (66.07s). Reviewed 2,385 observations per metric per arm. Previewed, removed and verified absence of GOTESTSUM_JSONFILE logs /tmp/hatrie-cp5181.JsZXeoY3 and /tmp/hatrie-cp5181.AXMjljU1.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (533 tests, 3 skipped, 14.27s). GOFLAGS=-race passed (494 tests, 3 skipped, 38.90s). Owned-temp checks and journal and HTTP replicator scans were empty after each run.
+
 ## CP5180 Dense journal index — 2026-12-31 10:27 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(Dense|PeriodicPlainTail|PlainTailAllocations|KeyPeriod|FinalKeyAllocations|WorkerKeyedAllocations|CommittedPrefix|WorkerMixedSizes|WorkerInterruptedLifetime|WorkerPeriodicLifetime|PeriodicAllocations|InterleavedAliases)' GOFLAGS='-count=5 -cpu=1 -v'` passed 90 tests on cdb53b7de plus fixtures (34.51s) and 95 on candidate including forced collisions (37.78s). Reviewed 2,145 observations per metric per arm. Previewed, removed and verified absence of GOTESTSUM_JSONFILE logs /tmp/hatrie-cp5180.wILlri6l and /tmp/hatrie-cp5180.e8B37pFE.

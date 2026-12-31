@@ -1468,19 +1468,27 @@ func TestCommandJournalPeriodicPlainTail(t *testing.T) {
 }
 
 func TestCommandJournalDenseCollisions(t *testing.T) {
-	var slots journalPendingSlots
+	for _, n := range []int{256, 512, 1024} {
+		testJournalDenseCollisions(t, n)
+	}
+}
+
+func testJournalDenseCollisions(t *testing.T, n int) {
+	t.Helper()
+	slots := make(journalPendingSlots, 2*n)
+	last := uint64(len(slots) - 1)
 	var entries []commandJournalIdempotentGroupEntry
 	// Force every probe to start at the last slot, including on lookup.
-	for i := range 256 {
+	for i := range n {
 		key := strconv.Itoa(i)
-		if index, found := slots.findOrInsert(entries, key, 511); found || index != i {
+		if index, found := slots.findOrInsert(entries, key, last); found || index != i {
 			t.Fatalf("insert %d returned %d, %v", i, index, found)
 		}
 		job := &commandJournalJob{idempotency: commandIdempotencyCheck{enabled: true, key: key}}
 		entries = append(entries, commandJournalIdempotentGroupEntry{job: job})
 	}
 	for i := range entries {
-		if index, found := slots.findOrInsert(entries, strconv.Itoa(i), 511); !found || index != i {
+		if index, found := slots.findOrInsert(entries, strconv.Itoa(i), last); !found || index != i {
 			t.Fatalf("lookup %d returned %d, %v", i, index, found)
 		}
 	}
@@ -1488,7 +1496,7 @@ func TestCommandJournalDenseCollisions(t *testing.T) {
 
 func TestCommandJournalDensePending(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
-		for _, n := range []int{16, 255, 256, 257, 320} {
+		for _, n := range []int{16, 255, 256, 257, 320, 511, 512, 513, 1023, 1024, 1025} {
 			j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
 			if err != nil {
 				t.Fatal(err)

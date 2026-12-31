@@ -889,12 +889,12 @@ func countJournalAliasesExactly(batch []*commandJournalJob, i, n, tailStart int)
 	return false
 }
 
-// At most 256 jobs can insert into this per-batch table. Zero means
+// At most half of this power-of-two table can be occupied. Zero means
 // vacant, and a stored position is one past the actual entry index.
 // Compare the full key so collisions never merge independent jobs.
-type journalPendingSlots [512]uint16
+type journalPendingSlots []uint16
 
-func (slots *journalPendingSlots) findOrInsert(entries []commandJournalIdempotentGroupEntry, key string, hash uint64) (int, bool) {
+func (slots journalPendingSlots) findOrInsert(entries []commandJournalIdempotentGroupEntry, key string, hash uint64) (int, bool) {
 	for pos := int(hash) & (len(slots) - 1); ; pos = (pos + 1) & (len(slots) - 1) {
 		index := int(slots[pos]) - 1
 		if index < 0 {
@@ -962,10 +962,19 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 			}
 		}
 	}
+	var local [512]uint16
 	var slots journalPendingSlots
 	var seed maphash.Seed
 	var pendingByKey map[string]int
-	if hint > 8 && len(batch) <= len(slots)/2 {
+	switch {
+	case hint > 8 && len(batch) <= len(local)/2:
+		slots = local[:]
+	case hint > 128 && len(batch) <= 1024:
+		// Size from the actual job count so even a low hint cannot
+		// exhaust the table. Keep sparse groups on the smaller map.
+		slots = make(journalPendingSlots, 2<<bits.Len(uint(len(batch)-1)))
+	}
+	if slots != nil {
 		seed = maphash.MakeSeed()
 	} else {
 		pendingByKey = make(map[string]int, hint)
