@@ -10,7 +10,7 @@ import (
 )
 
 func TestCommandJournalSizeBufferAllocations(t *testing.T) {
-	for _, mode := range []string{"group", "keyed", "direct", "compact", "retry", "keyed-retry", "first", "last", "tail", "committed"} {
+	for _, mode := range []string{"group", "keyed", "direct", "compact", "retry", "keyed-retry", "first", "last", "tail", "committed", "prefix"} {
 		retry := mode == "retry" || mode == "keyed-retry"
 		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
 		if err != nil {
@@ -30,6 +30,7 @@ func TestCommandJournalSizeBufferAllocations(t *testing.T) {
 					req.Command = "SETINT" // Reject the non-numeric value.
 				}
 				if mode == "keyed" || mode == "keyed-retry" || mode == "committed" ||
+					(mode == "prefix" && i < n-1) ||
 					(mode == "first" && i == 0) || (mode == "last" && i == n-1) || (mode == "tail" && i >= n/2) {
 					req.IdempotencyKey = strconv.Itoa(i)
 				}
@@ -52,7 +53,7 @@ func TestCommandJournalSizeBufferAllocations(t *testing.T) {
 						t.Fatal(resp.Message)
 					}
 				default:
-					if mode != "committed" {
+					if mode != "committed" && mode != "prefix" {
 						clear(j.idempotency.entries)
 						j.idempotency.order = j.idempotency.order[:0]
 						j.idempotency.orderIndex = 0

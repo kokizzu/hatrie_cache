@@ -653,6 +653,52 @@ func TestCommandJournalBatchCheckStorage(t *testing.T) {
 	}
 }
 
+func TestCommandJournalCommittedPrefix(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 1})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.Close()
+		trie := newTestTrie(t)
+		run := func(want uint64, keys ...string) {
+			t.Helper()
+			jobs := make([]*commandJournalJob, len(keys))
+			for i, key := range keys {
+				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: key}
+				if key == "conflict" {
+					req.IdempotencyKey, req.Value = "a", "2"
+				}
+				check, err := newCommandIdempotencyCheck(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
+			}
+			j.processGroupCommit(jobs)
+			for i, job := range jobs {
+				resp := <-job.result
+				if keys[i] == "conflict" {
+					if resp.OK || !strings.Contains(resp.Message, "idempotency key") {
+						t.Fatalf("expected key conflict: %+v", resp)
+					}
+				} else if !resp.OK {
+					t.Fatal(resp.Message)
+				}
+			}
+			if j.Sequence() != want || uint64(trie.GetCounter("counter")) != want {
+				t.Fatalf("%v: sequence %d, counter %d, want %d", keys, j.Sequence(), trie.GetCounter("counter"), want)
+			}
+		}
+		run(1, "a")
+		run(1, "a", "conflict", "a")
+		run(3, "conflict", "a", "", "b", "b", "a")
+		// The last a above was checked before b evicted it.
+		run(4, "b", "a", "a")
+		run(4, "a")
+	}
+}
+
 func TestCommandJournalMixedGroupKeys(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
 		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})

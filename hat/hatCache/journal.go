@@ -720,15 +720,31 @@ type commandJournalIdempotentGroupEntry struct {
 	sequence uint64
 }
 
+func (journal *CommandJournal) completeCommittedJobLocked(job *commandJournalJob) bool {
+	response, duplicate, err := journal.idempotency.lookup(job.idempotency)
+	if err != nil {
+		job.complete(commandError(err.Error()))
+		return true
+	}
+	if duplicate {
+		job.complete(response)
+	}
+	return duplicate
+}
+
 func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*commandJournalJob, maxKeys int) {
+	// Resolve the committed prefix before reserving space for pending jobs.
+	for len(batch) > 0 && journal.completeCommittedJobLocked(batch[0]) {
+		batch = batch[1:]
+	}
+	if len(batch) == 0 {
+		return
+	}
 	entries := make([]commandJournalIdempotentGroupEntry, 0, len(batch))
-	pendingByKey := make(map[string]int, maxKeys)
-	for _, job := range batch {
-		if response, duplicate, err := journal.idempotency.lookup(job.idempotency); err != nil {
-			job.complete(commandError(err.Error()))
-			continue
-		} else if duplicate {
-			job.complete(response)
+	pendingByKey := make(map[string]int, min(maxKeys, len(batch)))
+	for i, job := range batch {
+		// The prefix scan already checked the first pending job.
+		if i != 0 && journal.completeCommittedJobLocked(job) {
 			continue
 		}
 		if job.idempotency.enabled {

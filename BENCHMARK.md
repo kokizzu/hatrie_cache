@@ -73025,3 +73025,25 @@ and keyed retries regressed. The suffix bound saved three allocations
 in 40 samples (last at 16, 64, 65, 66, 130, 131 and 256, plus tail at 16).
 The other 360 samples matched. CPU timing awaits CP4493 and FTS-205
 (load 10.68/9.31/9.34).
+
+## CP5154 — Committed journal prefix
+
+Resolve cached responses and conflicts in order under the journal lock.
+Reserve entries and the pending map only for the remaining suffix. Skip
+the first pending lookup in the loop since the prefix scan just did it.
+TestCommandJournalCommittedPrefix checks JSON and binary with capacity
+one, including a hit following a pending eviction, alias and conflict.
+
+Compared 65e8d23af plus the expanded fixtures against the same binary
+SETSTR jobs with sync stubbed. TestCommandJournalSizeBufferAllocations
+uses five AllocsPerRun(25) runs. Every repeat agreed.
+
+| Warm requests | Group sizes | Allocations before → after |
+| --- | --- | ---: |
+| All committed | 1 | 1 → 0 |
+| All committed | 16, 64, 65, 66, 130, 131, 256 | 4 → 0 |
+| All except final unkeyed write | 16, 64, 65, 66, 130, 131, 256 | 6 → 3 |
+
+75 samples improved and 365 matched, including fresh and retry controls.
+Responses requiring deep copies may still allocate. CPU timing awaits
+CP4493 and FTS-205 (load 7.10/8.27/8.93).
