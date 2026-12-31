@@ -128,6 +128,11 @@ func TestCommandJournalDenseSparseAllocations(t *testing.T) {
 		[]int{257, 512, 1024, 1025})
 }
 
+func TestCommandJournalBoundAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"tail", "trailing", "bookends", "endeight", "cycleeight", "keyed"},
+		[]int{257, 512, 1024, 2048})
+}
+
 func TestCommandJournalPlainPrefixAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{"front8", "front129", "front256", "front257", "front512", "front513"},
 		[]int{1024, 2048, 2049})

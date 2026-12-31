@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5193 Journal insertion bound — 2026-12-31 11:47 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(PendingKeyBound|BoundAllocations|DenseCollisions|KeyPeriod|PlainPrefix$|PeriodicPlainTail|GapTail$|CommittedPrefix)' GOFLAGS='-count=5 -cpu=1 -v'` passed 50 checks each with the bound first in test code on 42de6dd32 (38.44s) then in production (26.75s). Previewed, removed and verified absence of /tmp/hatrie-cp5193.lLfWxfRy and /tmp/hatrie-cp5193.WUCi8pDx.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (555 tests, 3 skipped, 39.60s). GOFLAGS=-race passed (508 tests, 3 skipped, 43.93s). Owned temp and journal/HTTP replicator checks empty after runs.
+
 ## CP5192 Plain prefix sizing — 2026-12-31 11:42 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(PlainPrefix|CommittedPrefix|GapTail$)' GOFLAGS='-count=5 -cpu=1 -v'` on d05230b44 plus fixtures passed all five allocation samples but failed five cached sequence expectations (36.06s). Fixed the test only. `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalPlainPrefix$' GOFLAGS='-count=5 -cpu=1'` passed all five before production edits (14.60s). Candidate passed all 30 focused checks (33.89s).

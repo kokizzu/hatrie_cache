@@ -1425,6 +1425,63 @@ func TestCommandJournalGroupSequenceBoundary(t *testing.T) {
 	}
 }
 
+func TestCommandJournalPendingKeyBound(t *testing.T) {
+	check := func(batch []*commandJournalJob) {
+		t.Helper()
+		unique := make(map[string]bool)
+		start := len(batch)
+		for i, job := range batch {
+			if job.idempotency.enabled {
+				start = min(start, i)
+				unique[job.idempotency.key] = true
+			}
+		}
+		// A cached prefix may already have been removed before sizing.
+		for _, maxKeys := range []int{len(batch) - start, len(batch) + 5} {
+			_, span, _ := journalGroupReservations(batch, maxKeys)
+			end := len(batch)
+			for len(span) > 8 && !span[len(span)-1].idempotency.enabled {
+				span = span[:len(span)-1]
+				end--
+			}
+			period, suffix := journalKeyPeriod(batch[:end])
+			if bound := journalPendingKeyBound(span, period, suffix); bound < len(unique) || bound > len(batch) {
+				t.Fatalf("jobs=%d span=%d cycle=%d suffix=%d bound=%d distinct=%d", len(batch), len(span), period, suffix, bound, len(unique))
+			}
+		}
+	}
+	job := func(key string) *commandJournalJob {
+		return &commandJournalJob{idempotency: commandIdempotencyCheck{enabled: key != "", key: key}}
+	}
+	for _, n := range []int{9, 17, 257, 513, 1025, 2048} {
+		for _, width := range []int{1, 2, 7, 8, 9, n} {
+			batch := make([]*commandJournalJob, n)
+			for i := range batch {
+				batch[i] = job(strconv.Itoa(i % width))
+			}
+			check(batch)
+			batch[n-1] = job("final")
+			check(batch)
+			for i := n/2 + 1; i < n-1; i++ {
+				batch[i] = job("")
+			}
+			check(batch)
+			batch[n/2].idempotency.fingerprint[0]++
+			check(batch)
+			if n > 32 {
+				for i := range 10 {
+					batch[i], batch[n-1-i] = job("first"), job("last")
+				}
+				batch[3].idempotency.fingerprint[0]++
+				batch[n-4].idempotency.fingerprint[0]++
+				check(batch)
+				batch[0] = job("")
+				check(batch)
+			}
+		}
+	}
+}
+
 func TestCommandJournalKeyPeriod(t *testing.T) {
 	for width := 2; width <= 9; width++ {
 		jobs := make([]*commandJournalJob, 31)

@@ -75889,3 +75889,66 @@ five samples each measuring 20 drains together.
 
 The control difference reversed and its ranges overlap. Both affected
 workloads retained their byte savings. No CPU speedup claimed.
+
+## CP5193 — One insertion bound for pending journal keys
+
+The previous table size counted every possible keyed job after removing
+plain jobs. That included whole repeated runs even though each key needs
+at most one slot. Use a single bound for both the map and slot tables.
+
+The suffix passed by dispatch omits only plain jobs, and after committed
+prefix removal its length is clamped to the remaining batch. Each compressed
+boundary run retains one job with the same key. Conflicting fingerprints
+cannot introduce another key. Plain tails never insert. Counting enabled
+jobs through the ninth key and every remaining position bounds the number
+of distinct keys in the retained span. For a verified cycle, the period
+covers all repeated keys and the optional suffix contributes at most one
+new key. Count that key explicitly. Position limits still depend on the
+full batch. Keep maps above 2,048 jobs and for bounds up to eight.
+Other tables have at least two slots per possible insertion.
+
+PendingKeyBound compared this calculation with an independent set of
+distinct keys before production use. It exercises partial cycles, gaps,
+conflicts, repeated boundary keys and shortened batches. Forced collisions,
+committed responses, exact JSON and binary records and retry tests passed.
+
+BoundAllocations compares 42de6dd32 plus fixtures against the change.
+Tail repeats the first key for half a group, trailing repeats the last,
+and bookends repeats a key at both ends. Endeight adds a new final key
+to an eight-key cycle. Cycleeight and distinct keyed jobs are controls.
+Eight full binary groups and a singleton, stub sync, capacity 4,096,
+one P and five samples per build. Medians of AllocsPerRun(10) and ten
+separate drains for TotalAlloc.
+
+| Mode/size | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| tail/257 | 44 → 36 | 136420 → 120036 |
+| tail/512 | 63 → 63 | 326940 → 326937 |
+| tail/1024 | 87 → 87 | 640008 → 640005 |
+| tail/2048 | 143 → 143 | 1323997 → 1324000 |
+| trailing/257 | 44 → 36 | 136420 → 120036 |
+| trailing/512 | 63 → 63 | 326940 → 326937 |
+| trailing/1024 | 87 → 87 | 640003 → 640003 |
+| trailing/2048 | 143 → 143 | 1323997 → 1324000 |
+| bookends/257 | 56 → 32 | 92690 → 64722 |
+| bookends/512 | 52 → 44 | 206567 → 190183 |
+| bookends/1024 | 71 → 71 | 466718 → 450334 |
+| bookends/2048 | 96 → 96 | 917265 → 884497 |
+| endeight/257 | 111 → 87 | 62482 → 58834 |
+| endeight/512 | 111 → 87 | 124436 → 120786 |
+| endeight/1024 | 111 → 87 | 231447 → 227801 |
+| endeight/2048 | 111 → 87 | 443164 → 439518 |
+| cycleeight/257 | 87 → 87 | 58674 → 58674 |
+| cycleeight/512 | 87 → 87 | 120628 → 120628 |
+| cycleeight/1024 | 87 → 87 | 227639 → 227639 |
+| cycleeight/2048 | 87 → 87 | 439356 → 439356 |
+| keyed/257 | 55 → 55 | 205591 → 205593 |
+| keyed/512 | 67 → 67 | 333710 → 333710 |
+| keyed/1024 | 116 → 116 | 714591 → 714593 |
+| keyed/2048 | 223 → 222 | 1768968 → 1768960 |
+
+Ten workloads saved 3,646–32,768 bytes per drain. Eight of those saved
+8–24 allocations. No median allocation count increased. Four unchanged
+table sizes rose two or three bytes with overlapping ranges, within the
+CP5175 tolerance. Exclude the one-allocation drop in keyed/2048 from
+the gains. No CPU claim.

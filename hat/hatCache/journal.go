@@ -921,6 +921,28 @@ func countJournalAliasesExactly(batch []*commandJournalJob, i, n, tailStart int)
 	return false
 }
 
+// Each compressed edge run retains one representative of its key.
+// A verified cycle has at most one additional key in its suffix.
+func journalPendingKeyBound(span []*commandJournalJob, period, suffix int) int {
+	if period != 0 {
+		return period + min(suffix, 1)
+	}
+	if len(span) <= 8 {
+		return len(span)
+	}
+	keys := 0
+	for i, job := range span {
+		if job.idempotency.enabled {
+			keys++
+			if keys == 9 {
+				// Every unexamined job might introduce a different key.
+				return keys + (len(span) - i - 1)
+			}
+		}
+	}
+	return keys
+}
+
 // At most half of this power-of-two table can be occupied. Zero means
 // vacant, and a stored position is one past the actual entry index.
 // Compare the full key so collisions never merge independent jobs.
@@ -992,7 +1014,6 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	if period != 0 {
 		// Each plain job needs an entry but no pending key.
 		reserve = period + suffix + (len(batch) - keyEnd)
-		keySpan = batch[:period+min(suffix, 1)]
 	}
 	// Preserve reusable capacity for a different group already queued.
 	if reserve < len(batch) && len(batch) <= 256 && len(journal.groupCommitJobs) > 0 {
@@ -1007,44 +1028,22 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	if cap(entries) < reserve && (entries != nil || reserve != len(batch) || period != 0) {
 		entries = make([]commandJournalIdempotentGroupEntry, 0, entryCapacity)
 	}
-	// Stop at the ninth keyed job. Count every unexamined job as a
-	// possible key, but exclude the plain jobs already seen.
-	hint := len(keySpan)
-	plainSeen := 0
-	if hint > 8 {
-		hint = 0
-		for i, job := range keySpan {
-			if job.idempotency.enabled {
-				hint++
-				if hint > 8 {
-					// Only these observed plain jobs are guaranteed not to
-					// insert. The hint may also omit compressed key runs.
-					plainSeen = i + 1 - hint
-					hint += len(keySpan) - i - 1
-					break
-				}
-			}
-		}
-	}
+	maxInserts := journalPendingKeyBound(keySpan, period, suffix)
 	var local [512]uint16
 	var slots journalPendingSlots
 	var seed maphash.Seed
 	var pendingByKey map[string]int
-	// maxKeys is the original suffix starting at the first keyed job.
-	// Removing committed jobs may leave a shorter batch. The ninth-key
-	// scan excludes both the plain prefix and the trimmed plain tail.
-	plainPrefix := max(0, len(batch)-maxKeys)
-	maxInserts := keyEnd - plainPrefix - plainSeen
-	switch {
-	case hint > 8 && len(batch) <= 2048 && maxInserts <= len(local)/2:
-		slots = local[:]
-	case hint > 128 && len(batch) <= 1024, hint > 256 && len(batch) <= 2048:
-		slots = make(journalPendingSlots, 2<<bits.Len(uint(maxInserts-1)))
+	if maxInserts > 8 && len(batch) <= 2048 {
+		if maxInserts <= len(local)/2 {
+			slots = local[:]
+		} else {
+			slots = make(journalPendingSlots, 2<<bits.Len(uint(maxInserts-1)))
+		}
 	}
 	if slots != nil {
 		seed = maphash.MakeSeed()
 	} else {
-		pendingByKey = make(map[string]int, hint)
+		pendingByKey = make(map[string]int, maxInserts)
 	}
 	for i, job := range batch {
 		// The prefix scan already checked the first pending job.
