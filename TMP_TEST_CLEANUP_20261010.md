@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5166 Widely separated journal keys — 2026-12-31 09:22 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(WorkerKeyedAllocations|CommittedPrefix|MixedGroupKeys|InterleavedAliases)' GOFLAGS='-count=5 -v'` passed 20 tests each on b4a6084c3 plus fixtures (19.78s) and candidate (19.13s). Reviewed 330 observations per metric per arm. Previewed and removed GOTESTSUM_JSONFILE logs `/tmp/hatrie-cp5166.2BYhtZ2s` and `/tmp/hatrie-cp5166.03oi1ePg` and verified absence.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed with allocation guards (517 tests, 3 skipped, 20.21s). GOFLAGS=-race passed (483 tests, 3 skipped, 38.48s).
+- Owned-temp reports and journal and HTTP replicator scans were empty after each run.
+
 ## CP5165 Journal map sizing for trailing plain jobs — 2026-12-31 09:18 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(WorkerKeyedAllocations|CommittedPrefix|MixedGroupKeys|InterleavedAliases)' GOFLAGS='-count=5 -v'` passed 20 tests each on a2d0e2962 plus fixtures (19.55s) and candidate (36.71s). Reviewed 240 observations per metric per arm. Previewed and removed GOTESTSUM_JSONFILE logs `/tmp/hatrie-cp5165.BgHseqbn` and `/tmp/hatrie-cp5165.JXgaB4ey` and verified absence.

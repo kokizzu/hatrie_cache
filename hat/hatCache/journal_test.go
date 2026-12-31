@@ -1078,6 +1078,10 @@ func TestCommandJournalCommittedPrefix(t *testing.T) {
 		run(68, append([]string{"a", "conflict"}, tail...)...)
 		run(134, append([]string{"a", "", "b", "b"}, tail...)...)
 		run(134, "b")
+		// Separate the pending key from its alias and conflict by plain jobs.
+		sparse := append([]string{"b", "a"}, tail...)
+		run(199, append(sparse, "a", "conflict")...)
+		run(199, "a")
 	}
 }
 

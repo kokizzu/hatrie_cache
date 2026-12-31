@@ -73543,3 +73543,94 @@ median increased. Alternating controls matched exactly. Other control
 byte medians varied by at most three bytes. The backward scan adds
 work proportional to the plain tail. CPU timing awaits CP4493 and
 FTS-205 (load 13.69/12.23/10.48).
+
+## CP5166 — Widely separated journal keys
+
+For a remaining key span longer than eight jobs, count keyed jobs
+until the ninth. Use the count for up to eight and keep the previous
+span hint otherwise. Aliases and conflicts count independently for
+sizing. No lookup or execution order changes. The JSON and binary
+committed-prefix test now checks a pending key separated from an
+alias and conflict by 64 plain increments, then a committed retry.
+
+Compared b4a6084c3 plus fixtures with the same binary queue workload
+as CP5165. Ends keys the first and last jobs. Eight and nine key the
+first seven or eight jobs respectively and the last job, limited by
+group size. Each adds a keyed singleton after eight full groups.
+Medians of five samples using AllocsPerRun(10) and ten invocations
+for TotalAlloc per cell.
+
+| Mode / group size | Allocations before → after | Bytes before → after |
+| --- | ---: | ---: |
+| keyed/8 | 15 → 15 | 3824 → 3824 |
+| keyed/9 | 39 → 39 | 7744 → 7744 |
+| keyed/16 | 39 → 39 | 13106 → 13104 |
+| keyed/64 | 39 → 39 | 44274 → 44274 |
+| keyed/256 | 52 → 52 | 227944 → 227943 |
+| keyed/257 | 80 → 80 | 385160 → 385161 |
+| pairs/8 | 15 → 15 | 3440 → 3440 |
+| pairs/9 | 39 → 39 | 7328 → 7328 |
+| pairs/16 | 39 → 39 | 12336 → 12336 |
+| pairs/64 | 39 → 39 | 41202 → 41202 |
+| pairs/256 | 40 → 40 | 155380 → 155380 |
+| pairs/257 | 68 → 68 | 311124 → 311124 |
+| first/8 | 15 → 15 | 3824 → 3824 |
+| first/9 | 15 → 15 | 4096 → 4096 |
+| first/16 | 15 → 15 | 5616 → 5616 |
+| first/64 | 15 → 15 | 16306 → 16306 |
+| first/256 | 16 → 16 | 59319 → 59316 |
+| first/257 | 32 → 32 | 156775 → 156772 |
+| middle/8 | 15 → 15 | 3824 → 3824 |
+| middle/9 | 15 → 15 | 4096 → 4096 |
+| middle/16 | 15 → 15 | 5616 → 5616 |
+| middle/64 | 15 → 15 | 16304 → 16306 |
+| middle/256 | 16 → 16 | 59316 → 59318 |
+| middle/257 | 32 → 32 | 156772 → 156774 |
+| last/8 | 15 → 15 | 3824 → 3826 |
+| last/9 | 15 → 15 | 4096 → 4096 |
+| last/16 | 15 → 15 | 5616 → 5616 |
+| last/64 | 15 → 15 | 16306 → 16306 |
+| last/256 | 16 → 16 | 59318 → 59316 |
+| last/257 | 32 → 32 | 156772 → 156774 |
+| dense/8 | 15 → 15 | 3824 → 3826 |
+| dense/9 | 15 → 15 | 4096 → 4096 |
+| dense/16 | 39 → 39 | 9266 → 9266 |
+| dense/64 | 39 → 39 | 30962 → 30962 |
+| dense/256 | 52 → 52 | 171623 → 171623 |
+| dense/257 | 68 → 68 | 269079 → 269079 |
+| plain/8 | 14 → 14 | 3120 → 3120 |
+| plain/9 | 14 → 14 | 3232 → 3232 |
+| plain/16 | 14 → 14 | 4144 → 4144 |
+| plain/64 | 14 → 14 | 10546 → 10546 |
+| plain/256 | 15 → 15 | 36150 → 36148 |
+| plain/257 | 23 → 23 | 54708 → 54710 |
+| alternating/8 | 19 → 19 | 4832 → 4832 |
+| alternating/9 | 31 → 31 | 7120 → 7120 |
+| alternating/16 | 31 → 31 | 11522 → 11520 |
+| alternating/64 | 31 → 31 | 38402 → 38402 |
+| alternating/256 | 32 → 32 | 146439 → 146439 |
+| alternating/257 | 52 → 52 | 227447 → 227444 |
+| ends/8 | 15 → 15 | 3826 → 3826 |
+| ends/9 | 39 → 15 | 7744 → 4096 |
+| ends/16 | 39 → 15 | 13104 → 5618 |
+| ends/64 | 39 → 15 | 44274 → 16306 |
+| ends/256 | 40 → 16 | 168183 → 59316 |
+| ends/257 | 56 → 32 | 265639 → 156772 |
+| eight/8 | 15 → 15 | 3824 → 3824 |
+| eight/9 | 39 → 15 | 7744 → 4096 |
+| eight/16 | 39 → 15 | 13104 → 5616 |
+| eight/64 | 39 → 15 | 44274 → 16306 |
+| eight/256 | 40 → 16 | 168180 → 59316 |
+| eight/257 | 56 → 32 | 265639 → 156772 |
+| nine/8 | 15 → 15 | 3824 → 3824 |
+| nine/9 | 39 → 39 | 7744 → 7744 |
+| nine/16 | 39 → 39 | 13104 → 13106 |
+| nine/64 | 39 → 39 | 44274 → 44276 |
+| nine/256 | 40 → 40 | 168183 → 168180 |
+| nine/257 | 56 → 56 | 265636 → 265639 |
+
+Ten cases saved 24 allocations each. At 256, ends saved 108,867 bytes
+and eight saved 108,864. The other 56 allocation medians matched,
+including nine, dense and alternating. Their byte medians varied by
+at most three bytes. Sparse groups can require a full span scan.
+CPU timing awaits CP4493 and FTS-205 (load 12.95/11.44/10.48).
