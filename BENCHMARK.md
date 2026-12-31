@@ -73394,3 +73394,77 @@ At 256 they saved 76,208 to 76,210 bytes. Controls including keyed
 257 varied by at most three bytes. Immediate 1024 ranged from 23 to
 24 allocations in both arms. CPU timing awaits CP4493 and FTS-205
 (load 8.05/8.58/8.90).
+
+## CP5164 — Rejected pending map reuse
+
+Rolled back the journal-owned map. Do not retry this retention policy
+unchanged. The candidate reused a cleared map for queued groups with
+9–256 possible keys when the new hint was between half and all of
+the previous hint. It dropped the map on unkeyed dispatch, failure
+or drain. JSON and binary parity passed including a rejected key
+resubmitted for a different command. Keeping a map across calls cost
+one extra allocation each time a fresh reusable map was needed.
+
+Against aa052e38a plus fixtures, consecutive unique and paired groups
+saved 20 allocations per drain at 9, 16, 64 and 256. The additional
+alternating control exposed the cost when no map survives to the next
+keyed group. Four keyed groups interleaved with four plain groups and
+a keyed singleton added four allocations and 190–192 bytes at each of
+those sizes. The regression outweighs the favorable dense results
+under the no-regression rule. Keep the local map.
+
+CP5163 binary queue workload and measurement method. First pass covered
+40 cells, then both arms ran with alternating groups added to the
+idempotency-enabled cases. Table uses the expanded run for all five
+enabled modes and the first pass for disabled controls. Medians of
+five samples, ten invocations per metric. No CPU claim, CP4493 and
+FTS-205 pending (load 10.74/9.57/9.19).
+
+| Mode / group size | Allocations baseline → rejected | Bytes baseline → rejected |
+| --- | ---: | ---: |
+| keyed/8 | 15 → 15 | 3825 → 3826 |
+| keyed/9 | 39 → 19 | 7746 → 4600 |
+| keyed/16 | 39 → 19 | 13104 → 6602 |
+| keyed/64 | 39 → 19 | 44274 → 19850 |
+| keyed/256 | 52 → 32 | 227945 → 132735 |
+| keyed/257 | 80 → 80 | 385163 → 385161 |
+| pairs/8 | 15 → 15 | 3440 → 3440 |
+| pairs/9 | 39 → 19 | 7328 → 4184 |
+| pairs/16 | 39 → 19 | 12336 → 5832 |
+| pairs/64 | 39 → 19 | 41202 → 16778 |
+| pairs/256 | 40 → 20 | 155380 → 60174 |
+| pairs/257 | 68 → 68 | 311124 → 311124 |
+| last/8 | 15 → 15 | 3824 → 3824 |
+| last/9 | 15 → 15 | 4096 → 4096 |
+| last/16 | 15 → 15 | 5616 → 5616 |
+| last/64 | 15 → 15 | 16306 → 16306 |
+| last/256 | 16 → 16 | 59319 → 59319 |
+| last/257 | 32 → 32 | 156775 → 156774 |
+| plain/8 | 14 → 14 | 3120 → 3120 |
+| plain/9 | 14 → 14 | 3232 → 3232 |
+| plain/16 | 14 → 14 | 4144 → 4144 |
+| plain/64 | 14 → 14 | 10546 → 10546 |
+| plain/256 | 15 → 15 | 36151 → 36151 |
+| plain/257 | 23 → 23 | 54711 → 54708 |
+| alternating/8 | 19 → 19 | 4832 → 4832 |
+| alternating/9 | 31 → 35 | 7120 → 7312 |
+| alternating/16 | 31 → 35 | 11520 → 11712 |
+| alternating/64 | 31 → 35 | 38404 → 38594 |
+| alternating/256 | 32 → 36 | 146439 → 146631 |
+| alternating/257 | 52 → 52 | 227447 → 227447 |
+| immediate/2 | 14 → 14 | 2352 → 2352 |
+| immediate/16 | 14 → 14 | 4144 → 4144 |
+| immediate/64 | 14 → 14 | 10544 → 10546 |
+| immediate/65 | 15 → 15 | 10898 → 10898 |
+| immediate/256 | 15 → 15 | 36151 → 36151 |
+| immediate/257 | 23 → 23 | 54708 → 54711 |
+| immediate/1024 | 24 → 24 | 214339 → 214348 |
+| immediate/1025 | 30 → 30 | 249160 → 249160 |
+| timed/2 | 17 → 17 | 2600 → 2600 |
+| timed/16 | 17 → 17 | 4392 → 4392 |
+| timed/64 | 17 → 17 | 10794 → 10794 |
+| timed/65 | 18 → 18 | 11146 → 11148 |
+| timed/256 | 18 → 18 | 36401 → 36399 |
+| timed/257 | 26 → 26 | 54960 → 54960 |
+| timed/1024 | 26 → 26 | 214594 → 214594 |
+| timed/1025 | 33 → 33 | 249408 → 249412 |

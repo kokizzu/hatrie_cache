@@ -15,7 +15,7 @@ func TestCommandJournalWorkerAllocations(t *testing.T) {
 }
 
 func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
-	testJournalWorkerAllocations(t, 4096, []string{"keyed", "pairs", "last", "plain"}, []int{16, 64, 256, 257})
+	testJournalWorkerAllocations(t, 4096, []string{"keyed", "pairs", "last", "plain", "alternating"}, []int{8, 9, 16, 64, 256, 257})
 }
 
 func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, sizes []int) {
@@ -43,6 +43,10 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			for i := range jobs {
 				r := req
 				switch mode {
+				case "alternating":
+					if i/n%2 == 0 {
+						r.IdempotencyKey = strconv.Itoa(i)
+					}
 				case "keyed":
 					r.IdempotencyKey = strconv.Itoa(i)
 				case "pairs":

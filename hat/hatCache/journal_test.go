@@ -684,6 +684,10 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 				req := CacheCommandRequest{Command: "SETINT", Key: key, Value: strconv.Itoa(i)}
 				if keyed {
 					req.IdempotencyKey = key
+					// A rejected key must be free for a different command next group.
+					if round == 1 && i == 2 {
+						req.IdempotencyKey = "0-3"
+					}
 					if i == 1 {
 						req = jobs[0].request
 					}
