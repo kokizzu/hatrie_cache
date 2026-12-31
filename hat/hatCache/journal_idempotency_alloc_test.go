@@ -128,6 +128,13 @@ func TestCommandJournalDenseSparseAllocations(t *testing.T) {
 		[]int{257, 512, 1024, 1025})
 }
 
+func TestCommandJournalDenseGapAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"sparse256", "sparse257", "sparse512", "sparse513"},
+		[]int{1024, 1536, 2048, 2049})
+	testJournalWorkerAllocations(t, 4096, []string{"sparse1024", "sparse1025"},
+		[]int{1536, 2048, 2049})
+}
+
 func TestCommandJournalDenseExtendedAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{"keyed", "pairs", "dense", "alternating", "nine", "sparse129", "sparse256", "sparse257"},
 		[]int{1025, 2047, 2048, 2049})
@@ -189,7 +196,7 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			for i := range jobs {
 				r := req
 				switch mode {
-				case "sparse128", "sparse129", "sparse256", "sparse257":
+				case "sparse128", "sparse129", "sparse256", "sparse257", "sparse512", "sparse513", "sparse1024", "sparse1025":
 					// Eight leading keys and a keyed suffix after a plain gap.
 					keys, err := strconv.Atoi(mode[6:])
 					if err != nil {

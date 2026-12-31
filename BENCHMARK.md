@@ -75693,3 +75693,74 @@ All seven sample ranges overlapped for both metrics. Largest upward
 median differences were 0.1 allocations and 2.4 bytes per drain.
 No reproducible whole allocation increase. The source of the variation
 remains unresolved. CPU timing awaits stable controls.
+
+## CP5190 — Size journal indexes after a gap of plain jobs
+
+Use CP5189's insertion bound for heap tables too. Subtract only the
+plain jobs observed before reaching the ninth keyed job. All unobserved
+jobs still count as possible insertions. Twice the next power of two
+keeps occupancy at or below half. The index stores the full one-based
+position even when the table is shorter than the batch. Neither the
+map fallback nor the local table selection changed.
+
+DenseCollisions forces wraparound through position 2,048 with 512 and
+1,024 keys. DenseSparseBoundary verifies responses, conflict, counter,
+sequence and exact binary and JSON records across the 256/257, 512/513
+and 1,024/1,025 transitions. DenseGapAllocations compares af58a60df
+plus fixtures against the candidate. Eight leading keys and a keyed
+suffix surround a plain gap. Eight full binary groups and one singleton,
+stub sync, capacity 4,096, one P, five samples per build, medians of
+AllocsPerRun(10) and ten separate drains for TotalAlloc.
+
+| Keys/jobs | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| sparse256/1024 | 35 → 36 | 323256 → 323260 |
+| sparse256/1536 | 43 → 43 | 470726 → 470728 |
+| sparse256/2048 | 43 → 44 | 563664 → 563671 |
+| sparse256/2049 | 67 → 68 | 682768 → 682772 |
+| sparse257/1024 | 56 → 56 | 415781 → 399400 |
+| sparse257/1536 | 63 → 63 | 596020 → 546872 |
+| sparse257/2048 | 64 → 63 | 688957 → 639812 |
+| sparse257/2049 | 80 → 80 | 742525 → 742528 |
+| sparse512/1024 | 68 → 68 | 475546 → 459162 |
+| sparse512/1536 | 75 → 75 | 655782 → 606632 |
+| sparse512/2048 | 75 → 76 | 748720 → 699575 |
+| sparse512/2049 | 92 → 92 | 911858 → 911863 |
+| sparse513/1024 | 80 → 80 | 535306 → 535306 |
+| sparse513/1536 | 87 → 87 | 715540 → 682781 |
+| sparse513/2048 | 88 → 88 | 808480 → 775719 |
+| sparse513/2049 | 104 → 104 | 971618 → 971620 |
+| sparse1024/1536 | 123 → 123 | 894822 → 862064 |
+| sparse1024/2048 | 124 → 124 | 987762 → 955008 |
+| sparse1024/2049 | 156 → 156 | 1369335 → 1369344 |
+| sparse1025/1536 | 135 → 135 | 954584 → 954589 |
+| sparse1025/2048 | 136 → 136 | 1047522 → 1047532 |
+| sparse1025/2049 | 168 → 168 | 1429092 → 1429104 |
+
+Ten workloads saved 16,381–49,150 median bytes per drain. Four rose by
+one median allocation. Only sparse512/2048 of those four changed table
+size. Seven cases had either a count increase or an upward byte movement
+over five bytes. Rechecked all seven with the CP5189 diagnostic. Candidate
+first then verified af58a60df journal source, one P, automatic GC off,
+explicit GC and a warmup before measuring. Five samples of 20 drains
+with Mallocs and TotalAlloc sampled together.
+
+| Keys/jobs | Allocations per 20 drains | Bytes per 20 drains |
+| --- | ---: | ---: |
+| sparse256/1024 | 719 → 719 | 6465096 → 6465096 |
+| sparse256/2048 | 875 → 878 | 11273160 → 11273232 |
+| sparse256/2049 | 1355 → 1358 | 13655240 → 13655312 |
+| sparse512/2048 | 1516 → 1519 | 14974304 → 13991336 |
+| sparse1024/2049 | 3121 → 3122 | 27386584 → 27386608 |
+| sparse1025/2048 | 2719 → 2722 | 20950376 → 20950448 |
+| sparse1025/2049 | 3362 → 3362 | 28581808 → 28581808 |
+
+All seven allocation ranges overlapped. Differences reached three extra
+allocations per 20 drains, including on unchanged paths. All six unchanged
+byte ranges overlapped with median increases of at most 3.6 bytes per
+drain. Sparse512/2048 saved 982,968 bytes per 20 drains, consistent with
+eight tables shrinking from 8 KiB to 2 KiB per drain. The smaller tables
+may require additional probes. The focused suite took 38.99s before and
+49.54s after. These wall times include builds and host variation and
+do not establish CPU performance. Keep CPU qualification open under
+the existing quiet-host gates.

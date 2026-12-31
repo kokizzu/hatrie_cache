@@ -1680,6 +1680,8 @@ func TestCommandJournalDenseCollisions(t *testing.T) {
 	// Exercise the highest positions occupied by sparse groups.
 	testJournalDenseCollisions(t, 256, 768)
 	testJournalDenseCollisions(t, 256, 1792)
+	testJournalDenseCollisions(t, 512, 1536)
+	testJournalDenseCollisions(t, 1024, 1024)
 }
 
 func testJournalDenseCollisions(t *testing.T, n, offset int) {
@@ -1711,7 +1713,10 @@ func TestCommandJournalDenseSparseBoundary(t *testing.T) {
 
 func testJournalDenseSparseBoundary(t *testing.T, n int) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
-		for _, keys := range []int{9, 128, 129, 256, 257} {
+		for _, keys := range []int{9, 128, 129, 256, 257, 512, 513, 1024, 1025} {
+			if keys > n {
+				continue
+			}
 			path := filepath.Join(t.TempDir(), "commands.journal")
 			j, err := OpenCommandJournalWithOptions(path, CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
 			if err != nil {
