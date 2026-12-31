@@ -74453,3 +74453,65 @@ by at most five bytes. The table includes all improvements and the
 late mismatch controls. At 256, eight keys saved 280 allocations and
 124,224 bytes. Validation can scan a full group before discovering a
 late mismatch. CPU timing awaits CP4493 and FTS-205 (load 12.93/12.68/12.00).
+
+## CP5174 — Rejected shared periodic alias storage
+
+Rolled back a single backing array for periodic alias lists. Do not
+retry combining the lists unchanged. The candidate waited until every
+position had a second alias and no position had completed from cache,
+then divided len(batch) minus period pointer slots into capacity-limited
+slices. Other cases retained CP5173's separate allocations.
+
+Compared cf3b268ba plus fixtures using CP5173 binary worker drains
+with -cpu=1. Added sizes around allocation boundaries and cachedcycle,
+a four-key cycle with three keys reused across groups. CommittedPrefix
+checks JSON and binary with one cached position and three uneven
+pending lists. Medians of five samples using AllocsPerRun(10) and
+ten invocations for TotalAlloc per case.
+
+152 of 318 cases used fewer allocations, but 34 increased median bytes
+by 8 to 1,024 per drain. 47 saved more than five bytes. The table
+shows every increase above five bytes. In all five interleaved/130
+samples the two-key layout went from 26,480 to 27,504 bytes. Per full
+group, two 64-pointer lists became a single 128-pointer list. The
+128-byte increase per group is consistent with allocator rounding.
+Keep separate lists despite the lower allocation count.
+
+| Mode / group size | Allocations baseline → rejected | Bytes baseline → rejected |
+| --- | ---: | ---: |
+| interleaved/9 | 31 → 23 | 3840 → 3904 |
+| three/64 | 39 → 23 | 14418 → 14544 |
+| five/16 | 55 → 23 | 5264 → 5328 |
+| seven/64 | 71 → 23 | 14578 → 14704 |
+| seven/256 | 71 → 23 | 50546 → 50802 |
+| seven/257 | 79 → 31 | 58386 → 58642 |
+| interleaved/63 | 31 → 23 | 13552 → 13680 |
+| interleaved/130 | 31 → 23 | 26480 → 27504 |
+| four/15 | 47 → 23 | 4976 → 5040 |
+| four/17 | 47 → 23 | 5312 → 5376 |
+| four/127 | 47 → 23 | 25136 → 25266 |
+| five/66 | 55 → 23 | 14672 → 14802 |
+| five/127 | 55 → 23 | 25104 → 25362 |
+| five/128 | 55 → 23 | 26640 → 26768 |
+| six/127 | 63 → 23 | 25074 → 25456 |
+| six/128 | 63 → 23 | 26608 → 26864 |
+| six/129 | 63 → 23 | 26738 → 26866 |
+| seven/32 | 71 → 23 | 8368 → 8432 |
+| seven/127 | 71 → 23 | 25458 → 25584 |
+| seven/128 | 71 → 23 | 26866 → 26994 |
+| seven/129 | 71 → 23 | 26866 → 26994 |
+| seven/130 | 71 → 23 | 26866 → 26994 |
+| seven/255 | 71 → 23 | 47602 → 47858 |
+| seven/258 | 79 → 31 | 58386 → 58642 |
+| cycleeight/31 | 79 → 23 | 7920 → 7984 |
+| cycleeight/33 | 79 → 23 | 8464 → 8528 |
+| cycleeight/127 | 79 → 23 | 25520 → 25648 |
+| cycleeight/255 | 79 → 23 | 47794 → 47922 |
+| mixedcycle/15 | 44 → 32 | 9904 → 9938 |
+| mixedcycle/17 | 44 → 32 | 10432 → 10464 |
+| mixedcycle/127 | 45 → 33 | 60178 → 60242 |
+| cachedcycle/15 | 26 → 23 | 4528 → 4536 |
+| cachedcycle/17 | 26 → 23 | 4808 → 4816 |
+| cachedcycle/127 | 26 → 23 | 19872 → 19888 |
+
+No CPU claim. CP4493 and FTS-205 remain pending (load 11.48/12.14/11.99).

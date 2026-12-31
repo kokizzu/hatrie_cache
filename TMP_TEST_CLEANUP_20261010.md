@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5174 Rejected shared periodic alias storage — 2026-12-31 09:57 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(WorkerKeyedAllocations|CommittedPrefix|WorkerMixedSizes|PeriodicAllocations|InterleavedAliases)' GOFLAGS='-count=5 -cpu=1 -v'` passed 50 tests each on cf3b268ba plus fixtures (28.79s) and candidate (28.05s). Reviewed 1,590 observations per metric per arm. Previewed, removed and verified absence of GOTESTSUM_JSONFILE logs `/tmp/hatrie-cp5174.BxVV5hJ8` and `/tmp/hatrie-cp5174.tDGaNiaP`.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed after rollback and verification of journal.go against HEAD (524 tests, 3 skipped, 8.30s). GOFLAGS=-race passed (489 tests, 3 skipped, 38.77s).
+- Owned-temp reports and journal and HTTP replicator scans were empty after each run.
+
 ## CP5173 Periodic journal groups — 2026-12-31 09:52 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(WorkerKeyedAllocations|CommittedPrefix|WorkerMixedSizes|LargeAliasGaps|InterleavedAliases)' GOFLAGS='-count=5 -cpu=1 -v'` passed 50 tests each on bbd6330ea plus fixtures (26.38s) and candidate (28.04s). Reviewed 1,575 observations per metric per arm. Previewed, removed and verified absence of GOTESTSUM_JSONFILE logs `/tmp/hatrie-cp5173.CeJ9kV39` and `/tmp/hatrie-cp5173.tMv4Rccd`.

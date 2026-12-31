@@ -1162,6 +1162,13 @@ func TestCommandJournalCommittedPrefix(t *testing.T) {
 		run(283, "c")
 		run(285, append(cycle, "b", "conflict")...)
 		run(285, "a")
+		// The committed a leaves three independent alias lists of uneven length.
+		cycle = nil
+		for range 16 {
+			cycle = append(cycle, "b", "c", "a", "d")
+		}
+		run(288, append(cycle, "b", "c")...)
+		run(288, "d")
 	}
 }
 

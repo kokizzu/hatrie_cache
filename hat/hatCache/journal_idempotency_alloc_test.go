@@ -25,6 +25,12 @@ func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 	}, []int{8, 9, 16, 64, 256, 257})
 }
 
+func TestCommandJournalPeriodicAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{
+		"interleaved", "three", "four", "five", "six", "seven", "cycleeight", "mixedcycle", "cachedcycle",
+	}, []int{15, 17, 31, 32, 33, 63, 65, 66, 127, 128, 129, 130, 255, 258})
+}
+
 func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, sizes []int) {
 	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: capacity})
 	if err != nil {
@@ -54,6 +60,17 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			for i := range jobs {
 				r := req
 				switch mode {
+				case "cachedcycle":
+					// Three positions recur across groups. Only the first key is fresh.
+					pos := i % n
+					if pos%4 == 0 {
+						r.IdempotencyKey = strconv.Itoa(i / n)
+					} else {
+						r.IdempotencyKey = "shared" + strconv.Itoa(pos%4)
+					}
+					if pos >= 4 || (i >= n && pos > 0) {
+						want--
+					}
 				case "three", "early", "four", "five", "six", "seven", "cycleeight", "latechange", "mixedcycle":
 					pos := i % n
 					r.IdempotencyKey = strconv.Itoa(i)
