@@ -654,6 +654,78 @@ func TestCommandJournalBatchCheckStorage(t *testing.T) {
 	}
 }
 
+func TestCommandJournalWorkerInterruptedLifetime(t *testing.T) {
+	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 64})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer j.Close()
+	trie := newTestTrie(t)
+	j.groupCommitJobs = make(chan *commandJournalJob, 1)
+	j.groupCommitJobs <- &commandJournalJob{}
+	var first **commandJournalJob
+	for round := range 5 {
+		if round == 4 {
+			<-j.groupCommitJobs
+		}
+		// A has interrupted aliases. B has a contiguous borrowed run
+		// of the same length. Swap their entry positions halfway.
+		pattern := "aabbbbbbaaaa"
+		if round == 2 {
+			// Too short for exact sizing. Neither list may be kept.
+			pattern = "aabbbbaa"
+		} else if round >= 3 {
+			pattern = "baabbbbbaaaa"
+		}
+		var jobs []*commandJournalJob
+		for _, key := range pattern {
+			req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: fmt.Sprintf("%d-%c", round, key)}
+			check, err := newCommandIdempotencyCheck(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			jobs = append(jobs, &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)})
+		}
+		original := append([]*commandJournalJob(nil), jobs...)
+		j.processGroupCommit(jobs)
+		kept := j.groupCommitEntries
+		if round == 4 {
+			if kept != nil {
+				t.Fatal("retained entries after drain")
+			}
+		} else if round == 2 {
+			if len(kept) != 0 {
+				t.Fatal("retained inexact storage")
+			}
+		} else {
+			index := round / 3
+			if len(kept) != 2 || kept[1-index].aliases != nil || cap(kept[index].aliases) != 5 {
+				t.Fatalf("round %d: wrong list retained", round)
+			}
+			slots := kept[index].aliases[:5]
+			for _, job := range slots {
+				if job != nil {
+					t.Fatal("retained completed job")
+				}
+			}
+			if round == 0 {
+				first = &slots[0]
+			} else if round == 1 && first != &slots[0] {
+				t.Fatal("interrupted list not reused")
+			}
+		}
+		for i, job := range original {
+			if jobs[i] != job || len(job.result) != 1 || !(<-job.result).OK {
+				t.Fatalf("round %d job %d: unexpected slot or response", round, i)
+			}
+		}
+		if j.Sequence() != uint64(2*(round+1)) || uint64(trie.GetCounter("counter")) != j.Sequence() {
+			t.Fatalf("round %d: unexpected counter or sequence", round)
+		}
+	}
+	j.groupCommitJobs = nil
+}
+
 func TestCommandJournalWorkerPeriodicLifetime(t *testing.T) {
 	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 64})
 	if err != nil {

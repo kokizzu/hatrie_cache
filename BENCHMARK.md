@@ -74616,3 +74616,48 @@ All previous regressions, cached cycles and 256-job controls follow.
 | cachedcycle/130 | 26 → 19 | 21296 → 19504 |
 | cachedcycle/255 | 26 → 19 | 36784 → 33202 |
 | cachedcycle/258 | 34 → 34 | 47442 → 47442 |
+
+## CP5176 — Reuse exact lists after gaps in journal keys
+
+An interrupted run and a contiguous run can have the same number of
+aliases. The latter borrows slots in the worker batch. Mark only exact
+reservations in the first eight entries, reuse only matching capacities
+and clear the entire entry span on queued success. Keep the 256-job
+limit and separate allocations after CP5174's shared-storage regression.
+Do not retain ordinary slice growth or infer ownership from length.
+
+The first lifetime assertion failed on all five attempts. With two
+jobs left the eight-job fixture cannot trigger CP5172's early count.
+Keep it as a negative control. The twelve-job case reaches exact sizing,
+checks storage identity, swaps key positions and verifies responses,
+counter, sequence, borrowed slots and release at drain.
+
+Against 9a4be3f56 with CP5175's 318 binary worker cases on one P,
+18 reduced both median allocation count and bytes per drain. The
+remaining 300 matched allocation counts. Of those, 34 had higher
+median bytes by at most three, within CP5175's five-byte tolerance.
+Each increase had overlapping sample ranges. Five samples per arm,
+AllocsPerRun(10) and ten calls for TotalAlloc, eight groups and a
+singleton per drain. All allocation reductions are below. CPU timing
+awaits CP4493 and FTS-205 (load 14.05/12.18/11.88).
+
+| Workload/jobs | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| bookends/8 | 23 → 16 | 3728 → 3392 |
+| bookends/9 | 47 → 40 | 7520 → 7184 |
+| bookends/16 | 63 → 56 | 13584 → 12912 |
+| bookends/64 | 47 → 40 | 22512 → 19824 |
+| bookends/256 | 48 → 41 | 80786 → 70036 |
+| shorthead/8 | 23 → 16 | 3632 → 3296 |
+| shorthead/9 | 47 → 40 | 7552 → 7104 |
+| shorthead/16 | 23 → 16 | 5170 → 4384 |
+| shorthead/64 | 23 → 16 | 14448 → 10864 |
+| shorthead/256 | 23 → 16 | 50288 → 35952 |
+| nearmiss/8 | 23 → 16 | 3632 → 3296 |
+| nearmiss/9 | 47 → 40 | 7424 → 7088 |
+| nearmiss/16 | 47 → 40 | 12656 → 11872 |
+| nearmiss/64 | 47 → 40 | 42418 → 38832 |
+| nearmiss/256 | 47 → 40 | 159154 → 144818 |
+| interleaved/8 | 39 → 32 | 3824 → 3656 |
+| latechange/64 | 167 → 139 | 46160 → 42688 |
+| latechange/256 | 231 → 203 | 175314 → 160976 |

@@ -881,9 +881,10 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	}
 	reserve, keySpan, tailStart := journalGroupReservations(batch, maxKeys)
 	period := journalKeyPeriod(batch)
-	// A queued periodic group may leave up to eight cleared, owned
+	// A queued group may leave up to eight cleared, owned
 	// lists in its entries. Detach them before rebuilding the batch.
 	var reusable [8][]*commandJournalJob
+	var owned uint8 // Only exact reservations, never contiguous batch views.
 	for i := range entries {
 		reusable[i] = entries[i].aliases
 	}
@@ -943,6 +944,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 						aliases = make([]*commandJournalJob, 0, total)
 					}
 					entry.aliases = append(aliases, entry.aliases[0], job)
+					owned |= 1 << index
 				} else if n == cap(entry.aliases) && countJournalAliasesExactly(batch, i, n, tailStart) {
 					// Reserve once for this key, excluding conflicting fingerprints.
 					total := n + 1
@@ -951,7 +953,16 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 							total++
 						}
 					}
-					aliases := make([]*commandJournalJob, n+1, total)
+					var aliases []*commandJournalJob
+					if index < len(reusable) {
+						aliases = reusable[index]
+						owned |= 1 << index
+					}
+					if cap(aliases) == total {
+						aliases = aliases[:n+1]
+					} else {
+						aliases = make([]*commandJournalJob, n+1, total)
+					}
 					copy(aliases, entry.aliases)
 					aliases[n] = job
 					entry.aliases = aliases
@@ -1073,17 +1084,18 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		if rejected < 0 {
 			journal.retainGroupBuffersLocked(encoded, large)
 			if cap(allEntries) <= 256 && len(journal.groupCommitJobs) > 0 {
-				if period != 0 && len(batch) <= 256 {
-					for i := range allEntries {
+				if (owned != 0 || period != 0) && len(batch) <= 256 {
+					keep := min(len(allEntries), len(reusable))
+					clear(allEntries[keep:])
+					for i := range allEntries[:keep] {
 						aliases := allEntries[i].aliases
 						allEntries[i] = commandJournalIdempotentGroupEntry{}
-						// A single alias borrows the worker's batch slot.
-						if len(aliases) >= 2 {
+						if owned&(1<<i) != 0 {
 							clear(aliases)
 							allEntries[i].aliases = aliases[:0]
 						}
 					}
-					journal.groupCommitEntries = allEntries
+					journal.groupCommitEntries = allEntries[:keep]
 				} else {
 					clear(allEntries)
 					journal.groupCommitEntries = allEntries[:0]
