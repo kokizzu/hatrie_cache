@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5211 Fingerprint writer payload — 2026-12-31 14:07 SGT
+
+- The 64-command allocation guard failed on 9e2776345 at two allocations (15.86s). Storing the root payload in the pooled writer reduced it to zero. The broad normal suite passed 171 tests (2.68s plus 46.67s slot wait), race passed 166 tests (34.50s). The initial misplaced HTTP guard failed to compile with undefined tracked; after moving it to the HTTP fixture, 16 focused tests passed (15.36s).
+- Five samples on 9e2776345 and candidate were recorded by the 10-test fingerprint/HTTP fixture. Both 64-write HTTP cases improved from 22 allocations/43,413 bytes to 21/43,221. The 64-command fingerprint check improved from 1/192 to 0/0. Direct writer-reference cleanup passed normally and under race.
+- Exact cleanup preview, apply and verification removed /tmp/hatrie-cp5211.UZPvL3P7, /tmp/hatrie-cp5211.08zAxRd4 and /tmp/hatrie-cp5211.TFDQfH8b. Owned temp checks empty.
+
 ## CP5210 Compact JSON consumption — 2026-12-31 13:49 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandIdempotencyBatch(EncodingBoundaries|Payload|MarshalErrorAllocations)' GOFLAGS='-count=5 -cpu=1 -v'` passed 65 tests on b15048733 with fixtures (16.80s plus 70.30s slot wait). `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandIdempotencyBatchAllocations' GOFLAGS='-count=1 -cpu=1'` failed as expected at two allocations (15.42s).

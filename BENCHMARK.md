@@ -77053,3 +77053,26 @@ metric, stubbed sync for HTTP.
 
 All 20 warm cases saved one allocation and reduced median bytes.
 Cold writer creation and CPU cost await stable CP4493 controls.
+
+## CP5211 — Keep the fingerprint payload in its pooled writer
+
+Go 1.26.11 allocated the top-level fingerprint payload when it crossed
+the JSON Encoder interface. Store that payload in the pooled writer.
+Reset the entire writer on return after success or failure. Its JSON
+output and SHA-256 still match encoding/json Marshal.
+
+Five one-P samples reused CP5210's receipt fixture and baseline at
+9e2776345. Each used AllocsPerRun(50) and a separate 50-call byte delta.
+The fingerprint batch test covers ten sizes. The HTTP test measures a
+64-write batch with tracking both off and on.
+
+| Workload | Before allocations/bytes | After allocations/bytes |
+| --- | ---: | ---: |
+| Fingerprint check, 64 writes | 1 / 192 | 0 / 0 |
+| HTTP receipt, tracking off | 22 / 43,413 | 21 / 43,221 |
+| HTTP receipt, tracking on | 22 / 43,413 | 21 / 43,221 |
+
+All 20 warm cases saved one allocation and reduced bytes by 184–192.
+A direct test
+checks reference clearing after successful and failed encoding. CPU
+timing and cold writer creation await stable controls under CP4493.

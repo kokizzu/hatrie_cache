@@ -4,9 +4,29 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/json"
+	"reflect"
 	"strconv"
 	"testing"
 )
+
+func TestCommandFingerprintWriterClearsPayload(t *testing.T) {
+	check := func(req CacheCommandRequest, wantErr bool) {
+		t.Helper()
+		var w fingerprintWriter
+		if err := encodeCommandFingerprint(&w, req); (err != nil) != wantErr {
+			t.Fatalf("encode error %v, wantErr %t", err, wantErr)
+		}
+		if !reflect.DeepEqual(w.payload, commandIdempotencyFingerprintRequest{}) {
+			t.Fatal("fingerprint writer retained request references")
+		}
+	}
+	check(CacheCommandRequest{Command: "BATCH", Batch: []CacheCommandRequest{{
+		Command: "SET", Key: "key", Values: []any{map[string]any{"nested": []byte("value")}},
+	}}}, false)
+	bad := CacheCommandRequest{Command: "BATCH", Batch: make([]CacheCommandRequest, 8)}
+	bad.Batch[7].Values = []any{make(chan int)}
+	check(bad, true)
+}
 
 func TestCommandIdempotencyBatchSplitWrites(t *testing.T) {
 	data := []byte("{\"value\":\"end\\n\"}\n")

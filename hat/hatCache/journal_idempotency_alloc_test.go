@@ -49,7 +49,7 @@ func TestCommandIdempotencyBatchAllocations(t *testing.T) {
 			}
 		}
 		allocs := testing.AllocsPerRun(50, run)
-		if n == 64 && allocs > 1 {
+		if n == 64 && allocs > 0 {
 			t.Errorf("64-command check used %.0f allocations", allocs)
 		}
 		var before, after runtime.MemStats
@@ -143,6 +143,9 @@ func TestMonitoringAsyncCommandReceiptAllocations(t *testing.T) {
 			}
 			if n == 64 && allocs > 100 {
 				t.Errorf("tracked=%t: async batch receipt used %.0f allocations", tracked, allocs)
+			}
+			if n == 64 && allocs > 21 {
+				t.Errorf("tracked=%t: 64-write async admission used %.0f allocations", tracked, allocs)
 			}
 			var before, after runtime.MemStats
 			runtime.ReadMemStats(&before)
