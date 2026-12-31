@@ -74515,3 +74515,104 @@ Keep separate lists despite the lower allocation count.
 | cachedcycle/127 | 26 → 23 | 19872 → 19888 |
 
 No CPU claim. CP4493 and FTS-205 remain pending (load 11.48/12.14/11.99).
+
+## CP5175 — Reuse cleared periodic journal alias lists
+
+Keep separate lists for queued, successful periodic batches up to
+256 jobs. A single alias borrows a batch slot. Two or more aliases
+in a validated cycle of distinct keys necessarily have separate
+storage because they cannot be adjacent. Clear these lists before
+retention and reuse only matching capacities. At most eight lists
+hold 254 pointer slots in total (2,032 bytes of payload on amd64).
+WorkerPeriodicLifetime checks storage identity through retry, cleared
+slots, sequence, responses, write failure, changes of size and drain.
+
+Compared d687cc677 plus fixtures with the same CP5174 binary worker
+drains (eight full groups and a singleton, stub sync, one P). Each
+cell is the median of five samples using AllocsPerRun(10) and ten
+invocations for TotalAlloc. Of 318 cells, 127 reduced allocations
+and saved more than five bytes. The other 191 matched allocation
+counts and stayed within five bytes. Of the 34 CP5174 regressions,
+29 improved and five stayed within that control range. No CPU claim
+until CP4493 and FTS-205 controls qualify (load 12.96/11.97/11.89).
+
+All previous regressions, cached cycles and 256-job controls follow.
+
+| Workload/jobs | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| keyed/256 | 52 → 52 | 227945 → 227945 |
+| pairs/256 | 40 → 40 | 155380 → 155380 |
+| first/256 | 16 → 16 | 59316 → 59319 |
+| middle/256 | 16 → 16 | 59316 → 59316 |
+| last/256 | 16 → 16 | 59319 → 59319 |
+| dense/256 | 52 → 52 | 171623 → 171623 |
+| plain/256 | 15 → 15 | 36148 → 36148 |
+| alternating/256 | 32 → 32 | 146439 → 146439 |
+| ends/256 | 16 → 16 | 59319 → 59316 |
+| eight/256 | 16 → 16 | 59319 → 59316 |
+| nine/256 | 40 → 40 | 62964 → 62964 |
+| suffix/256 | 52 → 52 | 171623 → 171623 |
+| aliases/256 | 40 → 40 | 50162 → 50162 |
+| repeat/256 | 15 → 15 | 33810 → 33810 |
+| tail/256 | 52 → 52 | 160164 → 160164 |
+| switch/256 | 41 → 41 | 173604 → 173604 |
+| trailing/256 | 52 → 52 | 160164 → 160164 |
+| split/256 | 15 → 15 | 33906 → 33906 |
+| plainstart/256 | 16 → 16 | 47858 → 47858 |
+| bookends/256 | 48 → 48 | 80788 → 80786 |
+| shorthead/256 | 23 → 23 | 50290 → 50288 |
+| nearmiss/256 | 47 → 47 | 159154 → 159154 |
+| interleaved/9 | 31 → 17 | 3840 → 3448 |
+| interleaved/256 | 31 → 17 | 50288 → 35952 |
+| three/64 | 39 → 18 | 14416 → 10946 |
+| three/256 | 39 → 18 | 50898 → 36114 |
+| early/256 | 100 → 100 | 229097 → 229097 |
+| four/256 | 47 → 19 | 50482 → 36146 |
+| five/16 | 55 → 20 | 5264 → 4648 |
+| five/256 | 55 → 20 | 50834 → 36274 |
+| six/256 | 63 → 21 | 51184 → 36402 |
+| seven/64 | 71 → 22 | 14576 → 11328 |
+| seven/256 | 71 → 22 | 50546 → 36434 |
+| seven/257 | 79 → 79 | 58386 → 58386 |
+| cycleeight/256 | 79 → 23 | 50866 → 36528 |
+| latechange/256 | 231 → 231 | 175314 → 175314 |
+| mixedcycle/256 | 57 → 57 | 182084 → 182084 |
+| interleaved/63 | 31 → 17 | 13552 → 10080 |
+| interleaved/130 | 31 → 17 | 26480 → 19312 |
+| four/15 | 47 → 19 | 4976 → 4360 |
+| four/17 | 47 → 19 | 5312 → 4584 |
+| four/127 | 47 → 19 | 25138 → 18080 |
+| five/66 | 55 → 20 | 14674 → 11200 |
+| five/127 | 55 → 20 | 25104 → 18160 |
+| five/128 | 55 → 20 | 26640 → 19586 |
+| six/127 | 63 → 21 | 25072 → 18240 |
+| six/128 | 63 → 21 | 26608 → 19664 |
+| six/129 | 63 → 21 | 26738 → 19680 |
+| seven/32 | 71 → 22 | 8368 → 6968 |
+| seven/127 | 71 → 22 | 25456 → 18400 |
+| seven/128 | 71 → 22 | 26866 → 19808 |
+| seven/129 | 71 → 22 | 26866 → 19810 |
+| seven/130 | 71 → 22 | 26864 → 19808 |
+| seven/255 | 71 → 22 | 47602 → 33490 |
+| seven/258 | 79 → 79 | 58386 → 58386 |
+| cycleeight/31 | 79 → 23 | 7920 → 6632 |
+| cycleeight/33 | 79 → 23 | 8464 → 7066 |
+| cycleeight/127 | 79 → 23 | 25520 → 18466 |
+| cycleeight/255 | 79 → 23 | 47794 → 33570 |
+| mixedcycle/15 | 44 → 44 | 9904 → 9904 |
+| mixedcycle/17 | 44 → 44 | 10432 → 10432 |
+| mixedcycle/127 | 45 → 45 | 60178 → 60178 |
+| cachedcycle/15 | 26 → 19 | 4528 → 4360 |
+| cachedcycle/17 | 26 → 19 | 4808 → 4584 |
+| cachedcycle/31 | 26 → 19 | 6752 → 6304 |
+| cachedcycle/32 | 26 → 19 | 7152 → 6704 |
+| cachedcycle/33 | 26 → 19 | 7184 → 6736 |
+| cachedcycle/63 | 26 → 19 | 11168 → 10272 |
+| cachedcycle/65 | 26 → 19 | 12016 → 11120 |
+| cachedcycle/66 | 26 → 19 | 12018 → 11120 |
+| cachedcycle/127 | 26 → 19 | 19872 → 18080 |
+| cachedcycle/128 | 26 → 19 | 21296 → 19504 |
+| cachedcycle/129 | 26 → 19 | 21296 → 19504 |
+| cachedcycle/130 | 26 → 19 | 21296 → 19504 |
+| cachedcycle/255 | 26 → 19 | 36784 → 33202 |
+| cachedcycle/258 | 34 → 34 | 47442 → 47442 |

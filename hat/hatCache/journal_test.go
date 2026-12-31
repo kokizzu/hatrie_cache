@@ -654,6 +654,93 @@ func TestCommandJournalBatchCheckStorage(t *testing.T) {
 	}
 }
 
+func TestCommandJournalWorkerPeriodicLifetime(t *testing.T) {
+	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 64})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer j.Close()
+	trie := newTestTrie(t)
+	j.groupCommitJobs = make(chan *commandJournalJob, 1)
+	j.groupCommitJobs <- &commandJournalJob{}
+	var first **commandJournalJob
+	for round, n := range []int{130, 130, 17, 257, 64, 64, 64, 64, 64} {
+		if round == 8 {
+			<-j.groupCommitJobs
+		}
+		fail := round == 5
+		j.writeHook = nil
+		if fail {
+			j.writeHook = func([]byte) (int, error) { return 0, errors.New("injected failure") }
+		}
+		width := 2
+		if round == 2 || round == 3 {
+			width = 8
+		}
+		if round == 6 {
+			width = n
+		}
+		jobs := make([]*commandJournalJob, n)
+		for i := range jobs {
+			req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: fmt.Sprintf("%d-%d", round, i%width)}
+			if round == 1 && i%width == 0 {
+				req.Value = "invalid"
+			}
+			check, err := newCommandIdempotencyCheck(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
+		}
+		original := append([]*commandJournalJob(nil), jobs...)
+		seq := j.Sequence()
+		j.processGroupCommit(jobs)
+		kept := j.groupCommitEntries
+		wantLists := width
+		if n > 256 || fail || width == n || round == 8 {
+			wantLists = 0
+		}
+		if len(kept) != wantLists || ((fail || round == 8) && kept != nil) {
+			t.Fatalf("round %d: retained %d entries", round, len(kept))
+		}
+		for i, entry := range kept[:cap(kept)] {
+			wantCap := 0
+			if i < wantLists && (n-1-i)/width >= 2 {
+				wantCap = (n - 1 - i) / width
+			}
+			if entry.job != nil || entry.sequence != 0 || len(entry.aliases) != 0 || cap(entry.aliases) != wantCap {
+				t.Fatalf("round %d: stale entry or incorrect capacity at %d", round, i)
+			}
+			for _, job := range entry.aliases[:wantCap] {
+				if job != nil {
+					t.Fatalf("round %d: retained completed job", round)
+				}
+			}
+		}
+		if round == 0 {
+			first = &kept[0].aliases[:1][0]
+		} else if round == 1 && first != &kept[0].aliases[:1][0] {
+			t.Fatal("first alias list was not reused through retry")
+		}
+		for i, job := range original {
+			want := !fail && !(round == 1 && i%width == 0)
+			if jobs[i] != job || len(job.result) != 1 || (<-job.result).OK != want {
+				t.Fatalf("round %d job %d: unexpected slot or response", round, i)
+			}
+		}
+		added := width
+		if fail {
+			added = 0
+		} else if round == 1 {
+			added--
+		}
+		if j.Sequence() != seq+uint64(added) || uint64(trie.GetCounter("counter")) != j.Sequence() {
+			t.Fatalf("round %d: unexpected counter or sequence", round)
+		}
+	}
+	j.groupCommitJobs = nil
+}
+
 func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
 		path := filepath.Join(t.TempDir(), "commands.journal")
