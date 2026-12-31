@@ -36154,7 +36154,7 @@ M052ae/controller/Go-test paths. The retained output is
 - Two measurement harness mistakes were caught before recording results. The baseline helper cleared its digest before the parity assertion, and a global `TotalAlloc` delta included background-runtime bytes despite zero `AllocsPerRun` allocations. The helper now compares before return and the deterministic allocation gate no longer uses that byte delta. The first benchmark also counted one-time scratch setup because it lacked warmup; both arms are now warmed before `ResetTimer`.
 - Final focused parity, allocation and scratch-bound tests passed (three tests, 0.10s package time). `make -s race-command-idempotency` passed (1.139s package time), and `make -s test-command-idempotency` passed (0.033s package time). Immediate owned-temp audits after each run reported total 0, `remaining: []`.
 - `GOMAXPROCS=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile bench TARGET=benchmark-command-idempotency` passed five samples at 20 iterations and took 40.20s. Allocation and byte results are in `BENCHMARK.md`. Preflight load was 10.75/11.76/11.55 on 32 CPUs, so CPU medians remain informational under the CP4493 quiet-host gate.
-- No task-owned temporary paths remained to remove. Candidate and evidence are awaiting publication; the progress checkbox stays open until upstream verification.
+- Source commit 60a8777d0c6f2ad2fb53653d5b72049d45611024 is published and verified on `origin/master`. Fresh fetch matched `HEAD`, `FETCH_HEAD` and `origin/master`, 0/0, with only `master` and `origin/master` and a clean worktree. No task-owned temporary paths remained to remove.
 
 ## CP5210 Compact JSON consumption — 2026-12-31 13:49 SGT
 

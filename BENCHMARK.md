@@ -77088,6 +77088,9 @@ preflight loads were 10.75/11.76/11.55 on 32 CPUs, above the CP4493 limit of
 all three averages below 8. No CPU conclusion is qualified until unchanged
 controls pass that quiet-host gate.
 
+Published as 60a8777d0 and verified against `origin/master` with zero
+ahead/behind and a clean worktree.
+
 ## CP5211 — Keep the fingerprint payload in its pooled writer
 
 Go 1.26.11 allocated the top-level fingerprint payload when it crossed
