@@ -73634,3 +73634,105 @@ and eight saved 108,864. The other 56 allocation medians matched,
 including nine, dense and alternating. Their byte medians varied by
 at most three bytes. Sparse groups can require a full span scan.
 CPU timing awaits CP4493 and FTS-205 (load 12.95/11.44/10.48).
+
+## CP5167 — Journal map sizing after the ninth key
+
+At the ninth keyed job the old hint included all preceding plain jobs.
+The new hint uses nine plus the length of the unexamined suffix. This
+bounds the number of distinct keys even if the rest are all unique,
+without scanning further. The JSON and binary committed-prefix test
+covers eight keys after a cache hit, 64 plain increments, two new
+keys, aliases of earlier and later jobs, and a committed retry.
+
+Compared 074154c06 plus fixtures against the CP5166 binary queue
+workload. Suffix keys the first eight jobs and every job from index
+floor(n/2) onward. Aliases repeats the first key for keyed positions
+after the first eight. Each drain runs eight groups and a singleton.
+Medians of five samples using AllocsPerRun(10) and ten invocations
+for TotalAlloc per cell.
+
+| Mode / group size | Allocations before → after | Bytes before → after |
+| --- | ---: | ---: |
+| keyed/8 | 15 → 15 | 3824 → 3824 |
+| keyed/9 | 39 → 39 | 7746 → 7746 |
+| keyed/16 | 39 → 39 | 13104 → 13104 |
+| keyed/64 | 39 → 39 | 44274 → 44274 |
+| keyed/256 | 52 → 52 | 227945 → 227944 |
+| keyed/257 | 80 → 80 | 385161 → 385163 |
+| pairs/8 | 15 → 15 | 3440 → 3440 |
+| pairs/9 | 39 → 39 | 7328 → 7328 |
+| pairs/16 | 39 → 39 | 12336 → 12336 |
+| pairs/64 | 39 → 39 | 41202 → 41202 |
+| pairs/256 | 40 → 40 | 155380 → 155380 |
+| pairs/257 | 68 → 68 | 311127 → 311124 |
+| first/8 | 15 → 15 | 3824 → 3824 |
+| first/9 | 15 → 15 | 4096 → 4096 |
+| first/16 | 15 → 15 | 5616 → 5616 |
+| first/64 | 15 → 15 | 16306 → 16306 |
+| first/256 | 16 → 16 | 59320 → 59319 |
+| first/257 | 32 → 32 | 156775 → 156776 |
+| middle/8 | 15 → 15 | 3824 → 3824 |
+| middle/9 | 15 → 15 | 4096 → 4096 |
+| middle/16 | 15 → 15 | 5616 → 5616 |
+| middle/64 | 15 → 15 | 16306 → 16306 |
+| middle/256 | 16 → 16 | 59319 → 59319 |
+| middle/257 | 32 → 32 | 156776 → 156775 |
+| last/8 | 15 → 15 | 3824 → 3824 |
+| last/9 | 15 → 15 | 4096 → 4096 |
+| last/16 | 15 → 15 | 5616 → 5616 |
+| last/64 | 15 → 15 | 16304 → 16306 |
+| last/256 | 16 → 16 | 59319 → 59319 |
+| last/257 | 32 → 32 | 156774 → 156776 |
+| dense/8 | 15 → 15 | 3824 → 3824 |
+| dense/9 | 15 → 15 | 4096 → 4096 |
+| dense/16 | 39 → 39 | 9264 → 9264 |
+| dense/64 | 39 → 39 | 30964 → 30962 |
+| dense/256 | 52 → 52 | 171625 → 171627 |
+| dense/257 | 68 → 68 | 269079 → 269080 |
+| plain/8 | 14 → 14 | 3120 → 3120 |
+| plain/9 | 14 → 14 | 3232 → 3232 |
+| plain/16 | 14 → 14 | 4144 → 4144 |
+| plain/64 | 14 → 14 | 10546 → 10546 |
+| plain/256 | 15 → 15 | 36152 → 36148 |
+| plain/257 | 23 → 23 | 54711 → 54712 |
+| alternating/8 | 19 → 19 | 4832 → 4832 |
+| alternating/9 | 31 → 31 | 7120 → 7120 |
+| alternating/16 | 31 → 31 | 11520 → 11520 |
+| alternating/64 | 31 → 31 | 38402 → 38402 |
+| alternating/256 | 32 → 32 | 146439 → 146440 |
+| alternating/257 | 52 → 52 | 227447 → 227447 |
+| ends/8 | 15 → 15 | 3824 → 3824 |
+| ends/9 | 15 → 15 | 4096 → 4096 |
+| ends/16 | 15 → 15 | 5616 → 5618 |
+| ends/64 | 15 → 15 | 16306 → 16306 |
+| ends/256 | 16 → 16 | 59319 → 59319 |
+| ends/257 | 32 → 32 | 156776 → 156775 |
+| eight/8 | 15 → 15 | 3824 → 3824 |
+| eight/9 | 15 → 15 | 4096 → 4096 |
+| eight/16 | 15 → 15 | 5616 → 5616 |
+| eight/64 | 15 → 15 | 16304 → 16306 |
+| eight/256 | 16 → 16 | 59320 → 59320 |
+| eight/257 | 32 → 32 | 156776 → 156776 |
+| nine/8 | 15 → 15 | 3824 → 3824 |
+| nine/9 | 39 → 39 | 7744 → 7744 |
+| nine/16 | 39 → 39 | 13104 → 9264 |
+| nine/64 | 39 → 39 | 44274 → 19954 |
+| nine/256 | 40 → 40 | 168183 → 62968 |
+| nine/257 | 56 → 56 | 265639 → 160422 |
+| suffix/8 | 15 → 15 | 3826 → 3826 |
+| suffix/9 | 39 → 39 | 7744 → 7744 |
+| suffix/16 | 39 → 39 | 13106 → 13104 |
+| suffix/64 | 39 → 39 | 44274 → 30962 |
+| suffix/256 | 52 → 52 | 227944 → 171623 |
+| suffix/257 | 68 → 68 | 325399 → 269080 |
+| aliases/8 | 15 → 15 | 3824 → 3824 |
+| aliases/9 | 39 → 39 | 7616 → 7616 |
+| aliases/16 | 39 → 39 | 12337 → 12336 |
+| aliases/64 | 39 → 39 | 41200 → 27888 |
+| aliases/256 | 40 → 40 | 155380 → 99060 |
+| aliases/257 | 56 → 56 | 250020 → 193700 |
+
+All 78 median allocation counts matched. Ten cases used fewer bytes.
+At 256, nine saved 105,215 bytes, suffix saved 56,321 and aliases
+saved 56,320. Other byte medians varied by at most four bytes.
+CPU timing awaits CP4493 and FTS-205 (load 9.47/10.38/10.29).

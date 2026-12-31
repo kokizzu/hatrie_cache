@@ -1082,6 +1082,10 @@ func TestCommandJournalCommittedPrefix(t *testing.T) {
 		sparse := append([]string{"b", "a"}, tail...)
 		run(199, append(sparse, "a", "conflict")...)
 		run(199, "a")
+		// After the ninth pending key, allow new keys and aliases on both sides of the gap.
+		gap := append([]string{"a", "b", "c", "d", "e", "f", "g", "h", "i"}, tail...)
+		run(273, append(gap, "j", "k", "b", "k")...)
+		run(273, "k")
 	}
 }
 

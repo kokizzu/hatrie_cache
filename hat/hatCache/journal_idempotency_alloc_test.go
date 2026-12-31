@@ -17,7 +17,7 @@ func TestCommandJournalWorkerAllocations(t *testing.T) {
 func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{
 		"keyed", "pairs", "first", "middle", "last", "dense", "plain", "alternating",
-		"ends", "eight", "nine",
+		"ends", "eight", "nine", "suffix", "aliases",
 	}, []int{8, 9, 16, 64, 256, 257})
 }
 
@@ -46,6 +46,14 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			for i := range jobs {
 				r := req
 				switch mode {
+				case "suffix", "aliases":
+					if i%n < 8 || i%n >= n/2 {
+						r.IdempotencyKey = strconv.Itoa(i)
+						if mode == "aliases" && i%n >= 8 {
+							r.IdempotencyKey = strconv.Itoa(i / n * n)
+							want--
+						}
+					}
 				case "ends", "eight", "nine":
 					// Leave a gap before the last key whenever space permits.
 					prefix := 1
