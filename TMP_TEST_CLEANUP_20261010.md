@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5200 Queued rollback sizes — 2026-12-31 12:40 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorker(MixedSizes|BufferLifetime|RollbackAllocations|Windows)' GOFLAGS='-count=5 -cpu=1 -v'` passed 20 tests on f8ba229f8 with fixtures (37.71s). `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorkerRollbackLifetime' GOFLAGS='-count=1 -v'` failed as expected on the prior discard rule (15.52s). Candidate using Rollback in place of RollbackAllocations to include that test passed 25 tests (53.63s).
+- Temporary TestCommandJournalLargeControl with GOGC=off passed five repetitions at 40 drains per sample (candidate 18.31s, baseline 18.57s). Removed diagnostic changes. Previewed, removed and verified absence of /tmp/hatrie-cp5200.9PVpbSWE, /tmp/hatrie-cp5200.Kix6kdNl, /tmp/hatrie-cp5200.NBhY9vfq, /tmp/hatrie-cp5200.Vx6SAN3j.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (568 tests, 3 skipped, 74.08s). GOFLAGS=-race passed (514 tests, 3 skipped, 50.94s). No slot waits. Owned temp and journal/HTTP replicator checks empty after runs.
+
 ## CP5199 Full queued worker groups — 2026-12-31 12:33 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorker(Queued|Allocations|Windows|ReleasesJobs|Batches)' GOFLAGS='-count=5 -cpu=1 -v'` passed 30 tests per build, first 646e5ec55 with new fixtures (23.90s), then candidate (23.32s). Between runs `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalWorkerReleasesJobs' GOFLAGS='-count=1 -v'` failed as expected on the previous discard rule (15.17s).

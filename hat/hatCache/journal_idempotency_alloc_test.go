@@ -18,6 +18,11 @@ func TestCommandJournalWorkerQueuedAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{"pairs", "partial", "timedpartial"}, []int{256, 257, 1024, 4096})
 }
 
+func TestCommandJournalWorkerRollbackAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"immediate", "timed", "pairs", "switchpairs", "partial", "timedpartial"},
+		[]int{1024, 1025, 2049, 4096})
+}
+
 func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{
 		"keyed", "pairs", "first", "middle", "last", "dense", "plain", "alternating",

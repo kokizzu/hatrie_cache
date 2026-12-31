@@ -76347,3 +76347,75 @@ movement in partial/4096 are not credited to reuse. No median allocation
 increases. Timed/65 and timedpartial/4096 rose two bytes with overlapping
 ranges. Ordinary suite wall times were 23.90s and 23.32s including build.
 CPU cost of clearing large slices awaits stable controls.
+
+## CP5200 — Reuse large rollback-size buffers for fully queued groups
+
+CP5162 retained up to 1,024 record sizes for queued work. A full queue
+now permits reuse up to the configured batch maximum. The worker is
+the only receiver. The active worker can hold a larger slice across
+groups even if the next group collapses many duplicates. A partial
+queue still caps retained sizes at 4 KiB and idle workers release them.
+Every used size is overwritten before rollback.
+
+WorkerMixedSizes adds 2,048-job keyed and unkeyed groups with rejected
+commands, retries, an injected write failure and a final small drain.
+It checks exact JSON and binary bytes, sequence, responses and release.
+WorkerRollbackLifetime failed on the prior discard rule. It verifies
+backing array reuse at a full queue and release one job below full.
+
+WorkerRollbackAllocations compares f8ba229f8 plus fixtures with the change.
+Binary SETSTR, idempotency capacity 4,096, stub sync, one P. Medians of
+five samples of AllocsPerRun(10) and ten separate drains for TotalAlloc.
+Eight full groups plus one singleton except partial modes use one full
+group followed by one job short of a second. Timed modes collect until
+capacity or closure. Switchpairs alternates pairs and distinct keys.
+
+| Mode/size | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| immediate/1024 | 17 → 16 | 148037 → 148037 |
+| immediate/1025 | 23 → 17 | 182853 → 148805 |
+| immediate/2049 | 25 → 17 | 352349 → 286048 |
+| immediate/4096 | 26 → 19 | 600198 → 485508 |
+| timed/1024 | 19 → 19 | 148268 → 148271 |
+| timed/1025 | 26 → 19 | 183084 → 149036 |
+| timed/2049 | 26 → 19 | 352564 → 286262 |
+| timed/4096 | 27 → 20 | 600384 → 485698 |
+| pairs/1024 | 68 → 68 | 489107 → 489107 |
+| pairs/1025 | 80 → 80 | 573701 → 573699 |
+| pairs/2049 | 137 → 129 | 1194971 → 1160925 |
+| pairs/4096 | 233 → 226 | 3405442 → 3348108 |
+| switchpairs/1024 | 91 → 91 | 645498 → 645496 |
+| switchpairs/1025 | 109 → 103 | 768746 → 747240 |
+| switchpairs/2049 | 207 → 201 | 2345756 → 2302745 |
+| switchpairs/4096 | 390 → 384 | 4495135 → 4421421 |
+| partial/1024 | 9 → 9 | 89220 → 89223 |
+| partial/1025 | 10 → 10 | 96132 → 96137 |
+| partial/2049 | 10 → 10 | 194441 → 194448 |
+| partial/4096 | 11 → 11 | 295573 → 295595 |
+| timedpartial/1024 | 12 → 12 | 89464 → 89466 |
+| timedpartial/1025 | 13 → 13 | 96378 → 96385 |
+| timedpartial/2049 | 13 → 13 | 194682 → 194692 |
+| timedpartial/4096 | 13 → 13 | 295807 → 295816 |
+
+Eleven cases saved 6–8 median allocations and 21,506–114,690 bytes per
+drain. No allocation medians increased. Partial controls rose by up to
+22 bytes. Rechecked all eight using CP5189's diagnostic with five samples
+of 40 drains, automatic GC disabled, explicit GC and one warmup per cell.
+Candidate first, then verified f8ba229f8 journal source.
+
+| Mode/size | Allocations per 40 drains | Bytes per 40 drains |
+| --- | ---: | ---: |
+| partial/1024 | 369 → 370 | 3568856 → 3568880 |
+| partial/1025 | 409 → 410 | 3845336 → 3845360 |
+| partial/2049 | 417 → 417 | 7777688 → 7777688 |
+| partial/4096 | 433 → 434 | 11822872 → 11822896 |
+| timedpartial/1024 | 482 → 482 | 3578608 → 3578608 |
+| timedpartial/1025 | 523 → 522 | 3855112 → 3855088 |
+| timedpartial/2049 | 525 → 524 | 7787320 → 7787296 |
+| timedpartial/4096 | 529 → 530 | 11832216 → 11832240 |
+
+All eight ranges overlapped on both metrics. Largest upward median
+movement was one allocation and 24 bytes per 40 drains. No control gains
+credited. Suite wall time rose from 37.71s to 53.63s including build
+and the extra lifetime check. CPU impact remains unresolved pending
+stable controls. Host load at 12:38 SGT was 15.67/13.70/12.28.

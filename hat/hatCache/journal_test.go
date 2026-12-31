@@ -827,12 +827,27 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 		j.groupCommitJobs <- &commandJournalJob{}
 		var expected []byte
 		var seq uint64
-		for round, n := range []int{130, 65, 64, 257, 128, 66, 65, 256, 128, 66, 65} {
+		for round, n := range []int{130, 65, 64, 257, 128, 66, 65, 256, 128, 66, 65, 2048, 2048, 2048, 2048, 2048, 65} {
 			keyed := round%2 == 1 || round == 0 || round >= 8
-			if round == 10 {
+			if round == 11 {
+				j.groupCommitMaxBatch = n
+				j.groupCommitJobs = make(chan *commandJournalJob, n)
+				for range n {
+					j.groupCommitJobs <- &commandJournalJob{}
+				}
+			}
+			if round == 12 || round == 14 {
+				keyed = false
+			}
+			if round == 10 || round == 15 {
 				<-j.groupCommitJobs
 			}
-			fail := round == 4 || round == 8
+			if round == 16 {
+				for len(j.groupCommitJobs) > 0 {
+					<-j.groupCommitJobs
+				}
+			}
+			fail := round == 4 || round == 8 || round == 13
 			run, invalid := 2, 3
 			last := n - 1
 			if round == 5 || round == 8 || round == 10 {
@@ -882,7 +897,7 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 				expected = append(expected, raw...)
 			}
 			j.processGroupCommit(jobs)
-			keep := keyed && n <= 256 && !fail && round != 10
+			keep := keyed && n <= 256 && !fail && len(j.groupCommitJobs) > 0
 			entries := j.groupCommitEntries
 			if (entries != nil) != keep || len(entries) != 0 || cap(entries) > 256 || (keep && cap(entries) < n) {
 				t.Fatalf("round %d: unexpected entry storage len=%d cap=%d", round, len(entries), cap(entries))
@@ -892,8 +907,11 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 					t.Fatalf("round %d: stale journal entry", round)
 				}
 			}
-			if (fail || round == 10) && (j.groupCommitSizes != nil || j.groupCommitBuffer != nil) {
+			if (fail || len(j.groupCommitJobs) == 0) && (j.groupCommitSizes != nil || j.groupCommitBuffer != nil) {
 				t.Fatalf("round %d retained buffers after failure or drain", round)
+			}
+			if round == 15 && cap(j.groupCommitSizes) > 1024 {
+				t.Fatal("oversized rollback storage retained with a partial queue")
 			}
 			for i, job := range jobs {
 				if resp := <-job.result; resp.OK != (!fail && i != invalid) {
@@ -904,6 +922,24 @@ func TestCommandJournalWorkerMixedSizes(t *testing.T) {
 				t.Fatalf("round %d: journal mismatch: %v", round, err)
 			}
 		}
+	}
+}
+
+func TestCommandJournalWorkerRollbackLifetime(t *testing.T) {
+	const n = 2048
+	j := &CommandJournal{groupCommitMaxBatch: n, groupCommitJobs: make(chan *commandJournalJob, n)}
+	for range n - 1 {
+		j.groupCommitJobs <- &commandJournalJob{}
+	}
+	sizes := make([]uint32, 1025)
+	j.retainGroupBuffersLocked(nil, sizes)
+	if j.groupCommitSizes != nil {
+		t.Fatal("partial queue retained large rollback storage")
+	}
+	j.groupCommitJobs <- &commandJournalJob{}
+	j.retainGroupBuffersLocked(nil, sizes)
+	if len(j.groupCommitSizes) != 0 || cap(j.groupCommitSizes) != len(sizes) || &j.groupCommitSizes[:1][0] != &sizes[0] {
+		t.Fatal("full queue did not reuse large rollback storage")
 	}
 }
 

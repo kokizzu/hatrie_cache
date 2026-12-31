@@ -627,10 +627,13 @@ func (journal *CommandJournal) rollbackRejectedBatchLocked(base commandJournalAp
 // Only the worker drains groupCommitJobs. Keep a completed synchronous
 // write buffer for queued work, never for an idle worker or a large record.
 func (journal *CommandJournal) retainGroupBuffersLocked(encoded []byte, large []uint32) {
-	if len(journal.groupCommitJobs) == 0 {
+	queued := len(journal.groupCommitJobs)
+	if queued == 0 {
 		return
 	}
-	if cap(large) <= 1024 {
+	// Keep larger rollback storage only when a full group is ready.
+	// Every record size is overwritten before the next rollback.
+	if cap(large) <= 1024 || (queued >= journal.groupCommitMaxBatch && cap(large) <= journal.groupCommitMaxBatch) {
 		journal.groupCommitSizes = large[:0]
 	}
 	if cap(encoded) <= defaultCommandJournalRecordBatchChunkBytes {
