@@ -1109,6 +1109,46 @@ func TestCommandJournalWorkerWindows(t *testing.T) {
 	}
 }
 
+func TestCommandJournalWorkerShortGroups(t *testing.T) {
+	for _, window := range []time.Duration{0, time.Hour} {
+		for _, n := range []int{2, 3, 4, 5, 6, 7, 8, 9, 257} {
+			j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})
+			if err != nil {
+				t.Fatal(err)
+			}
+			j.groupCommitMaxBatch = 257
+			j.groupCommitWindow = window
+			j.groupCommitJobs = make(chan *commandJournalJob, 257)
+			j.groupCommitDone = make(chan struct{})
+			trie := newTestTrie(t)
+			submissions := make([]*CommandJournalSubmission, n)
+			for i := range submissions {
+				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: strconv.Itoa(i % 2)}
+				check, err := newCommandIdempotencyCheck(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				submissions[i] = newCommandJournalSubmission()
+				j.groupCommitJobs <- &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, submission: submissions[i]}
+			}
+			close(j.groupCommitJobs)
+			j.runGroupCommit()
+			j.groupCommitJobs = nil
+			if err := j.Close(); err != nil {
+				t.Fatal(err)
+			}
+			if trie.GetCounter("counter") != 2 || j.Sequence() != 2 {
+				t.Fatalf("window %v size %d: duplicate or missing command", window, n)
+			}
+			for i, s := range submissions {
+				if s.Status() != AsyncCommandSubmissionCompleted || s.Sequence() != uint64(i%2+1) {
+					t.Fatalf("window %v size %d: wrong sequence for job %d", window, n, i)
+				}
+			}
+		}
+	}
+}
+
 func TestCommandJournalWorkerQueuedAliases(t *testing.T) {
 	const n = 257
 	for _, window := range []time.Duration{0, time.Hour} {

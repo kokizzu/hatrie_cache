@@ -28,6 +28,11 @@ func TestCommandJournalWorkerLoneAllocations(t *testing.T) {
 		"partial", "timedpartial", "pairs"}, []int{256, 257, 1024, 4096})
 }
 
+func TestCommandJournalWorkerShortAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"short3", "short4", "short5", "short6", "short7", "short8",
+		"short9", "timed8", "aliases8", "aliases9"}, []int{256, 257, 1024, 4096})
+}
+
 func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{
 		"keyed", "pairs", "first", "middle", "last", "dense", "plain", "alternating",
@@ -238,7 +243,7 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			"endtwo": 2, "endseven": 7, "endeight": 8,
 		}[mode]
 		j.groupCommitWindow = 0
-		if mode == "timed" || mode == "timedpartial" || mode == "timedlone" {
+		if mode == "timed" || mode == "timedpartial" || mode == "timedlone" || mode == "timed8" {
 			j.groupCommitWindow = time.Hour
 		}
 		for _, n := range sizes {
@@ -250,6 +255,8 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 				count = 1
 			case "twojobs":
 				count = 2
+			case "short3", "short4", "short5", "short6", "short7", "short8", "short9", "timed8", "aliases8", "aliases9":
+				count = int(mode[len(mode)-1] - '0')
 			case "full":
 				count = n
 			case "partial", "timedpartial":
@@ -393,6 +400,11 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 				case "alternating":
 					if i/n%2 == 0 {
 						r.IdempotencyKey = strconv.Itoa(i)
+					}
+				case "aliases8", "aliases9":
+					r.IdempotencyKey = strconv.Itoa(i % 2)
+					if i >= 2 {
+						want--
 					}
 				case "keyed", "lonekey":
 					r.IdempotencyKey = strconv.Itoa(i)

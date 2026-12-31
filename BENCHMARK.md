@@ -76494,3 +76494,125 @@ All four ranges overlapped for both metrics. Largest upward median
 movement was one allocation and eight bytes across 40 drains. No gains
 credited for control variation. Suite wall times were 20.50s and 21.25s
 including build. CPU cost of the append check awaits stable controls.
+
+## CP5202 — Rejected eight-job journal staging buffer
+
+On 5a073d762 the second job triggers a full-capacity allocation above
+256 slots. Tried staging up to eight pointers in a worker-local array,
+copying and clearing them once, on the ninth job or at group completion.
+The eight-job 4 KiB guard failed before (33,648 bytes with limit 4,096)
+and passed after. WorkerShortGroups checks alternating idempotency keys,
+counter, sequence, submission completion and shutdown for 2–9 and 257
+jobs with both collection windows. Existing virtual time, queued alias
+and release checks passed.
+
+WorkerLoneAllocations and WorkerShortAllocations use binary SETSTR, stub
+sync, capacity 4,096, one P, five samples. Medians of AllocsPerRun(10)
+and ten separate drains for TotalAlloc. Short modes use the indicated
+count, aliases alternate two keys, timed8 closes before timer expiry.
+Other modes follow CP5201. Columns compare baseline with the **rejected**
+candidate. Ordinary suite wall times including build were 20.89s and
+22.07s. No CPU claim.
+
+| Mode/limit | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| lone/256 | 6 → 6 | 2792 → 2792 |
+| lone/257 | 6 → 6 | 496 → 496 |
+| lone/1024 | 6 → 6 | 496 → 496 |
+| lone/4096 | 6 → 6 | 496 → 496 |
+| timedlone/256 | 9 → 9 | 3040 → 3040 |
+| timedlone/257 | 9 → 9 | 744 → 744 |
+| timedlone/1024 | 9 → 9 | 744 → 744 |
+| timedlone/4096 | 9 → 9 | 744 → 744 |
+| lonekey/256 | 6 → 6 | 2840 → 2840 |
+| lonekey/257 | 6 → 6 | 544 → 544 |
+| lonekey/1024 | 6 → 6 | 544 → 544 |
+| lonekey/4096 | 6 → 6 | 544 → 544 |
+| twojobs/256 | 6 → 6 | 2848 → 2848 |
+| twojobs/257 | 6 → 6 | 2848 → 560 |
+| twojobs/1024 | 6 → 6 | 10016 → 560 |
+| twojobs/4096 | 6 → 6 | 33312 → 560 |
+| full/256 | 7 → 7 | 18354 → 18354 |
+| full/257 | 7 → 7 | 18480 → 18480 |
+| full/1024 | 7 → 7 | 72626 → 72626 |
+| full/4096 | 7 → 7 | 213436 → 213436 |
+| partial/256 | 8 → 8 | 20354 → 20354 |
+| partial/257 | 9 → 9 | 23554 → 23552 |
+| partial/1024 | 9 → 9 | 89220 → 89220 |
+| partial/4096 | 11 → 11 | 295571 → 295571 |
+| timedpartial/256 | 11 → 11 | 20600 → 20600 |
+| timedpartial/257 | 12 → 12 | 23800 → 23802 |
+| timedpartial/1024 | 12 → 12 | 89466 → 89466 |
+| timedpartial/4096 | 13 → 13 | 295804 → 295807 |
+| pairs/256 | 16 → 16 | 45108 → 45108 |
+| pairs/257 | 36 → 36 | 135660 → 135660 |
+| pairs/1024 | 68 → 69 | 479648 → 479650 |
+| pairs/4096 | 218 → 219 | 2233898 → 2233912 |
+| short3/256 | 6 → 6 | 2904 → 2904 |
+| short3/257 | 6 → 6 | 2904 → 624 |
+| short3/1024 | 6 → 6 | 10072 → 624 |
+| short3/4096 | 6 → 6 | 33368 → 624 |
+| short4/256 | 6 → 6 | 2960 → 2960 |
+| short4/257 | 6 → 6 | 2960 → 688 |
+| short4/1024 | 6 → 6 | 10128 → 688 |
+| short4/4096 | 6 → 6 | 33424 → 688 |
+| short5/256 | 6 → 6 | 3024 → 3024 |
+| short5/257 | 6 → 6 | 3024 → 768 |
+| short5/1024 | 6 → 6 | 10192 → 768 |
+| short5/4096 | 6 → 6 | 33488 → 768 |
+| short6/256 | 6 → 6 | 3072 → 3072 |
+| short6/257 | 6 → 6 | 3072 → 816 |
+| short6/1024 | 6 → 6 | 10240 → 816 |
+| short6/4096 | 6 → 6 | 33536 → 816 |
+| short7/256 | 6 → 6 | 3152 → 3152 |
+| short7/257 | 6 → 6 | 3152 → 912 |
+| short7/1024 | 6 → 6 | 10320 → 912 |
+| short7/4096 | 6 → 6 | 33616 → 912 |
+| short8/256 | 6 → 6 | 3184 → 3184 |
+| short8/257 | 6 → 6 | 3184 → 944 |
+| short8/1024 | 6 → 6 | 10352 → 944 |
+| short8/4096 | 6 → 6 | 33648 → 944 |
+| short9/256 | 6 → 6 | 3232 → 3232 |
+| short9/257 | 6 → 6 | 3232 → 3232 |
+| short9/1024 | 6 → 6 | 10400 → 10400 |
+| short9/4096 | 6 → 6 | 33696 → 33696 |
+| timed8/256 | 9 → 9 | 3432 → 3432 |
+| timed8/257 | 9 → 9 | 3432 → 1192 |
+| timed8/1024 | 9 → 9 | 10600 → 1192 |
+| timed8/4096 | 9 → 9 | 33896 → 1192 |
+| aliases8/256 | 10 → 10 | 3320 → 3320 |
+| aliases8/257 | 10 → 10 | 3320 → 1080 |
+| aliases8/1024 | 10 → 10 | 10488 → 1080 |
+| aliases8/4096 | 10 → 10 | 33784 → 1080 |
+| aliases9/256 | 9 → 9 | 3128 → 3128 |
+| aliases9/257 | 9 → 9 | 3128 → 3128 |
+| aliases9/1024 | 9 → 9 | 10296 → 10296 |
+| aliases9/4096 | 9 → 9 | 33592 → 33592 |
+
+27 workloads saved 2,240–32,752 bytes per drain, including short8/4096
+at 33,648 → 944. Both larger pair controls rose one median allocation.
+Rechecked using CP5189's diagnostic with automatic GC disabled, explicit
+GC and one warmup per cell, five samples. Candidate first, then verified
+5a073d762 journal source.
+
+| Mode/limit | Allocations per 40 drains | Bytes per 40 drains |
+| --- | ---: | ---: |
+| pairs/1024 | 2750 → 2750 | 19185680 → 19185680 |
+| pairs/4096 | 8711 → 8737 | 89355624 → 89356248 |
+| timedpartial/1024 | 482 → 482 | 3578608 → 3578608 |
+| timedpartial/4096 | 529 → 531 | 11832216 → 11832264 |
+
+Pairs/4096 allocation ranges were disjoint (8,707–8,717 vs 8,732–8,741),
+as were timedpartial/4096 (528–529 vs 530–535). Extended those two to
+100 drains in reverse order, baseline first.
+
+| Mode/limit | Allocations per 100 drains | Bytes per 100 drains |
+| --- | ---: | ---: |
+| pairs/4096 | 21784 → 21819 | 223389216 → 223390056 |
+| timedpartial/4096 | 1323 → 1325 | 29580552 → 29580600 |
+
+Ranges now overlapped, but pairs/4096 still rose by 35 allocations and
+840 bytes per 100 drains. The median increase of 8.4 bytes per drain
+exceeded CP5175's five-byte tolerance. The measurements do not establish
+a cause. Rolled back production and the candidate-only guard. Retain
+the passing fixtures. Do not repeat this staging design unchanged.
