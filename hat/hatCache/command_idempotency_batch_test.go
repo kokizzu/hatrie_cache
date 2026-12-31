@@ -101,3 +101,96 @@ func TestCommandIdempotencyBatchPayload(t *testing.T) {
 		})
 	}
 }
+
+func nestedFingerprintBatch(fanouts ...int) CacheCommandRequest {
+	var build func(int, string) CacheCommandRequest
+	build = func(level int, key string) CacheCommandRequest {
+		if level == len(fanouts) {
+			return CacheCommandRequest{Command: "SET", Key: key, Value: key + "/value"}
+		}
+		req := CacheCommandRequest{Command: "BATCH", Key: key, Batch: make([]CacheCommandRequest, fanouts[level])}
+		for i := range req.Batch {
+			req.Batch[i] = build(level+1, key+"/"+strconv.Itoa(i))
+		}
+		return req
+	}
+	req := build(0, "root")
+	req.Atomic = true
+	req.IdempotencyKey = "nested-fingerprint"
+	return req
+}
+
+func TestCommandIdempotencyNestedBatchFingerprintParity(t *testing.T) {
+	for _, fanouts := range [][]int{{8, 8}, {8, 64}, {8, 8, 8}, {65, 8}, {8, 65}} {
+		req := nestedFingerprintBatch(fanouts...)
+		want, err := json.Marshal(commandIdempotencyFingerprintRequestFrom(req, true))
+		if err != nil {
+			t.Fatalf("fanouts %v reference marshal: %v", fanouts, err)
+		}
+
+		var data bytes.Buffer
+		if err := encodeCommandFingerprint(&data, req); err != nil {
+			t.Fatalf("fanouts %v encode: %v", fanouts, err)
+		}
+		if !bytes.Equal(data.Bytes(), append(want, '\n')) {
+			t.Fatalf("fanouts %v JSON mismatch", fanouts)
+		}
+		check, err := newCommandIdempotencyCheck(req)
+		if err != nil || !check.enabled || check.key != "nested-fingerprint" || check.fingerprint != sha256.Sum256(want) {
+			t.Fatalf("fanouts %v fingerprint mismatch: %v", fanouts, err)
+		}
+	}
+
+	bad := nestedFingerprintBatch(8, 8, 8)
+	bad.Batch[3].Batch[4].Batch[5].Values = []any{make(chan int)}
+	_, wantErr := json.Marshal(commandIdempotencyFingerprintRequestFrom(bad, true))
+	if wantErr == nil {
+		t.Fatal("reference marshal unexpectedly succeeded")
+	}
+	if _, err := newCommandIdempotencyCheck(bad); err == nil || err.Error() != "hatriecache: cannot fingerprint idempotent command: "+wantErr.Error() {
+		t.Fatalf("nested marshal error = %v, want %v", err, wantErr)
+	}
+	if _, err := newCommandIdempotencyCheck(nestedFingerprintBatch(8, 8)); err != nil {
+		t.Fatalf("valid fingerprint after nested error: %v", err)
+	}
+}
+
+func TestCommandIdempotencyNestedBatchScratchClearsAndBounds(t *testing.T) {
+	checkCleared := func(w *fingerprintWriter) {
+		t.Helper()
+		if !reflect.DeepEqual(w.payload, commandIdempotencyFingerprintRequest{}) {
+			t.Fatal("fingerprint writer retained request payload")
+		}
+		if len(w.batchScratch.buffers) > maxFingerprintBatchScratchBuffers || w.batchScratch.items > maxFingerprintBatchScratchItems {
+			t.Fatalf("batch scratch exceeded bound: buffers=%d items=%d", len(w.batchScratch.buffers), w.batchScratch.items)
+		}
+		items := 0
+		for i, buffer := range w.batchScratch.buffers {
+			if cap(buffer) > 64 {
+				t.Fatalf("batch scratch buffer %d retained capacity %d", i, cap(buffer))
+			}
+			items += cap(buffer)
+			for j, request := range buffer {
+				if !reflect.DeepEqual(request, commandIdempotencyFingerprintRequest{}) {
+					t.Fatalf("batch scratch retained request at %d/%d", i, j)
+				}
+			}
+		}
+		if items != w.batchScratch.items || w.batchScratch.next != 0 {
+			t.Fatalf("batch scratch accounting = items %d/%d, next %d", w.batchScratch.items, items, w.batchScratch.next)
+		}
+	}
+
+	var w fingerprintWriter
+	if err := w.encode(nestedFingerprintBatch(8, 8, 8, 8)); err != nil {
+		t.Fatalf("large nested batch: %v", err)
+	}
+	checkCleared(&w)
+
+	bad := nestedFingerprintBatch(8, 8, 8)
+	bad.Batch[3].Batch[4].Batch[5].Values = []any{make(chan int)}
+	if err := w.encode(bad); err == nil {
+		t.Fatal("nested unsupported value unexpectedly encoded")
+	}
+	checkCleared(&w)
+}

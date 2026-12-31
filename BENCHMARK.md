@@ -77054,6 +77054,40 @@ metric, stubbed sync for HTTP.
 All 20 warm cases saved one allocation and reduced median bytes.
 Cold writer creation and CPU cost await stable CP4493 controls.
 
+## CP5212 — Reuse bounded scratch for nested batches
+
+Compare against the CP5211 recursive builder at 00564486c on the same
+8x8, 8x64 and 8x8x8 request trees. The baseline arm keeps the CP5211
+top-level scratch and allocates nested batch arrays; the candidate uses
+per-writer scratch capped at 128 arrays and 2,048 request slots. Both arms
+encode the same payload through the same fingerprint writer. Run one P,
+20 iterations and five samples. Use allocations/op and B/op as the gate;
+CPU results remain informational until CP4493 quiet-host controls pass.
+
+The test-first baseline allocation guard failed at 8 allocations for 8x8,
+8 for 8x64 and 72 for 8x8x8. The unchanged CP5211 path and scratch candidate
+were then warmed and measured with `GOMAXPROCS=1`, 20 iterations and five
+samples each.
+
+| Tree | Baseline B/op, allocs/op | Scratch B/op, allocs/op | Median ns/op, baseline → scratch |
+| --- | ---: | ---: | ---: |
+| 8x8 | 14,336 / 8 | 0 / 0 | 20,094 → 18,648 |
+| 8x64 | 108,544 / 8 | 0 / 0 | 141,233 → 135,655 |
+| 8x8x8 | 129,038 / 72 | 0 / 0 | 255,375 → 156,061 |
+
+The final boundary check keeps sizes outside 8–64 on the existing allocation
+path. A 65x8 tree retains one root allocation while reusing eligible nested
+arrays. Exact JSON bytes and fingerprints pass for 8x8, 8x64, 8x8x8, 65x8
+and 8x65. Unsupported nested values return the same JSON error, and scratch
+references are cleared after success and failure. Retention is bounded to
+128 arrays and 2,048 request slots per pooled writer; larger trees use fresh
+fallback arrays after the limit.
+
+The benchmark run took 40.20 seconds. Raw CPU medians are informational only:
+preflight loads were 10.75/11.76/11.55 on 32 CPUs, above the CP4493 limit of
+all three averages below 8. No CPU conclusion is qualified until unchanged
+controls pass that quiet-host gate.
+
 ## CP5211 — Keep the fingerprint payload in its pooled writer
 
 Go 1.26.11 allocated the top-level fingerprint payload when it crossed

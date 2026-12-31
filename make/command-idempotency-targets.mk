@@ -1,6 +1,10 @@
 test-command-idempotency:
 		bash scripts/test-command-idempotency.sh
 
+.PHONY: race-command-idempotency
+race-command-idempotency:
+		bash scripts/race-command-idempotency.sh
+
 benchmark-command-idempotency:
 		bash scripts/benchmark-command-idempotency.sh
 

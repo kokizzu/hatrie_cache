@@ -62,6 +62,103 @@ func TestCommandIdempotencyBatchAllocations(t *testing.T) {
 	}
 }
 
+func TestCommandIdempotencyNestedBatchAllocations(t *testing.T) {
+	for _, test := range []struct {
+		fanouts        []int
+		candidateAlloc float64
+	}{{[]int{8, 8}, 0}, {[]int{8, 64}, 0}, {[]int{8, 8, 8}, 0}, {[]int{65, 8}, 1}} {
+		req := nestedFingerprintBatch(test.fanouts...)
+		want, err := newCommandIdempotencyCheck(req)
+		if err != nil {
+			t.Fatalf("fanouts %v warmup: %v", test.fanouts, err)
+		}
+		candidateRun := func() {
+			if got, err := newCommandIdempotencyCheck(req); err != nil || got != want {
+				t.Fatalf("fanouts %v check mismatch: %v", test.fanouts, err)
+			}
+		}
+		var baselineWriter fingerprintWriter
+		baselineRun := func() {
+			if err := encodeLegacyNestedBatchFingerprint(&baselineWriter, req); err != nil || baselineWriter.sum != want.fingerprint {
+				t.Fatalf("fanouts %v baseline mismatch: %v", test.fanouts, err)
+			}
+		}
+		baselineAllocs := testing.AllocsPerRun(50, baselineRun)
+		candidateAllocs := testing.AllocsPerRun(50, candidateRun)
+		t.Logf("fanouts=%v allocations %.0f → %.0f", test.fanouts, baselineAllocs, candidateAllocs)
+		if candidateAllocs >= baselineAllocs {
+			t.Errorf("fanouts %v candidate did not reduce allocations", test.fanouts)
+		}
+		if candidateAllocs > test.candidateAlloc {
+			t.Errorf("fanouts %v candidate used %.0f allocations, want at most %.0f", test.fanouts, candidateAllocs, test.candidateAlloc)
+		}
+	}
+}
+
+func encodeLegacyNestedBatchFingerprint(w *fingerprintWriter, request CacheCommandRequest) error {
+	defer func() {
+		w.partial = nil
+		w.payload = commandIdempotencyFingerprintRequest{}
+	}()
+	n := len(request.Batch)
+	if n < 8 || n > 64 {
+		w.payload = commandIdempotencyFingerprintRequestFrom(request, true)
+		return json.NewEncoder(w).Encode(&w.payload)
+	}
+	scratch, _ := fingerprintBatches.Get().(*[]commandIdempotencyFingerprintRequest)
+	var batch []commandIdempotencyFingerprintRequest
+	if scratch != nil {
+		batch = *scratch
+	}
+	w.payload = fingerprintRequestWithBatch(request, true, batch, nil)
+	err := json.NewEncoder(w).Encode(&w.payload)
+	if err == nil {
+		clear(w.payload.Batch)
+		if scratch == nil {
+			scratch = new([]commandIdempotencyFingerprintRequest)
+		}
+		*scratch = w.payload.Batch[:0]
+		fingerprintBatches.Put(scratch)
+	}
+	return err
+}
+
+func BenchmarkCommandJournalIdempotencyNestedFingerprint(b *testing.B) {
+	for _, fanouts := range [][]int{{8, 8}, {8, 64}, {8, 8, 8}} {
+		name := strconv.Itoa(fanouts[0])
+		for _, fanout := range fanouts[1:] {
+			name += "x" + strconv.Itoa(fanout)
+		}
+		req := nestedFingerprintBatch(fanouts...)
+		b.Run("baseline/"+name, func(b *testing.B) {
+			var writer fingerprintWriter
+			if err := encodeLegacyNestedBatchFingerprint(&writer, req); err != nil {
+				b.Fatal(err)
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for range b.N {
+				if err := encodeLegacyNestedBatchFingerprint(&writer, req); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+		b.Run("scratch/"+name, func(b *testing.B) {
+			var writer fingerprintWriter
+			if err := writer.encode(req); err != nil {
+				b.Fatal(err)
+			}
+			b.ReportAllocs()
+			b.ResetTimer()
+			for range b.N {
+				if err := writer.encode(req); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
 func TestAsyncCommandBatchTTLAllocations(t *testing.T) {
 	for _, mode := range []string{"dense", "sparse", "none"} {
 		for _, n := range []int{1, 7, 8, 9, 16, 64, 257} {

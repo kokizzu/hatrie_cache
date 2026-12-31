@@ -90,9 +90,56 @@ func newCommandIdempotencyCheck(request CacheCommandRequest) (commandIdempotency
 // Encode emits compact JSON followed by a newline. Hash exactly the
 // Marshal bytes while the encoder owns them, without retaining its buffer.
 type fingerprintWriter struct {
-	sum     [sha256.Size]byte
-	partial hash.Hash
-	payload commandIdempotencyFingerprintRequest
+	sum          [sha256.Size]byte
+	partial      hash.Hash
+	payload      commandIdempotencyFingerprintRequest
+	batchScratch fingerprintBatchScratch
+}
+
+const (
+	maxFingerprintBatchScratchBuffers = 128
+	maxFingerprintBatchScratchItems   = 2048
+)
+
+type fingerprintBatchScratch struct {
+	buffers [][]commandIdempotencyFingerprintRequest
+	next    int
+	items   int
+}
+
+func (scratch *fingerprintBatchScratch) take(n int) []commandIdempotencyFingerprintRequest {
+	if n < 8 || n > 64 {
+		return make([]commandIdempotencyFingerprintRequest, n)
+	}
+	index := scratch.next
+	scratch.next++
+	if index < len(scratch.buffers) {
+		buffer := scratch.buffers[index]
+		if cap(buffer) >= n {
+			return buffer[:n]
+		}
+		if scratch.items-cap(buffer)+n > maxFingerprintBatchScratchItems {
+			return make([]commandIdempotencyFingerprintRequest, n)
+		}
+		buffer = make([]commandIdempotencyFingerprintRequest, n)
+		scratch.items += cap(buffer) - cap(scratch.buffers[index])
+		scratch.buffers[index] = buffer
+		return buffer
+	}
+	if len(scratch.buffers) >= maxFingerprintBatchScratchBuffers || scratch.items+n > maxFingerprintBatchScratchItems {
+		return make([]commandIdempotencyFingerprintRequest, n)
+	}
+	buffer := make([]commandIdempotencyFingerprintRequest, n)
+	scratch.buffers = append(scratch.buffers, buffer)
+	scratch.items += cap(buffer)
+	return buffer
+}
+
+func (scratch *fingerprintBatchScratch) clear() {
+	for _, buffer := range scratch.buffers {
+		clear(buffer)
+	}
+	scratch.next = 0
 }
 
 func (w *fingerprintWriter) Write(p []byte) (int, error) {
@@ -125,7 +172,9 @@ func commandFingerprintSum(request CacheCommandRequest) ([sha256.Size]byte, erro
 	w := fingerprintWriters.Get().(*fingerprintWriter)
 	err := encodeCommandFingerprint(w, request)
 	sum := w.sum
-	*w = fingerprintWriter{}
+	w.sum = [sha256.Size]byte{}
+	w.partial = nil
+	w.payload = commandIdempotencyFingerprintRequest{}
 	fingerprintWriters.Put(w)
 	return sum, err
 }
@@ -146,7 +195,7 @@ func encodeCommandFingerprint(w io.Writer, request CacheCommandRequest) error {
 	if scratch != nil {
 		batch = *scratch
 	}
-	payload := fingerprintRequestWithBatch(request, true, batch)
+	payload := fingerprintRequestWithBatch(request, true, batch, nil)
 	err := stdjson.NewEncoder(w).Encode(payload)
 	if err == nil {
 		clear(payload.Batch)
@@ -160,28 +209,12 @@ func encodeCommandFingerprint(w io.Writer, request CacheCommandRequest) error {
 }
 
 func (w *fingerprintWriter) encode(request CacheCommandRequest) error {
-	defer func() { w.payload = commandIdempotencyFingerprintRequest{} }()
-	n := len(request.Batch)
-	if n < 8 || n > 64 {
-		w.payload = commandIdempotencyFingerprintRequestFrom(request, true)
-		return stdjson.NewEncoder(w).Encode(&w.payload)
-	}
-	scratch, _ := fingerprintBatches.Get().(*[]commandIdempotencyFingerprintRequest)
-	var batch []commandIdempotencyFingerprintRequest
-	if scratch != nil {
-		batch = *scratch
-	}
-	w.payload = fingerprintRequestWithBatch(request, true, batch)
-	err := stdjson.NewEncoder(w).Encode(&w.payload)
-	if err == nil {
-		clear(w.payload.Batch)
-		if scratch == nil {
-			scratch = new([]commandIdempotencyFingerprintRequest)
-		}
-		*scratch = w.payload.Batch[:0]
-		fingerprintBatches.Put(scratch)
-	}
-	return err
+	defer func() {
+		w.batchScratch.clear()
+		w.payload = commandIdempotencyFingerprintRequest{}
+	}()
+	w.payload = fingerprintRequestWithBatch(request, true, nil, &w.batchScratch)
+	return stdjson.NewEncoder(w).Encode(&w.payload)
 }
 
 func validateCommandIdempotencyKey(key string) error {
@@ -192,10 +225,10 @@ func validateCommandIdempotencyKey(key string) error {
 }
 
 func commandIdempotencyFingerprintRequestFrom(request CacheCommandRequest, omitKey bool) commandIdempotencyFingerprintRequest {
-	return fingerprintRequestWithBatch(request, omitKey, nil)
+	return fingerprintRequestWithBatch(request, omitKey, nil, nil)
 }
 
-func fingerprintRequestWithBatch(request CacheCommandRequest, omitKey bool, batch []commandIdempotencyFingerprintRequest) commandIdempotencyFingerprintRequest {
+func fingerprintRequestWithBatch(request CacheCommandRequest, omitKey bool, batch []commandIdempotencyFingerprintRequest, scratch *fingerprintBatchScratch) commandIdempotencyFingerprintRequest {
 	payload := commandIdempotencyFingerprintRequest{
 		Command:     strings.ToUpper(strings.TrimSpace(request.Command)),
 		Atomic:      request.Atomic,
@@ -215,12 +248,14 @@ func fingerprintRequestWithBatch(request CacheCommandRequest, omitKey bool, batc
 		payload.Values = append([]any(nil), request.Values...)
 	}
 	if request.Batch != nil {
-		if cap(batch) < len(request.Batch) || batch == nil {
+		if scratch != nil {
+			batch = scratch.take(len(request.Batch))
+		} else if cap(batch) < len(request.Batch) || batch == nil {
 			batch = make([]commandIdempotencyFingerprintRequest, len(request.Batch))
 		}
 		payload.Batch = batch[:len(request.Batch)]
 		for index, nested := range request.Batch {
-			payload.Batch[index] = commandIdempotencyFingerprintRequestFrom(nested, false)
+			payload.Batch[index] = fingerprintRequestWithBatch(nested, false, nil, scratch)
 		}
 	}
 	return payload

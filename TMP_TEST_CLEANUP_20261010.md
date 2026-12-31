@@ -36146,6 +36146,16 @@ M052ae/controller/Go-test paths. The retained output is
 - Five samples on 9e2776345 and candidate were recorded by the 10-test fingerprint/HTTP fixture. Both 64-write HTTP cases improved from 22 allocations/43,413 bytes to 21/43,221. The 64-command fingerprint check improved from 1/192 to 0/0. Direct writer-reference cleanup passed normally and under race.
 - Exact cleanup preview, apply and verification removed /tmp/hatrie-cp5211.UZPvL3P7, /tmp/hatrie-cp5211.08zAxRd4 and /tmp/hatrie-cp5211.TFDQfH8b. Owned temp checks empty.
 
+## CP5212 Nested batch fingerprint scratch — 2026-12-31
+
+- Fresh preflight verified `master`, `FETCH_HEAD` and `origin/master` at 00564486c, 0/0, with no staged, modified or nonignored untracked paths. The owned-temp audit was empty.
+- The test-first baseline passed nested JSON and digest parity, then failed the new warm-allocation gate as expected: 8x8 used 8 allocations, 8x64 used 8, and 8x8x8 used 72. The runner reported 46.27s scheduling wait and 16.20s execution; its immediate owned-temp audit returned total 0.
+- An initial 1,024-slot scratch bound left one allocation in the 8x8x8 case. Raising the total bound to 2,048 slots removed it. A 65x8 boundary keeps one root allocation and reuses eligible nested arrays; sizes over 64 remain on the fallback path.
+- Two measurement harness mistakes were caught before recording results. The baseline helper cleared its digest before the parity assertion, and a global `TotalAlloc` delta included background-runtime bytes despite zero `AllocsPerRun` allocations. The helper now compares before return and the deterministic allocation gate no longer uses that byte delta. The first benchmark also counted one-time scratch setup because it lacked warmup; both arms are now warmed before `ResetTimer`.
+- Final focused parity, allocation and scratch-bound tests passed (three tests, 0.10s package time). `make -s race-command-idempotency` passed (1.139s package time), and `make -s test-command-idempotency` passed (0.033s package time). Immediate owned-temp audits after each run reported total 0, `remaining: []`.
+- `GOMAXPROCS=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile bench TARGET=benchmark-command-idempotency` passed five samples at 20 iterations and took 40.20s. Allocation and byte results are in `BENCHMARK.md`. Preflight load was 10.75/11.76/11.55 on 32 CPUs, so CPU medians remain informational under the CP4493 quiet-host gate.
+- No task-owned temporary paths remained to remove. Candidate and evidence are awaiting publication; the progress checkbox stays open until upstream verification.
+
 ## CP5210 Compact JSON consumption — 2026-12-31 13:49 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandIdempotencyBatch(EncodingBoundaries|Payload|MarshalErrorAllocations)' GOFLAGS='-count=5 -cpu=1 -v'` passed 65 tests on b15048733 with fixtures (16.80s plus 70.30s slot wait). `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandIdempotencyBatchAllocations' GOFLAGS='-count=1 -cpu=1'` failed as expected at two allocations (15.42s).
