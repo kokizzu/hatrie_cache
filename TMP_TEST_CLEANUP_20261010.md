@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5205 Async HTTP receipts — 2026-12-31 13:20 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestMonitoringAsyncCommandReceipt' GOFLAGS='-count=5 -cpu=1 -v'` passed ten tests on f7847eb8d with fixtures (17.44s) and candidate (16.51s plus 45.27s slot wait). Between builds `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestMonitoringAsyncCommandReceiptAllocations' GOFLAGS='-count=1 -cpu=1'` failed as expected at 214 allocations in both 64-write cases (15.59s plus 57.09s wait).
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(AsyncCommand|SubmitAsync|SlowCommand|DirtyTracker|CommandJournalGroupCommit|MonitoringCommand|CommandIdempotency)'` passed 37 tests in 2.20s. GOFLAGS=-race passed 36 in 34.19s. Allocation fixture excluded under race. Exact cleanup preview, apply and verification removed /tmp/hatrie-cp5205.s4Uh0atM and /tmp/hatrie-cp5205.c5uuhcIr. Owned temp checks empty.
+
 ## CP5204 Synchronous journal submissions — 2026-12-31 13:13 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(GroupCommit|SubmissionAllocations|SubmitAsyncCommandReturns|SubmitAsyncCommandPreserves)' GOFLAGS='-count=5 -cpu=1 -v'` passed 40 tests per build on 8dc4d27e5 with fixtures (16.98s) and candidate (18.30s). Between runs `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalSubmissionAllocations' GOFLAGS='-count=1 -cpu=1'` failed as expected at five allocations (15.30s).

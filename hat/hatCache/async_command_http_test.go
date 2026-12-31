@@ -11,6 +11,38 @@ import (
 	"time"
 )
 
+func TestMonitoringAsyncCommandReceiptMetadata(t *testing.T) {
+	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 4, IdempotencyCapacity: 16})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer j.Close()
+	tracker := NewLevelDBDirtyTracker()
+	h := NewMonitoringHandler(newTestTrie(t), MonitoringOptions{
+		Journal: j, AsyncCommands: true, LevelDBDirtyTracker: tracker, SlowCommandThreshold: time.Nanosecond,
+	})
+	ttl := int64(60)
+	req := CacheCommandRequest{Command: "BATCH", Key: " outer ", IdempotencyKey: "receipt",
+		Batch: []CacheCommandRequest{{Command: "SET", Key: "inner", Value: "v", TTLSeconds: &ttl}}}
+	accepted, sub, err := h.admitAsyncCommand(req)
+	if err != nil || !accepted.Accepted || sub == nil {
+		t.Fatalf("admit: %+v %v", accepted, err)
+	}
+	ttl = -1
+	req.Batch[0].Command = "GET"
+	resp, err := sub.Wait(nil)
+	if err != nil || !resp.OK {
+		t.Fatalf("completion: %+v %v", resp, err)
+	}
+	if keys := tracker.Snapshot().keys; len(keys) != 1 || keys[0] != "outer" {
+		t.Fatalf("dirty keys: %v", keys)
+	}
+	records := h.slowCommands.report().Entries
+	if len(records) != 1 || records[0].Command != "BATCH" || records[0].Key != "outer" || !records[0].OK || records[0].Status != http.StatusOK {
+		t.Fatalf("slow records: %+v", records)
+	}
+}
+
 func TestCommandJournalSubmitAsyncCommandCompletionCallback(t *testing.T) {
 	trie := CreateHatTrie()
 	defer trie.Destroy()

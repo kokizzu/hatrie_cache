@@ -76793,3 +76793,44 @@ All eight enqueued synchronous cases saved two allocations and 64 bytes
 per call. All eight controls were unchanged. Injected sync failure, retry,
 duplicate INC and closed submission preserved responses and counters.
 CPU timing awaits stable unchanged-source controls under CP4493.
+
+## CP5205 — Async HTTP receipt storage
+
+SET accepts either TTL or absolute expiration. Priority is used by
+different operations. Packing the optional fields together would add
+unused storage on ordinary writes. Instead, the HTTP status registry
+retains only the original command and key for slow-command capture.
+The journal keeps its independent copy. Only an enabled LevelDB dirty
+tracker needs the separate callback snapshot.
+
+The November 25 ASYNC-HTTP-REQUEST-SNAPSHOT-SHARE-001 comparison closed
+at 37.22% paired spread on unchanged source. No reuse of that timing or
+shared snapshot. REJ-TU05-PULL-DIRTY-001 requires preserving existing
+outer-key behavior. The receipt test mutates a nested command and TTL
+after admission and checks completion, the trimmed outer dirty key and
+the slow record.
+
+TestMonitoringAsyncCommandReceiptAllocations compared f7847eb8d plus
+fixtures with this change. Five repetitions at one P, binary journal,
+stubbed sync, group limit 64, receipt and idempotency capacities 128.
+Each call admitted a distinct precomputed key and waited for completion.
+Checked sequence and receipt count. Measured AllocsPerRun(50) and a
+separate 50-call TotalAlloc delta. Tracking enables both slow records
+and dirty marks. Cases cover plain SET, SET with TTL, and batches of
+1, 16 or 64 SETs with TTL.
+
+| Tracking/workload | Median allocations per call | Median bytes per call |
+| --- | ---: | ---: |
+| off/plain | 12 → 11 | 2396 → 1964 |
+| off/TTL | 16 → 13 | 2460 → 2012 |
+| off/1 | 25 → 20 | 4004 → 3108 |
+| off/16 | 70 → 35 | 30462 → 21582 |
+| off/64 | 214 → 83 | 109058 → 78927 |
+| on/plain | 12 → 12 | 2396 → 2188 |
+| on/TTL | 16 → 15 | 2460 → 2244 |
+| on/1 | 25 → 23 | 4004 → 3564 |
+| on/16 | 70 → 53 | 30460 → 26030 |
+| on/64 | 214 → 149 | 109058 → 94002 |
+
+Median bytes fell in all ten cases. Allocations fell in nine and stayed
+flat on tracked plain SET. CPU timing awaits CP4493 controls.

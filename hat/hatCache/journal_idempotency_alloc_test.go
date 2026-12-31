@@ -10,6 +10,66 @@ import (
 	"time"
 )
 
+func TestMonitoringAsyncCommandReceiptAllocations(t *testing.T) {
+	for _, tracked := range []bool{false, true} {
+		for _, n := range []int{-1, 0, 1, 16, 64} {
+			j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{
+				Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 64, IdempotencyCapacity: 128,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			j.syncHook = func() error { return nil }
+			opts := MonitoringOptions{Journal: j, AsyncCommands: true, AsyncCommandStatusCapacity: 128}
+			if tracked {
+				opts.LevelDBDirtyTracker = NewLevelDBDirtyTracker()
+				opts.SlowCommandThreshold = time.Nanosecond
+			}
+			h := NewMonitoringHandler(newTestTrie(t), opts)
+			ttl := int64(3600)
+			req := CacheCommandRequest{Command: "SET", Key: "key", Value: "value"}
+			if n == 0 {
+				req.TTLSeconds = &ttl
+			} else if n > 0 {
+				req = CacheCommandRequest{Command: "BATCH", Key: "outer"}
+				for i := 0; i < n; i++ {
+					req.Batch = append(req.Batch, CacheCommandRequest{Command: "SET", Key: strconv.Itoa(i), Value: "v", TTLSeconds: &ttl})
+				}
+			}
+			var keys [128]string
+			for i := range keys {
+				keys[i] = strconv.Itoa(i)
+			}
+			calls := 0
+			run := func() {
+				req.IdempotencyKey = keys[calls]
+				calls++
+				_, sub, err := h.admitAsyncCommand(req)
+				if err != nil || sub == nil {
+					t.Fatalf("admission: %v", err)
+				}
+				if resp, err := sub.Wait(nil); err != nil || !resp.OK {
+					t.Fatalf("completion: %+v %v", resp, err)
+				}
+			}
+			allocs := testing.AllocsPerRun(50, run)
+			if n == 64 && allocs > 170 {
+				t.Errorf("tracked=%t: async batch receipt used %.0f allocations", tracked, allocs)
+			}
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			for range 50 {
+				run()
+			}
+			runtime.ReadMemStats(&after)
+			if err := j.Close(); err != nil || len(h.asyncCommands) != calls || j.Sequence() != uint64(calls) {
+				t.Fatalf("close %v receipts %d sequence %d", err, len(h.asyncCommands), j.Sequence())
+			}
+			t.Logf("tracked=%t n=%d allocations %.0f bytes %d", tracked, n, allocs, (after.TotalAlloc-before.TotalAlloc)/50)
+		}
+	}
+}
+
 func TestCommandJournalSubmissionAllocations(t *testing.T) {
 	for _, mode := range []string{"sync", "keyed", "duplicate", "rejected", "prepared", "async", "asynckeyed", "asyncduplicate"} {
 		for _, n := range []int{64, 4096} {

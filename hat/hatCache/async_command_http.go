@@ -46,7 +46,8 @@ type AsyncCommandStatusResponse struct {
 type monitoringAsyncCommandEntry struct {
 	check      commandIdempotencyCheck
 	submission *CommandJournalSubmission
-	request    CacheCommandRequest
+	command    string
+	key        string
 	startedAt  time.Time
 	completed  bool
 	response   CacheCommandResponse
@@ -218,16 +219,23 @@ func (handler *MonitoringHandler) admitAsyncCommand(request CacheCommandRequest)
 	if len(handler.asyncCommands) >= handler.options.AsyncCommandStatusCapacity && !handler.evictCompletedAsyncCommandLocked() {
 		return AsyncCommandAcceptedResponse{}, nil, ErrMonitoringAsyncCommandStatusFull
 	}
+	// Slow-command capture needs only the original command and key.
+	// Keep the potentially large payload out of the receipt registry.
 	handler.asyncCommands[key] = monitoringAsyncCommandEntry{
 		check:     check,
-		request:   cloneAsyncCommandRequest(request),
+		command:   request.Command,
+		key:       request.Key,
 		startedAt: time.Now(),
 	}
 	handler.asyncCommandOrder = append(handler.asyncCommandOrder, key)
-	callbackRequest := cloneAsyncCommandRequest(request)
+	var callbackRequest *CacheCommandRequest
+	if handler.options.LevelDBDirtyTracker != nil {
+		snapshot := cloneAsyncCommandRequest(request)
+		callbackRequest = &snapshot
+	}
 	submission, err := journal.submitAsyncCommand(handler.trie, request, func(response CacheCommandResponse) {
-		if response.OK && handler.options.LevelDBDirtyTracker != nil {
-			handler.options.LevelDBDirtyTracker.markCommand(callbackRequest)
+		if response.OK && callbackRequest != nil {
+			handler.options.LevelDBDirtyTracker.markCommand(*callbackRequest)
 		}
 		handler.completeAsyncCommand(key, response)
 	})
@@ -264,7 +272,7 @@ func (handler *MonitoringHandler) completeAsyncCommand(key string, response Cach
 	entry.completed = true
 	handler.asyncCommands[key] = entry
 	handler.asyncCommandsMu.Unlock()
-	handler.captureSlowCommand(entry.startedAt, entry.request, response, http.StatusOK)
+	handler.captureSlowCommand(entry.startedAt, CacheCommandRequest{Command: entry.command, Key: entry.key}, response, http.StatusOK)
 }
 
 func (handler *MonitoringHandler) evictCompletedAsyncCommandLocked() bool {
