@@ -456,7 +456,7 @@ func TestCommandJournalSizeBufferRollback(t *testing.T) {
 				var expectedBytes []byte
 				for _, tc := range []struct{ n, first, second int }{
 					{64, 3, 62}, {65, 3, 63}, {66, 0, 65}, {67, 66, -1}, {68, -1, -1},
-					{256, 0, 127},
+					{130, 0, 65}, {131, 0, 65}, {256, 0, 127},
 				} {
 					n := tc.n
 					if n == 256 {

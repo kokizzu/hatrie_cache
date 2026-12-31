@@ -20,7 +20,7 @@ func TestCommandJournalSizeBufferAllocations(t *testing.T) {
 		j.syncHook = func() error { return nil }
 		j.nextSequence = 100000
 		trie := newTestTrie(t)
-		for _, n := range []int{1, 16, 64, 65, 256} {
+		for _, n := range []int{1, 16, 64, 65, 66, 130, 131, 256} {
 			jobs := make([]*commandJournalJob, n)
 			records := make([]CommandJournalRecord, n)
 			compact := make([]compactCommandJournalRecord, n)

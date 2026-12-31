@@ -72967,3 +72967,30 @@ All 100 successful controls matched across group, keyed, direct and compact.
 TestCommandJournalSizeBufferRollback also verified exact bytes and sequences
 for JSON and binary with 256 records, 512-byte chunks and failures at 0 and 127.
 CPU timing awaits CP4493 and FTS-205 (load 9.60/9.75/9.71).
+
+## CP5152 — Group retry record sizes
+
+Allocate record sizes after the first successful append-state check and
+reuse them for each shorter suffix. Each retry overwrites the prefix used
+for rollback. Rejected the eager variant despite matching all 240 candidate
+samples because large batches would allocate on initial file or rotation failure.
+
+Compared ad810abb4 with the same expanded CP5151 fixtures on both sides.
+Binary batches reject indexes 0 and floor(n/2), with sync stubbed.
+All five AllocsPerRun(25) observations agreed in every cell.
+
+| Records | Group before → after | Keyed before → after |
+| ---: | ---: | ---: |
+| 1 | 4 → 4 | 5 → 5 |
+| 16 | 8 → 8 | 12 → 12 |
+| 64 | 8 → 8 | 12 → 12 |
+| 65 | 9 → 9 | 13 → 13 |
+| 66 | 10 → 9 | 14 → 13 |
+| 130 | 10 → 9 | 14 → 13 |
+| 131 | 11 → 9 | 15 → 13 |
+| 256 | 11 → 9 | 15 → 13 |
+
+At 130 records the final suffix has 64 records. At 131 it has 65, saving
+one more heap allocation. All 160 successful controls were unchanged.
+JSON and binary rollback bytes, keys and sequence checks passed on both
+sides of this boundary. CPU timing awaits CP4493 and FTS-205 (load 7.55/8.65/9.28).

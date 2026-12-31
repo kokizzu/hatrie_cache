@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5152 Group retry record sizes — 2026-12-31 08:21 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalSizeBuffer' GOFLAGS='-count=5 -v'` passed 50 tests each on baseline (17.41s), eager (16.85s) and lazy (16.44s). Reviewed 240 allocation samples per run. Removed and verified absence of GOTESTSUM_JSONFILE logs `/tmp/hatrie-cp5152.CfC0M9X4`, `/tmp/hatrie-cp5152.lBl9hkoL`, `/tmp/hatrie-cp5152.yzqAJEDJ`.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Idempotency|Outbox|PublicCommandBatch)'` passed (473 tests, 3 skipped, 5.15s). GOFLAGS=-race passed (442 tests, 3 skipped, 36.45s).
+- Owned-temp checks returned zero and journal and HTTP replicator scans were empty after each run.
+
 ## CP5151 Group journal retry buffers — 2026-12-31 08:17 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalSizeBuffer' GOFLAGS='-count=5 -v'` passed 50 tests before (16.20s) and after (15.95s). Reviewed 150 samples per arm. Removed GOTESTSUM_JSONFILE logs `/tmp/hatrie-cp5151.OAfP1xzv` and `/tmp/hatrie-cp5151.hdtza7RD` and verified absence.

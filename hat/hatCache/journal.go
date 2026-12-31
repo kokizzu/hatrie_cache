@@ -596,7 +596,9 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 		}
 	}
 
+	// Retries only shrink the batch and overwrite every size they use.
 	var sizes journalRecordSizes
+	var recordSizes []uint32
 	var encoded []byte
 	pending := batch
 	for len(pending) > 0 {
@@ -606,7 +608,9 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 			failCommandJournalJobs(pending, err)
 			return
 		}
-		recordSizes := sizes.forBatch(len(pending))
+		if recordSizes == nil {
+			recordSizes = sizes.forBatch(len(pending))
+		}
 		// Writes consume the bytes synchronously. Reuse the chunk for the
 		// remaining suffix, but release oversized buffers on retry.
 		if encoded == nil || cap(encoded) > chunkBytes {
@@ -744,6 +748,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		})
 	}
 	var sizes journalRecordSizes
+	var recordSizes []uint32
 	var encoded []byte
 	for len(entries) > 0 {
 		chunkBytes := journal.recordBatchChunkLimit()
@@ -752,7 +757,9 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 			failCommandJournalIdempotentGroupEntries(entries, err)
 			return
 		}
-		recordSizes := sizes.forBatch(len(entries))
+		if recordSizes == nil {
+			recordSizes = sizes.forBatch(len(entries))
+		}
 		if encoded == nil || cap(encoded) > chunkBytes {
 			encoded = make([]byte, 0, commandJournalRequestBatchInitialCapacityFromIdempotentEntries(entries, chunkBytes))
 		} else {
