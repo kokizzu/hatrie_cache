@@ -23,7 +23,7 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-30 15:40 SGT
+## Current audit snapshot — 2026-12-31 15:21 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,097 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
@@ -32,7 +32,7 @@ IDs, 1,377 source-to-mechanism edges, and 1,101 distinct mechanisms
 including CP4912 bitmap storage.
 The totals are 590 represented, 268 excluded, 243 held, zero unresolved,
 and zero eligible. RPD-066 covers both replay and restore reservations.
-See CP4860a, CP4861 and CP4897 in `GOAL_PROGRESS.md`.
+See CP4860a, CP4861, CP4897 and CP5213 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -241,7 +241,7 @@ See CP4860a, CP4861 and CP4897 in `GOAL_PROGRESS.md`.
 | term-block-prefix | FTS-061 | excluded | CP4170 | No owned V3 term-key blocks or compatible version transition. |
 | posting-metadata-packing | FTS-061 | excluded | CP4170 | No V3 TermInfo columns for base and bit-width encoding. |
 | separator-capacity | FTS-062 | excluded | CP4171 | No shortening SSTable builder retaining separator buffers. |
-| random-string-decode | FTS-063 | held | CP4172 | Compact row codes already index dictionary values. Need a measured repeated decode. |
+| random-string-decode | FTS-063 | held | CP5213 | Quickwit's plain codec is a concrete non-dictionary fast-field design, but Hatrie has no segmented string fast-field owner or caller. The docs say it cannot directly aggregate, range-query, or sort; no matched Hatrie benchmark exists. CH-051/C216 dictionary results are adjacent, not plain-codec measurements. |
 | sort-key-lookup | FTS-064 | held | CP4173 | Require a matching string sort path and equivalent collation and NULL behavior. |
 | nested-dictionary-aggregation | FTS-065 | excluded | CP4175 | Flat dictionary groups lack the nested collector targeted by the proposal. |
 | composite-aggregation | FTS-066 FTS-222 | excluded | CP4800 | Tantivy #3394's per-bucket duplicate correction overlaps FTS-066; Hatrie has no composite collector or cursor consumer, and the correction changes doc_count. |
