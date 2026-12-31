@@ -654,19 +654,91 @@ func TestCommandJournalBatchCheckStorage(t *testing.T) {
 	}
 }
 
+func TestCommandJournalWorkerMixedSizes(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		path := filepath.Join(t.TempDir(), "commands.journal")
+		j, err := OpenCommandJournalWithOptions(path, CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.Close()
+		trie := newTestTrie(t)
+		// Keep a queued job until the final group drains the backlog.
+		j.groupCommitJobs = make(chan *commandJournalJob, 1)
+		j.groupCommitJobs <- &commandJournalJob{}
+		var expected []byte
+		var seq uint64
+		for round, n := range []int{130, 65, 64, 257, 128, 66, 65} {
+			if round == 6 {
+				<-j.groupCommitJobs
+			}
+			fail := round == 4
+			j.writeHook = nil
+			if fail {
+				j.writeHook = func([]byte) (int, error) { return 0, errors.New("injected write failure") }
+			}
+			jobs := make([]*commandJournalJob, n)
+			for i := range jobs {
+				key := fmt.Sprintf("%d-%d", round, i)
+				req := CacheCommandRequest{Command: "SETINT", Key: key, Value: strconv.Itoa(i)}
+				if round%2 == 1 {
+					req.IdempotencyKey = key
+				}
+				if i == 3 {
+					req.Value = "invalid"
+				}
+				check, err := newCommandIdempotencyCheck(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
+				if fail || i == 3 {
+					continue
+				}
+				seq++
+				raw, err := marshalCommandJournalEntry(commandJournalEntry{
+					Version: commandJournalVersion, Sequence: seq, Request: req,
+					IdempotencyFingerprint: commandIdempotencyFingerprintData(check),
+				}, format)
+				if err != nil {
+					t.Fatal(err)
+				}
+				expected = append(expected, raw...)
+			}
+			j.processGroupCommit(jobs)
+			if (fail || round == 6) && (j.groupCommitSizes != nil || j.groupCommitBuffer != nil) {
+				t.Fatalf("round %d retained buffers after failure or drain", round)
+			}
+			for i, job := range jobs {
+				if resp := <-job.result; resp.OK != (!fail && i != 3) {
+					t.Fatalf("round %d job %d: %+v", round, i, resp)
+				}
+			}
+			if raw, err := os.ReadFile(path); err != nil || !bytes.Equal(raw, expected) || j.Sequence() != seq {
+				t.Fatalf("round %d: journal mismatch: %v", round, err)
+			}
+		}
+	}
+}
+
 func TestCommandJournalWorkerBufferLifetime(t *testing.T) {
 	j := &CommandJournal{groupCommitJobs: make(chan *commandJournalJob, 1)}
 	small := make([]byte, 128)
-	j.retainGroupBufferLocked(small)
-	if j.groupCommitBuffer != nil {
+	sizes := make([]uint32, 1024)
+	j.retainGroupBuffersLocked(small, sizes)
+	if j.groupCommitBuffer != nil || j.groupCommitSizes != nil {
 		t.Fatal("idle worker retained its buffer")
 	}
 	j.groupCommitJobs <- &commandJournalJob{}
-	j.retainGroupBufferLocked(make([]byte, 1, defaultCommandJournalRecordBatchChunkBytes+1))
-	if j.groupCommitBuffer != nil {
+	j.retainGroupBuffersLocked(make([]byte, 1, defaultCommandJournalRecordBatchChunkBytes+1), make([]uint32, 1, 1025))
+	if j.groupCommitBuffer != nil || j.groupCommitSizes != nil {
 		t.Fatal("worker retained an oversized buffer")
 	}
-	j.retainGroupBufferLocked(small)
+	j.retainGroupBuffersLocked(small, sizes)
+	var local journalRecordSizes
+	if &local.forGroup(64, &j.groupCommitSizes)[0] != &local[0] || &local.forGroup(65, &j.groupCommitSizes)[0] != &sizes[0] {
+		t.Fatal("wrong record-size storage at stack boundary")
+	}
 	if len(j.groupCommitBuffer) != 0 || cap(j.groupCommitBuffer) != cap(small) || &j.groupCommitBuffer[:1][0] != &small[0] {
 		t.Fatal("expected empty view for queued group")
 	}
@@ -1069,7 +1141,7 @@ func TestCommandJournalGroupedFingerprints(t *testing.T) {
 				}
 			}
 			j.mu.Lock()
-			j.processIdempotentGroupCommitLocked(jobs, len(jobs), nil)
+			j.processIdempotentGroupCommitLocked(jobs, len(jobs), nil, nil)
 			j.mu.Unlock()
 			for i, job := range jobs {
 				response := <-job.result

@@ -73299,3 +73299,40 @@ All 50 observations saved eight allocations. The queue fixture measures
 backlogged workers. An empty queue releases the buffer, so isolated
 writes do not receive this saving. CPU timing awaits CP4493 and FTS-205
 (load 8.79/8.71/9.05).
+
+## CP5162 — Queued group rollback sizes
+
+Keep the local array for groups through 64 jobs. Reuse a separate heap
+slice of up to 1024 uint32 sizes (4 KiB) only for queued work. Detach
+before dispatch and overwrite sizes before use. The journal gains one
+slice header. WorkerMixedSizes compares exact JSON and binary records
+across keyed and unkeyed retries, failed writes and queue drain.
+
+Compared a2788d82f plus fixtures with reuse using the CP5159 binary
+workload of eight full groups and a singleton. Medians of five runs
+per cell, each using AllocsPerRun(10) and TotalAlloc over ten invocations.
+
+| Window / capacity | Allocations before → after | Bytes before → after |
+| --- | ---: | ---: |
+| immediate/2 | 14 → 14 | 2352 → 2352 |
+| immediate/16 | 14 → 14 | 4144 → 4144 |
+| immediate/64 | 14 → 14 | 10546 → 10546 |
+| immediate/65 | 22 → 15 | 12912 → 10898 |
+| immediate/256 | 22 → 15 | 43316 → 36148 |
+| immediate/257 | 30 → 23 | 62772 → 54708 |
+| immediate/1024 | 30 → 23 | 243013 → 214340 |
+| immediate/1025 | 30 → 30 | 249155 → 249155 |
+| timed/2 | 17 → 17 | 2600 → 2600 |
+| timed/16 | 17 → 17 | 4392 → 4392 |
+| timed/64 | 17 → 17 | 10794 → 10796 |
+| timed/65 | 25 → 18 | 13162 → 11146 |
+| timed/256 | 25 → 18 | 43569 → 36399 |
+| timed/257 | 33 → 26 | 63025 → 54959 |
+| timed/1024 | 33 → 26 | 243265 → 214592 |
+| timed/1025 | 33 → 33 | 249408 → 249409 |
+
+Median allocations fell by seven at capacities 65, 256, 257 and 1024.
+Immediate baseline counts at 1024 and 1025 ranged from 30 to 31.
+Control medians through 64 and at 1025 matched in allocation count
+and varied by at most two bytes. CPU timing awaits CP4493 and FTS-205
+(load 10.26/9.17/9.11).
