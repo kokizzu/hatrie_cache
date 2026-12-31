@@ -72943,3 +72943,27 @@ They measure source-level additions, not CPU time.
 All 100 allocation measurements matched the [CP5149 results](#cp5149--journal-record-size-buffers)
 at 29c5ebdd8 across four paths, five batch sizes and five repetitions.
 CPU timing awaits CP4493 and FTS-205 (load 10.24/9.47/9.60).
+
+## CP5151 — Group journal retry buffers
+
+Reset the encoding slice after a rejection within the same locked group.
+File writes and test hooks consume bytes synchronously, as for chunk flushes.
+Retry with fresh storage if capacity exceeds the chunk limit.
+
+TestCommandJournalSizeBufferAllocations at 95be1ecfc plus the new fixtures
+versus the same fixtures with reuse. Binary SETSTR batches reject invalid
+SETINT at indexes 0 and floor(n/2). Each of five runs used AllocsPerRun(25)
+with sync stubbed. Every repeat gave the same allocations per batch.
+
+| Records | Group before → after | Keyed before → after |
+| ---: | ---: | ---: |
+| 1 | 4 → 4 | 5 → 5 |
+| 16 | 10 → 8 | 14 → 12 |
+| 64 | 10 → 8 | 14 → 12 |
+| 65 | 11 → 9 | 15 → 13 |
+| 256 | 13 → 11 | 17 → 15 |
+
+All 100 successful controls matched across group, keyed, direct and compact.
+TestCommandJournalSizeBufferRollback also verified exact bytes and sequences
+for JSON and binary with 256 records, 512-byte chunks and failures at 0 and 127.
+CPU timing awaits CP4493 and FTS-205 (load 9.60/9.75/9.71).

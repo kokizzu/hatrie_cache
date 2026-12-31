@@ -10,7 +10,8 @@ import (
 )
 
 func TestCommandJournalSizeBufferAllocations(t *testing.T) {
-	for _, mode := range []string{"group", "keyed", "direct", "compact"} {
+	for _, mode := range []string{"group", "keyed", "direct", "compact", "retry", "keyed-retry"} {
+		retry := mode == "retry" || mode == "keyed-retry"
 		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
 		if err != nil {
 			t.Fatal(err)
@@ -25,7 +26,10 @@ func TestCommandJournalSizeBufferAllocations(t *testing.T) {
 			compact := make([]compactCommandJournalRecord, n)
 			for i := range records {
 				req := CacheCommandRequest{Command: "SETSTR", Key: "key", Value: "value"}
-				if mode == "keyed" {
+				if retry && (i == 0 || i == n/2) {
+					req.Command = "SETINT" // Reject the non-numeric value.
+				}
+				if mode == "keyed" || mode == "keyed-retry" {
 					req.IdempotencyKey = strconv.Itoa(i)
 				}
 				check, err := newCommandIdempotencyCheck(req)
@@ -51,8 +55,9 @@ func TestCommandJournalSizeBufferAllocations(t *testing.T) {
 					j.idempotency.order = j.idempotency.order[:0]
 					j.idempotency.orderIndex = 0
 					j.processGroupCommit(jobs)
-					for _, job := range jobs {
-						if resp := <-job.result; !resp.OK {
+					for i, job := range jobs {
+						rejected := retry && (i == 0 || i == n/2)
+						if resp := <-job.result; resp.OK == rejected {
 							t.Fatal(resp.Message)
 						}
 					}

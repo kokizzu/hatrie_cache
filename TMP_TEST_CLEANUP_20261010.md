@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5151 Group journal retry buffers — 2026-12-31 08:17 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalSizeBuffer' GOFLAGS='-count=5 -v'` passed 50 tests before (16.20s) and after (15.95s). Reviewed 150 samples per arm. Removed GOTESTSUM_JSONFILE logs `/tmp/hatrie-cp5151.OAfP1xzv` and `/tmp/hatrie-cp5151.hdtza7RD` and verified absence.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Idempotency|Outbox|PublicCommandBatch)'` passed (473 tests, 3 skipped, 4.99s plus 24.04s scheduler wait). GOFLAGS=-race passed (442 tests, 3 skipped, 38.56s).
+- Owned-temp checks returned zero and journal and HTTP replicator scans were empty after each run.
+
 ## CP5150 Deferred journal rollback offsets — 2026-12-31 08:11 SGT
 
 - The expanded TestCommandJournalSizeBufferRollback baseline passed nine checks in 16.05s. Reused the unchanged CP5149 allocation fixture and verified samples at 29c5ebdd8.

@@ -597,6 +597,7 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 	}
 
 	var sizes journalRecordSizes
+	var encoded []byte
 	pending := batch
 	for len(pending) > 0 {
 		chunkBytes := journal.recordBatchChunkLimit()
@@ -606,7 +607,13 @@ func (journal *CommandJournal) processGroupCommit(batch []*commandJournalJob) {
 			return
 		}
 		recordSizes := sizes.forBatch(len(pending))
-		encoded := make([]byte, 0, commandJournalRequestBatchInitialCapacity(pending, chunkBytes))
+		// Writes consume the bytes synchronously. Reuse the chunk for the
+		// remaining suffix, but release oversized buffers on retry.
+		if encoded == nil || cap(encoded) > chunkBytes {
+			encoded = make([]byte, 0, commandJournalRequestBatchInitialCapacity(pending, chunkBytes))
+		} else {
+			encoded = encoded[:0]
+		}
 		for idx, job := range pending {
 			sequence, nextErr := journal.nextAppendSequenceLocked()
 			if nextErr != nil {
@@ -737,6 +744,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		})
 	}
 	var sizes journalRecordSizes
+	var encoded []byte
 	for len(entries) > 0 {
 		chunkBytes := journal.recordBatchChunkLimit()
 		batchState, err := journal.currentAppendStateLocked()
@@ -745,7 +753,11 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 			return
 		}
 		recordSizes := sizes.forBatch(len(entries))
-		encoded := make([]byte, 0, commandJournalRequestBatchInitialCapacityFromIdempotentEntries(entries, chunkBytes))
+		if encoded == nil || cap(encoded) > chunkBytes {
+			encoded = make([]byte, 0, commandJournalRequestBatchInitialCapacityFromIdempotentEntries(entries, chunkBytes))
+		} else {
+			encoded = encoded[:0]
+		}
 		for index := range entries {
 			entry := &entries[index]
 			sequence, nextErr := journal.nextAppendSequenceLocked()
