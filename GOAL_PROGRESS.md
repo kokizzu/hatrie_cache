@@ -76949,9 +76949,19 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   make test-sql-csv-snapshot-controls passed five workloads and ten
   required checks (21.34s, configured cache build 19.66s). Confirmed
   fixture cleanup. No production change.
-- [ ] benchmark-sql-csv-snapshot-paired stopped at the missing FTS-205
-  prerequisite in 0.31s without setup or receipts. Loads 12.67/14.78/14.62
-  exceed 8. Keep CP4700 unclaimed until FTS-205 and host recovery.
+- [ ] CP4699 CSV snapshot measurement remains blocked. The 2026-12-28
+  15:49 `benchmark-sql-csv-snapshot-paired` attempt stopped on the missing
+  FTS-205 prerequisite in 0.31s before setup, with no receipt. FTS-205 has
+  no recorded terminal receipt or resolution. The latest recorded host
+  sample, 2026-12-31 00:05 SGT, was 14.83/14.38/16.21, above the limit.
+  Do not rerun until FTS-205 has a published terminal result and its runner
+  prerequisite check passes, and CP5017/CP4493 host recovery is verified:
+  all three load averages below 8 and runnable at most 8 on 32 logical CPUs,
+  followed by a passing `fts205-preflight` before slot reservation. Reassess
+  CP4700 only after both prerequisites have evidence. If FTS-205 is rejected
+  or the host gate fails, leave CP4699 blocked and record that result. On
+  unblock, use the existing CP4700 plan and controls. No timing result or
+  receipt exists.
 
 ## CP4701 — 2026-12-28 15:59 SGT — external registration lookup
 
