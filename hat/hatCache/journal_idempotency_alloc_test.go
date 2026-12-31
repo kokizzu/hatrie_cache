@@ -7,7 +7,61 @@ import (
 	"runtime"
 	"strconv"
 	"testing"
+	"time"
 )
+
+func TestCommandJournalWorkerAllocations(t *testing.T) {
+	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer j.Close()
+	j.syncHook = func() error { return nil }
+	j.nextSequence = 100000
+	trie := newTestTrie(t)
+	req := CacheCommandRequest{Command: "SETSTR", Key: "key", Value: "value"}
+	for _, mode := range []string{"immediate", "timed"} {
+		j.groupCommitWindow = 0
+		if mode == "timed" {
+			j.groupCommitWindow = time.Hour
+		}
+		for _, n := range []int{2, 16, 64, 256, 257} {
+			j.groupCommitMaxBatch = n
+			const batches = 8
+			count := batches*n + 1
+			results := make(chan CacheCommandResponse, count)
+			job := &commandJournalJob{trie: trie, request: req, journalRequest: req, result: results}
+			run := func() {
+				// A closed, prefilled queue gives eight full groups and a final singleton.
+				j.groupCommitDone = make(chan struct{})
+				j.groupCommitJobs = make(chan *commandJournalJob, count)
+				for range count {
+					j.groupCommitJobs <- job
+				}
+				close(j.groupCommitJobs)
+				seq := j.Sequence()
+				j.runGroupCommit()
+				j.groupCommitJobs = nil
+				if len(results) != count || j.Sequence() != seq+uint64(count) {
+					t.Fatal("worker did not drain the queue")
+				}
+				for range count {
+					if resp := <-results; !resp.OK {
+						t.Fatal(resp.Message)
+					}
+				}
+			}
+			allocs := testing.AllocsPerRun(10, run)
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			for range 10 {
+				run()
+			}
+			runtime.ReadMemStats(&after)
+			t.Logf("mode=%s n=%d allocations %.0f bytes %d", mode, n, allocs, (after.TotalAlloc-before.TotalAlloc)/10)
+		}
+	}
+}
 
 func TestCommandJournalLargeAliasGaps(t *testing.T) {
 	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})

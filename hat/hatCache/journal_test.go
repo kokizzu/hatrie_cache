@@ -653,6 +653,64 @@ func TestCommandJournalBatchCheckStorage(t *testing.T) {
 	}
 }
 
+func TestCommandJournalWorkerReleasesJobs(t *testing.T) {
+	batch := make([]*commandJournalJob, 256)
+	for _, n := range []int{256, 1, 64} {
+		for i := range n {
+			batch[i] = &commandJournalJob{}
+		}
+		reused := recycleCommandJournalBatch(batch[:n])
+		if len(reused) != 0 || cap(reused) != len(batch) || &reused[:1][0] != &batch[0] {
+			t.Fatal("expected empty view of the same storage")
+		}
+		for i, job := range batch {
+			if job != nil {
+				t.Fatalf("slot %d retained a job after batch of %d", i, n)
+			}
+		}
+	}
+	if recycleCommandJournalBatch(make([]*commandJournalJob, 1, 257)) != nil {
+		t.Fatal("oversized backing array retained")
+	}
+}
+
+func TestCommandJournalWorkerBatches(t *testing.T) {
+	for _, window := range []time.Duration{0, time.Millisecond} {
+		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 8, GroupCommitWindow: window, IdempotencyCapacity: 64})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.Close()
+		trie := newTestTrie(t)
+		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+		defer cancel()
+		for round, count := range []int{8, 1, 7, 8, 3} {
+			var submissions []*CommandJournalSubmission
+			for i := 0; i < count; i++ {
+				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: strconv.Itoa(round)}
+				s, err := j.SubmitAsyncCommand(trie, req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				submissions = append(submissions, s)
+			}
+			if round == 4 {
+				if err := j.Close(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			for _, s := range submissions {
+				if response, err := s.Wait(ctx); err != nil || !response.OK {
+					t.Fatalf("round %d: %+v %v", round, response, err)
+				}
+			}
+			if trie.GetCounter("counter") != int32(round+1) || j.Sequence() != uint64(round+1) {
+				t.Fatalf("round %d: stale or missing jobs", round)
+			}
+		}
+	}
+}
+
 func TestCommandJournalInterleavedAliases(t *testing.T) {
 	for _, failWrite := range []bool{false, true} {
 		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})

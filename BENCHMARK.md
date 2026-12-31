@@ -73201,3 +73201,36 @@ of scans and reserves space for exactly the remaining aliases.
 
 All 37 cases improved on CP5156 in both metrics. The extra scan has
 unmeasured CPU cost. Timing awaits CP4493 and FTS-205 (load 9.96/9.22/9.23).
+
+## CP5159 — Journal worker batch storage
+
+Reuse the worker's pointer slice after synchronous group processing.
+Clear occupied slots before waiting. Discard capacities above 256 to
+bound idle storage to 256 pointers per active worker. Interleaved alias
+tests cover borrowed slots. Worker tests check duplicate completion,
+short batches, timed and immediate windows, cleared slots and shutdown.
+
+TestCommandJournalWorkerAllocations compared a6cf22a0f plus fixtures with
+reuse. A prefilled closed queue drains eight full groups and a singleton
+per worker invocation. Binary SETSTR, sync stubbed, zero or one-hour
+window so collection ends by capacity or closure. Each row reports
+allocations per invocation (five matching AllocsPerRun(10) observations)
+and median bytes from five TotalAlloc deltas over ten invocations each.
+
+| Window / capacity | Allocations before → after | Bytes before → after |
+| --- | ---: | ---: |
+| immediate/2 | 30 → 22 | 3200 → 3072 |
+| immediate/16 | 30 → 22 | 10592 → 9568 |
+| immediate/64 | 30 → 22 | 36194 → 32098 |
+| immediate/256 | 38 → 30 | 147816 → 129380 |
+| immediate/257 | 38 → 38 | 148836 → 148838 |
+| timed/2 | 57 → 49 | 5432 → 5304 |
+| timed/16 | 57 → 49 | 12826 → 11800 |
+| timed/64 | 57 → 49 | 38428 → 34332 |
+| timed/256 | 65 → 57 | 150047 → 131617 |
+| timed/257 | 65 → 65 | 151071 → 151071 |
+
+All 40 observations through capacity 256 saved eight allocations.
+The ten oversized controls matched allocation counts. Median bytes
+varied by up to two in those controls. CPU timing awaits CP4493 and
+FTS-205 (load 9.59/9.39/9.29).
