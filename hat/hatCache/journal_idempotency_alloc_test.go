@@ -41,6 +41,11 @@ func TestCommandJournalPairTailAllocations(t *testing.T) {
 		"pairs", "keyed"}, []int{4352})
 }
 
+func TestCommandJournalShortRunAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"run3", "run4", "run5", "run6", "run7", "run8",
+		"runmixed", "pairs", "keyed"}, []int{769, 4097})
+}
+
 func TestCommandJournalQueuedTransitions(t *testing.T) {
 	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 4096})
 	if err != nil {
@@ -371,6 +376,24 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 					if pos := i % n; pos < 2*pairs {
 						r.IdempotencyKey = strconv.Itoa(i - pos%2)
 						want -= pos % 2
+					}
+				case "run3", "run4", "run5", "run6", "run7", "run8", "runmixed":
+					pos := i % n
+					offset := 0
+					if mode == "runmixed" {
+						// Repeat runs of three, five and eight jobs.
+						offset = pos % 16
+						if offset >= 8 {
+							offset -= 8
+						} else if offset >= 3 {
+							offset -= 3
+						}
+					} else {
+						offset = pos % int(mode[3]-'0')
+					}
+					r.IdempotencyKey = strconv.Itoa(i - offset)
+					if offset != 0 {
+						want--
 					}
 				case "pairs", "halfpairs", "switchpairs":
 					if (mode == "halfpairs" && i%n >= n/2) || (mode == "switchpairs" && i/n%2 != 0) {

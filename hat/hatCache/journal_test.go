@@ -1235,26 +1235,38 @@ func TestCommandJournalPairPrefix(t *testing.T) {
 		cases := []struct {
 			size, pairs int
 			plainTail   bool
+			widths      []int
 		}{
-			{257, 128, false}, {257, 0, false}, {257, 96, false}, {257, 1, false},
-			{512, 256, false}, {513, 256, false}, {2049, 512, false}, {4096, 2048, false},
-			{257, 8, true}, {257, 9, true}, {768, 256, true}, {768, 257, true},
-			{4352, 2048, true}, {4352, 2049, true}, {4097, 2048, false},
+			{257, 128, false, nil}, {257, 0, false, nil}, {257, 96, false, nil}, {257, 1, false, nil},
+			{512, 256, false, nil}, {513, 256, false, nil}, {2049, 512, false, nil}, {4096, 2048, false, nil},
+			{257, 8, true, nil}, {257, 9, true, nil}, {768, 256, true, nil}, {768, 257, true, nil},
+			{4352, 2048, true, nil}, {4352, 2049, true, nil},
+			{769, 0, false, []int{3}}, {2048, 0, false, []int{8}},
+			{4097, 0, false, []int{3, 5, 8, 2, 4, 6, 7}},
+			{4097, 2048, false, nil},
 		}
 		for round, tc := range cases {
 			pairs := tc.pairs
 			jobs := make([]*commandJournalJob, tc.size)
 			want := make([]uint64, len(jobs))
+			start, end, run := 0, 0, 0
 			for i := range jobs {
 				key := i
-				if i < 2*pairs {
+				if len(tc.widths) != 0 {
+					if i == end {
+						start = i
+						end += tc.widths[run%len(tc.widths)]
+						run++
+					}
+					key = start
+				} else if i < 2*pairs {
 					key &^= 1
 				}
 				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: fmt.Sprintf("%d-%d", round, key)}
-				if i == 7 && pairs > 3 {
+				if i == 7 && key != i {
 					req.Value = "2"
 				}
-				if i == 2*pairs || (tc.plainTail && i > 2*pairs) {
+				if len(tc.widths) == 0 && (i == 2*pairs || (tc.plainTail && i > 2*pairs)) {
 					req.IdempotencyKey = ""
 				}
 				check, err := newCommandIdempotencyCheck(req)

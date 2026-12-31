@@ -76164,3 +76164,62 @@ At nine pairs both medians matched. At 257 pairs allocation ranges
 overlapped (2,957–2,974 vs 2,949–2,976). Neither increase persisted.
 No gain attributed to control variation. Ordinary suite wall times
 were 48.28s and 48.23s including build. CPU timing awaits stable controls.
+
+## CP5197 — Size journal entries and indexes for repeated keys beyond pairs
+
+The CP5195 scan stopped at an odd run boundary or counted each pair
+of a longer run separately. Once two enabled jobs match, consume the
+rest of that key's run. Each additional job is an alias, a conflict or
+already committed. None needs another pending entry. Stop at a singleton
+or plain job. Keep the original retention decision and CP5196 suffix
+bound. The extra comparison at run boundaries can affect CPU cost,
+especially for pairs. No map or shared alias reuse.
+
+PairPrefix adds JSON and binary record comparisons for triples, groups
+of eight and mixed widths with conflicts. It also checks submissions,
+sequences, counter and release. ShortRunAllocations compares 55883f7b3
+plus tests with this change using eight full binary groups and a singleton,
+stub sync, capacity 4,096, one P, five samples. Medians of AllocsPerRun(10)
+and ten separate drains for TotalAlloc. Runmixed repeats widths 3, 5, 8.
+Pairs and keyed are allocation controls.
+
+| Mode/size | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| run3/769 | 63 → 63 | 517020 → 358300 |
+| run3/4097 | 297 → 169 | 4215014 → 1877739 |
+| run4/769 | 51 → 43 | 322857 → 250151 |
+| run4/4097 | 209 → 145 | 2728181 → 1657850 |
+| run5/769 | 51 → 43 | 424359 → 237993 |
+| run5/4097 | 241 → 114 | 3881107 → 1335957 |
+| run6/769 | 51 → 43 | 317031 → 231017 |
+| run6/4097 | 165 → 101 | 2480288 → 1246100 |
+| run7/769 | 39 → 31 | 358905 → 162295 |
+| run7/4097 | 217 → 89 | 3736236 → 1125548 |
+| run8/769 | 39 → 31 | 253012 → 153687 |
+| run8/4097 | 153 → 88 | 2403374 → 1120036 |
+| runmixed/769 | 51 → 43 | 443815 → 231847 |
+| runmixed/4097 | 241 → 113 | 3880851 → 1335704 |
+| pairs/769 | 75 → 75 | 465166 → 465171 |
+| pairs/4097 | 296 → 297 | 3511076 → 3511086 |
+| keyed/769 | 103 → 104 | 594661 → 594666 |
+| keyed/4097 | 547 → 548 | 5904299 → 5904313 |
+
+All 14 affected cases saved 72,706–2,610,688 bytes per drain and 13
+also saved 8–128 allocations. Three controls rose one median allocation.
+Rechecked all four with CP5189's diagnostic using five samples of 40
+drains each, automatic GC disabled, explicit GC and one warmup per cell.
+Candidate first, then verified 55883f7b3 journal source.
+
+| Mode/size | Allocations per 40 drains | Bytes per 40 drains |
+| --- | ---: | ---: |
+| pairs/769 | 3021 → 3023 | 18606584 → 18606632 |
+| pairs/4097 | 11828 → 11832 | 140442592 → 140442688 |
+| keyed/769 | 4157 → 4152 | 23786488 → 23786368 |
+| keyed/4097 | 21912 → 21911 | 206063344 → 206063320 |
+
+Both pair controls overlapped on both metrics. Largest upward median
+movement was four allocations and 96 bytes per 40 drains. Keyed/4097
+also overlapped. Keyed/769 fell from 4,155–4,166 to 4,152–4,154
+allocations. No reproducible whole allocation increase per drain and
+no control gains credited. Ordinary suite wall times were 38.36s and
+39.22s including build. CPU timing awaits stable controls.

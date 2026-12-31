@@ -1036,16 +1036,21 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	}
 	maxInserts := journalPendingKeyBound(keySpan, period, suffix)
 	if entries == nil && len(batch) > 256 {
-		// Each disjoint matching pair needs at most one entry, even on conflict.
+		// Each consecutive keyed run needs at most one entry, even on conflict.
 		// Take the smaller bound so trimmed keys are not counted twice.
-		for p := 0; p+1 < len(batch); p += 2 {
+		for p := 0; p+1 < keyEnd; {
 			a, b := &batch[p].idempotency, &batch[p+1].idempotency
 			if !a.enabled || !b.enabled || a.key != b.key {
 				break
 			}
 			entryCapacity--
+			p += 2
+			for p < keyEnd && batch[p].idempotency.enabled && batch[p].idempotency.key == a.key {
+				entryCapacity--
+				p++
+			}
 		}
-		// Plain trailing jobs need entries but cannot belong to a keyed pair.
+		// Plain trailing jobs need entries but cannot belong to a keyed run.
 		plainTail := len(batch) - keyEnd
 		maxInserts = min(maxInserts, entryCapacity-plainTail)
 	}
