@@ -1241,6 +1241,23 @@ func TestCommandJournalKeyPeriod(t *testing.T) {
 		if got, extra := journalKeyPeriod(jobs); got != want || extra != min(want, 1) {
 			t.Fatalf("width %d: got period %d and %d extra keys", width, got, extra)
 		}
+		if width <= 8 {
+			gap := append([]*commandJournalJob(nil), jobs...)
+			for i := 17; i < 30; i++ {
+				gap[i] = &commandJournalJob{}
+			}
+			if got, suffix := journalKeyPeriod(gap); got != width || suffix != 14 {
+				t.Fatalf("width %d: got period %d and suffix %d", width, got, suffix)
+			}
+			gap[30] = jobs[1]
+			if got, _ := journalKeyPeriod(gap); got != 0 {
+				t.Fatal("accepted displaced alias after plain jobs")
+			}
+			gap[30], gap[25] = jobs[30], jobs[2]
+			if got, _ := journalKeyPeriod(gap); got != 0 {
+				t.Fatal("accepted keyed job inside gap")
+			}
+		}
 		jobs[30].idempotency.enabled = false
 		if got, extra := journalKeyPeriod(jobs); got != 0 || extra != 0 {
 			t.Fatal("accepted plain final job")
@@ -1393,6 +1410,58 @@ func TestCommandJournalPeriodicPlainTail(t *testing.T) {
 			}
 			if j.Sequence() != uint64(6+2*round) || uint64(trie.GetCounter("counter")) != j.Sequence() {
 				t.Fatal("unexpected counter or sequence")
+			}
+		}
+		// A pending cycle with a cached position, then a rejected plain
+		// job and a retry that crosses the gap to the last key.
+		for round, last := range []string{"new", "alias", "conflict", "cached"} {
+			key := fmt.Sprintf("fresh%d", round)
+			start := int(j.Sequence())
+			jobs = nil
+			for range 6 {
+				jobs = append(jobs, job(key, "1"), job("b", "1"))
+			}
+			jobs = append(jobs, job("", "bad"), job("", "1"))
+			end := start + 2
+			final := strconv.Itoa(start + 1)
+			switch last {
+			case "new":
+				jobs = append(jobs, job("extra", "1"))
+				end++
+				final = strconv.Itoa(end)
+			case "alias":
+				jobs = append(jobs, job(key, "1"))
+			case "conflict":
+				jobs = append(jobs, job(key, "2"))
+				final = ""
+			case "cached":
+				jobs = append(jobs, job("b", "1"))
+				final = "1"
+			}
+			j.processGroupCommit(jobs)
+			for i, item := range jobs {
+				want := strconv.Itoa(start + 1)
+				switch {
+				case i == 14:
+					want = final
+				case i == 13:
+					want = strconv.Itoa(start + 2)
+				case i == 12:
+					want = ""
+				case i%2 == 1:
+					want = "1"
+				}
+				if len(item.result) != 1 {
+					t.Fatalf("%s %s missing result %d", format, last, i)
+				}
+				resp := <-item.result
+				if resp.OK != (want != "") || resp.Value != want ||
+					(i == 14 && last == "conflict" && !strings.Contains(resp.Message, "idempotency key")) {
+					t.Fatalf("%s %s job %d: %+v", format, last, i, resp)
+				}
+			}
+			if j.Sequence() != uint64(end) || int(trie.GetCounter("counter")) != end {
+				t.Fatalf("%s %s: unexpected counter or sequence", format, last)
 			}
 		}
 	}

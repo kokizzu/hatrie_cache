@@ -74781,3 +74781,37 @@ CPU timing awaits CP4493 and FTS-205 (load 11.87/12.83/12.49).
 | plaingap/255 | 200 → 200 | 169652 → 169652 |
 | plaingap/256 | 200 → 200 | 172594 → 172594 |
 | plaingap/257 | 216 → 216 | 267236 → 267236 |
+
+## CP5179 — A distinct journal key after plain jobs
+
+Allow a verified cycle longer than eight jobs to end before a run of
+plain jobs and one final key absent from the cycle. Verify every gap
+position. Count the suffix in entry storage, only its last key in
+the map hint, and none of it in periodic alias counts. Keep CP5165
+trailing plain trimming and CP5174 separate storage. A displaced
+alias, conflicting key or interior key in the gap uses the fallback.
+
+Binary and JSON tests check response values after a rejected plain
+increment and retry with a cached cycle position, ending in a new key,
+an alias, a fingerprint conflict or a cached cycle key. Widths two
+through eight also check a displaced alias and an interior keyed job.
+
+Compared 96bab21bc plus fixtures on all 381 CP5178 binary worker cases.
+Eight groups and a singleton per drain, stub sync, one P, medians of
+five samples using AllocsPerRun(10) and ten calls for TotalAlloc.
+Six cases saved both allocations and bytes. The other 375 matched
+allocation counts. 38 median byte increases were at most three bytes,
+with overlapping sample ranges inside the five-byte tolerance.
+No CPU claim pending CP4493 and FTS-205 (load 13.60/13.35/12.76).
+
+| Workload/jobs | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| plaingap/9 | 15 → 15 | 4096 → 4096 |
+| plaingap/10 | 15 → 15 | 4192 → 4192 |
+| plaingap/17 | 39 → 39 | 9024 → 9024 |
+| plaingap/18 | 47 → 16 | 13184 → 5584 |
+| plaingap/33 | 103 → 19 | 24336 → 8240 |
+| plaingap/64 | 135 → 19 | 45170 → 13874 |
+| plaingap/255 | 200 → 20 | 169652 → 45924 |
+| plaingap/256 | 200 → 20 | 172594 → 48882 |
+| plaingap/257 | 216 → 56 | 267236 → 68980 |

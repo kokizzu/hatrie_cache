@@ -823,8 +823,9 @@ func journalGroupReservations(batch []*commandJournalJob, maxKeys int) (int, []*
 }
 
 // journalKeyPeriod verifies distinct keyed positions and identical repeats.
-// A single new final key needs its own entry but contributes no aliases.
-func journalKeyPeriod(batch []*commandJournalJob) (width, extra int) {
+// The optional suffix consists of plain jobs followed by one new key.
+// Each suffix job needs its own entry but contributes no aliases.
+func journalKeyPeriod(batch []*commandJournalJob) (width, suffix int) {
 	if len(batch) <= 8 || !batch[0].idempotency.enabled {
 		return 0, 0
 	}
@@ -849,15 +850,24 @@ func journalKeyPeriod(batch []*commandJournalJob) (width, extra int) {
 		if batch[i].idempotency == batch[i-width].idempotency {
 			continue
 		}
-		if i != len(batch)-1 || !batch[i].idempotency.enabled {
+		last := len(batch) - 1
+		if i != last && (i <= 8 || batch[i].idempotency.enabled) {
+			return 0, 0
+		}
+		if !batch[last].idempotency.enabled {
 			return 0, 0
 		}
 		for _, prior := range batch[:width] {
-			if prior.idempotency.key == batch[i].idempotency.key {
+			if prior.idempotency.key == batch[last].idempotency.key {
 				return 0, 0
 			}
 		}
-		return width, 1
+		for _, gap := range batch[i:last] {
+			if gap.idempotency.enabled {
+				return 0, 0
+			}
+		}
+		return width, len(batch) - i
 	}
 	return width, 0
 }
@@ -896,7 +906,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		keySpan = keySpan[:len(keySpan)-1]
 		keyEnd--
 	}
-	period, extra := journalKeyPeriod(batch[:keyEnd])
+	period, suffix := journalKeyPeriod(batch[:keyEnd])
 	// A queued group may leave up to eight cleared, owned
 	// lists in its entries. Detach them before rebuilding the batch.
 	var reusable [8][]*commandJournalJob
@@ -908,7 +918,8 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	entries = entries[:0]
 	if period != 0 {
 		// Each plain job needs an entry but no pending key.
-		reserve, keySpan = period+extra+(len(batch)-keyEnd), batch[:period+extra]
+		reserve = period + suffix + (len(batch) - keyEnd)
+		keySpan = batch[:period+min(suffix, 1)]
 	}
 	// Preserve reusable capacity for a different group already queued.
 	if reserve < len(batch) && len(batch) <= 256 && len(journal.groupCommitJobs) > 0 {
@@ -950,7 +961,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 				} else if period != 0 && n == 1 {
 					// The first alias borrowed one slot. All later matches
 					// occur exactly one period apart.
-					total := 2 + (keyEnd-extra-1-i)/period
+					total := 2 + (keyEnd-suffix-1-i)/period
 					aliases := reusable[index]
 					if cap(aliases) != total {
 						aliases = make([]*commandJournalJob, 0, total)
