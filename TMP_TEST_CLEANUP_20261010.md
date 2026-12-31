@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5180 Dense journal index — 2026-12-31 10:27 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(Dense|PeriodicPlainTail|PlainTailAllocations|KeyPeriod|FinalKeyAllocations|WorkerKeyedAllocations|CommittedPrefix|WorkerMixedSizes|WorkerInterruptedLifetime|WorkerPeriodicLifetime|PeriodicAllocations|InterleavedAliases)' GOFLAGS='-count=5 -cpu=1 -v'` passed 90 tests on cdb53b7de plus fixtures (34.51s) and 95 on candidate including forced collisions (37.78s). Reviewed 2,145 observations per metric per arm. Previewed, removed and verified absence of GOTESTSUM_JSONFILE logs /tmp/hatrie-cp5180.wILlri6l and /tmp/hatrie-cp5180.e8B37pFE.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (532 tests, 3 skipped, 10.84s). GOFLAGS=-race passed (494 tests, 3 skipped, 39.23s). Owned-temp checks and journal and HTTP replicator scans were empty after each run.
+
 ## CP5179 Distinct journal key after plain jobs — 2026-12-31 10:22 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(PeriodicPlainTail|PlainTailAllocations|KeyPeriod|FinalKeyAllocations|WorkerKeyedAllocations|CommittedPrefix|WorkerMixedSizes|WorkerInterruptedLifetime|WorkerPeriodicLifetime|PeriodicAllocations|InterleavedAliases)' GOFLAGS='-count=5 -cpu=1 -v'` passed 80 tests each on 96bab21bc plus fixtures (30.42s) and candidate (30.29s). Reviewed 1,905 observations per metric per arm. Previewed, removed and verified absence of GOTESTSUM_JSONFILE logs /tmp/hatrie-cp5179.WLt5vqj4 and /tmp/hatrie-cp5179.wHaba7m7.

@@ -25,6 +25,11 @@ func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 	}, []int{8, 9, 16, 64, 256, 257})
 }
 
+func TestCommandJournalDenseAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"keyed", "pairs", "dense", "alternating"},
+		[]int{10, 15, 17, 31, 63, 65, 127, 128, 129, 255, 258, 320})
+}
+
 func TestCommandJournalPlainTailAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{"plainone", "plainhalf", "plainextra", "plaingap"},
 		[]int{9, 10, 17, 18, 33, 64, 255, 256, 257})

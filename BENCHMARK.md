@@ -74815,3 +74815,171 @@ No CPU claim pending CP4493 and FTS-205 (load 13.60/13.35/12.76).
 | plaingap/255 | 200 → 20 | 169652 → 45924 |
 | plaingap/256 | 200 → 20 | 172594 → 48882 |
 | plaingap/257 | 216 → 56 | 267236 → 68980 |
+
+## CP5180 — Per-batch journal index for dense keys
+
+CP5164 retained a map across calls and regressed alternating queues.
+Instead use a local array of 512 uint16 positions for at most 256
+pending jobs when the map hint exceeds eight. Store entry index plus
+one. Probe from a per-call seeded maphash slot, checking full keys
+before treating jobs as aliases or conflicts. At most half the slots
+can be occupied. Larger batches and small hints use the existing map.
+No index escapes to the next group.
+
+The local array costs 1 KiB of scratch space. TotalAlloc measures heap
+traffic and does not measure stack cost. CPU timing remains unqualified
+pending CP4493 and FTS-205 (load 10.08/12.15/12.44). Check both small
+and dense groups when timing resumes.
+
+TestCommandJournalDenseCollisions inserts and retrieves 256 different
+keys starting at slot 511, forcing wraparound. DensePending verifies
+JSON and binary at 16, 255, 256, 257 and 320 jobs, with a plain job,
+a rejected increment, retry, duplicates, conflict, response order,
+counter and sequence.
+
+Compared cdb53b7de plus fixtures on CP5179's 381 binary worker cases
+and 48 additional unique, paired, dense and alternating workloads.
+Eight groups and a singleton per drain, stub sync, one P, medians of
+five samples using AllocsPerRun(10) and ten calls for TotalAlloc.
+117 of 429 cases saved both allocations and bytes. The other 312
+matched allocation counts. 53 upward byte movements were at most
+five bytes with overlapping sample ranges, inside CP5175's tolerance.
+All improvements and all four dense workload families follow.
+
+| Workload/jobs | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| keyed/8 | 15 → 15 | 3824 → 3824 |
+| keyed/9 | 39 → 15 | 7744 → 4096 |
+| keyed/16 | 39 → 15 | 13104 → 5616 |
+| keyed/64 | 39 → 15 | 44274 → 16306 |
+| keyed/256 | 52 → 28 | 227945 → 119079 |
+| keyed/257 | 80 → 80 | 385161 → 385166 |
+| pairs/8 | 15 → 15 | 3440 → 3440 |
+| pairs/9 | 39 → 15 | 7328 → 3680 |
+| pairs/16 | 39 → 15 | 12336 → 4848 |
+| pairs/64 | 39 → 15 | 41200 → 13234 |
+| pairs/256 | 40 → 16 | 155380 → 46516 |
+| pairs/257 | 68 → 68 | 311124 → 311127 |
+| dense/8 | 15 → 15 | 3824 → 3824 |
+| dense/9 | 15 → 15 | 4096 → 4096 |
+| dense/16 | 39 → 15 | 9264 → 5616 |
+| dense/64 | 39 → 15 | 30962 → 16306 |
+| dense/256 | 52 → 28 | 171623 → 119079 |
+| dense/257 | 68 → 68 | 269081 → 269081 |
+| alternating/8 | 19 → 19 | 4832 → 4834 |
+| alternating/9 | 31 → 19 | 7120 → 5296 |
+| alternating/16 | 31 → 19 | 11522 → 7778 |
+| alternating/64 | 31 → 19 | 38402 → 24418 |
+| alternating/256 | 32 → 20 | 146436 → 92007 |
+| alternating/257 | 52 → 52 | 227447 → 227447 |
+| nine/9 | 39 → 15 | 7744 → 4096 |
+| nine/16 | 39 → 15 | 9264 → 5616 |
+| nine/64 | 39 → 15 | 19954 → 16306 |
+| nine/256 | 40 → 16 | 62964 → 59316 |
+| suffix/9 | 39 → 15 | 7744 → 4096 |
+| suffix/16 | 39 → 15 | 13104 → 5616 |
+| suffix/64 | 39 → 15 | 30960 → 16306 |
+| suffix/256 | 52 → 28 | 171620 → 119079 |
+| aliases/16 | 39 → 15 | 12336 → 4848 |
+| aliases/64 | 39 → 15 | 16880 → 13234 |
+| aliases/256 | 40 → 16 | 50162 → 46516 |
+| tail/9 | 39 → 15 | 7424 → 3776 |
+| tail/16 | 39 → 15 | 12464 → 4976 |
+| tail/64 | 39 → 15 | 28018 → 13362 |
+| tail/256 | 52 → 28 | 160164 → 107620 |
+| switch/9 | 28 → 16 | 6016 → 4192 |
+| switch/16 | 28 → 16 | 9456 → 5714 |
+| switch/64 | 28 → 16 | 30386 → 16402 |
+| switch/256 | 41 → 29 | 173604 → 119172 |
+| trailing/9 | 39 → 15 | 7328 → 3680 |
+| trailing/16 | 39 → 15 | 12464 → 4976 |
+| trailing/64 | 39 → 15 | 28018 → 13360 |
+| trailing/256 | 52 → 28 | 160164 → 107620 |
+| split/9 | 39 → 15 | 7040 → 3392 |
+| split/16 | 39 → 15 | 11760 → 4272 |
+| bookends/9 | 40 → 16 | 7184 → 3536 |
+| bookends/16 | 56 → 32 | 12912 → 5424 |
+| bookends/64 | 40 → 16 | 19826 → 12338 |
+| bookends/256 | 41 → 17 | 70036 → 42068 |
+| shorthead/9 | 40 → 16 | 7104 → 3456 |
+| nearmiss/9 | 40 → 16 | 7088 → 3440 |
+| nearmiss/16 | 40 → 16 | 11872 → 4384 |
+| nearmiss/64 | 40 → 16 | 38832 → 10864 |
+| nearmiss/256 | 40 → 16 | 144818 → 35954 |
+| early/16 | 87 → 63 | 13424 → 5936 |
+| early/64 | 87 → 63 | 44658 → 16690 |
+| early/256 | 100 → 76 | 229095 → 120233 |
+| mixedcycle/9 | 32 → 20 | 6368 → 4544 |
+| mixedcycle/16 | 44 → 32 | 10128 → 6384 |
+| mixedcycle/64 | 44 → 32 | 32720 → 18736 |
+| mixedcycle/256 | 57 → 45 | 182084 → 127652 |
+| keyed/10 | 39 → 15 | 7968 → 4320 |
+| keyed/15 | 39 → 15 | 12912 → 5424 |
+| keyed/17 | 39 → 15 | 13376 → 5888 |
+| keyed/31 | 39 → 15 | 23408 → 8752 |
+| keyed/63 | 39 → 15 | 43506 → 15538 |
+| keyed/65 | 40 → 16 | 45010 → 17042 |
+| keyed/127 | 40 → 16 | 82036 → 29492 |
+| keyed/128 | 40 → 16 | 83444 → 30900 |
+| keyed/129 | 52 → 28 | 144548 → 92004 |
+| keyed/255 | 52 → 28 | 224999 → 116135 |
+| keyed/258 | 80 → 80 | 385161 → 385159 |
+| keyed/320 | 80 → 80 | 419084 → 419081 |
+| pairs/10 | 39 → 15 | 7424 → 3776 |
+| pairs/15 | 39 → 15 | 12146 → 4656 |
+| pairs/17 | 39 → 15 | 12480 → 4992 |
+| pairs/31 | 39 → 15 | 21874 → 7216 |
+| pairs/63 | 39 → 15 | 40434 → 12466 |
+| pairs/65 | 39 → 15 | 41394 → 13424 |
+| pairs/127 | 39 → 15 | 75378 → 22834 |
+| pairs/128 | 39 → 15 | 76786 → 24242 |
+| pairs/129 | 40 → 16 | 77458 → 24914 |
+| pairs/255 | 40 → 16 | 152436 → 43572 |
+| pairs/258 | 68 → 68 | 311124 → 311127 |
+| pairs/320 | 68 → 68 | 342295 → 342295 |
+| dense/10 | 15 → 15 | 4320 → 4320 |
+| dense/15 | 39 → 15 | 9072 → 5424 |
+| dense/17 | 39 → 15 | 9536 → 5888 |
+| dense/31 | 39 → 15 | 16240 → 8754 |
+| dense/63 | 39 → 15 | 30194 → 15536 |
+| dense/65 | 40 → 16 | 31698 → 17042 |
+| dense/127 | 40 → 16 | 57458 → 29492 |
+| dense/128 | 40 → 16 | 58866 → 30900 |
+| dense/129 | 40 → 16 | 60212 → 32244 |
+| dense/255 | 52 → 28 | 168679 → 116135 |
+| dense/258 | 68 → 68 | 325399 → 325401 |
+| dense/320 | 80 → 80 | 419081 → 419081 |
+| alternating/10 | 31 → 19 | 7440 → 5616 |
+| alternating/15 | 31 → 19 | 11136 → 7392 |
+| alternating/17 | 31 → 19 | 11792 → 8048 |
+| alternating/31 | 31 → 19 | 19970 → 12640 |
+| alternating/63 | 31 → 19 | 37634 → 23650 |
+| alternating/65 | 32 → 20 | 39138 → 25154 |
+| alternating/127 | 32 → 20 | 71940 → 45668 |
+| alternating/128 | 32 → 20 | 73346 → 47076 |
+| alternating/129 | 32 → 20 | 74692 → 48420 |
+| alternating/255 | 32 → 20 | 141575 → 87143 |
+| alternating/258 | 52 → 52 | 227447 → 227447 |
+| alternating/320 | 52 → 52 | 250615 → 250617 |
+| plaingap/17 | 39 → 15 | 9024 → 5376 |
+| endeight/9 | 39 → 15 | 7744 → 4096 |
+| endeight/15 | 39 → 15 | 8432 → 4784 |
+| endeight/17 | 39 → 15 | 8640 → 4992 |
+| endeight/25 | 47 → 23 | 9792 → 6144 |
+| endeight/31 | 47 → 23 | 10400 → 6752 |
+| endeight/64 | 47 → 23 | 15200 → 11552 |
+| endeight/255 | 47 → 23 | 37330 → 33682 |
+| endeight/256 | 47 → 23 | 40290 → 36642 |
+| mixedcycle/15 | 44 → 32 | 9904 → 6160 |
+| mixedcycle/17 | 44 → 32 | 10432 → 6688 |
+| mixedcycle/31 | 44 → 32 | 17424 → 10096 |
+| mixedcycle/32 | 44 → 32 | 17872 → 10546 |
+| mixedcycle/33 | 44 → 32 | 18032 → 10706 |
+| mixedcycle/63 | 44 → 32 | 31888 → 17906 |
+| mixedcycle/65 | 45 → 33 | 33458 → 19474 |
+| mixedcycle/66 | 45 → 33 | 33458 → 19472 |
+| mixedcycle/127 | 45 → 33 | 60178 → 33906 |
+| mixedcycle/128 | 45 → 33 | 61650 → 35378 |
+| mixedcycle/129 | 45 → 33 | 62994 → 36722 |
+| mixedcycle/130 | 45 → 33 | 62994 → 36722 |
+| mixedcycle/255 | 57 → 45 | 179140 → 124708 |

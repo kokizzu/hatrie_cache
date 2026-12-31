@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"hash/maphash"
 	"io"
 	"math/bits"
 	"os"
@@ -888,6 +889,24 @@ func countJournalAliasesExactly(batch []*commandJournalJob, i, n, tailStart int)
 	return false
 }
 
+// At most 256 jobs can insert into this per-batch table. Zero means
+// vacant, and a stored position is one past the actual entry index.
+// Compare the full key so collisions never merge independent jobs.
+type journalPendingSlots [512]uint16
+
+func (slots *journalPendingSlots) findOrInsert(entries []commandJournalIdempotentGroupEntry, key string, hash uint64) (int, bool) {
+	for pos := int(hash) & (len(slots) - 1); ; pos = (pos + 1) & (len(slots) - 1) {
+		index := int(slots[pos]) - 1
+		if index < 0 {
+			slots[pos] = uint16(len(entries) + 1)
+			return len(entries), false
+		}
+		if entries[index].job.idempotency.key == key {
+			return index, true
+		}
+	}
+}
+
 func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*commandJournalJob, maxKeys int, encoded []byte, large []uint32) {
 	entries := journal.groupCommitEntries
 	journal.groupCommitEntries = nil
@@ -943,14 +962,32 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 			}
 		}
 	}
-	pendingByKey := make(map[string]int, hint)
+	var slots journalPendingSlots
+	var seed maphash.Seed
+	var pendingByKey map[string]int
+	if hint > 8 && len(batch) <= len(slots)/2 {
+		seed = maphash.MakeSeed()
+	} else {
+		pendingByKey = make(map[string]int, hint)
+	}
 	for i, job := range batch {
 		// The prefix scan already checked the first pending job.
 		if i != 0 && journal.completeCommittedJobLocked(job) {
 			continue
 		}
 		if job.idempotency.enabled {
-			if index, ok := pendingByKey[job.idempotency.key]; ok {
+			key := job.idempotency.key
+			var index int
+			var ok bool
+			if pendingByKey == nil {
+				index, ok = slots.findOrInsert(entries, key, maphash.String(seed, key))
+			} else {
+				index, ok = pendingByKey[key]
+				if !ok {
+					pendingByKey[key] = len(entries)
+				}
+			}
+			if ok {
 				entry := &entries[index]
 				if entry.job.idempotency.fingerprint != job.idempotency.fingerprint {
 					job.complete(commandError("hatriecache: idempotency key was reused with a different command"))
@@ -1001,7 +1038,6 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 				}
 				continue
 			}
-			pendingByKey[job.idempotency.key] = len(entries)
 		}
 		entries = append(entries, commandJournalIdempotentGroupEntry{job: job})
 	}

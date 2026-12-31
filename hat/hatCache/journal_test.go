@@ -1467,6 +1467,81 @@ func TestCommandJournalPeriodicPlainTail(t *testing.T) {
 	}
 }
 
+func TestCommandJournalDenseCollisions(t *testing.T) {
+	var slots journalPendingSlots
+	var entries []commandJournalIdempotentGroupEntry
+	// Force every probe to start at the last slot, including on lookup.
+	for i := range 256 {
+		key := strconv.Itoa(i)
+		if index, found := slots.findOrInsert(entries, key, 511); found || index != i {
+			t.Fatalf("insert %d returned %d, %v", i, index, found)
+		}
+		job := &commandJournalJob{idempotency: commandIdempotencyCheck{enabled: true, key: key}}
+		entries = append(entries, commandJournalIdempotentGroupEntry{job: job})
+	}
+	for i := range entries {
+		if index, found := slots.findOrInsert(entries, strconv.Itoa(i), 511); !found || index != i {
+			t.Fatalf("lookup %d returned %d, %v", i, index, found)
+		}
+	}
+}
+
+func TestCommandJournalDensePending(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		for _, n := range []int{16, 255, 256, 257, 320} {
+			j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 512})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer j.Close()
+			trie := newTestTrie(t)
+			jobs := make([]*commandJournalJob, n)
+			want := make([]string, n)
+			count := 0
+			for i := range jobs {
+				req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: strconv.Itoa(i)}
+				switch i {
+				case 4:
+					req.IdempotencyKey = ""
+				case 9:
+					req.Value = "bad"
+				case n - 3:
+					req.IdempotencyKey = "0"
+					want[i] = want[0]
+				case n - 2:
+					req.IdempotencyKey, req.Value = "7", "2"
+				case n - 1:
+					req.IdempotencyKey = strconv.Itoa(n - 4)
+					want[i] = want[n-4]
+				}
+				if i < n-3 && i != 9 {
+					count++
+					want[i] = strconv.Itoa(count)
+				}
+				check, err := newCommandIdempotencyCheck(req)
+				if err != nil {
+					t.Fatal(err)
+				}
+				jobs[i] = &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
+			}
+			j.processGroupCommit(jobs)
+			for i, item := range jobs {
+				if len(item.result) != 1 {
+					t.Fatalf("%s size %d missing job %d", format, n, i)
+				}
+				resp := <-item.result
+				if resp.OK != (want[i] != "") || resp.Value != want[i] ||
+					(i == n-2 && !strings.Contains(resp.Message, "idempotency key")) {
+					t.Fatalf("%s size %d job %d: %+v", format, n, i, resp)
+				}
+			}
+			if j.Sequence() != uint64(count) || int(trie.GetCounter("counter")) != count {
+				t.Fatalf("%s size %d: unexpected counter or sequence", format, n)
+			}
+		}
+	}
+}
+
 func TestCommandJournalMixedGroupKeys(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
 		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})
