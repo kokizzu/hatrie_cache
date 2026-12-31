@@ -30,6 +30,11 @@ func TestCommandJournalPairPrefixAllocations(t *testing.T) {
 		[]int{256, 257, 511, 512, 513, 1024, 1025})
 }
 
+func TestCommandJournalPairPrefixLargeAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"pairs", "halfpairs", "switchpairs", "keyed"},
+		[]int{2048, 2049, 4096, 4097})
+}
+
 func TestCommandJournalQueuedTransitions(t *testing.T) {
 	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: CommandJournalFormatBinary, GroupCommitMaxBatch: 1, IdempotencyCapacity: 4096})
 	if err != nil {

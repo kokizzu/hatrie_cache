@@ -76019,3 +76019,97 @@ median movement was five allocations and 120 bytes across 20 drains
 per 20 drains. The ordinary allocation suite ran in 29.25s before and
 35.02s after. Wall time includes build and host variation. CPU timing
 remains open.
+
+## CP5195 — Reuse paired journal entries to size the pending index
+
+Move CP5187's disjoint pair scan ahead of index selection for batches
+over 256 jobs without an entry slice. Stop at the first plain job or
+mismatch. Each matching pair can produce at most one entry, including
+on a fingerprint conflict. Use the minimum of the entry and key bounds
+so prior trimming cannot count the same pair twice. Unpaired batches
+can incur one extra comparison. CPU timing requires stable controls.
+
+PairPrefix now checks exact JSON and binary records, responses, counters
+and queue transitions through 4,097 jobs. Compare ee8f687d2 plus tests
+against this change. Eight full binary groups plus a singleton per drain,
+stub sync, capacity 4,096, one P. Medians of five samples using
+AllocsPerRun(10) and ten separate drains for TotalAlloc. Halfpairs
+pairs the first half, switchpairs alternates paired and distinct groups,
+and keyed is distinct throughout.
+
+| Mode/size | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| pairs/256 | 16 → 16 | 45108 → 45108 |
+| pairs/257 | 51 → 43 | 170468 → 154084 |
+| pairs/511 | 51 → 43 | 249257 → 232873 |
+| pairs/512 | 51 → 43 | 264361 → 247975 |
+| pairs/513 | 63 → 63 | 343324 → 326940 |
+| pairs/1024 | 76 → 75 | 571802 → 555411 |
+| pairs/1025 | 87 → 88 | 672776 → 640005 |
+| halfpairs/256 | 28 → 28 | 111271 → 111268 |
+| halfpairs/257 | 51 → 43 | 189604 → 173220 |
+| halfpairs/511 | 63 → 63 | 358684 → 358684 |
+| halfpairs/512 | 63 → 63 | 373790 → 373788 |
+| halfpairs/513 | 75 → 75 | 450188 → 433806 |
+| halfpairs/1024 | 100 → 100 | 787580 → 787580 |
+| halfpairs/1025 | 112 → 112 | 888431 → 855660 |
+| switchpairs/256 | 30 → 30 | 130471 → 130471 |
+| switchpairs/257 | 49 → 45 | 179431 → 171239 |
+| switchpairs/511 | 61 → 57 | 322332 → 314140 |
+| switchpairs/512 | 61 → 57 | 337436 → 329246 |
+| switchpairs/513 | 73 → 73 | 424846 → 416654 |
+| switchpairs/1024 | 98 → 98 | 719996 → 711804 |
+| switchpairs/1025 | 116 → 116 | 851436 → 835055 |
+| keyed/256 | 27 → 27 | 108199 → 108199 |
+| keyed/257 | 55 → 55 | 205593 → 205591 |
+| keyed/511 | 67 → 67 | 318608 → 318606 |
+| keyed/512 | 67 → 67 | 333710 → 333710 |
+| keyed/513 | 79 → 79 | 418304 → 418304 |
+| keyed/1024 | 116 → 116 | 714593 → 714591 |
+| keyed/1025 | 135 → 135 | 850127 → 850127 |
+| pairs/2048 | 125 → 125 | 1155698 → 1122928 |
+| pairs/2049 | 208 → 144 | 2132206 → 1324004 |
+| pairs/4096 | 360 → 232 | 4235317 → 2553395 |
+| pairs/4097 | 360 → 296 | 4384821 → 3511093 |
+| halfpairs/2048 | 180 → 180 | 1603641 → 1603641 |
+| halfpairs/2049 | 244 → 180 | 2480448 → 1672256 |
+| halfpairs/4096 | 457 → 393 | 5363080 → 4489345 |
+| halfpairs/4097 | 466 → 402 | 6239272 → 5365547 |
+| switchpairs/2048 | 182 → 182 | 2013344 → 1996960 |
+| switchpairs/2049 | 246 → 214 | 2878883 → 2474782 |
+| switchpairs/4096 | 461 → 397 | 5565476 → 4724511 |
+| switchpairs/4097 | 461 → 429 | 5685286 → 5248429 |
+| keyed/2048 | 227 → 226 | 2244200 → 2244202 |
+| keyed/2049 | 291 → 291 | 3062632 → 3062641 |
+| keyed/4096 | 554 → 554 | 5814189 → 5814189 |
+| keyed/4097 | 554 → 554 | 5904313 → 5904311 |
+
+26 of 44 workloads saved 8,190–1,681,922 bytes per drain. Pairs/1025
+rose one median allocation and keyed/2049 rose nine bytes. Rechecked
+both plus matching controls using the CP5189 diagnostic, five samples
+with one warmup after explicit GC and automatic GC disabled. Candidate
+first, then verified ee8f687d2 journal source.
+
+| Mode/size | Allocations per 20 drains | Bytes per 20 drains |
+| --- | ---: | ---: |
+| pairs/1025 | 1755 → 1763 | 13455400 → 12800232 |
+| pairs/2049 | 4157 → 2885 | 42643768 → 26480120 |
+| keyed/1025 | 2702 → 2708 | 17002448 → 17002592 |
+| keyed/2049 | 5729 → 5746 | 51747736 → 51748144 |
+
+Keyed/1025 allocation ranges were disjoint (2,701–2,704 vs 2,705–2,716).
+Extended both arms to 100 drains, baseline first, all other settings equal.
+
+| Mode/size | Allocations per 100 drains | Bytes per 100 drains |
+| --- | ---: | ---: |
+| pairs/1025 | 8788 → 8787 | 67277312 → 64000488 |
+| pairs/2049 | 20803 → 14385 | 213219272 → 132399640 |
+| keyed/1025 | 13525 → 13519 | 85012600 → 85012456 |
+| keyed/2049 | 29075 → 29074 | 306262600 → 306262576 |
+
+Both distinct-key controls now overlap on both metrics. Pairs/1025
+allocation ranges overlap (8,775–8,814 vs 8,779–8,803), with 3,276,824
+fewer median bytes per 100 drains. The initial upward movements did
+not persist. No gain credited for control variation. The ordinary suite
+took 64.93s before and 68.50s after including build and host variation.
+No throughput or latency claim.

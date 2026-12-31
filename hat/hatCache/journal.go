@@ -1035,6 +1035,18 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		entries = make([]commandJournalIdempotentGroupEntry, 0, entryCapacity)
 	}
 	maxInserts := journalPendingKeyBound(keySpan, period, suffix)
+	if entries == nil && len(batch) > 256 {
+		// Each disjoint matching pair needs at most one entry, even on conflict.
+		// Take the smaller bound so trimmed keys are not counted twice.
+		for p := 0; p+1 < len(batch); p += 2 {
+			a, b := &batch[p].idempotency, &batch[p+1].idempotency
+			if !a.enabled || !b.enabled || a.key != b.key {
+				break
+			}
+			entryCapacity--
+		}
+		maxInserts = min(maxInserts, entryCapacity)
+	}
 	var local [512]uint16
 	var slots journalPendingSlots
 	var seed maphash.Seed
@@ -1077,18 +1089,6 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 			}
 			if ok {
 				if entries == nil {
-					// The first two jobs already share a key. Each further
-					// matching pair needs at most one entry, even on conflict.
-					if i == 1 && len(batch) > 256 {
-						entryCapacity--
-						for p := 2; p+1 < len(batch); p += 2 {
-							a, b := batch[p].idempotency, batch[p+1].idempotency
-							if !a.enabled || !b.enabled || a.key != b.key {
-								break
-							}
-							entryCapacity--
-						}
-					}
 					entries = journalEntriesFromPrefix(batch, i, entryCapacity)
 				}
 				entry := &entries[index]

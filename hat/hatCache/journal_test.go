@@ -1232,8 +1232,13 @@ func TestCommandJournalPairPrefix(t *testing.T) {
 		j.groupCommitJobs = queue
 		var expected []byte
 		var seq uint64
-		for round, pairs := range []int{128, 0, 96, 1} {
-			jobs := make([]*commandJournalJob, 257)
+		cases := []struct{ size, pairs int }{
+			{257, 128}, {257, 0}, {257, 96}, {257, 1},
+			{512, 256}, {513, 256}, {2049, 512}, {4096, 2048}, {4097, 2048},
+		}
+		for round, tc := range cases {
+			pairs := tc.pairs
+			jobs := make([]*commandJournalJob, tc.size)
 			want := make([]uint64, len(jobs))
 			for i := range jobs {
 				key := i
@@ -1271,7 +1276,7 @@ func TestCommandJournalPairPrefix(t *testing.T) {
 			}
 			if round == 0 {
 				queue <- jobs[0]
-			} else if round == 3 {
+			} else if round == len(cases)-1 {
 				<-queue
 			}
 			j.processGroupCommit(jobs)

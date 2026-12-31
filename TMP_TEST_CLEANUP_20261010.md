@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5195 Paired journal index sizing — 2026-12-31 12:05 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournal(PairPrefix|DenseCollisions|PendingKeyBound|LargeSparseLimits)' GOFLAGS='-count=5 -cpu=1 -v'` passed 30 tests per build, first ee8f687d2 with new tests (64.93s), then candidate (68.50s).
+- Temporary TestCommandJournalLargeControl with GOGC=off passed five repetitions per arm at 20 drains (candidate 19.88s, baseline 19.33s) and 100 drains (baseline 33.87s, candidate 32.68s). Removed diagnostic changes. Previewed, removed and verified absence of /tmp/hatrie-cp5195.sWnX77Ul, /tmp/hatrie-cp5195.zx5w8DQp, /tmp/hatrie-cp5195.v8riIMVb, /tmp/hatrie-cp5195.XSsnuzNW, /tmp/hatrie-cp5195.vZOWq3PY, /tmp/hatrie-cp5195.mWeG0i55.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(Journal|Async|Idempotency|Outbox|PublicCommandBatch)'` passed (561 tests, 3 skipped, 70.59s). GOFLAGS=-race passed (512 tests, 3 skipped, 49.34s). No slot waits. Owned temp and journal/HTTP replicator checks empty after runs.
+
 ## CP5194 Large sparse journal batches — 2026-12-31 11:55 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalLargeSparse(Limits|Records)' GOFLAGS='-count=1 -cpu=1'` passed four checks with the selection predicate first in tests on fa84b4f35 (15.70s) then in production (16.08s). `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandJournalLargeSparseAllocations' GOFLAGS='-count=5 -cpu=1 -v'` passed five repetitions per build (29.25s and 35.02s).
