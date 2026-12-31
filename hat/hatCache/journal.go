@@ -889,7 +889,14 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 		return
 	}
 	reserve, keySpan, tailStart := journalGroupReservations(batch, maxKeys)
-	period, extra := journalKeyPeriod(batch)
+	// Exclude trailing plain jobs from both the map hint and the cycle.
+	// Track only the slots trimmed here: keySpan may already omit runs.
+	keyEnd := len(batch)
+	for len(keySpan) > 8 && !keySpan[len(keySpan)-1].idempotency.enabled {
+		keySpan = keySpan[:len(keySpan)-1]
+		keyEnd--
+	}
+	period, extra := journalKeyPeriod(batch[:keyEnd])
 	// A queued group may leave up to eight cleared, owned
 	// lists in its entries. Detach them before rebuilding the batch.
 	var reusable [8][]*commandJournalJob
@@ -900,8 +907,8 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	clear(entries)
 	entries = entries[:0]
 	if period != 0 {
-		// All positions are keyed, so only the count matters for the map hint.
-		reserve, keySpan = period+extra, batch[:period+extra]
+		// Each plain job needs an entry but no pending key.
+		reserve, keySpan = period+extra+(len(batch)-keyEnd), batch[:period+extra]
 	}
 	// Preserve reusable capacity for a different group already queued.
 	if reserve < len(batch) && len(batch) <= 256 && len(journal.groupCommitJobs) > 0 {
@@ -909,11 +916,6 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 	}
 	if cap(entries) < reserve {
 		entries = make([]commandJournalIdempotentGroupEntry, 0, reserve)
-	}
-	// Plain jobs after the last key still execute but need no map slots.
-	// Stop once the hint fits in a single small map.
-	for len(keySpan) > 8 && !keySpan[len(keySpan)-1].idempotency.enabled {
-		keySpan = keySpan[:len(keySpan)-1]
 	}
 	// Stop at the ninth keyed job. Count every unexamined job as a
 	// possible key, but exclude the plain jobs already seen.
@@ -948,7 +950,7 @@ func (journal *CommandJournal) processIdempotentGroupCommitLocked(batch []*comma
 				} else if period != 0 && n == 1 {
 					// The first alias borrowed one slot. All later matches
 					// occur exactly one period apart.
-					total := 2 + (len(batch)-extra-1-i)/period
+					total := 2 + (keyEnd-extra-1-i)/period
 					aliases := reusable[index]
 					if cap(aliases) != total {
 						aliases = make([]*commandJournalJob, 0, total)

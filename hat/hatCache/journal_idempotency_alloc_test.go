@@ -25,6 +25,11 @@ func TestCommandJournalWorkerKeyedAllocations(t *testing.T) {
 	}, []int{8, 9, 16, 64, 256, 257})
 }
 
+func TestCommandJournalPlainTailAllocations(t *testing.T) {
+	testJournalWorkerAllocations(t, 4096, []string{"plainone", "plainhalf", "plainextra", "plaingap"},
+		[]int{9, 10, 17, 18, 33, 64, 255, 256, 257})
+}
+
 func TestCommandJournalFinalKeyAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 4096, []string{"endtwo", "endseven", "endeight"},
 		[]int{9, 15, 17, 25, 31, 64, 255, 256, 257})
@@ -66,6 +71,19 @@ func testJournalWorkerAllocations(t *testing.T, capacity int, modes []string, si
 			for i := range jobs {
 				r := req
 				switch mode {
+				case "plainone", "plainhalf", "plainextra", "plaingap":
+					pos, end := i%n, n/2
+					if mode == "plainone" {
+						end = n - 1
+					}
+					if pos >= end && !(mode == "plaingap" && pos == n-1) {
+						break
+					}
+					r.IdempotencyKey = strconv.Itoa(i)
+					if pos >= 4 && pos < end && !(mode == "plainextra" && pos == end-1) {
+						r.IdempotencyKey = strconv.Itoa(i - pos + pos%4)
+						want--
+					}
 				case "cachedcycle":
 					// Three positions recur across groups. Only the first key is fresh.
 					pos := i % n

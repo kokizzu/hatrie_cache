@@ -1353,6 +1353,51 @@ func TestCommandJournalCommittedPrefix(t *testing.T) {
 	}
 }
 
+func TestCommandJournalPeriodicPlainTail(t *testing.T) {
+	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
+		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer j.Close()
+		trie := newTestTrie(t)
+		job := func(key, value string) *commandJournalJob {
+			req := CacheCommandRequest{Command: "INC", Key: "counter", Value: value, IdempotencyKey: key}
+			check, err := newCommandIdempotencyCheck(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return &commandJournalJob{trie: trie, request: req, journalRequest: req, idempotency: check, result: make(chan CacheCommandResponse, 1)}
+		}
+		seed := job("b", "1")
+		j.processGroupCommit([]*commandJournalJob{seed})
+		if resp := <-seed.result; !resp.OK || resp.Value != "1" {
+			t.Fatal(resp)
+		}
+		var jobs []*commandJournalJob
+		for _, key := range "abcabcabcabcd" {
+			jobs = append(jobs, job(string(key), "1"))
+		}
+		jobs = append(jobs, job("", "1"), job("", "bad"), job("", "1"))
+		for round := range 2 {
+			j.processGroupCommit(jobs)
+			want := []string{"2", "1", "3", "2", "1", "3", "2", "1", "3", "2", "1", "3", "4", strconv.Itoa(5 + 2*round), "", strconv.Itoa(6 + 2*round)}
+			for i, item := range jobs {
+				if len(item.result) != 1 {
+					t.Fatalf("%s round %d missing result %d", format, round, i)
+				}
+				resp := <-item.result
+				if resp.OK != (i != 14) || resp.Value != want[i] || (i == 14 && !strings.Contains(resp.Message, "32-bit integer")) {
+					t.Fatalf("%s round %d job %d: %+v", format, round, i, resp)
+				}
+			}
+			if j.Sequence() != uint64(6+2*round) || uint64(trie.GetCounter("counter")) != j.Sequence() {
+				t.Fatal("unexpected counter or sequence")
+			}
+		}
+	}
+}
+
 func TestCommandJournalMixedGroupKeys(t *testing.T) {
 	for _, format := range []CommandJournalFormat{CommandJournalFormatBinary, CommandJournalFormatJSON} {
 		j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{Format: format, GroupCommitMaxBatch: 1, IdempotencyCapacity: 16})

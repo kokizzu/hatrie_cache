@@ -74719,3 +74719,65 @@ Final-key cases by cycle width (latechange uses four keys).
 | endeight/255 | 359 → 47 | 172274 → 37330 |
 | endeight/256 | 359 → 47 | 175218 → 40290 |
 | endeight/257 | 375 → 111 | 269858 → 62578 |
+
+## CP5178 — Journal cycles followed by plain jobs
+
+Reuse CP5165's trailing plain job scan before cycle detection. Subtract
+only the positions trimmed by this scan, since earlier reservations
+may already have compressed runs. Count plain jobs in entry storage
+and exclude them from alias counts. Leave execution and retry order
+unchanged. Binary and JSON tests check a cached cycle position, a new
+last key, rejection between two plain increments, response values,
+sequence and a repeat with all keys cached.
+
+Compare fc9398822 plus fixtures with the same 345 CP5177 cases and 36
+new binary worker cases. Four-key cycles end with one plain job
+(plainone), a plain suffix after floor(n/2) keys (plainhalf), or a
+new key just before that suffix (plainextra). In plaingap a new key
+after the plain jobs prevents the optimization. Eight full groups and
+a singleton per drain, stub sync, one P, medians of five samples using
+AllocsPerRun(10) and ten calls for TotalAlloc.
+
+20 of 381 cases saved allocations and bytes. The other 361 matched
+allocation counts. 35 upward byte movements were at most three bytes,
+with overlapping sample ranges inside CP5175's five-byte tolerance.
+CPU timing awaits CP4493 and FTS-205 (load 11.87/12.83/12.49).
+
+| Workload/jobs | Allocations per drain | Bytes per drain |
+| --- | ---: | ---: |
+| plainone/9 | 15 → 15 | 3680 → 3680 |
+| plainone/10 | 47 → 16 | 7552 → 3792 |
+| plainone/17 | 103 → 19 | 13600 → 4672 |
+| plainone/18 | 88 → 19 | 13440 → 4872 |
+| plainone/33 | 135 → 19 | 24816 → 6832 |
+| plainone/64 | 139 → 19 | 42688 → 11136 |
+| plainone/255 | 163 → 19 | 154066 → 33298 |
+| plainone/256 | 203 → 19 | 160978 → 36242 |
+| plainone/257 | 247 → 55 | 269952 → 58338 |
+| plainhalf/9 | 15 → 15 | 4096 → 4096 |
+| plainhalf/10 | 15 → 15 | 4192 → 4194 |
+| plainhalf/17 | 15 → 15 | 5376 → 5376 |
+| plainhalf/18 | 47 → 16 | 9344 → 5584 |
+| plainhalf/33 | 103 → 19 | 17170 → 8240 |
+| plainhalf/64 | 135 → 19 | 31858 → 13872 |
+| plainhalf/255 | 200 → 20 | 113332 → 45922 |
+| plainhalf/256 | 200 → 20 | 116276 → 48882 |
+| plainhalf/257 | 216 → 56 | 210916 → 68978 |
+| plainextra/9 | 15 → 15 | 4096 → 4096 |
+| plainextra/10 | 15 → 15 | 4320 → 4320 |
+| plainextra/17 | 15 → 15 | 5504 → 5504 |
+| plainextra/18 | 39 → 15 | 9346 → 5696 |
+| plainextra/33 | 95 → 19 | 17168 → 8488 |
+| plainextra/64 | 135 → 19 | 32496 → 14496 |
+| plainextra/255 | 200 → 20 | 113330 → 45906 |
+| plainextra/256 | 200 → 20 | 116276 → 48866 |
+| plainextra/257 | 216 → 56 | 210914 → 68852 |
+| plaingap/9 | 15 → 15 | 4096 → 4096 |
+| plaingap/10 | 15 → 15 | 4192 → 4192 |
+| plaingap/17 | 39 → 39 | 9024 → 9024 |
+| plaingap/18 | 47 → 47 | 13184 → 13184 |
+| plaingap/33 | 103 → 103 | 24336 → 24336 |
+| plaingap/64 | 135 → 135 | 45168 → 45170 |
+| plaingap/255 | 200 → 200 | 169652 → 169652 |
+| plaingap/256 | 200 → 200 | 172594 → 172594 |
+| plaingap/257 | 216 → 216 | 267236 → 267236 |
