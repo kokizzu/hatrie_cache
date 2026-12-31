@@ -76754,3 +76754,42 @@ All six ranges overlapped for both metrics. Largest upward median
 movement was seven allocations and 168 bytes per 100 drains. No control
 gains credited. Suite wall times were 20.44s and 22.80s including build.
 CPU cost of the queue check awaits stable controls.
+
+## CP5204 — Synchronous group submission
+
+Compared 8dc4d27e5 plus fixtures against an embedded response and
+one-shot wait group. Both ExecuteCommand and prepared internal replication
+wait unconditionally once accepted. The worker writes the response before
+signaling on success or failure. Cancellable asynchronous submissions keep
+their own completion channel, callbacks and repeatable Wait. No pooling.
+
+TestCommandJournalSubmissionAllocations used five repetitions at one P,
+binary journal, stubbed sync, idempotency capacity 256 and two batch limits.
+Each repetition used AllocsPerRun(50) and a separate 50-call TotalAlloc
+delta. SETSTR used plain, distinct precomputed or repeated keys. Prepared
+used INTERNALDEL. Invalid SETINT stopped before enqueue. Async calls waited
+for completion. Each case checked the final sequence.
+
+| Mode/limit | Median allocations per call | Median bytes per call |
+| --- | ---: | ---: |
+| sync/64 | 5 → 3 | 1024 → 960 |
+| sync/4096 | 6 → 4 | 1032 → 968 |
+| keyed/64 | 7 → 5 | 1358 → 1294 |
+| keyed/4096 | 8 → 6 | 1366 → 1302 |
+| duplicate/64 | 5 → 3 | 1008 → 944 |
+| duplicate/4096 | 6 → 4 | 1016 → 952 |
+| rejected/64 | 4 → 4 | 106 → 106 |
+| rejected/4096 | 4 → 4 | 106 → 106 |
+| prepared/64 | 5 → 3 | 1040 → 976 |
+| prepared/4096 | 6 → 4 | 1048 → 984 |
+| async/64 | 5 → 5 | 1088 → 1088 |
+| async/4096 | 6 → 6 | 1096 → 1096 |
+| asynckeyed/64 | 7 → 7 | 1422 → 1422 |
+| asynckeyed/4096 | 8 → 8 | 1430 → 1430 |
+| asyncduplicate/64 | 5 → 5 | 1072 → 1072 |
+| asyncduplicate/4096 | 6 → 6 | 1080 → 1080 |
+
+All eight enqueued synchronous cases saved two allocations and 64 bytes
+per call. All eight controls were unchanged. Injected sync failure, retry,
+duplicate INC and closed submission preserved responses and counters.
+CPU timing awaits stable unchanged-source controls under CP4493.

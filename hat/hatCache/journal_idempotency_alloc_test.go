@@ -10,6 +10,80 @@ import (
 	"time"
 )
 
+func TestCommandJournalSubmissionAllocations(t *testing.T) {
+	for _, mode := range []string{"sync", "keyed", "duplicate", "rejected", "prepared", "async", "asynckeyed", "asyncduplicate"} {
+		for _, n := range []int{64, 4096} {
+			j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{
+				Format: CommandJournalFormatBinary, GroupCommitMaxBatch: n, IdempotencyCapacity: 256,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			j.syncHook = func() error { return nil }
+			trie := newTestTrie(t)
+			req := CacheCommandRequest{Command: "SETSTR", Key: "key", Value: "value"}
+			var keys [128]string
+			for i := range keys {
+				keys[i] = strconv.Itoa(i)
+			}
+			calls := 0
+			run := func() {
+				switch mode {
+				case "keyed", "asynckeyed":
+					req.IdempotencyKey = keys[calls]
+				case "duplicate", "asyncduplicate":
+					req.IdempotencyKey = "same"
+				case "rejected":
+					req.Command = "SETINT"
+				case "prepared":
+					req.Command = "INTERNALDEL"
+				}
+				calls++
+				var resp CacheCommandResponse
+				switch mode {
+				case "async", "asynckeyed", "asyncduplicate":
+					s, err := j.SubmitAsyncCommand(trie, req)
+					if err != nil {
+						t.Fatal(err)
+					}
+					resp, err = s.Wait(nil)
+					if err != nil {
+						t.Fatal(err)
+					}
+				case "prepared":
+					resp = j.executePreparedInternalReplicationCommand(trie, req, nil)
+				default:
+					resp = j.ExecuteCommand(trie, req)
+				}
+				if resp.OK != (mode != "rejected") {
+					t.Fatalf("%s: unexpected response %+v", mode, resp)
+				}
+			}
+			allocs := testing.AllocsPerRun(50, run)
+			if mode == "sync" && n == 64 && allocs > 4 {
+				t.Errorf("synchronous group submission used %.0f allocations", allocs)
+			}
+			var before, after runtime.MemStats
+			runtime.ReadMemStats(&before)
+			for range 50 {
+				run()
+			}
+			runtime.ReadMemStats(&after)
+			want := uint64(calls)
+			switch mode {
+			case "duplicate", "asyncduplicate":
+				want = 1
+			case "rejected":
+				want = 0
+			}
+			if err := j.Close(); err != nil || j.Sequence() != want {
+				t.Fatalf("%s: close %v sequence %d want %d", mode, err, j.Sequence(), want)
+			}
+			t.Logf("mode=%s n=%d allocations %.0f bytes %d", mode, n, allocs, (after.TotalAlloc-before.TotalAlloc)/50)
+		}
+	}
+}
+
 func TestCommandJournalWorkerAllocations(t *testing.T) {
 	testJournalWorkerAllocations(t, 0, []string{"immediate", "timed"}, []int{2, 16, 64, 65, 256, 257, 1024, 1025})
 }

@@ -221,6 +221,37 @@ func TestCommandJournalGroupCommitCoalescesConcurrentDurableWrites(t *testing.T)
 	}
 }
 
+func TestCommandJournalGroupCommitSubmissionFailure(t *testing.T) {
+	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 64, IdempotencyCapacity: 16})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer j.Close()
+	trie := newTestTrie(t)
+	req := CacheCommandRequest{Command: "INC", Key: "counter", Value: "1", IdempotencyKey: "once"}
+	syncs := 0
+	j.syncHook = func() error {
+		syncs++
+		if syncs == 1 {
+			return errors.New("submission sync failure")
+		}
+		return nil
+	}
+	if got := j.ExecuteCommand(trie, req); got.OK || !strings.Contains(got.Message, "submission sync failure") || j.Sequence() != 0 {
+		t.Fatalf("failed sync: %+v", got)
+	}
+	first := j.ExecuteCommand(trie, req)
+	if got := j.ExecuteCommand(trie, req); !first.OK || !reflect.DeepEqual(got, first) || trie.GetCounter("counter") != 1 || j.Sequence() != 1 {
+		t.Fatalf("retry or duplicate mismatch: %+v %+v", first, got)
+	}
+	if err := j.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if got := j.ExecuteCommand(trie, req); got.OK || got.Message != ErrCommandJournalClosed.Error() {
+		t.Fatalf("closed submission: %+v", got)
+	}
+}
+
 func TestCommandJournalGroupCommitAcknowledgesOnlyAfterSync(t *testing.T) {
 	journal, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{
 		Format:              DefaultCommandJournalFormat,

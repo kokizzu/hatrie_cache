@@ -204,6 +204,20 @@ type commandJournalJob struct {
 	onComplete     func(CacheCommandResponse)
 	prepared       bool
 	result         chan CacheCommandResponse
+	waiter         *journalWaiter
+}
+
+// Synchronous callers always wait for exactly one worker completion.
+// Allocate their response with the job without enlarging asynchronous
+// jobs by a full response or sharing storage across requests.
+type synchronousJournalJob struct {
+	commandJournalJob
+	completion journalWaiter
+}
+
+type journalWaiter struct {
+	done     sync.WaitGroup
+	response CacheCommandResponse
 }
 
 type CommandJournal struct {
@@ -445,13 +459,14 @@ func (journal *CommandJournal) ExecuteCommand(trie *HatTrie, request CacheComman
 		if err != nil {
 			return commandError(err.Error())
 		}
-		return journal.submitGroupCommit(&commandJournalJob{
+		job := &synchronousJournalJob{}
+		job.commandJournalJob = commandJournalJob{
 			trie:           trie,
 			request:        request,
 			journalRequest: journalRequest,
 			idempotency:    check,
-			result:         make(chan CacheCommandResponse, 1),
-		})
+		}
+		return journal.submitGroupCommit(job)
 	}
 
 	journal.mu.Lock()
@@ -492,15 +507,18 @@ func (journal *CommandJournal) idempotencyCheck(request CacheCommandRequest) (co
 	return newCommandIdempotencyCheck(request)
 }
 
-func (journal *CommandJournal) submitGroupCommit(job *commandJournalJob) CacheCommandResponse {
+func (journal *CommandJournal) submitGroupCommit(job *synchronousJournalJob) CacheCommandResponse {
 	journal.submitMu.RLock()
 	if !journal.accepting {
 		journal.submitMu.RUnlock()
 		return commandError(ErrCommandJournalClosed.Error())
 	}
-	journal.groupCommitJobs <- job
+	job.waiter = &job.completion
+	job.completion.done.Add(1)
+	journal.groupCommitJobs <- &job.commandJournalJob
 	journal.submitMu.RUnlock()
-	return <-job.result
+	job.completion.done.Wait()
+	return job.completion.response
 }
 
 // The worker is the only receiver, so a full queued group guarantees
@@ -1762,15 +1780,16 @@ func (journal *CommandJournal) executePreparedInternalReplicationCommand(trie *H
 		if err != nil {
 			return commandError(err.Error())
 		}
-		return journal.submitGroupCommit(&commandJournalJob{
+		job := &synchronousJournalJob{}
+		job.commandJournalJob = commandJournalJob{
 			trie:           trie,
 			request:        request,
 			journalRequest: journalRequest,
 			idempotency:    check,
 			operation:      operation,
 			prepared:       true,
-			result:         make(chan CacheCommandResponse, 1),
-		})
+		}
+		return journal.submitGroupCommit(job)
 	}
 
 	journal.mu.Lock()

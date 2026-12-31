@@ -251,7 +251,7 @@ func (job *commandJournalJob) complete(response CacheCommandResponse) {
 		job.submission.complete(response)
 		return
 	}
-	job.result <- response
+	job.finishSync(response)
 }
 
 func (job *commandJournalJob) fail(err error) {
@@ -264,6 +264,15 @@ func (job *commandJournalJob) fail(err error) {
 	}
 	if job.submission != nil {
 		job.submission.fail(err)
+		return
+	}
+	job.finishSync(response)
+}
+
+func (job *commandJournalJob) finishSync(response CacheCommandResponse) {
+	if w := job.waiter; w != nil {
+		w.response = response
+		w.done.Done()
 		return
 	}
 	job.result <- response
