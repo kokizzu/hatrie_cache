@@ -36140,6 +36140,11 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5206 Async dirty tracking — 2026-12-31 13:25 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestMonitoringAsyncCommandReceipt(DirtyKeys|Metadata)' GOFLAGS='-count=5 -cpu=1 -v'` on 82400a9f9 exposed a fixture mistake in five of ten tests (15.26s). Wait(nil) reports a failed response with nil wait error. Check submission.Error() separately for sync failure. Corrected fixture passed ten tests before implementation (16.46s). `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestMonitoringAsyncCommandReceiptAllocations' GOFLAGS='-count=1 -cpu=1'` failed the new ceiling as expected at 149 tracked allocations (16.35s).
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestMonitoringAsyncCommandReceipt' GOFLAGS='-count=5 -cpu=1 -v'` passed 15 tests (17.54s). Reused CP5205 baseline. Exact cleanup preview, apply and verification removed /tmp/hatrie-cp5206.8ybxBtfm. `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(AsyncCommand|SubmitAsync|SlowCommand|DirtyTracker|CommandJournalGroupCommit|MonitoringCommand|CommandIdempotency)'` passed 38 tests (2.65s), GOFLAGS=-race passed 37 (33.69s) excluding allocation coverage. Zero slot waits. Owned temporary checks empty.
+
 ## CP5205 Async HTTP receipts — 2026-12-31 13:20 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestMonitoringAsyncCommandReceipt' GOFLAGS='-count=5 -cpu=1 -v'` passed ten tests on f7847eb8d with fixtures (17.44s) and candidate (16.51s plus 45.27s slot wait). Between builds `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestMonitoringAsyncCommandReceiptAllocations' GOFLAGS='-count=1 -cpu=1'` failed as expected at 214 allocations in both 64-write cases (15.59s plus 57.09s wait).

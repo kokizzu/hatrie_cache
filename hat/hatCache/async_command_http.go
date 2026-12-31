@@ -228,14 +228,12 @@ func (handler *MonitoringHandler) admitAsyncCommand(request CacheCommandRequest)
 		startedAt: time.Now(),
 	}
 	handler.asyncCommandOrder = append(handler.asyncCommandOrder, key)
-	var callbackRequest *CacheCommandRequest
-	if handler.options.LevelDBDirtyTracker != nil {
-		snapshot := cloneAsyncCommandRequest(request)
-		callbackRequest = &snapshot
-	}
+	// Admission already checked commandShouldJournal. Match markCommand
+	// by marking only the outer key, even when a batch has an empty key.
+	dirtyKey := request.Key
 	submission, err := journal.submitAsyncCommand(handler.trie, request, func(response CacheCommandResponse) {
-		if response.OK && callbackRequest != nil {
-			handler.options.LevelDBDirtyTracker.markCommand(*callbackRequest)
+		if response.OK && handler.options.LevelDBDirtyTracker != nil {
+			handler.options.LevelDBDirtyTracker.Mark(strings.TrimSpace(dirtyKey))
 		}
 		handler.completeAsyncCommand(key, response)
 	})

@@ -11,6 +11,64 @@ import (
 	"time"
 )
 
+func TestMonitoringAsyncCommandReceiptDirtyKeys(t *testing.T) {
+	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 4, IdempotencyCapacity: 16})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer j.Close()
+	tracker := NewLevelDBDirtyTracker()
+	h := NewMonitoringHandler(newTestTrie(t), MonitoringOptions{
+		Journal: j, AsyncCommands: true, LevelDBDirtyTracker: tracker,
+	})
+	release := make(chan struct{})
+	syncs := 0
+	j.syncHook = func() error {
+		<-release
+		syncs++
+		if syncs == 3 {
+			return context.Canceled
+		}
+		return nil
+	}
+	req := CacheCommandRequest{Command: "BATCH", IdempotencyKey: "empty",
+		Batch: []CacheCommandRequest{{Command: "SET", Key: "child", Value: "v"}}}
+	_, sub, err := h.admitAsyncCommand(req)
+	req.Batch[0].Command = "GET"
+	close(release)
+	if err != nil || sub == nil {
+		t.Fatalf("batch admission: %v", err)
+	}
+	if resp, err := sub.Wait(nil); err != nil || !resp.OK {
+		t.Fatalf("batch completion: %+v %v", resp, err)
+	}
+	if snapshot := tracker.Snapshot(); snapshot.seq != 1 || len(snapshot.keys) != 1 || snapshot.keys[0] != "" {
+		t.Fatalf("empty outer key: %+v", snapshot)
+	}
+	req = CacheCommandRequest{Command: "SET", Key: "  single  ", Value: "v", IdempotencyKey: "single"}
+	_, sub, err = h.admitAsyncCommand(req)
+	if err != nil || sub == nil {
+		t.Fatalf("single admission: %v", err)
+	}
+	if resp, err := sub.Wait(nil); err != nil || !resp.OK {
+		t.Fatalf("single completion: %+v %v", resp, err)
+	}
+	if dup, pending, err := h.admitAsyncCommand(req); err != nil || pending != nil || dup.Status != "completed" {
+		t.Fatalf("duplicate: %+v %v", dup, err)
+	}
+	req.Key, req.IdempotencyKey = "failed", "failure"
+	_, sub, err = h.admitAsyncCommand(req)
+	if err != nil || sub == nil {
+		t.Fatalf("failure admission: %v", err)
+	}
+	if resp, err := sub.Wait(nil); err != nil || resp.OK || resp.Message != context.Canceled.Error() || sub.Error() == nil {
+		t.Fatalf("expected sync failure: %+v %v %v", resp, err, sub.Error())
+	}
+	if snapshot := tracker.Snapshot(); snapshot.seq != 2 || len(snapshot.keys) != 2 || snapshot.keys[0] != "" || snapshot.keys[1] != "single" {
+		t.Fatalf("dirty marks after duplicate and failure: %+v", snapshot)
+	}
+}
+
 func TestMonitoringAsyncCommandReceiptMetadata(t *testing.T) {
 	j, err := OpenCommandJournalWithOptions(filepath.Join(t.TempDir(), "commands.journal"), CommandJournalOptions{GroupCommitMaxBatch: 4, IdempotencyCapacity: 16})
 	if err != nil {

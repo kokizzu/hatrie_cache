@@ -76834,3 +76834,37 @@ and dirty marks. Cases cover plain SET, SET with TTL, and batches of
 
 Median bytes fell in all ten cases. Allocations fell in nine and stayed
 flat on tracked plain SET. CPU timing awaits CP4493 controls.
+
+## CP5206 — Async dirty tracking without a second request snapshot
+
+HTTP admission rejects requests that fail commandShouldJournal before
+enqueue. For a successful admitted request, markCommand therefore only
+needs to trim and mark the original outer key. Capture that string and
+keep the journal's independent request clone. No change to generic
+markCommand or batch child handling (REJ-TU05-PULL-DIRTY-001).
+
+TestMonitoringAsyncCommandReceiptDirtyKeys holds sync until the caller
+mutates a child. It checks the empty outer key, whitespace trimming,
+duplicate replay and an injected third-sync failure. The status and
+tracker sequence checks supplement CP5205's nonempty outer key case.
+
+Reused CP5205's five candidate samples at 82400a9f9 as baseline. A fresh
+single run confirmed all ten allocation counts before the edit. Same
+one-P admission and completion workload, five samples, 50 calls per
+metric, stubbed sync. Only the test ceiling changed from 170 to 100.
+
+| Tracking/workload | Median allocations per call | Median bytes per call |
+| --- | ---: | ---: |
+| off/plain | 11 → 11 | 1964 → 1964 |
+| off/TTL | 13 → 13 | 2012 → 2012 |
+| off/1 | 20 → 20 | 3108 → 3108 |
+| off/16 | 35 → 35 | 21582 → 21582 |
+| off/64 | 83 → 83 | 78927 → 78927 |
+| on/plain | 12 → 11 | 2188 → 1964 |
+| on/TTL | 15 → 13 | 2244 → 2012 |
+| on/1 | 23 → 20 | 3564 → 3108 |
+| on/16 | 53 → 35 | 26030 → 21582 |
+| on/64 | 149 → 83 | 94002 → 78927 |
+
+All five tracked cases improved on both metrics. Both medians were
+unchanged in every tracker-off control. No CPU claim pending CP4493.
