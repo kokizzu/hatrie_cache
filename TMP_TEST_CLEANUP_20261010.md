@@ -36140,6 +36140,12 @@ M052ae/controller/Go-test paths. The retained output is
 - One initial GitHub commit-status lookup used an empty SHA and returned 404 without changing repository state. Repeating it for the verified PR head returned no status checks.
 - Source commit `2d883b460f613ceabf534df71f0e9cf41d90198b` is verified on origin/master with zero ahead/behind; CP4843's completion receipt is the only remaining publication step.
 
+## CP5210 Compact JSON consumption — 2026-12-31 13:49 SGT
+
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandIdempotencyBatch(EncodingBoundaries|Payload|MarshalErrorAllocations)' GOFLAGS='-count=5 -cpu=1 -v'` passed 65 tests on b15048733 with fixtures (16.80s plus 70.30s slot wait). `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandIdempotencyBatchAllocations' GOFLAGS='-count=1 -cpu=1'` failed as expected at two allocations (15.42s).
+- `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test(CommandIdempotencyBatch|MonitoringAsyncCommandReceiptAllocations)' GOFLAGS='-count=5 -cpu=1 -v'` passed 80 tests (15.66s plus 66.30s slot wait). Compared with CP5209 final measurements. Exact cleanup preview, apply and verification removed /tmp/hatrie-cp5210.3jjKdaGH.
+- `GOFLAGS=-count=1 make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test.*(AsyncCommand|SubmitAsync|SlowCommand|DirtyTracker|CommandJournalGroupCommit|MonitoringCommand|Idempotency|SubmissionAllocations|CH009|Atomic|MZ050|JournalSubscription|JournalReplay|JournalRecovery|PublicCommandBatch)'` passed 171 tests (2.91s). GOFLAGS=-race passed 166 tests (36.72s). Owned temporary checks empty.
+
 ## CP5209 Batch fingerprint storage — 2026-12-31 13:43 SGT
 
 - `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^Test(CommandIdempotencyBatch|MonitoringAsyncCommandReceiptAllocations)' GOFLAGS='-count=5 -cpu=1 -v'` passed on 11463c806 plus fixtures (65 tests, 16.36s), first version (65, 16.55s) and revision (70, 15.30s). Before implementation `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache 'RUN=^TestCommandIdempotencyBatchAllocations' GOFLAGS='-count=1 -cpu=1'` failed at three allocations (16.51s).

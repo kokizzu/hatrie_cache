@@ -4,6 +4,8 @@ import (
 	"crypto/sha256"
 	stdjson "encoding/json"
 	"fmt"
+	"hash"
+	"io"
 	"strings"
 	"sync"
 )
@@ -74,25 +76,66 @@ func newCommandIdempotencyCheck(request CacheCommandRequest) (commandIdempotency
 	if err := validateCommandIdempotencyKey(key); err != nil {
 		return commandIdempotencyCheck{}, err
 	}
-	data, err := marshalCommandFingerprint(request)
+	sum, err := commandFingerprintSum(request)
 	if err != nil {
 		return commandIdempotencyCheck{}, fmt.Errorf("hatriecache: cannot fingerprint idempotent command: %w", err)
 	}
 	return commandIdempotencyCheck{
 		enabled:     true,
 		key:         key,
-		fingerprint: sha256.Sum256(data),
+		fingerprint: sum,
 	}, nil
 }
 
-// Only the outer array is reusable. Nested payloads and the encoded
-// bytes have independent lifetimes. Limit the size of each pooled array.
+// Encode emits compact JSON followed by a newline. Hash exactly the
+// Marshal bytes while the encoder owns them, without retaining its buffer.
+type fingerprintWriter struct {
+	sum     [sha256.Size]byte
+	partial hash.Hash
+}
+
+func (w *fingerprintWriter) Write(p []byte) (int, error) {
+	n := len(p)
+	if n == 0 {
+		return 0, nil
+	}
+	final := p[n-1] == '\n'
+	if final {
+		p = p[:n-1]
+		if w.partial == nil {
+			w.sum = sha256.Sum256(p)
+			return n, nil
+		}
+	}
+	// Also handle an encoder that splits one compact value across writes.
+	if w.partial == nil {
+		w.partial = sha256.New()
+	}
+	w.partial.Write(p)
+	if final {
+		w.partial.Sum(w.sum[:0])
+	}
+	return n, nil
+}
+
+var fingerprintWriters = sync.Pool{New: func() any { return new(fingerprintWriter) }}
+
+func commandFingerprintSum(request CacheCommandRequest) ([sha256.Size]byte, error) {
+	w := fingerprintWriters.Get().(*fingerprintWriter)
+	err := encodeCommandFingerprint(w, request)
+	sum := w.sum
+	*w = fingerprintWriter{}
+	fingerprintWriters.Put(w)
+	return sum, err
+}
+
+// Limit the size of each reusable outer array.
 var fingerprintBatches sync.Pool
 
-func marshalCommandFingerprint(request CacheCommandRequest) ([]byte, error) {
+func encodeCommandFingerprint(w io.Writer, request CacheCommandRequest) error {
 	n := len(request.Batch)
 	if n < 8 || n > 64 {
-		return stdjson.Marshal(commandIdempotencyFingerprintRequestFrom(request, true))
+		return stdjson.NewEncoder(w).Encode(commandIdempotencyFingerprintRequestFrom(request, true))
 	}
 	scratch, _ := fingerprintBatches.Get().(*[]commandIdempotencyFingerprintRequest)
 	var batch []commandIdempotencyFingerprintRequest
@@ -100,7 +143,7 @@ func marshalCommandFingerprint(request CacheCommandRequest) ([]byte, error) {
 		batch = *scratch
 	}
 	payload := fingerprintRequestWithBatch(request, true, batch)
-	data, err := stdjson.Marshal(payload)
+	err := stdjson.NewEncoder(w).Encode(payload)
 	if err == nil {
 		clear(payload.Batch)
 		if scratch == nil {
@@ -109,7 +152,7 @@ func marshalCommandFingerprint(request CacheCommandRequest) ([]byte, error) {
 		*scratch = payload.Batch[:0]
 		fingerprintBatches.Put(scratch)
 	}
-	return data, err
+	return err
 }
 
 func validateCommandIdempotencyKey(key string) error {

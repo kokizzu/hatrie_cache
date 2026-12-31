@@ -77006,3 +77006,50 @@ five for fresh storage. Allocate the header only after success.
 Five check workloads and four HTTP cases saved one allocation each.
 The other eleven showed no allocation change. Treat the two-byte shift
 on the 256 control as noise. CPU and cold miss costs await stable controls.
+
+## CP5210 — Consume compact JSON inside the encoder
+
+Go 1.26.11 encoding/json Marshal copies the encoded bytes before returning.
+Encoder.Encode uses the same default HTML escaping and adds a newline.
+Hash the compact JSON synchronously in Write, excluding that terminator.
+Single writes use sha256.Sum256 as before. Split writes use the same
+algorithm incrementally. Reset pooled writer state before release.
+No caller or encoder byte slice is stored.
+
+TestCommandIdempotencyBatchPayload checks emitted bytes against fresh
+Marshal plus newline, digests against Marshal alone and exact errors.
+Boundary tests include invalid UTF-8, escaped line endings, HTML,
+raw JSON, binary data and strings through 65536 bytes. The split-write
+fixture checks every split point of a compact object with an escaped
+newline. Retain CP5209's repeated error allocation guard.
+
+Reused CP5209's final five samples at b15048733. A fresh baseline
+confirmed the batch allocation counts. Same one-P SET batches and
+HTTP receipt workload, five repetitions after warmup, 50 calls per
+metric, stubbed sync for HTTP.
+
+| Workload/size | Median allocations per call | Median bytes per call |
+| --- | ---: | ---: |
+| batch/0 | 2 → 1 | 216 → 192 |
+| batch/1 | 3 → 2 | 464 → 384 |
+| batch/7 | 3 → 2 | 1952 → 1600 |
+| batch/8 | 2 → 1 | 576 → 192 |
+| batch/9 | 2 → 1 | 640 → 192 |
+| batch/16 | 2 → 1 | 960 → 192 |
+| batch/32 | 2 → 1 | 1728 → 192 |
+| batch/64 | 2 → 1 | 3264 → 192 |
+| batch/65 | 3 → 2 | 16832 → 13760 |
+| batch/256 | 3 → 2 | 61635 → 49349 |
+| off/plain | 9 → 8 | 1724 → 1676 |
+| off/TTL | 11 → 10 | 1756 → 1692 |
+| off/1 | 17 → 16 | 2612 → 2500 |
+| off/16 | 17 → 16 | 13964 → 12940 |
+| off/64 | 23 → 22 | 47506 → 43413 |
+| on/plain | 9 → 8 | 1724 → 1676 |
+| on/TTL | 11 → 10 | 1756 → 1692 |
+| on/1 | 17 → 16 | 2612 → 2500 |
+| on/16 | 17 → 16 | 13964 → 12940 |
+| on/64 | 23 → 22 | 47506 → 43413 |
+
+All 20 warm cases saved one allocation and reduced median bytes.
+Cold writer creation and CPU cost await stable CP4493 controls.

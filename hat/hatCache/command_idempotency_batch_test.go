@@ -8,6 +8,41 @@ import (
 	"testing"
 )
 
+func TestCommandIdempotencyBatchSplitWrites(t *testing.T) {
+	data := []byte("{\"value\":\"end\\n\"}\n")
+	want := sha256.Sum256(data[:len(data)-1])
+	for i := 0; i <= len(data); i++ {
+		var w fingerprintWriter
+		for _, p := range [][]byte{data[:i], data[i:]} {
+			if n, err := w.Write(p); err != nil || n != len(p) {
+				t.Fatalf("write at %d: %d %v", i, n, err)
+			}
+		}
+		if w.sum != want {
+			t.Fatalf("split at %d changed fingerprint", i)
+		}
+	}
+}
+
+func TestCommandIdempotencyBatchEncodingBoundaries(t *testing.T) {
+	for _, n := range []int{0, 1, 55, 56, 63, 64, 65, 512, 4096, 65536} {
+		req := CacheCommandRequest{
+			Command: " SET ", Key: " k ", IdempotencyKey: " receipt ",
+			Value:       string(bytes.Repeat([]byte("x"), n)) + "\n\r\t<&>\u2028\u2029\xff",
+			BinaryValue: []byte{0, 255, 10},
+			Values:      []any{json.RawMessage(" [1,\n2] "), "end\n"},
+		}
+		want, err := json.Marshal(commandIdempotencyFingerprintRequestFrom(req, true))
+		if err != nil {
+			t.Fatal(err)
+		}
+		check, err := newCommandIdempotencyCheck(req)
+		if err != nil || check.fingerprint != sha256.Sum256(want) {
+			t.Fatalf("encoding mismatch at size %d: %v", n, err)
+		}
+	}
+}
+
 func TestCommandIdempotencyBatchPayload(t *testing.T) {
 	for _, n := range []int{0, 1, 7, 8, 16, 64, 65, 9, 32, 8} {
 		t.Run(strconv.Itoa(n), func(t *testing.T) {
@@ -27,8 +62,9 @@ func TestCommandIdempotencyBatchPayload(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				data, err := marshalCommandFingerprint(req)
-				if err != nil || !bytes.Equal(data, want) {
+				var data bytes.Buffer
+				err = encodeCommandFingerprint(&data, req)
+				if err != nil || !bytes.Equal(data.Bytes(), append(want, '\n')) {
 					t.Fatalf("JSON mismatch at %d: %v", i, err)
 				}
 				check, err := newCommandIdempotencyCheck(req)

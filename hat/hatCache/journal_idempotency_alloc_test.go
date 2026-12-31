@@ -24,7 +24,11 @@ func TestCommandIdempotencyBatchMarshalErrorAllocations(t *testing.T) {
 	base := measure(func(r CacheCommandRequest) ([]byte, error) {
 		return json.Marshal(commandIdempotencyFingerprintRequestFrom(r, true))
 	})
-	if got := measure(marshalCommandFingerprint); got > base {
+	got := measure(func(r CacheCommandRequest) ([]byte, error) {
+		_, err := commandFingerprintSum(r)
+		return nil, err
+	})
+	if got > base {
 		t.Fatalf("marshal failure allocations %.0f > %.0f", got, base)
 	}
 }
@@ -45,7 +49,7 @@ func TestCommandIdempotencyBatchAllocations(t *testing.T) {
 			}
 		}
 		allocs := testing.AllocsPerRun(50, run)
-		if n == 64 && allocs > 2 {
+		if n == 64 && allocs > 1 {
 			t.Errorf("64-command check used %.0f allocations", allocs)
 		}
 		var before, after runtime.MemStats
