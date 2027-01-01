@@ -712,3 +712,14 @@ adjacent but not implemented by that owner. The source and test search found
 no FTS-226-specific local attempt or performance measurement. Exclude it as a
 distinct upstream correctness mechanism with no matching Hatrie transform;
 no code, contract, or behavior changed.
+
+<a id="cp5223-source-screen-tantivy-pr-3410-histogram-type-dispatch-2027-01-02"></a>
+## CP5223 source screen: Tantivy PR #3410 histogram type dispatch — 2027-01-02
+
+The last successful source capture showed [Tantivy PR #3410](https://github.com/quickwit-oss/tantivy/pull/3410) merged on 2026-12-31 10:37:55 UTC at head `66c5e6d7cea202b74d1e9d535a4c12cb04d364f6` (one file, +65/-8). It moves the column-type match outside each block's terms-by-histogram value loop, while retaining scalar processing. A fresh status request on 2027-01-02 could not connect to api.github.com; no later PR state is inferred.
+
+The PR body reports alternating Apple M4 Max medians: terms/status plus histogram 1.45 to 1.37 ms (-5.6%); date histogram 1.46 to 1.41 ms (-3.0%); 26-bit date histogram 1.34 to 1.21 ms (-9.8%); hard bounds 1.62 to 1.50 ms (-7.7%); and sibling terms 2.14 to 2.10 ms (-2.2%). Unchanged controls were +1.2%, 0%, and +0.4%; dense, sparse, and multivalued cases stayed within about 2%. These are Tantivy results, not Hatrie measurements.
+
+Hatrie's C210 owner is the exported TypedTable.Histogram method. Its first pass checks storage.kind inside the valid-row loop; the later bin-fill pass already branches by kind before scanning. No non-test in-repository caller was found. The existing BenchmarkTypedTableHistogram exercises repeated warm-cache calls, not the cold scan or TTL recomputation where this loop runs. The old C210 cached-versus-uncached numbers therefore do not measure this dispatch change. No exact Hatrie type-dispatch attempt or failure exists. The old histogram-guided SQL planner regression is a separate method and is not reused as evidence.
+
+This is a distinct local probe adjacent to FTS-244's typed block aggregation, not Tantivy's block accessor itself. FTS-054 interval skipping and FTS-069 bulk collection remain different mechanisms. No new FTS ID or adoption edge is added. A test-first C210 candidate is possible only with an uncached matched benchmark and exact coverage of existing histogram semantics; no candidate result or implementation is claimed here.

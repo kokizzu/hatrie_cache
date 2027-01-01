@@ -77179,3 +77179,34 @@ Open, non-draft [Tantivy PR #3413](https://github.com/quickwit-oss/tantivy/pull/
 Hatrie has no Tantivy-style per-reader warmer or weak-state GC loop. Its closest name match, `hat/hatSql/cache_warming.go`, is a bounded target map whose `CacheWarmer.Observe` invokes callbacks synchronously; a repository-wide production-source search found no constructor or method caller outside that file. This is not a thread-lifecycle owner. The prior CP4842 screen of Tantivy PR #3398 concerns panic recovery in a Rayon worker and is a separate failure-containment mechanism, not an overlap. No exact PR #3413 Hatrie attempt or prior candidate failure exists.
 
 Exclude this reliability/resource-lifetime cleanup from the behavior-preserving performance inventory: Hatrie has no matching owner and the PR reports no comparative performance evidence. Add no FTS ID or mechanism. No Hatrie code, test, API, contract, behavior, or candidate benchmark changed. Immediate owned-temp audits after Markdown and catalog validation returned zero; no task-owned path needed cleanup. Global eligibility remains zero.
+
+## CP5223 — Tantivy PR #3410 per-block histogram type dispatch — 2027-01-02
+
+The last successful source capture showed PR #3410 merged on 2026-12-31 at
+head `66c5e6d7cea202b74d1e9d535a4c12cb04d364f6`. Its alternating Apple M4 Max
+results are upstream only:
+
+| Workload | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Terms/status with histogram | 1.45 ms | 1.37 ms | -5.6% |
+| Date histogram | 1.46 ms | 1.41 ms | -3.0% |
+| Date histogram, 26 bits | 1.34 ms | 1.21 ms | -9.8% |
+| Hard bounds | 1.62 ms | 1.50 ms | -7.7% |
+| Sibling terms | 2.14 ms | 2.10 ms | -2.2% |
+
+Three unchanged controls varied by +1.2%, 0%, and +0.4%; dense, sparse, and
+multivalued workloads stayed within about 2%. The change hoists one column
+type match outside the values loop for each block and keeps scalar processing.
+
+Hatrie's closest owner is the first scan in TypedTable.Histogram, which checks
+storage.kind in the valid-row loop. The second bin-fill scan already selects
+the integer or float path before iterating. BenchmarkTypedTableHistogram
+measures repeated warm-cache results, so it cannot qualify this cold-scan
+change; no in-repository non-test caller or exact prior attempt was found.
+The old C210 cache comparison and the rejected histogram-guided SQL planner
+are not matched evidence. No Hatrie measurement exists. A future test-first
+candidate needs a reproducible uncached workload, unchanged-source controls,
+exact C210 parity, and the existing performance gates. Current API and
+histogram behavior remain unchanged. The PR status refresh on 2027-01-02
+failed to connect to api.github.com, so the source state above is the last
+successfully captured state.

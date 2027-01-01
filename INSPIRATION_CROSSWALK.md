@@ -4305,3 +4305,17 @@ No new candidate qualified. Preserve the following evidence boundaries.
   runs. Neither supplies a new eligible owner. Keep the cumulative
   context allowance separate and held under HOLD-CHU25-DEFAULT-MEMORY-TIMING-001.
   Its earlier error wrapping lost identity (REJ-CHU25-SHARED-ERROR-001).
+
+### Typed histogram dispatch — CP5223
+
+- Tantivy PR #3410 moves the column-type match out of the per-value
+  terms-by-histogram loop. Hatrie's C210 TypedTable.Histogram has the
+  corresponding kind check in its first valid-row scan; the second bin-fill
+  pass already dispatches by kind outside the loop. Its current benchmark
+  measures warm-cache calls, and no in-repository non-test caller exists.
+- This is adjacent to FTS-244's typed block aggregation, but does not add the
+  upstream block accessor or change its API. FTS-054 interval pruning and
+  FTS-069 bulk collection are different stages. The old histogram-planner
+  regression is not evidence against this method. No new canonical ID or
+  adoption edge is justified before an uncached matched benchmark and exact
+  C210 parity; global eligible count remains zero.
