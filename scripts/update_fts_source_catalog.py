@@ -3042,7 +3042,7 @@ PENDING_CP5220 = "- [ ] Screen the next unreviewed production mechanism; reconci
 CP5220_PREVIOUS_HEADING = "## CP5220 — next distinct current Redpanda or FTS/Tantivy source screen"
 CP5220_HEADING = "## CP5220 — Tantivy PR #3279 HLL coupon consistency screen — 2027-01-01"
 
-PENDING_CP5221 = "- [ ] Screen the next unreviewed production mechanism; reconcile current source status, Hatrie ownership and callers, cross-catalog overlap, prior failures, and performance evidence before considering implementation."
+PENDING_CP5221 = "- [ ] Screen the next unreviewed production mechanism; check current source status, local ownership and callers, cross-catalog overlap, prior failures, and performance evidence before considering implementation."
 CP5221_PREVIOUS_HEADING = "## CP5221 — next distinct current Redpanda or FTS/Tantivy source screen"
 CP5221_HEADING = "## CP5221 — Tantivy PR #3273 compound-token buffer reuse screen — 2027-01-02"
 
@@ -3057,6 +3057,7 @@ CP5221_CLEANUP_PENDING = """## CP5221 source-inventory validation — 2027-01-02
 - The first live adoption audit failed because the crosswalk gross-total sentence still said 262 supplementary FTS IDs and 1,099 audited IDs. The FTS map and primary crosswalk already passed their validators; no temp files remained. The updater now advances that sentence to 263 and 1,100 and tests the totals.
 - The next updater run reached the historical CP5219 fixture and failed because that fixture still rewrote a `cp5220` Make default after CP5221 had advanced it to `cp5221`. No repository catalog changes resulted; its immediate owned-temp audit returned total 0. The historical fixture now seeds CP5219-era summary and Makefile state before replay.
 - The CP5219 fixture reset its Makefile but used the CP5220 summary anchor where the earlier CP5218 completion sentence was required. The historical source updater stopped at that missing anchor before writes; its owned-temp audit was empty. The fixture now restores the precise CP5219-era summary marker.
+- Receipt testing initially passed on a fixture, but post-receipt review found the live CP5221 checkbox remained open because `PENDING_CP5221` did not match the inherited GOAL_PROGRESS line. The receipt commit was not made. The constant now matches the exact line and both receipt tests assert that it is removed.
 - Current GitHub metadata records open, non-draft Tantivy PR #3273, updated 2027-01-01 06:33:22 UTC at head `fd4db8d7c65af7c4485c117c03c8e2dbf42c7fe9`. It changes `SplitCompoundWords` from allocating one `Token` per compound part to reusing one mutable `Token` and its text buffer. The PR body reports 800-word Criterion medians of 44.7 µs to 38.5 µs (-13.9%) across 12 interleaved rounds on Apple M5/rustc 1.98.0; unchanged `RemoveLongFilter` is 12% slower and attributed to code layout. It reports matching old/new output for 1 million random texts. These are upstream claims, not Hatrie results. The current-head Unit tests workflow #6340 (run 46844133281) failed; job details were unavailable.
 - Hatrie's `TokenPostingsIndex.Upsert` uses `tokenPostingsOrderedTokens`, which scans Unicode letter/digit runs, lowercases them, and stores term strings as posting-map keys. There is no compound dictionary or `SplitCompoundWords` token-stream owner. Generated compound parts would need stable key storage; retaining one mutable text buffer cannot replace those persistent keys without copying, and adding compound splitting would change token behavior. No exact CP5221 local implementation attempt or matched timing exists.
 - Nearby history remains distinct and closed: custom byte-view normalization and consecutive raw-token reuse were rejected; the 2026-10-14 tokenizer-local empty-capacity change was rolled back after caller-wide regressions; the 2026-11-26 short-capacity proposal overlapped that failure and failed unchanged-source timing stability in all six cells before candidate timing. Do not retry those mechanisms or schedules unchanged. FTS-009 is regex compilation and is not this tokenization method.
@@ -8800,7 +8801,7 @@ def self_test_cp5221() -> None:
             verify_source_update("2027-01-02 02:45", "cp5221")
             goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
             cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
-            if "CP5221 screened open, non-draft Tantivy PR #3273" not in goal_result or "CP5222 — next distinct" not in goal_result:
+            if "CP5221 screened open, non-draft Tantivy PR #3273" not in goal_result or "CP5222 — next distinct" not in goal_result or PENDING_CP5221 in goal_result:
                 raise AssertionError("CP5221 receipt completion or handoff failed")
             if not source_update_receipt_is_complete(cleanup_result, "cp5221"):
                 raise AssertionError("CP5221 source receipt was not recognized")
@@ -8826,7 +8827,7 @@ def self_test_cp5221_receipt() -> None:
             receipt_cp5221("abcdef1234567890", "2027-01-02 03:00", "0:15")
             goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
             cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
-            if "CP5221 screened open, non-draft Tantivy PR #3273" not in goal_result or "CP5222 — next distinct" not in goal_result:
+            if "CP5221 screened open, non-draft Tantivy PR #3273" not in goal_result or "CP5222 — next distinct" not in goal_result or PENDING_CP5221 in goal_result:
                 raise AssertionError("CP5221 receipt completion or handoff self-test failed")
             if (
                 "Source commit abcdef1234567890" not in cleanup_result

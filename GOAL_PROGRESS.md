@@ -80138,4 +80138,8 @@ without relaxing the gate. Reserve CPU timing for stable controls.
 
 ## CP5221 — Tantivy PR #3273 compound-token buffer reuse screen — 2027-01-02
 
-- [ ] Screen the next unreviewed production mechanism; check current source status, local ownership and callers, cross-catalog overlap, prior failures, and performance evidence before considering implementation.
+- [x] 2027-01-02 03:09 (0:25) CP5221 screened open, non-draft Tantivy PR #3273 at head `fd4db8d7c65af7c4485c117c03c8e2dbf42c7fe9`. It reuses one mutable Token and text buffer across SplitCompoundWords parts; upstream reports -13.9% on 800 words but a +12% unchanged RemoveLongFilter control, and current-head Unit tests workflow #6340 failed. Hatrie has no compound splitter; token strings become persistent posting-map keys and need stable storage. Related byte-view, raw-token reuse, and capacity failures remain distinct and closed. No exact local attempt or matched timing exists. FTS, crosswalk, adoption, updater, receipt, and Markdown checks passed at 263/263 rows, 1,100 IDs, zero unmapped, 1,380 edges, 1,104 mechanisms (590 represented, 271 excluded, 243 held), and zero eligible. No Hatrie production code, test behavior, contract, or behavior changed. Source commit 73d8cb61746aa88fb311d5d0d0de9e3de05e070f is verified on origin/master with zero ahead/behind.
+
+## CP5222 — next distinct current Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed production mechanism; reconcile current source status, Hatrie ownership and callers, cross-catalog overlap, prior failures, and performance evidence before considering implementation.
