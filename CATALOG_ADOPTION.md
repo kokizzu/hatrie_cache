@@ -23,16 +23,15 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2026-12-31 16:55 SGT
+## Current audit snapshot — 2027-01-01 10:00 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,099 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 216/216, and supplementary FTS 262/262. It found zero unmapped
 IDs, 1,379 source-to-mechanism edges, and 1,103 distinct mechanisms:
 590 represented, 270 excluded, 243 held, zero unresolved, and zero
-eligible. CP5217 refreshes existing FTS-244 from the current Tantivy #3402
-results and keeps it held; no source ID or mechanism is added. The global
-eligible count remains zero. See CP5217 in `GOAL_PROGRESS.md`.
+eligible. CP5218 refreshes existing FTS-061 from current Tantivy PR #3406 and keeps both mechanisms excluded; no source ID or mechanism is added. The global
+eligible count remains zero. See CP5218 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -238,8 +237,8 @@ eligible count remains zero. See CP5217 in `GOAL_PROGRESS.md`.
 | required-clause-construction | FTS-058 | excluded | CP4166 | No Boolean scorer builder to reorder before allocation. |
 | cross-block-posting-seek | FTS-059 | excluded | CP4168 | No matching linear block walk. Within-container lookup belongs to TR-58. |
 | boxed-scorer-buffer | FTS-060 | excluded | CP4169 | No boxed AND scorer retaining term storage. |
-| term-block-prefix | FTS-061 | excluded | CP4170 | No owned V3 term-key blocks or compatible version transition. |
-| posting-metadata-packing | FTS-061 | excluded | CP4170 | No V3 TermInfo columns for base and bit-width encoding. |
+| term-block-prefix | FTS-061 | excluded | CP5218 | Open, non-draft Tantivy PR #3406 implements SSTable v4 shared term-key prefixes with v2/v3 read compatibility, but Hatrie delegates SSTable encoding to Pebble and has no owned term-block codec or caller. The PR reports no comparative benchmark; no exact Hatrie attempt, failure, or timing exists. Keep excluded until a local owner and matched parity/size/read evidence exist. |
+| posting-metadata-packing | FTS-061 | excluded | CP5218 | Open, non-draft Tantivy PR #3406 encodes `TermInfo` columns as per-block min plus bitwidth. Hatrie has no serialized term dictionary or per-term `TermInfo`; the prior whole-column dictionary failures are adjacent, not trials of this format. No exact Hatrie attempt, failure, or matched timing exists. Keep excluded until an owned caller and matched metadata/parity evidence exist. |
 | separator-capacity | FTS-062 | excluded | CP4171 | No shortening SSTable builder retaining separator buffers. |
 | random-string-decode | FTS-063 | held | CP5213 | Quickwit's plain codec is a concrete non-dictionary fast-field design, but Hatrie has no segmented string fast-field owner or caller. The docs say it cannot directly aggregate, range-query, or sort; no matched Hatrie benchmark exists. CH-051/C216 dictionary results are adjacent, not plain-codec measurements. |
 | sort-key-lookup | FTS-064 | held | CP4173 | Require a matching string sort path and equivalent collation and NULL behavior. |

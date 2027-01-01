@@ -80124,4 +80124,6 @@ Collect five samples of five loads per cell and build with one P. Exclude
 fixture setup and validation. Require lower median bytes on all-kept
 loads and no median byte or allocation increases anywhere. Record misses
 without relaxing the gate. Reserve CPU timing for stable controls.
+
+## CP5218 — Tantivy PR #3406 refresh of existing FTS-061 — 2027-01-01
 - [ ] CP5218 — Screen the next distinct current Redpanda or FTS/Tantivy production mechanism; reconcile source status, local ownership, overlap, prior failures, and evidence before considering implementation.

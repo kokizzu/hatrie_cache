@@ -2953,6 +2953,47 @@ Hatrie's SQL numeric/group aggregates use stateless per-row `ColumnarBatch.Value
 
 Keep FTS-244 held for a possible private SQL adaptation only if a named profiled caller emerges. Require exact NULL/count/aggregate parity and stable matched controls across full, sparse, multivalue, and missing-value workloads before timing. Preserve Hatrie's current public API and SQL behavior; the upstream contract and result changes are not acceptable. No Hatrie implementation or candidate benchmark ran."""
 
+PENDING_CP5218 = "- [ ] CP5218 — Screen the next distinct current Redpanda or FTS/Tantivy production mechanism; reconcile source status, local ownership, overlap, prior failures, and evidence before considering implementation."
+CP5218_HEADING = "## CP5218 — Tantivy PR #3406 refresh of existing FTS-061 — 2027-01-01"
+
+FTS_061_CP5218 = """| FTS-061 | Tantivy issue [#3309](https://github.com/quickwit-oss/tantivy/issues/3309) is now implemented by open, non-draft PR [#3406](https://github.com/quickwit-oss/tantivy/pull/3406), updated 2026-12-30 08:23 UTC at head `b923a4feef6b52caf87405c02b277d27a6f3990c` (two commits, 11 files, +610/-96; based on main `472077abd060cb38b266de61a5aa7cafc793617e`). SSTable v4 stores a shared prefix per term-key block and encodes `doc_freq`, postings length, and positions length as `min + bitwidth` columns, with zero-bit constant columns; readers keep v2/v3 compatibility and thread the version through dictionary, merge, and automaton scans. The PR lists SSTable, compressed-SSTable, and Quickwit term-dictionary tests as passed, while CI remains unchecked. It gives no comparative performance benchmark. The issue's earlier 109.31-to-59.39 MiB raw and 29.91-to-28.36 MiB Zstd L3 figures are issue evidence, not PR measurements or Hatrie results. | Hatrie's `TokenPostingsIndex` is an in-memory term-to-Roaring map with no serialized term dictionary or per-term `TermInfo`. `LowCardinalityStringColumn` is whole-column. `hatCache/pebble_generation.go` delegates SSTable encoding to Pebble's `sstable.Writer`; Hatrie has no owned term-block prefix codec, `TermInfo` columns, or local caller for these internals. | CP5218 refreshed this existing mechanism from its design issue to the implementation PR. No exact Hatrie block-prefix or `TermInfo` attempt, failure, or matched timing was found. CH-051's whole-column high-cardinality dictionary build was 9.65x slower and used 6.8x more bytes/op; C216 generic dictionary reads were about 1.8x slower. Those are adjacent results and do not test this block codec. Keep FTS-061 excluded with no local candidate because Hatrie delegates the block format to Pebble and has no matching term-block owner. Do not retry whole-column high-cardinality dictionary encoding. Reconsider only with an owned block-term caller, exact key/order/metadata parity, stable size/read controls, and a compatible format plan. No Hatrie code, contract, or behavior changed. |"""
+
+FTS_061_CROSSWALK_CP5218 = """| FTS-061 | `CH-U16` and `CH-051` use whole-column dictionaries, not SSTable term blocks; `CH-U18` skips primary-key marks, not per-term metadata. | `CH-046` encodes row-value dictionaries and `CH-048` consumes SQL dictionary columns; neither owns an FTS `.term` file codec. | `CH-51` is the local low-cardinality column owner, not a sorted posting-term dictionary. | `C216` selects in-memory column layout by cardinality and lookup shape; it does not pack per-block posting metadata. | None: no Redpanda FTS term-dictionary owner. | CP5218 refreshed existing FTS-061 from open, non-draft Tantivy PR #3406 at head `b923a4feef6b52caf87405c02b277d27a6f3990c`. The PR implements v4 common-prefix term blocks and min-plus-bitwidth `TermInfo` columns with v2/v3 read compatibility, but reports no comparative benchmark and leaves CI unchecked. The older issue #3309 file-size figures remain source-reported, not Hatrie results. Hatrie's token postings are in-memory and `pebble_generation.go` delegates SSTable encoding to Pebble. CH-051/C216 whole-column dictionary results are adjacent, not tests of this block codec. | Keep both FTS-061 mechanisms excluded: no Hatrie-owned term-block format, caller, local attempt, failure, or matched timing exists. Do not retry whole-column encoding. Reconsider only with an owned caller, exact key/order/metadata parity, stable size/read controls, and a compatible format plan. No source ID or mechanism was added. |"""
+
+ADOPTION_TERM_BLOCK_PREFIX_CP5218 = """| term-block-prefix | FTS-061 | excluded | CP5218 | Open, non-draft Tantivy PR #3406 implements SSTable v4 shared term-key prefixes with v2/v3 read compatibility, but Hatrie delegates SSTable encoding to Pebble and has no owned term-block codec or caller. The PR reports no comparative benchmark; no exact Hatrie attempt, failure, or timing exists. Keep excluded until a local owner and matched parity/size/read evidence exist. |"""
+
+ADOPTION_POSTING_METADATA_PACKING_CP5218 = """| posting-metadata-packing | FTS-061 | excluded | CP5218 | Open, non-draft Tantivy PR #3406 encodes `TermInfo` columns as per-block min plus bitwidth. Hatrie has no serialized term dictionary or per-term `TermInfo`; the prior whole-column dictionary failures are adjacent, not trials of this format. No exact Hatrie attempt, failure, or matched timing exists. Keep excluded until an owned caller and matched metadata/parity evidence exist. |"""
+
+CP5218_CLEANUP_PENDING = """## CP5218 source-inventory validation — 2027-01-01
+
+- Resume preflight fetched verified `origin/master` at `86c14809e`; `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, only local `master`, and a clean index/worktree. The 27 previously classified ignored local paths remain preserved.
+- Baseline `make -s test-fts-source-catalog-update` passed in 0.73s; the immediate owned-temp audit returned total 0 and `remaining: []`.
+- Baseline FTS self-test (15 cases), crosswalk self-test (12 cases), adoption tests (9 tests), FTS map/crosswalk validators, and global adoption reconciliation passed at FTS 262/262, 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms (590 represented, 270 excluded, 243 held), zero eligible. The immediate owned-temp audit returned total 0 and `remaining: []`.
+- Current GitHub metadata records open, non-draft Tantivy PR #3406 at head `b923a4feef6b52caf87405c02b277d27a6f3990c`, updated 2026-12-30 08:23 UTC, with two commits and 11 changed files (+610/-96). It implements issue #3309's SSTable v4 common-prefix term blocks and min-plus-bitwidth `TermInfo` columns, preserving v2/v3 reads. The PR lists three focused test commands as passed, leaves CI unchecked, and reports no comparative performance benchmark. The issue's older file-size figures are not PR measurements.
+- Patch inspection confirmed prefix buffering/decoding and versioned `TermInfo` loading. Hatrie's `TokenPostingsIndex` is in-memory; `pebble_generation.go` calls Pebble's `sstable.NewWriter`. No Hatrie-owned term-block format, production caller, exact attempt/failure, or matched timing exists. FTS-061 is the exact existing mechanism and remains excluded; FTS-056 block-local fast-field values are adjacent but distinct. CH-051 and C216 whole-column dictionary regressions are not tests of this method.
+- The first post-change updater self-test stopped before catalog writes because the CP5218 adoption snapshot check expected a single-line substring while the reused CP5217 snapshot split it across a line break. The immediate owned-temp audit returned total 0 and `remaining: []`; the CP5218 snapshot replacement now matches the exact two-line source text.
+- The second post-change updater self-test stopped before catalog writes because a benchmark assertion expected lowercase `no comparative performance benchmark is reported`, while the source record starts with `No`. The immediate owned-temp audit again returned total 0 and `remaining: []`; the assertion now matches the recorded capitalization.
+- The third post-change updater self-test stopped before catalog writes because its prior-attempt assertion expected a different wording from the cleanup record's equivalent `exact attempt/failure` evidence. The immediate owned-temp audit returned total 0 and `remaining: []`; the assertion now checks the cleanup record's actual wording.
+- The fourth post-change updater self-test applied the CP5218 edits only in its fixture, then found the crosswalk summary replacement was not idempotent because it retained the old summary as a prefix. The immediate owned-temp audit returned total 0 and `remaining: []`; the replacement now fully supersedes that old anchor so verification can recognize it.
+- The fifth post-change updater self-test applied the CP5218 edits and receipt in its fixture, then found the source-update verifier still expected a pending GOAL_PROGRESS section after receipt. The immediate owned-temp audit returned total 0 and `remaining: []`; CP5218 will now leave its checklist item pending until the receipt replaces it with the completed entry.
+- The post-apply updater self-test stopped in the already-completed CP5217 fixture because it copied current files after CP5218 had replaced CP5217's historical crosswalk and Makefile anchors. Its immediate owned-temp audit returned total 0 and `remaining: []`; the CP5217 regression fixture now seeds those two historical inputs explicitly.
+- The post-edit adoption gate rejected CP5218 because the pending queue line had no `## CP5218` heading for the ledger's checkpoint-reference validator. The owned-temp audit returned total 0 and `remaining: []`; CP5218 now inserts a heading before the still-open queue item, and publication receipt marks that same item complete.
+- The reviewed heading-insertion plan placed the new heading directly after the prior paragraph. No apply occurred; the insertion now supplies the blank line required for readable Markdown structure.
+- A follow-up updater self-test showed that replacing the pending queue line with publication-only text made post-receipt verification non-idempotent. The item remains open through publication, so the source update now leaves the original pending line for the receipt to complete.
+- Final post-edit validation at 2027-01-01 10:03 SGT passed in 15.9s for snapshot 10:00: updater self-test, FTS and inspiration self-tests, adoption tests, and FTS/product/crosswalk/adoption validators. Totals remained 262/262 FTS rows, 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms, and zero eligible; owned-temp audit returned zero.
+- Baseline is complete. Post-edit updater and catalog checks, publication receipt, and final Git verification remain pending. No Hatrie code, test, benchmark, contract, or behavior was changed."""
+
+BENCHMARK_SECTION_CP5218 = """<a id="cp5218-source-screen-tantivy-pr-3406-fts-061-term-block-encoding-2027-01-01"></a>
+## CP5218 source screen: Tantivy PR #3406 implementation of FTS-061 — 2027-01-01
+
+GitHub metadata checked on 2027-01-01 records [Tantivy PR #3406](https://github.com/quickwit-oss/tantivy/pull/3406) as open and non-draft, updated 2026-12-30 08:23:52 UTC at head `b923a4feef6b52caf87405c02b277d27a6f3990c`. It has two commits and 11 changed files (+610/-96), based on main `472077abd060cb38b266de61a5aa7cafc793617e`. This PR implements the existing FTS-061 mechanism from issue #3309; it does not add an ID.
+
+The patch bumps SSTable writing to v4. Each term-key block stores a shared prefix so adjacent JSON/high-cardinality keys can encode shorter `(keep, add)` deltas. `TermInfo` stores `doc_freq`, postings lengths, and positions lengths as min-plus-bitwidth columns, with constant columns using zero bits. The version is threaded through dictionary, merge, and automaton scans; v2/v3 files remain readable. The PR body marks `cargo test -p tantivy-sstable`, compressed-SSTable tests, and Quickwit term-dictionary tests passed. CI is unchecked. No comparative performance benchmark is reported. The older issue #3309 reports 109.31 to 59.39 MiB raw payload and 29.91 to 28.36 MiB under Zstd L3 on its 17.97M-term index; those figures are issue evidence, not a PR measurement or Hatrie result.
+
+Hatrie's `TokenPostingsIndex` is an in-memory term-to-Roaring map. `LowCardinalityStringColumn` is whole-column, and `hatCache/pebble_generation.go` passes cache records to Pebble's `sstable.Writer`. Hatrie does not own Pebble's SSTable block/key format, term dictionary, or per-term `TermInfo`; no matching production caller exists. FTS-056's block-local fast-field values are a different stored structure. CH-051's whole-column dictionary build and C216's generic dictionary reads were slower, but those are adjacent results and do not test FTS-061.
+
+No exact Hatrie term-block prefix or `TermInfo` encoding attempt, failure, or matched timing was found. Keep both FTS-061 mechanism rows excluded and do not retry whole-column high-cardinality dictionary encoding. Reconsider only if Hatrie gains an owned block-term caller with exact key/order/metadata parity, stable size/read controls, and a compatible format plan. No Hatrie implementation, parity test, API, contract, or behavior changed; no local benchmark ran."""
+
 FTS_244_CROSSWALK_CP4857 = """| FTS-244 | CH-U44 covers aggregate functions and CH-U16 dictionary representation, not query-local typed block results or block-scoped missing counts. | MZ-026 owns columnar grouping and CH-042 is an adjacent SQL execution path; neither replaces per-row access with a typed block-result API. | CH-38 covers bitmap aggregation/set operations, not field-block reads in aggregation. | C216 covers column-layout selection and C223 mergeable aggregate states; neither owns a borrowed block accessor or per-block missing-value reduction. | None: no matching Redpanda query-column accessor. | Updated draft Tantivy #3402 at head `379b02949773a0d53691fb16b1d84d17618e8047` returns typed full/optional/multivalued blocks, avoids caller buffer clearing, and counts missing once per block for selected metrics. Its 336-benchmark upstream comparison reports -3.7% overall but confirms +7%/+4% terms-with-histogram regressions in five follow-up runs; filter results vary by build. Hatrie has stateless `ColumnarBatch.Value`, per-row nullable aggregation, and no matching block accessor. FTS-253 is the existing whole-column metadata fast path; FTS-014/036/069/222 are adjacent but distinct. | Hold pending a profiled hot Hatrie caller, exact NULL and aggregate parity, and stable matched local controls. Do not port the upstream API or treat its mixed aggregate results as local performance evidence. No exact Hatrie attempt or matched timing exists. |"""
 
 ADOPTION_COLUMN_BLOCK_CP4857 = """| column-block-borrowed-values | FTS-244 | held | CP4857 | Updated draft Tantivy #3402 returns typed column blocks and `LoadedValues`, reuses stale block buffers without caller clearing, and counts missing values once per block for selected metrics. Hatrie's SQL aggregate paths still read selected values through stateless `ColumnarBatch.Value` per row; FTS-253 is the separate whole-column metadata path. The upstream 336-benchmark comparison reports -3.7% overall with repeatable +7%/+4% terms-with-histogram regressions. Hold for a profiled local caller, exact NULL/aggregate parity, and stable controls; no exact Hatrie attempt or matched timing exists. |"""
@@ -3106,6 +3147,15 @@ IDs, 1,379 source-to-mechanism edges, and 1,103 distinct mechanisms:
 eligible. CP5217 refreshes existing FTS-244 from the current Tantivy #3402
 results and keeps it held; no source ID or mechanism is added. The global
 eligible count remains zero. See CP5217 in `GOAL_PROGRESS.md`."""
+
+
+def adoption_snapshot_cp5218(snapshot_at: str) -> str:
+    snapshot = adoption_snapshot_cp5217(snapshot_at)
+    snapshot = snapshot.replace(
+        "CP5217 refreshes existing FTS-244 from the current Tantivy #3402\nresults and keeps it held; no source ID or mechanism is added.",
+        "CP5218 refreshes existing FTS-061 from current Tantivy PR #3406 and keeps both mechanisms excluded; no source ID or mechanism is added.",
+    )
+    return snapshot.replace("See CP5217 in `GOAL_PROGRESS.md`.", "See CP5218 in `GOAL_PROGRESS.md`.")
 
 BENCHMARK_SECTION_CP4858 = """<a id="cp4858-source-screen-lucene-pr-17219-sortedset-ordinal-streaming-2026-12-30"></a>
 ## CP4858 source screen: Lucene PR #17219 sorted-set ordinal streaming — 2026-12-30
@@ -3338,6 +3388,37 @@ def source_edits_cp5217(snapshot_at: str) -> list[Edit]:
             CP5217_CLEANUP_PENDING,
         ),
         Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "cp5217", old="cp4860"),
+    ]
+
+
+def source_edits_cp5218(snapshot_at: str) -> list[Edit]:
+    old_summary = "CP5217 refreshes existing FTS-244 from open, non-draft Tantivy PR #3402 at head `b425012048f577b4bef60ec9c70182c242e6011c`; the updated source evidence retains its held status and adds no ID."
+    new_summary = "CP5217 refreshed existing FTS-244 with updated Tantivy PR #3402 evidence and kept it held. CP5218 refreshed existing FTS-061 with Tantivy PR #3406 at head `b923a4feef6b52caf87405c02b277d27a6f3990c`; both mechanisms remain excluded. Neither screen adds a source ID."
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "line-set", "| FTS-061 |", FTS_061_CP5218),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Source totals revalidated on 2026-12-31.", "Source totals revalidated on 2027-01-01."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", old_summary, new_summary),
+        Edit("INSPIRATION_CROSSWALK.md", "line-set", "| FTS-061 |", FTS_061_CROSSWALK_CP5218),
+        Edit(
+            "CATALOG_ADOPTION.md",
+            "section-replace",
+            "## Current audit snapshot — ",
+            adoption_snapshot_cp5218(snapshot_at),
+            end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |",
+        ),
+        Edit("CATALOG_ADOPTION.md", "line-set", "| term-block-prefix |", ADOPTION_TERM_BLOCK_PREFIX_CP5218),
+        Edit("CATALOG_ADOPTION.md", "line-set", "| posting-metadata-packing |", ADOPTION_POSTING_METADATA_PACKING_CP5218),
+        Edit("BENCHMARK.md", "append", "## CP5218 source screen:", BENCHMARK_SECTION_CP5218),
+        Edit("GOAL_PROGRESS.md", "insert-before", PENDING_CP5218, "\n" + CP5218_HEADING),
+        Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP5217 source-inventory validation — 2026-12-31", CP5218_CLEANUP_PENDING),
+        Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP5218 source-inventory validation — 2027-01-01",
+            CP5218_CLEANUP_PENDING,
+            end_marker="## CP5217 source-inventory validation — 2026-12-31",
+        ),
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "cp5218", old="cp5217"),
     ]
 
 
@@ -3893,6 +3974,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810", skip_pending_cleanup
         edits_for_screen = source_edits_cp4860(snapshot_at)
     elif screen == "cp5217":
         edits_for_screen = source_edits_cp5217(snapshot_at)
+    elif screen == "cp5218":
+        edits_for_screen = source_edits_cp5218(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -6502,6 +6585,89 @@ def self_test_cp5217_receipt() -> None:
     print("CP5217 receipt self-test: passed")
 
 
+def receipt_cp5218(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2027-01-01 (?:[01][0-9]|2[0-3]):[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2027-01-01 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        f"- [x] {completed_at} ({elapsed_display}) CP5218 refreshed existing FTS-061 from open, non-draft Tantivy PR #3406 at head `b923a4feef6b52caf87405c02b277d27a6f3990c` (two commits, 11 files, +610/-96). The PR implements SSTable v4 common-prefix term blocks and min-plus-bitwidth `TermInfo` columns with v2/v3 read compatibility; focused test commands are checked, CI remains unchecked, and no comparative benchmark is reported. The older #3309 file-size figures are issue results, not PR measurements. Hatrie has no owned term-block format or production caller; `pebble_generation.go` delegates SSTable writing to Pebble. No exact local attempt, failure, or matched timing exists. FTS-061 remains excluded; FTS-056 and whole-column dictionary results are adjacent but distinct. No ID, Hatrie code, API, contract, or behavior changed. Final validation passed at FTS 262/262, 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms (590 represented, 270 excluded, 243 held), and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP5218, done))
+    next_item = """## CP5219 — next distinct current Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed production mechanism; reconcile current source status, Hatrie ownership and callers, cross-catalog overlap, prior failures, and performance evidence before considering implementation."""
+    if "## CP5219 — next distinct current Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = CP5218_CLEANUP_PENDING.replace(
+        "- Baseline is complete. Post-edit updater and catalog checks, publication receipt, and final Git verification remain pending.",
+        f"- Post-edit updater self-test and source-update verification passed; FTS, crosswalk, adoption, inspiration, and benchmark Markdown gates passed at FTS 262/262, 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms (590 represented, 270 excluded, 243 held), zero eligible. Owned-temp audits returned total 0 and `remaining: []`. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP5218 is complete and CP5219 remains open.",
+    )
+    cleanup_text = apply_edit(
+        cleanup_text,
+        Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP5218 source-inventory validation — 2027-01-01",
+            cleanup_done,
+            end_marker="## CP5217 source-inventory validation — 2026-12-31",
+        ),
+    )
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP5218 publication receipt and final validation")
+
+
+def self_test_cp5218_receipt() -> None:
+    global ROOT
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp5218-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        goal_seed = f"{CP5218_HEADING}\n\n{PENDING_CP5218}\n"
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", goal_seed.encode("utf-8"), 0o600)
+        cleanup_fixture = CP5218_CLEANUP_PENDING + "\n\n## CP5217 source-inventory validation — 2026-12-31\nolder receipt\n"
+        atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            receipt_cp5218("abcdef1234567890", "2027-01-01 05:30", "0:08")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            heading = "## CP5218 — Tantivy PR #3406 refresh of existing FTS-061 — 2027-01-01"
+            if goal_result.count(heading) != 1 or "refreshed existing FTS-061" not in goal_result:
+                raise AssertionError("CP5218 receipt did not preserve exactly one checkpoint heading")
+            if "CP5219 — next distinct current Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP5219 receipt handoff self-test failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "CP5218 is complete and CP5219 remains open" not in cleanup_result:
+                raise AssertionError("CP5218 cleanup receipt self-test failed")
+            if not source_update_receipt_is_complete(cleanup_result, "cp5218"):
+                raise AssertionError("CP5218 completed receipt recognition self-test failed")
+            if source_update_receipt_is_complete(CP5218_CLEANUP_PENDING, "cp5218"):
+                raise AssertionError("CP5218 pending cleanup was mistaken for a completed receipt")
+        finally:
+            ROOT = original_root
+    print("CP5218 receipt self-test: passed")
+
+
 def self_test() -> None:
     global ROOT
     cp4814_edits = source_edits_cp4814("2026-12-29 16:15")
@@ -7079,6 +7245,29 @@ def self_test() -> None:
             fixture_path = fixture_root / relative
             fixture_path.parent.mkdir(parents=True, exist_ok=True)
             atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
+        historical_crosswalk_edits = [
+            edit
+            for edit in cp5217_edits
+            if edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "replace"
+        ]
+        historical_crosswalk = "\n".join(
+            [edit.anchor for edit in historical_crosswalk_edits]
+            + ["| FTS-244 | pre-CP5217 crosswalk fixture row |"]
+        ) + "\n"
+        atomic_write(
+            fixture_root / "INSPIRATION_CROSSWALK.md",
+            historical_crosswalk.encode("utf-8"),
+            0o600,
+        )
+        historical_makefile_edit = next(
+            edit for edit in cp5217_edits if edit.path == "make/fts-product-ideas.mk"
+        )
+        historical_makefile = f"{historical_makefile_edit.anchor}{historical_makefile_edit.old}\n"
+        atomic_write(
+            fixture_root / "make/fts-product-ideas.mk",
+            historical_makefile.encode("utf-8"),
+            0o600,
+        )
         goal_heading = "## CP5217 — Tantivy PR #3402 current column-block screen"
         goal_seed = f"{goal_heading}\n\n{PENDING_CP5217}\n\n## Remaining gated optimization tasks — 2026-12-31\n"
         atomic_write(fixture_root / "GOAL_PROGRESS.md", goal_seed.encode("utf-8"), 0o600)
@@ -7097,6 +7286,55 @@ def self_test() -> None:
             if "Source commit abcdef1234567890" not in cleanup_result or "CP5217 is complete and CP5218 remains open" not in cleanup_result:
                 raise AssertionError("CP5217 cleanup receipt self-test failed")
             verify_source_update("2026-12-31 16:35", "cp5217")
+        finally:
+            ROOT = original_root
+    cp5218_edits = source_edits_cp5218("2027-01-01 05:22")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and edit.operation == "line-set" and edit.anchor == "| FTS-061 |" and "b923a4feef6b52caf87405c02b277d27a6f3990c" in edit.replacement and "no comparative performance benchmark" in edit.replacement for edit in cp5218_edits):
+        raise AssertionError("CP5218 current PR and performance evidence self-test failed")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "line-set" and edit.anchor == "| FTS-061 |" and "CP5218" in edit.replacement and "no Hatrie-owned term-block format" in edit.replacement for edit in cp5218_edits):
+        raise AssertionError("CP5218 cross-catalog ownership and exclusion self-test failed")
+    adoption_rows = [edit.replacement for edit in cp5218_edits if edit.path == "CATALOG_ADOPTION.md" and edit.operation == "line-set"]
+    if len(adoption_rows) != 2 or any("| excluded | CP5218 |" not in row for row in adoption_rows):
+        raise AssertionError("CP5218 adoption rows must preserve both FTS-061 exclusions")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.operation == "section-replace" and "1,099 unique IDs" in edit.replacement and "1,379 source-to-mechanism edges" in edit.replacement and "CP5218 refreshes existing FTS-061" in edit.replacement and re.search(r"zero\s+eligible", edit.replacement) for edit in cp5218_edits):
+        raise AssertionError("CP5218 reconciled catalog totals self-test failed")
+    if not any(edit.path == "BENCHMARK.md" and edit.operation == "append" and "No comparative performance benchmark is reported" in edit.replacement and "No Hatrie implementation" in edit.replacement for edit in cp5218_edits):
+        raise AssertionError("CP5218 benchmark evidence and no-local-run self-test failed")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation == "insert-before" and edit.anchor == "## CP5217 source-inventory validation — 2026-12-31" and "No Hatrie-owned term-block format, production caller, exact attempt/failure, or matched timing exists." in edit.replacement for edit in cp5218_edits):
+        raise AssertionError("CP5218 prior-attempt and cleanup-history self-test failed")
+    if not any(edit.path == "make/fts-product-ideas.mk" and edit.operation == "line-replace" and "cp5218" in edit.replacement for edit in cp5218_edits):
+        raise AssertionError("CP5218 Makefile screen default self-test failed")
+    if not any(edit.path == "GOAL_PROGRESS.md" and edit.operation == "insert-before" and edit.anchor == PENDING_CP5218 and edit.replacement == "\n" + CP5218_HEADING for edit in cp5218_edits):
+        raise AssertionError("CP5218 heading must be available to catalog validation while its checklist item stays pending")
+    if any("FTS-263" in edit.replacement for edit in cp5218_edits):
+        raise AssertionError("CP5218 must refresh FTS-061 without adding a duplicate source ID")
+    if not source_update_receipt_is_complete("## CP5218 source-inventory validation — 2027-01-01\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP5218 is complete and CP5219 remains open.", "cp5218"):
+        raise AssertionError("CP5218 completed receipt recognition self-test failed")
+    if source_update_receipt_is_complete(CP5218_CLEANUP_PENDING, "cp5218"):
+        raise AssertionError("CP5218 pending cleanup was mistaken for a completed receipt")
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp5218-verify-test-") as scratch:
+        fixture_root = Path(scratch)
+        source_paths = {edit.path for edit in cp5218_edits}
+        for relative in source_paths:
+            source_path = ROOT / relative
+            fixture_path = fixture_root / relative
+            fixture_path.parent.mkdir(parents=True, exist_ok=True)
+            atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
+        goal_seed = f"{PENDING_CP5218}\n"
+        atomic_write(fixture_root / "GOAL_PROGRESS.md", goal_seed.encode("utf-8"), 0o600)
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            plan("2027-01-01 05:22", True, "cp5218")
+            verify_source_update("2027-01-01 05:22", "cp5218")
+            receipt_cp5218("abcdef1234567890", "2027-01-01 05:30", "0:08")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "## CP5218 — Tantivy PR #3406 refresh of existing FTS-061 — 2027-01-01" not in goal_result or "CP5219 — next distinct current Redpanda or FTS/Tantivy source screen" not in goal_result:
+                raise AssertionError("CP5218 receipt completion or CP5219 handoff self-test failed")
+            if not source_update_receipt_is_complete(cleanup_result, "cp5218"):
+                raise AssertionError("CP5218 source receipt did not complete its cleanup record")
+            verify_source_update("2027-01-01 05:22", "cp5218")
         finally:
             ROOT = original_root
     completed_receipt_cp4851 = "## CP4851 source-inventory validation — 2026-12-30\n\n- Source commit abcdef1234567890 is verified on origin/master with zero ahead/behind; CP4851 is complete and CP4852 remains open."
@@ -7788,7 +8026,7 @@ def self_test() -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855", "cp4857", "cp4858", "cp4859", "cp4860", "cp5217"), default="cp5217")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855", "cp4857", "cp4858", "cp4859", "cp4860", "cp5217", "cp5218"), default="cp5217")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -7801,6 +8039,7 @@ def main() -> int:
         return 0
     if args.receipt_self_test:
         self_test_cp5217_receipt()
+        self_test_cp5218_receipt()
         return 0
     if args.stage == "receipt":
         if args.screen == "cp4810":
@@ -7889,11 +8128,13 @@ def main() -> int:
             receipt_cp4860(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp5217":
             receipt_cp5217(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp5218":
+            receipt_cp5218(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
-    if not args.snapshot_at or not re.fullmatch(r"2026-12-(?:29|30|31) [0-2][0-9]:[0-5][0-9]", args.snapshot_at):
-        parser.error("--snapshot-at must be 2026-12-29, 2026-12-30 or 2026-12-31 HH:MM in Asia/Singapore")
+    if not args.snapshot_at or not re.fullmatch(r"2026-12-(?:29|30|31) [0-2][0-9]:[0-5][0-9]|2027-01-01 [0-2][0-9]:[0-5][0-9]", args.snapshot_at):
+        parser.error("--snapshot-at must be 2026-12-29 through 2027-01-01 HH:MM in Asia/Singapore")
     if args.stage == "plan":
         plan(args.snapshot_at, False, args.screen)
     elif args.stage == "apply":
