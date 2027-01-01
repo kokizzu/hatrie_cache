@@ -38753,7 +38753,7 @@ was removed and verified absent. All three owned-temp audits returned zero.
 - The reviewed heading-insertion plan placed the new heading directly after the prior paragraph. No apply occurred; the insertion now supplies the blank line required for readable Markdown structure.
 - A follow-up updater self-test showed that replacing the pending queue line with publication-only text made post-receipt verification non-idempotent. The item remains open through publication, so the source update now leaves the original pending line for the receipt to complete.
 - Final post-edit validation at 2027-01-01 10:03 SGT passed in 15.9s for snapshot 10:00: updater self-test, FTS and inspiration self-tests, adoption tests, and FTS/product/crosswalk/adoption validators. Totals remained 262/262 FTS rows, 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms, and zero eligible; owned-temp audit returned zero.
-- Baseline is complete. Post-edit updater and catalog checks, publication receipt, and final Git verification remain pending. No Hatrie code, test, benchmark, contract, or behavior was changed.
+- Post-edit updater self-test and source-update verification passed; FTS, crosswalk, adoption, inspiration, and benchmark Markdown gates passed at FTS 262/262, 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms (590 represented, 270 excluded, 243 held), zero eligible. Owned-temp audits returned total 0 and `remaining: []`. Source commit 4efffdd4dce13b33d0d48c07280c4b47c4fe97f4 is verified on origin/master with zero ahead/behind; CP5218 is complete and CP5219 remains open. No Hatrie code, test, benchmark, contract, or behavior was changed.
 
 ## CP5217 source-inventory validation — 2026-12-31
 
