@@ -23,19 +23,19 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2027-01-01 11:13 SGT
+## Current audit snapshot — 2027-01-02 02:45 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,099 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,100 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 216/216, and supplementary FTS 262/262. It found zero unmapped
-IDs, 1,379 source-to-mechanism edges, and 1,103 distinct mechanisms:
-590 represented, 270 excluded, 243 held, zero unresolved, and zero
-eligible. CP5220 screened open, non-draft Tantivy PR #3279's typed HLL
-coupon and missing-key correctness changes. Hatrie's SQL HLL uses canonical
-JSON keys and versioned HAG1 state; direct raw coupon adoption would change
-that state. The source reports no comparative performance result. No source
-ID or mechanism is added; global eligibility remains zero. See CP5220 in
-`GOAL_PROGRESS.md`.
+Redpanda 216/216, and supplementary FTS 263/263. It found zero unmapped
+IDs, 1,380 source-to-mechanism edges, and 1,104 distinct mechanisms:
+590 represented, 271 excluded, 243 held, zero unresolved, and zero
+eligible. CP5221 adds excluded FTS-263 for Tantivy PR #3273's compound-token
+buffer reuse. Hatrie has no compound splitter or matching token-stream owner;
+reusing one mutable buffer cannot provide persistent posting-map keys without
+copying, and adding compound splits would change token behavior. Related
+token-capacity failures are distinct and remain closed. No Hatrie timing is
+claimed; global eligibility remains zero. See CP5221 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -1143,5 +1143,6 @@ ID or mechanism is added; global eligibility remains zero. See CP5220 in
 | sparse-regex-phrase-postings-reuse | FTS-232 | excluded | CP4816 | Tantivy #3190 reuses loaded sparse regex-phrase doc IDs while filling a bitset. Hatrie's phrase index handles exact token sequences through pair bitmaps and row verification; SQL regex works on values. FTS-147/148/149 are adjacent but distinct. |
 | automaton-matched-term-sink | FTS-261 | excluded | CP5215 | Tantivy #3212 collects matched dictionary term bytes during an opted-in automaton walk and deduplicates them across segments. Hatrie has exact-token row postings and SQL value regex, with no fuzzy/regex term-expansion caller or term-result API. Adding the sink changes the public contract; no exact local attempt or comparative timing exists. FTS-016, FTS-058, and FTS-232 are adjacent but distinct. |
 | regex-phrase-expansion-budget-early-stop | FTS-262 | excluded | CP5216 | Tantivy #3189 stops the regex-phrase term dictionary stream as soon as the phrase-wide expansion count exceeds its cap. Hatrie has no regex-phrase term expansion owner. FTS-232 reuses already-loaded sparse postings, a different stage; no exact Hatrie attempt or timing exists. |
+| compound-token-mutable-buffer-reuse | FTS-263 | excluded | CP5221 | Tantivy #3273 yields compound-word parts through one reusable mutable Token and text buffer. Hatrie has no compound dictionary/filter and stores terms as posting-map keys, which require stable copied content. Adding compound splits would change token behavior. The upstream 800-word benchmark reports -13.9%, with a +12% unchanged RemoveLongFilter control; its current Unit tests workflow failed. Related byte-view, raw-token-reuse, and tokenizer-capacity failures are distinct; no exact CP5221 local timing exists. |
 | bounded-binary-decode-preallocation | FTS-233 | represented | CP4819 | Hatrie binary readers reject truncated/overflowing Uvarints and lengths beyond remaining payload; snapshot collection preallocation validates representability and minimum encoded bytes before applying its cap. The focused impossible-count test passes; no new performance candidate is selected. |
 | per-segment-string-codec | FTS-234 | held | CP4823 | Tantivy #3375 proposes plain/dictionary selection per segment; Hatrie has whole-column `DictionaryColumn` encoding and per-segment masks over one global dictionary. C216's 1.05x retained-memory reduction came with 1,152 more B/op, one more allocation, and about 1.8x slower generic reads; CH-051's 20k/20k dictionary build was 9.65x slower. Keep held until exact mixed-segment parity and stable same-source controls pass, including broad-range reads and memory limits. No candidate timing exists. |

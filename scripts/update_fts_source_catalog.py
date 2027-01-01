@@ -3042,6 +3042,38 @@ PENDING_CP5220 = "- [ ] Screen the next unreviewed production mechanism; reconci
 CP5220_PREVIOUS_HEADING = "## CP5220 — next distinct current Redpanda or FTS/Tantivy source screen"
 CP5220_HEADING = "## CP5220 — Tantivy PR #3279 HLL coupon consistency screen — 2027-01-01"
 
+PENDING_CP5221 = "- [ ] Screen the next unreviewed production mechanism; reconcile current source status, Hatrie ownership and callers, cross-catalog overlap, prior failures, and performance evidence before considering implementation."
+CP5221_PREVIOUS_HEADING = "## CP5221 — next distinct current Redpanda or FTS/Tantivy source screen"
+CP5221_HEADING = "## CP5221 — Tantivy PR #3273 compound-token buffer reuse screen — 2027-01-02"
+
+CP5221_CLEANUP_PENDING = """## CP5221 source-inventory validation — 2027-01-02
+
+- Preflight fetched `origin/master` at `233719758ce1b469b09eed512c7e75fc8d61b247`; HEAD, FETCH_HEAD, and origin/master matched at 0/0 on the only local branch, master. The index and worktree were clean before test-first work.
+- Baseline source-updater, FTS map/crosswalk, adoption, inspiration, benchmark Markdown, and immediate owned-temp audits passed at 262/262 FTS rows, 1,099 unique IDs, zero unmapped, 1,379 edges, 1,103 mechanisms (590 represented, 270 excluded, 243 held), and zero eligible.
+- Test-first CP5221 updater self-test failed before catalog writes because `source_edits_cp5221` was not implemented (`NameError`). Its immediate owned-temp audit returned total 0 and `remaining: []`; the exact `/tmp` `hatrie-fts-source-*` scan found no directories.
+- The first post-implementation updater self-test reached its evidence assertions but expected the adoption row to repeat the phrase `persistent posting-map keys`; the row instead says the keys require stable copied content. No catalog files were written. The immediate owned-temp audit returned total 0 and `remaining: []`; the assertion was narrowed to the recorded ownership wording.
+- The next updater self-test applied CP5221 to its isolated fixture, then verification found a remaining crosswalk edit because the new summary retained the complete CP5220 anchor as a prefix. No repository catalog was written. The immediate owned-temp audit returned total 0 and `remaining: []`; the replacement now consumes the old clause, and a self-test asserts that the old anchor is absent.
+- A follow-up updater self-test stopped before fixture writes because the anchor-consumption assertion referenced a helper-local variable from the self-test (`NameError`). The immediate owned-temp audit returned total 0 and `remaining: []`; the assertion now reads the anchor directly from the planned edit.
+- The first live adoption audit failed because the crosswalk gross-total sentence still said 262 supplementary FTS IDs and 1,099 audited IDs. The FTS map and primary crosswalk already passed their validators; no temp files remained. The updater now advances that sentence to 263 and 1,100 and tests the totals.
+- The next updater run reached the historical CP5219 fixture and failed because that fixture still rewrote a `cp5220` Make default after CP5221 had advanced it to `cp5221`. No repository catalog changes resulted; its immediate owned-temp audit returned total 0. The historical fixture now seeds CP5219-era summary and Makefile state before replay.
+- The CP5219 fixture reset its Makefile but used the CP5220 summary anchor where the earlier CP5218 completion sentence was required. The historical source updater stopped at that missing anchor before writes; its owned-temp audit was empty. The fixture now restores the precise CP5219-era summary marker.
+- Current GitHub metadata records open, non-draft Tantivy PR #3273, updated 2027-01-01 06:33:22 UTC at head `fd4db8d7c65af7c4485c117c03c8e2dbf42c7fe9`. It changes `SplitCompoundWords` from allocating one `Token` per compound part to reusing one mutable `Token` and its text buffer. The PR body reports 800-word Criterion medians of 44.7 µs to 38.5 µs (-13.9%) across 12 interleaved rounds on Apple M5/rustc 1.98.0; unchanged `RemoveLongFilter` is 12% slower and attributed to code layout. It reports matching old/new output for 1 million random texts. These are upstream claims, not Hatrie results. The current-head Unit tests workflow #6340 (run 46844133281) failed; job details were unavailable.
+- Hatrie's `TokenPostingsIndex.Upsert` uses `tokenPostingsOrderedTokens`, which scans Unicode letter/digit runs, lowercases them, and stores term strings as posting-map keys. There is no compound dictionary or `SplitCompoundWords` token-stream owner. Generated compound parts would need stable key storage; retaining one mutable text buffer cannot replace those persistent keys without copying, and adding compound splitting would change token behavior. No exact CP5221 local implementation attempt or matched timing exists.
+- Nearby history remains distinct and closed: custom byte-view normalization and consecutive raw-token reuse were rejected; the 2026-10-14 tokenizer-local empty-capacity change was rolled back after caller-wide regressions; the 2026-11-26 short-capacity proposal overlapped that failure and failed unchanged-source timing stability in all six cells before candidate timing. Do not retry those mechanisms or schedules unchanged. FTS-009 is regex compilation and is not this tokenization method.
+- Decision: add excluded FTS-263 for source inventory only. No Hatrie implementation, candidate benchmark, contract, or behavior change. Record the upstream measurements separately from Hatrie and keep global eligible count at zero.
+- Post-edit updater and catalog validation, source publication, and completion receipt remain pending."""
+
+BENCHMARK_SECTION_CP5221 = """<a id="cp5221-source-screen-tantivy-pr-3273-compound-token-buffer-reuse-2027-01-02"></a>
+## CP5221 source screen: Tantivy PR #3273 compound-token buffer reuse — 2027-01-02
+
+Open, non-draft [Tantivy PR #3273](https://github.com/quickwit-oss/tantivy/pull/3273), updated 2027-01-01 06:33:22 UTC at head `fd4db8d7c65af7c4485c117c03c8e2dbf42c7fe9`, changes `SplitCompoundWords` from a vector of per-part `Token` values to one reusable `Token` and text buffer. Its author reports an 800-word Criterion median change from 44.7 µs to 38.5 µs (-13.9%) over 12 interleaved rounds on Apple M5/rustc 1.98.0. `RemoveLongFilter`, whose code did not change, is reported 12% slower and attributed to code layout. Old and new token outputs matched on one million random texts. These figures and parity results are upstream reports, not Hatrie evidence. The current-head Unit tests workflow #6340 (run 46844133281) failed; job details were unavailable.
+
+Hatrie's `TokenPostingsIndex.Upsert` calls `tokenPostingsOrderedTokens`, which scans Unicode letter/digit runs, lowercases them, and resolves the resulting strings through `termIDs`. Persistent posting-map keys and optional ordered phrase IDs use the token content after tokenization. Hatrie has no compound-word dictionary, Aho-Corasick splitter, `Token`/`TokenStream` filter, or production caller for compound-part expansion. Reusing one mutable token buffer would require copying each part into stable key storage, and introducing compound splits would change which tokens the index stores and queries.
+
+Nearby local attempts are not this method: custom byte-view normalization and consecutive raw-token reuse were rejected; the 2026-10-14 tokenizer-local empty-capacity change was rolled back after caller regressions; the 2026-11-26 short-capacity proposal overlapped that failure and failed unchanged-source timing stability in all six cells before candidate timing. FTS-009 concerns regex compilation and is not an overlap. No exact CP5221 local implementation attempt or matched Hatrie timing exists.
+
+Exclude direct transfer. Record FTS-263 as an upstream source-screen result, not a Hatrie optimization measurement. No Hatrie code, test, contract, or behavior changed. Global eligible count remains zero."""
+
 CP5220_CLEANUP_PENDING = """## CP5220 source-inventory validation — 2027-01-01
 
 - Preflight fetched `origin/master` at 3b4da150ca0493c638d79d3949d27eae22ff6069; HEAD, FETCH_HEAD, and origin/master matched at 0/0, on local master with a clean index and worktree. No task-owned temporary files existed.
@@ -3099,6 +3131,22 @@ JSON keys and versioned HAG1 state; direct raw coupon adoption would change
 that state. The source reports no comparative performance result. No source
 ID or mechanism is added; global eligibility remains zero. See CP5220 in
 `GOAL_PROGRESS.md`."""
+
+
+def adoption_snapshot_cp5221(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,100 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 216/216, and supplementary FTS 263/263. It found zero unmapped
+IDs, 1,380 source-to-mechanism edges, and 1,104 distinct mechanisms:
+590 represented, 271 excluded, 243 held, zero unresolved, and zero
+eligible. CP5221 adds excluded FTS-263 for Tantivy PR #3273's compound-token
+buffer reuse. Hatrie has no compound splitter or matching token-stream owner;
+reusing one mutable buffer cannot provide persistent posting-map keys without
+copying, and adding compound splits would change token behavior. Related
+token-capacity failures are distinct and remain closed. No Hatrie timing is
+claimed; global eligibility remains zero. See CP5221 in `GOAL_PROGRESS.md`."""
 
 
 BENCHMARK_SECTION_CP5219 = """<a id="cp5219-source-screen-tantivy-pr-3408-interleaved-denseuuid-sort-2027-01-01"></a>
@@ -3603,6 +3651,35 @@ def source_edits_cp5220(snapshot_at: str) -> list[Edit]:
         Edit("GOAL_PROGRESS.md", "replace", CP5220_PREVIOUS_HEADING, CP5220_HEADING),
         cleanup_edit,
         Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "cp5220", old="cp5219"),
+    ]
+
+
+def source_edits_cp5221(snapshot_at: str) -> list[Edit]:
+    summary_old = "CP5220 screens open non-draft Tantivy PR #3279's typed HLL coupon and missing-key correctness changes. Hatrie's JSON-key HAG1 contract has no matching segment-local collector; no comparative performance result exists, so no FTS ID or mechanism is added."
+    summary_new = summary_old.replace("no comparative performance result exists, so no FTS ID or mechanism is added.", "no comparative performance result exists; CP5220 added no FTS ID or mechanism.") + " CP5221 adds excluded FTS-263 for Tantivy PR #3273's compound-token buffer reuse. Hatrie has no compound-word splitter or matching token-stream owner; the reusable mutable buffer cannot serve as persistent posting-map keys without copying, and adding compound splits would change token behavior. The upstream PR reports -13.9% on its 800-word SplitCompoundWords benchmark, but also a +12% unchanged RemoveLongFilter control; its Unit tests workflow failed. No exact CP5221 local implementation attempt or matched Hatrie timing exists. Related token-capacity failures remain closed."
+    crosswalk_row = "| FTS-263 | None: no Product Idea describes compound-word token splitting. | None: no Engine row owns a compound-token filter. | None: no backlog row matches compound-part token-stream reuse. | None: no Round 2 row describes compound-word tokenization. | None: no Redpanda compound-token FTS pipeline. | Open, non-draft Tantivy PR #3273 reuses one mutable `Token` and text buffer while yielding the parts of a `SplitCompoundWords` token. Its author reports 44.7 to 38.5 microseconds (-13.9%) for 800 words over 12 interleaved Criterion rounds on Apple M5/rustc 1.98.0; unchanged `RemoveLongFilter` was 12% slower. One million random texts reportedly had identical old/new token output. Current-head Unit tests workflow #6340 failed; job details are unavailable. Hatrie `TokenPostingsIndex.Upsert` scans Unicode letter/digit runs and lowercases them through `tokenPostingsOrderedTokens`; it has no compound dictionary/filter and stores terms as posting-map keys. A reusable mutable buffer cannot back persistent keys without copying, and compound splitting would change token behavior. Nearby custom byte-view normalization, consecutive raw-token reuse, tokenizer-local empty-capacity, and short-capacity failures are distinct; the last failed unchanged-source stability in all six cells before candidate timing. No exact PR #3273 local attempt or matched timing exists. | Exclude direct transfer: Hatrie has no matching compound-token owner, and a new splitter changes indexed/query tokens. Keep upstream figures separate from Hatrie; no contract, behavior, or production code changed. |"
+    fts_row = "| FTS-263 | Open, non-draft Tantivy PR [#3273](https://github.com/quickwit-oss/tantivy/pull/3273), checked 2027-01-02 at head `fd4db8d7c65af7c4485c117c03c8e2dbf42c7fe9`, changes `SplitCompoundWords` from retaining a `Vec<Token>` for split parts to reusing one mutable `Token` and its text buffer. The PR body reports the 800-word benchmark at 44.7 µs before and 38.5 µs after (-13.9%) over 12 interleaved Criterion rounds on Apple M5/rustc 1.98.0. Its unchanged `RemoveLongFilter` control was 12% slower, attributed to code layout. The author reports identical old/new output for one million random texts. The current-head Unit tests workflow #6340 (run 46844133281) failed; job details were unavailable. These are upstream claims, not Hatrie measurements. | Hatrie's `TokenPostingsIndex.Upsert` calls `tokenPostingsOrderedTokens`, which scans Unicode letter/digit runs, lowercases them, and resolves strings through `termIDs`. Hatrie has no compound-word dictionary, `SplitCompoundWords` filter, `TokenStream` owner, or compound-part expansion caller. Term strings are retained as posting-map keys, so one mutable buffer cannot back successive persistent keys without copying. | Exclude direct transfer because there is no matching compound-token owner; introducing compound splits changes which tokens are indexed and queried. No exact CP5221 local attempt or matched timing exists. Custom byte-view normalization and consecutive raw-token reuse are rejected; the 2026-10-14 tokenizer-local empty-capacity change was rolled back after caller-wide regressions; the 2026-11-26 short-capacity proposal overlapped that failure and failed unchanged-source timing stability in all six cells before candidate timing. FTS-009 is regex compilation, not this tokenization mechanism. |"
+    adoption_row = "| compound-token-mutable-buffer-reuse | FTS-263 | excluded | CP5221 | Tantivy #3273 yields compound-word parts through one reusable mutable Token and text buffer. Hatrie has no compound dictionary/filter and stores terms as posting-map keys, which require stable copied content. Adding compound splits would change token behavior. The upstream 800-word benchmark reports -13.9%, with a +12% unchanged RemoveLongFilter control; its current Unit tests workflow failed. Related byte-view, raw-token-reuse, and tokenizer-capacity failures are distinct; no exact CP5221 local timing exists. |"
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    if "## CP5221 source-inventory validation — 2027-01-02" in cleanup_text:
+        cleanup_edit = Edit("TMP_TEST_CLEANUP_20261010.md", "section-replace", "## CP5221 source-inventory validation — 2027-01-02", CP5221_CLEANUP_PENDING, end_marker="## CP5220 source-inventory validation — 2027-01-01")
+    else:
+        cleanup_edit = Edit("TMP_TEST_CLEANUP_20261010.md", "insert-before", "## CP5220 source-inventory validation — 2027-01-01", CP5221_CLEANUP_PENDING)
+    return [
+        Edit("FTS_PRODUCT_IDEAS.md", "insert-after", "| FTS-262 |", fts_row),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "## FTS primary-catalog deduplication (FTS-001 through FTS-262)", "## FTS primary-catalog deduplication (FTS-001 through FTS-263)"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 262 |", "| [FTS product map](FTS_PRODUCT_IDEAS.md) (supplementary) | 263 |"),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "maps 262/262 across the four core catalogs and Redpanda.", "maps 263/263 across the four core catalogs and Redpanda."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", "Adding 262 supplementary FTS IDs gives 1099 audited IDs.", "Adding 263 supplementary FTS IDs gives 1100 audited IDs."),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", summary_old, summary_new),
+        Edit("INSPIRATION_CROSSWALK.md", "insert-after", "| FTS-262 |", crosswalk_row),
+        Edit("CATALOG_ADOPTION.md", "section-replace", "## Current audit snapshot — ", adoption_snapshot_cp5221(snapshot_at), end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |"),
+        Edit("CATALOG_ADOPTION.md", "insert-after", "| regex-phrase-expansion-budget-early-stop |", adoption_row),
+        Edit("BENCHMARK.md", "append", "## CP5221 source screen:", BENCHMARK_SECTION_CP5221),
+        Edit("GOAL_PROGRESS.md", "replace", CP5221_PREVIOUS_HEADING, CP5221_HEADING),
+        cleanup_edit,
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "cp5221", old="cp5220"),
     ]
 
 
@@ -4164,6 +4241,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810", skip_pending_cleanup
         edits_for_screen = source_edits_cp5219(snapshot_at)
     elif screen == "cp5220":
         edits_for_screen = source_edits_cp5220(snapshot_at)
+    elif screen == "cp5221":
+        edits_for_screen = source_edits_cp5221(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -6932,6 +7011,59 @@ def receipt_cp5220(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP5220 publication receipt and final validation")
 
 
+def receipt_cp5221(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2027-01-02 (?:[01][0-9]|2[0-3]):[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2027-01-02 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        f"- [x] {completed_at} ({elapsed_display}) CP5221 screened open, non-draft Tantivy PR #3273 at head `fd4db8d7c65af7c4485c117c03c8e2dbf42c7fe9`. It reuses one mutable Token and text buffer across SplitCompoundWords parts; upstream reports -13.9% on 800 words but a +12% unchanged RemoveLongFilter control, and current-head Unit tests workflow #6340 failed. Hatrie has no compound splitter; token strings become persistent posting-map keys and need stable storage. Related byte-view, raw-token reuse, and capacity failures remain distinct and closed. No exact local attempt or matched timing exists. FTS, crosswalk, adoption, updater, receipt, and Markdown checks passed at 263/263 rows, 1,100 IDs, zero unmapped, 1,380 edges, 1,104 mechanisms (590 represented, 271 excluded, 243 held), and zero eligible. No Hatrie production code, test behavior, contract, or behavior changed. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if PENDING_CP5221 in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP5221, done))
+    next_item = """## CP5222 — next distinct current Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed production mechanism; reconcile current source status, Hatrie ownership and callers, cross-catalog overlap, prior failures, and performance evidence before considering implementation."""
+    if "## CP5222 — next distinct current Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = CP5221_CLEANUP_PENDING.replace(
+        "- Post-edit updater and catalog validation, source publication, and completion receipt remain pending.",
+        f"- Post-edit updater self-test, source update/receipt fixtures, and catalog validation passed; final counts are 263/263 FTS rows, 1,100 IDs, zero unmapped, 1,380 edges, and 1,104 mechanisms (590 represented, 271 excluded, 243 held), zero eligible. Immediate owned-temp audits after every target returned total 0 and `remaining: []`; the exact `/tmp` `hatrie-fts-source-*` scan found no leftovers. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP5221 is complete and CP5222 remains open.",
+    )
+    cleanup_text = apply_edit(
+        cleanup_text,
+        Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP5221 source-inventory validation — 2027-01-02",
+            cleanup_done,
+            end_marker="## CP5220 source-inventory validation — 2027-01-01",
+        ),
+    )
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP5221 publication receipt and final validation")
+
+
 def self_test_cp5219_receipt() -> None:
     global ROOT
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp5219-receipt-test-") as scratch:
@@ -8437,6 +8569,12 @@ def self_test_cp5219() -> None:
             for edit in source_edits_cp5220("2027-01-01 11:00")
             if edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "replace"
         )
+        latest_summary_edit = next(
+            edit
+            for edit in source_edits_cp5221("2027-01-02 02:45")
+            if edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "replace" and "CP5221 adds" in edit.replacement
+        )
+        later_crosswalk_summary = later_crosswalk_summary.replace(latest_summary_edit.anchor, latest_summary_edit.replacement, 1)
         for relative in source_paths:
             source_path = ROOT / relative
             fixture_path = fixture_root / relative
@@ -8448,7 +8586,7 @@ def self_test_cp5219() -> None:
                 atomic_write(fixture_path, fixture_text.encode("utf-8"), stat.S_IMODE(fixture_path.stat().st_mode))
             if relative == "make/fts-product-ideas.mk":
                 fixture_text = read_text(fixture_path)
-                fixture_text = fixture_text.replace("FTS_SOURCE_SCREEN ?= cp5220", "FTS_SOURCE_SCREEN ?= cp5218", 1)
+                fixture_text = fixture_text.replace("FTS_SOURCE_SCREEN ?= cp5221", "FTS_SOURCE_SCREEN ?= cp5218", 1)
                 if "FTS_SOURCE_SCREEN ?= cp5218" not in fixture_text:
                     raise AssertionError("CP5219 fixture did not restore the previous Makefile default")
                 atomic_write(fixture_path, fixture_text.encode("utf-8"), stat.S_IMODE(fixture_path.stat().st_mode))
@@ -8529,11 +8667,24 @@ def self_test_cp5220() -> None:
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp5220-verify-test-") as scratch:
         fixture_root = Path(scratch)
         source_paths = {edit.path for edit in edits}
+        later_summary_edit = next(
+            edit
+            for edit in source_edits_cp5221("2027-01-02 02:45")
+            if edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "replace" and "CP5221 adds" in edit.replacement
+        )
         for relative in source_paths:
             source_path = ROOT / relative
             fixture_path = fixture_root / relative
             fixture_path.parent.mkdir(parents=True, exist_ok=True)
             atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
+            if relative == "INSPIRATION_CROSSWALK.md":
+                fixture_text = read_text(fixture_path).replace(later_summary_edit.replacement, later_summary_edit.anchor, 1)
+                atomic_write(fixture_path, fixture_text.encode("utf-8"), stat.S_IMODE(fixture_path.stat().st_mode))
+            if relative == "make/fts-product-ideas.mk":
+                fixture_text = read_text(fixture_path).replace("FTS_SOURCE_SCREEN ?= cp5221", "FTS_SOURCE_SCREEN ?= cp5219", 1)
+                if "FTS_SOURCE_SCREEN ?= cp5219" not in fixture_text:
+                    raise AssertionError("CP5220 fixture did not restore the previous Makefile default")
+                atomic_write(fixture_path, fixture_text.encode("utf-8"), stat.S_IMODE(fixture_path.stat().st_mode))
         atomic_write(
             fixture_root / "GOAL_PROGRESS.md",
             f"{CP5220_PREVIOUS_HEADING}\n\n{PENDING_CP5220}\n".encode("utf-8"),
@@ -8589,10 +8740,111 @@ def self_test_cp5220_receipt() -> None:
     print("CP5220 receipt self-test: passed")
 
 
+def self_test_cp5221() -> None:
+    global ROOT
+    edits = source_edits_cp5221("2027-01-02 02:45")
+    summary_edit = next(edit for edit in edits if edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "replace" and "CP5221 adds" in edit.replacement)
+    crosswalk = summary_edit.replacement
+    product = next(edit.replacement for edit in edits if edit.path == "FTS_PRODUCT_IDEAS.md")
+    benchmark = next(edit.replacement for edit in edits if edit.path == "BENCHMARK.md" and edit.operation == "append")
+    snapshot = next(edit.replacement for edit in edits if edit.path == "CATALOG_ADOPTION.md" and edit.operation == "section-replace")
+    adoption = next(edit.replacement for edit in edits if edit.path == "CATALOG_ADOPTION.md" and edit.operation == "insert-after")
+    cleanup = next(edit.replacement for edit in edits if edit.path == "TMP_TEST_CLEANUP_20261010.md")
+    required = (
+        (product, ("FTS-263", "#3273", "fd4db8d7c65af7c4485c117c03c8e2dbf42c7fe9", "44.7 µs", "38.5 µs", "12% slower", "million random texts", "#6340", "failed")),
+        (crosswalk, ("CP5221", "FTS-263", "compound-word splitter", "persistent posting-map keys", "No exact CP5221 local implementation attempt")),
+        (benchmark, ("CP5221", "#3273", "fd4db8d7c65af7c4485c117c03c8e2dbf42c7fe9", "44.7 µs", "38.5 µs", "RemoveLongFilter", "#6340", "all six cells")),
+        (snapshot, ("1,100 unique IDs", "1,380 source-to-mechanism edges", "1,104 distinct mechanisms", "271 excluded", "CP5221")),
+        (adoption, ("FTS-263", "excluded", "CP5221", "compound-word parts", "posting-map keys")),
+    )
+    missing = [(text[:48], fragment) for text, fragments in required for fragment in fragments if fragment not in text]
+    if missing:
+        raise AssertionError(f"CP5221 source, owner, prior-attempt, or catalog evidence is incomplete: {missing!r}")
+    if summary_edit.anchor in summary_edit.replacement:
+        raise AssertionError("CP5221 crosswalk summary must consume the old CP5220 anchor")
+    if not re.search(r"zero\s+eligible", snapshot) or "No exact CP5221 local implementation attempt" not in crosswalk:
+        raise AssertionError("CP5221 must retain zero eligibility and avoid claiming an exact local attempt")
+    if any(fragment not in cleanup for fragment in ("NameError", "evidence assertions", "complete CP5220 anchor as a prefix", "helper-local variable", "262 supplementary FTS IDs and 1,099 audited IDs", "all six cells", "remaining: []", "No Hatrie implementation")):
+        raise AssertionError("CP5221 failed-attempt and cleanup history is incomplete")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "insert-after" and "| FTS-263 |" in edit.replacement for edit in edits):
+        raise AssertionError("CP5221 crosswalk row is missing")
+    if not any(edit.path == "INSPIRATION_CROSSWALK.md" and "1100 audited IDs" in edit.replacement for edit in edits):
+        raise AssertionError("CP5221 crosswalk gross total is stale")
+    if not any(edit.path == "CATALOG_ADOPTION.md" and edit.operation == "insert-after" and "FTS-263" in edit.replacement for edit in edits):
+        raise AssertionError("CP5221 adoption edge is missing")
+    if not any(edit.path == "make/fts-product-ideas.mk" and "cp5221" in edit.replacement for edit in edits):
+        raise AssertionError("CP5221 Makefile screen default is missing")
+    if not any(edit.path == "GOAL_PROGRESS.md" and edit.anchor == CP5221_PREVIOUS_HEADING for edit in edits):
+        raise AssertionError("CP5221 progress heading is missing")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation in ("insert-before", "section-replace") for edit in edits):
+        raise AssertionError("CP5221 failure and cleanup note is missing")
+
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp5221-verify-test-") as scratch:
+        fixture_root = Path(scratch)
+        for relative in {edit.path for edit in edits}:
+            source_path = ROOT / relative
+            fixture_path = fixture_root / relative
+            fixture_path.parent.mkdir(parents=True, exist_ok=True)
+            atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
+        atomic_write(
+            fixture_root / "GOAL_PROGRESS.md",
+            f"{CP5221_PREVIOUS_HEADING}\n\n{PENDING_CP5221}\n".encode("utf-8"),
+            0o600,
+        )
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            plan("2027-01-02 02:45", True, "cp5221")
+            verify_source_update("2027-01-02 02:45", "cp5221")
+            receipt_cp5221("abcdef1234567890", "2027-01-02 03:00", "0:15")
+            verify_source_update("2027-01-02 02:45", "cp5221")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "CP5221 screened open, non-draft Tantivy PR #3273" not in goal_result or "CP5222 — next distinct" not in goal_result:
+                raise AssertionError("CP5221 receipt completion or handoff failed")
+            if not source_update_receipt_is_complete(cleanup_result, "cp5221"):
+                raise AssertionError("CP5221 source receipt was not recognized")
+        finally:
+            ROOT = original_root
+    print("CP5221 source update self-test: passed")
+
+
+def self_test_cp5221_receipt() -> None:
+    global ROOT
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp5221-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write(
+            fixture_root / "GOAL_PROGRESS.md",
+            f"{CP5221_HEADING}\n\n{PENDING_CP5221}\n".encode("utf-8"),
+            0o600,
+        )
+        cleanup_fixture = CP5221_CLEANUP_PENDING + "\n\n## CP5220 source-inventory validation — 2027-01-01\nolder receipt\n"
+        atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            receipt_cp5221("abcdef1234567890", "2027-01-02 03:00", "0:15")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "CP5221 screened open, non-draft Tantivy PR #3273" not in goal_result or "CP5222 — next distinct" not in goal_result:
+                raise AssertionError("CP5221 receipt completion or handoff self-test failed")
+            if (
+                "Source commit abcdef1234567890" not in cleanup_result
+                or "CP5221 is complete and CP5222 remains open" not in cleanup_result
+                or "exact `/tmp` `hatrie-fts-source-*` scan found no leftovers" not in cleanup_result
+            ):
+                raise AssertionError("CP5221 cleanup receipt evidence is incomplete")
+            if not source_update_receipt_is_complete(cleanup_result, "cp5221"):
+                raise AssertionError("CP5221 receipt was not recognized")
+        finally:
+            ROOT = original_root
+    print("CP5221 receipt self-test: passed")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855", "cp4857", "cp4858", "cp4859", "cp4860", "cp5217", "cp5218", "cp5219", "cp5220"), default="cp5220")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855", "cp4857", "cp4858", "cp4859", "cp4860", "cp5217", "cp5218", "cp5219", "cp5220", "cp5221"), default="cp5221")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -8604,12 +8856,14 @@ def main() -> int:
         self_test()
         self_test_cp5219()
         self_test_cp5220()
+        self_test_cp5221()
         return 0
     if args.receipt_self_test:
         self_test_cp5217_receipt()
         self_test_cp5218_receipt()
         self_test_cp5219_receipt()
         self_test_cp5220_receipt()
+        self_test_cp5221_receipt()
         return 0
     if args.stage == "receipt":
         if args.screen == "cp4810":
@@ -8704,11 +8958,13 @@ def main() -> int:
             receipt_cp5219(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp5220":
             receipt_cp5220(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp5221":
+            receipt_cp5221(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0
-    if not args.snapshot_at or not re.fullmatch(r"2026-12-(?:29|30|31) [0-2][0-9]:[0-5][0-9]|2027-01-01 [0-2][0-9]:[0-5][0-9]", args.snapshot_at):
-        parser.error("--snapshot-at must be 2026-12-29 through 2027-01-01 HH:MM in Asia/Singapore")
+    if not args.snapshot_at or not re.fullmatch(r"2026-12-(?:29|30|31) [0-2][0-9]:[0-5][0-9]|2027-01-0[12] [0-2][0-9]:[0-5][0-9]", args.snapshot_at):
+        parser.error("--snapshot-at must be 2026-12-29 through 2027-01-02 HH:MM in Asia/Singapore")
     if args.stage == "plan":
         plan(args.snapshot_at, False, args.screen)
     elif args.stage == "apply":
