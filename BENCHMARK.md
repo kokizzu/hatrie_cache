@@ -77238,6 +77238,12 @@ and exact equality in B/op and allocs/op. If controls fail, do not time a
 candidate; record the failure and wait for a materially different controlled
 runtime or method.
 
+Before either A/A run, require the existing 32-CPU quiet-host gate: all three
+load averages below 8 and runnable count at most 8. The 2027-01-02 04:11 SGT
+preflight read 9.02/10.21/10.30 with 12 runnable of 6,571. It stopped before
+invoking `benchmark-c210`; no A/A or candidate samples exist. Resume only
+after the host gate passes.
+
 Only after controls pass, implement the type-dispatch hoist and run
 `make -s verify-c210`. Run the same benchmark target and settings through the
 exclusive scheduler. Keep the change only if exact tests/race/vet pass, at
