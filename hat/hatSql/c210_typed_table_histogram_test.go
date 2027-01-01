@@ -4,6 +4,7 @@ import (
 	"math"
 	"strconv"
 	"testing"
+	"time"
 )
 
 func TestTypedTableHistogramBuildsCompactExactIntegerBins(t *testing.T) {
@@ -261,4 +262,43 @@ func histogramBinCount(histogram TypedTableHistogram) int {
 		count += bin.Count
 	}
 	return count
+}
+
+func TestTypedTableHistogramProcessingTTLRecomputes(t *testing.T) {
+	now := time.Unix(100, 0)
+	table, err := NewTypedTable(TypedTableSchema{
+		Name:    "events",
+		Columns: []TypedTableColumn{{Name: "score", Kind: TypedTableInt64}},
+		TTL: TypedTableTTLOptions{
+			Mode:     TypedTableTTLProcessingTime,
+			Lifetime: time.Second,
+			Clock:    func() time.Time { return now },
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := table.Upsert("active", []TypedTableValue{TypedInt64(7)}); err != nil {
+		t.Fatal(err)
+	}
+
+	active, err := table.Histogram("score", TypedTableHistogramOptions{Bins: 4})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if active.RowCount != 1 || active.ValueCount != 1 || histogramBinCount(active) != 1 {
+		t.Fatalf("active TTL histogram = %#v, want one row and one value", active)
+	}
+	if len(table.histogramCache) != 0 {
+		t.Fatalf("TTL histogram cache entries = %d, want 0", len(table.histogramCache))
+	}
+
+	now = now.Add(time.Second)
+	expired, err := table.Histogram("score", TypedTableHistogramOptions{Bins: 4})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if expired.RowCount != 0 || expired.ValueCount != 0 || len(expired.Bins) != 0 {
+		t.Fatalf("expired TTL histogram = %#v, want no active rows", expired)
+	}
 }

@@ -77210,3 +77210,39 @@ exact C210 parity, and the existing performance gates. Current API and
 histogram behavior remain unchanged. The PR status refresh on 2027-01-02
 failed to connect to api.github.com, so the source state above is the last
 successfully captured state.
+
+## CP5224 preregistered C210 type-dispatch probe — 2027-01-02
+
+Candidate: hoist the numeric column-kind dispatch out of the first
+TypedTable.Histogram valid-row scan. Do not change the public API, cached
+path, row visibility, NULL counts, float special-value handling, or bin logic.
+
+The existing focused baseline, `make -s test-c210-histogram`, passed before
+any candidate edit on primary `fb36ebc06a2ca6eac989d166918a227ad6f9410f`:
+19.32 seconds wall time, 0.008 seconds in package tests, no owned temporary
+files. Add a characterization test for processing-time TTL expiry and an
+uncached benchmark only; do not edit production code until unchanged-source
+controls pass.
+
+| Benchmark case | Fixture | Path exercised |
+| --- | --- | --- |
+| `BenchmarkTypedTableHistogramUncached/int64` | 10,000 active int64 rows; processing-time TTL with fixed clock and one-hour lifetime | Cold two-pass histogram recomputed on every call |
+| `BenchmarkTypedTableHistogramUncached/float64` | Same row count and TTL setup with float64 values | Cold two-pass histogram including float finite-value checks |
+| `BenchmarkTypedTableHistogram` | Existing 10,000-row table without TTL | Warm cached snapshot control |
+
+First publish the benchmark/test harness and this plan. Run `benchmark-c210`
+twice on unchanged production code through the exclusive agent-tools bench
+scheduler, with five samples per workload each time. Compare the median ns/op
+for all three cases: require the two same-source medians to agree within 5%
+and exact equality in B/op and allocs/op. If controls fail, do not time a
+candidate; record the failure and wait for a materially different controlled
+runtime or method.
+
+Only after controls pass, implement the type-dispatch hoist and run
+`make -s verify-c210`. Run the same benchmark target and settings through the
+exclusive scheduler. Keep the change only if exact tests/race/vet pass, at
+least one cold type improves by 5% or more, neither other cold type nor the
+warm cached control regresses by more than 3%, and B/op and allocs/op do not
+increase. Otherwise roll back production code and record the measured result.
+Measure A/A and candidate runs on the same 32-CPU host, recording Go version,
+load and runnable counts, wall time, benchmark samples, and cleanup audit.
