@@ -80130,4 +80130,8 @@ without relaxing the gate. Reserve CPU timing for stable controls.
 
 ## CP5219 — Tantivy PR #3408 interleaved DenseUuid sort screen — 2027-01-01
 
+- [x] 2027-01-01 10:45 (0:39) CP5219 refreshed existing FTS-057 from open draft Tantivy PR #3408 at head `9d3b883b41c5291893b48f858b50415955cac0f8`. It adds RLE DenseUuid group/run storage for interleaved sort and merge remapping. The PR body reports eight focused and 1,369 library tests, but current-head workflow #52950654528 failed stable compilation and `test-all` with E0308 at `term_weight.rs:129`; `test-none` and `test-quickwit` were cancelled. No comparative benchmark is reported. Hatrie has no segment-backed generated-ID or interleaved sort/merge owner; generated ranking ties would change its established row-ID tie order. No exact local attempt or matched timing; CH-U48 WAND A/A is unrelated. FTS-057 remains excluded; no source ID, Hatrie code, API, contract, or behavior changed. Final validation passed at FTS 262/262, 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms (590 represented, 270 excluded, 243 held), and zero eligible. Source commit 1f75a2ed93bf69e67611a0eb8ed246246affe5a2 is verified on origin/master with zero ahead/behind.
+
+## CP5220 — next distinct current Redpanda or FTS/Tantivy source screen
+
 - [ ] Screen the next unreviewed production mechanism; reconcile current source status, Hatrie ownership and callers, cross-catalog overlap, prior failures, and performance evidence before considering implementation.
