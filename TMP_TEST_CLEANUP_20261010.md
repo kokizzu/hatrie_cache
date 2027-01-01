@@ -38764,6 +38764,7 @@ was removed and verified absent. All three owned-temp audits returned zero.
 - `make -s verify-catalog-adoption` reported 1,100 IDs, zero unmapped, 1,380 edges, 1,104 mechanisms (590 represented, 271 excluded, 243 held), and zero eligible. Its immediate owned-temp audit returned total 0 and `remaining: []`.
 - `make -s verify-benchmark-md-update` passed. Its immediate owned-temp audit returned total 0 and `remaining: []`; `git diff --check` passed.
 - Immediate owned-temp audits after every validation target returned total 0 and `remaining: []`; no task-owned temporary path needed cleanup. No FTS ID or mechanism was added, and no Hatrie implementation changed.
+- Source commit `0e1bca709b06f45a95dce2aea6d34bb17825ed41` was pushed normally. A post-push fetch verified HEAD, FETCH_HEAD and origin/master all matched, with zero ahead/behind and a clean worktree. CP5222 is complete; CP5223 remains open.
 
 ## CP5220 source-inventory validation — 2027-01-01
 

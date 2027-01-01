@@ -80142,7 +80142,7 @@ without relaxing the gate. Reserve CPU timing for stable controls.
 
 ## CP5222 — Tantivy PR #3413 warmer-GC thread lifetime screen — 2027-01-02
 
-- [ ] Source screen completed locally: Tantivy PR #3413 is a reader-warmer GC-thread lifetime fix with no Hatrie reader-owned GC-loop counterpart and no comparative performance evidence. No source ID, implementation, test, or candidate benchmark was added. Markdown and catalog validation passed; publication receipt remains pending.
+- [x] 2027-01-02 03:29 (0:14) CP5222 screened open, non-draft Tantivy PR #3413 at head `93330461231abfae849dda537709dff19818b731`. The reader-warmer GC loop now exits when its weak state is gone; the PR body reports its regression test and full suite pass, with no comparative performance result. Hatrie has only a synchronous bounded `CacheWarmer`, no reader-owned GC loop, and no production caller; CP4842's panic-containment fix is distinct. Catalog and Markdown checks passed (263/263 FTS rows, 1,100 IDs, zero unmapped, 1,380 edges, 1,104 mechanisms, zero eligible); owned-temp audits were zero. No FTS ID or Hatrie code, test, contract, or behavior changed. Source commit `0e1bca709b06f45a95dce2aea6d34bb17825ed41` is verified on origin/master with zero ahead/behind.
 
 ## CP5223 — next distinct current Redpanda or FTS/Tantivy source screen
 
