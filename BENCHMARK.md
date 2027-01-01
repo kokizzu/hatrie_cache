@@ -77268,3 +77268,31 @@ timing remain unstarted. The two pinned-runner outputs are retained in
 and
 `recovery-artifacts/ch037-nested-map-array-join-paired-aa-v3-20261217/test-20270101T202532.449636Z.log`.
 No production code or behavior changed.
+
+## CP5225 source-only screen — Redpanda PR #31395 — 2027-01-02
+
+GitHub reports the PR open and non-draft, last updated 2026-08-20, at head
+`143a79ccb351d1cf37db93280966c8bb034c88e2` against `dev`. It adds
+`log_eviction_stm::try_sync_kafka_start_offset_override`, which returns a
+ready result when the node is leader and `_insync_term` matches the current
+Raft term; otherwise the original suspending path remains. The partition
+fast path preserves the slow path for read replicas, missing STM, and
+unsynchronized archival state. Two microbenchmarks are added for fetch-offset
+validation and offset-override sync.
+
+The PR body attributes about 4.6% reactor utilization to this call at roughly
+30k partition reads/s, versus about 0.9% before a regression. This is an
+author-reported historical estimate, not an interleaved before/after result
+in the PR. The visible check-run snapshot has successful clang-format and
+triage checks; it does not report the test suite. The repository page says
+the repository was archived read-only on 2026-11-12, while this PR remains
+open.
+
+Hatrie has no Seastar/Raft log-eviction STM, Kafka fetch-offset validation, or
+matching current-term read path. `HTTPReplicator` is a separate application
+transport owner; RPD-211's queued memory-credit lifetime is not per-read sync
+overhead. Searches of production source and prior benchmark/progress history
+found no exact local attempt or failure. There is no comparable Hatrie
+workload, so no Hatrie baseline or candidate timing was run. Add RPD-217 as
+excluded; no code, test, API, contract, or behavior changed. Global eligible
+count remains zero.

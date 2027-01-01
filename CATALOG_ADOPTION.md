@@ -313,6 +313,7 @@ claimed; global eligibility remains zero. See CP5221 in `GOAL_PROGRESS.md`.
 | count-min-merge | C223 C223b | represented | CP4251 | Matching shapes allow saturating counter merges. |
 | count-min-base64-writer | RPD-215 | held | CP4909 | CP4905 normal timer controls closed. CP4908 rejected the 192-counter builder (+1,888 B writer frame) and CP4909 rejected direct three-counter output (+56 B). Require a distinct design without frame growth. |
 | bitmap-storage-fragment-decode | RPD-216 | represented | CP4912 | LevelDB decodes independently padded Roaring and sparse containers directly into record space with checked length and fallback. No replication claim. |
+| fetch-offset-sync-fast-path | RPD-217 | excluded | CP5225 | Redpanda #31395 avoids Seastar coroutine/gate work only when the leader's log-eviction STM is synced in the current term. Hatrie has no Kafka fetch-offset or Raft STM path; the source-only screen has no local timing or exact prior attempt. |
 | tdigest-centroid-codec | C223 C223d | represented | CP4251 | Compact centroid frames validate order and compression before merging. |
 | bounded-topk-merge | C222 | represented | CP4251 | TopK.Merge combines partition states with bounded capacity. |
 | streaming-sketches | CH-039 | represented | CP4251 | Global approximate distinct and percentile queries stream. Grouped shapes retain fallback. |

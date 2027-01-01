@@ -80166,3 +80166,27 @@ The baseline `make -s test-c210-histogram` passed before candidate edits on `fb3
 - [x] 2027-01-02 04:34 (0:00) Quiet-host recheck failed at loads 11.47/10.70/10.37 and 13 runnable on 32 CPUs; no Go or benchmark job was active and no timing started.
 - [ ] Unchanged-source A/A remains blocked until all loads are below 8 and runnable count is at most 8. The earlier 04:11 and later 04:34 checks both failed; no samples exist. Recheck after host recovery.
 - The full `verify-c210` attempt exited 2 at the generic package runner metadata checks after 14.78 seconds; both tests now pass through their dedicated pinned targets. Do not retry that generic command unchanged. No production code changed.
+
+## CP5225 — Redpanda PR #31395 current-term offset-sync screen — 2027-01-02
+
+GitHub reports PR #31395 open and non-draft at head
+`143a79ccb351d1cf37db93280966c8bb034c88e2`, last updated 2026-08-20. Its
+`log_eviction_stm` fast path returns the already-synced offset without
+suspending when leadership and current Raft term match; the partition path
+retains the slow path for read replicas and unsynchronized archival state.
+The PR body attributes roughly 4.6% reactor utilization at ~30k partition
+reads/s versus ~0.9% before a regression. Those are upstream historical
+estimates, not paired benchmark results. It adds two microbenchmarks; the
+visible check runs are clang-format and triage only. The Redpanda repository
+was archived read-only on 2026-11-12, while the PR remains open.
+
+Hatrie has no Seastar/Raft log-eviction STM, Kafka fetch-offset validator, or
+comparable current-term read path. `HTTPReplicator` is a separate transport
+owner; RPD-211's queued memory-credit lifetime is adjacent but distinct.
+Exact-symbol searches found no matching Hatrie attempt or failure. No
+Hatrie workload supports matched baseline/candidate timing, so none ran.
+Classify this distinct source as excluded RPD-217; change no implementation,
+test, API, contract, or behavior. Post-edit catalog validation and
+publication are pending.
+
+- [ ] Finish CP5225 catalog validation and publish the reviewed source-only exclusion to `origin/master`; preserve the CP5224 quiet-host A/A gate.
