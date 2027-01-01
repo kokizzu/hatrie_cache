@@ -80239,4 +80239,4 @@ timing exists. Current totals are 1,103 IDs, 0 unmapped, 1,383 edges, 1,107
 mechanisms (591 represented, 273 excluded, 243 held), and zero eligible.
 No production behavior changed.
 
-- [ ] Validate the FTS-265 crosswalk and catalog totals, publish the represented source screen, and keep prior FTS-206 timings gated.
+- [x] 2027-01-02 05:54 (0:22) Published the FTS-265 represented source screen after ranked tests and all FTS/catalog/crosswalk/Markdown gates passed; owned-temp audit was zero. Source commit `2a03684f0` is verified on origin/master at zero ahead/behind. No Hatrie code changed; prior FTS-206 timing remains gated.
