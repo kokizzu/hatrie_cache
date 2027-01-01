@@ -77252,3 +77252,19 @@ warm cached control regresses by more than 3%, and B/op and allocs/op do not
 increase. Otherwise roll back production code and record the measured result.
 Measure A/A and candidate runs on the same 32-CPU host, recording Go version,
 load and runnable counts, wall time, benchmark samples, and cleanup audit.
+
+Correctness-check follow-up (2027-01-02 04:34 SGT): the first full
+`make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=verify-c210`
+run exited 2 after 14.78 seconds at the generic `test-c210-package` step.
+Its two runner metadata tests need the registered one-CPU runner; do not repeat
+the generic package command unchanged. The dedicated CH030 and CH037 pinned
+runner targets passed both metadata checks. `test-mz035-package` passed the
+remaining package tests in 9.775 seconds, and `race-c210` and `vet-c210` both
+passed. Immediate owned-temp audits were zero; the package target removed its
+exact `/tmp/hatrie-mz035-go.15zP0E` scratch. The 04:34 quiet-host recheck
+still failed (11.47/10.70/10.37, 13 runnable on 32 CPUs), so A/A and candidate
+timing remain unstarted. The two pinned-runner outputs are retained in
+`recovery-artifacts/ch030-dynamic-map-exists-20261217-v4-cpu-gate/test-20270101T202037.195302Z.log`
+and
+`recovery-artifacts/ch037-nested-map-array-join-paired-aa-v3-20261217/test-20270101T202532.449636Z.log`.
+No production code or behavior changed.

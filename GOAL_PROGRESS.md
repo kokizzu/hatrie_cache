@@ -80155,3 +80155,14 @@ The baseline `make -s test-c210-histogram` passed before candidate edits on `fb3
 - [x] 2027-01-02 04:09 (0:14) Added an exact processing-time-TTL expiry characterization and a 10,000-row uncached int64/float64 benchmark, extended the existing C210 runner, and published the preregistered plan. `make -s format-c210` and the post-edit focused C210 test passed (19.49 seconds wall; package tests 0.010 seconds); immediate owned-temp audits were zero. No production code changed. Harness and plan commit `23462c4faad71e6dc621caf3577fdd3841a88bc1` is published and verified at zero ahead/behind.
 - [ ] Run two unchanged-production five-sample A/A benchmark suites through the exclusive bench scheduler. BLOCKED at 2027-01-02 04:11 SGT: load averages were 9.02/10.21/10.30 and 12 of 6,571 tasks were runnable on 32 CPUs, over the existing quiet-host gate of all loads below 8 and at most 8 runnable. The benchmark target did not run and no samples exist. Recheck after host recovery; require medians within 5% and exact allocation parity for both cold types and the warm cached control.
 - [ ] Only after stable A/A, implement the first-scan type dispatch hoist, run `make -s verify-c210`, and compare the same benchmark. Keep only with exact correctness and at least one cold-path median at least 5% faster, no more than 3% regression on either other workload, and no byte/allocation increase; otherwise roll back production code and record results.
+
+### CP5224 verification follow-up — 2027-01-02
+
+- [x] 2027-01-02 04:24 (0:03) Dedicated CH030 pinned runner target passed both pre-pin CPU-count and invalid-setting checks; evidence log retained; scratch audit zero.
+- [x] 2027-01-02 04:28 (0:03) Dedicated CH037 pinned runner harness passed three Python checks, fixture syntax, and six selected Go tests; evidence log retained; scratch audit zero.
+- [x] 2027-01-02 04:31 (0:01) Remaining SQL package suite passed via `test-mz035-package` in 9.775 seconds; both skipped metadata tests passed in the pinned targets; exact `/tmp/hatrie-mz035-go.15zP0E` scratch removed and owned-temp audit zero.
+- [x] 2027-01-02 04:32 (0:01) `make -s race-c210` passed the focused histogram race test; temp audit zero.
+- [x] 2027-01-02 04:33 (0:01) `make -s vet-c210` passed; temp audit zero.
+- [x] 2027-01-02 04:34 (0:00) Quiet-host recheck failed at loads 11.47/10.70/10.37 and 13 runnable on 32 CPUs; no Go or benchmark job was active and no timing started.
+- [ ] Unchanged-source A/A remains blocked until all loads are below 8 and runnable count is at most 8. The earlier 04:11 and later 04:34 checks both failed; no samples exist. Recheck after host recovery.
+- The full `verify-c210` attempt exited 2 at the generic package runner metadata checks after 14.78 seconds; both tests now pass through their dedicated pinned targets. Do not retry that generic command unchanged. No production code changed.
