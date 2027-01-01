@@ -3038,6 +3038,37 @@ CP5219_CLEANUP_PENDING = """## CP5219 source-inventory validation — 2027-01-01
 - Hatrie's `TokenPostingsIndex.MatchRankedInto` orders scores descending and row IDs ascending. No non-test ranked caller, segment-backed fast field, generated segment ID, or interleaved segment-sort/merge owner exists. No exact Hatrie attempt, failure, or matched timing was found; closed CH-U48 WAND A/A evidence is unrelated and was not reused. Keep FTS-057 excluded; do not infer a Hatrie gain or alter ordering/schema/query behavior. No Hatrie code, test, contract, or behavior changed; no local candidate timing ran.
 - Post-edit updater and full catalog gates passed at 2027-01-01 10:41 SGT in 6.99 seconds; immediate owned-temp audits after each target returned total 0 and `remaining: []`. Source publication and completion receipt remain pending."""
 
+PENDING_CP5220 = "- [ ] Screen the next unreviewed production mechanism; reconcile current source status, Hatrie ownership and callers, cross-catalog overlap, prior failures, and performance evidence before considering implementation."
+CP5220_PREVIOUS_HEADING = "## CP5220 — next distinct current Redpanda or FTS/Tantivy source screen"
+CP5220_HEADING = "## CP5220 — Tantivy PR #3279 HLL coupon consistency screen — 2027-01-01"
+
+CP5220_CLEANUP_PENDING = """## CP5220 source-inventory validation — 2027-01-01
+
+- Preflight fetched `origin/master` at 3b4da150ca0493c638d79d3949d27eae22ff6069; HEAD, FETCH_HEAD, and origin/master matched at 0/0, on local master with a clean index and worktree. No task-owned temporary files existed.
+- Baseline source-updater, FTS map/crosswalk, inspiration, adoption, and benchmark Markdown gates passed: 262/262 supplementary FTS rows, 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms (590 represented, 270 excluded, 243 held), zero eligible. Immediate owned-temp audits after every target returned total 0 and `remaining: []`.
+- Test-first CP5220 updater self-test failed as expected before catalog writes because `source_edits_cp5220` was not implemented (`NameError`). The immediate owned-temp audit returned total 0 and `remaining: []`.
+- Current GitHub metadata records open, non-draft Tantivy PR #3279, updated 2026-12-31 02:34:34 UTC, at head `27050d27655e6d2b4e9e9f75a3d6587bb4938705`. Its stated change canonicalizes typed HLL coupons and missing keys across heterogeneous columns/segments; it adds a multi-column cardinality collector. The PR body reports seven red/green correctness cases, 32 cardinality tests, 353 aggregation tests, and lint/format passes. The current-head Unit tests workflow is `action_required`; these body results are not treated as current CI verification. The PR reports no comparative performance result; zero per-document heap allocation is a design claim.
+- Hatrie's `sqlApproximateValueKey` uses `json.Marshal`; SQL approximate-distinct paths feed that exact canonical JSON string to `HyperLogLog.AddJSONString`, and HAG1 state/merge tests preserve the public sketch format. Hatrie skips NULL values and has no segment-local typed fast-field or multi-column `missing` collector. Direct raw domain-tagged coupon bytes would change register states and serialized results. CH-U42/CH-039 are the local HLL owners; FTS-035/065's term-ordinal coupon cache and nested-cardinality proposals are adjacent, distinct methods.
+- CH-039's raw-string distinct experiment failed its resource gate (+2,095 B/op and +129 allocs/op despite 1.64% faster); the earlier HLL batch-adapter candidate closed before candidate timing at its unchanged-source stability gate. Those are separate methods and are not reused as evidence against PR #3279. No exact Hatrie canonical-coupon attempt or matched timing exists.
+- Decision: record the correctness-only source screen in the crosswalk and adoption snapshot, add no FTS ID or mechanism, and keep the global eligible count at zero. A future local no-allocation adaptation requires exact JSON-key, register, HAG1, NULL, error, and merge parity before stable matched controls; no Hatrie code or candidate timing ran.
+- The first post-implementation updater self-test applied CP5220 to its isolated fixture but verification still found the crosswalk summary edit because the replacement retained the exact old text as a prefix. No repository catalog was written; the immediate owned-temp audit returned total 0. The replacement now consumes that anchor while preserving the CP5219 disposition.
+- The next fixture self-test completed apply, verify, receipt, and verify, then its final assertion missed the comma in `open, non-draft`; no repository catalog was written and the immediate owned-temp audit returned total 0. The assertion now matches the reviewed source wording. The updater and receipt self-tests then passed; each immediate owned-temp audit returned total 0 and `remaining: []`.
+- After applying CP5220, the full updater self-test failed in the older CP5219 fixture because it copied the live crosswalk after the CP5220 summary replacement, then expected the earlier CP5218 summary anchor. The first fixture adjustment removed the later summary but still lacked the `Neither screen adds a source ID.` sentence that CP5219 intentionally replaced; the next run failed at the same anchor before writes. Both failures made no repository changes and each immediate owned-temp audit returned total 0 and `remaining: []`. The CP5219 fixture now substitutes that earlier sentence for the later CP5220 summary in its isolated copy.
+- After the crosswalk fixture correction, the CP5219 self-test advanced to its Makefile edit and failed because the live default was already `cp5220`, while the older edit expects `cp5218`. It made no repository changes; its immediate owned-temp audit returned total 0 and `remaining: []`. The fixture now restores `cp5218` only in its isolated Makefile copy before the older update runs.
+- The corrected CP5219 fixture now passes. The next run reached CP5220's self-test and failed because its cleanup assertion incorrectly required the literal fixture Makefile value `FTS_SOURCE_SCREEN ?= cp5218` to appear in the cleanup log. No repository file was written by that failed self-test; the immediate owned-temp audit returned total 0 and `remaining: []`. The assertion now checks cleanup evidence, while the CP5219 fixture validates its Makefile normalization directly.
+- Post-edit updater and catalog validation, source publication, and completion receipt remain pending."""
+
+BENCHMARK_SECTION_CP5220 = """<a id="cp5220-source-screen-tantivy-pr-3279-hll-coupon-consistency-2027-01-01"></a>
+## CP5220 source screen: Tantivy PR #3279 HLL coupon consistency — 2027-01-01
+
+Open, non-draft [Tantivy PR #3279](https://github.com/quickwit-oss/tantivy/pull/3279), updated 2026-12-31 02:34:34 UTC at head `27050d27655e6d2b4e9e9f75a3d6587bb4938705`, canonicalizes HyperLogLog coupon hashing across numeric column types and `missing` keys. It adds a multi-column cardinality collector for one logical JSON field represented by multiple physical columns. The PR body describes stack-only domain-tagged numeric bytes, seven red/green correctness fixtures, 32 cardinality tests, and 353 aggregation tests. Its current-head Unit tests workflow is `action_required`, so the PR-body test claims are not presented as current CI results. No comparative latency or allocation benchmark is reported; zero per-document heap allocation is a design property claim, not a measured Hatrie result.
+
+Hatrie's `hatSql.sqlApproximateValueKey` currently uses `json.Marshal`; `APPROX_COUNT_DISTINCT`, `APPROX_COUNT_DISTINCT_STATE`, and `AUTO_COUNT_DISTINCT` feed the exact JSON string to `HyperLogLog.AddJSONString`. The HAG1 state and merge path makes those register bytes observable and reusable. SQL distinct paths skip NULL inputs; they do not have Tantivy's segment-local typed accessors, dynamic multi-column cardinality collector, or configured `missing` substitution. Directly adopting raw domain-tagged coupon bytes would change register state and HAG1 output. CH-U42 and CH-039 cover Hatrie's existing HLL owners; FTS-035 and FTS-065 cover per-segment ordinal caching and nested-cardinality generalization, which are adjacent but different stages.
+
+Prior failures remain distinct: the CH-039 raw-string distinct prototype failed its resource gate at +2,095 B/op and +129 allocs/op despite a 1.64% CPU gain; the HLL batch-adapter candidate closed at unchanged-source controls before candidate timing. Neither measures this hashing method. No exact Hatrie canonical-coupon attempt or matched timing exists.
+
+No FTS ID or mechanism is added: this is an upstream correctness fix with no comparative performance result and no compatible segment/missing-value owner in Hatrie. Keep the current JSON key and HAG1 semantics. A future no-allocation adaptation is a separate candidate and must first match JSON keys, register states, HAG1 bytes, NULL behavior, errors, and merge results exactly, then pass stable same-workload controls. No Hatrie code, contract, behavior, test, or candidate timing changed."""
+
 
 def adoption_snapshot_cp5219(snapshot_at: str) -> str:
     return f"""## Current audit snapshot — {snapshot_at} SGT
@@ -3052,6 +3083,22 @@ eligible. CP5219 refreshes existing FTS-057 from current draft Tantivy
 count at zero. Keep generated-ID sorting excluded because Hatrie has no
 matching segment owner and the feature changes ordering/schema behavior.
 See CP5219 in `GOAL_PROGRESS.md`."""
+
+
+def adoption_snapshot_cp5220(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,099 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 216/216, and supplementary FTS 262/262. It found zero unmapped
+IDs, 1,379 source-to-mechanism edges, and 1,103 distinct mechanisms:
+590 represented, 270 excluded, 243 held, zero unresolved, and zero
+eligible. CP5220 screened open, non-draft Tantivy PR #3279's typed HLL
+coupon and missing-key correctness changes. Hatrie's SQL HLL uses canonical
+JSON keys and versioned HAG1 state; direct raw coupon adoption would change
+that state. The source reports no comparative performance result. No source
+ID or mechanism is added; global eligibility remains zero. See CP5220 in
+`GOAL_PROGRESS.md`."""
 
 
 BENCHMARK_SECTION_CP5219 = """<a id="cp5219-source-screen-tantivy-pr-3408-interleaved-denseuuid-sort-2027-01-01"></a>
@@ -3517,6 +3564,45 @@ def source_edits_cp5219(snapshot_at: str) -> list[Edit]:
         Edit("GOAL_PROGRESS.md", "replace", CP5219_PREVIOUS_HEADING, CP5219_HEADING),
         cleanup_edit,
         Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "cp5219", old="cp5218"),
+    ]
+
+
+def source_edits_cp5220(snapshot_at: str) -> list[Edit]:
+    old_summary = "CP5219 refreshes existing FTS-057 with draft Tantivy PR #3408 at head `9d3b883b41c5291893b48f858b50415955cac0f8`, recording interleaved DenseUuid sorting and its current compile failure. No source ID or mechanism is added."
+    new_summary = old_summary.replace(
+        "No source ID or mechanism is added.",
+        "CP5219 added no source ID or mechanism.",
+    ) + " CP5220 screens open non-draft Tantivy PR #3279's typed HLL coupon and missing-key correctness changes. Hatrie's JSON-key HAG1 contract has no matching segment-local collector; no comparative performance result exists, so no FTS ID or mechanism is added."
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    if "## CP5220 source-inventory validation — 2027-01-01" in cleanup_text:
+        cleanup_edit = Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP5220 source-inventory validation — 2027-01-01",
+            CP5220_CLEANUP_PENDING,
+            end_marker="## CP5219 source-inventory validation — 2027-01-01",
+        )
+    else:
+        cleanup_edit = Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "insert-before",
+            "## CP5219 source-inventory validation — 2027-01-01",
+            CP5220_CLEANUP_PENDING,
+        )
+    return [
+        Edit("INSPIRATION_CROSSWALK.md", "replace", old_summary, new_summary),
+        Edit(
+            "CATALOG_ADOPTION.md",
+            "section-replace",
+            "## Current audit snapshot — ",
+            adoption_snapshot_cp5220(snapshot_at),
+            end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |",
+        ),
+        Edit("BENCHMARK.md", "append", "## CP5220 source screen:", BENCHMARK_SECTION_CP5220),
+        Edit("GOAL_PROGRESS.md", "replace", CP5220_PREVIOUS_HEADING, CP5220_HEADING),
+        cleanup_edit,
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "cp5220", old="cp5219"),
     ]
 
 
@@ -4076,6 +4162,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810", skip_pending_cleanup
         edits_for_screen = source_edits_cp5218(snapshot_at)
     elif screen == "cp5219":
         edits_for_screen = source_edits_cp5219(snapshot_at)
+    elif screen == "cp5220":
+        edits_for_screen = source_edits_cp5220(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -6791,6 +6879,59 @@ def receipt_cp5219(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP5219 publication receipt and final validation")
 
 
+def receipt_cp5220(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2027-01-01 (?:[01][0-9]|2[0-3]):[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2027-01-01 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        f"- [x] {completed_at} ({elapsed_display}) CP5220 screened open, non-draft Tantivy PR #3279 at head `27050d27655e6d2b4e9e9f75a3d6587bb4938705`. It canonicalizes typed HLL coupons and missing keys across heterogeneous columns/segments and adds a multi-column cardinality collector. The PR body reports red/green correctness tests, 32 cardinality tests, and 353 aggregation tests, but the current-head Unit tests workflow is `action_required`; no comparative performance benchmark is reported. Hatrie's SQL HLL path hashes canonical JSON strings through `HyperLogLog.AddJSONString` and exposes reusable HAG1 states; it has no segment-local typed collector or `missing` substitution. Direct raw coupons would change register and HAG1 output. CH-U42/CH-039 are existing HLL owners; FTS-035/065 are adjacent ordinal-cache/nested-aggregation methods. No exact local attempt or matched timing exists. Keep this correctness-only source outside the optimization ID inventory; no FTS ID, Hatrie code, contract, or behavior changed. Catalog validation passed at FTS 262/262, 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms (590 represented, 270 excluded, 243 held), and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP5220, done))
+    next_item = """## CP5221 — next distinct current Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed production mechanism; check current source status, local ownership and callers, cross-catalog overlap, prior failures, and performance evidence before considering implementation."""
+    if "## CP5221 — next distinct current Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = CP5220_CLEANUP_PENDING.replace(
+        "- Post-edit updater and catalog validation, source publication, and completion receipt remain pending.",
+        f"- Post-edit updater self-test and source-update verification passed; FTS map/crosswalk remained 262/262, adoption reconciliation remained 1,099 IDs, zero unmapped, 1,379 edges, and 1,103 mechanisms (590 represented, 270 excluded, 243 held), zero eligible. Benchmark Markdown validation passed. Every immediate owned-temp audit returned total 0 and `remaining: []`; the exact `/tmp` `hatrie-fts-source-*` directory scan found no leftovers. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP5220 is complete and CP5221 remains open.",
+    )
+    cleanup_text = apply_edit(
+        cleanup_text,
+        Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP5220 source-inventory validation — 2027-01-01",
+            cleanup_done,
+            end_marker="## CP5219 source-inventory validation — 2027-01-01",
+        ),
+    )
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP5220 publication receipt and final validation")
+
+
 def self_test_cp5219_receipt() -> None:
     global ROOT
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp5219-receipt-test-") as scratch:
@@ -8291,11 +8432,26 @@ def self_test_cp5219() -> None:
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp5219-verify-test-") as scratch:
         fixture_root = Path(scratch)
         source_paths = {edit.path for edit in edits}
+        later_crosswalk_summary = next(
+            edit.replacement
+            for edit in source_edits_cp5220("2027-01-01 11:00")
+            if edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "replace"
+        )
         for relative in source_paths:
             source_path = ROOT / relative
             fixture_path = fixture_root / relative
             fixture_path.parent.mkdir(parents=True, exist_ok=True)
             atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
+            if relative == "INSPIRATION_CROSSWALK.md":
+                fixture_text = read_text(fixture_path)
+                fixture_text = fixture_text.replace(later_crosswalk_summary, "Neither screen adds a source ID.", 1)
+                atomic_write(fixture_path, fixture_text.encode("utf-8"), stat.S_IMODE(fixture_path.stat().st_mode))
+            if relative == "make/fts-product-ideas.mk":
+                fixture_text = read_text(fixture_path)
+                fixture_text = fixture_text.replace("FTS_SOURCE_SCREEN ?= cp5220", "FTS_SOURCE_SCREEN ?= cp5218", 1)
+                if "FTS_SOURCE_SCREEN ?= cp5218" not in fixture_text:
+                    raise AssertionError("CP5219 fixture did not restore the previous Makefile default")
+                atomic_write(fixture_path, fixture_text.encode("utf-8"), stat.S_IMODE(fixture_path.stat().st_mode))
         atomic_write(
             fixture_root / "GOAL_PROGRESS.md",
             f"{CP5219_PREVIOUS_HEADING}\n\n{PENDING_CP5219}\n".encode("utf-8"),
@@ -8319,10 +8475,124 @@ def self_test_cp5219() -> None:
     print("CP5219 source update self-test: passed")
 
 
+def self_test_cp5220() -> None:
+    global ROOT
+    edits = source_edits_cp5220("2027-01-01 11:00")
+    crosswalk = next(edit.replacement for edit in edits if edit.path == "INSPIRATION_CROSSWALK.md")
+    benchmark = next(
+        edit.replacement
+        for edit in edits
+        if edit.path == "BENCHMARK.md" and edit.operation == "append"
+    )
+    snapshot = next(
+        edit.replacement
+        for edit in edits
+        if edit.path == "CATALOG_ADOPTION.md" and edit.operation == "section-replace"
+    )
+    cleanup = next(edit.replacement for edit in edits if edit.path == "TMP_TEST_CLEANUP_20261010.md")
+    required = (
+        (crosswalk, ("CP5220", "#3279", "no FTS ID or mechanism is added")),
+        (benchmark, ("CP5220", "#3279", "27050d27655e6d2b4e9e9f75a3d6587bb4938705", "action_required", "No comparative latency or allocation benchmark", "No Hatrie code", "candidate timing changed")),
+        (snapshot, ("1,099 unique IDs", "1,379 source-to-mechanism edges", "1,103 distinct mechanisms", "CP5220")),
+    )
+    missing = [
+        (text[:48], fragment)
+        for text, fragments in required
+        for fragment in fragments
+        if fragment not in text
+    ]
+    if missing:
+        raise AssertionError(f"CP5220 source, local ownership, parity, or catalog evidence is incomplete: {missing!r}")
+    if not re.search(r"zero\s+eligible", snapshot):
+        raise AssertionError("CP5220 global eligible count is missing")
+    if any(
+        fragment not in cleanup
+        for fragment in (
+            "NameError",
+            "replacement retained the exact old text",
+            "missed the comma",
+            "older CP5219 fixture",
+            "Neither screen adds a source ID.",
+            "remaining: []",
+        )
+    ):
+        raise AssertionError("CP5220 test failures and cleanup history are incomplete")
+    if any("FTS-263" in edit.replacement for edit in edits):
+        raise AssertionError("CP5220 correctness-only screen must not add an FTS optimization ID")
+    if not any(edit.path == "make/fts-product-ideas.mk" and "cp5220" in edit.replacement for edit in edits):
+        raise AssertionError("CP5220 Makefile screen default is missing")
+    if not any(edit.path == "GOAL_PROGRESS.md" and edit.operation == "replace" and edit.anchor == CP5220_PREVIOUS_HEADING for edit in edits):
+        raise AssertionError("CP5220 progress heading is missing")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation in ("insert-before", "section-replace") for edit in edits):
+        raise AssertionError("CP5220 cleanup evidence is missing")
+
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp5220-verify-test-") as scratch:
+        fixture_root = Path(scratch)
+        source_paths = {edit.path for edit in edits}
+        for relative in source_paths:
+            source_path = ROOT / relative
+            fixture_path = fixture_root / relative
+            fixture_path.parent.mkdir(parents=True, exist_ok=True)
+            atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
+        atomic_write(
+            fixture_root / "GOAL_PROGRESS.md",
+            f"{CP5220_PREVIOUS_HEADING}\n\n{PENDING_CP5220}\n".encode("utf-8"),
+            0o600,
+        )
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            plan("2027-01-01 11:00", True, "cp5220")
+            verify_source_update("2027-01-01 11:00", "cp5220")
+            receipt_cp5220("abcdef1234567890", "2027-01-01 11:30", "0:30")
+            verify_source_update("2027-01-01 11:00", "cp5220")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "CP5220 screened open, non-draft Tantivy PR #3279" not in goal_result or "CP5221 — next distinct" not in goal_result:
+                raise AssertionError("CP5220 receipt completion or handoff failed")
+            if not source_update_receipt_is_complete(cleanup_result, "cp5220"):
+                raise AssertionError("CP5220 source receipt was not recognized")
+        finally:
+            ROOT = original_root
+    print("CP5220 source update self-test: passed")
+
+
+def self_test_cp5220_receipt() -> None:
+    global ROOT
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp5220-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write(
+            fixture_root / "GOAL_PROGRESS.md",
+            f"{CP5220_HEADING}\n\n{PENDING_CP5220}\n".encode("utf-8"),
+            0o600,
+        )
+        cleanup_fixture = CP5220_CLEANUP_PENDING + "\n\n## CP5219 source-inventory validation — 2027-01-01\nolder receipt\n"
+        atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            receipt_cp5220("abcdef1234567890", "2027-01-01 11:30", "0:30")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "CP5220 screened open, non-draft Tantivy PR #3279" not in goal_result or "CP5221 — next distinct" not in goal_result:
+                raise AssertionError("CP5220 receipt completion or handoff self-test failed")
+            if (
+                "Source commit abcdef1234567890" not in cleanup_result
+                or "CP5220 is complete and CP5221 remains open" not in cleanup_result
+                or "exact `/tmp` `hatrie-fts-source-*` directory scan found no leftovers" not in cleanup_result
+            ):
+                raise AssertionError("CP5220 cleanup receipt evidence is incomplete")
+            if not source_update_receipt_is_complete(cleanup_result, "cp5220"):
+                raise AssertionError("CP5220 receipt was not recognized")
+        finally:
+            ROOT = original_root
+    print("CP5220 receipt self-test: passed")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855", "cp4857", "cp4858", "cp4859", "cp4860", "cp5217", "cp5218", "cp5219"), default="cp5219")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855", "cp4857", "cp4858", "cp4859", "cp4860", "cp5217", "cp5218", "cp5219", "cp5220"), default="cp5220")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -8333,11 +8603,13 @@ def main() -> int:
     if args.self_test:
         self_test()
         self_test_cp5219()
+        self_test_cp5220()
         return 0
     if args.receipt_self_test:
         self_test_cp5217_receipt()
         self_test_cp5218_receipt()
         self_test_cp5219_receipt()
+        self_test_cp5220_receipt()
         return 0
     if args.stage == "receipt":
         if args.screen == "cp4810":
@@ -8430,6 +8702,8 @@ def main() -> int:
             receipt_cp5218(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp5219":
             receipt_cp5219(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp5220":
+            receipt_cp5220(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

@@ -23,18 +23,19 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2027-01-01 10:26 SGT
+## Current audit snapshot — 2027-01-01 11:13 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,099 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 216/216, and supplementary FTS 262/262. It found zero unmapped
 IDs, 1,379 source-to-mechanism edges, and 1,103 distinct mechanisms:
 590 represented, 270 excluded, 243 held, zero unresolved, and zero
-eligible. CP5219 refreshes existing FTS-057 from current draft Tantivy
-#3408 evidence; it adds no ID or mechanism and leaves the global eligible
-count at zero. Keep generated-ID sorting excluded because Hatrie has no
-matching segment owner and the feature changes ordering/schema behavior.
-See CP5219 in `GOAL_PROGRESS.md`.
+eligible. CP5220 screened open, non-draft Tantivy PR #3279's typed HLL
+coupon and missing-key correctness changes. Hatrie's SQL HLL uses canonical
+JSON keys and versioned HAG1 state; direct raw coupon adoption would change
+that state. The source reports no comparative performance result. No source
+ID or mechanism is added; global eligibility remains zero. See CP5220 in
+`GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
