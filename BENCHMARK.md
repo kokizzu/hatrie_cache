@@ -77296,3 +77296,28 @@ found no exact local attempt or failure. There is no comparable Hatrie
 workload, so no Hatrie baseline or candidate timing was run. Add RPD-217 as
 excluded; no code, test, API, contract, or behavior changed. Global eligible
 count remains zero.
+
+## CP5226 source-only screen — Tantivy PR #3405 numeric JSON range bounds — 2027-01-02
+
+GitHub reports the PR open and non-draft, last updated 2026-12-30, at head
+`cdae4c6a4eb5a111218fb9c52b592aa869804484` against `main`. It changes JSON
+fast-field range-bound conversion across f64, i64, and u64 columns. The PR
+body reports reproducing out-of-range, fractional, NaN, and beyond-2^53
+conversion errors, followed by 37 passing range-query tests and a clean
+rustfmt check. It reports no comparative performance result; these are
+upstream claims, not Hatrie measurements.
+
+Hatrie's `sqlColumnarNumericPredicateKernel` converts packed int64 values to
+float64 and compares them with the SQL float64 bound through
+`sqlColumnarNumericMatches`. This is related numeric query code, but it does
+not use Tantivy's JSON fast-field boundary transform or an unsigned u64
+column. FTS-226 handles min-relative bitpacked upper-bound normalization;
+FTS-211 handles direct min/max segment pruning. CH-048 numeric-OR A/A
+instability is a separate workload and stays closed; no exact boundary
+conversion attempt or failure was found.
+
+Add FTS-264 as an excluded correctness conversion. A type-exact port would
+change current results at conversion boundaries and has no matched Hatrie
+performance evidence, so it is outside this behavior-preserving optimization
+screen. No local baseline or candidate timing ran, and no Hatrie code, test,
+API, contract, or behavior changed. Global eligible count remains zero.

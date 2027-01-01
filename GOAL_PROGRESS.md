@@ -80190,3 +80190,25 @@ test, API, contract, or behavior. Post-edit catalog validation and
 publication are pending.
 
 - [x] 2027-01-02 05:02 (0:08) CP5225 source screen and publication — Redpanda 217/217; all 1,101 IDs mapped; 1,381 edges and 1,105 mechanisms (590 represented, 272 excluded, 243 held); zero eligible. Catalog and Markdown validators passed and the owned-temp audit was empty. Commit `649ffef77` is verified on origin/master at zero ahead/behind. CP5224 A/A remains gated on quiet-host recovery.
+
+## CP5226 — Tantivy PR #3405 numeric JSON range-bound conversion screen — 2027-01-02
+
+Current open PR #3405 is at head `cdae4c6a4eb5a111218fb9c52b592aa869804484`.
+It fixes out-of-range, fractional, NaN, and >2^53 boundary conversions for
+JSON fast-field range queries over f64/i64/u64 columns. Its body reports
+failure reproduction, 37 passing range tests, and rustfmt; no performance
+comparison is reported. The range and Block-WAND PR #3386 had already been
+screened with #3387 under FTS-004 in CP4805, so that completed review is not
+repeated.
+
+Hatrie's packed int64 predicate converts values to float64 before comparing
+against a float64 SQL bound. The local numeric query owner is adjacent but
+does not implement Tantivy's typed JSON fast-field conversion. FTS-226 is
+min-relative bitpacked bound normalization; FTS-211 is min/max segment
+pruning. The closed CH-048 numeric OR A/A measured a different method and is
+not reused. No exact boundary-conversion attempt or matched Hatrie timing
+exists. FTS-264 is recorded as an excluded correctness conversion because a
+type-exact port changes current boundary results and has no performance
+evidence. No implementation, test, API, contract, or behavior changed.
+
+- [ ] Validate the CP5226 FTS-264 mapping, publish the source-only exclusion, and keep the CH-048 timing closure intact.
