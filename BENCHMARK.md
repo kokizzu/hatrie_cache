@@ -77352,3 +77352,26 @@ closed schedules unchanged; no exact PR #3323 attempt exists. Global totals
 are now 1,103 IDs, 0 unmapped, 1,383 edges, 1,107 mechanisms (591 represented,
 273 excluded, 243 held), and zero eligible. No Hatrie production code,
 contract, or behavior changed.
+
+## CP5228 source-only screen — Tantivy PR #3379 DisjunctionMaxCombiner tests — 2027-01-02
+
+Open, non-draft PR #3379 at head
+`7c45249ec5e74598d6d815431c0ee09337a54c08` changes only tests in
+`src/query/score_combiner.rs` (+34 lines). One test checks that scores 1, 4, 2,
+and 4 produce 4 with a zero tie breaker and 5.75 with a 0.25 tie breaker. A
+second checks that `clear` drops prior scores while retaining the configured
+tie breaker. The PR description says both tests passed, describes temporary
+mutations that each failed the expected regression test and were restored, and
+reports `cargo test --lib` passing 1,363 tests with eight ignored, clippy
+passing, and rustfmt passing. These are upstream-reported results.
+
+Hatrie's `TokenPostingsIndex.MatchRankedInto` ranks one flat postings index by
+score descending and row ID ascending. No DisjunctionMax query combiner or
+score-aggregation owner was found. Existing FTS-067 concerns threshold ties
+when merging per-segment top-K results, a different production path. No exact
+local DisjunctionMax attempt or matched timing exists, and PR #3379 reports no
+performance result. Since the PR changes only tests and adds no production
+mechanism, it adds no FTS ID or adoption edge. Global totals remain 1,103 IDs,
+0 unmapped, 1,383 edges, 1,107 mechanisms (591 represented, 273 excluded,
+243 held), and zero eligible. No Hatrie code, test, API, contract, or behavior
+changed.

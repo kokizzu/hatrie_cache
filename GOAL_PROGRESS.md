@@ -80240,3 +80240,24 @@ mechanisms (591 represented, 273 excluded, 243 held), and zero eligible.
 No production behavior changed.
 
 - [x] 2027-01-02 05:54 (0:22) Published the FTS-265 represented source screen after ranked tests and all FTS/catalog/crosswalk/Markdown gates passed; owned-temp audit was zero. Source commit `2a03684f0` is verified on origin/master at zero ahead/behind. No Hatrie code changed; prior FTS-206 timing remains gated.
+
+## CP5228 — Tantivy PR #3379 DisjunctionMaxCombiner test-only screen — 2027-01-02
+
+Open, non-draft PR #3379 at head `7c45249ec5e74598d6d815431c0ee09337a54c08`
+changes only 34 lines of tests in `src/query/score_combiner.rs`. It checks the
+DisjunctionMax score with tied maxima and confirms `clear` preserves the tie
+breaker while clearing accumulated scores. The PR description reports both
+tests passing, two deliberate implementation mutations failing their expected
+regressions before being restored, 1,363 library tests passing with eight
+ignored, and successful clippy/rustfmt checks. These are upstream reports.
+
+Hatrie's `MatchRankedInto` ranks one flat postings index by descending score
+and ascending row ID. No DisjunctionMax combiner or score aggregation owner was
+found. Existing FTS-067 covers threshold ties during a per-segment top-K merge,
+not this score-combiner path. The PR adds no production algorithm, reports no
+performance result, and has no exact Hatrie attempt or matched timing. No FTS
+ID or adoption edge is added. Catalog totals remain 1,103 IDs, 0 unmapped,
+1,383 edges, 1,107 mechanisms (591 represented, 273 excluded, 243 held), and
+zero eligible. No local test, timing, code, or behavior changed.
+
+- [ ] Validate the CP5228 source note and crosswalk; publish the test-only screen without adding an optimization ID or rerunning unrelated timing schedules.
