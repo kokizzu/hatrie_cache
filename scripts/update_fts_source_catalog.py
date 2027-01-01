@@ -3013,6 +3013,59 @@ CP4857_CLEANUP_PENDING = """## CP4857 source-inventory validation — 2026-12-30
 - Final post-edit validation passed: updater self-test; FTS map and crosswalk 255/255; adoption tests 8/8; 1,090 IDs, zero unmapped, 1,369 edges, 1,094 mechanisms (589 represented, 266 excluded, 239 held), zero unresolved, zero eligible; inspiration 652 primary IDs; and benchmark Markdown validation. Every immediate owned-temp audit returned total 0 and `remaining: []`.
 - Source commit publication and completion receipt remain pending."""
 
+PENDING_CP5219 = "- [ ] Screen the next unreviewed production mechanism; reconcile current source status, Hatrie ownership and callers, cross-catalog overlap, prior failures, and performance evidence before considering implementation."
+CP5219_PREVIOUS_HEADING = "## CP5219 — next distinct current Redpanda or FTS/Tantivy source screen"
+CP5219_HEADING = "## CP5219 — Tantivy PR #3408 interleaved DenseUuid sort screen — 2027-01-01"
+
+FTS_057_CP5219 = """| FTS-057 | Tantivy 0.27 generates per-segment tie-breaker fast fields with consecutive values from a random offset, preserved across merges. Open draft PR [#3395](https://github.com/quickwit-oss/tantivy/pull/3395) generalizes the tie-breaker to opt-in 32/128-bit SequentialId fields. Open draft PR [#3401](https://github.com/quickwit-oss/tantivy/pull/3401) adds generated 128-bit DenseUuid document IDs stored as per-field `(id_start, num_docs)` ranges. Open draft PR [#3408](https://github.com/quickwit-oss/tantivy/pull/3408), updated 2026-12-31 10:46 UTC at head `9d3b883b41c5291893b48f858b50415955cac0f8` (two commits, 41 files, +2,202/-61; based on main `9a9b7e4510e9729c704e8127f9bb4c645fc1f173`), builds on #3401 and adds interleaved `sort_by_field` support with `group_starts: Vec<u128>` and RLE `DenseUuidRun { group_id, is_alive, run_len }`. Stacked merges use an O(runs) path; deleted and shuffled mappings are re-encoded in one pass, with per-group range rejection and a `DenseUuidCursor` for sorted/batch reads. The PR body reports eight focused and 1,369 library tests passing, but current-head GitHub run #52950654528 failed `test-all` and stable compilation with E0308 at `src/query/term_query/term_weight.rs:129:26`; `test-none` and `test-quickwit` were cancelled. No comparative performance benchmark is reported. | Hatrie's `TokenPostingsIndex.MatchRankedInto` orders by descending score and then ascending row ID. There is no segment-backed FTS fast field, generated segment ID, interleaved field-sort/merge owner, or non-test ranked-index caller. `SQLDecimal128` is signed decimal arithmetic/RowBinary, not generic U128 fast-field storage. | CP5219 refreshes the existing FTS-057 generated-ID mechanism with #3408's RLE representation and interleaved sorting. No exact Hatrie implementation, failed candidate, or matched timing exists; the closed CH-U48 WAND A/A schedule is a different owner and was not reused. The current upstream compile/test failure is recorded as source-side evidence, not a Hatrie result. Direct transfer adds schema, query, sort, and merge behavior and generated ranking ties would replace Hatrie's established row-ID tie order. Keep excluded; no source ID or mechanism is added. No Hatrie code, API, contract, or behavior changed. |"""
+
+FTS_057_CROSSWALK_CP5219 = """| FTS-057 | `CH-U48` owns ranked FTS but has no segment-generated tie-breaker; `CH-U18` is primary-key mark pruning, not a sort key. | `CH-048` has typed predicate kernels, not per-segment FTS sort fields. | `CH-25`/`CH-26` own token postings; neither adds a generated sort field or segment merge. | `T218` is an ordered TREE index, not a generated per-segment FTS tie-breaker. | None: Hatrie has no local FTS segment-sort owner. | CP5219 refreshes FTS-057 from open draft Tantivy #3408 at head `9d3b883b41c5291893b48f858b50415955cac0f8`. The follow-up adds an RLE group/run representation for interleaved DenseUuid sorting and merge remapping; its PR body reports tests, but current-head CI fails stable compilation and `test-all` with E0308 in `term_weight.rs:129`, while two other jobs are cancelled. It supplies no comparative performance benchmark. Hatrie has no generated segment ID or interleaved segment-sort owner; `MatchRankedInto` preserves score-descending and row-ID-ascending order. No exact local attempt or timing exists; the CH-U48 WAND A/A closure is unrelated. | Keep FTS-057 excluded: the feature introduces schema/query/sort/merge behavior and generated ranking ties change current ordering. FTS-223/224 and the closed WAND schedule remain separate. No source ID or mechanism is added. |"""
+
+ADOPTION_GENERATED_RANKING_CP5219 = """| generated-ranking-ties | FTS-057 | excluded | CP5219 | Tantivy #3408 adds RLE interleaved DenseUuid sorting and merge remapping, stacked on generated-ID work. Current-head CI run #52950654528 fails stable compilation and `test-all` with E0308 in `term_weight.rs:129`; other test jobs were cancelled. No comparative benchmark is reported. Hatrie has no segment-backed generated-ID owner, and generated tie values would change its row-ID tie order. No exact local attempt or timing; keep excluded without adding an ID. |"""
+
+CP5219_CLEANUP_PENDING = """## CP5219 source-inventory validation — 2027-01-01
+
+- Resume preflight fetched `origin/master` at `54db8d51d51007242b56d250bdbba69b96738196`; `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, only local `master`, and a clean index/worktree. The previously classified ignored local paths remain preserved.
+- Baseline updater/receipt self-tests, FTS map, crosswalk and inspiration tests, adoption tests, global reconciliation, and benchmark Markdown validation passed in 5.46 seconds total at FTS 262/262, 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms (590 represented, 270 excluded, 243 held), zero eligible. Every immediate owned-temp audit returned total 0 and `remaining: []`.
+- Test-first CP5219 updater self-test failed before catalog writes as expected because `source_edits_cp5219` was not implemented yet (`NameError`); the immediate temp audit returned total 0 and `remaining: []`.
+- The first implementation self-test stopped before fixture writes because several evidence assertions expected wording or line breaks that did not match the source cells, and the adoption summary omitted the current CI run ID. The assertions and row evidence were reconciled to the fetched source; the immediate temp audit returned total 0 and `remaining: []`.
+- The next self-test stopped in the temporary fixture with `UnboundLocalError` because `ROOT` was not declared global in the CP5219 fixture test. The declaration was added; the rerun passed and its immediate temp audit returned total 0 and `remaining: []`.
+- The first live read-only plan stopped before writes because the pending-line anchor used by the initial updater draft was absent from current `GOAL_PROGRESS.md`. It now replaces the existing CP5219 heading directly; the immediate temp audit returned total 0 and `remaining: []`.
+- The next read-only plan exposed an extra blank line from inserting a second heading above the existing section. No apply occurred; the updater now replaces the existing heading, and the immediate temp audit returned total 0 and `remaining: []`.
+- The first post-edit full updater gate stopped in the historical CP5218 fixture because the newer CP5219 crosswalk summary had replaced CP5218's prior anchor. No catalog file was written by the self-test; its immediate temp audit returned total 0 and `remaining: []`. The fixture now seeds CP5217-era crosswalk and Makefile inputs before replaying CP5218.
+- Current GitHub metadata records open draft Tantivy PR #3408, updated 2026-12-31 10:46:37 UTC at head `9d3b883b41c5291893b48f858b50415955cac0f8` (two commits, 41 files, +2,202/-61). It builds on #3401 and adds an RLE DenseUuid group/run layout, interleaved sort support, merge remapping, range rejection, and cursor-based batch reads. No comparative benchmark is reported.
+- Current-head workflow run #52950654528 failed stable compilation and `test-all` at `src/query/term_query/term_weight.rs:129:26`: `callback(&[scorer.doc()])` supplied `&[u32; 1]` where `StrictlySortedU32Slice<'_>` was expected. `test-none` and `test-quickwit` were cancelled. The PR body reports focused and library test passes, which do not resolve the current failed run.
+- Hatrie's `TokenPostingsIndex.MatchRankedInto` orders scores descending and row IDs ascending. No non-test ranked caller, segment-backed fast field, generated segment ID, or interleaved segment-sort/merge owner exists. No exact Hatrie attempt, failure, or matched timing was found; closed CH-U48 WAND A/A evidence is unrelated and was not reused. Keep FTS-057 excluded; do not infer a Hatrie gain or alter ordering/schema/query behavior. No Hatrie code, test, contract, or behavior changed; no local candidate timing ran.
+- Post-edit updater and full catalog gates passed at 2027-01-01 10:41 SGT in 6.99 seconds; immediate owned-temp audits after each target returned total 0 and `remaining: []`. Source publication and completion receipt remain pending."""
+
+
+def adoption_snapshot_cp5219(snapshot_at: str) -> str:
+    return f"""## Current audit snapshot — {snapshot_at} SGT
+
+`make -s verify-catalog-adoption` reconciled 1,099 unique IDs across
+Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
+Redpanda 216/216, and supplementary FTS 262/262. It found zero unmapped
+IDs, 1,379 source-to-mechanism edges, and 1,103 distinct mechanisms:
+590 represented, 270 excluded, 243 held, zero unresolved, and zero
+eligible. CP5219 refreshes existing FTS-057 from current draft Tantivy
+#3408 evidence; it adds no ID or mechanism and leaves the global eligible
+count at zero. Keep generated-ID sorting excluded because Hatrie has no
+matching segment owner and the feature changes ordering/schema behavior.
+See CP5219 in `GOAL_PROGRESS.md`."""
+
+
+BENCHMARK_SECTION_CP5219 = """<a id="cp5219-source-screen-tantivy-pr-3408-interleaved-denseuuid-sort-2027-01-01"></a>
+## CP5219 source screen: Tantivy PR #3408 interleaved DenseUuid sorting — 2027-01-01
+
+Current GitHub metadata records [Tantivy PR #3408](https://github.com/quickwit-oss/tantivy/pull/3408) as open and draft, updated 2026-12-31 10:46:37 UTC at head `9d3b883b41c5291893b48f858b50415955cac0f8`, based on main `9a9b7e4510e9729c704e8127f9bb4c645fc1f173`. It is stacked on #3401. Its second commit adds interleaved `sort_by_field` support using `group_starts: Vec<u128>` and RLE `DenseUuidRun { group_id: u16, is_alive: bool, run_len: u32 }`. Stacked merges use an O(runs) fast path; deleted and shuffled mappings use one-pass remapping. Reads reject groups by ID range and use `DenseUuidCursor` for sorted/batch access. Sort keys use a packed group-rank/offset with exact fallback for overlapping groups, and `.uuid` deserialization checks capacity/arithmetic. The PR body reports eight focused tests and 1,369 library tests passed, but that is not the current CI result.
+
+Current-head workflow run [#52950654528](https://github.com/quickwit-oss/tantivy/actions/runs/52950654528), created 2026-12-31 10:46:42 UTC, concluded failure. `test-all` and stable compilation failed with Rust E0308 at `src/query/term_query/term_weight.rs:129:26`: `callback(&[scorer.doc()])` passed `&[u32; 1]` where `StrictlySortedU32Slice<'_>` was expected. `test-none` and `test-quickwit` were cancelled. This is a source-side failure; no Hatrie candidate was built or tested. The PR gives no comparative performance benchmark.
+
+Hatrie's closest ranked owner is `TokenPostingsIndex.MatchRankedInto`, which orders by descending score and then ascending row ID. There is no segment-backed FTS fast field, generated segment ID, interleaved sort/merge owner, or non-test ranked caller. `SQLDecimal128` is signed decimal arithmetic/RowBinary, not a generic U128 fast field. FTS-223/224 are adjacent U128 dependencies, not local generated-ID support. No exact FTS-057 Hatrie implementation, failed candidate, or matched timing exists; the closed CH-U48 WAND A/A schedule is a different owner and was not reused.
+
+Keep the source pattern under existing FTS-057 and excluded from direct Hatrie transfer. It adds schema, query, sort, and merge behavior, and using generated values for ranked ties would change Hatrie's established row-ID tie order. No source ID or mechanism is added. No Hatrie code, parity test, API, contract, or behavior changed; no local benchmark or candidate timing ran."""
+
+
 def adoption_snapshot_cp4857(snapshot_at: str) -> str:
     return f"""## Current audit snapshot — {snapshot_at} SGT
 
@@ -3419,6 +3472,51 @@ def source_edits_cp5218(snapshot_at: str) -> list[Edit]:
             end_marker="## CP5217 source-inventory validation — 2026-12-31",
         ),
         Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "cp5218", old="cp5217"),
+    ]
+
+
+def source_edits_cp5219(snapshot_at: str) -> list[Edit]:
+    old_summary = "CP5218 refreshed existing FTS-061 with Tantivy PR #3406 at head `b923a4feef6b52caf87405c02b277d27a6f3990c`; both mechanisms remain excluded. Neither screen adds a source ID."
+    new_summary = "CP5218 refreshed existing FTS-061 with Tantivy PR #3406 at head `b923a4feef6b52caf87405c02b277d27a6f3990c`; both mechanisms remain excluded. CP5219 refreshes existing FTS-057 with draft Tantivy PR #3408 at head `9d3b883b41c5291893b48f858b50415955cac0f8`, recording interleaved DenseUuid sorting and its current compile failure. No source ID or mechanism is added."
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    if "## CP5219 source-inventory validation — 2027-01-01" in cleanup_text:
+        cleanup_edit = Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP5219 source-inventory validation — 2027-01-01",
+            CP5219_CLEANUP_PENDING,
+            end_marker="## CP5218 source-inventory validation — 2027-01-01",
+        )
+    else:
+        cleanup_edit = Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "insert-before",
+            "## CP5218 source-inventory validation — 2027-01-01",
+            CP5219_CLEANUP_PENDING,
+        )
+    return [
+        Edit(
+            "FTS_PRODUCT_IDEAS.md",
+            "replace",
+            "Supplementary seed map with 260 patterns; FTS-063 source evidence refreshed on 2026-12-31.",
+            "Supplementary seed map with 262 patterns; FTS-063 source evidence refreshed on 2026-12-31; FTS-057 source evidence refreshed on 2027-01-01.",
+        ),
+        Edit("FTS_PRODUCT_IDEAS.md", "line-set", "| FTS-057 |", FTS_057_CP5219),
+        Edit("INSPIRATION_CROSSWALK.md", "replace", old_summary, new_summary),
+        Edit("INSPIRATION_CROSSWALK.md", "line-set", "| FTS-057 |", FTS_057_CROSSWALK_CP5219),
+        Edit(
+            "CATALOG_ADOPTION.md",
+            "section-replace",
+            "## Current audit snapshot — ",
+            adoption_snapshot_cp5219(snapshot_at),
+            end_marker="| Mechanism | Source IDs | State | Evidence | Disposition |",
+        ),
+        Edit("CATALOG_ADOPTION.md", "line-set", "| generated-ranking-ties |", ADOPTION_GENERATED_RANKING_CP5219),
+        Edit("BENCHMARK.md", "append", "## CP5219 source screen:", BENCHMARK_SECTION_CP5219),
+        Edit("GOAL_PROGRESS.md", "replace", CP5219_PREVIOUS_HEADING, CP5219_HEADING),
+        cleanup_edit,
+        Edit("make/fts-product-ideas.mk", "line-replace", "FTS_SOURCE_SCREEN ?= ", "cp5219", old="cp5218"),
     ]
 
 
@@ -3976,6 +4074,8 @@ def planned_files(snapshot_at: str, screen: str = "cp4810", skip_pending_cleanup
         edits_for_screen = source_edits_cp5217(snapshot_at)
     elif screen == "cp5218":
         edits_for_screen = source_edits_cp5218(snapshot_at)
+    elif screen == "cp5219":
+        edits_for_screen = source_edits_cp5219(snapshot_at)
     else:
         raise ValueError(f"unknown source screen {screen!r}")
     grouped: dict[str, list[Edit]] = {}
@@ -6638,6 +6738,89 @@ def receipt_cp5218(source_commit: str, completed_at: str, elapsed: str) -> None:
     print("Recorded CP5218 publication receipt and final validation")
 
 
+def receipt_cp5219(source_commit: str, completed_at: str, elapsed: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{7,40}", source_commit):
+        raise ValueError("source commit must be a hexadecimal Git SHA")
+    if not re.fullmatch(r"2027-01-01 (?:[01][0-9]|2[0-3]):[0-5][0-9]", completed_at):
+        raise ValueError("completion time must be 2027-01-01 HH:MM in Asia/Singapore")
+    if not re.fullmatch(r"(?:[0-9]+:)?[0-5][0-9]", elapsed):
+        raise ValueError("elapsed time must use H:MM or MM format")
+
+    elapsed_display = elapsed if ":" in elapsed else f"0:{elapsed}"
+    done = (
+        f"- [x] {completed_at} ({elapsed_display}) CP5219 refreshed existing FTS-057 from open draft Tantivy PR #3408 at head `9d3b883b41c5291893b48f858b50415955cac0f8`. It adds RLE DenseUuid group/run storage for interleaved sort and merge remapping. The PR body reports eight focused and 1,369 library tests, but current-head workflow #52950654528 failed stable compilation and `test-all` with E0308 at `term_weight.rs:129`; `test-none` and `test-quickwit` were cancelled. No comparative benchmark is reported. Hatrie has no segment-backed generated-ID or interleaved sort/merge owner; generated ranking ties would change its established row-ID tie order. No exact local attempt or matched timing; CH-U48 WAND A/A is unrelated. FTS-057 remains excluded; no source ID, Hatrie code, API, contract, or behavior changed. Final validation passed at FTS 262/262, 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms (590 represented, 270 excluded, 243 held), and zero eligible. Source commit {source_commit} is verified on origin/master with zero ahead/behind."
+    )
+    goal_path = ROOT / "GOAL_PROGRESS.md"
+    goal_text = read_text(goal_path)
+    if done not in goal_text:
+        goal_text = apply_edit(goal_text, Edit("GOAL_PROGRESS.md", "replace", PENDING_CP5219, done))
+    next_item = """## CP5220 — next distinct current Redpanda or FTS/Tantivy source screen
+
+- [ ] Screen the next unreviewed production mechanism; reconcile current source status, Hatrie ownership and callers, cross-catalog overlap, prior failures, and performance evidence before considering implementation."""
+    if "## CP5220 — next distinct current Redpanda or FTS/Tantivy source screen" not in goal_text:
+        goal_text = goal_text.rstrip() + "\n\n" + next_item + "\n"
+
+    cleanup_path = ROOT / "TMP_TEST_CLEANUP_20261010.md"
+    cleanup_text = read_text(cleanup_path)
+    cleanup_done = CP5219_CLEANUP_PENDING.replace(
+        "- Post-edit updater and full catalog gates passed at 2027-01-01 10:41 SGT in 6.99 seconds; immediate owned-temp audits after each target returned total 0 and `remaining: []`. Source publication and completion receipt remain pending.",
+        f"- Post-edit updater self-test and source-update verification passed; FTS, crosswalk, adoption, inspiration, and benchmark Markdown gates passed at FTS 262/262, 1,099 IDs, zero unmapped, 1,379 edges, 1,103 mechanisms (590 represented, 270 excluded, 243 held), and zero eligible. Owned-temp audits returned total 0 and `remaining: []`. Source commit {source_commit} is verified on origin/master with zero ahead/behind; CP5219 is complete and CP5220 remains open.",
+    )
+    cleanup_text = apply_edit(
+        cleanup_text,
+        Edit(
+            "TMP_TEST_CLEANUP_20261010.md",
+            "section-replace",
+            "## CP5219 source-inventory validation — 2027-01-01",
+            cleanup_done,
+            end_marker="## CP5218 source-inventory validation — 2027-01-01",
+        ),
+    )
+
+    changed = [(goal_path, goal_text), (cleanup_path, cleanup_text)]
+    originals = [(path, path.read_bytes(), stat.S_IMODE(path.stat().st_mode)) for path, _ in changed]
+    written: list[tuple[Path, bytes, int]] = []
+    try:
+        for (path, content), (_, before, mode) in zip(changed, originals):
+            atomic_write(path, content.encode("utf-8"), mode)
+            written.append((path, before, mode))
+    except Exception:
+        for path, before, mode in reversed(written):
+            atomic_write(path, before, mode)
+        raise
+    print("Recorded CP5219 publication receipt and final validation")
+
+
+def self_test_cp5219_receipt() -> None:
+    global ROOT
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp5219-receipt-test-") as scratch:
+        fixture_root = Path(scratch)
+        atomic_write(
+            fixture_root / "GOAL_PROGRESS.md",
+            f"{CP5219_HEADING}\n\n{PENDING_CP5219}\n".encode("utf-8"),
+            0o600,
+        )
+        cleanup_fixture = CP5219_CLEANUP_PENDING + "\n\n## CP5218 source-inventory validation — 2027-01-01\nolder receipt\n"
+        atomic_write(fixture_root / "TMP_TEST_CLEANUP_20261010.md", cleanup_fixture.encode("utf-8"), 0o600)
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            receipt_cp5219("abcdef1234567890", "2027-01-01 10:30", "0:08")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "CP5219 refreshed existing FTS-057" not in goal_result or "CP5220 — next distinct" not in goal_result:
+                raise AssertionError("CP5219 receipt completion or handoff failed")
+            if "Source commit abcdef1234567890" not in cleanup_result or "CP5219 is complete and CP5220 remains open" not in cleanup_result:
+                raise AssertionError("CP5219 cleanup receipt self-test failed")
+            if not source_update_receipt_is_complete(cleanup_result, "cp5219"):
+                raise AssertionError("CP5219 completed receipt recognition failed")
+            if source_update_receipt_is_complete(CP5219_CLEANUP_PENDING, "cp5219"):
+                raise AssertionError("CP5219 pending cleanup was mistaken for a completed receipt")
+        finally:
+            ROOT = original_root
+    print("CP5219 receipt self-test: passed")
+
+
 def self_test_cp5218_receipt() -> None:
     global ROOT
     with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp5218-receipt-test-") as scratch:
@@ -7320,6 +7503,29 @@ def self_test() -> None:
             fixture_path = fixture_root / relative
             fixture_path.parent.mkdir(parents=True, exist_ok=True)
             atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
+        historical_crosswalk_edits = [
+            edit
+            for edit in cp5218_edits
+            if edit.path == "INSPIRATION_CROSSWALK.md" and edit.operation == "replace"
+        ]
+        historical_crosswalk = "\n".join(
+            [edit.anchor for edit in historical_crosswalk_edits]
+            + ["| FTS-061 | pre-CP5218 crosswalk fixture row |"]
+        ) + "\n"
+        atomic_write(
+            fixture_root / "INSPIRATION_CROSSWALK.md",
+            historical_crosswalk.encode("utf-8"),
+            0o600,
+        )
+        historical_makefile_edit = next(
+            edit for edit in cp5218_edits if edit.path == "make/fts-product-ideas.mk"
+        )
+        historical_makefile = f"{historical_makefile_edit.anchor}{historical_makefile_edit.old}\n"
+        atomic_write(
+            fixture_root / "make/fts-product-ideas.mk",
+            historical_makefile.encode("utf-8"),
+            0o600,
+        )
         goal_seed = f"{PENDING_CP5218}\n"
         atomic_write(fixture_root / "GOAL_PROGRESS.md", goal_seed.encode("utf-8"), 0o600)
         original_root = ROOT
@@ -8023,10 +8229,100 @@ def self_test() -> None:
     print("FTS source update helper self-test: passed")
 
 
+def self_test_cp5219() -> None:
+    global ROOT
+    edits = source_edits_cp5219("2027-01-01 10:00")
+    product = next(
+        edit.replacement
+        for edit in edits
+        if edit.path == "FTS_PRODUCT_IDEAS.md" and edit.anchor == "| FTS-057 |"
+    )
+    crosswalk = next(
+        edit.replacement
+        for edit in edits
+        if edit.path == "INSPIRATION_CROSSWALK.md" and edit.anchor == "| FTS-057 |"
+    )
+    adoption = next(
+        edit.replacement
+        for edit in edits
+        if edit.path == "CATALOG_ADOPTION.md" and edit.anchor == "| generated-ranking-ties |"
+    )
+    benchmark = next(
+        edit.replacement
+        for edit in edits
+        if edit.path == "BENCHMARK.md" and edit.operation == "append"
+    )
+    snapshot = next(
+        edit.replacement
+        for edit in edits
+        if edit.path == "CATALOG_ADOPTION.md" and edit.operation == "section-replace"
+    )
+    required = (
+        (product, ("#3408", "9d3b883b41c5291893b48f858b50415955cac0f8", "test-all", "No comparative performance benchmark")),
+        (crosswalk, ("CP5219", "FTS-057", "no generated segment ID", "No exact local attempt or timing")),
+        (adoption, ("| generated-ranking-ties | FTS-057 | excluded | CP5219 |", "52950654528", "No exact local attempt or timing")),
+        (benchmark, ("CP5219", "52950654528", "term_weight.rs:129:26", "StrictlySortedU32Slice", "no local benchmark or candidate timing ran")),
+        (snapshot, ("1,099 unique IDs", "1,379 source-to-mechanism edges", "CP5219")),
+    )
+    missing = [
+        (text[:48], fragment)
+        for text, fragments in required
+        for fragment in fragments
+        if fragment not in text
+    ]
+    if missing:
+        raise AssertionError(f"CP5219 source, ownership, CI failure, or unchanged-count evidence is incomplete: {missing!r}")
+    if not re.search(r"zero\s+eligible", snapshot):
+        raise AssertionError("CP5219 global eligible count is missing")
+    if any("FTS-263" in edit.replacement for edit in edits):
+        raise AssertionError("CP5219 refresh must not add a duplicate FTS source ID")
+    if not any(edit.path == "make/fts-product-ideas.mk" and "cp5219" in edit.replacement for edit in edits):
+        raise AssertionError("CP5219 Makefile screen default is missing")
+    if not any(edit.path == "GOAL_PROGRESS.md" and edit.operation == "replace" and edit.anchor == CP5219_PREVIOUS_HEADING for edit in edits):
+        raise AssertionError("CP5219 progress heading is missing")
+    if not any(edit.path == "TMP_TEST_CLEANUP_20261010.md" and edit.operation in ("insert-before", "section-replace") for edit in edits):
+        raise AssertionError("CP5219 cleanup and failed-attempt evidence is missing")
+    cleanup = next(edit.replacement for edit in edits if edit.path == "TMP_TEST_CLEANUP_20261010.md")
+    if "UnboundLocalError" not in cleanup or "current CI run ID" not in cleanup:
+        raise AssertionError("CP5219 test-failure history is incomplete")
+    if not any(edit.path == "FTS_PRODUCT_IDEAS.md" and "262 patterns" in edit.replacement for edit in edits):
+        raise AssertionError("CP5219 supplementary FTS row count is stale")
+
+    with tempfile.TemporaryDirectory(prefix="hatrie-fts-source-cp5219-verify-test-") as scratch:
+        fixture_root = Path(scratch)
+        source_paths = {edit.path for edit in edits}
+        for relative in source_paths:
+            source_path = ROOT / relative
+            fixture_path = fixture_root / relative
+            fixture_path.parent.mkdir(parents=True, exist_ok=True)
+            atomic_write(fixture_path, source_path.read_bytes(), stat.S_IMODE(source_path.stat().st_mode))
+        atomic_write(
+            fixture_root / "GOAL_PROGRESS.md",
+            f"{CP5219_PREVIOUS_HEADING}\n\n{PENDING_CP5219}\n".encode("utf-8"),
+            0o600,
+        )
+        original_root = ROOT
+        ROOT = fixture_root
+        try:
+            plan("2027-01-01 10:26", True, "cp5219")
+            verify_source_update("2027-01-01 10:26", "cp5219")
+            receipt_cp5219("abcdef1234567890", "2027-01-01 10:30", "0:08")
+            verify_source_update("2027-01-01 10:26", "cp5219")
+            goal_result = read_text(fixture_root / "GOAL_PROGRESS.md")
+            cleanup_result = read_text(fixture_root / "TMP_TEST_CLEANUP_20261010.md")
+            if "CP5219 refreshed existing FTS-057" not in goal_result or "CP5220 — next distinct" not in goal_result:
+                raise AssertionError("CP5219 receipt completion or handoff failed")
+            if not source_update_receipt_is_complete(cleanup_result, "cp5219"):
+                raise AssertionError("CP5219 source receipt was not recognized")
+        finally:
+            ROOT = original_root
+    print("CP5219 source update self-test: passed")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("stage", nargs="?", choices=("plan", "apply", "verify", "receipt"))
-    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855", "cp4857", "cp4858", "cp4859", "cp4860", "cp5217", "cp5218"), default="cp5217")
+    parser.add_argument("--screen", choices=("cp4810", "cp4811", "cp4812", "cp4813", "cp4814", "cp4815", "cp4816", "cp4817", "cp4818", "cp4819", "cp4820", "cp4821", "cp4823", "cp4824", "cp4825", "cp4827", "cp4828", "cp4829", "cp4830", "cp4831", "cp4833", "cp4834", "cp4835", "cp4836", "cp4837", "cp4838", "cp4839", "cp4840", "cp4841", "cp4845", "cp4846", "cp4847", "cp4848", "cp4849", "cp4850", "cp4851", "cp4852", "cp4854", "cp4855", "cp4857", "cp4858", "cp4859", "cp4860", "cp5217", "cp5218", "cp5219"), default="cp5219")
     parser.add_argument("--snapshot-at", default="")
     parser.add_argument("--source-commit", default="")
     parser.add_argument("--completed-at", default="")
@@ -8036,10 +8332,12 @@ def main() -> int:
     args = parser.parse_args()
     if args.self_test:
         self_test()
+        self_test_cp5219()
         return 0
     if args.receipt_self_test:
         self_test_cp5217_receipt()
         self_test_cp5218_receipt()
+        self_test_cp5219_receipt()
         return 0
     if args.stage == "receipt":
         if args.screen == "cp4810":
@@ -8130,6 +8428,8 @@ def main() -> int:
             receipt_cp5217(args.source_commit, args.completed_at, args.elapsed)
         elif args.screen == "cp5218":
             receipt_cp5218(args.source_commit, args.completed_at, args.elapsed)
+        elif args.screen == "cp5219":
+            receipt_cp5219(args.source_commit, args.completed_at, args.elapsed)
         else:
             receipt_cp4813(args.source_commit, args.completed_at, args.elapsed)
         return 0

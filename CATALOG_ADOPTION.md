@@ -23,15 +23,18 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2027-01-01 10:00 SGT
+## Current audit snapshot — 2027-01-01 10:26 SGT
 
 `make -s verify-catalog-adoption` reconciled 1,099 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
 Redpanda 216/216, and supplementary FTS 262/262. It found zero unmapped
 IDs, 1,379 source-to-mechanism edges, and 1,103 distinct mechanisms:
 590 represented, 270 excluded, 243 held, zero unresolved, and zero
-eligible. CP5218 refreshes existing FTS-061 from current Tantivy PR #3406 and keeps both mechanisms excluded; no source ID or mechanism is added. The global
-eligible count remains zero. See CP5218 in `GOAL_PROGRESS.md`.
+eligible. CP5219 refreshes existing FTS-057 from current draft Tantivy
+#3408 evidence; it adds no ID or mechanism and leaves the global eligible
+count at zero. Keep generated-ID sorting excluded because Hatrie has no
+matching segment owner and the feature changes ordering/schema behavior.
+See CP5219 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -233,7 +236,7 @@ eligible count remains zero. See CP5218 in `GOAL_PROGRESS.md`.
 | sql-composite-refresh-scratch | RPD-150 FTS-055 | held | CP4597 | Reuse the field slice across one rebuild. Saved 479952 B on three fields and 2559744 B on sixteen with unchanged retention and frame sums. Mixed rows also saved 479952 B. Await schedule 002. |
 | sql-composite-encoded-parts | RPD-150 FTS-055 | excluded | CP4599 | Inline 001 grew the ready frame. Builder 002 grew the posting allocation path by 104 B. Timing closed despite heap savings. |
 | plain-string-blocks | FTS-056 | held | CP4786 | Tantivy draft writer/merge support has no matching segmented Hatrie fast-field owner or measured caller. |
-| generated-ranking-ties | FTS-057 | excluded | CP4813 | CP4813 screened draft Tantivy #3395 generated SequentialId tie fields. CP4839 refreshed the same mechanism with draft #3401 DenseUuid: a generated 128-bit document-ID field backed by per-field base/count ranges and new fast-field, query, sort, store, and merge behavior. No comparative performance result or test-run record is reported. Hatrie has no generated segment-ID or generic U128 fast-field owner; using generated IDs for ranked ties would change the established row-ID tie order. FTS-223/224 cover dependencies, not a local candidate. No exact Hatrie attempt or matched timing; keep excluded and add no ID. |
+| generated-ranking-ties | FTS-057 | excluded | CP5219 | Tantivy #3408 adds RLE interleaved DenseUuid sorting and merge remapping, stacked on generated-ID work. Current-head CI run #52950654528 fails stable compilation and `test-all` with E0308 in `term_weight.rs:129`; other test jobs were cancelled. No comparative benchmark is reported. Hatrie has no segment-backed generated-ID owner, and generated tie values would change its row-ID tie order. No exact local attempt or timing; keep excluded without adding an ID. |
 | required-clause-construction | FTS-058 | excluded | CP4166 | No Boolean scorer builder to reorder before allocation. |
 | cross-block-posting-seek | FTS-059 | excluded | CP4168 | No matching linear block walk. Within-container lookup belongs to TR-58. |
 | boxed-scorer-buffer | FTS-060 | excluded | CP4169 | No boxed AND scorer retaining term storage. |
