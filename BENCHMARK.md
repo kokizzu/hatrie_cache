@@ -77321,3 +77321,34 @@ change current results at conversion boundaries and has no matched Hatrie
 performance evidence, so it is outside this behavior-preserving optimization
 screen. No local baseline or candidate timing ran, and no Hatrie code, test,
 API, contract, or behavior changed. Global eligible count remains zero.
+
+## CP5227 source-only screen — Tantivy PR #3323 demand-grown Top-N buffers — 2027-01-02
+
+Open, non-draft PR #3323 is at head
+`153f00c3606b03affa46e129d36a4b6cce984cae`, last updated 2026-12-04. It caps
+initial `TopNComputer` and `TopNHeap` storage at 1,024 elements, then grows
+on demand up to the existing `2 * top_n` trim threshold. The PR describes
+large-limit overflow and excessive up-front reservations, adds huge-limit and
+growth tests, and reports no comparative benchmark or test-run receipt. These
+are upstream claims, not Hatrie measurements.
+
+Hatrie's `MatchRankedInto` starts with a zero-value `rankedTokenPostingsHeap`;
+`heap.Push` grows storage only when a candidate has a positive score. Ranked
+limits default to 100 and reject values above 10,000. No non-test in-repository
+caller of `MatchRanked` was found. `make -s test-chu48-ranked-full-text` passed
+in 0.048s, covering score order, limits two and three, lifecycle, and invalid
+options. No explicit maximum-plus-one limit test exists. No comparative Hatrie
+timing ran.
+
+This demand-grown, bounded storage policy is already represented by the local
+heap, so add FTS-265 as represented without a code change. Keep its evidence
+distinct from FTS-206's up-front reservation. CP4483 saved 15/17 allocations
+on its large/all cases but reached no CPU measurement after load
+15.36/15.48/17.92 exceeded the gate. CP4559 preserved the public and callback
+frames and saved 15/17 allocations plus 193,776/365,808 bytes, but its timing
+remains held behind FTS-205 and host recovery. Earlier CP4523 and CP4538
+reservation layouts grew public frames by 8 B and 32 B. Do not replay those
+closed schedules unchanged; no exact PR #3323 attempt exists. Global totals
+are now 1,103 IDs, 0 unmapped, 1,383 edges, 1,107 mechanisms (591 represented,
+273 excluded, 243 held), and zero eligible. No Hatrie production code,
+contract, or behavior changed.

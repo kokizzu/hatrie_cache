@@ -80212,3 +80212,31 @@ type-exact port changes current boundary results and has no performance
 evidence. No implementation, test, API, contract, or behavior changed.
 
 - [x] 2027-01-02 05:29 (0:26) CP5226 FTS-264 source screen and publication — Tantivy PR #3405 was excluded because a type-exact conversion changes current boundary results; no matched Hatrie timing exists and CH-048 A/A was not reused. All catalog/Markdown gates passed: 264/264 FTS, 1,102 IDs, 0 unmapped, 1,382 edges, 1,106 mechanisms (590 represented, 273 excluded, 243 held), zero eligible. Owned-temp audit total 0. Source commit `f2566a099` is verified on origin/master at zero ahead/behind.
+
+## CP5227 — Tantivy PR #3323 demand-grown ranked buffers — 2027-01-02
+
+Open, non-draft PR #3323 at head `153f00c3606b03affa46e129d36a4b6cce984cae`
+caps initial top-N storage at 1,024 entries and grows on demand before its
+existing `2 * top_n` truncation point. The PR describes overflow and large
+up-front reservations for huge limits, adds tests for huge limits and growth,
+and reports no comparative benchmark or test-run receipt.
+
+Hatrie's `MatchRankedInto` starts a zero-value `rankedTokenPostingsHeap` and
+grows it through `heap.Push` only for positive-score candidates. Its normalized
+limit defaults to 100 and rejects values above 10,000. No non-test in-repo
+caller was found. `make -s test-chu48-ranked-full-text` passed in 0.048s;
+existing tests cover score order, limits two/three, lifecycle, and invalid
+options, but not the maximum-plus-one limit. The owned-temp audit returned 0.
+
+The current lazy, bounded heap already represents the demand-grown storage
+policy, so FTS-265 is represented with no code change. FTS-206 is distinct:
+CP4483's reservation saved 15/17 allocations on large/all but had no CPU
+measurement after its load gate failed. CP4559 preserved frames and saved
+15/17 allocations plus 193,776/365,808 bytes, but timing remains held behind
+FTS-205 and host recovery. CP4523 and CP4538 reservation layouts increased
+public frames by 8 B and 32 B. No exact PR #3323 local attempt or matched
+timing exists. Current totals are 1,103 IDs, 0 unmapped, 1,383 edges, 1,107
+mechanisms (591 represented, 273 excluded, 243 held), and zero eligible.
+No production behavior changed.
+
+- [ ] Validate the FTS-265 crosswalk and catalog totals, publish the represented source screen, and keep prior FTS-206 timings gated.
