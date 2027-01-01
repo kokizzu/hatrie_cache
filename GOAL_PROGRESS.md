@@ -76949,19 +76949,22 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   make test-sql-csv-snapshot-controls passed five workloads and ten
   required checks (21.34s, configured cache build 19.66s). Confirmed
   fixture cleanup. No production change.
-- [ ] CP4699 CSV snapshot measurement remains blocked. The 2026-12-28
-  15:49 `benchmark-sql-csv-snapshot-paired` attempt stopped on the missing
-  FTS-205 prerequisite in 0.31s before setup, with no receipt. FTS-205 has
-  no recorded terminal receipt or resolution. The latest recorded host
-  sample, 2026-12-31 00:05 SGT, was 14.83/14.38/16.21, above the limit.
-  Do not rerun until FTS-205 has a published terminal result and its runner
-  prerequisite check passes, and CP5017/CP4493 host recovery is verified:
-  all three load averages below 8 and runnable at most 8 on 32 logical CPUs,
-  followed by a passing `fts205-preflight` before slot reservation. Reassess
-  CP4700 only after both prerequisites have evidence. If FTS-205 is rejected
-  or the host gate fails, leave CP4699 blocked and record that result. On
-  unblock, use the existing CP4700 plan and controls. No timing result or
-  receipt exists.
+- [ ] CP4699 CSV snapshot measurement remains blocked. FTS-205 is still
+  unsatisfied: no published terminal result or receipt is recorded, and its
+  runner preflight has no passing evidence. The 2026-12-28 15:49
+  `benchmark-sql-csv-snapshot-paired` attempt stopped on the missing FTS-205
+  prerequisite in 0.31s before setup, with no receipt. Latest host sample,
+  2027-01-02 06:27 SGT: loads 17.40/17.22/15.64 and runnable 1/32. Runnable
+  passes its limit (at most 8), but all three load averages fail the required
+  below-8 limit. The 2027-01-02 04:34 CP5224 sample also failed at
+  11.47/10.70/10.37 with 13 runnable on 32 CPUs. Do not reserve a slot until
+  FTS-205 has a published terminal result with a passing runner preflight,
+  and CP5017/CP4493 host recovery is verified by a fresh sample below both
+  limits, followed by a passing `fts205-preflight`. Do not run that preflight
+  while these prerequisites remain unsatisfied. Reassess CP4700 only after
+  both gates have evidence. If FTS-205 is rejected or the host gate fails,
+  leave CP4699 blocked and record that result. On unblock, use the existing
+  CP4700 plan and controls. No timing result or receipt exists.
 
 ## CP4701 — 2026-12-28 15:59 SGT — external registration lookup
 
@@ -79952,7 +79955,7 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.
-- [ ] FTS-205 measurement window — At 00:05 SGT loads were 14.83/14.38/16.21. Check preflight after sustained recovery before reserving a slot. Keep CP4493 gates.
+- [ ] FTS-205 measurement window — No published terminal FTS-205 result/receipt or passing runner preflight is recorded. Latest host sample 2027-01-02 06:27 SGT: loads 17.40/17.22/15.64, runnable 1/32; the runnable limit passes, but every load average exceeds 8. After terminal FTS-205 publication with passing runner preflight and a fresh host sample below both CP5017/CP4493 limits, require a passing `fts205-preflight` before reserving a slot.
 - [ ] Fixed binary decode timing — Missing FTS-205. Load 22.13/21.12/20.14 above 8. Require CP5013 controls.
 - [ ] Binary byte decode timing — Missing FTS-205. Load 18.42/20.11/20.20 above 8. Require CP5008 controls.
 - [ ] XOR snapshot encoding timing — Missing FTS-205. Load 18.83/20.30/20.70 above 8. Require CP5003 controls.
