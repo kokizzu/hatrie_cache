@@ -80211,4 +80211,4 @@ exists. FTS-264 is recorded as an excluded correctness conversion because a
 type-exact port changes current boundary results and has no performance
 evidence. No implementation, test, API, contract, or behavior changed.
 
-- [ ] Validate the CP5226 FTS-264 mapping, publish the source-only exclusion, and keep the CH-048 timing closure intact.
+- [x] 2027-01-02 05:29 (0:26) CP5226 FTS-264 source screen and publication — Tantivy PR #3405 was excluded because a type-exact conversion changes current boundary results; no matched Hatrie timing exists and CH-048 A/A was not reused. All catalog/Markdown gates passed: 264/264 FTS, 1,102 IDs, 0 unmapped, 1,382 edges, 1,106 mechanisms (590 represented, 273 excluded, 243 held), zero eligible. Owned-temp audit total 0. Source commit `f2566a099` is verified on origin/master at zero ahead/behind.
