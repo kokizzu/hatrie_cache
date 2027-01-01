@@ -38754,6 +38754,17 @@ was removed and verified absent. All three owned-temp audits returned zero.
 - Decision: add excluded FTS-263 for source inventory only. No Hatrie implementation, candidate benchmark, contract, or behavior change. Record the upstream measurements separately from Hatrie and keep global eligible count at zero.
 - Post-edit updater self-test, source update/receipt fixtures, and catalog validation passed; final counts are 263/263 FTS rows, 1,100 IDs, zero unmapped, 1,380 edges, and 1,104 mechanisms (590 represented, 271 excluded, 243 held), zero eligible. Immediate owned-temp audits after every target returned total 0 and `remaining: []`; the exact `/tmp` `hatrie-fts-source-*` scan found no leftovers. Source commit 73d8cb61746aa88fb311d5d0d0de9e3de05e070f is verified on origin/master with zero ahead/behind; CP5221 is complete and CP5222 remains open.
 
+## CP5222 source-inventory validation — 2027-01-02
+
+- Preflight fetched `origin/master` at `e28590811717b0922b54abe4deb83e3367ab05d1`; HEAD, FETCH_HEAD and origin/master matched at 0/0 on the only local branch, master. The index and worktree were clean before repository edits.
+- GitHub reports Tantivy PR #3413 open, non-draft, mergeable and not merged, updated 2027-01-01 05:59:22 UTC at head `93330461231abfae849dda537709dff19818b731`, with one changed file (+31/-10). Its source returns from the reader's warmer GC loop when the weak state is gone. The PR body claims the focused regression test and `cargo test --no-fail-fast` pass; it reports no comparative performance benchmark.
+- Local source search found only the synchronous, bounded `hat/hatSql/cache_warming.go` `CacheWarmer` and no production caller, weak reader state, periodic GC worker or exact PR #3413 attempt. CP4842's panic-containment review is adjacent but distinct. No Hatrie candidate test or benchmark ran because the source has no matching owner and no reported speed result.
+- `make -s test-inspiration-crosswalk-audit` passed 12 cases. Its immediate `make -s optimization-tmp-current-status` audit returned total 0 and `remaining: []`.
+- `make -s verify-fts-catalog-crosswalk` mapped 263/263 rows. Its immediate owned-temp audit returned total 0 and `remaining: []`.
+- `make -s verify-catalog-adoption` reported 1,100 IDs, zero unmapped, 1,380 edges, 1,104 mechanisms (590 represented, 271 excluded, 243 held), and zero eligible. Its immediate owned-temp audit returned total 0 and `remaining: []`.
+- `make -s verify-benchmark-md-update` passed. Its immediate owned-temp audit returned total 0 and `remaining: []`; `git diff --check` passed.
+- Immediate owned-temp audits after every validation target returned total 0 and `remaining: []`; no task-owned temporary path needed cleanup. No FTS ID or mechanism was added, and no Hatrie implementation changed.
+
 ## CP5220 source-inventory validation — 2027-01-01
 
 - Preflight fetched `origin/master` at 3b4da150ca0493c638d79d3949d27eae22ff6069; HEAD, FETCH_HEAD, and origin/master matched at 0/0, on local master with a clean index and worktree. No task-owned temporary files existed.
