@@ -80264,3 +80264,24 @@ ID or adoption edge is added. Catalog totals remain 1,103 IDs, 0 unmapped,
 zero eligible. No local test, timing, code, or behavior changed.
 
 - [x] 2027-01-02 06:07 (0:05) Published the CP5228 source-only review of open Tantivy PR #3379. Its changes are tests only; no production mechanism, performance result, FTS ID, or adoption edge exists. Crosswalk and catalog gates passed with 1,103 IDs and zero eligible; owned-temp audit was zero. Source commit `24ca5052e` is verified on origin/master at zero ahead/behind.
+
+## CP5230 — Tantivy PR #3404 top_hits offset panic fix screen — 2027-01-02
+
+Open, non-draft PR #3404 at head `5e691d0005eb3ced785d45159684ff229144c585`
+clamps an aggregation's `from` offset to the number of collected hits before
+calling `Vec::drain`; its regression requests size 5/from 10 with two matches
+and expects an empty result. The PR body reports eight focused library tests
+passing; the current `Unit tests` workflow is `action_required` and no passing
+GitHub status is available. No comparative benchmark is reported, and the
+automated review summary reports no findings on this head.
+
+Hatrie's ranked API has `Limit` but no `top_hits` aggregation or offset owner.
+FTS-067's per-segment top-K tie handling is adjacent but distinct. This is a
+correctness fix, not an optimization candidate under the behavior-preserving
+goal. No local attempt, failed attempt, or matched timing exists; no Hatrie
+test or production code was needed. No FTS ID or adoption edge is added.
+Catalog totals remain 1,103 IDs, 0 unmapped, 1,383 edges, 1,107 mechanisms
+(591 represented, 273 excluded, 243 held), and zero eligible. No behavior or
+contract changed.
+
+- [ ] Publish the validated CP5230 source-only screen; keep the source ID and adoption-edge counts unchanged.

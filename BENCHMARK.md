@@ -77375,3 +77375,27 @@ mechanism, it adds no FTS ID or adoption edge. Global totals remain 1,103 IDs,
 0 unmapped, 1,383 edges, 1,107 mechanisms (591 represented, 273 excluded,
 243 held), and zero eligible. No Hatrie code, test, API, contract, or behavior
 changed.
+
+## CP5230 source-only screen — Tantivy PR #3404 top_hits offset panic fix — 2027-01-02
+
+Open, non-draft [Tantivy PR #3404](https://github.com/quickwit-oss/tantivy/pull/3404)
+at head `5e691d0005eb3ced785d45159684ff229144c585` changes one file and one
+commit. It clamps `from` to `min(from, hits.len())` before draining sorted
+hits and adds `test_top_hits_from_exceeds_collected_hits`; the test requests
+size 5 and from 10 with two matches and expects an empty result instead of a
+panic. The PR body reports eight focused library tests passing. The current
+GitHub `Unit tests` workflow is `action_required`, with no successful status
+reported. Its automated review summary reports no findings on the current
+head. The PR reports no comparative performance result.
+
+Hatrie's `TokenPostingsRankOptions` exposes `Limit` only, and
+`TokenPostingsIndex.MatchRankedInto` returns a bounded ranked result without a
+`top_hits` aggregation or `from`/offset option. FTS-067 covers tie handling
+while merging per-segment top-K results, a different path. No matching Hatrie
+owner, exact local attempt, failed attempt, or matched timing was found. This
+is an upstream correctness repair, not a performance mechanism; transfer
+would add query behavior outside the behavior-preserving optimization scope.
+No FTS ID or adoption edge is added. No Hatrie test or timing was run. Catalog
+totals remain 1,103 IDs, 0 unmapped, 1,383 edges, 1,107 mechanisms (591
+represented, 273 excluded, 243 held), and zero eligible. No Hatrie code,
+contract, or behavior changed.
