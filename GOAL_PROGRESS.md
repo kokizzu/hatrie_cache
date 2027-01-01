@@ -80189,4 +80189,4 @@ Classify this distinct source as excluded RPD-217; change no implementation,
 test, API, contract, or behavior. Post-edit catalog validation and
 publication are pending.
 
-- [ ] Finish CP5225 catalog validation and publish the reviewed source-only exclusion to `origin/master`; preserve the CP5224 quiet-host A/A gate.
+- [x] 2027-01-02 05:02 (0:08) CP5225 source screen and publication — Redpanda 217/217; all 1,101 IDs mapped; 1,381 edges and 1,105 mechanisms (590 represented, 272 excluded, 243 held); zero eligible. Catalog and Markdown validators passed and the owned-temp audit was empty. Commit `649ffef77` is verified on origin/master at zero ahead/behind. CP5224 A/A remains gated on quiet-host recovery.
