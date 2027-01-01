@@ -80260,4 +80260,4 @@ ID or adoption edge is added. Catalog totals remain 1,103 IDs, 0 unmapped,
 1,383 edges, 1,107 mechanisms (591 represented, 273 excluded, 243 held), and
 zero eligible. No local test, timing, code, or behavior changed.
 
-- [ ] Validate the CP5228 source note and crosswalk; publish the test-only screen without adding an optimization ID or rerunning unrelated timing schedules.
+- [x] 2027-01-02 06:07 (0:05) Published the CP5228 source-only review of open Tantivy PR #3379. Its changes are tests only; no production mechanism, performance result, FTS ID, or adoption edge exists. Crosswalk and catalog gates passed with 1,103 IDs and zero eligible; owned-temp audit was zero. Source commit `24ca5052e` is verified on origin/master at zero ahead/behind.
