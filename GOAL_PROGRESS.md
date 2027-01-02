@@ -1,11 +1,11 @@
 # Optimization goal progress
-## Latest verified checkpoint — CP5245 candidate correctness recheck — 2027-01-02 15:20 SGT
+## Latest verified checkpoint — CP5252 sparse iterator source screen — 2027-01-02 16:52 SGT
 
-- Before this receipt, the verified primary was `master` at `3cea0ff79d18d91dff42d875163973b0336ca4f3`; fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- CP5244's focused Makefile tests passed and its test-only correction is published. CP5245 revalidated the active CP5233 candidate with the focused regression, race, and vet checks. The four dirty replication files remain active candidate work, not stray files; timing is still gated.
-- The 14:58:58 SGT CP5233 host sample failed the quiet-host gate: loads 9.93/9.34/9.03, 9 runnable on 32 CPUs. No candidate benchmark ran.
-- The fetched primary contains no newer terminal FTS-205 result or passing runner preflight. CP4699 remains gated; the same host sample fails its quiet-host gate. Do not run `fts205-preflight`, reserve a slot, or time the CSV candidate until the FTS-205 publication/preflight and host prerequisites pass.
-- Catalog status remains 1,110 IDs, 1,390 adoption edges, 1,114 mechanisms (591 represented, 277 excluded, 246 held), and zero eligible candidates. No untracked files are present.
+- The verified primary is `master` at `64090660d30e7a15eaf61ab0fa956ab16c90e318`; post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- CP5252 screened Lucene PR #17029 under FTS-147 and is published. Four dirty CP5233 replication files remain active candidate work, not stray files; timing is still gated.
+- The latest recorded CP5233 host sample at 16:48:52 SGT failed the quiet-host gate: loads 13.03/12.61/12.49, 7 runnable on 32 CPUs. No candidate benchmark ran.
+- No newer terminal FTS-205 result or passing runner preflight is recorded. CP4699 remains gated; do not run `fts205-preflight`, reserve a slot, or time the CSV candidate until both the FTS-205 publication/preflight and quiet-host prerequisites pass.
+- Catalog status at this checkpoint was 1,110 IDs, 1,390 adoption edges, 1,114 mechanisms (591 represented, 277 excluded, 246 held), and zero eligible candidates. The saved private checklist was refreshed at 16:54 SGT with 1,188 complete and 193 open items.
 
 ## Active checkpoint — TR-04 source-to-source mapping — 2026-12-25 00:11 SGT
 
@@ -80632,3 +80632,7 @@ historical evidence.
   prior CP4348/CH025 failure gates. No new ID or implementation was justified.
   FTS/crosswalk/catalog/Markdown validations and owned-temp audit passed; see
   BENCHMARK.md.
+
+## CP5253 — Tantivy PR #3325 stored-document block-fetch screen — 2027-01-02
+
+- [ ] 2027-01-02 17:15 SGT (0:20) CP5253 — Screened open, non-draft Tantivy PR #3325 at head `150269cc68417cc4e8b7fb302332308f05e2d836` and added excluded FTS-269. Hatrie has no persistent full-text document store or production stored-document block caller; FTS-221's empty-store offsets and FTS-217's posting-range batches are separate owners. The upstream patch removes public per-document async APIs, and no comparative benchmark is reported. PR #3326 is already covered by parked FTS-062; its full Tantivy suite could not run because the local registry lacked `bitpacking`, and allocator measurements remain unrun. Baseline docs/catalog validation passed before editing. Post-edit FTS and crosswalk checks passed (269/269); product rows passed 50/50 CH, 50/50 MZ, 53/53 Tarantool; adoption passed at 1,111 IDs, 1,391 edges, 1,115 mechanisms (591 represented, 278 excluded, 246 held), zero eligible. Two validation failures (cell count and stale inventory summary) were corrected; a checkpoint-anchor failure was resolved by recording this pending item. Owned-temp audits were zero after every run. Primary-branch publication is pending.

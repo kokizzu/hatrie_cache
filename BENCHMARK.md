@@ -77995,3 +77995,61 @@ No Hatrie code, contract, behavior, or timing changed. The global catalog
 remains 1,110 IDs, 0 unmapped, 1,390 adoption edges, 1,114 mechanisms, and zero
 eligible implementations. Catalog and Markdown validators passed before and
 after this source note; the owned temp audit returned total 0.
+
+### CP5253 — Tantivy PR #3325 block-oriented stored-document reads — 2027-01-02
+
+Open, non-draft Tantivy PR [#3325](https://github.com/quickwit-oss/tantivy/pull/3325)
+is at head `150269cc68417cc4e8b7fb302332308f05e2d836` (three commits, two
+files, +205/-52). It adds `block_doc_range` and `get_docs_in_block_async` so
+callers can group document IDs that share a stored-document block and read and
+decompress that block once. The new read bypasses the block cache, preserves
+requested order and duplicates, and rejects IDs from another block before I/O.
+The patch removes `Searcher::doc_async`, `StoreReader::get_async`, and
+`get_document_bytes_async`, making the source API change explicit. Its tests
+count one async read per fetched block and cover empty and cross-block input.
+The PR body points to Quickwit PR #7121 for grouping hits by block and limiting
+concurrency to 64 block reads per request, but reports no comparative
+performance benchmark. These are upstream details, not Hatrie results.
+
+Hatrie has no persistent full-text document store, segment `DocAddress`, or
+stored-document block reader. `TokenPostingsIndex` is an in-memory term-to-row
+index, and Pebble owns the SSTable block path. FTS-221's empty stored-document
+offsets and FTS-217's asynchronous posting-range batches are adjacent but have
+different owners. The local source and failure-history search found no exact
+block-document fetch attempt or matched timing. Direct transfer is excluded;
+it would need a new persistent document owner, and the upstream API removals
+cannot be copied without changing the public contract.
+
+Open draft Tantivy PR [#3326](https://github.com/quickwit-oss/tantivy/pull/3326)
+is deduplicated under existing FTS-062 for issue #3324's shortened SSTable
+boundary-key capacity. Its patch calls `shrink_to_fit` after shortening a key
+and adds a focused capacity regression test. The PR reports that its full
+crate suite could not resolve the uncached `bitpacking` dependency and that
+allocator measurements remain unrun. Hatrie's generation-local key buffer is
+not retained per SSTable block; Pebble owns the separator builder. This adds no
+new ID and does not change FTS-062's parked disposition.
+
+Test-first documentation validation passed on the unchanged catalog before
+editing: FTS self-test 15, FTS crosswalk 268/268, inspiration audit self-test
+12, adoption self-test 9, global reconciliation 1,110 IDs / 1,390 edges /
+1,114 mechanisms, and benchmark Markdown validation. After adding FTS-269,
+the FTS self-test and product audit passed (15 cases; 269 rows), the FTS
+crosswalk mapped 269/269, the inspiration audit passed 12 cases, the primary
+product crosswalk mapped 50/50 CH, 50/50 MZ, and 53/53 Tarantool rows, and the
+adoption tests passed 9 cases. Global reconciliation returned 1,111 IDs, zero
+unmapped, 1,391 edges, 1,115 mechanisms (591 represented, 278 excluded, 246
+held), and zero eligible; benchmark Markdown and `git diff --check` passed.
+
+Three validation failures were corrected and recorded. The first FTS
+crosswalk run found that the new row had seven cells instead of eight; the
+source evidence and disposition were split into their correct columns. The
+first adoption self-test then found the static source total still said 268;
+the summary was updated to 269 FTS rows and 1,111 audited IDs. The first
+global reconciliation run lacked a CP5253 checkpoint anchor; a pending
+checkpoint was added before rerunning the audit successfully. The immediate
+owned-temp audit after each failed run returned total 0. No Go package test or
+candidate timing ran because Hatrie has no matching document-store owner.
+
+The four active CP5233 files remain unstaged and preserved. The source and
+catalog changes are validated; primary-branch publication is the remaining
+step for CP5253.
