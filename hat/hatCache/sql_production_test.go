@@ -2877,16 +2877,33 @@ SELECT people.name, $3 AS requested_name`, resolver, []interface{}{"people", int
 	}
 }
 
+type repeatedSourceSnapshotTestResolver struct {
+	beginCalls    int
+	liveCalls     int
+	snapshotCalls int
+	releaseCalls  int
+}
+
+func (resolver *repeatedSourceSnapshotTestResolver) ResolveSQLSource(string, string) ([]SQLRow, error) {
+	resolver.liveCalls++
+	return []SQLRow{{"id": int64(1), "version": "live"}}, nil
+}
+
+func (resolver *repeatedSourceSnapshotTestResolver) BeginSQLSnapshot(context.Context) (SQLSourceResolver, func(), error) {
+	resolver.beginCalls++
+	snapshot := SQLSourceResolverFunc(func(name, key string) ([]SQLRow, error) {
+		resolver.snapshotCalls++
+		if name != "CACHE" || key != "users" {
+			return nil, fmt.Errorf("snapshot resolver received %s(%q), want CACHE(users)", name, key)
+		}
+		return []SQLRow{{"id": int64(1), "version": "first"}}, nil
+	})
+	return snapshot, func() { resolver.releaseCalls++ }, nil
+}
+
 func TestExecuteSQLQueryUsesOneSnapshotForRepeatedSources(t *testing.T) {
 	t.Parallel()
-	calls := 0
-	resolver := SQLSourceResolverFunc(func(name, key string) ([]SQLRow, error) {
-		calls++
-		if calls == 1 {
-			return []SQLRow{{"id": int64(1), "version": "first"}}, nil
-		}
-		return []SQLRow{{"id": int64(1), "version": "changed"}}, nil
-	})
+	resolver := &repeatedSourceSnapshotTestResolver{}
 	result, err := ExecuteSQLQuery(`
 FROM CACHE('users') AS left_users
 INNER JOIN CACHE('users') AS right_users ON left_users.id = right_users.id
@@ -2894,8 +2911,11 @@ SELECT left_users.version AS left_version, right_users.version AS right_version`
 	if err != nil {
 		t.Fatalf("ExecuteSQLQuery() error = %v", err)
 	}
-	if calls != 1 {
-		t.Fatalf("resolver calls = %d, want one snapshot read", calls)
+	if resolver.beginCalls != 1 || resolver.liveCalls != 0 || resolver.releaseCalls != 1 {
+		t.Fatalf("snapshot provider calls = begin:%d live:%d release:%d, want 1/0/1", resolver.beginCalls, resolver.liveCalls, resolver.releaseCalls)
+	}
+	if resolver.snapshotCalls == 0 {
+		t.Fatal("snapshot resolver was not used")
 	}
 	if want := []SQLRow{{"left_version": "first", "right_version": "first"}}; !reflect.DeepEqual(result.Rows, want) {
 		t.Fatalf("snapshot result = %#v, want %#v", result.Rows, want)
