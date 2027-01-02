@@ -80553,3 +80553,53 @@ historical evidence.
 ## CP5249 — Open queue eligibility reconciliation — 2027-01-02
 
 - [x] 2027-01-02 15:46 (0:03) CP5249 — Reconciled the 193 unfinished private-checklist rows against their recorded gates. Zero implementation candidates are currently eligible: timing items need FTS-205, quiet-host recovery and/or stable controls or a materially different method; other held rows need a production caller or representative traffic. The Parquet import behavior change is outside scope, and the five-source optimization objective remains open. Current catalog counts remain 1,110 IDs, 1,390 adoption edges, 1,114 mechanisms, zero eligible. CP5233's latest 15:42:13 SGT load sample fails all three limits; no test or benchmark ran during this review.
+
+## CP5250 — Recent source inventory and transferability screen — 2027-01-02
+
+- Refreshed recent merged/open PR search windows across ClickHouse, Tantivy,
+  Meilisearch, OpenSearch, Lucene, Tarantool, Materialize, and Redpanda. The
+  ClickHouse and Materialize merged searches and ClickHouse open search reached
+  the 100-result cap; the screen records representative performance mechanisms
+  and does not claim those capped sets were exhaustive.
+- Narrowed the ClickHouse screen to 15 daily windows and both merged/open
+  states: 17 of 30 slices still hit the 100-result cap (2,600 rows returned),
+  so the source inventory remains bounded. Materialize's three five-day
+  partitions stayed below the cap (merged 62/37/38; open 16/6/44). Candidate
+  transferability review covered the high-signal mechanisms described below,
+  not all rows in the capped result sets.
+- ClickHouse PRs #148520, #149072, #148997, #148982, and #149157 target
+  adaptive aggregation tables, staged-record buffers, or merge units. Hatrie's
+  `TypedTableAggregate` stores exact group values behind hashed buckets; the
+  existing `MergePartials` benchmark uses 256 String groups, and no non-test
+  `MergePartials` callsite was found. No direct dense numeric group workload
+  or accepted local benchmark exists. Hold for a real caller and representative
+  numeric workload.
+- Open ClickHouse PR #148211 packs several integer join keys by observed
+  range. Its upstream 2-key, 3-key, and TPC-DS Q78 measurements are not Hatrie
+  results. The local numeric probe index does not pack multi-column ranges.
+  Historical C212 still requires 212 correctness checks, 424 resource cells,
+  and recovery of prior misses/unresolved cases; do not repeat its old candidate
+  or use #148211 as a shortcut around that gate.
+- Tantivy #3291 was already recorded under FTS-016. Lucene #17177 refines
+  FTS-048's sparse numeric DocValues overlay; FTS-048 and its crosswalk row now
+  record the upstream one- and ten-delta read measurements. Hatrie has no
+  persistent numeric/binary column overlay owner. OpenSearch #24145 and
+  #24138/#24160 likewise lack local ordinal-bucket or warm-tier owners.
+- Tarantool #14137 is a WIP transactional index-build correctness rewrite
+  without comparative performance evidence or a matching Hatrie builder.
+  Materialize #41784 borrows resident spill-pool chunks, with no equivalent
+  Hatrie pool-owned spill chunk. Redpanda searches returned zero recent open or
+  merged PRs. No new canonical ID or eligible implementation was justified.
+- Code-lookup `build` ran for 54 seconds after its cache was stale. Graphify
+  completed, but SpannerCG refused to index the configured private cache path
+  as a root. Its task-owned temporary directory was automatically removed and
+  verified absent. No `--force` retry or index-policy change; literal source
+  searches were used as fallback.
+- No implementation, contract, or behavior changed. Preserve the four active
+  CP5233 paths. Keep CP4699 timing gated on its saved FTS-205 and quiet-host
+  prerequisites. `test-fts-product-ideas-audit` (15),
+  `verify-fts-catalog-crosswalk` (268/268), `test-inspiration-crosswalk-audit`
+  (12), `test-catalog-adoption` (9), `verify-catalog-adoption` (1,110 IDs,
+  1,390 edges, 1,114 mechanisms, zero eligible), `verify-benchmark-md-update`,
+  and `git diff --check` passed. `optimization-tmp-current-status` returned
+  total 0; no Go package or candidate benchmark ran.

@@ -77846,3 +77846,103 @@ candidate-stability gates.
 
 - Reconciled the 193 unfinished rows in the saved private checklist against their recorded triggers and current source catalog. There are zero currently eligible implementation candidates: performance rows are gated on FTS-205, quiet-host recovery, stable controls, or a materially different/controlled method; the other held rows await a production caller or representative traffic. The Parquet import item is outside the behavior-preserving optimization scope, and the five-source objective remains open. CP5243's current-source inventory still records zero eligible mechanisms.
 - CP5233's latest 15:42:13 SGT host sample fails all load limits, so no candidate timing can start. No code, tests, or benchmark workloads ran during this queue review.
+
+### CP5250 — Recent source inventory and transferability screen — 2027-01-02
+
+GitHub PR searches covered ClickHouse, Tantivy/Quickwit, Meilisearch,
+OpenSearch, Lucene, Tarantool, Materialize, and Redpanda. The merged window was
+2026-12-19 through 2027-01-02; the open window was PRs created in that period.
+Search result counts were ClickHouse 100 merged/100 open, Tantivy 6/28,
+Meilisearch 3/4, OpenSearch 22/60, Lucene 34/23, Tarantool 75/39, Materialize
+100/66, and Redpanda 0/0. The ClickHouse and Materialize merged searches and
+both ClickHouse searches reached the 100-result cap; this is a bounded recent
+screen, not a claim that those capped result sets were exhaustive.
+
+To quantify that limit, ClickHouse was also queried in 15 one-day windows for
+merged and open PRs (30 slices total). Seventeen slices still returned the
+100-result ceiling; 2,600 rows were returned, so the daily partition is also
+not exhaustive. Materialize's three five-day partitions stayed below the cap:
+merged counts were 62, 37, and 38, and open counts were 16, 6, and 44. The
+transferability review below is based on screened high-signal PRs from these
+bounded inventories, not a claim that every returned row was individually
+reviewed.
+
+The ClickHouse high-signal open set included [#148520](https://github.com/ClickHouse/ClickHouse/pull/148520),
+[#149072](https://github.com/ClickHouse/ClickHouse/pull/149072),
+[#148997](https://github.com/ClickHouse/ClickHouse/pull/148997),
+[#148982](https://github.com/ClickHouse/ClickHouse/pull/148982), and
+[#149157](https://github.com/ClickHouse/ClickHouse/pull/149157). PR #148520's
+dense-integer range lookup reports 1.22x/1.25x/1.14x geometric-mean speedups
+at 16/64/192 threads over ten synthetic queries, up to 2.16x. PR #149072
+reduces fixed-width delayed-record staging; #148997 specializes staging for
+fixed-width plus one String key; #148982 uses compact count slots for
+high-cardinality fixed-width groups; and #149157 adapts numeric min/max
+aggregation after long key runs. These PRs target ClickHouse's adaptive
+aggregation tables, frozen-table partition buffers, or merge units. They are
+not Hatrie measurements.
+
+Open ClickHouse [#148211](https://github.com/ClickHouse/ClickHouse/pull/148211)
+packs several integer join keys into one 64-bit key when the observed value
+ranges fit. The upstream report gives 21%/22% time/memory reductions for a
+two-key inner join, 44%/42% for three keys, and 15%/26% for TPC-DS Q78. Hatrie's
+`sqlJoinHashIndex` stores a single numeric probe as `map[uint64][]int`; it does
+not derive per-column ranges or pack multi-column keys. This mechanism is
+distinct from the historical C212 inline-singleton bucket candidate, but C212
+still requires its complete 212 correctness and 424 resource controls plus
+the missing raw misses/unresolved cases before any related hash-join cost
+qualification. Do not retry that old candidate or treat #148211's upstream
+results as local evidence. Keep range packing parked until those existing
+controls are recovered and an exact multi-key Hatrie caller/workload is
+identified.
+
+Hatrie's nearby exact aggregate owner is `TypedTableAggregate`, whose group
+state is held in `map[uint64]typedTableAggregateGroupBucket` with exact key
+equality after hash lookup. `MergePartials` has test and benchmark callsites,
+but no non-test callsite was found. Its existing merge benchmark uses two
+4,096-row partitions, 256 String groups, and SUM/MIN/MAX/COUNT DISTINCT; it
+does not represent dense numeric group keys. The production typed-table
+arrangement and TTL paths use aggregate construction/updates, but do not call
+`MergePartials` or own ClickHouse's adaptive staging buffer. Hold this family
+until a non-test Hatrie caller and representative dense numeric-group workload
+are established; then require test-first exact parity, stable unchanged-source
+controls, and the registered baseline/candidate gate. No new CH catalog ID or
+eligible implementation was justified by this screen.
+
+Tantivy's missing sixth merged result, [#3291](https://github.com/quickwit-oss/tantivy/pull/3291),
+was already recorded under FTS-016; no duplicate row was added. Merged Lucene
+[#17177](https://github.com/apache/lucene/pull/17177) refines the same sparse
+numeric DocValues overlay recorded by FTS-048. Its upstream one-overlay
+1M-document median read results include `nextDoc` 6.17 to 2.49 ns/doc and
+full `advanceExact` 6.69 to 2.00 ns/doc; ten-delta `advanceExact` is 8.45 to
+2.09 ns/doc. No corresponding Hatrie column overlay owner exists, and the
+older TT-024 posting-delta A/A failure is a different structure. FTS-048 was
+updated; no new FTS ID was added. Open OpenSearch #24145's lazy ordinal list
+and #24138/#24160 warm-file-cache work also lack Hatrie ordinal-bucket or
+remote warm-tier owners. Recent Meilisearch results were not optimization
+mechanisms.
+
+Tarantool #14137 remains an open WIP index-build rewrite whose batch rollback,
+MVCC, and WAL changes address transactional correctness; no comparative
+performance evidence or equivalent Hatrie transactional index builder was
+found. Materialize #41784 removes copies by borrowing resident spill-pool
+chunks for a bounded merge round; Hatrie has no matching pool-owned spill
+chunk and consumer. Its staging measurements and profiles remain Materialize
+results. Recent Redpanda open and merged searches returned no PRs.
+
+The catalog remains at 1,110 canonical IDs, zero unmapped, 1,390 adoption
+edges, and 1,114 mechanisms (591 represented, 277 excluded, 246 held), with
+zero eligible implementations. No behavior, implementation, or candidate
+timing changed. The local code-lookup build was stale and ran for 54 seconds;
+Graphify extraction completed, but SpannerCG refused the configured private
+cache directory as an index root. Its task-owned temporary directory was
+removed automatically and verified absent. Literal searches and source reads
+completed the local-owner checks; no `--force` retry or index-policy change
+was made. The four active CP5233 candidate files remain untouched.
+
+CP5250 documentation checks passed: `test-fts-product-ideas-audit` (15),
+`verify-fts-catalog-crosswalk` (268/268), `test-inspiration-crosswalk-audit`
+(12), `test-catalog-adoption` (9), `verify-catalog-adoption` (1,110 IDs,
+1,390 edges, 1,114 mechanisms, zero eligible), and
+`verify-benchmark-md-update`. `git diff --check` passed, and the owned test
+temporary-file audit returned total 0. No Go package or candidate benchmark
+ran because no implementation was selected.
