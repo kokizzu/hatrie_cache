@@ -23,13 +23,13 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2027-01-02 11:48 SGT
+## Current audit snapshot — 2027-01-02 12:07 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,106 unique IDs across
-Product 153/153, Engine 153/153, Backlog 163/163, Round 2 154/154,
+`make -s verify-catalog-adoption` reconciled 1,107 unique IDs across
+Product 153/153, Engine 154/154, Backlog 163/163, Round 2 154/154,
 Redpanda 217/217, and supplementary FTS 266/266. It found zero unmapped
-IDs, 1,386 source-to-mechanism edges, and 1,110 distinct mechanisms:
-591 represented, 276 excluded, 243 held, zero unresolved, and zero
+IDs, 1,387 source-to-mechanism edges, and 1,111 distinct mechanisms:
+591 represented, 277 excluded, 243 held, zero unresolved, and zero
 eligible. CP5231 adds excluded FTS-266 for Tantivy PR #3372's fuzzy-prefix
 automaton correctness fix. CP5236 adds excluded MZ-051 for Materialize
 #41877's base-input-only UNION arity traversal; Hatrie's branch checks protect
@@ -37,8 +37,10 @@ SQL column and error behavior. CP5238 adds excluded MZ-052 for Materialize
 #41884's key-prefix feedback decode: Hatrie has no matching current path, its
 materialized upsert takes a complete map, typed-table upsert takes the key
 separately, and RowBinary returns complete rows. No implementation or
-behavior changed; global eligibility remains zero. See CP5231, CP5236, and
-CP5238 in `GOAL_PROGRESS.md`.
+behavior changed. CP5239 adds excluded MZ-053 for Materialize #41885's
+compute-worker command-history reconciliation; Hatrie's deep request clones
+preserve caller ownership and no matching worker reconciliation exists. Global
+eligibility remains zero. See CP5231 and CP5236–CP5239 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -497,6 +499,7 @@ CP5238 in `GOAL_PROGRESS.md`.
 | journal-branch | MZ-050 | represented | CP4253 | BranchAt replays an isolated in-memory timeline. |
 | logical-union-base-arity | MZ-051 | excluded | CP5236 | No Hatrie MIR arity pass exists; applying this traversal to SQL would skip branch-column validation and could change errors or output. No behavior-preserving candidate or matched timing exists. |
 | upsert-feedback-key-prefix-decode | MZ-052 | excluded | CP5238 | Hatrie has no encoded UPSERT feedback-row key decoder: `MaterializedSource.Upsert` takes a complete map with no in-repository non-test caller, while `TypedTable.Upsert` takes the key separately. No matching current path or local timing exists. |
+| fresh-worker-command-history | MZ-053 | excluded | CP5239 | Hatrie has no Materialize-style compute worker/controller reconciliation path. `cloneAsyncCommandRequest` and `AtomicCommandBatch.Add` preserve caller-owned data after handoff; removing those copies would change ownership behavior. No matching current path or local timing exists. |
 | connector-checkpoint | M-U01 | represented | CP4253 | ConnectorRegistry persists bounded lifecycle status. |
 | catalog-compatibility | M-U02 MZ-016 | represented | CP4253 | Fingerprints and compatibility plans govern schema changes. |
 | source-snapshot-pages | M-U03 | represented | CP4253 | Authenticated paging bounds external snapshot ingestion. |

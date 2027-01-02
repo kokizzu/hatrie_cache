@@ -80425,3 +80425,39 @@ historical evidence.
   post-push fetch verified HEAD == FETCH_HEAD == origin/master with zero
   ahead/behind and a clean worktree. No Hatrie code, contract, behavior, or
   performance benchmark changed.
+
+## CP5239 — Materialize PR #41885 fresh-worker command-history clone screen — 2027-01-02
+
+- [ ] Screened merged Materialize PR #41885 at head
+  `65d9d339045443b6661aaa577fa0ffb1929e6600`. The fresh-worker path handles
+  controller commands directly because the same handler already records the
+  identical command history; initialized workers still reduce installed state
+  and reconcile. The PR reports 1,000 indexes on eight-column tables, 64 paired
+  runs, 18.0 to 3.6 ms median CPU per worker, and 46.9 to 15.7 MiB allocated,
+  with identical command histories and dataflow counts. These upstream
+  measurements do not describe a Hatrie workload.
+- Hatrie has no compute-worker/controller command-history reconciliation.
+  `cloneAsyncCommandRequest` deep-copies nested values for async journal
+  ownership; `AtomicCommandBatch.Add` copies caller data so buffers can be
+  reused. The gRPC command streams and durable journal do not have the same
+  fresh-worker state transition. Removing the Hatrie copy would change caller
+  ownership behavior.
+- CP5206 removes only the second async-HTTP snapshot and retains the journal's
+  independent request clone. TT-031 ordered receive-envelope reuse is an
+  already accepted transport optimization; structured, generic-batch, and
+  replication receive-envelope reuse were rolled back after slower default
+  stream workloads. These are different lifetimes; no exact MZ-053 local
+  attempt or matched timing exists. Record excluded MZ-053 and adopt no
+  existing mechanism. No code, contract, behavior, or performance benchmark
+  changes.
+- Documentation gates passed: `git diff --check`,
+  `make -s test-inspiration-crosswalk-audit` (12),
+  `make -s verify-product-idea-crosswalk` (CH 50/50, MZ 50/50, TT 53/53),
+  `make -s test-catalog-adoption` (9),
+  `make -s verify-catalog-adoption` (1,107 IDs, zero unmapped, 1,387 edges,
+  1,111 mechanisms: 591 represented, 277 excluded, 243 held, zero eligible),
+  `make -s inspect-core-catalog-crosswalk` (Engine 90/154, Backlog 107/163,
+  Round 2 120/154; unlinked owner records 64/64 and 56/56), and
+  `make -s verify-benchmark-md-update`. An exact Hatrie-directory `/tmp`
+  audit after each test found no task-owned scratch. Source and receipt
+  publication remain pending.

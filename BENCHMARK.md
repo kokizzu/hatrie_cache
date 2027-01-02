@@ -77565,3 +77565,47 @@ parity test, or matched timing was run because no equivalent Hatrie path or
 behavior-preserving candidate exists. Record MZ-052 as excluded and adopt no
 existing Hatrie mechanism. No Hatrie code, contract, behavior, or performance
 benchmark changed.
+
+## CP5239 source screen: Materialize PR #41885 fresh-worker command-history clones — 2027-01-02
+
+Merged on 2026-12-31 at head
+`65d9d339045443b6661aaa577fa0ffb1929e6600`,
+[Materialize PR #41885](https://github.com/MaterializeInc/materialize/pull/41885)
+changes `Worker::reconcile` in `src/compute/src/server.rs`. A worker without
+compute state now handles the controller's `new_commands` directly and
+returns, because `handle_command` already records exactly that history. An
+initialized worker still reduces its installed command history, applies the
+reconciliation commands, and then moves the controller's owned commands into
+the replacement history.
+
+The PR body reports a local microbenchmark over 1,000 indexes on eight-column
+tables, excluding rendering. It reports identical command histories and
+dataflow counts, with 64 paired runs reducing median CPU per worker from 18.0
+to 3.6 ms and cumulative allocations from 46.9 to 15.7 MiB. The PR description
+does not report CI or a test-suite result. These are Materialize measurements,
+not Hatrie results.
+
+Hatrie has no controller-managed compute worker, installed worker state, or
+fresh-worker reconciliation branch. Its command journal durably records
+ordered requests and replays them; the gRPC command streams are client/server
+transport paths, not controller command-history reconciliation. The nearby
+`cloneAsyncCommandRequest` is intentional: async journal submission detaches
+nested values and pointer fields before it crosses the caller lifetime, and
+`AtomicCommandBatch.Add` copies requests so callers may reuse their buffers.
+Removing those copies would change the ownership contract. CP5206 removes a
+second async-HTTP snapshot while explicitly retaining the journal's independent
+request clone; that bounded change is already documented and must not be
+generalized into removing the ownership clone.
+
+Catalog overlap is adjacent, not exact. Engine MZ-049/MZ-050 concern journal
+snapshot export and isolated timeline replay. Backlog MZ-17 covers source
+transaction envelopes; Round 2 M206/M207/M231 cover upsert/changefeed and sink
+identity contracts. TT-031 describes gRPC command transport, and RPD-003
+describes live replication with an ordered acknowledgement window. None owns
+compute-worker history reconciliation. The accepted ordered receive-envelope
+reuse and the rolled-back structured, generic-batch, and replication receive
+envelope candidates change a different transport lifetime; their regressions
+are not evidence about this worker path and their unchanged forms should stay
+closed. No exact MZ-053 Hatrie attempt, candidate, or matched timing exists.
+Record MZ-053 as excluded; no existing Hatrie mechanism is adopted. No Hatrie
+code, contract, behavior, or performance benchmark changed.
