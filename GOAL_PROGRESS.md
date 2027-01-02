@@ -80468,7 +80468,8 @@ historical evidence.
 
 ## CP5240 — Materialize PR #41874 projection-only rewrite screen — 2027-01-02
 
-- [ ] Screened merged Materialize PR #41874. Its `MapFilterProject::optimize`
+- [x] 2027-01-02 12:37 (0:17) Screened merged Materialize PR #41874. Its
+  `MapFilterProject::optimize`
   returns when no map or predicate exists; its local five-column check keeps
   output `[3,1,1]`; the PR body reports no comparative performance numbers or
   test-suite result.
@@ -80495,4 +80496,7 @@ historical evidence.
   Round 2 120/154; unlinked owner records 65/65 and 56/56), and
   `make -s verify-benchmark-md-update`. Every immediate
   `make -s optimization-tmp-current-status` audit returned total 0,
-  `remaining: []`. Source and receipt publication remain pending.
+  `remaining: []`. Source commit `23457f9c22128656cf892b29abc6f70dfa563dfe`
+  is published on origin/master; its post-push fetch verified exact
+  HEAD == FETCH_HEAD == origin/master with zero ahead/behind. This dated
+  completion record is the CP5240 receipt.
