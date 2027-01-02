@@ -77946,3 +77946,20 @@ CP5250 documentation checks passed: `test-fts-product-ideas-audit` (15),
 `verify-benchmark-md-update`. `git diff --check` passed, and the owned test
 temporary-file audit returned total 0. No Go package or candidate benchmark
 ran because no implementation was selected.
+
+### CP5251 — CP5233 current candidate race and vet revalidation — 2027-01-02
+
+Revalidated the current local request-body-close candidate with the existing
+focused race target:
+`make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=race-tr050-replication-byte-backpressure` passed. The wrapped command took
+35.60 seconds; `go test -race` reported `ok hatrie_cache/hat/hatCache 1.831s`.
+This selector includes `TestHTTPReplicatorAsyncKeepsInFlightBytesUntilRequestBodyClose`.
+The existing vet target also passed:
+`make -s -f /home/kyz/.local/opt/agent-tools/Makefile heavy TARGET=vet-tr050-replication-byte-backpressure`
+in 3.26 seconds. The owned temporary-file audit after the checks returned
+total 0.
+
+The fresh host sample at 16:34:50.572822576 SGT was 9.82/11.83/12.48 load,
+with 8 runnable on 32 CPUs. All three required load values remain at or above
+8, so the candidate timing gate stays closed. No benchmark ran; the current
+four local CP5233 source/test paths remain preserved and unpublished.

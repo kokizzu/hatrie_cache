@@ -80610,3 +80610,13 @@ historical evidence.
   validators passed and task-owned temporary status was empty. Documentation
   commit `cd50d7b71` was pushed and verified on origin/master at zero
   ahead/behind. The four CP5233 files remain active and unstaged.
+
+## CP5251 — CP5233 current candidate correctness revalidation — 2027-01-02
+
+- [x] 2027-01-02 16:35 SGT (0:04) CP5251 — The existing focused race target
+  passed on the current request-body-close candidate (35.60 seconds wrapped;
+  Go test 1.831 seconds), including the async request-body lifetime regression.
+  The focused vet target passed in 3.26 seconds. Owned-temp audit returned
+  total 0. Fresh host load at 16:34:50.572822576 SGT was 9.82/11.83/12.48 with
+  8 runnable on 32 CPUs, so no candidate timing ran. Four CP5233 files remain
+  local and unpublished; see BENCHMARK.md for exact commands and gate result.
