@@ -64201,6 +64201,26 @@ host sample was 15.52/15.24/15.03 load on 32 CPUs. The temporary candidate
 implementation and regression test were rolled back; keep RPD-211 held until
 a fresh quiet-host sample and two unchanged controls pass the same gate.
 
+After the 13:53:24 and 13:56:17 SGT host samples passed the quiet-host gate,
+two fresh unchanged-source controls were run against `cb781fd3e`, whose
+`hat/hatCache` production tree is unchanged from `31a356986`. Control 1's HTTP
+time/op samples were 32.966, 34.530, 33.870, 33.413, 31.087, 32.899, and
+32.010 ms (median 32.966 ms); control 2's were 31.018, 32.535, 31.002,
+33.595, 33.330, 32.775, and 35.233 ms (median 32.775 ms). Their medians are
+0.58% apart, within the 5% gate. Both reported 10,000 keys/op and 11
+batches/op. Median wire bytes were 57,639 and 57,648 (0.016% apart); median
+bytes/op were 20,730,885 and 20,747,094 (0.078% apart); median allocations
+were 103,371 and 103,363 (0.008% apart). These all pass their 0.1%/1%/1%
+structural gates. The unchanged gRPC control medians were 28.393 and 28.375 ms.
+Control 1's 13:59:24 SGT follow-up host sample had 14 runnable on 32 CPUs,
+after that benchmark had completed; control 2 was bracketed by passing samples
+at 14:02:29 (6.16/6.65/7.25 load, 7 runnable) and 14:03:43 SGT (6.46/6.26/6.85
+load, 8 runnable). The fresh A/A pair therefore clears the published stability
+gate. Candidate timing is now eligible only after restoring a focused
+test-first parity case; no candidate timing has run yet. The wrapper reported
+35.61 s wait/7.85 s run for control 1 and 25.11 s wait/7.57 s run for control
+2. Owned test-temp audits were zero after both runs.
+
 ### CP4799 source screen FTS-221 — empty stored-document offsets
 
 Open Tantivy PR #3393 removes a 4-byte store offset for each document with no
