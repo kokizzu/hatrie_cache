@@ -64249,8 +64249,11 @@ failures are outside the changed replication paths and remain unresolved; the
 full package target has not been rerun. An immediate owned-temp audit after
 the package run reported zero. A fresh 14:40:34 SGT host sample was
 8.16/9.71/10.40 load with 7 runnable on 32 CPUs, failing all three load
-thresholds. No candidate benchmark ran. Keep the local candidate gated until
-a fresh quiet-host sample passes; no implementation is committed or published.
+thresholds. A further fresh sample at 14:58:58 SGT was 9.93/9.34/9.03 load
+with 9 runnable on 32 CPUs, so it also failed all three load thresholds and
+the runnable limit. No candidate benchmark ran. Keep the local candidate gated
+until a fresh quiet-host sample passes; no implementation is committed or
+published.
 
 ### CP4799 source screen FTS-221 — empty stored-document offsets
 

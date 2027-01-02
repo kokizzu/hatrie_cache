@@ -1,4 +1,12 @@
 # Optimization goal progress
+## Latest verified checkpoint — CP5244 publication and measurement gates — 2027-01-02 14:58 SGT
+
+- The verified primary is `master` at `7ba4dd7b823c3b68004040524236d8220b62844b`; fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- CP5244's focused Makefile tests passed and its test-only correction is published. The four dirty replication files remain active CP5233 candidate work, not stray files; candidate timing is still gated.
+- The 14:58:58 SGT CP5233 host sample failed the quiet-host gate: loads 9.93/9.34/9.03, 9 runnable on 32 CPUs. No candidate benchmark ran.
+- The fetched primary contains no newer terminal FTS-205 result or passing runner preflight. CP4699 remains gated; the same host sample fails its quiet-host gate. Do not run `fts205-preflight`, reserve a slot, or time the CSV candidate until the FTS-205 publication/preflight and host prerequisites pass.
+- Catalog status remains 1,110 IDs, 1,390 adoption edges, 1,114 mechanisms (591 represented, 277 excluded, 246 held), and zero eligible candidates. No untracked files are present.
+
 ## Active checkpoint — TR-04 source-to-source mapping — 2026-12-25 00:11 SGT
 
 - Re-fetched `origin/master` before editing; local `master`, fetched `FETCH_HEAD`, and `origin/master` matched at `69a8ca606`, zero ahead/behind. Existing unrelated dirty paths remain preserved.
@@ -80516,3 +80524,10 @@ historical evidence.
 ## CP5243 — Current FTS/Tantivy and Redpanda source queue refresh — 2027-01-02
 
 - [x] 2027-01-02 13:50 (0:06) CP5243 — Refreshed the recent Tantivy and Redpanda PR inventories. Five recently merged Tantivy results already had source screens, all 28 open Tantivy PRs were mapped, previously screened, or documentation-only, and Redpanda had no recent open or merged results. No new eligible mechanism or catalog row was found. Catalog totals remain 1,110 IDs, 1,390 edges, 1,114 mechanisms, and zero eligible. `verify-benchmark-md-update`, `verify-fts-catalog-crosswalk` (268/268), and `verify-catalog-adoption` passed; every owned-temp audit was zero. Source commit `0096b2c3e` was published and its post-push fetch verified HEAD == FETCH_HEAD == origin/master with zero ahead/behind. This completion record is the CP5243 receipt.
+
+## CP5244 — Native benchmark tests follow the split Makefile — 2027-01-02
+
+- [x] 2027-01-02 14:54 (0:03) CP5244 — Fixed the two native benchmark tests that only inspected the root Makefile after its targets moved into an included module. The helper now verifies the root-to-runner and runner-to-data-structure include links, then reads the target module. Both focused tests passed. Test-only commit `7ba4dd7b823c3b68004040524236d8220b62844b` is published; a fresh fetch verified `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. No replication candidate code was included.
+- [x] 2027-01-02 14:58 (0:02) CP5233 host-gate refresh — Fresh sample at 14:58:58 SGT was 9.93/9.34/9.03 load and 9 runnable on 32 CPUs. All three load limits and the runnable limit failed, so candidate timing did not run.
+- The four remaining modified paths (`replication.go`, `replication_bandwidth.go`, `replication_chaos_test.go`, and `replication_test.go`) are active CP5233 candidate work. Preserve them pending the preregistered timing gate; they are not disposable or stray files.
+- CP4699 remains blocked: the fetched primary has no newer terminal FTS-205 result or passing runner preflight, and the 14:58:58 host sample fails the quiet-host gate. Recheck only after both prerequisites are evidenced.
