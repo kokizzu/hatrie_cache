@@ -731,3 +731,26 @@ The PR body reports alternating Apple M4 Max medians: terms/status plus histogra
 Hatrie's C210 owner is the exported TypedTable.Histogram method. Its first pass checks storage.kind inside the valid-row loop; the later bin-fill pass already branches by kind before scanning. No non-test in-repository caller was found. The existing BenchmarkTypedTableHistogram exercises repeated warm-cache calls, not the cold scan or TTL recomputation where this loop runs. The old C210 cached-versus-uncached numbers therefore do not measure this dispatch change. No exact Hatrie type-dispatch attempt or failure exists. The old histogram-guided SQL planner regression is a separate method and is not reused as evidence.
 
 This is a distinct local probe adjacent to FTS-244's typed block aggregation, not Tantivy's block accessor itself. FTS-054 interval skipping and FTS-069 bulk collection remain different mechanisms. No new FTS ID or adoption edge is added. A test-first C210 candidate is possible only with an uncached matched benchmark and exact coverage of existing histogram semantics; no candidate result or implementation is claimed here.
+
+## CP5256 — Tantivy and Redpanda current-source screen — 2027-01-02
+
+Open, non-draft Tantivy PR [#3415](https://github.com/quickwit-oss/tantivy/pull/3415)
+corrects float-to-integer boundary handling in numeric normalization and
+composite aggregation comparisons. Its new threshold and mixed-segment tests
+address `i64::MAX as f64 == 2^63` and `u64::MAX as f64 == 2^64`; the PR reports
+Cargo tests and rustfmt but no comparative performance result. Hatrie's
+`sqlNumber`, `sqlCompare`, numeric grouped-aggregate state, and packed numeric
+predicate kernel use float64 conversion and have no equivalent normalized
+mixed signed/unsigned composite-aggregation owner. Transferring the boundary
+change would alter current large-number results, so it is excluded from the
+behavior-preserving performance set. FTS-264 and FTS-226 are adjacent numeric
+boundary mechanisms, not exact owners. No exact local attempt or matched
+Hatrie timing exists.
+
+Open, non-draft Tantivy PR [#3414](https://github.com/quickwit-oss/tantivy/pull/3414)
+replaces an `OwnedBytes` static slice reference with an owner-bounded raw
+pointer to correct a Rust lifetime defect. It reports ten crate tests and no
+performance measurements. Hatrie has no equivalent Rust owner or matching
+lifetime defect, so no performance idea or FTS ID is added. A fresh January 2
+search found zero new open Redpanda PRs. Both source screens remain outside
+the eligible count; no local code or behavior changed.

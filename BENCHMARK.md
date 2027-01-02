@@ -78138,3 +78138,48 @@ The owned-temp audit returned total 0 before and after. This is a local
 baseline only; no candidate-parity test or Hatrie benchmark ran. No new
 canonical catalog ID or eligible implementation was justified. Catalog totals
 remain 1,111 IDs, 1,391 edges, 1,115 mechanisms, and zero eligible.
+
+## CP5256 — Tantivy numeric-boundary and byte-ownership source screen — 2027-01-02
+
+Fresh GitHub searches for open PRs created on January 2 returned two Tantivy
+items and zero Redpanda items. [Tantivy PR #3415](https://github.com/quickwit-oss/tantivy/pull/3415)
+is open, non-draft, at head `a71b095e4e84c428a60d7e3b81b33004fbe9a4b`.
+It corrects `i64::MAX as f64` and `u64::MAX as f64` boundary handling in
+`NumericalValue::normalize` and composite-aggregation comparisons/projections;
+the PR describes how saturating casts could classify `2^63` or `2^64`
+incorrectly. It adds threshold, comparison-grid, and mixed-segment pagination
+tests. Its body reports local Cargo tests and rustfmt, but no comparative
+performance result. Those checks are upstream claims, not Hatrie test results.
+
+Hatrie's numeric query owner has different semantics and shape:
+`sqlNumber` converts `int` and `int64` inputs to `float64`, `sqlCompare`
+compares numeric values through that conversion, and the ordered aggregate
+fast path stores numeric MIN/MAX state as `float64`. Its packed numeric
+predicate kernel reads int64 values and converts them to float64 before
+comparing with float64 bounds. There is no Tantivy-style normalized mixed
+`i64`/`u64` value or segmented composite terms-aggregation owner. Importing
+the upstream boundary correction would change existing results at large-number
+boundaries, so it does not meet the behavior-preserving optimization scope.
+FTS-264's JSON fast-field range-bound conversion and FTS-226's min-relative
+bitpacked range normalization are adjacent numeric-boundary sources, but do
+not own these composite aggregation projections. No exact local attempt or
+matched Hatrie timing exists; the closed CH-048 A/A result is a different
+method and is not reused.
+
+[Tantivy PR #3414](https://github.com/quickwit-oss/tantivy/pull/3414) is also
+open and non-draft, at head `7224a5d2088e5a54234f32e82e53392a7d14af85`.
+It replaces `OwnedBytes`' stored `'static` slice reference with a raw pointer
+whose dereference is tied to the live `Arc` owner, addressing an upstream
+ownership/lifetime defect. It adds manual `Send` and `Sync` implementations
+and reports ten crate tests, with no performance claim. Hatrie is Go and has
+no equivalent `OwnedBytes` owner or dangling-reference defect; its ordinary
+byte slices are GC-managed, and its limited unsafe string views belong to
+separate scoped paths. This is a safety repair, not a transferable performance
+mechanism. No exact local attempt or matched timing exists.
+
+Keep both PRs out of the eligible optimization count and add no FTS ID: one
+changes numeric boundary results to repair correctness, and the other repairs
+Rust ownership safety without performance evidence or a matching Hatrie owner.
+The January 2 Redpanda search found no new open PRs. Catalog totals remain
+1,111 IDs, 1,391 adoption edges, 1,115 mechanisms, and zero eligible. No
+Hatrie code, test, API, contract, or behavior changed.
