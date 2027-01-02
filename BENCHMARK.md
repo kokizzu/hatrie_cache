@@ -78088,3 +78088,53 @@ make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatSql RUN=T
 This was a local baseline test only; no candidate parity test or benchmark ran.
 Global catalog counts remain 1,111 IDs, 1,391 adoption edges, 1,115 mechanisms
 (591 represented, 278 excluded, 246 held), and zero eligible.
+
+## CP5255 — ClickHouse PR #149164 grouped String aggregate prefetch screen — 2027-01-02
+
+Open, non-draft ClickHouse PR
+[#149164](https://github.com/ClickHouse/ClickHouse/pull/149164) at head
+`3008fe15df7d92be947005c9721da4cf303f0257` moves the `argMin`/`argMax`
+result-prefetch loop into a shared `SingleValueData` helper and applies it to
+grouped `min`, `max`, `any`, and `anyLast` over `String`. The PR reports a
+local release build on a shared 30-vCPU Xeon, 10 million rows, and 70
+alternating pairs; there is no Hatrie measurement. Median ratio to ClickHouse
+master (95% interval; below 1 is faster):
+
+| Query | 4 threads | 16 threads |
+| --- | ---: | ---: |
+| `min(s)` | 0.980 [0.968, 0.997] | 0.982 [0.963, 1.002] |
+| `any(s)` | 1.001 [0.986, 1.015] | 0.963 [0.944, 0.981] |
+| `min(s)`, 1,000 groups | 1.000 [0.993, 1.010] | 1.022 [1.000, 1.035] |
+| `min(s)`, 200,000 groups | 1.008 [0.994, 1.017] | 1.015 [0.995, 1.037] |
+| `argMin(s, k)`, unchanged code control | 0.989 [0.977, 1.008] | 0.992 [0.956, 1.011] |
+
+The intervals show small, query-dependent results: `any(s)` improves at 16
+threads, while several high-cardinality `min` cases are neutral or slower.
+The PR did not measure ARM. Its body reports 50 randomized correctness runs
+and three mutations that fail the new test; these are upstream-reported
+checks, not a local Hatrie test result.
+
+Hatrie's hash-group fast path stores per-group states in a contiguous slice
+and emits them in slice order. Its `sqlOrderedAggregate` has numeric `MIN` and
+`MAX` state; `ANY` and `ANYLAST` string aggregates and arena-backed string
+aggregate state are not present on that path. There is no ClickHouse-style
+hash-table-order scan over scattered arena states and long strings to prefetch.
+The closest local rows, CH-038 aggregate combinators and CH-040 `argMin`/
+`argMax`, are adjacent but not the same optimization. No exact Hatrie prefetch
+attempt or matched result was found. CH-039's rejected raw-string sketch had a
+different state owner and failed a resource gate; it is not evidence for this
+prefetch method. Keep this source idea parked until a local profile identifies
+nonsequential state/value misses. Do not add unsupported string aggregate
+behavior or run candidate timing without a matching behavior-preserving path.
+
+Before editing, the existing numeric grouped-aggregate characterization passed
+1 test in 2.04 seconds:
+
+```sh
+make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatSql RUN=TestSQLHashGroupAggregatePreservesNullsOrderAndNumericSemantics
+```
+
+The owned-temp audit returned total 0 before and after. This is a local
+baseline only; no candidate-parity test or Hatrie benchmark ran. No new
+canonical catalog ID or eligible implementation was justified. Catalog totals
+remain 1,111 IDs, 1,391 edges, 1,115 mechanisms, and zero eligible.

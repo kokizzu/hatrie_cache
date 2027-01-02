@@ -13,6 +13,11 @@
 - [ ] Private checklist refresh — the last readable private copy is CP5252 (1,188 complete, 193 open). This runtime grants writes only under the repository and `/tmp`; avoid escalation solely for checklist text. CP5253 and CP5254 are recorded here, but the private checklist totals are not refreshed.
 - [ ] Continue the remaining source inventory and global deduplication from the first unblocked item; no current implementation candidate is eligible. Keep CP4699 and other host-gated timings closed until their recorded prerequisites pass.
 
+## CP5255 — ClickHouse PR #149164 grouped String aggregate prefetch screen — 2027-01-02
+
+- [ ] CP5255 source screen and publication — Open, non-draft PR #149164 at head `3008fe15df7d92be947005c9721da4cf303f0257` applies `SingleValueData` state and long-String prefetch to grouped `min`/`max`/`any`/`anyLast`. Its ClickHouse-only 70-pair ratios are small and mixed (4-thread `min(s)` 0.980 [0.968, 0.997], `any(s)` 1.001 [0.986, 1.015]; 16-thread ratios 0.982 [0.963, 1.002] and 0.963 [0.944, 0.981]; 1,000/200,000-group `min` cases are neutral or slower). No Hatrie timing is inferred. Hatrie's grouped states are stored and emitted in contiguous slice order; the fast path has numeric `MIN`/`MAX` only and no `ANY`/`ANYLAST` String state or arena-backed values. The exact source cache-miss pattern is absent. CH-038/CH-040 are adjacent, not duplicates; the CH-039 raw-string sketch rejection is a different owner. No exact local prefetch attempt exists. Keep parked pending a local profile; no behavior change or new ID.
+- [ ] Baseline `TestSQLHashGroupAggregatePreservesNullsOrderAndNumericSemantics` passed 1 test in 2.04 seconds before documentation edits. Owned temporary audits were zero. Crosswalk, adoption, and Markdown validation plus primary publication are pending.
+
 ## Active checkpoint — TR-04 source-to-source mapping — 2026-12-25 00:11 SGT
 
 - Re-fetched `origin/master` before editing; local `master`, fetched `FETCH_HEAD`, and `origin/master` matched at `69a8ca606`, zero ahead/behind. Existing unrelated dirty paths remain preserved.

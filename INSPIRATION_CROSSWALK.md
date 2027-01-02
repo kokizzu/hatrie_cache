@@ -1323,6 +1323,21 @@ acceptance gates; consult each source row before counting it as adopted.
 | `CH-U48` ranked full-text search | Engine `TT-024` (positional text index; no ranked owner); Backlog `CH-25`, `CH-26` (postings and phrase search, not ranked top-K); Round 2 `C222` aggregate Top-K and `M216` incremental arrangement Top-K are adjacent, different owners. | `NewRankedTokenPostingsIndex` is opt-in and has no non-test FTS caller. The [ranked baseline](BENCHMARK.md#chu48-ranked-full-text) measures synthetic ranking; both WAND unchanged-source schedules closed at unstable controls before candidate timing ([original](BENCHMARK.md#defer-chu48-bm25-wand-exact-topk-001), [expanded](BENCHMARK.md#defer-chu48-bm25-wand-expanded-aa-001)). Keep those closures and the ranked path distinct from phrase indexing. |
 | `CH-U50` part/WAL-consistent backup manifest | Engine `TT-008`, `TT-009`; Backlog `TR-09`–`TR-11`; Round 2 `C240`–`C242` (adjacent) | Direct manifest/checksum overlap with `TT-009` and `TR-11`; incremental chains and chunk deduplication are related, while `C240` attaches a read-only backup. `C242` parallelizes verified copies during fresh restore, adjacent to CH-U50's restore-integrity boundary but not its snapshot/WAL consistency or manifest-creation work. Its default remains serial; gzip and resume restores remain serial. The feature note reports 1.96x, while CP1714 reports 2.34x and its cited raw receipt is absent, so the exact gain is unresolved; do not repeat the benchmark unchanged. Keep exact part/WAL boundary binding and restore compatibility with the owning manifest implementation. |
 
+ClickHouse PR [#149164](https://github.com/ClickHouse/ClickHouse/pull/149164)
+extends the `SingleValueData` prefetch helper from `argMin`/`argMax` to grouped
+`min`, `max`, `any`, and `anyLast` over `String`. It is adjacent to Engine
+`CH-040`'s `argMin`/`argMax` functions and `CH-038`'s aggregate combinators,
+not an exact match for either. Hatrie's `sqlHashGroupAggregateRows` appends
+`sqlHashGroupAggregateState` values to a contiguous slice and emits them in
+that same order; its fast-path `MIN`/`MAX` state is numeric, and it has no
+matching `ANY`/`ANYLAST` string aggregate path or arena-backed long-string
+state. The source's hash-order-to-arena cache-miss pattern is therefore absent.
+No exact Hatrie prefetch attempt or matched timing was found. The older CH-039
+raw-string sketch resource rejection is a different owner and workload, not
+evidence for this method. Keep the source-specific transfer parked unless a
+local profile demonstrates nonsequential aggregate-state or value misses;
+do not add string aggregate behavior as an optimization.
+
 ### Backlog owner detail: CH-19 projection storage budget and admission
 
 `CH-19` is implemented by `hatSql.MaterializedViewsOptions`: `MaxRows` and
