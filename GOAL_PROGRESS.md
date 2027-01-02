@@ -80342,7 +80342,7 @@ historical evidence.
 
 ## CP5235 — Tantivy PR #3407 batch histogram collection — 2027-01-02
 
-- [ ] Screened merged Tantivy PR #3407 under existing FTS-069. It batches
+- [x] Screened merged Tantivy PR #3407 under existing FTS-069. It batches
   histogram value loads for terms-bucket document runs. Upstream `agg_bench`
   reports 17.9→11.2 ms (-37%) for the full 1,000-term histogram case and
   -1.1% over the suite; Hatrie's group executors already update states
@@ -80350,4 +80350,13 @@ historical evidence.
   collector. FTS-032/036/244 are adjacent but distinct. CH-042's CP3491
   resource mismatch and CP3513 unstable A/A remain closed, unrelated gates.
   No Hatrie candidate or timing was run; no FTS ID or adoption edge is added.
-  Documentation validation and primary publication are pending.
+  Validators passed: `verify-fts-product-ideas` (266),
+  `verify-fts-catalog-crosswalk` (266), `test-inspiration-crosswalk-audit`
+  (12), `verify-benchmark-md-update`, `verify-product-idea-crosswalk`
+  (CH 50/50, MZ 50/50, TT 53/53), `test-catalog-adoption` (9),
+  `verify-catalog-adoption` (all six catalogs; 1,104 IDs, 0 unmapped, 1,384
+  edges, 1,108 mechanisms, 0 eligible), and `test-fts-product-ideas-audit`
+  (15). Every test-owned `/tmp` audit returned zero. Published on master as
+  `3a649da2f2cbbd9cf47ef86ebfd5b126cd7faa5a`; fetch verified HEAD ==
+  FETCH_HEAD == origin/master with 0 ahead/behind. No code or performance
+  benchmark was changed. Completed 2027-01-02 10:53 SGT (0:14).
