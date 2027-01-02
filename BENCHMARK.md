@@ -78212,3 +78212,30 @@ Those measurements do not isolate this comparator change. No exact local
 inline-comparator attempt or matched Hatrie timing exists. Keep the screen
 under CH-51, add no catalog ID, and leave the eligible count unchanged at zero.
 No Hatrie code or behavior changed.
+
+## CP5258 — Elasticsearch BytesRef block compaction source screen — 2027-01-02
+
+Open draft [Elasticsearch PR #172037](https://github.com/elastic/elasticsearch/pull/172037),
+created 2027-01-02 02:33 UTC and updated 06:49 UTC, is at head
+`8b0a2b029e511c7ebe3a502516046daade989be4`. It adds reference-counted
+`BytesRefArray`/block/page compaction and calls page compaction from
+`BoundedPageCollector` after the memory limit is crossed. The page copy is
+skipped unless its one-page value and offset buffers can save at least half
+their combined capacity. The diff adds one-page, offset, empty-value,
+reference-count, and breaker-failure tests. The PR is still draft; the
+available description gives no comparative benchmark, and CI completion was
+not checked. No Hatrie measurement is inferred.
+
+This is a broader form of the retained-capacity issue already tracked by
+FTS-062, so no new FTS ID is added. Hatrie's `CompactMemory` rebuilds typed
+cache-storage slices to remove deleted slots; it does not own page-backed
+`BytesRefArray` blocks or a bounded block collector. Pebble owns Hatrie's
+SSTable blocks. No exact local page-compaction attempt or matched workload
+exists. The closest local failure is online generational compaction: it
+reduced maximum reader pause 9.40x and retained backing 13.17x, but total
+compaction was 1.54x slower, transient heap 6.80x higher, and allocations
+2.67x higher. That failure is a cost boundary, not a result for this method.
+Keep FTS-062 parked until a current Hatrie caller demonstrates retained
+page-backed capacity and stable content, reference-count, breaker, memory,
+and small-block latency gates. No Hatrie code, test, API, or behavior changed;
+the eligible candidate count remains zero.
