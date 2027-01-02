@@ -1,8 +1,8 @@
 # Optimization goal progress
-## Latest verified checkpoint — CP5244 publication and measurement gates — 2027-01-02 14:58 SGT
+## Latest verified checkpoint — CP5245 candidate correctness recheck — 2027-01-02 15:20 SGT
 
-- The verified primary is `master` at `7ba4dd7b823c3b68004040524236d8220b62844b`; fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
-- CP5244's focused Makefile tests passed and its test-only correction is published. The four dirty replication files remain active CP5233 candidate work, not stray files; candidate timing is still gated.
+- Before this receipt, the verified primary was `master` at `3cea0ff79d18d91dff42d875163973b0336ca4f3`; fetch confirmed `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind.
+- CP5244's focused Makefile tests passed and its test-only correction is published. CP5245 revalidated the active CP5233 candidate with the focused regression, race, and vet checks. The four dirty replication files remain active candidate work, not stray files; timing is still gated.
 - The 14:58:58 SGT CP5233 host sample failed the quiet-host gate: loads 9.93/9.34/9.03, 9 runnable on 32 CPUs. No candidate benchmark ran.
 - The fetched primary contains no newer terminal FTS-205 result or passing runner preflight. CP4699 remains gated; the same host sample fails its quiet-host gate. Do not run `fts205-preflight`, reserve a slot, or time the CSV candidate until the FTS-205 publication/preflight and host prerequisites pass.
 - Catalog status remains 1,110 IDs, 1,390 adoption edges, 1,114 mechanisms (591 represented, 277 excluded, 246 held), and zero eligible candidates. No untracked files are present.
@@ -80531,3 +80531,7 @@ historical evidence.
 - [x] 2027-01-02 14:58 (0:02) CP5233 host-gate refresh — Fresh sample at 14:58:58 SGT was 9.93/9.34/9.03 load and 9 runnable on 32 CPUs. All three load limits and the runnable limit failed, so candidate timing did not run.
 - The four remaining modified paths (`replication.go`, `replication_bandwidth.go`, `replication_chaos_test.go`, and `replication_test.go`) are active CP5233 candidate work. Preserve them pending the preregistered timing gate; they are not disposable or stray files.
 - CP4699 remains blocked: the fetched primary has no newer terminal FTS-205 result or passing runner preflight, and the 14:58:58 host sample fails the quiet-host gate. Recheck only after both prerequisites are evidenced.
+
+## CP5245 — Current CP5233 candidate correctness recheck — 2027-01-02
+
+- [x] 2027-01-02 15:20 (0:10) CP5245 — Rechecked the active request-body lifetime candidate after correcting the fake RoundTrippers to close their request bodies. The focused `TestHTTPReplicatorAsyncKeepsInFlightBytesUntilRequestBodyClose` passed (2.25 s test run after 269.64 s scheduler wait); `race-tr050-replication-byte-backpressure` passed (1.921 s); and `vet-tr050-replication-byte-backpressure` passed. Immediate owned-temp audits after each check returned total 0. No candidate timing ran. The 14:58:58 SGT host sample still fails the registered gate, so the production candidate remains local and uncommitted pending timing.

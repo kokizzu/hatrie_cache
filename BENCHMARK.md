@@ -64254,6 +64254,14 @@ with 9 runnable on 32 CPUs, so it also failed all three load thresholds and
 the runnable limit. No candidate benchmark ran. Keep the local candidate gated
 until a fresh quiet-host sample passes; no implementation is committed or
 published.
+After the chaos transport test fakes were corrected, the current candidate
+also passed `TestHTTPReplicatorAsyncKeepsInFlightBytesUntilRequestBodyClose`
+(2.25 s test run after 269.64 s scheduler wait),
+`race-tr050-replication-byte-backpressure` (1.921 s), and
+`vet-tr050-replication-byte-backpressure`. Immediate owned-temp audits after
+the focused test, race run, and vet each reported total zero. This closes the
+current correctness recheck only; candidate timing remains gated on a fresh
+quiet-host sample.
 
 ### CP4799 source screen FTS-221 — empty stored-document offsets
 
