@@ -77449,3 +77449,47 @@ No FTS ID or adoption edge is added. No Hatrie test or timing was run. Catalog
 totals remain 1,103 IDs, 0 unmapped, 1,383 edges, 1,107 mechanisms (591
 represented, 273 excluded, 243 held), and zero eligible. No Hatrie code,
 contract, or behavior changed.
+
+## CP5235 source screen: Tantivy PR #3407 batched histogram collection — 2027-01-02
+
+Merged on 2026-12-30, [Tantivy PR #3407](https://github.com/quickwit-oss/tantivy/pull/3407),
+stacked on #3394, adds `SegmentHistogramCollector::collect_multiple` for
+terms aggregations with histogram subaggregations. A mixed bucket batch is
+split into maximal strictly increasing document-ID runs because IDs are
+sorted only within each bucket. The histogram collector loads the values for
+each run once, then counts bucket by bucket; memory is charged once per run.
+Other collectors keep the old path. Top-level terms cases with fewer than 100
+terms are unaffected.
+
+The PR's random run-splitting test compares `find_sorted_run_ends` with
+`chunk_by`; its one- and two-level histogram tests compare with naive counts,
+including missing and multivalued fields. On batches of 128 docs, its helper
+microbench reports 13 ns versus 57 ns for already sorted docs, 75 versus
+83 ns for runs of 8, and 112 versus 289 ns for runs of 2. The `agg_bench`
+comparison uses the best of three alternating runs per binary on Apple
+silicon, against #3394. For `terms_zipf_1000_with_histogram`, full/dense/
+sparse/multivalue results are 17.9→11.2 ms (-37%), 29.2→15.0 ms (-49%),
+3.5→2.7 ms (-21%), and 31.4→20.5 ms (-35%). Nested status→Zipf results
+improve 16–36% by shape; the reverse order ranges from unchanged in the sparse
+case to 13% faster in the dense case.
+The PR reports -1.1% over all benchmarks. Several initial 6–16% slower cases
+were attributed to noise after ten more alternating rounds put their medians
+within 1% of baseline. These are Tantivy results, not Hatrie measurements.
+
+Hatrie's `executeSQLColumnarVectorGroupAggregateBatch` and
+`executeSQLColumnarDictionaryGroupStates` already traverse fixed 1,024-row
+blocks and update local aggregate states directly. They do not invoke a
+virtual collector once per bucket or load one shared metric block for mixed
+bucket runs. The MZ-026 code-keyed group result is not this collector method.
+FTS-032's fused terms/histogram collector and FTS-036's accumulator lanes are
+adjacent, distinct mechanisms; FTS-244's typed block results are also a
+different accessor design. Hatrie has no matching non-test collector owner or
+measured hot caller.
+
+Prior failures remain separate: CH-042's fixed 16-query resource A/A stopped
+at resource mismatch (CP3491), and its per-query A/A failed unchanged-source
+stability before candidate timing (CP3513). Neither measures Tantivy's
+sorted-run collector, and neither schedule is retried. No exact Hatrie attempt
+or matched timing exists. Keep FTS-069 as the existing inventory owner; add no
+new FTS ID, adoption edge, or implementation candidate. No Hatrie code,
+contract, behavior, or performance benchmark changed.

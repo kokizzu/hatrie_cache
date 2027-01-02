@@ -80339,3 +80339,15 @@ historical evidence.
 ## CP5233 — RPD-211 request-body lifetime screen — 2027-01-02
 
 - [ ] CP5233 — Keep RPD-211 held until a fresh quiet-host sample and two same-source controls pass the preregistered 5% stability gate; then validate and time one candidate on the same workload. The test-first screen reproduced the accounting gap: a conforming `RoundTripper` returned a successful response before asynchronously closing its body, and the unchanged async completion path cleared the estimate first. The initial channel-based close-wait candidate passed seven focused request/retry/trace/error tests, `race-tr050-replication-byte-backpressure` (38.44s), and `vet-tr050-replication-byte-backpressure`. A lower-allocation WaitGroup variant passed the focused lifetime test, but race/vet were not rerun on that variant. The benchmark used 10,000 keys and 11 HTTP batches. Baseline control medians were 42.322 ms and 38.993 ms (8.19% apart; gate 5%), so no candidate timing ran. Host sample 10:18:25 SGT: loads 15.52/15.24/15.03 on 32 CPUs. Both candidate implementations and the regression test are rolled back; no behavior change is published. Two initial selector attempts produced no benchmark timing and are recorded in `BENCHMARK.md`. Test/benchmark-owned temp audits returned zero. Global inventory stays at 1,104 IDs, zero unmapped, 1,384 edges, 1,108 mechanisms (591 represented, 274 excluded, 243 held), and zero eligible.
+
+## CP5235 — Tantivy PR #3407 batch histogram collection — 2027-01-02
+
+- [ ] Screened merged Tantivy PR #3407 under existing FTS-069. It batches
+  histogram value loads for terms-bucket document runs. Upstream `agg_bench`
+  reports 17.9→11.2 ms (-37%) for the full 1,000-term histogram case and
+  -1.1% over the suite; Hatrie's group executors already update states
+  directly in 1,024-row blocks and have no per-bucket virtual-dispatch
+  collector. FTS-032/036/244 are adjacent but distinct. CH-042's CP3491
+  resource mismatch and CP3513 unstable A/A remain closed, unrelated gates.
+  No Hatrie candidate or timing was run; no FTS ID or adoption edge is added.
+  Documentation validation and primary publication are pending.

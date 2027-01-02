@@ -4379,3 +4379,18 @@ No new candidate qualified. Preserve the following evidence boundaries.
   IDs including CH-014b plus 264 supplementary FTS IDs: 1,102 total, zero
   unmapped, 1,382 adoption edges, 1,106 mechanisms (590 represented, 273
   excluded, 243 held), and zero eligible. No Hatrie implementation changed.
+
+### Bulk histogram collection — CP5235
+
+- Merged Tantivy PR #3407 batches histogram value reads for terms buckets by
+  splitting mixed document batches into sorted runs. Its source benchmark
+  reports large gains on selected 1,000-term histogram cases but -1.1% over
+  the complete suite; these are upstream results.
+- Hatrie's vector and dictionary group executors already update aggregate
+  states directly in 1,024-row blocks. They have no per-bucket virtual
+  collector call to batch. FTS-032 fused collection and FTS-036 accumulator
+  lanes are adjacent but distinct.
+- CH-042's resource-mismatched and unstable A/A schedules are separate closed
+  methods and remain closed. No matching local attempt or measured Hatrie
+  caller exists. CP5235 refreshes FTS-069; no source ID or adoption edge is
+  added, and global eligibility remains zero.
