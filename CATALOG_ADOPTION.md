@@ -23,19 +23,21 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2027-01-02 02:45 SGT
+## Current audit snapshot — 2027-01-02 08:25 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,100 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,104 unique IDs across
 Product 153/153, Engine 151/151, Backlog 163/163, Round 2 154/154,
-Redpanda 216/216, and supplementary FTS 263/263. It found zero unmapped
-IDs, 1,380 source-to-mechanism edges, and 1,104 distinct mechanisms:
-590 represented, 271 excluded, 243 held, zero unresolved, and zero
-eligible. CP5221 adds excluded FTS-263 for Tantivy PR #3273's compound-token
-buffer reuse. Hatrie has no compound splitter or matching token-stream owner;
-reusing one mutable buffer cannot provide persistent posting-map keys without
-copying, and adding compound splits would change token behavior. Related
-token-capacity failures are distinct and remain closed. No Hatrie timing is
-claimed; global eligibility remains zero. See CP5221 in `GOAL_PROGRESS.md`.
+Redpanda 217/217, and supplementary FTS 266/266. It found zero unmapped
+IDs, 1,384 source-to-mechanism edges, and 1,108 distinct mechanisms:
+591 represented, 274 excluded, 243 held, zero unresolved, and zero
+eligible. CP5231 adds excluded FTS-266 for Tantivy PR #3372's fuzzy-prefix
+automaton correctness fix. Hatrie has no fuzzy FTS query or ordered term
+dictionary; `nearestSQLName` scans a small fixed suggestion vocabulary,
+`TokenPostingsIndex` resolves exact tokens, and SQL `REGEXP` evaluates row
+values. CP4911's rejected repeated-prefix-slicing frame growth is a different
+method and remains closed. The upstream oracle and timing claims are not
+Hatrie measurements. No implementation or behavior changed; global eligibility
+remains zero. See CP5231 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -1147,5 +1149,6 @@ claimed; global eligibility remains zero. See CP5221 in `GOAL_PROGRESS.md`.
 | compound-token-mutable-buffer-reuse | FTS-263 | excluded | CP5221 | Tantivy #3273 yields compound-word parts through one reusable mutable Token and text buffer. Hatrie has no compound dictionary/filter and stores terms as posting-map keys, which require stable copied content. Adding compound splits would change token behavior. The upstream 800-word benchmark reports -13.9%, with a +12% unchanged RemoveLongFilter control; its current Unit tests workflow failed. Related byte-view, raw-token-reuse, and tokenizer-capacity failures are distinct; no exact CP5221 local timing exists. |
 | typed-json-numeric-range-bound-conversion | FTS-264 | excluded | CP5226 | Tantivy #3405 fixes out-of-range, fractional, NaN, and >2^53 JSON fast-field bounds. Hatrie's packed int64 predicate converts values to float64 before comparison; a type-exact rewrite changes current predicate results and has no matched performance result. FTS-226's min-relative packed-bound rule and FTS-211's min/max segment pruning are distinct. CH-048's unstable numeric OR A/A is unrelated and remains closed; no exact conversion attempt exists. |
 | demand-grown-ranked-topn-buffer | FTS-265 | represented | CP5227 | Tantivy PR #3323 caps initial top-N storage at 1,024 entries and grows on demand, but reports no comparison benchmark. Hatrie already starts its ranked heap empty and grows through heap.Push only for positive-score candidates; the default result limit is 100 and the hard maximum is 10,000. No non-test in-repo caller was found. Focused ranked tests passed. Earlier FTS-206 reservation trials saved allocations and bytes but remain held for CPU timing; CP4523 and CP4538 increased public frames by 8 B and 32 B respectively, while CP4559 preserved frames and still awaits FTS-205 and quiet-host controls. The demand-grown policy is already represented; no candidate timing or implementation change was made. |
+| fuzzy-prefix-automaton-correction | FTS-266 | excluded | CP5231 | Tantivy #3372 fixes distance-2 fuzzy-prefix false negatives with a sticky accepted-prefix DFA state and reports zero misses/false positives across 1.44M oracle checks. Hatrie has no fuzzy term-dictionary owner; static SQL-name suggestions, exact TokenPostings lookup, and row-value REGEXP are different paths. The source benchmark changes results and is upstream-only. CP4911's +32 B frame result was a distinct repeated-prefix-slicing method. No exact local attempt or matched timing exists. |
 | bounded-binary-decode-preallocation | FTS-233 | represented | CP4819 | Hatrie binary readers reject truncated/overflowing Uvarints and lengths beyond remaining payload; snapshot collection preallocation validates representability and minimum encoded bytes before applying its cap. The focused impossible-count test passes; no new performance candidate is selected. |
 | per-segment-string-codec | FTS-234 | held | CP4823 | Tantivy #3375 proposes plain/dictionary selection per segment; Hatrie has whole-column `DictionaryColumn` encoding and per-segment masks over one global dictionary. C216's 1.05x retained-memory reduction came with 1,152 more B/op, one more allocation, and about 1.8x slower generic reads; CH-051's 20k/20k dictionary build was 9.65x slower. Keep held until exact mixed-segment parity and stable same-source controls pass, including broad-range reads and memory limits. No candidate timing exists. |

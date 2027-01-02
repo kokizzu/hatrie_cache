@@ -80285,3 +80285,47 @@ Catalog totals remain 1,103 IDs, 0 unmapped, 1,383 edges, 1,107 mechanisms
 contract changed.
 
 - [x] 2027-01-02 08:00 (0:13) Published the CP5230 source-only screen after FTS, product-crosswalk, benchmark-Markdown, diff, and cleanup checks passed. Source commit `4f5714902` is verified on origin/master at zero ahead/behind. No FTS ID, adoption edge, Hatrie code, or behavior changed.
+
+## CP5231 — Tantivy PR #3372 fuzzy-prefix DFA correctness screen — 2027-01-02
+
+Open, non-draft PR #3372 at head `f61d201226296e21403d59a94ac33f862cb99d7c`
+fixes fuzzy-prefix distance-2 false negatives by building the full-term DFA
+and entering a sticky accepted-prefix state. `will_always_match` lets an
+automaton dictionary walk accept all descendants after a prefix matches.
+The PR body reports zero misses and false positives across 1.44 million
+DP-oracle checks. Its 50,000-term run reports FST wall time +7.0–7.4% while
+returning previously missed terms and Quickwit SSTable wall time -0.2–0.5%.
+These are upstream results, not Hatrie measurements; the current combined
+status endpoint returned no checks. The fix changes fuzzy-query results.
+
+Hatrie has no fuzzy FTS term-dictionary owner: `TokenPostingsIndex` resolves
+exact tokens, SQL `REGEXP` evaluates row values, and `nearestSQLName` scans a
+small fixed suggestion vocabulary with `sqlEditDistance`. FTS-081/260 cover
+static SQL-name suggestions and FTS-261 covers collecting matched automaton
+terms; these are adjacent, different paths. CP4911 rejected repeated
+prefix-slicing after exact parity because `sqlEditDistance` grew by 32 B of
+stack; that result is not evidence about DFA traversal. No exact Hatrie
+attempt or matched timing exists. FTS-266 is excluded; no Hatrie code, API,
+or behavior changed.
+
+The unchanged-source baseline passed `verify-fts-product-ideas` (265 rows),
+`verify-fts-catalog-crosswalk` (265 rows), `verify-product-idea-crosswalk`
+(50/50 CH, 50/50 MZ, 53/53 Tarantool), and `verify-catalog-adoption` (1,103
+IDs, zero unmapped, 1,383 edges, 1,107 mechanisms, zero eligible). FTS,
+inspiration-crosswalk, and catalog-adoption self-tests also passed. Each
+immediate `optimization-tmp-current-status` audit returned total 0.
+The first post-edit crosswalk audit stopped because this section heading still
+ended at FTS-265; no validator code change was needed, and the heading now
+covers FTS-266.
+The first catalog-adoption self-test then found the source inventory summary
+still said 265 supplementary FTS IDs and 1,103 audited IDs; that current
+summary now says 266 and 1,104. The older CP5225/CP5226 audit snapshots remain
+historical evidence.
+
+- [ ] Publish CP5231 after final checks passed: FTS self-test 15/15, FTS map
+  and crosswalk 266/266, inspiration-crosswalk self-test 12/12, Product
+  crosswalk 50/50 CH, 50/50 MZ, 53/53 Tarantool, catalog-adoption self-test
+  9/9, and global audit 1,104 IDs, zero unmapped, 1,384 edges, 1,108
+  mechanisms (591 represented, 274 excluded, 243 held), zero eligible.
+  Every immediate owned-temp audit returned total 0. Source is documentation
+  only; no local Hatrie timing exists. Commit and publication receipt pending.
