@@ -80620,3 +80620,15 @@ historical evidence.
   total 0. Fresh host load at 16:34:50.572822576 SGT was 9.82/11.83/12.48 with
   8 runnable on 32 CPUs, so no candidate timing ran. Four CP5233 files remain
   local and unpublished; see BENCHMARK.md for exact commands and gate result.
+
+## CP5252 — Lucene PR #17029 sparse iterator source screen — 2027-01-02
+
+- [x] 2027-01-02 16:52 SGT (0:03) CP5252 — Screened Lucene PR #17029 and
+  deduplicated its cost-based sparse no-score iterator path under FTS-147. The
+  source reports selective-filter improvements, but Hatrie has no Lucene-style
+  scorer/window collector or in-repo production consumer of the nearest
+  `TokenPostingsIndex.MatchAnyInto` owner; the integrated SQL phrase path uses
+  a separate positional index. Recorded upstream results, local overlap, and
+  prior CP4348/CH025 failure gates. No new ID or implementation was justified.
+  FTS/crosswalk/catalog/Markdown validations and owned-temp audit passed; see
+  BENCHMARK.md.

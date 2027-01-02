@@ -77963,3 +77963,35 @@ The fresh host sample at 16:34:50.572822576 SGT was 9.82/11.83/12.48 load,
 with 8 runnable on 32 CPUs. All three required load values remain at or above
 8, so the candidate timing gate stays closed. No benchmark ran; the current
 four local CP5233 source/test paths remain preserved and unpublished.
+
+### CP5252 — Lucene PR #17029 sparse constant-score iterator screen — 2027-01-02
+
+Merged Lucene PR [#17029](https://github.com/apache/lucene/pull/17029) routes
+no-score plain iterators with estimated cost below `maxDoc / 128` through
+per-document `DefaultBulkScorer` collection instead of 4096-document bitset
+windows. The two-phase iterator path remains separately handled. Its JDK 25
+shared-VM benchmark reports (baseline to new method, us/op): term at 1/1,000
+with a doc-value read 280.6 to 69.5; term at 1/10,000 46.9 to 9.6; term at
+1/256 count 151.6 to 73.6; point range at 1/1,000 with a doc-value read 368.0
+to 120.7; 64 adjacent matches then one per 4,096 docs 65.0 to 6.4; term at
+1/50 1,975 to 1,957. Error bars are wide on the shared VM. These measurements
+are Lucene-only.
+
+This screen deduplicates #17029 under FTS-147; no new source ID is justified.
+Hatrie's `TokenPostingsIndex.MatchAnyInto` directly appends a single posting
+but creates a RoaringBitmap for a multi-term union; it has no Lucene
+`ConstantScoreBulkScorer` or windowed `intoBitSet` collector. A non-test scan
+found no in-repo consumer of this opt-in index beyond its own API wrapper.
+`MaterializedSource.lookupTextUnion` is a separate positional index path and
+does not share this owner. The dense word-at-a-time FTS-147 candidate stopped
+after seven unchanged-source pairs in CP4348. The distinct CH025 sort-and-
+compact density schedule 002 failed unchanged controls at 8.25% spread; do not
+retry that method unchanged. FTS-148 pairwise ranked union and CP5025's ranked
+sparse timing are separate; CP5025 remains gated on FTS-205 and a quiet host.
+No test-first implementation was selected because this screen found no
+in-repo production caller or representative workload for the local owner.
+
+No Hatrie code, contract, behavior, or timing changed. The global catalog
+remains 1,110 IDs, 0 unmapped, 1,390 adoption edges, 1,114 mechanisms, and zero
+eligible implementations. Catalog and Markdown validators passed before and
+after this source note; the owned temp audit returned total 0.
