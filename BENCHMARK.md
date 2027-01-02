@@ -77836,3 +77836,8 @@ candidate-stability gates.
 - Replaced the plain-resolver fixture behind `TestExecuteSQLQueryUsesOneSnapshotForRepeatedSources` with a resolver that explicitly implements `SQLSnapshotProvider`. The provider returns an immutable resolver view; the test checks one snapshot begin, zero live-resolver calls, one release, and the exact joined output from the snapshot view. Updated `SQL_TEST_MATRIX.md` to state the provider prerequisite.
 - The focused command `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache RUN='^TestExecuteSQLQueryUsesOneSnapshotForRepeatedSources$'` passed: one test, 0.007 s test time, 15.92 s total helper time. `make -s verify-sql-improvement-docs` and `git diff --check` passed. Immediate owned-temp audit returned `total: 0`, `remaining: []`.
 - No production code changed; this is a test-fixture and matrix correction to match the explicit snapshot-provider contract. The full package suite was not rerun.
+
+### CP5248 — CP5233 quiet-host gate recheck — 2027-01-02
+
+- Fresh sample at 15:42:13 SGT: load averages `10.34/11.52/11.73`, runnable `8/32` on 32 online CPUs. The preregistered load limit is below 8 for each average; all three fail. Runnable is at its maximum, not above it. `pgrep -x go` and `pgrep -x gotestsum` found no active Go test or benchmark job.
+- No candidate timing ran. The four active CP5233 worktree paths remain unchanged. The result was read from `/proc/loadavg`; no task-owned scratch was created.
