@@ -64216,10 +64216,41 @@ Control 1's 13:59:24 SGT follow-up host sample had 14 runnable on 32 CPUs,
 after that benchmark had completed; control 2 was bracketed by passing samples
 at 14:02:29 (6.16/6.65/7.25 load, 7 runnable) and 14:03:43 SGT (6.46/6.26/6.85
 load, 8 runnable). The fresh A/A pair therefore clears the published stability
-gate. Candidate timing is now eligible only after restoring a focused
-test-first parity case; no candidate timing has run yet. The wrapper reported
+gate. The candidate's test-first regression and focused correctness checks now
+pass; timing remains gated on a fresh quiet-host sample. The wrapper reported
 35.61 s wait/7.85 s run for control 1 and 25.11 s wait/7.57 s run for control
 2. Owned test-temp audits were zero after both runs.
+
+The test-first regression check was then restored and run before the
+implementation change. On baseline `0402d6e26`,
+`TestHTTPReplicatorAsyncKeepsInFlightBytesUntilRequestBodyClose` failed as
+expected: `CloseWithContext` returned nil while the transport still held the
+request body open (test body 0.013 s; scheduler wait 64.70 s; helper run
+18.22 s). The candidate adds close completion tracking to the counted request
+body and keeps the async job charged until the transport closes it; request
+context cancellation closes the body through the same once-guarded wrapper.
+The focused regression passed after the change (0.039 s; helper run 17.11 s).
+The focused 26-test async, request-close, request-body, and retry/chaos cluster
+passed in 0.173 s (helper run 15.28 s); focused race passed in 1.905 s (wait
+0.00 s, helper run 34.65 s), and vet passed (wait 0.00 s, run 3.06 s). An
+earlier focused cluster run failed because a fake `RoundTripper` did not close
+the request body; its fixtures now close request bodies according to the
+transport contract, and the isolated retry test passed.
+
+The full `test-tr050-replication-package` run waited 88.93 s and ran 93.42 s.
+It failed five checks: `TestNativeAhtableAllocatorBenchmarkIsReproducible` and
+`TestNativeHatTrieLookupBenchmarkMeasuresRepeatedBuildCPU` could not find
+benchmark target tokens in the root Makefile; the SQL bitmap allocation test
+measured 4,143 allocations against a 512 budget; the repeated-source SQL
+snapshot test observed two resolver calls instead of one; and the chaos retry
+test exposed its fake transport's missing request-body close. The chaos fake
+was corrected and the replication cluster passed afterward. The four other
+failures are outside the changed replication paths and remain unresolved; the
+full package target has not been rerun. An immediate owned-temp audit after
+the package run reported zero. A fresh 14:40:34 SGT host sample was
+8.16/9.71/10.40 load with 7 runnable on 32 CPUs, failing all three load
+thresholds. No candidate benchmark ran. Keep the local candidate gated until
+a fresh quiet-host sample passes; no implementation is committed or published.
 
 ### CP4799 source screen FTS-221 — empty stored-document offsets
 
