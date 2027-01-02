@@ -1,9 +1,10 @@
 # Optimization goal progress
-## Latest verified checkpoint — CP5256 source screen validated, publication pending — 2027-01-02 18:14 SGT
+## Latest verified checkpoint — CP5256 Tantivy and Redpanda source screen published — 2027-01-02 18:16 SGT
 
 - CP5255 source commit `9ba36e4e63b58ce149e072f67f16b4c80bffd2ef` and publication receipt `f7a48f2d6ca622b2ba50b6fab323b56c0fd4690e` are on `origin/master`; `HEAD`, `FETCH_HEAD`, and `origin/master` match with zero ahead/behind.
 - CP5256 screened today's two open Tantivy PRs (#3414 and #3415) and found zero new open Redpanda PRs. Both are correctness/safety changes without a transferable behavior-preserving performance path; no ID or eligible candidate is added.
-- CP5256's post-edit FTS, crosswalk, catalog, adoption, benchmark Markdown, and owned-temp checks passed; publication is the remaining checkpoint step.
+- CP5256 source commit `4f3c32c17e5edc7380b2f1e56e393e04b12a533e` is pushed to `origin/master`; a fresh post-push fetch verified exact `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local branch `master`.
+- CP5256's post-edit FTS, crosswalk, catalog, adoption, benchmark Markdown, and owned-temp checks passed. The private checklist remains stale at CP5252 because its path is outside this runtime's writable roots.
 - CP5253 screened Tantivy PR #3325 and added excluded FTS-269. The four dirty CP5233 replication files remain active candidate work, not stray files; timing is still gated.
 - The latest recorded CP5233 host sample at 16:48:52 SGT failed the quiet-host gate: loads 13.03/12.61/12.49, 7 runnable on 32 CPUs. No candidate benchmark ran.
 - No newer terminal FTS-205 result or passing runner preflight is recorded. CP4699 remains gated; do not run `fts205-preflight`, reserve a slot, or time the CSV candidate until both the FTS-205 publication/preflight and quiet-host prerequisites pass.
@@ -23,7 +24,7 @@
 ## CP5256 — Tantivy numeric-boundary and ownership source screen — 2027-01-02
 
 - [x] 2027-01-02 18:14 SGT (0:06) CP5256 source classification — Fresh open-PR searches created on January 2 returned Tantivy #3414 and #3415 and zero Redpanda results. #3415 is a numeric boundary correctness fix with no comparative performance result; transferring it changes large-number results in Hatrie's float64-based SQL paths. FTS-264/226 are adjacent, not exact owners. #3414 repairs Rust `OwnedBytes` lifetime safety without performance evidence or a matching Go owner. No exact local attempts or matched timings exist; no ID or implementation is justified.
-- [ ] CP5256 publication receipt — Baseline and post-edit FTS audit (15 cases), crosswalk audit (12), adoption tests (9), FTS catalog audits (269/269), inspiration (652 primary IDs), global adoption (1,111 IDs, zero unmapped, 1,391 edges, 1,115 mechanisms, zero eligible), benchmark Markdown validation, and owned-temp audit passed. Commit, push, post-push fetch, and receipt remain pending.
+- [x] 2027-01-02 18:16 SGT (0:02) CP5256 validation and publication — Baseline and post-edit FTS audit (15 cases), crosswalk audit (12), adoption tests (9), FTS catalog audits (269/269), inspiration (652 primary IDs), global adoption (1,111 IDs, zero unmapped, 1,391 edges, 1,115 mechanisms, zero eligible), benchmark Markdown validation, and owned-temp audit passed. Commit `4f3c32c17e5edc7380b2f1e56e393e04b12a533e` is pushed; post-push fetch verified exact HEAD/FETCH_HEAD/origin/master equality and zero ahead/behind. Four active CP5233 files remain unstaged and preserved.
 
 ## Active checkpoint — TR-04 source-to-source mapping — 2026-12-25 00:11 SGT
 
