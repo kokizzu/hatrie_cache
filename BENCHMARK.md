@@ -77841,3 +77841,8 @@ candidate-stability gates.
 
 - Fresh sample at 15:42:13 SGT: load averages `10.34/11.52/11.73`, runnable `8/32` on 32 online CPUs. The preregistered load limit is below 8 for each average; all three fail. Runnable is at its maximum, not above it. `pgrep -x go` and `pgrep -x gotestsum` found no active Go test or benchmark job.
 - No candidate timing ran. The four active CP5233 worktree paths remain unchanged. The result was read from `/proc/loadavg`; no task-owned scratch was created.
+
+### CP5249 — Open queue eligibility reconciliation — 2027-01-02
+
+- Reconciled the 193 unfinished rows in the saved private checklist against their recorded triggers and current source catalog. There are zero currently eligible implementation candidates: performance rows are gated on FTS-205, quiet-host recovery, stable controls, or a materially different/controlled method; the other held rows await a production caller or representative traffic. The Parquet import item is outside the behavior-preserving optimization scope, and the five-source objective remains open. CP5243's current-source inventory still records zero eligible mechanisms.
+- CP5233's latest 15:42:13 SGT host sample fails all load limits, so no candidate timing can start. No code, tests, or benchmark workloads ran during this queue review.

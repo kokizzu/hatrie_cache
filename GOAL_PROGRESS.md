@@ -80549,3 +80549,7 @@ historical evidence.
 ## CP5248 — CP5233 quiet-host gate recheck — 2027-01-02
 
 - [x] 2027-01-02 15:43 (0:01) CP5248 — Fresh `/proc/loadavg` sample at 15:42:13 SGT was `10.34/11.52/11.73`, with 8 runnable on 32 online CPUs. All three load thresholds (<8) fail; runnable is at the limit. No Go test or benchmark process was active, and no candidate timing ran. The four active CP5233 worktree files remain unchanged.
+
+## CP5249 — Open queue eligibility reconciliation — 2027-01-02
+
+- [x] 2027-01-02 15:46 (0:03) CP5249 — Reconciled the 193 unfinished private-checklist rows against their recorded gates. Zero implementation candidates are currently eligible: timing items need FTS-205, quiet-host recovery and/or stable controls or a materially different method; other held rows need a production caller or representative traffic. The Parquet import behavior change is outside scope, and the five-source optimization objective remains open. Current catalog counts remain 1,110 IDs, 1,390 adoption edges, 1,114 mechanisms, zero eligible. CP5233's latest 15:42:13 SGT load sample fails all three limits; no test or benchmark ran during this review.
