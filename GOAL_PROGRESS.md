@@ -80363,8 +80363,9 @@ historical evidence.
 
 ## CP5236 — Materialize PR #41877 base-input UNION arity screen — 2027-01-02
 
-- [ ] Screened Materialize PR #41877: its MIR arity visitor descends only into
-  the base input of `Union` and avoids placeholder stack entries for
+- [x] 2027-01-02 11:27 (0:25) Screened Materialize PR #41877; its MIR
+  arity visitor descends only into the base input of `Union` and avoids
+  placeholder stack entries for
   `Let`/`LetRec`. The added `union_arity_in_join` test covers one column of
   projection plus a two-column union; no upstream benchmark is reported.
   Hatrie's SQL streaming preflight recursively checks every branch's actual
@@ -80382,5 +80383,8 @@ historical evidence.
   eligible count is zero. Inspiration audit (12 cases), Product Idea Gaps
   crosswalk (50/50 CH, 50/50 MZ, 53/53 TT), core source crosswalk (90/152
   Engine, 107/163 Backlog, 120/154 Round 2), and benchmark Markdown checks
-  pass. No Hatrie-named test scratch was created. Validation is complete;
-  primary publication is pending.
+  pass. No Hatrie-named test scratch was created. Source commit
+  `9f7542bd5c06edcd08b57636de4ded0cc500d20d` is published on origin/master;
+  a post-push fetch verified HEAD == FETCH_HEAD == origin/master with zero
+  ahead/behind. No Hatrie code, contract, behavior, or performance benchmark
+  changed.
