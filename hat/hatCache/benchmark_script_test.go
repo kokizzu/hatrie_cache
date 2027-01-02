@@ -7,6 +7,29 @@ import (
 	"testing"
 )
 
+func readBenchmarkDataStructureMakefile(t *testing.T) []byte {
+	t.Helper()
+	root, err := os.ReadFile("Makefile")
+	if err != nil {
+		t.Fatalf("ReadFile(Makefile) error = %v", err)
+	}
+	if !strings.Contains(string(root), "include make/benchmark-runner-targets.mk") {
+		t.Fatal("Makefile does not include benchmark-runner-targets.mk")
+	}
+	runner, err := os.ReadFile("make/benchmark-runner-targets.mk")
+	if err != nil {
+		t.Fatalf("ReadFile(benchmark-runner-targets.mk) error = %v", err)
+	}
+	if !strings.Contains(string(runner), "include make/benchmark-data-structure-targets.mk") {
+		t.Fatal("benchmark-runner-targets.mk does not include benchmark-data-structure-targets.mk")
+	}
+	data, err := os.ReadFile("make/benchmark-data-structure-targets.mk")
+	if err != nil {
+		t.Fatalf("ReadFile(benchmark-data-structure-targets.mk) error = %v", err)
+	}
+	return data
+}
+
 func TestRedisCommandBenchmarkParsesThroughputAfterEmbeddedLuaCommas(t *testing.T) {
 	input := strings.Join([]string{
 		`"SET key value","18867.93","0.252","0.248","0.255","0.255","0.255","0.255"`,
@@ -59,10 +82,7 @@ func TestNativeAhtableAllocatorBenchmarkIsReproducible(t *testing.T) {
 		}
 	}
 
-	data, err = os.ReadFile("Makefile")
-	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
-	}
+	data = readBenchmarkDataStructureMakefile(t)
 	for _, token := range []string{"bench-native-ahtable-allocator:", "./scripts/benchmark-native-ahtable-allocator.sh"} {
 		if !strings.Contains(string(data), token) {
 			t.Fatalf("Makefile missing native ahtable allocator benchmark token %q", token)
@@ -103,10 +123,7 @@ func TestNativeHatTrieLookupBenchmarkMeasuresRepeatedBuildCPU(t *testing.T) {
 		}
 	}
 
-	data, err = os.ReadFile("Makefile")
-	if err != nil {
-		t.Fatalf("ReadFile(Makefile) error = %v", err)
-	}
+	data = readBenchmarkDataStructureMakefile(t)
 	for _, token := range []string{
 		"bench-native-hattrie-lookup:",
 		"NATIVE_HATTRIE_INSERT_REPETITIONS='$(NATIVE_HATTRIE_INSERT_REPETITIONS)'",
