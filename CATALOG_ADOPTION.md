@@ -23,14 +23,19 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2027-01-02 13:11 SGT
+## Current audit snapshot — 2027-01-02 13:30 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,109 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,110 unique IDs across
 Product 153/153, Engine 155/155, Backlog 163/163, Round 2 154/154,
-Redpanda 217/217, and supplementary FTS 267/267. It found zero unmapped
-IDs, 1,389 source-to-mechanism edges, and 1,113 distinct mechanisms:
-591 represented, 277 excluded, 245 held, zero unresolved, and zero
-eligible. CP5241 adds held FTS-267 for OpenSearch PR #24157's version-aware
+Redpanda 217/217, and supplementary FTS 268/268. It found zero unmapped
+IDs, 1,390 source-to-mechanism edges, and 1,114 distinct mechanisms:
+591 represented, 277 excluded, 246 held, zero unresolved, and zero
+eligible. CP5242 adds held FTS-268 for Tantivy PR #3359's shared
+`REGEXP_EXTRACT` match work. The public SQL row evaluator has a matching
+path, but direct transfer changes the unavailable-capture result and the
+existing FTS-133/216 owners are distinct. Require exact parity and stable
+same-path controls before any candidate. CP5241 adds held FTS-267 for
+OpenSearch PR #24157's version-aware
 negative-result cache. Hatrie's nearest point-lookup path retries source
 refreshes for absent keys and retains only found values; versioned APIs exist
 but have no non-test in-repository caller or repeated-miss profile. Its full
@@ -48,7 +53,7 @@ reconciliation exists. CP5240 adds held MZ-054 for Materialize #41874's
 projection-only optimizer return: Hatrie's broader rewrite also folds
 expressions and prunes derived columns, while any direct-field-only guard has
 no measured benefit yet. No code or behavior changed; global eligibility
-remains zero. See CP5231 and CP5236–CP5241 in `GOAL_PROGRESS.md`.
+remains zero. See CP5231 and CP5236–CP5242 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -1166,5 +1171,6 @@ remains zero. See CP5231 and CP5236–CP5241 in `GOAL_PROGRESS.md`.
 | demand-grown-ranked-topn-buffer | FTS-265 | represented | CP5227 | Tantivy PR #3323 caps initial top-N storage at 1,024 entries and grows on demand, but reports no comparison benchmark. Hatrie already starts its ranked heap empty and grows through heap.Push only for positive-score candidates; the default result limit is 100 and the hard maximum is 10,000. No non-test in-repo caller was found. Focused ranked tests passed. Earlier FTS-206 reservation trials saved allocations and bytes but remain held for CPU timing; CP4523 and CP4538 increased public frames by 8 B and 32 B respectively, while CP4559 preserved frames and still awaits FTS-205 and quiet-host controls. The demand-grown policy is already represented; no candidate timing or implementation change was made. |
 | fuzzy-prefix-automaton-correction | FTS-266 | excluded | CP5231 | Tantivy #3372 fixes distance-2 fuzzy-prefix false negatives with a sticky accepted-prefix DFA state and reports zero misses/false positives across 1.44M oracle checks. Hatrie has no fuzzy term-dictionary owner; static SQL-name suggestions, exact TokenPostings lookup, and row-value REGEXP are different paths. The source benchmark changes results and is upstream-only. CP4911's +32 B frame result was a distinct repeated-prefix-slicing method. No exact local attempt or matched timing exists. |
 | versioned-negative-result-cache | FTS-267 | held | CP5241 | OpenSearch #24157 separates no-pipeline metadata from bounded positive pipeline entries and invalidates by index metadata version. `hatDictionary.Dictionary` refreshes repeated misses and does not retain absent results; versioned APIs exist but have no non-test in-repository caller or repeated-miss profile. `SQLExternalDictionary` checks a complete snapshot map. Require version/freshness parity and stable same-workload controls before any candidate. |
+| repeated-regex-capture-match-sharing | FTS-268 | held | CP5242 | Tantivy #3359 interns duplicate extraction patterns and shares one same-haystack/pattern match per row. Hatrie's public SQL evaluator repeats `FindStringSubmatch` per extraction; CH-051 compiles per expression, FTS-133 selects capture offsets, and FTS-216 memoizes direct boolean results by dictionary code. Preserve Hatrie's unavailable-capture SQL error and require exact parity plus stable same-path controls before candidate timing. |
 | bounded-binary-decode-preallocation | FTS-233 | represented | CP4819 | Hatrie binary readers reject truncated/overflowing Uvarints and lengths beyond remaining payload; snapshot collection preallocation validates representability and minimum encoded bytes before applying its cap. The focused impossible-count test passes; no new performance candidate is selected. |
 | per-segment-string-codec | FTS-234 | held | CP4823 | Tantivy #3375 proposes plain/dictionary selection per segment; Hatrie has whole-column `DictionaryColumn` encoding and per-segment masks over one global dictionary. C216's 1.05x retained-memory reduction came with 1,152 more B/op, one more allocation, and about 1.8x slower generic reads; CH-051's 20k/20k dictionary build was 9.65x slower. Keep held until exact mixed-segment parity and stable same-source controls pass, including broad-range reads and memory limits. No candidate timing exists. |

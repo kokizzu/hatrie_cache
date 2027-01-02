@@ -77690,3 +77690,48 @@ invalidation semantics. Only then should test-first exact miss/hit/version
 parity and unchanged-source stability controls be run before candidate timing.
 No Hatrie candidate, parity test, or local timing ran for CP5241; no code,
 contract, or behavior changed.
+
+### CP5242 / FTS-268 — Tantivy PR #3359 shared REGEXP_EXTRACT matches — 2027-01-02
+
+Merged Tantivy PR [#3359](https://github.com/quickwit-oss/tantivy/pull/3359)
+adds a reusable `EvalContext` with lazy capture buffers, interns duplicate
+patterns within a compiled expression, and shares a match once per row when
+several `REGEXP_EXTRACT` calls use the same haystack and pattern. The PR body
+reports about 1.18x for a single group, 3.14–3.63x for three or four groups,
+about 2.20x faster compilation, and about four times less compiled-regex
+memory for four-group expressions. Its large multi-segment search reports
+3.29s to 2.58s for a filter-only query and 6.98s to 5.36s for a filter plus
+cardinality, but the PR gives only 3–7 samples for the new arm versus 24–25
+for `main`. All these are Tantivy results. The PR reports 270 `jitexpr` tests,
+68 Tantivy jitexpr integration tests, clippy, and formatting passing. The
+patch changes `CompiledFn::call` to accept `EvalContext` and folds unavailable
+capture indices to null at compile time.
+
+Hatrie has a public SQL row-evaluation path. `prepareSQLRegexExpr` compiles a
+literal pattern on each `sqlExpr`; each `evalSQLRegexFunction` call invokes
+`FindStringSubmatch`, which computes the full capture slice before returning
+the requested group. Sibling extraction expressions with the same input and
+pattern therefore repeat match work. Hatrie returns an SQL error when the
+requested capture index is unavailable, so Tantivy's null behavior cannot be
+ported unchanged. A Hatrie adaptation would need private per-row sharing and
+must retain exact NULL, optional-capture, error-order, and result-ownership
+behavior.
+
+Existing overlap is narrow. CH-051 compiles literal regexes per expression;
+it does not share matches between sibling expressions. FTS-133 selects capture
+offsets to avoid building unrequested capture strings, and remains held for
+time and byte measurements. FTS-216 memoizes direct `REGEXP` / `NOT REGEXP`
+boolean results by validated dictionary code. CP4790's `REGEXP_EXTRACT` query
+in `WHERE` fell back to the row-source path instead of the columnar filter;
+its 28.17% unchanged-source A/A spread was on direct boolean regex and is not
+evidence about this extraction method. Do not reuse CP4790's closed schedule.
+
+Hold FTS-268 until a test-first public query covers repeated same-pattern
+groups, distinct patterns, NULLs, no match, unmatched optional groups, invalid
+dynamic patterns, non-integer/negative/unavailable indices, and first-error
+ordering. Then preregister a distinct unchanged-source A/A with the same SQL
+workload; candidate timing requires stable controls and exact allocation and
+result parity. No implementation, candidate parity test, or Hatrie timing ran
+for CP5242; no Hatrie behavior or contract changed. The GitHub merged-PR search
+for Redpanda since 2026-12-15 returned no results; CP5242 therefore records
+this distinct Tantivy mechanism instead.
