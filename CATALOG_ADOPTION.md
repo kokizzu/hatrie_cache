@@ -23,14 +23,14 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2027-01-02 17:15 SGT
+## Current audit snapshot — 2027-01-02 19:39 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,111 unique IDs across
+`make -s verify-catalog-adoption` reconciled 1,112 unique IDs across
 Product 153/153, Engine 155/155, Backlog 163/163, Round 2 154/154,
-Redpanda 217/217, and supplementary FTS 269/269. It found zero unmapped
-IDs, 1,391 source-to-mechanism edges, and 1,115 distinct mechanisms:
-591 represented, 278 excluded, 246 held, zero unresolved, and zero
-eligible. CP5253 adds excluded FTS-269 for Tantivy PR #3325's block-oriented
+Redpanda 217/217, and supplementary FTS 270/270. It found zero unmapped
+IDs, 1,392 source-to-mechanism edges, and 1,116 distinct mechanisms:
+591 represented, 279 excluded, 246 held, zero unresolved, and zero
+eligible. CP5262 adds excluded FTS-270 for OpenSearch PR #23150: Hatrie has no comparable bulk-indexing path or shared JSON recycler, and its Go JSON libraries already pool encoder and decoder state. CP5253 adds excluded FTS-269 for Tantivy PR #3325's block-oriented
 stored-document fetch. Hatrie has no persistent document-store caller, and the
 upstream patch removes public per-document async APIs. FTS-217 posting-range
 reads and FTS-221 empty-store offsets are distinct. No local attempt or matched
@@ -1179,3 +1179,4 @@ remains zero. See CP5231 and CP5236–CP5242 in `GOAL_PROGRESS.md`.
 | bounded-binary-decode-preallocation | FTS-233 | represented | CP4819 | Hatrie binary readers reject truncated/overflowing Uvarints and lengths beyond remaining payload; snapshot collection preallocation validates representability and minimum encoded bytes before applying its cap. The focused impossible-count test passes; no new performance candidate is selected. |
 | per-segment-string-codec | FTS-234 | held | CP4823 | Tantivy #3375 proposes plain/dictionary selection per segment; Hatrie has whole-column `DictionaryColumn` encoding and per-segment masks over one global dictionary. C216's 1.05x retained-memory reduction came with 1,152 more B/op, one more allocation, and about 1.8x slower generic reads; CH-051's 20k/20k dictionary build was 9.65x slower. Keep held until exact mixed-segment parity and stable same-source controls pass, including broad-range reads and memory limits. No candidate timing exists. |
 | block-coalesced-stored-document-read | FTS-269 | excluded | CP5253 | Tantivy #3325 fetches selected documents in one persistent document-store block, but Hatrie has no stored-document block owner or caller. The upstream change also removes public per-document async APIs. FTS-217 posting-range reads and FTS-221 empty-store offsets are distinct. No Hatrie attempt or matched timing exists. |
+| xcontent-json-recycler-locality | FTS-270 | excluded | CP5262 | OpenSearch #23150 fixes Jackson 3's shared-recycler contention during concurrent bulk indexing. Hatrie's Go JSON libraries already pool encoder/decoder state internally, and Hatrie has no equivalent full-text indexing path or global JSON recycler. The failed wire-buffer A/A and CP4179 pool-cap result concern different reuse methods. |

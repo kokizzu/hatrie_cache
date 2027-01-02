@@ -78337,3 +78337,46 @@ screen only: add no catalog ID, infer no local size or runtime gain, and do
 not transfer the upstream aggregate regression into a Hatrie estimate. No
 Hatrie code, tests, contract, or behavior changed; no local benchmark ran
 because there is no equivalent compiled aggregation path to measure.
+
+## CP5262 — OpenSearch PR #23150 thread-local JSON recycler screen — 2027-01-02
+
+Merged OpenSearch PR [#23150](https://github.com/opensearch-project/OpenSearch/pull/23150)
+on 2026-09-29 as merge commit `f01dd87`, from PR head `ccfa264`. Jackson 3
+replaced Jackson 2's thread-local buffer recycler with a JVM-shared concurrent
+deque; the shared deque contended during concurrent bulk indexing. The PR
+selects the thread-local recycler for XContent by default and retains the
+previous shared pool behind `opensearch.xcontent.recycler.pool=concurrent_deque`.
+Parsing semantics are unchanged; the factory covers JSON, CBOR, Smile, and
+YAML.
+
+The OpenSearch Benchmark `big5` workload uses eight shards on 192 cores, 512 GB
+of RAM, and NVMe. Its reported before/after indexing throughput is:
+
+| Clients | Before docs/s | After docs/s | Change |
+| ---: | ---: | ---: | ---: |
+| 4 | 196,749 | 202,702 | +3% |
+| 8 | 296,799 | 323,605 | +9% |
+| 16 | 229,705 | 470,404 | +105% |
+| 32 | 168,566 | 609,121 | +262% |
+
+These are upstream measurements, not Hatrie results. The PR includes tests and
+was approved and merged, but only 21 of 25 checks passed and the final status
+was unstable. The maintainer said the failures appeared unrelated; the PR page
+does not expose the workflow failure details.
+
+Hatrie uses `github.com/goccy/go-json` v0.10.6 and `encoding/json`. Their local
+sources already pool encoder and decoder state with `sync.Pool`. Hatrie's
+explicit command-wire pools reuse protobuf messages and byte buffers, not a
+single shared JSON recycler. Hatrie has no OpenSearch-style document
+bulk-indexing path or evidence that its JSON runtime state is bottlenecked on
+one global pool. Its JSON API and snapshot workloads are not comparable to
+OpenSearch's `big5` index ingestion.
+
+The local wire history is adjacent but does not validate this method. The
+closed inbound wire-buffer A/A schedule failed the 5% stability gate in all
+nine workloads before candidate timing; do not replay it unchanged. CP4179's
+response-pool retention cap made a 256-child response 1.128x slower and raised
+transient heap from 56 to 2,367 B/op; that is a different retained-slice
+tradeoff. No exact local JSON-recycler attempt or matched timing exists.
+Exclude direct transfer; no Hatrie implementation, contract change, Go code
+test, or candidate benchmark is justified by this source.

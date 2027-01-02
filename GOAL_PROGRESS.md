@@ -1,4 +1,16 @@
 # Optimization goal progress
+## Current work checkpoint — CP5262 validation passed; publication pending — 2027-01-02 19:40 SGT
+
+- CP5262 screens merged OpenSearch PR #23150: Jackson 3's default global concurrent-deque XContent recycler contended in bulk indexing, and the PR changed it to a thread-local recycler. Upstream OpenSearch Benchmark `big5` reports +3%, +9%, +105%, and +262% throughput at 4, 8, 16, and 32 clients. Hatrie's Go JSON packages already pool internal state with `sync.Pool` and there is no matching bulk-indexing workload. Added excluded FTS-270; local wire-pool failures are recorded as adjacent, distinct attempts.
+- Baseline validators passed at 269 FTS rows, 1,111 IDs, 1,391 edges, 1,115 mechanisms, and zero eligible. Post-edit FTS, crosswalk, adoption, and Markdown validators passed at 270 rows, 1,112 IDs, 1,392 edges, 1,116 mechanisms (591 represented, 279 excluded, 246 held), and zero eligible. The immediate owned-temp audit returned `total: 0`; `git diff --check` passed. The crosswalk now places FTS-269/270 under FTS and records the corrected 1,112-ID total. Fresh fetch confirmed `HEAD == FETCH_HEAD == origin/master == 721890cb51748629519c8bbf168b0a4b90f3a281`, zero ahead/behind. The four active CP5233 replication files remain unstaged and preserved.
+- The private checklist at `/home/kyz/.local/state/codex/checklists/01a1152d-d3ba-7cc1-abd4-a9b79b3ba4d2__hatrie_cache.md` remains outside this session's writable roots; this repository checkpoint is the active durable record.
+
+## CP5262 — OpenSearch PR #23150 thread-local JSON recycler screen — 2027-01-02
+
+- [x] 2027-01-02 19:35 SGT (0:15) CP5262 source classification — recorded source mechanism, upstream scaling data and unstable CI state, local Go-pool overlap, no matching indexing owner, and distinct command-wire failure history. Added excluded FTS-270; no local candidate or code change.
+- [x] 2027-01-02 19:40 SGT (0:02) CP5262 documentation validation — all seven FTS/crosswalk/adoption/Markdown audit targets passed; 270 FTS rows mapped, 1,112 IDs, zero unmapped, 1,392 edges, 1,116 mechanisms, and zero eligible. `git diff --check` passed; owned temporary-file status returned total 0.
+- [ ] CP5262 publication — stage and inspect only the five CP5262 documentation paths, commit, push normally to verified origin/master, and verify upstream equality.
+
 ## Latest verified checkpoint — CP5261 ClickHouse GROUP BY code-size source screen published — 2027-01-02 19:20 SGT
 
 - CP5261 screens merged ClickHouse PR #146184. Its ARM64 executable shrank 2.39%, while its `regr_slopeIf` workload regressed 12.4–12.8%. Hatrie's interpreted SQL aggregates do not have the generated adaptive hash-method/settings matrix or shared compiled `-If`/NULL loop; no equivalent aggregate exists in the primary catalogs. The closest local code-size failures are command-dispatch layout changes, an adjacent but different path. No ID, code change, or candidate benchmark.
