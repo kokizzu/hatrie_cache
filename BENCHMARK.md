@@ -78304,3 +78304,36 @@ is a measurement of this method or eligible for unchanged retry. The saved
 Hatrie Columnar Top-N benchmark compares bounded heap selection with full row
 materialization, not this upstream change or segment-pruning cost. No Hatrie
 code test, candidate benchmark, API, contract, or behavior changed.
+
+## CP5261 — ClickHouse PR #146184 GROUP BY code-size screen — 2027-01-02
+
+Merged ClickHouse PR [#146184](https://github.com/ClickHouse/ClickHouse/pull/146184)
+at source head `fc27fbc30455162e91bbfc09e81100a16b33c1eb` and merge commit
+`a1e99b7c9d251ce67e3ec78074fd8e8c4e524b27` reduces generated aggregation code.
+It removes six inapplicable LowCardinality hash methods from adaptive
+aggregation, shares merge loops for equal key representations, omits unused
+GROUP BY combinations of count/key-cache/prefetch settings, and shares the
+aggregate `-If` and NULL-mask loop. The PR reports ARM64 binary reductions of
+8.02 MiB (1.30%) full, 7.13 MiB (1.65%) stripped, and 6.87 MiB (2.39%) for
+executable code. These are upstream footprint measurements, not Hatrie results.
+
+The PR also reports a `regr_slopeIf` runtime increase from 280.8 to 315.6 ms
+(12.4%) at 16 threads and 286.5 to 323.1 ms (12.8%) at 192 threads, using a
+single-stream `numbers` source and averages of rounds 3–5 in four alternating
+rounds. That is a material upstream hot-path regression. Hatrie's SQL
+aggregation is interpreted/dynamic; it does not generate the C++ adaptive
+hash-method or compile-time settings matrix this patch shrinks.
+`aggregate_filter.go` evaluates filtered rows, and
+`aggregate_state_if.go` normalizes state combinators into the existing filter
+path. Neither owns a compiled loop that can share the `-If` and NULL-mask
+iteration. No local `regr_slope` aggregate or matching generated loop exists.
+
+The closest Hatrie code-size history is the command-dispatch helper screen
+above: smaller code variants either moved hot dispatch layout or regressed
+Roaring-add medians by 1.08x–1.10x. That is adjacent evidence about layout
+sensitivity, not an aggregate-path attempt. A primary-catalog search found no
+exact owner for this generated-code-footprint method. Keep this as a source
+screen only: add no catalog ID, infer no local size or runtime gain, and do
+not transfer the upstream aggregate regression into a Hatrie estimate. No
+Hatrie code, tests, contract, or behavior changed; no local benchmark ran
+because there is no equivalent compiled aggregation path to measure.

@@ -1,5 +1,17 @@
 # Optimization goal progress
-## Latest verified checkpoint — CP5260 Elasticsearch Top-N source screen published — 2027-01-02 19:10 SGT
+## Current work checkpoint — CP5261 source screen recorded; publication pending — 2027-01-02 19:16 SGT
+
+- Last fully validated and published checkpoint remains CP5260 at 19:10 SGT. CP5261 screens merged ClickHouse PR #146184. Its ARM64 executable shrank 2.39%, while its `regr_slopeIf` workload regressed 12.4–12.8%. Hatrie's interpreted SQL aggregates do not have the generated adaptive hash-method/settings matrix or shared compiled `-If`/NULL loop; no equivalent aggregate exists in the primary catalogs. The closest local code-size failures are command-dispatch layout changes, an adjacent but different path. Source evidence is recorded in BENCHMARK.md only; no ID, code change, or candidate benchmark.
+- The pre-edit and post-edit benchmark Markdown validators passed, `git diff --check` passed, and the immediate post-validation task-owned temp audit returned 0. Publication is pending. Current branch synchronization was freshly checked: local `master`, `FETCH_HEAD`, and `origin/master` are `1faf3b573dd438ef75f943d4abfb9997c377ee72`, zero ahead/behind. Four active CP5233 replication files remain unstaged and preserved.
+- The private checklist at `/home/kyz/.local/state/codex/checklists/01a1152d-d3ba-7cc1-abd4-a9b79b3ba4d2__hatrie_cache.md` cannot be updated under this session's writable-root policy; this repository checkpoint remains the active durable record.
+
+## CP5261 — ClickHouse PR #146184 GROUP BY code-size screen — 2027-01-02
+
+- [x] 2027-01-02 19:16 SGT (0:01) CP5261 source classification — recorded PR footprint, the 12.4–12.8% upstream hot-loop regression, local transferability gap, and adjacent command-dispatch failure history. No implementation candidate or catalog ID.
+- [x] 2027-01-02 19:18 SGT (0:03) CP5261 documentation validation — `verify-benchmark-md-update` and `git diff --check` passed; the immediate owned-temp audit returned `total: 0`.
+- [ ] CP5261 publication — stage only BENCHMARK.md and GOAL_PROGRESS.md, inspect the complete staged diff and sensitive-path checks, commit and push normally to verified origin/master, then fetch and verify the receipt.
+
+## Prior latest verified checkpoint — CP5260 Elasticsearch Top-N source screen published — 2027-01-02 19:10 SGT
 
 - CP5260 screens merged Elasticsearch PR #171815 under existing FTS-068: it routes plain single-long/date sorts through a batched collector, adds a strict-precondition tail-only scan for ascending timestamp over descending timestamp-sorted segments, and spaces competitive-document updates as the bound changes. The PR body reports no comparative benchmark. Hatrie's columnar Top-N already scans batches, maintains a bounded heap, and skips numeric segments from min/max; no matching per-segment sort metadata or shared parallel driver exists. Keep under FTS-068; no new ID or eligible local candidate.
 - Baseline and post-edit FTS audit self-test (15), crosswalk audit self-test (12), adoption tests (9), FTS inventory (269/269), five primary catalog crosswalks, global adoption (1,111 IDs / 1,391 edges / 1,115 mechanisms / zero eligible), benchmark Markdown, and scoped diff checks passed. Immediate owned-temp audit returned 0. Source commit `09022d4576e987dc11d24ace74ac83a2d0031173` is published. A fresh fetch verified exact `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`.
