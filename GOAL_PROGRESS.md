@@ -80462,4 +80462,37 @@ historical evidence.
   audit after each test found no task-owned scratch. Source commit
   `8b762d43c187397df59fc642bab9411a6d88474f` is published on origin/master;
   post-push fetch verified exact HEAD == FETCH_HEAD == origin/master with zero
-  ahead/behind. Receipt publication is pending.
+  ahead/behind. Receipt commit `fca1a9576bd85558287f11e6a3574d1c550150e9`
+  is also published; a post-push fetch verified exact HEAD == FETCH_HEAD ==
+  origin/master with zero ahead/behind.
+
+## CP5240 — Materialize PR #41874 projection-only rewrite screen — 2027-01-02
+
+- [ ] Screened merged Materialize PR #41874. Its `MapFilterProject::optimize`
+  returns when no map or predicate exists; its local five-column check keeps
+  output `[3,1,1]`; the PR body reports no comparative performance numbers or
+  test-suite result.
+  Hatrie has no equivalent MFP pass. `rewriteSQLQuery` also folds constants,
+  eliminates safe duplicate boolean expressions, recurses into nested queries,
+  and prunes dead derived projections. Only a direct-field projection over a
+  non-subquery source appears potentially inert; the shape guard and expected
+  savings are unmeasured. A broad skip would be unsafe.
+- Cross-catalog review found no exact Product, Backlog, Round 2, FTS, or
+  Redpanda owner. MZ-045 and FTS-130 are adjacent only. Existing
+  `BenchmarkSQLConstantFolding` measures execution of a constant-heavy query,
+  not isolated projection-rewrite cost. Rejected C067 projection/CSE resource
+  candidates are distinct and remain closed; no unchanged method was retried.
+  Keep MZ-054 held pending test-first parity and stable same-workload timing.
+  FTS-205 publication/preflight and quiet-host recovery remain prerequisites.
+- No Hatrie implementation or candidate-parity test/benchmark ran for this
+  source-only screen; no code or behavior changed. Documentation gates passed:
+  `git diff --check`, `make -s test-inspiration-crosswalk-audit` (12),
+  `make -s verify-product-idea-crosswalk` (CH 50/50, MZ 50/50, TT 53/53),
+  `make -s test-catalog-adoption` (9),
+  `make -s verify-catalog-adoption` (1,108 IDs, zero unmapped, 1,388 edges,
+  1,112 mechanisms: 591 represented, 277 excluded, 244 held, zero eligible),
+  `make -s inspect-core-catalog-crosswalk` (Engine 90/155, Backlog 107/163,
+  Round 2 120/154; unlinked owner records 65/65 and 56/56), and
+  `make -s verify-benchmark-md-update`. Every immediate
+  `make -s optimization-tmp-current-status` audit returned total 0,
+  `remaining: []`. Source and receipt publication remain pending.

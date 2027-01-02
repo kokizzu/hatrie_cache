@@ -23,24 +23,27 @@ Global eligibility stays unknown while IDs are missing or unresolved.
 The audit verifies references and counts. Reviewers must still establish
 that each mapping covers the source's full scope and remains current.
 
-## Current audit snapshot — 2027-01-02 12:07 SGT
+## Current audit snapshot — 2027-01-02 12:33 SGT
 
-`make -s verify-catalog-adoption` reconciled 1,107 unique IDs across
-Product 153/153, Engine 154/154, Backlog 163/163, Round 2 154/154,
+`make -s verify-catalog-adoption` reconciled 1,108 unique IDs across
+Product 153/153, Engine 155/155, Backlog 163/163, Round 2 154/154,
 Redpanda 217/217, and supplementary FTS 266/266. It found zero unmapped
-IDs, 1,387 source-to-mechanism edges, and 1,111 distinct mechanisms:
-591 represented, 277 excluded, 243 held, zero unresolved, and zero
+IDs, 1,388 source-to-mechanism edges, and 1,112 distinct mechanisms:
+591 represented, 277 excluded, 244 held, zero unresolved, and zero
 eligible. CP5231 adds excluded FTS-266 for Tantivy PR #3372's fuzzy-prefix
 automaton correctness fix. CP5236 adds excluded MZ-051 for Materialize
 #41877's base-input-only UNION arity traversal; Hatrie's branch checks protect
 SQL column and error behavior. CP5238 adds excluded MZ-052 for Materialize
 #41884's key-prefix feedback decode: Hatrie has no matching current path, its
 materialized upsert takes a complete map, typed-table upsert takes the key
-separately, and RowBinary returns complete rows. No implementation or
-behavior changed. CP5239 adds excluded MZ-053 for Materialize #41885's
-compute-worker command-history reconciliation; Hatrie's deep request clones
-preserve caller ownership and no matching worker reconciliation exists. Global
-eligibility remains zero. See CP5231 and CP5236–CP5239 in `GOAL_PROGRESS.md`.
+separately, and RowBinary returns complete rows. CP5239 adds excluded MZ-053
+for Materialize #41885's compute-worker command-history reconciliation;
+Hatrie's deep request clones preserve caller ownership and no matching worker
+reconciliation exists. CP5240 adds held MZ-054 for Materialize #41874's
+projection-only optimizer return: Hatrie's broader rewrite also folds
+expressions and prunes derived columns, while any direct-field-only guard has
+no measured benefit yet. No code or behavior changed; global eligibility
+remains zero. See CP5231 and CP5236–CP5240 in `GOAL_PROGRESS.md`.
 
 | Mechanism | Source IDs | State | Evidence | Disposition |
 | --- | --- | --- | --- | --- |
@@ -500,6 +503,7 @@ eligibility remains zero. See CP5231 and CP5236–CP5239 in `GOAL_PROGRESS.md`.
 | logical-union-base-arity | MZ-051 | excluded | CP5236 | No Hatrie MIR arity pass exists; applying this traversal to SQL would skip branch-column validation and could change errors or output. No behavior-preserving candidate or matched timing exists. |
 | upsert-feedback-key-prefix-decode | MZ-052 | excluded | CP5238 | Hatrie has no encoded UPSERT feedback-row key decoder: `MaterializedSource.Upsert` takes a complete map with no in-repository non-test caller, while `TypedTable.Upsert` takes the key separately. No matching current path or local timing exists. |
 | fresh-worker-command-history | MZ-053 | excluded | CP5239 | Hatrie has no Materialize-style compute worker/controller reconciliation path. `cloneAsyncCommandRequest` and `AtomicCommandBatch.Add` preserve caller-owned data after handoff; removing those copies would change ownership behavior. No matching current path or local timing exists. |
+| projection-only-rewrite | MZ-054 | held | CP5240 | A direct-field projection might skip an inert `rewriteSQLQuery` pass, but the pass also folds expressions, recurses into nested queries, and prunes dead derived columns. No narrow candidate, parity test, or matched timing exists; wait for test-first parity and stable same-workload controls. |
 | connector-checkpoint | M-U01 | represented | CP4253 | ConnectorRegistry persists bounded lifecycle status. |
 | catalog-compatibility | M-U02 MZ-016 | represented | CP4253 | Fingerprints and compatibility plans govern schema changes. |
 | source-snapshot-pages | M-U03 | represented | CP4253 | Authenticated paging bounds external snapshot ingestion. |

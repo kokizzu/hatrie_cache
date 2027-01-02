@@ -77609,3 +77609,42 @@ are not evidence about this worker path and their unchanged forms should stay
 closed. No exact MZ-053 Hatrie attempt, candidate, or matched timing exists.
 Record MZ-053 as excluded; no existing Hatrie mechanism is adopted. No Hatrie
 code, contract, behavior, or performance benchmark changed.
+
+## CP5240 source screen: Materialize PR #41874 projection-only MapFilterProject short-circuit — 2027-01-02
+
+[Materialize PR #41874](https://github.com/MaterializeInc/materialize/pull/41874),
+merged on 2026-12-30, changes `MapFilterProject::optimize` to return when its
+map and predicate lists are empty. A projection can still reorder, repeat, or
+drop columns without those operations. The PR description reports a local
+five-column check where output columns `[3, 1, 1]` retain their order and
+duplicate; the PR body reports no comparative performance numbers or test-suite result.
+
+Hatrie has no equivalent MFP pass. `rewriteSQLQuery` in
+`hat/hatSql/rewrite.go` recursively rewrites CTE, source, join, and union
+queries, rewrites select and predicate expressions, folds constants and safe
+duplicate `AND`/`OR` expressions, and prunes dead projections from derived
+sources. It is called after parameter binding in `hat/hatSql/query.go` and
+when compiling templates in `hat/hatSql/compiled.go`; read-only compiled
+templates avoid repeating the rewrite on each static execution. Skipping this
+pass broadly could change constants, predicates, or derived-source behavior.
+Only a direct-field projection from a non-subquery source with no rewritable
+clauses appears inert. Detecting that shape still scans the query, and the
+current work per field is small; no matched Hatrie timing establishes a gain.
+
+Catalog review found no exact Product Idea Gaps, Backlog, Round 2, FTS, or
+Redpanda owner. MZ-045 workload-plan equivalence and FTS-130's nullable
+match-all rewrite are adjacent only. The current `BenchmarkSQLConstantFolding`
+compares execution with and without rewriting on a constant-heavy 256-row
+query; it does not isolate projection-rewrite cost. The opt-in no-op optimizer
+benchmark measures structural plan-copy overhead outside the default rewrite
+path. C067's rejected projection/CSE candidates have separate allocation and
+stack failures; they are not evidence for this direct-field hypothesis and
+their methods must not be retried unchanged.
+
+Record MZ-054 as held. No test or production candidate was added, no Hatrie
+correctness test or benchmark was run for this source-only screen, and no
+behavior changed. Reopen implementation only with a test-first direct-field
+parity fixture that retains duplicate/order/alias output and proves nested
+rewrites and expression/error paths still run, followed by stable same-source
+controls and a measured gain. Timing remains behind the published terminal
+FTS-205/preflight and quiet-host gates; do not infer a result from upstream.
