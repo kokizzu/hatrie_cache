@@ -78270,3 +78270,37 @@ lambda or expression-name owner. There is no compatible production path to
 implement or benchmark without adding lambda semantics, so add no catalog ID,
 do not reuse the adjacent CSE timing, and keep the candidate ineligible. No
 Hatrie code, tests, contract, or behavior changed.
+
+## CP5260 / FTS-068 — Elasticsearch PR #171815 batched Top-N screen — 2027-01-02
+
+Merged Elasticsearch PR [#171815](https://github.com/elastic/elasticsearch/pull/171815)
+at source head `b4eff94cd494808d950f18a2c1345e1e159c2ea5` routes plain sorts
+on one long or date field through `BatchedTopNCollector`; score sorts,
+multi-key sorts, and unsupported fields stay on Lucene's collector. For
+match-all ascending `@timestamp` queries over descending timestamp-sorted
+segments, `LongValuesComparatorSource.matchTailStart` reads only the segment
+tail when every document has one value. The collector also spaces competitive
+document updates as the retained bound changes, avoiding a point-range walk on
+every tightened bound. The PR adds parity coverage for tied values, deletions,
+and split segments. Its description reports no comparative workload or timing;
+these implementation and test details are upstream evidence, not a measured
+performance result.
+
+Hatrie already has the relevant SQL owner. `executeSQLColumnarTopN` scans
+`ColumnarBatch` values, keeps a bounded `LIMIT + OFFSET` heap, and uses
+`ColumnarNumericSegments` min/max summaries to skip numeric segments that
+cannot beat the current worst key. Existing sorted resolvers can instead use
+the opt-in MZ-038 global ordinal projection. Hatrie has no physical per-segment
+index-sort metadata, Lucene point-range walker, or parallel FTS drivers sharing
+a sort bound; the Elasticsearch tail-read precondition therefore has no
+matching local data layout. FTS-265's demand-grown top-N allocation is related
+to result-buffer capacity, not collector routing or segment-tail skipping.
+
+Keep this source under existing FTS-068 rather than adding another ID. No
+exact Hatrie tail-read or competitive-update cadence attempt exists. The older
+SQL Top-N descriptor/scratch rejection concerns allocation and stack use, and
+the closed CH-U48 WAND A/A schedules concern ranked-postings pruning; neither
+is a measurement of this method or eligible for unchanged retry. The saved
+Hatrie Columnar Top-N benchmark compares bounded heap selection with full row
+materialization, not this upstream change or segment-pruning cost. No Hatrie
+code test, candidate benchmark, API, contract, or behavior changed.
