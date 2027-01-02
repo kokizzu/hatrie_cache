@@ -80428,7 +80428,7 @@ historical evidence.
 
 ## CP5239 — Materialize PR #41885 fresh-worker command-history clone screen — 2027-01-02
 
-- [ ] Screened merged Materialize PR #41885 at head
+- [x] 2027-01-02 12:13 (0:15) CP5239 — Screened merged Materialize PR #41885 at head
   `65d9d339045443b6661aaa577fa0ffb1929e6600`. The fresh-worker path handles
   controller commands directly because the same handler already records the
   identical command history; initialized workers still reduce installed state
@@ -80459,5 +80459,7 @@ historical evidence.
   `make -s inspect-core-catalog-crosswalk` (Engine 90/154, Backlog 107/163,
   Round 2 120/154; unlinked owner records 64/64 and 56/56), and
   `make -s verify-benchmark-md-update`. An exact Hatrie-directory `/tmp`
-  audit after each test found no task-owned scratch. Source and receipt
-  publication remain pending.
+  audit after each test found no task-owned scratch. Source commit
+  `8b762d43c187397df59fc642bab9411a6d88474f` is published on origin/master;
+  post-push fetch verified exact HEAD == FETCH_HEAD == origin/master with zero
+  ahead/behind. Receipt publication is pending.
