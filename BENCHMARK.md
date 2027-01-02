@@ -78183,3 +78183,32 @@ Rust ownership safety without performance evidence or a matching Hatrie owner.
 The January 2 Redpanda search found no new open PRs. Catalog totals remain
 1,111 IDs, 1,391 adoption edges, 1,115 mechanisms, and zero eligible. No
 Hatrie code, test, API, contract, or behavior changed.
+
+## CP5257 — ClickHouse LowCardinality string-comparison screen — 2027-01-02
+
+[ClickHouse PR #149183](https://github.com/ClickHouse/ClickHouse/pull/149183),
+open and non-draft at head `c57794fcf12ef900ed2d215fddadccfc243daf3a`, marks
+`ReverseIndexHashTableCell::keyEquals` `ALWAYS_INLINE` and replaces the
+overloaded string expression `object == column.getDataAt(index)` with
+`bitEquals`; numeric comparisons are unchanged. The PR reports one-thread
+results on 10 million rows and 200 distinct values: 3-byte strings improve
+11%, 12–40-byte strings improve 5%, `FixedString(16)` improves 12%, and
+100-byte strings are unchanged. It reports no numeric, hash-join, or JSON
+change; Bloom-filter insertion is about 3% faster on average across four
+rounds, with one 2% slower round. These are ClickHouse results, not Hatrie
+measurements.
+
+Hatrie's nearest implementation is the completed CH-051 low-cardinality
+string column. `LowCardinalityStringBuilder.Append` uses Go's built-in
+`map[string]` lookup; `LowCardinalityStringColumn.LookupCode` searches the
+sorted dictionary with `sort.SearchStrings`. Go exposes no custom comparator
+hook corresponding to the C++ overloaded `operator==` call, so this exact
+inline/`bitEquals` change is not transferable. Replacing the Go map with a
+custom hash table would be a distinct algorithm with no evidence here. The
+existing CH-051 measurements remain the relevant nearby history: 1.89x slower
+dictionary build and 1.79x slower per-row map grouping, offset by 1.77x faster
+dense grouping; high-cardinality build is 9.65x slower and uses 6.8x more B/op.
+Those measurements do not isolate this comparator change. No exact local
+inline-comparator attempt or matched Hatrie timing exists. Keep the screen
+under CH-51, add no catalog ID, and leave the eligible count unchanged at zero.
+No Hatrie code or behavior changed.

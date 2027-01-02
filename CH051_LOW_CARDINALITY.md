@@ -94,3 +94,21 @@ BenchmarkPlainStringMarshal: 984740, 1063662, 976450, 1065562, 956558 ns/op; 130
 BenchmarkLowCardinalityStringHighCardinalityBuild: 1887853, 2002152, 1860396, 2047199, 1799605 ns/op; 600000 retained-bytes; 2219342, 2219380, 2219288, 2219376, 2219241 B/op
 BenchmarkPlainStringHighCardinalityBuild: 164623, 197125, 206837, 195556, 186092 ns/op; 560000 retained-bytes; 327778, 327860, 327854, 327874, 327871 B/op
 ```
+
+## ClickHouse string-comparison follow-up — 2027-01-02
+
+[ClickHouse PR #149183](https://github.com/ClickHouse/ClickHouse/pull/149183)
+inlines `ReverseIndexHashTableCell::keyEquals` and uses `bitEquals` for String
+dictionary entries, avoiding the overloaded `operator==` path. Its upstream
+results report 5–12% improvements for short and medium strings, no change at
+100 bytes, and no numeric improvement. This is a C++ comparator/call-boundary
+optimization. Hatrie's builder uses Go's built-in `map[string]` equality, and
+`LookupCode` uses `sort.SearchStrings`; neither has the custom comparator or
+overload that this patch removes. Translating it would require a different
+lookup implementation and is not justified by the upstream measurements.
+
+The CH-051 measurements above remain the nearest local evidence: dictionary
+build and per-row code-map grouping are slower, while dense grouping and wire
+encoding win for their measured workloads. No PR-specific Hatrie timing was
+run, and no local attempt at an inline comparator exists. Keep the source
+screen under the existing CH-51 idea without adding a new optimization ID.
