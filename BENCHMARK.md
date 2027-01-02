@@ -77528,3 +77528,40 @@ exists. The earlier
 parser-nested UNION fixture exposed one eligible scan; it is a separate closed
 harness route and is not evidence about this arity method. No Hatrie code,
 contract, behavior, or benchmark changed.
+
+## CP5238 source screen: Materialize PR #41884 last-key-column UPSERT feedback decode — 2027-01-02
+
+Merged on 2026-12-31 at source head
+`c8b2239643ed19719fd5318d16ecfc7e12d535b6`,
+[Materialize PR #41884](https://github.com/MaterializeInc/materialize/pull/41884)
+precomputes the final key-column bound for UPSERT feedback rows. When key
+indices are a contiguous prefix it hashes that prefix directly; otherwise it
+extracts key datums in their declared order after decoding through the final
+key index, while retaining the full row for the dataflow update. The PR's
+description reports hash parity on 4,096 rows. Its 16-BIGINT microbenchmark
+reports 184 to 67 ns/row for a first-column prefix key across 93 paired runs,
+185 to 187 ns/row for a last-column key, and 182 to 185 ns/row for a
+last-plus-first key. These are upstream measurements, not Hatrie results. The
+PR description reports a local microbenchmark and no CI/test result.
+
+Hatrie has no matching encoded feedback-row decoder. `MaterializedSource.Upsert`
+accepts a complete `Row` map and calls `materializeRowLocked` before looking up
+the named key; no non-test in-repository caller was found. `TypedTable.Upsert`
+receives the key separately from its values, and the SQL RowBinary decoders
+return complete rows. Stopping decode at the last key field would therefore
+change the shape of current Hatrie results or require a new API and caller.
+Product T-U22 owns cross-index uniqueness and T-U15 names versioned spaces;
+neither owns feedback key extraction. Round 2 M206/M207 define upsert and
+Debezium envelopes, while M231 defines per-record sink identity. Materialize
+I/O MIO-002 covers initial-source snapshot parallelism. Those are adjacent
+contracts, not this decode path; no exact Backlog, FTS/Tantivy, or Redpanda
+owner was found.
+
+The nearest TT-028 benchmark compares an opt-in indexed upsert with synthetic
+whole-table copy/scan code. It has no non-test caller; CP1779 is a scope
+deferral, not a failed performance trial. Do not reuse its 93.01x result as
+evidence for feedback decoding. No CP5238-specific local implementation,
+parity test, or matched timing was run because no equivalent Hatrie path or
+behavior-preserving candidate exists. Record MZ-052 as excluded and adopt no
+existing Hatrie mechanism. No Hatrie code, contract, behavior, or performance
+benchmark changed.

@@ -80388,3 +80388,38 @@ historical evidence.
   a post-push fetch verified HEAD == FETCH_HEAD == origin/master with zero
   ahead/behind. No Hatrie code, contract, behavior, or performance benchmark
   changed.
+
+## CP5238 — Materialize PR #41884 last-key-column UPSERT feedback decode — 2027-01-02
+
+- [ ] Screened merged Materialize PR #41884 at source head
+  `c8b2239643ed19719fd5318d16ecfc7e12d535b6`. Its 16-BIGINT prefix-key
+  microbenchmark reports 184 to 67 ns/row across 93 paired runs, while a
+  last-column key reports 185 to 187 ns/row and a last-plus-first key reports
+  182 to 185 ns/row. The PR reports hash parity on 4,096 rows, but no CI/test
+  result. These are upstream-only numbers.
+- Hatrie's `MaterializedSource.Upsert` accepts a complete `Row` map and
+  materializes it before key lookup; a non-test search found no caller.
+  `TypedTable.Upsert` receives the key separately, and SQL RowBinary decoders
+  return full rows. A bounded feedback-row decoder has no current owner; making
+  the public result partial or adding a new decode contract would change
+  behavior. Product T-U22/T-U15, Round 2 M206/M207/M231, and Materialize I/O
+  MIO-002 are adjacent contracts; no exact Backlog, FTS/Tantivy, or Redpanda
+  owner exists.
+- The TT-028 93.01x comparison is against synthetic whole-table copy/scan
+  code. CP1779 deferred that opt-in API for missing caller scope; it is not a
+  feedback-decoding performance result or a failed trial. No CP5238-specific
+  local implementation, test, or timing was run because no matching current
+  path or behavior-preserving candidate exists. MZ-052 is recorded as
+  excluded; no existing mechanism is adopted.
+- Documentation gates passed: `git diff --check`,
+  `make -s test-inspiration-crosswalk-audit` (12),
+  `make -s verify-product-idea-crosswalk` (CH 50/50, MZ 50/50, TT 53/53),
+  `make -s test-catalog-adoption` (9),
+  `make -s verify-catalog-adoption` (1,106 IDs, zero unmapped, 1,386 edges,
+  1,110 mechanisms: 591 represented, 276 excluded, 243 held, zero eligible),
+  `make -s inspect-core-catalog-crosswalk` (Engine 90/153, Backlog 107/163,
+  Round 2 120/154; unlinked owner records 63/63 and 56/56), and
+  `make -s verify-benchmark-md-update`. An exact Hatrie-directory `/tmp`
+  audit after each test returned no task-owned scratch. Source and receipt
+  publication remain pending. No Hatrie code, contract, behavior, or
+  performance benchmark changed.
