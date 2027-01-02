@@ -78239,3 +78239,34 @@ Keep FTS-062 parked until a current Hatrie caller demonstrates retained
 page-backed capacity and stable content, reference-count, breaker, memory,
 and small-block latency gates. No Hatrie code, test, API, or behavior changed;
 the eligible candidate count remains zero.
+
+## CP5259 — ClickHouse planner lambda expression-name reuse screen — 2027-01-02
+
+Open, non-draft [ClickHouse PR #149191](https://github.com/ClickHouse/ClickHouse/pull/149191)
+at head `e860bec3b9d6d9d26f9ac3dd0f80dfec23ed856d` skips calculating outer
+expression names inside lambda functions unless shadowed columns require the
+alternate name. It also records renamed aggregate/window nodes when a lambda
+argument shadows a column. The PR reports interleaved release-build CPU
+measurements on `analyzer_many_functions_with_group_by_keys.xml`: nested
+`arrayMap` improves from 602 ms to 528 ms (-12.3%, 95% interval -13.4% to
+-11.1%); three no-lambda controls are between -1.0% and +1.9% with intervals
+crossing zero. A debug build that computes both names reports no changes over
+about 1,400 stateless lambda tests, while the
+`05962_lambda_argument_shadowed_function_result` test fails if shadowed
+aggregate names are not recorded. These are ClickHouse results and tests,
+not Hatrie measurements.
+
+Hatrie's SQL expression tree (`sqlExpr` in `hat/hatSql/query.go`) has no lambda
+node, binder, or nested name scope. `rewriteSQLQuery` in
+`hat/hatSql/rewrite.go` performs constant folding, safe duplicate boolean
+predicate elimination, and dead-derived-projection pruning; it does not assign
+planner action-node names. Existing SQL common-subexpression measurements
+(2.29x on the duplicate pure-predicate batch) exercise execution-local boolean
+CSE, not ClickHouse's lambda name traversal. MZ-054's projection-only rewrite
+screen is also a different pass. C067 projection/CSE failures concern separate
+allocation and stack shapes; no exact attempt or failed candidate for this
+lambda-name method exists. Repository-wide primary-catalog search found no
+lambda or expression-name owner. There is no compatible production path to
+implement or benchmark without adding lambda semantics, so add no catalog ID,
+do not reuse the adjacent CSE timing, and keep the candidate ineligible. No
+Hatrie code, tests, contract, or behavior changed.

@@ -1,5 +1,18 @@
 # Optimization goal progress
-## Latest verified checkpoint — CP5258 Elasticsearch block-compaction screen published — 2027-01-02 18:49 SGT
+## Latest verified checkpoint — CP5259 ClickHouse lambda planner screen recorded — 2027-01-02 18:56 SGT
+
+- CP5259 screens ClickHouse PR #149191 under the expression-planning inventory. Upstream nested `arrayMap` planning improves 12.3%, with three no-lambda controls within noise; the optimization depends on lambda shadowing and nested expression-name scopes. Hatrie's `sqlExpr` has no lambda node or name-scope planner, and its 2.29x local boolean-CSE benchmark measures a distinct path. C067 projection/CSE failures are adjacent resource evidence only. No new ID, Hatrie candidate, or behavior change is justified.
+- CP5259 baseline and post-edit `verify-benchmark-md-update` passed; the immediate post-edit owned-temp audit returned 0, and scoped `git diff --check` passed. Publication remains open until the receipt is verified below.
+- Catalog status remains 1,111 IDs, 1,391 adoption edges, 1,115 mechanisms (591 represented, 278 excluded, 246 held), and zero eligible candidates. The private checklist remains stale at CP5252 because this runtime permits writes only in the repository and `/tmp`; keep using this repository checkpoint and do not escalate for checklist text.
+- The local checkout remains on the sole `master`, synchronized with `origin/master` at `749e259ad2d98e12f717fe2d9f3c960b60f5f1bf` before this documentation edit. Preserve the four active CP5233 replication paths unchanged and unstaged.
+
+## CP5259 — ClickHouse planner lambda expression-name reuse screen — 2027-01-02
+
+- [x] 2027-01-02 18:56 SGT (0:07) CP5259 source classification — screened open ClickHouse PR #149191 at head `e860bec3b9d6d9d26f9ac3dd0f80dfec23ed856d`. Nested `arrayMap` planning improves 12.3% upstream; three no-lambda controls are within noise. The optimization relies on lambda shadowing and distinct inner/outer expression names. Hatrie has no lambda AST/binder or action-node naming pass. Its duplicate-predicate CSE benchmark and held MZ-054 projection rewrite are different owners; C067 allocation/stack failures are adjacent only. No exact local attempt exists. Added no ID or implementation.
+- [x] 2027-01-02 18:58 SGT (0:01) CP5259 validation — baseline and post-edit `make -s verify-benchmark-md-update` passed, `make -s optimization-tmp-current-status` returned `total: 0`, and scoped `git diff --check -- BENCHMARK.md GOAL_PROGRESS.md` passed. No tests or benchmark ran because the lambda-name owner is absent from Hatrie's SQL AST and planner.
+- [ ] Publish this source screen on the verified primary branch and confirm `origin/master`; preserve the four active CP5233 files.
+
+## Prior latest verified checkpoint — CP5258 Elasticsearch block-compaction screen published — 2027-01-02 18:49 SGT
 
 - CP5258 screens draft Elasticsearch PR #172037 under existing FTS-062: page-backed `BytesRefArray`/block compaction is adjacent to Hatrie's whole-cache slot compaction, but Hatrie has no matching page-block owner and Pebble owns its SSTable blocks. The prior online generational compaction's 1.54x total slowdown, 6.80x transient-heap cost, and 2.67x allocation increase remain the closest cost boundary. No new ID or implementation candidate is justified.
 - CP5258 baseline and post-edit FTS, crosswalk, adoption, benchmark Markdown, and owned-temp checks passed at 269 FTS rows, 1,111 IDs, 1,391 edges, 1,115 mechanisms, zero unmapped and zero eligible; the immediate post-edit temp audit was 0. Source commit `0ebe38f70fe45d8b92c89e4262bae012bfde0aa5` is published. A fresh post-push fetch confirmed `HEAD == FETCH_HEAD == origin/master` at zero ahead/behind; only `master` exists, and the four active CP5233 files remain unstaged.
