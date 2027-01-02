@@ -80322,10 +80322,4 @@ still said 265 supplementary FTS IDs and 1,103 audited IDs; that current
 summary now says 266 and 1,104. The older CP5225/CP5226 audit snapshots remain
 historical evidence.
 
-- [ ] Publish CP5231 after final checks passed: FTS self-test 15/15, FTS map
-  and crosswalk 266/266, inspiration-crosswalk self-test 12/12, Product
-  crosswalk 50/50 CH, 50/50 MZ, 53/53 Tarantool, catalog-adoption self-test
-  9/9, and global audit 1,104 IDs, zero unmapped, 1,384 edges, 1,108
-  mechanisms (591 represented, 274 excluded, 243 held), zero eligible.
-  Every immediate owned-temp audit returned total 0. Source is documentation
-  only; no local Hatrie timing exists. Commit and publication receipt pending.
+- [x] 2027-01-02 08:28 (0:25) Published CP5231 as `e16d56de0f94556364bd7c4e9ee8c0f837a15a5b`; post-push fetch verified origin/master at zero ahead/behind, clean worktree, only master. FTS self-test 15/15, FTS map and crosswalk 266/266, inspiration-crosswalk self-test 12/12, Product crosswalk 50/50 CH, 50/50 MZ, 53/53 Tarantool, catalog-adoption self-test 9/9, and global audit 1,104 IDs, zero unmapped, 1,384 edges, 1,108 mechanisms (591 represented, 274 excluded, 243 held), zero eligible. Every immediate owned-temp audit returned total 0. No Hatrie implementation, behavior, or local timing changed.
