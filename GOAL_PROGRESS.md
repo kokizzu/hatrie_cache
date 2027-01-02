@@ -80284,4 +80284,4 @@ Catalog totals remain 1,103 IDs, 0 unmapped, 1,383 edges, 1,107 mechanisms
 (591 represented, 273 excluded, 243 held), and zero eligible. No behavior or
 contract changed.
 
-- [ ] Publish the validated CP5230 source-only screen; keep the source ID and adoption-edge counts unchanged.
+- [x] 2027-01-02 08:00 (0:13) Published the CP5230 source-only screen after FTS, product-crosswalk, benchmark-Markdown, diff, and cleanup checks passed. Source commit `4f5714902` is verified on origin/master at zero ahead/behind. No FTS ID, adoption edge, Hatrie code, or behavior changed.
