@@ -7,6 +7,12 @@
 - No newer terminal FTS-205 result or passing runner preflight is recorded. CP4699 remains gated; do not run `fts205-preflight`, reserve a slot, or time the CSV candidate until both the FTS-205 publication/preflight and quiet-host prerequisites pass.
 - Catalog status is 1,111 IDs, 1,391 adoption edges, 1,115 mechanisms (591 represented, 278 excluded, 246 held), and zero eligible candidates. The saved private checklist remains refreshed through CP5252 at 16:54 SGT with 1,188 complete and 193 open items; CP5253 is recorded in this repository checkpoint because the private checklist path is outside this runtime's writable roots.
 
+## CP5254 — Materialize PR #41931 monotonic Top-K with OFFSET source screen — 2027-01-02
+
+- [ ] CP5254 source screen and publication — Screened open draft PR #41931 at `f8a77bc36017bf92118212080581165aff7f5809`. Its append-only monotonic Top-K/`OFFSET` state bound belongs to the MZ-037 family but has no matching monotonic dataflow owner or planner caller in Hatrie. Finite SQL Top-N already bounds capacity by `LIMIT + OFFSET`; generic `IncrementalTopK` must retain lower-ranked rows across signed retractions. The PR reports a missing CMake dependency blocking its full build and provides no comparative benchmark. No behavior-preserving candidate or new canonical ID was justified. Baseline `TestExecuteSQLQueryColumnarTopNOffsetPastResult` passed (1 test; 8.44 seconds); the owned temporary audit returned total 0 before and after. No candidate parity test, benchmark, implementation, contract change, or behavior change ran. Keep open through validation and primary-branch publication.
+- [ ] Private checklist refresh — the last readable private copy is CP5252 (1,188 complete, 193 open). This runtime grants writes only under the repository and `/tmp`; avoid escalation solely for checklist text. CP5253 and CP5254 are recorded here, but the private checklist totals are not refreshed.
+- [ ] Continue the remaining source inventory and global deduplication from the first unblocked item; no current implementation candidate is eligible. Keep CP4699 and other host-gated timings closed until their recorded prerequisites pass.
+
 ## Active checkpoint — TR-04 source-to-source mapping — 2026-12-25 00:11 SGT
 
 - Re-fetched `origin/master` before editing; local `master`, fetched `FETCH_HEAD`, and `origin/master` matched at `69a8ca606`, zero ahead/behind. Existing unrelated dirty paths remain preserved.

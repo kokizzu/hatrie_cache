@@ -78054,3 +78054,37 @@ The four active CP5233 files remain unstaged and preserved. Source commit
 `3a8503e7d` was pushed to `origin/master`; a fresh fetch verified exact
 HEAD/FETCH_HEAD/origin/master equality with zero ahead/behind. No Hatrie
 implementation or behavior changed.
+
+## CP5254 — Materialize monotonic Top-K with OFFSET source screen — 2027-01-02
+
+Materialize PR [#41931](https://github.com/MaterializeInc/materialize/pull/41931)
+is open and draft at head `f8a77bc36017bf92118212080581165aff7f5809`. It proposes
+bounding retained state for a monotonic (append-only) Top-K with `OFFSET` by
+keeping an `OFFSET + LIMIT` prefix and applying the offset-aware finish. Its
+tests cover lowering and maintained `SUBSCRIBE` explanations; the PR reports
+that a full build is blocked by a missing CMake dependency. It publishes no
+comparative benchmark measurements. Do not treat its proposed memory bound as
+a measured latency or memory win.
+
+The source maps to the existing MZ-037 incremental Top-K family, not a new
+canonical ID. Hatrie's finite SQL Top-N path uses `sqlTopNStreamCapacity` to
+bound its heap and output capacity to `min(LIMIT + OFFSET, maxRows)`; the
+focused existing offset case passed. The separate `IncrementalTopK` operator
+accepts signed updates and retains keyed rows because deletions can promote
+previously lower-ranked entries. There is no monotonic-source dataflow planner,
+arrangement caller, or non-test caller in this checkout. Applying the upstream
+assumption to that signed-update owner could change results after retractions;
+the finite snapshot path already has the bounded prefix shape. No distinct
+behavior-preserving production candidate was found, so implementation and
+candidate timing remain deferred.
+
+Before editing these notes, this focused baseline passed 1 test in 8.44 seconds:
+
+```sh
+make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatSql RUN=TestExecuteSQLQueryColumnarTopNOffsetPastResult
+```
+
+`optimization-tmp-current-status` returned total 0 before and after the run.
+This was a local baseline test only; no candidate parity test or benchmark ran.
+Global catalog counts remain 1,111 IDs, 1,391 adoption edges, 1,115 mechanisms
+(591 represented, 278 excluded, 246 held), and zero eligible.
