@@ -80360,3 +80360,27 @@ historical evidence.
   `3a649da2f2cbbd9cf47ef86ebfd5b126cd7faa5a`; fetch verified HEAD ==
   FETCH_HEAD == origin/master with 0 ahead/behind. No code or performance
   benchmark was changed. Completed 2027-01-02 10:53 SGT (0:14).
+
+## CP5236 — Materialize PR #41877 base-input UNION arity screen — 2027-01-02
+
+- [ ] Screened Materialize PR #41877: its MIR arity visitor descends only into
+  the base input of `Union` and avoids placeholder stack entries for
+  `Let`/`LetRec`. The added `union_arity_in_join` test covers one column of
+  projection plus a two-column union; no upstream benchmark is reported.
+  Hatrie's SQL streaming preflight recursively checks every branch's actual
+  column names/order (`sqlUnionAllStreamColumns` and
+  `sqlExternalSetStreamColumns`), and materialized execution checks each
+  branch result. Skipping those checks could change the query contract.
+  Catalog review found no exact Product/Backlog/Round 2/FTS/Redpanda owner;
+  MZ-051 is recorded as an excluded mechanism and adopts no existing Hatrie
+  owner. No local arity candidate or timing ran. The closed
+  columnar-match-ordinal UNION route failure is unrelated. The first
+  `test-catalog-adoption` run found a stale source-total summary after the new
+  ID; catalog totals and the excluded ledger row are now reconciled. The rerun
+  passed all nine cases. The global audit maps 1,105 IDs with zero unmapped,
+  1,385 edges, and 1,109 mechanisms (591 represented, 275 excluded, 243 held);
+  eligible count is zero. Inspiration audit (12 cases), Product Idea Gaps
+  crosswalk (50/50 CH, 50/50 MZ, 53/53 TT), core source crosswalk (90/152
+  Engine, 107/163 Backlog, 120/154 Round 2), and benchmark Markdown checks
+  pass. No Hatrie-named test scratch was created. Validation is complete;
+  primary publication is pending.

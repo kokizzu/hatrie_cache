@@ -494,6 +494,7 @@ remains zero. See CP5231 in `GOAL_PROGRESS.md`.
 | connector-rotation | MZ-048 | represented | CP4253 | ConnectorRegistry serializes connector resource rotation. |
 | resumable-export | MZ-049 | represented | CP4253 | Journal snapshot export supports resumption from immutable data. |
 | journal-branch | MZ-050 | represented | CP4253 | BranchAt replays an isolated in-memory timeline. |
+| logical-union-base-arity | MZ-051 | excluded | CP5236 | No Hatrie MIR arity pass exists; applying this traversal to SQL would skip branch-column validation and could change errors or output. No behavior-preserving candidate or matched timing exists. |
 | connector-checkpoint | M-U01 | represented | CP4253 | ConnectorRegistry persists bounded lifecycle status. |
 | catalog-compatibility | M-U02 MZ-016 | represented | CP4253 | Fingerprints and compatibility plans govern schema changes. |
 | source-snapshot-pages | M-U03 | represented | CP4253 | Authenticated paging bounds external snapshot ingestion. |

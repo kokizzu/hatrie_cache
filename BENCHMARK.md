@@ -77493,3 +77493,38 @@ sorted-run collector, and neither schedule is retried. No exact Hatrie attempt
 or matched timing exists. Keep FTS-069 as the existing inventory owner; add no
 new FTS ID, adoption edge, or implementation candidate. No Hatrie code,
 contract, behavior, or performance benchmark changed.
+
+## CP5236 source screen: Materialize PR #41877 UNION arity — 2027-01-02
+
+Merged on 2026-12-30 at source head `7cf0dc777b1268e7f60044ed4d0131047e54d90b`,
+[Materialize PR #41877](https://github.com/MaterializeInc/materialize/pull/41877)
+changes `MirRelationExpr::arity`: the visitor descends only into a `Union`'s
+base input and lets the base's arity remain on the stack. `Let` and `LetRec`
+also reuse the body result instead of pushing placeholder arities for
+unvisited bindings. The PR adds `union_arity_in_join`, which checks that a
+one-column projection joined with a two-column union has arity three. The PR
+description records this test; it reports no comparative performance result
+or timing.
+
+Hatrie has no corresponding logical-relation arity visitor. Its
+`sqlUnionAllStreamColumns` and `sqlExternalSetStreamColumns` recursively visit
+every parsed branch and compare the projected column names and order before
+admitting streaming. `executeSQLUnionResult` executes each right branch and
+then checks the resulting columns. Those checks preserve the existing SQL
+set-operation contract; skipping a branch could miss a projection mismatch
+and change error or output behavior. `M052_NATIVE_UNION` concerns SQL
+execution/streaming and is a different stage from Materialize MIR arity.
+Existing SQL UNION tests cover result and order parity, but no Hatrie arity
+candidate or matched timing was run.
+
+Catalog reconciliation found no exact Product Idea Gaps, Backlog, Round 2,
+FTS/Tantivy, or Redpanda owner. Backlog MZ-50 is temporal SQL plan snapshots,
+and Round 2 M239 is timestamp/frontier EXPLAIN metadata; both are adjacent or
+numeric collisions, not this traversal. Engine MZ-045 workload-plan reuse is
+also a different owner. Add MZ-051 as an excluded ledger mechanism; no existing
+Hatrie mechanism is adopted. No exact local arity attempt or failed candidate
+exists. The earlier
+`HARNESS-SQL-COLUMNAR-MATCH-ORDINAL-UNION-ROUTE-001` failure only found that a
+parser-nested UNION fixture exposed one eligible scan; it is a separate closed
+harness route and is not evidence about this arity method. No Hatrie code,
+contract, behavior, or benchmark changed.
