@@ -80391,7 +80391,7 @@ historical evidence.
 
 ## CP5238 — Materialize PR #41884 last-key-column UPSERT feedback decode — 2027-01-02
 
-- [ ] Screened merged Materialize PR #41884 at source head
+- [x] 2027-01-02 11:54 (0:17) CP5238 — Screened merged Materialize PR #41884 at source head
   `c8b2239643ed19719fd5318d16ecfc7e12d535b6`. Its 16-BIGINT prefix-key
   microbenchmark reports 184 to 67 ns/row across 93 paired runs, while a
   last-column key reports 185 to 187 ns/row and a last-plus-first key reports
@@ -80420,6 +80420,8 @@ historical evidence.
   `make -s inspect-core-catalog-crosswalk` (Engine 90/153, Backlog 107/163,
   Round 2 120/154; unlinked owner records 63/63 and 56/56), and
   `make -s verify-benchmark-md-update`. An exact Hatrie-directory `/tmp`
-  audit after each test returned no task-owned scratch. Source and receipt
-  publication remain pending. No Hatrie code, contract, behavior, or
+  audit after each test returned no task-owned scratch. Source commit
+  `74dbc12a1125f8ba0f32820f541e4bbb4c397393` is published on origin/master;
+  post-push fetch verified HEAD == FETCH_HEAD == origin/master with zero
+  ahead/behind and a clean worktree. No Hatrie code, contract, behavior, or
   performance benchmark changed.
