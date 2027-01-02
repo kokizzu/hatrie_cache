@@ -77735,3 +77735,29 @@ result parity. No implementation, candidate parity test, or Hatrie timing ran
 for CP5242; no Hatrie behavior or contract changed. The GitHub merged-PR search
 for Redpanda since 2026-12-15 returned no results; CP5242 therefore records
 this distinct Tantivy mechanism instead.
+
+### CP5243 — FTS/Tantivy and Redpanda current-source queue refresh — 2027-01-02
+
+At 13:44 SGT, the GitHub PR search for merged Tantivy PRs merged since
+2026-12-19 returned five: [#3227](https://github.com/quickwit-oss/tantivy/pull/3227),
+[#3394](https://github.com/quickwit-oss/tantivy/pull/3394),
+[#3402](https://github.com/quickwit-oss/tantivy/pull/3402),
+[#3407](https://github.com/quickwit-oss/tantivy/pull/3407), and
+[#3410](https://github.com/quickwit-oss/tantivy/pull/3410). They already have
+FTS-053, FTS-222/066, FTS-244, FTS-069, or CP5223 evidence; no source row was
+missing.
+
+The open Tantivy PR search for PRs created since 2026-12-19 returned 28.
+Twenty-two already have FTS source rows: #3367, #3368, #3371, #3372, #3376,
+#3378, #3383, #3384, #3385, #3386, #3387, #3388, #3390, #3393, #3396, #3397,
+#3400, #3401, #3403, #3405, #3406, and #3408. Four already have no-new-ID
+source screens: #3413, #3404, #3398, and #3379. The remaining #3370 and #3369
+are documentation-only PRs with no optimization mechanism. Thus this search
+found no unreviewed performance mechanism. The matching recent merged and open
+Redpanda searches returned zero PRs.
+
+Catalog counts stay at 1,110 IDs, zero unmapped, 1,390 adoption edges, and
+1,114 mechanisms (591 represented, 277 excluded, 246 held), with zero eligible
+implementations. No source ID, adoption edge, Hatrie code, test, behavior, or
+timing changed. This refresh does not reopen the existing FTS-205, CP5233, or
+candidate-stability gates.
