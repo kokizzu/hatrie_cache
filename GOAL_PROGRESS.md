@@ -1,15 +1,15 @@
 # Optimization goal progress
-## Current work checkpoint — CP5261 source screen recorded; publication pending — 2027-01-02 19:16 SGT
+## Latest verified checkpoint — CP5261 ClickHouse GROUP BY code-size source screen published — 2027-01-02 19:20 SGT
 
-- Last fully validated and published checkpoint remains CP5260 at 19:10 SGT. CP5261 screens merged ClickHouse PR #146184. Its ARM64 executable shrank 2.39%, while its `regr_slopeIf` workload regressed 12.4–12.8%. Hatrie's interpreted SQL aggregates do not have the generated adaptive hash-method/settings matrix or shared compiled `-If`/NULL loop; no equivalent aggregate exists in the primary catalogs. The closest local code-size failures are command-dispatch layout changes, an adjacent but different path. Source evidence is recorded in BENCHMARK.md only; no ID, code change, or candidate benchmark.
-- The pre-edit and post-edit benchmark Markdown validators passed, `git diff --check` passed, and the immediate post-validation task-owned temp audit returned 0. Publication is pending. Current branch synchronization was freshly checked: local `master`, `FETCH_HEAD`, and `origin/master` are `1faf3b573dd438ef75f943d4abfb9997c377ee72`, zero ahead/behind. Four active CP5233 replication files remain unstaged and preserved.
+- CP5261 screens merged ClickHouse PR #146184. Its ARM64 executable shrank 2.39%, while its `regr_slopeIf` workload regressed 12.4–12.8%. Hatrie's interpreted SQL aggregates do not have the generated adaptive hash-method/settings matrix or shared compiled `-If`/NULL loop; no equivalent aggregate exists in the primary catalogs. The closest local code-size failures are command-dispatch layout changes, an adjacent but different path. No ID, code change, or candidate benchmark.
+- Pre-edit and post-edit `verify-benchmark-md-update` passed, `git diff --check` passed, and the immediate post-validation task-owned temp audit returned 0. Source commit `ae7954b2e94a40af3f5bee2d075bfa773376fd3c` is published on verified `origin/master`; a fresh fetch confirmed exact `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind, and only local `master`. Four active CP5233 replication files remain unstaged and preserved.
 - The private checklist at `/home/kyz/.local/state/codex/checklists/01a1152d-d3ba-7cc1-abd4-a9b79b3ba4d2__hatrie_cache.md` cannot be updated under this session's writable-root policy; this repository checkpoint remains the active durable record.
 
 ## CP5261 — ClickHouse PR #146184 GROUP BY code-size screen — 2027-01-02
 
 - [x] 2027-01-02 19:16 SGT (0:01) CP5261 source classification — recorded PR footprint, the 12.4–12.8% upstream hot-loop regression, local transferability gap, and adjacent command-dispatch failure history. No implementation candidate or catalog ID.
 - [x] 2027-01-02 19:18 SGT (0:03) CP5261 documentation validation — `verify-benchmark-md-update` and `git diff --check` passed; the immediate owned-temp audit returned `total: 0`.
-- [ ] CP5261 publication — stage only BENCHMARK.md and GOAL_PROGRESS.md, inspect the complete staged diff and sensitive-path checks, commit and push normally to verified origin/master, then fetch and verify the receipt.
+- [x] 2027-01-02 19:20 SGT (0:02) CP5261 publication — source commit `ae7954b2e94a40af3f5bee2d075bfa773376fd3c` was pushed normally to verified `origin/master`; a fresh fetch confirmed exact `HEAD == FETCH_HEAD == origin/master`, zero ahead/behind. Only the four active CP5233 replication files remain dirty.
 
 ## Prior latest verified checkpoint — CP5260 Elasticsearch Top-N source screen published — 2027-01-02 19:10 SGT
 
