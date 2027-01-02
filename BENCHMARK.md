@@ -64151,6 +64151,56 @@ timeout-release attempt was found. RPD-017's borrowed-buffer and inbound-read
 buffer closures have different owners and remain closed unchanged. No
 production change or new candidate was selected.
 
+### CP5233 preregistered comparison — 2027-01-02
+
+The test-first RPD-211 screen found that `runAsyncJob` can return before a
+conforming `RoundTripper` asynchronously closes a request body it owns. The
+candidate keeps estimated bytes in flight until that close. Because this is a
+hot replication transport path, compare the shared HTTP request path before
+and after the fix before accepting it.
+
+Use `BenchmarkReplicationSyncTransport`, which runs the same 10,000-key,
+ten-page HTTP/protobuf workload and an unchanged gRPC control through local
+servers. Compare only the HTTP/protobuf row; retain the gRPC row as an
+additional unchanged control. Run the exact command below twice against the
+unmodified primary source (`31a356986`) for unchanged controls, then once
+against the candidate source with the same Go toolchain, host, and settings:
+
+```sh
+make run CMD='go test ./hat/hatCache -run=NoMatchingTestForCP5233 -bench=BenchmarkReplicationSyncTransport -benchmem -benchtime=10x -count=7'
+```
+
+The unchanged-control medians must be within 5%; both must report 10,000
+keys/op and 11 batches/op. Compare the median wire bytes within 0.1%, and
+bytes/op and allocations/op within 1%, to account for sequence-varint and
+allocator noise. If controls pass, accept the candidate only if its median
+time/op is no more than 5% above the mean of the two control medians and those
+structural metrics remain within the same bounds. Otherwise keep RPD-211 held
+and record the rejected measurements.
+This transport benchmark is a no-regression check, not a speedup claim or a
+measurement of the whole asynchronous queue. Two initial no-run attempts
+produced no timing: the slash-qualified selector matched zero benchmarks,
+and Make treated `$` in the second selector as its variable marker, joining
+`-bench` into the `-run` value. `go test -list` confirmed the parent benchmark
+exists. The no-dollar test pattern above replaces those selectors. The first
+baseline control then reported 11 batches/op, not the historical table's 10;
+the gate now uses the measured primary-source count and retains the older
+table as historical evidence. Its HTTP time/op samples were 40.486, 40.691,
+45.109, 39.692, 42.322, 43.218, and 43.461 ms; median 42.322 ms. It reported
+10,000 keys/op, 57,625–57,655 wire bytes/op (median 57,644), 20,765,348 B/op
+median, and 103,376 allocs/op median. The second unchanged control is still
+required before candidate timing.
+
+The second unchanged-source control reported HTTP time/op samples 39.856,
+41.933, 38.993, 38.677, 38.725, 37.812, and 40.506 ms; median 38.993 ms.
+It retained 10,000 keys/op and 11 batches/op, with 57,624–57,671 wire bytes/op
+(median 57,642), 20,753,384 B/op median, and 103,369 allocs/op median. The
+control medians differ by 8.19%, above the preregistered 5% limit, so the
+unchanged-source gate failed. No candidate timing was run. The 10:18:25 SGT
+host sample was 15.52/15.24/15.03 load on 32 CPUs. The temporary candidate
+implementation and regression test were rolled back; keep RPD-211 held until
+a fresh quiet-host sample and two unchanged controls pass the same gate.
+
 ### CP4799 source screen FTS-221 — empty stored-document offsets
 
 Open Tantivy PR #3393 removes a 4-byte store offset for each document with no
