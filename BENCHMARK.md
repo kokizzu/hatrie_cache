@@ -77648,3 +77648,45 @@ parity fixture that retains duplicate/order/alias output and proves nested
 rewrites and expression/error paths still run, followed by stable same-source
 controls and a measured gain. Timing remains behind the published terminal
 FTS-205/preflight and quiet-host gates; do not infer a result from upstream.
+
+### CP5241 / FTS-267 — OpenSearch PR #24157 no-pipeline cache — 2027-01-02
+
+OpenSearch PR [#24157](https://github.com/opensearch-project/OpenSearch/pull/24157)
+merged on 2026-12-29. It bypasses system-pipeline resolution when no processor
+factory is registered. When factories exist, indices known not to need a
+pipeline are tracked separately from the bounded 100-entry processor cache;
+the small entries carry the index metadata version and a timestamp, expire
+after 60 minutes, and are removed on index updates and deletions. Pipelines
+with processors continue through the existing bounded cache.
+
+The PR reports two side-by-side runs with ports swapped. For 2,000-document
+round-robin bulks over 200 indices with async durability, median latency falls
+from 93.3–99.3 ms to 17.4–19.2 ms without the example plugin and from
+91.2–95.4 ms to 16.6–18.8 ms with it installed but unused (5.1–5.5x).
+Process CPU per bulk falls from 195–201 ms to 105–122 ms (1.6–1.9x). With
+request durability, latency improves only 1.07–1.16x; 100-index controls are
+within noise. These are upstream OpenSearch numbers, not Hatrie measurements.
+The PR body reports the new cache and ingest-service suites passing for 20
+iterations and `:server:precommit` passing; these reports were not run here.
+
+Hatrie's nearest point-miss path is `hat/hatDictionary.Dictionary.Lookup`.
+After a miss, `lookupUnversioned` calls `refreshBatch`; only found values are
+stored, so an absent key can cause another source call. `refreshMu` serializes
+that refresh path. `VersionedSource` and `LookupAtVersion` exist, but this
+checkout has no non-test in-repository caller of `hatDictionary.New` or
+`NewSQLDictionaryLookupResolver`, and no repeated-absent-key production profile.
+`hat/hatSql.SQLExternalDictionary.Lookup` reads a complete immutable snapshot
+map; absence is a map miss and does not reload the source. Backlog CH-27's
+bounded dictionary caches positive values and CH-28 covers versioned refresh;
+they are adjacent owners, not proof of an absent-key hot path.
+
+History CP2012 (2026-11-17) deferred the M237 negative-cache branch before
+source/tests because the `hatDictionary` package and a caller were absent.
+The package now exists, but no non-test caller or matched miss workload has
+been established. This was a deferred screen, not a failed implementation;
+do not replay it unchanged. FTS-267 is held until a non-test caller shows
+repeated absent keys and supplies explicit source-version freshness and
+invalidation semantics. Only then should test-first exact miss/hit/version
+parity and unchanged-source stability controls be run before candidate timing.
+No Hatrie candidate, parity test, or local timing ran for CP5241; no code,
+contract, or behavior changed.
