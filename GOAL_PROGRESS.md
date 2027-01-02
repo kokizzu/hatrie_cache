@@ -1,11 +1,11 @@
 # Optimization goal progress
-## Latest verified checkpoint — CP5254 Materialize monotonic Top-K with OFFSET screen — 2027-01-02 17:39 SGT
+## Latest verified checkpoint — CP5255 ClickHouse grouped String aggregate prefetch screen — 2027-01-02 17:59 SGT
 
-- CP5254 source commit `85e616ee4727fcb4111f8812fc670a76665da00d` was pushed to `origin/master`; a fresh post-push fetch confirmed exact `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The receipt below records the final completion state.
+- CP5255 source commit `9ba36e4e63b58ce149e072f67f16b4c80bffd2ef` was pushed to `origin/master`; a fresh post-push fetch confirmed exact `HEAD == FETCH_HEAD == origin/master` and zero ahead/behind. The receipt below records the final completion state.
 - CP5253 screened Tantivy PR #3325 and added excluded FTS-269. The four dirty CP5233 replication files remain active candidate work, not stray files; timing is still gated.
 - The latest recorded CP5233 host sample at 16:48:52 SGT failed the quiet-host gate: loads 13.03/12.61/12.49, 7 runnable on 32 CPUs. No candidate benchmark ran.
 - No newer terminal FTS-205 result or passing runner preflight is recorded. CP4699 remains gated; do not run `fts205-preflight`, reserve a slot, or time the CSV candidate until both the FTS-205 publication/preflight and quiet-host prerequisites pass.
-- Catalog status is 1,111 IDs, 1,391 adoption edges, 1,115 mechanisms (591 represented, 278 excluded, 246 held), and zero eligible candidates. The last readable private checklist copy is at CP5252 (1,188 complete, 193 open); CP5253 and CP5254 are recorded here, but that private file remains stale because its path is outside this runtime's writable roots.
+- Catalog status is 1,111 IDs, 1,391 adoption edges, 1,115 mechanisms (591 represented, 278 excluded, 246 held), and zero eligible candidates. The last readable private checklist copy is at CP5252 (1,188 complete, 193 open); CP5253–CP5255 are recorded here, but that private file remains stale because its path is outside this runtime's writable roots.
 
 ## CP5254 — Materialize PR #41931 monotonic Top-K with OFFSET source screen — 2027-01-02
 
@@ -15,8 +15,8 @@
 
 ## CP5255 — ClickHouse PR #149164 grouped String aggregate prefetch screen — 2027-01-02
 
-- [ ] CP5255 source screen and publication — Open, non-draft PR #149164 at head `3008fe15df7d92be947005c9721da4cf303f0257` applies `SingleValueData` state and long-String prefetch to grouped `min`/`max`/`any`/`anyLast`. Its ClickHouse-only 70-pair ratios are small and mixed (4-thread `min(s)` 0.980 [0.968, 0.997], `any(s)` 1.001 [0.986, 1.015]; 16-thread ratios 0.982 [0.963, 1.002] and 0.963 [0.944, 0.981]; 1,000/200,000-group `min` cases are neutral or slower). No Hatrie timing is inferred. Hatrie's grouped states are stored and emitted in contiguous slice order; the fast path has numeric `MIN`/`MAX` only and no `ANY`/`ANYLAST` String state or arena-backed values. The exact source cache-miss pattern is absent. CH-038/CH-040 are adjacent, not duplicates; the CH-039 raw-string sketch rejection is a different owner. No exact local prefetch attempt exists. Keep parked pending a local profile; no behavior change or new ID.
-- [ ] Baseline `TestSQLHashGroupAggregatePreservesNullsOrderAndNumericSemantics` passed 1 test in 2.04 seconds before documentation edits. Owned temporary audits were zero. Crosswalk, adoption, and Markdown validation plus primary publication are pending.
+- [x] 2027-01-02 17:59 SGT (0:16) CP5255 source classification — Open, non-draft ClickHouse PR #149164 at head `3008fe15df7d92be947005c9721da4cf303f0257` applies `SingleValueData` state and long-String prefetch to grouped `min`/`max`/`any`/`anyLast`. Its ClickHouse-only 70-pair ratios are small and mixed (4-thread `min(s)` 0.980 [0.968, 0.997], `any(s)` 1.001 [0.986, 1.015]; 16-thread ratios 0.982 [0.963, 1.002] and 0.963 [0.944, 0.981]; 1,000/200,000-group `min` cases are neutral or slower). No Hatrie timing is inferred. Hatrie's grouped states are stored and emitted in contiguous slice order; the fast path has numeric `MIN`/`MAX` only and no `ANY`/`ANYLAST` String state or arena-backed values. The exact source cache-miss pattern is absent. CH-038/CH-040 are adjacent, not duplicates; the CH-039 raw-string sketch rejection is a different owner. No exact local prefetch attempt exists. Keep parked pending a local profile; no behavior change or new ID.
+- [x] 2027-01-02 17:59 SGT (0:03) CP5255 validation and publication — Baseline `TestSQLHashGroupAggregatePreservesNullsOrderAndNumericSemantics` passed 1 test in 2.04 seconds before documentation edits. Inspiration audit passed 12 cases, product crosswalk passed 50/50 CH, 50/50 MZ, and 53/53 Tarantool, global adoption remained 1,111 IDs/0 unmapped/1,391 edges/1,115 mechanisms/0 eligible, and benchmark Markdown validation passed. Every immediate owned-temp audit returned total 0. Source commit `9ba36e4e6` was pushed; post-push fetch verified origin/master at zero ahead/behind.
 
 ## Active checkpoint — TR-04 source-to-source mapping — 2026-12-25 00:11 SGT
 
