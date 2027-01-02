@@ -76954,9 +76954,11 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   runner preflight has no passing evidence. The 2026-12-28 15:49
   `benchmark-sql-csv-snapshot-paired` attempt stopped on the missing FTS-205
   prerequisite in 0.31s before setup, with no receipt. Latest host sample,
-  2027-01-02 06:27 SGT: loads 17.40/17.22/15.64 and runnable 1/32. Runnable
-  passes its limit (at most 8), but all three load averages fail the required
-  below-8 limit. The 2027-01-02 04:34 CP5224 sample also failed at
+  2027-01-02 08:41:51 SGT: loads 11.83/11.77/11.66 and runnable 18/32 on
+  32 online CPUs. All three load averages exceed the required below-8 limit,
+  and runnable exceeds the at-most-8 limit. The previous 2027-01-02 06:27
+  sample was 17.40/17.22/15.64 with runnable 1/32; the 04:34 CP5224 sample
+  also failed at
   11.47/10.70/10.37 with 13 runnable on 32 CPUs. Do not reserve a slot until
   FTS-205 has a published terminal result with a passing runner preflight,
   and CP5017/CP4493 host recovery is verified by a fresh sample below both
@@ -76964,7 +76966,13 @@ The full optimization objective remains hundreds of behavior-preserving optimiza
   while these prerequisites remain unsatisfied. Reassess CP4700 only after
   both gates have evidence. If FTS-205 is rejected or the host gate fails,
   leave CP4699 blocked and record that result. On unblock, use the existing
-  CP4700 plan and controls. No timing result or receipt exists.
+  CP4700 plan and controls. No timing result or receipt exists. Recheck at
+  2027-01-02 08:41 SGT against fetched primary `95fc5b127`: no published
+  terminal FTS-205 result/receipt or passing runner-preflight evidence is
+  present. The fresh 08:41:51 SGT host sample fails both limits. No preflight,
+  slot reservation, or timing was run. Reassess only after the FTS-205
+  publication and runner preflight pass and a fresh CP5017/CP4493 host sample
+  meets both limits; then run `fts205-preflight` before reserving a slot.
 
 ## CP4701 — 2026-12-28 15:59 SGT — external registration lookup
 
@@ -79955,7 +79963,7 @@ First compare the sorted path with the map scan, including the empty key and exa
 - [ ] Two-term ranked union timing — Await completed or rejected FTS-205 and a quiet host. Use CP5031 and fts147bound-report.
 - [ ] Bounded sparse union timing — Await FTS-205 and a quiet host. Use CP5025 gates and fts147sparse-report.
 - [ ] CP5019 timing — Await FTS-205, CP4563 and CP4690 component qualification, quiet host and stable controls before comparisons. Include uncovered queries.
-- [ ] FTS-205 measurement window — No published terminal FTS-205 result/receipt or passing runner preflight is recorded. Latest host sample 2027-01-02 06:27 SGT: loads 17.40/17.22/15.64, runnable 1/32; the runnable limit passes, but every load average exceeds 8. After terminal FTS-205 publication with passing runner preflight and a fresh host sample below both CP5017/CP4493 limits, require a passing `fts205-preflight` before reserving a slot.
+- [ ] FTS-205 measurement window — Primary-state check 2027-01-02 08:41 SGT found no published terminal FTS-205 result/receipt or passing runner preflight. Fresh host sample 2027-01-02 08:41:51 SGT: loads 11.83/11.77/11.66, runnable 18/32 on 32 online CPUs; both host limits fail. After terminal FTS-205 publication with passing runner preflight and a fresh host sample below all three load limits and at most 8 runnable/32 CPUs, require a passing `fts205-preflight` before reserving a slot.
 - [ ] Fixed binary decode timing — Missing FTS-205. Load 22.13/21.12/20.14 above 8. Require CP5013 controls.
 - [ ] Binary byte decode timing — Missing FTS-205. Load 18.42/20.11/20.20 above 8. Require CP5008 controls.
 - [ ] XOR snapshot encoding timing — Missing FTS-205. Load 18.83/20.30/20.70 above 8. Require CP5003 controls.
@@ -80323,3 +80331,7 @@ summary now says 266 and 1,104. The older CP5225/CP5226 audit snapshots remain
 historical evidence.
 
 - [x] 2027-01-02 08:28 (0:25) Published CP5231 as `e16d56de0f94556364bd7c4e9ee8c0f837a15a5b`; post-push fetch verified origin/master at zero ahead/behind, clean worktree, only master. FTS self-test 15/15, FTS map and crosswalk 266/266, inspiration-crosswalk self-test 12/12, Product crosswalk 50/50 CH, 50/50 MZ, 53/53 Tarantool, catalog-adoption self-test 9/9, and global audit 1,104 IDs, zero unmapped, 1,384 edges, 1,108 mechanisms (591 represented, 274 excluded, 243 held), zero eligible. Every immediate owned-temp audit returned total 0. No Hatrie implementation, behavior, or local timing changed.
+
+## CP5232 — CP4699 gate recheck — 2027-01-02
+
+- [x] 2027-01-02 08:44 (0:04) Rechecked the fetched primary at `95fc5b1276227e2cf3bd35becdcb23348768c799` (zero ahead/behind, clean worktree). No published terminal FTS-205 result/receipt or passing runner-preflight evidence is recorded as of 08:41 SGT. The 08:41:51 SGT host sample was 11.83/11.77/11.66 load with 18 runnable on 32 online CPUs, so all four required host thresholds fail. CP4699 remains gated; no `fts205-preflight`, slot reservation, or timing ran. Reopen only after a published terminal FTS-205 result with passing runner preflight and a fresh host sample below 8 on all three loads with at most 8 runnable/32 CPUs; then require passing `fts205-preflight` before reserving a slot.
