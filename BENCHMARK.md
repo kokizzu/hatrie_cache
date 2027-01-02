@@ -77823,3 +77823,10 @@ Catalog counts stay at 1,110 IDs, zero unmapped, 1,390 adoption edges, and
 implementations. No source ID, adoption edge, Hatrie code, test, behavior, or
 timing changed. This refresh does not reopen the existing FTS-205, CP5233, or
 candidate-stability gates.
+
+### CP5246 — Repeated-source snapshot assertion recheck — 2027-01-02
+
+- On current primary `df5e4bbff2ca148add4b78546abcdb159f6bfa64`, the focused command `make -s -f /home/kyz/.local/opt/agent-tools/Makefile test PKG=./hat/hatCache RUN='^TestExecuteSQLQueryUsesOneSnapshotForRepeatedSources$'` failed after 2.12 s. The test body ran in 0.008 s and reported `resolver calls = 2, want one snapshot read`.
+- The fixture uses the plain `SQLSourceResolverFunc`, which does not implement `SQLSnapshotProvider`. `ExecuteSQLQueryParameters` calls `beginSQLSnapshot`; `sql_snapshot_provider.go` returns the original resolver unchanged when the optional provider interface is absent. The documented immutable one-query read view is provided by implementations of `SQLSnapshotProvider`. This failure does not establish a production snapshot regression, and automatic memoization must not be added from this test alone because it would change ordinary resolver call/result behavior.
+- `SQL_TEST_MATRIX.md` currently states the one-snapshot guarantee without naming its provider prerequisite. Keep production behavior unchanged. Next, correct the test fixture to exercise the explicit provider contract and align the matrix wording; do not encode a call-count guarantee for a plain resolver.
+- Immediate `make -s optimization-tmp-current-status` returned `total: 0`, `remaining: []`. The full package suite was not rerun. No code or behavior changed.
